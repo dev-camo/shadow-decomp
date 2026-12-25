@@ -196,7 +196,7 @@ BossCtrlUnit_FixLookCharCamera::~BossCtrlUnit_FixLookCharCamera() {
     }
 }
 
-bool BossCtrlUnit_FixLookCharCamera::fn_80291514() {
+bool BossCtrlUnit_FixLookCharCamera::UpdateCondition() {
     return true;
 }
 
@@ -210,7 +210,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
         return false;
     }
 
-    if (fn_80291514()) {
+    if (UpdateCondition()) {
         if (field_0x28.expired()) {
             PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
             if (playerStatus == 0 ||

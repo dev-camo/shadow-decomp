@@ -249,7 +249,7 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
     field_0x18.z = m_eggMecaParam->m_params.cameraLookOffsetZ;
 }
 
-/* The override of BossCtrlUnit_FixLookCharCamera::fn_80291514, by stage
+/* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition, by stage
  * (g_gameState.currentStage.stageId; behaviour from the body, meanings inferred). d is the
  * horizontal distance of m_targetPosition from the origin. Stages 310 and 511 change the camera
  * only while the camera request is live and its mode is a CameraModeFixLookChar.
@@ -263,7 +263,7 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
  *   less, and plus 12 * (1 - (d - 225) / 25) in between. It is copied to the camera mode's
  *   m_headOffset.
  * Every other stage, and every other case, returns true. */
-bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
+bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
     s32 stage = g_gameState.currentStage.stageId;
     if (stage == 310) {
         Vector3 horizontal(m_eggMecaParam->m_targetPosition);
@@ -454,7 +454,8 @@ EggMecaCtrlUnit_DispEye::EggMecaCtrlUnit_DispEye(EggMecaVarParam *param)
     if (m_eggMecaParam->field_0x3C != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_DispEye::OnMotionNode, this, _1));
-        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_COCKPIT, fn_80335844, &m_callback);
+        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_COCKPIT, DispatchMotionCallback,
+                             &m_callback);
     }
 }
 
@@ -1224,7 +1225,8 @@ EggMecaCtrlUnit_RollUpper::EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param)
     if (m_eggMecaParam->field_0x3C != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_RollUpper::OnMotionNode, this, _1));
-        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_UPPER_BODY, fn_80335844, &m_callback);
+        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_UPPER_BODY, DispatchMotionCallback,
+                             &m_callback);
     }
 }
 

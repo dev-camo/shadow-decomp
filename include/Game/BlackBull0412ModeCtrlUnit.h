@@ -273,7 +273,7 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     virtual ~BlackBull0412ModeCtrlUnit_ATK_CHARGE();
     virtual bool Update(float arg);
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* 0, 1 and 2 for the charge, attack and recovery motions (names inferred). */
     /* 0x18 */ s32 m_state;

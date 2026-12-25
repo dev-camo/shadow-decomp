@@ -110,7 +110,7 @@ class HeavyDogCtrlUnit_RocketLauncher : public HeavyDogCtrlUnit,
     virtual ~HeavyDogCtrlUnit_RocketLauncher();
     virtual bool Update(float arg);
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* The time argument of the last Update. */
     /* 0x14 */ float m_frameTime;

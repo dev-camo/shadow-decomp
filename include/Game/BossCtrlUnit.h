@@ -112,19 +112,19 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
     BossCtrlUnit_FixLookCharCamera(BossVarParam *param);
     virtual ~BossCtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
-    /* Update (0x8029120C) calls it while BossVarParam::field_0x1A is not zero and tests the low
-     * byte of the result (bool inferred). The implementation of this class (0x80291514) returns
-     * true; placeholder name after it. */
-    virtual bool fn_80291514();
+    /* Update (0x8029120C) calls it while BossVarParam::field_0x1A is not zero to update camera
+     * parameters and test whether the FixLookChar camera request should stay active (bool return
+     * and name inferred). The base implementation (0x80291514) returns true. */
+    virtual bool UpdateCondition();
 
-    /* Returns a copy of field_0x28 (name inferred). The Egg Mecha override of fn_80291514 calls
+    /* Returns a copy of field_0x28 (name inferred). The Egg Mecha override of UpdateCondition calls
      * the out-of-line copy (USA (GUPE8P) 0x802A5F48). */
     boost::weak_ptr<PJSCamera::ExternalCameraRequest> GetCameraRequest() {
         return field_0x28;
     }
 
     /* The two floats and the vector are what HeavyDog0510CtrlUnit_FixLookCharCamera's override
-     * of fn_80291514 sets. When Update creates the camera request, it copies the two floats to
+     * of UpdateCondition sets. When Update creates the camera request, it copies the two floats to
      * the camera mode's m_float[0] and m_float[1] and the vector to the mode's offset. Their
      * meanings are unknown. The Egg Mecha override also copies the floats to the camera mode of
      * field_0x28. The constructor sets them to 50, 16 and the zero vector. */

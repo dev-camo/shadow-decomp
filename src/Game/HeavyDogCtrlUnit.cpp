@@ -354,8 +354,9 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
                 m_index = -1;
             }
         }
-        m_callback = fn_8033637C();
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_callback);
+        m_callback = GetMotionCallback();
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, DispatchMotionCallback,
+                             &m_callback);
     }
     m_reloadTime = 0.0f;
 }
@@ -521,7 +522,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
  * degrees, and is aimed (m_aimed) once it gets there; otherwise it lowers the barrel back to 0.
  * The last launcher is aimed as soon as it aims. The target follows the node, and the entry's
  * field_0x4 gets the node's heading in the frame of node 4010, wrapped into [-pi, pi]. */
-void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
+void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     Vector3 position(fn_8040FB08(&matrix));
@@ -600,23 +601,25 @@ HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int no
     if (m_heavyDogParam->field_0x3C != 0) {
         m_positionCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B33C, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_positionCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, DispatchMotionCallback,
+                             &m_positionCallback);
         m_tiltCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B128, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 1, fn_80335844, &m_tiltCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 1, DispatchMotionCallback,
+                             &m_tiltCallback);
         m_exhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AFD4, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 10, fn_80335844,
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 10, DispatchMotionCallback,
                              &m_exhaustCallback);
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 11, fn_80335844,
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 11, DispatchMotionCallback,
                              &m_exhaustCallback);
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 12, fn_80335844,
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 12, DispatchMotionCallback,
                              &m_exhaustCallback);
         m_backExhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AE34, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 20, fn_80335844,
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 20, DispatchMotionCallback,
                              &m_backExhaustCallback);
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 21, fn_80335844,
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 21, DispatchMotionCallback,
                              &m_backExhaustCallback);
     }
 }

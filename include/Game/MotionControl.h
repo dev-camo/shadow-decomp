@@ -162,8 +162,8 @@ CHECK_SIZEOF(MotionNodeEntry, 0x20);
 /* The node callback receives the current matrix, its registered argument, and the pack node ID
  * (field names inferred from the call in fn_804186A0). The struct's name comes from the DOL's RTTI
  * string for MotionCallbackContainer's binding (boost::_mfi::mf1<void, MotionCallbackContainer,
- * _stMtnCallbackParam &>): fn_80335844 passes its data to the callback that holds such a binding
- * (USA (GUPE8P) 0x80306F20..0x80306F68). */
+ * _stMtnCallbackParam &>): DispatchMotionCallback passes its data to the callback that holds such
+ * a binding (USA (GUPE8P) 0x80306F20..0x80306F68). */
 typedef struct _stMtnCallbackParam {
     /* 0x00 */ Matrix34 *matrix;
     /* 0x04 */ void *argument;

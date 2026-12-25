@@ -156,7 +156,7 @@ HeavyDog0510CtrlUnit_FixLookCharCamera::HeavyDog0510CtrlUnit_FixLookCharCamera(
     field_0x40 = 0;
 }
 
-/* The override of BossCtrlUnit_FixLookCharCamera::fn_80291514 (behaviour from the body; the
+/* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition (behaviour from the body; the
  * meanings of the values are unknown). It clears field_0x40 and returns false when field_0x1B0
  * is below m_params.field_0x3C and field_0x194.y is below the height of the boss, or when the
  * boss is above field_0x1F0 and field_0x194.y is below -52. Otherwise state 0 sets the base's
@@ -166,7 +166,7 @@ HeavyDog0510CtrlUnit_FixLookCharCamera::HeavyDog0510CtrlUnit_FixLookCharCamera(
  * field_0x194.y is below 200 (state 1), above 200 or below -52 (state 2) or above -52 (state
  * 3); they then clear the state and return false. The two tests at the top read the variables
  * through m_heavyDog0510Param and the states through m_heavyDogParam, as the original does. */
-bool HeavyDog0510CtrlUnit_FixLookCharCamera::fn_80291514() {
+bool HeavyDog0510CtrlUnit_FixLookCharCamera::UpdateCondition() {
     if (m_heavyDog0510Param->field_0x1B0 < m_heavyDog0510Param->m_params.field_0x3C &&
         m_heavyDog0510Param->field_0x194.y < m_heavyDog0510Param->m_charInfo->m_position.y) {
         field_0x40 = 0;
