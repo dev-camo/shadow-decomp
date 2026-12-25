@@ -13,7 +13,7 @@ SoundBase::SoundBase(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_player(player) {
     m_name = "Sound";
     m_player->field_0x240 = this;
-    field_0x30 = 0;
+    m_variantCounter = 0;
 }
 
 SoundBase::~SoundBase() {
@@ -22,49 +22,48 @@ SoundBase::~SoundBase() {
 
 /* index is not checked in either list: it must be within the list of the table that the caller
  * passes. */
-void SoundBase::fn_802DBD4C(const UnkSoundTable_805F8F90 *table, int index, int idOffset) {
-    fn_802DBBE0(&table->field_0x0[index], idOffset);
+void SoundBase::PlayMotionFromTable(const SoundTable *table, int index, int idOffset) {
+    PlayEntry(&table->motionSounds[index], idOffset);
 }
 
-void SoundBase::fn_802DBD1C(const UnkSoundTable_805F8F90 *table, int index) {
-    fn_802DBBE0(&table->field_0x4[index], 0);
+void SoundBase::PlayActionFromTable(const SoundTable *table, int index) {
+    PlayEntry(&table->actionSounds[index], 0);
 }
 
-AudioLoopHandle SoundBase::fn_802DBC8C(const UnkSoundTable_805F8F90 *table, int index,
-                                       void *owner) {
-    const UnkSoundEntry_805020F8 *entry = &table->field_0x4[index];
-    if (entry->field_0x0 != 0 && entry->field_0x10 >= 0) {
-        u16 id = entry->field_0x10;
-        if (entry->field_0xC > 0) {
-            id = id + (field_0x30++ & entry->field_0xC);
+AudioLoopHandle SoundBase::PlayLoopFromTable(const SoundTable *table, int index, void *owner) {
+    const SoundEntry *entry = &table->actionSounds[index];
+    if (entry->isUsed && entry->soundId >= 0) {
+        u16 id = entry->soundId;
+        if (entry->variantCount > 0) {
+            id = id + (m_variantCounter++ & entry->variantCount);
         }
         return PlayLoop(id, owner);
     }
     return AudioLoopHandle();
 }
 
-/* The sound id is truncated to 16 bits. For an entry with a positive field_0xC, field_0x30 is
- * incremented before the sound manager is called, so it counts attempts even when the manager
- * rejects the id; the signed remainder of its value before the increment (divw at USA (GUPE8P)
- * 0x802DBC28) is added to the id. The variant is in [0, field_0xC) only while the counter is not
- * negative, and the increment assumes the counter stays below INT_MAX. */
-void SoundBase::fn_802DBBE0(const UnkSoundEntry_805020F8 *entry, int idOffset) {
-    if (entry != 0 && entry->field_0x0 != 0) {
-        if (entry->field_0x10 >= 0) {
-            u16 id = entry->field_0x10 + idOffset;
-            if (entry->field_0xC > 0) {
-                id = id + field_0x30++ % entry->field_0xC;
+/* The sound id is truncated to 16 bits. For an entry with a positive variantCount,
+ * m_variantCounter is incremented before the sound manager is called, so it counts attempts even
+ * when the manager rejects the id; the signed remainder of its value before the increment (divw at
+ * USA (GUPE8P) 0x802DBC28) is added to the id. The variant is in [0, variantCount) only while the
+ * counter is not negative, and the increment assumes the counter stays below INT_MAX. */
+void SoundBase::PlayEntry(const SoundEntry *entry, int idOffset) {
+    if (entry != 0 && entry->isUsed) {
+        if (entry->soundId >= 0) {
+            u16 id = entry->soundId + idOffset;
+            if (entry->variantCount > 0) {
+                id = id + m_variantCounter++ % entry->variantCount;
             }
             /* Matching workaround: the conversion of id, already a u16, stands in for an
              * unrecovered int-typed step (an inline parameter or another expression). The
              * original truncates id again after the manager call (clrlwi at USA (GUPE8P)
-             * 0x802DBC48); passing id plainly gives mr there (measured), while fn_802DBC8C
+             * 0x802DBC48); passing id plainly gives mr there (measured), while PlayLoopFromTable
              * passes its u16 id plainly (mr at 0x802DBCF0). A copy of id in an int variable gives
              * the same code. Revisit when another caller of this shape shows the original form. */
             AudioManager::Instance()->Play(static_cast<u16>(id), 0, 0);
         }
-        if (entry->field_0x14 >= 0) {
-            AudioManager::Instance()->PlaySerif(entry->field_0x14, -1, -1);
+        if (entry->serifId >= 0) {
+            AudioManager::Instance()->PlaySerif(entry->serifId, -1, -1);
         }
     }
 }

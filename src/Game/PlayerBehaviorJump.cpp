@@ -109,7 +109,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
          * m_player->fn_800796DC(). */
         m_facing = fn_80093FC0(m_player);
         m_facing = m_player->fn_800796DC();
-        m_player->field_0x240->fn_80305CA8(2);
+        m_player->field_0x240->PlaySound(2);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * 200.0f;
     } else if (previousId == 0x13) {
@@ -126,7 +126,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_flags.Reset(0);
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
-        m_player->field_0x240->fn_80305CA8(2);
+        m_player->field_0x240->PlaySound(2);
     } else if (previousId == 0x1B) {
         m_flags.Reset(1);
         m_flags.Set(0);
@@ -155,7 +155,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
             m_flags.Set(3);
             m_player->field_0xA8.Set(0x38);
         }
-        m_player->field_0x240->fn_80305CA8(1);
+        m_player->field_0x240->PlaySound(1);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     }

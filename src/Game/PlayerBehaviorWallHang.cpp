@@ -64,7 +64,7 @@ void WallHang::Initialize(int, const InitializeArgs &args) {
         m_player->fn_80078E00(record);
         m_player->field_0xA8.Set(0x37);
     }
-    m_player->field_0x240->fn_80305CA8(0x13);
+    m_player->field_0x240->PlaySound(0x13);
     fn_8034DF48(10, m_player->field_0x54);
 }
 

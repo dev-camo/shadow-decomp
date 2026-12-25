@@ -1,12 +1,9 @@
-/* Game/MariaSound.cpp (file name inferred): Maria's sound table and Player::Npc::Maria::CreateSound
- * (names inferred, matching CreateMotion; called from NpcMaria.cpp). The table pairs a first list
- * of 11 entries, which fn_80305CE4 plays with an id offset, with a second list of 32 entries, which
- * fn_80305CA8 plays and fn_80305C50 requests as looped sounds. The fields are those of
- * UnkSoundEntry_805020F8: used, isOneShot, field_0x8, the variant count field_0xC, the sound id and
- * field_0x14. */
+/* Game/MariaSound.cpp (file name inferred): Maria's sound table and
+ * Player::Npc::Maria::CreateSound (names inferred, matching CreateMotion; called from
+ * NpcMaria.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"
 
-static const UnkSoundEntry_805020F8 s_list0[11] = {
+static const Player::SoundEntry s_motionSounds[11] = {
     /*  0 */ {1, 1, 0, 0, 0x4041, -1},
     /*  1 */ {0, 0, 0, 0, 0, 0},
     /*  2 */ {1, 1, 0, 2, 0x4043, -1},
@@ -19,7 +16,7 @@ static const UnkSoundEntry_805020F8 s_list0[11] = {
     /*  9 */ {0, 0, 0, 0, 0, 0},
     /* 10 */ {0, 0, 0, 0, 0, 0},
 };
-static const UnkSoundEntry_805020F8 s_list1[32] = {
+static const Player::SoundEntry s_actionSounds[32] = {
     /*  0 */ {0, 0, 0, 0, 0, 0},
     /*  1 */ {1, 1, 0, 0, 0x403F, -1},
     /*  2 */ {0, 0, 0, 0, 0, 0},
@@ -54,7 +51,7 @@ static const UnkSoundEntry_805020F8 s_list1[32] = {
     /* 31 */ {0, 0, 0, 0, 0, 0},
 };
 
-static const UnkSoundTable_805F8F90 s_soundTable = {s_list0, s_list1};
+static const Player::SoundTable s_soundTable = {s_motionSounds, s_actionSounds};
 
 namespace Player {
 namespace Npc {

@@ -54,7 +54,7 @@ void Damage::Initialize(int, const InitializeArgs &args) {
         fn_800B7D48(m_player, 10);
     }
 
-    m_player->field_0x240->fn_80305CA8(0xF);
+    m_player->field_0x240->PlaySound(0xF);
     fn_8034DF48(4, m_player->field_0x54);
     m_state = 0;
     m_subState = 0;

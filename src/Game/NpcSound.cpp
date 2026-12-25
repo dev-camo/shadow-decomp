@@ -11,27 +11,27 @@ namespace Npc {
 
 Sound::~Sound() {}
 
-void Sound::fn_80305CE4(int index, int idOffset) {
-    if (m_table->field_0x0[index].field_0x0 != 0) {
-        fn_802DBD4C(m_table, index, idOffset);
+void Sound::PlayMotionSound(int index, int idOffset) {
+    if (m_table->motionSounds[index].isUsed) {
+        PlayMotionFromTable(m_table, index, idOffset);
     }
 }
 
-void Sound::fn_80305CA8(int index) {
-    if (m_table->field_0x4[index].field_0x0 != 0) {
-        fn_802DBD1C(m_table, index);
+void Sound::PlaySound(int index) {
+    if (m_table->actionSounds[index].isUsed) {
+        PlayActionFromTable(m_table, index);
     }
 }
 
-AudioLoopHandle Sound::fn_80305C50(int index, void *owner) {
-    if (m_table->field_0x4[index].field_0x0 != 0) {
-        return fn_802DBC8C(m_table, index, owner);
+AudioLoopHandle Sound::PlayLoopSound(int index, void *owner) {
+    if (m_table->actionSounds[index].isUsed) {
+        return PlayLoopFromTable(m_table, index, owner);
     }
     return AudioLoopHandle();
 }
 
 SoundBase *Sound::Create(Task *parent, const boost::shared_ptr<PlayerBase> &player,
-                         const UnkSoundTable_805F8F90 *table) {
+                         const SoundTable *table) {
     return new Sound(parent, player, table);
 }
 

@@ -48,7 +48,7 @@ void Dead::Initialize(int, const InitializeArgs &) {
     if (flag) {
         sound = 0x10;
     }
-    m_player->field_0x240->fn_80305CA8(sound);
+    m_player->field_0x240->PlaySound(sound);
     if (m_player->field_0xA8.Test(0x13)) {
         int effectId = -1;
         switch (g_gameState.currentStage.stageId) {

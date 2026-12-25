@@ -40,7 +40,7 @@ void Sliding::Initialize(int, const InitializeArgs &) {
     m_savedRadius = m_player->m_radius;
     m_state = 0;
     m_slowFrames = 0;
-    m_player->field_0x240->fn_80305CA8(9);
+    m_player->field_0x240->PlaySound(9);
     fn_8008D9B0();
 }
 
@@ -64,7 +64,7 @@ void Sliding::fn_80072420(CharCommand *command) {
         break;
     case 0x113:
         if (!fn_8008D888()) {
-            m_player->field_0x240->fn_80305CA8(0);
+            m_player->field_0x240->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;

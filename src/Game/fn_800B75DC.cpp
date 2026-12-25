@@ -111,7 +111,7 @@ void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (pickup.get() != 0) {
         pickup->ReceiveCommand(new ThrowCommand(player->field_0x260, player->field_0xE8));
         player->fn_800735FC();
-        player->field_0x240->fn_80305CA8(0x17);
+        player->field_0x240->PlaySound(0x17);
     }
 }
 
