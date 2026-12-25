@@ -13,8 +13,8 @@
 #include "Game/WeaponAirBolt.h"
 #include "Game/fn_8006_resource_list.h"
 
-/* The parameters of this bird type (layout in BirdBase.h). */
-static UnkBirdBaseParams_8053B5E8 lbl_80557F58 = {
+/* The parameters of this bird type (layout in BirdBase.h; name inferred). */
+static Vehicle::BirdBase::BirdBaseParams s_params = {
     MetersToUnits(1.5f),
     MetersToUnits(1.4f),
     5.0f,
@@ -45,17 +45,17 @@ const char *Vehicle::BirdBase::AirBolt::s_name = "AirBolt";
 namespace Vehicle {
 namespace BirdBase {
 
-AirBolt::AirBolt(int kind) : BirdBase(kind, &lbl_80557F58) {}
+AirBolt::AirBolt(int kind) : BirdBase(kind, &s_params) {}
 
 AirBolt::~AirBolt() {
-    fn_802CAD5C();
+    Cleanup();
     DeleteModel();
-    fn_802CC364();
+    ReleaseWeapon();
 }
 
 void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Matrix34 *matrix = m_model->fn_802C8FC4(0);
+        Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
             *position = fn_8040FB08(matrix);
         }
@@ -71,9 +71,9 @@ void AirBolt::fn_801B634C() {
     fn_801B6570(20.0f);
     fn_801B6504(20.0f);
     CreateModel();
-    fn_802CAD60();
-    field_0x9C.Clear();
-    field_0xEC = 0.0f;
+    SetupAttack();
+    m_flags.Clear();
+    m_forwardAccel = 0.0f;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
@@ -87,11 +87,11 @@ void AirBolt::OnCommand(CharCommand *command) {
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case 6:
-            m_weaponFlags.Set(0);
+            m_weaponFlags.Set(FLAG_FIRE);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7:
-            m_weaponFlags.Reset(0);
+            m_weaponFlags.Reset(FLAG_FIRE);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
@@ -102,19 +102,19 @@ void AirBolt::OnCommand(CharCommand *command) {
 
 void AirBolt::Update(float dt) {
     BirdBase::Update(dt);
-    fn_802CC588(dt);
+    UpdateWeapon(dt);
 }
 
 void AirBolt::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     BirdBase::fn_801B62C4(character);
-    fn_802CC400();
+    CreateWeapon();
     fn_801B63B0();
     fn_801B644C();
 }
 
 void AirBolt::fn_801B6254() {
     BirdBase::fn_801B6254();
-    fn_802CC364();
+    ReleaseWeapon();
 }
 
 bool AirBolt::fn_801B624C() {
@@ -126,56 +126,56 @@ void AirBolt::CreateModel() {
         DeleteModel();
     }
     m_model = new AirBoltModel(this);
-    m_model->fn_802C9044(BirdModelBase::STATE_IDLE);
+    m_model->ChangeState(BirdModelBase::STATE_IDLE);
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, m_model->fn_802C8FC4(0));
+        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
     }
 }
 
-void AirBolt::fn_802CC588(float dt) {
+void AirBolt::UpdateWeapon(float dt) {
     if (m_weapon.get() != 0) {
         switch (m_weaponState) {
-        case 0:
+        case WEAPON_IDLE:
             if (m_cooldown > 0.0f) {
                 m_cooldown -= dt;
                 if (m_cooldown <= 0.0f) {
                     m_cooldown = 0.0f;
                 }
-            } else if (m_weaponFlags.Test(0)) {
+            } else if (m_weaponFlags.Test(FLAG_FIRE)) {
                 m_weapon->fn_8005FA68();
                 m_weaponState++;
             }
             break;
-        case 1:
-            if (!m_weaponFlags.Test(0)) {
+        case WEAPON_LOCKING:
+            if (!m_weaponFlags.Test(FLAG_FIRE)) {
                 m_weapon->fn_8005FA38();
                 m_cooldown = m_weapon->fn_8005FA98();
                 m_weaponState++;
             }
             break;
-        case 2:
+        case WEAPON_FIRING:
             if (m_weapon->fn_8005F9C8() <= 0) {
-                m_weaponState = 100;
+                m_weaponState = WEAPON_DONE;
             }
             break;
-        case 100:
-            m_weaponState = 0;
+        case WEAPON_DONE:
+            m_weaponState = WEAPON_IDLE;
             break;
         }
         if (m_weapon->fn_8005F9A0() > 0 && !fn_801B67C4().expired()) {
             fn_8034DF48(2, fn_801B67C4().lock()->field_0x54);
         }
-        fn_802CC464();
+        UpdateWeaponMatrices();
         m_weapon->Update(dt);
     }
 }
 
-void AirBolt::fn_802CC464() {
+void AirBolt::UpdateWeaponMatrices() {
     UnkRotation3 rotation;
 
     fn_801B65DC(0, &rotation);
 
-    Vector3 position(fn_8040FB08(m_model->fn_802C8FC4(0)));
+    Vector3 position(fn_8040FB08(m_model->GetFrameMatrix(0)));
 
     m_weaponMatrices[6] = fn_8040FFBC(Matrix34::Translation(position), &rotation, 2);
     m_weaponMatrices[6].RotateY(DegreesToRadians(180.0f));
@@ -185,18 +185,18 @@ void AirBolt::fn_802CC464() {
         }
     } else {
         for (int i = 0; i < 6; ++i) {
-            m_weaponMatrices[i] = *m_model->fn_802C8FC4(i + 1);
+            m_weaponMatrices[i] = *m_model->GetFrameMatrix(i + 1);
         }
     }
 }
 
-void AirBolt::fn_802CC400() {
+void AirBolt::CreateWeapon() {
     m_weapon = Weapon::AirBolt::AirBolt::Create(fn_801B66EC(), m_weaponMatrices);
-    m_weaponState = 0;
+    m_weaponState = WEAPON_IDLE;
     m_cooldown = 0.0f;
 }
 
-void AirBolt::fn_802CC364() {
+void AirBolt::ReleaseWeapon() {
     if (m_weapon.get() != 0) {
         m_weapon.reset();
     }
@@ -205,7 +205,7 @@ void AirBolt::fn_802CC364() {
 void AirBolt::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(9);
-    fn_802C96A0();
+    AirBoltModel::LoadResources();
     fn_8006B50C(0x53, 0);
     fn_8006B50C(0x54, 0);
 }
@@ -236,7 +236,8 @@ GadgetTypeInfo g_airBoltGadgetTypeInfo = {
     0,
 };
 
-Vehicle::VehicleKindInfo lbl_805EC0E4 = {
+/* name inferred */
+Vehicle::VehicleKindInfo g_airBoltKindInfo = {
     Vehicle::BirdBase::AirBolt::s_name,
     Vehicle::BirdBase::AirBolt::Create,
 };

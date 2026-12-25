@@ -36,14 +36,15 @@ class AirBolt : public WeaponLockonBase {
      * AudioManager::Instance()). */
     virtual void fn_80276BB4();
     /* Fires a shot from m_muzzleMatrices[frameIndex] via lbl_8051DD8C.create, plays shot sound
-     * 0x201E at that matrix's translation via fn_802CCDDC, calls fn_8005F878(1), and returns 0.25f.
-     * Requires m_muzzleMatrices to be non-null with frameIndex in bounds, lbl_8051DD8C.create to be
-     * non-null, and a live sound manager from AudioManager::Instance(). */
+     * 0x201E at that matrix's translation via PlayShotSound, calls fn_8005F878(1), and returns
+     * 0.25f. Requires m_muzzleMatrices to be non-null with frameIndex in bounds,
+     * lbl_8051DD8C.create to be non-null, and a live sound manager from
+     * AudioManager::Instance(). */
     virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
-    /* Plays shot sound 0x201E at matrix's translation (requires non-null matrix and a live sound
-     * manager from AudioManager::Instance()). */
-    void fn_802CCDDC(Matrix34 *matrix);
+    /* Plays shot sound 0x201E at matrix's translation (name inferred; requires non-null matrix and
+     * a live sound manager from AudioManager::Instance()). */
+    void PlayShotSound(Matrix34 *matrix);
 
     /* Allocates a new AirBolt and returns it wrapped in a shared_ptr<WeaponLockonBase> (name
      * inferred). */

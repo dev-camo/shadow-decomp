@@ -9,7 +9,7 @@
 #include "Game/fn_8006_resource_list.h"
 
 /* The parameters of this bird type (layout in BirdBase.h). */
-static UnkBirdBaseParams_8053B5E8 lbl_8053B5E8 = {
+static Vehicle::BirdBase::BirdBaseParams lbl_8053B5E8 = {
     MetersToUnits(1.5f),
     MetersToUnits(1.4f),
     5.0f,
@@ -43,13 +43,13 @@ namespace BirdBase {
 inline AirWing::AirWing(int kind) : BirdBase(kind, &lbl_8053B5E8) {}
 
 AirWing::~AirWing() {
-    fn_802CAD5C();
+    Cleanup();
     DeleteModel();
 }
 
 void AirWing::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Matrix34 *matrix = m_model->fn_802C8FC4(0);
+        Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
             *position = fn_8040FB08(matrix);
         }
@@ -65,9 +65,9 @@ void AirWing::fn_801B634C() {
     fn_801B6570(14.0f);
     fn_801B6504(14.0f);
     CreateModel();
-    fn_802CAD60();
-    field_0x9C.Clear();
-    field_0xEC = 0.0f;
+    SetupAttack();
+    m_flags.Clear();
+    m_forwardAccel = 0.0f;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
@@ -85,9 +85,9 @@ void AirWing::CreateModel() {
         DeleteModel();
     }
     m_model = new AirWingModel(this);
-    m_model->fn_802C9044(BirdModelBase::STATE_IDLE);
+    m_model->ChangeState(BirdModelBase::STATE_IDLE);
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, m_model->fn_802C8FC4(0));
+        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
     }
 }
 

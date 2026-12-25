@@ -28,18 +28,18 @@ class AirWing : public BirdBase {
     virtual ~AirWing();
     /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
      * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
-     * non-null. When either output is non-null, m_model->fn_802C8FC4(0) must return a valid matrix
-     * pointer. */
+     * non-null. When either output is non-null, m_model->GetFrameMatrix(0) must return a valid
+     * matrix pointer. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
-    /* Resets health/max-health to 14.0f, creates the model, runs BirdBase setup (fn_802CAD60),
-     * clears field_0x9C and field_0xEC, and registers collision resources 0x53 and 0x54. */
+    /* Resets health/max-health to 14.0f, creates the model, runs BirdBase::SetupAttack, clears
+     * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */
     virtual void fn_801B634C();
     /* Delegates to BirdBase::OnCommand. */
     virtual void OnCommand(CharCommand *command);
 
-    /* Replaces m_model with a new AirWingModel, initializes it to STATE_IDLE via fn_802C9044, and
+    /* Replaces m_model with a new AirWingModel, initializes it to STATE_IDLE via ChangeState, and
      * passes its index-0 matrix to field_0x74 via fn_8034F250 when field_0x74 is non-null (name
-     * inferred). Model allocation and its inner Impl allocation must succeed (fn_802C9044
+     * inferred). Model allocation and its inner Impl allocation must succeed (ChangeState
      * dereferences m_model and m_impl without a null check). When field_0x74 is non-null, it must
      * hold a live inner object at 0x28; fn_8034F250 stores the borrowed matrix pointer at 0x10 of
      * that inner object, so that consumer must stop using it before m_model is replaced or

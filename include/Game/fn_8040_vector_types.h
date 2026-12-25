@@ -296,7 +296,7 @@ extern "C" Matrix34 fn_8040FD8C(const Vector3 &axis, float angle);
 
 /* Returns the matrix rotated by a rotation vector in the given rotation order. The by-value
  * result and const reference on matrix are inferred (the body passes matrix directly to
- * Matrix34::Copy without a null check, and Vehicle::BirdBase::AirBolt::fn_802CC464 at USA
+ * Matrix34::Copy without a null check, and Vehicle::BirdBase::AirBolt::UpdateWeaponMatrices at USA
  * 0x802CC4BC passes Matrix34::Translation's temporary directly as matrix). In USA (GUPE8P) 12 of
  * its 13 call sites pass a stack slot for the result and copy it with Matrix34::Copy right after
  * the call, for example Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and 0x802F0B3C;
