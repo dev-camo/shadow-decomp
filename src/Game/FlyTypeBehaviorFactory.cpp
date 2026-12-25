@@ -1,7 +1,7 @@
 /* Player::Npc::FlyType::FlyTypeBehaviorFactory (class name from RTTI, with
- * Player::Behavior::Factory as its only base): the behaviour factory of the flying NPCs. The
- * file name is a placeholder after its first function. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * Player::Behavior::Factory as its only base): the behaviour factory of the flying NPCs. The file
+ * name is inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/NpcFlyType.h"
 #include "Game/Npc.h"
 #include "Game/NpcBehaviorTable.h"
@@ -18,9 +18,9 @@ using Player::Behavior::UnkBehaviorRecord_80521CC8;
 
 namespace {
 
-/* The behaviours a flying NPC can have (placeholder name). Create stops at the entry with id
+/* The behaviours a flying NPC can have (name inferred). Create stops at the entry with id
  * kNpcBehaviorIdEnd; the constructor and destructor visit every entry, that one included. */
-const UnkBehaviorEntry_804FA558 s_behaviors[] = {
+const NpcBehaviorEntry s_behaviors[] = {
     {0x00, &lbl_804D30A8},
     {0x23, &lbl_804D30E8},
     {0x24, &lbl_804EC024},
@@ -75,8 +75,7 @@ FlyTypeBehaviorFactory::~FlyTypeBehaviorFactory() {
  * record pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the
  * original lookup helper is identified. */
 static inline const UnkBehaviorRecord_80521CC8 *FindBehaviorRecord(int id) {
-    for (const UnkBehaviorEntry_804FA558 *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd;
-         entry++) {
+    for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd; entry++) {
         if (entry->id == id) {
             return entry->record;
         }
@@ -94,12 +93,10 @@ boost::shared_ptr<Behavior::Behavior> FlyTypeBehaviorFactory::Create(int id) {
     return boost::shared_ptr<Behavior::Behavior>();
 }
 
+boost::shared_ptr<Behavior::Factory> CreateBehaviorFactory(const boost::shared_ptr<Npc> &npc) {
+    return boost::shared_ptr<Behavior::Factory>(new FlyTypeBehaviorFactory(npc));
+}
+
 } // namespace FlyType
 } // namespace Npc
 } // namespace Player
-
-boost::shared_ptr<Player::Behavior::Factory>
-fn_80296A90(const boost::shared_ptr<Player::Npc::Npc> &npc) {
-    return boost::shared_ptr<Player::Behavior::Factory>(
-        new Player::Npc::FlyType::FlyTypeBehaviorFactory(npc));
-}

@@ -84,14 +84,14 @@ void NpcDoomsEye::fn_80079AB0() {
     field_0x24C = new NpcTarget(npc);
     new Controller(field_0x268, npc);
     fn_80094088(field_0x26C, npc);
-    fn_801EC2B8(field_0x26C, npc);
+    FlyType::CreateExecuter(field_0x26C, npc);
     CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
     fn_802DB6D0(field_0x26C, npc);
     field_0x248 = new UnkObject_80095BD4(npc);
-    field_0x224->fn_8009EBC8(fn_8029642C(npc));
-    field_0x22C->fn_800A8078(fn_80296A90(npc));
+    field_0x224->fn_8009EBC8(FlyType::CreateControlFactory(npc));
+    field_0x22C->fn_800A8078(FlyType::CreateBehaviorFactory(npc));
     fn_8007398C();
 }
 

@@ -1,7 +1,7 @@
 /* Player::Npc::SonicType::SonicTypeBehaviorFactory (class name from RTTI, with
  * Player::Behavior::Factory as its only base): the behaviour factory of the Sonic-type NPCs. The
- * file name is a placeholder after its first function. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * file name is inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/NpcSonicType.h"
 #include "Game/Npc.h"
 #include "Game/NpcBehaviorTable.h"
@@ -31,9 +31,9 @@ using Player::Behavior::UnkBehaviorRecord_80521CC8;
 
 namespace {
 
-/* The behaviours a Sonic-type NPC can have (placeholder name). Create stops at the entry with id
+/* The behaviours a Sonic-type NPC can have (name inferred). Create stops at the entry with id
  * kNpcBehaviorIdEnd; the constructor and destructor visit every entry, that one included. */
-const UnkBehaviorEntry_804FA558 s_behaviors[] = {
+const NpcBehaviorEntry s_behaviors[] = {
     {0x00, &lbl_804B0518},  {0x01, &lbl_804B0000}, {0x05, &lbl_804B0694}, {0x06, &lbl_804B07A4},
     {0x02, &lbl_804AFDD0},  {0x03, &lbl_804B0858}, {0x04, &lbl_804B0988}, {0x20, &lbl_804AFD74},
     {0x17, &lbl_804B08A0},  {0x1E, &lbl_804AFA7C}, {0x19, &lbl_804B011C}, {0x08, &lbl_804B03E0},
@@ -89,8 +89,7 @@ SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
  * record pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the
  * original lookup helper is identified. */
 static inline const UnkBehaviorRecord_80521CC8 *FindBehaviorRecord(int id) {
-    for (const UnkBehaviorEntry_804FA558 *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd;
-         entry++) {
+    for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd; entry++) {
         if (entry->id == id) {
             return entry->record;
         }
@@ -108,12 +107,10 @@ boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(int id) {
     return boost::shared_ptr<Behavior::Behavior>();
 }
 
+boost::shared_ptr<Behavior::Factory> CreateBehaviorFactory(const boost::shared_ptr<Npc> &npc) {
+    return boost::shared_ptr<Behavior::Factory>(new SonicTypeBehaviorFactory(npc));
+}
+
 } // namespace SonicType
 } // namespace Npc
 } // namespace Player
-
-boost::shared_ptr<Player::Behavior::Factory>
-fn_80295DE4(const boost::shared_ptr<Player::Npc::Npc> &npc) {
-    return boost::shared_ptr<Player::Behavior::Factory>(
-        new Player::Npc::SonicType::SonicTypeBehaviorFactory(npc));
-}

@@ -119,7 +119,7 @@ void BossSonic::fn_80079AB0() {
     fn_802DB7CC(field_0x26C, npc);
     field_0x248 = new UnkObject_80095BD4(npc);
     field_0x224->fn_8009EBC8(CreateControlFactory(npc, m_work));
-    field_0x22C->fn_800A8078(fn_80295DE4(npc));
+    field_0x22C->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
     fn_80073770(0.0f);
 }
