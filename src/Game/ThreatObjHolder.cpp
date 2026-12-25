@@ -20,7 +20,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
@@ -164,13 +164,13 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(hold
     m_model->CreateModel(m_holder->GetParams()->modelType, 0);
     m_model->fn_80162790();
 
-    UnkResourceRecord_80208848 *record =
-        fn_80208848(static_cast<UnkResource_80012700 *>(ResourceManager::Instance()->GetData(
-                        RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
-                    2);
+    GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
+        static_cast<GadgetBuilder::GadgetData *>(
+            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
+        2);
 
-    if (record != 0) {
-        m_recordValue = record->field_0x8;
+    if (soundInfo != 0) {
+        m_recordValue = soundInfo->soundId;
         m_repeatTimer = fn_8040EC80(2.5f, 3.0f);
     }
 
@@ -204,13 +204,13 @@ void ThreatObj::Update(float dt) {
 
             m_state = 1;
 
-            UnkResourceRecord_80208848 *record = fn_80208848(
-                static_cast<UnkResource_80012700 *>(
+            GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
+                static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
                 0);
 
-            if (record != 0) {
-                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+            if (soundInfo != 0) {
+                AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         }
@@ -310,13 +310,13 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
             param.field_0x54 = 3;
 
-            UnkResourceRecord_80208848 *record = fn_80208848(
-                static_cast<UnkResource_80012700 *>(
+            GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
+                static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
                 1);
 
-            if (record != 0) {
-                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+            if (soundInfo != 0) {
+                AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 

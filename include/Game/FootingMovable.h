@@ -100,8 +100,8 @@ class FootingMovable : public Gadget {
         FLAG_TO_END = 2,
         /* Set by MovePause when the angle passes 180, cleared when it passes 360. */
         FLAG_TO_START = 3,
-        /* Set by the constructor when the model's object at 0x30 is not null and fn_80208848
-         * finds a record for the model id in it; the sound update runs only while it is set. */
+        /* Set by the constructor when the model's data has a sound with the id of the model; the
+         * sound update runs only while it is set. */
         FLAG_SOUND = 4,
         /* Set with FLAG_SOUND; the first sound update clears it instead of comparing positions. */
         FLAG_SOUND_START = 5
@@ -110,8 +110,7 @@ class FootingMovable : public Gadget {
     /* Builds the character info with its command unit and handler (OnCommand), reads the owner,
      * loads the model, selects the "model" entry (CreateModel) and attaches the character info to
      * the part with that id (EnableCollisionSetting). Clears FLAG_SOUND and FLAG_SOUND_START; when
-     * the model's object at 0x30 is not null and has a record for that id (fn_80208848), keeps the
-     * low 16 bits of the record's word at 0x8 as m_moveSound and sets both flags. */
+     * the model's data has a sound with that id, keeps it as m_moveSound and sets both flags. */
     FootingMovable(Task *parent, SetAdapter *owner);
     /* Stops m_sound. */
     virtual ~FootingMovable();

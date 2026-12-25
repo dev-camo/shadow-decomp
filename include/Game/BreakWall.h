@@ -12,19 +12,17 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkResource_80012700;
-
 namespace BreakWall {
 
 /* BreakWall::BreakWall (class name from RTTI; the gadget's descriptor is "BREAKWALL"): a wall that
- * shows the BREAKWALL.BIN model entry that its crash information names. An accepted attack that
- * leaves it health (of 3), or command id 11, while it is intact makes it cracked and switches to
- * the entry named after it with "_crack" appended when the model has one; an accepted attack that
- * uses up its health breaks it directly, as does a WallJumpCommand once it is cracked (attacks
- * without the required bits at 0x250 are rejected). On the next update it starts the crash effect,
- * passes the character info that broke it to AddScore with SCORE_STAGE_BREAK_OBJ and switches to
- * the broken entry, or marks itself finished when there is none (behaviour inferred). Method and
- * member names are inferred. */
+ * shows the model of BREAKWALL.BIN that its crash info names. An accepted attack that leaves it
+ * health (of 3), or command id 11, while it is intact makes it cracked and switches to the model of
+ * the same name with "_crack" behind it when there is one; an accepted attack that uses up its
+ * health breaks it directly, as does a WallJumpCommand once it is cracked (attacks without the
+ * required bits at 0x250 are rejected). On the next update it starts the crash effect, passes the
+ * character info that broke it to AddScore with SCORE_STAGE_BREAK_OBJ and switches to the wreck
+ * model, or marks itself finished when there is none (behaviour inferred). Method and member names
+ * are inferred. */
 class BreakWall : public Gadget {
   public:
     BreakWall(Task *parent, SetAdapter *owner);
@@ -51,18 +49,15 @@ class BreakWall : public Gadget {
      * empty. Once the health is used up the wall breaks and the callback reports 3; otherwise an
      * intact wall is cracked and the callback reports 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Passes fn_8015D93C a parameter block with the clump that the crash information's table
-     * entry names, at the character info's position plus the entry's offset, then plays the
-     * sound of the crash information's resource record at the character info's position plus
-     * the record's offset (name inferred). */
+    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part and plays the crash
+     * sound, both at the wall's position plus the offset in their record (name inferred). */
     void StartCrashEffect();
-    /* Switches the model to the entry that the crash information names for the broken wall and
-     * enters state 4; returns false, without a change, when there is none (name inferred). */
+    /* Switches to the wreck model and its collision and enters state 4; returns false, without a
+     * change, when there is no wreck model (name inferred). */
     bool ShowBrokenModel();
-    /* Switches the model to the entry named after the crash information's entry with "_crack"
-     * appended and plays the sound of the resource record of that name (name inferred). It
-     * returns false at once when there is no model; otherwise it releases m_target first and
-     * returns false, leaving the model as it is, when there is no such entry. */
+    /* Switches to the model with the name of the intact one and "_crack" behind it, and plays the
+     * sound of that name (name inferred). It returns false without a model, and also when there is
+     * no such model; m_target is released then too. */
     bool ShowCrackedModel();
 
     static const char *s_name;
@@ -73,7 +68,7 @@ class BreakWall : public Gadget {
     /* The owner of the attack that used up the health, or the character info of the
      * WallJumpCommand that broke the wall. */
     /* 0x48 */ boost::weak_ptr<CharInfo> m_breaker;
-    /* 0x50 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x54 */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x5C */ s32 m_modelIndex; /* the "model" parameter */
     /* 0 after construction or a reset, 1 intact, 2 cracked, 3 to break at the next update, 4

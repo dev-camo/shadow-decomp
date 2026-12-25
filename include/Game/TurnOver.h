@@ -9,7 +9,7 @@
 #include "Game/LineTarget.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "rw/rwcore.h"
 #include "boost/shared_ptr.hpp"
@@ -48,20 +48,20 @@ class TurnOverTask : public Gadget {
      * target; the UseCommand later passes -1 to its UnkSlot1. */
     TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
-    /* Advances the model (unchecked), and the target and the handle target when they exist, by
-     * dt, runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false
-     * for NaN).
+    /* Advances the model (unchecked), and the target and the handle target when they exist, by dt,
+     * runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false for
+     * NaN).
      * - STATE_RESET: when there is a model, creates the target (fn_80166AF4) and hands it to the
      *   model's parts (fn_80169D00); passes 4 to the target's PlayRefExternal when there is a
      *   target; enters STATE_IDLE.
      * - STATE_IDLE: nothing (it waits for command 14).
-     * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once
-     *   it is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when that
-     *   request finds no sound record and makes no sound call.
+     * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once it
+     *   is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when there is no
+     *   such sound.
      * - STATE_CANCELLING: once the model's fn_80160040 reports true for the entry, enters
      *   STATE_IDLE, passes 1 to the target's Play when there is a target, passes 5 and the
-     *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1),
-     *   whose lookup can fail as well).
+     *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1), whose
+     *   lookup can fail as well).
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
      *   UnkSlot2 when there is a handle target and passes 8, 2.0 and the character info's position
      *   to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ)
@@ -70,9 +70,8 @@ class TurnOverTask : public Gadget {
      *   event 0x5001 and the character info's position to AudioManager::Play (which returns without
      *   playing for the id 0xFFFF) and passes the value of event 0x5000 to the target's Play (when
      *   there is a target), for each event that stMtnGetEventData reports.
-     * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it
-     *   is <= 0, sets it to 1.5, passes -1.0 to the model's fn_8016268C and enters
-     *   STATE_FINISHING.
+     * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it is
+     *   <= 0, sets it to 1.5, passes -1.0 to the model's fn_8016268C and enters STATE_FINISHING.
      * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and sets
      *   Task flag 0x01, at every such update. */
     virtual void UpdateBody(float dt);
@@ -127,10 +126,8 @@ class TurnOverTask : public Gadget {
     void CreateProbe();
     /* Releases the handle target (name inferred). */
     void ReleaseProbe();
-    /* Requests a sound: looks up the record of m_resource named after the model (fn_801626D8) with
-     * "_liftup" (sound 0) or "_cancel" (sound 1) and, only when the record exists, passes the low
-     * 16 bits of its word at 0x8 to AudioManager::Play (which returns without playing for the id
-     * 0xFFFF or when it gets no sound object); other values do nothing (name inferred). */
+    /* Plays the sound with the name of the model and "_liftup" (sound 0) or "_cancel" (sound 1)
+     * behind it, when there is one; other values do nothing (name inferred). */
     void PlaySound(int sound);
 
     /* The values of m_state (names inferred from the commands and motions that lead to them). */
@@ -166,7 +163,7 @@ class TurnOverTask : public Gadget {
     /* 0x74 */ float m_timer;
     /* 0x78 */ s32 m_modelIndex; /* the entry identifier passed to the model lookups */
     /* 0x7C */ TurnOverParams m_params;
-    /* 0x84 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x84 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* Bit 1: set once STATE_LIFTING has made its lift-up sound request (whether or not the lookup
      * found a sound); an accepted command 14 clears it. The constructor starts it clear; ReadOwner
      * and ResetFromOwner do not touch it. */

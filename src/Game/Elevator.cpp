@@ -15,7 +15,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/UnkManager_80074194.h"
@@ -44,9 +44,9 @@ Elevator::Elevator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     ReadOwner(m_owner);
     m_loadedModelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
-    if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
+    if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
         Deactivate();
         Finish();
         return;
@@ -184,7 +184,7 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
     if (m_params.model != loadedModel) {
         m_target.reset();
         ReleaseModel();
-        if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
+        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
             return;
         }
 
@@ -254,17 +254,17 @@ void Elevator::OnCommand(CharCommand &command) {
 }
 
 void Elevator::SetupModel() {
-    m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
-    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
+    m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
+    m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
-    const char *nodeName = m_crashInfo->fn_802087BC();
-    if (nodeName != 0) {
-        m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
+    const char *collisionName = m_crashInfo->GetCollisionName();
+    if (collisionName != 0) {
+        m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&Elevator::OnCollision, this, _1));
     }
 
-    const char *soundName = m_crashInfo->fn_80208768();
+    const char *soundName = m_crashInfo->GetCrashSoundName();
 
     m_endSound = 0xFFFF;
     m_loopSound = 0xFFFF;
@@ -272,15 +272,15 @@ void Elevator::SetupModel() {
         char name[64];
 
         sprintf(name, "%s_end", soundName);
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
-            m_endSound = record->field_0x8;
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
+            m_endSound = soundInfo->soundId;
         }
 
         sprintf(name, "%s_loop", soundName);
-        record = fn_80208888(m_resource, name);
-        if (record != 0) {
-            m_loopSound = record->field_0x8;
+        soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
+            m_loopSound = soundInfo->soundId;
         }
     }
 }

@@ -45,7 +45,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
         CharCommandHandler(boost::bind(&TurnOverTask::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(modelKey, fileName));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(modelKey, fileName);
@@ -411,9 +411,9 @@ void TurnOverTask::PlaySound(int sound) {
 
         sprintf(name, "%s_liftup", modelName);
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
-            AudioManager::Instance()->Play(record->field_0x8, 0, 0);
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
+            AudioManager::Instance()->Play(soundInfo->soundId, 0, 0);
         }
         break;
     }
@@ -423,9 +423,9 @@ void TurnOverTask::PlaySound(int sound) {
 
         sprintf(name, "%s_cancel", modelName);
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
-            AudioManager::Instance()->Play(record->field_0x8, 0, 0);
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
+            AudioManager::Instance()->Play(soundInfo->soundId, 0, 0);
         }
         break;
     }

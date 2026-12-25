@@ -52,8 +52,8 @@ class SetDefenseWall : public Gadget {
     /* Creates the box probe from the probe position, rotation and sizes, and binds OnCollision
      * to its handle (name inferred). */
     void SetupProbe();
-    /* Passes fn_8015D93C a parameter block for the model file's crash information: the file that
-     * its table entry names, at the entry's offset from the character info (name inferred). */
+    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part, at the wall's
+     * position plus the part's (name inferred). */
     void StartCrashEffect();
     /* The probe's collision callback: starts the lowering once the gadget waits (name inferred). */
     void OnCollision(ColliDetectArgs &args);

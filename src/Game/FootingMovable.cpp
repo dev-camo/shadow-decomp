@@ -25,7 +25,7 @@
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
@@ -69,10 +69,11 @@ FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_flags.Reset(FLAG_SOUND);
     m_flags.Reset(FLAG_SOUND_START);
     if (m_model->field_0x30 != 0) {
-        UnkResourceRecord_80208848 *record = fn_80208848(m_model->field_0x30, m_modelIndex);
+        GadgetBuilder::SoundInfo *soundInfo =
+            GadgetBuilder::FindSoundInfo(m_model->field_0x30, m_modelIndex);
 
-        if (record != 0) {
-            m_moveSound = record->field_0x8;
+        if (soundInfo != 0) {
+            m_moveSound = soundInfo->soundId;
             m_flags.Set(FLAG_SOUND);
             m_flags.Set(FLAG_SOUND_START);
         }

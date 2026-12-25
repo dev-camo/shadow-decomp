@@ -3,7 +3,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/SharedConstants.h"
 #include "Game/fn_8040_random.h"
 #include "Game/ResourceRequest.h"
@@ -152,13 +152,13 @@ void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPar
 
 void ElecSmallCube::StartCrashEffect() {
     if (m_model != 0) {
-        UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
-        if (entry != 0) {
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
             parameters.field_0x34 = 1.5f;
-            parameters.field_0x44 =
-                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+            parameters.field_0x44 = static_cast<RpClump *>(
+                resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
             parameters.field_0x54 = 0;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);

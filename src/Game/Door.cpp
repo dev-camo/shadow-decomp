@@ -17,7 +17,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/RpAtomicMCC.h"
@@ -53,7 +53,7 @@ void SetDoor::Init() {
         CharCommandHandler(boost::bind(&SetDoor::OnCommand, this, _1));
     ReadOwner(m_owner);
 
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DOOR.BIN");
@@ -266,13 +266,13 @@ void SetDoor::PlayStateSound(int sound) {
         strcpy(name, modelName);
         strcat(name, "_open");
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -284,13 +284,13 @@ void SetDoor::PlayStateSound(int sound) {
         strcpy(name, modelName);
         strcat(name, "_close");
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -302,13 +302,13 @@ void SetDoor::PlayStateSound(int sound) {
         strcpy(name, modelName);
         strcat(name, "_openend");
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -320,13 +320,13 @@ void SetDoor::PlayStateSound(int sound) {
         strcpy(name, modelName);
         strcat(name, "_closestart");
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
-        if (record != 0) {
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -409,7 +409,7 @@ SetMorphDoor::~SetMorphDoor() {}
 void SetMorphDoor::Init() {
     ReadOwner(m_owner);
 
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN"));
     m_modelIndex = m_params.model;
 

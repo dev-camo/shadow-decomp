@@ -4,7 +4,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/GadgetModelInfoStorage.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/ResourceKey.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Callback.h"
@@ -26,7 +26,9 @@ class CharaColliBase;
 } // namespace SonicteamUSA
 struct _stMtnPlayWork;
 struct RpClump;
-class UnkResource_80012700;
+namespace GadgetBuilder {
+struct GadgetData;
+} // namespace GadgetBuilder
 struct RpAtomic;
 
 /* The three words that fn_8015FA78 passes to its callback for each part: its clump and the name
@@ -109,7 +111,7 @@ class GadgetModelInfo {
     /* Starts the motion resource with this index on the part it names, unless that part already
      * has a motion (behaviour from its body). */
     bool SetupMotionSub(int index);
-    /* Applies the atomic entry with this index to its part (see UnkModelAtomicEntry). */
+    /* Applies the atomic entry with this index to its part (see GadgetBuilder::MaterialSetting). */
     bool EnableMaterialSettingSub(int index);
     void Attach();
     void AttachChild();
@@ -165,7 +167,7 @@ class GadgetModelInfo {
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> fn_80161428(int arg0);
     /* Returns the entry of the array at 0x0 of the object at 0x30 whose id equals arg0, or null
      * (behaviour inferred). */
-    UnkCrashEntry_802086C0 *fn_8015F7BC(int arg0);
+    GadgetBuilder::ModelPartInfo *fn_8015F7BC(int arg0);
     /* Finds the entry of the list at 0x64 with the id arg0, passes the member at 0x8 of that entry
      * to fn_8016193C and erases the entry from the list, returning whether there was one
      * (behaviour inferred from its body). */
@@ -295,11 +297,11 @@ class GadgetModelInfo {
     /* 0x28 */ u32 field_0x28;
     /* 0x2C */ s32 field_0x2C;
     /* The object at 0x30 that the functions above search: FootingMovable passes it to
-     * fn_80208848 when it is not null (type inferred from that call). */
-    /* 0x30 */ UnkResource_80012700 *field_0x30;
+     * GadgetBuilder::FindSoundInfo when it is not null (type inferred from that call). */
+    /* 0x30 */ GadgetBuilder::GadgetData *field_0x30;
     /* The model entry CreateModelSub selected (null after fn_80163D8C); fn_801626D8 returns its
      * name. */
-    /* 0x34 */ const UnkResourceEntry_80208900 *field_0x34;
+    /* 0x34 */ const GadgetBuilder::ModelInfo *field_0x34;
     /* The value fn_80161308 stores (0 after fn_80163D8C). */
     /* 0x38 */ float field_0x38;
     /* 0x3C */ UnkBitFlags_80014E04 field_0x3C;
@@ -330,7 +332,7 @@ extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(ResourceKey key, const
 extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(ResourceKey key, int id);
 
 /* Returns the word at 0x0 of the object at 0x34 of the model, or null when there is none: a name
- * (behaviour inferred from the ball, which looks it up with fn_80208888). */
+ * (behaviour inferred from the ball, which looks it up with GadgetBuilder::FindSoundInfo). */
 extern "C" const char *fn_801626D8(GadgetModelInfo *model);
 
 /* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18

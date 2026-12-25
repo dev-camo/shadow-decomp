@@ -13,7 +13,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -139,15 +139,15 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
 
 void GunBuilding::ShowBreakEffect() {
     if (m_model != 0) {
-        UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(2);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(2);
 
-        if (entry != 0) {
+        if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
             effect.field_0x34 = 1.5f;
-            effect.field_0x44 =
-                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+            effect.field_0x44 = static_cast<RpClump *>(
+                resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
             effect.field_0x54 = 1;
             effect.field_0x4C = 150;
             fn_8015D93C(&effect);

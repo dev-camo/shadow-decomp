@@ -20,7 +20,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8026EE9C.h"
@@ -375,15 +375,15 @@ void ElecSecurityCode::RotateParts(float dt) {
 
 void ElecSecurityCode::ShowBreakEffect() {
     if (m_model != 0) {
-        UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(9);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(9);
 
-        if (entry != 0) {
+        if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
-            parameters.field_0x44 =
-                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+            parameters.field_0x44 = static_cast<RpClump *>(
+                resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
             parameters.field_0x54 = 1;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);
