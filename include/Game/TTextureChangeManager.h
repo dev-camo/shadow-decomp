@@ -9,6 +9,7 @@
 
 class Task;
 struct RpClump;
+struct RpMaterial;
 struct RpWorld;
 struct UnkTextureAnimData_8004F0A4;
 
@@ -53,6 +54,11 @@ class TTextureChangeManager {
     /* Unlinks node from the list and frees its data (fn_80049B34) and the node itself; returns
      * true, or false when node is not in the list (behaviour from its body). */
     bool fn_8004FE00(UnkManagerNode_80013BC4 *node);
+    /* Remembers a material and the node whose animation changes its texture for the task that
+     * fn_8004F930 creates, at most 31 of them (behaviour from its body). Both material callbacks
+     * expand it. In the North American Xbox release it is a function of its own (0x229F0), which
+     * gets no manager and names itself in a message. */
+    static void addStock(RpMaterial *material, UnkManagerNode_80013BC4 *node);
     /* Whether target is in m_seen already; adds it when it is not (behaviour from its body). */
     bool fn_8004FCC8(void *target);
     /* Collects the materials of world whose textures the animations of node's list (the manager's

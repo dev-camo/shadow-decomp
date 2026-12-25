@@ -100,6 +100,14 @@ bool TTextureChangeManager::fn_8004FCC8(void *target) {
     return false;
 }
 
+void TTextureChangeManager::addStock(RpMaterial *material, UnkManagerNode_80013BC4 *node) {
+    if (s_pendingDescCount < 31) {
+        s_pendingDescs[s_pendingDescCount].material = material;
+        s_pendingDescs[s_pendingDescCount].holder = node;
+        s_pendingDescCount++;
+    }
+}
+
 extern "C" RpMaterial *fn_8004FC34(RpMaterial *material, void *data) {
     RwTexture *tex = material->texture;
     if (tex == NULL) {
@@ -108,10 +116,8 @@ extern "C" RpMaterial *fn_8004FC34(RpMaterial *material, void *data) {
     UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
     while (node != NULL) {
         UnkTextureAnimData_8004F0A4 *anim = node->data;
-        if (strcmp(tex->name, anim->baseName) == 0 && s_pendingDescCount < 31) {
-            s_pendingDescs[s_pendingDescCount].material = material;
-            s_pendingDescs[s_pendingDescCount].holder = node;
-            s_pendingDescCount++;
+        if (strcmp(tex->name, anim->baseName) == 0) {
+            TTextureChangeManager::addStock(material, node);
         }
         node = node->next;
     }
@@ -151,10 +157,8 @@ extern "C" RpAtomic *fn_8004FAA4(RpAtomic *atomic, void *data) {
         UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
         while (node != NULL) {
             UnkTextureAnimData_8004F0A4 *anim = node->data;
-            if (strcmp(tex->name, anim->baseName) == 0 && s_pendingDescCount < 31) {
-                s_pendingDescs[s_pendingDescCount].material = mat;
-                s_pendingDescs[s_pendingDescCount].holder = node;
-                s_pendingDescCount++;
+            if (strcmp(tex->name, anim->baseName) == 0) {
+                TTextureChangeManager::addStock(mat, node);
             }
             node = node->next;
         }
