@@ -34,8 +34,8 @@ inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
  * PS2 release has one at 0x2B0F90 for the same sixteen callers. They assign the result to an
  * existing matrix, where the compiler keeps the call. It expands the function where the result
  * initialises a variable: in MotionBinding::UpdateNode and in
- * UnkSuperObject_8027EFC4::UpdateModels. There it would keep the call as well if this function used
- * the one above. */
+ * Player::Shadow::Super::Impl::UpdateModels. There it would keep the call as well if this function
+ * used the one above. */
 inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
     RwMatrix result;
     result.right.x = matrix.values[0][0];

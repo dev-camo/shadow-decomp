@@ -358,7 +358,7 @@ class EffectImpl {
     }
     void fn_800A2B44() {
         if (m_super != 0) {
-            m_super->fn_8027E0D8();
+            m_super->End();
         }
     }
     void fn_800A2AD8(Effect *effect) {
@@ -374,7 +374,7 @@ class EffectImpl {
         }
         if (m_electricCount == 0) {
             if (m_electric != 0) {
-                m_electric->fn_8028D834();
+                m_electric->End();
             }
         }
     }

@@ -11,34 +11,38 @@
 namespace Player {
 namespace Shadow {
 
-/* The electric effect of one player (placeholder class name; member names inferred). The fade
- * value rises to 1 over 0.3 s while the effect runs and falls to 0 over 0.3 s after
- * Electric::fn_8028D834. */
-class UnkElectricObject_8028DDC0 {
+/* The electric effect of one player (class and member names inferred). The intensity rises to 1
+ * over 0.3 s while the effect runs and falls to 0 over 0.3 s after Electric::End. */
+class Electric::Impl {
   public:
+    /* Lifecycle states stored in m_state (inferred; kept as int because the PS2 release SLUS-21261
+     * loads m_state as a 4-byte word at 0x54FA58). */
+    enum State { STATE_INIT = 0, STATE_ACTIVE = 1, STATE_FADE_OUT = 2 };
+
     /* Creates the effect and starts the player's motion blend 0xC over 5 (inferred). The
      * player's motion task (0x230) must be non-null (unchecked). m_slot is left for the owning
      * Electric to set. */
-    UnkElectricObject_8028DDC0(const boost::shared_ptr<PlayerBase> &player);
+    Impl(const boost::shared_ptr<PlayerBase> &player);
     /* Stops the effect, resets bit 0x26 of the player's bit set and, when the player has a
      * motion task, passes 1 to its fn_800AA58C. */
-    ~UnkElectricObject_8028DDC0();
+    ~Impl();
 
-    /* Advances the state: 0 moves to 1; 1 raises the fade value; 2 lowers it and returns
-     * fn_8028DBE4's result. In states 0 and 1 bit 0x26 of the player's bit set is set, the
-     * effect follows the player's first motion matrix, and the result is true. */
-    bool fn_8028DC64(float dt);
-    /* Lowers the fade value and returns false once the effect has expired and the value is at
+    /* Advances the state: STATE_INIT moves to STATE_ACTIVE; STATE_ACTIVE raises the intensity;
+     * STATE_FADE_OUT lowers it and returns FadeOut's result. In STATE_INIT and STATE_ACTIVE bit
+     * 0x26 of the player's bit set is set, the effect follows the player's first motion matrix,
+     * and the result is true. */
+    bool Update(float dt);
+    /* Lowers the intensity and returns false once the effect has expired and the intensity is at
      * or below 0. */
-    bool fn_8028DBE4(float dt);
+    bool FadeOut(float dt);
     /* Clears the old effect's ELEMENT_ACTIVE flag and creates effect 0x1D6 through the player's
      * effect task (0x23C). */
-    void fn_8028DB58();
+    void StartEffect();
     /* Requests the effect to stop when it still exists. */
-    void fn_8028DAE8();
+    void StopEffect();
     /* Attaches the effect to the matrix of the player's first motion record when the effect,
      * the motion task, the record and its matrix all exist. */
-    void fn_8028DA64();
+    void UpdateEffectMatrix();
 
     /* 0x00 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
     /* 0x08 */ Electric **m_slot;
@@ -46,46 +50,45 @@ class UnkElectricObject_8028DDC0 {
     /* 0x14 */ float m_intensity;
     /* 0x18 */ int m_state;
 };
-CHECK_SIZEOF(UnkElectricObject_8028DDC0, 0x1C);
+CHECK_SIZEOF(Electric::Impl, 0x1C);
 
-UnkElectricObject_8028DDC0::UnkElectricObject_8028DDC0(const boost::shared_ptr<PlayerBase> &player)
-    : m_player(player) {
+Electric::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
     m_intensity = 0.0f;
-    fn_8028DB58();
+    StartEffect();
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
-    m_state = 0;
+    m_state = STATE_INIT;
 }
 
-UnkElectricObject_8028DDC0::~UnkElectricObject_8028DDC0() {
-    fn_8028DAE8();
+Electric::Impl::~Impl() {
+    StopEffect();
     m_player->field_0xA8.Reset(0x26);
     if (m_player->field_0x230) {
         m_player->field_0x230->fn_800AA58C(1.0f);
     }
 }
 
-bool UnkElectricObject_8028DDC0::fn_8028DC64(float dt) {
-    if (m_state != 2) {
+bool Electric::Impl::Update(float dt) {
+    if (m_state != STATE_FADE_OUT) {
         m_player->field_0xA8.Set(0x26);
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_INIT:
+        m_state = STATE_ACTIVE;
         break;
-    case 1:
+    case STATE_ACTIVE:
         m_intensity += dt / 0.3f;
         m_intensity = Min(m_intensity, 1.0f);
         break;
-    case 2:
-        return fn_8028DBE4(dt);
+    case STATE_FADE_OUT:
+        return FadeOut(dt);
     }
 
-    fn_8028DA64();
+    UpdateEffectMatrix();
     return true;
 }
 
-bool UnkElectricObject_8028DDC0::fn_8028DBE4(float dt) {
+bool Electric::Impl::FadeOut(float dt) {
     m_intensity -= dt / 0.3f;
     m_intensity = Max(m_intensity, 0.0f);
     if (m_effect.expired() && m_intensity <= 0.0f) {
@@ -94,20 +97,20 @@ bool UnkElectricObject_8028DDC0::fn_8028DBE4(float dt) {
     return true;
 }
 
-void UnkElectricObject_8028DDC0::fn_8028DB58() {
+void Electric::Impl::StartEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
     }
     m_effect = fn_800A2754(m_player->field_0x23C, 0x1D6);
 }
 
-void UnkElectricObject_8028DDC0::fn_8028DAE8() {
+void Electric::Impl::StopEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }
 }
 
-void UnkElectricObject_8028DDC0::fn_8028DA64() {
+void Electric::Impl::UpdateEffectMatrix() {
     if (!m_effect.expired() && m_player->field_0x230) {
         UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
         if (motion && motion->field_0x0) {
@@ -117,34 +120,34 @@ void UnkElectricObject_8028DDC0::fn_8028DA64() {
 }
 
 Electric::Electric(Task *parent, const boost::shared_ptr<PlayerBase> &player, Electric **slot)
-    : Task(parent), field_0x28(new UnkElectricObject_8028DDC0(player)) {
+    : Task(parent), m_impl(new Impl(player)) {
     m_name = "Electric";
-    field_0x28->m_slot = slot;
-    if (field_0x28->m_slot) {
-        *field_0x28->m_slot = this;
+    m_impl->m_slot = slot;
+    if (m_impl->m_slot) {
+        *m_impl->m_slot = this;
     }
 }
 
 Electric::~Electric() {
-    if (field_0x28->m_slot) {
-        *field_0x28->m_slot = 0;
+    if (m_impl->m_slot) {
+        *m_impl->m_slot = 0;
     }
 }
 
 void Electric::Update(float dt) {
-    if (!field_0x28->fn_8028DC64(dt)) {
+    if (!m_impl->Update(dt)) {
         Finish();
     }
 }
 
-void Electric::fn_8028D834() {
-    if (field_0x28->m_slot) {
-        *field_0x28->m_slot = 0;
-        field_0x28->m_slot = 0;
+void Electric::End() {
+    if (m_impl->m_slot) {
+        *m_impl->m_slot = 0;
+        m_impl->m_slot = 0;
     }
-    field_0x28->m_player->field_0xA8.Reset(0x26);
-    field_0x28->m_state = 2;
-    field_0x28->fn_8028DAE8();
+    m_impl->m_player->field_0xA8.Reset(0x26);
+    m_impl->m_state = Impl::STATE_FADE_OUT;
+    m_impl->StopEffect();
 }
 
 } // namespace Shadow

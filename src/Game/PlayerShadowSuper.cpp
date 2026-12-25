@@ -1,6 +1,6 @@
-/* Player::Shadow::Super (class name from RTTI) and the object it owns. Definitions are in reverse
- * address order (deferred inlining emits a file's functions last-defined first). Member names of
- * UnkSuperObject_8027EFC4 are inferred from their bodies. */
+/* Player::Shadow::Super (class name from RTTI) and its implementation object Super::Impl.
+ * Definitions are in reverse address order (deferred inlining emits a file's functions last-defined
+ * first). Super::Impl and its member names are inferred from their bodies. */
 #include "Game/PlayerShadowSuper.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
@@ -27,13 +27,13 @@
 
 #ifdef SHADOW_MATCHING
 /* Matching workaround: a declaration of Game/ChaosSpear.cpp's factory that returns the base
- * class. The object's constructor (USA (GUPE8P) 0x8027EFC4) lets fn_802F0740 build its result in
- * a boost::shared_ptr<Weapon::WeaponGunBase> and destroys it as one, with no conversion, while the
- * factory itself (0x802F0740) builds a boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear> and
- * returns it without one. The two specializations are different types with the same layout, so
- * only matching builds use this declaration; portable builds use the factory's own declaration
- * in Game/ChaosSpear.h and convert its result. Revisit if the factory's original declaration is
- * found. */
+ * class. Player::Shadow::Super::Impl's constructor (USA (GUPE8P) 0x8027EFC4) lets fn_802F0740
+ * build its result in a boost::shared_ptr<Weapon::WeaponGunBase> and destroys it as one, with no
+ * conversion, while the factory itself (0x802F0740) builds a
+ * boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear> and returns it without one. The two
+ * specializations are different types with the same layout, so only matching builds use this
+ * declaration; portable builds use the factory's own declaration in Game/ChaosSpear.h and
+ * convert its result. Revisit if the factory's original declaration is found. */
 extern "C" boost::shared_ptr<Weapon::WeaponGunBase>
 fn_802F0740(const boost::weak_ptr<CharInfo> &owner);
 #else
@@ -60,10 +60,14 @@ inline void RemoveClumpFromWorld(RpClump *clump) {
 
 /* The super form's extra models: four animated with the player's motion, two placed on a frame of
  * the player and five more of which one is shown at a time. */
-class UnkSuperObject_8027EFC4 {
+class Super::Impl {
   public:
-    UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerBase> &player);
-    ~UnkSuperObject_8027EFC4();
+    /* Lifecycle states stored in m_state (inferred; kept as int because the PS2 release SLUS-21261
+     * loads m_state as a 4-byte word at 0x550B88). */
+    enum State { STATE_WAIT_RESOURCES = 0, STATE_ACTIVE = 1, STATE_FADE_OUT = 2 };
+
+    Impl(const boost::shared_ptr<PlayerBase> &player);
+    ~Impl();
 
     /* Returns false once the fade-out has finished. */
     bool Update(float dt);
@@ -91,11 +95,10 @@ class UnkSuperObject_8027EFC4 {
     /* 0x70 */ bool m_hidden;
     /* 0x74 */ int m_state;
 };
-CHECK_SIZEOF(UnkSuperObject_8027EFC4, 0x78);
+CHECK_SIZEOF(Super::Impl, 0x78);
 
 /* m_slot is left for Super's constructor to set. */
-UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerBase> &player)
-    : m_player(player), m_hidden(false) {
+Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player), m_hidden(false) {
     UnkManager_80078C88Singleton::Instance()->AddRef(0xE);
     fn_801D2DE8(2);
     for (int i = 0; i < 4; i++) {
@@ -129,24 +132,24 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
 #endif
         m_player->field_0xA8.Set(0x33);
     }
-    m_state = 0;
+    m_state = STATE_WAIT_RESOURCES;
 }
 
-UnkSuperObject_8027EFC4::~UnkSuperObject_8027EFC4() {
+Super::Impl::~Impl() {
     Release();
     UnkManager_80078C88Singleton::Instance()->Release(0xE);
     fn_801D2D14(2);
 }
 
-bool UnkSuperObject_8027EFC4::Update(float dt) {
+bool Super::Impl::Update(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_RESOURCES:
         WaitForResources();
         break;
-    case 1:
+    case STATE_ACTIVE:
         ResetFade();
         break;
-    case 2:
+    case STATE_FADE_OUT:
         FadeOut(dt);
         if (m_fade <= 0.0f) {
             RemoveAll();
@@ -159,10 +162,10 @@ bool UnkSuperObject_8027EFC4::Update(float dt) {
     return true;
 }
 
-void UnkSuperObject_8027EFC4::WaitForResources() {
+void Super::Impl::WaitForResources() {
     if (UnkManager_80078C88Singleton::Instance()->IsLoaded(0xE)) {
         Load();
-        m_state = 1;
+        m_state = STATE_ACTIVE;
         if (m_player->field_0x230 != 0) {
             ResourceManager *manager = ResourceManager::Instance();
             int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xE);
@@ -171,7 +174,7 @@ void UnkSuperObject_8027EFC4::WaitForResources() {
     }
 }
 
-void UnkSuperObject_8027EFC4::ResetFade() {
+void Super::Impl::ResetFade() {
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
@@ -179,7 +182,7 @@ void UnkSuperObject_8027EFC4::ResetFade() {
     }
 }
 
-void UnkSuperObject_8027EFC4::FadeOut(float dt) {
+void Super::Impl::FadeOut(float dt) {
     m_fade -= dt / 0.3f;
     m_fade = Max(m_fade, 0.0f);
     m_materialParam.SetAlpha(m_fade);
@@ -188,7 +191,7 @@ void UnkSuperObject_8027EFC4::FadeOut(float dt) {
     }
 }
 
-void UnkSuperObject_8027EFC4::Load() {
+void Super::Impl::Load() {
     ResourceManager *manager = ResourceManager::Instance();
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xE);
     if (m_player->field_0x230 != 0) {
@@ -229,7 +232,7 @@ void UnkSuperObject_8027EFC4::Load() {
     AddAll();
 }
 
-void UnkSuperObject_8027EFC4::Release() {
+void Super::Impl::Release() {
     RemoveAll();
     for (int i = 0; i < 4; i++) {
         if (m_motionBindings[i] != 0) {
@@ -253,7 +256,7 @@ void UnkSuperObject_8027EFC4::Release() {
     }
 }
 
-void UnkSuperObject_8027EFC4::UpdateModels(float dt) {
+void Super::Impl::UpdateModels(float dt) {
     for (int i = 0; i < 4; i++) {
         if (m_motionBindings[i] != 0) {
             UpdateClumpUVAnim(m_motionBindings[i]->GetClump(), dt, -1.0f);
@@ -293,7 +296,7 @@ void UnkSuperObject_8027EFC4::UpdateModels(float dt) {
 
 /* Hides the models while the player's fn_80073A20 returns true and shows them again when it
  * returns false. */
-void UnkSuperObject_8027EFC4::UpdateVisibility() {
+void Super::Impl::UpdateVisibility() {
     if (m_player->fn_80073A20()) {
         if (!m_hidden) {
             m_hidden = true;
@@ -329,7 +332,7 @@ void UnkSuperObject_8027EFC4::UpdateVisibility() {
     }
 }
 
-void UnkSuperObject_8027EFC4::AddAll() {
+void Super::Impl::AddAll() {
     for (int i = 0; i < 4; i++) {
         if (m_motionBindings[i] != 0) {
             AddToWorld(m_motionBindings[i]->GetClump());
@@ -347,7 +350,7 @@ void UnkSuperObject_8027EFC4::AddAll() {
     }
 }
 
-void UnkSuperObject_8027EFC4::RemoveAll() {
+void Super::Impl::RemoveAll() {
     for (int i = 0; i < 4; i++) {
         if (m_motionBindings[i] != 0) {
             RemoveClumpFromWorld(m_motionBindings[i]->GetClump());
@@ -365,7 +368,7 @@ void UnkSuperObject_8027EFC4::RemoveAll() {
     }
 }
 
-void UnkSuperObject_8027EFC4::AddToWorld(RpClump *clump) {
+void Super::Impl::AddToWorld(RpClump *clump) {
     if (clump != 0) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
         LandManager *worlds = LandManager::Instance();
@@ -377,39 +380,39 @@ void UnkSuperObject_8027EFC4::AddToWorld(RpClump *clump) {
 }
 
 Super::Super(Task *parent, const boost::shared_ptr<PlayerBase> &player, Super **slot)
-    : Task(parent), field_0x28(new UnkSuperObject_8027EFC4(player)) {
+    : Task(parent), m_impl(new Impl(player)) {
     m_name = "Super";
-    field_0x28->m_slot = slot;
-    if (field_0x28->m_slot != 0) {
-        *field_0x28->m_slot = this;
+    m_impl->m_slot = slot;
+    if (m_impl->m_slot != 0) {
+        *m_impl->m_slot = this;
     }
 }
 
 Super::~Super() {
-    if (field_0x28->m_slot != 0) {
-        *field_0x28->m_slot = 0;
+    if (m_impl->m_slot != 0) {
+        *m_impl->m_slot = 0;
     }
 }
 
 void Super::Update(float dt) {
-    if (!field_0x28->Update(dt)) {
+    if (!m_impl->Update(dt)) {
         Finish();
     }
 }
 
-void Super::fn_8027E0D8() {
-    if (field_0x28->m_slot != 0) {
-        *field_0x28->m_slot = 0;
-        field_0x28->m_slot = 0;
+void Super::End() {
+    if (m_impl->m_slot != 0) {
+        *m_impl->m_slot = 0;
+        m_impl->m_slot = 0;
     }
-    field_0x28->m_player->field_0xA8.Reset(0x24);
-    field_0x28->m_player->field_0xA8.Reset(0x25);
-    field_0x28->m_player->fn_80079334(false);
-    field_0x28->m_player->field_0xA8.Reset(0x33);
-    if (field_0x28->m_player->field_0x238 != 0) {
-        field_0x28->m_player->field_0x238->UnkSlot11();
+    m_impl->m_player->field_0xA8.Reset(0x24);
+    m_impl->m_player->field_0xA8.Reset(0x25);
+    m_impl->m_player->fn_80079334(false);
+    m_impl->m_player->field_0xA8.Reset(0x33);
+    if (m_impl->m_player->field_0x238 != 0) {
+        m_impl->m_player->field_0x238->UnkSlot11();
     }
-    field_0x28->m_state = 2;
+    m_impl->m_state = Impl::STATE_FADE_OUT;
 }
 
 } // namespace Shadow

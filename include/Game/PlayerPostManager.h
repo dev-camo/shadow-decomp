@@ -3,11 +3,9 @@
 
 class Task;
 
-extern "C" {
 /* Creates the player post-manage task (Game/PlayerPostManager.cpp) under parent and returns it,
- * or null when the allocation fails (placeholder name; result type inferred). The stage setup
- * at USA (GUPE8P) 0x80178020 calls it. */
-Task *fn_8029773C(Task *parent);
-}
+ * or null when the allocation fails (name and result type inferred). The stage setup at USA
+ * (GUPE8P) 0x80178020 calls it. */
+Task *CreatePlayerPostManager(Task *parent);
 
 #endif
