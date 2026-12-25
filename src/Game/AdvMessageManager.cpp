@@ -9,7 +9,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/fn_80305BE8.h"
 #include "boost/weak_ptr.hpp"
 #include "rw/rt2d.h"
@@ -33,15 +33,16 @@ void AdvMessageManager::Initialize() {
 }
 
 int AdvMessageManager::Finalize() {
-    fn_802E5958(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
+    Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+        ->ClearMessageDisp();
     return Unload();
 }
 
 int AdvMessageManager::Load() {
     m_message.reset();
     m_message = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Advertise", true));
-    fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                boost::weak_ptr<TMessageDisp>(m_message));
+    Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->SetMessageDisp(
+        boost::weak_ptr<TMessageDisp>(m_message));
     return 1;
 }
 

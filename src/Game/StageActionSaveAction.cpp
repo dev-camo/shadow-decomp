@@ -6,7 +6,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
@@ -26,17 +26,17 @@ void SaveAction::fn_8017458C() {
     if (!m_started) {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             fn_8017792C("Save");
-            m_saveTask =
-                new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16), 2);
+            m_saveTask = new SaveCycle::CycleTask(
+                UnkLayerManager_80046178::Instance()->GetLevel(16), SaveCycle::MODE_SAVE);
             m_started = true;
         }
         return;
     }
 
     if (m_state != 0) {
-        if (fn_802E5810(Sonicteam::System::Singleton<
-                        UnkManager_80117514,
-                        Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance())) {
+        if (Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
+                                                                 SaveMessageManager> >::Instance()
+                ->IsHidden()) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
         }
     } else if (m_saveTask->IsCycleFinished()) {

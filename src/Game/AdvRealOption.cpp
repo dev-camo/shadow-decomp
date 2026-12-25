@@ -13,7 +13,7 @@
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/CsdProjectCache.h"
@@ -316,8 +316,7 @@ void Phase::phaseImpl::UpdateLoad() {
  * when the selection or the state has changed, moves the menu to the selected row and commits. */
 void Phase::phaseImpl::UpdateBrowse() {
     if (m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0() &&
-        fn_802E5810(
-            Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         m_ready = true;
         if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             /* Matching workaround: a local reference in this branch only. Here the original
@@ -460,8 +459,8 @@ void Phase::phaseImpl::UpdateEdit() {
 void Phase::phaseImpl::UpdateLoadSave() {
     switch (m_step) {
     case 0:
-        m_saveTask =
-            new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15), 1);
+        m_saveTask = new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15),
+                                              SaveCycle::MODE_LOAD);
         m_step = 1;
         break;
     case 1:
@@ -490,8 +489,8 @@ void Phase::phaseImpl::UpdateApply() {
     switch (m_step) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED &&
-            fn_802E5810(
-                Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+            Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                ->IsHidden()) {
             m_step = 1;
         }
         break;
@@ -528,8 +527,8 @@ void Phase::phaseImpl::UpdateClose() {
     case 1:
         if (!m_busy) {
             if (g_gameState.optionFlags.canSave) {
-                m_saveTask =
-                    new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15), 2);
+                m_saveTask = new SaveCycle::CycleTask(
+                    UnkLayerManager_80046178::Instance()->GetLevel(15), SaveCycle::MODE_SAVE);
                 m_step = 2;
             } else {
                 m_step = 3;

@@ -32,17 +32,17 @@ class Phase : public StageSequenceBase {
      *   code keep running).
      * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates TMessageDisp ("Save",
      *   true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it with
-     *   UnkManager_80117514 via fn_802E597C, spawns SaveCycle::CycleTask under
+     *   SaveMessageManager::SetMessageDisp, spawns SaveCycle::CycleTask under
      *   UnkLayerManager_80046178::Instance()->GetLevel(16) (unchecked), and enters state 2.
-     * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask
-     *   and its cycle (m_cycle) must remain live until m_saveTask->IsCycleFinished() returns
-     *   true, at which point the phase marks the task finished (m_flags |= 1), clears m_saveTask,
-     *   notifies UnkManager_80117514 via fn_802E5958, and enters state 3; if m_saveTask
-     *   allocation failed (null), enters state 3 once fn_802E5810 reports completion.
+     * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask and
+     *   its cycle (m_cycle) must remain live until m_saveTask->IsCycleFinished() returns true, at
+     *   which point the phase marks the task finished (m_flags |= 1), clears m_saveTask, calls
+     *   SaveMessageManager::ClearMessageDisp, and enters state 3; if m_saveTask allocation failed
+     *   (null), enters state 3 once SaveMessageManager::IsHidden reports completion.
      * - state 3 (finished): returns false (states 0..2 return true).
-     * Requires m_impl to be non-null, m_stage to be non-null in states 0 and 1, the task root
-     * table from UnkLayerManager_80046178::Instance() to be live on staffroll completion,
-     * UnkManager_80117514's inner object to be non-null during states 1 and 2, and any non-null
+     * Requires m_impl to be non-null, m_stage to be non-null in states 0 and 1, the task root table
+     * from UnkLayerManager_80046178::Instance() to be live on staffroll completion,
+     * SaveMessageManager's inner object to be non-null during states 1 and 2, and any non-null
      * m_saveTask plus its inner object to stay live until state 2 completes and marks it
      * finished. */
     virtual bool UnkSlot1();

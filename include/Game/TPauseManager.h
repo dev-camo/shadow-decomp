@@ -125,13 +125,14 @@ class TPauseManager : public Task, public HandleUser {
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when fn_8040D4AC returns an object
      * for index 0 of fn_80177D1C's keyboard manager and that object's halfword at 0x2 is 0x47. */
     void fn_801E30C4();
-    /* Asks fn_802E58B4 about id 0x14 for the pad in field_0x50. For the answer 2 it stores 2 in the
-     * word at 0x10 of UnkManager_80074470, requests StageAction::Save (after copying a word into
-     * UnkObject_800BB74C) when g_gameState.sequence.isHardMode is set and StageAction::End
-     * otherwise, and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
+    /* Asks SaveMessageManager::PollMessage about id 0x14 for the pad in field_0x50. For the answer
+     * 2 it stores 2 in the word at 0x10 of UnkManager_80074470, requests StageAction::Save (after
+     * copying a word into UnkObject_800BB74C) when g_gameState.sequence.isHardMode is set and
+     * StageAction::End otherwise, and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
     int fn_801E3120();
-    /* Asks fn_802E58B4 about id 0x13 for the pad in field_0x50: requests StageAction::Restart and
-     * returns 1 for the answer 2, returns 2 for the answer 1 and 0 otherwise. */
+    /* Asks SaveMessageManager::PollMessage about id 0x13 for the pad in field_0x50: requests
+     * StageAction::Restart and returns 1 for the answer 2, returns 2 for the answer 1 and 0
+     * otherwise. */
     int fn_801E31E8();
     /* True when field_0x4D is set and bit 0x10 of the word at 0x8 of the first pad's element is
      * set. */

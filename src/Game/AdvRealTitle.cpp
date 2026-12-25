@@ -12,14 +12,14 @@
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802E472C.h"
+#include "Game/SaveCycleController.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MenuInput.h"
@@ -92,7 +92,7 @@ class Phase::phaseImpl {
     /* 0x24 */ boost::shared_ptr<AdvCsdEffect> m_effect;
     /* 0x2C */ bool m_loaded; /* set once fn_802BE028 has loaded the project (name inferred) */
                               /* Only deleted here, by the destructor (never set by this file). */
-    /* 0x30 */ UnkObject_802E472C *field_0x30;
+    /* 0x30 */ SaveCycle::CycleController *field_0x30;
     /* The seconds until the first title after the start of the game takes a button (see
      * GameState::isFirstTitle). */
     /* 0x34 */ float field_0x34;
@@ -183,10 +183,9 @@ void Phase::phaseImpl::fn_802BE0CC() {
     fn_802BE0F4(m_nextState, m_restart);
 }
 
-/* Waits for fn_802E5810 before loading (state 1). */
+/* Waits for SaveMessageManager::IsHidden before loading (state 1). */
 void Phase::phaseImpl::fn_802BE08C() {
-    if (fn_802E5810(
-            Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         m_state = 1;
     }
 }
@@ -259,11 +258,11 @@ void Phase::phaseImpl::fn_802BDE40() {
     }
 }
 
-/* Runs the main menu (state 3): opens it (step 0). Once fn_802E5810 allows it, browses the items
- * with up and down, chooses with decide and goes back to the title (state 2) with cancel; choosing
- * "Menu_2P" when fn_802BCC8C is false shows the message 0x4A instead (step 1). Step 2 goes to the
- * one player menu (state 4), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message
- * to be answered with 2. */
+/* Runs the main menu (state 3): opens it (step 0). Once SaveMessageManager::IsHidden allows it,
+ * browses the items with up and down, chooses with decide and goes back to the title (state 2) with
+ * cancel; choosing "Menu_2P" when fn_802BCC8C is false shows the message 0x4A instead (step 1).
+ * Step 2 goes to the one player menu (state 4), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits
+ * for the message to be answered with 2. */
 void Phase::phaseImpl::fn_802BDB18() {
     UnkTitleValues_802BE300 &current = s_settings.Get();
     switch (m_step) {
@@ -277,8 +276,8 @@ void Phase::phaseImpl::fn_802BDB18() {
             AdvBgmSelector::BGM_MENU);
         break;
     case 1:
-        if (fn_802E5810(
-                Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+        if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                ->IsHidden()) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 if (current.menu == 1 && !fn_802BCC8C()) {
                     m_step = 3;
@@ -327,9 +326,8 @@ void Phase::phaseImpl::fn_802BDB18() {
         }
         break;
     case 3:
-        if (fn_802E58B4(
-                Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                0x4A, 0, 0) == 2) {
+        if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                ->PollMessage(0x4A, 0, 0) == ANSWER_2) {
             m_step = 1;
         }
         break;
@@ -483,9 +481,8 @@ void Phase::phaseImpl::fn_802BD464() {
         if (fn_802BCC8C() == true) {
             m_step = 2;
         } else {
-            fn_802E585C(
-                Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                0x4A, 0, 0);
+            Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                ->RequestMessage(0x4A, 0, 0);
         }
         break;
     case 2:

@@ -6,7 +6,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -119,12 +119,11 @@ void Phase::Impl::UpdatePlaying() {
 void Phase::Impl::UpdateStaffroll() {
     if (m_stage->UnkSlot1() == 8) {
         m_saveMessage = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
-        fn_802E597C(Sonicteam::System::Singleton<
-                        UnkManager_80117514,
-                        Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
-                    m_saveMessage);
-        m_saveTask =
-            new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16), 2);
+        Sonicteam::System::Singleton<
+            SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+            ->SetMessageDisp(m_saveMessage);
+        m_saveTask = new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16),
+                                              SaveCycle::MODE_SAVE);
         m_state = 2;
     }
 }
@@ -134,14 +133,15 @@ void Phase::Impl::UpdateSave() {
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             m_saveTask = 0;
-            fn_802E5958(Sonicteam::System::Singleton<
-                        UnkManager_80117514,
-                        Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
+            Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
+                                                                 SaveMessageManager> >::Instance()
+                ->ClearMessageDisp();
             m_state = 3;
         }
-    } else if (fn_802E5810(Sonicteam::System::Singleton<
-                           UnkManager_80117514,
-                           Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance())) {
+    } else if (Sonicteam::System::Singleton<
+                   SaveMessageManager,
+                   Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+                   ->IsHidden()) {
         m_state = 3;
     }
 }

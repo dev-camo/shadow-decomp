@@ -5,7 +5,7 @@
  * copy of its class's instance pointer (USA 0x805EE340), directly behind that of
  * UnkManager_80074470 (0x805EE33C); the compiler lays them out in the reverse of the order in which
  * the headers bring them. Revisit if a header that brings it is found. */
-#include "Game/UnkObject_802E4908.h"
+#include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/Npc.h"
 #include "Game/Mission.h"
 #include "Game/PlayerBehavior.h"

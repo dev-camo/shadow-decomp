@@ -34,23 +34,25 @@ class ManagerTask : public Task {
     ManagerTask(Task *parent, const Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
     /* Clears the table entry when bit 0 of m_warpFlags is set; unless the running stage action is
-     * StageAction::Goal, passes false to CurrentStage::SetStopped when fn_802E5810 is true (USA) or
-     * when fn_80342284 does not return 1 (Japan and PAL); then enables the pause menu. */
+     * StageAction::Goal, passes false to CurrentStage::SetStopped when SaveMessageManager::IsHidden
+     * is true (USA) or when fn_80342284 does not return 1 (Japan and PAL); then enables the pause
+     * menu. */
     virtual ~ManagerTask();
-    /* Each update first enables the pause menu when fn_802E5810 is false. Then, by state:
+    /* Each update first enables the pause menu when SaveMessageManager::IsHidden is false. Then, by
+     * state:
      * 0: passes 1.0f to UnkManager_80044254::FadeOut, plays sound 0xE014 and moves to 1.
-     * 1: once the fade's m_state is STATE_COVERED: if the user still exists, places it
-     *    at m_position with its own rotation through fn_800B8000 (which has its own conditions)
-     *    and, when the first entry of lbl_8051CE88 is not null, stores 2 in that object's
-     *    field_0x40; then moves to 2 and clears m_counter (whether or not the user exists).
-     * 2: on the update that finds m_counter at 1 (the second in this state), when the first
-     *    entry of lbl_8051CE88 is not null, passes it to fn_8003A52C and stores 2 in its
-     *    field_0x40, then moves to 3 either way; m_counter counts every update in this state.
+     * 1: once the fade's m_state is STATE_COVERED: if the user still exists, places it at
+     *    m_position with its own rotation through fn_800B8000 (which has its own conditions) and,
+     *    when the first entry of lbl_8051CE88 is not null, stores 2 in that object's field_0x40;
+     *    then moves to 2 and clears m_counter (whether or not the user exists).
+     * 2: on the update that finds m_counter at 1 (the second in this state), when the first entry
+     *    of lbl_8051CE88 is not null, passes it to fn_8003A52C and stores 2 in its field_0x40, then
+     *    moves to 3 either way; m_counter counts every update in this state.
      * 3: when the first entry of lbl_8051CE88 is not null and both its field_0x40 and its
      *    field_0x978 are 0, sends the user, if it still exists, a
-     *    Player::EndExternalControlCommand, passes 0.0f to UnkManager_80044254::FadeIn, plays
-     *    sound 0xE015, moves to 5 and sets bit 1 of m_warpFlags. Otherwise it places the user
-     *    again through fn_800B8000, if it still exists; a null entry keeps the task in this state.
+     *    Player::EndExternalControlCommand, passes 0.0f to UnkManager_80044254::FadeIn, plays sound
+     *    0xE015, moves to 5 and sets bit 1 of m_warpFlags. Otherwise it places the user again
+     *    through fn_800B8000, if it still exists; a null entry keeps the task in this state.
      * 5: finishes the task (Task flag 0x01) when bit 0 of m_warpFlags is clear.
      * After the switch, in the same update, it also finishes when bits 1 and 0 are both set, the
      * user has not expired and fn_800B7AD0 is true for it; with bit 0 set this is the only way to

@@ -20,7 +20,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
@@ -255,8 +255,8 @@ ManagerTask::~ManagerTask() {
     if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
         /* Japan and PAL test the pads' messages here, USA the message manager's fade. */
 #if defined(VERSION_GUPE8P)
-        if (fn_802E5810(
-                Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+        if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                ->IsHidden()) {
 #else
         if (fn_80342284() != 1) {
 #endif
@@ -268,8 +268,7 @@ ManagerTask::~ManagerTask() {
 }
 
 void ManagerTask::Update(float dt) {
-    if (!fn_802E5810(
-            Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+    if (!Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         TPauseManager::Instance()->Enable();
     }
 

@@ -7,7 +7,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
@@ -60,10 +60,10 @@ void TryAgainAction::fn_8017458C() {
         }
         break;
     case 1:
-        if (!fn_802E3B20() &&
-            fn_802E5810(Sonicteam::System::Singleton<
-                        UnkManager_80117514,
-                        Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance())) {
+        if (!fn_802E3B20() && Sonicteam::System::Singleton<
+                                  SaveMessageManager,
+                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+                                  ->IsHidden()) {
             bool up = false;
             bool down = false;
             bool confirm = false;

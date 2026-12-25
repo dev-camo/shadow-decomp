@@ -29,10 +29,10 @@ bool UsesJapaneseButtons();
 /* Returns the pad index on which the decide button was pressed last (fn_803560C0()). */
 int GetLastDecidePad();
 /* Whether button is pressed or repeating on pad; returns false while a save message is open
- * (fn_802E5810 is false). */
+ * (SaveMessageManager::IsHidden is false). */
 bool IsMenuButtonRepeated(MenuButton button, u32 pad);
 /* Whether button was pressed on pad in this frame; returns false while a save message is open
- * (fn_802E5810 is false). */
+ * (SaveMessageManager::IsHidden is false). */
 bool IsMenuButtonPressed(MenuButton button, u32 pad);
 
 #endif

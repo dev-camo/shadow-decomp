@@ -1,39 +1,30 @@
 #ifndef GAME_SAVECYCLE_H
 #define GAME_SAVECYCLE_H
 
+#include "Game/SaveCycleController.h"
 #include "Game/Task.h"
-#include "Game/UnkObject_802E472C.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 #include <dolphin/types.h>
 
-/* The objects that each phase constructor allocates and owns at 0x8 (placeholder names after
- * their constructors; each has a header of its own named after it). Each phase destructor
- * destroys its object through a scoped_ptr destructor and checked_delete (Load::Phase: USA
- * 0x8035A4D4, 0x8035A520). */
-class UnkObject_8035AE54;
-class UnkObject_8035B9FC;
-class UnkObject_8035A408;
-class UnkObject_8035973C;
-
 namespace SaveCycle {
 
-/* SaveCycle::CycleBase (class name from RTTI): the base of the phases that UnkObject_802E472C
- * runs. Method and member names are inferred. */
+/* SaveCycle::CycleBase (class name from RTTI): the base of the phases that CycleController runs.
+ * Method and member names are inferred. */
 class CycleBase {
   public:
-    /* Stores mode and takes a reference on the shared UnkObject_802E4908 task owner. */
-    explicit CycleBase(int mode);
+    /* Stores mode and takes a reference on the shared CardTaskOwner. */
+    explicit CycleBase(Mode mode);
     /* Drops the reference on the shared task owner. */
     virtual ~CycleBase();
 
-    /* Called by UnkObject_802E472C::fn_802E3E7C; returning false ends the phase (mode 0). The base
+    /* Called by CycleController::Update; returning false ends the phase (MODE_NONE). The base
      * returns false. */
-    virtual bool fn_802E4798();
-    /* Called by UnkObject_802E472C::fn_802E3E44. The base does nothing. */
-    virtual void fn_802E4794();
+    virtual bool Update();
+    /* Called by CycleController::Draw. The base does nothing. */
+    virtual void Draw();
 
-    /* 0x4 */ int m_mode; /* the mode that fn_802E3ED4 compares */
+    /* 0x4 */ Mode m_mode; /* the mode that CycleController::SetMode compares */
 
   private:
     /* Not copyable: a copy would take no reference but drop one when destroyed. */
@@ -43,88 +34,91 @@ class CycleBase {
 CHECK_SIZEOF(CycleBase, 0x8);
 
 /* The phases (class names from the RTTI names of their shared pointers' counters). Each
- * constructor passes its mode to CycleBase and allocates the object at 0x8. They are in
- * Game/SaveCycleCheckModule.cpp, Game/SaveCycleCheck.cpp, Game/SaveCycleLoad.cpp and
- * Game/SaveCycleSave.cpp. Each phase
- * overrides the destructor and fn_802E4798, and all but
- * CheckModule::Phase override fn_802E4794 (their vtables, USA 0x8055F8EC, 0x8055F9B4, 0x8055F83C
- * and 0x8055F7E4; CheckModule's fn_802E4794 slot holds the base's 0x802E4794). */
+ * constructor passes its mode to CycleBase and allocates its phaseImpl (inferred class name; each
+ * has a header of its own). They are in Game/SaveCycleCheckModule.cpp, Game/SaveCycleCheck.cpp,
+ * Game/SaveCycleLoad.cpp and Game/SaveCycleSave.cpp. Each phase overrides the destructor and
+ * Update, and all but CheckModule::Phase override Draw (their vtables, USA 0x8055F8EC,
+ * 0x8055F9B4, 0x8055F83C and 0x8055F7E4; CheckModule's Draw slot holds the base's 0x802E4794). */
 namespace Load {
+class phaseImpl;
 class Phase : public CycleBase {
   public:
-    Phase(); /* mode 1 */
+    Phase(); /* MODE_LOAD */
     virtual ~Phase();
-    virtual bool fn_802E4798();
-    virtual void fn_802E4794();
+    virtual bool Update();
+    virtual void Draw();
 
-    /* 0x8 */ boost::scoped_ptr<UnkObject_8035AE54> field_0x8;
+    /* 0x8 */ boost::scoped_ptr<phaseImpl> m_impl;
 };
 CHECK_SIZEOF(Phase, 0xC);
 } // namespace Load
 
 namespace Save {
+class phaseImpl;
 class Phase : public CycleBase {
   public:
-    Phase(); /* mode 2 */
+    Phase(); /* MODE_SAVE */
     virtual ~Phase();
-    virtual bool fn_802E4798();
-    virtual void fn_802E4794();
+    virtual bool Update();
+    virtual void Draw();
 
-    /* 0x8 */ boost::scoped_ptr<UnkObject_8035B9FC> field_0x8;
+    /* 0x8 */ boost::scoped_ptr<phaseImpl> m_impl;
 };
 CHECK_SIZEOF(Phase, 0xC);
 } // namespace Save
 
 namespace Check {
+class phaseImpl;
 class Phase : public CycleBase {
   public:
-    Phase(); /* mode 3 */
+    Phase(); /* MODE_CHECK */
     virtual ~Phase();
-    virtual bool fn_802E4798();
-    virtual void fn_802E4794();
+    virtual bool Update();
+    virtual void Draw();
 
-    /* 0x8 */ boost::scoped_ptr<UnkObject_8035A408> field_0x8;
+    /* 0x8 */ boost::scoped_ptr<phaseImpl> m_impl;
 };
 CHECK_SIZEOF(Phase, 0xC);
 } // namespace Check
 
 namespace CheckModule {
+class phaseImpl;
 class Phase : public CycleBase {
   public:
-    Phase(); /* mode 8 */
+    Phase(); /* MODE_CHECK_MODULE */
     virtual ~Phase();
-    virtual bool fn_802E4798();
+    virtual bool Update();
 
-    /* 0x8 */ boost::scoped_ptr<UnkObject_8035973C> field_0x8;
+    /* 0x8 */ boost::scoped_ptr<phaseImpl> m_impl;
 };
 CHECK_SIZEOF(Phase, 0xC);
 } // namespace CheckModule
 
-/* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle, starting
- * in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory create it
- * with mode 2 under UnkLayerManager_80046178::Instance()->GetLevel(16), AdvReal::Option creates it
- * with mode 1 to load and mode 2 to save under GetLevel(15), and IsCycleFinished asks it whether
- * the cycle has ended. Member and helper names are inferred. */
+/* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle,
+ * starting in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory
+ * create it with MODE_SAVE under UnkLayerManager_80046178::Instance()->GetLevel(16),
+ * AdvReal::Option creates it with MODE_LOAD to load and MODE_SAVE to save under GetLevel(15), and
+ * IsCycleFinished asks it whether the cycle has ended. Member and helper names are inferred. */
 class CycleTask : public Task {
   public:
     /* Creates the cycle in mode, names the task "CycleTask" and sets bit 0x100 of the task
      * flags. */
-    CycleTask(Task *parent, int mode);
+    CycleTask(Task *parent, Mode mode);
     virtual ~CycleTask();
-    /* Steps the cycle (fn_802E3E7C), then calls fn_802E3E44. It uses m_cycle without a null
-     * check: allocating it in the constructor must have succeeded. */
+    /* Steps the cycle (Update), then calls Draw. It uses m_cycle without a null check: allocating
+     * it in the constructor must have succeeded. */
     virtual void Update(float dt);
-    /* Polls m_cycle via fn_802E3E34 and returns whether the save cycle has ended (requires m_cycle
+    /* Polls m_cycle via IsFinished and returns whether the save cycle has ended (requires m_cycle
      * to be non-null; name inferred). */
     bool IsCycleFinished() const;
 
-    /* 0x28 */ boost::scoped_ptr<UnkObject_802E472C> m_cycle;
+    /* 0x28 */ boost::scoped_ptr<CycleController> m_cycle;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C]; /* not used by this file */
 };
 CHECK_SIZEOF(CycleTask, 0x30);
 
 inline bool CycleTask::IsCycleFinished() const {
-    return m_cycle->fn_802E3E34();
+    return m_cycle->IsFinished();
 }
 
 } // namespace SaveCycle
