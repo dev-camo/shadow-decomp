@@ -59,8 +59,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
     void fn_802BE0F4(int state, bool restart);
     void fn_802BE0CC();
     void fn_802BE08C();
@@ -119,8 +119,8 @@ Phase::phaseImpl::~phaseImpl() {
         field_0x30 = NULL;
     }
     if (m_stageStarted) {
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_NONE);
     }
 }
 
@@ -129,7 +129,7 @@ Phase::phaseImpl::~phaseImpl() {
  * load, fn_802BE028 enters state 10 without creating m_effect (fn_802BD0B4 returns false first),
  * and the m_effect call at the end of that same step goes through an empty pointer. No state
  * handles 10 afterwards; this is the shipped control flow. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     switch (m_state) {
     case 0:
         fn_802BE08C();
@@ -214,8 +214,8 @@ void Phase::phaseImpl::fn_802BDE90() {
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_tours.fn_8003C8D8(s_sceneNames[1], false);
         m_step = 1;
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(1);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_TITLE);
         break;
     case 1:
         if (m_busy) {
@@ -252,8 +252,8 @@ void Phase::phaseImpl::fn_802BDE90() {
 void Phase::phaseImpl::fn_802BDE40() {
     fn_80173878(1.0f, 0, 1);
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_NONE);
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_NONE);
     }
@@ -273,8 +273,8 @@ void Phase::phaseImpl::fn_802BDB18() {
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         m_step = 1;
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(3);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_MENU);
         break;
     case 1:
         if (fn_802E5810(
@@ -349,8 +349,8 @@ void Phase::phaseImpl::fn_802BD808() {
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1POpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(3);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_MENU);
         m_step = 1;
         break;
     case 1:
@@ -421,8 +421,8 @@ void Phase::phaseImpl::fn_802BD510() {
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(3);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_MENU);
         m_step = 1;
         break;
     case 1:
@@ -497,7 +497,7 @@ void Phase::phaseImpl::fn_802BD464() {
 
 /* Draws the effect and the scenes once the project is loaded and has a texture list; returns
  * false until then. */
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (m_loaded) {
         if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
                 m_project)) {
@@ -614,12 +614,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace Title

@@ -17,7 +17,7 @@
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
 
 #include "Game/MenuInput.h"
@@ -424,8 +424,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
 
   private:
     void fn_80341B64();
@@ -489,13 +489,13 @@ Phase::phaseImpl::phaseImpl()
     m_voiceTimer = 0.0f;
 #endif
     fn_80173834(0.0f, 1);
-    Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-        ->fn_802C839C(2);
+    Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+        AdvBgmSelector::BGM_SYNOPSIS);
 }
 
 /* Returns 0 after a failed load (state 2), once the phase is ended and signalled; otherwise 1,
  * including after step 3 of fn_80341908 has ended the phase on its own. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     switch (m_state) {
     case 0:
         fn_80341B64();
@@ -522,8 +522,8 @@ void Phase::phaseImpl::fn_80341B64() {
         m_tours.fn_8003CE5C();
         m_state = 1;
         m_step = 0;
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(2);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_SYNOPSIS);
     } else {
         m_state = 2;
         m_step = 0;
@@ -582,7 +582,7 @@ void Phase::phaseImpl::fn_80341908() {
     fn_803413D0();
 }
 
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
@@ -790,14 +790,14 @@ void Phase::phaseImpl::fn_80340DA4() {
     }
 }
 
-/* Draws each visible line's text through UnkObject_802BF214. */
+/* Draws each visible line's text through AdvMessageManager. */
 void Phase::phaseImpl::fn_80340D10() {
     for (Node *node = m_head; node != NULL; node = node->next) {
         if (node->alpha > 0.0f) {
-            Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                ->fn_802BEC5C(node->alpha, 0);
-            Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                ->fn_802BEEC8(node->line, 1, node->x, node->y, false);
+            Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
+                node->alpha, AdvMessageManager::COLOR_WHITE);
+            Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                node->line, 1, node->x, node->y, false);
         }
     }
 }
@@ -817,12 +817,12 @@ Phase::phaseImpl::~phaseImpl() {
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace Synopsis

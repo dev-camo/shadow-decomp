@@ -5294,7 +5294,7 @@ Game/AdvRealTitle.cpp:
 	.sbss       start:0x805F15E8 end:0x805F15F0
 	.sdata2     start:0x805F9B90 end:0x805F9BE8
 
-Game/UnkObject_802BE4C0.cpp:
+Game/LoadingCsdProject.cpp:
 	.text       start:0x802BE768 end:0x802BE9A8
 	.rodata     start:0x805006E8 end:0x80500708
 	.sdata2     start:0x805F9BE8 end:0x805F9C08
@@ -5307,7 +5307,7 @@ Game/NowLoading.cpp:
 	.sbss       start:0x805F15F0 end:0x805F15F8
 	.sdata2     start:0x805F9C08 end:0x805F9C10
 
-Game/UnkObject_802BF214.cpp:
+Game/AdvMessageManager.cpp:
 	.text       start:0x802BF108 end:0x802BF7C4
 	.rodata     start:0x80500750 end:0x80500760
 	.data       start:0x80558AE8 end:0x80558B00
@@ -9624,7 +9624,7 @@ Game/StageStaffroll.cpp:
 	.sdata      start:0x805EEAD0 end:0x805EEAE0
 	.sdata2     start:0x805FB5C0 end:0x805FB5C8
 
-Game/fn_80353808.cpp:
+Game/AdvDigitFontLoader.cpp:
 	.text       start:0x80354610 end:0x803548F0
 	.rodata     start:0x80513978 end:0x80513990
 	.sbss       start:0x805F1EB0 end:0x805F1EB8

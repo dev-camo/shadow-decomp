@@ -9,9 +9,9 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/fn_802C8308.h"
-#include "Game/fn_80353808.h"
+#include "Game/AdvDigitFontLoader.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
@@ -39,10 +39,9 @@ void AdvFolder::Update(float dt) {
 
 void AdvFolder::Initialize() {
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Initialize();
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BF1BC();
-    Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance()->fn_802C8338();
-    Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
-        ->fn_80353A90();
+    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Initialize();
+    Singleton<AdvStoryCheckHolder, CreateStatic<AdvStoryCheckHolder> >::Instance()->Initialize();
+    Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->Initialize();
 
     switch (StageSequence::Manager::GetCurrentMode()) {
     case StageSequence::Manager::MODE_NONE:
@@ -75,10 +74,9 @@ void AdvFolder::Initialize() {
 
 void AdvFolder::Finalize() {
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Finalize();
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BF184();
-    Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance()->fn_802C8308();
-    Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
-        ->fn_80353A70();
+    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Finalize();
+    Singleton<AdvStoryCheckHolder, CreateStatic<AdvStoryCheckHolder> >::Instance()->Finalize();
+    Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->Finalize();
 }
 
 } // namespace AdvReal

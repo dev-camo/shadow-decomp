@@ -20,8 +20,8 @@ class Phase : public AdvBase {
     virtual ~Phase();
     /* Forward to phaseImpl (bodies at USA 0x802BE128 and 0x802BD360; requires m_impl
      * non-null). */
-    virtual bool UnkSlot1();
-    virtual bool UnkSlot2();
+    virtual bool Update();
+    virtual bool Draw();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

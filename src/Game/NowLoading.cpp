@@ -5,7 +5,7 @@
 #include "Game/StageTitleTask.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkObject_802BE4C0.h"
+#include "Game/LoadingCsdProject.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
 #include "Game/gcn.h"
@@ -171,8 +171,8 @@ bool CNowLoadingThread::fn_802BE528() {
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
             if (m_stage < 0) {
-                Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()
-                    ->fn_802BE374();
+                Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()
+                    ->UpdateAndDraw();
             } else {
                 UnkObject_80208D4C::Instance()->Update();
             }

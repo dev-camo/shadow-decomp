@@ -37,7 +37,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkObject_802BE4C0.h"
+#include "Game/LoadingCsdProject.h"
 #include "Game/UnkObject_80359424.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
@@ -209,9 +209,9 @@ bool fn_801E2234(void) {
 
     UnkObject_801E59B8::Instance()->fn_801E590C(UnkObject_801E59B8::MODE_WAITINIT);
     TCsdSystem::Instance();
-    Sonicteam::System::Singleton<UnkObject_802BE4C0,
-                                 Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance()
-        ->fn_802BE410();
+    Sonicteam::System::Singleton<LoadingCsdProject,
+                                 Sonicteam::System::CreateStatic<LoadingCsdProject> >::Instance()
+        ->Load();
     new NowLoading(TaskManager::Instance()->GetTaskRoot(0));
     fn_802BEBE0(-1);
     TPauseManager::fn_801E3F24();

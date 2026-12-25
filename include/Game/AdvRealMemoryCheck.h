@@ -23,14 +23,14 @@ class Phase : public AdvBase {
      * MODE_LOGO through AdvModeManager::RequestMode. Otherwise, in state 0 it calls the object's
      * fn_802E3E7C. When fn_802E3E34 then reports that the sequence has ended, it stores in
      * g_gameState.optionFlags.canSave whether fn_802E4784 returns true, enters state 1 and starts a
-     * fade (fn_80173878(1.0f, 1, 1)); while the sequence runs, it calls UnkObject_802BF214's
-     * fn_802BEF78 and fn_802BEFB4 each time g_gameState.languageSettings. language changes. In
+     * fade (fn_80173878(1.0f, 1, 1)); while the sequence runs, it calls AdvMessageManager's
+     * Unload and Load each time g_gameState.languageSettings. language changes. In
      * state 1 it requests MODE_LOGO once fn_802E5810 returns true and fn_80044E10 returns
      * STATE_COVERED. */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Calls UnkObject_802E472C::fn_802E3E44 when there is an object; always returns true (requires
      * m_impl non-null). */
-    virtual bool UnkSlot2();
+    virtual bool Draw();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

@@ -11,13 +11,13 @@ class AdvBase {
   public:
     AdvBase();
     virtual ~AdvBase();
-    /* Both return true here (the Logo, MemoryCheck, Movie and Synopsis phases override both). The
-     * bool return types are inferred. AdvModeManager::Update forwards UnkSlot1's result unchanged
-     * and AdvFolder::Update tests only its low byte. Nothing tests UnkSlot2's result
+    /* Virtual phase hooks (names and bool return types inferred; both return true here, and the
+     * nine AdvReal phases override both). AdvModeManager::Update forwards Update's result
+     * unchanged and AdvFolder::Update tests only its low byte. Nothing tests Draw's result
      * (AdvModeManager::Draw forwards it and AdvFolder::Update ignores it); every phase returns
      * only 0 or 1 from it. */
-    virtual bool UnkSlot1();
-    virtual bool UnkSlot2();
+    virtual bool Update();
+    virtual bool Draw();
 };
 CHECK_SIZEOF(AdvBase, 0x4);
 

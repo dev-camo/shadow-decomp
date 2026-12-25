@@ -19,8 +19,8 @@ class AdvFolder : public Task {
     virtual void Update(float dt);
 
   private:
-    /* Releases the shared advertise resources (the CSD project cache, UnkObject_802BF214,
-     * UnkHolder_802C8390 and the digit font; name inferred). */
+    /* Releases the shared advertise resources (the CSD project cache, AdvMessageManager,
+     * AdvStoryCheckHolder and the digit font; name inferred). */
     void Finalize();
     /* Prepares the shared advertise resources, then requests the advertise mode that follows the
      * stage sequence mode (name inferred). */

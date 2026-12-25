@@ -32,10 +32,10 @@ class AdvModeManager {
     AdvModeManager();
     /* Requests mode; returns true. */
     bool RequestMode(int mode);
-    /* Applies any pending mode request (ApplyModeChange) and returns the current phase's UnkSlot1,
+    /* Applies any pending mode request (ApplyModeChange) and returns the current phase's Update,
      * or false when there is no phase. */
     bool Update();
-    /* Returns the current phase's UnkSlot2, or false when there is no phase. */
+    /* Returns the current phase's Draw, or false when there is no phase. */
     bool Draw();
     /* When m_requestedMode differs from m_currentMode, releases the current phase and creates the
      * phase of the requested mode. */
