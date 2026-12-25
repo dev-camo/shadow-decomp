@@ -37,10 +37,10 @@ class StageMovie : public StageBase::Base {
      *   m_filename without checking sscanf; on fn_80036E78 success requires live save data
      *   UnkObject_800BB74C::Instance(), a live render layer from
      *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack)), and on the
-     *   tracked-movie path fn_8025D280(m_eventId) != -1 requires 0 <= movieBit < 256 for unchecked
-     *   256-bit bitset indexing); on success enters state 1 (fading in via fn_80173834(0.0f, 1)) or
-     *   state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure increments m_retryCount and
-     *   enters state 2 once > 100.
+     *   tracked-movie path EventMovieManager::GetMovieBit(m_eventId) != -1 requires
+     *   0 <= movieBit < 256 for unchecked 256-bit bitset indexing); on success enters state 1
+     *   (fading in via fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001
+     *   (0x3E9); on failure increments m_retryCount and enters state 2 once > 100.
      * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
      *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 &
      *   0x400) == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable);

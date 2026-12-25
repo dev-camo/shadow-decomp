@@ -7,7 +7,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80178678.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/Singleton.h"
 #include "Game/TaskManager.h"
 #include <cstdio>
@@ -43,22 +43,22 @@ void StageTriggerEventTask::Update(float dt) {
 }
 
 bool fn_8025DD20() {
-    if (fn_8025D41C(UnkManager_801D3140::Instance(), 0, 0, false)) {
+    if (EventMovieManager::Instance()->GetNext(0, EVENT_MOVIE_PRE_STAGE, false)) {
         return true;
     }
     return false;
 }
 
-bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
-    UnkEntry_801D3140 entry;
-    if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, filter, true)) {
+bool fn_8025DBC0(UnkManager_80178678 *manager, EventMovieKind filter) {
+    EventMovieEntry entry;
+    if (EventMovieManager::Instance()->GetNext(&entry, filter, true)) {
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         FileManager *files = FileManager::Instance();
         if (files->m_exists(s_eventPath)) {
             UnkObject_801723E0::Instance()->fn_8017430C(entry.movie.eventId);
         }
-        if (filter != 1) {
+        if (filter != EVENT_MOVIE_POST_STAGE) {
             if (manager->field_0x0) {
                 new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), true);
             } else {

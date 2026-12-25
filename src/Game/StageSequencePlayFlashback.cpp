@@ -5,7 +5,7 @@
 #include "Game/StageManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
@@ -89,14 +89,14 @@ bool Phase::Impl::BuildQueue() {
     s32 curStage = 5;
 
     while (prevStage != -2) {
-        fn_8025D6FC(UnkManager_801D3140::Instance());
+        EventMovieManager::Instance()->Clear();
         s32 savedBranch = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68;
         UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 = branch;
-        fn_8025D504(UnkManager_801D3140::Instance(), prevStage, curStage);
+        EventMovieManager::Instance()->QueueStageMovies(prevStage, curStage);
         UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 = savedBranch;
 
-        UnkEntry_801D3140 ev;
-        while (fn_8025D41C(UnkManager_801D3140::Instance(), &ev, 2, true)) {
+        EventMovieEntry ev;
+        while (EventMovieManager::Instance()->GetNext(&ev, EVENT_MOVIE_ANY, true)) {
             FlashbackEntry item;
             item.eventId = ev.movie.eventId;
             item.stageId = ev.movie.stageId;

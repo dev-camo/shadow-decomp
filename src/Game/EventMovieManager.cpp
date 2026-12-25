@@ -1,5 +1,12 @@
+/* EventMovieManager (USA (GUPE8P) 0x8025D280-0x8025DBC0; file, class, entry, enum, and method
+ * names inferred from EventMovie, the North American Xbox release message at 0x46DCF8, and the
+ * callers). InitManager, whose functions stand directly before these on GameCube, is a separate
+ * translation unit (in the North American Xbox release InitManager is at 0x1AE90..0x1AFDB while
+ * EventMovieManager is at 0x226CB0..0x227418; in PS2 SLUS-21261 they are at 0x52CB60..0x52CDC4 and
+ * 0x526480..). Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -118,7 +125,7 @@ static const EventMovie *s_eventMovies[86] = {
     &s_eventMovieBit84, &s_eventMovieBit85,
 };
 
-/* The event movies of one stage transition (placeholder name). */
+/* The event movies of one stage transition (name inferred). */
 struct StageMovies {
     /* 0x00 */ s32 prevStage;
     /* 0x04 */ s32 nextStage;
@@ -126,11 +133,11 @@ struct StageMovies {
     /* 0x0C */ const EventMovie *movies[2][7];
 };
 
-/* Event movies of the stage transitions (fn_8025D504): from the stage in prevStage (-1 for none) to
- * nextStage, under a condition (0 always, 1 or 2 a value of
- * UnkObject_800BB74C::Instance()->field_0x98, see fn_8025D504), the movies queued with kind 0 and
- * with kind 1. Kept non-const (with s_goalEvents and s_alternateGoalEvents below) so they stay in
- * writable .data as in the original. */
+/* Event movies of the stage transitions (QueueStageMovies): from prevStage (-1 for none) to
+ * nextStage, under a condition (0 always, 1 or 2 a value of UnkObject_800BB74C's
+ * progress.field_0x68, see QueueStageMovies), the movies queued with EVENT_MOVIE_PRE_STAGE and
+ * EVENT_MOVIE_POST_STAGE. Kept non-const (with s_goalEvents and s_alternateGoalEvents below) so
+ * they stay in writable .data as in the original. */
 static StageMovies s_stageMovies[65] = {
     {-1, 5, 0, {{&s_eventMovieBit0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
     {5, 6, 0, {{&s_eventMovieBit1, &s_eventMovieBit2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
@@ -243,7 +250,7 @@ static StageMovies s_stageMovies[65] = {
       {&s_eventMovieBit82, &s_eventMovieBit83, &s_eventMovieBit84, &s_eventMovieBit85, 0, 0, 0}}},
 };
 
-/* The goal event of each of the 13 goal kinds (fn_8025D2C4) for each value of the stage record's
+/* The goal event of each of the 13 goal kinds (GetGoalEventId) for each value of the stage record's
  * field_0x4C (0 when the kind has none there). */
 static s32 s_goalEvents[13][8] = {
     {900, 0, 800, 801, 901, 802, 0, 803},   {902, 0, 809, 810, 903, 811, 812, 813},
@@ -256,17 +263,14 @@ static s32 s_goalEvents[13][8] = {
 };
 
 /* The goal events chosen by bit 0 of the frame counter when bit 2 of the stage record's
- * field_0x8 is set (fn_8025D2C4); only the second of each pair is read. */
+ * field_0x8 is set (GetGoalEventId); only the second of each pair is read. */
 static s32 s_alternateGoalEvents[2][2] = {{950, 960}, {951, 961}};
 
-/* Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
-
-void fn_8025D6FC(UnkManager_801D3140 *manager) {
-    manager->m_entries.clear();
+void EventMovieManager::Clear() {
+    m_entries.clear();
 }
 
-void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
+void EventMovieManager::QueueStageMovies(s32 prevStage, s32 nextStage) {
     if (g_gameState.sequence.stageMoviesDisabled) {
         return;
     }
@@ -300,38 +304,38 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
     int i;
     for (i = 0; i < 7; i++) {
         if (s_stageMovies[index].movies[0][i] != 0) {
-            UnkEntry_801D3140 entry;
+            EventMovieEntry entry;
             entry.movie = *s_stageMovies[index].movies[0][i];
-            entry.kind = 0;
-            manager->m_entries.push_back(entry);
+            entry.kind = EVENT_MOVIE_PRE_STAGE;
+            m_entries.push_back(entry);
         }
     }
     for (i = 0; i < 7; i++) {
         if (s_stageMovies[index].movies[1][i] != 0) {
-            UnkEntry_801D3140 entry;
+            EventMovieEntry entry;
             entry.movie = *s_stageMovies[index].movies[1][i];
-            entry.kind = 1;
-            manager->m_entries.push_back(entry);
+            entry.kind = EVENT_MOVIE_POST_STAGE;
+            m_entries.push_back(entry);
         }
     }
 }
 
-bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop) {
+bool EventMovieManager::GetNext(EventMovieEntry *outEntry, EventMovieKind filter, bool pop) {
     if (g_gameState.sequence.stageMoviesDisabled) {
         return false;
     }
     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY ||
         g_gameState.sequence.mode == StageSequence::Manager::MODE_FLASHBACK) {
-        if (manager->m_entries.empty()) {
+        if (m_entries.empty()) {
             return false;
         }
-        std::vector<UnkEntry_801D3140>::iterator entry = manager->m_entries.begin();
-        if (filter == 2 || filter == entry->kind) {
+        std::vector<EventMovieEntry>::iterator entry = m_entries.begin();
+        if (filter == EVENT_MOVIE_ANY || filter == entry->kind) {
             if (outEntry != 0) {
                 *outEntry = *entry;
             }
             if (pop) {
-                manager->m_entries.erase(entry);
+                m_entries.erase(entry);
             }
             return true;
         }
@@ -339,16 +343,16 @@ bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int 
     return false;
 }
 
-void fn_8025D38C(UnkManager_801D3140 *manager, s32 value) {
-    for (std::vector<UnkEntry_801D3140>::iterator entry = manager->m_entries.begin();
-         entry != manager->m_entries.end(); entry++) {
-        entry->kind = value;
+void EventMovieManager::SetAllKinds(EventMovieKind kind) {
+    for (std::vector<EventMovieEntry>::iterator entry = m_entries.begin(); entry != m_entries.end();
+         entry++) {
+        entry->kind = kind;
     }
 }
 
-int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
-    if (arg1 < 0 || arg1 > 12) {
-        arg1 = 0;
+int EventMovieManager::GetGoalEventId(int goalKind) {
+    if (goalKind < 0 || goalKind > 12) {
+        goalKind = 0;
     }
     const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     if (record != 0) {
@@ -359,7 +363,7 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
             return 926;
         }
         int column = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x4C;
-        int event = s_goalEvents[arg1][column];
+        int event = s_goalEvents[goalKind][column];
         if (event == 0) {
             event = 900;
         }
@@ -368,7 +372,7 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
     return 0;
 }
 
-int fn_8025D280(s32 eventId) {
+int EventMovieManager::GetMovieBit(s32 eventId) {
     for (int bit = 0; bit < 86; bit++) {
         if (eventId == s_eventMovies[bit]->eventId) {
             return bit;

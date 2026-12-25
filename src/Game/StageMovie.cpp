@@ -12,7 +12,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -194,7 +194,7 @@ bool StageMovie::StartMovie() {
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack));
     m_layer->m_drawCallback =
         boost::function1<void, RednerDrawArgs &>(boost::bind(&StageMovie::Draw, this, _1));
-    int movieBit = fn_8025D280(m_eventId);
+    int movieBit = EventMovieManager::GetMovieBit(m_eventId);
     if (movieBit != -1) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (save->field_0x0.field_0x30.field_0x1724.Test(movieBit)) {
