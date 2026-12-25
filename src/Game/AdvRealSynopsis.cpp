@@ -36,7 +36,7 @@ namespace AdvReal {
 namespace Synopsis {
 
 /* The lines of one stage of the route (names inferred from their use in
- * phaseImpl::fn_80340EFC). */
+ * phaseImpl::BuildLines). */
 struct StageLines {
     /* 0x00 */ u8 fixed;     /* nonzero: lines[0] is the line whatever the route */
     /* 0x01 */ s8 branch;    /* the lines index that the next stage selects in this one */
@@ -419,23 +419,27 @@ struct Node {
 };
 CHECK_SIZEOF(Node, 0x28);
 
-/* The Pimpl (name inferred, as in Game/AdvRealMovie.cpp). Member names are inferred. */
+/* The Pimpl (name inferred, as in Game/AdvRealMovie.cpp). Method and member names are inferred. */
 class Phase::phaseImpl {
   public:
+    /* Synopsis state (names inferred from the update flow; one byte in the PS2 release
+     * (SLUS-21261) at 0x64CD80 and 0x64CDA0). */
+    enum State { STATE_LOAD = 0, STATE_PLAY = 1, STATE_END = 2 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
     bool Draw();
 
   private:
-    void fn_80341B64();
-    void fn_80341908();
-    bool fn_8034172C();
-    void fn_803416C4();
-    void fn_803413D0();
-    void fn_80340EFC();
-    void fn_80340DA4();
-    void fn_80340D10();
+    void UpdateLoad();
+    void UpdatePlay();
+    bool LoadProject();
+    void ContinueStory();
+    void UpdateBackground();
+    void BuildLines();
+    void UpdateLines();
+    void DrawLines();
 
     /* Adds a line at the end of the list with alpha 0 at (100, 380) and spacing 80 (helper
      * inferred: the three places that add a line store these through the new pointer and every
@@ -462,8 +466,8 @@ class Phase::phaseImpl {
         node->spacing = 80.0f;
     }
 
-    /* 0x00 */ s32 m_state; /* 0 load, 1 running, 2 ended */
-    /* 0x04 */ s32 m_step;  /* see fn_80341908; set by fn_80341B64 */
+    /* 0x00 */ State m_state;
+    /* 0x04 */ s32 m_step; /* see UpdatePlay; set by UpdateLoad */
     /* 0x08 */ Chao::CSD::CProject *m_project;
     /* 0x0C */ TPjsSceneTourList m_tours;
     /* 0x18 */ bool m_busy; /* fn_8003CDF4: a scene motion is running */
@@ -478,14 +482,14 @@ class Phase::phaseImpl {
 CHECK_SIZEOF(Phase::phaseImpl, 0x38);
 
 Phase::phaseImpl::phaseImpl()
-    : m_state(0), m_head(NULL), m_pattern(-1), m_nextPattern(-1), m_scene(-1) {
+    : m_state(STATE_LOAD), m_head(NULL), m_pattern(-1), m_nextPattern(-1), m_scene(-1) {
     /* The game clears m_tail with memset(this + 0x20, 0, 4) after the other members' stores
      * (call at USA 0x80341CA0). */
     memset(&m_tail, 0, sizeof(m_tail));
 #ifndef SHADOW_MATCHING
-    /* fn_80340DA4 runs from the first step on and subtracts the frame time from m_voiceTimer, which
-     * the game sets only when fn_80340EFC builds the lines (the value is unused until then because
-     * there are no lines). Portable builds start it at zero. */
+    /* UpdateLines runs from the first step on and subtracts the frame time from m_voiceTimer,
+     * which the game sets only when BuildLines builds the lines (the value is unused until then
+     * because there are no lines). Portable builds start it at zero. */
     m_voiceTimer = 0.0f;
 #endif
     fn_80173834(0.0f, 1);
@@ -493,20 +497,20 @@ Phase::phaseImpl::phaseImpl()
         AdvBgmSelector::BGM_SYNOPSIS);
 }
 
-/* Returns 0 after a failed load (state 2), once the phase is ended and signalled; otherwise 1,
- * including after step 3 of fn_80341908 has ended the phase on its own. */
+/* Returns 0 after a failed load (STATE_END), once the phase is ended and signalled; otherwise 1,
+ * including after step 3 of UpdatePlay has ended the phase on its own. */
 bool Phase::phaseImpl::Update() {
     switch (m_state) {
-    case 0:
-        fn_80341B64();
+    case STATE_LOAD:
+        UpdateLoad();
         break;
-    case 1:
-        fn_80341908();
+    case STATE_PLAY:
+        UpdatePlay();
         break;
     }
 
-    if (m_state == 2) {
-        fn_803416C4();
+    if (m_state == STATE_END) {
+        ContinueStory();
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_NONE);
         return false;
@@ -515,28 +519,28 @@ bool Phase::phaseImpl::Update() {
     return true;
 }
 
-/* Loads the project: on success starts the scenes, enters state 1 and selects BGM 2; on failure
- * enters state 2 (the phase then ends). */
-void Phase::phaseImpl::fn_80341B64() {
-    if (fn_8034172C()) {
+/* Loads the project: on success starts the scenes, enters STATE_PLAY and selects BGM 2; on failure
+ * enters STATE_END (the phase then ends; name inferred). */
+void Phase::phaseImpl::UpdateLoad() {
+    if (LoadProject()) {
         m_tours.fn_8003CE5C();
-        m_state = 1;
+        m_state = STATE_PLAY;
         m_step = 0;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_SYNOPSIS);
     } else {
-        m_state = 2;
+        m_state = STATE_END;
         m_step = 0;
     }
 }
 
-/* Steps: 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines once the opening
- * motions have stopped; 2 waits for start on pad 4 or for the last line to have played and faded
- * out, then fades out (the button also plays sound 0xE004; the last line also closes "Synopsis");
- * 3 ends the phase and requests MODE_NONE when fn_80044E10 returns STATE_COVERED (the step stays
- * 3, so this repeats while fn_80044E10 returns STATE_COVERED). Step 2 requires m_tail non-null
- * (see fn_80340EFC's contract). */
-void Phase::phaseImpl::fn_80341908() {
+/* Steps (name inferred): 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines
+ * once the opening motions have stopped; 2 waits for start on pad 4 or for the last line to have
+ * played and faded out, then fades out (the button also plays sound 0xE004; the last line also
+ * closes "Synopsis"); 3 ends the phase and requests MODE_NONE when fn_80044E10 returns
+ * STATE_COVERED (the step stays 3, so this repeats while fn_80044E10 returns STATE_COVERED). Step
+ * 2 requires m_tail non-null (see BuildLines's contract). */
+void Phase::phaseImpl::UpdatePlay() {
     switch (m_step) {
     case 0:
         m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("Open", 1);
@@ -553,7 +557,7 @@ void Phase::phaseImpl::fn_80341908() {
         break;
     case 1:
         if (!m_busy) {
-            fn_80340EFC();
+            BuildLines();
             m_step = 2;
         }
         break;
@@ -571,15 +575,15 @@ void Phase::phaseImpl::fn_80341908() {
         break;
     case 3:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            fn_803416C4();
+            ContinueStory();
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_NONE);
         }
         break;
     }
 
-    fn_80340DA4();
-    fn_803413D0();
+    UpdateLines();
+    UpdateBackground();
 }
 
 bool Phase::phaseImpl::Draw() {
@@ -591,13 +595,13 @@ bool Phase::phaseImpl::Draw() {
         return false;
     }
     m_tours.fn_8003C92C(m_project->GetTexList());
-    fn_80340D10();
+    DrawLines();
     return true;
 }
 
 /* Gets the project and creates the tours of its three scenes; returns whether all of that
- * succeeded. */
-bool Phase::phaseImpl::fn_8034172C() {
+ * succeeded (name inferred). */
+bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
@@ -610,8 +614,8 @@ bool Phase::phaseImpl::fn_8034172C() {
 }
 
 /* Continues the story: requests the story stage sequence with "continue" (field_0x04 of
- * lbl_80584720 = 1) and resets the stage records. */
-void Phase::phaseImpl::fn_803416C4() {
+ * lbl_80584720 = 1) and resets the stage records (name inferred). */
+void Phase::phaseImpl::ContinueStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 1;
@@ -620,9 +624,9 @@ void Phase::phaseImpl::fn_803416C4() {
 }
 
 /* When the line in view has another pattern, shows it on the other text scene: the scene in front
- * closes and the other opens with its "bg" node set to the pattern. m_scene must be -1, 0 or 1
- * (with any other value no scene is set and SetPattern is called on a null node). */
-void Phase::phaseImpl::fn_803413D0() {
+ * closes and the other opens with its "bg" node set to the pattern (name inferred). m_scene must
+ * be -1, 0 or 1 (with any other value no scene is set and SetPattern is called on a null node). */
+void Phase::phaseImpl::UpdateBackground() {
     if (m_pattern != m_nextPattern) {
         RCPtr<CNode> node;
         switch (m_scene) {
@@ -668,7 +672,7 @@ void Phase::phaseImpl::fn_803413D0() {
  * read). The record numbers before it must be 5 to 43. Every selected lines entry must not be -1
  * (that text id indexes s_lineVoices far before its start); for the field_0x68 + 2 case this needs
  * field_0x68 0 to 5. */
-void Phase::phaseImpl::fn_80340EFC() {
+void Phase::phaseImpl::BuildLines() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int language = 0;
     if (g_gameState.languageSettings.voiceLanguage != 0) {
@@ -750,8 +754,8 @@ void Phase::phaseImpl::fn_80340EFC() {
 
 /* Scrolls each line once the previous one is spacing ahead, fading it in above y 100 (where a
  * line below y 300 also selects its pattern) and out below; then, when the voice timer has run
- * out, plays the first unplayed voice and waits its duration plus 0.5 s. */
-void Phase::phaseImpl::fn_80340DA4() {
+ * out, plays the first unplayed voice and waits its duration plus 0.5 s (name inferred). */
+void Phase::phaseImpl::UpdateLines() {
     float frameTime = g_gameState.frameTime.playFrameTime;
     Node *node = m_head;
     while (node != NULL) {
@@ -790,8 +794,8 @@ void Phase::phaseImpl::fn_80340DA4() {
     }
 }
 
-/* Draws each visible line's text through AdvMessageManager. */
-void Phase::phaseImpl::fn_80340D10() {
+/* Draws each visible line's text through AdvMessageManager (name inferred). */
+void Phase::phaseImpl::DrawLines() {
     for (Node *node = m_head; node != NULL; node = node->next) {
         if (node->alpha > 0.0f) {
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
