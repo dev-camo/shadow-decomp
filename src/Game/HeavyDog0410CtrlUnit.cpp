@@ -68,7 +68,7 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
  * one. It then creates the mine's own character info and a probe sphere of radius 0.25 at position
  * with that character info as its owner. When there is a probe, it sets the probe's byte at 0x2C
  * and asks for the probe's attack object; when that object still exists, its second callback
- * becomes the binding of fn_8023357C. Last it creates the Target (behaviour from the body; the
+ * becomes the binding of OnDamage. Last it creates the Target (behaviour from the body; the
  * meanings of the numbers passed to the factories are unknown). */
 HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param,
                                                      const Vector3 *position,
@@ -121,7 +121,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
             attack->field_0x54 = 0;
             attack->field_0x3C = 1;
             attack->field_0x55 = 1;
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 
@@ -257,7 +257,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
  * low three bits are all clear. m_time is cleared in every case (behaviour from the body; the
  * meanings of the bits are unknown). The attack object is used without a check that it still
  * exists. */
-void HeavyDog0410CtrlUnit_Mine::fn_8023357C(AttackCallbackParam &param) {
+void HeavyDog0410CtrlUnit_Mine::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());

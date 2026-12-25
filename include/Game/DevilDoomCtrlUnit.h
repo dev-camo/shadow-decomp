@@ -33,7 +33,7 @@ struct MaterialParam;
  * its mode units create, and their bases, are declared. Each declares its destructor and, where its
  * vtable shows an override, Update; DevilDoomCtrlUnit_CheckMotionAttribute also declares its
  * override of OnMotionEvent, and the four classes derived from DevilDoomCtrlUnit_AttackCallback
- * declare their overrides of AttackCallbackContainer::fn_8023357C. Other overrides and further
+ * declare their overrides of AttackCallbackContainer::OnDamage. Other overrides and further
  * virtual functions are not declared yet. The parameter types are inferred from the callers, which
  * pass their DevilDoomVarParam, and the parameter names (index, motionId, position, direction)
  * are inferred. Regions marked unknown are set up by the out-of-line constructors and not mapped
@@ -81,7 +81,7 @@ class DevilDoomCtrlUnit_AttackCallbackChest : public DevilDoomCtrlUnit_AttackCal
   public:
     DevilDoomCtrlUnit_AttackCallbackChest(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackChest, 0x20);
 
@@ -89,7 +89,7 @@ class DevilDoomCtrlUnit_AttackCallbackEye : public DevilDoomCtrlUnit_AttackCallb
   public:
     DevilDoomCtrlUnit_AttackCallbackEye(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackEye, 0x20);
 
@@ -97,7 +97,7 @@ class DevilDoomCtrlUnit_AttackCallbackEyeL : public DevilDoomCtrlUnit_AttackCall
   public:
     DevilDoomCtrlUnit_AttackCallbackEyeL(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallbackEye(param, index) {}
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackEyeL, 0x20);
 
@@ -105,7 +105,7 @@ class DevilDoomCtrlUnit_AttackCallbackEyeR : public DevilDoomCtrlUnit_AttackCall
   public:
     DevilDoomCtrlUnit_AttackCallbackEyeR(DevilDoomVarParam *param, int index)
         : BossCtrlUnit(param), DevilDoomCtrlUnit_AttackCallbackEye(param, index) {}
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AttackCallbackEyeR, 0x20);
 
@@ -208,7 +208,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_WingControl();
     virtual bool Update(float arg);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
     /* The boss's command handler (name inferred): command 0x16 adds the damage to one wing. */
@@ -290,7 +290,7 @@ class DevilDoomCtrlUnit_FireBreath : public DevilDoomCtrlUnit, public AttackCall
                                  const Vector3 *direction);
     virtual ~DevilDoomCtrlUnit_FireBreath();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ u8 field_0x10;
     /* 0x14 */ Vector3 field_0x14;
@@ -336,8 +336,8 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
                                    int kind);
     virtual ~DevilDoomCtrlUnit_PsychoObject();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The point on the object's orbit around the boss (name inferred). */
     Vector3 GetOrbitPosition();
     /* Pulls the velocity towards the orbit position (name inferred). */
@@ -388,7 +388,7 @@ class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallba
                                const Vector3 *directionSource, const u8 *stopFlag, float maxLength);
     virtual ~DevilDoomCtrlUnit_BitLaser();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Creates the two effects and the attack probe (name inferred). */
     void Init();
 
@@ -424,7 +424,7 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     DevilDoomCtrlUnit_Bit(DevilDoomVarParam *param, int group, int slot);
     virtual ~DevilDoomCtrlUnit_Bit();
     virtual bool Update(float arg);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Removes the bit without breaking it. */
     void Remove();
     /* Breaks the bit with an effect and a sound. */

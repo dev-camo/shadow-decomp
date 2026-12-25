@@ -133,8 +133,8 @@ BlackDoomCtrlUnit_AttackCallback::BlackDoomCtrlUnit_AttackCallback(BlackDoomVarP
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 WorldSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x10 = fn_80335FFC();
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x10 = GetHitBeforeCallback();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 }
@@ -147,13 +147,13 @@ bool BlackDoomCtrlUnit_AttackCallback::Update(float arg) {
 
 /* The attack (param.field_0x0) and its owner are locked without a test, as in the original: the
  * attack calls this while it exists, and its owner is the boss's character info. */
-void BlackDoomCtrlUnit_AttackCallback::fn_80233574(AttackCallbackParam &param) {
+void BlackDoomCtrlUnit_AttackCallback::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
     param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
-void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
+void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     if (m_blackDoomParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -495,7 +495,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
                 attack->field_0x38 = 4;
                 attack->field_0x40 = 0x40;
                 attack->field_0x54 = 1;
-                attack->field_0x10 = fn_80335FFC();
+                attack->field_0x10 = GetHitBeforeCallback();
             }
         }
     }
@@ -514,7 +514,7 @@ void BlackDoomCtrlUnit_Disk::fn_80280B68() {
 
 /* Sets the hit's direction from the disk and takes the damage from the attack object, and plays
  * effect 0x1A at the hit position (behaviour from the body). */
-void BlackDoomCtrlUnit_Disk::fn_80233574(AttackCallbackParam &param) {
+void BlackDoomCtrlUnit_Disk::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
@@ -557,10 +557,10 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
             attack->field_0x38 = 4;
             attack->field_0x40 = 0x40;
             attack->field_0x54 = 1;
-            attack->field_0x10 = fn_80335FFC();
+            attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x3C = 4;
             attack->field_0x55 = 1;
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
     m_hit = 0;
@@ -627,7 +627,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     return false;
 }
 
-void BlackDoomCtrlUnit_Meteor::fn_80233574(AttackCallbackParam &param) {
+void BlackDoomCtrlUnit_Meteor::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
@@ -635,7 +635,7 @@ void BlackDoomCtrlUnit_Meteor::fn_80233574(AttackCallbackParam &param) {
     m_hit = 1;
 }
 
-void BlackDoomCtrlUnit_Meteor::fn_8023357C(AttackCallbackParam &param) {
+void BlackDoomCtrlUnit_Meteor::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_hit = 1;
 }
@@ -747,14 +747,14 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
                 attack->field_0x38 = 4;
                 attack->field_0x40 = 0x40;
                 attack->field_0x54 = 1;
-                attack->field_0x10 = fn_80335FFC();
+                attack->field_0x10 = GetHitBeforeCallback();
             }
         }
     }
     return false;
 }
 
-void BlackDoomCtrlUnit_Boomerang::fn_80233574(AttackCallbackParam &param) {
+void BlackDoomCtrlUnit_Boomerang::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */

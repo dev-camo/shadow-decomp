@@ -74,7 +74,7 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_803365D4(_stMtnCallbackParam &para
 /* Hit callback of the probes: stores the offset of the hit from the boss and the attack's
  * field_0x34 (set to 1.0f by Update) in the parameter, and plays sound 0x7B41 at the player's
  * position (field_0x150). */
-void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_80233574(AttackCallbackParam &param) {
+void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_blackBull0412Param->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
@@ -136,7 +136,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                         attack->field_0x38 = 4;
                         attack->field_0x40 = 0x40;
                         attack->field_0x54 = 1;
-                        attack->field_0x10 = fn_80335FFC();
+                        attack->field_0x10 = GetHitBeforeCallback();
                         attack->field_0x55 = 0;
                     }
                 }

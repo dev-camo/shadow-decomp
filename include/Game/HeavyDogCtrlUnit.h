@@ -68,8 +68,8 @@ class HeavyDogCtrlUnit_AttackCallbackCanopy : public HeavyDogCtrlUnit_AttackCall
   public:
     HeavyDogCtrlUnit_AttackCallbackCanopy(HeavyDogVarParam *param, int index)
         : BossCtrlUnit(param), HeavyDogCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_AttackCallbackCanopy, 0x20);
 
@@ -81,8 +81,8 @@ class HeavyDogCtrlUnit_AttackCallbackBody : public HeavyDogCtrlUnit_AttackCallba
   public:
     HeavyDogCtrlUnit_AttackCallbackBody(HeavyDogVarParam *param, int index)
         : BossCtrlUnit(param), HeavyDogCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_AttackCallbackBody, 0x20);
 
@@ -109,7 +109,7 @@ class HeavyDogCtrlUnit_RocketLauncher : public HeavyDogCtrlUnit,
     HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node);
     virtual ~HeavyDogCtrlUnit_RocketLauncher();
     virtual bool Update(float arg);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
     /* The time argument of the last Update. */
@@ -251,7 +251,7 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
     virtual bool Update(float arg);
     /* Overrides container slot 0 (0x8024A74C; the container's vtable reaches it through the
      * adjustment thunk 0x8024DFE0). */
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* The constructor's arg; only selects between two identical effect requests there. */
     /* 0x10 */ u8 m_flag;

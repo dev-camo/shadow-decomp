@@ -659,7 +659,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     return false;
 }
 
-void DevilDoomCtrlUnit_Bit::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_Bit::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
@@ -697,7 +697,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
             attack->field_0x54 = 0;
             attack->field_0x3C = 1;
             attack->field_0x55 = 1;
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
     m_target = fn_801E72DC(0x800);
@@ -897,7 +897,7 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
             attack->field_0x38 = 4;
             attack->field_0x40 = 0x40;
             attack->field_0x54 = 1;
-            attack->field_0x10 = fn_80335FFC();
+            attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x55 = 0;
         }
     }
@@ -1002,7 +1002,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     return false;
 }
 
-void DevilDoomCtrlUnit_BitLaser::fn_80233574(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_BitLaser::OnHitBefore(AttackCallbackParam &param) {
     /* The original locks the attack twice and tests neither; the first lock keeps it alive for the
      * second, so the attack must still exist when the callback runs. */
     boost::weak_ptr<CharaColliAttack> attackWeak(param.field_0x0);

@@ -175,7 +175,7 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 WorldSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 }
@@ -183,7 +183,7 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
 /* A hit on an eye: refused (5) while field_0x19 is set, otherwise taken (1) with the damage
  * effect, and the boss's health drops by the damage. Then mode 0xE at no health, 0xD when the
  * health falls below half, otherwise 3 (behaviour inferred). */
-void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_devilDoomParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -218,24 +218,24 @@ void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
 }
 
 /* Hits on an eye count only while that eye is open (field_0x191); otherwise refused (5). */
-void DevilDoomCtrlUnit_AttackCallbackEyeR::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_AttackCallbackEyeR::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->field_0x191[0]) {
         param.field_0x54 = 5;
     } else {
-        DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(param);
+        DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
     }
 }
 
-void DevilDoomCtrlUnit_AttackCallbackEyeL::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_AttackCallbackEyeL::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->field_0x191[1]) {
         param.field_0x54 = 5;
     } else {
-        DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(param);
+        DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
     }
 }
 
 /* The chest refuses every hit. */
-void DevilDoomCtrlUnit_AttackCallbackChest::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_AttackCallbackChest::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 5;
 }
 
@@ -540,7 +540,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
             attack->field_0x38 = 4;
             attack->field_0x40 = 0x40;
             attack->field_0x54 = 1;
-            attack->field_0x10 = fn_80335FFC();
+            attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x55 = 0;
         }
     }
@@ -666,7 +666,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
 
 /* Sets the hit's direction from the boss and takes the damage from the attack object (behaviour
  * from the body). */
-void DevilDoomCtrlUnit_FireBreath::fn_80233574(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_FireBreath::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
     param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
@@ -721,7 +721,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
             attack->field_0x54 = 0;
             attack->field_0x3C = 1;
             attack->field_0x55 = 1;
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 
@@ -888,7 +888,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
  * open to damage, takes the damage from it, shows a hit effect along the attack's direction and
  * updates the wing's gauge. A wing that runs out of health closes and plays its event; other hits
  * are refused (behaviour inferred). */
-void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
     Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     float angle = std::atan2(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
     while (fn_8000A980(angle) > lbl_805FAD38) {

@@ -513,10 +513,10 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                     attack->field_0x38 = 4;
                     attack->field_0x40 = 0x40;
                     attack->field_0x54 = 0;
-                    attack->field_0x10 = fn_80335FFC();
+                    attack->field_0x10 = GetHitBeforeCallback();
                     attack->field_0x3C = 4;
                     attack->field_0x55 = 1;
-                    attack->field_0x1C = fn_80335A80();
+                    attack->field_0x1C = GetDamageCallback();
                 }
             }
         }
@@ -699,7 +699,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 /* The first callback of the probe's attack: stores the hit position relative to the boss in
  * param.field_0x34 and the attack's damage in param.m_damage, and breaks the object (state 6).
  * The attack must still exist: the lock's result is used without a check. */
-void DevilDoomCtrlUnit_PsychoObject::fn_80233574(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak(param.field_0x0);
     param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     param.m_damage = attackWeak.lock()->field_0x34;
@@ -709,7 +709,7 @@ void DevilDoomCtrlUnit_PsychoObject::fn_80233574(AttackCallbackParam &param) {
 /* The third callback of the probe's attack: takes param.m_damage from the health, and when
  * none is left adds the kind's score, gives the player the kind's item when the player's
  * character can be locked, and breaks the object (state 6). */
-void DevilDoomCtrlUnit_PsychoObject::fn_8023357C(AttackCallbackParam &param) {
+void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
