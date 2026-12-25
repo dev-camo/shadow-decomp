@@ -26,7 +26,7 @@ class ChaosSpear : public WeaponGunBase {
     /* Updates the base, grows the charge while charging and, when the owner locks, updates
      * m_matrix. */
     virtual void Update(float dt);
-    /* Returns fn_802F1C08 (a value of the bullet's file). */
+    /* Returns Weapon::Bullet::ChaosSpear::GetRange (a value of the bullet's file). */
     virtual float fn_8005CF14();
     /* Returns (0, 0, -3.1875). */
     virtual Vector3 fn_8005CEF8();

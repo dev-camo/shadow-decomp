@@ -54,8 +54,8 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
         attack->fn_80054DD0(4, 1.0f, params.field_0x4,
-                            AttackCallback(boost::bind(&EnemyAttack::fn_802DBEF4, this, _1)),
-                            AttackCallback(boost::bind(&EnemyAttack::fn_802DBE54, this, _1)));
+                            AttackCallback(boost::bind(&EnemyAttack::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&EnemyAttack::OnHitAfter, this, _1)));
     }
 }
 
@@ -72,7 +72,7 @@ void EnemyAttack::SetPosition(const Vector3 *position) {
     }
 }
 
-void EnemyAttack::fn_802DBEF4(AttackCallbackParam &param) {
+void EnemyAttack::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
 
@@ -82,7 +82,7 @@ void EnemyAttack::fn_802DBEF4(AttackCallbackParam &param) {
     }
 }
 
-void EnemyAttack::fn_802DBE54(AttackCallbackParam &param) {
+void EnemyAttack::OnHitAfter(AttackCallbackParam &param) {
     if (param.field_0x54 & 1) {
         if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
             attack->fn_800532F8(param.field_0x8);

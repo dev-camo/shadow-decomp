@@ -49,7 +49,7 @@ void ChaosSpear::Update(float dt) {
 }
 
 float ChaosSpear::fn_8005CF14() {
-    return fn_802F1C08();
+    return Weapon::Bullet::ChaosSpear::GetRange();
 }
 
 Vector3 ChaosSpear::fn_8005CEF8() {
@@ -86,7 +86,8 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     }
 
     float charge = m_charge / kMaxCharge;
-    fn_802F1BB0(UnkParams_80051D10(charInfo, arg2, position, direction, arg), m_launcher, charge);
+    Weapon::Bullet::ChaosSpear::Create(UnkParams_80051D10(charInfo, arg2, position, direction, arg),
+                                       m_launcher, charge);
     m_sound.Stop();
 
     /* A full charge passes 0x10 to AudioManager::PlaySerif, requests sound 0x8130, passes 3 to
