@@ -271,7 +271,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &BkChaos::g_bkChaosGadgetTypeInfo,                   /* 0x0F6 BK_CHAOS */
     &BkNinja::g_bkNinjaGadgetTypeInfo,                   /* 0x0F7 BK_NINJA */
     &lbl_8052C3BC,                                       /* 0x0F8 EGG_PAWN */
-    &EggPierrot::lbl_80550810,                           /* 0x0F9 EGG_PIERROT */
+    &EggPierrot::g_eggPierrotGadgetTypeInfo,             /* 0x0F9 EGG_PIERROT */
     &EggShadowAndroid::g_eggShadowAndroidGadgetTypeInfo, /* 0x0FA EGG_SHADOWANDROID */
     &lbl_80547374,                                       /* 0x0FB BLACK_BULL_0210 */
     &lbl_80548404,                                       /* 0x0FC BLACK_BULL_0412 */

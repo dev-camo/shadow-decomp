@@ -42,24 +42,25 @@ class EggPierrotAI : public EnemyBaseAI {
     virtual void fn_8019D1C8();
 
   protected:
-    // Fills field_0x74 from the virtual EnemyReferer's enemy, as BkGiantAI does.
+    // Fills m_pierrot from the virtual EnemyReferer's enemy, as BkGiantAI does.
     EggPierrotAI();
 
   public:
-    // The constructor stores a dynamic_cast of the enemy's display component to EggPierrot here.
-    /* 0x74 */ EggPierrot *field_0x74;
+    // The constructor stores a dynamic_cast of the enemy's display component to EggPierrot here
+    // (name inferred).
+    /* 0x74 */ EggPierrot *m_pierrot;
 
   private:
     EggPierrotAI(const EggPierrotAI &);
     EggPierrotAI &operator=(const EggPierrotAI &);
 };
 
-/* EggPierrot's placement parameters (placeholder type name), in the order of the EGG_PIERROT
- * parameter table. */
-struct UnkEggPierrotSetData_8028AC50 : public UnkEnemySetDataCommon {
+/* EggPierrot's placement parameters (name inferred), in the order of the EGG_PIERROT parameter
+ * table. */
+struct EggPierrotSetData : public UnkEnemySetDataCommon {
     /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in EggPierrot's (see UnkEnemySetData). */
-    UnkEggPierrotSetData_8028AC50() {
+    EggPierrotSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -76,24 +77,24 @@ struct UnkEggPierrotSetData_8028AC50 : public UnkEnemySetDataCommon {
     }
 
     /* 0x18 */ float moveSpeedRatio;
-    /* 0 (WANDER) or 1 (OFFSET), the table's labels. */
+    /* EggPierrot::AppearType (0 WANDER, 1 OFFSET, from the table's labels). */
     /* 0x1C */ int appearType;
     /* The table's "NOT_USE" entry. */
     /* 0x20 */ int notUsed;
     /* "BakudanTime": BakudanManager passes it to the bomb it throws. */
     /* 0x24 */ float bakudanTime;
-    /* "OffsetPos_X/Y/Z": added to the start position for the OFFSET appear type (1). */
+    /* "OffsetPos_X/Y/Z": added to the start position for APPEAR_OFFSET (1). */
     /* 0x28 */ float offsetX;
     /* 0x2C */ float offsetY;
     /* 0x30 */ float offsetZ;
 };
-CHECK_SIZEOF(UnkEggPierrotSetData_8028AC50, 0x34);
+CHECK_SIZEOF(EggPierrotSetData, 0x34);
 
 /* EggPierrot::PierrotBall (class name from RTTI): the ball the enemy stands on. */
 class PierrotBall {
   public:
-    /* What fn_8028B364 does each update. It is an enumeration: the PS2 release (SLUS-21261) keeps
-     * the state in one byte (0x55B578). The names are inferred from that function. */
+    /* What Update does each frame. It is an enumeration: the PS2 release (SLUS-21261) keeps the
+     * state in one byte (0x55B578). The names are inferred from Update. */
     enum State {
         STATE_START, /* sets flag 1 of the target and goes on as in STATE_ROLL */
         STATE_ROLL   /* rolls with the enemy; no code of the enemy or its AI sets it */
@@ -102,31 +103,48 @@ class PierrotBall {
     explicit PierrotBall(EggPierrot *owner);
     ~PierrotBall();
 
-    // Behaviour-based placeholder names (USA (GUPE8P) addresses).
-    void fn_8028B364();
-    void fn_8028B268();
-    float fn_8028B260() const;
-    void fn_8028B204();
-    void fn_8028B1A8();
-    void fn_8028B0C8();
-    void fn_8028AF94(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8028AF14(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8028C00C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8028AE94(const Vector3 &position, const UnkRotation3 &rotation);
-    void fn_8028AD78(const Matrix34 &matrix);
+    /* Non-virtual methods and members below have behaviour-inferred names. */
+    /* Updates the radius, rolls the ball with the enemy's velocity, keeps the rolling sound
+     * playing while moving, updates collision and target positions, and renders the model. */
+    void Update();
+    /* Spawns the death explosion scaled to m_hp, shakes the camera, vibrates the pads, and plays
+     * sound 0x604F. */
+    void Explode();
+    /* Returns the current visual and collision radius m_radius. */
+    float GetRadius() const;
+    /* Hides the ball model, disables target flag 1, and disables collision. */
+    void Hide();
+    /* Shows the ball model, enables target flag 1, and enables collision. */
+    void Show();
+    /* Moves m_radius towards the target radius derived from m_hp at 8 * m_radiusSpeedScale per
+     * second. */
+    void UpdateRadius();
+    /* Attack collision callbacks bound to the ball's CharaColliAttack. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Builds a transform from position and rotation and applies it to frame 3000 via
+     * ApplyMatrix. */
+    void SetTransform(const Vector3 &position, const UnkRotation3 &rotation);
+    /* Applies matrix and uniform scale (m_radius / 12.0f) to model frame 3000. */
+    void ApplyMatrix(const Matrix34 &matrix);
 
     /* 0x00 */ EggPierrot *m_owner;
-    /* 0x04 */ UnkRotation3 field_0x4;
-    /* 0x10 */ boost::shared_ptr<Target> field_0x10;
-    /* 0x18 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x18;
+    /* 0x04 */ UnkRotation3 m_rotation;
+    /* 0x10 */ boost::shared_ptr<Target> m_target;
+    /* 0x18 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* 0x20 */ Unk801A35AC m_model;
-    /* 0x28 */ float field_0x28;
-    /* 0x2C */ float field_0x2C;
+    /* Starts at 6.0f; OnDamage subtracts incoming damage and clamps at 0.0f. */
+    /* 0x28 */ float m_hp;
+    /* Starts at 12.0f; UpdateRadius moves it towards the target radius for m_hp. */
+    /* 0x2C */ float m_radius;
     /* 0x30 */ bool field_0x30;
     /* 0x34 */ State m_state;
-    /* 0x38 */ float field_0x38;
-    /* 0x3C */ AudioLoopHandle field_0x3C;
-    /* 0x58 */ UnkBitFlagWord<unsigned long> field_0x58;
+    /* Starts at 1.0f; OnDamage adds 0.5f each hit, speeding up UpdateRadius. */
+    /* 0x38 */ float m_radiusSpeedScale;
+    /* 0x3C */ AudioLoopHandle m_rollSound;
+    /* Bit 0 set on damage; bit 1 set when m_hp drops below 0. */
+    /* 0x58 */ UnkBitFlagWord<unsigned long> m_flags;
 };
 CHECK_SIZEOF(PierrotBall, 0x5C);
 
@@ -136,16 +154,22 @@ class BakudanManager {
     explicit BakudanManager(EggPierrot *owner);
     ~BakudanManager();
 
-    // Behaviour-based placeholder names (USA (GUPE8P) addresses).
-    void fn_8028C5D8();
-    void fn_8028C4E8();
-    void fn_8028C42C();
-    void fn_8028C284();
-    void fn_8028C100();
-    void fn_8028C010();
+    /* Non-virtual methods below have behaviour-inferred names. */
+    /* Updates bomb positions and runs the active m_state step. */
+    void Update();
+    /* Spawns any missing bombs at alpha 0 and aligns them to the owner's model frames. */
+    void SpawnAll();
+    /* Ends the tasks of all carried bombs and stops the looped sound m_sound. */
+    void ClearAll();
+    /* Spawns missing bombs, fades carried bombs in to alpha 1, and starts m_sound (0x6047). */
+    void Refill();
+    /* Fades carried bombs out, ends those whose alpha drops below 0, and stops m_sound. */
+    void FadeOut();
+    /* Copies the owner's three bomb frame matrices onto the carried bombs. */
+    void UpdatePositions();
 
-    /* What fn_8028C5D8 does each update. It is an enumeration: the PS2 release (SLUS-21261) keeps
-     * the state in one byte (0x55C9FC). The names are inferred from that function. */
+    /* What Update does each frame. It is an enumeration: the PS2 release (SLUS-21261) keeps the
+     * state in one byte (0x55C9FC). The names are inferred from Update. */
     enum State {
         STATE_START,    /* refills the bombs and goes on to STATE_REFILL */
         STATE_REFILL,   /* refills the bombs */
@@ -154,12 +178,12 @@ class BakudanManager {
         STATE_NONE      /* nothing; no code of the enemy or its AI sets it */
     };
 
-    /* Sets the state that fn_8028C5D8 runs. Matching workaround: an inferred inline member (name
-     * inferred), of which no copy is known. The enemy's fn_80289CD4 and fn_80289D08 call the shared
-     * pointer's operator-> (USA (GUPE8P) 0x80289CE4 and 0x80289D18; 0x559B18 and 0x559B48 in the
-     * PS2 release, SLUS-21261), which the compiler leaves as a call only in the object expression
-     * or an argument of an inline function's call that is a whole statement. Revisit when a release
-     * with a copy turns up. */
+    /* Sets the state that Update runs. Matching workaround: an inferred inline member (name
+     * inferred), of which no copy is known. The enemy's StartBakudan and StopBakudan call the
+     * shared pointer's operator-> (USA (GUPE8P) 0x80289CE4 and 0x80289D18; 0x559B18 and 0x559B48
+     * in the PS2 release, SLUS-21261), which the compiler leaves as a call only in the object
+     * expression or an argument of an inline function's call that is a whole statement. Revisit
+     * when a release with a copy turns up. */
     void SetState(State state) {
         m_state = state;
     }
@@ -167,7 +191,7 @@ class BakudanManager {
     /* 0x00 */ EggPierrot *m_owner;
     /* 0x04 */ boost::weak_ptr<ThrowBomb> m_bombs[3];
     /* 0x1C */ State m_state;
-    /* 0x20 */ AudioLoopHandle field_0x20;
+    /* 0x20 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(BakudanManager, 0x3C);
 
@@ -176,6 +200,20 @@ CHECK_SIZEOF(BakudanManager, 0x3C);
  * each is also reached through an adjustment thunk in that base's part. */
 class EggPierrot : public EnemyWalkerCommon {
   public:
+    /* Appear modes of EggPierrotSetData::appearType (names inferred). */
+    enum AppearType { APPEAR_WANDER = 0, APPEAR_OFFSET = 1 };
+
+    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
+     * (names inferred; int constants rather than an enum so the ternary returns stay
+     * branchless). */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_MOVE = 1;
+    static const int MOTION_DASH_ATTACK = 2;
+    static const int MOTION_FALL = 3;
+    static const int MOTION_OTTOTO = 4;
+    static const int MOTION_DAMAGE = 5;
+    static const int MOTION_DEAD = 6;
+
     EggPierrot();
     virtual ~EggPierrot();
     virtual void fn_8019B3A8(float dt);                                                     // 0x234
@@ -201,16 +239,19 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual void fn_8019B35C(SetAdapter *owner);                                            // 0x284
     virtual void fn_8019B360(SetAdapter *owner);                                            // 0x288
 
-    // True while the ball exists and its field_0x28 is at most 2 (behaviour from its body).
-    bool fn_80289CA4() const;
-    // Set the bomb manager's state to 0 and 3 (behaviour from their bodies).
-    void fn_80289CD4();
-    void fn_80289D08();
+    /* True while m_ball exists and its m_hp is at most 2.0f (name inferred). */
+    bool IsBallWeak() const;
+    /* Set m_bakudan's state to STATE_START and STATE_FADE_OUT (names inferred). */
+    void StartBakudan();
+    void StopBakudan();
 
-    /* 0x270 */ UnkEggPierrotSetData_8028AC50 m_setData;
-    /* Set each update from whether the area contains the target position (fn_801A6944). */
-    /* 0x2A4 */ bool field_0x2A4;
-    /* 0x2A5 */ bool field_0x2A5;
+    /* 0x270 */ EggPierrotSetData m_setData;
+    /* Set each update from m_boundary.fn_801A6944 (whether the target is within the
+     * moveRange circle, not IsInBoundary's search cylinder; name inferred). */
+    /* 0x2A4 */ bool m_isTargetInMoveRange;
+    /* Set during BakudanAttack to allow motion event 0x5000 kind 2 to throw a bomb (name
+     * inferred). */
+    /* 0x2A5 */ bool m_canThrowBomb;
     /* 0x2A8 */ boost::shared_ptr<BakudanManager> m_bakudan;
     /* 0x2B0 */ boost::shared_ptr<PierrotBall> m_ball;
     /* 0x2B8 */ Vector3 field_0x2B8;
@@ -225,6 +266,10 @@ class EggPierrotTask : public EnemyTemplate<EggPierrot, EggPierrotAI> {
   public:
     EggPierrotTask(Task *parent, SetAdapter *owner);
     virtual ~EggPierrotTask();
+    /* Registers and removes the stage's variant data file with the resource manager (names
+     * inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
