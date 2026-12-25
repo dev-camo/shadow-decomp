@@ -301,11 +301,14 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     }
     virtual void fn_801A7F64(bool);
     virtual void fn_801A8608(int);
-    // The reference is not to const: here and in BkChaos's override the original reads the pointer
-    // behind the register saves (USA (GUPE8P) 0x801A85C8, 0x802AFAE8), and the compiler moves a
-    // read of a const object in front of them.
-    virtual void fn_801A85B4(boost::shared_ptr<CharInfo> &);
-    virtual void fn_801A8504(const boost::shared_ptr<CharInfo> &);
+    // Gives the character the points for defeating or capturing the enemy, those of the row that
+    // GetScoreId returns (name inferred). The reference is not to const: here and in BkChaos's
+    // override the original reads the pointer behind the register saves (USA (GUPE8P) 0x801A85C8,
+    // 0x802AFAE8), and the compiler moves a read of a const object in front of them.
+    virtual void AddKillScore(boost::shared_ptr<CharInfo> &);
+    // Gives the character the points for healing the enemy, those of the "Recovery" row for its
+    // category (name inferred).
+    virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &);
     virtual void fn_801A84DC();
     virtual void fn_801A84D8();
     virtual UnkBitFlags_80014E04 *fn_8017B83C() {

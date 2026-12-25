@@ -302,7 +302,7 @@ int fn_801A2064() {
     }
 }
 
-bool fn_801A2030() {
+bool IsEggSpecificStage() {
     if (g_gameState.currentStage.stageId == 300 || g_gameState.currentStage.stageId == 402 ||
         g_gameState.currentStage.stageId == 403) {
         return true;

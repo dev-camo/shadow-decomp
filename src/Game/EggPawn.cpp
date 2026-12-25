@@ -155,7 +155,7 @@ EggPawnBase::~EggPawnBase() {
 }
 
 ScoreId EggPawnBase::GetScoreId() {
-    if (fn_801A2030()) {
+    if (IsEggSpecificStage()) {
         return m_setData.haveShield != 0 ? SCORE_EGG_PAWN_SHIELD_SPECIFIC : SCORE_EGG_PAWN_SPECIFIC;
     }
     return m_setData.haveShield != 0 ? SCORE_EGG_PAWN_SHIELD : SCORE_EGG_PAWN;

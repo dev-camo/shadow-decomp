@@ -98,7 +98,7 @@ class BkChaos : public EnemyFlyerCommon {
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
-    virtual void fn_801A85B4(boost::shared_ptr<CharInfo> &attacker);
+    virtual void AddKillScore(boost::shared_ptr<CharInfo> &attacker);
     virtual void fn_801919C0();
     virtual void fn_8019B3A0();
     virtual void fn_8019B3A8(float dt);
@@ -134,7 +134,7 @@ class BkChaos : public EnemyFlyerCommon {
      * remain. */
     float GetDamagePerChibi() const;
     /* Takes GetDamagePerChibi off field_0x7C; at zero or below sets field_0x76 and, given an
-     * attacker, passes it to fn_801A85B4 and sets flag 12 when fn_8021C958 accepts it. The chibis
+     * attacker, passes it to AddKillScore and sets flag 12 when fn_8021C958 accepts it. The chibis
      * call it from their command and attack callbacks, which pass a copy of the attacker (by-value
      * parameter: both callers copy the pointer into an argument temporary; name inferred). */
     void OnChibiLost(boost::shared_ptr<CharInfo> attacker);

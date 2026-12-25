@@ -341,20 +341,20 @@ void EnemyStatusCommon::fn_801A8608(int kind) {
                                                                                 flags);
 }
 
-void EnemyStatusCommon::fn_801A85B4(boost::shared_ptr<CharInfo> &charInfo) {
+void EnemyStatusCommon::AddKillScore(boost::shared_ptr<CharInfo> &charInfo) {
     if (charInfo) {
         ScoreId id = GetScoreId();
         AddScore(charInfo, id);
     }
 }
 
-void EnemyStatusCommon::fn_801A8504(const boost::shared_ptr<CharInfo> &charInfo) {
+void EnemyStatusCommon::AddRecoveryScore(const boost::shared_ptr<CharInfo> &charInfo) {
     switch (m_enemy->m_parameter->fn_8019B464()) {
     case 0:
         AddScore(charInfo, SCORE_GUN_RECOVERY);
         break;
     case 1:
-        if (fn_801A2030()) {
+        if (IsEggSpecificStage()) {
             AddScore(charInfo, SCORE_EGG_RECOVERY_SPECIFIC);
         } else {
             AddScore(charInfo, SCORE_EGG_RECOVERY);
@@ -441,7 +441,7 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     if (!field_0x76 && fn_801A8388(param->m_damage)) {
         field_0x76 = 1;
         if (attacker) {
-            fn_801A85B4(attacker);
+            AddKillScore(attacker);
             if (fn_8021C958(attacker)) {
                 field_0x80.Set(0xC);
             }
