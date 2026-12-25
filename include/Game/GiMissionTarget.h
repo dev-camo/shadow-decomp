@@ -38,8 +38,8 @@ CHECK_SIZEOF(GiMissionTarget, 0x4);
 extern "C" {
 /* Releases the two shared models: each one that is in a world is removed from it first. */
 void fn_802B4124(void);
-/* Loads the shared model of the dark or the hero mission from its file (through fn_80051810); the
- * normal mission has none. Unchecked contract: a model already loaded for that mission is not
+/* Loads the shared model of the dark or the hero mission from its file (through RsPathnameCreate);
+ * the normal mission has none. Unchecked contract: a model already loaded for that mission is not
  * released first. */
 void fn_802B4194(int mission);
 /* Returns a new target for the dark or the hero mission and an empty pointer for any other (the

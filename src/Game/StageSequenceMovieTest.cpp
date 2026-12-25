@@ -11,8 +11,8 @@
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
-#include "Game/gcn.h"
-#include "Game/fn_80048E90.h"
+#include "Game/RsFramework.h"
+#include "Game/main.h"
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>
@@ -131,7 +131,7 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
             } else {
                 std::sprintf(buf, "  %s", m_movieNames[i].c_str());
             }
-            fn_80051400(lbl_805EE170, buf, 1, i - 13, 1);
+            RsCharsetPrint(charSet_Debug, buf, 1, i - 13, 1);
         }
         break;
 
@@ -166,7 +166,7 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
 void phaseImpl::DrawMovieStat(const char *label, s32 value, int row) {
     char buf[64];
     std::sprintf(buf, "%16s\t%d", label, value);
-    fn_80051400(lbl_805EE170, buf, 40, row, 1);
+    RsCharsetPrint(charSet_Debug, buf, 40, row, 1);
 }
 
 void phaseImpl::CollectMovieFiles() {

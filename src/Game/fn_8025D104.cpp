@@ -4,7 +4,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/fn_80050BA0.h"
+#include "Game/MemoryFunctions.h"
 #include <cstring>
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
@@ -391,7 +391,7 @@ InitManager::InitManager() {
 
 bool fn_8025D1C4(InitManager *manager, void *owner, int arg2, const char *name) {
 #if !defined(VERSION_GUPE8P)
-    fn_80050C40();
+    BeginCriticalRegion();
 #endif
     s_searching = true;
     int start = manager->m_next;
@@ -402,7 +402,7 @@ bool fn_8025D1C4(InitManager *manager, void *owner, int arg2, const char *name) 
             record->m_owner = owner;
             record->field_0x8 = arg2;
 #if !defined(VERSION_GUPE8P)
-            fn_80050BF8();
+            EndCriticalRegion();
 #endif
             s_searching = false;
             return true;
@@ -413,14 +413,14 @@ bool fn_8025D1C4(InitManager *manager, void *owner, int arg2, const char *name) 
         }
     } while (manager->m_next != start);
 #if !defined(VERSION_GUPE8P)
-    fn_80050BF8();
+    EndCriticalRegion();
 #endif
     return false;
 }
 
 bool fn_8025D144(InitManager *manager, void *owner) {
 #if !defined(VERSION_GUPE8P)
-    fn_80050C40();
+    BeginCriticalRegion();
 #endif
     s_searching = true;
     int start = manager->m_next;
@@ -429,7 +429,7 @@ bool fn_8025D144(InitManager *manager, void *owner) {
         if (record->m_used && record->m_owner == owner) {
             record->m_used = 0;
 #if !defined(VERSION_GUPE8P)
-            fn_80050BF8();
+            EndCriticalRegion();
 #endif
             s_searching = false;
             return true;
@@ -447,7 +447,7 @@ bool fn_8025D144(InitManager *manager, void *owner) {
         }
     } while (manager->m_next != start);
 #if !defined(VERSION_GUPE8P)
-    fn_80050BF8();
+    EndCriticalRegion();
 #endif
     s_searching = false;
     return false;

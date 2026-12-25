@@ -45,8 +45,8 @@ class TMemoryCardCtrl : public Task {
     enum SlotState { SLOT_NONE = 0, SLOT_VALID = 1, SLOT_UNKNOWN = 2, SLOT_BROKEN = 3 };
 
     /* Operation results returned by GetResult() and DriveErr() (inferred enum and enumerator
-     * names). Matches TMemoryCardDrive::Result, with RESULT_ID_MISMATCH added for the save-counter
-     * check in ExecWrite and ExecCheckID. */
+     * names). Matches TMemoryCardDrive::Result, with RESULT_ID_MISMATCH added for the check of the
+     * save's ID in ExecWrite and ExecCheckID. */
     enum Result {
         RESULT_OK = 0,
         RESULT_BUSY = 1,
@@ -88,7 +88,7 @@ class TMemoryCardCtrl : public Task {
     int DriveErr() const;
     /* Stores flag in m_checkID. The save phase clears it in state 13 before falling through to
      * state 14 and sets it in state 15 once the task has finished. While it is set, ExecWrite and
-     * ExecCheckID also require the loaded save counter to equal the stored one. */
+     * ExecCheckID also require the file to have the ID of the save in memory. */
     void SetCheckID(bool flag);
     /* Returns m_drive->DriveInfo_CheckFree(m_fileSize). */
     bool CheckEnough() const;
@@ -147,7 +147,7 @@ class TMemoryCardCtrl : public Task {
     /* The slot index of ExecExistNum. */
     /* 0x0C8 */ int m_slotIndex;
     /* The result of the last operation (Result values: the drive's result, RESULT_CORRUPT when the
-     * stored digest does not match, RESULT_ID_MISMATCH when the save counter differs, RESULT_OK on
+     * stored digest does not match, RESULT_ID_MISMATCH when the save's ID differs, RESULT_OK on
      * success). */
     /* 0x0CC */ int m_result;
     /* The header block's size rounded up to 32 bytes. */
@@ -164,8 +164,8 @@ class TMemoryCardCtrl : public Task {
     /* 0x270 */ const char *m_searchName;
     /* The buffer ExecExistNum reads into. */
     /* 0x274 */ u8 *m_readBuffer;
-    /* The save counter before ExecWrite replaced it. */
-    /* 0x278 */ u32 m_savedCounter;
+    /* The save's ID before ExecWrite replaced it. The save gets it back when the write fails. */
+    /* 0x278 */ u32 m_previousID;
     /* 0x27C */ bool m_checkID;
 };
 CHECK_SIZEOF(TMemoryCardCtrl, 0x280);

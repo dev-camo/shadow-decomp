@@ -17,7 +17,7 @@
 #include "Game/GameState.h"
 #include "Game/GameSystem.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80051A94.h"
+#include "Game/RsFramework.h"
 #include "Game/TaskManager.h"
 #include "Game/Vibration.h"
 #include "rw/rwcore.h"
@@ -694,13 +694,13 @@ void fn_8032BB78(bool deferReset) {
 
     if (!buttonHeld) {
         if (g_unk805F0BB4 && !g_unk805F0BB8) {
-            if (fn_80051A94() - g_unk805F0BD8 <= 8000000) {
+            if (RsMicroTimer() - g_unk805F0BD8 <= 8000000) {
                 hotReset = true;
             } else {
                 g_unk805F0BB4 = FALSE;
             }
         } else {
-            g_unk805F0BD8 = fn_80051A94();
+            g_unk805F0BD8 = RsMicroTimer();
         }
 
         if (g_unk805F0BD0 != 0) {

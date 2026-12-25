@@ -9,7 +9,7 @@ namespace System {
 namespace Diagnostics {
 
 /* Name from RTTI (USA (GUPE8P) type info 0x805E38C0, vtable 0x8051D50C, both emitted by
- * Game/fn_80048E90.cpp). After the destructor, the vtable has three slots that are null here and
+ * Game/main.cpp). After the destructor, the vtable has three slots that are null here and
  * that DefaultDebugListener fills; their names are placeholders. Each of DefaultDebugListener's
  * functions (USA 0x8040D230, 0x8040D20C and 0x8040D1E8, in slot order) passes its argument to
  * puts, so the parameter is a string; the void return is inferred. The header name is inferred

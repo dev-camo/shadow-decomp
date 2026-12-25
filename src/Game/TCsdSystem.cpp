@@ -7,7 +7,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkFilePath_80051810.h"
+#include "Game/RsFramework.h"
 #include <cstdio>
 
 using Chao::CSD::CNode;
@@ -65,16 +65,16 @@ const char *TCsdSystem::fn_8004237C(const char *name, int arg2) {
 
 bool TCsdSystem::fn_800422A8(CProject *project, const char *name) {
     if (project != NULL) {
-        char *path = fn_80051810(name);
+        char *path = RsPathnameCreate(name);
         UnkFileManager_800371D8 *manager = UnkFileManager_800371D8::Instance();
         if (manager->m_exists(path)) {
             RCPtr<CTexList> texList = Chao::CSD::CreateTexList(0x2E525754);
             texList->LoadFile(path);
             project->SetTexList(texList);
-            fn_80051830(path);
+            RsPathnameDestroy(path);
             return true;
         }
-        fn_80051830(path);
+        RsPathnameDestroy(path);
     }
     return false;
 }

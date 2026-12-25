@@ -487,7 +487,7 @@ Game/UnkLightAnim_80048A44.cpp:
 	.data       start:0x8051E598 end:0x8051E5E0
 	.sdata2     start:0x805F2CE8 end:0x805F2D10
 
-Game/fn_80048E90.cpp:
+Game/main.cpp:
 	.text       start:0x80048EB8 end:0x80049274
 	.rodata     start:0x804ACB48 end:0x804ACBE8
 	.data       start:0x8051E5E0 end:0x8051E648
@@ -576,18 +576,18 @@ Game/TTextureChangeManager.cpp:
 Game/UnkNodePool_8005A91C.cpp:
 	.text       start:0x800509D4 end:0x80050BF8
 
-Game/fn_80050BA0.cpp:
+Game/MemoryFunctions.cpp:
 	.text       start:0x80050BF8 end:0x80050FA8
 	.rodata     start:0x804ACF80 end:0x804ACFD8
 	.sbss       start:0x805EF290 end:0x805EF298
 Game/gcn.c:
-	.text       start:0x80050FA8 end:0x80051614
+	.text       start:0x80050FA8 end:0x800514CC
 	.rodata     start:0x804ACFD8 end:0x804ACFE8
 	.bss        start:0x80574D80 end:0x80576DA0 align:32
 	.sdata2     start:0x805F2DD8 end:0x805F2DF0
 
-Game/fn_80051528.cpp:
-	.text       start:0x80051614 end:0x80051BDC
+Game/RsFramework.cpp:
+	.text       start:0x800514CC end:0x80051BDC
 	.rodata     start:0x804ACFE8 end:0x804AD018
 	.data       start:0x8051E7C8 end:0x8051E840
 	.bss        start:0x80576DA0 end:0x80576F18
@@ -595,7 +595,7 @@ Game/fn_80051528.cpp:
 	.sbss       start:0x805EF298 end:0x805EF2A0
 	.sdata2     start:0x805F2DF0 end:0x805F2DF8
 
-Game/fn_80051AB4.c:
+Game/HeapAlignment.c:
 	.text       start:0x80051BDC end:0x80051BF0
 	.sdata      start:0x805E4A88 end:0x805E4A90
 

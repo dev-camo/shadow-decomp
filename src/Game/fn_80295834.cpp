@@ -6,7 +6,7 @@
 #include "Game/Npc.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
-#include "Game/fn_80051A94.h"
+#include "Game/RsFramework.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
@@ -84,9 +84,9 @@ BossSonicTarget::~BossSonicTarget() {}
 
 void BossSonicTarget::UnkSlot1() {
     PlayerTargetBase::UnkSlot1();
-    fn_80051A94();
+    RsMicroTimer();
     field_0x18->Update();
-    fn_80051A94();
+    RsMicroTimer();
 }
 
 boost::weak_ptr<Target> BossSonicTarget::UnkSlot8() {

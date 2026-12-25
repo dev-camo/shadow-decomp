@@ -13,7 +13,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/TMovieManager.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkFilePath_80051810.h"
+#include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
@@ -184,9 +184,9 @@ extern "C" void fn_8004A7B4(TMessageDisp *self) {
 }
 
 extern "C" bool fn_8004A684(TMessageDisp *self, const char *path) {
-    char *fontPath = fn_80051810("./fonts/");
+    char *fontPath = RsPathnameCreate("./fonts/");
     Rt2dFontSetPath(fontPath);
-    fn_80051830(fontPath);
+    RsPathnameDestroy(fontPath);
 
     char fntPath[0x100];
     sprintf(fntPath, "%s.fnt", path);

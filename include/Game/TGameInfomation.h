@@ -28,11 +28,11 @@ extern RwTexDictionary *lbl_805EE68C;
 extern u32 g_gameInfomationUnk_805EE690;
 /* Formats name, the language suffix ("_JP", "_EN", ...) that g_gameState.languageSettings.language
  * selects and ".txd" into a 0x40-byte static buffer, replaces the buffer's contents with the copy
- * that fn_80051810 makes of them and returns the buffer (behaviour inferred from its body;
+ * that RsPathnameCreate makes of them and returns the buffer (behaviour inferred from its body;
  * requires non-null name, one of the six languages in g_gameState, non-null result from
- * fn_80051810, the complete formatted path including its NUL terminator under 0x40 bytes -- with
- * the 3-byte language suffix and 4-byte ".txd" extension, name can be at most 56 bytes -- and the
- * normalized copy returned by fn_80051810 including NUL under 0x40 bytes; subsequent calls
+ * RsPathnameCreate, the complete formatted path including its NUL terminator under 0x40 bytes --
+ * with the 3-byte language suffix and 4-byte ".txd" extension, name can be at most 56 bytes -- and
+ * the normalized copy returned by RsPathnameCreate including NUL under 0x40 bytes; subsequent calls
  * overwrite the returned static buffer). */
 const char *fn_800C02CC(const char *name);
 /* Marks the active TGiPause task (g_giPause) finished (m_flags |= 1), clears g_giPause, and

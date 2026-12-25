@@ -7,7 +7,7 @@
 #include "Game/TGiPause.h"
 #include "Game/TGameInfomation.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkFilePath_80051810.h"
+#include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -124,7 +124,7 @@ bool TGiPause::LoadProjects() {
 /* Requires a valid path and a successful copy. The file check receives the normalized copy
  * without a null check, but the read uses the original path. */
 bool TGiPause::LoadTextures(const char *path) {
-    char *checkedPath = fn_80051810(path);
+    char *checkedPath = RsPathnameCreate(path);
     bool loaded = false;
 
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
@@ -152,7 +152,7 @@ bool TGiPause::LoadTextures(const char *path) {
         }
     }
 
-    fn_80051830(checkedPath);
+    RsPathnameDestroy(checkedPath);
     return loaded;
 }
 

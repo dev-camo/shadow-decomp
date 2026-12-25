@@ -4,7 +4,7 @@
 #include "Game/Task.h"
 #include "Game/InitManager.h"
 #ifndef VERSION_GUPE8P
-#include "Game/fn_80050BA0.h"
+#include "Game/MemoryFunctions.h"
 #endif
 
 /* All three releases set and clear this flag around list operations. None reads it.
@@ -24,7 +24,7 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
         fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "TOneFileAsyncManager");
     }
 #ifndef VERSION_GUPE8P
-    fn_80050C40();
+    BeginCriticalRegion();
     s_busy = true;
 #endif
 
@@ -33,7 +33,7 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
         if (it->m_task == item) {
             s_busy = false;
 #ifndef VERSION_GUPE8P
-            fn_80050BF8();
+            EndCriticalRegion();
 #endif
             return false;
         }
@@ -42,14 +42,14 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
     m_list.push_back(item);
     s_busy = false;
 #ifndef VERSION_GUPE8P
-    fn_80050BF8();
+    EndCriticalRegion();
 #endif
     return true;
 }
 
 bool TOneFileAsyncManager::Remove(Task *item) {
 #ifndef VERSION_GUPE8P
-    fn_80050C40();
+    BeginCriticalRegion();
 #endif
     s_busy = true;
 
@@ -59,7 +59,7 @@ bool TOneFileAsyncManager::Remove(Task *item) {
             m_list.erase(it);
 #ifndef VERSION_GUPE8P
             s_busy = false;
-            fn_80050BF8();
+            EndCriticalRegion();
 #endif
             if (IsEmpty()) {
                 fn_8025D144(InitManagerSingleton::Instance(), this);
@@ -73,7 +73,7 @@ bool TOneFileAsyncManager::Remove(Task *item) {
 
     s_busy = false;
 #ifndef VERSION_GUPE8P
-    fn_80050BF8();
+    EndCriticalRegion();
 #endif
     return false;
 }

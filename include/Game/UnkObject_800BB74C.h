@@ -146,8 +146,9 @@ struct UnkObject_801E55E0 {
     /* 0x0010 */ UnkPair_801E52F0 field_0x10;
     /* 0x0018 */ UnkRecord_801E51E4 field_0x18;
     /* 0x0030 */ UnkObject_801E5614 field_0x30;
-    /* TMemoryCardCtrl stores fn_80051374's value here before it writes the save file and compares
-     * the stored and the loaded values unsigned (meaning unknown). */
+    /* The ID of the save: the time (psTimer, in milliseconds) at which TMemoryCardCtrl last created
+     * or wrote the file. It refuses a file with another ID than the save in memory has
+     * (RESULT_ID_MISMATCH). */
     /* 0x1774 */ u32 field_0x1774;
     /* Copied as one block by the copy assignment (contents unknown). */
     /* 0x1778 */ u8 field_0x1778[0x1F54 - 0x1778];

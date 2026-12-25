@@ -2,7 +2,7 @@
 #include "Game/Task.h"
 #include "Game/UnkTickSource_8040ABC8.h"
 #ifndef VERSION_GUPE8P
-#include "Game/fn_80050BA0.h"
+#include "Game/MemoryFunctions.h"
 #endif
 
 /* Counts the nesting depth of fn_8004EC68; nothing else reads it. */
@@ -21,7 +21,7 @@ UnkTick::UnkTick(u64 count) : ticks(count) {}
 Task::Task(Task *parent) {
     m_flags = 0;
 #if !defined(VERSION_GUPE8P)
-    fn_80050C40();
+    BeginCriticalRegion();
 #endif
     field_0x20 = UnkTick(0ULL);
     m_parent = parent;
@@ -45,13 +45,13 @@ Task::Task(Task *parent) {
     }
     ++lbl_Task_805EE1D8;
 #if !defined(VERSION_GUPE8P)
-    fn_80050BF8();
+    EndCriticalRegion();
 #endif
 }
 
 Task::~Task() {
 #if !defined(VERSION_GUPE8P)
-    fn_80050C40();
+    BeginCriticalRegion();
 #endif
     m_flags |= 0x20;
     if (m_parent != 0) {
@@ -74,7 +74,7 @@ Task::~Task() {
     }
     --lbl_Task_805EE1D8;
 #if !defined(VERSION_GUPE8P)
-    fn_80050BF8();
+    EndCriticalRegion();
 #endif
 }
 

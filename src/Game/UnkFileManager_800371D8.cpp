@@ -3,8 +3,7 @@
  * address order because the compiler emits them in reverse definition order. */
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/TBGReadManager.h"
-#include "Game/UnkFilePath_80051810.h"
-#include "Game/gcn.h"
+#include "Game/RsFramework.h"
 #include "rw/rtfsyst.h"
 #include "rw/rwcore.h"
 #include <cstring>
@@ -57,7 +56,7 @@ u32 UnkFileManager_800371D8::Read(RtFile *file, void **buffer, u32 bufferSize, i
 void *UnkFileManager_800371D8::Load(const char *path, u32 *size) {
     RtFile *file;
     void *buffer = NULL;
-    file = static_cast<RtFile *>(fn_800513E0(path, "rb"));
+    file = static_cast<RtFile *>(RsFopen(path, "rb"));
     if (file != NULL) {
         u32 bytes = Read(file, &buffer, 0, 0);
         if (size != NULL) {
@@ -76,9 +75,9 @@ bool UnkFileManager_800371D8::LoadAsync(UnkFileRequest_80045044 *request, int qu
 }
 
 RwStream *UnkFileManager_800371D8::OpenStream(const char *path) {
-    char *fullPath = fn_80051810(path);
+    char *fullPath = RsPathnameCreate(path);
     RwStream *stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, fullPath);
-    fn_80051830(fullPath);
+    RsPathnameDestroy(fullPath);
     return stream;
 }
 
@@ -131,7 +130,7 @@ bool UnkFileManager_800371D8::Exists(const char *path) {
 }
 
 u32 UnkFileManager_800371D8::GetFileSize(const char *path) {
-    RtFile *file = static_cast<RtFile *>(fn_800513E0(path, "rb"));
+    RtFile *file = static_cast<RtFile *>(RsFopen(path, "rb"));
     if (file != NULL) {
         u32 size = static_cast<u32>(file->length.supportValue);
         RwFclose(file);

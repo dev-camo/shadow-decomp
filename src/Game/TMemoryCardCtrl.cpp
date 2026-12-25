@@ -99,7 +99,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_saveData = (UnkObject_801E55E0 *)(m_fileBuffer + m_headerSize);
     m_exWork = 0;
     m_readBuffer = 0;
-    m_savedCounter = 0;
+    m_previousID = 0;
     m_checkID = true;
     SetUpdateWhilePaused();
 }
@@ -218,9 +218,9 @@ int TMemoryCardCtrl::Get_Exist() const {
 void TMemoryCardCtrl::ExecCreate(eMC_SUBMODE subMode) {
     switch (subMode) {
     case MC_SUBMODE_0: {
-        /* The save object is fetched before the counter call. */
+        /* The save object is fetched before psTimer is called. */
         UnkObject_800BB74C *save = s_saveObject;
-        save->field_0x0.field_0x1774 = fn_80051374();
+        save->field_0x0.field_0x1774 = psTimer();
     }
         memset(m_fileBuffer, 0, m_fileSize);
         CreateHeaderTitle();
@@ -392,8 +392,8 @@ void TMemoryCardCtrl::ExecReadCheckID(eMC_SUBMODE subMode) {
 }
 
 void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
-    /* First read the file and check that it is intact and, while m_checkID is set, that it holds
-     * the same save counter; then write. */
+    /* First read the file and check that it is intact and, while m_checkID is set, that it has the
+     * save's ID; then write. */
     if (m_writePhase == 0) {
         switch (subMode) {
         case MC_SUBMODE_0:
@@ -432,11 +432,11 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
     if (m_writePhase == 1) {
         switch (m_subMode) {
         case MC_SUBMODE_0:
-            m_savedCounter = s_saveObject->field_0x0.field_0x1774;
+            m_previousID = s_saveObject->field_0x0.field_0x1774;
             {
-                /* The save object is fetched before the counter call. */
+                /* The save object is fetched before psTimer is called. */
                 UnkObject_800BB74C *save = s_saveObject;
-                save->field_0x0.field_0x1774 = fn_80051374();
+                save->field_0x0.field_0x1774 = psTimer();
             }
             memset(m_fileBuffer, 0, m_fileSize);
             CreateHeaderTitle();
@@ -455,7 +455,7 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
                     SetMode(MC_MODE_NONE, 0);
                     break;
                 default:
-                    s_saveObject->field_0x0.field_0x1774 = m_savedCounter;
+                    s_saveObject->field_0x0.field_0x1774 = m_previousID;
                     m_result = m_drive->GetResult();
                     SetMode(MC_MODE_NONE, 0);
                     break;
