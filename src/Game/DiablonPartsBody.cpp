@@ -34,6 +34,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkManager_80109D64.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>
@@ -383,10 +384,10 @@ void Body::fn_802D643C(AttackCallbackParam &param) {}
 
 /* Broadcasts the hit's damage to the parts as an ActionDamage through fn_802D9E4C when the
  * diablon's field_0x68 is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
- * position, calls fn_8020642C with 0x70 for the owner of the attacking object when both still
- * exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's range;
- * m_diablon must be live, with field_0x60 pointing at at least two live floats (the second goes to
- * the hit effect), and a locked attack that has not expired is trusted to be non-null
+ * position, calls AddScore with SCORE_GUN_BOSS_DAMAGE for the owner of the attacking object when
+ * both still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
+ * range; m_diablon must be live, with field_0x60 pointing at at least two live floats (the second
+ * goes to the hit effect), and a locked attack that has not expired is trusted to be non-null
  * (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
     if (m_diablon->field_0x68 != 0) {
@@ -398,7 +399,7 @@ void Body::OnDamage(AttackCallbackParam &param) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();
         if (owner.get() != 0) {
-            fn_8020642C(owner, 0x70);
+            AddScore(owner, SCORE_GUN_BOSS_DAMAGE);
         }
     }
     AudioManager::Instance()->Play(0x7E3C, &m_diablon->m_position, 0, SE_OPTION_POSITION);

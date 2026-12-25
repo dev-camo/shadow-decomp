@@ -110,9 +110,8 @@ class TurnOverTask : public Gadget {
      *   the entry (fn_801602B4) in m_motion, passes 2 to the target's Play when there is a
      *   target and -1 to the probe's UnkSlot1 when there is a handle target.
      * - Command 15, only in STATE_LIFTING: clears m_user.
-     * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new
-     *   ScoreCommand with the received one's five words (a null pointer when the allocation
-     *   fails). */
+     * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new ScoreCommand
+     *   with the received one's numbers (a null pointer when the allocation fails). */
     void OnCommand(CharCommand &command);
     /* The first callback passed to fn_80054DD0: stores 1 in param's field_0x30 when the attack
      * object of param's field_0x8 still exists and its owner still exists and has the value 1 in

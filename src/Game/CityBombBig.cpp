@@ -30,6 +30,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -221,7 +222,7 @@ void CityBombBig::OnAttack(AttackCallbackParam &param) {
             if (!m_stateFlags.Test(0)) {
                 boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x36);
+                    AddScore(attacker, SCORE_CITY_BIG_BOMB);
                 }
                 m_stateFlags.Set(0);
             }

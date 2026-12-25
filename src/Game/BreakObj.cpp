@@ -18,6 +18,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -133,10 +134,10 @@ void BreakObj::OnAttack(AttackCallbackParam &param) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 switch (m_kind) {
                 case 0:
-                    fn_8020642C(attacker, 0x14);
+                    AddScore(attacker, SCORE_BREAK_OBJ_GUN);
                     break;
                 case 1:
-                    fn_8020642C(attacker, 0x15);
+                    AddScore(attacker, SCORE_BREAK_OBJ_BK);
                     break;
                 }
             }

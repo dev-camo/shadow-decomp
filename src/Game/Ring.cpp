@@ -32,6 +32,7 @@
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -92,7 +93,7 @@ void UnkRingElement_8011464C::Suspend(float time) {
  * exist and whose character info's fn_80078B2C returns true. For a character info whose fn_80078B34
  * also returns true, and only when a context was passed, it requests an item for the character info
  * (fn_8015F6EC with 0, 1 and 0, which sends a new command to its handler, a null one when the
- * allocation fails), passes it to fn_8020642C with 0 and tries to play sound 0xE00B
+ * allocation fails), passes it to AddScore with SCORE_RING and tries to play sound 0xE00B
  * (AudioManager::PlayRing), unless m_ghost is set or m_hit is already set (an earlier call for the
  * same probe got there first); then it sets m_hit. arg is the hit context that IsTouched passes. */
 static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
@@ -101,7 +102,7 @@ static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
     if (hit->fn_80078B34() && context != 0) {
         if (!context->m_ghost && !context->m_hit) {
             fn_8015F6EC(hit, 0, 1, 0);
-            fn_8020642C(hit, 0);
+            AddScore(hit, SCORE_RING);
             AudioManager::Instance()->PlayRing();
         }
 
@@ -487,13 +488,13 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 
 /* A VacuumCommand (id 0x14) or a UseCommand (id 0xD) whose weak pointer (m_target, field_0x1C)
  * locks to the target of a ring that is there collects the first such ring and returns. When
- * m_params.ghost == 1 the ring gets bit 2, Suspend(1.0f) runs and its target's flag word becomes
- * 8; otherwise its probe and target are released and its bit 1 is cleared. A VacuumCommand then
- * passes the command, the ring's position and rotation and 1 to fn_80238A78. A UseCommand
- * requests an item for the character info in m_user (fn_8015F6EC with 0, 1 and 0) and passes it
- * to fn_8020642C with 0 when m_user still locks; when ghost == 1 it does so only if the ring's
- * bit 2 was clear before. Bit 1 of the command's flags is set only when a ring is collected;
- * other command ids are ignored. */
+ * m_params.ghost == 1 the ring gets bit 2, Suspend(1.0f) runs and its target's flag word becomes 8;
+ * otherwise its probe and target are released and its bit 1 is cleared. A VacuumCommand then passes
+ * the command, the ring's position and rotation and 1 to fn_80238A78. A UseCommand requests an item
+ * for the character info in m_user (fn_8015F6EC with 0, 1 and 0) and passes it to AddScore with
+ * SCORE_RING when m_user still locks; when ghost == 1 it does so only if the ring's bit 2 was clear
+ * before. Bit 1 of the command's flags is set only when a ring is collected; other command ids are
+ * ignored. */
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
@@ -528,7 +529,7 @@ void Ring::OnCommand(CharCommand &command) {
                     if (!m_rings[i].m_flags.Test(2)) {
                         if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
                             fn_8015F6EC(user, 0, 1, 0);
-                            fn_8020642C(user, 0);
+                            AddScore(user, SCORE_RING);
                         }
                     }
 
@@ -542,7 +543,7 @@ void Ring::OnCommand(CharCommand &command) {
 
                     if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
                         fn_8015F6EC(user, 0, 1, 0);
-                        fn_8020642C(user, 0);
+                        AddScore(user, SCORE_RING);
                     }
                 }
 

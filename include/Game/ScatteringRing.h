@@ -62,7 +62,7 @@ struct UnkRingParams_8011B170 {
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of resource 0x7C, drawn at the ring's position */
     /* Passed to fn_80238A78 as its last argument by OnCommand, and the hit callback passes the
-     * character info to fn_8020642C only when it is true. */
+     * character info to AddScore only when it is true. */
     /* 0x34 */ bool field_0x34;
 };
 CHECK_SIZEOF(UnkRingParams_8011B170, 0x38);

@@ -191,12 +191,8 @@ void GunBeetleBase::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallback
     EnemyStatusCommon::fn_801A8020(param);
 }
 
-int GunBeetleBase::fn_80191A58() {
-    int kind = 0x52;
-    if (m_setData.bodyType == 0) {
-        kind = 0x51;
-    }
-    return kind;
+ScoreId GunBeetleBase::GetScoreId() {
+    return m_setData.bodyType == 0 ? SCORE_GUN_BEETLE : SCORE_GUN_BEETLE_G;
 }
 
 /* Drops the weapon (with a push forward when the type has a weapon object) when the enemy is

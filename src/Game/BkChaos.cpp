@@ -752,8 +752,8 @@ void BkChaos::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     }
 }
 
-int BkChaos::fn_80191A58() {
-    return 0x61;
+ScoreId BkChaos::GetScoreId() {
+    return SCORE_BK_CHAOS;
 }
 
 /* Passes the attacker on once per chibi (ChibiNum times). */

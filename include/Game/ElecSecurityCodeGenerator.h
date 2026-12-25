@@ -51,7 +51,7 @@ class ElecSecurityCodeGenerator : public Gadget {
 
     /* 0x30 */ std::list<ElecSecurityCode *> m_codes;
     /* Assigned by ElecSecurityCode's update (fn_80156C78); when set, the generator passes it to
-     * fn_8020642C with 0x31 or 0x32 as it finishes. */
+     * AddScore with SCORE_ELEC_GUN_SECURITY or SCORE_ELEC_EGG_SECURITY as it finishes. */
     /* 0x3C */ boost::shared_ptr<CharInfo> field_0x3C;
     /* 0x44 */ ElecSecurityCodeGeneratorParams m_params;
     /* 0x4C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

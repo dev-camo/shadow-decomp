@@ -28,6 +28,7 @@
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -53,9 +54,11 @@ const char *SetItemBoxTask::s_name = "SetItemBoxTask";
  * share 0 and differ in the count; name inferred). */
 static const s32 s_getItemIds[] = {0, 0, 0, 1, 2, 3, 4, 9, 6, 5};
 
-/* fn_8010DE60's argument to fn_8020642C for each item type 0-9 (meaning unknown; name
- * inferred). */
-static const s32 s_useIds[] = {4, 5, 6, 8, 8, 8, 8, 7, 8, 8};
+/* What each item type 0-9 is worth: fn_8010DE60's argument to AddScore (name inferred). */
+static const ScoreId s_scoreIds[] = {
+    SCORE_ITEM_BOX_RING_5, SCORE_ITEM_BOX_RING_10, SCORE_ITEM_BOX_RING_20, SCORE_ITEM_BOX_OTHER,
+    SCORE_ITEM_BOX_OTHER,  SCORE_ITEM_BOX_OTHER,   SCORE_ITEM_BOX_OTHER,   SCORE_ITEM_BOX_BLANK,
+    SCORE_ITEM_BOX_OTHER,  SCORE_ITEM_BOX_OTHER};
 
 /* The context of fn_8010DE60 (placeholder name: the binary does not name it). Its constructor
  * (0x8010B648) clears item and done. */
@@ -74,7 +77,7 @@ CHECK_SIZEOF(GiveItemContext, 0x14);
  * for each qualifying hit in the collision results (see ItemBox::OnCollision), also called directly
  * with a single character info. Unless context's done is set, it passes the item's s_getItemIds
  * entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to fn_8015F6EC, the item's
- * s_useIds entry to fn_8020642C, the context's position and 0xA9 to fn_8015D794 (an effect) and the
+ * s_scoreIds entry to AddScore, the context's position and 0xA9 to fn_8015D794 (an effect) and the
  * sound 0xE01C to AudioManager::Play; then, when the character info's fn_80078B44 is true and
  * fn_800B7AD0 is false, it sends it a Player::HomingJumpCommand with a zero vector; then it sets
  * done, whether or not the command's allocation succeeded and whatever the callees did with the
@@ -94,7 +97,7 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
         }
 
         fn_8015F6EC(hit, s_getItemIds[give->item], count, 1);
-        fn_8020642C(hit, s_useIds[give->item]);
+        AddScore(hit, s_scoreIds[give->item]);
         fn_8015D794(&give->position, 0xA9);
         AudioManager::Instance()->Play(0xE01C, 0, 0);
 

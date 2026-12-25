@@ -269,12 +269,8 @@ static const char *s_waitTypeLabels[3] = {
 /* The label fn_8018CAF4 builds for the wait entries. */
 static char s_label[0x80];
 
-int BkSoldierBase::fn_80191A58() {
-    int value = 0x58;
-    if (m_setData.haveShield != 0) {
-        value = 0x59;
-    }
-    return value;
+ScoreId BkSoldierBase::GetScoreId() {
+    return m_setData.haveShield != 0 ? SCORE_BK_SOLDIER_SHIELD : SCORE_BK_SOLDIER;
 }
 
 void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {

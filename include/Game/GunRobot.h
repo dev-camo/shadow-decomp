@@ -86,7 +86,7 @@ class GunRobot : public EnemyWalker {
     virtual int fn_8017C3D4(int);
     virtual int fn_8017C3CC();
     virtual int fn_8017C70C() const;
-    virtual int fn_80191A58();
+    virtual ScoreId GetScoreId();
     virtual bool fn_801A84AC();
     virtual void fn_801A84DC();
     virtual void fn_801919C0();

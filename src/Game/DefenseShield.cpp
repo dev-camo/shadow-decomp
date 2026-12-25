@@ -15,6 +15,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -196,7 +197,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
             boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
             if (attacker.get() != 0) {
-                fn_8020642C(attacker, 0x48);
+                AddScore(attacker, SCORE_ARK_DEFENSE_SHIELD);
             }
 
             m_flags.Set(1);

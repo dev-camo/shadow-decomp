@@ -24,6 +24,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -115,7 +116,7 @@ void ContainerHard::Update(float dt) {
         SpawnDebris();
         SpawnContents();
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
-            fn_8020642C(breaker, GetEventId());
+            AddScore(breaker, GetScoreId());
         }
         m_flags.Set(FLAG_DONE);
         break;
@@ -210,7 +211,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
             Vector3 acceleration = field_0xB8 * field_0xB4;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
                         &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
-                        GetEventId(), 0.0f, 1.0f, MetersToUnits(60.0f));
+                        GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -239,7 +240,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
             m_model->fn_80161880();
             fn_80254384(&vacuum, m_model, m_params.model, m_params.select, m_params.value,
-                        &m_position, &m_rotation, GetEventId());
+                        &m_position, &m_rotation, GetScoreId());
             m_model.reset();
             m_state = STATE_VACUUMED;
         }

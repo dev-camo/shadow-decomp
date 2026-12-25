@@ -18,6 +18,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -37,12 +38,12 @@ CHECK_SIZEOF(UnkHitContext_80110974, 0xC);
 
 /* The callback that fn_8015B004 calls for the character infos in the collision results that pass
  * its filter (their fn_80078B2C, vtable offset 0x18, returns true): when the context is not null,
- * passes the character info to fn_8020642C with 0x1C and records the hit. */
+ * passes the character info to AddScore with SCORE_BK_GAS_TOUCH and records the hit. */
 static void fn_80111E10(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80110974 *context = static_cast<UnkHitContext_80110974 *>(arg);
 
     if (context != 0) {
-        fn_8020642C(hit, 0x1C);
+        AddScore(hit, SCORE_BK_GAS_TOUCH);
         context->m_hit = true;
     }
 }

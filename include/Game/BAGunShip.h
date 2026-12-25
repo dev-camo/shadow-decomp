@@ -80,11 +80,11 @@ class BAGunShip : public Gadget {
     /* The callback of the attack object of the model's part with id 0 (name inferred). It sets the
      * result (param.field_0x54) to 5 and returns there when m_hitTimer > 0, when the state is
      * neither 3 nor 4, when the attack object cannot be locked or when its word at 0x40 has none of
-     * the bits 0x3D0. Otherwise it subtracts param.m_damage from the health and sets m_hitTimer
-     * to 0.5. When the health is then > 0 the result is 1 and sound 0x7931 is passed to
+     * the bits 0x3D0. Otherwise it subtracts param.m_damage from the health and sets m_hitTimer to
+     * 0.5. When the health is then > 0 the result is 1 and sound 0x7931 is passed to
      * AudioManager::Play; otherwise (also for a NaN) it is 3, the state becomes 6, the attack
-     * object's owner, if it can be locked, is passed to fn_8020642C with 0x4E, and sound 0x7932 is
-     * passed to AudioManager::Play. */
+     * object's owner, if it can be locked, is passed to AddScore with SCORE_DOOM_BA_GUN_SHIP, and
+     * sound 0x7932 is passed to AudioManager::Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callback of m_handle (name inferred): in state 2, a hit for which fn_8015AC84
      * is true sets m_timer to 1 and the state to 1 and starts the opening motion. */

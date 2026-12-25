@@ -17,6 +17,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -201,7 +202,7 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
         m_recoveryTime = 0.2f;
         if (m_health <= 0.0f) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                fn_8020642C(attacker, 0);
+                AddScore(attacker, SCORE_RING);
             }
             param.field_0x54 = 3;
         } else {

@@ -324,12 +324,8 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
 }
 
-int BkGiant::fn_80191A58() {
-    int id = 0x5D;
-    if (GetWeaponType() >= 1) {
-        id = 0x5E;
-    }
-    return id;
+ScoreId BkGiant::GetScoreId() {
+    return GetWeaponType() >= 1 ? SCORE_BK_GIANT_HAMMER : SCORE_BK_GIANT;
 }
 
 void BkGiant::fn_801834D4() {

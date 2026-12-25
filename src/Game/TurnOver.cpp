@@ -347,9 +347,9 @@ void TurnOverTask::OnCommand(CharCommand &command) {
         if (boost::shared_ptr<CharInfo> user = m_user.lock()) {
             ScoreCommand &score = static_cast<ScoreCommand &>(command);
 
-            user->ReceiveCommand(new ScoreCommand(score.field_0x14, score.field_0x18,
-                                                  score.field_0x1C, score.field_0x20,
-                                                  score.field_0x24));
+            user->ReceiveCommand(new ScoreCommand(score.m_darkScore, score.m_normalScore,
+                                                  score.m_heroScore, score.m_darkGauge,
+                                                  score.m_heroGauge));
         }
         break;
     }

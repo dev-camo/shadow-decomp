@@ -40,8 +40,7 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * - Its model comes from the resource 0xCE, and its model index is its "kind" parameter.
  * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384
  *   and fn_8033E828) it passes SELECT_WEAPON and its "weapon" parameter, and where ContainerNormal
- *   passes an id that depends on its model (fn_8027B338, fn_80254384 and fn_8020642C) it passes
- *   EVENT_ID.
+ *   passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
@@ -88,15 +87,13 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* What the container passes where ContainerNormal passes its "select" parameter and its event
-     * id (names inferred from those parameters and from this class's use; neither is a recovered
-     * label). */
+    /* What the container passes where ContainerNormal passes its "select" parameter (name inferred
+     * from that parameter; it is not a recovered label). */
     enum {
         /* The value of ContainerNormal's "select" label "Weapon"; for it fn_8033E828 passes the
          * position, the rotation, the vector (0, 1, 0), the value and -1 to fn_80221BA8 (see
          * Game/fn_8033E644.h). */
-        SELECT_WEAPON = 2,
-        EVENT_ID = 0xF
+        SELECT_WEAPON = 2
     };
 
     /* Builds the PickupBase with 4, zeroes m_params and calls fn_801DC984 with
@@ -110,9 +107,9 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * does not call SetAdapter::GetParams, so it loads the model of m_params.kind as it stands (0
      * when Create calls it, right after the constructor). It does not use owner. */
     virtual void Initialize(SetAdapter *owner);
-    /* As ContainerNormal::Update, except STATE_BROKEN: it calls SpawnDebris, passes
-     * SELECT_WEAPON, m_params.weapon and m_charInfo's position and rotation to fn_8033E828 and the
-     * breaker, when its weak pointer locks, to fn_8020642C with EVENT_ID, then sets FLAG_DONE. It
+    /* As ContainerNormal::Update, except STATE_BROKEN: it calls SpawnDebris, passes SELECT_WEAPON,
+     * m_params.weapon and m_charInfo's position and rotation to fn_8033E828 and the breaker, when
+     * its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON, then sets FLAG_DONE. It
      * stays in this state. */
     virtual void Update(float dt);
     /* As ContainerNormal::ResetFromOwner, with m_params (copied by SetAdapter::GetParams only when
@@ -143,18 +140,18 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     void UpdateHeldPosition();
     /* m_charInfo's grab position handler; as ContainerNormal::OnSetGrabPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
-    /* m_charInfo's command handler; marks every command as received after handling it.
-     * The CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The
-     * others:
+    /* m_charInfo's command handler; marks every command as received after handling it. The
+     * CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The others:
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
      *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand (0x13), in STATE_HELD: as ContainerNormal's, but without the call of the
-     *   model's fn_80161880, and with m_params.kind, SELECT_WEAPON, m_params.weapon and EVENT_ID
-     *   for fn_8027B338.
+     *   model's fn_80161880, and with m_params.kind, SELECT_WEAPON, m_params.weapon and
+     *   SCORE_CONTAINER_WEAPON for fn_8027B338.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
-     *   the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the container's own position
-     *   and rotation and EVENT_ID to fn_80254384, releases the model and enters STATE_VACUUMED.
+     *   the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the container's own position and
+     *   rotation and SCORE_CONTAINER_WEAPON to fn_80254384, releases the model and enters
+     *   STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

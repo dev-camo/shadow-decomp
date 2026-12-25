@@ -99,8 +99,8 @@ BkWormBase::~BkWormBase() {
     }
 }
 
-int BkWormBase::fn_80191A58() {
-    return 92;
+ScoreId BkWormBase::GetScoreId() {
+    return SCORE_BK_WORM;
 }
 
 void BkWormBase::fn_801A7FA0() {

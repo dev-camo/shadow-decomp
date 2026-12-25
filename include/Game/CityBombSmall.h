@@ -77,7 +77,7 @@ class CityBombSmall : public Gadget {
      * model, the part target and m_object2 and enters STATE_VACUUMED; calls AddCount(1, 0) on the
      * mission that fn_800740E4 returns for 2, only when it locks to a non-null pointer; sets the
      * state of its com id to 1 (fn_8016907C); passes the character info that fn_800A8C54 returns
-     * for 0, when it locks to a non-null pointer, to fn_8020642C with 0x38; calls
+     * for 0, when it locks to a non-null pointer, to AddScore with SCORE_CITY_SMALL_BOMB_2; calls
      * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. Every command is
      * marked as received. */
     void OnCommand(CharCommand &command);
@@ -86,7 +86,7 @@ class CityBombSmall : public Gadget {
      * parameter's m_damage from the health and copies its field_0x24 to its field_0x40. When
      * the health is then below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless
      * FLAG_TRIGGERED is already set, passes the character info that fn_8015D570 returns for the
-     * parameter to fn_8020642C with 0x37 when it is not null, and sets the flag. */
+     * parameter to AddScore with SCORE_CITY_SMALL_BOMB_1 when it is not null, and sets the flag. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

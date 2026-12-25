@@ -31,6 +31,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -137,7 +138,7 @@ void ContainerSecret::Update(float dt) {
         SpawnDebris();
         fn_8033E828(SELECT_SECRET, m_weapon, &m_charInfo->m_position, &m_charInfo->m_rotation);
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
-            fn_8020642C(breaker, EVENT_ID);
+            AddScore(breaker, SCORE_CONTAINER_WEAPON_SPECIAL);
         }
         m_flags.Set(FLAG_DONE);
         break;
@@ -224,7 +225,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
             Vector3 acceleration = field_0xAC * field_0xA8;
             fn_8027B338(thrown.field_0x14, m_model, MODEL_INDEX, SELECT_SECRET, m_weapon,
                         &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
-                        EVENT_ID, 0.0f, 1.0f, MetersToUnits(60.0f));
+                        SCORE_CONTAINER_WEAPON_SPECIAL, 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -251,7 +252,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING) {
             m_model->fn_80161880();
             fn_80254384(static_cast<VacuumCommand *>(&command), m_model, MODEL_INDEX, SELECT_SECRET,
-                        m_weapon, &m_position, &m_rotation, EVENT_ID);
+                        m_weapon, &m_position, &m_rotation, SCORE_CONTAINER_WEAPON_SPECIAL);
             m_model.reset();
             m_state = STATE_VACUUMED;
         }

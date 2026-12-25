@@ -9,6 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/ThrowObject.h"
 #include "Game/fn_8033E644.h"
+#include "Game/ScoreData.h"
 #include "layout_check.h"
 
 /* The radius of the container's swept sphere, and the range of a container that fn_8027B3E8 creates
@@ -27,13 +28,13 @@ class Container : public ThrowObject {
     Container(const boost::weak_ptr<CharInfo> &owner,
               const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
               int value, const Vector3 *position, const UnkRotation3 *angles,
-              const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+              const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
               float scale, float range);
     virtual ~Container();
     /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the
      * model (UpdateModel) and, when there is a model, passes dt to its fn_80162FB0. */
     virtual void Update(float dt);
-    /* When the owner still exists, passes it and m_eventId to fn_8020642C. */
+    /* When the owner still exists, passes it and m_scoreId to AddScore. */
     virtual void OnRangeOver();
     /* Passes the model and m_modelIndex to fn_8033E644 and m_select and m_value to fn_8033E828,
      * both with the position and the angles of m_rotation; then does what OnRangeOver does. */
@@ -51,15 +52,15 @@ class Container : public ThrowObject {
     /* 0x44 */ Matrix34 m_rotation;
     /* 0x74 */ float m_spin;
     /* 0x78 */ float m_scale;
-    /* 0x7C */ int m_eventId;
+    /* 0x7C */ ScoreId m_scoreId;
 };
 CHECK_SIZEOF(Container, 0x80);
 
 Container::Container(const boost::weak_ptr<CharInfo> &owner,
                      const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
                      int value, const Vector3 *position, const UnkRotation3 *angles,
-                     const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
-                     float scale, float range)
+                     const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId,
+                     float spin, float scale, float range)
     : ThrowObject(owner, *position, *velocity, acceleration, s_radius, range),
       m_rotation(lbl_805E0720) {
     m_model = model;
@@ -73,7 +74,7 @@ Container::Container(const boost::weak_ptr<CharInfo> &owner,
 
     m_spin = spin;
     m_scale = scale;
-    m_eventId = eventId;
+    m_scoreId = scoreId;
 }
 
 Container::~Container() {}
@@ -96,7 +97,7 @@ void Container::Update(float dt) {
 
 void Container::OnRangeOver() {
     if (boost::shared_ptr<CharInfo> owner = GetOwner().lock()) {
-        fn_8020642C(owner, m_eventId);
+        AddScore(owner, m_scoreId);
     }
 }
 
@@ -110,7 +111,7 @@ void Container::OnHit() {
     fn_8033E828(m_select, m_value, &position, &angles);
 
     if (boost::shared_ptr<CharInfo> owner = GetOwner().lock()) {
-        fn_8020642C(owner, m_eventId);
+        AddScore(owner, m_scoreId);
     }
 }
 
@@ -131,10 +132,10 @@ void Container::UpdateModel() {
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
                  int value, const Vector3 &position, const UnkRotation3 *angles,
-                 const Vector3 *velocity, int eventId, float spin, float scale) {
+                 const Vector3 *velocity, ScoreId scoreId, float spin, float scale) {
     ThrowContainer::Container *container = new ThrowContainer::Container(
         owner, model, modelIndex, select, value, &position, angles, velocity, s_noAcceleration,
-        eventId, spin, scale, s_vacuumedRange);
+        scoreId, spin, scale, s_vacuumedRange);
 
     container->StartEffect(0x254);
 }
@@ -142,8 +143,8 @@ void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
                  int value, const Vector3 *position, const UnkRotation3 *angles,
-                 const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+                 const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
                  float scale, float range) {
     new ThrowContainer::Container(owner, model, modelIndex, select, value, position, angles,
-                                  velocity, acceleration, eventId, spin, scale, range);
+                                  velocity, acceleration, scoreId, spin, scale, range);
 }

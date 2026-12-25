@@ -31,12 +31,12 @@ namespace ArtWork {
  * returns true and the attack object still exists. While it is intact (state 1), an attack whose
  * attack object has expired or has bit 1 of its word at 0x40 set is rejected; any other attack
  * subtracts its damage from the health. When the health is then <= 0 (a NaN health is not), the
- * attack switches to state 2 and passes the attack object's owner (its character info) to
- * fn_8020642C with 0x23 when that owner still exists. The next UpdateBody then attempts the crash
- * effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to the
- * broken model entry (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when there
- * is no crash information or it names no broken entry (behaviour inferred). Method and member names
- * and the parameters' pointer and reference spellings are inferred. */
+ * attack switches to state 2 and passes the attack object's owner (its character info) to AddScore
+ * with SCORE_STAGE_BREAK_OBJ when that owner still exists. The next UpdateBody then attempts the
+ * crash effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to
+ * the broken model entry (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when
+ * there is no crash information or it names no broken entry (behaviour inferred). Method and member
+ * names and the parameters' pointer and reference spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
     BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);

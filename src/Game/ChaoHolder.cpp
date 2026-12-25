@@ -31,6 +31,7 @@
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -117,8 +118,8 @@ class Chao {
     void SetMotion(const ChaoMotion *motion, bool blend);
     /* The attack object's callback (behaviour inferred). When fn_8015D4E4 accepts the attacker and
      * the Chao is not in state 2 or 3, it stores 1 in the parameter's word at 0x54 and switches to
-     * state 2 and its motion; the first such attack also reports the attacker to fn_8020642C and
-     * plays a sound. Otherwise it stores 8 in that word. */
+     * state 2 and its motion; the first such attack also passes the attacker to AddScore with
+     * SCORE_PARK_CHAO and plays a sound. Otherwise it stores 8 in that word. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ ChaoHolder *m_holder;
@@ -466,7 +467,7 @@ void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
                 boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x2F);
+                    AddScore(attacker, SCORE_PARK_CHAO);
                 }
             }
 

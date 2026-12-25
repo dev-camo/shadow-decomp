@@ -8,6 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
+#include "Game/ScoreData.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -26,7 +27,7 @@ namespace Container {
  * parameter table ("model", "select" and "value", read into a ContainerParams) it shares, with
  * these differences (behaviour inferred from the code):
  * - Its model comes from the resource 0xCB.
- * - Its event id (GetEventId) is 0xA, 0xC or 0xE for the models 0, 1 and 2.
+ * - GetScoreId returns the rows of the hard containers.
  * - OnAttack refuses an attack when any of bits 0 to 2 of the attack object's flags at 0x40 is
  *   set, where ContainerNormal tests bit 1 only.
  * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
@@ -98,19 +99,18 @@ class ContainerHard : public GadgetPickup::PickupBase {
      * task root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
-    /* The id that the container passes to fn_8020642C when it breaks and to fn_8027B338 and
-     * fn_80254384: 0xA, 0xC or 0xE for the models 0, 1 and 2, and 0x27 for any other model (for
-     * which fn_8020642C returns 0). */
-    int GetEventId() const {
+    /* What the container is worth (name inferred): passed to AddScore when it breaks, and to
+     * fn_8027B338 and fn_80254384, which build its thrown and its vacuumed form. */
+    ScoreId GetScoreId() const {
         switch (m_params.model) {
         case 0:
-            return 0xA;
+            return SCORE_CONTAINER_HARD_GUN;
         case 1:
-            return 0xC;
+            return SCORE_CONTAINER_HARD_BK;
         case 2:
-            return 0xE;
+            return SCORE_CONTAINER_HARD_EGG;
         default:
-            return 0x27;
+            return SCORE_UNKNOWN;
         }
     }
 

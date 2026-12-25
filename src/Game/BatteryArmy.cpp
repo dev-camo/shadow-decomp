@@ -28,6 +28,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -223,7 +224,7 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
 
             if (fn_801B64F8() <= 0.0f) {
                 if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
-                    fn_8020642C(owner, 0x12);
+                    AddScore(owner, SCORE_BATTERY_ARMY);
                 }
                 param.field_0x54 = 3;
             } else if (param.m_damage > 0.9f) {

@@ -23,6 +23,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -115,7 +116,7 @@ void BreakWall::UpdateBody(float dt) {
     case 3:
         StartCrashEffect();
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
-            fn_8020642C(breaker, 0x23);
+            AddScore(breaker, SCORE_STAGE_BREAK_OBJ);
         }
         if (!ShowBrokenModel()) {
             Deactivate();

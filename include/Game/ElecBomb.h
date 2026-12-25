@@ -46,7 +46,7 @@ class ElecBomb : public Gadget {
      * above it (name inferred). */
     void UpdateModelMatrix();
     /* Whether the character info nearest to the bomb is at most 150 units away; if so, it passes
-     * that character info and 0x35 to fn_8020642C first (name and behaviour inferred). */
+     * that character info and SCORE_ELEC_BOMB to AddScore first (name and behaviour inferred). */
     bool IsCharacterNear();
 
     static const char *s_name;

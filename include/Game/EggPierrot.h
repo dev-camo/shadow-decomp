@@ -183,7 +183,7 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual void fn_801A86A8(float dt);                                                     // 0x23C
     virtual void fn_8017B718(unsigned char value);                                          // 0x240
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x244
-    virtual int fn_80191A58();                                                              // 0x248
+    virtual ScoreId GetScoreId();                                                           // 0x248
     virtual void fn_801A84DC();                                                             // 0x24C
     virtual void fn_801919C0();                                                             // 0x250
     virtual void fn_8019B3A0();                                                             // 0x254

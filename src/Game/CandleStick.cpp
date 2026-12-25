@@ -26,6 +26,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -307,7 +308,7 @@ void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
                 boost::shared_ptr<CharInfo> attacker(fn_8015D570(&param));
 
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x23);
+                    AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }
             }
         }

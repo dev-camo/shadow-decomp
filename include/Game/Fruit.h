@@ -44,7 +44,7 @@ class FruitTask : public Gadget {
     /* The callback in the second callback member of the attack objects of parts 0 and 2000 (name
      * inferred). In STATE_WAITING, an attack whose attack object has bit 1 of the word at 0x40
      * gets the result 5; any other attack passes its attack object's owner, when it still
-     * exists, to fn_8020642C with 0x16, gets the result 3 and switches the state to STATE_HIT.
+     * exists, to AddScore with SCORE_FRUIT, gets the result 3 and switches the state to STATE_HIT.
      * Without an attack object, or outside that state, the result is 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes fn_8015D93C a parameter block with the clump of the file that the model's entry 1000

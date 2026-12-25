@@ -1,6 +1,7 @@
 #ifndef GAME_THROWCONTAINER_H
 #define GAME_THROWCONTAINER_H
 
+#include "Game/ScoreData.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -18,8 +19,8 @@ class GadgetModelInfo;
  * rotations in that order and scaled by scale; every update turns it further about its x axis by
  * spin times the update's dt. When the sweep returns a hit list, the container passes model and
  * modelIndex to fn_8033E644 and select and value to fn_8033E828. Then, and also when it has moved
- * further than its range, it passes its owner, when the owner still exists, and eventId to
- * fn_8020642C.
+ * further than its range, it passes its owner, when the owner still exists, and scoreId to
+ * AddScore.
  *
  * The signatures are inferred: the bytes give the eight integer register arguments, the stack
  * words and the floats, but not the pointer or reference spellings or the const qualifiers.
@@ -38,7 +39,7 @@ extern "C" {
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
                  int value, const Vector3 *position, const UnkRotation3 *angles,
-                 const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+                 const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
                  float scale, float range);
 /* The same with an acceleration of (0, 0, 0) and a range of 600 units; afterwards it passes the
  * container (null when the allocation failed) and 0x254 to ThrowObject::StartEffect.
@@ -48,7 +49,7 @@ void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
                  int value, const Vector3 &position, const UnkRotation3 *angles,
-                 const Vector3 *velocity, int eventId, float spin, float scale);
+                 const Vector3 *velocity, ScoreId scoreId, float spin, float scale);
 }
 
 #endif

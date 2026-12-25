@@ -43,8 +43,8 @@ BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
 
 BkWingSmallBase::~BkWingSmallBase() {}
 
-int BkWingSmallBase::fn_80191A58() {
-    return 90;
+ScoreId BkWingSmallBase::GetScoreId() {
+    return SCORE_BK_WING_SMALL;
 }
 
 void BkWingSmallBase::fn_801919C0() {

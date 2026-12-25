@@ -90,8 +90,8 @@ CHECK_SIZEOF(BombBlast, 0x48);
  * - In STATE_WAITING an attack whose attack object still locks and has bit 1 of its flags at 0x40
  *   clear enters STATE_BURST (see OnAttack).
  * - Each update in STATE_BURST asks fn_800ED9E8 for a BombBlast at its position (constructed only
- *   when its allocation succeeds), passes the breaker to fn_8020642C with 0x11 when the breaker's
- *   weak pointer locks, and sets FLAG_DONE.
+ *   when its allocation succeeds), passes the breaker to AddScore with SCORE_BOMB when the
+ *   breaker's weak pointer locks, and sets FLAG_DONE.
  * - In STATE_WAITING a VacuumCommand (0x14) hands the model to fn_8033F0F8 and enters
  *   STATE_VACUUMED, where each update does the same as STATE_BURST without the BombBlast.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
@@ -154,9 +154,9 @@ class Bomb : public GadgetPickup::PickupBase {
      * object is used only when its weak pointer locks; none of the other pointers is tested for
      * null. */
     virtual void Initialize(SetAdapter *owner);
-    /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST,
-     * which the state switch below then handles in the same update), then advances the model when
-     * the model pointer is not null, then the state:
+    /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST, which
+     * the state switch below then handles in the same update), then advances the model when the
+     * model pointer is not null, then the state:
      * - STATE_START: when m_behavior is null, creates a ContainerBehavior at m_charInfo's position
      *   with the model (none when the allocation fails) and keeps it in m_behavior; otherwise calls
      *   m_behavior's Reset with m_charInfo's position and rotation. Then enters STATE_WAITING.
@@ -172,8 +172,8 @@ class Bomb : public GadgetPickup::PickupBase {
      * - STATE_FLYING: SetTransform with m_charInfo's position and rotation.
      * - STATE_BURST: creates a BombBlast at m_charInfo's position with fn_800ED9E8 (constructed
      *   only when its allocation succeeds), passes the breaker, when its weak pointer locks, to
-     *   fn_8020642C with 0x11 and sets FLAG_DONE. It keeps this state, but FLAG_DONE finishes the
-     *   task after this update.
+     *   AddScore with SCORE_BOMB and sets FLAG_DONE. It keeps this state, but FLAG_DONE finishes
+     *   the task after this update.
      * - STATE_VACUUMED: the same without the BombBlast.
      * Last, in every state, passes m_charInfo's position to its fn_801E413C. */
     virtual void Update(float dt);

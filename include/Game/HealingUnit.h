@@ -148,8 +148,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * - STATE_HELD: UpdateHeldPosition.
      * - STATE_FLYING: SetTransform with m_charInfo's position and rotation.
      * - STATE_BURST: creates a HealingBlast with fn_80107060 (the picker as owner, m_charInfo's
-     *   position, type 0), passes the picker to fn_8020642C with 0x20 when it still exists, and
-     *   sets FLAG_DONE; it stays in this state.
+     *   position, type 0), passes the picker to AddScore with SCORE_HEALING_UNIT when it still
+     *   exists, and sets FLAG_DONE; it stays in this state.
      * - STATE_VACUUMED: sets FLAG_DONE.
      * Last, in every state, passes m_charInfo's position raised by 8 to its fn_801E413C. */
     virtual void Update(float dt);

@@ -20,6 +20,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdint>
 
@@ -141,7 +142,7 @@ bool ElecBomb::IsCharacterNear() {
     if (character.get() != 0) {
         const Vector3 &difference = m_charInfo->m_position - character->m_position;
         if (difference.LengthSquared() <= 22500.0f) {
-            fn_8020642C(character, 0x35);
+            AddScore(character, SCORE_ELEC_BOMB);
             return true;
         }
         return false;

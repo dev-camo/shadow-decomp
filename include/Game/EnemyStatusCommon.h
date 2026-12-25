@@ -4,6 +4,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/MotionSequenceModule.h"
+#include "Game/ScoreData.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -187,7 +188,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     // order gives BkWorm's thunks (0x8019339C-0x801933BC, USA) their original order, which
     // declaring the added slots after the overrides does not. The slot offsets are the same
     // either way. Revisit if a later file shows a different order.
-    virtual int fn_80191A58() = 0;
+    virtual ScoreId GetScoreId() = 0; /* what the enemy is worth (name inferred) */
     // Defined in the class: the original keeps this class's vtable (0x8053ABFC, USA) in this
     // class's file, so its first virtual function defined out of line is in that file, while the
     // destructor's copy (0x8018EA30) is in another file.

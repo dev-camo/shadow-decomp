@@ -7,6 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
+#include "Game/ScoreData.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -128,7 +129,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * - STATE_THROWN and STATE_VACUUMED: set FLAG_DONE.
      * - STATE_FLYING: SetTransform with m_charInfo's position and rotation.
      * - STATE_BROKEN: SpawnDebris and SpawnContents; passes the breaker, when its weak pointer
-     *   locks, to fn_8020642C with GetEventId(); sets FLAG_DONE. It stays in this state.
+     *   locks, to AddScore with GetScoreId(); sets FLAG_DONE. It stays in this state.
      * Last, in every state, passes m_charInfo's position to its fn_801E413C. */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
@@ -146,19 +147,18 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * task root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
-    /* The id that the container passes to fn_8020642C when it breaks and to fn_8027B338 and
-     * fn_80254384: 9, 0xB or 0xD for the models 0, 1 and 2, and 0x27 for any other model (for
-     * which fn_8020642C returns 0). */
-    int GetEventId() const {
+    /* What the container is worth (name inferred): passed to AddScore when it breaks, and to
+     * fn_8027B338 and fn_80254384, which build its thrown and its vacuumed form. */
+    ScoreId GetScoreId() const {
         switch (m_params.model) {
         case 0:
-            return 9;
+            return SCORE_CONTAINER_GUN;
         case 1:
-            return 0xB;
+            return SCORE_CONTAINER_BK;
         case 2:
-            return 0xD;
+            return SCORE_CONTAINER_EGG;
         default:
-            return 0x27;
+            return SCORE_UNKNOWN;
         }
     }
 
@@ -210,13 +210,13 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   the grab matrix's rotation applied to (0, 100, -150); calls the model's fn_80161880, takes
      *   the grab matrix's angles (fn_800494F8) and passes the thrower, the model, the parameters,
      *   m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8 and
-     *   GetEventId() to fn_8027B338; then releases the model and enters STATE_THROWN.
+     *   GetScoreId() to fn_8027B338; then releases the model and enters STATE_THROWN.
      * - CastCommand (0x12), in STATE_HELD: copies the command's vector to field_0xAC, sets
      *   field_0xA8 to -320 units, resets m_charInfo's acceleration, raises its position by 10 units
      *   and sets its velocity to the grab matrix's rotation applied to (0, 100, 0); enters
      *   STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
-     *   the model, the parameters, the container's own position and rotation and GetEventId() to
+     *   the model, the parameters, the container's own position and rotation and GetScoreId() to
      *   fn_80254384, releases the model and enters STATE_VACUUMED.
      * - SetTransparentCommand (0x17), in any state: when its alpha is < 1, passes it to
      *   fn_8015FDD8, otherwise (also for a NaN) calls fn_8015FD10; either only when the model

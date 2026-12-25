@@ -205,7 +205,7 @@ bool StageManager::stageInitialize() {
     if (g_gameState.buildSettings.rom == ROM_E3_TITLE || g_gameState.buildSettings.rom == ROM_TGS) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
-    fn_802064E4();
+    LoadScoreData();
     TaskManager::Instance()->GetTaskRoot(10);
     LandDispManager::CreateAll();
 
@@ -305,7 +305,7 @@ bool StageManager::stageFinalize() {
     fn_800C0388();
     UnkObject_801723E0::Instance()->fn_801743B8();
     AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);
-    fn_80206494();
+    UnloadScoreData();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
     LandDispManager::FinishAll();
     TaskManager::Instance()->ResetScene();

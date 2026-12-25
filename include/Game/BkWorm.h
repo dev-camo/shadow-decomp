@@ -66,7 +66,7 @@ class BkWormBase : public EnemyWalkerCommon {
     BkWormBase();
     virtual ~BkWormBase();
     virtual void fn_8019B3A8(float dt);
-    virtual int fn_80191A58();
+    virtual ScoreId GetScoreId();
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual void fn_801A84DC();

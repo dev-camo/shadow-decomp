@@ -86,7 +86,7 @@ class EggPawnBase : public EnemyWalker {
     virtual int fn_8017C3D4(int index);
     virtual int fn_8017C3CC();
     virtual int fn_8017C70C() const;
-    virtual int fn_80191A58();
+    virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();
     virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_8019B35C(SetAdapter *owner);

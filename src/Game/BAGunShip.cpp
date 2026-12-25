@@ -30,6 +30,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -376,7 +377,7 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
                 m_state = 6;
 
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                    fn_8020642C(attacker, 0x4E);
+                    AddScore(attacker, SCORE_DOOM_BA_GUN_SHIP);
                 }
 
                 AudioManager::Instance()->Play(0x7932, &m_charInfo->m_position, 0,

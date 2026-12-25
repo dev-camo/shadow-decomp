@@ -20,9 +20,9 @@ static const float s_yaw = DegreesToRadians(45.0f);
 namespace VacuumContainer {
 
 Container::Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                     int modelIndex, int select, int value, int eventId)
+                     int modelIndex, int select, int value, ScoreId scoreId)
     : VacuumObject(fn_80237E34(command), command), m_modelIndex(modelIndex), m_select(select),
-      m_value(value), m_spin(0.0f), m_eventId(eventId) {
+      m_value(value), m_spin(0.0f), m_scoreId(scoreId) {
     m_model = model;
 }
 
@@ -79,7 +79,7 @@ void Container::Shoot(const Vector3 *target) {
     fn_800494F8(&angles, &matrix);
 
     fn_8027B3E8(fn_80238058(), m_model, m_modelIndex, m_select, m_value, fn_802382B0(), &angles,
-                target, m_eventId, lbl_805EFEE8, s_scale);
+                target, m_scoreId, lbl_805EFEE8, s_scale);
 }
 
 Matrix34 Container::fn_80237EE4() {
@@ -146,9 +146,9 @@ void Container::UpdateModelMatrix() {
 
 void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                  int modelIndex, int select, int value, const Vector3 *position,
-                 const UnkRotation3 *rotation, int eventId) {
+                 const UnkRotation3 *rotation, ScoreId scoreId) {
     VacuumContainer::Container *container =
-        new VacuumContainer::Container(command, model, modelIndex, select, value, eventId);
+        new VacuumContainer::Container(command, model, modelIndex, select, value, scoreId);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(container);
 
     object->fn_802382E0(position);

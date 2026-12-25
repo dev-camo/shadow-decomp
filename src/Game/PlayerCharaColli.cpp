@@ -32,6 +32,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_800979E8.h"
+#include "Game/ScoreData.h"
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -902,7 +903,7 @@ void PlayerCharaColliImpl::fn_80095C24(
                 break;
             }
             if (m_player->m_character == CHARACTER_BOSS_SONIC) {
-                fn_8020642C(owner, 0x70);
+                AddScore(owner, SCORE_GUN_BOSS_DAMAGE);
             }
         }
     }

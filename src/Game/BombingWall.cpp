@@ -15,6 +15,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -161,7 +162,7 @@ void BombingWall::OnAttack(AttackCallbackParam &param) {
             boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
             if (attacker.get() != 0) {
-                fn_8020642C(attacker, 0x24);
+                AddScore(attacker, SCORE_STAGE_BREAK_OBJ_HARD);
             }
 
             m_state = 1;

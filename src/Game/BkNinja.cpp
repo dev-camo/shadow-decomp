@@ -511,8 +511,8 @@ void BkNinja::fn_801812C8() {
     fn_8019AA40(this, 0x6067, true);
 }
 
-int BkNinja::fn_80191A58() {
-    return 0x60;
+ScoreId BkNinja::GetScoreId() {
+    return SCORE_BK_NINJA;
 }
 
 void BkNinja::DestroyVehicle() {

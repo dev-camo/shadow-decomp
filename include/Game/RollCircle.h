@@ -49,10 +49,10 @@ class RollCircleObj {
     void Update(float dt);
     /* Shows the break effect of the model's file and plays the sound 0x7330 (name inferred). */
     void Break();
-    /* The attack object's callback (behaviour inferred): the attack's damage comes off
-     * the object's health. Once the health is below 0.0001, an object not yet queued passes the
-     * attacker's character info (if any) to fn_8020642C with 0x3F and is queued for breaking, and
-     * the attack is answered with 3; otherwise it is answered with 1. */
+    /* The attack object's callback (behaviour inferred): the attack's damage comes off the object's
+     * health. Once the health is below 0.0001, an object not yet queued passes the attacker's
+     * character info (if any) to AddScore with SCORE_CANYON_TORNADO_OBJ and is queued for breaking,
+     * and the attack is answered with 3; otherwise it is answered with 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the object gives its attack object with fn_80054DD0. The first passes the
      * character info's vector at 0x18, divided by g_gameState.frameTime.playFrameTime, to the

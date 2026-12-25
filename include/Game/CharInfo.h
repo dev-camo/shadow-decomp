@@ -156,9 +156,6 @@ extern boost::shared_ptr<CharInfo> lbl_805EE698;
 extern boost::shared_ptr<CharInfo> lbl_805EF980;
 
 extern "C" {
-/* Returns 0 for arg1 0x27, otherwise fn_802063BC's result (return type inferred, the gadgets
- * ignore it). */
-int fn_8020642C(const boost::shared_ptr<CharInfo> &charInfo, int arg1);
 /* Builds the character info's world matrix: the identity, then its position and its three
  * rotations, in the order that m_rotateOrder selects; does nothing when matrix is null
  * (behaviour inferred from its body). */

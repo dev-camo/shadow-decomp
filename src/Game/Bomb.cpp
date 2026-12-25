@@ -28,6 +28,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -142,14 +143,14 @@ void Bomb::Update(float dt) {
     case STATE_BURST:
         fn_800ED9E8(&m_charInfo->m_position);
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
-            fn_8020642C(breaker, 0x11);
+            AddScore(breaker, SCORE_BOMB);
         }
         m_flags.Set(FLAG_DONE);
         break;
 
     case STATE_VACUUMED:
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
-            fn_8020642C(breaker, 0x11);
+            AddScore(breaker, SCORE_BOMB);
         }
         m_flags.Set(FLAG_DONE);
         break;

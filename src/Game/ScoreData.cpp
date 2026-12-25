@@ -1,6 +1,6 @@
-/* ScoreData.bin table loader and ScoreCommand dispatcher (file name inferred from the data file).
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* The table of common/ScoreData.bin, which says how many points everything is worth, and the
+ * function that gives them (file name inferred from the data file). Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/ScoreData.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
@@ -10,56 +10,60 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Five-word score payload copied from an entry of ScoreData.bin and forwarded to
- * ScoreCommand::ScoreCommand(int, int, int, int, int) (placeholder name; member meanings
- * unknown). */
-struct UnkScorePayload_802063BC {
-    UnkScorePayload_802063BC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4)
-        : field_0x0(a0), field_0x4(a1), field_0x8(a2), field_0xC(a3), field_0x10(a4) {}
+/* The five numbers of a row, as SendScoreCommand takes them (names inferred, see ScoreRow). */
+struct ScoreValues {
+    ScoreValues(s32 dark, s32 normal, s32 hero, s32 darkEnergy, s32 heroEnergy)
+        : darkScore(dark), normalScore(normal), heroScore(hero), darkGauge(darkEnergy),
+          heroGauge(heroEnergy) {}
 
-    /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ s32 field_0x10;
+    /* 0x00 */ s32 darkScore;
+    /* 0x04 */ s32 normalScore;
+    /* 0x08 */ s32 heroScore;
+    /* 0x0C */ s32 darkGauge;
+    /* 0x10 */ s32 heroGauge;
 };
-CHECK_SIZEOF(UnkScorePayload_802063BC, 0x14);
+CHECK_SIZEOF(ScoreValues, 0x14);
 
-/* 0x18-byte row in common/ScoreData.bin (placeholder name). */
-struct UnkScoreRow_8020642C {
-    /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ u32 field_0x14;
+/* A row of common/ScoreData.bin (names inferred). What the numbers mean follows from where
+ * Player::Executer adds them, and the labels agree: "EnergyCoreDark" has 200 and 30000 in the dark
+ * columns, "EnergyCoreHero" in the hero columns, and "Ring" has only a normal score (10). */
+struct ScoreRow {
+    /* 0x00 */ s32 darkScore;
+    /* 0x04 */ s32 normalScore;
+    /* 0x08 */ s32 heroScore;
+    /* 0x0C */ s32 darkGauge;
+    /* 0x10 */ s32 heroGauge;
+    /* 0x14 */ const char *label; /* ScoreId is named after it; not read by the game */
 };
-CHECK_SIZEOF(UnkScoreRow_8020642C, 0x18);
+CHECK_SIZEOF(ScoreRow, 0x18);
+
+/* The start of the file's data (names inferred; the file has 115 rows). */
+struct ScoreTable {
+    /* 0x0 */ ScoreRow *rows;
+    /* 0x4 */ s32 count; /* not read by the game */
+};
+CHECK_SIZEOF(ScoreTable, 0x8);
 
 /* Static initializer value truncated from lbl_805F4BF0 (USA 0x805EFC28; unused in this TU). */
 static const s32 s_unk_805EFC28 = lbl_805F4BF0;
-static void *s_scoreDataBuf;              /* USA 0x805EFC2C */
-static UnkTable_8040E61C *s_scoreTable;   /* USA 0x805EFC30 */
-static UnkScoreRow_8020642C *s_scoreRows; /* USA 0x805EFC34 */
+static void *s_scoreDataBuf;            /* USA 0x805EFC2C */
+static UnkTable_8040E61C *s_scoreTable; /* USA 0x805EFC30 */
+static ScoreRow *s_scoreRows;           /* USA 0x805EFC34 */
 
-extern "C" {
-/* Allocates a ScoreCommand with the five words in payload (passes null if allocation fails) and
- * dispatches it to charInfo->ReceiveCommand. Requires charInfo to hold a non-null CharInfo pointer.
- * Always returns 1. */
-int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
-                const UnkScorePayload_802063BC &payload);
-}
+/* Sends the character a ScoreCommand with the five numbers. Always returns true. When the
+ * allocation fails, the character gets a null pointer. (Name inferred.) */
+bool SendScoreCommand(const boost::shared_ptr<CharInfo> &charInfo, const ScoreValues &values);
 
-void fn_802064E4(void) {
+void LoadScoreData() {
     u32 size = 0;
     s_scoreDataBuf = UnkFileManager_800371D8::Instance()->Load("common/ScoreData.bin", &size);
     if (s_scoreDataBuf != 0) {
         s_scoreTable = new UnkTable_8040E61C(s_scoreDataBuf);
-        s_scoreRows = *static_cast<UnkScoreRow_8020642C **>(s_scoreTable->field_0x14);
+        s_scoreRows = static_cast<ScoreTable *>(s_scoreTable->field_0x14)->rows;
     }
 }
 
-void fn_80206494(void) {
+void UnloadScoreData() {
     if (s_scoreTable != 0) {
         delete s_scoreTable;
         s_scoreTable = 0;
@@ -70,25 +74,19 @@ void fn_80206494(void) {
     }
 }
 
-/* Dispatches row `id` from common/ScoreData.bin to charInfo. Sentinel id 0x27 returns 0 without
- * reading s_scoreRows (even before load or after fn_80206494() unloads). For any other id,
- * requires fn_802064E4() to have loaded a valid table (not subsequently unloaded via
- * fn_80206494()), id to be within the loaded table's bounds, and charInfo to hold a non-null
- * CharInfo pointer. */
-int fn_8020642C(const boost::shared_ptr<CharInfo> &charInfo, int id) {
-    if (id == 0x27) {
-        return 0;
+bool AddScore(const boost::shared_ptr<CharInfo> &charInfo, ScoreId id) {
+    if (id == SCORE_UNKNOWN) {
+        return false;
     }
-    return fn_802063BC(
-        charInfo, UnkScorePayload_802063BC(s_scoreRows[id].field_0x0, s_scoreRows[id].field_0x4,
-                                           s_scoreRows[id].field_0x8, s_scoreRows[id].field_0xC,
-                                           s_scoreRows[id].field_0x10));
+    return SendScoreCommand(charInfo,
+                            ScoreValues(s_scoreRows[id].darkScore, s_scoreRows[id].normalScore,
+                                        s_scoreRows[id].heroScore, s_scoreRows[id].darkGauge,
+                                        s_scoreRows[id].heroGauge));
 }
 
-int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
-                const UnkScorePayload_802063BC &payload) {
-    ScoreCommand *cmd = new ScoreCommand(payload.field_0x0, payload.field_0x4, payload.field_0x8,
-                                         payload.field_0xC, payload.field_0x10);
-    charInfo->ReceiveCommand(cmd);
-    return 1;
+bool SendScoreCommand(const boost::shared_ptr<CharInfo> &charInfo, const ScoreValues &values) {
+    ScoreCommand *command = new ScoreCommand(values.darkScore, values.normalScore, values.heroScore,
+                                             values.darkGauge, values.heroGauge);
+    charInfo->ReceiveCommand(command);
+    return true;
 }
