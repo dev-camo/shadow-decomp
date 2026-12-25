@@ -8,8 +8,8 @@ namespace Effect {
 namespace System {
 
 class EffectCommandExec;
-struct UnkCommandData;
-struct UnkEffectPool;
+struct EffectCommandData;
+struct EffectPool;
 struct UnkEffectElementData4;
 
 /* Class and base names come from RTTI; member names and the constructor signature, including
@@ -21,16 +21,16 @@ class EffectObject : public EffectElement {
     virtual void Update(float deltaTime);
 
     /* Dispatcher signature is inferred from its caller. */
-    void fn_80421834();
+    void ParseCommands();
 
     /* 0xFC */ unsigned int m_commandFlags;
     /* 0x100 */ unsigned int m_definitionFlags;
     /* 0x104 */ int m_color[3];
     /* 0x110 */ int m_alpha;
-    /* 0x114 */ const UnkCommandData *m_command;
+    /* 0x114 */ const EffectCommandData *m_command;
     /* 0x118 */ EffectCommandExec *m_commandHead;
     /* 0x11C */ EffectCommandExec *m_commandTail;
-    /* 0x120 */ UnkEffectPool *m_pool;
+    /* 0x120 */ EffectPool *m_pool;
 };
 CHECK_SIZEOF(EffectObject, 0x124);
 

@@ -54,7 +54,8 @@ void EffectRayRW3::Update(float deltaTime) {
 void EffectRayRW3::Render() {
     if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_FLAG_8) == 0 &&
         m_count != 0) {
-        EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+        EffectSystemRW3 *system =
+            dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
         RwCamera *camera = system->GetCamera();
         RwFrame *frame = RwCameraGetFrame(camera);
         Vector3 cameraPosition(frame->modelling.pos.x, frame->modelling.pos.y,

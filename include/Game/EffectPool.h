@@ -1,0 +1,40 @@
+#ifndef GAME_EFFECTPOOL_H
+#define GAME_EFFECTPOOL_H
+
+#include "Game/EffectSystem.h"
+#include "layout_check.h"
+
+namespace Effect {
+namespace System {
+
+struct EffectPoolEntry;
+
+/* Fixed-size block pool for effect command and unit allocations (type and member names
+ * inferred from the pool operations in EffectSystem.cpp). */
+struct EffectPool {
+    EffectPool(unsigned int payloadSize, int count);
+    ~EffectPool();
+
+    static void *operator new(unsigned long size) {
+        return EffectSystem::GetInstance()->Allocate(size);
+    }
+
+    static void operator delete(void *block) {
+        EffectSystem::GetInstance()->Free(block);
+    }
+
+    /* 0x00 */ EffectPoolEntry *m_freeHead;
+    /* 0x04 */ EffectPoolEntry *m_freeTail;
+    /* 0x08 */ EffectPoolEntry *m_usedHead;
+    /* 0x0C */ EffectPoolEntry *m_usedTail;
+    /* 0x10 */ int m_freeCount;
+    /* 0x14 */ int m_usedCount;
+    /* 0x18 */ void *m_blockStorage;
+    /* 0x1C */ unsigned int m_blockStride;
+};
+CHECK_SIZEOF(EffectPool, 0x20);
+
+} // namespace System
+} // namespace Effect
+
+#endif

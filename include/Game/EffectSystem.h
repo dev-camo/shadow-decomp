@@ -6,10 +6,12 @@
 namespace Effect {
 namespace System {
 
-struct UnkEffectPool;
+struct EffectPool;
 
-/* Class name from RTTI; virtual method and member names are inferred from their uses.
- * The original interface has seven virtual methods and no virtual destructor. */
+/* Class name from RTTI; virtual method, static/pool method and member names are inferred from
+ * their uses. The original interface has seven virtual methods and no virtual destructor.
+ * SetPool, AllocFromPool and FreeToPool are member functions (they take this in ecx in the North
+ * American Xbox release); SetInstance and GetInstance access the static instance beside them. */
 class EffectSystem {
   public:
     virtual void Init(void *buffer, unsigned int size) = 0;
@@ -20,7 +22,16 @@ class EffectSystem {
     virtual void Copy(void *destination, const void *source, unsigned int size) = 0;
     virtual float Random() = 0;
 
-    /* 0x04 */ UnkEffectPool *m_pool;
+    static void SetInstance(EffectSystem *system);
+    static EffectSystem *GetInstance() throw();
+    /* Changes the allocator's current pool and returns its previous pool (inferred). */
+    EffectPool *SetPool(EffectPool *pool);
+    void *AllocFromPool() throw();
+    void FreeToPool(void *block);
+
+    static EffectSystem *s_instance;
+
+    /* 0x04 */ EffectPool *m_pool;
 };
 CHECK_SIZEOF(EffectSystem, 0x8);
 

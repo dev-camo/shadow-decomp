@@ -60,7 +60,7 @@ System::EffectElement *EffectManagerRW3::CreateElement(System::UnkEffectElementD
 }
 
 void EffectManagerRW3::CreateScreenRasters() {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system != 0) {
         RwCamera *camera = system->GetCamera();
         if (camera != 0) {
@@ -108,7 +108,7 @@ RpAtomic *EffectManagerRW3::AcquirePTank(int count) {
             } else {
                 m_ptankCache = node->next;
             }
-            fn_8042A5D0()->Free(node);
+            System::EffectSystem::GetInstance()->Free(node);
             --m_ptankCacheCount;
             return atomic;
         }
@@ -138,7 +138,7 @@ void EffectManagerRW3::UpdatePTankCache() {
                 m_ptankCache = next;
             }
             --m_ptankCacheCount;
-            fn_8042A5D0()->Free(node);
+            System::EffectSystem::GetInstance()->Free(node);
         } else {
             --node->ttl;
             previous = node;
@@ -154,7 +154,7 @@ void EffectManagerRW3::ClearPTankCache() {
             RpPTankAtomicDestroy(node->atomic);
         }
         --m_ptankCacheCount;
-        fn_8042A5D0()->Free(node);
+        System::EffectSystem::GetInstance()->Free(node);
         node = next;
     }
     m_ptankCache = 0;

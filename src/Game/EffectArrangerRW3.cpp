@@ -1,4 +1,4 @@
-/* RW3 Arranger and launch-info methods; original filename unknown. */
+/* RW3 Arranger and launch-info methods (file name inferred from EffectArrangerRW3). */
 #include "Game/EffectArrangerRW3.h"
 #include "Game/EffectLaunchInfoRW3.h"
 

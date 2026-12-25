@@ -1,5 +1,5 @@
-/* RW3 GlobalLensFlare and EffectLensFlareRW3 methods; original filename unknown. */
-/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+/* RW3 GlobalLensFlare and EffectLensFlareRW3 methods (file name inferred from GlobalLensFlare). */
+/* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
 #include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/EffectLensFlareRW3.h"
@@ -55,7 +55,7 @@ void EffectManagerRW3::SetGlobalLensFlareItems(RwTexDictionary *dictionary,
 
 GlobalLensFlare::GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlareParam *parameters)
     : m_manager(manager), m_textures(0), m_vertices(0) {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -118,7 +118,8 @@ void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem 
         m_count = 0;
     } else {
         m_count = count;
-        EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+        EffectSystemRW3 *system =
+            dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
         if (system != 0 && system->GetCamera() != 0) {
             m_vertices = new RwIm2DVertex[count * 4];
             m_textures = new RwTexture *[count];
@@ -147,7 +148,7 @@ void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem 
 void GlobalLensFlare::Update() {
     m_sunCulled = true;
     m_flareCulled = true;
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -289,7 +290,7 @@ void GlobalLensFlare::Update() {
 }
 
 void GlobalLensFlare::Draw(bool glare) {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }

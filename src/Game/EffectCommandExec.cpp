@@ -14,14 +14,14 @@
 namespace Effect {
 namespace System {
 
-EffCmdSingleExec::EffCmdSingleExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdSingleExec::EffCmdSingleExec(const EffectCommandData *command, unsigned int *flags,
                                    float *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkSingleData *data = static_cast<const UnkSingleData *>(m_command);
-    m_rate = data->range * fn_8042A5D0()->Random() + data->value;
+    const EffectSingleData *data = static_cast<const EffectSingleData *>(m_command);
+    m_rate = data->range * EffectSystem::GetInstance()->Random() + data->value;
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
@@ -61,22 +61,22 @@ bool EffCmdSingleExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdVector2Exec::EffCmdVector2Exec(const UnkCommandData *command, unsigned int *flags,
+EffCmdVector2Exec::EffCmdVector2Exec(const EffectCommandData *command, unsigned int *flags,
                                      Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkVector2Data *data = static_cast<const UnkVector2Data *>(m_command);
+    const EffectVector2Data *data = static_cast<const EffectVector2Data *>(m_command);
     if (data->sharedRandom != 0) {
-        float random = fn_8042A5D0()->Random();
+        float random = EffectSystem::GetInstance()->Random();
         m_rate.x = data->range.x * random + data->value.x;
         m_rate.y = data->range.y * random + data->value.y;
     } else {
-        m_rate.x = data->range.x * fn_8042A5D0()->Random() + data->value.x;
-        m_rate.y = data->range.y * fn_8042A5D0()->Random() + data->value.y;
+        m_rate.x = data->range.x * EffectSystem::GetInstance()->Random() + data->value.x;
+        m_rate.y = data->range.y * EffectSystem::GetInstance()->Random() + data->value.y;
     }
     /* The original leaves m_rate.z unchanged, although its helpers use all three components. */
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
@@ -116,23 +116,23 @@ bool EffCmdVector2Exec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdVector3Exec::EffCmdVector3Exec(const UnkCommandData *command, unsigned int *flags,
+EffCmdVector3Exec::EffCmdVector3Exec(const EffectCommandData *command, unsigned int *flags,
                                      Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkVector3Data *data = static_cast<const UnkVector3Data *>(m_command);
+    const EffectVector3Data *data = static_cast<const EffectVector3Data *>(m_command);
     if (data->sharedRandom != 0) {
-        float random = fn_8042A5D0()->Random();
+        float random = EffectSystem::GetInstance()->Random();
         m_rate.x = data->range.x * random + data->value.x;
         m_rate.y = data->range.y * random + data->value.y;
         m_rate.z = data->range.z * random + data->value.z;
     } else {
-        m_rate.x = data->range.x * fn_8042A5D0()->Random() + data->value.x;
-        m_rate.y = data->range.y * fn_8042A5D0()->Random() + data->value.y;
-        m_rate.z = data->range.z * fn_8042A5D0()->Random() + data->value.z;
+        m_rate.x = data->range.x * EffectSystem::GetInstance()->Random() + data->value.x;
+        m_rate.y = data->range.y * EffectSystem::GetInstance()->Random() + data->value.y;
+        m_rate.z = data->range.z * EffectSystem::GetInstance()->Random() + data->value.z;
     }
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
@@ -172,11 +172,11 @@ bool EffCmdVector3Exec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdPtnAnimExec::EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdPtnAnimExec::EffCmdPtnAnimExec(const EffectCommandData *command, unsigned int *flags,
                                      Vector2 *lower, Vector2 *upper)
     : EffectCommandExec(command), m_flags(flags), m_lower(lower), m_upper(upper), m_current(0),
       m_elapsed(0.0f) {
-    const UnkPtnAnimData *data = static_cast<const UnkPtnAnimData *>(m_command);
+    const EffectPtnAnimData *data = static_cast<const EffectPtnAnimData *>(m_command);
     switch (data->mode) {
     case 0:
         m_divisions = 2;
@@ -194,12 +194,12 @@ EffCmdPtnAnimExec::EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int
     }
     m_current = m_start = data->start;
     if (data->startRange != 0) {
-        m_current += static_cast<int>(data->startRange * fn_8042A5D0()->Random());
+        m_current += static_cast<int>(data->startRange * EffectSystem::GetInstance()->Random());
     }
     m_end = data->end;
     m_interval = data->interval;
     if (data->intervalRange != 0) {
-        m_interval += data->intervalRange * fn_8042A5D0()->Random();
+        m_interval += data->intervalRange * EffectSystem::GetInstance()->Random();
     }
     unsigned char column = m_current % m_divisions;
     unsigned char row = m_current / m_divisions;
@@ -230,7 +230,7 @@ bool EffCmdPtnAnimExec::Update(float deltaTime) {
     if (m_elapsed < threshold) {
         return true;
     }
-    const UnkPtnAnimData *data = static_cast<const UnkPtnAnimData *>(m_command);
+    const EffectPtnAnimData *data = static_cast<const EffectPtnAnimData *>(m_command);
     if (data->loop != 0) {
         do {
             m_elapsed -= m_interval;
@@ -260,9 +260,9 @@ bool EffCmdPtnAnimExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdGlareSWExec::EffCmdGlareSWExec(const UnkCommandData *command, unsigned int *flags)
+EffCmdGlareSWExec::EffCmdGlareSWExec(const EffectCommandData *command, unsigned int *flags)
     : EffectCommandExec(command), m_flags(flags) {
-    const UnkGlareSWData *data = static_cast<const UnkGlareSWData *>(m_command);
+    const EffectGlareSWData *data = static_cast<const EffectGlareSWData *>(m_command);
     *m_flags |= COMMAND_GLARE_CHANGED;
     if (data->enabled != 0) {
         *m_flags |= COMMAND_GLARE_ENABLED;
@@ -278,23 +278,23 @@ bool EffCmdGlareSWExec::Update(float) {
     return false;
 }
 
-EffCmd3DSclExec::EffCmd3DSclExec(const UnkCommandData *command, unsigned int *flags,
+EffCmd3DSclExec::EffCmd3DSclExec(const EffectCommandData *command, unsigned int *flags,
                                  Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkVector3Data *data = static_cast<const UnkVector3Data *>(m_command);
+    const EffectVector3Data *data = static_cast<const EffectVector3Data *>(m_command);
     if (data->sharedRandom != 0) {
-        float random = fn_8042A5D0()->Random();
+        float random = EffectSystem::GetInstance()->Random();
         m_rate.x = data->range.x * random + data->value.x;
         m_rate.y = data->range.y * random + data->value.y;
         m_rate.z = data->range.z * random + data->value.z;
     } else {
-        m_rate.x = data->range.x * fn_8042A5D0()->Random() + data->value.x;
-        m_rate.y = data->range.y * fn_8042A5D0()->Random() + data->value.y;
-        m_rate.z = data->range.z * fn_8042A5D0()->Random() + data->value.z;
+        m_rate.x = data->range.x * EffectSystem::GetInstance()->Random() + data->value.x;
+        m_rate.y = data->range.y * EffectSystem::GetInstance()->Random() + data->value.y;
+        m_rate.z = data->range.z * EffectSystem::GetInstance()->Random() + data->value.z;
     }
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
@@ -339,22 +339,22 @@ bool EffCmd3DSclExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmd2DSclExec::EffCmd2DSclExec(const UnkCommandData *command, unsigned int *flags,
+EffCmd2DSclExec::EffCmd2DSclExec(const EffectCommandData *command, unsigned int *flags,
                                  Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkVector2Data *data = static_cast<const UnkVector2Data *>(m_command);
+    const EffectVector2Data *data = static_cast<const EffectVector2Data *>(m_command);
     if (data->sharedRandom != 0) {
-        float random = fn_8042A5D0()->Random();
+        float random = EffectSystem::GetInstance()->Random();
         m_rate.x = data->range.x * random + data->value.x;
         m_rate.y = data->range.y * random + data->value.y;
     } else {
-        m_rate.x = data->range.x * fn_8042A5D0()->Random() + data->value.x;
-        m_rate.y = data->range.y * fn_8042A5D0()->Random() + data->value.y;
+        m_rate.x = data->range.x * EffectSystem::GetInstance()->Random() + data->value.x;
+        m_rate.y = data->range.y * EffectSystem::GetInstance()->Random() + data->value.y;
     }
     /* The original leaves m_rate.z unchanged, although its helpers use all three components. */
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
@@ -397,12 +397,12 @@ bool EffCmd2DSclExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdMatColorExec::EffCmdMatColorExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdMatColorExec::EffCmdMatColorExec(const EffectCommandData *command, unsigned int *flags,
                                        int *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkMatColorData *data = static_cast<const UnkMatColorData *>(m_command);
+    const EffectMatColorData *data = static_cast<const EffectMatColorData *>(m_command);
     if (data->sharedRandom != 0) {
-        float random = fn_8042A5D0()->Random();
+        float random = EffectSystem::GetInstance()->Random();
         m_rate[0] = data->value[0];
         if (data->range[0] != 0) {
             m_rate[0] += static_cast<int>(data->range[0] * random);
@@ -418,20 +418,20 @@ EffCmdMatColorExec::EffCmdMatColorExec(const UnkCommandData *command, unsigned i
     } else {
         m_rate[0] = data->value[0];
         if (data->range[0] != 0) {
-            m_rate[0] += static_cast<int>(data->range[0] * fn_8042A5D0()->Random());
+            m_rate[0] += static_cast<int>(data->range[0] * EffectSystem::GetInstance()->Random());
         }
         m_rate[1] = data->value[1];
         if (data->range[1] != 0) {
-            m_rate[1] += static_cast<int>(data->range[1] * fn_8042A5D0()->Random());
+            m_rate[1] += static_cast<int>(data->range[1] * EffectSystem::GetInstance()->Random());
         }
         m_rate[2] = data->value[2];
         if (data->range[2] != 0) {
-            m_rate[2] += static_cast<int>(data->range[2] * fn_8042A5D0()->Random());
+            m_rate[2] += static_cast<int>(data->range[2] * EffectSystem::GetInstance()->Random());
         }
     }
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     if (data->relative != 0) {
         for (int i = 0; i < 3; ++i) {
@@ -507,19 +507,19 @@ bool EffCmdMatColorExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdMatAlphaExec::EffCmdMatAlphaExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdMatAlphaExec::EffCmdMatAlphaExec(const EffectCommandData *command, unsigned int *flags,
                                        int *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
-    const UnkMatAlphaData *data = static_cast<const UnkMatAlphaData *>(m_command);
+    const EffectMatAlphaData *data = static_cast<const EffectMatAlphaData *>(m_command);
     m_rate = data->value;
-    m_rate += static_cast<int>(data->range * fn_8042A5D0()->Random());
+    m_rate += static_cast<int>(data->range * EffectSystem::GetInstance()->Random());
     /* A nonzero range takes a second sample in the original. */
     if (data->range != 0) {
-        m_rate += static_cast<int>(data->range * fn_8042A5D0()->Random());
+        m_rate += static_cast<int>(data->range * EffectSystem::GetInstance()->Random());
     }
     m_duration = data->duration;
     if (data->durationRange != 0) {
-        m_duration += data->durationRange * fn_8042A5D0()->Random();
+        m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
     m_rate <<= MATERIAL_FRACTION_BITS;
     if (data->relative != 0) {
@@ -582,10 +582,10 @@ bool EffCmdMatAlphaExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdWaitExec::EffCmdWaitExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdWaitExec::EffCmdWaitExec(const EffectCommandData *command, unsigned int *flags,
                                EffectCommandExec *last)
     : EffectCommandExec(command), m_flags(flags), m_elapsed(0.0f) {
-    const UnkWaitData *data = static_cast<const UnkWaitData *>(m_command);
+    const EffectWaitData *data = static_cast<const EffectWaitData *>(m_command);
     m_duration = data->duration;
     if (data->duration != 0) {
         m_duration += 0.0001f;
@@ -617,9 +617,9 @@ bool EffCmdWaitExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdLoopStartExec::EffCmdLoopStartExec(const UnkCommandData *command, unsigned int *flags)
+EffCmdLoopStartExec::EffCmdLoopStartExec(const EffectCommandData *command, unsigned int *flags)
     : EffectCommandExec(command), m_flags(flags) {
-    m_count = m_remaining = static_cast<const UnkLoopStartData *>(m_command)->count;
+    m_count = m_remaining = static_cast<const EffectLoopStartData *>(m_command)->count;
     m_finished = false;
 }
 
@@ -633,8 +633,8 @@ bool EffCmdLoopStartExec::Update(float) {
     return true;
 }
 
-EffCmdLoopEndExec::EffCmdLoopEndExec(const UnkCommandData *command, unsigned int *flags,
-                                     EffectCommandExec *last, const UnkCommandData **restart)
+EffCmdLoopEndExec::EffCmdLoopEndExec(const EffectCommandData *command, unsigned int *flags,
+                                     EffectCommandExec *last, const EffectCommandData **restart)
     : EffectCommandExec(command), m_flags(flags), m_finished(false) {
     EffectCommandExec *current = last;
     while (current != 0) {
@@ -674,7 +674,7 @@ bool EffCmdLoopEndExec::Update(float) {
     return false;
 }
 
-EffCmdCallbackExec::EffCmdCallbackExec(const UnkCommandData *command, unsigned int *flags)
+EffCmdCallbackExec::EffCmdCallbackExec(const EffectCommandData *command, unsigned int *flags)
     : EffectCommandExec(command), m_flags(flags) {}
 
 bool EffCmdCallbackExec::Update(float) {
@@ -684,43 +684,49 @@ bool EffCmdCallbackExec::Update(float) {
     return false;
 }
 
-EffCmdLaunchExec::EffCmdLaunchExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdLaunchExec::EffCmdLaunchExec(const EffectCommandData *command, unsigned int *flags,
                                    EffectManager *manager, EffectLaunchInfo *info,
                                    EffectArranger *parent)
     : EffectCommandExec(command), m_flags(flags), m_elapsed(0.0f), m_parent(parent) {
-    const UnkLaunchData *data = static_cast<const UnkLaunchData *>(m_command);
+    const EffectLaunchData *data = static_cast<const EffectLaunchData *>(m_command);
     /* A zero base duration also suppresses the random duration range. */
     if (data->duration != 0) {
         m_duration = data->duration;
         if (data->durationRange != 0) {
-            m_duration += data->durationRange * fn_8042A5D0()->Random();
+            m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
         }
     } else {
         m_duration = 0.0f;
     }
     if (data->sharedRandom != 0) {
-        float random = fn_8042A5D0()->Random();
+        float random = EffectSystem::GetInstance()->Random();
         m_translation.x = data->translationRange.x * random + data->translation.x;
         m_translation.y = data->translationRange.y * random + data->translation.y;
         m_translation.z = data->translationRange.z * random + data->translation.z;
-        random = fn_8042A5D0()->Random();
+        random = EffectSystem::GetInstance()->Random();
         m_rotation.x = data->rotationRange.x * random + data->rotation.x;
         m_rotation.y = data->rotationRange.y * random + data->rotation.y;
         m_rotation.z = data->rotationRange.z * random + data->rotation.z;
-        random = fn_8042A5D0()->Random();
+        random = EffectSystem::GetInstance()->Random();
         m_scale.x = data->scaleRange.x * random + data->scale.x;
         m_scale.y = data->scaleRange.y * random + data->scale.y;
         m_scale.z = data->scaleRange.z * random + data->scale.z;
     } else {
-        m_translation.x = data->translationRange.x * fn_8042A5D0()->Random() + data->translation.x;
-        m_translation.y = data->translationRange.y * fn_8042A5D0()->Random() + data->translation.y;
-        m_translation.z = data->translationRange.z * fn_8042A5D0()->Random() + data->translation.z;
-        m_rotation.x = data->rotationRange.x * fn_8042A5D0()->Random() + data->rotation.x;
-        m_rotation.y = data->rotationRange.y * fn_8042A5D0()->Random() + data->rotation.y;
-        m_rotation.z = data->rotationRange.z * fn_8042A5D0()->Random() + data->rotation.z;
-        m_scale.x = data->scaleRange.x * fn_8042A5D0()->Random() + data->scale.x;
-        m_scale.y = data->scaleRange.y * fn_8042A5D0()->Random() + data->scale.y;
-        m_scale.z = data->scaleRange.z * fn_8042A5D0()->Random() + data->scale.z;
+        m_translation.x =
+            data->translationRange.x * EffectSystem::GetInstance()->Random() + data->translation.x;
+        m_translation.y =
+            data->translationRange.y * EffectSystem::GetInstance()->Random() + data->translation.y;
+        m_translation.z =
+            data->translationRange.z * EffectSystem::GetInstance()->Random() + data->translation.z;
+        m_rotation.x =
+            data->rotationRange.x * EffectSystem::GetInstance()->Random() + data->rotation.x;
+        m_rotation.y =
+            data->rotationRange.y * EffectSystem::GetInstance()->Random() + data->rotation.y;
+        m_rotation.z =
+            data->rotationRange.z * EffectSystem::GetInstance()->Random() + data->rotation.z;
+        m_scale.x = data->scaleRange.x * EffectSystem::GetInstance()->Random() + data->scale.x;
+        m_scale.y = data->scaleRange.y * EffectSystem::GetInstance()->Random() + data->scale.y;
+        m_scale.z = data->scaleRange.z * EffectSystem::GetInstance()->Random() + data->scale.z;
     }
     m_child = manager->Create(info, data->id);
     boost::shared_ptr<EffectElement> child = m_child.lock();
@@ -781,7 +787,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
     m_elapsed += deltaTime;
     if (m_duration > 0.0001f && m_elapsed > m_duration) {
         if (m_command->type == COMMAND_TIMED_LAUNCH &&
-            static_cast<const UnkTimedLaunchData *>(m_command)->stopAtDuration != 0 &&
+            static_cast<const EffectTimedLaunchData *>(m_command)->stopAtDuration != 0 &&
             !child->HasFlags(ELEMENT_STOP_REQUESTED)) {
             child->RequestStop();
         }
@@ -803,7 +809,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
     return true;
 }
 
-EffCmdRequestStopExec::EffCmdRequestStopExec(const UnkCommandData *command, unsigned int *flags,
+EffCmdRequestStopExec::EffCmdRequestStopExec(const EffectCommandData *command, unsigned int *flags,
                                              EffectElement *target)
     : EffectCommandExec(command), m_flags(flags) {
     if (target != 0) {
@@ -818,15 +824,9 @@ bool EffCmdRequestStopExec::Update(float) {
     return false;
 }
 
-} // namespace System
-} // namespace Effect
-
-/* Command-stream traversal adjacent to Effect::System RTTI data. The original file and
- * record type names are unknown; lengths are encoded record sizes in bytes. */
-
-using namespace Effect::System;
-
-unsigned int fn_804220CC(const UnkCommandData *command) {
+/* Command-stream traversal adjacent to Effect::System RTTI data; name inferred from its use
+ * sizing the command pool. Lengths are encoded record sizes in bytes. */
+unsigned int CountCommands(const EffectCommandData *command) {
     unsigned int count = 0;
 
     while (command != 0) {
@@ -837,31 +837,31 @@ unsigned int fn_804220CC(const UnkCommandData *command) {
         case COMMAND_GLARE_SWITCH:
             break;
         case COMMAND_PTN_ANIM:
-            size = sizeof(UnkPtnAnimData);
+            size = sizeof(EffectPtnAnimData);
             break;
         case COMMAND_3D_POSITION:
-            size = sizeof(UnkVector3Data);
+            size = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_ROTATION:
-            size = sizeof(UnkVector3Data);
+            size = sizeof(EffectVector3Data);
             break;
         case COMMAND_2D_ROTATION:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_3D_SCALE:
-            size = sizeof(UnkVector3Data);
+            size = sizeof(EffectVector3Data);
             break;
         case COMMAND_2D_SCALE:
-            size = sizeof(UnkVector2Data);
+            size = sizeof(EffectVector2Data);
             break;
         case COMMAND_3D_VELOCITY:
-            size = sizeof(UnkVector3Data);
+            size = sizeof(EffectVector3Data);
             break;
         case COMMAND_GRAVITY:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_FRICTION:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_MAT_COLOR:
             size = COMMAND_MAT_COLOR_STRIDE;
@@ -870,31 +870,31 @@ unsigned int fn_804220CC(const UnkCommandData *command) {
             size = COMMAND_MAT_ALPHA_STRIDE;
             break;
         case COMMAND_WAIT:
-            size = sizeof(UnkWaitData);
+            size = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
-            size = sizeof(UnkLoopStartData);
+            size = sizeof(EffectLoopStartData);
             break;
         case COMMAND_LOOP_END:
-            size = sizeof(UnkCommandData);
+            size = sizeof(EffectCommandData);
             break;
         case COMMAND_CALLBACK:
             size = COMMAND_CALLBACK_STRIDE;
             break;
         case COMMAND_LAUNCH:
-            size = sizeof(UnkLaunchData);
+            size = sizeof(EffectLaunchData);
             break;
         case COMMAND_TIMED_LAUNCH:
-            size = sizeof(UnkTimedLaunchData);
+            size = sizeof(EffectTimedLaunchData);
             break;
         case COMMAND_REQUEST_STOP:
-            size = sizeof(UnkCommandData);
+            size = sizeof(EffectCommandData);
             break;
         case COMMAND_GEN_QUANTITY:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_LOCUS_POINT:
-            size = sizeof(UnkLocusPointData);
+            size = sizeof(EffectLocusPointData);
             break;
         case COMMAND_TOP_COLOR:
             size = COMMAND_MAT_COLOR_STRIDE;
@@ -909,33 +909,33 @@ unsigned int fn_804220CC(const UnkCommandData *command) {
             size = COMMAND_MAT_ALPHA_STRIDE;
             break;
         case COMMAND_LENGTH:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_WIDTH:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_2D_AMPLITUDE:
-            size = sizeof(UnkVector2Data);
+            size = sizeof(EffectVector2Data);
             break;
         case COMMAND_2D_CYCLE:
-            size = sizeof(UnkVector2Data);
+            size = sizeof(EffectVector2Data);
             break;
         case COMMAND_2D_WAVE_LENGTH:
-            size = sizeof(UnkVector2Data);
+            size = sizeof(EffectVector2Data);
             break;
         case COMMAND_AMPLITUDE:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_CYCLE:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         case COMMAND_WAVE_LENGTH:
-            size = sizeof(UnkSingleData);
+            size = sizeof(EffectSingleData);
             break;
         }
 
         if (command->hasNext != 0 && size != 0) {
-            command = reinterpret_cast<const UnkCommandData *>(
+            command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(command) + size);
         } else {
             command = 0;
@@ -944,3 +944,6 @@ unsigned int fn_804220CC(const UnkCommandData *command) {
     }
     return count;
 }
+
+} // namespace System
+} // namespace Effect

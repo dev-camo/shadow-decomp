@@ -9,8 +9,8 @@ namespace System {
 
 class EffectRayExecUnit;
 class EffectCommandExec;
-struct UnkCommandData;
-struct UnkEffectPool;
+struct EffectCommandData;
+struct EffectPool;
 struct UnkEffectElementData6;
 
 /* Class and base names come from RTTI; method/member names, signature types and qualifiers
@@ -21,9 +21,9 @@ class EffectRay : public EffectElement {
     virtual ~EffectRay();
     virtual void Update(float deltaTime);
 
-    void fn_80428B20(float deltaTime);
-    void fn_80428DFC(float deltaTime);
-    void fn_804293B4();
+    void UpdateRays(float deltaTime);
+    void EmitRays(float deltaTime);
+    void ParseCommands();
 
     /* 0xFC */ EffectRayExecUnit *m_head;
     /* 0x100 */ EffectRayExecUnit *m_tail;
@@ -35,11 +35,11 @@ class EffectRay : public EffectElement {
     /* 0x118 */ float m_genQuantity;
     /* Unrecovered storage; no access is identified in the native base or RW3 methods. */
     /* 0x11C */ unsigned char field_0x11C[4];
-    /* 0x120 */ const UnkCommandData *m_command;
+    /* 0x120 */ const EffectCommandData *m_command;
     /* 0x124 */ EffectCommandExec *m_commandHead;
     /* 0x128 */ EffectCommandExec *m_commandTail;
-    /* 0x12C */ UnkEffectPool *m_commandPool;
-    /* 0x130 */ UnkEffectPool *m_rayPool;
+    /* 0x12C */ EffectPool *m_commandPool;
+    /* 0x130 */ EffectPool *m_rayPool;
 
   private:
     /* Reconstructed-interface limit: copying the owned pools has not been recovered. */

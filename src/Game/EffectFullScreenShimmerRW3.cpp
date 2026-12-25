@@ -1,5 +1,6 @@
-/* RW3 FullScreenShimmer and EffectShimmerRW3 methods; original filename unknown. */
-/* Matching workaround: <cmath> stands before the headers as in fn_8042D204.cpp. */
+/* RW3 FullScreenShimmer and EffectShimmerRW3 methods (file name inferred from
+ * FullScreenShimmer). */
+/* Matching workaround: <cmath> stands before the headers as in EffectBlurRW3.cpp. */
 #include <cmath>
 #include "Game/EffectFullScreenShimmerRW3.h"
 #include "Game/EffectShimmerRW3.h"
@@ -51,7 +52,7 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
                                      const FullScreenShimmerParam *parameters)
     : m_manager(manager) {
     // The original leaves the remaining storage untouched when no camera is available.
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -172,7 +173,7 @@ void FullScreenShimmer::AllocateGrid() {
     }
     // The original continues after allocation failure and does not check the cast.
     RwIm2DVertex *vertex = m_dynamicVertices;
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     system->GetCamera();
     float nearZ = RwIm2DGetNearScreenZ();
     for (int y = 0; y < m_parameters.m_height.m_divisions; ++y) {
@@ -304,7 +305,7 @@ void FullScreenShimmer::Draw() {
     if (m_raster == 0) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -422,7 +423,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -509,7 +510,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
 }
 
 EffectShimmerRW3::~EffectShimmerRW3() {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system != 0) {
         if (m_grid != 0) {
             system->Free(m_grid);
@@ -580,7 +581,7 @@ void EffectShimmerRW3::Render() {
     if (m_grid == 0 || m_vertices == 0) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }

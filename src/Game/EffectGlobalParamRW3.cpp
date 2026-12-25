@@ -1,7 +1,7 @@
 /* EffectGlobalParamRW3 methods; original filename unknown. */
 #include "Game/EffectGlobalParamRW3.h"
 #include "Game/EffectManagerRW3.h"
-#include "Game/UnkEffectGlobalParamData.h"
+#include "Game/EffectGlobalParamData.h"
 
 namespace Effect {
 namespace RW3 {
@@ -17,11 +17,11 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
     }
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
     if (rwManager != 0) {
-        switch (field_0x108->type) {
-        case 0: {
+        switch (m_paramData->type) {
+        case System::EFFECT_GLOBAL_PARAM_GLARE: {
             m_initialGlare = rwManager->GetGlareParam();
-            const System::UnkEffectGlobalParamData0 *data =
-                static_cast<const System::UnkEffectGlobalParamData0 *>(field_0x108);
+            const System::EffectGlareParamData *data =
+                static_cast<const System::EffectGlareParamData *>(m_paramData);
             if ((m_definitionFlags & 0x10000) != 0) {
                 m_targetGlare.m_enable = true;
             } else {
@@ -47,35 +47,35 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             } else {
                 m_targetGlare.m_getRasterFromBase = false;
             }
-            m_targetGlare.m_alpha2 = data->field_0x8;
-            m_targetGlare.m_alpha4 = data->field_0x9;
-            m_targetGlare.m_shift2 = data->field_0xC;
-            m_targetGlare.m_shift4 = data->field_0x10;
-            m_targetGlare.m_xRepeat2 = data->field_0x14;
-            m_targetGlare.m_yRepeat2 = data->field_0x18;
-            m_targetGlare.m_xRepeat4 = data->field_0x1C;
-            m_targetGlare.m_yRepeat4 = data->field_0x20;
+            m_targetGlare.m_alpha2 = data->alpha2;
+            m_targetGlare.m_alpha4 = data->alpha4;
+            m_targetGlare.m_shift2 = data->shift2;
+            m_targetGlare.m_shift4 = data->shift4;
+            m_targetGlare.m_xRepeat2 = data->xRepeat2;
+            m_targetGlare.m_yRepeat2 = data->yRepeat2;
+            m_targetGlare.m_xRepeat4 = data->xRepeat4;
+            m_targetGlare.m_yRepeat4 = data->yRepeat4;
             break;
         }
-        case 1: {
+        case System::EFFECT_GLOBAL_PARAM_BLUR: {
             m_initialBlur = rwManager->GetBlurParam();
-            const System::UnkEffectGlobalParamData1 *data =
-                static_cast<const System::UnkEffectGlobalParamData1 *>(field_0x108);
+            const System::EffectBlurParamData *data =
+                static_cast<const System::EffectBlurParamData *>(m_paramData);
             if ((m_definitionFlags & 0x10000) != 0) {
                 m_targetBlur.m_enable = true;
             } else {
                 m_targetBlur.m_enable = false;
             }
-            m_targetBlur.m_alpha = data->field_0x8;
-            m_targetBlur.m_scale = data->field_0xC;
+            m_targetBlur.m_alpha = data->alpha;
+            m_targetBlur.m_scale = data->scale;
             m_targetBlur.field_0x8[0] = data->field_0x10;
             m_targetBlur.field_0x8[1] = data->field_0x14;
             break;
         }
-        case 2: {
+        case System::EFFECT_GLOBAL_PARAM_SCREEN_COLOR: {
             m_initialScreenColor = rwManager->GetScreenColorParam();
-            const System::UnkEffectGlobalParamData2 *data =
-                static_cast<const System::UnkEffectGlobalParamData2 *>(field_0x108);
+            const System::EffectScreenColorParamData *data =
+                static_cast<const System::EffectScreenColorParamData *>(m_paramData);
             if ((m_definitionFlags & 0x10000) != 0) {
                 m_targetScreenColor.m_enable = true;
             } else {
@@ -91,37 +91,37 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             } else {
                 m_targetScreenColor.field_0x2 = false;
             }
-            m_targetScreenColor.m_vertexColor.red = data->field_0x8.red;
-            m_targetScreenColor.m_vertexColor.green = data->field_0x8.green;
-            m_targetScreenColor.m_vertexColor.blue = data->field_0x8.blue;
-            m_targetScreenColor.m_vertexColor.alpha = data->field_0x8.alpha;
-            m_targetScreenColor.m_bgColor.red = data->field_0xC.red;
-            m_targetScreenColor.m_bgColor.green = data->field_0xC.green;
-            m_targetScreenColor.m_bgColor.blue = data->field_0xC.blue;
-            m_targetScreenColor.m_bgColor.alpha = data->field_0xC.alpha;
+            m_targetScreenColor.m_vertexColor.red = data->vertexColor.red;
+            m_targetScreenColor.m_vertexColor.green = data->vertexColor.green;
+            m_targetScreenColor.m_vertexColor.blue = data->vertexColor.blue;
+            m_targetScreenColor.m_vertexColor.alpha = data->vertexColor.alpha;
+            m_targetScreenColor.m_bgColor.red = data->bgColor.red;
+            m_targetScreenColor.m_bgColor.green = data->bgColor.green;
+            m_targetScreenColor.m_bgColor.blue = data->bgColor.blue;
+            m_targetScreenColor.m_bgColor.alpha = data->bgColor.alpha;
             break;
         }
-        case 3: {
+        case System::EFFECT_GLOBAL_PARAM_FULL_SCREEN_SHIMMER: {
             m_initialShimmer = rwManager->GetFullScreenShimmerParam();
-            const System::UnkEffectGlobalParamData3 *data =
-                static_cast<const System::UnkEffectGlobalParamData3 *>(field_0x108);
+            const System::EffectFullScreenShimmerParamData *data =
+                static_cast<const System::EffectFullScreenShimmerParamData *>(m_paramData);
             if ((m_definitionFlags & 0x10000) != 0) {
                 m_targetShimmer.m_enable = true;
             } else {
                 m_targetShimmer.m_enable = false;
             }
-            m_targetShimmer.m_width.m_divisions = data->field_0xC;
-            m_targetShimmer.m_width.m_amplitude = data->field_0x24;
-            m_targetShimmer.m_width.m_cycle = data->field_0x2C;
-            m_targetShimmer.m_width.m_waveLength = data->field_0x34;
-            m_targetShimmer.m_width.m_rangeMin = data->field_0x14;
-            m_targetShimmer.m_width.m_rangeMax = data->field_0x1C;
-            m_targetShimmer.m_height.m_divisions = data->field_0x10;
-            m_targetShimmer.m_height.m_amplitude = data->field_0x28;
-            m_targetShimmer.m_height.m_cycle = data->field_0x30;
-            m_targetShimmer.m_height.m_waveLength = data->field_0x38;
-            m_targetShimmer.m_height.m_rangeMin = data->field_0x18;
-            m_targetShimmer.m_height.m_rangeMax = data->field_0x20;
+            m_targetShimmer.m_width.m_divisions = data->widthDivisions;
+            m_targetShimmer.m_width.m_amplitude = data->widthAmplitude;
+            m_targetShimmer.m_width.m_cycle = data->widthCycle;
+            m_targetShimmer.m_width.m_waveLength = data->widthWaveLength;
+            m_targetShimmer.m_width.m_rangeMin = data->widthRangeMin;
+            m_targetShimmer.m_width.m_rangeMax = data->widthRangeMax;
+            m_targetShimmer.m_height.m_divisions = data->heightDivisions;
+            m_targetShimmer.m_height.m_amplitude = data->heightAmplitude;
+            m_targetShimmer.m_height.m_cycle = data->heightCycle;
+            m_targetShimmer.m_height.m_waveLength = data->heightWaveLength;
+            m_targetShimmer.m_height.m_rangeMin = data->heightRangeMin;
+            m_targetShimmer.m_height.m_rangeMax = data->heightRangeMax;
             break;
         }
         }
@@ -131,17 +131,17 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
 EffectGlobalParamRW3::~EffectGlobalParamRW3() {
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
     if (manager != 0) {
-        switch (field_0x108->type) {
-        case 0:
+        switch (m_paramData->type) {
+        case System::EFFECT_GLOBAL_PARAM_GLARE:
             manager->SetGlareParam(m_targetGlare);
             break;
-        case 1:
+        case System::EFFECT_GLOBAL_PARAM_BLUR:
             manager->SetBlurParam(m_targetBlur);
             break;
-        case 2:
+        case System::EFFECT_GLOBAL_PARAM_SCREEN_COLOR:
             manager->SetScreenColorParam(m_targetScreenColor);
             break;
-        case 3:
+        case System::EFFECT_GLOBAL_PARAM_FULL_SCREEN_SHIMMER:
             manager->SetFullScreenShimmerParam(m_targetShimmer);
             break;
         }
@@ -160,8 +160,8 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
     if (manager == 0) {
         return;
     }
-    switch (field_0x108->type) {
-    case 0: {
+    switch (m_paramData->type) {
+    case System::EFFECT_GLOBAL_PARAM_GLARE: {
         GlareParam result = m_targetGlare;
         if (m_progress < 0.9999f) {
             if (result.m_enable || m_initialGlare.m_enable) {
@@ -215,7 +215,7 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
         manager->SetGlareParam(result);
         break;
     }
-    case 1: {
+    case System::EFFECT_GLOBAL_PARAM_BLUR: {
         BlurParam result = m_targetBlur;
         if (m_progress < 0.9999f) {
             if (result.m_enable || m_initialBlur.m_enable) {
@@ -237,7 +237,7 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
         manager->SetBlurParam(result);
         break;
     }
-    case 2: {
+    case System::EFFECT_GLOBAL_PARAM_SCREEN_COLOR: {
         ScreenColorParam result = m_targetScreenColor;
         if (m_progress < 0.9999f) {
             if (result.m_enable || m_initialScreenColor.m_enable) {
@@ -289,7 +289,7 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
         manager->SetScreenColorParam(result);
         break;
     }
-    case 3: {
+    case System::EFFECT_GLOBAL_PARAM_FULL_SCREEN_SHIMMER: {
         FullScreenShimmerParam result = m_targetShimmer;
         if (m_progress < 0.9999f) {
             if (result.m_enable || m_initialShimmer.m_enable) {

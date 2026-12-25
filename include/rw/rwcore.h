@@ -2103,7 +2103,7 @@ void *_rwSListGetEnd(RwSList *sList);
 RwSList *_rwSListDestroyEndEntries(RwSList *sList, RwInt32 count); /* drops entries from the end */
 
 /* An immediate mode 3D vertex (0x24 bytes). The scalar members are flat rather than nested
- * RwV3d/RwRGBA structs: struct assignment in EffectLocusRW3::fn_80439B18 (USA (GUPE8P)
+ * RwV3d/RwRGBA structs: struct assignment in EffectLocusRW3::BuildVertices (USA (GUPE8P)
  * 0x80439B18) copies vertices with six float loads/stores, four byte loads/stores, and two float
  * loads/stores, whereas nested structs emit word copies. */
 typedef struct RxObjSpace3DVertex {
@@ -2128,7 +2128,7 @@ typedef RxObjSpace3DVertex RwIm3DVertex;
 /* Set the position, the normal and the colour of an immediate mode 3D vertex. Each evaluates its
  * arguments into a local RwV3d/RwRGBA temporary before writing the flat vertex members: the
  * ELEC_LIGHT gadget's UpdateCone (USA 0x801536F8) loads all three components before the first
- * store, and EffectLocusRW3::fn_80439B18 (USA 0x80439B18) needs the same temporary-backed scalar
+ * store, and EffectLocusRW3::BuildVertices (USA 0x80439B18) needs the same temporary-backed scalar
  * stores for both position and colour (direct stores to RwUInt8 fields alias the source colour).
  * The temporaries use the reserved _rwIm3DVertex prefix so no caller variable is captured. An
  * inline function instead of the macros changes UpdateCone's frame (0x1B0 vs 0x190 bytes). */

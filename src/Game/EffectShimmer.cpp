@@ -2,7 +2,7 @@
 #include "Game/EffectShimmer.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkEffectPool.h"
+#include "Game/EffectPool.h"
 
 namespace Effect {
 namespace System {
@@ -30,42 +30,42 @@ CHECK_SIZEOF(UnkEffectShimmerData1, 0x24);
 /* Class identities and inheritance are recorded in the original RTTI. */
 class EffCmd2DAmplitudeExec : public EffCmdVector2Exec {
   public:
-    EffCmd2DAmplitudeExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
+    EffCmd2DAmplitudeExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd2DAmplitudeExec, 0x30);
 
 class EffCmd2DCycleExec : public EffCmdVector2Exec {
   public:
-    EffCmd2DCycleExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
+    EffCmd2DCycleExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd2DCycleExec, 0x30);
 
 class EffCmd2DWaveLengthExec : public EffCmdVector2Exec {
   public:
-    EffCmd2DWaveLengthExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
+    EffCmd2DWaveLengthExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd2DWaveLengthExec, 0x30);
 
 class EffCmdAmplitudeExec : public EffCmdSingleExec {
   public:
-    EffCmdAmplitudeExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdAmplitudeExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdAmplitudeExec, 0x28);
 
 class EffCmdCycleExec : public EffCmdSingleExec {
   public:
-    EffCmdCycleExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdCycleExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdCycleExec, 0x28);
 
 class EffCmdWaveLengthExec : public EffCmdSingleExec {
   public:
-    EffCmdWaveLengthExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdWaveLengthExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdWaveLengthExec, 0x28);
@@ -82,7 +82,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     m_parameters = definition->field_0x38;
     m_definitionFlags = definition->field_0x2C;
     m_duration = definition->field_0x34;
-    m_commandPool = new UnkEffectPool(0x30, definition->field_0x32);
+    m_commandPool = new EffectPool(0x30, definition->field_0x32);
     if (m_commandPool == 0 ||
         (definition->field_0x32 != 0 &&
          m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
@@ -92,7 +92,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     }
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(UnkEffectPool);
+        sizeof(EffectPool);
     m_command = definition->field_0x3C;
     UnkEffectShimmerData *parameters = definition->field_0x38;
     switch (parameters->type) {
@@ -134,7 +134,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
 
 EffectShimmer::~EffectShimmer() {
     EffectCommandExec *command = m_commandHead;
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
     while (command != 0) {
         EffectCommandExec *next = command->m_next;
         delete command;
@@ -145,7 +145,7 @@ EffectShimmer::~EffectShimmer() {
     }
 }
 
-void EffectShimmer::fn_8042AAB0() {
+void EffectShimmer::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
@@ -159,42 +159,42 @@ void EffectShimmer::fn_8042AAB0() {
             break;
         case COMMAND_2D_AMPLITUDE:
             command = new EffCmd2DAmplitudeExec(m_command, &m_commandFlags, &m_amplitude);
-            stride = sizeof(UnkVector2Data);
+            stride = sizeof(EffectVector2Data);
             break;
         case COMMAND_2D_CYCLE:
             command = new EffCmd2DCycleExec(m_command, &m_commandFlags, &m_cycle);
-            stride = sizeof(UnkVector2Data);
+            stride = sizeof(EffectVector2Data);
             break;
         case COMMAND_2D_WAVE_LENGTH:
             command = new EffCmd2DWaveLengthExec(m_command, &m_commandFlags, &m_waveLength);
-            stride = sizeof(UnkVector2Data);
+            stride = sizeof(EffectVector2Data);
             break;
         case COMMAND_AMPLITUDE:
             command = new EffCmdAmplitudeExec(m_command, &m_commandFlags, &m_amplitude.x);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         case COMMAND_CYCLE:
             command = new EffCmdCycleExec(m_command, &m_commandFlags, &m_cycle.x);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         case COMMAND_WAVE_LENGTH:
             command = new EffCmdWaveLengthExec(m_command, &m_commandFlags, &m_waveLength.x);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         case COMMAND_WAIT:
             command = new EffCmdWaitExec(m_command, &m_commandFlags, m_commandTail);
-            stride = sizeof(UnkWaitData);
+            stride = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
-            stride = sizeof(UnkLoopStartData);
+            stride = sizeof(EffectLoopStartData);
             ++field_0x4;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 ++field_0x5;
             }
             break;
         case COMMAND_LOOP_END: {
-            const UnkCommandData *restart = 0;
+            const EffectCommandData *restart = 0;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (field_0x5 != 0) {
@@ -206,9 +206,9 @@ void EffectShimmer::fn_8042AAB0() {
             }
             if (restart != 0) {
                 m_command = restart;
-                stride = sizeof(UnkLoopStartData);
+                stride = sizeof(EffectLoopStartData);
             } else {
-                stride = sizeof(UnkCommandData);
+                stride = sizeof(EffectCommandData);
                 --field_0x4;
             }
             break;
@@ -233,7 +233,7 @@ void EffectShimmer::fn_8042AAB0() {
             return;
         }
         if (m_command->hasNext != 0 && stride != 0) {
-            m_command = reinterpret_cast<const UnkCommandData *>(
+            m_command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(m_command) + stride);
         } else {
             m_command = 0;
@@ -260,8 +260,8 @@ void EffectShimmer::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
-    fn_8042AAB0();
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
+    ParseCommands();
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
         EffectCommandExec *next;
         EffectCommandExec *command = m_commandHead;

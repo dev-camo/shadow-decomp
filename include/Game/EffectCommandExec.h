@@ -1,7 +1,7 @@
 #ifndef GAME_EFFECTCOMMANDEXEC_H
 #define GAME_EFFECTCOMMANDEXEC_H
 
-#include "Game/fn_8042A444.h"
+#include "Game/EffectSystem.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rwcore.h"
 #include "boost/weak_ptr.hpp"
@@ -65,66 +65,66 @@ enum {
 /* Command output flags (names inferred from the command classes and their writes). */
 enum { COMMAND_STOP_REQUESTED = 1, COMMAND_GLARE_CHANGED = 2, COMMAND_GLARE_ENABLED = 4 };
 
-/* Encoded command headers, loop and wait data; these record names are placeholders. */
-struct UnkCommandData {
+/* Encoded command headers, loop and wait data (record names inferred from executor classes). */
+struct EffectCommandData {
     /* 0x00 */ unsigned char type;
     /* 0x01 */ unsigned char hasNext;
     /* 0x02 */ unsigned char stop;
     /* 0x03 */ unsigned char field_0x3;
 };
-CHECK_SIZEOF(UnkCommandData, 0x4);
+CHECK_SIZEOF(EffectCommandData, 0x4);
 
 /* Encoded locus-point record; original type name and unused field meanings are unknown. */
-struct UnkLocusPointData : UnkCommandData {
+struct EffectLocusPointData : EffectCommandData {
     /* 0x04 */ Vector3 position;
     /* These encoded bytes have no identified reader. */
     /* 0x10 */ unsigned char field_0x10[12];
     /* 0x1C */ RwRGBA color;
 };
-CHECK_SIZEOF(UnkLocusPointData, 0x20);
+CHECK_SIZEOF(EffectLocusPointData, 0x20);
 
-struct UnkLoopStartData : UnkCommandData {
+struct EffectLoopStartData : EffectCommandData {
     /* 0x04 */ unsigned int count;
 };
-CHECK_SIZEOF(UnkLoopStartData, 0x8);
+CHECK_SIZEOF(EffectLoopStartData, 0x8);
 
-struct UnkWaitData : UnkCommandData {
+struct EffectWaitData : EffectCommandData {
     /* 0x04 */ unsigned int duration;
 };
-CHECK_SIZEOF(UnkWaitData, 0x8);
+CHECK_SIZEOF(EffectWaitData, 0x8);
 
-struct UnkGlareSWData : UnkCommandData {
+struct EffectGlareSWData : EffectCommandData {
     /* 0x04 */ unsigned char enabled;
 };
-CHECK_SIZEOF(UnkGlareSWData, 0x5);
+CHECK_SIZEOF(EffectGlareSWData, 0x5);
 
 /* Common encoded value-command fields; bytes 6-7 have no identified use yet. */
-struct UnkValueData : UnkCommandData {
+struct EffectValueData : EffectCommandData {
     /* 0x04 */ unsigned char relative;
     /* 0x05 */ unsigned char sharedRandom;
     /* 0x06 */ unsigned char field_0x6[2];
     /* 0x08 */ unsigned short duration;
     /* 0x0A */ unsigned short durationRange;
 };
-CHECK_SIZEOF(UnkValueData, 0xC);
+CHECK_SIZEOF(EffectValueData, 0xC);
 
-struct UnkSingleData : UnkValueData {
+struct EffectSingleData : EffectValueData {
     /* 0x0C */ float value;
     /* 0x10 */ float range;
 };
-CHECK_SIZEOF(UnkSingleData, 0x14);
+CHECK_SIZEOF(EffectSingleData, 0x14);
 
-struct UnkVector2Data : UnkValueData {
+struct EffectVector2Data : EffectValueData {
     /* 0x0C */ Vector2 value;
     /* 0x14 */ Vector2 range;
 };
-CHECK_SIZEOF(UnkVector2Data, 0x1C);
+CHECK_SIZEOF(EffectVector2Data, 0x1C);
 
-struct UnkVector3Data : UnkValueData {
+struct EffectVector3Data : EffectValueData {
     /* 0x0C */ Vector3 value;
     /* 0x18 */ Vector3 range;
 };
-CHECK_SIZEOF(UnkVector3Data, 0x24);
+CHECK_SIZEOF(EffectVector3Data, 0x24);
 
 /* Material channels use 22 fractional bits; names are inferred from the integer accesses. */
 enum {
@@ -134,19 +134,19 @@ enum {
 };
 
 /* Accessed record prefixes; encoded strides are 0x10 and 0x14 bytes respectively. */
-struct UnkMatAlphaData : UnkValueData {
+struct EffectMatAlphaData : EffectValueData {
     /* 0x0C */ unsigned char value;
     /* 0x0D */ unsigned char range;
 };
-CHECK_SIZEOF(UnkMatAlphaData, 0xE);
+CHECK_SIZEOF(EffectMatAlphaData, 0xE);
 
-struct UnkMatColorData : UnkValueData {
+struct EffectMatColorData : EffectValueData {
     /* 0x0C */ unsigned char value[3];
     /* 0x0F */ unsigned char range[3];
 };
-CHECK_SIZEOF(UnkMatColorData, 0x12);
+CHECK_SIZEOF(EffectMatColorData, 0x12);
 
-struct UnkPtnAnimData : UnkCommandData {
+struct EffectPtnAnimData : EffectCommandData {
     /* 0x04 */ unsigned char mode;
     /* 0x05 */ unsigned char loop;
     /* 0x06 */ unsigned char start;
@@ -156,9 +156,9 @@ struct UnkPtnAnimData : UnkCommandData {
     /* 0x0C */ unsigned short interval;
     /* 0x0E */ unsigned short intervalRange;
 };
-CHECK_SIZEOF(UnkPtnAnimData, 0x10);
+CHECK_SIZEOF(EffectPtnAnimData, 0x10);
 
-struct UnkLaunchData : UnkValueData {
+struct EffectLaunchData : EffectValueData {
     /* 0x0C */ int id;
     /* 0x10 */ Vector3 translation;
     /* 0x1C */ Vector3 translationRange;
@@ -167,18 +167,18 @@ struct UnkLaunchData : UnkValueData {
     /* 0x40 */ Vector3 scale;
     /* 0x4C */ Vector3 scaleRange;
 };
-CHECK_SIZEOF(UnkLaunchData, 0x58);
+CHECK_SIZEOF(EffectLaunchData, 0x58);
 
-struct UnkTimedLaunchData : UnkLaunchData {
+struct EffectTimedLaunchData : EffectLaunchData {
     /* 0x58 */ unsigned char stopAtDuration;
 };
-CHECK_SIZEOF(UnkTimedLaunchData, 0x5C);
+CHECK_SIZEOF(EffectTimedLaunchData, 0x5C);
 
 /* Class names are recorded in the original RTTI. Member names are inferred from use.
  * Derived virtual declaration order is inferred from the shared vtable/RTTI ownership. */
 class EffectCommandExec {
   public:
-    EffectCommandExec(const UnkCommandData *command)
+    EffectCommandExec(const EffectCommandData *command)
         : m_command(command), m_prev(0), m_next(0), field_0x10(0) {}
     virtual ~EffectCommandExec() {}
     /* Advances a command; false removes it from the executor list (name inferred). */
@@ -186,14 +186,14 @@ class EffectCommandExec {
 
     /* The selected pool determines the allocation size. */
     static void *operator new(unsigned long) throw() {
-        return fn_8042A50C(fn_8042A5D0());
+        return EffectSystem::GetInstance()->AllocFromPool();
     }
 
     static void operator delete(void *block) {
-        fn_8042A444(fn_8042A5D0(), block);
+        EffectSystem::GetInstance()->FreeToPool(block);
     }
 
-    /* 0x04 */ const UnkCommandData *m_command;
+    /* 0x04 */ const EffectCommandData *m_command;
     /* 0x08 */ EffectCommandExec *m_prev;
     /* 0x0C */ EffectCommandExec *m_next;
     /* 0x10 */ unsigned char field_0x10;
@@ -202,7 +202,7 @@ CHECK_SIZEOF(EffectCommandExec, 0x14);
 
 class EffCmdCallbackExec : public EffectCommandExec {
   public:
-    EffCmdCallbackExec(const UnkCommandData *command, unsigned int *flags);
+    EffCmdCallbackExec(const EffectCommandData *command, unsigned int *flags);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -211,8 +211,8 @@ CHECK_SIZEOF(EffCmdCallbackExec, 0x18);
 
 class EffCmdLoopEndExec : public EffectCommandExec {
   public:
-    EffCmdLoopEndExec(const UnkCommandData *command, unsigned int *flags, EffectCommandExec *last,
-                      const UnkCommandData **restart);
+    EffCmdLoopEndExec(const EffectCommandData *command, unsigned int *flags,
+                      EffectCommandExec *last, const EffectCommandData **restart);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -222,7 +222,7 @@ CHECK_SIZEOF(EffCmdLoopEndExec, 0x1C);
 
 class EffCmdLoopStartExec : public EffectCommandExec {
   public:
-    EffCmdLoopStartExec(const UnkCommandData *command, unsigned int *flags);
+    EffCmdLoopStartExec(const EffectCommandData *command, unsigned int *flags);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -234,7 +234,7 @@ CHECK_SIZEOF(EffCmdLoopStartExec, 0x24);
 
 class EffCmdWaitExec : public EffectCommandExec {
   public:
-    EffCmdWaitExec(const UnkCommandData *command, unsigned int *flags, EffectCommandExec *last);
+    EffCmdWaitExec(const EffectCommandData *command, unsigned int *flags, EffectCommandExec *last);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -246,7 +246,7 @@ CHECK_SIZEOF(EffCmdWaitExec, 0x24);
 
 class EffCmdGlareSWExec : public EffectCommandExec {
   public:
-    EffCmdGlareSWExec(const UnkCommandData *command, unsigned int *flags);
+    EffCmdGlareSWExec(const EffectCommandData *command, unsigned int *flags);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -255,7 +255,7 @@ CHECK_SIZEOF(EffCmdGlareSWExec, 0x18);
 
 class EffCmdSingleExec : public EffectCommandExec {
   public:
-    EffCmdSingleExec(const UnkCommandData *command, unsigned int *flags, float *target);
+    EffCmdSingleExec(const EffectCommandData *command, unsigned int *flags, float *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -269,14 +269,14 @@ CHECK_SIZEOF(EffCmdSingleExec, 0x28);
 /* Class names/base relationships come from RTTI; signatures are inferred from callers. */
 class EffCmdWidthExec : public EffCmdSingleExec {
   public:
-    EffCmdWidthExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdWidthExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdWidthExec, 0x28);
 
 class EffCmdLengthExec : public EffCmdSingleExec {
   public:
-    EffCmdLengthExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdLengthExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdLengthExec, 0x28);
@@ -284,35 +284,35 @@ CHECK_SIZEOF(EffCmdLengthExec, 0x28);
 /* Class identities and inheritance come from RTTI; constructor signatures are inferred. */
 class EffCmd2DRotExec : public EffCmdSingleExec {
   public:
-    EffCmd2DRotExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmd2DRotExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd2DRotExec, 0x28);
 
 class EffCmdGenQuantityExec : public EffCmdSingleExec {
   public:
-    EffCmdGenQuantityExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdGenQuantityExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdGenQuantityExec, 0x28);
 
 class EffCmdFrictionExec : public EffCmdSingleExec {
   public:
-    EffCmdFrictionExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdFrictionExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdFrictionExec, 0x28);
 
 class EffCmdGravityExec : public EffCmdSingleExec {
   public:
-    EffCmdGravityExec(const UnkCommandData *command, unsigned int *flags, float *target)
+    EffCmdGravityExec(const EffectCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdGravityExec, 0x28);
 
 class EffCmdVector2Exec : public EffectCommandExec {
   public:
-    EffCmdVector2Exec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
+    EffCmdVector2Exec(const EffectCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -325,7 +325,7 @@ CHECK_SIZEOF(EffCmdVector2Exec, 0x30);
 
 class EffCmdVector3Exec : public EffectCommandExec {
   public:
-    EffCmdVector3Exec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
+    EffCmdVector3Exec(const EffectCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -339,28 +339,28 @@ CHECK_SIZEOF(EffCmdVector3Exec, 0x30);
 /* Class identities and inheritance are recorded in the original RTTI. */
 class EffCmd3DPosExec : public EffCmdVector3Exec {
   public:
-    EffCmd3DPosExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
+    EffCmd3DPosExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd3DPosExec, 0x30);
 
 class EffCmd3DRotExec : public EffCmdVector3Exec {
   public:
-    EffCmd3DRotExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
+    EffCmd3DRotExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd3DRotExec, 0x30);
 
 class EffCmd3DVelExec : public EffCmdVector3Exec {
   public:
-    EffCmd3DVelExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
+    EffCmd3DVelExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd3DVelExec, 0x30);
 
 class EffCmdMatAlphaExec : public EffectCommandExec {
   public:
-    EffCmdMatAlphaExec(const UnkCommandData *command, unsigned int *flags, int *target);
+    EffCmdMatAlphaExec(const EffectCommandData *command, unsigned int *flags, int *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -373,7 +373,7 @@ CHECK_SIZEOF(EffCmdMatAlphaExec, 0x28);
 
 class EffCmdMatColorExec : public EffectCommandExec {
   public:
-    EffCmdMatColorExec(const UnkCommandData *command, unsigned int *flags, int *target);
+    EffCmdMatColorExec(const EffectCommandData *command, unsigned int *flags, int *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -387,35 +387,35 @@ CHECK_SIZEOF(EffCmdMatColorExec, 0x30);
 /* Class identities and inheritance come from RTTI; constructor signatures are inferred. */
 class EffCmdTopColorExec : public EffCmdMatColorExec {
   public:
-    EffCmdTopColorExec(const UnkCommandData *command, unsigned int *flags, int *target)
+    EffCmdTopColorExec(const EffectCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatColorExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdTopColorExec, 0x30);
 
 class EffCmdTopAlphaExec : public EffCmdMatAlphaExec {
   public:
-    EffCmdTopAlphaExec(const UnkCommandData *command, unsigned int *flags, int *target)
+    EffCmdTopAlphaExec(const EffectCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatAlphaExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdTopAlphaExec, 0x28);
 
 class EffCmdLastColorExec : public EffCmdMatColorExec {
   public:
-    EffCmdLastColorExec(const UnkCommandData *command, unsigned int *flags, int *target)
+    EffCmdLastColorExec(const EffectCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatColorExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdLastColorExec, 0x30);
 
 class EffCmdLastAlphaExec : public EffCmdMatAlphaExec {
   public:
-    EffCmdLastAlphaExec(const UnkCommandData *command, unsigned int *flags, int *target)
+    EffCmdLastAlphaExec(const EffectCommandData *command, unsigned int *flags, int *target)
         : EffCmdMatAlphaExec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmdLastAlphaExec, 0x28);
 
 class EffCmd2DSclExec : public EffectCommandExec {
   public:
-    EffCmd2DSclExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
+    EffCmd2DSclExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -428,7 +428,7 @@ CHECK_SIZEOF(EffCmd2DSclExec, 0x30);
 
 class EffCmd3DSclExec : public EffectCommandExec {
   public:
-    EffCmd3DSclExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
+    EffCmd3DSclExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
@@ -441,7 +441,7 @@ CHECK_SIZEOF(EffCmd3DSclExec, 0x30);
 
 class EffCmdPtnAnimExec : public EffectCommandExec {
   public:
-    EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int *flags, Vector2 *lower,
+    EffCmdPtnAnimExec(const EffectCommandData *command, unsigned int *flags, Vector2 *lower,
                       Vector2 *upper);
     virtual bool Update(float deltaTime);
 
@@ -459,7 +459,7 @@ CHECK_SIZEOF(EffCmdPtnAnimExec, 0x2C);
 
 class EffCmdRequestStopExec : public EffectCommandExec {
   public:
-    EffCmdRequestStopExec(const UnkCommandData *command, unsigned int *flags,
+    EffCmdRequestStopExec(const EffectCommandData *command, unsigned int *flags,
                           EffectElement *target);
     virtual bool Update(float deltaTime);
 
@@ -469,7 +469,7 @@ CHECK_SIZEOF(EffCmdRequestStopExec, 0x18);
 
 class EffCmdLaunchExec : public EffectCommandExec {
   public:
-    EffCmdLaunchExec(const UnkCommandData *command, unsigned int *flags, EffectManager *manager,
+    EffCmdLaunchExec(const EffectCommandData *command, unsigned int *flags, EffectManager *manager,
                      EffectLaunchInfo *info, EffectArranger *parent);
     virtual bool Update(float deltaTime);
     virtual ~EffCmdLaunchExec();
@@ -486,11 +486,12 @@ class EffCmdLaunchExec : public EffectCommandExec {
 };
 CHECK_SIZEOF(EffCmdLaunchExec, 0x80);
 
+/* Counts through the first record without a next flag or whose size this walker does not
+ * supply (including types 0 and 2). Free function in the North American Xbox release (cdecl);
+ * name inferred from its use sizing the command pool. */
+unsigned int CountCommands(const EffectCommandData *command);
+
 } // namespace System
 } // namespace Effect
-
-/* Counts through the first record without a next flag or whose size this walker does not
- * supply (including types 0 and 2). */
-extern "C" unsigned int fn_804220CC(const Effect::System::UnkCommandData *command);
 
 #endif

@@ -96,7 +96,7 @@ EffectManager::EffectManager() : field_0x24(0), field_0x25(0), field_0x28(0) {}
 
 EffectManager::~EffectManager() {}
 
-bool EffectManager::fn_80425860(void *data) {
+bool EffectManager::RelocateEffectFile(void *data) {
     if (data == 0) {
         return false;
     }
@@ -156,9 +156,9 @@ bool EffectManager::fn_80425860(void *data) {
     return true;
 }
 
-/* The functions below add to each pointer in place, while fn_80425860 assigns first and next. This
- * is inferred from the PS2 release (SLUS-21261): it stores through the address of the pointer here
- * (0x005D3F28, 0x005D3F30), but directly for those two (0x005D3EE0, 0x005D4158). */
+/* The functions below add to each pointer in place, while RelocateEffectFile assigns first and
+ * next. This is inferred from the PS2 release (SLUS-21261): it stores through the address of the
+ * pointer here (0x005D3F28, 0x005D3F30), but directly for those two (0x005D3EE0, 0x005D4158). */
 void EffectManager::RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t base) {
     if (data->particle.command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
@@ -267,7 +267,7 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
         field_0x28 = 1;
         return result;
     }
-    if (!fn_80425860(info->field_0x4)) {
+    if (!RelocateEffectFile(info->field_0x4)) {
         return result;
     }
 

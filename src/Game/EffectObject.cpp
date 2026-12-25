@@ -2,7 +2,7 @@
 #include "Game/EffectObject.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkEffectPool.h"
+#include "Game/EffectPool.h"
 
 namespace Effect {
 namespace System {
@@ -17,14 +17,14 @@ EffectObject::EffectObject(UnkEffectElementData4 *definition, EffectLaunchInfo *
         return;
     }
     m_definitionFlags = definition->field_0x2C;
-    m_pool = new UnkEffectPool(sizeof(EffCmdVector3Exec), definition->field_0x30);
+    m_pool = new EffectPool(sizeof(EffCmdVector3Exec), definition->field_0x30);
     if (m_pool == 0 || (definition->field_0x30 != 0 &&
                         m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) == 0)) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
     m_size +=
-        m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) + sizeof(UnkEffectPool);
+        m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) + sizeof(EffectPool);
     m_color[0] = (definition->field_0x39[0] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_color[1] = (definition->field_0x39[1] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_color[2] = (definition->field_0x39[2] & 0xFF) << MATERIAL_FRACTION_BITS;
@@ -34,7 +34,7 @@ EffectObject::EffectObject(UnkEffectElementData4 *definition, EffectLaunchInfo *
 
 EffectObject::~EffectObject() {
     EffectCommandExec *command = m_commandHead;
-    fn_8042A5C0(fn_8042A5D0(), m_pool);
+    EffectSystem::GetInstance()->SetPool(m_pool);
     while (command != 0) {
         EffectCommandExec *next = command->m_next;
         delete command;
@@ -45,7 +45,7 @@ EffectObject::~EffectObject() {
     }
 }
 
-void EffectObject::fn_80421834() {
+void EffectObject::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
@@ -59,19 +59,19 @@ void EffectObject::fn_80421834() {
             break;
         case COMMAND_3D_POSITION:
             command = new EffCmd3DPosExec(m_command, &m_commandFlags, &m_translation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_ROTATION:
             command = new EffCmd3DRotExec(m_command, &m_commandFlags, &m_rotation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_SCALE:
             command = new EffCmd3DSclExec(m_command, &m_commandFlags, &m_scale);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_VELOCITY:
             command = new EffCmd3DVelExec(m_command, &m_commandFlags, &m_velocity);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_MAT_COLOR:
             command = new EffCmdMatColorExec(m_command, &m_commandFlags, m_color);
@@ -83,18 +83,18 @@ void EffectObject::fn_80421834() {
             break;
         case COMMAND_WAIT:
             command = new EffCmdWaitExec(m_command, &m_commandFlags, m_commandTail);
-            stride = sizeof(UnkWaitData);
+            stride = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
-            stride = sizeof(UnkLoopStartData);
+            stride = sizeof(EffectLoopStartData);
             ++field_0x4;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED)) {
                 ++field_0x5;
             }
             break;
         case COMMAND_LOOP_END: {
-            const UnkCommandData *restart = 0;
+            const EffectCommandData *restart = 0;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED)) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (field_0x5 != 0) {
@@ -106,10 +106,10 @@ void EffectObject::fn_80421834() {
             }
             if (restart != 0) {
                 m_command = restart;
-                stride = sizeof(UnkLoopStartData);
+                stride = sizeof(EffectLoopStartData);
             } else {
                 --field_0x4;
-                stride = sizeof(UnkCommandData);
+                stride = sizeof(EffectCommandData);
             }
             break;
         }
@@ -119,7 +119,7 @@ void EffectObject::fn_80421834() {
             break;
         case COMMAND_REQUEST_STOP:
             command = new EffCmdRequestStopExec(m_command, &m_commandFlags, this);
-            stride = sizeof(UnkCommandData);
+            stride = sizeof(EffectCommandData);
             break;
         default:
             return;
@@ -137,7 +137,7 @@ void EffectObject::fn_80421834() {
             return;
         }
         if (m_command->hasNext != 0 && stride != 0) {
-            m_command = reinterpret_cast<const UnkCommandData *>(
+            m_command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(m_command) + stride);
         } else {
             m_command = 0;
@@ -166,8 +166,8 @@ void EffectObject::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    fn_8042A5C0(fn_8042A5D0(), m_pool);
-    fn_80421834();
+    EffectSystem::GetInstance()->SetPool(m_pool);
+    ParseCommands();
     if (!(m_commandFlags & COMMAND_STOP_REQUESTED)) {
         EffectCommandExec *next;
         EffectCommandExec *command = m_commandHead;

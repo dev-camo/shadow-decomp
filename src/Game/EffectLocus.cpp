@@ -3,7 +3,7 @@
 #include "Game/EffectLocusExecUnit.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkEffectPool.h"
+#include "Game/EffectPool.h"
 #include <cmath>
 
 namespace Effect {
@@ -38,7 +38,7 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
     m_definitionFlags |= definition->field_0x44;
     m_definitionFlags |= definition->field_0x2C;
     m_definitionFlags |= definition->field_0x38;
-    m_nodePool = new UnkEffectPool(sizeof(EffectLocusExecUnit), m_capacity);
+    m_nodePool = new EffectPool(sizeof(EffectLocusExecUnit), m_capacity);
     if (m_nodePool == 0 ||
         (m_capacity != 0 &&
          m_nodePool->m_blockStride * (m_nodePool->m_usedCount + m_nodePool->m_freeCount) == 0)) {
@@ -46,9 +46,9 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
         return;
     }
     m_size += m_nodePool->m_blockStride * (m_nodePool->m_usedCount + m_nodePool->m_freeCount) +
-              sizeof(UnkEffectPool);
+              sizeof(EffectPool);
     int commandCount = definition->field_0x4A;
-    m_commandPool = new UnkEffectPool(0x30, commandCount);
+    m_commandPool = new EffectPool(0x30, commandCount);
     if (m_commandPool == 0 ||
         (commandCount != 0 &&
          m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
@@ -58,20 +58,20 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
     }
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(UnkEffectPool);
+        sizeof(EffectPool);
     m_command = definition->field_0x50;
-    const UnkCommandData *point = definition->field_0x54;
+    const EffectCommandData *point = definition->field_0x54;
     m_pointCount = 0;
     while (point != 0) {
         unsigned int stride;
         if (point->type == COMMAND_LOCUS_POINT) {
             ++m_pointCount;
-            stride = sizeof(UnkLocusPointData);
+            stride = sizeof(EffectLocusPointData);
         } else {
             stride = 0;
         }
         if (point->hasNext != 0 && stride != 0) {
-            point = reinterpret_cast<const UnkCommandData *>(
+            point = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(point) + stride);
         } else {
             point = 0;
@@ -93,7 +93,7 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
 }
 
 EffectLocus::~EffectLocus() {
-    fn_8042A5C0(fn_8042A5D0(), m_nodePool);
+    EffectSystem::GetInstance()->SetPool(m_nodePool);
     EffectLocusExecUnit *unit = m_head;
     while (unit != 0) {
         EffectLocusExecUnit *next = unit->m_next;
@@ -107,7 +107,7 @@ EffectLocus::~EffectLocus() {
         m_previousUnit = 0;
     }
     EffectCommandExec *command = m_commandHead;
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
     while (command != 0) {
         EffectCommandExec *next = command->m_next;
         delete command;
@@ -121,7 +121,7 @@ EffectLocus::~EffectLocus() {
     }
 }
 
-void EffectLocus::fn_8042BD8C() {
+void EffectLocus::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
@@ -135,19 +135,19 @@ void EffectLocus::fn_8042BD8C() {
             break;
         case COMMAND_3D_POSITION:
             command = new EffCmd3DPosExec(m_command, &m_commandFlags, &m_translation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_ROTATION:
             command = new EffCmd3DRotExec(m_command, &m_commandFlags, &m_rotation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_SCALE:
             command = new EffCmd3DSclExec(m_command, &m_commandFlags, &m_scale);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_VELOCITY:
             command = new EffCmd3DVelExec(m_command, &m_commandFlags, &m_velocity);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_MAT_COLOR:
             command = new EffCmdMatColorExec(m_command, &m_commandFlags, m_color);
@@ -175,18 +175,18 @@ void EffectLocus::fn_8042BD8C() {
             break;
         case COMMAND_WAIT:
             command = new EffCmdWaitExec(m_command, &m_commandFlags, m_commandTail);
-            stride = sizeof(UnkWaitData);
+            stride = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
-            stride = sizeof(UnkLoopStartData);
+            stride = sizeof(EffectLoopStartData);
             ++field_0x4;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 ++field_0x5;
             }
             break;
         case COMMAND_LOOP_END: {
-            const UnkCommandData *restart = 0;
+            const EffectCommandData *restart = 0;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (field_0x5 != 0) {
@@ -198,9 +198,9 @@ void EffectLocus::fn_8042BD8C() {
             }
             if (restart != 0) {
                 m_command = restart;
-                stride = sizeof(UnkLoopStartData);
+                stride = sizeof(EffectLoopStartData);
             } else {
-                stride = sizeof(UnkCommandData);
+                stride = sizeof(EffectCommandData);
                 --field_0x4;
             }
             break;
@@ -211,7 +211,7 @@ void EffectLocus::fn_8042BD8C() {
             break;
         case COMMAND_REQUEST_STOP:
             command = new EffCmdRequestStopExec(m_command, &m_commandFlags, this);
-            stride = sizeof(UnkCommandData);
+            stride = sizeof(EffectCommandData);
             break;
         default:
             return;
@@ -229,7 +229,7 @@ void EffectLocus::fn_8042BD8C() {
             return;
         }
         if (m_command->hasNext != 0 && stride != 0) {
-            m_command = reinterpret_cast<const UnkCommandData *>(
+            m_command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(m_command) + stride);
         } else {
             m_command = 0;
@@ -237,7 +237,7 @@ void EffectLocus::fn_8042BD8C() {
     }
 }
 
-void EffectLocus::fn_8042B938(float deltaTime) {
+void EffectLocus::EmitUnits(float deltaTime) {
     Matrix34 current;
     Quat previousRotation;
     Quat currentRotation;
@@ -257,7 +257,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
     float currentScaleZ = std::sqrt(current.values[2][2] * current.values[2][2] +
                                     (current.values[0][2] * current.values[0][2] +
                                      current.values[1][2] * current.values[1][2]));
-    fn_8042A5C0(fn_8042A5D0(), m_nodePool);
+    EffectSystem::GetInstance()->SetPool(m_nodePool);
     if (m_previousUnit == 0) {
         // The original assumes both initial allocations succeed.
         m_previousUnit = new EffectLocusExecUnit;
@@ -416,8 +416,8 @@ void EffectLocus::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
-    fn_8042BD8C();
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
+    ParseCommands();
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
         UpdateCommands(deltaTime);
     }
@@ -428,12 +428,12 @@ void EffectLocus::Update(float deltaTime) {
     fn_80425C34(this, deltaTime);
     if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
         if ((m_definitionFlags & 0x40000) != 0 && m_commandHead != 0) {
-            fn_8042B938(deltaTime);
+            EmitUnits(deltaTime);
             ExpireUnits(deltaTime);
         } else {
             if ((m_definitionFlags & 0x100) != 0 && m_previousUnit != 0 && m_head != 0) {
                 m_accumulatedTime += deltaTime;
-                fn_8042A5C0(fn_8042A5D0(), m_nodePool);
+                EffectSystem::GetInstance()->SetPool(m_nodePool);
                 while (m_accumulatedTime > m_interval && m_head != 0) {
                     EffectLocusExecUnit *unit = m_head;
                     m_head = unit->m_next;
@@ -456,7 +456,7 @@ void EffectLocus::Update(float deltaTime) {
             }
         }
     } else {
-        fn_8042B938(deltaTime);
+        EmitUnits(deltaTime);
         ExpireUnits(deltaTime);
     }
 }

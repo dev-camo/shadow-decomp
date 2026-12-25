@@ -13,7 +13,6 @@
 #include "Game/EffectShimmerUSA.h"
 #include "Game/EffectSystemUSA.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/fn_8042A444.h"
 #include "rw/rwcore.h"
 
 namespace SonicteamUSA {
@@ -83,7 +82,8 @@ void EffectManagerUSA::DrawSub() {
 /* Renders group 5 inside a camera update of the effect system's camera, when the effect system
  * is the USA one and the camera update begins. */
 void EffectManagerUSA::DrawGlare() {
-    EffectSystemUSA *system = dynamic_cast<EffectSystemUSA *>(fn_8042A5D0());
+    EffectSystemUSA *system =
+        dynamic_cast<EffectSystemUSA *>(::Effect::System::EffectSystem::GetInstance());
     if (system != 0) {
         RwCamera *camera = system->GetCamera();
         if (RwCameraBeginUpdate(camera) != 0) {

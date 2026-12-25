@@ -8,7 +8,7 @@ namespace Effect {
 namespace System {
 
 struct UnkEffectElementData8;
-struct UnkEffectGlobalParamData;
+struct EffectGlobalParamData;
 
 /* Class and base names are recorded in RTTI.
  * Method/member names and parameter qualifiers are inferred. */
@@ -23,7 +23,7 @@ class EffectGlobalParam : public EffectElement {
     /* 0xFC */ unsigned int m_definitionFlags;
     /* 0x100 */ float m_progress;
     /* 0x104 */ float m_duration;
-    /* 0x108 */ const UnkEffectGlobalParamData *field_0x108;
+    /* 0x108 */ const EffectGlobalParamData *m_paramData;
 };
 CHECK_SIZEOF(EffectGlobalParam, 0x10C);
 

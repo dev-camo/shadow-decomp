@@ -2,31 +2,31 @@
 #define GAME_EFFECTRAYEXECUNIT_H
 
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_8042A444.h"
+#include "Game/EffectSystem.h"
 #include "layout_check.h"
 
 namespace Effect {
 namespace System {
 
 class EffectCommandExec;
-struct UnkCommandData;
-struct UnkEffectPool;
+struct EffectCommandData;
+struct EffectPool;
 struct UnkEffectElementData6;
 
 /* Class name comes from RTTI; method/member names, signature types and qualifiers are inferred. */
 class EffectRayExecUnit {
   public:
-    EffectRayExecUnit(const UnkEffectElementData6 *definition, UnkEffectPool *commandPool);
+    EffectRayExecUnit(const UnkEffectElementData6 *definition, EffectPool *commandPool);
     virtual ~EffectRayExecUnit();
 
-    void fn_80429B48();
+    void ParseCommands();
 
     /* The original allocation and constructor-cleanup paths use the current pool. */
     static void *operator new(unsigned long size) throw() {
-        return fn_8042A50C(fn_8042A5D0());
+        return EffectSystem::GetInstance()->AllocFromPool();
     }
     static void operator delete(void *block) {
-        fn_8042A444(fn_8042A5D0(), block);
+        EffectSystem::GetInstance()->FreeToPool(block);
     }
 
     /* 0x04 */ Vector3 m_position;
@@ -44,10 +44,10 @@ class EffectRayExecUnit {
     /* 0x64 */ int m_lastAlpha;
     /* 0x68 */ EffectRayExecUnit *m_prev;
     /* 0x6C */ EffectRayExecUnit *m_next;
-    /* 0x70 */ const UnkCommandData *m_command;
+    /* 0x70 */ const EffectCommandData *m_command;
     /* 0x74 */ EffectCommandExec *m_commandHead;
     /* 0x78 */ EffectCommandExec *m_commandTail;
-    /* 0x7C */ UnkEffectPool *m_commandPool;
+    /* 0x7C */ EffectPool *m_commandPool;
 
   private:
     /* Reconstructed-interface limit: copying this node's owned command list is unrecovered. */
