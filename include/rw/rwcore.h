@@ -1330,6 +1330,8 @@ RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset
 
 /* editing pipelines */
 RxPipeline *RxPipelineLock(RxPipeline *pipeline); /* locks a pipeline for editing */
+RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node, RwUInt32 outputindex);
+RxPipelineNode *RxPipelineNodeFindInput(RxPipelineNode *node);
 RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline);
 /* adds a fragment of the NULL-terminated node definitions to a locked pipeline */
 RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
@@ -1522,6 +1524,7 @@ RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCom
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix);
 RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix);
 RwReal _rwMatrixNormalError(const RwMatrix *matrix);
+RwReal _rwMatrixIdentityError(const RwMatrix *matrix);
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size); /* closes the module */
 void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the module */
 /* sets the default tolerance */
@@ -1880,6 +1883,7 @@ typedef struct RwImage {
 CHECK_SIZEOF(RwImage, 0x1C);
 
 /* images */
+void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, RwRGBA *rgbaIn, RwInt32 numEls);
 RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth);
 RwBool RwImageDestroy(RwImage *image);
 RwImage *RwImageAllocatePixels(RwImage *image);

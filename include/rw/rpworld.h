@@ -328,12 +328,14 @@ extern RwPluginRegistry worldTKList;  /* world plugins */
 RpWorld *RpWorldStreamRead(RwStream *stream);
 RwBool RpWorldDestroy(RpWorld *world);
 /* finishes a world read from a stream; the world, or NULL on failure */
+RpWorld *RpWorldLock(RpWorld *world);
 RpWorld *RpWorldUnlock(RpWorld *world);
 RpWorld *_rpWorldSetupSectorBoundingBoxes(RpWorld *world);
 RpWorld *RpWorldCreate(RwBBox *boundingBox); /* creates an empty world */
 RpWorld *RpWorldRender(RpWorld *world);      /* renders the world in the current camera */
 /* adds a world to the list of worlds, with the size of its allocation */
 void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize);
+void _rpWorldUnregisterWorld(RpWorld *world);
 /* sets the world sector render callback, or the default one for NULL */
 RpWorld *RpWorldSetSectorRenderCallBack(RpWorld *world, RpWorldSectorCallBackRender fpCallBack);
 
@@ -471,6 +473,7 @@ RwInt32 RpAtomicSetStreamRightsCallBack(RwUInt32 pluginID,
 /* atomics */
 RpAtomic *RpAtomicCreate(void);
 RwBool RpAtomicDestroy(RpAtomic *atomic);
+RpAtomic *RpAtomicClone(RpAtomic *atomic);
 RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags);
 RpAtomic *RpAtomicSetFrame(RpAtomic *atomic, RwFrame *frame);
 RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic); /* the world bounding sphere, updated */
@@ -613,8 +616,10 @@ RpGeometry *RpGeometryAddRef(RpGeometry *geometry); /* add a reference */
 RpMaterialList *_rpMaterialListInitialize(RpMaterialList *matList);   /* initialise */
 RpMaterialList *_rpMaterialListDeinitialize(RpMaterialList *matList); /* deinitialise */
 /* at matIndex */
+RpMaterial **_rpMaterialListAlloc(RwUInt32 count);
 RpMaterial *_rpMaterialListGetMaterial(const RpMaterialList *matList, RwInt32 matIndex);
 /* append: its index or -1 */
+RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, RwInt32 size);
 RwInt32 _rpMaterialListAppendMaterial(RpMaterialList *matList, RpMaterial *material);
 /* index or -1 */
 RwInt32 _rpMaterialListFindMaterialIndex(const RpMaterialList *matList, const RpMaterial *material);
@@ -875,6 +880,8 @@ rwGCNIndexDataRemapped *IndexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap,
  * keeps its winding */
 void _rwGCNTriStripGetStats(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
                             RwUInt32 *numIndicesOut, RwBool preserveWindingOrder);
+void _rwGCNInstanceIndicesCopy(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 stride,
+                               RwUInt32 indexType, void *memory);
 RpGameCubeVtxFmt *_rpGameCubeVtxFmtGetDefault(void); /* the default vertex format */
 
 /* GameCube: a builder of GX vertex descriptors and formats (0x20 bytes); the vertex attribute

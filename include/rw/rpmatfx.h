@@ -239,10 +239,12 @@ void RpMTEffectDictDestroy(RpMTEffectDict *dict); /* destroys a dictionary */
 RpMTEffectDict *RpMTEffectDictAddEffect(RpMTEffectDict *dict, RpMTEffect *effect);
 /* removes an effect from its dictionary */
 RpMTEffect *RpMTEffectDictRemoveEffect(RpMTEffect *effect);
+RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict, const RwChar *name);
 RpMTEffect *RpMTEffectCreateDummy(void);    /* creates an effect for no platform */
 void RpMTEffectDestroy(RpMTEffect *effect); /* releases a reference, destroying it with the last */
 /* finds an effect by name, reading it from the effect path when no dictionary has it; adds a
  * reference */
+RpMTEffect *RpMTEffectStreamRead(RwStream *stream);
 RpMTEffect *RpMTEffectFind(RwChar *name);
 RpMTEffect *RpMTEffectSetName(RpMTEffect *effect, RwChar *name);
 RpMTEffect *RpMTEffectAddRef(RpMTEffect *effect); /* adds a reference */

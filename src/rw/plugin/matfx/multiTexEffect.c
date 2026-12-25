@@ -198,7 +198,7 @@ RpMTEffect *RpMTEffectDictRemoveEffect(RpMTEffect *effect) {
  * The compiler expanded this function and the next one in RpMTEffectFind. The debug build has both
  * as functions of their own, with these names, parameters and variables. They are not static there;
  * this game has no copy of them. */
-static RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict, const RwChar *name) {
+RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict, const RwChar *name) {
     Iterator iter;
     RpPtrMTEffect PtrMTEffect;
 
@@ -243,7 +243,7 @@ void RpMTEffectDestroy(RpMTEffect *effect) {
 }
 
 /* Reads an effect from a stream: its platform, its name and the platform's data */
-static RpMTEffect *RpMTEffectStreamRead(RwStream *stream) {
+RpMTEffect *RpMTEffectStreamRead(RwStream *stream) {
     BinaryEffect binEffect;
     EffectRegEntry *regEntry;
     RpMTEffect *effect;

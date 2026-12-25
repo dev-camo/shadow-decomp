@@ -638,7 +638,7 @@ RwBool RpAtomicDestroy(RpAtomic *atomic) {
 
 /* Clones an atomic: its object flags, geometry, bounding sphere, render callback, pipeline,
  * interpolator and plugin data, without a frame */
-static RpAtomic *RpAtomicClone(RpAtomic *atomic) {
+RpAtomic *RpAtomicClone(RpAtomic *atomic) {
     RpAtomic *newAtomic = RpAtomicCreate();
 
     if (newAtomic == NULL) {
