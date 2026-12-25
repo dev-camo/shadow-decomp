@@ -61,7 +61,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     s_isHalfRate = true;
     g_gameState.frameTime.frameInterval = 2;
     g_gameState.frameTime.SetMaxFrameCount(60);
-    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "EventManager");
+    InitManagerSingleton::Instance()->Register(this, 1, "EventManager");
     s_holdsLastFrame = s_eventId < 950;
     fn_800A8D48(UnkManager_80074194::Instance());
     if (eventId == 8203) {
@@ -97,7 +97,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     }
     g_gameState.frameTime.SetMaxFrameCount(3);
     s_keyIndex = -1;
-    fn_8025D144(InitManagerSingleton::Instance(), this);
+    InitManagerSingleton::Instance()->Unregister(this);
     AudioManager::Instance()->ResetBGMVolume();
     lbl_805EF948 = 0;
     SetLargeBoundingSpheres(false);

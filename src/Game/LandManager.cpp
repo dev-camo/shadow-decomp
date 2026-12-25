@@ -375,7 +375,7 @@ LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block, 
     m_entry = 2;
     m_texIndex = 0;
     m_block = block;
-    fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "LandALoadManager");
+    InitManagerSingleton::Instance()->Register(this, 0, "LandALoadManager");
 }
 
 LandALoadMananger::~LandALoadMananger() {
@@ -385,7 +385,7 @@ LandALoadMananger::~LandALoadMananger() {
     if (m_texFile != NULL) {
         delete m_texFile;
     }
-    fn_8025D144(InitManagerSingleton::Instance(), this);
+    InitManagerSingleton::Instance()->Unregister(this);
 }
 
 /* The callbacks move the task on too: OnTexDictLoaded caches the dictionary and goes to

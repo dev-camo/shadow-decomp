@@ -1,11 +1,8 @@
 #include "Game/StageSequenceManager.h"
-#include "Game/InitManager.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/MemoryFunctions.h"
-#include <cstring>
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
 static const EventMovie s_eventMovieBit1 = {1101, 904};
@@ -262,10 +259,6 @@ static s32 s_goalEvents[13][8] = {
  * field_0x8 is set (fn_8025D2C4); only the second of each pair is read. */
 static s32 s_alternateGoalEvents[2][2] = {{950, 960}, {951, 961}};
 
-/* Set while fn_8025D144 or fn_8025D1C4 searches the records (name inferred; nothing in this file
- * reads it). fn_8025D1C4 leaves it set when every record is taken. */
-static bool s_searching;
-
 /* Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 
@@ -382,82 +375,4 @@ int fn_8025D280(s32 eventId) {
         }
     }
     return -1;
-}
-
-InitManager::InitManager() {
-    m_next = 0;
-    memset(m_records, 0, sizeof(m_records));
-}
-
-bool fn_8025D1C4(InitManager *manager, void *owner, int arg2, const char *name) {
-#if !defined(VERSION_GUPE8P)
-    BeginCriticalRegion();
-#endif
-    s_searching = true;
-    int start = manager->m_next;
-    do {
-        if (!manager->m_records[manager->m_next].m_used) {
-            manager->m_records[manager->m_next].m_used = 1;
-            UnkManagerRecord_80014B90 *record = &manager->m_records[manager->m_next];
-            record->m_owner = owner;
-            record->field_0x8 = arg2;
-#if !defined(VERSION_GUPE8P)
-            EndCriticalRegion();
-#endif
-            s_searching = false;
-            return true;
-        }
-        manager->m_next++;
-        if (manager->m_next >= 128) {
-            manager->m_next = 0;
-        }
-    } while (manager->m_next != start);
-#if !defined(VERSION_GUPE8P)
-    EndCriticalRegion();
-#endif
-    return false;
-}
-
-bool fn_8025D144(InitManager *manager, void *owner) {
-#if !defined(VERSION_GUPE8P)
-    BeginCriticalRegion();
-#endif
-    s_searching = true;
-    int start = manager->m_next;
-    do {
-        UnkManagerRecord_80014B90 *record = &manager->m_records[manager->m_next];
-        if (record->m_used && record->m_owner == owner) {
-            record->m_used = 0;
-#if !defined(VERSION_GUPE8P)
-            EndCriticalRegion();
-#endif
-            s_searching = false;
-            return true;
-        }
-        manager->m_next++;
-        //! @bug Index 128 is one past the records; the next search reads past them once (the
-        //! original compares with > here and with >= in fn_8025D1C4). Builds without
-        //! SHADOW_MATCHING wrap at 128.
-#ifdef SHADOW_MATCHING
-        if (manager->m_next > 128) {
-#else
-        if (manager->m_next >= 128) {
-#endif
-            manager->m_next = 0;
-        }
-    } while (manager->m_next != start);
-#if !defined(VERSION_GUPE8P)
-    EndCriticalRegion();
-#endif
-    s_searching = false;
-    return false;
-}
-
-bool fn_8025D104(InitManager *manager, int arg1) {
-    for (int i = 0; i < 128; i++) {
-        if (manager->m_records[i].m_used && arg1 == manager->m_records[i].field_0x8) {
-            return true;
-        }
-    }
-    return false;
 }

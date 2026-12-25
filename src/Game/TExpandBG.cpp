@@ -126,11 +126,11 @@ TExpandBG::TExpandBG(u8 *source, u8 *destination, ExpandCallback callback, void 
     m_callback = callback;
     m_arg = arg;
     m_size = 0;
-    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "Expanding");
+    InitManagerSingleton::Instance()->Register(this, 1, "Expanding");
 }
 
 TExpandBG::~TExpandBG() {
-    fn_8025D144(InitManagerSingleton::Instance(), this);
+    InitManagerSingleton::Instance()->Unregister(this);
 }
 
 void TExpandBG::PostNotice() {
