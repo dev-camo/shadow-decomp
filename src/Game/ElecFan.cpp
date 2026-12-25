@@ -20,7 +20,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_random.h"
@@ -244,7 +244,7 @@ void ElecFanDraw::OnDraw(RednerDrawArgs &args) {
             }
             color.red = color.green = color.blue = 255.0f * level;
         }
-        fn_80037B84(m_clump, &color);
+        SetClumpRenderColor(m_clump, &color);
 
         RwV3d position = {m_position.x, (600.0f / 0.333333f) * m_timer + m_position.y,
                           m_position.z};

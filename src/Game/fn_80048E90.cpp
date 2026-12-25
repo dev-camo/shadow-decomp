@@ -13,7 +13,7 @@
 #include "Game/DefaultDebugListener.h"
 #include "Game/GameSystem.h"
 #include "Game/UnkAppGlobal_80575CF0.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_80051528.h"
 #include "rw/rpcollis.h"
 #include "rw/rpdmorph.h"
@@ -36,7 +36,7 @@ static const RwRGBA s_charsetForeground = {200, 200, 200, 255};
 static const RwRGBA s_charsetBackground = {64, 64, 64, 0};
 
 /* Attaches the RenderWare plugins in this order: world, collision, hierarchical animation,
- * skinning, the game's own plugin (fn_80037E0C), material effects, UV animation, delta morphing,
+ * skinning, the game's own plugin (RpAtomicMCC), material effects, UV animation, delta morphing,
  * user data and particle tanks. Returns FALSE at the first that fails (name inferred). */
 static RwBool AttachRenderWarePlugins(void) {
     if (!RpWorldPluginAttach()) {
@@ -51,7 +51,7 @@ static RwBool AttachRenderWarePlugins(void) {
     if (!RpSkinPluginAttach()) {
         return FALSE;
     }
-    if (!fn_80037E0C()) {
+    if (!RpAtomicMCCPluginAttach()) {
         return FALSE;
     }
     if (!RpMatFXPluginAttach()) {

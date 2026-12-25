@@ -19,7 +19,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -412,15 +412,16 @@ void SetMorphDoor::Init() {
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN"));
     m_modelIndex = m_params.model;
 
-    /* fn_80037A80 hands the .DMA resource to each atomic of the clump. The resource loader returns
-     * the clump of the .DFF file as an opaque pointer (type inferred from its uses). */
+    /* SetClumpDMorphAnimation hands the .DMA resource to each atomic of the clump. The resource
+     * loader returns the clump of the .DFF file as an opaque pointer (type inferred from its
+     * uses). */
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_clumpFile));
 
-    void *dmaResource =
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_dmaFile);
+    RpDMorphAnimation *animation = static_cast<RpDMorphAnimation *>(
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_dmaFile));
 
-    fn_80037A80(m_clump, dmaResource);
+    SetClumpDMorphAnimation(m_clump, animation);
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "MorphDoor");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
@@ -443,7 +444,7 @@ void SetMorphDoor::UpdateBody(float dt) {
 
             float fraction = m_morphTimer / m_morphTime;
 
-            fn_800379E8(m_clump, fraction);
+            SetClumpDMorphValue(m_clump, fraction);
             if (fraction > 1.0f) {
                 m_motionFinished = 1;
             }
@@ -452,7 +453,7 @@ void SetMorphDoor::UpdateBody(float dt) {
 
             float fraction = m_morphTimer / m_morphTime;
 
-            fn_800379E8(m_clump, fraction);
+            SetClumpDMorphValue(m_clump, fraction);
             if (fraction < 0.0f) {
                 m_motionFinished = 1;
             }

@@ -1,12 +1,12 @@
 /* ElecCoreWall (class name from RTTI; the gadget's descriptor is "ELEC_COREWALL"): a wall of the
  * electric circuit area made of the clumps of DE0403COREWALL11.DFF, 12.DFF, 21.DFF and 22.DFF,
- * drawn through the callback it hands to a draw layer in copies turned about the y axis in steps
- * of a 32nd of a turn. A box probe around its character info sets the state to STATE_FORWARD while
- * a character info touches it, which runs the delta morph animation of the 11 and 21 clumps
- * forwards; once nothing touches it the state is STATE_BACKWARD and the animation runs backwards.
- * At the end of the animation the 12 and 22 clumps are drawn instead (behaviour inferred). File name inferred from the class.
- * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first).
+ * drawn through the callback it hands to a draw layer in copies turned about the y axis in steps of
+ * a 32nd of a turn. A box probe around its character info sets the state to STATE_FORWARD while a
+ * character info touches it, which runs the delta morph animation of the 11 and 21 clumps forwards;
+ * once nothing touches it the state is STATE_BACKWARD and the animation runs backwards. At the end
+ * of the animation the 12 and 22 clumps are drawn instead (behaviour inferred). File name inferred
+ * from the class. Method names marked "(name inferred)" are not original. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the draw layer and the handle target are boost::function objects built
  * with boost::bind(&ElecCoreWall::method, this, _1); their manager, invoker and copy functions come
@@ -28,7 +28,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -66,25 +66,27 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCoreWall");
 
-    /* fn_80037A80 hands each .DMA resource to the atomics of the clump of the .DFF file with the
-     * same number. */
-    void *dma11 = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
-                                                                   "DE0403COREWALL11.DMA");
+    /* SetClumpDMorphAnimation hands each .DMA resource to the atomics of the clump of the .DFF file
+     * with the same number. */
+    RpDMorphAnimation *animation11 =
+        static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "DE0403COREWALL11.DMA"));
 
     m_clump11 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "DE0403COREWALL11.DFF"));
     m_clump12 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "DE0403COREWALL12.DFF"));
 
-    void *dma21 = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
-                                                                   "DE0403COREWALL21.DMA");
+    RpDMorphAnimation *animation21 =
+        static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "DE0403COREWALL21.DMA"));
 
     m_clump21 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "DE0403COREWALL21.DFF"));
     m_clump22 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "DE0403COREWALL22.DFF"));
-    fn_80037A80(m_clump11, dma11);
-    fn_80037A80(m_clump21, dma21);
+    SetClumpDMorphAnimation(m_clump11, animation11);
+    SetClumpDMorphAnimation(m_clump21, animation21);
 
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(10), "ElecCoreWall");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));

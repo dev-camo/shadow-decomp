@@ -3,7 +3,7 @@
 #include "Game/DebugDispBox.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include <rw/rpworld.h>
 
 namespace SonicteamUSA {
@@ -34,7 +34,7 @@ void DebugDispBox::Render(const Vector3 &center, const Vector3 &halfSize,
     RwFrameUpdateObjects(frame);
 
     RwRGBA rgba = ToRwRGBA(color);
-    fn_80037B84(clump, &rgba);
+    SetClumpRenderColor(clump, &rgba);
     RpClumpRender(clump);
 }
 

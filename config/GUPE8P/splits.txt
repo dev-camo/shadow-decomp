@@ -329,8 +329,11 @@ Game/CharaColliBase.cpp:
 	.data       start:0x8051CDF0 end:0x8051CE78
 	.sdata      start:0x805E3730 end:0x805E3738
 
-Game/fn_800379DC.cpp:
-	.text       start:0x800379DC end:0x80038120
+Game/UnkLock_800379E4.cpp:
+	.text       start:0x800379DC end:0x800379E8
+
+Game/RpAtomicMCC.cpp:
+	.text       start:0x800379E8 end:0x80038120
 	.sdata      start:0x805E3738 end:0x805E3740
 	.sdata2     start:0x805F1A80 end:0x805F1A88
 	.sbss2      start:0x805FB4D0 end:0x805FB4D8

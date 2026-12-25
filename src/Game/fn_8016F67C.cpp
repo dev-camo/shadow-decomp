@@ -16,7 +16,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
 #include "Game/EffectElement.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_8003815C.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80079808.h"
@@ -151,7 +151,7 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
         color.red = 255;
         color.green = 255;
         color.blue = 255;
-        fn_80037B84(clump, &color);
+        SetClumpRenderColor(clump, &color);
         break;
     }
     fn_8003815C(clump);
