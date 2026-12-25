@@ -13,16 +13,14 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The rows MessageTask::Update chooses from: arg5 and arg6 of fn_80049BC0, then the value for
- * TMessageDisp::field_0x64 when the language is not Japanese and when it is (meanings unknown).
- * They are three objects: Update reaches them from one pooled base register at offsets 0x0, 0x10
- * and 0x20, which a single 3x4 array does not give. */
+/* Each row gives x, y and two font heights. The last height is for Japanese.
+ * Update reads the rows at offsets 0, 0x10 and 0x20 from one base register. A single
+ * three-by-four array changes the addressing. */
 static float lbl_80542690[4] = {0.56f, 0.18f, 0.038f, 0.04f};
 static float lbl_805426A0[4] = {0.55f, 0.22f, 0.038f, 0.04f};
 static float lbl_805426B0[4] = {0.61f, 0.18f, 0.04f, 0.04f};
 
-MessageTask::MessageTask(Task *parent)
-    : Task(parent), field_0x28(0.0f), field_0x2C(0), field_0x30(0) {
+MessageTask::MessageTask(Task *parent) : Task(parent), m_elapsed(0.0f), m_idChanged(0), m_entry(0) {
     m_name = "MessageTask";
     UnkManager_80109D64::Instance()->fn_801FABE4();
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
@@ -34,32 +32,13 @@ MessageTask::~MessageTask() {
     UnkManager_80109D64::Instance()->fn_801FABE4();
 }
 
-/* Returns at once while CurrentStage::IsTimeSlowed is true for g_gameState.currentStage. Otherwise
- * it takes lbl_805426B0 while the manager's field_0x2D is set, else lbl_805426A0 while
- * g_gameState.currentStage.isBoss is set, else lbl_80542690, copies the row's first two floats to
- * field_0x34 and field_0x38 and its fourth (language word 0) or third float to field_0x3C, and
- * stops there when the manager's weak pointer gives no message data.
+/* A higher priority message interrupts the current one. At equal priority a different
+ * message ID interrupts it, while another entry of the same message waits in the queue.
+ * A missing or lower priority entry drops out of the queue.
  *
- * When the queue is empty and no record is shown (field_0x14 negative), it sets the manager's
- * field_0x28 to -1 and returns. Otherwise it looks up the first queued record with fn_80049E1C. The
- * record replaces the shown one when the lookup found an entry and no record is shown, this task
- * has no entry, the new entry's field_0x8 is greater than the shown entry's, or the first words
- * differ and the field_0x8 values are equal: the manager takes the record's three words, field_0x2C
- * records whether the first word changed and the elapsed time restarts at 0. The record leaves the
- * queue when it replaced the shown one, when the lookup found no entry, or when its field_0x8 is
- * less than the shown entry's; a record with the shown first word and an equal field_0x8 stays
- * queued. When no record is shown after that, the manager's field_0x28 becomes -1 and it returns.
- *
- * Otherwise it stores field_0x3C in the message data's field_0x64 and passes the shown record to
- * fn_80049BC0 while the manager's field_0x2C is set (which stores the entry's id in id when it
- * returns an entry), or looks it up with fn_80049E1C and reads the entry's field_0x10 as id without
- * checking the entry for null: with the manager's field_0x2C clear and a record shown, that record
- * must resolve to an entry. Without an entry the shown record ends (field_0x14 = -1). With one, the
- * manager's field_0x28 takes the entry's field_0x8, dt is added to the elapsed time and the record
- * ends once the elapsed time reaches the entry's field_0xC (180 when 0) divided by 60. When the
- * record replaced the shown one in this update and id is not negative, the manager's previous id
- * (field_0x20) goes to AudioManager::StopSerif and id becomes field_0x20 and goes to
- * AudioManager::PlaySerif. */
+ * With the manager's drawing flag clear, the task still times the message and plays its
+ * voice. This path requires a valid entry in the requested branch. Only DrawMessage
+ * retries with branch zero. */
 void MessageTask::Update(float dt) {
     float *row;
 
@@ -75,13 +54,13 @@ void MessageTask::Update(float dt) {
         row = lbl_80542690;
     }
 
-    field_0x34 = row[0];
-    field_0x38 = row[1];
+    m_x = row[0];
+    m_y = row[1];
 
     if (g_gameState.languageSettings.language == LANGUAGE_JAPANESE) {
-        field_0x3C = row[3];
+        m_fontHeight = row[3];
     } else {
-        field_0x3C = row[2];
+        m_fontHeight = row[2];
     }
 
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
@@ -89,7 +68,7 @@ void MessageTask::Update(float dt) {
 
     if (data.get() != 0) {
         bool started = false;
-        s32 id;
+        s32 voiceId;
 
         if (manager->field_0x0.empty() && manager->field_0x14 < 0) {
             UnkManager_80109D64::Instance()->field_0x28 = -1;
@@ -99,27 +78,26 @@ void MessageTask::Update(float dt) {
         std::vector<UnkMessageRequest_801FAF00>::iterator request = manager->field_0x0.begin();
 
         if (request != manager->field_0x0.end()) {
-            UnkMessageEntry_80049BC0 *entry =
-                fn_80049E1C(data.get(), request->id, request->branch, request->index);
+            const MessageEntry *entry =
+                data->FindEntry(request->id, request->branch, request->index);
 
             if (entry != 0) {
-                if (manager->field_0x14 == -1 || field_0x30 == 0 ||
-                    entry->field_0x8 > field_0x30->field_0x8 ||
-                    (manager->field_0x14 != request->id &&
-                     entry->field_0x8 == field_0x30->field_0x8)) {
+                if (manager->field_0x14 == -1 || m_entry == 0 ||
+                    entry->priority > m_entry->priority ||
+                    (manager->field_0x14 != request->id && entry->priority == m_entry->priority)) {
                     if (manager->field_0x14 != request->id) {
-                        field_0x2C = 1;
+                        m_idChanged = 1;
                     } else {
-                        field_0x2C = 0;
+                        m_idChanged = 0;
                     }
 
                     manager->field_0x14 = request->id;
                     started = true;
                     manager->field_0x18 = request->branch;
                     manager->field_0x1C = request->index;
-                    field_0x28 = 0.0f;
+                    m_elapsed = 0.0f;
                     manager->field_0x0.erase(request);
-                } else if (entry->field_0x8 < field_0x30->field_0x8) {
+                } else if (entry->priority < m_entry->priority) {
                     manager->field_0x0.erase(request);
                 }
             } else {
@@ -132,35 +110,35 @@ void MessageTask::Update(float dt) {
             return;
         }
 
-        data->field_0x64 = field_0x3C;
+        data->m_fontHeight = m_fontHeight;
 
         if (manager->field_0x2C) {
-            field_0x30 = fn_80049BC0(data.get(), manager->field_0x14, manager->field_0x18,
-                                     manager->field_0x1C, &id, field_0x34, field_0x38, field_0x2C);
+            m_entry = data->DrawMessage(manager->field_0x14, manager->field_0x18,
+                                        manager->field_0x1C, m_x, m_y, &voiceId, m_idChanged);
         } else {
-            field_0x30 = fn_80049E1C(data.get(), manager->field_0x14, manager->field_0x18,
-                                     manager->field_0x1C);
-            id = field_0x30->field_0x10;
+            m_entry =
+                data->FindEntry(manager->field_0x14, manager->field_0x18, manager->field_0x1C);
+            voiceId = m_entry->voiceId;
         }
 
-        if (field_0x30 != 0) {
-            s32 duration = field_0x30->field_0xC;
+        if (m_entry != 0) {
+            s32 duration = m_entry->duration;
 
             if (duration == 0) {
                 duration = 180;
             }
 
-            UnkManager_80109D64::Instance()->field_0x28 = field_0x30->field_0x8;
-            field_0x28 += dt;
+            UnkManager_80109D64::Instance()->field_0x28 = m_entry->priority;
+            m_elapsed += dt;
 
-            if (field_0x28 >= duration / 60.0f) {
+            if (m_elapsed >= duration / 60.0f) {
                 manager->field_0x14 = -1;
             }
 
-            if (started && id >= 0) {
+            if (started && voiceId >= 0) {
                 AudioManager::Instance()->StopSerif(manager->field_0x20);
-                manager->field_0x20 = id;
-                AudioManager::Instance()->PlaySerif(id, -1, -1);
+                manager->field_0x20 = voiceId;
+                AudioManager::Instance()->PlaySerif(voiceId, -1, -1);
             }
         } else {
             manager->field_0x14 = -1;
@@ -201,9 +179,9 @@ int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
     boost::shared_ptr<TMessageDisp> data = field_0xC.lock();
 
     if (data.get() != 0) {
-        UnkMessageEntry_80049BC0 *entry = fn_80049E1C(data.get(), id, branch, 0);
+        const MessageEntry *entry = data->FindEntry(id, branch, 0);
 
-        if (entry == 0 || entry->field_0x8 < field_0x28) {
+        if (entry == 0 || entry->priority < field_0x28) {
             return -1;
         }
     }
@@ -232,7 +210,7 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
 
     if (data.get() != 0) {
         for (index = 0; index < 36; index++) {
-            if (fn_80049E1C(data.get(), id, 0, index) == 0) {
+            if (data->FindEntry(id, 0, index) == 0) {
                 break;
             }
         }
@@ -245,9 +223,9 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
     }
 
     if (data.get() != 0) {
-        UnkMessageEntry_80049BC0 *entry = fn_80049E1C(data.get(), id, 0, 0);
+        const MessageEntry *entry = data->FindEntry(id, 0, 0);
 
-        if (entry == 0 || entry->field_0x8 < field_0x28) {
+        if (entry == 0 || entry->priority < field_0x28) {
             return -1;
         }
     }

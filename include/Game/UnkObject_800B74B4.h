@@ -32,7 +32,7 @@ struct UnkRecord_80176C3C {
      * two-dimensional array is inferred). */
     /* 0x1C */ s32 field_0x1C[3][3];
     /* 0x40 */ s32 field_0x40;
-    /* folderPause passes it to fn_80049BC0 as the first number when it is above 0. */
+    /* folderPause passes positive values to DrawMessage as the message ID. */
     /* 0x44 */ s32 field_0x44;
     /* 0x48 */ s32 field_0x48;
     /* 0x4C */ s32 field_0x4C;

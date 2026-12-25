@@ -86,7 +86,7 @@ struct GameState {
     /* Init sets both to 1; nothing else uses them. */
     /* 0x08 */ u8 field_0x8;
     /* 0x09 */ u8 field_0x9;
-    /* fn_80049BC0 draws no message while it is clear. Init sets it and nothing clears it. */
+    /* TMessageDisp::DrawMessage skips lookup and drawing when this flag is clear. */
     /* 0x0A */ bool showsMessages;
     /* 0x0C */ FrameTime frameTime;
     /* 0x38 */ BuildSettings buildSettings;

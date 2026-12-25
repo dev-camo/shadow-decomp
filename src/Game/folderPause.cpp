@@ -16,8 +16,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 
-/* The two float arguments of fn_80049BC0 and the value for TMessageDisp::field_0x64
- * (meanings unknown). */
+/* Message position and font height. */
 static float lbl_805224C8[3] = {0.63f, 0.25f, 0.036f};
 
 /* Copies the pause manager's status, takes the scenes from the project, puts each of the nine
@@ -279,10 +278,9 @@ bool folderPause::fn_800B9D04() {
 /* Only in state 2, with g_gameState.sequence.isHardMode clear. It looks the current record up and
  * reads the second word of the record's entry for the first selection word, without checking that
  * the lookup found a record or that the selection word is 0, 1 or 2. When that word is not -1 it
- * looks the record up again, also unchecked, and when the record's field_0x44 is above 0 it takes
- * the message data and, when there is one, stores lbl_805224C8[2] in its field_0x64 and calls
- * fn_80049BC0 with the record's field_0x44, the first selection word, lbl_805224C8[0] and
- * lbl_805224C8[1], the last multiplied by 1.24 when fn_80305BE8 returns non-zero. */
+ * looks the record up again, also unchecked. A positive message ID selects the text to draw
+ * with the first selection word as the branch. In PAL 50 Hz mode the y coordinate scales
+ * by 1.24. */
 void folderPause::fn_800B9B2C() {
     switch (m_state) {
     case 2:
@@ -297,16 +295,16 @@ void folderPause::fn_800B9B2C() {
                     boost::shared_ptr<TMessageDisp> data = fn_80177C80();
 
                     if (data.get() != 0) {
-                        data->field_0x64 = lbl_805224C8[2];
+                        data->m_fontHeight = lbl_805224C8[2];
 
                         if (fn_80305BE8()) {
-                            fn_80049BC0(data.get(), number,
-                                        TPauseManager::Instance()->m_status.selections.field_0x0[0],
-                                        0, 0, lbl_805224C8[0], 1.24f * lbl_805224C8[1], 0);
+                            data->DrawMessage(
+                                number, TPauseManager::Instance()->m_status.selections.field_0x0[0],
+                                0, lbl_805224C8[0], 1.24f * lbl_805224C8[1], 0, 0);
                         } else {
-                            fn_80049BC0(data.get(), number,
-                                        TPauseManager::Instance()->m_status.selections.field_0x0[0],
-                                        0, 0, lbl_805224C8[0], lbl_805224C8[1], 0);
+                            data->DrawMessage(
+                                number, TPauseManager::Instance()->m_status.selections.field_0x0[0],
+                                0, lbl_805224C8[0], lbl_805224C8[1], 0, 0);
                         }
                     }
                 }

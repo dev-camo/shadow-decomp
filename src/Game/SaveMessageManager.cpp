@@ -424,10 +424,10 @@ void SaveMessageState::DrawMessage() {
         Rt2dBrush *brush = message->m_brush;
         const SaveMessageEntry *entry = &s_entries[m_currentId];
         Rt2dBrushSetRGBA(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
-        message->field_0x70 = 2;
-        message->field_0x64 = 0.05f;
-        fn_80049BC0(message.get(), entry->textId, 1, 0, NULL, s_basePos[0] + s_textOffset[0],
-                    s_basePos[1] + s_textOffset[1], 0);
+        message->m_alignment = TMessageDisp::ALIGN_CENTER;
+        message->m_fontHeight = 0.05f;
+        message->DrawMessage(entry->textId, 1, 0, s_basePos[0] + s_textOffset[0],
+                             s_basePos[1] + s_textOffset[1], NULL, 0);
 
         if (entry->optionCount > 0 && entry->optionTextIds[0] >= 0) {
             /* Preconditions: every shipped entry in s_entries with options has optionLayout 1 or
@@ -481,7 +481,7 @@ void SaveMessageState::DrawMessage() {
                     Rt2dBrushSetRGBA(brush, &s_selectedColor, &s_selectedColor, &s_selectedColor,
                                      &s_selectedColor);
                 }
-                fn_80049BC0(message.get(), entry->optionTextIds[i], 1, 0, NULL, x, y, 0);
+                message->DrawMessage(entry->optionTextIds[i], 1, 0, x, y, NULL, 0);
                 x += dx;
                 y += dy;
             }

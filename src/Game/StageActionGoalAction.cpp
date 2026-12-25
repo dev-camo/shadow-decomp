@@ -134,13 +134,13 @@ void GoalAction::fn_8017458C() {
             if (g_gameState.sequence.isHardMode) {
                 m_voiceId = 0x24E;
             } else {
-                UnkMessageEntry_80049BC0 *entry = 0;
+                const MessageEntry *entry = 0;
                 boost::shared_ptr<TMessageDisp> msgData = fn_80177C80();
                 if (msgData.get() != 0) {
-                    entry = fn_80049E1C(msgData.get(), record->field_0x1C[m_missionType][2], 1, 0);
+                    entry = msgData->FindEntry(record->field_0x1C[m_missionType][2], 1, 0);
                 }
                 if (entry != 0) {
-                    m_voiceId = entry->field_0x10;
+                    m_voiceId = entry->voiceId;
                 } else {
                     m_voiceId = -1;
                 }

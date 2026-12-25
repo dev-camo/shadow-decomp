@@ -307,12 +307,6 @@ cflags_game_cpp = [
     "-inline auto,level=1,deferred",
 ]
 
-# Matching workaround: UnkMessageData_80049E1C.cpp, in which not every function matches yet.
-# Automatic inlining expands calls there that the original keeps. In the other files that needed
-# this, the called function or its caller used an inline function that the source wrote out, or the
-# two functions were in different files. Revisit when the reason is found.
-cflags_game_noauto = [*cflags_game_cpp, "-inline noauto"]
-
 # The code between the CRI middleware and the effect system in the link order (USA
 # 0x8040ABC8-0x8042166C) looks like a library: math classes, input devices and motion code. Its
 # files have C++ exception tables, which the game's own files lack.
@@ -772,7 +766,9 @@ config.libs = [
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AllocateMemory.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/UnkMessageData_80049E1C.cpp", cflags=cflags_game_noauto),
+            # Portable builds keep the message text offsets and convert the file and font
+            # byte orders independently of the host.
+            Object(Matching, "Game/TMessageDisp.cpp", cflags=cflags_guarded),
             # Portable builds keep archive offsets until use, initialize the request's last
             # word and the stream, and clear the buffer pointer after a failed read.
             Object(Matching, "Game/TOneFile.cpp", cflags=cflags_guarded),
