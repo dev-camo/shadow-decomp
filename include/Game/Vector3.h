@@ -39,7 +39,7 @@ struct Vector3 {
         Subtract(other);
         return *this;
     }
-    /* Inferred: with Scale called directly, BkChibiChaos::fn_802B14A4 is 1,968 bytes long, not the
+    /* Inferred: with Scale called directly, BkChibiChaos::Update is 1,968 bytes long, not the
      * original's 1,980. */
     Vector3 &operator*=(float factor) {
         Scale(factor);

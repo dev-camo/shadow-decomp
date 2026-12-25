@@ -346,7 +346,7 @@ void BkNinja::fn_8019B3A0() {
  * contains this clamp twice. The North American Xbox release computes the step once in front of the
  * branches (0x139A64), so the source has one expression for it. This compiler divides in each
  * branch (USA (GUPE8P) 0x802ACC20 and 0x802ACC40), as it does for the argument of an expanded
- * function and not for a local in front of the branches. BkChaos's fn_802B0DC8 (0x802B1004) and
+ * function and not for a local in front of the branches. BkChaos::StretchChaosArm (0x802B1004) and
  * PierrotBall::fn_8028B0C8 (0x8028B14C) contain the same clamp. Revisit if a copy or the original's
  * name is found. */
 static inline float Approach(float current, float target, float step) {

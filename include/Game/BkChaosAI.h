@@ -27,8 +27,8 @@ class BkChaosAI : public EnemyBaseAI {
     BkChaosAI();
 
   public:
-    // The constructor stores a dynamic_cast to BkChaos here.
-    /* 0x74 */ BkChaos *field_0x74;
+    // The constructor stores a dynamic_cast to BkChaos here (name inferred).
+    /* 0x74 */ BkChaos *m_chaos;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI

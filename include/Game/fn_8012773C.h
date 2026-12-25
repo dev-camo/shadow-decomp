@@ -26,7 +26,7 @@ extern "C" {
  * UpdateModelMatrix at 0x328120 does so twice) and keeps a copy (0x555220) for the calls in the
  * code that it expands from fn_8029E488 and fn_8029EB5C. This DOL has it behind its first caller,
  * UpDownReel::OnCommand. In BkChaos.cpp the 2.0f of a copy that the linker removed stands behind
- * the literals of fn_802B0DC8, the first caller there (USA (GUPE8P) 0x805F896C). */
+ * the literals of BkChaos::StretchChaosArm, the first caller there (USA (GUPE8P) 0x805F896C). */
 inline float fn_8012773C(float target, float current, float step) {
     float difference = AngleDifference(target, current);
     if (difference <= step && difference >= -step) {

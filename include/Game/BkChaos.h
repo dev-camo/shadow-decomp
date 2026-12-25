@@ -37,14 +37,14 @@ namespace BkChaos {
 
 class BkChibiChaos;
 
-/* BkChaos's placement parameters (placeholder type name): the members follow the names and the
- * order of the BK_CHAOS table (USA (GUPE8P) 0x80555D78). Only MaxLife's default differs: the table
- * has 20, the constructor stores 1. */
-struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
+/* BkChaos's placement parameters (name inferred): the members follow the names and the order of
+ * the BK_CHAOS table (USA (GUPE8P) 0x80555D78). Only MaxLife's default differs: the table has 20,
+ * the constructor stores 1. */
+struct BkChaosSetData : public UnkEnemySetDataCommon {
     /* Assigns every default itself. The original expands this constructor in BkChaos's (USA
      * (GUPE8P) 0x802B0B70), which the compiler does not do for a constructor that calls another
      * inline one, such as UnkEnemySetData's. */
-    UnkBkChaosSetData_802B0B70() {
+    BkChaosSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -61,7 +61,8 @@ struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
     }
 
     /* 0x18 */ float maxLife;
-    /* 0 for CHIBI, 1 for OYA (the "ShapeType : CHIBI" and "ShapeType : OYA" labels). */
+    /* BkChaos::ShapeType (0 CHIBI, 1 OYA, from the "ShapeType : CHIBI" and "ShapeType : OYA"
+     * labels). */
     /* 0x1C */ int shapeType;
     /* 0x20 */ int chibiNum;
     /* 0x24 */ float moveHeight;
@@ -69,14 +70,28 @@ struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
     /* 0x2C */ float combineStartTime;
     /* 0x30 */ float combineTime;
 };
-CHECK_SIZEOF(UnkBkChaosSetData_802B0B70, 0x34);
+CHECK_SIZEOF(BkChaosSetData, 0x34);
 
 /* BkChaos::BkChaos (class name from RTTI, with EnemyFlyerCommon as its only base). It declares no
  * virtual functions of its own: the overrides reached through secondary bases are declared in the
- * order of their entries appended to the primary vtable (0x234-0x27C of the USA vtable
+ * order of their entries appended to the primary vtable (0x234-0x27C of the USA (GUPE8P) vtable
  * 0x80556F84). Method names are the slot placeholders of the classes that introduce them. */
 class BkChaos : public EnemyFlyerCommon {
   public:
+    /* Starting shape modes of BkChaosSetData::shapeType (names inferred). */
+    enum ShapeType { SHAPE_CHIBI = 0, SHAPE_OYA = 1 };
+
+    /* Combine state values of m_combineState (names inferred). */
+    enum CombineState { COMBINE_WAIT = 0, COMBINE_OFF = 1, COMBINE_ON = 2 };
+
+    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
+     * (names inferred; int constants rather than an enum so the ternary return in fn_8017FA78
+     * stays branchless). */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_DAMAGE = 1;
+    static const int MOTION_ATTACK_ROLLING = 2;
+    static const int MOTION_ATTACK_STRECH = 3;
+
     BkChaos();
     virtual ~BkChaos();
     virtual void fn_801A86A8(float dt);
@@ -99,34 +114,39 @@ class BkChaos : public EnemyFlyerCommon {
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
 
-    /* Eases field_0x2A4 towards a fifth of field_0x2CC: up by 3, down by 4 per unit of frame
-     * time. */
-    void fn_802AF7D4();
-    /* The position of model frame 0x1773, or the zero vector when the model has no such frame. */
-    Vector3 fn_802AF888();
-    /* Sets bit 0 of every chibi in state 3, then plays sound 0x606D. */
-    void fn_802AF8E0();
-    /* Sets field_0x2D8 to 2 and bit 1 of every chibi. */
-    void fn_802AFA44();
-    /* BkChaosAI::fn_8019D1C8 picks AttackRolling when it returns true, AttackStrech otherwise. */
-    bool fn_802AFC0C();
-    /* The damage one hit takes off field_0x7C (behaviour inferred): fn_8017B844 shared among the
-     * chibis that remain (ChibiNum less field_0x2D0), or MaxLife when none remain. */
-    float fn_802AFD14() const;
-    /* Takes fn_802AFD14 off field_0x7C; at zero or below sets field_0x76 and, given an attacker,
-     * passes it to fn_801A85B4 and sets flag 12 when fn_8021C958 accepts it. The chibis call it
-     * from their command and attack callbacks, which pass a copy of the attacker (by-value
-     * parameter: both callers copy the pointer into an argument temporary). */
-    void fn_802AFD80(boost::shared_ptr<CharInfo> attacker);
+    /* Non-virtual methods and members below have behaviour-inferred names. */
+    /* Eases m_bodyScale towards a fifth of m_combinedCount: up by 3, down by 4 per unit of frame
+     * time (name inferred). */
+    void UpdateBodyScale();
+    /* The position of model frame 0x1773, or the zero vector when the model has no such frame
+     * (name inferred). */
+    Vector3 GetBodyPosition();
+    /* Sets FLAG_RELEASE on every chibi in STATE_IN_BODY, then plays sound 0x606D (name
+     * inferred). */
+    void ReleaseChibis();
+    /* Sets m_combineState to COMBINE_ON and FLAG_COMBINE on every chibi (name inferred). */
+    void StartCombine();
+    /* BkChaosAI::fn_8019D1C8 picks AttackRolling when it returns true, AttackStrech otherwise
+     * (name inferred). */
+    bool IsTargetInRollingRange();
+    /* The damage one hit takes off field_0x7C (name and behaviour inferred): fn_8017B844 shared
+     * among the chibis that remain (ChibiNum less m_killedChibiCount), or MaxLife when none
+     * remain. */
+    float GetDamagePerChibi() const;
+    /* Takes GetDamagePerChibi off field_0x7C; at zero or below sets field_0x76 and, given an
+     * attacker, passes it to fn_801A85B4 and sets flag 12 when fn_8021C958 accepts it. The chibis
+     * call it from their command and attack callbacks, which pass a copy of the attacker (by-value
+     * parameter: both callers copy the pointer into an argument temporary; name inferred). */
+    void OnChibiLost(boost::shared_ptr<CharInfo> attacker);
 
     /* Two entries of the set data (names inferred). The PS2 release (SLUS-21261) keeps a copy of
      * the second one at 0x590470, called for a chibi that flies to the enemy (0x58FF58).
      * Matching workaround: GetChibiNum is an inferred inline member (name inferred), of which no
-     * copy is known. fn_802AFD14, which reads ChibiNum, field_0x2D0 and MaxLife, stays a call in
-     * fn_802AFD80 (USA (GUPE8P) 0x802AFD98), which the compiler does only to a function that
-     * contains a call that could be expanded as well. That this is the accessor of ChibiNum is a
-     * guess: an accessor of one of the other two values would explain the call as well. Revisit
-     * when a release with a copy turns up. */
+     * copy is known. GetDamagePerChibi, which reads ChibiNum, m_killedChibiCount and MaxLife,
+     * stays a call in OnChibiLost (USA (GUPE8P) 0x802AFD98), which the compiler does only to a
+     * function that contains a call that could be expanded as well. That this is the accessor of
+     * ChibiNum is a guess: an accessor of one of the other two values would explain the call as
+     * well. Revisit when a release with a copy turns up. */
     int GetChibiNum() const {
         return m_setData.chibiNum;
     }
@@ -134,36 +154,38 @@ class BkChaos : public EnemyFlyerCommon {
         return m_setData.combineTime;
     }
 
-    /* Returns the count at 0x2FC.
+    /* Returns m_armStretchCount.
      * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
-     * fn_802B0DC8 reads the count for its test and again to count it down (USA (GUPE8P) 0x802B0F74
-     * and 0x802B0F80; PS2 release (SLUS-21261) 0x58F3E0 and 0x58F3EC). With the member itself in
-     * the test the compiler reads it once. Revisit when a release with a copy turns up. */
-    int GetField0x2FC() const {
-        return field_0x2FC;
+     * StretchChaosArm reads the count for its test and again to count it down (USA (GUPE8P)
+     * 0x802B0F74 and 0x802B0F80; PS2 release (SLUS-21261) 0x58F3E0 and 0x58F3EC). With the member
+     * itself in the test the compiler reads it once. Revisit when a release with a copy turns up.
+     */
+    int GetArmStretchCount() const {
+        return m_armStretchCount;
     }
 
-    /* 0x268 */ float field_0x268;
-    /* 0x26C */ float field_0x26C;
-    /* 0x270 */ UnkBkChaosSetData_802B0B70 m_setData;
-    /* 0x2A4 */ float field_0x2A4;
-    /* 0x2A8 */ EnemyAttack field_0x2A8;
+    /* 0x268 */ float m_moveHeightMin;
+    /* 0x26C */ float m_moveHeightMax;
+    /* 0x270 */ BkChaosSetData m_setData;
+    /* 0x2A4 */ float m_bodyScale;
+    /* 0x2A8 */ EnemyAttack m_attack;
     /* The chibis this enemy created; each adds itself in its constructor and removes itself in its
      * destructor. */
-    /* 0x2C0 */ std::list<BkChibiChaos *> field_0x2C0;
-    /* 0x2CC */ int field_0x2CC;
-    /* 0x2D0 */ int field_0x2D0;
-    /* 0x2D4 */ float field_0x2D4;
-    /* 0x2D8 */ int field_0x2D8;
-    /* 0x2DC */ UnkRotation3 field_0x2DC[2];
-    /* The scale of the two eye nodes along z, eased towards the target's closeness (behaviour
-     * inferred); indexed like field_0x2DC. */
-    /* 0x2F4 */ float field_0x2F4[2];
-    /* 0x2FC */ int field_0x2FC;
-    /* 0x300 */ bool field_0x300;
-    /* 0x304 */ boost::weak_ptr<Effect::System::EffectElement> field_0x304;
-    /* 0x30C */ AudioLoopHandle field_0x30C;
-    /* 0x328 */ AudioLoopHandle field_0x328;
+    /* 0x2C0 */ std::list<BkChibiChaos *> m_chibis;
+    /* 0x2CC */ int m_combinedCount;
+    /* 0x2D0 */ int m_killedChibiCount;
+    /* 0x2D4 */ float m_combineStartTimer;
+    /* 0x2D8 */ CombineState m_combineState;
+    /* Turn rotations of the two arm nodes 0x1774 and 0x1776 (StretchChaosArm). */
+    /* 0x2DC */ UnkRotation3 m_armRotations[2];
+    /* The scale of the two arm nodes along z, eased towards the target's distance during
+     * AttackStrech (behaviour inferred); indexed like m_armRotations. */
+    /* 0x2F4 */ float m_armScales[2];
+    /* 0x2FC */ int m_armStretchCount;
+    /* 0x300 */ bool m_rolling;
+    /* 0x304 */ boost::weak_ptr<Effect::System::EffectElement> m_bodyEffect;
+    /* 0x30C */ AudioLoopHandle m_bodySound;
+    /* 0x328 */ AudioLoopHandle m_rollingSound;
 };
 CHECK_SIZEOF(BkChaos, 0x348);
 
@@ -172,37 +194,54 @@ CHECK_SIZEOF(BkChaos, 0x348);
  * them). */
 class BkChibiChaos {
   public:
+    /* Chibi state values of m_state (names inferred). */
+    enum State {
+        STATE_FLOAT = 0,
+        STATE_COMBINE = 1,
+        STATE_RELEASE = 2,
+        STATE_IN_BODY = 3,
+        STATE_DEAD = 4
+    };
+
+    /* Bit flags of m_flags (names inferred). */
+    enum Flag { FLAG_RELEASE = 1, FLAG_COMBINE = 2, FLAG_VACUUMED = 4 };
+
     BkChibiChaos(BkChaos *owner);
     ~BkChibiChaos();
 
-    /* The chibi's update for one frame (behaviour inferred); the owner calls it for every
+    /* Non-virtual methods and members below have behaviour-inferred names. */
+    /* The chibi's update for one frame (name and behaviour inferred); the owner calls it for every
      * chibi each frame. */
-    void fn_802B14A4(float dt);
-    /* The command handler bound into the character info. */
-    void fn_802B1178(CharCommand &command);
-    /* The two attack callbacks bound into the collision's attack object. */
-    void fn_802B1418(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802B2D3C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
-    void fn_802B1320(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Places the chibi at fn_802B1D20 and turns it to face away from the owner (behaviour
-     * inferred). */
-    void fn_802B1C94();
-    /* A random point around the owner (behaviour inferred): between 10 and fn_8018346C(owner)
-     * away in a random direction, at a random height between the owner's field_0x268 and
-     * field_0x26C. */
-    Vector3 fn_802B1D20();
+    void Update(float dt);
+    /* The command handler bound into the character info (name inferred). */
+    void OnCommand(CharCommand &command);
+    /* The attack callbacks bound into the collision's attack object (names inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {}
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Places the chibi at GetRandomPosition and turns it to face away from the owner (name and
+     * behaviour inferred). */
+    void PlaceAtRandomPosition();
+    /* A random point around the owner (name and behaviour inferred): between 10 and
+     * fn_8018346C(owner) away in a random direction, at a random height between the owner's
+     * m_moveHeightMin and m_moveHeightMax. */
+    Vector3 GetRandomPosition();
 
-    /* 0 or 3 at construction (3 when the owner's shape type is not CHIBI). */
-    /* 0x00 */ int field_0x0;
+    /* STATE_FLOAT or STATE_IN_BODY at construction (STATE_IN_BODY when shapeType != SHAPE_CHIBI).
+     */
+    /* 0x00 */ State m_state;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ BkChaos *m_owner;
-    /* 0x0C */ boost::shared_ptr<EnemyCharInfo> field_0xC;
-    /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x14;
-    /* 0x1C */ boost::shared_ptr<EnemyRender> field_0x1C;
-    /* 0x24 */ boost::shared_ptr<Target> field_0x24;
-    /* Bit 0 is set by BkChaos::fn_802AF8E0 for parts in state 3. */
-    /* 0x2C */ int field_0x2C;
-    /* 0x30 */ Vector3 field_0x30;
+    /* 0x0C */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
+    /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
+    /* 0x1C */ boost::shared_ptr<EnemyRender> m_model;
+    /* 0x24 */ boost::shared_ptr<Target> m_target;
+    /* Bitmask of Flag values (FLAG_RELEASE set by BkChaos::ReleaseChibis for parts in
+     * STATE_IN_BODY). */
+    /* 0x2C */ int m_flags;
+    /* In STATE_FLOAT, x and z are relative to the owner and y is a world height; in STATE_RELEASE,
+     * a world point from GetRandomPosition. */
+    /* 0x30 */ Vector3 m_destination;
 };
 CHECK_SIZEOF(BkChibiChaos, 0x3C);
 
@@ -211,6 +250,9 @@ class BkChaosTask : public EnemyTemplate<BkChaos, BkChaosAI> {
   public:
     BkChaosTask(Task *parent, SetAdapter *owner);
     virtual ~BkChaosTask();
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;

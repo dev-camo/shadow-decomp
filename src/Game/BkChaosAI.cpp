@@ -151,19 +151,19 @@ void EnemyAIState_BkChaosAI_AttackRolling::SetOwner(EnemyBaseAI *ai) {
 
 BkChaosAI::BkChaosAI() {
     /* EnemyTemplate<BkChaos, BkChaosAI> creates the display as a BkChaos, so the cast does not
-     * fail for this AI; the states use field_0x74 without a null check. */
-    field_0x74 = dynamic_cast<BkChaos *>(m_enemy->m_display);
+     * fail for this AI; the states use m_chaos without a null check. */
+    m_chaos = dynamic_cast<BkChaos *>(m_enemy->m_display);
 }
 
 BkChaosAI::~BkChaosAI() {}
 
 /* Command 0x14 (the same command BkWingLargeAI answers with ResistVacuum) goes to the enemy's
- * fn_802AFA44 and fn_802AF8E0 and is marked as received; other commands go to EnemyBaseAI. */
+ * StartCombine and ReleaseChibis and is marked as received; other commands go to EnemyBaseAI. */
 void BkChaosAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
-        field_0x74->fn_802AFA44();
-        field_0x74->fn_802AF8E0();
+        m_chaos->StartCombine();
+        m_chaos->ReleaseChibis();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -172,9 +172,9 @@ void BkChaosAI::fn_8019DC9C(CharCommand &command) {
     }
 }
 
-/* Waits in Wait when field_0x2D8 is 2, in WaitChibi otherwise. */
+/* Waits in Wait when m_combineState is COMBINE_ON, in WaitChibi otherwise. */
 void BkChaosAI::fn_8019D4D8() {
-    if (field_0x74->field_0x2D8 == 2) {
+    if (m_chaos->m_combineState == BkChaos::COMBINE_ON) {
         field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_WaitChibi::Instance());
@@ -186,7 +186,7 @@ void BkChaosAI::fn_8019D428() {
 }
 
 void BkChaosAI::fn_8019D1C8() {
-    if (field_0x74->fn_802AFC0C()) {
+    if (m_chaos->IsTargetInRollingRange()) {
         field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_AttackRolling::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_AttackStrech::Instance());
@@ -206,10 +206,10 @@ void EnemyAIState_BkChaosAI_WaitChibi::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
 }
 
-/* Returns to Wait once field_0x2D8 is 2; otherwise faces the target while it is inside the
- * boundary and the home rotation while it is not. */
+/* Returns to Wait once m_combineState is COMBINE_ON; otherwise faces the target while it is inside
+ * the boundary and the home rotation while it is not. */
 void EnemyAIState_BkChaosAI_WaitChibi::Update() {
-    if (m_ai->field_0x74->field_0x2D8 == 2) {
+    if (m_ai->m_chaos->m_combineState == BkChaos::COMBINE_ON) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
         return;
     }
@@ -264,7 +264,7 @@ void EnemyAIState_BkChaosAI_Caution::Enter() {
 }
 
 /* Steps: 0 waits for fn_8019ABF4, plays the fn_8018019C motion and starts a 1 second timer; 1
- * attacks when the motion ends or the timer runs out, while field_0x2CC is positive. Except
+ * attacks when the motion ends or the timer runs out, while m_combinedCount is positive. Except
  * after step 1 has finished, leaving the boundary returns to Wait. */
 void EnemyAIState_BkChaosAI_Caution::Update() {
     switch (m_ai->field_0x24) {
@@ -277,7 +277,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->IsTimeUp()) {
-            if (m_ai->field_0x74->field_0x2CC > 0) {
+            if (m_ai->m_chaos->m_combinedCount > 0) {
                 m_ai->fn_8019D1C8();
             }
             return;
@@ -297,10 +297,10 @@ void EnemyAIState_BkChaosAI_AttackStrech::Enter() {
 }
 
 /* Steps: 0 moves towards the target (fn_80196628) until fn_8019ABF4 or the 3 second timer, then
- * plays motion 3; 1 waits for the motion to end and returns to Wait. With no field_0x2CC left it
- * goes to Caution. */
+ * plays MOTION_ATTACK_STRECH; 1 waits for the motion to end and returns to Wait. With no
+ * m_combinedCount left it goes to Caution. */
 void EnemyAIState_BkChaosAI_AttackStrech::Update() {
-    if (m_ai->field_0x74->field_0x2CC <= 0) {
+    if (m_ai->m_chaos->m_combinedCount <= 0) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Caution::Instance());
         return;
     }
@@ -308,7 +308,7 @@ void EnemyAIState_BkChaosAI_AttackStrech::Update() {
     case 0:
         m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
         if (m_ai->m_enemy->fn_8019ABF4() || m_ai->IsTimeUp()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(3, true);
+            m_ai->m_enemy->m_status->fn_8017B61C(BkChaos::MOTION_ATTACK_STRECH, true);
             m_ai->field_0x24++;
         }
         break;
@@ -323,12 +323,12 @@ void EnemyAIState_BkChaosAI_AttackStrech::Update() {
 void EnemyAIState_BkChaosAI_AttackStrech::Exit() {}
 
 void EnemyAIState_BkChaosAI_AttackRolling::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(2, true);
+    m_ai->m_enemy->m_status->fn_8017B61C(BkChaos::MOTION_ATTACK_ROLLING, true);
 }
 
-/* Goes to Caution when motion 2 ends or no field_0x2CC is left. */
+/* Goes to Caution when MOTION_ATTACK_ROLLING ends or no m_combinedCount is left. */
 void EnemyAIState_BkChaosAI_AttackRolling::Update() {
-    if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->field_0x74->field_0x2CC <= 0) {
+    if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->m_chaos->m_combinedCount <= 0) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Caution::Instance());
     }
 }
