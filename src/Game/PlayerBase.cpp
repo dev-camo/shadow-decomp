@@ -336,7 +336,7 @@ void PlayerBase::fn_80078E2C() {
     }
 }
 
-void PlayerBase::fn_80078E00(const Vehicle::UnkCharaColliMoveRecord_803334A4 &record) {
+void PlayerBase::fn_80078E00(const CharaColliMoveRecord &record) {
     if (field_0x228 != NULL) {
         field_0x228->fn_8009414C(record);
     }
@@ -348,7 +348,7 @@ void PlayerBase::fn_80078DD4() {
     }
 }
 
-Vehicle::UnkCharaColliMoveRecord_803334A4 *PlayerBase::fn_80078DA0() const {
+CharaColliMoveRecord *PlayerBase::fn_80078DA0() const {
     if (field_0x228 != NULL) {
         return field_0x228->fn_800940F8();
     }

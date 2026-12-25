@@ -22,21 +22,21 @@ namespace {
 
 /* The default move callback: applies the ridden surface's change of transform since the last
  * frame to the vehicle's position and yaw, and copies the new position to the vehicle's
- * field_0x64. args.field_0x4 must hold a TVehicleBase (Impl's constructor stores the vehicle
+ * field_0x64. args.m_owner must hold a TVehicleBase (Impl's constructor stores the vehicle
  * there). */
 void DefaultCallback(CharaColliMoveArgs &args) {
     Matrix34 matrix;
-    matrix = Matrix34::Translation(args.field_0xC.field_0x0);
-    matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
-    matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    matrix.Translate(-args.field_0x28.field_0x0);
+    matrix = Matrix34::Translation(args.m_currentPose.m_position);
+    matrix = fn_8040FFBC(matrix, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
+    matrix = fn_8040FEBC(&matrix, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
+    matrix.Translate(-args.m_prevPose.m_position);
 
-    args.field_0x4->m_position = matrix * args.field_0x4->m_position;
-    args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
+    args.m_owner->m_position = matrix * args.m_owner->m_position;
+    args.m_owner->m_rotation.y += args.m_currentPose.m_rotation.y - args.m_prevPose.m_rotation.y;
 
     boost::shared_ptr<TVehicleBase> vehicle =
-        boost::static_pointer_cast<TVehicleBase>(args.field_0x4);
-    vehicle->field_0x64 = args.field_0x4->m_position;
+        boost::static_pointer_cast<TVehicleBase>(args.m_owner);
+    vehicle->field_0x64 = args.m_owner->m_position;
 }
 
 } // namespace
@@ -49,16 +49,16 @@ class CharaColliMove::Impl {
 
     /* 0x00 */ boost::shared_ptr<TVehicleBase> m_vehicle;
     /* 0x08 */ CallbackHolder<void, CharaColliMoveArgs &> m_callback;
-    /* 0x14 */ UnkPose_80094F50 m_prevPose;
+    /* 0x14 */ CharaColliMovePose m_prevPose;
     /* 0x30 */ CharaColliMoveArgs m_args;
-    /* 0x74 */ UnkCharaColliMoveRecord_803334A4 m_record;
+    /* 0x74 */ CharaColliMoveRecord m_record;
     /* 0x8C */ Vector3 m_deltaPos;
     /* 0x98 */ Vector3 m_velocity;
 };
 CHECK_SIZEOF(CharaColliMove::Impl, 0xA4);
 
 CharaColliMove::Impl::Impl(const boost::shared_ptr<TVehicleBase> &vehicle) : m_vehicle(vehicle) {
-    m_args.field_0x4 = m_vehicle;
+    m_args.m_owner = m_vehicle;
     m_deltaPos.Clear();
     m_velocity.Clear();
 }
@@ -70,13 +70,13 @@ CharaColliMove::Impl::~Impl() {}
 void CharaColliMove::Impl::Update() {
     m_deltaPos.Clear();
     m_velocity.Clear();
-    if (m_record.fn_803333E8()) {
+    if (m_record.IsValid()) {
         Vector3 prevPos = m_vehicle->m_position;
         if (m_callback) {
-            m_args.field_0x0 = &m_record;
-            m_args.field_0x28 = m_prevPose;
-            fn_80333098(&m_args.field_0xC, &m_record);
-            m_prevPose = m_args.field_0xC;
+            m_args.m_record = &m_record;
+            m_args.m_prevPose = m_prevPose;
+            m_args.m_currentPose.Sample(m_record);
+            m_prevPose = m_args.m_currentPose;
             m_callback(m_args);
         }
         m_deltaPos = m_vehicle->m_position - prevPos;
@@ -111,35 +111,35 @@ void CharaColliMove::fn_803350C4() {
     m_impl->m_callback = boost::bind(&DefaultCallback, _1);
 }
 
-void CharaColliMove::fn_80334E24(const UnkCharaColliMoveRecord_803334A4 &record) {
-    if (m_impl->m_record.field_0x4.lock() == record.field_0x4.lock()) {
-        if (fn_803331B0(&m_impl->m_record, &record)) {
+void CharaColliMove::fn_80334E24(const CharaColliMoveRecord &record) {
+    if (m_impl->m_record.m_charInfo.lock() == record.m_charInfo.lock()) {
+        if (m_impl->m_record != record) {
             m_impl->m_record = record;
-            if (!m_impl->m_record.field_0x4.expired()) {
-                fn_80333098(&m_impl->m_prevPose, &m_impl->m_record);
+            if (!m_impl->m_record.m_charInfo.expired()) {
+                m_impl->m_prevPose.Sample(m_impl->m_record);
             }
         }
     } else {
-        if (!m_impl->m_record.field_0x4.expired()) {
-            boost::shared_ptr<CharInfo> prev = m_impl->m_record.field_0x4.lock();
+        if (!m_impl->m_record.m_charInfo.expired()) {
+            boost::shared_ptr<CharInfo> prev = m_impl->m_record.m_charInfo.lock();
             prev->ReceiveCommand(
                 new LeaveCommand(m_impl->m_vehicle, m_impl->m_vehicle->m_position));
         }
         m_impl->m_record = record;
-        if (!m_impl->m_record.field_0x4.expired()) {
-            boost::shared_ptr<CharInfo> next = m_impl->m_record.field_0x4.lock();
+        if (!m_impl->m_record.m_charInfo.expired()) {
+            boost::shared_ptr<CharInfo> next = m_impl->m_record.m_charInfo.lock();
             next->ReceiveCommand(
                 new RideCommand(m_impl->m_vehicle, &m_impl->m_vehicle->m_position));
-            fn_80333098(&m_impl->m_prevPose, &m_impl->m_record);
+            m_impl->m_prevPose.Sample(m_impl->m_record);
         }
     }
 }
 
 void CharaColliMove::fn_80334DDC() {
-    fn_80334E24(UnkCharaColliMoveRecord_803334A4());
+    fn_80334E24(CharaColliMoveRecord());
 }
 
-UnkCharaColliMoveRecord_803334A4 *CharaColliMove::fn_80334DD0() {
+CharaColliMoveRecord *CharaColliMove::fn_80334DD0() {
     return &m_impl->m_record;
 }
 

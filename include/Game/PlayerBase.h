@@ -38,9 +38,10 @@ class CharaColliAttack;
 } // namespace System
 } // namespace SonicteamUSA
 
+class CharaColliMoveRecord;
+
 namespace Vehicle {
 class TVehicleBase;
-class UnkCharaColliMoveRecord_803334A4;
 } // namespace Vehicle
 
 typedef UnkBitFlagArray<96> UnkPlayerFlags_8007A4D4;
@@ -295,9 +296,9 @@ class PlayerBase : public PlayerObject {
     /* Queries, clears, or sets the collision-move record on field_0x228 when non-null
      * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
      * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. */
-    Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0() const;
+    CharaColliMoveRecord *fn_80078DA0() const;
     void fn_80078DD4();
-    void fn_80078E00(const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
+    void fn_80078E00(const CharaColliMoveRecord &record);
     /* Clears the collision-move callback on field_0x228 when non-null (USA (GUPE8P)
      * 0x80078E2C). */
     void fn_80078E2C();

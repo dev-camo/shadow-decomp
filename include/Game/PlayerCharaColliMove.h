@@ -8,9 +8,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-namespace Vehicle {
-class UnkCharaColliMoveRecord_803334A4;
-} // namespace Vehicle
+class CharaColliMoveRecord;
 
 namespace Player {
 
@@ -30,13 +28,13 @@ class CharaColliMove : public Task {
     /* Returns a copy of the cached riding velocity (USA (GUPE8P) 0x800940D0). */
     Vector3 fn_800940D0() const;
     /* Returns the active collision-move record (USA (GUPE8P) 0x800940F8). */
-    Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_800940F8();
+    CharaColliMoveRecord *fn_800940F8();
     /* Clears the active record by passing a default-constructed record to fn_8009414C (0x80094104).
      */
     void fn_80094104();
     /* Updates the active collision-move record, sending LeaveCommand / RideCommand when the ridden
      * CharInfo changes (USA (GUPE8P) 0x8009414C). */
-    void fn_8009414C(const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
+    void fn_8009414C(const CharaColliMoveRecord &record);
     /* Restores the default move callback (USA (GUPE8P) 0x800946BC). */
     void fn_800946BC();
     /* Replaces the move callback (USA (GUPE8P) 0x800949E4). */

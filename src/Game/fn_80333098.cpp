@@ -1,19 +1,18 @@
-/* Vehicle collision movement: the collision-move record (Vehicle::UnkCharaColliMoveRecord_803334A4)
- * and UnkObject_8033377C, which sweeps a vehicle's collision sphere through the world (USA (GUPE8P)
- * 0x80333098-0x80334480). The file name and the names of the helpers in the unnamed namespace are
- * placeholders or inferred; the helpers follow the player's versions in Game/PlayerCharaColli.cpp.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* Vehicle collision sweep: UnkObject_8033377C, which sweeps a vehicle's collision sphere through
+ * the world (USA (GUPE8P) 0x803334F0-0x80334480). The file name and the names of the helpers in
+ * the unnamed namespace are placeholders or inferred; the helpers follow the player's versions in
+ * Game/PlayerCharaColli.cpp. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/MetersToUnits.h"
 #include "Game/UnkObject_8033377C.h"
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/RangeBase.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_801BFC28.h"
@@ -78,8 +77,8 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
  * result can be true while *outNormal points up and the final position is off the ground. */
 static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vector3 *position,
                         Vector3 *motion, CollisionEffect *effect,
-                        Vehicle::UnkCharaColliMoveRecord_803334A4 *outMoveRecord,
-                        const UnkContainer_80097D98 *ignored, int maxSteps) {
+                        CharaColliMoveRecord *outMoveRecord, const UnkContainer_80097D98 *ignored,
+                        int maxSteps) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *prevHits = NULL;
@@ -125,7 +124,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
         sphere.m_center += curMotion;
         if (hits != NULL) {
             if (outMoveRecord != NULL) {
-                fn_80333314(outMoveRecord);
+                outMoveRecord->ClearTarget();
             }
             outNormal->Clear();
             normalCount = 0.0f;
@@ -184,8 +183,8 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                                      * through the cast's result without a null check. */
                                     hitCharInfo = colliCharInfo->GetOwner();
                                     if (outMoveRecord != NULL && !hitCharInfo.expired()) {
-                                        fn_80333354(outMoveRecord, hitCharInfo, node->GetTarget(),
-                                                    node->field_0xC);
+                                        outMoveRecord->Set(hitCharInfo, node->GetTarget(),
+                                                           node->field_0xC);
                                     }
                                 }
                             }
@@ -308,7 +307,7 @@ void UnkObject_8033377C::fn_80333700(bool value) {
 
 bool UnkObject_8033377C::fn_80333590(Vector3 *position, Vector3 *movement, bool checkLanding,
                                      const UnkContainer_80097D98 *ignored) {
-    Vehicle::UnkCharaColliMoveRecord_803334A4 record;
+    CharaColliMoveRecord record;
     Vector3 start(*position);
     bool onGround = SweepSphere(&field_0xC, m_vehicle, position, movement,
                                 m_effectEnabled ? &m_effect : NULL, &record, ignored, 8);
@@ -347,87 +346,4 @@ bool UnkObject_8033377C::fn_80333518() {
 
 bool UnkObject_8033377C::fn_803334F0() {
     return m_flags.Test(1);
-}
-
-namespace Vehicle {
-
-UnkCharaColliMoveRecord_803334A4::UnkCharaColliMoveRecord_803334A4()
-    : field_0x0(0), field_0x14(NULL) {}
-
-UnkCharaColliMoveRecord_803334A4::~UnkCharaColliMoveRecord_803334A4() {}
-
-bool UnkCharaColliMoveRecord_803334A4::fn_803333E8() const {
-    if (field_0x0 && field_0xC.expired()) {
-        return false;
-    }
-    return !field_0x4.expired();
-}
-
-void UnkCharaColliMoveRecord_803334A4::fn_803333A4(const boost::weak_ptr<CharInfo> &info) {
-    field_0x4 = info;
-    field_0xC.reset();
-    field_0x14 = NULL;
-    field_0x0 = 0;
-}
-
-} // namespace Vehicle
-
-void fn_80333354(Vehicle::UnkCharaColliMoveRecord_803334A4 *record,
-                 const boost::weak_ptr<CharInfo> &info,
-                 const boost::weak_ptr<CharaColliBase> &colli, RangeBase *range) {
-    record->field_0x4 = info;
-    record->field_0xC = colli;
-    record->field_0x14 = range;
-    record->field_0x0 = 1;
-}
-
-/* Clears the character and the range and sets the flag, but keeps the collider weak pointer at
- * 0xC. fn_80333098 follows the range whenever the flag is set and the collider is live, so a
- * record cleared here needs a new range (fn_80333354) before that call. */
-void fn_80333314(Vehicle::UnkCharaColliMoveRecord_803334A4 *record) {
-    record->field_0x4.reset();
-    record->field_0x14 = NULL;
-    record->field_0x0 = 1;
-}
-
-/* Whether two records refer to the same character and, when their flag is set, the same collision
- * object and range (USA (GUPE8P) 0x803331DC; placeholder name). */
-extern "C" bool fn_803331DC(const Vehicle::UnkCharaColliMoveRecord_803334A4 *left,
-                            const Vehicle::UnkCharaColliMoveRecord_803334A4 *right) {
-    if (left->field_0x4.lock() != right->field_0x4.lock()) {
-        return false;
-    }
-    if (left->field_0x0 != right->field_0x0) {
-        return false;
-    }
-    if (left->field_0x0) {
-        if (left->field_0xC.lock() != right->field_0xC.lock()) {
-            return false;
-        }
-        if (left->field_0x14 != right->field_0x14) {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool fn_803331B0(const Vehicle::UnkCharaColliMoveRecord_803334A4 *left,
-                 const Vehicle::UnkCharaColliMoveRecord_803334A4 *right) {
-    return !fn_803331DC(left, right);
-}
-
-void fn_80333098(UnkPose_80094F50 *out, const Vehicle::UnkCharaColliMoveRecord_803334A4 *record) {
-    if (record->field_0x0) {
-        if (!record->field_0xC.expired()) {
-            record->field_0x14->fn_80028CA4();
-            out->field_0x0 = record->field_0x14->field_0x4;
-            out->field_0xC = record->field_0x14->UnkSlot0();
-            out->field_0x18 = record->field_0x14->fn_80028ECC();
-        }
-    } else if (!record->field_0x4.expired()) {
-        boost::shared_ptr<CharInfo> info = record->field_0x4.lock();
-        out->field_0x0 = info->m_position;
-        out->field_0xC = info->m_rotation;
-        out->field_0x18 = info->m_rotateOrder;
-    }
 }

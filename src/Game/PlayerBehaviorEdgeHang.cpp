@@ -10,7 +10,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
@@ -74,8 +74,8 @@ void EdgeHang::Initialize(int, const InitializeArgs &args) {
     m_edgeNormal = edgeArgs->field_0x14;
     m_edgeInfo = edgeArgs->field_0x20;
     {
-        Vehicle::UnkCharaColliMoveRecord_803334A4 record;
-        record.fn_803333A4(m_edgeInfo);
+        CharaColliMoveRecord record;
+        record.Set(m_edgeInfo);
         m_player->fn_80078E58(boost::bind(&EdgeHang::fn_8007F228, this, _1));
         m_player->fn_80078E00(record);
         m_player->field_0xA8.Set(0x37);
@@ -183,13 +183,13 @@ void EdgeHang::fn_8007F318(float dt) {
 }
 
 void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
-    Matrix34 mat(Matrix34::Translation(args.field_0xC.field_0x0));
-    mat = fn_8040FFBC(mat, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
-    mat = fn_8040FEBC(&mat, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    mat.Translate(-args.field_0x28.field_0x0);
+    Matrix34 mat(Matrix34::Translation(args.m_currentPose.m_position));
+    mat = fn_8040FFBC(mat, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
+    mat = fn_8040FEBC(&mat, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
+    mat.Translate(-args.m_prevPose.m_position);
     m_edgePos = mat * m_edgePos;
     m_edgeNormal = mat.TransformDirection(m_edgeNormal);
-    args.field_0x4->m_position = mat * args.field_0x4->m_position;
+    args.m_owner->m_position = mat * args.m_owner->m_position;
 }
 
 void EdgeHang::fn_8007F11C(float dt) {

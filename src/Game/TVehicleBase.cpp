@@ -425,7 +425,7 @@ void TVehicleBase::fn_801B61DC(const CharaColliMoveCallback &callback) {
     }
 }
 
-void TVehicleBase::fn_801B61B0(const UnkCharaColliMoveRecord_803334A4 &record) {
+void TVehicleBase::fn_801B61B0(const CharaColliMoveRecord &record) {
     if (field_0x7C != 0) {
         field_0x7C->fn_80334E24(record);
     }
@@ -437,7 +437,7 @@ void TVehicleBase::fn_801B6184() {
     }
 }
 
-UnkCharaColliMoveRecord_803334A4 *TVehicleBase::fn_801B6150() const {
+CharaColliMoveRecord *TVehicleBase::fn_801B6150() const {
     if (field_0x7C != 0) {
         return field_0x7C->fn_80334DD0();
     }

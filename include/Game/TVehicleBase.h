@@ -26,10 +26,11 @@ struct CollisionResult;
 } // namespace System
 } // namespace SonicteamUSA
 
+class CharaColliMoveRecord;
+
 namespace Vehicle {
 
 class CharaColliMove;
-class UnkCharaColliMoveRecord_803334A4;
 class VehicleTask;
 
 /* Vehicle::VehicleBaseImpl: the 0x2C-byte object that TVehicleBase's constructor allocates and
@@ -134,11 +135,11 @@ class TVehicleBase : public CharInfo {
     Vector3 fn_801B6108() const;
     /* Returns fn_80334DD0 of the CharaColliMove at 0x7C, or null when there is none
      * (0x801B6150). */
-    UnkCharaColliMoveRecord_803334A4 *fn_801B6150() const;
+    CharaColliMoveRecord *fn_801B6150() const;
     /* Call fn_80334DDC, fn_80334E24 and fn_80335264 of the CharaColliMove at 0x7C when there is
      * one (0x801B6184, 0x801B61B0 and 0x801B61DC). */
     void fn_801B6184();
-    void fn_801B61B0(const UnkCharaColliMoveRecord_803334A4 &record);
+    void fn_801B61B0(const CharaColliMoveRecord &record);
     void fn_801B61DC(const CharaColliMoveCallback &callback);
     /* Returns a copy of the probe at 0x10 of the object at 0x98 (0x801B6350). */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_801B6350() const;
