@@ -36,11 +36,11 @@ class UnkPackList_801702E4 {
      * has none (name inferred). name must be a valid string. A member: its callers pass the
      * instance and the name, although it reads nothing of the instance. */
     const char *SkipEbn(const char *name);
-    /* Registers entry with fn_804109C4 (release callback fn_80049B34), appends the returned id
-     * and returns it (name inferred; the caller at USA 0x801702C0 stores the result, and the int
-     * return type is inferred from the entry's member). entry is passed on unchecked. When the list must grow past
-     * the allocator's limit, or the allocation fails, the library prints its message and calls
-     * abort. */
+    /* Registers entry with fn_804109C4 (release callback FreeMemory), appends the returned id and
+     * returns it (name inferred; the caller at USA 0x801702C0 stores the result, and the int return
+     * type is inferred from the entry's member). entry is passed on unchecked. When the list must
+     * grow past the allocator's limit, or the allocation fails, the library prints its message and
+     * calls abort. */
     int Add(PackEntry *entry);
     /* Passes every nonzero id to fn_804107EC and empties the list, erasing the first entry each
      * time (name inferred). The storage is kept. */

@@ -14,7 +14,7 @@
  * 0x805EDFBC-0x805EDFCC), so the original included their headers too, although it uses only the
  * first. The compiler puts the pointer of the class that is defined last first. */
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/Render.h"
 #include "Game/fn_8003A840.h"
 

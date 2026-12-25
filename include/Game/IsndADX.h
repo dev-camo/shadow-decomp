@@ -18,7 +18,7 @@ class TObjSERIF;
 class IsndADX {
   public:
     /* Initialises the ADX library, allocates the ADXT work areas of the four tasks with
-     * fn_80049B90 and sets the loaded voice archive to none (6). */
+     * AllocateMemory and sets the loaded voice archive to none (6). */
     static void Initialize();
     /* Releases the work areas that Initialize allocated, sets the loaded voice archive to none (6)
      * and calls ADXT_Finish. */

@@ -9,7 +9,8 @@
 #include "Game/TGameDefaultParam.h"
 #include <cstring>
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -111,14 +112,14 @@ void TGameDefaultParam::fn_801E0258() {
 
 /* Reads the file at path with the file manager's Load and returns false when that returns null.
  * Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the end of the
- * data, releases the data with fn_80049B34 and returns true; when the ROM kind is TGS it also sets
+ * data, releases the data with FreeMemory and returns true; when the ROM kind is TGS it also sets
  * the text language to Japanese and passes 0 and false to SetVoiceLanguage. The data is not
  * terminated here, and the first line is scanned before the end is checked: a successful read must
  * return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or '\r',
  * since fn_801DFFB4 scans each line up to one of those and writes there. */
 bool TGameDefaultParam::fn_801E0194(const char *path) {
     u32 size;
-    char *data = (char *)UnkFileManager_800371D8::Instance()->Load(path, &size);
+    char *data = (char *)FileManager::Instance()->Load(path, &size);
 
     if (data == 0) {
         return false;
@@ -134,7 +135,7 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
         }
     }
 
-    fn_80049B34(data);
+    FreeMemory(data);
 
     /* Every kind has a case: the PS2 release (SLUS-21261) has a jump table of nine entries here
      * (0x7E82C0), of which only the one for TGS leads to the assignments. */

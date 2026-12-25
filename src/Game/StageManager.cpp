@@ -71,7 +71,7 @@
 #include "Game/TMessageDisp.h"
 #include "boost/weak_ptr.hpp"
 #include "Game/TOneFile.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80178678.h"
 #include "Game/SetManager.h"
@@ -472,7 +472,7 @@ extern "C" void fn_801775B0(void *manager) {
         if (strcmp(entry->name, "PATH.PTP") == 0) {
             if (static_cast<StageManager *>(manager)->field_0x28) {
                 printf("パスPATH.PTPの読み込み\n");
-                s_pathData = fn_80049B90(entry->field_0x2C, 2);
+                s_pathData = AllocateMemory(entry->field_0x2C, HEAP_ETC);
                 if (s_pathData != 0) {
                     fn_8004C748(s_stageArchive, index, s_pathData, fn_8017777C, 0);
                 }
@@ -534,7 +534,7 @@ extern "C" void fn_8017743C(StageManager *manager) {
         s_pathTable = 0;
     }
     if (s_pathData != 0) {
-        fn_80049B34(s_pathData);
+        FreeMemory(s_pathData);
         s_pathData = 0;
     }
 }

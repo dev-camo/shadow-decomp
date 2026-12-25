@@ -2,7 +2,7 @@
  * name unknown). Definitions are in reverse address order (deferred inlining emits last-defined
  * first). */
 #include "Game/UnkMotionSystem_800151EC.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/fn_8041116C_matrix_stack.h"
@@ -10,23 +10,23 @@
 
 extern "C" {
 static void *fn_80015320(unsigned long size) {
-    return fn_80049B90(size, 1);
+    return AllocateMemory(size, HEAP_EVENT);
 }
 
 static void *fn_800152FC(unsigned long count, unsigned long size) {
-    return fn_80049B60(count, size, 1);
+    return AllocateClearedMemory(count, size, HEAP_EVENT);
 }
 
 static void *fn_800152D8(unsigned long size) {
-    return fn_80049B90(size, 2);
+    return AllocateMemory(size, HEAP_ETC);
 }
 
 static void *fn_800152B4(unsigned long count, unsigned long size) {
-    return fn_80049B60(count, size, 2);
+    return AllocateClearedMemory(count, size, HEAP_ETC);
 }
 
 static void fn_80015294(void *block) {
-    fn_80049B34(block);
+    FreeMemory(block);
 }
 }
 

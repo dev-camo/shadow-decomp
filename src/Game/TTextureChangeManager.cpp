@@ -4,7 +4,7 @@
  * reverse definition order. */
 #include "Game/TTextureChangeManager.h"
 #include "Game/TTextureChange.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/fn_80043C58.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -51,7 +51,7 @@ UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
         cur = m_first;
         if (cur == NULL) {
             m_first = static_cast<UnkManagerNode_80013BC4 *>(
-                fn_80049B60(sizeof(UnkManagerNode_80013BC4), 1, 1));
+                AllocateClearedMemory(sizeof(UnkManagerNode_80013BC4), 1, HEAP_EVENT));
             m_first->next = NULL;
             node = m_first;
         } else {
@@ -59,7 +59,7 @@ UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
                 cur = cur->next;
             }
             node = static_cast<UnkManagerNode_80013BC4 *>(
-                fn_80049B60(sizeof(UnkManagerNode_80013BC4), 1, 1));
+                AllocateClearedMemory(sizeof(UnkManagerNode_80013BC4), 1, HEAP_EVENT));
             cur->next = node;
         }
         node->data = anim;
@@ -73,13 +73,13 @@ bool TTextureChangeManager::fn_8004FE00(UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *prev = NULL;
     while (cur != NULL) {
         if (cur == node) {
-            fn_80049B34(cur->data);
+            FreeMemory(cur->data);
             if (prev != NULL) {
                 prev->next = cur->next;
             } else {
                 m_first = cur->next;
             }
-            fn_80049B34(node);
+            FreeMemory(node);
             return true;
         }
         prev = cur;

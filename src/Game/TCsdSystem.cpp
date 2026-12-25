@@ -6,7 +6,8 @@
 #include "Game/CSD/CTexListRW.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/RsFramework.h"
 #include <cstdio>
 
@@ -39,11 +40,11 @@ TCsdSystem::~TCsdSystem() {
 }
 
 void *TCsdSystem::Alloc(size_t size) {
-    return fn_80049B90(size, 1);
+    return AllocateMemory(size, HEAP_EVENT);
 }
 
 void TCsdSystem::Free(void *ptr) {
-    fn_80049B34(ptr);
+    FreeMemory(ptr);
 }
 
 /* fn_800423B8 and fn_8004237C write name and an extension into a static buffer with sprintf and
@@ -66,7 +67,7 @@ const char *TCsdSystem::fn_8004237C(const char *name, int arg2) {
 bool TCsdSystem::fn_800422A8(CProject *project, const char *name) {
     if (project != NULL) {
         char *path = RsPathnameCreate(name);
-        UnkFileManager_800371D8 *manager = UnkFileManager_800371D8::Instance();
+        FileManager *manager = FileManager::Instance();
         if (manager->m_exists(path)) {
             RCPtr<CTexList> texList = Chao::CSD::CreateTexList(0x2E525754);
             texList->LoadFile(path);

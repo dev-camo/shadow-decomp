@@ -95,8 +95,9 @@ void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource
                                           const Vector3 *position, UnkRotation3 rotation,
                                           int rotationOrder, PathCtrl *path, const Plane &mirror) {
     /* The record and its points share one block; the points follow the record. */
-    UnkPathPoints_80016AAC *points = static_cast<UnkPathPoints_80016AAC *>(fn_80049B90(
-        resource->count * sizeof(UnkPathPoint_8001974C) + sizeof(UnkPathPoints_80016AAC), 2));
+    UnkPathPoints_80016AAC *points = static_cast<UnkPathPoints_80016AAC *>(AllocateMemory(
+        resource->count * sizeof(UnkPathPoint_8001974C) + sizeof(UnkPathPoints_80016AAC),
+        HEAP_ETC));
     *points = *resource;
     UnkPathPoint_8001974C *destination = reinterpret_cast<UnkPathPoint_8001974C *>(points + 1);
     UnkPathPoint_8001974C *source = resource->points;

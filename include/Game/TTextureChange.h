@@ -3,7 +3,7 @@
 
 #include "Game/HandleUser.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "layout_check.h"
 #include <dolphin/types.h>
 #include <string>
@@ -50,7 +50,7 @@ struct UnkTextureAnimEntry_8004F0A4 {
      * expanded as well. Revisit when a release with a copy turns up. */
     void Release() {
         if (textures != NULL) {
-            fn_80049B34(textures);
+            FreeMemory(textures);
         }
     }
 
@@ -79,7 +79,7 @@ class TTextureChange : public Task, public HandleUser {
      * against 32. */
     bool Setup(UnkTextureAnimDesc_8004F22C *descs, int count);
     /* Adds an entry for desc and returns true when its base texture is in the current dictionary.
-     * Does not check fn_80049B90's result. The GameCube releases expand it in Setup and drop the
+     * Does not check AllocateMemory's result. The GameCube releases expand it in Setup and drop the
      * function itself; the PS2 release (SLUS-21261) keeps it at 0x474260. */
     bool AddEntry(UnkTextureAnimDesc_8004F22C *desc);
     void ReleaseEntries();

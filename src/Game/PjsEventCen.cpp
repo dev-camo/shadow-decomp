@@ -7,7 +7,7 @@
 #include <cstring>
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/UnkArchive_8004CA28.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/TGameDefaultParam.h"
@@ -160,6 +160,6 @@ void UnkCenFile_80329514::Parse(void *data, void *user) {
         }
     }
 
-    fn_80049B34(data);
+    FreeMemory(data);
     file->m_state = 2;
 }

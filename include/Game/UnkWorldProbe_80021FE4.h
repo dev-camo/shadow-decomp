@@ -140,7 +140,7 @@ extern Vector3 lbl_80570C00;
 /* What a node's pointer at 0x14 refers to: one hit of a collision test (placeholder name; the
  * class is not identified). CharaColliBody's UnkSlot30 creates hits of 0x48 bytes. */
 struct UnkProbeHit_8001E9BC {
-    /* Takes a block from UnkProbeHitPool's pool, or, when Take() returns 0, from fn_80049B90 (an
+    /* Takes a block from UnkProbeHitPool's pool, or, when Take() returns 0, from AllocateMemory (an
      * unchecked null from it is then written through); sets m_poolHeap to whether the block came
      * from the heap, clears the links and returns it (behaviour from its body, 0x8001FC88). */
     static inline void *operator new(unsigned long size);
@@ -158,7 +158,7 @@ struct UnkProbeHit_8001E9BC {
      * (0x800266DC, which does nothing else). */
     ~UnkProbeHit_8001E9BC();
     /* Unlinks the block through its words at 0x0 and 0x4, then returns it to the free list of
-     * fn_8001FD38's object when its byte at 0x8 is 0 and passes it to fn_80049B34 otherwise
+     * fn_8001FD38's object when its byte at 0x8 is 0 and passes it to FreeMemory otherwise
      * (behaviour inferred from its body, 0x80026718). */
     static void operator delete(void *block);
 
@@ -393,7 +393,7 @@ typedef Sonicteam::System::Singleton<UnkResultPool_80027284,
  * of its functions are inferred from their bodies. */
 class CollisionResultList {
   public:
-    /* Takes a block from UnkResultListPool's pool, or from fn_80049B90 when the pool has none
+    /* Takes a block from UnkResultListPool's pool, or from AllocateMemory when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FADC). */
     static inline void *operator new(unsigned long size);
     /* Delete unlinks the block and returns it to that pool or the heap (0x80027054). */

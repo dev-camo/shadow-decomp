@@ -10,7 +10,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/PjsEventCt.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
 #include <cstring>
 
@@ -78,16 +78,16 @@ UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileNa
                 freeIndex = i;
             }
         } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
-            fn_80049B34(actorName);
+            FreeMemory(actorName);
             return &field_0x0[i];
         }
     }
     if (freeIndex < 0) {
-        fn_80049B34(actorName);
+        FreeMemory(actorName);
         return NULL;
     }
     strcpy(field_0x0[freeIndex].field_0x0, actorName);
-    fn_80049B34(actorName);
+    FreeMemory(actorName);
     field_0x0[freeIndex].field_0x2C =
         new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0x608);
     return &field_0x0[freeIndex];

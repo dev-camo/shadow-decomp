@@ -8,7 +8,8 @@
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
@@ -38,23 +39,23 @@ Result2PAction::Result2PAction() {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Result2PAction::OnDraw, this, _1));
     m_project = 0;
 
-    UnkFileRequest_80045044 req;
+    FileRequest req;
     req.path = fn_800C02CC("csdFiles/2P_Result");
     req.data = 0;
-    req.field_0x8 = 0;
+    req.size = 0;
     req.userData = this;
     req.callback = &Result2PAction::OnTexListLoaded;
-    UnkFileManager_800371D8::Instance()->LoadAsync(&req, 1);
+    FileManager::Instance()->LoadAsync(&req, READ_PRIORITY_NORMAL);
     m_texListData = 0;
     m_texListSize = 0;
     m_texListLoadFailed = false;
 
     req.path = TCsdSystem::Instance()->fn_800423B8("csdFiles/2P_Result", 0);
     req.data = 0;
-    req.field_0x8 = 0;
+    req.size = 0;
     req.userData = this;
     req.callback = &Result2PAction::OnProjectLoaded;
-    UnkFileManager_800371D8::Instance()->LoadAsync(&req, 1);
+    FileManager::Instance()->LoadAsync(&req, READ_PRIORITY_NORMAL);
     m_projectData = 0;
     m_projectSize = 0;
     m_projectLoadFailed = false;
@@ -111,10 +112,10 @@ Result2PAction::~Result2PAction() {
         delete m_project;
     }
     if (m_texListData != 0) {
-        fn_80049B34(m_texListData);
+        FreeMemory(m_texListData);
     }
     if (m_projectData != 0) {
-        fn_80049B34(m_projectData);
+        FreeMemory(m_projectData);
     }
 }
 
@@ -334,10 +335,10 @@ void Result2PAction::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-void Result2PAction::OnTexListLoaded(UnkFileRequest_80045044 *request) {
+void Result2PAction::OnTexListLoaded(FileRequest *request) {
     void *data = request->data;
     Result2PAction *self = static_cast<Result2PAction *>(request->userData);
-    u32 size = request->field_0x8;
+    u32 size = request->size;
     self->m_texListData = data;
     self->m_texListSize = size;
     if (data == 0) {
@@ -345,10 +346,10 @@ void Result2PAction::OnTexListLoaded(UnkFileRequest_80045044 *request) {
     }
 }
 
-void Result2PAction::OnProjectLoaded(UnkFileRequest_80045044 *request) {
+void Result2PAction::OnProjectLoaded(FileRequest *request) {
     void *data = request->data;
     Result2PAction *self = static_cast<Result2PAction *>(request->userData);
-    u32 size = request->field_0x8;
+    u32 size = request->size;
     self->m_projectData = data;
     self->m_projectSize = size;
     if (data == 0) {

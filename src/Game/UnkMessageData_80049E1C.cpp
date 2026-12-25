@@ -12,7 +12,8 @@
  * discards the object's other definitions: the accessors and statics of the singletons it uses. */
 #include "Game/TMessageDisp.h"
 #include "Game/TMovieManager.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_80014534.h"
@@ -129,7 +130,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
         sprintf(path, "fonts/%s/%s%s.fnb", name, name, g_languageSuffixes[g_textLanguage]);
         RwMemory mem;
         u32 size;
-        mem.start = static_cast<RwUInt8 *>(UnkFileManager_800371D8::Instance()->Load(path, &size));
+        mem.start = static_cast<RwUInt8 *>(FileManager::Instance()->Load(path, &size));
         mem.length = size;
         RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
         if (stream == NULL) {
@@ -139,7 +140,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
             fn_8004A584(self, stream);
         }
         RwStreamClose(stream, NULL);
-        fn_80049B34(mem.start);
+        FreeMemory(mem.start);
     } else {
         int idx = 0;
         sprintf(path, "%s/%s%s%02d", name, name, g_languageSuffixes[g_textLanguage], 0);
@@ -151,7 +152,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
             idx++;
             sprintf(path, "%s/%s%s%02d", name, name, g_languageSuffixes[g_textLanguage], idx);
             sprintf(metPath, "fonts/%s.met", path);
-        } while (UnkFileManager_800371D8::Instance()->m_exists(metPath));
+        } while (FileManager::Instance()->m_exists(metPath));
     }
 
     memset(&lbl_80573340, 0, sizeof(lbl_80573340));
@@ -164,7 +165,7 @@ extern "C" void fn_8004A7B4(TMessageDisp *self) {
             Rt2dFontDestroy(self->m_fonts[i].font);
             self->m_fonts[i].font = NULL;
             if (self->m_fonts[i].charTable != NULL) {
-                fn_80049B34(self->m_fonts[i].charTable);
+                FreeMemory(self->m_fonts[i].charTable);
                 self->m_fonts[i].charTable = NULL;
             }
         }
@@ -178,7 +179,7 @@ extern "C" void fn_8004A7B4(TMessageDisp *self) {
         self->m_txd = NULL;
     }
     if (self->m_table != NULL) {
-        fn_80049B34(self->m_table);
+        FreeMemory(self->m_table);
         self->m_table = NULL;
     }
 }
@@ -190,8 +191,8 @@ extern "C" bool fn_8004A684(TMessageDisp *self, const char *path) {
 
     char fntPath[0x100];
     sprintf(fntPath, "%s.fnt", path);
-    self->m_table = static_cast<UnkMessageTable_80049E1C *>(
-        UnkFileManager_800371D8::Instance()->Load(fntPath, NULL));
+    self->m_table =
+        static_cast<UnkMessageTable_80049E1C *>(FileManager::Instance()->Load(fntPath, NULL));
     if (self->m_table == NULL) {
         return false;
     }
@@ -229,7 +230,8 @@ extern "C" Rt2dFont *fn_8004A604(TMessageDisp *self, const char *path) {
     Rt2dFont *font = Rt2dFontRead(path);
     if (font != NULL) {
         self->m_fonts[slot].font = font;
-        self->m_fonts[slot].charTable = static_cast<int *>(fn_80049B60(0x400, 1, 1));
+        self->m_fonts[slot].charTable =
+            static_cast<int *>(AllocateClearedMemory(0x400, 1, HEAP_EVENT));
         fn_80473D38(self->m_fonts[slot].font, self->m_fonts[slot].charTable);
     }
     return font;
@@ -243,7 +245,8 @@ extern "C" Rt2dFont *fn_8004A584(TMessageDisp *self, RwStream *stream) {
     Rt2dFont *font = fn_80472C14(stream);
     if (font != NULL) {
         self->m_fonts[slot].font = font;
-        self->m_fonts[slot].charTable = static_cast<int *>(fn_80049B60(0x400, 1, 1));
+        self->m_fonts[slot].charTable =
+            static_cast<int *>(AllocateClearedMemory(0x400, 1, HEAP_EVENT));
         fn_80473D38(self->m_fonts[slot].font, self->m_fonts[slot].charTable);
     }
     return font;

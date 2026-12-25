@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/Render.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "layout_check.h"
 
 namespace AdvReal {
@@ -110,7 +110,7 @@ class StaffRollTask : public Task {
     /* Advances the page timer and the fade; returns 0 when the roll has ended. */
     int Advance(float dt);
     /* The load callback of m_request. */
-    static void OnLoadComplete(UnkFileRequest_80045044 *request);
+    static void OnLoadComplete(FileRequest *request);
 
     /* 0x28 */ s32 m_route;
     /* 0x2C */ int m_state; /* a State value */
@@ -121,7 +121,7 @@ class StaffRollTask : public Task {
     /* 0x6C */ s32 m_loaded;
     /* 0x70 */ s32 m_noSkip;
     /* 0x74 */ s32 m_skip;
-    /* 0x78 */ UnkFileRequest_80045044 m_request;
+    /* 0x78 */ FileRequest m_request;
 };
 CHECK_SIZEOF(StaffRollTask, 0x90);
 

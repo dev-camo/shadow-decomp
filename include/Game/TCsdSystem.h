@@ -21,8 +21,8 @@ struct RwTexDictionary;
 /* The game's allocator for the CSD library (class name and both bases from RTTI). The list of its
  * bases (USA (GUPE8P) 0x8051CFA0) names the last one first and has offset 0 for both, so the empty
  * Singleton is the first base. Instance creates the one object, whose constructor sets the library
- * up and makes the object its allocator. Its allocations come from fn_80049B90 with kind 1 and go
- * back through fn_80049B34. The class also has the helpers that attach texture lists to projects
+ * up and makes the object its allocator. Its allocations come from AllocateMemory (HEAP_EVENT) and
+ * go back through FreeMemory. The class also has the helpers that attach texture lists to projects
  * and name project files. Defined in Game/TCsdSystem.cpp; the game's copy of Instance is in
  * Game/TPjsCsd.cpp, the first file that calls it. */
 class TCsdSystem
@@ -41,11 +41,11 @@ class TCsdSystem
      * callers call Instance first and discard the result, as a call of a static member function
      * through the object compiles. */
     static int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
-    /* When project is non-null and the file manager (UnkFileManager_800371D8) finds the file name,
-     * in the form that RsPathnameCreate gives it, creates a '.RWT' (0x2E525754) texture list, loads
-     * the file with CTexList::LoadFile, attaches the list to project via CProject::SetTexList and
-     * returns true; otherwise returns false (return type bool inferred from 0/1 returns). Static
-     * (inferred) for the same reason as fn_800421BC. */
+    /* When project is non-null and the file manager finds the file name, in the form that
+     * RsPathnameCreate gives it, creates a '.RWT' (0x2E525754) texture list, loads the file with
+     * CTexList::LoadFile, attaches the list to project via CProject::SetTexList and returns true;
+     * otherwise returns false (return type bool inferred from 0/1 returns). Static (inferred) for
+     * the same reason as fn_800421BC. */
     static bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
     /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns
      * the buffer (behaviour inferred from its body, which reads neither the object nor arg2; the

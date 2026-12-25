@@ -18,7 +18,7 @@
 #include "rw/rpworld.h"
 #include "Game/EffectElement.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
 #include "rw/rpdmorph.h"
 #include <cstring>
@@ -85,7 +85,7 @@ void UnkActor_80170A9C::fn_8017079C() {
         }
         for (int j = 0; j < 12; j++) {
             if (m_clones[i].field_0x74[j] == 2 && m_clones[i].field_0x44[j] != 0) {
-                fn_80049B34(m_clones[i].field_0x44[j]);
+                FreeMemory(m_clones[i].field_0x44[j]);
                 m_clones[i].field_0x44[j] = 0;
             }
         }
@@ -120,7 +120,7 @@ void UnkActor_80170A9C::ReleaseMotion() {
     }
     for (int i = 0; i < 12; i++) {
         if (field_0x20.field_0x4C[i] == 2 && field_0x20.field_0x1C[i] != 0) {
-            fn_80049B34(field_0x20.field_0x1C[i]);
+            FreeMemory(field_0x20.field_0x1C[i]);
             field_0x20.field_0x1C[i] = 0;
         }
     }
@@ -170,8 +170,8 @@ void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor) {
 }
 
 int UnkActor_80170A9C::fn_80170540(TOneFile *archive, int index, int clone, int cut) {
-    UnkCloneLoad_80170540 *request =
-        static_cast<UnkCloneLoad_80170540 *>(fn_80049B90(sizeof(UnkCloneLoad_80170540), 2));
+    UnkCloneLoad_80170540 *request = static_cast<UnkCloneLoad_80170540 *>(
+        AllocateMemory(sizeof(UnkCloneLoad_80170540), HEAP_ETC));
     request->field_0x0 = &m_clones[clone];
     request->field_0x4 = cut;
     m_clones[clone].field_0x0 = this;
@@ -210,7 +210,7 @@ void fn_80170440(void *data, void *user) {
     }
     //! @bug When the call was queued above, the queued entry still points to request, which is
     //! freed here, so the later replay from fn_8016FAAC reads freed memory.
-    fn_80049B34(request);
+    FreeMemory(request);
     actor->fn_8017014C();
 }
 
@@ -326,7 +326,7 @@ void UnkActor_80170A9C::SwitchMotions() {
     if (field_0x20.field_0x0 != 0 && field_0x20.field_0x80 != TPjsEventActionData::s_keyIndex) {
         if (field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex] != 0) {
             s32 motionId = fn_80412BFC(field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex],
-                                       field_0xE24, fn_80049B34, 0);
+                                       field_0xE24, FreeMemory, 0);
             if (field_0x20.field_0x80 >= 0) {
                 fn_804129D4(field_0x20.field_0x7C);
                 field_0x20.field_0x80 = -1;
@@ -347,7 +347,7 @@ void UnkActor_80170A9C::SwitchMotions() {
             }
             m_clones[i].field_0xA4 =
                 fn_80412BFC(m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex],
-                            m_clones[i].field_0x10, fn_80049B34, 0);
+                            m_clones[i].field_0x10, FreeMemory, 0);
             m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex] = 0;
             m_clones[i].field_0xA8 = TPjsEventActionData::s_keyIndex;
             stMtnSetPositionAndRotation(m_clones[i].field_0x3C, &TPjsEventActionData::s_position, 0,

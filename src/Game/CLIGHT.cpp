@@ -4,7 +4,8 @@
  * (0x800477BC) follows SetLightDefault, the first function that calls it. */
 #include "Game/CLIGHT.h"
 #include "Game/CreateEmptyWorld.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/fn_80043C58.h"
 #include "rw/rpworld.h"
 #include <cstdio>
@@ -226,7 +227,7 @@ bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
     if (entries == NULL) {
         entries = m_regTable;
     }
-    void *data = UnkFileManager_800371D8::Instance()->Load(path, &size);
+    void *data = FileManager::Instance()->Load(path, &size);
     if (data != NULL) {
         if (size >= sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT) {
             memcpy(entries, data, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
@@ -235,7 +236,7 @@ bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
             memcpy(entries, data, size);
             fn_80043C58(entries, "xxxxxxxxxxxii", size / sizeof(REGLIGHT_STRUCT));
         }
-        fn_80049B34(data);
+        FreeMemory(data);
         return true;
     }
     return false;

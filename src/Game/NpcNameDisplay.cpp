@@ -3,7 +3,8 @@
 #include "Game/NpcNameDisplay.h"
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/Render.h"
 #include "Game/InitManager.h"
 #include "Game/TCsdSystem.h"
@@ -24,10 +25,10 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * character (StartLoad), creates a draw layer on
      * UnkLayerManager_80046178::Instance()->GetLevel(14) with a raw `this` draw callback and
      * registers the task with InitManager as "NpcName". Requires
-     * UnkLayerManager_80046178::Instance(), TCsdSystem::Instance() and
-     * UnkFileManager_800371D8::Instance() to be live, the layer that fn_8004E24C returns to be
-     * non-null (the callback is stored through it without a check), and character to be 1 to 12
-     * (fn_80204240). The draw callback reads m_state, which is set before the layer is created. */
+     * UnkLayerManager_80046178::Instance(), TCsdSystem::Instance() and FileManager::Instance() to
+     * be live, the layer that fn_8004E24C returns to be non-null (the callback is stored through it
+     * without a check), and character to be 1 to 12 (fn_80204240). The draw callback reads m_state,
+     * which is set before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
     /* Forgets the instance when it is this one and unregisters the task from 
      * InitManager, then releases this task's reference to the layer. The layer's callback holds the
@@ -57,12 +58,12 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     void StartLoad(int character);
 
     /* File-load callback: loads the delivered buffer into the project (fn_8003E750), frees the
-     * buffer (fn_80049B34), selects the "MissionCharacters" scene, queues motion 0 and starts
-     * it (fn_8003E414, fn_8003FB10), then sets state 2. The result of fn_8003E750 is not
-     * checked, but the load must succeed: without a project fn_8003FB10 finds no scene and
-     * calls CProject::CreateScene through the null project pointer. State 2 only means this
-     * callback reached its last store. Requires request->userData to be a live NpcNameDisplay. */
-    static void OnLoadComplete(UnkFileRequest_80045044 *request);
+     * buffer (FreeMemory), selects the "MissionCharacters" scene, queues motion 0 and starts it
+     * (fn_8003E414, fn_8003FB10), then sets state 2. The result of fn_8003E750 is not checked, but
+     * the load must succeed: without a project fn_8003FB10 finds no scene and calls
+     * CProject::CreateScene through the null project pointer. State 2 only means this callback
+     * reached its last store. Requires request->userData to be a live NpcNameDisplay. */
+    static void OnLoadComplete(FileRequest *request);
 
     /* 0x7C */ s32 m_state;    /* 1 while the project loads, 2 once it has loaded */
     /* 0x80 */ bool m_closing; /* set by fn_80204214; Update then marks the task finished */
@@ -92,7 +93,7 @@ static const char *s_projectPaths[20] = {
     "CsdFiles/MChara_doomeye",
 };
 
-static UnkFileRequest_80045044 s_fileRequest; /* name inferred; USA 0x80583BA0 */
+static FileRequest s_fileRequest; /* name inferred; USA 0x80583BA0 */
 
 bool fn_80204240(int character) {
     if (s_instance == 0) {
@@ -152,17 +153,17 @@ void NpcNameDisplay::OnDraw(RednerDrawArgs &) {
 void NpcNameDisplay::StartLoad(int character) {
     s_fileRequest.path = TCsdSystem::Instance()->fn_800423B8(s_projectPaths[character], 0);
     s_fileRequest.data = 0;
-    s_fileRequest.field_0x8 = 0;
+    s_fileRequest.size = 0;
     s_fileRequest.userData = this;
     s_fileRequest.callback = OnLoadComplete;
-    UnkFileManager_800371D8::Instance()->LoadAsync(&s_fileRequest, 1);
+    FileManager::Instance()->LoadAsync(&s_fileRequest, READ_PRIORITY_NORMAL);
     m_state = 1;
 }
 
-void NpcNameDisplay::OnLoadComplete(UnkFileRequest_80045044 *request) {
+void NpcNameDisplay::OnLoadComplete(FileRequest *request) {
     NpcNameDisplay *self = static_cast<NpcNameDisplay *>(request->userData);
-    self->fn_8003E750(request->data, request->field_0x8);
-    fn_80049B34(request->data);
+    self->fn_8003E750(request->data, request->size);
+    FreeMemory(request->data);
     self->SetSceneName("MissionCharacters");
     self->fn_8003E414(0, true);
     self->fn_8003FB10();

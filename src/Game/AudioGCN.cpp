@@ -8,7 +8,8 @@
 #include <dolphin/mix.h>
 #include <dolphin/os.h>
 #include "Game/AudioGCN.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/gcaxSnd.h"
 
@@ -103,7 +104,7 @@ AudioGCN::AudioGCN() {
     MIXInit();
     AXRegisterCallback(fn_8043E394);
 
-    m_work = fn_80049B90(0xE1000, 2);
+    m_work = AllocateMemory(0xE1000, HEAP_ETC);
     if (fn_8043FB24(m_work, 0, 0) == 0) {
         for (s8 i = 0; i < AUDIO_GCN_PLAYERS; i++) {
             fn_8043F6AC(&m_players[i]);
@@ -124,7 +125,7 @@ AudioGCN::~AudioGCN() {
     m_reverb.TurnOff();
     fn_8043EBFC();
     if (m_work != NULL) {
-        fn_80049B34(m_work);
+        FreeMemory(m_work);
         m_work = NULL;
     }
     MIXQuit();
@@ -143,7 +144,7 @@ bool AudioGCN::fn_801F29D4(const char *path) {
 
     u32 size;
     void *load = NULL;
-    void *file = UnkFileManager_800371D8::Instance()->Load(path, &size);
+    void *file = FileManager::Instance()->Load(path, &size);
     if (file == NULL) {
         return false;
     }
@@ -158,7 +159,7 @@ bool AudioGCN::fn_801F29D4(const char *path) {
     if (load != NULL) {
         fn_8043F8C4(load);
     }
-    fn_80049B34(file);
+    FreeMemory(file);
 
     if (error != 0) {
         return false;

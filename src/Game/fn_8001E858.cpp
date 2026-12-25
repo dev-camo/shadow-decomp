@@ -7,7 +7,7 @@
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/CollisionResultPool.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/ToRwV3d.h"

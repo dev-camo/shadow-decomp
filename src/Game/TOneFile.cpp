@@ -9,7 +9,8 @@
 #include "Game/Task.h"
 #include "Game/Thread.h"
 #include "Game/UnkArchive_8004CA28.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/fn_80043C58.h"
 #include "rw/rpdmorph.h"
@@ -31,7 +32,7 @@ s32 lbl_805EE194;
 
 extern "C" {
 void fn_8004CD10(TOneFile *file);
-void fn_8004CC00(UnkFileRequest_80045044 *request);
+void fn_8004CC00(FileRequest *request);
 bool fn_8004CB20(TOneFile *file);
 bool fn_8004CA98(TOneFile *file, void *buffer, u32 size);
 void fn_8004AD5C(ExpandCallback callback, int size, void *user);
@@ -81,15 +82,15 @@ template <class T> class TOneFileAsync : public Task {
                 return false;
             }
             UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(m_archive, m_index);
-            m_buf = fn_80049B90((entry->field_0x2C + 0x401F) & ~0x1F, 2);
+            m_buf = AllocateMemory((entry->field_0x2C + 0x401F) & ~0x1F, HEAP_ETC);
             if (m_buf != NULL) {
-                fn_80049B34(m_buf);
+                FreeMemory(m_buf);
                 entry = fn_8004CA28(m_archive, m_index);
-                m_buf = fn_80049B90((entry->field_0x2C + 0x1F) & ~0x1F, 2);
+                m_buf = AllocateMemory((entry->field_0x2C + 0x1F) & ~0x1F, HEAP_ETC);
             }
             if (m_buf == NULL) {
                 entry = fn_8004CA28(m_archive, m_index);
-                m_buf = fn_80049B90((entry->field_0x2C + 0x1F) & ~0x1F, 1);
+                m_buf = AllocateMemory((entry->field_0x2C + 0x1F) & ~0x1F, HEAP_EVENT);
             }
             TOneFileAsyncManagerSingleton::Instance()->Add(this, m_archive, m_index);
             if (m_callback != NULL) {
@@ -105,7 +106,7 @@ template <class T> class TOneFileAsync : public Task {
         case 1:
             if (!m_reading) {
                 if (m_mem.length == 0) {
-                    fn_80049B34(m_buf);
+                    FreeMemory(m_buf);
                     //! @bug The task stays registered, and the end of the stage waits until the
                     //! list is empty. Non-void loaders free a non-null buffer again in state 4.
                     /* Matching workaround: only portable builds clear the pointer and remove the
@@ -135,7 +136,7 @@ template <class T> class TOneFileAsync : public Task {
         case 4:
             if (typeid(T *) != typeid(void *)) {
                 if (m_buf != NULL) {
-                    fn_80049B34(m_buf);
+                    FreeMemory(m_buf);
                     m_buf = NULL;
                 }
             }
@@ -293,7 +294,7 @@ extern "C" bool fn_8004CDF4(TOneFile *file, const char *name) {
     fn_8004CB20(file);
 
     void *buffer;
-    RwStream *stream = UnkFileManager_800371D8::Instance()->OpenStream(name);
+    RwStream *stream = FileManager::Instance()->OpenStream(name);
     if (stream == NULL) {
         return false;
     }
@@ -302,13 +303,13 @@ extern "C" bool fn_8004CDF4(TOneFile *file, const char *name) {
     RwChunkHeaderInfo chunk;
     RwStreamReadChunkHeaderInfo(stream, &chunk);
     u32 length = chunk.length;
-    fn_80049B14(0x40);
+    SetMemoryAlignment(0x40);
     if (file->m_heap != NULL) {
         buffer = file->m_heap->Alloc(length);
-        fn_80049AF4();
+        ResetMemoryAlignment();
     } else {
-        buffer = fn_80049B90(length, 2);
-        fn_80049AF4();
+        buffer = AllocateMemory(length, HEAP_ETC);
+        ResetMemoryAlignment();
     }
     if (buffer == NULL) {
         return false;
@@ -379,10 +380,10 @@ extern "C" bool fn_8004CC6C(TOneFile *file, const char *name, void (*callback)(v
         return false;
     }
     fn_8004CB20(file);
-    UnkFileRequest_80045044 request;
+    FileRequest request;
     request.path = name;
     request.data = buffer;
-    request.field_0x8 = size;
+    request.size = size;
     request.callback = fn_8004CC00;
     request.userData = file;
     //! @bug Enqueue copies the unset sixth word (USA 0x800455A0).
@@ -393,17 +394,17 @@ extern "C" bool fn_8004CC6C(TOneFile *file, const char *name, void (*callback)(v
 #endif
     file->m_callback = callback;
     file->m_user = user;
-    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
+    if (FileManager::Instance()->LoadAsync(&request, READ_PRIORITY_NORMAL)) {
         file->m_loading = true;
         return true;
     }
     return false;
 }
 
-extern "C" void fn_8004CC00(UnkFileRequest_80045044 *request) {
+extern "C" void fn_8004CC00(FileRequest *request) {
     TOneFile *file = static_cast<TOneFile *>(request->userData);
     if (request->data != NULL) {
-        fn_8004CA98(file, request->data, request->field_0x8);
+        fn_8004CA98(file, request->data, request->size);
         if (file->m_callback != NULL) {
             file->m_callback(file->m_user);
         }
@@ -421,7 +422,7 @@ extern "C" bool fn_8004CB20(TOneFile *file) {
             if (file->m_heap != NULL) {
                 file->m_heap->Free(file->m_asyncBuf.ptr);
             } else {
-                fn_80049B34(file->m_asyncBuf.ptr);
+                FreeMemory(file->m_asyncBuf.ptr);
             }
             memset(&file->m_asyncBuf, 0, sizeof(file->m_asyncBuf));
         } else {
@@ -429,7 +430,7 @@ extern "C" bool fn_8004CB20(TOneFile *file) {
             if (file->m_heap != NULL) {
                 file->m_heap->Free(ptr);
             } else {
-                fn_80049B34(ptr);
+                FreeMemory(ptr);
             }
         }
         file->m_header = NULL;

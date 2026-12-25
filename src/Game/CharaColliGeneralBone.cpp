@@ -2,7 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/CharaColliGeneralBone.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
@@ -12,8 +12,8 @@ CharaColliGeneralBone::CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner,
                                              _stMtnPlayWork *motion, u16 arg0, u16 arg1)
     : CharaColliGeneralCharInfo(owner, descs, arg0, arg1) {
     /* The allocation's result is used without a null check. */
-    m_transforms =
-        static_cast<MotionTransform **>(fn_80049B90(m_rangeCount * sizeof(MotionTransform *), 2));
+    m_transforms = static_cast<MotionTransform **>(
+        AllocateMemory(m_rangeCount * sizeof(MotionTransform *), HEAP_ETC));
 
     MotionTransform **transform = m_transforms;
     std::list<RangeBase *>::iterator it;
@@ -25,7 +25,7 @@ CharaColliGeneralBone::CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner,
 
 CharaColliGeneralBone::~CharaColliGeneralBone() {
     if (m_transforms != 0) {
-        fn_80049B34(m_transforms);
+        FreeMemory(m_transforms);
     }
 }
 

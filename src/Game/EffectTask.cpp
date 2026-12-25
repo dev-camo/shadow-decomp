@@ -4,7 +4,7 @@
 #include "Game/EffectSystem.h"
 #include "Game/EffectKage.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkResource_80012700.h"
@@ -372,7 +372,7 @@ EffectDeleteResourceTask::EffectDeleteResourceTask()
 }
 
 EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
-    void *buffer = fn_80049B90(poolSize, 1);
+    void *buffer = AllocateMemory(poolSize, HEAP_EVENT);
     g_unk805F0B88 = buffer;
     System::EffectSystem::GetInstance()->Init(buffer, poolSize);
     EffectManagerPJS::Instance()->CreateScreenRasters();
@@ -421,7 +421,7 @@ EffectTask::Impl::~Impl() {
     EffectManagerPJS::Instance()->DestroyGlobalLensFlare();
     EffectManagerPJS::Instance()->DestroyFullScreenShimmer();
     EffectManagerPJS::Instance()->DestroyScreenRasters();
-    fn_80049B34(System::EffectSystem::GetInstance()->Finish());
+    FreeMemory(System::EffectSystem::GetInstance()->Finish());
 }
 
 } // namespace PJS

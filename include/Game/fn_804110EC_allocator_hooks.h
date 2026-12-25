@@ -6,8 +6,8 @@
  * unknown; the descriptions are inferred from the code. */
 
 /* The first hook (inferred signature): the game installs wrappers that pass their argument to the
- * allocator fn_80049B90, which CharCommand's operator new calls with the size. Nothing in the game
- * reads the installed hook. */
+ * allocator AllocateMemory, which CharCommand's operator new calls with the size. Nothing in the
+ * game reads the installed hook. */
 typedef void *(*AllocateHook)(unsigned long size);
 /* Used by fn_80411134 in place of calloc. */
 typedef void *(*AllocateClearedHook)(unsigned long count, unsigned long size);

@@ -5,7 +5,8 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TGameInfomation.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
@@ -495,17 +496,17 @@ static ResultItem *s_items[4] = {s_heroItems, s_darkItems, s_normalItems, s_boss
 static const char *s_openMotions[4] = {"HeroOpen", "DarkOpen", "NormalOpen", "BossOpen"};
 
 /* The load request for the project file; Init fills it in and OnLoaded reads it. */
-static UnkFileRequest_80045044 s_request;
+static FileRequest s_request;
 
 /* How it must be used (from what the functions check and what they do not):
- * - Init requires live TCsdSystem::Instance() and UnkFileManager_800371D8::Instance() objects and a
- *   language in g_gameState.languageSettings that selects one of the six suffixes. It fills the
- *   static request (whose user data is the raw `this`) and passes it to the file manager's
- *   LoadAsync, ignoring the result: when the request is not queued, OnLoaded is never called and
- *   the task stays in state 0. The file queue takes the request's words, including the raw task
- *   pointer, so the task must outlive the queued load (nothing here cancels it). The descriptor is
- *   one static object that every Init overwrites; nothing checks that a previous request is still
- *   queued, so a caller must not start a second result screen while one is loading.
+ * - Init requires live TCsdSystem::Instance() and FileManager::Instance() objects and a language in
+ *   g_gameState.languageSettings that selects one of the six suffixes. It fills the static request
+ *   (whose user data is the raw `this`) and passes it to the file manager's LoadAsync, ignoring the
+ *   result: when the request is not queued, OnLoaded is never called and the task stays in state 0.
+ *   The file queue takes the request's words, including the raw task pointer, so the task must
+ *   outlive the queued load (nothing here cancels it). The descriptor is one static object that
+ *   every Init overwrites; nothing checks that a previous request is still queued, so a caller must
+ *   not start a second result screen while one is loading.
  * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update and
  *   ShowRank then use both scenes.
@@ -607,10 +608,10 @@ bool ResultTask::Init() {
     sprintf(path, "CsdFiles/Result%s", g_languageSuffixes[language]);
     s_request.path = TCsdSystem::Instance()->fn_800423B8(path, 0);
     s_request.data = 0;
-    s_request.field_0x8 = 0;
+    s_request.size = 0;
     s_request.userData = this;
     s_request.callback = OnLoaded;
-    UnkFileManager_800371D8::Instance()->LoadAsync(&s_request, 1);
+    FileManager::Instance()->LoadAsync(&s_request, READ_PRIORITY_NORMAL);
 
     m_numbers = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
     m_numbers->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
@@ -619,15 +620,15 @@ bool ResultTask::Init() {
     return true;
 }
 
-void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
+void ResultTask::OnLoaded(FileRequest *request) {
     ResultTask *task = static_cast<ResultTask *>(request->userData);
     if (request->data == 0) {
         task->m_state = 7;
         return;
     }
 
-    task->m_project.Load(request->data, request->field_0x8, 0);
-    fn_80049B34(request->data);
+    task->m_project.Load(request->data, request->size, 0);
+    FreeMemory(request->data);
     RCPtr<CSceneList> scenes = task->m_project.CreateScenes(0);
     if (scenes != RCPtr<CSceneList>(0)) {
         task->m_main.fn_800BAC10(scenes->GetScene("Main"));

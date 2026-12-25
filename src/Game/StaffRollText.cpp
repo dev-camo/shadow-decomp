@@ -1,4 +1,5 @@
 #include "Game/StaffRollText.h"
+#include "Game/AllocateMemory.h"
 #include "Game/StaffRollFont.h"
 
 namespace AdvReal {
@@ -7,7 +8,7 @@ namespace StaffRoll {
 StaffRollText::StaffRollText(const StaffRollState *roll) : m_font(NULL), m_dict(NULL), m_loaded(0) {
     m_request.path = "stafroll/StafRoll.txd";
     m_request.data = NULL;
-    m_request.field_0x8 = 0;
+    m_request.size = 0;
     m_request.userData = this;
     m_request.callback = OnLoadComplete;
     //! @bug The file queue copies the unset sixth word of the request (USA (GUPE8P) 0x800455A0).
@@ -17,7 +18,7 @@ StaffRollText::StaffRollText(const StaffRollState *roll) : m_font(NULL), m_dict(
     m_request.field_0x14 = 0;
 #endif
     /* A failed request leaves m_loaded 0, so the staff roll never starts (unchecked). */
-    UnkFileManager_800371D8::Instance()->LoadAsync(&m_request, 1);
+    FileManager::Instance()->LoadAsync(&m_request, READ_PRIORITY_NORMAL);
 }
 
 StaffRollText::~StaffRollText() {
@@ -30,7 +31,7 @@ StaffRollText::~StaffRollText() {
         m_dict = NULL;
     }
     if (m_request.data != NULL) {
-        fn_80049B34(m_request.data);
+        FreeMemory(m_request.data);
         m_request.data = NULL;
     }
 }
@@ -101,13 +102,13 @@ void StaffRollText::Draw(const StaffRollState *roll) {
 /* Reads the texture dictionary from the loaded file (a request without a size reads up to
  * 0x25000 bytes), then frees the file. When the file holds no texture dictionary the stream is
  * not closed and m_dict stays null; m_loaded is set either way. */
-void StaffRollText::OnLoadComplete(UnkFileRequest_80045044 *request) {
+void StaffRollText::OnLoadComplete(FileRequest *request) {
     StaffRollText *text = (StaffRollText *)request->userData;
     if (request->data != NULL) {
         RwMemory memory;
         memory.start = (RwUInt8 *)request->data;
-        if (request->field_0x8 != 0) {
-            memory.length = request->field_0x8;
+        if (request->size != 0) {
+            memory.length = request->size;
         } else {
             memory.length = 0x25000;
         }
@@ -119,7 +120,7 @@ void StaffRollText::OnLoadComplete(UnkFileRequest_80045044 *request) {
     }
     text->m_loaded = 1;
     if (request != NULL && request->data != NULL) {
-        fn_80049B34(request->data);
+        FreeMemory(request->data);
         request->data = NULL;
     }
 }

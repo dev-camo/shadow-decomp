@@ -4,7 +4,8 @@
  * member and helper struct names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/SetCameraDataManager.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/fn_80043C58.h"
 #include <cstdio>
 #include <cstring>
@@ -36,10 +37,10 @@ SetCameraDataManager::~SetCameraDataManager() {
 
 void SetCameraDataManager::RequestFileLoad() {
     void *data = 0;
-    UnkFileManager_800371D8 *manager = UnkFileManager_800371D8::Instance();
+    FileManager *manager = FileManager::Instance();
     if (manager->m_exists(m_path)) {
         u32 size;
-        data = UnkFileManager_800371D8::Instance()->Load(m_path, &size);
+        data = FileManager::Instance()->Load(m_path, &size);
         fn_80043D0C(data, size);
     } else {
         std::printf(
@@ -48,7 +49,7 @@ void SetCameraDataManager::RequestFileLoad() {
     }
     ParseData(data);
     if (data != 0) {
-        fn_80049B34(data);
+        FreeMemory(data);
     }
     m_state = 2;
 }

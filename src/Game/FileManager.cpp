@@ -1,7 +1,8 @@
-/* The file manager (UnkFileManager_800371D8): synchronous reads, directory listings and the
- * queueing of background reads (Game/TBGReadManager.cpp). The functions are defined in reverse
- * address order because the compiler emits them in reverse definition order. */
-#include "Game/UnkFileManager_800371D8.h"
+/* FileManager: synchronous reads, directory listings and the queueing of background reads
+ * (Game/TBGReadManager.cpp). The functions are defined in reverse address order because the
+ * compiler emits them in reverse definition order. */
+#include "Game/FileManager.h"
+#include "Game/AllocateMemory.h"
 #include "Game/TBGReadManager.h"
 #include "Game/RsFramework.h"
 #include "rw/rtfsyst.h"
@@ -12,21 +13,21 @@
 /* The capacity, in entries, of ReadDirectory's temporary array (variable name inferred). */
 static int s_maxDirEntries = 0x500;
 
-UnkFileManager_800371D8::UnkFileManager_800371D8() {
+FileManager::FileManager() {
     m_exists = Exists;
 }
 
-UnkFileManager_800371D8::~UnkFileManager_800371D8() {}
+FileManager::~FileManager() {}
 
-void UnkFileManager_800371D8::Init(Task *parent) {
+void FileManager::Init(Task *parent) {
     m_parent = parent;
     new TBGReadManager();
 }
 
-u32 UnkFileManager_800371D8::Read(RtFile *file, void **buffer, u32 bufferSize, int chunkSize) {
+u32 FileManager::Read(RtFile *file, void **buffer, u32 bufferSize, int chunkSize) {
     if (file != NULL) {
         if (*buffer == NULL) {
-            *buffer = fn_80049B90(static_cast<u32>(file->length.supportValue), 2);
+            *buffer = AllocateMemory(static_cast<u32>(file->length.supportValue), HEAP_ETC);
         }
 
         u32 total;
@@ -53,7 +54,7 @@ u32 UnkFileManager_800371D8::Read(RtFile *file, void **buffer, u32 bufferSize, i
     return 0;
 }
 
-void *UnkFileManager_800371D8::Load(const char *path, u32 *size) {
+void *FileManager::Load(const char *path, u32 *size) {
     RtFile *file;
     void *buffer = NULL;
     file = static_cast<RtFile *>(RsFopen(path, "rb"));
@@ -67,33 +68,33 @@ void *UnkFileManager_800371D8::Load(const char *path, u32 *size) {
     return buffer;
 }
 
-bool UnkFileManager_800371D8::LoadAsync(UnkFileRequest_80045044 *request, int queue) {
+bool FileManager::LoadAsync(FileRequest *request, ReadPriority queue) {
     if (m_exists(request->path)) {
         return TBGReadManager::Enqueue(request, queue);
     }
     return false;
 }
 
-RwStream *UnkFileManager_800371D8::OpenStream(const char *path) {
+RwStream *FileManager::OpenStream(const char *path) {
     char *fullPath = RsPathnameCreate(path);
     RwStream *stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, fullPath);
     RsPathnameDestroy(fullPath);
     return stream;
 }
 
-int UnkFileManager_800371D8::ReadDirectory(UnkDirEntry_80044EAC **outEntries, const char *dirPath,
-                                           const char *filter) {
+int FileManager::ReadDirectory(DirectoryEntry **outEntries, const char *dirPath,
+                               const char *filter) {
     DVDDir dir;
     DVDDirEntry dirEntry;
     DVDFileInfo info;
-    UnkDirEntry_80044EAC *entry;
-    UnkDirEntry_80044EAC *entries;
+    DirectoryEntry *entry;
+    DirectoryEntry *entries;
     int count;
     u32 size;
 
     if (DVDOpenDir(dirPath, &dir)) {
-        entries = static_cast<UnkDirEntry_80044EAC *>(
-            fn_80049B90(s_maxDirEntries * sizeof(UnkDirEntry_80044EAC), 2));
+        entries = static_cast<DirectoryEntry *>(
+            AllocateMemory(s_maxDirEntries * sizeof(DirectoryEntry), HEAP_ETC));
         count = 0;
         while (DVDReadDir(&dir, &dirEntry)) {
             if (filter != NULL && strstr(dirEntry.name, filter) == NULL) {
@@ -115,21 +116,21 @@ int UnkFileManager_800371D8::ReadDirectory(UnkDirEntry_80044EAC **outEntries, co
             }
             count++;
         }
-        size = count * sizeof(UnkDirEntry_80044EAC);
-        *outEntries = static_cast<UnkDirEntry_80044EAC *>(fn_80049B90(size, 2));
+        size = count * sizeof(DirectoryEntry);
+        *outEntries = static_cast<DirectoryEntry *>(AllocateMemory(size, HEAP_ETC));
         memcpy(*outEntries, entries, size);
-        fn_80049B34(entries);
+        FreeMemory(entries);
         return count;
     }
     *outEntries = NULL;
     return 0;
 }
 
-bool UnkFileManager_800371D8::Exists(const char *path) {
+bool FileManager::Exists(const char *path) {
     return RwFexist(path);
 }
 
-u32 UnkFileManager_800371D8::GetFileSize(const char *path) {
+u32 FileManager::GetFileSize(const char *path) {
     RtFile *file = static_cast<RtFile *>(RsFopen(path, "rb"));
     if (file != NULL) {
         u32 size = static_cast<u32>(file->length.supportValue);

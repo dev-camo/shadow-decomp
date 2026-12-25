@@ -392,7 +392,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(boost::shared_ptr<P
 }
 
 void *SonicteamUSA::System::UnkPathLink_80017E2C::operator new(size_t size) {
-    return fn_80049B90(size, 2);
+    return AllocateMemory(size, HEAP_ETC);
 }
 
 SonicteamUSA::System::PathData::PathData(const UnkPathPoints_80016AAC *points, u8 ownsPoints)
@@ -402,7 +402,7 @@ SonicteamUSA::System::PathData::PathData(const UnkPathPoints_80016AAC *points, u
 
 SonicteamUSA::System::PathData::~PathData() {
     if (field_0x50) {
-        fn_80049B34(const_cast<UnkPathPoints_80016AAC *>(field_0x24));
+        FreeMemory(const_cast<UnkPathPoints_80016AAC *>(field_0x24));
     }
 }
 
@@ -503,7 +503,7 @@ void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
 }
 
 void *SonicteamUSA::System::PathData::operator new(size_t size) {
-    return fn_80049B90(size, 2);
+    return AllocateMemory(size, HEAP_ETC);
 }
 
 u32 SonicteamUSA::System::JointPathData::fn_80019320() const {

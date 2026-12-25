@@ -2,6 +2,7 @@
  * the thread hands the finished read to a TFileControlAsycManager task. The functions are defined
  * in reverse address order because the compiler emits them in reverse definition order. */
 #include "Game/TBGReadManager.h"
+#include "Game/AllocateMemory.h"
 #include "Game/InitManager.h"
 #include "rw/rtfsyst.h"
 #include <cstdio>
@@ -12,8 +13,8 @@
 static const char *s_asyncName = "TFileControlAsycManager";
 static const char *s_managerName = "TBGReadManager";
 
-/* The queued requests; queue 0 is read first (variable name inferred). */
-static UnkFileQueueEntry_800454F8 *s_queues[3];
+/* The queued requests, by ReadPriority (variable name inferred). */
+static FileQueueEntry *s_queues[3];
 /* The number of TBGRead threads (variable name inferred). */
 static int s_threadCount;
 /* Set while the background reading is paused (variable name inferred). */
@@ -22,7 +23,7 @@ static bool s_paused;
 TFileControlAsycManager::~TFileControlAsycManager() {}
 
 TFileControlAsycManager::TFileControlAsycManager(TBGRead *thread, Task *parent,
-                                                 UnkFileRequest_80045044 *request, RtFile *file)
+                                                 FileRequest *request, RtFile *file)
     : Task(parent), m_thread(NULL) {
     m_name = s_asyncName;
     SetUpdateWhilePaused();
@@ -32,10 +33,8 @@ TFileControlAsycManager::TFileControlAsycManager(TBGRead *thread, Task *parent,
     m_flags |= 0x8000;
 }
 
-void TFileControlAsycManager::Create(TBGRead *thread, UnkFileRequest_80045044 *request,
-                                     RtFile *file) {
-    new TFileControlAsycManager(thread, UnkFileManager_800371D8::Instance()->m_parent, request,
-                                file);
+void TFileControlAsycManager::Create(TBGRead *thread, FileRequest *request, RtFile *file) {
+    new TFileControlAsycManager(thread, FileManager::Instance()->m_parent, request, file);
 }
 
 void TFileControlAsycManager::Update(float dt) {
@@ -54,7 +53,7 @@ void TFileControlAsycManager::Update(float dt) {
     }
 }
 
-TBGRead::TBGRead(UnkFileRequest_80045044 *request, RtFile *file) : Thread(0) {
+TBGRead::TBGRead(FileRequest *request, RtFile *file) : Thread(0) {
     strcpy(m_path, request->path);
     m_request = *request;
     m_file = file;
@@ -76,43 +75,42 @@ bool TBGRead::Step() {
     }
     RtFile *file = m_file;
     if (file != NULL) {
-        m_request.field_0x8 = UnkFileManager_800371D8::Instance()->Read(
-            file, &m_request.data, m_request.field_0x8, 0x2000);
+        m_request.size =
+            FileManager::Instance()->Read(file, &m_request.data, m_request.size, 0x2000);
     }
     PostNotice();
     return false;
 }
 
-/* Removes and frees the first entry of queue, if any (name inferred). Matching workaround: Update
- * computes the queue's address again for the removal (USA 0x800454C0) instead of reusing the one it
- * read the request through, and the E3 2005 prototype (G9SJ8P) does the same with member queues.
- * The compiler does this when the removal is a separate inline function whose index has another
- * type than Update's counter: s32 there and int here (the bytes fix neither type, only that they
- * differ). Written in Update, or with the same type, the address is reused. Revisit if the original
- * queue types or the helper are found. */
-static inline void Dequeue(int queue) {
-    UnkFileQueueEntry_800454F8 *entry = s_queues[queue];
+/* Removes and frees the first entry of queue, if any.
+ * Matching workaround: an inferred function (name included), of which no copy is known. The PS2
+ * release (SLUS-21261) has it expanded in Update too, but cuts Update's counter to one byte for the
+ * removal alone (0x4668F8), as it does to pass a ReadPriority. Written out in Update, with the
+ * counter converted in the same way, 12 of its 80 words differ (USA (GUPE8P) 0x800453B8): the
+ * compiler uses the queue's address again, which the original computes anew. Revisit when a release
+ * with a copy turns up. */
+static inline void Dequeue(ReadPriority queue) {
+    FileQueueEntry *entry = s_queues[queue];
     if (entry != NULL) {
-        UnkFileQueueEntry_800454F8 *next = entry->next;
-        fn_80049B34(entry);
+        FileQueueEntry *next = entry->next;
+        FreeMemory(entry);
         s_queues[queue] = next;
     }
 }
 
-TBGReadManager::TBGReadManager()
-    : Task(UnkFileManager_800371D8::Instance()->m_parent), m_loading(false) {
+TBGReadManager::TBGReadManager() : Task(FileManager::Instance()->m_parent), m_loading(false) {
     m_name = s_managerName;
     SetUpdateWhilePaused();
     memset(s_queues, 0, sizeof(s_queues));
     s_paused = false;
 }
 
-bool TBGReadManager::Enqueue(UnkFileRequest_80045044 *request, int queue) {
-    UnkFileQueueEntry_800454F8 *entry = static_cast<UnkFileQueueEntry_800454F8 *>(
-        fn_80049B90(sizeof(UnkFileQueueEntry_800454F8), 2));
+bool TBGReadManager::Enqueue(FileRequest *request, ReadPriority queue) {
+    FileQueueEntry *entry =
+        static_cast<FileQueueEntry *>(AllocateMemory(sizeof(FileQueueEntry), HEAP_ETC));
     entry->queue = queue;
     entry->next = NULL;
-    UnkFileQueueEntry_800454F8 *last = s_queues[queue];
+    FileQueueEntry *last = s_queues[queue];
     if (last != NULL) {
         while (last->next != NULL) {
             last = last->next;
@@ -136,7 +134,7 @@ void TBGReadManager::Update(float dt) {
         return;
     }
 
-    s32 queue; /* Matching workaround: as above (s32, see Dequeue) */
+    int queue;
     for (queue = 0; queue < 3; queue++) {
         if (s_queues[queue] != NULL) {
             break;
@@ -148,19 +146,19 @@ void TBGReadManager::Update(float dt) {
     }
     SetLoading(true);
 
-    UnkFileRequest_80045044 *request = &s_queues[queue]->request;
+    FileRequest *request = &s_queues[queue]->request;
     RtFile *file = RtFSManagerFOpen(request->path, RTFILE_ACCESS_OPEN_READ, NULL, request);
     if (file != NULL) {
         if (request->data == NULL) {
-            request->field_0x8 = static_cast<s32>(file->length.supportValue);
-            request->field_0x8 = (request->field_0x8 + 31) & ~31;
-            request->data = fn_80049B90(request->field_0x8, 2);
+            request->size = static_cast<s32>(file->length.supportValue);
+            request->size = (request->size + 31) & ~31;
+            request->data = AllocateMemory(request->size, HEAP_ETC);
         }
         TBGRead::fn_803591B8();
         (new TBGRead(request, file))->Resume();
     }
 
-    Dequeue(queue);
+    Dequeue(static_cast<ReadPriority>(queue));
 }
 
 void TBGReadManager::SetLoading(bool loading) {

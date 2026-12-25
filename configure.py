@@ -703,7 +703,7 @@ config.libs = [
             Object(Matching, "Game/fn_80043C58.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TExpandBG.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Fade.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkFileManager_800371D8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/FileManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_80359424.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TBGReadManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Thread.cpp", cflags=cflags_game_cpp),
@@ -771,7 +771,7 @@ config.libs = [
             Object(Matching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80049AF4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AllocateMemory.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkMessageData_80049E1C.cpp", cflags=cflags_game_noauto),
             # Portable builds keep archive offsets until use, initialize the request's last
             # word and the stream, and clear the buffer pointer after a failed read.

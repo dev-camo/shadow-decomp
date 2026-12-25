@@ -8,7 +8,7 @@
  * because they would contain a call that could be expanded as well. */
 #include "Game/CollisionResultPool.h"
 
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::UnkResultPool;
@@ -38,7 +38,7 @@ void *CollisionResult::operator new(unsigned long size) {
     if (node != 0) {
         node->m_flags = 0;
     } else {
-        node = static_cast<CollisionResult *>(fn_80049B90(size, 2));
+        node = static_cast<CollisionResult *>(AllocateMemory(size, HEAP_ETC));
         if (node != 0) {
             node->m_flags = FROM_HEAP;
         }
@@ -61,7 +61,7 @@ void CollisionResult::operator delete(void *pointer) {
         if (!(node->m_flags & FROM_HEAP)) {
             UnkResultPool::Instance()->Free(node);
         } else {
-            fn_80049B34(node);
+            FreeMemory(node);
         }
     }
 }

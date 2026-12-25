@@ -4,7 +4,7 @@
 #include "Game/StageTitleTask.h"
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include <cstdio>
@@ -38,7 +38,7 @@ bool UnkObject_80208D4C::Open(int stage) {
     }
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
             g_languageSuffixes[g_gameState.languageSettings.language]);
-    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+    FileManager *files = FileManager::Instance();
     if (!files->m_exists(textures)) {
         return false;
     }

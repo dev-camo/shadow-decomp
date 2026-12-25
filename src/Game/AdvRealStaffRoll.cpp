@@ -1,4 +1,5 @@
 #include "Game/AdvRealStaffRoll.h"
+#include "Game/AllocateMemory.h"
 #include "Game/Render.h"
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
@@ -71,7 +72,7 @@ StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
 
     m_request.path = "stafroll/StafRoll.srd";
     m_request.data = NULL;
-    m_request.field_0x8 = 0;
+    m_request.size = 0;
     m_request.userData = this;
     m_request.callback = OnLoadComplete;
     //! @bug The file queue copies the unset sixth word of the request (USA (GUPE8P) 0x800455A0).
@@ -80,7 +81,7 @@ StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
 #ifndef SHADOW_MATCHING
     m_request.field_0x14 = 0;
 #endif
-    if (!UnkFileManager_800371D8::Instance()->LoadAsync(&m_request, 1)) {
+    if (!FileManager::Instance()->LoadAsync(&m_request, READ_PRIORITY_NORMAL)) {
         Finish();
     }
 
@@ -104,7 +105,7 @@ StaffRollTask::~StaffRollTask() {
         m_movies = NULL;
     }
     if (m_request.data != NULL) {
-        fn_80049B34(m_request.data);
+        FreeMemory(m_request.data);
         m_request.data = NULL;
     }
     s_instance = NULL;
@@ -214,7 +215,7 @@ int StaffRollTask::Advance(float dt) {
  * file must be a valid staff roll file. Requires the load to have succeeded (request->data
  * non-null). The pointers are converted in place, so the file's offset fields must be as wide as a
  * pointer (32-bit slots), and the swaps assume a big-endian target reading a little-endian file. */
-void StaffRollTask::OnLoadComplete(UnkFileRequest_80045044 *request) {
+void StaffRollTask::OnLoadComplete(FileRequest *request) {
     StaffRollData *data = (StaffRollData *)request->data;
     strncmp(data->magic, "SSRD", 4);
     RwMemNative32(&data->spacing, sizeof(*data) - sizeof(data->magic));

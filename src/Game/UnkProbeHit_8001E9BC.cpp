@@ -4,7 +4,7 @@
  * from 0x2C0210. */
 #include "Game/CollisionResultPool.h"
 
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 
 using SonicteamUSA::System::Range::RangeBase;
 
@@ -27,7 +27,7 @@ void UnkProbeHit_8001E9BC::operator delete(void *pointer) {
         if (!block->m_poolHeap) {
             UnkProbeHitPool::Instance()->Free(block);
         } else {
-            fn_80049B34(block);
+            FreeMemory(block);
         }
     }
 }

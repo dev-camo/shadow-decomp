@@ -22,7 +22,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkPackList_801702E4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/FrameEffectPool.h"
@@ -116,7 +116,7 @@ void TPjsEventActionManager::fn_80173908() {
     for (int i = 0; i < 12; i++) {
         char path[0x40];
         sprintf(path, "event\\event%04d_scene%c.one", s_eventId, (char)('A' + i));
-        UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+        FileManager *files = FileManager::Instance();
         if (files->m_exists(path)) {
             field_0x54[field_0x84] = i;
             field_0x84++;

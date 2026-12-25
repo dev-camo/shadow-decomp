@@ -12,7 +12,8 @@
 #include "Game/ToRwV3d.h"
 #include "Game/AdvRealStaffRoll.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_80305BE8.h"
@@ -28,11 +29,11 @@ struct UnkMovieWork_80571188 {
     /* 0x024 */ MwsfdCrePrm createParam;
     /* 0x054 */ MwsfdStat stat;    /* the player state the task saw last, while playing */
     /* 0x058 */ MwsfdFrmObj frame; /* a copy of the last frame, like TMovieManager::m_frame */
-    /* 0x0E8 */ void *work;        /* the player's work area, allocated with fn_80049B90 */
+    /* 0x0E8 */ void *work;        /* the player's work area, allocated with AllocateMemory */
     /* 0x0EC */ char path[0x20];
     /* 0x10C */ s32 field_0x10C;   /* cleared by fn_8003727C, otherwise unused here */
     /* 0x110 */ s32 field_0x110;   /* set to 1 by fn_8003727C, otherwise unused here */
-    /* 0x114 */ void *field_0x114; /* released with fn_80049B34 by the task's destructor */
+    /* 0x114 */ void *field_0x114; /* released with FreeMemory by the task's destructor */
     /* 0x118 */ u8 field_0x118[0x120 - 0x118];
 };
 CHECK_SIZEOF(UnkMovieWork_80571188, 0x120);
@@ -123,7 +124,7 @@ void fn_8003723C(void) {
 
 bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
                  void *callbackArg) {
-    UnkFileManager_800371D8 *fileManager = UnkFileManager_800371D8::Instance();
+    FileManager *fileManager = FileManager::Instance();
     if (!fileManager->m_exists(path)) {
         return false;
     }
@@ -157,7 +158,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     createParam->nfrm_pool_wk = s_sizeModes[s_sizeMode].nfrmPoolWk;
     createParam->max_stm = s_sizeModes[s_sizeMode].maxStm;
     createParam->wksize = mwPlyCalcWorkCprmSfd(createParam);
-    createParam->work = (Sint8 *)fn_80049B90(createParam->wksize, 1);
+    createParam->work = (Sint8 *)AllocateMemory(createParam->wksize, HEAP_EVENT);
     if (createParam->work == NULL) {
         return false;
     }
@@ -165,7 +166,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
 
     MWPLY ply = mwPlyCreateSofdec(createParam);
     if (ply == NULL) {
-        fn_80049B34(s_work.work);
+        FreeMemory(s_work.work);
         return false;
     }
     s_work.ply = ply;
@@ -184,7 +185,7 @@ TMovieManager::~TMovieManager() {
     }
     mwPlyDestroy(s_work.ply);
     s_work.ply = NULL;
-    fn_80049B34(s_work.work);
+    FreeMemory(s_work.work);
     for (int i = 0; i < s_sizeModes[s_sizeMode].rasterCount; i++) {
         if (m_rasters[i] != NULL) {
             RwRasterDestroy(m_rasters[i]);
@@ -192,7 +193,7 @@ TMovieManager::~TMovieManager() {
     }
     s_currentRaster = NULL;
     if (s_work.field_0x114 != NULL) {
-        fn_80049B34(s_work.field_0x114);
+        FreeMemory(s_work.field_0x114);
         s_work.field_0x114 = NULL;
     }
 #if !defined(VERSION_GUPE8P)

@@ -1,7 +1,8 @@
 /* The fog file loader. Class and file names are unknown. The file boundary is inferred
  * from the separate 1.0f literals and the alignment of the cached pointer and guard. */
 #include "Game/TFogSet.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/fn_80043C58.h"
 #include <cstdio>
@@ -10,7 +11,7 @@ UnkFogData_8016A4C8::UnkFogData_8016A4C8() {
     m_state = 0;
 }
 
-static void fn_8016A108(UnkFileRequest_80045044 *request);
+static void fn_8016A108(FileRequest *request);
 
 bool UnkFogData_8016A4C8::Load() {
     if (m_state == 1) {
@@ -21,10 +22,10 @@ bool UnkFogData_8016A4C8::Load() {
     Unload();
     FormatPath();
 
-    UnkFileRequest_80045044 request;
+    FileRequest request;
     request.path = m_path;
     request.data = 0;
-    request.field_0x8 = 0;
+    request.size = 0;
     request.userData = this;
     request.callback = fn_8016A108;
     //! @bug The queue reads the unset sixth word (USA (GUPE8P) 0x800455A0).
@@ -33,7 +34,7 @@ bool UnkFogData_8016A4C8::Load() {
 #ifndef SHADOW_MATCHING
     request.field_0x14 = 0;
 #endif
-    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
+    if (FileManager::Instance()->LoadAsync(&request, READ_PRIORITY_NORMAL)) {
         m_state = 1;
     } else {
         m_state = 0;
@@ -44,7 +45,7 @@ bool UnkFogData_8016A4C8::Load() {
 void UnkFogData_8016A4C8::Unload() {
     m_state = 0;
     if (m_data != 0) {
-        fn_80049B34(m_data);
+        FreeMemory(m_data);
         m_data = 0;
     }
 }
@@ -57,7 +58,7 @@ void UnkFogData_8016A4C8::FormatPath() {
 /* The load callback: sets m_state to 2, stores the file's data, reverses the byte order of the
  * records' words and replaces each field_0x20 below 1.0f with the record's
  * field_0x14. */
-static void fn_8016A108(UnkFileRequest_80045044 *request) {
+static void fn_8016A108(FileRequest *request) {
     UnkFogData_8016A4C8 *fogData = static_cast<UnkFogData_8016A4C8 *>(request->userData);
 
     fogData->m_state = 2;

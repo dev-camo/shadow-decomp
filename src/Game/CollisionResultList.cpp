@@ -2,7 +2,7 @@
  * 0x800268B0 to 0x800273E4, end excluded). The file's name is inferred from the class. */
 #include "Game/CollisionResultPool.h"
 
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #ifndef SHADOW_MATCHING
 #include <new>
 #endif
@@ -135,7 +135,7 @@ void CollisionResultList::operator delete(void *pointer) {
         if (!block->m_poolHeap) {
             UnkResultListPool::Instance()->Free(block);
         } else {
-            fn_80049B34(block);
+            FreeMemory(block);
         }
     }
 }

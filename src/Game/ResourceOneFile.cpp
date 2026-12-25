@@ -10,7 +10,7 @@
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/TOneFile.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 /* The order of these three headers sets the order of the singletons' instance pointers in .sbss
  * (TTextureChangeManager's, InitManager's, then 0x80014534's, as in the original). */
 #include "Game/UnkObject_80014534.h"
@@ -31,11 +31,11 @@
  * order, and the game has them right after the constructor and its string copies (USA
  * 0x80014DAC). */
 void fn_80014DE4(void *data) {
-    fn_80049B34(data);
+    FreeMemory(data);
 }
 
 void fn_80014DC4(void *data) {
-    fn_80049B34(data);
+    FreeMemory(data);
 }
 
 void fn_80014DAC(void *user) {
@@ -360,7 +360,7 @@ bool ResourceOneFile::UnloadFiles() {
             if (field_0x14[i].table != NULL) {
                 delete field_0x14[i].table;
             }
-            fn_80049B34(field_0x14[i].data);
+            FreeMemory(field_0x14[i].data);
             break;
         case UnkResourceOneFileRecord::TYPE_ADB:
             TTextureChangeManagerSingleton::Instance()->fn_8004FE00(field_0x14[i].node);
@@ -368,7 +368,7 @@ bool ResourceOneFile::UnloadFiles() {
         case UnkResourceOneFileRecord::TYPE_SNB:
         case UnkResourceOneFileRecord::TYPE_EFD:
             if (field_0x14[i].data != NULL) {
-                fn_80049B34(field_0x14[i].data);
+                FreeMemory(field_0x14[i].data);
             }
             break;
         }

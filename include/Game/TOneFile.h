@@ -88,9 +88,9 @@ class TOneFile {
     /* 0x2C */ UnkFileBuffer_8004CFB0 m_asyncBuf;
     /* 0x34 */ UnkArchiveHeader_8004CFB0 *m_header;
     /* 0x38 */ UnkFileBuffer_8004CFB0 m_data;
-    /* The heap the file's buffers go back to, or null for the default free (fn_80049B34). The
-     * release function that the destructor calls (USA 0x8004CB20) passes each buffer to slot
-     * 0x18 of its vtable, which is IHeap::Free (the type is inferred from that call). */
+    /* The heap the file's buffers go back to, or null for the default free (FreeMemory). The
+     * release function that the destructor calls (USA 0x8004CB20) passes each buffer to slot 0x18
+     * of its vtable, which is IHeap::Free (the type is inferred from that call). */
     /* 0x40 */ Sonicteam::System::IHeap *m_heap;
     /* 0x44 */ bool m_loading;
     /* 0x45 */ u8 field_0x45[3];
@@ -147,10 +147,10 @@ bool fn_8004CAF8(const TOneFile *file);
  * the stream does not open, or when allocation fails (behaviour from its body). */
 bool fn_8004CDF4(TOneFile *file, const char *name);
 /* Starts reading the archive called name into file: stores callback in m_callback and user in
- * m_user and queues the read (UnkFileManager_800371D8::LoadAsync) with an optional
- * caller-allocated buffer and size (null lets the reader allocate; the size is not checked against
- * the file). Returns true when the read was queued, false when m_loading is already set or the
- * queue refused it (behaviour from its body). */
+ * m_user and queues the read (FileManager::LoadAsync) with an optional caller-allocated buffer and
+ * size (null lets the reader allocate; the size is not checked against the file). Returns true when
+ * the read was queued, false when m_loading is already set or the queue refused it (behaviour from
+ * its body). */
 bool fn_8004CC6C(TOneFile *file, const char *name, void (*callback)(void *), void *user,
                  void *buffer, u32 size);
 }

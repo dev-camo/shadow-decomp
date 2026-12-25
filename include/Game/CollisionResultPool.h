@@ -3,7 +3,7 @@
 
 #include "Game/UnkProbeHitPool.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -65,7 +65,7 @@ inline void *CollisionResultList::operator new(unsigned long size) {
     if (block != 0) {
         block->m_poolHeap = false;
     } else {
-        block = static_cast<CollisionResultList *>(fn_80049B90(size, 2));
+        block = static_cast<CollisionResultList *>(AllocateMemory(size, HEAP_ETC));
         if (block != 0) {
             block->m_poolHeap = true;
         }
