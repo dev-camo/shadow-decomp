@@ -10,11 +10,11 @@
  * records that their never-called stand-in functions emit (see the notes there); no code in this
  * file uses them (CharaColliBase itself comes with UnkWorld_80021B08.h). Without them the unit's
  * .data is 0x15C bytes instead of 0x18C, .sdata 0x88 instead of 0xB8 and .rodata 0x549 instead of
- * 0x5ED, and the .data offsets that fn_802FBDE4 loads move down by 0x30. CharaColliBaseCharInfo.h
- * comes first, in the order their names appear in the unit's .rodata (USA (GUPE8P) 0x8050A970:
- * CharaColliBase, then TNumEdit); with TNumEdit.h first, the names in .rodata and the RTTI records
- * in .sdata change places. Revisit when the original inline functions or their real callers are
- * recovered. */
+ * 0x5ED, and the .data offsets that InitCollision loads move down by 0x30.
+ * CharaColliBaseCharInfo.h comes first, in the order their names appear in the unit's .rodata (USA
+ * (GUPE8P) 0x8050A970: CharaColliBase, then TNumEdit); with TNumEdit.h first, the names in .rodata
+ * and the RTTI records in .sdata change places. Revisit when the original inline functions or
+ * their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
@@ -58,15 +58,20 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace EggLastMech {
 
-/* For the reactions of field_0xEC: the bits of field_0x110 that decide between a reaction state
- * and the EventStart state (-1: always the reaction state), and the message ids that fn_802FD384
- * plays. */
-static const int s_reactionBits[8] = {6, 6, 4, 4, 3, 5, 7, -1};
-static const int s_reactionMessages[8] = {4, 5, 6, 7, 8, 9, 10, -1};
+/* For the reactions of m_slotManager: the bits of m_playedEvents that decide between a reaction
+ * state and the EventStart state (-1: always the reaction state), and the message ids that
+ * HandleSlotReaction plays. */
+static const EventId s_reactionBits[8] = {
+    EVENT_FEVER_MISSILE, EVENT_FEVER_MISSILE, EVENT_FEVER_BOMB, EVENT_FEVER_BOMB,
+    EVENT_FEVER_PAWN,    EVENT_FEVER_SHADOW,  EVENT_FEVER_RING, EVENT_NONE,
+};
+static const MessageId s_reactionMessages[8] = {
+    MESSAGE_MISSILE_BOSS, MESSAGE_MISSILE_PLAYER, MESSAGE_BOMB_BOSS, MESSAGE_BOMB_PLAYER,
+    MESSAGE_PAWN,         MESSAGE_SHADOW,         MESSAGE_RING,      MESSAGE_NONE};
 
-/* Passes the message id of reaction index to fn_802FAB88. */
-static void fn_802FDAC8(int index) {
-    EggLastMech::fn_802FAB88(s_reactionMessages[index]);
+/* Passes the message id of reaction index to ShowMessage (name inferred). */
+static void ShowReactionMessage(SlotReaction index) {
+    EggLastMech::ShowMessage(s_reactionMessages[index]);
 }
 
 boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
@@ -75,37 +80,37 @@ boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
 }
 
 EggLastMech::EggLastMech(Task *task)
-    : EnemyCharInfo(0xAD), m_stateMachine(0), field_0xEC(0), field_0xF0(0), m_camera(0),
-      field_0xF8(0), field_0xFC(0), m_task(task) {
+    : EnemyCharInfo(0xAD), m_stateMachine(0), m_slotManager(0), m_pathNavigator(0), m_camera(0),
+      m_arenaGrid(0), m_effectController(0), m_task(task) {
     m_timer.m_time = 0.0f;
     m_timer.m_duration = 0.0f;
     field_0xAC = 700.0f;
     field_0xB4 = 2.0f;
     m_health = 150.0f;
-    field_0x10C = 0;
+    m_currentEvent = EVENT_START;
     m_player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
-    field_0x104 = false;
-    field_0x105 = false;
+    m_hasTakenDamage = false;
+    m_slotSelectedThisFrame = false;
     field_0x114 = 0.0f;
 }
 
 EggLastMech::~EggLastMech() {
     m_task = 0;
-    if (field_0xFC != 0) {
-        delete field_0xFC;
-        field_0xFC = 0;
+    if (m_effectController != 0) {
+        delete m_effectController;
+        m_effectController = 0;
     }
-    if (field_0xF8 != 0) {
-        delete field_0xF8;
-        field_0xF8 = 0;
+    if (m_arenaGrid != 0) {
+        delete m_arenaGrid;
+        m_arenaGrid = 0;
     }
-    if (field_0xF0 != 0) {
-        delete field_0xF0;
-        field_0xF0 = 0;
+    if (m_pathNavigator != 0) {
+        delete m_pathNavigator;
+        m_pathNavigator = 0;
     }
-    if (field_0xEC != 0) {
-        delete field_0xEC;
-        field_0xEC = 0;
+    if (m_slotManager != 0) {
+        delete m_slotManager;
+        m_slotManager = 0;
     }
     if (m_camera != 0) {
         delete m_camera;
@@ -124,54 +129,52 @@ EggLastMech::~EggLastMech() {
 void EggLastMech::Init(SetAdapter *owner) {
     owner->GetPosition(&m_position);
     owner->GetRotation(&m_rotation);
-    fn_802FCB10();
-    fn_802FC574();
-    fn_802FBDE4();
+    InitCommandHandler();
+    InitModel();
+    InitCollision();
 
-    m_target = fn_801E7128(fn_802FB430(), 0x800);
+    m_target = fn_801E7128(GetWeakSelf(), 0x800);
     m_target->SetFlags(1);
 
-    m_stateMachine = new UnkStateMachine_802FD008(this);
+    m_stateMachine = new StateMachine(this);
     m_stateMachine->m_current = AIState::Nop::Instance();
     m_stateMachine->m_previous = AIState::Nop::Instance();
     m_stateMachine->ChangeState(AIState::Start::Instance(), 0);
 
     m_camera = new EggLastMechCamera(this);
-    field_0xEC = new Unk803142C0(this);
-    field_0xF0 = new Unk8032D6FC(this);
-    field_0xF8 = new Unk80334C78(this);
-    field_0xFC = new Unk80336F48(this);
+    m_slotManager = new SlotManager(this);
+    m_pathNavigator = new PathNavigator(this);
+    m_arenaGrid = new ArenaGrid(this);
+    m_effectController = new EffectController(this);
     fn_800BE2EC(true);
 }
 
-/* When field_0xEC's reaction index (its field_0x4) is 0 or more: passes the reaction's message
- * to fn_802FAB88 (fn_802FDAC8), then enters the reaction state (fn_802FCEDC) when the reaction's
- * bit is -1 or set in field_0x110, and otherwise the EventStart state with the bit as the
- * argument. */
-void EggLastMech::fn_802FD384() {
-    int index = field_0xEC->field_0x4;
+/* When m_slotManager->m_reaction is 0 or more: passes the reaction's message to ShowMessage
+ * (ShowReactionMessage), then enters the reaction state (StartReactionState) when the reaction's
+ * bit is -1 or set in m_playedEvents, and otherwise EventStart with the bit as the argument. */
+void EggLastMech::HandleSlotReaction() {
+    SlotReaction index = m_slotManager->m_reaction;
     if (index >= 0) {
-        fn_802FDAC8(index);
-        int bit = s_reactionBits[index];
-        if (bit == -1 || field_0x110.Test(bit)) {
-            fn_802FCEDC(index);
+        ShowReactionMessage(index);
+        EventId bit = s_reactionBits[index];
+        if (bit == EVENT_NONE || m_playedEvents.Test(bit)) {
+            StartReactionState(index);
         } else {
-            fn_802FCFE4(AIState::EventStart::Instance(), bit);
+            ChangeState(AIState::EventStart::Instance(), bit);
         }
     }
 }
 
-/* Unless bit 2 of field_0x110 is set, once the health is <= 0: sets bit 0 of field_0xC4, calls
- * field_0xEC's fn_80313C10 and field_0xFC's fn_80336DF4 with 5 (when there is one) and changes to
- * the End state. */
-void EggLastMech::fn_802FD2F8() {
-    if (!field_0x110.Test(2) && m_health <= 0.0f) {
+/* Unless bit 2 of m_playedEvents is set, once the health is <= 0: sets bit 0 of field_0xC4, hides
+ * the slot display, starts effect mode 5 (when m_effectController exists) and changes to End. */
+void EggLastMech::CheckDefeated() {
+    if (!m_playedEvents.Test(2) && m_health <= 0.0f) {
         field_0xC4.Set(0);
-        field_0xEC->fn_80313C10();
-        if (field_0xFC != 0) {
-            field_0xFC->fn_80336DF4(5);
+        m_slotManager->HideDisplay();
+        if (m_effectController != 0) {
+            m_effectController->StartEffect(EFFECT_MODE_5);
         }
-        fn_802FCFE4(AIState::End::Instance(), 0);
+        ChangeState(AIState::End::Instance(), 0);
     }
 }
 
@@ -185,19 +188,19 @@ void EggLastMech::Update(float dt) {
     if ((field_0x114 -= dt) < 0.0f) {
         field_0x114 = 0.0f;
     }
-    if (field_0xF8 != 0) {
-        field_0xF8->fn_80334A70();
+    if (m_arenaGrid != 0) {
+        m_arenaGrid->Update();
     }
-    if (!field_0x104 && m_health < 150.0f) {
-        field_0x104 = true;
-        fn_802FAB88(1);
+    if (!m_hasTakenDamage && m_health < 150.0f) {
+        m_hasTakenDamage = true;
+        ShowMessage(MESSAGE_FIRST_DAMAGE);
     }
-    fn_802FD2F8();
+    CheckDefeated();
     if (m_stateMachine != 0) {
         /* Runs the current state's Execute with m_updating set, when there is a current state. The
          * state machine's pointer is read once: with m_stateMachine written at each use MWCC
          * reloads it and Update is 0x268 bytes instead of 0x260. */
-        UnkStateMachine_802FD008 *machine = m_stateMachine;
+        StateMachine *machine = m_stateMachine;
         if (machine->m_current != 0) {
             machine->m_updating = true;
             machine->m_current->Execute(machine->m_mech);
@@ -222,72 +225,73 @@ void EggLastMech::Update(float dt) {
     m_model->fn_802CD7E8();
     Unk801A35ACParameters *parameters = m_model->fn_802CD5AC()->fn_801A3634(0);
     m_model->fn_802CD5AC()->fn_801A35AC(*parameters, -1);
-    field_0xEC->fn_80313CC0();
+    m_slotManager->Update();
     fn_800CCE38(m_target.get(), m_model->fn_802CD508(kTargetFrame));
     fn_800BE2DC(m_health / 150.0f);
-    field_0x105 = false;
+    m_slotSelectedThisFrame = false;
 
     Vector3 position(m_position);
     position.y = 0.1f;
     fn_80356400(position, Vector3(0.0f, 1.0f, 0.0f), 25.0f);
 }
 
-void EggLastMech::fn_802FCFE4(EggLastMechAIStateBase *state, std::intptr_t arg) {
+void EggLastMech::ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg) {
     m_stateMachine->ChangeState(state, arg);
 }
 
-void EggLastMech::fn_802FCFD0() {
+void EggLastMech::LockStateMachine() {
     m_stateMachine->m_lock++;
 }
 
-void EggLastMech::fn_802FCFBC() {
+void EggLastMech::UnlockStateMachine() {
     m_stateMachine->m_lock--;
 }
 
-/* For kind 0 to 7, changes to the Brake state with the reaction state of that kind as the
- * argument (the pointer converted to std::intptr_t); for any other kind, changes to the Idle
+/* For reaction 0 to 7, changes to the Brake state with the reaction state of that reaction as the
+ * argument (the pointer converted to std::intptr_t); for any other value, changes to the Idle
  * state with 0. */
-void EggLastMech::fn_802FCEDC(int kind) {
+void EggLastMech::StartReactionState(SlotReaction reaction) {
     EggLastMechAIStateBase *state = 0;
-    switch (kind) {
-    case 0:
-    case 1:
+    switch (reaction) {
+    case SLOT_REACTION_MISSILE_BOSS:
+    case SLOT_REACTION_MISSILE_PLAYER:
         state = AIState::FeverMissile::Instance();
         break;
-    case 2:
-    case 3:
+    case SLOT_REACTION_BOMB_BOSS:
+    case SLOT_REACTION_BOMB_PLAYER:
         state = AIState::FeverBomb::Instance();
         break;
-    case 4:
+    case SLOT_REACTION_PAWN:
         state = AIState::FeverPawn::Instance();
         break;
-    case 5:
+    case SLOT_REACTION_SHADOW:
         state = AIState::FeverShadow::Instance();
         break;
-    case 6:
+    case SLOT_REACTION_RING:
         state = AIState::FeverRing::Instance();
         break;
-    case 7:
+    case SLOT_REACTION_BREAK_TIME:
         state = AIState::BreakTime::Instance();
         break;
     }
     if (state != 0) {
-        fn_802FCFE4(AIState::Brake::Instance(), reinterpret_cast<std::intptr_t>(state));
+        ChangeState(AIState::Brake::Instance(), reinterpret_cast<std::intptr_t>(state));
     } else {
-        fn_802FCFE4(AIState::Idle::Instance(), 0);
+        ChangeState(AIState::Idle::Instance(), 0);
     }
 }
 
-/* Whether there is a current AI state, its GetId returns 4 and field_0x10C is 1. The first two
- * tests are stored as a bool before field_0x10C is tested (USA (GUPE8P) 0x802FCE9C-0x802FCEA8). */
-bool EggLastMech::fn_802FCE60() {
+/* Whether there is a current AI state, its GetId returns 4 and m_currentEvent is 1. The first two
+ * tests are stored as a bool before m_currentEvent is tested (USA (GUPE8P) 0x802FCE9C-0x802FCEA8).
+ */
+bool EggLastMech::IsPlayingEvent1() {
     bool inState4;
     if (m_stateMachine->m_current != 0 && m_stateMachine->m_current->GetId() == 4) {
         inState4 = true;
     } else {
         inState4 = false;
     }
-    if (inState4 && field_0x10C == 1) {
+    if (inState4 && m_currentEvent == EVENT_HALF_HEALTH) {
         return true;
     }
     return false;
@@ -297,14 +301,14 @@ bool EggLastMech::fn_802FCE60() {
  * marked gets a weak pointer to the boss (its fn_801D9CFC), and when that does not mark it either,
  * it prints the "isn't Received" message with the command's id and the string of its
  * fn_801D9CA8. */
-void EggLastMech::fn_802FCD20(CharCommand &command) {
+void EggLastMech::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x17:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(fn_802FCE30()));
+        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(GetSharedSelf()));
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         printf("EggLastMech Command isn't Received ! : (%d)%s\n", command.m_type,
@@ -312,8 +316,8 @@ void EggLastMech::fn_802FCD20(CharCommand &command) {
     }
 }
 
-void EggLastMech::fn_802FCB10() {
-    fn_8019FD64(CharCommandHandler(boost::bind(&EggLastMech::fn_802FCD20, this, _1)));
+void EggLastMech::InitCommandHandler() {
+    fn_8019FD64(CharCommandHandler(boost::bind(&EggLastMech::OnCommand, this, _1)));
 }
 
 /* The model's parts: the part index and its parent frame id (-1 for none). */
@@ -323,8 +327,8 @@ static const Unk801A35ACEntry s_parts[8] = {
 
 /* Builds the model wrapper from the resources of RESOURCE_BOSS and, when that gives one, places it
  * at the position and rotation, passes motion 12 to its Unk801A4430's fn_801A4898, calls its
- * update with 0 and installs fn_802FB670 as its motion event callback. */
-void EggLastMech::fn_802FC574() {
+ * update with 0 and installs OnMotionEvent as its motion event callback. */
+void EggLastMech::InitModel() {
     unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
     u32 motionId = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
     m_model = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), boneId, motionId);
@@ -335,7 +339,7 @@ void EggLastMech::fn_802FC574() {
         m_model->fn_802CD824(0.0f);
         m_model->fn_802CD7E8();
         m_model->fn_802CD270(boost::function1<void, EnemyMotionEventArg &>(
-            boost::bind(&EggLastMech::fn_802FB670, this, _1)));
+            boost::bind(&EggLastMech::OnMotionEvent, this, _1)));
     }
 }
 
@@ -344,12 +348,12 @@ void EggLastMech::fn_802FC574() {
  * the resource's entries when it finds the resource, even when there is no model wrapper. Only
  * when there is both a model wrapper and a resource does it build the probe (fn_800C7F7C) from the
  * resource and the model wrapper's motion control, set the probe's byte at 0x2C and, when the
- * probe's attack object still exists, install fn_802FBA28 and fn_802FBA24 (fn_80054DD0) and
- * fn_802FB8DC (fn_80096B64) as its callbacks. */
-void EggLastMech::fn_802FBDE4() {
+ * probe's attack object still exists, install OnHitBefore and OnHitAfter (fn_80054DD0) and
+ * OnDamage (fn_80096B64) as its callbacks. */
+void EggLastMech::InitCollision() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
-        m_probe = WorldSingleton::Instance()->fn_800C7F7C(fn_802FB430(), collision,
+        m_probe = WorldSingleton::Instance()->fn_800C7F7C(GetWeakSelf(), collision,
                                                           m_model->fn_802CD420(), 5, 0);
         m_probe->SetField0x2C(1);
 
@@ -357,10 +361,9 @@ void EggLastMech::fn_802FBDE4() {
             WorldSingleton::Instance()->fn_800C4374(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
-                                AttackCallback(boost::bind(&EggLastMech::fn_802FBA28, this, _1)),
-                                AttackCallback(boost::bind(&EggLastMech::fn_802FBA24, this, _1)));
-            attack->fn_80096B64(1,
-                                AttackCallback(boost::bind(&EggLastMech::fn_802FB8DC, this, _1)));
+                                AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),
+                                AttackCallback(boost::bind(&EggLastMech::OnHitAfter, this, _1)));
+            attack->fn_80096B64(1, AttackCallback(boost::bind(&EggLastMech::OnDamage, this, _1)));
         }
     }
 }
@@ -369,7 +372,7 @@ void EggLastMech::fn_802FBDE4() {
  * without a test). When the owner still exists, sets param.field_0x30 to 1 if field_0x114 > 0 and
  * the owner's field_0x5C is 1, and stores param.field_0x18 minus the owner's position in
  * param.field_0x34; otherwise zeroes param.field_0x34 (Vector3::Clear). */
-void EggLastMech::fn_802FBA28(AttackCallbackParam &param) {
+void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     if (owner) {
         if (field_0x114 > 0.0f && owner->field_0x5C == 1) {
@@ -381,33 +384,33 @@ void EggLastMech::fn_802FBA28(AttackCallbackParam &param) {
     param.field_0x34.Clear();
 }
 
-void EggLastMech::fn_802FBA24(AttackCallbackParam &param) {}
+void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Halves field_0x18. When param.field_0x0 has not expired and the field_0x40 of the attack object
  * it locks to has one of the bits 0xA10 set, sets param.field_0x54 to 1 and passes 0x6002
- * (fn_8040EA90(2) nonzero) or 0x6003 to field_0xFC's fn_80336B58; otherwise, when param.field_0x14
- * is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and passes 0x7F36.
- * Then, when param.field_0x54 is 1, it takes the damage (fn_802FB7BC) and passes 0x225,
- * param.field_0x18 and the angles of param.field_0x40 (fn_8003B9E8) to fn_801D2AFC; for any other
- * value it sets param.field_0x54 to 5. field_0xFC is used without a test. */
-void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
+ * (fn_8040EA90(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
+ * param.field_0x14 is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and
+ * passes 0x7F36. Then, when param.field_0x54 is 1, it takes the damage (ApplyDamage) and passes
+ * 0x225, param.field_0x18 and the angles of param.field_0x40 (fn_8003B9E8) to fn_801D2AFC; for any
+ * other value it sets param.field_0x54 to 5. m_effectController is used without a test. */
+void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.field_0x14 before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
     field_0x18 *= 0.5f;
     if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {
         param.field_0x54 = 1;
         if (fn_8040EA90(2) != 0) {
-            field_0xFC->fn_80336B58(0x6002);
+            m_effectController->PlaySoundAtMech(0x6002);
         } else {
-            field_0xFC->fn_80336B58(0x6003);
+            m_effectController->PlaySoundAtMech(0x6003);
         }
     } else if (part != 0 && part->field_0x20 == kTargetFrame) {
         param.field_0x54 = 1;
-        field_0xFC->fn_80336B58(0x7F36);
+        m_effectController->PlaySoundAtMech(0x7F36);
     }
 
     if (param.field_0x54 == 1) {
-        fn_802FB7BC(param);
+        ApplyDamage(param);
         Vector3 angles(lbl_805E07A0);
         fn_8003B9E8(param.field_0x40, &angles.x, &angles.y);
         fn_801D2AFC(0, param.field_0x18, &angles, 0x225, field_0x60 + 1);
@@ -418,11 +421,11 @@ void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
 
 /* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, passes
  * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when
- * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When bit 1 of field_0x110
- * is clear and the health is below 75, creates object 12 at the position (fn_8034DE08) and changes
- * to the Event state with 1; otherwise fn_80336888 creates its object under m_task with the
- * parameters of the model's part 0. */
-void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
+ * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When bit 1 of
+ * m_playedEvents is clear and the health is below 75, creates object 12 at the position
+ * (fn_8034DE08) and changes to the Event state with 1; otherwise fn_80336888 creates its object
+ * under m_task with the parameters of the model's part 0. */
+void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
     if ((m_health -= param.m_damage) < 0.0f) {
@@ -433,21 +436,22 @@ void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
         fn_8016F0CC(&manager->field_0x70C, 0, 100.0f * (health - m_health));
     }
     field_0x18 *= 0.5f;
-    if (!field_0x110.Test(1) && m_health < 75.0f) {
+    if (!m_playedEvents.Test(1) && m_health < 75.0f) {
         fn_8034DE08(12, &m_position, -2);
-        fn_802FCFE4(AIState::Event::Instance(), 1);
+        ChangeState(AIState::Event::Instance(), 1);
     } else {
         fn_80336888(m_task, m_model->fn_802CD5AC()->fn_801A3634(0), 1.0f, 0.0f, 0.0f, 1.0f);
     }
 }
 
-/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1 calls
- * field_0xEC's fn_80314004 with 0 when entry 0 of UnkManager_80079808's table exists and the count
- * in its field_0x20 is 0, and with 1 otherwise; with the first word 2 it fires a shot (fn_802FADB4)
- * of field_0xEC's last kind from the frame the second word selects. Events 0x5003 and 0xD004 pass
- * 0x7F2E to field_0xFC's fn_80336B58 for the first word 0x24 (without a test of field_0xFC) and
- * create object 7 (fn_8034DF48) for 0x21. Events without a payload are ignored. */
-void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {
+/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1
+ * calls m_slotManager->SelectSlot with kind 0 when entry 0 of UnkManager_80079808's table exists
+ * and the count in its field_0x20 is 0, and with kind 1 otherwise; with the first word 2 it fires
+ * a missile (FireMissile) of m_slotManager's last kind from the frame the second word selects.
+ * Events 0x5003 and 0xD004 pass 0x7F2E to m_effectController->PlaySoundAtMech for the first word
+ * 0x24 (without a test of m_effectController) and create object 7 (fn_8034DF48) for 0x21. Events
+ * without a payload are ignored. */
+void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     switch (event.field_0x0) {
     case 0x5000: {
         const int *data = static_cast<const int *>(event.field_0x4);
@@ -456,14 +460,16 @@ void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {
             case 1: {
                 UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
                 if (entry != 0 && fn_8016EF84(&entry->field_0x20) == 0) {
-                    field_0xEC->fn_80314004(field_0xEC->fn_80313F48(), 0, UNK_CHOICE_2);
+                    m_slotManager->SelectSlot(m_slotManager->GetFirstSpinningSlot(),
+                                              SLOT_SIDE_PLAYER, SLOT_MARK_MISSILE);
                 } else {
-                    field_0xEC->fn_80314004(field_0xEC->fn_80313F48(), 1, UNK_CHOICE_2);
+                    m_slotManager->SelectSlot(m_slotManager->GetFirstSpinningSlot(), SLOT_SIDE_BOSS,
+                                              SLOT_MARK_MISSILE);
                 }
                 break;
             }
             case 2:
-                fn_802FADB4(field_0xEC->field_0x8.field_0x10, data[1]);
+                FireMissile(m_slotManager->m_result.m_side, data[1]);
                 break;
             }
         }
@@ -475,7 +481,7 @@ void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {
         if (data != 0) {
             switch (data[0]) {
             case 0x24:
-                field_0xFC->fn_80336B58(0x7F2E);
+                m_effectController->PlaySoundAtMech(0x7F2E);
                 break;
             case 0x21:
                 fn_8034DF48(7, -2);
@@ -487,58 +493,58 @@ void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {
     }
 }
 
-void EggLastMech::fn_802FB644(int arg0) {
-    if (field_0xFC != 0) {
-        field_0xFC->fn_80336DF4(arg0);
+void EggLastMech::StartEffect(EffectMode mode) {
+    if (m_effectController != 0) {
+        m_effectController->StartEffect(mode);
     }
 }
 
-void EggLastMech::fn_802FB618(int arg0) {
-    if (field_0xFC != 0) {
-        field_0xFC->fn_80336D38(arg0);
+void EggLastMech::StopEffect(EffectMode mode) {
+    if (m_effectController != 0) {
+        m_effectController->StopEffect(mode);
     }
 }
 
-Unk801A4430 *EggLastMech::fn_802FB5F4() {
+Unk801A4430 *EggLastMech::GetMotionControl() {
     return m_model->fn_802CD588();
 }
 
-Matrix34 *EggLastMech::fn_802FB5C0(unsigned int nodeId) {
-    return fn_802FB5F4()->fn_801A46E4(nodeId);
+Matrix34 *EggLastMech::GetNodeMatrix(unsigned int nodeId) {
+    return GetMotionControl()->fn_801A46E4(nodeId);
 }
 
 /* The vector from the boss to m_player's position, or the zero vector when m_player no longer
  * exists. */
-Vector3 EggLastMech::fn_802FB504() {
-    if (boost::shared_ptr<CharInfo> player = fn_802FB1B8().lock()) {
+Vector3 EggLastMech::GetVectorToPlayer() {
+    if (boost::shared_ptr<CharInfo> player = GetPlayer().lock()) {
         return player->m_position - m_position;
     }
     return lbl_805E07A0;
 }
 
-/* The frames that the shots start from, by shot index. */
+/* The frames that the missiles start from, by shot index. */
 static const int s_shotFrames[6] = {0x13BB, 0x13C5, 0x13BC, 0x13C6, 0x13BD, 0x13C7};
 
-/* Fires a shot through lbl_8051DDDC from the model frame that index selects. For kind 1 the owner
- * is the boss and the lock-on target is the Target that the object at 0x24C of m_player returns
- * (fn_80206574), when m_player still exists, is a Player::PlayerBase and has that object. For any
- * other kind the owner is what fn_800B75DC returns for m_player and the target is the boss's own
- * Target. Nothing is fired when the owner or the target has expired, or when the LockonTarget
- * allocation fails; a fired shot also passes 0x201E to field_0xFC's fn_80336B58 (without a test)
- * and sound 0x201D to AudioManager::Play. */
-void EggLastMech::fn_802FADB4(int kind, int index) {
+/* Fires a missile through lbl_8051DDDC from the model frame that index selects. For
+ * SLOT_SIDE_BOSS the owner is the boss and the lock-on target is the Target that the object at
+ * 0x24C of m_player returns (fn_80206574), when m_player still exists, is a Player::PlayerBase
+ * and has that object. For SLOT_SIDE_PLAYER the owner is what fn_800B75DC returns for m_player
+ * and the target is the boss's own Target. Nothing is fired when the owner or the target has
+ * expired, or when the LockonTarget allocation fails; a fired shot also passes 0x201E to
+ * m_effectController->PlaySoundAtMech (without a test) and sound 0x201D to AudioManager::Play. */
+void EggLastMech::FireMissile(SlotSide side, int index) {
     boost::weak_ptr<CharInfo> owner;
     boost::weak_ptr<Target> target;
-    if (kind == 1) {
-        owner = fn_802FB430();
-        boost::shared_ptr<CharInfo> player = fn_802FB1B8().lock();
+    if (side == SLOT_SIDE_BOSS) {
+        owner = GetWeakSelf();
+        boost::shared_ptr<CharInfo> player = GetPlayer().lock();
         boost::shared_ptr<Player::PlayerBase> playerBase =
             boost::dynamic_pointer_cast<Player::PlayerBase>(player);
         if (playerBase && playerBase->field_0x24C != 0) {
             target = playerBase->field_0x24C->fn_80206574();
         }
     } else {
-        owner = fn_800B75DC(fn_802FB1B8());
+        owner = fn_800B75DC(GetPlayer());
         target = m_target;
     }
 
@@ -554,27 +560,28 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
             fn_8040FAA0(&position, frame);
             Vector3 direction(0.0f, 0.0f, 1.0f);
             direction = frame->TransformDirection(direction);
-            /* The argument is an int: passing the bool kind == 1 masks it to 8 bits (rlwinm)
-             * where the original only shifts the comparison result (srwi). */
-            UnkParams_80051D10 params(owner, lockon, kind == 1 ? 1 : 0, position, direction,
-                                      lbl_805E07A0);
+            /* The argument is an int: passing the bool side == SLOT_SIDE_BOSS masks it to 8 bits
+             * (rlwinm) where the original only shifts the comparison result (srwi). */
+            UnkParams_80051D10 params(owner, lockon, side == SLOT_SIDE_BOSS ? 1 : 0, position,
+                                      direction, lbl_805E07A0);
             lbl_8051DDDC.create(&params);
-            field_0xFC->fn_80336B58(0x201E);
+            m_effectController->PlaySoundAtMech(0x201E);
             AudioManager::Instance()->Play(0x201D, 0, 0);
         }
     }
 }
 
-/* Passes kind 2 and parameters (the position of the model's frame kTargetFrame, the offset
- * (0, 100, 0) plus half of field_0x18 when arg is 1, 10, true and 20 in field_0x1C) to
- * fn_80209B58 under task root 14, and plays sound 0x6037 at that position. */
-void EggLastMech::fn_802FACE8(int arg) {
-    Vector3 offset(0.0f, 100.0f, 0.0f);
-    if (arg == 1) {
-        offset += field_0x18 * 0.5f;
+/* Spawns a ThrowBomb (kind 2) via fn_80209B58 under task root 14 at model frame kTargetFrame,
+ * with initial velocity (0, 100, 0) plus half of the boss's velocity (field_0x18) when side is
+ * SLOT_SIDE_BOSS, a 10-second fuse and explosion radius 20, and plays sound 0x6037 at that
+ * position. */
+void EggLastMech::SpawnBomb(SlotSide side) {
+    Vector3 velocity(0.0f, 100.0f, 0.0f);
+    if (side == SLOT_SIDE_BOSS) {
+        velocity += field_0x18 * 0.5f;
     }
     Vector3 position = m_model->fn_802CD508(kTargetFrame);
-    UnkParams_80145B58 params(position, offset, 10.0f, true);
+    UnkParams_80145B58 params(position, velocity, 10.0f, true);
     params.field_0x1C = 20.0f;
     fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 2, &params);
     AudioManager::Instance()->Play(0x6037, &position, 0, SE_OPTION_POSITION);
@@ -583,7 +590,7 @@ void EggLastMech::fn_802FACE8(int arg) {
 /* Whether the squared lengths of field_0x18 and field_0x24 are both below 0.0001. The conditional
  * expression converts the result to bool once more (clrlwi, subic, subfe), as the original does;
  * a plain return of the && expression returns it with mr. */
-bool EggLastMech::fn_802FAC7C() {
+bool EggLastMech::IsStopped() {
     return (field_0x18.x * field_0x18.x + field_0x18.y * field_0x18.y +
                     field_0x18.z * field_0x18.z <
                 0.0001f &&
@@ -594,10 +601,10 @@ bool EggLastMech::fn_802FAC7C() {
                : false;
 }
 
-void EggLastMech::fn_802FAB88(int id) {
-    if (id == -2) {
+void EggLastMech::ShowMessage(MessageId id) {
+    if (id == MESSAGE_CLEAR) {
         UnkManager_80109D64::Instance()->fn_801FABE4();
-    } else if (id != -1) {
+    } else if (id != MESSAGE_NONE) {
         bool paused = false;
         if (UnkManager_80109D64::Instance()->m_disableCount != 0) {
             paused = true;

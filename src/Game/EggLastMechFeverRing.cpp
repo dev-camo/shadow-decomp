@@ -43,13 +43,13 @@ struct UnkHitContext_80357CC4 {
 };
 CHECK_SIZEOF(UnkHitContext_80357CC4, 0x1);
 
-/* The callback that fn_8015B004 calls for each hit whose collision object and character info
- * still exist and whose character info's fn_80078B2C returns true. For a character info whose
- * fn_80078B34 also returns true, and only when a context was passed and its hit flag is still
- * clear (no earlier call for the same probe got there first), it passes the character info to
+/* Hit callback (name inferred) that fn_8015B004 calls for each hit whose collision object and
+ * character info still exist and whose character info's fn_80078B2C returns true. For a character
+ * info whose fn_80078B34 also returns true, and only when a context was passed and its hit flag is
+ * still clear (no earlier call for the same probe got there first), it passes the character info to
  * fn_8015F6EC with 0, 1 and 0 and to fn_8020642C with 0, and sets the hit flag. arg is the hit
  * context that IsTouched passes. */
-static void fn_8035872C(boost::shared_ptr<CharInfo> hit, void *arg) {
+static void OnRingHit(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80357CC4 *context = static_cast<UnkHitContext_80357CC4 *>(arg);
 
     if (hit->fn_80078B34() && context != 0 && !context->hit) {
@@ -61,7 +61,7 @@ static void fn_8035872C(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 const char *EggLastMechFeverRing::s_name = "EggLastMechFeverRing";
 
-EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const UnkRingParams_80357B10 &param)
+EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &param)
     : Task(parent) {
     m_name = s_name;
     m_param = param;
@@ -151,7 +151,7 @@ void EggLastMechFeverRing::Update(float dt) {
 bool EggLastMechFeverRing::IsTouched(ColliDetectArgs &args) {
     UnkHitContext_80357CC4 context;
 
-    fn_8015B004(&args, fn_8035872C, &context);
+    fn_8015B004(&args, OnRingHit, &context);
     return context.hit;
 }
 
@@ -183,16 +183,16 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetLightDefault();
 }
 
-EggLastMechFeverRingGenerator::EggLastMechFeverRingGenerator(Task *parent,
-                                                             const UnkParams_803577D4 &params)
+EggLastMechFeverRingGenerator::EggLastMechFeverRingGenerator(
+    Task *parent, const EggLastMechFeverRingParams &params)
     : Task(parent), m_params(params) {
     m_name = "EggLastMechFeverRingGenerator";
 
-    if (params.field_0xC <= 0) {
-        m_params.field_0xC = lbl_805F3CA8;
+    if (params.ringCount <= 0) {
+        m_params.ringCount = lbl_805F3CA8;
     }
 
-    m_ringsLeft = m_params.field_0xC;
+    m_ringsLeft = m_params.ringCount;
     m_interval = 0.03f;
     m_wavesLeft = 3;
     m_delay = 0.0f;
@@ -222,7 +222,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
 
     velocity = matrix * speed;
 
-    UnkRingParams_80357B10 param;
+    FeverRingState param;
 
     param.position = m_params.position;
     param.velocity = velocity;
@@ -281,7 +281,7 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
         if (--m_wavesLeft != 0) {
             m_delay = 0.3f;
             m_playSound = true;
-            m_ringsLeft = m_params.field_0xC;
+            m_ringsLeft = m_params.ringCount;
             m_interval = 0.03f;
         } else {
             Finish();
@@ -289,10 +289,8 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
     }
 }
 
-} // namespace EggLastMechFeverRing
-
-using EggLastMechFeverRing::EggLastMechFeverRingGenerator;
-
-extern "C" void fn_803577D4(const UnkParams_803577D4 *params) {
+void CreateFeverRingGenerator(const EggLastMechFeverRingParams *params) {
     new EggLastMechFeverRingGenerator(TaskManager::Instance()->GetTaskRoot(11), *params);
 }
+
+} // namespace EggLastMechFeverRing

@@ -1,5 +1,5 @@
-/* The grid cell tracker of EggLastMech::EggLastMech (Unk80334C78) and a helper of the boss's
- * states (placeholder file name; no RTTI record). Definitions are in reverse address order
+/* The grid cell tracker of EggLastMech::EggLastMech (ArenaGrid) and GetArenaCenter (class,
+ * function and file names inferred; no RTTI record). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/EggLastMech.h"
@@ -15,19 +15,19 @@ static const float s_cellHalfWidth = MetersToUnits(20.0f);
 
 namespace EggLastMech {
 
-Unk80334C78::Unk80334C78(EggLastMech *mech) : m_mech(mech) {
+ArenaGrid::ArenaGrid(EggLastMech *mech) : m_mech(mech) {
     for (int i = 0; i < 2; i++) {
         m_cell[i] = -1;
         m_prevCell[i] = -1;
         m_cellTime[i] = 0.0f;
     }
-    m_chars[0] = m_mech->fn_802FB1B8();
-    m_chars[1] = m_mech->fn_802FB430();
+    m_chars[0] = m_mech->GetPlayer();
+    m_chars[1] = m_mech->GetWeakSelf();
 }
 
-Unk80334C78::~Unk80334C78() {}
+ArenaGrid::~ArenaGrid() {}
 
-void Unk80334C78::fn_80334A70() {
+void ArenaGrid::Update() {
     for (int i = 0; i < 2; i++) {
         boost::shared_ptr<CharInfo> chara = m_chars[i].lock();
 
@@ -52,7 +52,7 @@ void Unk80334C78::fn_80334A70() {
     }
 }
 
-int Unk80334C78::fn_803349A0() {
+int ArenaGrid::GetCellDistance() {
     if (GetPlayerCell() == GetBossCell()) {
         return 0;
     }
@@ -86,7 +86,7 @@ int Unk80334C78::fn_803349A0() {
     int playerColumn = player % 10;
     int bossRow = boss / 10;
     int bossColumn = boss % 10;
-    if (fn_8033496C() && playerRow != bossRow && playerColumn != bossColumn) {
+    if (IsBossInCorner() && playerRow != bossRow && playerColumn != bossColumn) {
         return 3;
     }
 
@@ -96,7 +96,7 @@ int Unk80334C78::fn_803349A0() {
     return rowDistance + columnDistance;
 }
 
-bool Unk80334C78::fn_8033496C() {
+bool ArenaGrid::IsBossInCorner() {
     int cell = GetBossCell();
     if (cell == 11 || cell == 13 || cell == 31 || cell == 33) {
         return true;
@@ -104,7 +104,7 @@ bool Unk80334C78::fn_8033496C() {
     return false;
 }
 
-Vector3 fn_80334918() {
+Vector3 GetArenaCenter() {
     if (lbl_8057D6A0.field_0xA8.field_0x4 == 40) {
         return Vector3(0.0f, 20.0f, 0.0f);
     }

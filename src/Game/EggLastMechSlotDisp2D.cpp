@@ -1,10 +1,10 @@
 /* EggLastMech::EggLastMechSlotDisp2D (Game/EggLastMech.h), the 2D display of the boss's slot
  * machine, and its implementation class Impl, which draws a copy of the CSD project
  * CsdFiles/EggBoss through a draw layer. File name inferred from the class name in RTTI. Method,
- * member, static and local names are inferred or placeholders. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first).
+ * member, static and local names are inferred. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first).
  *
- * The draw callback is a boost::function built with boost::bind(&Impl::fn_8032DB64, this, _1);
+ * The draw callback is a boost::function built with boost::bind(&Impl::OnDraw, this, _1);
  * its manager, invoker and copy functions come from the boost headers. */
 #include "Game/EggLastMech.h"
 #include "Game/CSD/csdmProject.h"
@@ -22,21 +22,21 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The nodes of the scene "DisplayLg" that fn_8032DE1C gives a pattern. */
+/* The nodes of the scene "DisplayLg" that ShowResult gives a pattern. */
 static const char *s_iconNodeNames[] = {"icon1", "icon2", "icon3"};
 
 /* The scenes of the three icons, attached to the node "Null_display_sml" of "DisplaySml". */
 static const char *s_iconSceneNames[] = {"1", "2", "3"};
 
-/* The pattern of the icon nodes for each choice that fn_8032DE1C takes. */
+/* The pattern of the icon nodes for each mark that ShowResult takes. */
 static const int s_iconPatterns[] = {0, 4, 3, 2, 1};
 
-/* The project that every display copies; fn_8032D9B8 loads it and fn_8032D970 deletes it. */
+/* The project that every display copies; LoadProject loads it and UnloadProject deletes it. */
 static CProject *s_project;
 
-/* Loads the shared project (the load hook's work, through fn_8032D9B8). The new project is used
- * without a test of the allocation. */
-static void fn_8032EA54() {
+/* Loads the shared project (called by LoadProject). The new project is used without a test of the
+ * allocation. */
+static void LoadProjectImpl() {
     s_project = new CProject;
     s_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/EggBoss", 0));
 }
@@ -53,30 +53,29 @@ class EggLastMechSlotDisp2D::Impl {
     Impl();
     ~Impl();
 
-    /* The draw layer's callback. Does nothing when there is no project or field_0x2C is set;
-     * otherwise it runs fn_8032DBC4 and updates the project by args.dt, then draws it. */
-    void fn_8032DB64(RednerDrawArgs &args);
+    /* The draw layer's callback. Does nothing when there is no project or m_hidden is set;
+     * otherwise it runs UpdateSmallDisplay and updates the project by args.dt, then draws it. */
+    void OnDraw(RednerDrawArgs &args);
     /* Steps m_state when "DisplaySml" exists: a request from RequestOpen plays the scene
      * forwards (state 1); state 1 becomes 2 once the scene has stopped, with field_0x24 set to
      * 2, and state 3 becomes 0 once it has stopped, with the scene back at frame 0. The step is
      * not used. */
-    void fn_8032DBC4(float step);
+    void UpdateSmallDisplay(float step);
     /* When "DisplaySml" exists, plays it backwards and sets m_state to 3. */
-    void fn_8032DCEC();
-    /* When icon scene part exists, sets its frame to 60 times value, less 50 when that is
-     * above 50, and updates it by 0.001. part must be 0, 1 or 2 (not checked). */
-    void fn_8032DD74(int part, float value);
-    /* When "DisplayLg" exists, sets its motion kind from frame 0, resumes it and gives its
-     * three icon nodes the pattern for choice (0 to 4, not checked); the nodes "icon1" to
-     * "icon3" must exist. Then calls fn_8032DCEC. */
-    void fn_8032DE1C(int choice, int kind);
+    void CloseSmallDisplay();
+    /* When icon scene slot exists, sets its frame to 60 times value, less 50 when that is
+     * above 50, and updates it by 0.001. slot must be 0, 1 or 2 (not checked). */
+    void SetReelPosition(int slot, float value);
+    /* When "DisplayLg" exists, sets its motion for side from frame 0, resumes it and gives its
+     * three icon nodes the pattern for mark (0 to 4, not checked); the nodes "icon1" to
+     * "icon3" must exist. Then calls CloseSmallDisplay. */
+    void ShowResult(SlotMark mark, SlotSide side);
 
-    /* Matching workaround: EggLastMechSlotDisp2D::fn_8032D9E8 calls scoped_ptr's operator-> out
-     * of line (USA (GUPE8P) 0x8032D9F4, the copy at 0x8032DA10), while fn_8032D9D8 expands it.
-     * This compiler leaves the calls in the arguments of an inline call that is a whole
-     * statement unexpanded, so the out-of-line call marks a statement headed by an inline
-     * member; the member and its name are inferred. Revisit when the original source of the
-     * class is found. */
+    /* Matching workaround: EggLastMechSlotDisp2D::Open calls scoped_ptr's operator-> out of line
+     * (USA (GUPE8P) 0x8032D9F4, the copy at 0x8032DA10), while Hide expands it. This compiler
+     * leaves the calls in the arguments of an inline call that is a whole statement unexpanded, so
+     * the out-of-line call marks a statement headed by an inline member; the member and its name
+     * are inferred. Revisit when the original source of the class is found. */
     void RequestOpen() {
         m_openRequested = true;
     }
@@ -88,20 +87,21 @@ class EggLastMechSlotDisp2D::Impl {
     /* 0x18 */ boost::shared_ptr<Render> m_layer;
     /* 0x20 */ bool m_openRequested;
     /* 0x24 */ float field_0x24; /* set to 2 when the opening ends; not read in this file */
-    /* 0x28 */ int m_state;      /* 0 closed, 1 opening, 2 open, 3 closing */
-    /* 0x2C */ bool field_0x2C;  /* set by fn_8032D9D8: stops drawing for good */
+    enum State { STATE_CLOSED, STATE_OPENING, STATE_OPEN, STATE_CLOSING };
+    /* 0x28 */ State m_state; /* 0 closed, 1 opening, 2 open, 3 closing */
+    /* 0x2C */ bool m_hidden; /* set by Hide: stops drawing for good */
 };
 CHECK_SIZEOF(EggLastMechSlotDisp2D::Impl, 0x30);
 
 EggLastMechSlotDisp2D::Impl::Impl()
     : m_project(0), m_displayLg(0), m_displaySml(0), m_openRequested(false), field_0x24(0.0f),
-      m_state(0), field_0x2C(false) {
+      m_state(STATE_CLOSED), m_hidden(false) {
     for (int i = 0; i < 3; i++) {
         m_iconScenes[i].Reset(0);
     }
 
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
-    m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Impl::fn_8032DB64, this, _1));
+    m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Impl::OnDraw, this, _1));
 
     if (s_project != 0) {
         m_project = new CProject(*s_project);
@@ -137,44 +137,44 @@ EggLastMechSlotDisp2D::Impl::~Impl() {
     }
 }
 
-void EggLastMechSlotDisp2D::Impl::fn_8032DE1C(int choice, int kind) {
+void EggLastMechSlotDisp2D::Impl::ShowResult(SlotMark mark, SlotSide side) {
     if (m_displayLg != NULL) {
-        m_displayLg->SetMotion(kind);
+        m_displayLg->SetMotion(side);
         m_displayLg->SetFrame(0.0f);
         m_displayLg->Resume();
 
         for (u32 i = 0; i < 3; i++) {
             RCPtr<CNode> node = m_displayLg->GetNode(s_iconNodeNames[i]);
 
-            node->SetPattern(s_iconPatterns[choice]);
+            node->SetPattern(s_iconPatterns[mark]);
         }
     }
 
-    fn_8032DCEC();
+    CloseSmallDisplay();
 }
 
-void EggLastMechSlotDisp2D::Impl::fn_8032DD74(int part, float value) {
-    if (m_iconScenes[part] != NULL) {
+void EggLastMechSlotDisp2D::Impl::SetReelPosition(int slot, float value) {
+    if (m_iconScenes[slot] != NULL) {
         float frame = 60.0f * value;
 
         if (frame > 50.0f) {
             frame -= 50.0f;
         }
 
-        m_iconScenes[part]->SetFrame(frame);
-        m_iconScenes[part]->Update(0.001f);
+        m_iconScenes[slot]->SetFrame(frame);
+        m_iconScenes[slot]->Update(0.001f);
     }
 }
 
-void EggLastMechSlotDisp2D::Impl::fn_8032DCEC() {
+void EggLastMechSlotDisp2D::Impl::CloseSmallDisplay() {
     if (m_displaySml != NULL) {
         m_displaySml->SetSpeed(-1.0f);
         m_displaySml->Resume();
-        m_state = 3;
+        m_state = STATE_CLOSING;
     }
 }
 
-void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
+void EggLastMechSlotDisp2D::Impl::UpdateSmallDisplay(float step) {
     if (!m_displaySml) {
         return;
     }
@@ -183,7 +183,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
         m_openRequested = false;
         m_displaySml->SetSpeed(1.0f);
         m_displaySml->Resume();
-        m_state = 1;
+        m_state = STATE_OPENING;
     }
 
     switch (m_state) {
@@ -192,7 +192,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
     case 1:
         if (m_displaySml->IsPaused()) {
             field_0x24 = 2.0f;
-            m_state = 2;
+            m_state = STATE_OPEN;
         }
         break;
     case 2:
@@ -200,15 +200,15 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
     case 3:
         if (m_displaySml->IsPaused()) {
             m_displaySml->SetFrame(0.0f);
-            m_state = 0;
+            m_state = STATE_CLOSED;
         }
         break;
     }
 }
 
-void EggLastMechSlotDisp2D::Impl::fn_8032DB64(RednerDrawArgs &args) {
-    if (m_project != 0 && !field_0x2C) {
-        fn_8032DBC4(args.dt);
+void EggLastMechSlotDisp2D::Impl::OnDraw(RednerDrawArgs &args) {
+    if (m_project != 0 && !m_hidden) {
+        UpdateSmallDisplay(args.dt);
         m_project->Update(args.dt);
         m_project->Draw();
     }
@@ -218,38 +218,34 @@ EggLastMechSlotDisp2D::EggLastMechSlotDisp2D() : m_impl(new Impl) {}
 
 EggLastMechSlotDisp2D::~EggLastMechSlotDisp2D() {}
 
-void EggLastMechSlotDisp2D::fn_8032DA3C(int choice, int kind) {
-    m_impl->fn_8032DE1C(choice, kind);
+void EggLastMechSlotDisp2D::ShowResult(SlotMark mark, SlotSide side) {
+    m_impl->ShowResult(mark, side);
 }
 
-void EggLastMechSlotDisp2D::fn_8032DA18(int part, float value) {
-    m_impl->fn_8032DD74(part, value);
+void EggLastMechSlotDisp2D::SetReelPosition(int slot, float value) {
+    m_impl->SetReelPosition(slot, value);
 }
 
-void EggLastMechSlotDisp2D::fn_8032D9E8() {
+void EggLastMechSlotDisp2D::Open() {
     m_impl->RequestOpen();
 }
 
-void EggLastMechSlotDisp2D::fn_8032D9D8() {
-    m_impl->field_0x2C = true;
+void EggLastMechSlotDisp2D::Hide() {
+    m_impl->m_hidden = true;
 }
 
-} // namespace EggLastMech
-
-extern "C" void fn_8032D9B8(void) {
-    fn_8032EA54();
+void EggLastMechSlotDisp2D::LoadProject() {
+    LoadProjectImpl();
 }
 
-extern "C" void fn_8032D970(void) {
+void EggLastMechSlotDisp2D::UnloadProject() {
     if (s_project != 0) {
         delete s_project;
         s_project = 0;
     }
 }
 
-namespace EggLastMech {
-
-boost::shared_ptr<EggLastMechSlotDisp2D> fn_8032D744() {
+boost::shared_ptr<EggLastMechSlotDisp2D> EggLastMechSlotDisp2D::Create() {
     boost::shared_ptr<EggLastMechSlotDisp2D> display =
         boost::shared_ptr<EggLastMechSlotDisp2D>(new EggLastMechSlotDisp2D);
 

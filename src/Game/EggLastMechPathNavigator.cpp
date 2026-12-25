@@ -1,0 +1,47 @@
+/* EggLastMech::PathNavigator (class, method, member and file names inferred, Game/EggLastMech.h),
+ * the boss's part that moves it along a path. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
+#include "Game/EggLastMech.h"
+#include "Game/PathCtrl.h"
+#include "Game/fn_8040_vector_types.h"
+
+namespace EggLastMech {
+
+PathNavigator::PathNavigator(EggLastMech *mech) : m_mech(mech) {
+    //! @bug m_direction is not set here, and SelectDirection sets it only when fn_80018150 finds
+    //! the path and the vector it gets is not zero. SampleNextPoint then passes the unset value to
+    //! fn_8001C91C (USA (GUPE8P) 0x8032D5D4, Japan (GUPJ8P) 0x8032DB84, PAL (GUPP8P) 0x8032EB2C).
+    /* Matching workaround: the original leaves m_direction unset. Builds without SHADOW_MATCHING
+     * start from 0; a later call that finds the path with a zero vector still keeps the value it
+     * has. Revisit if an earlier write is found. */
+#ifndef SHADOW_MATCHING
+    m_direction = 0;
+#endif
+    UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, 1);
+}
+
+PathNavigator::~PathNavigator() {}
+
+void PathNavigator::SelectDirection(const Vector3 &direction) {
+    m_path.fn_80018150(&m_mech->m_position, &direction, &m_direction, 0.0f);
+}
+
+void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection) {
+    if (!m_path.fn_80018150(&m_mech->m_position, &lbl_805E07A0, 0, 0.0f)) {
+        return;
+    }
+    Vector3 pathPosition = m_path.fn_80018634();
+    float toPath = (pathPosition - m_mech->m_position).Length();
+    UnkRotation3 rotation;
+    UnkPathManager_8001B494::Instance()->fn_8001C91C(
+        &m_path, m_direction, outPosition,
+        toPath + m_mech->field_0x18.Length() * m_mech->fn_8019FFE0(), &rotation, 1);
+    if (outDirection != 0) {
+        Matrix34 matrix;
+        matrix.SetIdentity();
+        fn_8001E070(&matrix, &rotation, 1);
+        *outDirection = matrix * Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
+    }
+}
+
+} // namespace EggLastMech

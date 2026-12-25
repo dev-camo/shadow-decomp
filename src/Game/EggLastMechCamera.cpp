@@ -62,14 +62,14 @@ void CameraTask::Detach() {
 
 void CameraTask::Update(float dt) {
     if (m_camera != 0) {
-        m_camera->fn_803129C4(dt);
+        m_camera->Update(dt);
     }
 }
 
 EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     : m_mech(mech), m_camera(0), m_motion(0), m_finished(true), m_stopped(false),
       field_0x5A(false) {
-    m_camera = new Boss::Camera::Lamborghini(mech->fn_802FB1B8(), mech->fn_802FB430());
+    m_camera = new Boss::Camera::Lamborghini(mech->GetPlayer(), mech->GetWeakSelf());
     if (m_camera != 0) {
         m_camera->SetFirstOffset(s_firstOffset);
         m_camera->SetFirstLimits(s_firstLimits);
@@ -96,7 +96,7 @@ EggLastMechCamera::~EggLastMechCamera() {
         m_task->Detach();
         m_task = 0;
     }
-    fn_80312814();
+    EndMotion();
     if (m_camera != 0) {
         m_camera->Stop();
         delete m_camera;
@@ -104,7 +104,7 @@ EggLastMechCamera::~EggLastMechCamera() {
     }
 }
 
-void EggLastMechCamera::fn_8031309C(int id, const Vector3 &position, const UnkRotation3 &rotation) {
+void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const UnkRotation3 &rotation) {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
         UnkResourceManager_800122D4::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
     if (m_motion != 0) {
@@ -125,7 +125,7 @@ void EggLastMechCamera::fn_8031309C(int id, const Vector3 &position, const UnkRo
     }
 }
 
-void EggLastMechCamera::fn_803129C4(float dt) {
+void EggLastMechCamera::Update(float dt) {
     if (field_0x5A) {
         return;
     }
@@ -134,7 +134,7 @@ void EggLastMechCamera::fn_803129C4(float dt) {
         m_finished = fn_80011B7C(m_motion, &m_time, &speed) != 0;
         return;
     }
-    if (fn_80312888()) {
+    if (ShouldStopFollowCamera()) {
         if (!m_stopped) {
             m_stopped = true;
             m_camera->Stop();
@@ -147,9 +147,9 @@ void EggLastMechCamera::fn_803129C4(float dt) {
     m_camera->Update(dt);
 }
 
-bool EggLastMechCamera::fn_80312888() {
-    if (!m_mech->fn_802FB1B8().expired()) {
-        boost::shared_ptr<CharInfo> player = m_mech->fn_802FB1B8().lock();
+bool EggLastMechCamera::ShouldStopFollowCamera() {
+    if (!m_mech->GetPlayer().expired()) {
+        boost::shared_ptr<CharInfo> player = m_mech->GetPlayer().lock();
         Vector3 position(player->m_position);
         position.y = 0.0f;
         if (!m_stopped) {
@@ -166,23 +166,23 @@ bool EggLastMechCamera::fn_80312888() {
     return true;
 }
 
-void EggLastMechCamera::fn_80312814() {
+void EggLastMechCamera::EndMotion() {
     if (!m_request.expired()) {
         fn_801CEAD4(m_request);
         m_stopped = true;
         m_camera->Stop();
-        if (!fn_80312888()) {
+        if (!ShouldStopFollowCamera()) {
             m_stopped = false;
             m_camera->Start(0);
         }
     }
 }
 
-bool EggLastMechCamera::fn_8031280C() {
+bool EggLastMechCamera::IsMotionFinished() {
     return m_finished;
 }
 
-float EggLastMechCamera::fn_803127CC() {
+float EggLastMechCamera::GetRemainingTime() {
     if (m_motion != 0 && !m_finished) {
         float remaining = m_motion->field_0x8 - m_time;
         if (remaining < 0.0f) {
@@ -194,14 +194,14 @@ float EggLastMechCamera::fn_803127CC() {
 }
 
 void EggLastMechCamera::OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
-    fn_803126EC();
+    ApplyMotion();
 }
 
 void EggLastMechCamera::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &) {
-    fn_803126EC();
+    ApplyMotion();
 }
 
-void EggLastMechCamera::fn_803126EC() {
+void EggLastMechCamera::ApplyMotion() {
     if (m_motion != 0) {
         fn_8000FBFC(m_cameraMode, m_motion, &m_matrix, m_time);
     }

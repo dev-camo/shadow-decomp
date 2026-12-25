@@ -28,8 +28,8 @@ class CameraTask;
  * boss, stops it while the player is close to the world origin in the horizontal plane, and plays
  * camera motions from the resources through an external camera request. Method and member names
  * are inferred, and so are the parts of the signatures the bytes do not fix: the const
- * references of fn_8031309C, the bool returns and the non-const getters. The callers of
- * fn_8031309C (USA 0x80311F90, 0x80311FB0, 0x80311FCC, 0x8031221C and 0x8031225C) pass a
+ * references of PlayMotion, the bool returns and the non-const getters. The callers of
+ * PlayMotion (USA (GUPE8P) 0x80311F90, 0x80311FB0, 0x80311FCC, 0x8031221C and 0x8031225C) pass a
  * position and the rotation 0xC bytes after it, or the zero vector lbl_805E07A0 and the zero
  * rotation lbl_805E07B8.
  * Unchecked contracts: m_mech must stay valid for the camera's lifetime (the boss holds the camera
@@ -49,32 +49,35 @@ class EggLastMechCamera {
     ~EggLastMechCamera();
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by m_matrix (does nothing while
-     * m_motion is null). m_cameraMode is passed on unchecked: fn_8031309C requires a live mode
+     * m_motion is null). m_cameraMode is passed on unchecked: PlayMotion requires a live mode
      * whenever it stores a motion. */
-    void fn_803126EC();
+    void ApplyMotion();
     void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
-    /* The time left in the motion, or 0 when none is playing. */
-    float fn_803127CC();
+    /* The remaining frames of the motion (at 60 frames per second; Update advances m_time by
+     * 60.0f * dt), or 0 when none is playing. */
+    float GetRemainingTime();
     /* True once the motion has ended (or before one is played). */
-    bool fn_8031280C();
+    bool IsMotionFinished();
     /* If the external camera request is still alive, ends it, stops the Lamborghini camera and
-     * starts it again unless fn_80312888 says it should stay stopped; otherwise does nothing. */
-    void fn_80312814();
+     * starts it again unless ShouldStopFollowCamera says it should stay stopped; otherwise does
+     * nothing. */
+    void EndMotion();
     /* True when the Lamborghini camera should be stopped: the player has gone, or the player's
      * squared horizontal distance from the world origin is below m_stopDistanceSquared. Once
      * stopped, it stays stopped until that squared distance is above m_stopDistanceSquared and
      * fn_800B7AD0 is true for the player. */
-    bool fn_80312888();
+    bool ShouldStopFollowCamera();
     /* Per-frame update: advances a playing motion, otherwise stops or restarts the Lamborghini
-     * camera as fn_80312888 says and updates it. Does nothing while the byte at 0x5A is set. */
-    void fn_803129C4(float dt);
+     * camera as ShouldStopFollowCamera says and updates it. Does nothing while the byte at 0x5A is
+     * set. */
+    void Update(float dt);
     /* Plays the camera motion with the given id under resource key 0x16, placed at position and
      * turned by rotation (y, then x, then z). When the motion is not found it only stores the null
      * motion: m_finished, the camera mode and the request keep their values. When it is found,
      * fn_80009704 must return a camera mode: only the callbacks depend on the mode, and the
      * request is made either way, where fn_801CED24 reads the mode's word at 0xA0 unchecked. */
-    void fn_8031309C(int id, const Vector3 &position, const UnkRotation3 &rotation);
+    void PlayMotion(int id, const Vector3 &position, const UnkRotation3 &rotation);
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ Boss::Camera::Lamborghini *m_camera;

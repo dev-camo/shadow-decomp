@@ -41,8 +41,9 @@ extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color);
 /* For each material of each atomic of clump that has UV animations: sets their time to time when
  * it is not negative, advances them by delta and applies them when the material's MatFX effect is
  * a UV transform. Does nothing for a null clump (behaviour from its body in
- * Game/fn_80039B94.cpp). Six of its callers pass a time step and -1.0f; fn_8032EFE4 passes 0.0f
- * and the float at 0x38 of its object (USA (GUPE8P) 0x8032F1CC), which sets the time. */
+ * Game/fn_80039B94.cpp). Six of its callers pass a time step and -1.0f;
+ * EggLastMech::SlotSwitch::Update passes 0.0f and the float at 0x38 of its object (USA (GUPE8P)
+ * 0x8032F1CC), which sets the time. */
 extern "C" void fn_80039B94(RpClump *clump, float delta, float time);
 /* Set (fn_80038F2C) or clear (fn_80038F60) rpATOMICRENDER on atomics of clump: on a skinned
  * atomic when one of its vertices uses the bone boneIndex (the loop also reads the bone indices of
