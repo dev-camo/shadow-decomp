@@ -5,7 +5,7 @@
 #include "Game/Diablon.h"
 #include "Game/DiablonDesireBase.h"
 #include "Game/Task.h"
-#include "Game/UnkDesireManager_80337510.h"
+#include "Game/BossDesireManager.h"
 #include "Game/GameState.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -24,29 +24,31 @@ class Controller::Impl {
     void Update(float dt);
 
     /* 0x0 */ boost::shared_ptr<Diablon> m_diablon;
-    /* 0x8 */ UnkDesireManager_80337510 m_desires;
+    /* 0x8 */ Boss::Desire::DesireManager m_desires;
 };
 CHECK_SIZEOF(Boss::Diablon::Controller::Impl, 0xC);
 
 Controller::Impl::Impl(const boost::shared_ptr<Diablon> &diablon) : m_diablon(diablon) {
-    fn_8033735C(&m_desires, 5);
+    m_desires.CreateSlots(5);
     RegisterDesires();
 }
 
 Controller::Impl::~Impl() {}
 
 void Controller::Impl::RegisterDesires() {
-    fn_80337328(&m_desires, 0, fn_8031C074(m_diablon));
-    fn_80337328(&m_desires, 1, fn_802E8434(m_diablon));
-    fn_80337328(&m_desires, 2, fn_802E73BC(m_diablon));
-    fn_80337328(&m_desires, 3, fn_802E798C(m_diablon));
-    fn_80337328(&m_desires, 4, fn_802E7E5C(m_diablon));
+    m_desires.SetDesire(0, Desire::CreateMove(m_diablon));
+    m_desires.SetDesire(1, Desire::CreateWipe(m_diablon));
+    m_desires.SetDesire(2, Desire::CreateBeam(m_diablon));
+    m_desires.SetDesire(3, Desire::CreateBomb(m_diablon));
+    m_desires.SetDesire(4, Desire::CreateEvent(m_diablon));
 }
 
 void Controller::Impl::Update(float dt) {
-    fn_80337300(&m_desires, 0, m_diablon->field_0x88.Test(7));
-    fn_80337300(&m_desires, 1, m_diablon->field_0x88.Test(8));
-    fn_803370C8(&m_desires, dt);
+    m_desires.SetFlag(Boss::Desire::DesireManager::FLAG_PAUSE_UPDATE,
+                      m_diablon->field_0x88.Test(7));
+    m_desires.SetFlag(Boss::Desire::DesireManager::FLAG_PAUSE_SELECT,
+                      m_diablon->field_0x88.Test(8));
+    m_desires.Update(dt);
 }
 
 Controller::Controller(Task *parent, const boost::shared_ptr<Diablon> &diablon)

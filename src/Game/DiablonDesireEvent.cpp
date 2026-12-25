@@ -83,12 +83,10 @@ void Event::OnSelect() {
     m_value = 0.0f;
 }
 
+boost::shared_ptr<DiablonDesireBase> CreateEvent(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<DiablonDesireBase>(new Event(diablon));
+}
+
 } // namespace Desire
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E7E5C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>(
-        new Boss::Diablon::Desire::Event(diablon));
-}

@@ -15,7 +15,7 @@
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerTargetBase.h"
-#include "Game/UnkDesireManager_80337510.h"
+#include "Game/BossDesireManager.h"
 #include "Game/GameState.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -64,7 +64,7 @@ class ControlAI : public ControlBase {
      * along the horizontal direction, scaled down within 40 units; once closer than the
      * parameter table's field_0xD0 it sets the state to 1. */
     void fn_802949EC();
-    /* Updates the work's desires (fn_803370C8). */
+    /* Updates the work's desires (DesireManager::Update). */
     void fn_80294BF0(float dt);
     /* Gives the work's desire manager four slots and registers the Move, Attack, CounterAttack
      * and Dodge desires in slots 0 to 3. */
@@ -150,15 +150,15 @@ void ControlAI::Update(float dt) {
 }
 
 void ControlAI::fn_80294C18() {
-    fn_8033735C(&m_work->field_0x28, 4);
-    fn_80337328(&m_work->field_0x28, 0, fn_80338394(m_work));
-    fn_80337328(&m_work->field_0x28, 1, fn_8033A000(m_work));
-    fn_80337328(&m_work->field_0x28, 2, fn_80337BF8(m_work));
-    fn_80337328(&m_work->field_0x28, 3, fn_80337FE4(m_work));
+    m_work->field_0x28.CreateSlots(4);
+    m_work->field_0x28.SetDesire(0, fn_80338394(m_work));
+    m_work->field_0x28.SetDesire(1, fn_8033A000(m_work));
+    m_work->field_0x28.SetDesire(2, fn_80337BF8(m_work));
+    m_work->field_0x28.SetDesire(3, fn_80337FE4(m_work));
 }
 
 void ControlAI::fn_80294BF0(float dt) {
-    fn_803370C8(&m_work->field_0x28, dt);
+    m_work->field_0x28.Update(dt);
 }
 
 void ControlAI::fn_80294AD8(float) {

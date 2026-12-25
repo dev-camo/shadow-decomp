@@ -54,12 +54,10 @@ bool Bomb::IsTargetInRange() {
     return true;
 }
 
+boost::shared_ptr<DiablonDesireBase> CreateBomb(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<DiablonDesireBase>(new Bomb(diablon));
+}
+
 } // namespace Desire
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E798C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>(
-        new Boss::Diablon::Desire::Bomb(diablon));
-}
