@@ -5,11 +5,17 @@
 
 class CharInfo;
 
-extern "C" {
+namespace Player {
+namespace Npc {
+namespace Maria {
+
 /* Creates the Maria non-player character, registers it and returns its character info
- * (placeholder name; fn_80076218 calls it for character 9). The allocation is unchecked: when it
+ * (name inferred; fn_80076218 calls it for CHARACTER_MARIA). The allocation is unchecked: when it
  * fails, the creation reads through a null pointer before the result could be tested. */
-boost::weak_ptr<CharInfo> fn_802112C4();
-}
+boost::weak_ptr<CharInfo> Spawn();
+
+} // namespace Maria
+} // namespace Npc
+} // namespace Player
 
 #endif

@@ -727,53 +727,80 @@ SoundBase *Sound::Create(Task *parent, const boost::shared_ptr<PlayerBase> &play
 } // namespace Shadow
 } // namespace Player
 
-extern "C" {
+namespace Player {
+namespace Npc {
 
-Player::SoundBase *fn_802DB7F0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_tailsSoundTable);
+namespace Tails {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_tailsSoundTable);
 }
+} // namespace Tails
 
-Player::SoundBase *fn_802DB7CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_sonicSoundTable);
+namespace Sonic {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_sonicSoundTable);
 }
+} // namespace Sonic
 
-Player::SoundBase *fn_802DB7A8(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_rougeSoundTable);
+namespace Rouge {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_rougeSoundTable);
 }
+} // namespace Rouge
 
-Player::SoundBase *fn_802DB784(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_omegaSoundTable);
+namespace Omega {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_omegaSoundTable);
 }
+} // namespace Omega
 
-Player::SoundBase *fn_802DB760(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_mariaSoundTable);
+namespace Maria {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_mariaSoundTable);
 }
+} // namespace Maria
 
-Player::SoundBase *fn_802DB73C(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_knucklesSoundTable);
+namespace Knuckles {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_knucklesSoundTable);
 }
+} // namespace Knuckles
 
-Player::SoundBase *fn_802DB718(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_espioSoundTable);
+namespace Espio {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_espioSoundTable);
 }
+} // namespace Espio
 
-Player::SoundBase *fn_802DB6F4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_eggMonitorSoundTable);
+namespace EggMonitor {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_eggMonitorSoundTable);
 }
+} // namespace EggMonitor
 
-Player::SoundBase *fn_802DB6D0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_doomsEyeSoundTable);
+namespace DoomsEye {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_doomsEyeSoundTable);
 }
+} // namespace DoomsEye
 
-Player::SoundBase *fn_802DB6AC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_beeSoundTable);
+namespace Bee {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_beeSoundTable);
 }
+} // namespace Bee
 
-Player::SoundBase *fn_802DB688(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_amySoundTable);
+namespace Amy {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_amySoundTable);
 }
+} // namespace Amy
 
-Player::SoundBase *fn_802DB664(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return Player::Npc::Sound::Create(parent, player, &s_vectorSoundTable);
+namespace Vector {
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return Sound::Create(parent, player, &s_vectorSoundTable);
 }
-}
+} // namespace Vector
+
+} // namespace Npc
+} // namespace Player

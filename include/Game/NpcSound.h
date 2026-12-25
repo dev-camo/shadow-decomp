@@ -29,37 +29,58 @@ class Sound : public SoundBase {
 };
 CHECK_SIZEOF(Sound, 0x40);
 
+/* The creators below are defined in Game/PlayerShadowSound.cpp, together with the sound tables
+ * they pass (s_knucklesSoundTable and the others; names inferred, matching CreateMotion). */
+namespace Knuckles {
+/* Creates Knuckles's sound task: Sound::Create with s_knucklesSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Knuckles
+namespace Sonic {
+/* The same for Sonic, with s_sonicSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Sonic
+namespace EggMonitor {
+/* The same for EggMonitor, with s_eggMonitorSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace EggMonitor
+namespace DoomsEye {
+/* The same for DoomsEye, with s_doomsEyeSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace DoomsEye
+namespace Maria {
+/* The same for Maria, with s_mariaSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Maria
+namespace Tails {
+/* The same for Tails, with s_tailsSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Tails
+namespace Omega {
+/* The same for Omega, with s_omegaSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Omega
+namespace Espio {
+/* The same for Espio, with s_espioSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Espio
+namespace Vector {
+/* The same for Vector, with s_vectorSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Vector
+namespace Rouge {
+/* The same for Rouge, with s_rougeSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Rouge
+namespace Amy {
+/* The same for Amy, with s_amySoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Amy
+namespace Bee {
+/* The same for Bee, with s_beeSoundTable. */
+SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+} // namespace Bee
+
 } // namespace Npc
 } // namespace Player
-
-/* The creators below are defined in Game/PlayerShadowSound.cpp, together with the sound tables
- * they pass (s_knucklesSoundTable and the others). */
-extern "C" {
-/* Creates Knuckles's sound task: Sound::Create with the sound table at USA (GUPE8P) 0x805F8FC0
- * (placeholder name; behaviour from its body). */
-Player::SoundBase *fn_802DB73C(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Sonic, with the sound table at USA (GUPE8P) 0x805F8FE0 (placeholder name). */
-Player::SoundBase *fn_802DB7CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for EggMonitor, with the sound table at USA (GUPE8P) 0x805F8FB0 (placeholder name). */
-Player::SoundBase *fn_802DB6F4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for DoomsEye, with the sound table at USA (GUPE8P) 0x805F8FA8 (placeholder name). */
-Player::SoundBase *fn_802DB6D0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Maria, with the sound table at USA (GUPE8P) 0x805F8FC8 (placeholder name). */
-Player::SoundBase *fn_802DB760(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Tails, with the sound table at USA (GUPE8P) 0x805F8FE8 (placeholder name). */
-Player::SoundBase *fn_802DB7F0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Omega, with the sound table at USA (GUPE8P) 0x805F8FD0 (placeholder name). */
-Player::SoundBase *fn_802DB784(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Espio, with the sound table at USA (GUPE8P) 0x805F8FB8 (placeholder name). */
-Player::SoundBase *fn_802DB718(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Vector, with the sound table at USA (GUPE8P) 0x805F8F90 (placeholder name). */
-Player::SoundBase *fn_802DB664(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Rouge, with the sound table at USA (GUPE8P) 0x805F8FD8 (placeholder name). */
-Player::SoundBase *fn_802DB7A8(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Amy, with the sound table at USA (GUPE8P) 0x805F8F98 (placeholder name). */
-Player::SoundBase *fn_802DB688(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-/* The same for Bee, with the sound table at USA (GUPE8P) 0x805F8FA0 (placeholder name). */
-Player::SoundBase *fn_802DB6AC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-}
 
 #endif

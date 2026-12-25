@@ -116,7 +116,7 @@ void BossSonic::fn_80079AB0() {
     Sonic::CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
-    fn_802DB7CC(field_0x26C, npc);
+    Sonic::CreateSound(field_0x26C, npc);
     field_0x248 = new UnkObject_80095BD4(npc);
     field_0x224->fn_8009EBC8(CreateControlFactory(npc, m_work));
     field_0x22C->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
