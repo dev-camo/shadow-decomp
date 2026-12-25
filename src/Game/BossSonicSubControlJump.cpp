@@ -22,7 +22,7 @@ namespace Npc {
 namespace BossSonic {
 
 /* Makes the character jump and, with a target, start a homing attack (behaviour from the command
- * classes it sends). While it runs, the work's field_0x4.field_0x0 is set and *m_slot, which its
+ * classes it sends). While it runs, the work's m_state.m_locked is set and *m_slot, which its
  * creator passes, holds the task if it was free. Member names are inferred. Unchecked contract:
  * m_work is never null, and its character (m_npc) must stay alive for the whole life of the task:
  * the constructors, Start and Update lock it and use it without a check. m_slot may be null; when
@@ -88,7 +88,7 @@ void SubControlJump::Update(float dt) {
     }
 }
 
-/* Names the task, takes the slot when it is free and sets the work's field_0x4.field_0x0. Unless
+/* Names the task, takes the slot when it is free and sets m_work->m_state.m_locked. Unless
  * flag 2 of the character's field_0xA0 is set, it then sends a jump command when flag 1 is set, or
  * finishes at once when it is clear. */
 void SubControlJump::Start() {
@@ -97,7 +97,7 @@ void SubControlJump::Start() {
     if (m_slot != NULL && *m_slot == NULL) {
         *m_slot = this;
     }
-    m_work->field_0x4.SetField0x0(true);
+    m_work->m_state.SetLocked(true);
     if (!npc->field_0xA0.Test(2)) {
         if (npc->field_0xA0.Test(1)) {
             npc->ReceiveCommand(new StartJumpCommand(4));
@@ -107,26 +107,23 @@ void SubControlJump::Start() {
     }
 }
 
-/* Clears the work's field_0x4.field_0x0 and gives up the slot if this task holds it. */
+/* Clears m_work->m_state.m_locked and gives up the slot if this task holds it. */
 void SubControlJump::End() {
-    m_work->field_0x4.SetField0x0(false);
+    m_work->m_state.SetLocked(false);
     if (m_slot != NULL && *m_slot == this) {
         *m_slot = NULL;
     }
 }
 
-} // namespace BossSonic
-} // namespace Npc
-} // namespace Player
-
-using Player::Npc::BossSonic::BossSonicWork;
-using Player::Npc::BossSonic::SubControlJump;
-
-void fn_80337670(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work) {
+void CreateSubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work) {
     new SubControlJump(slot, work);
 }
 
-void fn_80337620(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work,
-                 const boost::weak_ptr<Target> &target) {
+void CreateSubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work,
+                          const boost::weak_ptr<Target> &target) {
     new SubControlJump(slot, work, target);
 }
+
+} // namespace BossSonic
+} // namespace Npc
+} // namespace Player

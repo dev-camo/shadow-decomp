@@ -3,7 +3,7 @@
  * inlining emits functions last-defined first).
  *
  * The player's command handler is a boost::function object built with
- * boost::bind(&BossSonicExecuter::fn_80338FF4, this, _1); its manager, invoker and copy functions
+ * boost::bind(&BossSonicExecuter::OnCommand, this, _1); its manager, invoker and copy functions
  * come from the boost headers. */
 #include "Game/BossSonic.h"
 #include "Game/BossSonicControlRestart.h"
@@ -28,8 +28,8 @@ namespace BossSonic {
 
 /* Player::Npc::BossSonic::BossSonicExecuter (class name from RTTI, with Task and Player::Executer
  * as its bases): Boss Sonic's executer, 0x60 bytes. Its constructor names the task
- * "BossSonicExecuter" and makes fn_80338FF4 the handler of the player's command unit at 0x21C. The
- * method names are placeholders.
+ * "BossSonicExecuter" and makes OnCommand the handler of the player's command unit at 0x21C. The
+ * method names are inferred.
  *
  * Unchecked contract (USA (GUPE8P) addresses): the NPC must be live, with its command unit at
  * 0x21C (loaded at 0x803397B8 in the constructor) and its task at 0x268 (Update, 0x80339348); the
@@ -45,12 +45,11 @@ class BossSonicExecuter : public Executer {
                       const boost::shared_ptr<BossSonicWork> &work);
     virtual ~BossSonicExecuter();
     /* Calls the NPC's fn_80073AD0 and Player::Executer's fn_800A7D78, then marks the NPC's task
-     * at 0x268 finished when there is no work or its character at field_0x20 has expired; dt is
-     * not read. */
+     * at 0x268 finished when there is no work or m_partner has expired; dt is not read. */
     virtual void Update(float dt);
 
-    /* The command handler (see the definition). */
-    void fn_80338FF4(CharCommand &command);
+    /* The command handler (see the definition; name inferred). */
+    void OnCommand(CharCommand &command);
 
     /* The NPC that the constructor is given (the same object as m_player). */
     /* 0x50 */ boost::shared_ptr<Npc> m_npc;
@@ -63,7 +62,7 @@ BossSonicExecuter::BossSonicExecuter(Task *parent, const boost::shared_ptr<Npc> 
     : Executer(parent, npc), m_npc(npc), m_work(work) {
     m_name = "BossSonicExecuter";
     m_player->field_0x21C->m_handler =
-        CharCommandHandler(boost::bind(&BossSonicExecuter::fn_80338FF4, this, _1));
+        CharCommandHandler(boost::bind(&BossSonicExecuter::OnCommand, this, _1));
 }
 
 BossSonicExecuter::~BossSonicExecuter() {}
@@ -71,7 +70,7 @@ BossSonicExecuter::~BossSonicExecuter() {}
 void BossSonicExecuter::Update(float) {
     m_npc->fn_80073AD0();
     fn_800A7D78();
-    if (m_work.get() == 0 || m_work->field_0x20.expired()) {
+    if (m_work.get() == 0 || m_work->m_partner.expired()) {
         m_npc->field_0x268->Finish();
     }
 }
@@ -81,17 +80,17 @@ void BossSonicExecuter::Update(float) {
  * - for every command except id 1, fn_80078D10 for the player, then the current behaviour's
  *   fn_80072420 when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
- * - by id: 0x501 sets bit 0 of the work's flags; 0x16 (AnnounceAttackCommand) sets bit 1 of them
- *   for the value 0 at the command's 0x1C and bit 2 for the value 4; id 8 passes the controller
- *   Control::InitializeArgs(4); id 0x108 passes fn_800A7F14 Behavior::InitializeArgs(6); id 7
- *   passes fn_800A7F14 InitializeArgsDamage (id 0x1E) when PlayerStatus::Invincible and bit 0x18 of
- *   m_player->field_0xA8 are clear and m_behavior->m_id != 0x1E. Ids 7, 0x16, 0x101 and 0x108 mark
- *   the command;
+ * - by id: 0x501 sets BossSonicWork::FLAG_TO_UNDER; 0x16 (AnnounceAttackCommand) sets
+ *   FLAG_COUNTER_ATTACK for the value 0 at the command's 0x1C and FLAG_DODGE for the value 4; id 8
+ *   passes the controller Control::InitializeArgs(4); id 0x108 passes fn_800A7F14
+ *   Behavior::InitializeArgs(6); id 7 passes fn_800A7F14 InitializeArgsDamage (id 0x1E) when
+ *   PlayerStatus::Invincible and bit 0x18 of m_player->field_0xA8 are clear and
+ *   m_behavior->m_id != 0x1E. Ids 7, 0x16, 0x101 and 0x108 mark the command;
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
  * Unlike the other executers' handlers, id 7 does not use a dynamic_cast: it tests the id again and
  * reads the vector at 0x18 as a DamageCommand's only when it is 7, which the switch already
  * ensures, and otherwise passes (0, 1, 0) (USA (GUPE8P) 0x80339110-0x8033915C). */
-void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
+void BossSonicExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1) {
         m_player->fn_80078D10();
     }
@@ -109,7 +108,7 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
 
     switch (command.m_type) {
     case 0x501:
-        m_work->SetFlag(0);
+        m_work->SetFlag(BossSonicWork::FLAG_TO_UNDER);
         break;
     case 0x101:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
@@ -137,10 +136,10 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
         AnnounceAttackCommand &announce = static_cast<AnnounceAttackCommand &>(command);
         switch (announce.field_0x1C) {
         case 0:
-            m_work->SetFlag(1);
+            m_work->SetFlag(BossSonicWork::FLAG_COUNTER_ATTACK);
             break;
         case 4:
-            m_work->SetFlag(2);
+            m_work->SetFlag(BossSonicWork::FLAG_DODGE);
             break;
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
@@ -154,12 +153,11 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
     command.fn_801D9CFC(m_player->field_0x260);
 }
 
+Executer *CreateExecuter(Task *parent, const boost::shared_ptr<Npc> &npc,
+                         const boost::shared_ptr<BossSonicWork> &work) {
+    return new BossSonicExecuter(parent, npc, work);
+}
+
 } // namespace BossSonic
 } // namespace Npc
 } // namespace Player
-
-Player::Executer *
-fn_80338F9C(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc,
-            const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work) {
-    return new Player::Npc::BossSonic::BossSonicExecuter(parent, npc, work);
-}

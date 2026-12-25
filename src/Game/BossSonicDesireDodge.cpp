@@ -9,8 +9,8 @@ namespace Npc {
 namespace BossSonic {
 namespace Desire {
 
-/* Fills while bit 2 of the work's field_0x0 is set (behaviour from Update; method names are
- * inferred). Unchecked contract: m_work is never null. */
+/* Fills while BossSonicWork::FLAG_DODGE is set in m_work->m_flags (behaviour from Update; method
+ * names are inferred). Unchecked contract: m_work is never null. */
 class Dodge : public BossSonicDesireBase {
   public:
     explicit Dodge(const boost::shared_ptr<BossSonicWork> &work)
@@ -23,32 +23,30 @@ CHECK_SIZEOF(Dodge, 0x1C);
 
 Dodge::~Dodge() {}
 
-/* While bit 2 of the work's field_0x0 is set, adds 1 per update (dt is not used), so the desire is
- * full after one update. */
+/* While FLAG_DODGE is set, adds 1 per update (dt is not used), so the desire is full after one
+ * update. */
 void Dodge::Update(float dt) {
-    if (m_work->TestFlag(2)) {
+    if (m_work->TestFlag(BossSonicWork::FLAG_DODGE)) {
         m_value += 1.0f;
     }
 }
 
-/* Consumes bit 2 of the work's field_0x0: when it is set, resets it and passes 5 to the state at
- * field_0x4. Then empties the desire. */
+/* Consumes FLAG_DODGE: when it is set, resets it and requests ACTION_DODGE in m_state. Then
+ * empties the desire. */
 void Dodge::OnSelect() {
     BossSonicDesireBase::OnSelect();
-    if (m_work->TestFlag(2)) {
-        m_work->ResetFlag(2);
-        m_work->field_0x4.fn_8033A8DC(5);
+    if (m_work->TestFlag(BossSonicWork::FLAG_DODGE)) {
+        m_work->ResetFlag(BossSonicWork::FLAG_DODGE);
+        m_work->m_state.Request(WorkState::ACTION_DODGE);
     }
     m_value = 0.0f;
+}
+
+boost::shared_ptr<BossSonicDesireBase> CreateDodge(const boost::shared_ptr<BossSonicWork> &work) {
+    return boost::shared_ptr<BossSonicDesireBase>(new Dodge(work));
 }
 
 } // namespace Desire
 } // namespace BossSonic
 } // namespace Npc
 } // namespace Player
-
-boost::shared_ptr<Player::Npc::BossSonic::Desire::BossSonicDesireBase>
-fn_80337FE4(const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work) {
-    return boost::shared_ptr<Player::Npc::BossSonic::Desire::BossSonicDesireBase>(
-        new Player::Npc::BossSonic::Desire::Dodge(work));
-}

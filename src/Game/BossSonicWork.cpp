@@ -25,19 +25,19 @@ struct UnkObject_8033A8B4 {
     ~UnkObject_8033A8B4() {}
 };
 
-void UnkBossSonicWorkState_8033A8DC::fn_8033A8DC(s32 value) {
-    if (!field_0x0) {
-        field_0x8 = value;
+void WorkState::Request(Action action) {
+    if (!m_locked) {
+        m_next = action;
     }
 }
 
-bool UnkBossSonicWorkState_8033A8DC::fn_8033A8CC() {
-    return field_0x8 != 0;
+bool WorkState::HasPending() const {
+    return m_next != ACTION_NONE;
 }
 
-void UnkBossSonicWorkState_8033A8DC::fn_8033A8B8() {
-    field_0x4 = field_0x8;
-    field_0x8 = 0;
+void WorkState::ApplyPending() {
+    m_current = m_next;
+    m_next = ACTION_NONE;
 }
 
 UnkObject_8033A8B4::UnkObject_8033A8B4() {}
@@ -48,13 +48,13 @@ BossSonicWork::BossSonicWork(const boost::weak_ptr<Npc> &npc)
     : m_npc(npc), field_0x3C(new UnkObject_8033A8B4) {
     switch (g_gameState.currentStage.stageId) {
     case 0x263:
-        field_0x2C = &lbl_80558710;
+        m_params = &lbl_80558710;
         break;
     case 0x265:
-        field_0x2C = &lbl_805587F4;
+        m_params = &lbl_805587F4;
         break;
     default:
-        field_0x2C = &lbl_805588D8;
+        m_params = &lbl_805588D8;
         break;
     }
 }
@@ -63,7 +63,7 @@ BossSonicWork::~BossSonicWork() {}
 
 /* Unchecked contract: m_npc is live. The character pointer is not checked here; fn_800A8A7C reads
  * its position (offset 0). */
-void BossSonicWork::fn_8033A5D4() {
+void BossSonicWork::UpdateTarget() {
     boost::shared_ptr<CharInfo> self = m_npc.lock();
     m_target = fn_800A8A7C(UnkManager_80074194::Instance(), &self->m_position);
 }

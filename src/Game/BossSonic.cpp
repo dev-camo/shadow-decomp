@@ -54,26 +54,26 @@ class BossSonic : public Npc {
      * PlayerBase). */
     virtual void fn_80079AB0();
 
-    /* Allocates the boss, points its weak pointer at 0x260 at it and gives it target (name
+    /* Allocates the boss, points its weak pointer at 0x260 at it and gives it partner (name
      * inferred). The allocation is unchecked: the shared pointer takes a null pointer when it
      * fails, and the next statement then reads through it. */
-    static boost::shared_ptr<Npc> Create(const boost::shared_ptr<CharInfo> &target);
+    static boost::shared_ptr<Npc> Create(const boost::shared_ptr<CharInfo> &partner);
 
-    /* Creates the work for self, stores target in it and creates the tasks. self must own this
-     * boss. The allocation is unchecked: when it fails m_work holds a null pointer and the next
-     * statement stores through it. */
-    void fn_802940BC(const boost::shared_ptr<BossSonic> &self,
-                     const boost::shared_ptr<CharInfo> &target);
+    /* Creates the work for self, stores partner in it and creates the tasks (name inferred).
+     * self must own this boss. The allocation is unchecked: when it fails m_work holds a null
+     * pointer and the next statement stores through it. */
+    void Initialize(const boost::shared_ptr<BossSonic> &self,
+                    const boost::shared_ptr<CharInfo> &partner);
 
     /* 0x294 */ boost::shared_ptr<BossSonicWork> m_work;
 };
 CHECK_OFFSETOF(BossSonic, m_work, 0x294);
 CHECK_SIZEOF(BossSonic, 0x29C);
 
-boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &target) {
+boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &partner) {
     boost::shared_ptr<BossSonic> boss = boost::shared_ptr<BossSonic>(new BossSonic);
     boss->field_0x260 = boss;
-    boss->fn_802940BC(boss, target);
+    boss->Initialize(boss, partner);
     return boss;
 }
 
@@ -86,16 +86,16 @@ BossSonic::BossSonic() : Npc(3, CHARACTER_BOSS_SONIC, s_name, MISSION_HERO) {
 
 BossSonic::~BossSonic() {}
 
-void BossSonic::fn_802940BC(const boost::shared_ptr<BossSonic> &self,
-                            const boost::shared_ptr<CharInfo> &target) {
+void BossSonic::Initialize(const boost::shared_ptr<BossSonic> &self,
+                           const boost::shared_ptr<CharInfo> &partner) {
     m_work = boost::shared_ptr<BossSonicWork>(new BossSonicWork(self));
-    m_work->field_0x20 = target;
+    m_work->m_partner = partner;
     fn_80079AB0();
 }
 
 /* As NpcSonic's, with Boss Sonic's target, executer and control factory; the executer and the
  * control factory also receive the work. The boss must be owned by a shared pointer and its weak
- * pointer at 0x260 must refer to it (Create sets it), and m_work must be set (fn_802940BC creates
+ * pointer at 0x260 must refer to it (Create sets it), and m_work must be set (Initialize creates
  * it first). The named task must be
  * allocated, because its name is stored at once, and the controller and the executer must have
  * registered themselves at 0x224 and 0x22C, because the factory setters at the end call them. */
@@ -112,13 +112,13 @@ void BossSonic::fn_80079AB0() {
     field_0x24C = new BossSonicTarget(npc);
     new Controller(field_0x268, npc);
     fn_80094088(field_0x26C, npc);
-    fn_80338F9C(field_0x26C, npc, m_work);
+    CreateExecuter(field_0x26C, npc, m_work);
     Sonic::CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
     fn_802DB7CC(field_0x26C, npc);
     field_0x248 = new UnkObject_80095BD4(npc);
-    field_0x224->fn_8009EBC8(fn_802951EC(npc, m_work));
+    field_0x224->fn_8009EBC8(CreateControlFactory(npc, m_work));
     field_0x22C->fn_800A8078(fn_80295DE4(npc));
     fn_8007398C();
     fn_80073770(0.0f);

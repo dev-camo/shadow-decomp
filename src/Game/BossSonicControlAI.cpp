@@ -27,8 +27,15 @@ using Player::Control::ControlBase;
 using Player::Control::InitializeArgs;
 using Player::Npc::Npc;
 using Player::Npc::BossSonic::BossSonicWork;
+using Player::Npc::BossSonic::CreateSubControlDodge;
+using Player::Npc::BossSonic::CreateSubControlJump;
 using Player::Npc::BossSonic::SubControlDodge;
 using Player::Npc::BossSonic::SubControlJump;
+using Player::Npc::BossSonic::WorkState;
+using Player::Npc::BossSonic::Desire::CreateAttack;
+using Player::Npc::BossSonic::Desire::CreateCounterAttack;
+using Player::Npc::BossSonic::Desire::CreateDodge;
+using Player::Npc::BossSonic::Desire::CreateMove;
 
 namespace {
 
@@ -36,16 +43,16 @@ namespace {
  * control with id 2 and name "BossSonicAI", 0x30 bytes. The constructor registers the Move,
  * Attack, CounterAttack and Dodge desires (slots 0 to 3) in the work's desire manager. While
  * active (Update), unless play is stopped (CurrentStage::IsStopped), it picks the work's target
- * and, while both the target and the work's field_0x20 are live, runs the desires and acts on the
- * state they leave in the work's field_0x4.field_0x4: 1 turns towards the target, 2 runs to the
- * work's goal point, 3 jumps at the target player's own target, 4 jumps without one and 5 dodges.
- * States 4 and 5 set the state back to 1; state 3 does so only when the target is a PlayerBase.
- * In the same live case, when the character is at y -100 or lower it requests the restart control
- * (id 4).
+ * and, while both the target and m_partner are live, runs the desires and acts on the state they
+ * leave in m_state: ACTION_IDLE turns towards the target, ACTION_MOVE runs to m_moveGoal,
+ * ACTION_ATTACK jumps at the target player's own target, ACTION_COUNTER_ATTACK jumps without one
+ * and ACTION_DODGE dodges. ACTION_COUNTER_ATTACK and ACTION_DODGE set the state back to
+ * ACTION_IDLE; ACTION_ATTACK does so only when the target is a PlayerBase. In the same live case,
+ * when the character is at y -100 or lower it requests the restart control (id 4).
  *
- * Unchecked contract: m_npc and m_work are never null, the work's field_0x2C (the parameter
- * table) is set, a target PlayerBase's object at 0x24C is live (state 3), and the character's
- * controller at 0x224 is live (the restart request). */
+ * Unchecked contract: m_npc and m_work are never null, m_work->m_params is set, a target
+ * PlayerBase's object at 0x24C is live (ACTION_ATTACK), and the character's controller at 0x224
+ * is live (the restart request). */
 class ControlAI : public ControlBase {
   public:
     ControlAI(const boost::shared_ptr<Npc> &npc, const boost::shared_ptr<BossSonicWork> &work);
@@ -56,19 +63,20 @@ class ControlAI : public ControlBase {
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
 
-    /* Turns towards the work's target (state 1): when the horizontal direction to the target is
-     * more than about 20 degrees from the character's facing (dot product below 0.94), sends an
-     * AccelerateInputCommand of a tenth of that direction. The argument is not read. */
-    void fn_80294AD8(float dt);
-    /* Runs towards the work's goal point field_0x30 (state 2) with an AccelerateInputCommand
-     * along the horizontal direction, scaled down within 40 units; once closer than the
-     * parameter table's field_0xD0 it sets the state to 1. */
-    void fn_802949EC();
-    /* Updates the work's desires (DesireManager::Update). */
-    void fn_80294BF0(float dt);
+    /* Turns towards the work's target (ACTION_IDLE; name inferred): when the horizontal direction
+     * to the target is more than about 20 degrees from the character's facing (dot product below
+     * 0.94), sends an AccelerateInputCommand of a tenth of that direction. The argument is not
+     * read. */
+    void FaceTarget(float dt);
+    /* Runs towards m_moveGoal (ACTION_MOVE; name inferred) with an AccelerateInputCommand along
+     * the horizontal direction, scaled down within 40 units; once closer than m_params->field_0xD0
+     * it sets the state to ACTION_IDLE. */
+    void MoveToGoal();
+    /* Updates the work's desires (DesireManager::Update; name inferred). */
+    void UpdateDesires(float dt);
     /* Gives the work's desire manager four slots and registers the Move, Attack, CounterAttack
-     * and Dodge desires in slots 0 to 3. */
-    void fn_80294C18();
+     * and Dodge desires in slots 0 to 3 (name inferred). */
+    void RegisterDesires();
 
     /* "BossSonicAI", passed to ControlBase (name inferred). */
     static const char *s_name;
@@ -78,10 +86,11 @@ class ControlAI : public ControlBase {
      * unknown; nothing in this file reads it). */
     /* 0x1C */ s32 field_0x1C;
     /* 0x20 */ boost::shared_ptr<BossSonicWork> m_work;
-    /* The running SubControlJump task, set and cleared by the task (fn_80337620, fn_80337670). */
+    /* The running SubControlJump task, set and cleared by the task (CreateSubControlJump). */
     /* 0x28 */ SubControlJump *m_jump;
-    /* The running SubControlDodge task, set and cleared by the task (fn_80339A6C), which tests
-     * it first. The original constructor does not initialise it (see the constructor). */
+    /* The running SubControlDodge task, set and cleared by the task (CreateSubControlDodge),
+     * which tests it first. The original constructor does not initialise it (see the
+     * constructor). */
     /* 0x2C */ SubControlDodge *m_dodge;
 };
 CHECK_SIZEOF(ControlAI, 0x30);
@@ -91,13 +100,14 @@ const char *ControlAI::s_name = "BossSonicAI";
 ControlAI::ControlAI(const boost::shared_ptr<Npc> &npc,
                      const boost::shared_ptr<BossSonicWork> &work)
     : ControlBase(npc, s_name, 2), m_npc(npc), m_work(work) {
-    fn_80294C18();
+    RegisterDesires();
     field_0x1C = 0;
     m_jump = NULL;
 #ifndef SHADOW_MATCHING
     //! @bug The original never initialises m_dodge.
-    /* USA (GUPE8P) 0x80295148-0x80295154 store only field_0x1C and m_jump, and fn_80339A6C only
-     * stores the dodge task when the slot is null. Portable builds clear it. */
+    /* USA (GUPE8P) 0x80295148-0x80295154 store only field_0x1C and m_jump, and
+     * CreateSubControlDodge only stores the dodge task when the slot is null. Portable builds
+     * clear it. */
     m_dodge = NULL;
 #endif
 }
@@ -110,36 +120,36 @@ void ControlAI::fn_8009E17C(int) {}
 
 void ControlAI::Update(float dt) {
     if (!g_gameState.currentStage.IsStopped()) {
-        m_work->fn_8033A5D4();
-        if (!m_work->m_target.expired() && !m_work->field_0x20.expired()) {
-            fn_80294BF0(dt);
-            if (m_work->field_0x4.fn_8033A8CC()) {
-                m_work->field_0x4.fn_8033A8B8();
+        m_work->UpdateTarget();
+        if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
+            UpdateDesires(dt);
+            if (m_work->m_state.HasPending()) {
+                m_work->m_state.ApplyPending();
                 field_0x1C = 0;
             }
-            switch (m_work->field_0x4.GetField0x4()) {
-            case 1:
-                fn_80294AD8(dt);
+            switch (m_work->m_state.GetCurrent()) {
+            case WorkState::ACTION_IDLE:
+                FaceTarget(dt);
                 break;
-            case 2:
-                fn_802949EC();
+            case WorkState::ACTION_MOVE:
+                MoveToGoal();
                 break;
-            case 3: {
+            case WorkState::ACTION_ATTACK: {
                 boost::shared_ptr<PlayerBase> player =
                     boost::dynamic_pointer_cast<PlayerBase>(m_work->m_target.lock());
                 if (player) {
-                    fn_80337620(&m_jump, m_work, player->field_0x24C->fn_80206574());
-                    m_work->field_0x4.SetField0x4(1);
+                    CreateSubControlJump(&m_jump, m_work, player->field_0x24C->fn_80206574());
+                    m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
                 }
                 break;
             }
-            case 4:
-                fn_80337670(&m_jump, m_work);
-                m_work->field_0x4.SetField0x4(1);
+            case WorkState::ACTION_COUNTER_ATTACK:
+                CreateSubControlJump(&m_jump, m_work);
+                m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
                 break;
-            case 5:
-                fn_80339A6C(&m_dodge, m_work);
-                m_work->field_0x4.SetField0x4(1);
+            case WorkState::ACTION_DODGE:
+                CreateSubControlDodge(&m_dodge, m_work);
+                m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
                 break;
             }
             if (m_npc->m_position.y <= -100.0f) {
@@ -149,19 +159,19 @@ void ControlAI::Update(float dt) {
     }
 }
 
-void ControlAI::fn_80294C18() {
-    m_work->field_0x28.CreateSlots(4);
-    m_work->field_0x28.SetDesire(0, fn_80338394(m_work));
-    m_work->field_0x28.SetDesire(1, fn_8033A000(m_work));
-    m_work->field_0x28.SetDesire(2, fn_80337BF8(m_work));
-    m_work->field_0x28.SetDesire(3, fn_80337FE4(m_work));
+void ControlAI::RegisterDesires() {
+    m_work->m_desires.CreateSlots(4);
+    m_work->m_desires.SetDesire(0, CreateMove(m_work));
+    m_work->m_desires.SetDesire(1, CreateAttack(m_work));
+    m_work->m_desires.SetDesire(2, CreateCounterAttack(m_work));
+    m_work->m_desires.SetDesire(3, CreateDodge(m_work));
 }
 
-void ControlAI::fn_80294BF0(float dt) {
-    m_work->field_0x28.Update(dt);
+void ControlAI::UpdateDesires(float dt) {
+    m_work->m_desires.Update(dt);
 }
 
-void ControlAI::fn_80294AD8(float) {
+void ControlAI::FaceTarget(float) {
     if (!m_work->m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         Vector3 toTarget(target->m_position - m_npc->m_position);
@@ -174,23 +184,31 @@ void ControlAI::fn_80294AD8(float) {
     }
 }
 
-void ControlAI::fn_802949EC() {
-    Vector3 direction(m_work->field_0x30 - m_npc->m_position);
+void ControlAI::MoveToGoal() {
+    Vector3 direction(m_work->m_moveGoal - m_npc->m_position);
     direction.y = 0.0f;
     float distance = direction.Length();
     direction.Normalize();
     if (distance < 40.0f) {
         direction *= distance / 40.0f;
     }
-    if (distance < m_work->field_0x2C->field_0xD0) {
-        m_work->field_0x4.SetField0x4(1);
+    if (distance < m_work->m_params->field_0xD0) {
+        m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
     }
     m_npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
 }
 
 } // namespace
 
-ControlBase *fn_8029499C(const boost::shared_ptr<Npc> &npc,
-                         const boost::shared_ptr<BossSonicWork> &work) {
+namespace Player {
+namespace Npc {
+namespace BossSonic {
+
+ControlBase *CreateControlAI(const boost::shared_ptr<Npc> &npc,
+                             const boost::shared_ptr<BossSonicWork> &work) {
     return new ControlAI(npc, work);
 }
+
+} // namespace BossSonic
+} // namespace Npc
+} // namespace Player
