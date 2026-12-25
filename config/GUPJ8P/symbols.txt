@@ -26569,10 +26569,10 @@ bind<v,Q46Weapon6Bullet10ChaosSpear10ChaosSpear,RQ412SonicteamUSA6System10CharaC
 __ct__Q35boost3_bi231bind_t<v,Q35boost4_mfi105mf1<v,Q46Weapon6Bullet10ChaosSpear10ChaosSpear,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi85list2<Q35boost3_bi48value<PQ46Weapon6Bullet10ChaosSpear10ChaosSpear>,Q25boost6arg<1>>>FQ35boost4_mfi105mf1<v,Q46Weapon6Bullet10ChaosSpear10ChaosSpear,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>RCQ35boost3_bi85list2<Q35boost3_bi48value<PQ46Weapon6Bullet10ChaosSpear10ChaosSpear>,Q25boost6arg<1>> = .text:0x802F2D94; // type:function size:0x50 scope:weak
 __ct__Q35boost3_bi85list2<Q35boost3_bi48value<PQ46Weapon6Bullet10ChaosSpear10ChaosSpear>,Q25boost6arg<1>>FQ35boost3_bi48value<PQ46Weapon6Bullet10ChaosSpear10ChaosSpear>Q25boost6arg<1> = .text:0x802F2DE4; // type:function size:0x14 scope:weak
 __sinit_BulletChaosSpear_cpp = .text:0x802F2DF8; // type:function size:0x14 scope:local
-fn_802F28A8 = .text:0x802F2E0C; // type:function size:0xF4
-fn_802F299C = .text:0x802F2F00; // type:function size:0x100
-fn_802F2A9C = .text:0x802F3000; // type:function size:0xA4
-fn_802F2B40 = .text:0x802F30A4; // type:function size:0xDC
+CallMessageEnemyDeadByPlayer__FRCQ25boost29shared_ptr<Q36Player3Npc3Npc>ii = .text:0x802F2E0C; // type:function size:0xF4
+CallMessageWaitTalkingNpc__FRCQ25boost31weak_ptr<Q26Player10PlayerBase>f = .text:0x802F2F00; // type:function size:0x100
+CallMessageWaitTalking__Ff = .text:0x802F3000; // type:function size:0xA4
+CallMessageShowNpc__FRCQ25boost31weak_ptr<Q26Player10PlayerBase> = .text:0x802F30A4; // type:function size:0xDC
 CallMessageChangeNpc__FRCQ25boost31weak_ptr<Q26Player10PlayerBase> = .text:0x802F3180; // type:function size:0x118
 EntryMessage__Q26Player3NpcFii = .text:0x802F3298; // type:function size:0x48 scope:local
 Min<i>__FRCiRCi = .text:0x802F32E0; // type:function size:0x18 scope:weak

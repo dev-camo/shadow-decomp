@@ -14,7 +14,7 @@
 #include "Game/UnkManager_8006F754.h"
 #include "Game/StageStatus.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_802F28A8.h"
+#include "Game/NpcMessage.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
@@ -26,8 +26,8 @@ namespace Player {
  * overrides no virtual function, and its destructor is the implicit one: the original's
  * (0x800A826C in USA (GUPE8P)) is at the end of this file's code. The constructor is defined in
  * the class: its only copy (0x800A7488) follows fn_800A72E4, its only caller. Player::Executer's
- * command handler answers the command with a call of fn_802F2A9C or fn_802F299C
- * (Game/fn_802F28A8.h). */
+ * command handler answers the command with a call of CallMessageWaitTalking or
+ * CallMessageWaitTalkingNpc (Game/NpcMessage.h). */
 class WaitTalkingCommand : public PlayerCommand {
   public:
     WaitTalkingCommand() : PlayerCommand(0x132, 4) {}
@@ -145,9 +145,10 @@ void Executer::fn_800A7D78() {
  * - 0x1C (ScoreCommand): adds the normal, the hero and the dark score to those of the player with
  *   the number at 0x54 (0 when it is -1), when StageStatus::GetPlayer does not return null, and the
  *   energy to the hero and the dark gauge, when StageStatus::Instance does not.
- * - 0x132 (Player::WaitTalkingCommand): calls fn_802F2A9C when the player's word at 0x5C is 1 and
- *   otherwise fn_802F299C with a weak pointer to the player, passing 0.005 to either as the chance
- *   with which it requests message 441 instead of a randomly chosen one. */
+ * - 0x132 (Player::WaitTalkingCommand): calls CallMessageWaitTalking when the player's word at
+ *   0x5C is 1 and otherwise CallMessageWaitTalkingNpc with a weak pointer to the player, passing
+ *   0.005 to either as the chance with which it requests message 441 instead of a randomly chosen
+ *   one. */
 void Executer::fn_800A78FC(CharCommand *command) {
     switch (command->m_type) {
     case 1: {
@@ -228,9 +229,9 @@ void Executer::fn_800A78FC(CharCommand *command) {
     }
     case 0x132:
         if (m_player->field_0x5C == 1) {
-            fn_802F2A9C(0.005f);
+            CallMessageWaitTalking(0.005f);
         } else {
-            fn_802F299C(m_player, 0.005f);
+            CallMessageWaitTalkingNpc(m_player, 0.005f);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
