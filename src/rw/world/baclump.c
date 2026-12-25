@@ -118,8 +118,9 @@ RwInt32 _rpSizeAtomicRights(const void *obj, RwInt32 offset, RwInt32 size) {
  * sphere out of date */
 static RwObjectHasFrame *AtomicSync(RwObjectHasFrame *object) {
     RpAtomic *atomic = (RpAtomic *)object;
+    RpInterpolator *interpolator = &atomic->interpolator;
 
-    if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) {
+    if (interpolator->flags & rpINTERPOLATORDIRTYSPHERE) {
         _rpAtomicResyncInterpolatedSphere(atomic);
     }
     atomic->object.object.privateFlags |= rpATOMICSPHEREDIRTY;
@@ -235,13 +236,17 @@ static void *ClumpDeInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 static RpLight *DestroyClumpLight(RpLight *light, void *data) {
-    RpClumpRemoveLight(CLUMPLIGHTEXT(light)->clump, light);
+    const RpClumpLightExt *lightExt = CLUMPLIGHTEXT(light);
+
+    RpClumpRemoveLight(lightExt->clump, light);
     RpLightDestroy(light);
     return light;
 }
 
 static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data) {
-    RpClumpRemoveCamera(CLUMPCAMERAEXT(camera)->clump, camera);
+    const RpClumpCameraExt *cameraExt = CLUMPCAMERAEXT(camera);
+
+    RpClumpRemoveCamera(cameraExt->clump, camera);
     RwCameraDestroy(camera);
     return camera;
 }
@@ -392,12 +397,18 @@ RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic) {
                             matrix);
         if ((matrix->flags & rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL) {
             /* a scaled frame scales the radius by its longest axis */
-            atomicXScale2 = RwV3dDotProduct(&matrix->right, &matrix->right);
-            atomicYScale2 = RwV3dDotProduct(&matrix->up, &matrix->up);
-            atomicZScale2 = RwV3dDotProduct(&matrix->at, &matrix->at);
-            atomic->worldBoundingSphere.radius =
-                atomic->boundingSphere.radius *
-                _rwSqrt(RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2));
+            RwReal atomicScale;
+            RwReal atomicScale2;
+            RwV3d *right = &matrix->right;
+            RwV3d *up = &matrix->up;
+            RwV3d *at = &matrix->at;
+
+            atomicXScale2 = RwV3dDotProduct(right, right);
+            atomicYScale2 = RwV3dDotProduct(up, up);
+            atomicZScale2 = RwV3dDotProduct(at, at);
+            atomicScale2 = RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2);
+            atomicScale = _rwSqrt(atomicScale2);
+            atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius * atomicScale;
         } else {
             atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
@@ -677,7 +688,8 @@ RpClump *RpClumpClone(RpClump *clump) {
     if (cloneData.newClump == NULL) {
         return NULL;
     }
-    cloneData.newClump->object.parent = _rwFrameCloneAndLinkClones(cloneData.clump->object.parent);
+    cloneData.newClump->object.parent =
+        _rwFrameCloneAndLinkClones(RpClumpGetFrame(cloneData.clump));
     if (cloneData.newClump->object.parent == NULL) {
         RpClumpDestroy(cloneData.newClump);
         return NULL;
@@ -686,7 +698,7 @@ RpClump *RpClumpClone(RpClump *clump) {
     cloneData.cloned = TRUE;
     RpClumpForAllAtomics(cloneData.clump, ClumpAtomicCloneAndAttach, &cloneData);
 
-    _rwFramePurgeClone(cloneData.clump->object.parent);
+    _rwFramePurgeClone(RpClumpGetFrame(cloneData.clump));
     if (!cloneData.cloned) {
         RpClumpDestroy(cloneData.newClump);
         return NULL;
@@ -716,13 +728,16 @@ RpClump *RpClumpCreate(void) {
 
 /* Destroys a clump with its atomics, lights, cameras and frame hierarchy */
 RwBool RpClumpDestroy(RpClump *clump) {
+    RwFrame *frame;
+
     _rwPluginRegistryDeInitObject(&clumpTKList, clump);
     RpClumpForAllAtomics(clump, DestroyClumpAtomic, NULL);
     RpClumpForAllLights(clump, DestroyClumpLight, NULL);
     RpClumpForAllCameras(clump, DestroyClumpCamera, NULL);
 
-    if (clump->object.parent != NULL) {
-        RwFrameDestroyHierarchy(clump->object.parent);
+    frame = RpClumpGetFrame(clump);
+    if (frame != NULL) {
+        RwFrameDestroyHierarchy(frame);
     }
     RwFreeListFree(CLUMPGLOBAL(clumpFreeList), clump);
     return TRUE;
@@ -921,37 +936,50 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
 RwInt32 RpAtomicRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                                RwPluginObjectConstructor constructCB,
                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&atomicTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&atomicTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return plug;
 }
 
 RwInt32 RpClumpRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                               RwPluginObjectConstructor constructCB,
                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&clumpTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&clumpTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return plug;
 }
 
 RwInt32 RpAtomicRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                      RwPluginDataChunkWriteCallBack writeCB,
                                      RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return _rwPluginRegistryAddPluginStream(&atomicTKList, pluginID, readCB, writeCB, getSizeCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPluginStream(&atomicTKList, pluginID, readCB, writeCB, getSizeCB);
+
+    return plug;
 }
 
 RwInt32 RpAtomicSetStreamAlwaysCallBack(RwUInt32 pluginID,
                                         RwBool (*alwaysCB)(void *object, RwInt32 offset,
                                                            RwInt32 size)) {
-    return _rwPluginRegistryAddPlgnStrmlwysCB(&atomicTKList, pluginID, alwaysCB);
+    RwInt32 plug = _rwPluginRegistryAddPlgnStrmlwysCB(&atomicTKList, pluginID, alwaysCB);
+
+    return plug;
 }
 
 RwInt32 RpAtomicSetStreamRightsCallBack(RwUInt32 pluginID,
                                         RwBool (*rightsCB)(void *object, RwInt32 offset,
                                                            RwInt32 size, RwUInt32 extraData)) {
-    return _rwPluginRegistryAddPlgnStrmRightsCB(&atomicTKList, pluginID, rightsCB);
+    RwInt32 plug = _rwPluginRegistryAddPlgnStrmRightsCB(&atomicTKList, pluginID, rightsCB);
+
+    return plug;
 }
 
 RwInt32 RpAtomicGetPluginOffset(RwUInt32 pluginID) {
-    return _rwPluginRegistryGetPluginOffset(&atomicTKList, pluginID);
+    RwInt32 offset = _rwPluginRegistryGetPluginOffset(&atomicTKList, pluginID);
+
+    return offset;
 }
 
 RpAtomic *RpAtomicSetFrame(RpAtomic *atomic, RwFrame *frame) {

@@ -512,6 +512,8 @@ RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 packedColor) {
 
 /* Sets the raster context (the standard set raster context function) */
 RwBool _rwDlSetRasterContext(void *out, void *rasIn, RwInt32 numIn) {
-    _RwDlRasterTarget = rasIn;
+    RwRaster *raster = (RwRaster *)rasIn;
+
+    _RwDlRasterTarget = raster;
     return TRUE;
 }

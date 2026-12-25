@@ -163,12 +163,13 @@ static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader,
             memcpy(oldIndices, indices, arraySize);
             outIndex = 0;
             while (outIndex < numTriangles) {
-                RwUInt8 *cs = (RwUInt8 *)vertexTagBuffer;
+                RwChar *cs = (RwChar *)vertexTagBuffer;
+                RwChar c = 0;
                 RwUInt32 count = (maxVertex + 0x1F) >> 3;
                 RxVertexIndex *testInds;
 
                 while (count--) {
-                    *cs++ = 0;
+                    *cs++ = c;
                 }
                 for (inIndex = 0; inIndex < numTriangles; inIndex++) {
                     testInds = &oldIndices[inIndex * 3];

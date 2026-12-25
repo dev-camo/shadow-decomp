@@ -755,5 +755,7 @@ RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwInt32 renderState
 
 RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture,
                                        const RwTexture *effectTexture) {
-    return _rpMatFXTextureMaskCreate(baseTexture, effectTexture);
+    RwTexture *texture = _rpMatFXTextureMaskCreate(baseTexture, effectTexture);
+
+    return texture;
 }

@@ -324,9 +324,12 @@ static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
  * layout defaults to interleaved. A stream with its constant also set leaves only that constant
  * flag: the mask keeps the flag rather than clearing it. */
 static RwUInt32 rpPTankValidateFlag(RwUInt32 dataFlags) {
+    RwUInt32 result = dataFlags;
     RwInt32 gotPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
+    RwInt32 gotColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
     RwInt32 gotSize = (dataFlags & rpPTANKDFLAGSIZE) != 0;
     RwInt32 gotMatrix = (dataFlags & rpPTANKDFLAGMATRIX) != 0;
+    RwInt32 gotNormal = (dataFlags & rpPTANKDFLAGNORMAL) != 0;
     RwInt32 got2DRotate = (dataFlags & rpPTANKDFLAG2DROTATE) != 0;
     RwInt32 gotVtxColor = (dataFlags & rpPTANKDFLAGVTXCOLOR) != 0;
     RwInt32 gotVtx2TexCoords = (dataFlags & rpPTANKDFLAGVTX2TEXCOORDS) != 0;
@@ -338,36 +341,36 @@ static RwUInt32 rpPTankValidateFlag(RwUInt32 dataFlags) {
     RwInt32 gotCVtx4TexCoords = (dataFlags & rpPTANKDFLAGCNSVTX4TEXCOORDS) != 0;
 
     if (gotMatrix == TRUE && gotCMatrix == TRUE) {
-        dataFlags &= rpPTANKDFLAGCNSMATRIX;
+        result &= rpPTANKDFLAGCNSMATRIX;
     }
     if (got2DRotate == TRUE && gotC2DRotate == TRUE) {
-        dataFlags &= rpPTANKDFLAGCNS2DROTATE;
+        result &= rpPTANKDFLAGCNS2DROTATE;
     }
     if (gotVtxColor == TRUE && gotCVtxColor == TRUE) {
-        dataFlags &= rpPTANKDFLAGCNSVTXCOLOR;
+        result &= rpPTANKDFLAGCNSVTXCOLOR;
     }
     if (gotVtx2TexCoords == TRUE && gotCVtx2TexCoords == TRUE) {
-        dataFlags &= rpPTANKDFLAGCNSVTX2TEXCOORDS;
+        result &= rpPTANKDFLAGCNSVTX2TEXCOORDS;
     }
     if (gotVtx4TexCoords == TRUE && gotCVtx4TexCoords == TRUE) {
-        dataFlags &= rpPTANKDFLAGCNSVTX4TEXCOORDS;
+        result &= rpPTANKDFLAGCNSVTX4TEXCOORDS;
     }
     if (gotMatrix == TRUE && gotPosition == TRUE) {
-        dataFlags &= ~rpPTANKDFLAGPOSITION;
+        result &= ~rpPTANKDFLAGPOSITION;
     }
     if (gotMatrix == TRUE && gotSize == TRUE) {
-        dataFlags &= ~rpPTANKDFLAGSIZE;
+        result &= ~rpPTANKDFLAGSIZE;
     }
     if (gotMatrix == TRUE && got2DRotate == TRUE) {
-        dataFlags &= ~rpPTANKDFLAG2DROTATE;
+        result &= ~rpPTANKDFLAG2DROTATE;
     }
     if (gotMatrix == FALSE && gotPosition == FALSE) {
-        dataFlags |= rpPTANKDFLAGPOSITION;
+        result |= rpPTANKDFLAGPOSITION;
     }
-    if ((dataFlags & (rpPTANKDFLAGARRAY | rpPTANKDFLAGSTRUCTURE)) == 0) {
-        dataFlags |= rpPTANKDFLAGSTRUCTURE;
+    if ((result & (rpPTANKDFLAGARRAY | rpPTANKDFLAGSTRUCTURE)) == 0) {
+        result |= rpPTANKDFLAGSTRUCTURE;
     }
-    return dataFlags;
+    return result;
 }
 
 /* The render callback of a tank atomic: instances and renders its active particles */
@@ -394,8 +397,10 @@ static RpAtomic *rpPTankAtomicRenderCB(RpAtomic *atomic) {
 
 /* Creates a tank atomic with the default callbacks */
 RpAtomic *RpPTankAtomicCreate(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags) {
-    return _rpPTankAtomicCreateCustom(maxParticleNum, rpPTankValidateFlag(dataFlags), platFlags,
-                                      &defaultCB);
+    RpAtomic *atomic = _rpPTankAtomicCreateCustom(maxParticleNum, rpPTankValidateFlag(dataFlags),
+                                                  platFlags, &defaultCB);
+
+    return atomic;
 }
 
 /* Creates a tank atomic with the given callbacks */

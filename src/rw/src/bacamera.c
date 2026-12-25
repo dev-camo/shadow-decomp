@@ -61,7 +61,7 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera) {
     RwReal zInSup;
     RwReal zScale;
     RwReal zShift;
-    RwReal zInWid;
+    RwSplitBits zInWid;
     RwReal zOutWid;
     RwReal zDelta;
 
@@ -81,8 +81,8 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera) {
     zOutSup -= zDelta;
     zOutInf += zDelta;
     zOutWid = zOutSup - zOutInf;
-    zInWid = zInSup - zInInf;
-    zScale = zOutWid / zInWid;
+    zInWid.nReal = zInSup - zInInf;
+    zScale = zOutWid / zInWid.nReal;
     zShift = 0.5f * ((zOutSup + zOutInf) - zScale * (zInSup + zInInf));
     camera->zScale = zScale;
     camera->zShift = zShift;
@@ -366,11 +366,15 @@ void *_rwCameraOpen(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 RwCamera *RwCameraEndUpdate(RwCamera *camera) {
-    return camera->endUpdate(camera);
+    RwCamera *result = camera->endUpdate(camera);
+
+    return result;
 }
 
 RwCamera *RwCameraBeginUpdate(RwCamera *camera) {
-    return camera->beginUpdate(camera);
+    RwCamera *result = camera->beginUpdate(camera);
+
+    return result;
 }
 
 RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset) {
@@ -485,8 +489,10 @@ RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow) {
 RwInt32 RwCameraRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                                RwPluginObjectConstructor constructCB,
                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&cameraTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&cameraTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return plug;
 }
 
 RwBool RwCameraDestroy(RwCamera *camera) {

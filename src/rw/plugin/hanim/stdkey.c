@@ -22,13 +22,12 @@
 
 /* Writes a keyframe as a matrix: its rotation (a unit quaternion) and its translation */
 void RpHAnimKeyFrameApply(void *pMatrix, void *pVoidIFrame) {
-    RwMatrix *matrix = (RwMatrix *)pMatrix;
     RpHAnimInterpFrame *iFrame = (RpHAnimInterpFrame *)pVoidIFrame;
 
-    RtQuatUnitConvertToMatrix(&iFrame->q, matrix);
-    matrix->pos.x = iFrame->t.x;
-    matrix->pos.y = iFrame->t.y;
-    matrix->pos.z = iFrame->t.z;
+    RtQuatUnitConvertToMatrix(&iFrame->q, (RwMatrix *)pMatrix);
+    ((RwMatrix *)pMatrix)->pos.x = iFrame->t.x;
+    ((RwMatrix *)pMatrix)->pos.y = iFrame->t.y;
+    ((RwMatrix *)pMatrix)->pos.z = iFrame->t.z;
 }
 
 /* Interpolates between two keyframes at time: the rotations spherically, the translations
@@ -167,7 +166,7 @@ RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *s
 
 /* The stream size of the keyframes of an animation */
 RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation) {
-    RwUInt32 size = sizeof(RpHAnimKeyFrame);
+    RwInt32 size = sizeof(RpHAnimKeyFrame);
 
     size *= animation->numFrames;
     return size;

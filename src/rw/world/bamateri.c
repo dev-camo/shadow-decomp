@@ -148,14 +148,19 @@ RpMaterial *RpMaterialSetTexture(RpMaterial *material, RwTexture *texture) {
 RwInt32 RpMaterialRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                                  RwPluginObjectConstructor constructCB,
                                  RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&materialTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug = _rwPluginRegistryAddPlugin(&materialTKList, size, pluginID, constructCB,
+                                              destructCB, copyCB);
+
+    return plug;
 }
 
 RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                        RwPluginDataChunkWriteCallBack writeCB,
                                        RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return _rwPluginRegistryAddPluginStream(&materialTKList, pluginID, readCB, writeCB, getSizeCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPluginStream(&materialTKList, pluginID, readCB, writeCB, getSizeCB);
+
+    return plug;
 }
 
 /* Reads a material: its header, its texture, then its plugin data and rights */

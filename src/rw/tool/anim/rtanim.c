@@ -174,9 +174,9 @@ RwInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation) {
 }
 
 RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize) {
-    RtAnimInterpolator *anim =
-        RwMalloc(sizeof(RtAnimInterpolator) + numNodes * maxInterpKeyFrameSize,
-                 rwMEMHINTDUR_EVENT | rwID_ANIMANIMATION);
+    void *ptr = RwMalloc(sizeof(RtAnimInterpolator) + numNodes * maxInterpKeyFrameSize,
+                         rwMEMHINTDUR_EVENT | rwID_ANIMANIMATION);
+    RtAnimInterpolator *anim = (RtAnimInterpolator *)ptr;
 
     anim->numNodes = numNodes;
     anim->pCurrentAnim = NULL;

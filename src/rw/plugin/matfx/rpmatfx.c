@@ -437,9 +437,16 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
 
             /* without the bumped texture, it is made again from the texture */
             if (texture != NULL) {
+                RwRaster *raster;
+                RwInt32 nWidth;
+                RwReal width;
+
                 bumpMapData->texture = texture;
                 bumpMapData->bumpTexture = bumpTexture;
-                bumpMapData->invBumpWidth = 1.0f / bumpMapData->texture->raster->width;
+                raster = bumpMapData->texture->raster;
+                nWidth = raster->width;
+                width = nWidth;
+                bumpMapData->invBumpWidth = 1.0f / width;
             } else if (bumpTexture != NULL) {
                 RpMatFXMaterialSetBumpMapTexture(material, bumpTexture);
                 RwTextureDestroy(bumpTexture);
@@ -550,8 +557,10 @@ static void *MatFXAtomicDestructor(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 static void *MatFXAtomicCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
-    const MatFXAtomicData *srcAtomicData = MATFXATOMICGETDATA(srcObject);
-    MatFXAtomicData *dstAtomicData = MATFXATOMICGETDATA(dstObject);
+    const RpAtomic *srcAtomic = srcObject;
+    const MatFXAtomicData *srcAtomicData = MATFXATOMICGETDATA(srcAtomic);
+    RpAtomic *dstAtomic = dstObject;
+    MatFXAtomicData *dstAtomicData = MATFXATOMICGETDATA(dstAtomic);
 
     if (srcAtomicData->enabled) {
         dstAtomicData->enabled = TRUE;
@@ -562,20 +571,23 @@ static void *MatFXAtomicCopy(void *dstObject, const void *srcObject, RwInt32 off
 static RwStream *MatFXAtomicStreamWrite(RwStream *stream, RwInt32 binaryLength, const void *object,
                                         RwInt32 offset, RwInt32 size) {
     const MatFXAtomicData *atomicData = MATFXATOMICGETDATA(object);
+    RwStream *streamOut;
     RwBool temp = atomicData->enabled;
 
-    return RwStreamWriteInt32(stream, &temp, sizeof(temp));
+    streamOut = RwStreamWriteInt32(stream, &temp, sizeof(temp));
+    return streamOut;
 }
 
 static RwStream *MatFXAtomicStreamRead(RwStream *stream, RwInt32 binaryLength, void *object,
                                        RwInt32 offset, RwInt32 size) {
+    RpAtomic *atomic = object;
     RwBool enabled;
 
     if (RwStreamReadInt32(stream, &enabled, sizeof(enabled)) == NULL) {
         return NULL;
     }
     if (enabled) {
-        RpMatFXAtomicEnableEffects(object);
+        RpMatFXAtomicEnableEffects(atomic);
     }
     return stream;
 }
@@ -602,8 +614,10 @@ static void *MatFXWorldSectorDestructor(void *object, RwInt32 offset, RwInt32 si
 
 static void *MatFXWorldSectorCopy(void *dstObject, const void *srcObject, RwInt32 offset,
                                   RwInt32 size) {
-    const MatFXWorldSectorData *srcWorldSectorData = MATFXWORLDSECTORGETDATA(srcObject);
-    MatFXWorldSectorData *dstWorldSectorData = MATFXWORLDSECTORGETDATA(dstObject);
+    const RpWorldSector *srcWorldSector = srcObject;
+    const MatFXWorldSectorData *srcWorldSectorData = MATFXWORLDSECTORGETDATA(srcWorldSector);
+    RpWorldSector *dstWorldSector = dstObject;
+    MatFXWorldSectorData *dstWorldSectorData = MATFXWORLDSECTORGETDATA(dstWorldSector);
 
     if (srcWorldSectorData->enabled) {
         dstWorldSectorData->enabled = TRUE;
@@ -613,22 +627,25 @@ static void *MatFXWorldSectorCopy(void *dstObject, const void *srcObject, RwInt3
 
 static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 binaryLength,
                                              const void *object, RwInt32 offset, RwInt32 size) {
+    RwStream *streamOut;
     RwBool temp;
     const MatFXWorldSectorData *sectorData = MATFXWORLDSECTORGETDATA(object);
 
     temp = sectorData->enabled;
-    return RwStreamWriteInt32(stream, &temp, sizeof(temp));
+    streamOut = RwStreamWriteInt32(stream, &temp, sizeof(temp));
+    return streamOut;
 }
 
 static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 binaryLength, void *object,
                                             RwInt32 offset, RwInt32 size) {
+    RpWorldSector *worldSector = object;
     RwBool enabled;
 
     if (RwStreamReadInt32(stream, &enabled, sizeof(enabled)) == NULL) {
         return NULL;
     }
     if (enabled) {
-        RpMatFXWorldSectorEnableEffects(object);
+        RpMatFXWorldSectorEnableEffects(worldSector);
     }
     return stream;
 }
@@ -688,6 +705,7 @@ RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTextu
     RwInt32 rasterHeight;
     RwInt32 rasterDepth;
     RwInt32 rasterFlags;
+    RwInt32 rasterBaseFlags;
 
     maskRaster = maskTexture->raster;
     baseRaster = NULL;
@@ -728,8 +746,9 @@ RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTextu
 
     RwImageFindRasterFormat(baseImage, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
                             &rasterDepth, &rasterFlags);
-    if ((baseTexture != NULL ? RwRasterGetFormat(baseRaster) : RwRasterGetFormat(maskRaster)) &
-        rwRASTERFORMATMIPMAP) {
+    rasterBaseFlags =
+        baseTexture != NULL ? RwRasterGetFormat(baseRaster) : RwRasterGetFormat(maskRaster);
+    if (rasterBaseFlags & rwRASTERFORMATMIPMAP) {
         rasterFlags |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
     }
     newRaster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
@@ -761,7 +780,10 @@ RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTextu
 }
 
 RwBool RpMatFXPluginAttach(void) {
-    if (RwEngineRegisterPlugin(0, rpID_MATFXPLUGIN, MatFXOpen, MatFXClose) < 0) {
+    RwInt32 offset;
+
+    offset = RwEngineRegisterPlugin(0, rpID_MATFXPLUGIN, MatFXOpen, MatFXClose);
+    if (offset < 0) {
         return FALSE;
     }
 
@@ -771,8 +793,9 @@ RwBool RpMatFXPluginAttach(void) {
     if (MatFXMaterialDataOffset < 0) {
         return FALSE;
     }
-    if (RpMaterialRegisterPluginStream(rpID_MATFXPLUGIN, MatFXMaterialStreamRead,
-                                       MatFXMaterialStreamWrite, MatFXMaterialStreamGetSize) < 0) {
+    offset = RpMaterialRegisterPluginStream(rpID_MATFXPLUGIN, MatFXMaterialStreamRead,
+                                            MatFXMaterialStreamWrite, MatFXMaterialStreamGetSize);
+    if (offset < 0) {
         return FALSE;
     }
 
@@ -782,8 +805,9 @@ RwBool RpMatFXPluginAttach(void) {
     if (MatFXAtomicDataOffset < 0) {
         return FALSE;
     }
-    if (RpAtomicRegisterPluginStream(rpID_MATFXPLUGIN, MatFXAtomicStreamRead,
-                                     MatFXAtomicStreamWrite, MatFXAtomicStreamGetSize) < 0) {
+    offset = RpAtomicRegisterPluginStream(rpID_MATFXPLUGIN, MatFXAtomicStreamRead,
+                                          MatFXAtomicStreamWrite, MatFXAtomicStreamGetSize);
+    if (offset < 0) {
         return FALSE;
     }
 
@@ -793,9 +817,10 @@ RwBool RpMatFXPluginAttach(void) {
     if (MatFXWorldSectorDataOffset < 0) {
         return FALSE;
     }
-    if (RpWorldSectorRegisterPluginStream(rpID_MATFXPLUGIN, MatFXWorldSectorStreamRead,
-                                          MatFXWorldSectorStreamWrite,
-                                          MatFXWorldSectorStreamGetSize) < 0) {
+    offset = RpWorldSectorRegisterPluginStream(rpID_MATFXPLUGIN, MatFXWorldSectorStreamRead,
+                                               MatFXWorldSectorStreamWrite,
+                                               MatFXWorldSectorStreamGetSize);
+    if (offset < 0) {
         return FALSE;
     }
 

@@ -24,7 +24,10 @@ CHECK_SIZEOF(_rwStreamTexture, 0x4);
 RwInt32 RwTextureRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                       RwPluginDataChunkWriteCallBack writeCB,
                                       RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return _rwPluginRegistryAddPluginStream(&textureTKList, pluginID, readCB, writeCB, getSizeCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPluginStream(&textureTKList, pluginID, readCB, writeCB, getSizeCB);
+
+    return plug;
 }
 
 /* The size of a texture's chunk data: its flags, name and mask, and its plugins' data */
@@ -84,6 +87,7 @@ RwTexture *RwTextureStreamRead(RwStream *stream) {
     RwChar textureMask[rwTEXTURENAMEBUFFERLENGTH];
     RwTextureFilterMode filtering;
     RwTextureAddressMode addressingU;
+    RwTextureAddressMode addressingV;
     _rwStreamTexture texFiltAddr;
     RwBool mipmapState;
     RwBool autoMipmapState;
@@ -101,9 +105,10 @@ RwTexture *RwTextureStreamRead(RwStream *stream) {
 
         filtering = texFiltAddr.filterAndAddress & rwTEXTUREFILTERMODEMASK;
         addressingU = (texFiltAddr.filterAndAddress >> 8) & (rwTEXTUREADDRESSINGUMASK >> 8);
+        addressingV = (texFiltAddr.filterAndAddress >> 12) & (rwTEXTUREADDRESSINGVMASK >> 12);
 
         /* Without a V addressing mode, V uses U's */
-        if (((texFiltAddr.filterAndAddress >> 12) & (rwTEXTUREADDRESSINGVMASK >> 12)) == 0) {
+        if (addressingV == rwTEXTUREADDRESSNATEXTUREADDRESS) {
             texFiltAddr.filterAndAddress |= (addressingU << 12) & rwTEXTUREADDRESSINGVMASK;
         }
         flags = (texFiltAddr.filterAndAddress >> 16) & 0xFF;

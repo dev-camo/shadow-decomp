@@ -155,7 +155,9 @@ RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
 }
 
 RwReal RwV3dLength(const RwV3d *in) {
-    return _rwSqrt(RwV3dDotProduct(in, in));
+    RwReal length = _rwSqrt(RwV3dDotProduct(in, in));
+
+    return length;
 }
 
 /* The square root, looked up from the exponent and the top mantissa bits */
@@ -164,9 +166,11 @@ RwReal _rwSqrt(RwReal num) {
 
     result.nReal = num;
     if (result.nUInt != 0) {
+        const RwSplitBits *const SqrtTab = RWVECTORGLOBAL(SqrtTab);
+
         result.nUInt += 0x800;
-        result.nUInt = ((result.nUInt >> 1) & 0x3FC00000) +
-                       RWVECTORGLOBAL(SqrtTab)[(result.nUInt >> 12) & 0xFFF].nUInt;
+        result.nUInt =
+            ((result.nUInt >> 1) & 0x3FC00000) + SqrtTab[(result.nUInt >> 12) & 0xFFF].nUInt;
     }
     return result.nReal;
 }
@@ -177,9 +181,11 @@ RwReal _rwInvSqrt(RwReal num) {
 
     result.nReal = num;
     if (result.nUInt != 0) {
+        const RwSplitBits *const InvSqrtTab = RWVECTORGLOBAL(InvSqrtTab);
+
         result.nUInt += 0x800;
-        result.nUInt = ((~result.nUInt >> 1) & 0x3FC00000) +
-                       RWVECTORGLOBAL(InvSqrtTab)[(result.nUInt >> 12) & 0xFFF].nUInt;
+        result.nUInt =
+            ((~result.nUInt >> 1) & 0x3FC00000) + InvSqrtTab[(result.nUInt >> 12) & 0xFFF].nUInt;
     }
     return result.nReal;
 }
@@ -188,99 +194,38 @@ RwReal RwV2dLength(const RwV2d *v) {
     return _rwSqrt(v->x * v->x + v->y * v->y);
 }
 
-#ifdef __MWERKS__
-/* Transforms a point by a matrix with paired-single arithmetic; the original is hand-written
- * assembly */
-/* clang-format off */
-asm RwV3d *RwV3dTransformPoint(register RwV3d *pointOut, register const RwV3d *pointIn,
-                       register const RwMatrix *matrix) {
-    nofralloc
-    psq_l f8, 0x0(r4), 0, 0
-    psq_l f0, 0x0(r5), 0, 0
-    psq_l f6, 0x30(r5), 0, 0
-    psq_l f1, 0x8(r5), 1, 0
-    psq_l f7, 0x38(r5), 1, 0
-    ps_madds0 f10, f0, f8, f6
-    psq_l f2, 0x10(r5), 0, 0
-    ps_madds0 f11, f1, f8, f7
-    psq_l f3, 0x18(r5), 1, 0
-    ps_madds1 f10, f2, f8, f10
-    psq_l f9, 0x8(r4), 1, 0
-    psq_l f4, 0x20(r5), 0, 0
-    ps_madds1 f11, f3, f8, f11
-    ps_madds0 f10, f4, f9, f10
-    psq_l f5, 0x28(r5), 1, 0
-    ps_madds0 f11, f5, f9, f11
-    psq_st f10, 0x0(r3), 0, 0
-    psq_st f11, 0x8(r3), 1, 0
-    blr
-}
-/* clang-format on */
-
-/* The original paired-single loop requires a positive count and preloads one point beyond
- * the last. The portable loop reads only the requested points. */
-/* clang-format off */
-asm RwV3d *RwV3dTransformPoints(register RwV3d *pointsOut, register const RwV3d *pointsIn,
-                       register RwInt32 numPoints, register const RwMatrix *matrix) {
-    nofralloc
-    mtctr r5
-    psq_l f0, 0x0(r6), 0, 0
-    psq_l f1, 0x8(r6), 1, 0
-    subi r5, r3, 0x4
-    psq_l f6, 0x30(r6), 0, 0
-    psq_l f7, 0x38(r6), 1, 0
-    psq_l f8, 0x0(r4), 0, 0
-    psq_lu f9, 0x8(r4), 1, 0
-    psq_l f2, 0x10(r6), 0, 0
-    psq_l f3, 0x18(r6), 1, 0
-    psq_l f4, 0x20(r6), 0, 0
-    psq_l f5, 0x28(r6), 1, 0
-loop:
-    ps_madds0 f10, f0, f8, f6
-    ps_madds0 f11, f1, f8, f7
-    ps_madds1 f10, f2, f8, f10
-    ps_madds1 f11, f3, f8, f11
-    psq_lu f8, 0x4(r4), 0, 0
-    ps_madds0 f10, f4, f9, f10
-    ps_madds0 f11, f5, f9, f11
-    psq_lu f9, 0x8(r4), 1, 0
-    psq_stu f10, 0x4(r5), 0, 0
-    psq_stu f11, 0x8(r5), 1, 0
-    bdnz loop
-    blr
-}
-/* clang-format on */
-
-/* Transforms a vector by a matrix, without its translation, with paired-single arithmetic; the
- * original is hand-written assembly */
-/* clang-format off */
-asm RwV3d *RwV3dTransformVector(register RwV3d *vectorOut, register const RwV3d *vectorIn,
-                       register const RwMatrix *matrix) {
-    nofralloc
-    psq_l f6, 0x0(r4), 0, 0
-    psq_l f0, 0x0(r5), 0, 0
-    psq_l f1, 0x8(r5), 1, 0
-    ps_muls0 f10, f0, f6
-    psq_l f2, 0x10(r5), 0, 0
-    ps_muls0 f11, f1, f6
-    psq_l f3, 0x18(r5), 1, 0
-    psq_l f7, 0x8(r4), 1, 0
-    ps_madds1 f10, f2, f6, f10
-    psq_l f4, 0x20(r5), 0, 0
-    ps_madds1 f11, f3, f6, f11
-    psq_l f5, 0x28(r5), 1, 0
-    ps_madds0 f10, f4, f7, f10
-    ps_madds0 f11, f5, f7, f11
-    psq_st f10, 0x0(r3), 0, 0
-    psq_st f11, 0x8(r3), 1, 0
-    blr
-}
-/* clang-format on */
-
-#else
-/* Follow the paired-single multiply-add order. Finish all three components before writing
- * the result because the camera transforms its corners in place. */
+/* Transforms a point by a matrix */
 RwV3d *RwV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix) {
+#ifdef __MWERKS__
+    register RwV3d *__pntsOut = pointOut;
+    register const RwV3d *__pntsIn = pointIn;
+    register const RwMatrix *__matrix = matrix;
+
+    // clang-format off
+    asm {
+        psq_l f8, 0x0(__pntsIn), 0, 0
+        psq_l f0, 0x0(__matrix), 0, 0
+        psq_l f6, 0x30(__matrix), 0, 0
+        psq_l f1, 0x8(__matrix), 1, 0
+        psq_l f7, 0x38(__matrix), 1, 0
+        ps_madds0 f10, f0, f8, f6
+        psq_l f2, 0x10(__matrix), 0, 0
+        ps_madds0 f11, f1, f8, f7
+        psq_l f3, 0x18(__matrix), 1, 0
+        ps_madds1 f10, f2, f8, f10
+        psq_l f9, 0x8(__pntsIn), 1, 0
+        psq_l f4, 0x20(__matrix), 0, 0
+        ps_madds1 f11, f3, f8, f11
+        ps_madds0 f10, f4, f9, f10
+        psq_l f5, 0x28(__matrix), 1, 0
+        ps_madds0 f11, f5, f9, f11
+        psq_st f10, 0x0(__pntsOut), 0, 0
+        psq_st f11, 0x8(__pntsOut), 1, 0
+    }
+    // clang-format on
+#else
+    /* Follow the paired-single multiply-add order. Finish all three components before writing
+     * the result because the camera transforms its corners in place. */
     RwV3d result;
 
     result.x = fmaf(matrix->right.x, pointIn->x, matrix->pos.x);
@@ -293,20 +238,86 @@ RwV3d *RwV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix
     result.y = fmaf(matrix->at.y, pointIn->z, result.y);
     result.z = fmaf(matrix->at.z, pointIn->z, result.z);
     *pointOut = result;
+#endif
     return pointOut;
 }
 
+/* Transforms points by a matrix. The assembly loop requires a positive count and loads one point
+ * beyond the last; the portable loop reads only the requested points. */
 RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
                             const RwMatrix *matrix) {
+#ifdef __MWERKS__
+    register RwV3d *__pntsOut = pointsOut;
+    register const RwV3d *__pntsIn = pointsIn;
+    register RwInt32 __count = numPoints;
+    register const RwMatrix *__matrix = matrix;
+
+    // clang-format off
+    asm {
+        mtctr __count
+        psq_l f0, 0x0(__matrix), 0, 0
+        psq_l f1, 0x8(__matrix), 1, 0
+        subi __pntsOut, __pntsOut, 0x4
+        psq_l f6, 0x30(__matrix), 0, 0
+        psq_l f7, 0x38(__matrix), 1, 0
+        psq_l f8, 0x0(__pntsIn), 0, 0
+        psq_lu f9, 0x8(__pntsIn), 1, 0
+        psq_l f2, 0x10(__matrix), 0, 0
+        psq_l f3, 0x18(__matrix), 1, 0
+        psq_l f4, 0x20(__matrix), 0, 0
+        psq_l f5, 0x28(__matrix), 1, 0
+    loop:
+        ps_madds0 f10, f0, f8, f6
+        ps_madds0 f11, f1, f8, f7
+        ps_madds1 f10, f2, f8, f10
+        ps_madds1 f11, f3, f8, f11
+        psq_lu f8, 0x4(__pntsIn), 0, 0
+        ps_madds0 f10, f4, f9, f10
+        ps_madds0 f11, f5, f9, f11
+        psq_lu f9, 0x8(__pntsIn), 1, 0
+        psq_stu f10, 0x4(__pntsOut), 0, 0
+        psq_stu f11, 0x8(__pntsOut), 1, 0
+        bdnz loop
+    }
+    // clang-format on
+#else
     RwInt32 i;
 
     for (i = 0; i < numPoints; i++) {
         RwV3dTransformPoint(&pointsOut[i], &pointsIn[i], matrix);
     }
+#endif
     return pointsOut;
 }
 
+/* Transforms a vector by a matrix, without the matrix's translation */
 RwV3d *RwV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMatrix *matrix) {
+#ifdef __MWERKS__
+    register RwV3d *__vecsOut = vectorOut;
+    register const RwV3d *__vecsIn = vectorIn;
+    register const RwMatrix *__matrix = matrix;
+
+    // clang-format off
+    asm {
+        psq_l f6, 0x0(__vecsIn), 0, 0
+        psq_l f0, 0x0(__matrix), 0, 0
+        psq_l f1, 0x8(__matrix), 1, 0
+        ps_muls0 f10, f0, f6
+        psq_l f2, 0x10(__matrix), 0, 0
+        ps_muls0 f11, f1, f6
+        psq_l f3, 0x18(__matrix), 1, 0
+        psq_l f7, 0x8(__vecsIn), 1, 0
+        ps_madds1 f10, f2, f6, f10
+        psq_l f4, 0x20(__matrix), 0, 0
+        ps_madds1 f11, f3, f6, f11
+        psq_l f5, 0x28(__matrix), 1, 0
+        ps_madds0 f10, f4, f7, f10
+        ps_madds0 f11, f5, f7, f11
+        psq_st f10, 0x0(__vecsOut), 0, 0
+        psq_st f11, 0x8(__vecsOut), 1, 0
+    }
+    // clang-format on
+#else
     RwV3d result;
 
     result.x = matrix->right.x * vectorIn->x;
@@ -319,9 +330,9 @@ RwV3d *RwV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMat
     result.y = fmaf(matrix->at.y, vectorIn->z, result.y);
     result.z = fmaf(matrix->at.z, vectorIn->z, result.z);
     *vectorOut = result;
+#endif
     return vectorOut;
 }
-#endif
 
 void *_rwVectorClose(void *instance, RwInt32 offset, RwInt32 size) {
     InvSqrtTableDestroy();

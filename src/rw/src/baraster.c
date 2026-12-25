@@ -41,7 +41,10 @@ RwRaster *RwRasterUnlock(RwRaster *raster) {
 }
 
 RwRaster *RwRasterUnlockPalette(RwRaster *raster) {
-    RwEngineInstance->stdFunc[rwSTANDARDRASTERUNLOCKPALETTE](NULL, raster, 0);
+    RwStandardFunc RasterUnlockPaletteFunc =
+        RwEngineInstance->stdFunc[rwSTANDARDRASTERUNLOCKPALETTE];
+
+    RasterUnlockPaletteFunc(NULL, raster, 0);
     raster->privateFlags &= ~rwRASTERPALETTELOCKED;
     return raster;
 }
@@ -56,8 +59,10 @@ RwBool RwRasterDestroy(RwRaster *raster) {
 RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                                RwPluginObjectConstructor constructCB,
                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&rasterTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&rasterTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return plug;
 }
 
 RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode) {
@@ -80,12 +85,14 @@ RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode) {
 
 /* The number of mip levels: 1 unless the raster is mipmapped, -1 on failure */
 RwInt32 RwRasterGetNumLevels(RwRaster *raster) {
+    RwStandardFunc GetMipLevelsFunc;
     RwInt32 numMipLevels;
 
     if (!((raster->cFormat << 8) & rwRASTERFORMATMIPMAP)) {
         return 1;
     }
-    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERGETMIPLEVELS](&numMipLevels, raster, 0)) {
+    GetMipLevelsFunc = RwEngineInstance->stdFunc[rwSTANDARDRASTERGETMIPLEVELS];
+    if (GetMipLevelsFunc(&numMipLevels, raster, 0)) {
         /* cppcheck-suppress uninitvar ; _rwDlRasterGetNumMipLevels always sets numMipLevels */
         return numMipLevels;
     }
@@ -125,7 +132,7 @@ RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 f
     raster = (RwRaster *)RwFreeListAlloc(RWRASTERGLOBAL(rasterFreeList),
                                          rwMEMHINTDUR_EVENT | rwID_RASTERMODULE);
     if (raster != NULL) {
-        RwStandardFunc RasterCreateFunc = RwEngineInstance->stdFunc[rwSTANDARDRASTERCREATE];
+        const RwStandardFunc RasterCreateFunc = RwEngineInstance->stdFunc[rwSTANDARDRASTERCREATE];
 
         raster->privateFlags = 0;
         raster->cFlags = 0;

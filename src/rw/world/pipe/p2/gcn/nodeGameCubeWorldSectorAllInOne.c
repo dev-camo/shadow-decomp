@@ -102,20 +102,25 @@ void *_rxGCSectorDefaultInstanceCallback(void *object, RxGameCubePipeData *pipeD
  * data, then lights and renders it */
 static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
                                            const RxPipelineNodeParam *params) {
+    RwUInt32 numMeshes;
+    RwUInt32 numVerts;
     RpWorld *world;
     RpWorldSector *sector = params->dataParam;
     RpMeshHeader *meshHeader;
+    RxGameCubeVertexBuffer *vbHeader;
     _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
     RxGameCubePipeData pipeData;
 
     pipeData.nodeData = nodeData;
     world = RwEngineInstance->curWorld;
     if (!(world->flags & rpWORLDNATIVE)) {
-        if (sector->numVertices == 0) {
+        numVerts = sector->numVertices;
+        if (numVerts == 0) {
             return TRUE;
         }
         meshHeader = sector->mesh;
-        if (meshHeader->numMeshes == 0) {
+        numMeshes = meshHeader->numMeshes;
+        if (numMeshes == 0) {
             return TRUE;
         }
 
@@ -124,11 +129,12 @@ static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
         pipeData.flags = world->flags;
 
         /* instanced data of an older mesh is destroyed */
-        if (pipeData.resEntry != NULL &&
-            ((RxGameCubeVertexBuffer *)(pipeData.resEntry + 1))->serialNumber !=
-                meshHeader->serialNum) {
-            RwResourcesFreeResEntry(pipeData.resEntry);
-            pipeData.resEntry = NULL;
+        if (pipeData.resEntry != NULL) {
+            vbHeader = (RxGameCubeVertexBuffer *)(pipeData.resEntry + 1);
+            if (vbHeader->serialNumber != meshHeader->serialNum) {
+                RwResourcesFreeResEntry(pipeData.resEntry);
+                pipeData.resEntry = NULL;
+            }
         }
 
         if (pipeData.resEntry != NULL) {

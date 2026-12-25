@@ -387,8 +387,10 @@ static void *WorldInitClumpExt(void *object, RwInt32 offset, RwInt32 size) {
 /* clump plugin copy: the copy joins the original's world */
 static void *WorldCopyClumpExt(void *dstObject, const void *srcObject, RwInt32 offset,
                                RwInt32 size) {
-    if (CLUMPEXT(srcObject)->world != NULL) {
-        RpWorldAddClump(CLUMPEXT(srcObject)->world, dstObject);
+    const RpWorldClumpExt *srcClumpExt = CLUMPEXT(srcObject);
+
+    if (srcClumpExt->world != NULL) {
+        RpWorldAddClump(srcClumpExt->world, dstObject);
     }
     return dstObject;
 }
@@ -491,8 +493,10 @@ static void *WorldInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
 /* light plugin copy: the copy joins the original's world */
 static void *WorldCopyLightExt(void *dstObject, const void *srcObject, RwInt32 offset,
                                RwInt32 size) {
-    if (LIGHTEXT(srcObject)->world != NULL) {
-        RpWorldAddLight(LIGHTEXT(srcObject)->world, dstObject);
+    const RpWorldLightExt *srcLightExt = LIGHTEXT(srcObject);
+
+    if (srcLightExt->world != NULL) {
+        RpWorldAddLight(srcLightExt->world, dstObject);
     }
     return dstObject;
 }
@@ -599,10 +603,11 @@ static RpAtomic *WorldAddClumpAtomic(RpAtomic *atomic, void *data) {
 }
 
 static RpAtomic *WorldRemoveClumpAtomic(RpAtomic *atomic, void *data) {
+    RpWorld *const world = (RpWorld *)data;
     RpWorldAtomicExt *atomicExt = ATOMICEXT(atomic);
 
-    if (atomicExt != NULL && data == atomicExt->world) {
-        RpWorldRemoveAtomic(data, atomic);
+    if (atomicExt != NULL && world == atomicExt->world) {
+        RpWorldRemoveAtomic(world, atomic);
     }
     return atomic;
 }
@@ -613,10 +618,11 @@ static RpLight *WorldAddClumpLight(RpLight *light, void *data) {
 }
 
 static RpLight *WorldRemoveClumpLight(RpLight *light, void *data) {
+    RpWorld *const world = (RpWorld *)data;
     RpWorldLightExt *lightExt = LIGHTEXT(light);
 
-    if (lightExt != NULL && data == lightExt->world) {
-        RpWorldRemoveLight(data, light);
+    if (lightExt != NULL && world == lightExt->world) {
+        RpWorldRemoveLight(world, light);
     }
     return light;
 }
@@ -627,10 +633,11 @@ static RwCamera *WorldAddClumpCamera(RwCamera *camera, void *data) {
 }
 
 static RwCamera *WorldRemoveClumpCamera(RwCamera *camera, void *data) {
+    RpWorld *const world = (RpWorld *)data;
     RpWorldCameraExt *cameraExt = CAMERAEXT(camera);
 
-    if (cameraExt != NULL && data == cameraExt->world) {
-        RpWorldRemoveCamera(data, camera);
+    if (cameraExt != NULL && world == cameraExt->world) {
+        RpWorldRemoveCamera(world, camera);
     }
     return camera;
 }
@@ -663,37 +670,49 @@ static RwInt32 sizeGeometryMesh(const void *object, RwInt32 offset, RwInt32 size
 /* native data stream plugin of geometries */
 static RwStream *writeGeometryNative(RwStream *stream, RwInt32 length, const void *object,
                                      RwInt32 offset, RwInt32 size) {
-    return _rpGeometryNativeWrite(stream, object);
+    const RpGeometry *geometry = (const RpGeometry *)object;
+
+    return _rpGeometryNativeWrite(stream, geometry);
 }
 
 static RwStream *readGeometryNative(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                                     RwInt32 size) {
-    if (_rpGeometryNativeRead(stream, object) != NULL) {
+    RpGeometry *geometry = (RpGeometry *)object;
+
+    if (_rpGeometryNativeRead(stream, geometry) != NULL) {
         return stream;
     }
     return NULL;
 }
 
 static RwInt32 sizeGeometryNative(const void *object, RwInt32 offset, RwInt32 size) {
-    return _rpGeometryNativeSize(object);
+    const RpGeometry *geometry = (const RpGeometry *)object;
+
+    return _rpGeometryNativeSize(geometry);
 }
 
 /* native data stream plugin of world sectors */
 static RwStream *writeWorldSectorNative(RwStream *stream, RwInt32 length, const void *object,
                                         RwInt32 offset, RwInt32 size) {
-    return _rpWorldSectorNativeWrite(stream, object);
+    const RpWorldSector *sector = (const RpWorldSector *)object;
+
+    return _rpWorldSectorNativeWrite(stream, sector);
 }
 
 static RwStream *readWorldSectorNative(RwStream *stream, RwInt32 length, void *object,
                                        RwInt32 offset, RwInt32 size) {
-    if (_rpWorldSectorNativeRead(stream, object) != NULL) {
+    RpWorldSector *sector = (RpWorldSector *)object;
+
+    if (_rpWorldSectorNativeRead(stream, sector) != NULL) {
         return stream;
     }
     return NULL;
 }
 
 static RwInt32 sizeWorldSectorNative(const void *object, RwInt32 offset, RwInt32 size) {
-    return _rpWorldSectorNativeSize(object);
+    const RpWorldSector *sector = (const RpWorldSector *)object;
+
+    return _rpWorldSectorNativeSize(sector);
 }
 
 /* binary mesh stream plugin of world sectors */
@@ -800,7 +819,9 @@ RpWorld *RpWorldRemoveCamera(RpWorld *world, RwCamera *camera) {
 
 /* The world a camera is in */
 RpWorld *RwCameraGetWorld(const RwCamera *camera) {
-    return CAMERAEXT(camera)->world;
+    const RpWorldCameraExt *cameraExt = CAMERAEXT(camera);
+
+    return cameraExt->world;
 }
 
 /* Adds an atomic to a world */
@@ -829,13 +850,15 @@ RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic) {
 
 /* The world an atomic is in */
 RpWorld *RpAtomicGetWorld(const RpAtomic *atomic) {
-    return ATOMICEXT(atomic)->world;
+    const RpWorldAtomicExt *atomicExt = ATOMICEXT(atomic);
+
+    return atomicExt->world;
 }
 
 /* Adds a clump and its atomics, lights and cameras to a world */
 RpWorld *RpWorldAddClump(RpWorld *world, RpClump *clump) {
     RpWorldClumpExt *clumpExt = CLUMPEXT(clump);
-    RwFrame *clumpFrame = clump->object.parent;
+    RwFrame *clumpFrame = RpClumpGetFrame(clump);
 
     rwLinkListAddLLLink(&world->clumpList, &clump->inWorldLink);
     world->numClumpsInWorld++;
@@ -895,12 +918,16 @@ RpWorld *RpClumpGetWorld(const RpClump *clump) {
 
 /* Adds a light to a world: directional lights to one list, positioned ones to the other */
 RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light) {
-    LIGHTEXT(light)->world = world;
+    RpWorldLightExt *lightExt = LIGHTEXT(light);
+
+    lightExt->world = world;
     if (light->object.object.subType < rpLIGHTPOSITIONINGSTART) {
         rwLinkListAddLLLink(&world->directionalLightList, &light->inWorld);
     } else {
-        if (light->object.object.parent != NULL) {
-            RwFrameUpdateObjects(light->object.object.parent);
+        RwFrame *frame = RpLightGetFrame(light);
+
+        if (frame != NULL) {
+            RwFrameUpdateObjects(frame);
         }
         rwLinkListAddLLLink(&world->lightList, &light->inWorld);
     }
@@ -909,7 +936,9 @@ RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light) {
 
 /* Removes a light from its world */
 RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light) {
-    LIGHTEXT(light)->world = NULL;
+    RpWorldLightExt *lightExt = LIGHTEXT(light);
+
+    lightExt->world = NULL;
     LightDestroyTies(light);
     rwLinkListRemoveLLLink(&light->inWorld);
     return world;

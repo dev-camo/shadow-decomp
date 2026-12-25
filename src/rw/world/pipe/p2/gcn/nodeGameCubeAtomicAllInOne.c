@@ -242,7 +242,9 @@ void *_rxGCAtomicDefaultInstanceCallback(void *object, RxGameCubePipeData *pipeD
 static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     RpAtomic *atomic = params->dataParam;
     RpGeometry *geometry;
+    RxGameCubeVertexBuffer *vbHeader;
     RpMeshHeader *meshHeader;
+    RwUInt32 numMeshes;
     RwUInt32 numVerts;
     RxGameCubePipeData pipeData;
     _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
@@ -256,7 +258,8 @@ static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
             return TRUE;
         }
         meshHeader = geometry->mesh;
-        if (meshHeader->numMeshes == 0) {
+        numMeshes = meshHeader->numMeshes;
+        if (numMeshes == 0) {
             return TRUE;
         }
 
@@ -269,11 +272,12 @@ static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
         pipeData.flags = geometry->flags;
 
         /* instanced data of an older mesh is destroyed */
-        if (pipeData.resEntry != NULL &&
-            ((RxGameCubeVertexBuffer *)(pipeData.resEntry + 1))->serialNumber !=
-                meshHeader->serialNum) {
-            RwResourcesFreeResEntry(pipeData.resEntry);
-            pipeData.resEntry = NULL;
+        if (pipeData.resEntry != NULL) {
+            vbHeader = (RxGameCubeVertexBuffer *)(pipeData.resEntry + 1);
+            if (vbHeader->serialNumber != meshHeader->serialNum) {
+                RwResourcesFreeResEntry(pipeData.resEntry);
+                pipeData.resEntry = NULL;
+            }
         }
 
         if (pipeData.resEntry != NULL) {

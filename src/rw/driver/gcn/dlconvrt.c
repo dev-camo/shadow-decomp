@@ -24,40 +24,52 @@ RwInt32 _rwDlFindMSB(RwInt32 num) {
 
 /* Packs a color into an opaque RGB5A3 texel (1555 with the alpha bit set) */
 static RwUInt32 _rwDlConv8888To555(RwRGBA *pixIn) {
-    return 0x8000 | ((pixIn->red << 7) & 0x7C00) | ((pixIn->green << 2) & 0x03E0) |
-           ((pixIn->blue >> 3) & 0x001F);
+    RwUInt32 pixOut = 0x8000 | ((pixIn->red << 7) & 0x7C00) | ((pixIn->green << 2) & 0x03E0) |
+                      ((pixIn->blue >> 3) & 0x001F);
+
+    return pixOut;
 }
 
 /* Packs a color into an RGB565 texel */
 static RwUInt32 _rwDlConv8888To565(RwRGBA *pixIn) {
-    return ((pixIn->red << 8) & 0xF800) | ((pixIn->green << 3) & 0x07E0) |
-           ((pixIn->blue >> 3) & 0x001F);
+    RwUInt32 pixOut = ((pixIn->red << 8) & 0xF800) | ((pixIn->green << 3) & 0x07E0) |
+                      ((pixIn->blue >> 3) & 0x001F);
+
+    return pixOut;
 }
 
 /* Packs a color into an RGB5A3 texel: opaque colors as 1555, the rest as 3444 */
 static RwUInt32 _rwDlConv8888To555or3444(RwRGBA *pixIn) {
+    RwUInt32 pixOut;
+
     if (pixIn->alpha != 0xFF) {
-        return ((pixIn->alpha << 7) & 0x7000) | ((pixIn->red << 4) & 0x0F00) |
-               (pixIn->green & 0x00F0) | ((pixIn->blue >> 4) & 0x000F);
+        pixOut = ((pixIn->alpha << 7) & 0x7000) | ((pixIn->red << 4) & 0x0F00) |
+                 (pixIn->green & 0x00F0) | ((pixIn->blue >> 4) & 0x000F);
+    } else {
+        pixOut = _rwDlConv8888To555(pixIn);
     }
-    return _rwDlConv8888To555(pixIn);
+    return pixOut;
 }
 
 /* Packs a color into an opaque RGBA8 texel */
 static RwUInt32 _rwDlConv8888ToDl888(RwRGBA *pixIn) {
-    return 0xFF000000 | (pixIn->red << 16) | (pixIn->green << 8) | pixIn->blue;
+    RwUInt32 pixOut = 0xFF000000 | (pixIn->red << 16) | (pixIn->green << 8) | pixIn->blue;
+
+    return pixOut;
 }
 
 /* Packs a color into an RGBA8 texel */
 static RwUInt32 _rwDlConv8888ToDl8888(RwRGBA *pixIn) {
-    return (pixIn->alpha << 24) | (pixIn->red << 16) | (pixIn->green << 8) | pixIn->blue;
+    RwUInt32 pixOut = (pixIn->alpha << 24) | (pixIn->red << 16) | (pixIn->green << 8) | pixIn->blue;
+
+    return pixOut;
 }
 
 /* Packs a color into a pixel of a raster format: pixelOut is the pixel, colIn the color and format
  * the format */
 RwBool _rwDlRGBToPixel(void *pixelOut, void *colIn, RwInt32 format) {
     RwRGBA *rgba = (RwRGBA *)colIn;
-    RwUInt32 pixVal;
+    RwInt32 pixVal;
 
     switch (format & rwRASTERFORMATPIXELFORMATMASK) {
     case rwRASTERFORMATDEFAULT:
@@ -89,7 +101,7 @@ RwBool _rwDlRGBToPixel(void *pixelOut, void *colIn, RwInt32 format) {
         RWERRORCORE((E_RW_INVRASTERFORMAT));
         break;
     }
-    *(RwUInt32 *)pixelOut = pixVal;
+    *(RwInt32 *)pixelOut = pixVal;
     return TRUE;
 }
 
@@ -159,7 +171,7 @@ static void _rwDlConvDl8888To8888(RwRGBA *pixOut, RwUInt32 pixIn) {
  * the format */
 RwBool _rwDlPixelToRGB(void *rgbOut, void *pixel, RwInt32 format) {
     RwRGBA *rgba = (RwRGBA *)rgbOut;
-    RwUInt32 pixVal = *(RwUInt32 *)pixel;
+    RwInt32 pixVal = *(RwInt32 *)pixel;
 
     switch (format & rwRASTERFORMATPIXELFORMATMASK) {
     case rwRASTERFORMATDEFAULT:
@@ -433,6 +445,7 @@ static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
 RwBool _rwDlImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 numIn) {
     RwImage *image = (RwImage *)imageIn;
     RwRaster *raster = (RwRaster *)rasterIn;
+    RwInt32 format;
     RwBool rasterLocked = FALSE;
     RwBool paletteLocked = FALSE;
 
@@ -440,8 +453,8 @@ RwBool _rwDlImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 numIn) {
         RwRasterLock(raster, 0, rwRASTERLOCKREAD);
         rasterLocked = TRUE;
     }
-    if ((RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) &&
-        !(raster->privateFlags & rwRASTERPALETTELOCKEDREAD)) {
+    format = RwRasterGetFormat(raster);
+    if ((format & rwRASTERFORMATPALMASK) && !(raster->privateFlags & rwRASTERPALETTELOCKEDREAD)) {
         RwRasterLockPalette(raster, rwRASTERLOCKREAD);
         paletteLocked = TRUE;
     }

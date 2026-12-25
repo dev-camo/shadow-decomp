@@ -101,7 +101,7 @@ CHECK_SIZEOF(_StreamTevStage, 0x1C);
 
 /* The bytes of a GameCube effect's data in a stream */
 static RwInt32 GameCubeMTEffectStreamGetSize(const RpMTEffect *effect) {
-    RwUInt32 size = sizeof(_StreamMTConfig);
+    RwInt32 size = sizeof(_StreamMTConfig);
     const RpGameCubeMTConfig *config = &((const RpMTEffectGameCube *)effect)->data;
 
     size += config->numTexMtx * (sizeof(_StreamTexMtx) + sizeof(Mtx));
@@ -248,8 +248,10 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
     _StreamMTConfig binConfig;
     RpGameCubeMTConfig *config;
     RwUInt32 i;
+    RwUInt32 size;
 
-    if (RwStreamRead(stream, &binConfig, sizeof(binConfig)) != sizeof(binConfig)) {
+    size = sizeof(binConfig);
+    if (RwStreamRead(stream, &binConfig, size) != size) {
         return NULL;
     }
     effect =
@@ -271,7 +273,8 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
         _StreamTexGen binTexGen;
         RpGameCubeTexGen *texGen = &config->texGens[i];
 
-        if (RwStreamRead(stream, &binTexGen, sizeof(binTexGen)) != sizeof(binTexGen)) {
+        size = sizeof(binTexGen);
+        if (RwStreamRead(stream, &binTexGen, size) != size) {
             RwFree(effect);
             return NULL;
         }
@@ -289,7 +292,8 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
         _StreamTevStage binTevStage;
         RpGameCubeTevStage *tevStage = &config->tevStages[i];
 
-        if (RwStreamRead(stream, &binTevStage, sizeof(binTevStage)) != sizeof(binTevStage)) {
+        size = sizeof(binTevStage);
+        if (RwStreamRead(stream, &binTevStage, size) != size) {
             RwFree(effect);
             return NULL;
         }
@@ -329,7 +333,8 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
         RpGameCubeTexMtx *texMtx = &config->texMtx[i];
         _StreamTexMtx binTexMtx;
 
-        if (RwStreamRead(stream, &binTexMtx, sizeof(binTexMtx)) != sizeof(binTexMtx) ||
+        size = sizeof(binTexMtx);
+        if (RwStreamRead(stream, &binTexMtx, size) != size ||
             RwStreamReadReal(stream, &texMtx->data[0][0], sizeof(Mtx)) == NULL) {
             RwFree(effect);
             return NULL;
@@ -343,7 +348,8 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
         RpGameCubeIndMtx *indMtx = &config->indMtx[i];
         _StreamIndMtx binIndMtx;
 
-        if (RwStreamRead(stream, &binIndMtx, sizeof(binIndMtx)) != sizeof(binIndMtx) ||
+        size = sizeof(binIndMtx);
+        if (RwStreamRead(stream, &binIndMtx, size) != size ||
             RwStreamReadReal(stream, &indMtx->data[0][0], sizeof(indMtx->data)) == NULL) {
             RwFree(effect);
             return NULL;
@@ -358,7 +364,8 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
         RpGameCubeIndStage *indStage = &config->indStages[i];
         _StreamIndStage binIndStage;
 
-        if (RwStreamRead(stream, &binIndStage, sizeof(binIndStage)) != sizeof(binIndStage)) {
+        size = sizeof(binIndStage);
+        if (RwStreamRead(stream, &binIndStage, size) != size) {
             RwFree(effect);
             return NULL;
         }
@@ -372,9 +379,11 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
 }
 
 RwBool _rpGameCubeMTDataPluginAttach(void) {
-    return _rpMTEffectRegisterPlatform(rwID_GAMECUBE, GameCubeMTEffectStreamRead,
-                                       GameCubeMTEffectStreamWrite, GameCubeMTEffectStreamGetSize,
-                                       NULL);
+    RwBool result = _rpMTEffectRegisterPlatform(rwID_GAMECUBE, GameCubeMTEffectStreamRead,
+                                                GameCubeMTEffectStreamWrite,
+                                                GameCubeMTEffectStreamGetSize, NULL);
+
+    return result;
 }
 
 #define ALIGN4(x) (((x) + 3) & ~3)
@@ -436,7 +445,9 @@ RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens,
 }
 
 RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect) {
-    return &((RpMTEffectGameCube *)effect)->data;
+    RpGameCubeMTConfig *config = &((RpMTEffectGameCube *)effect)->data;
+
+    return config;
 }
 
 /* Unpacks a TEV stage's indirect setup */

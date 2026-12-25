@@ -15,58 +15,82 @@
 
 /* The byte size of a vertex position in a vertex descriptor builder's format */
 RwUInt32 rwGCNPosGetSize(rwVertexDescriptor *vtxDesc) {
+    RwUInt32 size;
     RwUInt32 cnt;
-    RwUInt32 fmt = vtxDesc->VATRegA;
+    RwUInt32 fmt;
 
-    cnt = fmt & 1;
+    cnt = vtxDesc->VATRegA & 1;
     if (cnt == GX_POS_XYZ) {
         cnt = 3;
     } else if (cnt == GX_POS_XY) {
         cnt = 2;
     }
-    switch ((RwInt32)((fmt >> 1) & 7)) {
+
+    fmt = (vtxDesc->VATRegA >> 1) & 7;
+    switch (fmt) {
     case GX_U8:
     case GX_S8:
-        return cnt;
+        size = cnt;
+        break;
     case GX_U16:
     case GX_S16:
-        return cnt * 2;
+        size = cnt * 2;
+        break;
     case GX_F32:
-        return cnt * 4;
+        size = cnt * 4;
+        break;
     default:
-        return 0;
+        size = 0;
+        break;
     }
+    return size;
 }
 
 /* The byte size of a vertex normal in the format */
 RwUInt32 rwGCNNrmGetSize(rwVertexDescriptor *vtxDesc) {
-    switch ((RwInt32)((vtxDesc->VATRegA >> 10) & 7)) {
+    RwUInt32 size;
+    RwUInt32 fmt = (vtxDesc->VATRegA >> 10) & 7;
+
+    switch (fmt) {
     case GX_S8:
-        return 3;
+        size = 3;
+        break;
     case GX_S16:
-        return 6;
+        size = 6;
+        break;
     case GX_F32:
-        return 12;
+        size = 12;
+        break;
     default:
-        return 0;
+        size = 0;
+        break;
     }
+    return size;
 }
 
 /* The byte size of a vertex colour of the colour channel in the format */
 RwUInt32 rwGCNClrGetSize(rwVertexDescriptor *vtxDesc, RwUInt8 clrNum) {
-    switch ((RwInt32)((vtxDesc->VATRegA >> (14 + clrNum * 4)) & 7)) {
+    RwUInt32 size;
+    RwUInt32 fmt = (vtxDesc->VATRegA >> (14 + clrNum * 4)) & 7;
+
+    switch (fmt) {
     case GX_RGB565:
     case GX_RGBA4:
-        return 2;
+        size = 2;
+        break;
     case GX_RGB8:
     case GX_RGBA6:
-        return 3;
+        size = 3;
+        break;
     case GX_RGBX8:
     case GX_RGBA8:
-        return 4;
+        size = 4;
+        break;
     default:
-        return 0;
+        size = 0;
+        break;
     }
+    return size;
 }
 
 /* The byte size of a vertex texture coordinate of the set in the format */

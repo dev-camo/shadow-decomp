@@ -8,15 +8,12 @@
 /* the first stream version with the vertex indices before the material index in triangles */
 #define rwSTREAMTRIANGLEVERSION 0x36002
 
-/* A triangle as older streams store it, read in place of a current one (8 bytes) */
-typedef union OldTriangle {
-    RpTriangle read;
-    struct {
-        /* 0x0 */ RwUInt16 matIndex;
-        /* 0x2 */ RwUInt16 vertIndex[3];
-    } old;
-} OldTriangle;
-CHECK_SIZEOF(OldTriangle, 0x8);
+/* A triangle as older streams store it */
+typedef struct rpPolygon {
+    /* 0x0 */ RwUInt16 matIndex;
+    /* 0x2 */ RwUInt16 vertIndex[3];
+} rpPolygon;
+CHECK_SIZEOF(rpPolygon, 0x8);
 
 /* The stream header of a world (0x40 bytes) */
 typedef struct RpWorldChunkInfo {
@@ -192,7 +189,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
 
     if (!(world->flags & rpWORLDNATIVE)) {
         if (as.numVertices != 0) {
-            RwUInt32 vertexSize = as.numVertices * sizeof(RwV3d);
+            RwInt32 vertexSize = as.numVertices * sizeof(RwV3d);
 
             worldSector->vertices = (RwV3d *)BinaryWorldMalloc(binaryWorldMallocAddr, vertexSize);
             if (worldSector->vertices == NULL) {
@@ -205,7 +202,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
             }
 
             if (result && (flags & rpWORLDNORMALS)) {
-                RwUInt32 normalSize = as.numVertices * sizeof(RpVertexNormal);
+                RwInt32 normalSize = as.numVertices * sizeof(RpVertexNormal);
 
                 worldSector->normals =
                     (RpVertexNormal *)BinaryWorldMalloc(binaryWorldMallocAddr, normalSize);
@@ -220,7 +217,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
             }
 
             if (result && (flags & rpWORLDPRELIT)) {
-                RwUInt32 preLitLumSize = as.numVertices * sizeof(RwRGBA);
+                RwInt32 preLitLumSize = as.numVertices * sizeof(RwRGBA);
 
                 worldSector->preLitLum =
                     (RwRGBA *)BinaryWorldMalloc(binaryWorldMallocAddr, preLitLumSize);
@@ -254,7 +251,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
         }
 
         if (result && as.numTriangles != 0) {
-            RwUInt32 triangleSize = as.numTriangles * sizeof(RpTriangle);
+            RwInt32 triangleSize = as.numTriangles * sizeof(RpTriangle);
 
             worldSector->triangles =
                 (RpTriangle *)BinaryWorldMalloc(binaryWorldMallocAddr, triangleSize);
@@ -270,13 +267,13 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
             /* older streams store the material index before the vertex indices */
             if (result && version < rwSTREAMTRIANGLEVERSION) {
                 for (i = 0; i < as.numTriangles; i++) {
-                    OldTriangle poly;
+                    rpPolygon poly;
 
-                    poly.read = worldSector->triangles[i];
-                    worldSector->triangles[i].vertIndex[0] = poly.old.vertIndex[0];
-                    worldSector->triangles[i].vertIndex[1] = poly.old.vertIndex[1];
-                    worldSector->triangles[i].vertIndex[2] = poly.old.vertIndex[2];
-                    worldSector->triangles[i].matIndex = poly.old.matIndex;
+                    poly = *(rpPolygon *)&worldSector->triangles[i];
+                    worldSector->triangles[i].vertIndex[0] = poly.vertIndex[0];
+                    worldSector->triangles[i].vertIndex[1] = poly.vertIndex[1];
+                    worldSector->triangles[i].vertIndex[2] = poly.vertIndex[2];
+                    worldSector->triangles[i].matIndex = poly.matIndex;
                 }
             }
         }

@@ -8,8 +8,10 @@
 
 /* The size of the instanced data header with a vertex descriptor per builder attribute */
 RwUInt32 _rwGCNVertexBufferHeaderGetSize(rwVertexDescriptor *vtxDesc) {
-    return sizeof(RxGameCubeVertexBuffer) +
-           (vtxDesc->numAttrArrays - 1) * sizeof(RxGameCubeVertexAttr);
+    RwUInt32 size = sizeof(RxGameCubeVertexBuffer) +
+                    (vtxDesc->numAttrArrays - 1) * sizeof(RxGameCubeVertexAttr);
+
+    return size;
 }
 
 /* The bytes of texture coordinate set n's array, whose type is at bit 2 * n of the VCD high

@@ -32,13 +32,13 @@ static void PTankGameCubeVtxRender(RpAtomic *atomic, RxGameCubePipeData *pipeDat
     RpPTankData *pTankData = &pTankPrvData->publicData;
     RpGeometry *geometry = atomic->geometry;
     PTankKernel vtxRender = (PTankKernel)pTankPrvData->insPosCB;
-    RwUInt16 actPCount = pTankPrvData->actPCount; /* 16 bits, as GXBegin takes them */
+    RwInt32 actPCount = pTankPrvData->actPCount & 0xFFFF;
     RwUInt32 flags = pTankPrvData->platFlags;
     register RwUInt32 posGQR; /* asm operands need registers */
     register RwUInt32 normGQR;
     RpGameCubeVtxFmt *vtxFmt;
 
-    GXBegin(GX_QUADS, GX_VTXFMT0, pTankPrvData->actPCount * 4);
+    GXBegin(GX_QUADS, GX_VTXFMT0, actPCount * 4);
 
     /* the kernels write positions and normals to the vertex FIFO with paired-single quantized
      * stores */

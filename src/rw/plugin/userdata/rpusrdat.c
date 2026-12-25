@@ -115,6 +115,8 @@ static void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *srcUserD
 static RwStream *UserDataStreamRead(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
     RwInt32 length;
+    RwInt32 *intData;
+    RwReal *realData;
     RwChar **charData;
 
     if (RwStreamReadInt32(stream, &length, sizeof(RwInt32)) == NULL) {
@@ -146,8 +148,8 @@ static RwStream *UserDataStreamRead(RpUserDataArray *userData, RwStream *stream)
         if (userData->data == NULL) {
             return NULL;
         }
-        if (RwStreamReadInt32(stream, userData->data, userData->numElements * sizeof(RwInt32)) ==
-            NULL) {
+        intData = userData->data;
+        if (RwStreamReadInt32(stream, intData, userData->numElements * sizeof(RwInt32)) == NULL) {
             return NULL;
         }
         break;
@@ -156,8 +158,8 @@ static RwStream *UserDataStreamRead(RpUserDataArray *userData, RwStream *stream)
         if (userData->data == NULL) {
             return NULL;
         }
-        if (RwStreamReadReal(stream, userData->data, userData->numElements * sizeof(RwReal)) ==
-            NULL) {
+        realData = userData->data;
+        if (RwStreamReadReal(stream, realData, userData->numElements * sizeof(RwReal)) == NULL) {
             return NULL;
         }
         break;
@@ -194,6 +196,8 @@ static RwStream *UserDataStreamRead(RpUserDataArray *userData, RwStream *stream)
 static RwStream *UserDataStreamWrite(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
     RwInt32 length;
+    RwInt32 *intData;
+    RwReal *realData;
     RwChar **charData;
 
     length = userData->name != NULL ? rwstrlen(userData->name) + 1 : 0;
@@ -212,14 +216,14 @@ static RwStream *UserDataStreamWrite(RpUserDataArray *userData, RwStream *stream
 
     switch (userData->format) {
     case rpINTUSERDATA:
-        if (RwStreamWriteInt32(stream, userData->data, userData->numElements * sizeof(RwInt32)) ==
-            NULL) {
+        intData = userData->data;
+        if (RwStreamWriteInt32(stream, intData, userData->numElements * sizeof(RwInt32)) == NULL) {
             return NULL;
         }
         break;
     case rpREALUSERDATA:
-        if (RwStreamWriteReal(stream, userData->data, userData->numElements * sizeof(RwReal)) ==
-            NULL) {
+        realData = userData->data;
+        if (RwStreamWriteReal(stream, realData, userData->numElements * sizeof(RwReal)) == NULL) {
             return NULL;
         }
         break;
@@ -434,14 +438,16 @@ static RwStream *UserDataObjectStreamWrite(RwStream *stream, RwInt32 length, con
 static RwInt32 UserDataObjectGetSize(const void *object, RwInt32 offsetInObject,
                                      RwInt32 sizeInObject) {
     const RpUserDataList *userDataList = USERDATALIST(object, offsetInObject);
+    RwInt32 size = UserDataListGetSize(userDataList);
 
-    return UserDataListGetSize(userDataList);
+    return size;
 }
 
 RwInt32 RpGeometryGetUserDataArrayCount(const RpGeometry *geometry) {
     const RpUserDataList *userDataList = USERDATALIST(geometry, userDataGeometryOffset);
+    RwInt32 numElements = UserDataListGetNumElements(userDataList);
 
-    return UserDataListGetNumElements(userDataList);
+    return numElements;
 }
 
 RpUserDataArray *RpGeometryGetUserDataArray(const RpGeometry *geometry, RwInt32 data) {
@@ -493,7 +499,10 @@ RwInt32 RpUserDataGetFormatSize(RpUserDataFormat format) {
 }
 
 RwBool RpUserDataPluginAttach(void) {
-    if (RwEngineRegisterPlugin(0, rpID_USERDATAPLUGIN, UserDataOpen, UserDataClose) < 0) {
+    RwInt32 offset;
+
+    offset = RwEngineRegisterPlugin(0, rpID_USERDATAPLUGIN, UserDataOpen, UserDataClose);
+    if (offset < 0) {
         return FALSE;
     }
 

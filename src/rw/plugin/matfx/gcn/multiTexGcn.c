@@ -2,15 +2,21 @@
 #include "rw/rpmatfx.h"
 
 RwBool _rpMultiTexturePlatformPluginsAttach(void) {
-    if (_rpMultiTexturePluginAttach() == FALSE) {
+    RwBool result;
+
+    result = _rpMultiTexturePluginAttach();
+    if (result == FALSE) {
         return FALSE;
     }
-    if (_rpMaterialRegisterMultiTexturePlugin(rwID_GAMECUBE, rpID_GCNMATPLUGIN,
-                                              sizeof(rpMultiTextureGameCubeExt)) == FALSE) {
+    result = _rpMaterialRegisterMultiTexturePlugin(rwID_GAMECUBE, rpID_GCNMATPLUGIN,
+                                                   sizeof(rpMultiTextureGameCubeExt));
+    if (result == FALSE) {
         return FALSE;
     }
-    if (_rpGameCubeMTDataPluginAttach() == FALSE) {
+    result = _rpGameCubeMTDataPluginAttach();
+    if (result == FALSE) {
         return FALSE;
     }
-    return _rpGameCubeMTPipePluginAttach();
+    result = _rpGameCubeMTPipePluginAttach();
+    return result;
 }

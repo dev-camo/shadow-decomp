@@ -61,6 +61,8 @@ void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *vbHe
     void *dstPos;
     const RpMorphTarget *morphTarget1;
     const RpMorphTarget *morphTarget2;
+    void *srcPos1;
+    void *srcPos2;
 
     dstPos = vbHeader->attr[0].array;
     startMT = interp->startMorphTarget;
@@ -69,8 +71,9 @@ void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *vbHe
     morphTarget2 = &geometry->morphTarget[endMT];
     scale = interp->recipTime * interp->position;
     _rwDlV3dInterpPosGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size);
-    _rwDlV3dInterp(dstPos, morphTarget1->verts, morphTarget2->verts, &scale, geometry->numVertices,
-                   4, size, 0);
+    srcPos1 = morphTarget1->verts;
+    srcPos2 = morphTarget2->verts;
+    _rwDlV3dInterp(dstPos, srcPos1, srcPos2, &scale, geometry->numVertices, 4, size, 0);
     DCFlushRange(vbHeader->attr[0].array, geometry->numVertices * (size * 3));
 
     if (geometry->flags & rpGEOMETRYNORMALS) {

@@ -465,10 +465,14 @@ static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *mas
 
 /* The default texture read: with mip levels when new textures are mipmapped */
 static RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName) {
+    RwTexture *texture;
+
     if (RWTEXTUREGLOBAL(haveTexMipmaps)) {
-        return TextureDefaultMipmapRead(name, maskName);
+        texture = TextureDefaultMipmapRead(name, maskName);
+    } else {
+        texture = TextureDefaultNormalRead(name, maskName);
     }
-    return TextureDefaultNormalRead(name, maskName);
+    return texture;
 }
 
 /* The default mip level generation: each level is resampled from the one before, starting from
@@ -480,7 +484,7 @@ static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sou
     RwImage *mipArray[rwMAXTEXTUREMIPLEVELS];
     RwInt32 rasterWidth = raster->width;
     RwInt32 rasterHeight = raster->height;
-    RwInt32 autoMipmap;
+    RwUInt32 autoMipmap;
     RwRGBA MipPalette[256];
 
     if (sourceImage == NULL) {
@@ -698,8 +702,10 @@ const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict
     const RwLLLink *end = &dict->texturesInDict.link;
 
     for (cur = dict->texturesInDict.link.next; cur != end; cur = next) {
+        RwTexture *texture = TEXTUREFROMDICTLINK(cur);
+
         next = cur->next;
-        if (fpCallBack(TEXTUREFROMDICTLINK(cur), pData) == NULL) {
+        if (fpCallBack(texture, pData) == NULL) {
             break;
         }
     }
@@ -840,8 +846,10 @@ RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName) {
 RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                                 RwPluginObjectConstructor constructCB,
                                 RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&textureTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&textureTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return plug;
 }
 
 RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image) {

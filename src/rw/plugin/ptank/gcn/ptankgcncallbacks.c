@@ -113,6 +113,7 @@ RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *pTankData, 
     RpTriangle triangle;
     RpMeshHeader *meshHeader;
     RpMesh *mesh;
+    RwUInt32 size;
     RpGameCubeVtxFmt *fmt;
 
     fmt = RpGameCubeVtxFmtCreate();
@@ -148,8 +149,9 @@ RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *pTankData, 
      * the triangle is not used */
     RpGeometryTriangleSetMaterial(geometry, &triangle, material);
 
-    meshHeader = _rpMeshHeaderCreate(sizeof(RpMeshHeader) + sizeof(RpMesh));
-    memset(meshHeader, 0, sizeof(RpMeshHeader) + sizeof(RpMesh));
+    size = sizeof(RpMeshHeader) + sizeof(RpMesh);
+    meshHeader = _rpMeshHeaderCreate(size);
+    memset(meshHeader, 0, size);
     meshHeader->flags = (meshHeader->flags & ~rpMESHHEADERPRIMMASK) |
                         RPMESHGLOBAL(primTypeToMeshFlags)[rwPRIMTYPEPOINTLIST];
     mesh = (RpMesh *)(meshHeader + 1);
@@ -183,14 +185,14 @@ RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *pTankData, 
     PTankRenderData renderData;
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
+    RwV3d *right;
+    RwV3d *up;
     RwInt32 format = pTankPrvData->publicData.format.dataFlags;
 
     if ((format & rpPTANKDFLAGCNSMATRIX) == rpPTANKDFLAGCNSMATRIX) {
         renderData.invRight = pTankPrvData->publicData.cMatrix.right;
         renderData.invUp = pTankPrvData->publicData.cMatrix.up;
     } else {
-        const RwV3d *right;
-        const RwV3d *up;
         RwMatrix *camLTM = RwFrameGetLTM(RwCameraGetFrame(RwEngineInstance->curCamera));
 
         right = &camLTM->right;
@@ -198,6 +200,10 @@ RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *pTankData, 
         if ((format & rpPTANKDFLAGCNS2DROTATE) == rpPTANKDFLAGCNS2DROTATE) {
             RwReal sinA = sin(pTankPrvData->publicData.cRotate);
             RwReal cosA = cos(pTankPrvData->publicData.cRotate);
+            /* Matching workaround: the debug build has no variable for the negated sine. Written
+             * into the products, it exchanges the registers of cosA and the negated sine (11 words
+             * in the closest of the forms tried, among them 64 orders of the operands and the
+             * library's vector macros). Revisit if a form without it gives the original code. */
             RwReal negSin = -sinA;
 
             renderData.invRight.x = cosA * right->x + negSin * up->x;
