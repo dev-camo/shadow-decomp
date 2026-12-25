@@ -92,14 +92,14 @@ class EnemyAttack {
      * pointer (name inferred). */
     void SetPosition(const Vector3 *position);
 
-    /* The attack object's first callback: stores param.field_0x18 minus the position of the owner
-     * of param.field_0x0's attack object in param.field_0x34, and sets param.field_0x30 to 1 when
-     * the field_0x3C of param.field_0x8's attack object is 2. Both attack objects and that owner
-     * are used without a test. */
-    void fn_802DBEF4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The attack object's second callback: when bit 0 of param.field_0x54 is set and m_attack
-     * still exists, passes param.field_0x8 to its fn_800532F8. */
-    void fn_802DBE54(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack object's first callback (name inferred): stores param.field_0x18 minus the
+     * position of the owner of param.field_0x0's attack object in param.field_0x34, and sets
+     * param.field_0x30 to 1 when the field_0x3C of param.field_0x8's attack object is 2. Both
+     * attack objects and that owner are used without a test. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The attack object's second callback (name inferred): when bit 0 of param.field_0x54 is set
+     * and m_attack still exists, passes param.field_0x8 to its fn_800532F8. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x08 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;

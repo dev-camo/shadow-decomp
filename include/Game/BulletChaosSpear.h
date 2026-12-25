@@ -27,7 +27,7 @@ namespace ChaosSpear {
  * its only direct base): the spear that Weapon::ChaosSpear::ChaosSpear fires. It flies along its
  * motion with an attack object and an effect, and destroys itself in Update when the result of its
  * attack test has field_0x34 set (see UnkResult_80051B58) or once m_distance has reached the
- * distance fn_802F1C08 returns. Member names and the names of the non-virtual methods are inferred
+ * distance GetRange returns. Member names and the names of the non-virtual methods are inferred
  * from the code. */
 class ChaosSpear : public BulletBase {
   public:
@@ -79,20 +79,18 @@ class ChaosSpear : public BulletBase {
 };
 CHECK_SIZEOF(Weapon::Bullet::ChaosSpear::ChaosSpear, 0x64);
 
-} // namespace ChaosSpear
-} // namespace Bullet
-} // namespace Weapon
-
-/* Functions of the same file that Weapon::ChaosSpear::ChaosSpear calls. Their names are
- * placeholders and the parameter names and const reference spellings are inferred. */
-extern "C" {
+/* Functions of the same file that Weapon::ChaosSpear::ChaosSpear calls (names, parameter names
+ * and const reference spellings inferred). */
 /* Allocates 0x64 bytes and, when that succeeds, constructs a Weapon::Bullet::ChaosSpear::ChaosSpear
  * there with params, launcher and charge. The void return is inferred: the body leaves the
  * allocation or constructor result in r3, and the only caller discards it. */
-void fn_802F1BB0(const UnkParams_80051D10 &params,
-                 const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge);
+void Create(const UnkParams_80051D10 &params,
+            const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge);
 /* Returns the distance after which the spear destroys itself (40 metres). */
-float fn_802F1C08(void);
-}
+float GetRange();
+
+} // namespace ChaosSpear
+} // namespace Bullet
+} // namespace Weapon
 
 #endif

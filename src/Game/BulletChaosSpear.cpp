@@ -177,16 +177,15 @@ void ChaosSpear::OnAttackCallback1(AttackCallbackParam &param) {
     }
 }
 
-} // namespace ChaosSpear
-} // namespace Bullet
-} // namespace Weapon
-
-extern "C" float fn_802F1C08(void) {
+float GetRange() {
     return s_range;
 }
 
-extern "C" void fn_802F1BB0(const UnkParams_80051D10 &params,
-                            const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
-                            float charge) {
-    new Weapon::Bullet::ChaosSpear::ChaosSpear(params, launcher, charge);
+void Create(const UnkParams_80051D10 &params,
+            const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge) {
+    new ChaosSpear(params, launcher, charge);
 }
+
+} // namespace ChaosSpear
+} // namespace Bullet
+} // namespace Weapon
