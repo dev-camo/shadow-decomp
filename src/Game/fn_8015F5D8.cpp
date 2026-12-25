@@ -72,7 +72,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_805440AC,                                       /* 0x02F HINT COLLISION */
     &lbl_80557C54,                                       /* 0x030 DebugDebugMissionClearCollision */
     &lbl_80549ED8,                                       /* 0x031 DARKSPINENTRANCE */
-    &lbl_8054DDB8,                                       /* 0x032 SET GENERATOR */
+    &g_setGeneratorGadgetTypeInfo,                       /* 0x032 SET GENERATOR */
     &lbl_805470EC,                                       /* 0x033 MissionClearCollision */
     &lbl_80559FC0,                                       /* 0x034 HINT CONTROLLER */
     &lbl_80527E30,                                       /* 0x035 TANK */
