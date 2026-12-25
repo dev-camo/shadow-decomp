@@ -12,7 +12,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_80015B60.h"
 #include "Game/LandManager.h"
 #include "Game/SetClumpWorld.h"
@@ -384,7 +384,7 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
             if (!(it->field_0x1C & 2)) {
                 stMtnUpdatePlayWork(it->field_0x4.get());
             }
-            it->field_0xC->fn_800159AC();
+            it->motionBinding->Update();
         }
     }
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
@@ -453,7 +453,7 @@ void GadgetModelInfo::fn_80162EF4() {
         if (!(it->field_0x1C & 2)) {
             stMtnUpdatePlayWork(it->field_0x4.get());
         }
-        it->field_0xC->fn_800159AC();
+        it->motionBinding->Update();
     }
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
@@ -1035,7 +1035,7 @@ void GadgetModelInfo::fn_80161090(const char *name, int arg1) {
 void GadgetModelInfo::fn_8016108C() {}
 
 UnkModelMotionData::UnkModelMotionData()
-    : field_0x0(0), field_0xC(0), field_0x10(0), motionId(0), field_0x18(0), field_0x1C(0) {}
+    : field_0x0(0), motionBinding(0), field_0x10(0), motionId(0), field_0x18(0), field_0x1C(0) {}
 
 bool GadgetModelInfo::SetupMotionSub(int index) {
     const UnkModelMotionResource *resource = &field_0x30->m_motions[index];
@@ -1063,14 +1063,14 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
             }
 
             _stMtnPlayWork *control = stMtnCreatePlayWork(id, 1);
-            Unk80015A7C *counter = new Unk80015A7C(it->field_0x0, control);
+            MotionBinding *motionBinding = new MotionBinding(it->field_0x0, control);
 
             UnkModelMotionData motion;
             motion.field_0x0 = resource->name;
             motion.field_0x4 = boost::shared_ptr<_stMtnPlayWork>(control, stMtnDestroyPlayWork);
             motion.field_0x10 = id;
             motion.motionId = motionId;
-            motion.field_0xC = counter;
+            motion.motionBinding = motionBinding;
             motion.field_0x18 = resource;
             field_0x58.push_back(motion);
             it->field_0x18 |= 1;
@@ -1186,16 +1186,16 @@ void GadgetModelInfo::fn_801607A8(const char *name) {
     }
 }
 
-/* Clears a motion record and deletes the object that updates its frames, Unk80015A7C (name
- * inferred). Matching workaround: the original calls the list iterator's operator* out of line
- * here, which happens when the record is passed through an inline function; written inline in the
- * loop, the dereference is inlined. fn_80160670 shows the same out-of-line call. Revisit if an
- * out-of-line copy of this helper or a member with this body turns up. */
+/* Clears a motion record and deletes its motion binding (name inferred). Matching workaround: the
+ * original calls the list iterator's operator* out of line here, which happens when the record is
+ * passed through an inline function; written inline in the loop, the dereference is inlined.
+ * fn_80160670 shows the same out-of-line call. Revisit if an out-of-line copy of this helper or a
+ * member with this body turns up. */
 static inline void releaseMotion(UnkModelMotionData &motion) {
     motion.field_0x0 = 0;
-    if (motion.field_0xC != 0) {
-        delete motion.field_0xC;
-        motion.field_0xC = 0;
+    if (motion.motionBinding != 0) {
+        delete motion.motionBinding;
+        motion.motionBinding = 0;
     }
     motion.field_0x10 = 0;
     motion.motionId = 0;

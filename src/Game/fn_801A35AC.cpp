@@ -1,6 +1,6 @@
 /* Model wrapper and items; original class and filename unknown. */
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
@@ -10,7 +10,7 @@
 #include "Game/ResourceManager.h"
 
 Unk801A35ACItem::Unk801A35ACItem()
-    : m_clump(0), m_frame(0), field_0x8(0), field_0xC(0.0f), field_0x10(WORLD_OL),
+    : m_clump(0), m_frame(0), m_motionBinding(0), field_0xC(0.0f), field_0x10(WORLD_OL),
       field_0x14(WORLD_OL) {}
 
 Unk801A35ACItem::~Unk801A35ACItem() {
@@ -105,10 +105,10 @@ void Unk801A35ACItem::fn_801A3F90(float red, float green, float blue, float alph
 
 void Unk801A35ACItem::fn_801A3F0C(_stMtnPlayWork *control) {
     if (m_clump != 0 && control != 0) {
-        if (field_0x8 != 0) {
+        if (m_motionBinding != 0) {
             ReleaseMotion();
         }
-        field_0x8 = new Unk80015A7C(m_clump, control);
+        m_motionBinding = new MotionBinding(m_clump, control);
     }
 }
 

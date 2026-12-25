@@ -8,7 +8,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ClumpAttribute.h"
@@ -112,7 +112,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
     /* 0x08 */ Matrix34 *m_rootMatrix; /* the matrix the model follows, borrowed */
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ _stMtnPlayWork *m_player;
-    /* 0x14 */ Unk80015A7C *m_anim;
+    /* 0x14 */ MotionBinding *m_motionBinding;
     /* 0x18 */ s32 m_motion; /* the current motion, or -1 */
     /* 0x1C */ s32 field_0x1C;
     /* 0x20 */ s32 m_motionBase;
@@ -144,7 +144,7 @@ UnkDiablonModel_802DB4D0::UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diabl
     m_rootMatrix = 0;
     m_clump = 0;
     m_player = 0;
-    m_anim = 0;
+    m_motionBinding = 0;
     m_motion = -1;
     field_0x1C = 0;
     m_motionBase = 0;
@@ -160,13 +160,13 @@ UnkDiablonModel_802DB4D0::UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diabl
 
 UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
     fn_802DABEC();
-    if (m_anim != 0) {
-        delete m_anim;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
     }
     if (m_player != 0) {
         stMtnDestroyPlayWork(m_player);
     }
-    m_anim = 0;
+    m_motionBinding = 0;
     m_player = 0;
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
@@ -252,8 +252,8 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
             stMtnSetMatrix(m_player, &matrix);
             stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
             stMtnUpdatePlayWork(m_player);
-            if (m_anim != 0) {
-                m_anim->fn_800159AC();
+            if (m_motionBinding != 0) {
+                m_motionBinding->Update();
             }
         } else {
             root->modelling = ToRwMatrix(*m_rootMatrix);
@@ -263,9 +263,10 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
 }
 
 /* Reads the motion table of desc and, when desc->field_0x4 is not negative, creates the motion
- * player and its frame binding. The binding needs a valid clump and player (its constructor deletes
- * itself on null input), and stMtnCreatePlayWork returns null when the motion data is missing, so
- * the clump and the motion resource must then exist. The allocations are not checked. */
+ * player and its motion binding. The binding needs a valid clump and player (its constructor
+ * deletes itself on null input), and stMtnCreatePlayWork returns null when the motion data is
+ * missing, so the clump and the motion resource must then exist. The allocations are not
+ * checked. */
 void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *desc) {
     ResourceManager *resources = ResourceManager::Instance();
     m_motionBase = resources->GetMotionId(m_diablon->field_0x84, 0xC) - 1;
@@ -274,7 +275,7 @@ void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *
     if (desc->field_0x4 >= 0) {
         m_player =
             stMtnCreatePlayWork(resources->GetBoneId(m_diablon->field_0x84, desc->field_0x4), 2);
-        m_anim = new Unk80015A7C(m_clump, m_player);
+        m_motionBinding = new MotionBinding(m_clump, m_player);
     }
 }
 

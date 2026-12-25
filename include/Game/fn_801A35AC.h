@@ -2,7 +2,7 @@
 #define GAME_FN_801A35AC_H
 
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/WorldIndex.h"
@@ -66,35 +66,35 @@ class Unk801A35ACItem {
         }
     }
 
-    /* Updates the frames, through field_0x8 when it is set. */
+    /* Updates the frames, through m_motionBinding when it is set. */
     void UpdateFrames() {
         if (m_frame != 0) {
-            if (field_0x8 != 0) {
-                field_0x8->fn_800159AC();
+            if (m_motionBinding != 0) {
+                m_motionBinding->Update();
             } else {
                 RwFrameUpdateObjects(m_frame);
             }
         }
     }
 
-    /* The same with a transform that field_0x8 applies to the matrices of its frames; without
-     * field_0x8 the transform is not used. */
+    /* The same with a transform for MotionBinding::Update; without m_motionBinding the transform is
+     * not used. */
     void UpdateFrames(const Matrix34 *transform) {
         if (m_frame != 0) {
-            if (field_0x8 != 0) {
-                field_0x8->fn_80015954(transform);
+            if (m_motionBinding != 0) {
+                m_motionBinding->Update(transform);
             } else {
                 RwFrameUpdateObjects(m_frame);
             }
         }
     }
 
-    /* Deletes field_0x8. fn_801A3F0C calls it although it has just tested field_0x8, so the
+    /* Deletes m_motionBinding. fn_801A3F0C calls it although it has just tested that member, so the
      * original tests it twice there (0x801A3F40 and 0x801A3F44). */
     void ReleaseMotion() {
-        if (field_0x8 != 0) {
-            delete field_0x8;
-            field_0x8 = 0;
+        if (m_motionBinding != 0) {
+            delete m_motionBinding;
+            m_motionBinding = 0;
         }
     }
 
@@ -108,7 +108,7 @@ class Unk801A35ACItem {
 
     /* 0x00 */ RpClump *m_clump;
     /* 0x04 */ RwFrame *m_frame;
-    /* 0x08 */ Unk80015A7C *field_0x8;
+    /* 0x08 */ MotionBinding *m_motionBinding;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ WorldIndex field_0x10;
     /* 0x14 */ WorldIndex field_0x14;

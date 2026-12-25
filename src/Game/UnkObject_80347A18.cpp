@@ -12,7 +12,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_80015D68.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -80,10 +80,9 @@ CHECK_SIZEOF(UnkObject_80348180, 0x20);
  * resource, with callbacks on the motion's bones for the turret, the four barrels and the two
  * recoiling barrel pairs. Member names are inferred from what the code does with them.
  *
- * Load sets m_motion before checking the clump. It sets m_model and connects each barrel
- * to its recoil only if both resources exist. Each muzzle callback must fill its barrel's
- * matrix, position and direction before it fires. The vehicle and frame must outlive the
- * cannon. */
+ * Load sets m_motion before checking the clump. It sets m_motionBinding and connects each barrel to
+ * its recoil only if both resources exist. Each muzzle callback must fill its barrel's matrix,
+ * position and direction before it fires. The vehicle and frame must outlive the cannon. */
 class UnkObject_8034808C {
   public:
     UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 *frame);
@@ -96,7 +95,7 @@ class UnkObject_8034808C {
     /* 0x000 */ Vehicle::TVehicleBase *m_vehicle;
     /* 0x004 */ Matrix34 *m_frame;
     /* 0x008 */ _stMtnPlayWork *m_motion;
-    /* 0x00C */ Unk80015A7C *m_model;
+    /* 0x00C */ MotionBinding *m_motionBinding;
     /* 0x010 */ UnkObject_80348188 m_recoils[2];
     /* 0x038 */ UnkObject_80348184 m_barrels[4];
     /* 0x168 */ UnkObject_80348180 m_aim;
@@ -229,12 +228,12 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
 
 UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 *frame)
     : m_vehicle(vehicle), m_frame(frame), m_motion(0) {
-    //! @bug If either resource is missing, the constructor reads an unset m_model.
+    //! @bug If either resource is missing, the constructor reads an unset m_motionBinding.
     //! Show, Hide and Release also test that pointer.
-    /* Matching workaround: the original reads m_model at USA (GUPE8P) 0x80348148 even on
+    /* Matching workaround: the original reads m_motionBinding at USA (GUPE8P) 0x80348148 even on
      * failure. Clear it in portable builds. Revisit if an earlier store is found. */
 #ifndef SHADOW_MATCHING
-    m_model = 0;
+    m_motionBinding = 0;
 #endif
     Load();
     m_aim.m_aiming = false;
@@ -243,8 +242,8 @@ UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 
     m_fireTimer = 0.0f;
     m_barrel = 0;
     m_sourceMaterialParam = 0;
-    if (m_model != 0) {
-        RpClump *clump = m_model->fn_8027E4D8();
+    if (m_motionBinding != 0) {
+        RpClump *clump = m_motionBinding->GetClump();
         if (clump != 0) {
             SetClumpMaterialParam(clump, &m_materialParam);
         }
@@ -259,13 +258,13 @@ UnkObject_8034808C::~UnkObject_8034808C() {
  * expiry check without a second check, so its object must stay live between the two. The lock
  * comes from a fresh call, so the vehicle must keep returning the same pointer. */
 void UnkObject_8034808C::Update(float dt) {
-    //! @bug Without a clump, UpdateModel can call through an unset m_model. Without motion,
+    //! @bug Without a clump, UpdateModel can call through an unset m_motionBinding. Without motion,
     //! firing reads barrel positions that the muzzle callbacks never filled.
     /* Matching workaround: the original calls UpdateModel at USA (GUPE8P) 0x80347E60 without
-     * testing m_model. Keep an unloaded cannon idle in portable builds. Revisit if the caller
-     * guarantees both resources. */
+     * testing m_motionBinding. Keep an unloaded cannon idle in portable builds. Revisit if the
+     * caller guarantees both resources. */
 #ifndef SHADOW_MATCHING
-    if (m_model == 0) {
+    if (m_motionBinding == 0) {
         return;
     }
 #endif
@@ -317,8 +316,8 @@ void UnkObject_8034808C::Hide() {
         return;
     }
 
-    if (m_model != 0) {
-        RpClump *clump = m_model->fn_8027E4D8();
+    if (m_motionBinding != 0) {
+        RpClump *clump = m_motionBinding->GetClump();
         if (clump != 0) {
             objRpClumpForAllAtomicsToHide(clump);
         }
@@ -331,8 +330,8 @@ void UnkObject_8034808C::Show() {
         return;
     }
 
-    if (m_model != 0) {
-        RpClump *clump = m_model->fn_8027E4D8();
+    if (m_motionBinding != 0) {
+        RpClump *clump = m_motionBinding->GetClump();
         if (clump != 0) {
             objRpClumpForAllAtomicsToRender(clump);
         }
@@ -352,7 +351,7 @@ void UnkObject_8034808C::Load() {
         objClumpHierarchyAttach(clump);
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
-        m_model = new Unk80015A7C(clump, m_motion);
+        m_motionBinding = new MotionBinding(clump, m_motion);
         stMtnSetNodeCallback(m_motion, 0x6E, fn_80348404, &m_recoils[0]);
         stMtnSetNodeCallback(m_motion, 0x78, fn_80348404, &m_recoils[1]);
         m_barrels[0].m_recoil = &m_recoils[0];
@@ -369,10 +368,10 @@ void UnkObject_8034808C::Load() {
 
 void UnkObject_8034808C::Release() {
     RpClump *clump = 0;
-    if (m_model != 0) {
-        clump = m_model->fn_8027E4D8();
-        delete m_model;
-        m_model = 0;
+    if (m_motionBinding != 0) {
+        clump = m_motionBinding->GetClump();
+        delete m_motionBinding;
+        m_motionBinding = 0;
     }
     if (m_motion != 0) {
         stMtnDestroyPlayWork(m_motion);
@@ -393,7 +392,7 @@ void UnkObject_8034808C::UpdateModel() {
         fn_800163F4(&matrix, m_frame);
         stMtnSetMatrix(m_motion, &matrix);
         stMtnUpdatePlayWork(m_motion);
-        m_model->fn_800159AC();
+        m_motionBinding->Update();
     }
 }
 

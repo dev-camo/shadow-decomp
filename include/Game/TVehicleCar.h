@@ -12,7 +12,7 @@
 #include "layout_check.h"
 
 class CharCommand;
-class Unk80015A7C;
+class MotionBinding;
 struct RpClump;
 struct RpWorld;
 struct _stMtnPlayWork;
@@ -83,7 +83,7 @@ struct VehicleCarModel {
     /* 0x0 */ RpClump *m_clump;
     /* 0x4 */ RpWorld *m_world;
     /* 0x8 */ _stMtnPlayWork *m_motion;
-    /* 0xC */ Unk80015A7C *m_animator;
+    /* 0xC */ MotionBinding *m_motionBinding;
 };
 CHECK_SIZEOF(Vehicle::VehicleCarModel, 0x10);
 
@@ -162,12 +162,12 @@ class TVehicleCar : public TVehicleBase {
     /* Releases the body (fn_801B8BB4) and all rows of the parts (fn_801B8AFC). */
     void fn_801B9078();
     /* Loads m_models.m_body[index] from the kind's data unless it has a clump: a copy of the
-     * resource's clump put in the world of its world table entry and, when the model has a
-     * motion, a motion control with the bones m_models.m_boneIds[index] set to the motion and an
-     * Unk80015A7C for the two. Unchecked: the resource manager
-     * (ResourceManager::Instance) must exist; when the resource has a clump, its copy
-     * (RpClumpClone), the world (GetWorld) and, for a model with a motion, the motion control
-     * (stMtnCreatePlayWork) are used without a null check. */
+     * resource's clump put in the world of its world table entry and, when the model has a motion,
+     * a motion control with the bones m_models.m_boneIds[index] set to the motion and a
+     * MotionBinding for the two. Unchecked: the resource manager (ResourceManager::Instance) must
+     * exist; when the resource has a clump, its copy (RpClumpClone), the world (GetWorld) and, for
+     * a model with a motion, the motion control (stMtnCreatePlayWork) are used without a null
+     * check. */
     void fn_801B8F04(int index);
     /* Calls fn_801B8F04 for each enabled model of the body. */
     void fn_801B8E90();
@@ -179,7 +179,7 @@ class TVehicleCar : public TVehicleBase {
     void fn_801B8BB4();
     /* Releases the models of row of the parts (ReleasePartModel). */
     void fn_801B8AFC(int row);
-    /* Releases m_models.m_body[index] when it has a clump: deletes its Unk80015A7C, releases its
+    /* Releases m_models.m_body[index] when it has a clump: deletes its MotionBinding, releases its
      * motion control (stMtnDestroyPlayWork), takes the clump out of its world and destroys it (name
      * inferred). Inferred to be an inline function of the original, like ReleasePartModel: the
      * North American Xbox release has both as functions of their own (0x2409E0 and 0x2404B0),

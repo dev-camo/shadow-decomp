@@ -12,7 +12,7 @@
 
 struct RpClump;
 struct RwFrame;
-class Unk80015A7C;
+class MotionBinding;
 struct MaterialParam;
 struct _stMtnCallbackParam;
 
@@ -393,7 +393,7 @@ class EggMecaCtrlUnit_DispAura : public EggMecaCtrlUnit {
     virtual bool Update(float arg);
 
     /* 0x0C */ RpClump *m_clump;
-    /* 0x10 */ Unk80015A7C *m_motion;
+    /* 0x10 */ MotionBinding *m_motionBinding;
     /* 0x14 */ MaterialParam *m_materialParam;
     /* 0x18 */ u8 m_visible; /* a copy of EggMecaVarParam::m_auraVisible */
 };

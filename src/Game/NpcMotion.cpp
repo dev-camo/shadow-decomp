@@ -9,7 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
@@ -157,14 +157,14 @@ void NpcMotion::SyncAfterStep(const Vector3 &vec) {
  * SetClumpMaterialParam without a check, although RpClumpClone can return null; GetWorldIndex does
  * not check the model's WorldParm, and the world that it gives must be live when SetClumpWorld adds
  * the clone to it. */
-Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
-                                    int resourceKey, int index) {
+MotionBinding *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
+                                      int resourceKey, int index) {
     RpClump *clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, index));
-    Unk80015A7C *model = 0;
+    MotionBinding *model = 0;
     if (work != 0 && clump != 0) {
         clump = RpClumpClone(clump);
-        model = new Unk80015A7C(clump, work);
+        model = new MotionBinding(clump, work);
         LandManager *worlds = LandManager::Instance();
         WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), clump);
@@ -177,9 +177,9 @@ Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnP
 
 /* Removes the model's clump from its world, destroys the model and then the clump. Accepts a null
  * model; a non-null model must hold a live clump. */
-void NpcMotion::DestroyModel(Unk80015A7C *model) {
+void NpcMotion::DestroyModel(MotionBinding *model) {
     if (model != 0) {
-        RpClump *clump = model->field_0x0;
+        RpClump *clump = model->GetClump();
         RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
             RpWorldRemoveClump(world, clump);

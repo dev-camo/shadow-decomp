@@ -12,7 +12,7 @@ struct RwFrame;
 typedef struct RwMatrixTag RwMatrix;
 struct _stMtnPlayWork;
 struct UnkCrashEntry_802086C0;
-class Unk80015A7C;
+class MotionBinding;
 struct UnkModelAtomicState;
 /* What a part's word at 0x20 points to: the part release deletes it without running a destructor,
  * and nothing in GadgetModelInfo allocates it, so no member is known. */
@@ -45,7 +45,7 @@ struct UnkModelMotionData {
 
     /* 0x00 */ const char *field_0x0;
     /* 0x04 */ boost::shared_ptr<_stMtnPlayWork> field_0x4;
-    /* 0x0C */ Unk80015A7C *field_0xC;
+    /* 0x0C */ MotionBinding *motionBinding;
     /* 0x10 */ unsigned int field_0x10;
     /* 0x14 */ u32 motionId; /* returned by GadgetModelInfo::GetMotionID */
     /* 0x18 */ const UnkModelMotionResource *field_0x18;

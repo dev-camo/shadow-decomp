@@ -22,7 +22,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015D68.h"
 #include "Game/ClumpUtility.h"
@@ -141,7 +141,7 @@ static void fn_800B1648(_stMtnCallbackParam *data);
 ShadowMotion::ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                            const UnkMotionResources_800B0D3C &resources)
     : PlayerMotion(parent, owner), field_0x458(0), field_0x7EC(resources) {
-    field_0x45C = 0;
+    m_motionBinding = 0;
     field_0x460 = 0;
     field_0x46C = 0;
     field_0x7E0 = 0;
@@ -195,7 +195,7 @@ void ShadowMotion::fn_8006CB7C(int arg0, float arg1) {
 
 void ShadowMotion::UnkSlot3(std::vector<void *> &objects) {
     if (field_0x60.Test(2)) {
-        objects.push_back(field_0x45C->fn_8027E4D8());
+        objects.push_back(m_motionBinding->GetClump());
         field_0x7E0->fn_800B01C0(objects);
         field_0x7E4->fn_800B5C0C(objects);
         if (field_0x7E8 != 0) {
@@ -207,8 +207,8 @@ void ShadowMotion::UnkSlot3(std::vector<void *> &objects) {
 void ShadowMotion::UnkSlot13() {
     if (field_0x60.Test(3)) {
         field_0x60.Reset(3);
-        if (field_0x45C != 0) {
-            objRpClumpForAllAtomicsToRender(field_0x45C->fn_8027E4D8());
+        if (m_motionBinding != 0) {
+            objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
         if (field_0x7E0 != 0) {
             field_0x7E0->fn_800B0014();
@@ -228,8 +228,8 @@ void ShadowMotion::UnkSlot13() {
 void ShadowMotion::UnkSlot14() {
     if (!field_0x60.Test(3)) {
         field_0x60.Set(3);
-        if (field_0x45C != 0) {
-            objRpClumpForAllAtomicsToHide(field_0x45C->fn_8027E4D8());
+        if (m_motionBinding != 0) {
+            objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
         if (field_0x7E0 != 0) {
             field_0x7E0->fn_800AFFF0();
@@ -363,8 +363,8 @@ void ShadowMotion::fn_800B4804(float dt) {
         }
         stMtnRequestFrameSpeed(field_0x3E8, 0, field_0x44C);
         stMtnUpdatePlayWork(field_0x3E8);
-        if (field_0x45C != 0) {
-            field_0x45C->fn_800159AC();
+        if (m_motionBinding != 0) {
+            m_motionBinding->Update();
         }
         fn_800A9EA0();
         field_0x60.Set(2);
@@ -440,7 +440,7 @@ void ShadowMotion::fn_800B44B4() {
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     if (field_0x3E8 != 0) {
         if (clump != 0) {
-            field_0x45C = new Unk80015A7C(clump, field_0x3E8);
+            m_motionBinding = new MotionBinding(clump, field_0x3E8);
         }
         stMtnSetNodeCallback(field_0x3E8, 0x19, fn_800B1F8C, this);
         stMtnSetNodeCallback(field_0x3E8, 0x1A, fn_800B1F68, this);
@@ -462,9 +462,9 @@ void ShadowMotion::fn_800B44B4() {
 
 void ShadowMotion::fn_800B442C() {
     RpClump *clump = 0;
-    if (field_0x45C != 0) {
-        clump = field_0x45C->fn_8027E4D8();
-        delete field_0x45C;
+    if (m_motionBinding != 0) {
+        clump = m_motionBinding->GetClump();
+        delete m_motionBinding;
     }
     if (field_0x3E8 != 0) {
         stMtnDestroyPlayWork(field_0x3E8);
@@ -476,7 +476,7 @@ void ShadowMotion::fn_800B442C() {
         }
         RpClumpDestroy(clump);
     }
-    field_0x45C = 0;
+    m_motionBinding = 0;
     field_0x3E8 = 0;
 }
 

@@ -19,7 +19,7 @@ struct RpClump;
 struct _stMtnPlayWork;
 struct MotionTransform;
 struct _stMtnCallbackParam;
-class Unk80015A7C;
+class MotionBinding;
 class GiHPGaugeEnemy;
 class CharCommand;
 struct RwFrame;
@@ -242,7 +242,7 @@ class DevilDoomCtrlUnit_Cloud : public DevilDoomCtrlUnit {
 
     /* 0x0C */ _stMtnPlayWork *m_motions[3];
     /* 0x18 */ RpClump *m_clumps[3];
-    /* 0x24 */ Unk80015A7C *m_motionObjects[3];
+    /* 0x24 */ MotionBinding *m_motionBindings[3];
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_Cloud, 0x40);
 
@@ -277,7 +277,7 @@ class DevilDoomCtrlUnit_DoomsEye : public DevilDoomCtrlUnit {
 
     /* 0x0C */ _stMtnPlayWork *m_motion;
     /* 0x10 */ RpClump *m_clump;
-    /* 0x14 */ Unk80015A7C *m_motionObject;
+    /* 0x14 */ MotionBinding *m_motionBinding;
     /* Start frame of the motion (fn_804125F4). */
     /* 0x18 */ float m_startFrame;
 };

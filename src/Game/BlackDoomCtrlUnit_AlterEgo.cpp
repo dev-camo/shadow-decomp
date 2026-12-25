@@ -4,7 +4,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
@@ -75,9 +75,9 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
         field_0x1C = stMtnCreatePlayWork(boneId, 1);
     }
-    field_0x20 = 0;
+    m_motionBinding = 0;
     if (field_0x1C != 0) {
-        field_0x20 = new Unk80015A7C(m_clump, field_0x1C);
+        m_motionBinding = new MotionBinding(m_clump, field_0x1C);
     }
 }
 
@@ -90,9 +90,9 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
             effect.reset();
         }
     }
-    if (field_0x20 != 0) {
-        delete field_0x20;
-        field_0x20 = 0;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
+        m_motionBinding = 0;
     }
     if (field_0x1C != 0) {
         stMtnDestroyPlayWork(field_0x1C);
@@ -443,8 +443,8 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
     stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
     stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
     stMtnUpdatePlayWork(field_0x1C);
-    if (field_0x20 != NULL) {
-        field_0x20->fn_800159AC();
+    if (m_motionBinding != NULL) {
+        m_motionBinding->Update();
     }
 
     _stMtnPlayWork *control = field_0x1C;
