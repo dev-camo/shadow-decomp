@@ -5,124 +5,182 @@
 #include "layout_check.h"
 #include <dolphin/types.h>
 
+class TMemoryCardDrive;
 class TMemoryCardHeader;
-class UnkMemoryCard_8029BCC8;
 struct UnkObject_801E55E0;
 
 /* TMemoryCardCtrl (class name from the RTTI name of its vtable, USA (GUPE8P) 0x805528D8): the
  * memory-card task that UnkObject_802E4908 owns. It runs one save-file operation at a time on the
- * card in slot A and stores its result for the save-cycle phases. Method names are placeholders;
- * the descriptions come from the bodies. */
+ * card in slot A and stores its result for the save-cycle phases. The method names Initialize,
+ * Finalize, Create, CreateHeaderTitle, DriveErr, CheckEnough, GetResult, GetStatus, SetMode,
+ * ExecDelete, ExecWrite, ExecReadCheckID, ExecRead, ExecFormat, ExecExistNum, ExecExist,
+ * ExecCreate, Get_Exist, Req_Delete, Req_Format, Req_Exist, Req_Create, Req_Write and Req_Read,
+ * as well as the nested enum names eMC_MODE and eMC_SUBMODE, come from an unstripped PS2 binary of
+ * Sonic Heroes, where they appear in the same definition order and access the same offsets.
+ * SetCheckID, ExecCheckID, enumerator names and member names are inferred from the bodies. */
 class TMemoryCardCtrl : public Task {
   public:
+    enum eMC_MODE {
+        MC_MODE_NONE = 0,
+        MC_MODE_CREATE = 1,
+        MC_MODE_READ = 2,
+        /* Nothing in this game starts MC_MODE_READ_CHECK_ID (Sonic Heroes has Req_ReadCheckID). */
+        MC_MODE_READ_CHECK_ID = 3,
+        MC_MODE_WRITE = 4,
+        MC_MODE_EXIST = 5,
+        MC_MODE_EXIST_NUM = 6,
+        MC_MODE_FORMAT = 7,
+        MC_MODE_DELETE = 8,
+        /* Nothing in the GameCube releases starts MC_MODE_CHECK_ID (the PS2 release SLUS-21261
+         * still has the request function for mode 9 at 0x577FA0 and calls it at 0x6643B0). */
+        MC_MODE_CHECK_ID = 9
+    };
+
+    enum eMC_SUBMODE { MC_SUBMODE_0 = 0, MC_SUBMODE_1 = 1, MC_SUBMODE_2 = 2 };
+
+    /* Per-slot status stored in m_slotStates (inferred enum and enumerator names; the PS2 release
+     * SLUS-21261 stores each of the 100 states as a single byte at 0x577684 in SetMode while the
+     * GameCube stores words, matching how enumerations differ between the two builds; Sonic
+     * Heroes' Is_Exist(int) const returns this state). */
+    enum SlotState { SLOT_NONE = 0, SLOT_VALID = 1, SLOT_UNKNOWN = 2, SLOT_BROKEN = 3 };
+
+    /* Operation results returned by GetResult() and DriveErr() (inferred enum and enumerator
+     * names). Matches TMemoryCardDrive::Result, with RESULT_ID_MISMATCH added for the save-counter
+     * check in ExecWrite and ExecCheckID. */
+    enum Result {
+        RESULT_OK = 0,
+        RESULT_BUSY = 1,
+        RESULT_ERROR = 2,
+        RESULT_NO_CARD = 3,
+        RESULT_WRONG_DEVICE = 4,
+        RESULT_BROKEN = 5,
+        RESULT_UNFORMATTED = 6,
+        RESULT_NO_SPACE = 7,
+        RESULT_CORRUPT = 8,
+        RESULT_NO_FILE = 9,
+        RESULT_EXIST = 10,
+        RESULT_ID_MISMATCH = 11,
+        RESULT_WRONG_ENCODING = 12
+    };
+
+    /* Loads the banner and icon textures and caches UnkObject_800BB74C::Instance(). */
+    static void Initialize();
+    /* Frees the banner and icon textures and clears g_IsWrite and the cached save pointer. */
+    static void Finalize();
+    /* Allocates a TMemoryCardCtrl task under parent. */
+    static Task *Create(Task *parent);
+
     TMemoryCardCtrl(Task *parent);
     virtual ~TMemoryCardCtrl();
-    /* Advances the card object, resets the slot states while its word at 0x8 is nonzero, and runs
-     * one step of the current operation. */
+    /* Advances m_drive, resets the slot states while DriveErr() is nonzero, and runs one step of
+     * the current operation. */
     virtual void Update(float dt);
 
     /* Creates the header object with the banner, the first icon and the two texts.
      * Matching workaround: an inferred inline member of the source file (name inferred).
-     * fn_80298D88 stays a call there (USA (GUPE8P) 0x802992A8 and 0x802998B8), as the compiler
-     * leaves a function of this size only if it contains a call that could be expanded as well.
-     * Revisit when a release with a copy turns up. */
-    void CreateImage(const char *title, const char *comment);
-    /* Replaces the header object with one for the current language's title and comment. */
-    void fn_80298D88();
-    /* Returns fn_8029BC20 of the object at 0x28. */
-    int fn_80298E5C() const;
-    /* Stores flag in the byte at 0x27C (meaning unknown). The save phase clears it in state 13
-     * before falling through to state 14 and sets it in state 15 once the task has finished.
-     * While it is set, operations 4 and 9 also require the loaded save counter to equal the
-     * stored one. */
-    void fn_80298E80(bool flag);
-    /* Returns fn_8029BBDC of the object at 0x28 and the word at 0xD4. */
-    bool fn_80298E88() const;
-    /* Returns the word at 0xCC. */
-    int fn_80298EB4() const;
-    /* Returns whether the word at 0xBC is nonzero. */
-    int fn_80298EBC() const;
-    /* Returns the word at 0xC4 while the word at 0xBC is 0, otherwise 0. */
-    int fn_80299950() const;
-    /* The next six start an operation: while the word at 0xBC is 0 and fn_8029BC18 of the object
-     * at 0x28 returns 0, each calls fn_80298ECC(this, operation, 0) and returns true; otherwise it
-     * returns false. Operations 8, 7, 5, 1, 4 and 2 in address order. */
-    bool fn_8029996C();
-    bool fn_802999CC();
-    bool fn_80299A2C();
-    bool fn_80299A8C();
-    bool fn_80299AEC();
-    bool fn_80299B4C();
+     * CreateHeaderTitle stays a call there (USA (GUPE8P) 0x802992A8 and 0x802998B8), as the
+     * compiler leaves a function of this size only if it contains a call that could be expanded as
+     * well. Revisit when a release with a copy turns up. */
+    void CreateHeader(const char *title, const char *comment);
+    /* Replaces the header object with one for the current area's title and comment. */
+    void CreateHeaderTitle();
+    /* Returns m_drive->GetDriveErr(). */
+    int DriveErr() const;
+    /* Stores flag in m_checkID. The save phase clears it in state 13 before falling through to
+     * state 14 and sets it in state 15 once the task has finished. While it is set, ExecWrite and
+     * ExecCheckID also require the loaded save counter to equal the stored one. */
+    void SetCheckID(bool flag);
+    /* Returns m_drive->DriveInfo_CheckFree(m_fileSize). */
+    bool CheckEnough() const;
+    /* Returns m_result. */
+    int GetResult() const;
+    /* Returns whether m_mode is nonzero. */
+    int GetStatus() const;
+    /* Returns m_existCount while m_mode is MC_MODE_NONE, otherwise 0. */
+    int Get_Exist() const;
+    /* Each starts an operation while m_mode is MC_MODE_NONE and m_drive->GetStatus() is 0, calling
+     * SetMode(mode, 0) and returning true; otherwise it returns false. */
+    bool Req_Delete();
+    bool Req_Format();
+    bool Req_Exist();
+    bool Req_Create();
+    bool Req_Write();
+    bool Req_Read();
 
     /* Stores the state of a save slot. Matching workaround: an inferred inline member (name
-     * inferred), like CreateImage: fn_80298ECC, which uses it, stays a call at all 23 places of its
+     * inferred), like CreateHeader: SetMode, which uses it, stays a call at all 23 places of its
      * own file (USA (GUPE8P) 0x80299074, for example). Revisit when a release with a copy turns
      * up. */
-    void SetSlotState(int slot, int state) {
-        field_0xD8[slot] = state;
+    void SetSlotState(int slot, SlotState state) {
+        m_slotStates[slot] = state;
     }
 
-    /* Starts operation (0 ends the current one) with the slot index that operation 6 reads. */
-    void fn_80298ECC(int operation, int slot);
-    /* One step of each operation; step is the word at 0xC0. Operations 9, 8, 4, 3, 2, 7, 6, 5
-     * and 1 in address order: check, delete, save, verify, load, format, read a slot, list and
-     * create (names inferred from what each does with the card's requests and results). */
-    void fn_80298F98(int step);
-    void fn_802990AC(int step);
-    void fn_80299130(int step);
-    void fn_8029937C(int step);
-    void fn_802994A0(int step);
-    void fn_80299598(int step);
-    void fn_80299618(int step);
-    void fn_80299780(int step);
-    void fn_8029986C(int step);
+    /* Starts mode (MC_MODE_NONE ends the current one) with the slot index that ExecExistNum
+     * reads. */
+    void SetMode(eMC_MODE mode, int slot);
+    /* One step of each operation; subMode is m_subMode. */
+    void ExecCheckID(eMC_SUBMODE subMode);
+    void ExecDelete(eMC_SUBMODE subMode);
+    void ExecWrite(eMC_SUBMODE subMode);
+    void ExecReadCheckID(eMC_SUBMODE subMode);
+    void ExecRead(eMC_SUBMODE subMode);
+    void ExecFormat(eMC_SUBMODE subMode);
+    void ExecExistNum(eMC_SUBMODE subMode);
+    void ExecExist(eMC_SUBMODE subMode);
+    void ExecCreate(eMC_SUBMODE subMode);
 
-    /* 0x28 */ UnkMemoryCard_8029BCC8 *field_0x28;
-    /* 0x2C */ TMemoryCardHeader *field_0x2C;
-    /* The file name of the operations, printed from field_0x26C. */
-    /* 0x30 */ char field_0x30[0x80];
-    /* The file buffer: the header block, then the save data (field_0xB8), field_0xD4 bytes. */
-    /* 0x0B0 */ u8 *field_0xB0;
-    /* Slot buffers that operation 6 reads into when non-null (never set in this file). */
-    /* 0x0B4 */ u8 *field_0xB4;
-    /* 0x0B8 */ UnkObject_801E55E0 *field_0xB8;
-    /* The current operation, 0 when none runs. */
-    /* 0x0BC */ int field_0xBC;
+    /* 0x28 */ TMemoryCardDrive *m_drive;
+    /* 0x2C */ TMemoryCardHeader *m_header;
+    /* The file name of the operations, printed from m_baseFileName. */
+    /* 0x30 */ char m_fileName[0x80];
+    /* The file buffer: the header block, then the save data (m_saveData), m_fileSize bytes. */
+    /* 0x0B0 */ u8 *m_fileBuffer;
+    /* Extra slot buffers that ExecExistNum reads into when non-null (never set in this file). */
+    /* 0x0B4 */ u8 *m_exWork;
+    /* 0x0B8 */ UnkObject_801E55E0 *m_saveData;
+    /* The current operation, MC_MODE_NONE when none runs. */
+    /* 0x0BC */ eMC_MODE m_mode;
     /* The step of the current operation. */
-    /* 0x0C0 */ int field_0xC0;
+    /* 0x0C0 */ eMC_SUBMODE m_subMode;
     /* The file count of the last listing. */
-    /* 0x0C4 */ int field_0xC4;
-    /* The slot index of operation 6. */
-    /* 0x0C8 */ int field_0xC8;
-    /* The result of the last operation: the card object's result, 8 when the stored digest does
-     * not match, 11 when the save counter differs, 0 on success. */
-    /* 0x0CC */ int field_0xCC;
+    /* 0x0C4 */ int m_existCount;
+    /* The slot index of ExecExistNum. */
+    /* 0x0C8 */ int m_slotIndex;
+    /* The result of the last operation (Result values: the drive's result, RESULT_CORRUPT when the
+     * stored digest does not match, RESULT_ID_MISMATCH when the save counter differs, RESULT_OK on
+     * success). */
+    /* 0x0CC */ int m_result;
     /* The header block's size rounded up to 32 bytes. */
-    /* 0x0D0 */ u32 field_0xD0;
+    /* 0x0D0 */ int m_headerSize;
     /* The file size: the header block and the save data rounded up to 0x2000 bytes. */
-    /* 0x0D4 */ u32 field_0xD4;
-    /* Slot states: 2 when unknown, 0, 1 or 3 after operation 6 (0 when the card result is 9, 1
-     * when the data is intact, 3 otherwise). */
-    /* 0x0D8 */ int field_0xD8[100];
-    /* 1 while the save operation writes, after its check read. */
-    /* 0x268 */ u32 field_0x268;
-    /* 0x26C */ const char *field_0x26C;
+    /* 0x0D4 */ int m_fileSize;
+    /* Slot states: SLOT_UNKNOWN at first, then SLOT_NONE (drive result RESULT_NO_FILE),
+     * SLOT_VALID (data intact) or SLOT_BROKEN after ExecExistNum. */
+    /* 0x0D8 */ SlotState m_slotStates[100];
+    /* 1 while ExecWrite writes, after its check read. */
+    /* 0x268 */ u32 m_writePhase;
+    /* 0x26C */ const char *m_baseFileName;
     /* The name passed to the listing. */
-    /* 0x270 */ const char *field_0x270;
-    /* The buffer operation 6 reads into. */
-    /* 0x274 */ u8 *field_0x274;
-    /* The save counter before the save operation replaced it. */
-    /* 0x278 */ u32 field_0x278;
-    /* 0x27C */ bool field_0x27C;
+    /* 0x270 */ const char *m_searchName;
+    /* The buffer ExecExistNum reads into. */
+    /* 0x274 */ u8 *m_readBuffer;
+    /* The save counter before ExecWrite replaced it. */
+    /* 0x278 */ u32 m_savedCounter;
+    /* 0x27C */ bool m_checkID;
 };
 CHECK_SIZEOF(TMemoryCardCtrl, 0x280);
 
+/* Namespace and function names (nMemoryCardUtil::CheckMD5, MakeMD5 and Crypt) come from an
+ * unstripped PS2 binary of Sonic Heroes, where they perform the same MD5 and DES steps over the
+ * save-data record. */
+namespace nMemoryCardUtil {
 /* Check and write the MD5 digest that the first 16 bytes of the save data hold over the rest
  * (0x1F4C bytes). */
-extern "C" bool fn_8029A078(UnkObject_801E55E0 *save);
-extern "C" void fn_8029A104(UnkObject_801E55E0 *save);
+bool CheckMD5(UnkObject_801E55E0 *save);
+void MakeMD5(UnkObject_801E55E0 *save);
 /* Encrypts (encrypt 1) or decrypts (0) the save data in place in 8-byte blocks, leaving its last
  * 4 bytes; does nothing for a null save. */
-extern "C" void fn_8029A164(UnkObject_801E55E0 *save, int encrypt);
+void Crypt(UnkObject_801E55E0 *save, int encrypt);
+} // namespace nMemoryCardUtil
 
 #endif

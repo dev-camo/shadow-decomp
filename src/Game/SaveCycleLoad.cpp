@@ -68,7 +68,7 @@ bool UnkObject_8035AE54::Update() {
         return false;
     }
 
-    if (card->fn_80298E5C() == 3 && m_state != 18 && m_state != 19) {
+    if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD && m_state != 18 && m_state != 19) {
         if (m_cycle != 0) {
             delete m_cycle;
         }
@@ -102,7 +102,7 @@ bool UnkObject_8035AE54::Update() {
                 fn_8035ADB8(0x29, 19, 0, 12);
                 break;
             case 4:
-                if (card->fn_80299950() > 0) {
+                if (card->Get_Exist() > 0) {
                     SetState(3);
                 } else {
                     fn_8035ADB8(0xD, 19, 0, 19);
@@ -136,28 +136,28 @@ bool UnkObject_8035AE54::Update() {
     case 3:
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x22, 0, 0);
-        if (card->fn_80299B4C()) {
+        if (card->Req_Read()) {
             SetState(4);
         }
         break;
     case 4:
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x22, 0, 0);
-        if (card->fn_80298EBC() == 0) {
-            switch (card->fn_80298EB4()) {
-            case 0:
+        if (card->GetStatus() == 0) {
+            switch (card->GetResult()) {
+            case TMemoryCardCtrl::RESULT_OK:
                 SetState(18);
                 fn_8035A5CC();
                 break;
-            case 3:
+            case TMemoryCardCtrl::RESULT_NO_CARD:
                 SetState(6);
                 break;
-            case 2:
-            case 5:
+            case TMemoryCardCtrl::RESULT_ERROR:
+            case TMemoryCardCtrl::RESULT_BROKEN:
                 SetState(7);
                 break;
-            case 8:
-            case 9:
+            case TMemoryCardCtrl::RESULT_CORRUPT:
+            case TMemoryCardCtrl::RESULT_NO_FILE:
                 SetState(5);
                 break;
             default:
@@ -176,7 +176,7 @@ bool UnkObject_8035AE54::Update() {
         fn_8035ADB8(0x12, 19, 0, 19);
         break;
     case 8:
-        if (card->fn_8029996C()) {
+        if (card->Req_Delete()) {
             lbl_8057D6A0.field_0x82 = 0;
             SetState(9);
         }
@@ -185,13 +185,13 @@ bool UnkObject_8035AE54::Update() {
         lbl_8057D6A0.field_0x82 = 0;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x33, 0, 0);
-        if (card->fn_80298EBC() == 0) {
-            switch (card->fn_80298EB4()) {
-            case 0:
-            case 9:
+        if (card->GetStatus() == 0) {
+            switch (card->GetResult()) {
+            case TMemoryCardCtrl::RESULT_OK:
+            case TMemoryCardCtrl::RESULT_NO_FILE:
                 SetState(10);
                 break;
-            case 5:
+            case TMemoryCardCtrl::RESULT_BROKEN:
                 SetState(7);
                 break;
             default:
@@ -210,7 +210,7 @@ bool UnkObject_8035AE54::Update() {
         fn_8035ADB8(0x2A, 13, 0, 19);
         break;
     case 13:
-        if (card->fn_802999CC()) {
+        if (card->Req_Format()) {
             SetState(14);
             lbl_8057D6A0.field_0x82 = 0;
         }
@@ -219,13 +219,13 @@ bool UnkObject_8035AE54::Update() {
         lbl_8057D6A0.field_0x82 = 0;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x17, 0, 0);
-        if (card->fn_80298EBC() == 0) {
-            switch (card->fn_80298EB4()) {
-            case 0:
+        if (card->GetStatus() == 0) {
+            switch (card->GetResult()) {
+            case TMemoryCardCtrl::RESULT_OK:
                 SetState(15);
                 break;
-            case 5:
-            case 6:
+            case TMemoryCardCtrl::RESULT_BROKEN:
+            case TMemoryCardCtrl::RESULT_UNFORMATTED:
                 SetState(17);
                 break;
             default:

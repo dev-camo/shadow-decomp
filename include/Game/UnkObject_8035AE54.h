@@ -7,9 +7,9 @@
 
 /* The load that SaveCycle::Load::Phase runs (placeholder name after its constructor, USA (GUPE8P)
  * 0x8035AE54). It runs a nested save cycle in mode 8 (SaveCycle::CheckModule::Phase), shows
- * messages through fn_802E58B4 and fn_802E585C and starts the memory-card task's operations 2, 8
- * and 7 (TMemoryCardCtrl::fn_80299B4C, fn_8029996C and fn_802999CC). Member and method names are
- * inferred. */
+ * messages through fn_802E58B4 and fn_802E585C and starts the memory-card task's read, delete and
+ * format requests (TMemoryCardCtrl::Req_Read, Req_Delete and Req_Format). Member and method names
+ * are inferred. */
 class UnkObject_8035AE54 {
   public:
     UnkObject_8035AE54();

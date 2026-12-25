@@ -21,7 +21,7 @@ bool UnkObject_8035973C::Update() {
     case 1:
         switch (m_probeResult) {
         case CARD_RESULT_READY:
-            if (card->fn_80299A2C()) {
+            if (card->Req_Exist()) {
                 m_state = 2;
             }
             break;
@@ -41,10 +41,10 @@ bool UnkObject_8035973C::Update() {
         }
         break;
     case 2:
-        if (card->fn_80298EBC() != 0) {
+        if (card->GetStatus() != 0) {
             break;
         }
-        if (card->fn_80298E5C() == 3) {
+        if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD) {
             m_state = 5;
             fn_802E477C(1);
             break;
@@ -52,12 +52,12 @@ bool UnkObject_8035973C::Update() {
         m_state = 3;
         // fall through
     case 3:
-        switch (card->fn_80298EB4()) {
-        case 3:
+        switch (card->GetResult()) {
+        case TMemoryCardCtrl::RESULT_NO_CARD:
             m_state = 5;
             fn_802E477C(1);
             break;
-        case 4:
+        case TMemoryCardCtrl::RESULT_WRONG_DEVICE:
             m_state = 5;
             fn_802E477C(5);
             break;
@@ -65,44 +65,44 @@ bool UnkObject_8035973C::Update() {
             m_state = 5;
             fn_802E477C(6);
             break;
-        case 6:
+        case TMemoryCardCtrl::RESULT_UNFORMATTED:
             m_state = 5;
             fn_802E477C(3);
             break;
-        case 11:
+        case TMemoryCardCtrl::RESULT_ID_MISMATCH:
             m_state = 5;
             fn_802E477C(7);
             break;
-        case 8:
+        case TMemoryCardCtrl::RESULT_CORRUPT:
             m_state = 5;
             fn_802E477C(8);
             break;
-        case 7:
+        case TMemoryCardCtrl::RESULT_NO_SPACE:
             m_state = 5;
             fn_802E477C(4);
             break;
-        case 9:
+        case TMemoryCardCtrl::RESULT_NO_FILE:
             m_state = 5;
-            if (card->fn_80298E88()) {
+            if (card->CheckEnough()) {
                 fn_802E477C(2);
             } else {
                 fn_802E477C(4);
             }
             break;
-        case 0:
-        case 10:
-            if (card->fn_80299950() > 0) {
+        case TMemoryCardCtrl::RESULT_OK:
+        case TMemoryCardCtrl::RESULT_EXIST:
+            if (card->Get_Exist() > 0) {
                 m_state = 4;
             } else {
                 m_state = 5;
-                if (card->fn_80298E88()) {
+                if (card->CheckEnough()) {
                     fn_802E477C(2);
                 } else {
                     fn_802E477C(4);
                 }
             }
             break;
-        case 12:
+        case TMemoryCardCtrl::RESULT_WRONG_ENCODING:
             m_state = 5;
             fn_802E477C(9);
             break;

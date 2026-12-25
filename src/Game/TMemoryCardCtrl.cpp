@@ -1,11 +1,10 @@
 #include "Game/TMemoryCardCtrl.h"
 
+#include "Game/TMemoryCardDrive.h"
 #include "Game/TMemoryCardHeader.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkMemoryCard_8029BCC8.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkObject_802E4908.h"
 #include "Game/gcn.h"
 #include <cstdio>
 #include <cstring>
@@ -16,18 +15,20 @@ static const char s_makerCode[] = "8P";
 static const char s_gameCodeJ[4] = {'G', 'U', 'P', 'J'};
 static const char s_gameCodeE[4] = {'G', 'U', 'P', 'E'};
 static const char s_gameCodeP[4] = {'G', 'U', 'P', 'P'};
-/* Full-width digits; nothing in the game reads this table. */
+/* Full-width Shift-JIS digits; nothing in this game reads this table (Sonic Heroes'
+ * GetSJISNUM(int, int) has the same ten digits and writes a number with them). */
 static const char *const s_digits[10] = {"０", "１", "２", "３", "４",
                                          "５", "６", "７", "８", "９"};
 
-/* The banner and the three icon textures that fn_80299FE0 loads, and the game's save data. */
+/* The banner and the three icon textures that Initialize loads, and the game's save data. */
 static void *s_banner;
 static void *s_icons[3];
-/* Set while a create, save or format operation runs (it is only written in this file). */
-static bool s_writing;
+/* Set while a create, save or format operation runs (only written in this file; name from an
+ * unstripped PS2 binary of Sonic Heroes). */
+static bool g_IsWrite;
 static UnkObject_800BB74C *s_saveObject;
 
-void fn_80299FE0(void) {
+void TMemoryCardCtrl::Initialize() {
     if (s_banner == 0) {
         s_banner = UnkFileManager_800371D8::Instance()->Load("mc_bunner_e.tp", 0);
     }
@@ -39,7 +40,7 @@ void fn_80299FE0(void) {
     s_saveObject = UnkObject_800BB74C::Instance();
 }
 
-void fn_80299F5C(void) {
+void TMemoryCardCtrl::Finalize() {
     s_saveObject = 0;
     if (s_banner != 0) {
         fn_80049B34(s_banner);
@@ -51,302 +52,302 @@ void fn_80299F5C(void) {
             s_icons[i] = 0;
         }
     }
-    s_writing = false;
+    g_IsWrite = false;
 }
 
-Task *fn_80299F14(Task *parent) {
+Task *TMemoryCardCtrl::Create(Task *parent) {
     return new TMemoryCardCtrl(parent);
 }
 
-inline void TMemoryCardCtrl::CreateImage(const char *title, const char *comment) {
-    field_0x2C = TMemoryCardHeader::Create(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
+inline void TMemoryCardCtrl::CreateHeader(const char *title, const char *comment) {
+    m_header = TMemoryCardHeader::Create(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
 }
 
 TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_name = s_name;
-    field_0x30[0] = '\0';
-    field_0xBC = 0;
-    field_0xC0 = 0;
-    field_0x268 = 0;
-    field_0xC4 = 0;
+    m_fileName[0] = '\0';
+    m_mode = MC_MODE_NONE;
+    m_subMode = MC_SUBMODE_0;
+    m_writePhase = 0;
+    m_existCount = 0;
     for (int i = 0; i < 100; i++) {
-        SetSlotState(i, 2);
+        SetSlotState(i, SLOT_UNKNOWN);
     }
-    field_0xCC = 0;
-    field_0x28 = UnkMemoryCard_8029BCC8::fn_8029BDB4(0);
-    CreateImage("GAMENAME", "FILEINFO");
-    if (field_0x28 != 0) {
+    m_result = RESULT_OK;
+    m_drive = TMemoryCardDrive::Create(0);
+    CreateHeader("GAMENAME", "FILEINFO");
+    if (m_drive != 0) {
         switch (lbl_8057D6A0.field_0x38.area) {
         case AREA_US:
-            field_0x28->fn_8029A228(s_makerCode, s_gameCodeE);
+            m_drive->SetGameCode(s_makerCode, s_gameCodeE);
             break;
         case AREA_EU:
-            field_0x28->fn_8029A228(s_makerCode, s_gameCodeP);
+            m_drive->SetGameCode(s_makerCode, s_gameCodeP);
             break;
         case AREA_JP:
         default:
-            field_0x28->fn_8029A228(s_makerCode, s_gameCodeJ);
+            m_drive->SetGameCode(s_makerCode, s_gameCodeJ);
             break;
         }
     }
-    field_0x26C = "SHADOWTHEHEDGEHOG";
-    field_0x270 = "SHADOWTHEHEDGEHOG";
+    m_baseFileName = "SHADOWTHEHEDGEHOG";
+    m_searchName = "SHADOWTHEHEDGEHOG";
     /* The header block takes whole 32-byte units and the file whole 0x2000-byte card blocks. */
-    field_0xD0 = (field_0x2C->GetHeaderSize() + 0x1F) & ~0x1F;
-    field_0xD4 = (field_0xD0 + sizeof(UnkObject_801E55E0) + 0x1FFF) & ~0x1FFF;
-    field_0xB0 = (u8 *)fn_80049B60(field_0xD4, 1, 2);
-    field_0xB8 = (UnkObject_801E55E0 *)(field_0xB0 + field_0xD0);
-    field_0xB4 = 0;
-    field_0x274 = 0;
-    field_0x278 = 0;
-    field_0x27C = true;
+    m_headerSize = (m_header->GetHeaderSize() + 0x1F) & ~0x1F;
+    m_fileSize = (m_headerSize + sizeof(UnkObject_801E55E0) + 0x1FFF) & ~0x1FFF;
+    m_fileBuffer = (u8 *)fn_80049B60(m_fileSize, 1, 2);
+    m_saveData = (UnkObject_801E55E0 *)(m_fileBuffer + m_headerSize);
+    m_exWork = 0;
+    m_readBuffer = 0;
+    m_savedCounter = 0;
+    m_checkID = true;
     SetUpdateWhilePaused();
 }
 
 TMemoryCardCtrl::~TMemoryCardCtrl() {
-    if (field_0xB0 != 0) {
-        fn_80049B34(field_0xB0);
+    if (m_fileBuffer != 0) {
+        fn_80049B34(m_fileBuffer);
     }
-    if (field_0xB4 != 0) {
-        fn_80049B34(field_0xB4);
+    if (m_exWork != 0) {
+        fn_80049B34(m_exWork);
     }
-    if (field_0x2C != 0) {
-        delete field_0x2C;
+    if (m_header != 0) {
+        delete m_header;
     }
-    if (field_0x28 != 0) {
-        delete field_0x28;
+    if (m_drive != 0) {
+        delete m_drive;
     }
-    s_writing = false;
+    g_IsWrite = false;
 }
 
 void TMemoryCardCtrl::Update(float dt) {
-    if (field_0x28 != 0) {
-        field_0x28->fn_8029B680();
-        if (field_0x28->fn_8029BC20() != 0) {
+    if (m_drive != 0) {
+        m_drive->Exec();
+        if (m_drive->GetDriveErr() != TMemoryCardDrive::RESULT_OK) {
             for (int i = 0; i < 100; i++) {
-                SetSlotState(i, 2);
+                SetSlotState(i, SLOT_UNKNOWN);
             }
         }
     }
-    switch (field_0xBC) {
-    case 1:
-        fn_8029986C(field_0xC0);
+    switch (m_mode) {
+    case MC_MODE_CREATE:
+        ExecCreate(m_subMode);
         break;
-    case 5:
-        fn_80299780(field_0xC0);
+    case MC_MODE_EXIST:
+        ExecExist(m_subMode);
         break;
-    case 2:
-        fn_802994A0(field_0xC0);
+    case MC_MODE_READ:
+        ExecRead(m_subMode);
         break;
-    case 3:
-        fn_8029937C(field_0xC0);
+    case MC_MODE_READ_CHECK_ID:
+        ExecReadCheckID(m_subMode);
         break;
-    case 4:
-        fn_80299130(field_0xC0);
+    case MC_MODE_WRITE:
+        ExecWrite(m_subMode);
         break;
-    case 6:
-        fn_80299618(field_0xC0);
+    case MC_MODE_EXIST_NUM:
+        ExecExistNum(m_subMode);
         break;
-    case 7:
-        fn_80299598(field_0xC0);
+    case MC_MODE_FORMAT:
+        ExecFormat(m_subMode);
         break;
-    case 8:
-        fn_802990AC(field_0xC0);
+    case MC_MODE_DELETE:
+        ExecDelete(m_subMode);
         break;
-    case 9:
-        fn_80298F98(field_0xC0);
+    case MC_MODE_CHECK_ID:
+        ExecCheckID(m_subMode);
         break;
     }
 }
 
-bool TMemoryCardCtrl::fn_80299B4C() {
-    if (field_0xBC == 0 && field_0x28->fn_8029BC18() == 0) {
-        fn_80298ECC(2, 0);
+bool TMemoryCardCtrl::Req_Read() {
+    if (m_mode == MC_MODE_NONE && m_drive->GetStatus() == 0) {
+        SetMode(MC_MODE_READ, 0);
         return true;
     }
     return false;
 }
 
-bool TMemoryCardCtrl::fn_80299AEC() {
-    if (field_0xBC == 0 && field_0x28->fn_8029BC18() == 0) {
-        fn_80298ECC(4, 0);
+bool TMemoryCardCtrl::Req_Write() {
+    if (m_mode == MC_MODE_NONE && m_drive->GetStatus() == 0) {
+        SetMode(MC_MODE_WRITE, 0);
         return true;
     }
     return false;
 }
 
-bool TMemoryCardCtrl::fn_80299A8C() {
-    if (field_0xBC == 0 && field_0x28->fn_8029BC18() == 0) {
-        fn_80298ECC(1, 0);
+bool TMemoryCardCtrl::Req_Create() {
+    if (m_mode == MC_MODE_NONE && m_drive->GetStatus() == 0) {
+        SetMode(MC_MODE_CREATE, 0);
         return true;
     }
     return false;
 }
 
-bool TMemoryCardCtrl::fn_80299A2C() {
-    if (field_0xBC == 0 && field_0x28->fn_8029BC18() == 0) {
-        fn_80298ECC(5, 0);
+bool TMemoryCardCtrl::Req_Exist() {
+    if (m_mode == MC_MODE_NONE && m_drive->GetStatus() == 0) {
+        SetMode(MC_MODE_EXIST, 0);
         return true;
     }
     return false;
 }
 
-bool TMemoryCardCtrl::fn_802999CC() {
-    if (field_0xBC == 0 && field_0x28->fn_8029BC18() == 0) {
-        fn_80298ECC(7, 0);
+bool TMemoryCardCtrl::Req_Format() {
+    if (m_mode == MC_MODE_NONE && m_drive->GetStatus() == 0) {
+        SetMode(MC_MODE_FORMAT, 0);
         return true;
     }
     return false;
 }
 
-bool TMemoryCardCtrl::fn_8029996C() {
-    if (field_0xBC == 0 && field_0x28->fn_8029BC18() == 0) {
-        fn_80298ECC(8, 0);
+bool TMemoryCardCtrl::Req_Delete() {
+    if (m_mode == MC_MODE_NONE && m_drive->GetStatus() == 0) {
+        SetMode(MC_MODE_DELETE, 0);
         return true;
     }
     return false;
 }
 
-int TMemoryCardCtrl::fn_80299950() const {
-    if (field_0xBC == 0) {
-        return field_0xC4;
+int TMemoryCardCtrl::Get_Exist() const {
+    if (m_mode == MC_MODE_NONE) {
+        return m_existCount;
     }
     return 0;
 }
 
-void TMemoryCardCtrl::fn_8029986C(int step) {
-    switch (step) {
-    case 0: {
+void TMemoryCardCtrl::ExecCreate(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0: {
         /* The save object is fetched before the counter call. */
         UnkObject_800BB74C *save = s_saveObject;
         save->field_0x0.field_0x1774 = fn_80051374();
     }
-        memset(field_0xB0, 0, field_0xD4);
-        fn_80298D88();
-        field_0x2C->MakeHeader(field_0xB0);
-        memcpy(field_0xB8, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
-        fn_8029A104(field_0xB8);
-        fn_8029A164(field_0xB8, 1);
-        field_0x28->fn_8029BAA0(field_0x30, field_0xD4, field_0xB0, field_0x2C);
-        field_0xC0 = 1;
+        memset(m_fileBuffer, 0, m_fileSize);
+        CreateHeaderTitle();
+        m_header->MakeHeader(m_fileBuffer);
+        memcpy(m_saveData, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
+        nMemoryCardUtil::MakeMD5(m_saveData);
+        nMemoryCardUtil::Crypt(m_saveData, 1);
+        m_drive->Req_Create(m_fileName, m_fileSize, m_fileBuffer, m_header);
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            field_0xCC = field_0x28->fn_8029BC10();
-            fn_80298ECC(0, 0);
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            m_result = m_drive->GetResult();
+            SetMode(MC_MODE_NONE, 0);
         }
         break;
     }
 }
 
-void TMemoryCardCtrl::fn_80299780(int step) {
-    switch (step) {
-    case 0:
-        if (field_0x28->fn_8029BC18() == 0) {
-            field_0x28->fn_8029B868();
-            field_0xC0 = 1;
+void TMemoryCardCtrl::ExecExist(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        if (m_drive->GetStatus() == 0) {
+            m_drive->Req_FreeBlocks();
+            m_subMode = MC_SUBMODE_1;
         }
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            field_0x28->fn_8029B8BC(field_0x270);
-            field_0xC0 = 2;
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            m_drive->Req_ExistNum(m_searchName);
+            m_subMode = MC_SUBMODE_2;
         }
         break;
-    case 2:
-        if (field_0x28->fn_8029BC18() == 0) {
-            if (field_0x28->fn_8029BC10() == 0) {
-                field_0xC4 = field_0x28->fn_8029BC04();
+    case MC_SUBMODE_2:
+        if (m_drive->GetStatus() == 0) {
+            if (m_drive->GetResult() == TMemoryCardDrive::RESULT_OK) {
+                m_existCount = m_drive->GetResultNum();
             } else {
-                field_0xC4 = 0;
+                m_existCount = 0;
             }
-            field_0xCC = field_0x28->fn_8029BC10();
-            fn_80298ECC(0, 0);
+            m_result = m_drive->GetResult();
+            SetMode(MC_MODE_NONE, 0);
         }
         break;
     }
 }
 
-void TMemoryCardCtrl::fn_80299618(int step) {
-    switch (step) {
-    case 0:
-        if (field_0xB4 == 0) {
-            field_0x274 = field_0xB0;
+void TMemoryCardCtrl::ExecExistNum(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        if (m_exWork == 0) {
+            m_readBuffer = m_fileBuffer;
         } else {
-            field_0x274 = field_0xB4 + field_0xD4 * field_0xC8;
+            m_readBuffer = m_exWork + m_fileSize * m_slotIndex;
         }
-        field_0x28->fn_8029B9B8(field_0x30, field_0xD4, field_0x274);
-        field_0xC0 = 1;
+        m_drive->Req_Read(m_fileName, m_fileSize, m_readBuffer);
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            UnkObject_801E55E0 *save = (UnkObject_801E55E0 *)(field_0x274 + field_0xD0);
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            UnkObject_801E55E0 *save = (UnkObject_801E55E0 *)(m_readBuffer + m_headerSize);
 
-            switch (field_0x28->fn_8029BC10()) {
-            case 0:
-                fn_8029A164(save, 0);
-                if (!fn_8029A078(save)) {
-                    SetSlotState(field_0xC8, 3);
+            switch (m_drive->GetResult()) {
+            case TMemoryCardDrive::RESULT_OK:
+                nMemoryCardUtil::Crypt(save, 0);
+                if (!nMemoryCardUtil::CheckMD5(save)) {
+                    SetSlotState(m_slotIndex, SLOT_BROKEN);
                 } else {
-                    SetSlotState(field_0xC8, 1);
+                    SetSlotState(m_slotIndex, SLOT_VALID);
                 }
-                field_0xCC = 0;
+                m_result = RESULT_OK;
                 break;
-            case 9:
-                SetSlotState(field_0xC8, 0);
-                field_0xCC = 0;
+            case TMemoryCardDrive::RESULT_NO_FILE:
+                SetSlotState(m_slotIndex, SLOT_NONE);
+                m_result = RESULT_OK;
                 break;
             default:
-                SetSlotState(field_0xC8, 3);
-                field_0xCC = field_0x28->fn_8029BC10();
+                SetSlotState(m_slotIndex, SLOT_BROKEN);
+                m_result = m_drive->GetResult();
                 break;
             }
-            fn_80298ECC(0, 0);
+            SetMode(MC_MODE_NONE, 0);
         }
         break;
     }
 }
 
-void TMemoryCardCtrl::fn_80299598(int step) {
-    switch (step) {
-    case 0:
-        field_0x28->fn_8029BB24();
-        field_0xC0 = 1;
+void TMemoryCardCtrl::ExecFormat(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        m_drive->Req_Format();
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            field_0xCC = field_0x28->fn_8029BC10();
-            fn_80298ECC(0, 0);
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            m_result = m_drive->GetResult();
+            SetMode(MC_MODE_NONE, 0);
         }
         break;
     }
 }
 
-void TMemoryCardCtrl::fn_802994A0(int step) {
-    switch (step) {
-    case 0:
-        field_0x28->fn_8029B9B8(field_0x30, field_0xD4, field_0xB0);
-        field_0xC0 = 1;
+void TMemoryCardCtrl::ExecRead(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        m_drive->Req_Read(m_fileName, m_fileSize, m_fileBuffer);
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            switch (field_0x28->fn_8029BC10()) {
-            case 0: {
-                UnkObject_801E55E0 *save = field_0xB8;
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            switch (m_drive->GetResult()) {
+            case TMemoryCardDrive::RESULT_OK: {
+                UnkObject_801E55E0 *save = m_saveData;
 
-                fn_8029A164(save, 0);
-                if (!fn_8029A078(save)) {
-                    field_0xCC = 8;
+                nMemoryCardUtil::Crypt(save, 0);
+                if (!nMemoryCardUtil::CheckMD5(save)) {
+                    m_result = RESULT_CORRUPT;
                 } else {
                     memcpy(&s_saveObject->field_0x0, save, sizeof(UnkObject_801E55E0));
-                    field_0xCC = 0;
+                    m_result = RESULT_OK;
                 }
-                fn_80298ECC(0, 0);
+                SetMode(MC_MODE_NONE, 0);
                 break;
             }
             default:
-                field_0xCC = field_0x28->fn_8029BC10();
-                fn_80298ECC(0, 0);
+                m_result = m_drive->GetResult();
+                SetMode(MC_MODE_NONE, 0);
                 break;
             }
         }
@@ -354,35 +355,35 @@ void TMemoryCardCtrl::fn_802994A0(int step) {
     }
 }
 
-void TMemoryCardCtrl::fn_8029937C(int step) {
-    switch (step) {
-    case 0:
-        field_0x28->fn_8029B9B8(field_0x30, field_0xD4, field_0xB0);
-        field_0xC0 = 1;
+void TMemoryCardCtrl::ExecReadCheckID(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        m_drive->Req_Read(m_fileName, m_fileSize, m_fileBuffer);
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            switch (field_0x28->fn_8029BC10()) {
-            case 0: {
-                UnkObject_801E55E0 *save = field_0xB8;
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            switch (m_drive->GetResult()) {
+            case TMemoryCardDrive::RESULT_OK: {
+                UnkObject_801E55E0 *save = m_saveData;
 
-                fn_8029A164(save, 0);
-                if (!fn_8029A078(save)) {
-                    field_0xCC = 8;
+                nMemoryCardUtil::Crypt(save, 0);
+                if (!nMemoryCardUtil::CheckMD5(save)) {
+                    m_result = RESULT_CORRUPT;
                 } else if (save->field_0x1774 != s_saveObject->field_0x0.field_0x1774) {
                     /* The operation ends here and again below. */
-                    field_0xCC = 11;
-                    fn_80298ECC(0, 0);
+                    m_result = RESULT_ID_MISMATCH;
+                    SetMode(MC_MODE_NONE, 0);
                 } else {
                     memcpy(&s_saveObject->field_0x0, save, sizeof(UnkObject_801E55E0));
-                    field_0xCC = 0;
+                    m_result = RESULT_OK;
                 }
-                fn_80298ECC(0, 0);
+                SetMode(MC_MODE_NONE, 0);
                 break;
             }
             default:
-                field_0xCC = field_0x28->fn_8029BC10();
-                fn_80298ECC(0, 0);
+                m_result = m_drive->GetResult();
+                SetMode(MC_MODE_NONE, 0);
                 break;
             }
         }
@@ -390,73 +391,73 @@ void TMemoryCardCtrl::fn_8029937C(int step) {
     }
 }
 
-void TMemoryCardCtrl::fn_80299130(int step) {
-    /* First read the file and check that it is intact and, while field_0x27C is set, that it
-     * holds the same save counter; then write. */
-    if (field_0x268 == 0) {
-        switch (step) {
-        case 0:
-            field_0x28->fn_8029B9B8(field_0x30, field_0xD4, field_0xB0);
-            field_0xC0 = 1;
+void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
+    /* First read the file and check that it is intact and, while m_checkID is set, that it holds
+     * the same save counter; then write. */
+    if (m_writePhase == 0) {
+        switch (subMode) {
+        case MC_SUBMODE_0:
+            m_drive->Req_Read(m_fileName, m_fileSize, m_fileBuffer);
+            m_subMode = MC_SUBMODE_1;
             break;
-        case 1:
-            if (field_0x28->fn_8029BC18() == 0) {
-                switch (field_0x28->fn_8029BC10()) {
-                case 0: {
-                    UnkObject_801E55E0 *save = field_0xB8;
+        case MC_SUBMODE_1:
+            if (m_drive->GetStatus() == 0) {
+                switch (m_drive->GetResult()) {
+                case TMemoryCardDrive::RESULT_OK: {
+                    UnkObject_801E55E0 *save = m_saveData;
 
-                    fn_8029A164(save, 0);
-                    if (!fn_8029A078(save)) {
-                        field_0xCC = 8;
-                        fn_80298ECC(0, 0);
-                    } else if (field_0x27C &&
+                    nMemoryCardUtil::Crypt(save, 0);
+                    if (!nMemoryCardUtil::CheckMD5(save)) {
+                        m_result = RESULT_CORRUPT;
+                        SetMode(MC_MODE_NONE, 0);
+                    } else if (m_checkID &&
                                save->field_0x1774 != s_saveObject->field_0x0.field_0x1774) {
-                        field_0xCC = 11;
-                        fn_80298ECC(0, 0);
+                        m_result = RESULT_ID_MISMATCH;
+                        SetMode(MC_MODE_NONE, 0);
                     } else {
-                        field_0xC0 = 0;
-                        field_0x268 = 1;
+                        m_subMode = MC_SUBMODE_0;
+                        m_writePhase = 1;
                     }
                     break;
                 }
                 default:
-                    field_0xCC = field_0x28->fn_8029BC10();
-                    fn_80298ECC(0, 0);
+                    m_result = m_drive->GetResult();
+                    SetMode(MC_MODE_NONE, 0);
                     break;
                 }
             }
             break;
         }
     }
-    if (field_0x268 == 1) {
-        switch (field_0xC0) {
-        case 0:
-            field_0x278 = s_saveObject->field_0x0.field_0x1774;
+    if (m_writePhase == 1) {
+        switch (m_subMode) {
+        case MC_SUBMODE_0:
+            m_savedCounter = s_saveObject->field_0x0.field_0x1774;
             {
                 /* The save object is fetched before the counter call. */
                 UnkObject_800BB74C *save = s_saveObject;
                 save->field_0x0.field_0x1774 = fn_80051374();
             }
-            memset(field_0xB0, 0, field_0xD4);
-            fn_80298D88();
-            field_0x2C->MakeHeader(field_0xB0);
-            memcpy(field_0xB8, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
-            fn_8029A104(field_0xB8);
-            fn_8029A164(field_0xB8, 1);
-            field_0x28->fn_8029B93C(field_0x30, field_0xD4, field_0xB0, field_0x2C);
-            field_0xC0 = 1;
+            memset(m_fileBuffer, 0, m_fileSize);
+            CreateHeaderTitle();
+            m_header->MakeHeader(m_fileBuffer);
+            memcpy(m_saveData, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
+            nMemoryCardUtil::MakeMD5(m_saveData);
+            nMemoryCardUtil::Crypt(m_saveData, 1);
+            m_drive->Req_Write(m_fileName, m_fileSize, m_fileBuffer, m_header);
+            m_subMode = MC_SUBMODE_1;
             break;
-        case 1:
-            if (field_0x28->fn_8029BC18() == 0) {
-                switch (field_0x28->fn_8029BC10()) {
-                case 0:
-                    field_0xCC = 0;
-                    fn_80298ECC(0, 0);
+        case MC_SUBMODE_1:
+            if (m_drive->GetStatus() == 0) {
+                switch (m_drive->GetResult()) {
+                case TMemoryCardDrive::RESULT_OK:
+                    m_result = RESULT_OK;
+                    SetMode(MC_MODE_NONE, 0);
                     break;
                 default:
-                    s_saveObject->field_0x0.field_0x1774 = field_0x278;
-                    field_0xCC = field_0x28->fn_8029BC10();
-                    fn_80298ECC(0, 0);
+                    s_saveObject->field_0x0.field_0x1774 = m_savedCounter;
+                    m_result = m_drive->GetResult();
+                    SetMode(MC_MODE_NONE, 0);
                     break;
                 }
             }
@@ -465,48 +466,48 @@ void TMemoryCardCtrl::fn_80299130(int step) {
     }
 }
 
-void TMemoryCardCtrl::fn_802990AC(int step) {
-    switch (step) {
-    case 0:
-        field_0x28->fn_8029BA34(field_0x30);
-        field_0xC0 = 1;
+void TMemoryCardCtrl::ExecDelete(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        m_drive->Req_Delete(m_fileName);
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            field_0xCC = field_0x28->fn_8029BC10();
-            fn_80298ECC(0, 0);
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            m_result = m_drive->GetResult();
+            SetMode(MC_MODE_NONE, 0);
         }
         break;
     }
 }
 
-void TMemoryCardCtrl::fn_80298F98(int step) {
-    switch (step) {
-    case 0:
-        field_0x28->fn_8029B9B8(field_0x30, field_0xD4, field_0xB0);
-        field_0xC0 = 1;
+void TMemoryCardCtrl::ExecCheckID(eMC_SUBMODE subMode) {
+    switch (subMode) {
+    case MC_SUBMODE_0:
+        m_drive->Req_Read(m_fileName, m_fileSize, m_fileBuffer);
+        m_subMode = MC_SUBMODE_1;
         break;
-    case 1:
-        if (field_0x28->fn_8029BC18() == 0) {
-            switch (field_0x28->fn_8029BC10()) {
-            case 0: {
-                UnkObject_801E55E0 *save = field_0xB8;
+    case MC_SUBMODE_1:
+        if (m_drive->GetStatus() == 0) {
+            switch (m_drive->GetResult()) {
+            case TMemoryCardDrive::RESULT_OK: {
+                UnkObject_801E55E0 *save = m_saveData;
 
-                fn_8029A164(save, 0);
-                if (!fn_8029A078(save)) {
-                    field_0xCC = 8;
-                } else if (field_0x27C &&
+                nMemoryCardUtil::Crypt(save, 0);
+                if (!nMemoryCardUtil::CheckMD5(save)) {
+                    m_result = RESULT_CORRUPT;
+                } else if (m_checkID &&
                            save->field_0x1774 != s_saveObject->field_0x0.field_0x1774) {
-                    field_0xCC = 11;
+                    m_result = RESULT_ID_MISMATCH;
                 } else {
-                    field_0xCC = 0;
+                    m_result = RESULT_OK;
                 }
-                fn_80298ECC(0, 0);
+                SetMode(MC_MODE_NONE, 0);
                 break;
             }
             default:
-                field_0xCC = field_0x28->fn_8029BC10();
-                fn_80298ECC(0, 0);
+                m_result = m_drive->GetResult();
+                SetMode(MC_MODE_NONE, 0);
                 break;
             }
         }
@@ -514,70 +515,70 @@ void TMemoryCardCtrl::fn_80298F98(int step) {
     }
 }
 
-void TMemoryCardCtrl::fn_80298ECC(int operation, int slot) {
-    field_0xBC = operation;
-    field_0xC0 = 0;
-    field_0x268 = 0;
-    s_writing = false;
-    switch (operation) {
-    case 1:
-        s_writing = true;
-        field_0xC8 = 0;
+void TMemoryCardCtrl::SetMode(eMC_MODE mode, int slot) {
+    m_mode = mode;
+    m_subMode = MC_SUBMODE_0;
+    m_writePhase = 0;
+    g_IsWrite = false;
+    switch (mode) {
+    case MC_MODE_CREATE:
+        g_IsWrite = true;
+        m_slotIndex = 0;
         break;
-    case 4:
-        s_writing = true;
-        field_0xC8 = 0;
+    case MC_MODE_WRITE:
+        g_IsWrite = true;
+        m_slotIndex = 0;
         break;
-    case 2:
-    case 3:
-    case 8:
-    case 9:
-        field_0xC8 = 0;
+    case MC_MODE_READ:
+    case MC_MODE_READ_CHECK_ID:
+    case MC_MODE_DELETE:
+    case MC_MODE_CHECK_ID:
+        m_slotIndex = 0;
         break;
-    case 5:
-        field_0xC4 = 0;
-        field_0xC8 = 0;
+    case MC_MODE_EXIST:
+        m_existCount = 0;
+        m_slotIndex = 0;
         for (int i = 0; i < 100; i++) {
-            SetSlotState(i, 2);
+            SetSlotState(i, SLOT_UNKNOWN);
         }
         break;
-    case 6:
-        field_0xC8 = slot;
+    case MC_MODE_EXIST_NUM:
+        m_slotIndex = slot;
         break;
-    case 7:
-        s_writing = true;
-        field_0xC8 = 0;
+    case MC_MODE_FORMAT:
+        g_IsWrite = true;
+        m_slotIndex = 0;
         break;
     }
-    sprintf(field_0x30, "%s", field_0x26C);
+    sprintf(m_fileName, "%s", m_baseFileName);
 }
 
-int TMemoryCardCtrl::fn_80298EBC() const {
-    return field_0xBC != 0 ? 1 : 0;
+int TMemoryCardCtrl::GetStatus() const {
+    return m_mode != MC_MODE_NONE ? 1 : 0;
 }
 
-int TMemoryCardCtrl::fn_80298EB4() const {
-    return field_0xCC;
+int TMemoryCardCtrl::GetResult() const {
+    return m_result;
 }
 
-bool TMemoryCardCtrl::fn_80298E88() const {
-    return field_0x28->fn_8029BBDC(field_0xD4);
+bool TMemoryCardCtrl::CheckEnough() const {
+    return m_drive->DriveInfo_CheckFree(m_fileSize);
 }
 
-void TMemoryCardCtrl::fn_80298E80(bool flag) {
-    field_0x27C = flag;
+void TMemoryCardCtrl::SetCheckID(bool flag) {
+    m_checkID = flag;
 }
 
-int TMemoryCardCtrl::fn_80298E5C() const {
-    return field_0x28->fn_8029BC20();
+int TMemoryCardCtrl::DriveErr() const {
+    return m_drive->GetDriveErr();
 }
 
-void TMemoryCardCtrl::fn_80298D88() {
+void TMemoryCardCtrl::CreateHeaderTitle() {
     char comment[0x40];
     char title[0x40];
 
-    if (field_0x2C != 0) {
-        delete field_0x2C;
+    if (m_header != 0) {
+        delete m_header;
     }
     if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
         sprintf(title, "シャドウ・ザ・ヘッジホッグ");
@@ -586,5 +587,5 @@ void TMemoryCardCtrl::fn_80298D88() {
         sprintf(title, "SHADOW THE HEDGEHOG");
         sprintf(comment, "GAME DATA");
     }
-    CreateImage(title, comment);
+    CreateHeader(title, comment);
 }
