@@ -1,43 +1,10 @@
-/* The rings, the save points, the scores and the vehicle's health of StageStatus. The file name is
- * unknown. */
-#include "Game/StageStatus.h"
-#include "Game/TGameDefaultParam.h"
+/* The functions of SavePoints (file name from the class; StageStatus.h says why each part has a
+ * file of its own). Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+#include "Game/SavePoints.h"
 #include "Game/GameState.h"
+#include "Game/TGameDefaultParam.h"
 #include "Game/UnkObject_800B74B4.h"
-#include <cstring>
-
-void VehicleHealth::SetHealth(float health) {
-    m_health = health;
-}
-
-void VehicleHealth::SetMaxHealth(float maxHealth) {
-    m_maxHealth = maxHealth;
-}
-
-void ScoreCounters::Reset() {
-    m_normalScore = 0;
-    m_heroScore = 0;
-    m_darkScore = 0;
-    memset(m_changeFrames, 0, sizeof(m_changeFrames));
-}
-
-void ScoreCounters::Add(Kind kind, int amount) {
-    if (amount == 0) {
-        return;
-    }
-    switch (kind) {
-    case NORMAL:
-        m_normalScore += amount;
-        break;
-    case HERO:
-        m_heroScore += amount;
-        break;
-    case DARK:
-        m_darkScore += amount;
-        break;
-    }
-    m_changeFrames[kind] = g_gameState.clock.stageFrameCount;
-}
 
 void SavePoints::Reset() {
     m_currentIndex = 0;
@@ -99,31 +66,4 @@ const UnkRotation3 &SavePoints::GetCurrentRotation(int player) const {
 
 const Vector3 &SavePoints::GetPosition(int index, int player) const {
     return m_table.points[player][index].position;
-}
-
-void RingCount::Reset() {
-    const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
-    if (record->field_0x8 & 8) {
-        m_count = 50;
-    } else {
-        m_count = 0;
-    }
-}
-
-int RingCount::Add(int amount) {
-    m_count += amount;
-    if (m_count >= 1000) {
-        int total = m_count;
-        m_count = total % 1000;
-        return total / 1000;
-    } else if (m_count < 0) {
-        m_count = 0;
-        return 0;
-    }
-    return 0;
-}
-
-int RingCount::Get() const {
-    return m_count;
 }

@@ -5,7 +5,7 @@
  * templates are not: the linker keeps one copy for each type, the first in link order, and each of
  * these stands behind the ordinary functions of its file. USA (GUPE8P): float at 0x80070460
  * (NpcControlSonicType), int at 0x80088094 (PlayerBehaviorJump), unsigned at 0x80140260
- * (ThreatObjHolder), s32 at 0x8016F21C (fn_8016EEC0). The integer types follow the callers'
+ * (ThreatObjHolder), s32 at 0x8016F21C (HeroDarkGauges). The integer types follow the callers'
  * declarations and are inferred: the image shows that the two signed copies differ in type, not
  * which one is int. The PS2 release (SLUS-21261) uses one Max for both callers (0x38FF90), so the
  * two are the same type there, as int and s32 would be. A file's copies come out in the order
