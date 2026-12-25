@@ -17,13 +17,10 @@ namespace Npc {
 namespace BossSonic {
 namespace Desire {
 
-/* Chooses a point for Boss Sonic (BossSonicWork::field_0x30; role as a movement goal inferred)
- * and fills while the work's state value at field_0x4.field_0x4 is 1 (behaviour from Update; the
- * method names are placeholders, the roles in their comments are inferred). "partner" is the
- * character at field_0x20 (the one that BossSonic's creator receives) and "target" the one at
- * m_target. Unchecked contract: m_work and its parameter table (field_0x2C) are never null; the
- * characters are used only while both weak pointers are live, and the work's Npc pointer is then
- * assumed live too. */
+/* Chooses a movement goal for Boss Sonic (BossSonicWork::m_moveGoal) and fills while m_state is
+ * ACTION_IDLE (behaviour from Update; method and helper names inferred). Unchecked contract:
+ * m_work and m_work->m_params are never null; the characters are used only while both weak
+ * pointers are live, and m_work->m_npc is then assumed live too. */
 class Move : public BossSonicDesireBase {
   public:
     explicit Move(const boost::shared_ptr<BossSonicWork> &work)
@@ -32,25 +29,25 @@ class Move : public BossSonicDesireBase {
     virtual void Update(float dt);
     virtual void OnSelect();
 
-    /* Updates field_0x30 with fn_80338560 while bit 0 of the work's field_0x0 is set, otherwise
-     * with fn_80338818. */
-    void fn_80338B04();
-    /* When the partner faces the target (within 90 degrees) and is closer to it than the table's
-     * field_0xC4, picks the point 50 units in front of the partner. Otherwise picks the best of a
-     * point 10 units from the target towards Boss Sonic and two points to either side of the
-     * partner-target midpoint (fn_80338C74). */
-    void fn_80338818();
-    /* Picks the best (fn_80338C74) of two points to either side of the point 50 units in front of
-     * the partner and, when Boss Sonic is in front of the partner, a point 10 units from the target
-     * towards Boss Sonic. */
-    void fn_80338560();
+    /* Updates m_moveGoal with SelectUnderGoal while BossSonicWork::FLAG_TO_UNDER (ToUnderCommand)
+     * is set, otherwise with SelectNormalGoal (names inferred). */
+    void UpdateGoal();
+    /* When the partner faces the target (within 90 degrees) and is closer to it than
+     * m_params->field_0xC4, picks the point 50 units in front of the partner. Otherwise picks the
+     * best of a point 10 units from the target towards Boss Sonic and two points to either side of
+     * the partner-target midpoint (SelectForwardCandidate; name inferred). */
+    void SelectNormalGoal();
+    /* Picks the best (SelectForwardCandidate) of two points to either side of the point 50 units
+     * in front of the partner and, when Boss Sonic is in front of the partner, a point 10 units
+     * from the target towards Boss Sonic (name inferred). */
+    void SelectUnderGoal();
 };
 CHECK_SIZEOF(Move, 0x1C);
 
 /* Returns whether `to` lies within angle radians of the direction `from` faces, measured in the
- * horizontal plane (behaviour inferred). */
-static bool fn_80338DF8(const boost::shared_ptr<CharInfo> &from,
-                        const boost::shared_ptr<CharInfo> &to, float angle) {
+ * horizontal plane (name and behaviour inferred). */
+static bool IsWithinAngleXZ(const boost::shared_ptr<CharInfo> &from,
+                            const boost::shared_ptr<CharInfo> &to, float angle) {
     Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = RotateY(forward, from->m_rotation.y);
     Vector3 direction(to->m_position - from->m_position);
@@ -60,17 +57,17 @@ static bool fn_80338DF8(const boost::shared_ptr<CharInfo> &from,
     return dot > std::cos(angle);
 }
 
-/* Returns the horizontal distance between a and b (behaviour inferred). */
-static float fn_80338DAC(const boost::shared_ptr<CharInfo> &a,
-                         const boost::shared_ptr<CharInfo> &b) {
+/* Returns the horizontal distance between a and b (name and behaviour inferred). */
+static float DistanceXZ(const boost::shared_ptr<CharInfo> &a,
+                        const boost::shared_ptr<CharInfo> &b) {
     Vector3 offset(a->m_position - b->m_position);
     offset.y = 0.0f;
     return offset.Length();
 }
 
-/* Returns offset turned by base's y rotation and moved to base's position, at height 0 (behaviour
- * inferred). */
-static Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base, const Vector3 &offset) {
+/* Returns offset turned by base's y rotation and moved to base's position, at height 0 (name and
+ * behaviour inferred). */
+static Vector3 TransformOffsetXZ(const boost::shared_ptr<CharInfo> &base, const Vector3 &offset) {
     Vector3 position(RotateY(offset, base->m_rotation.y));
     position += base->m_position;
     position.y = 0.0f;
@@ -78,10 +75,10 @@ static Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base, const Vector
 }
 
 /* Returns the candidate that lies furthest along the Npc's facing direction (fn_800796DC), or the
- * zero vector when none beats a dot product of -2 (behaviour inferred). count must be at least 1:
- * the loop tests it only after the first candidate. */
-static Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Vector3 *candidates,
-                           int count) {
+ * zero vector when none beats a dot product of -2 (name and behaviour inferred). count must be at
+ * least 1: the loop tests it only after the first candidate. */
+static Vector3 SelectForwardCandidate(const boost::shared_ptr<Npc> &npc, const Vector3 *candidates,
+                                      int count) {
     Vector3 forward(npc->fn_800796DC());
     const Vector3 *best = 0;
     float bestDot = -2.0f;
@@ -102,39 +99,40 @@ static Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Vector3 *can
 
 Move::~Move() {}
 
-/* Refreshes the chosen point, then while the work's state value is 1 adds dt divided by the table's
- * field_0xC0, or 1 when that time is 0 or less. */
+/* Refreshes the chosen point, then while m_state is ACTION_IDLE adds dt divided by
+ * m_params->field_0xC0, or 1 when that time is 0 or less. */
 void Move::Update(float dt) {
-    fn_80338B04();
-    if (m_work->field_0x4.GetField0x4() == 1) {
-        float fillTime = m_work->field_0x2C->field_0xC0;
+    UpdateGoal();
+    if (m_work->m_state.GetCurrent() == WorkState::ACTION_IDLE) {
+        float fillTime = m_work->m_params->field_0xC0;
         m_value += fillTime <= 0.0f ? 1.0f : dt / fillTime;
     }
 }
 
-/* Passes 2 to the state at the work's field_0x4, then empties the desire. */
+/* Requests ACTION_MOVE in m_work->m_state, then empties the desire. */
 void Move::OnSelect() {
     BossSonicDesireBase::OnSelect();
-    m_work->field_0x4.fn_8033A8DC(2);
+    m_work->m_state.Request(WorkState::ACTION_MOVE);
     m_value = 0.0f;
 }
 
-void Move::fn_80338B04() {
-    if (m_work->TestFlag(0)) {
-        fn_80338560();
+void Move::UpdateGoal() {
+    if (m_work->TestFlag(BossSonicWork::FLAG_TO_UNDER)) {
+        SelectUnderGoal();
     } else {
-        fn_80338818();
+        SelectNormalGoal();
     }
 }
 
-void Move::fn_80338818() {
-    if (!m_work->m_target.expired() && !m_work->field_0x20.expired()) {
+void Move::SelectNormalGoal() {
+    if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
         boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
-        boost::shared_ptr<CharInfo> partner = m_work->field_0x20.lock();
+        boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        if (fn_80338DF8(partner, target, 90.0f * (lbl_805FAD38 / 180.0f)) &&
-            fn_80338DAC(partner, target) < m_work->field_0x2C->field_0xC4) {
-            m_work->field_0x30 = fn_80338D38(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
+        if (IsWithinAngleXZ(partner, target, 90.0f * (lbl_805FAD38 / 180.0f)) &&
+            DistanceXZ(partner, target) < m_work->m_params->field_0xC4) {
+            m_work->m_moveGoal =
+                TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
         } else {
             Vector3 candidates[3];
             int count = 0;
@@ -144,46 +142,44 @@ void Move::fn_80338818() {
                 target->m_position +
                 (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
             Vector3 side(Cross((candidates[0] - midpoint).Normalized(), Vector3(0.0f, 1.0f, 0.0f)));
-            side = side.Normalized() * m_work->field_0x2C->field_0xC8;
+            side = side.Normalized() * m_work->m_params->field_0xC8;
             candidates[count++] = midpoint + side;
             candidates[count++] = midpoint - side;
-            m_work->field_0x30 = fn_80338C74(npc, candidates, count);
+            m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
         }
     }
 }
 
-void Move::fn_80338560() {
-    if (!m_work->m_target.expired() && !m_work->field_0x20.expired()) {
+void Move::SelectUnderGoal() {
+    if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
         boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
-        boost::shared_ptr<CharInfo> partner = m_work->field_0x20.lock();
+        boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         Vector3 candidates[3];
         int count = 0;
         Vector3 center;
-        center = fn_80338D38(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
+        center = TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
         Vector3 forward;
         forward = Vector3(0.0f, 0.0f, -1.0f);
         forward = RotateY(forward, partner->m_rotation.y);
         Vector3 side(Cross(forward, Vector3(0.0f, 1.0f, 0.0f)));
         forward.Normalize();
-        candidates[count++] = center + side * m_work->field_0x2C->field_0xCC;
-        candidates[count++] = center - side * m_work->field_0x2C->field_0xCC;
+        candidates[count++] = center + side * m_work->m_params->field_0xCC;
+        candidates[count++] = center - side * m_work->m_params->field_0xCC;
         if (Dot(npc->m_position - partner->m_position, forward) > 0.0f) {
             candidates[count++] =
                 target->m_position +
                 (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
         }
-        m_work->field_0x30 = fn_80338C74(npc, candidates, count);
+        m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
     }
+}
+
+boost::shared_ptr<BossSonicDesireBase> CreateMove(const boost::shared_ptr<BossSonicWork> &work) {
+    return boost::shared_ptr<BossSonicDesireBase>(new Move(work));
 }
 
 } // namespace Desire
 } // namespace BossSonic
 } // namespace Npc
 } // namespace Player
-
-boost::shared_ptr<Player::Npc::BossSonic::Desire::BossSonicDesireBase>
-fn_80338394(const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work) {
-    return boost::shared_ptr<Player::Npc::BossSonic::Desire::BossSonicDesireBase>(
-        new Player::Npc::BossSonic::Desire::Move(work));
-}

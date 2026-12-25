@@ -1,7 +1,7 @@
 /* Player::Npc::BossSonic::SonicTypeControl (class name from RTTI, with Player::Control::Factory
- * as its only base): the factory that makes Boss Sonic's controls. The file name is a
- * placeholder after its first function. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+ * as its only base): the factory that makes Boss Sonic's controls. File name inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/BossSonic.h"
 #include "Game/BossSonicControlAI.h"
 #include "Game/BossSonicControlRestart.h"
@@ -22,9 +22,9 @@ namespace Npc {
 namespace BossSonic {
 
 /* Makes Boss Sonic's controls for the character npc and the shared work: ids 0 and 2 make the AI
- * control (fn_8029499C), 3 the no-control control (fn_8006D150), 4 the restart control
- * (fn_8033D79C) and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a null
- * control. Member names are inferred. */
+ * control (CreateControlAI), 3 the no-control control (fn_8006D150), 4 the restart control
+ * (CreateControlRestart) and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a
+ * null control. Member names are inferred. */
 class SonicTypeControl : public Factory {
   public:
     SonicTypeControl(const boost::shared_ptr<Npc> &npc,
@@ -47,16 +47,16 @@ boost::shared_ptr<ControlBase> SonicTypeControl::fn_800AECC8(int id) {
     boost::shared_ptr<ControlBase> control;
     switch (id) {
     case 0:
-        control = boost::shared_ptr<ControlBase>(fn_8029499C(m_npc, m_work));
+        control = boost::shared_ptr<ControlBase>(CreateControlAI(m_npc, m_work));
         break;
     case 2:
-        control = boost::shared_ptr<ControlBase>(fn_8029499C(m_npc, m_work));
+        control = boost::shared_ptr<ControlBase>(CreateControlAI(m_npc, m_work));
         break;
     case 3:
         control = boost::shared_ptr<ControlBase>(fn_8006D150(m_npc));
         break;
     case 4:
-        control = boost::shared_ptr<ControlBase>(fn_8033D79C(m_work));
+        control = boost::shared_ptr<ControlBase>(CreateControlRestart(m_work));
         break;
     case 5:
         control = boost::shared_ptr<ControlBase>(Bukuu::Create(m_npc));
@@ -65,14 +65,11 @@ boost::shared_ptr<ControlBase> SonicTypeControl::fn_800AECC8(int id) {
     return control;
 }
 
+boost::shared_ptr<Factory> CreateControlFactory(const boost::shared_ptr<Npc> &npc,
+                                                const boost::shared_ptr<BossSonicWork> &work) {
+    return boost::shared_ptr<Factory>(new SonicTypeControl(npc, work));
+}
+
 } // namespace BossSonic
 } // namespace Npc
 } // namespace Player
-
-using Player::Npc::BossSonic::SonicTypeControl;
-
-boost::shared_ptr<Factory>
-fn_802951EC(const boost::shared_ptr<Player::Npc::Npc> &npc,
-            const boost::shared_ptr<Player::Npc::BossSonic::BossSonicWork> &work) {
-    return boost::shared_ptr<Factory>(new SonicTypeControl(npc, work));
-}

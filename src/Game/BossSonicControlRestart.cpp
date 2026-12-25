@@ -119,6 +119,14 @@ Vector3 ControlRestart::SelectRestartPosition() {
 
 } // namespace
 
-ControlBase *fn_8033D79C(const boost::shared_ptr<BossSonicWork> &work) {
+namespace Player {
+namespace Npc {
+namespace BossSonic {
+
+ControlBase *CreateControlRestart(const boost::shared_ptr<BossSonicWork> &work) {
     return new ControlRestart(work);
 }
+
+} // namespace BossSonic
+} // namespace Npc
+} // namespace Player

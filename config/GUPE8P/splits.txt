@@ -5118,7 +5118,7 @@ Game/BossSonicControlAI.cpp:
 	.sdata      start:0x805EB470 end:0x805EB488
 	.sdata2     start:0x805F85B0 end:0x805F85C8
 
-Game/fn_802951EC.cpp:
+Game/BossSonicControlFactory.cpp:
 	.text       start:0x802951EC end:0x80295834
 	.rodata     start:0x804FA3D8 end:0x804FA518
 	.data       start:0x80552720 end:0x80552760

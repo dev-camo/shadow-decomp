@@ -112,7 +112,7 @@ struct UnkDiablonParams_80558710 {
      * inferred). */
     /* 0xB8 */ s32 field_0xB8;
     /* 0xBC */ s32 field_0xBC;
-    /* Boss Sonic's work points at the same tables (BossSonicWork::field_0x2C). Its desires read
+    /* Boss Sonic's work points at the same tables (BossSonicWork::m_params). Its desires read
      * 0xC0 to 0xCC and 0xD4 to 0xE0 as floats (USA (GUPE8P) 0x80338BD8, 0x80338910, 0x80338A30,
      * 0x803386D0, 0x80337E78, 0x8033A468, 0x8033A348 and 0x8033A304). */
     /* The time in which Boss Sonic's Move desire fills; 0 or less fills it in one update (role
@@ -127,7 +127,8 @@ struct UnkDiablonParams_80558710 {
      * inferred). */
     /* 0xCC */ float field_0xCC;
     /* When the horizontal distance to the movement goal is below this threshold,
-     * fn_802949EC sets Boss Sonic's state to 1 (USA 0x80294A64-0x80294A7C). */
+     * ControlAI::MoveToGoal sets Boss Sonic's state to WorkState::ACTION_IDLE (USA
+     * 0x80294A64-0x80294A7C). */
     /* 0xD0 */ float field_0xD0;
     /* The time in which Boss Sonic's CounterAttack desire fills while it can counter; 0 or less
      * fills it in one update (role inferred from that desire's Update). */
