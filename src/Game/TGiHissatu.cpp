@@ -4,7 +4,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/TGiHissatu.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -16,20 +16,20 @@ static const struct {
     const char *openMotion;
     const char *shownMotion;
     const char *closeMotion;
-    s32 command;
+    ActionButtons::CommandY command;
 } s_displays[2] = {
     {"CsdFiles/Hissatu_Hero", "HissatuHero", "OpenHero", "Chaos_Control", "CloseHero",
-     UnkEntry_80178B5C::COMMAND_Y_CHAOS_CONTROL},
+     ActionButtons::COMMAND_Y_CHAOS_CONTROL},
     {"CsdFiles/Hissatu_Dark", "HissatuDark", "OpenDark", "Chaos_Blast", "CloseDark",
-     UnkEntry_80178B5C::COMMAND_Y_CHAOS_BLAST},
+     ActionButtons::COMMAND_Y_CHAOS_BLAST},
 };
 
 TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
     m_name = "TGiHissatu";
 
-    /* Matching workaround: the original leaves both flags unset. The first Update with
-     * an entry tests them before assigning them (USA (GUPE8P) 0x800BDA98 or 0x800BDAEC).
-     * Start closed outside matching builds. Revisit if an earlier writer is found. */
+    /* Matching workaround: the original leaves both flags unset. The first Update tests them before
+     * assigning them (USA (GUPE8P) 0x800BDA98 or 0x800BDAEC). Start closed outside matching builds.
+     * Revisit if an earlier writer is found. */
 #ifndef SHADOW_MATCHING
     for (int i = 0; i < 2; i++) {
         m_displays[i].open = false;
@@ -60,23 +60,25 @@ TGiHissatu::~TGiHissatu() {
     ReleaseProjects();
 }
 
-/* Does nothing when the manager has no entry 0. Otherwise, for each display: when the Y button's
- * command is the display's and the display is not open, it becomes open and its opening
+/* Does nothing when StageStatus::GetPlayer(0) returns null. Otherwise, for each display: when the Y
+ * button's command is the display's and the display is not open, it becomes open and its opening
  * motion and then its shown motion are queued (the first with the flag set, the second with it
  * clear). When the command differs and the display is open, the next queued motion is started, the
  * display stops being open and its shown motion and then its closing motion are queued, both with
  * the flag set. Each display is then updated (fn_8003FE2C). */
 void TGiHissatu::Update(float dt) {
     int i;
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
 
-    if (entry != 0) {
+    if (playerStatus != 0) {
         for (i = 0; i < 2; i++) {
-            if (s_displays[i].command == fn_8016EEC0(entry) && !m_displays[i].open) {
+            if (s_displays[i].command == playerStatus->m_buttons.GetCommandY() &&
+                !m_displays[i].open) {
                 m_displays[i].open = true;
                 m_displays[i].csd.fn_8003E388(s_displays[i].openMotion, true);
                 m_displays[i].csd.fn_8003E388(s_displays[i].shownMotion, false);
-            } else if (s_displays[i].command != fn_8016EEC0(entry) && m_displays[i].open) {
+            } else if (s_displays[i].command != playerStatus->m_buttons.GetCommandY() &&
+                       m_displays[i].open) {
                 m_displays[i].csd.fn_8003FB10();
                 m_displays[i].open = false;
                 m_displays[i].csd.fn_8003E388(s_displays[i].shownMotion, true);

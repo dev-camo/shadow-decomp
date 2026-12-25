@@ -40,8 +40,7 @@ struct SequenceState {
      * fn_80176E84 then puts player 0 far away, at (-100000, -100000, -100000). */
     /* 0x5A */ bool isFlashback;
     /* In the story, the lives of player 0 at the goal of a stage whose record has bit 0x10 of
-     * field_0x8 ("DoomsCore" and "BossLast"). "BossLast" starts with them
-     * (fn_8016EFE8). */
+     * field_0x8 ("DoomsCore" and "BossLast"). "BossLast" starts with them (LifeCount::Reset). */
     /* 0x5C */ s32 lastStoryLives;
     /* The rounds of a battle: 1 (StageSequence::Play2POnce) or 3 (Play2PThree). Who wins more than
      * half of them wins the battle. */

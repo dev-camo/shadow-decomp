@@ -96,7 +96,7 @@ static void fn_801020B0(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_801016FC *context = static_cast<UnkHitContext_801016FC *>(arg);
 
     if (context != 0 && !context->m_given) {
-        fn_8015F6EC(hit, s_itemIds[context->m_type], lbl_805F4BF0, 0);
+        fn_8015F6EC(hit, s_itemIds[context->m_type], g_gaugeMax, 0);
         context->m_given = true;
     }
 }

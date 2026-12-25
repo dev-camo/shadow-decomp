@@ -31,15 +31,13 @@ class ShadowExecuter : public Executer {
      * expired. */
     void fn_800AF480();
     /* Unless PlayerStatus::Drive or bit 0x23 or 0x22 of the player's bit set at 0xA8 is set, calls
-     * the player's effect task's fn_800A2C00 when the first word of entry 1 of the state at 0x70C
-     * of UnkManager_80079808 has reached its second word, and otherwise fn_800A2BD8 when the first
-     * word of entry 0 has reached its second word. */
+     * the player's effect task's fn_800A2C00 when the dark gauge is full, and otherwise fn_800A2BD8
+     * when the hero gauge is. */
     void fn_800AF3D0();
     /* See the definition. */
     void fn_800AF2BC();
     /* When bit 0x15 of the player's bit set at 0xA8 is set, calls the player's effect task's
-     * fn_800A29E4 when the first word of entry 0 of the state at 0x70C of UnkManager_80079808 is
-     * not positive or bit 0x22 is clear. */
+     * fn_800A29E4 when the hero gauge is empty or bit 0x22 is clear. */
     void fn_800AF224();
 
     /* fn_800AF2BC adds the float that the player's pointer at 0x60 refers to and takes 1 off when

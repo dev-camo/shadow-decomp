@@ -14,7 +14,7 @@
  * the static pointers of their singletons, in the reverse of this order (USA
  * 0x805EE014-0x805EE024), and the flag of the sound manager's static object (0x805EE010), whose
  * .bss copy is here as well (0x80570B74). Revisit if a header that brings them is found. */
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkObject_800BB74C.h"

@@ -13,7 +13,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/TBlockManage.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
@@ -65,8 +65,8 @@ Result2PAction::Result2PAction() {
         bool dead0 = fn_800B77A0(p0);
         bool dead1 = fn_800B77A0(p1);
         if (!dead0 && !dead1) {
-            s32 rings0 = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x28);
-            s32 rings1 = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x28);
+            s32 rings0 = StageStatus::Instance()->GetPlayer(0)->m_rings.Get();
+            s32 rings1 = StageStatus::Instance()->GetPlayer(1)->m_rings.Get();
             if (rings0 == rings1) {
                 g_gameState.roundWinner = -1;
                 m_result = 0;

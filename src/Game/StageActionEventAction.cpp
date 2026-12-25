@@ -8,7 +8,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/AudioManager.h"
 
@@ -37,9 +37,9 @@ EventAction::EventAction() {
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(UnkManager_80074194::Instance());
 
-    UnkState_8016F0CC *sub = &UnkManager_80079808::Instance()->field_0x70C;
-    fn_8016F0B4(sub, 0);
-    fn_8016F0B4(sub, 1);
+    HeroDarkGauges *gauges = &StageStatus::Instance()->m_gauges;
+    gauges->Lock(HeroDarkGauges::HERO);
+    gauges->Lock(HeroDarkGauges::DARK);
 
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2C = 1;
@@ -52,9 +52,9 @@ EventAction::EventAction() {
 }
 
 EventAction::~EventAction() {
-    UnkState_8016F0CC *sub = &UnkManager_80079808::Instance()->field_0x70C;
-    fn_8016F094(sub, 0);
-    fn_8016F094(sub, 1);
+    HeroDarkGauges *gauges = &StageStatus::Instance()->m_gauges;
+    gauges->Unlock(HeroDarkGauges::HERO);
+    gauges->Unlock(HeroDarkGauges::DARK);
 
     AudioManager::Instance()->ReleaseMuteForEvent(s_soundMode);
     g_gameState.frameTime.playTimeScale = 1.0f;

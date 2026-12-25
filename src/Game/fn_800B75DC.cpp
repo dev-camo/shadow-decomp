@@ -8,10 +8,9 @@
  * - fn_800B7B58, fn_800B7BCC, fn_800B7D48: player must be non-null; fn_800B7BCC also requires
  *   player->field_0x240 to be non-null when a held PickupCharInfo is present.
  * - fn_800B7D48: when bit 0x20 of player->field_0xA8 is set, both player->field_0x23C and its
- *   implementation must be live (fn_800A28EC dereferences both unchecked). On the ring path,
- *   count is capped only from above at fn_8016F280(&entry->field_0x28) (no lower clamp at 0);
- *   ScatteringRing::Create is skipped when count <= 0, while fn_80178B20(entry, -count) is still
- *   called with -count.
+ *   implementation must be live (fn_800A28EC dereferences both unchecked). On the ring path, count
+ *   is capped only from above at the player's rings (no lower clamp at 0); ScatteringRing::Create
+ *   is skipped when count <= 0, while PlayerStageStatus::AddRings is still called with -count.
  * - fn_800B7EF8: checks target.expired() and then dereferences target.lock() without a null test,
  *   so the target must remain live between expired() and lock().
  * - fn_800B8000 (and fn_800B7F88): when target resolves to a Player::PlayerBase, field_0x22C must
@@ -29,7 +28,7 @@
 #include "Game/PlayerOption.h"
 #include "Game/ScatteringRing.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -91,12 +90,12 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
     if (player->field_0x214.Test(1)) {
         return;
     }
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), entryIndex);
-    if (entry == 0) {
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(entryIndex);
+    if (playerStatus == 0) {
         return;
     }
-    if (count > fn_8016F280(&entry->field_0x28)) {
-        count = fn_8016F280(&entry->field_0x28);
+    if (count > playerStatus->m_rings.Get()) {
+        count = playerStatus->m_rings.Get();
     }
     if (count > 0) {
         ScatteringRing::UnkScatterRecord_800B7E40 record;
@@ -104,7 +103,7 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
         record.num = count;
         ScatteringRing::ScatteringRing::Create(record, false);
     }
-    fn_80178B20(entry, -count);
+    playerStatus->AddRings(-count);
 }
 
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player) {

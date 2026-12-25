@@ -24,7 +24,7 @@
 #include "Game/EnemyDispCommon.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_8003A840.h"
@@ -200,9 +200,9 @@ void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
         m_devilDoomParam->field_0x24 = 0.0f;
     }
     float health = m_devilDoomParam->field_0x24;
-    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
-    fn_8016F0CC(&manager->field_0x70C, 0,
-                (float)m_devilDoomParam->m_params.field_0x8 * param.m_damage);
+    StageStatus *stageStatus = StageStatus::Instance();
+    stageStatus->m_gauges.Add(HeroDarkGauges::HERO,
+                              (float)m_devilDoomParam->m_params.field_0x8 * param.m_damage);
 
     if (health <= 0.0f) {
         m_devilDoomParam->field_0x14 = 0xE;

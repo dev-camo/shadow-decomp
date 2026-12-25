@@ -18,8 +18,8 @@ class MissionManagerTask;
  * of the function at 0x22FD50; the class has no RTTI. It may stand in the namespace Mission, like
  * MissionManagerTask and CountMission (RTTI): the messages of CountMission leave the namespace out
  * too. Owns up to three active missions (dark, normal, hero at indices 0..2), tracks the selected
- * and checkpoint-saved mission indices and timer-mission flags, and holds the mission table at
- * 0x30. Its accessor is at USA (GUPE8P) 0x8006D6A8. */
+ * mission index, the one kept at a save point and the timer-mission flags, and holds the mission
+ * table at 0x30. Its accessor is at USA (GUPE8P) 0x8006D6A8. */
 class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
   public:
     MissionManager();

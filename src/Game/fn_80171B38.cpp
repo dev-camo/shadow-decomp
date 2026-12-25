@@ -12,7 +12,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include <cstring>
 
 /* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The

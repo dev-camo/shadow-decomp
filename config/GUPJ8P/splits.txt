@@ -2526,7 +2526,7 @@ Game/fn_8016EEC0.cpp:
 	.text       start:0x8016F268 end:0x8016F628
 	.sdata      start:0x805E6E28 end:0x805E6E30
 
-Game/lbl_805F4BF0.cpp:
+Game/GaugeMax.cpp:
 	.sdata2     start:0x805F5218 end:0x805F5220
 
 Game/fn_8016F280.cpp:
@@ -2627,7 +2627,7 @@ Game/StageManager.cpp:
 	.sbss       start:0x805EF920 end:0x805EF948
 	.sdata2     start:0x805F5488 end:0x805F54A8
 
-Game/UnkManager_80079808.cpp:
+Game/StageStatus.cpp:
 	.text       start:0x80178E98 end:0x80179170
 	.sdata2     start:0x805F54A8 end:0x805F54B0
 

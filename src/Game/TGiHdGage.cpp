@@ -5,7 +5,7 @@
 #include "Game/TGiHdGage.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -14,8 +14,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The project and the scene of each gauge (name inferred); gauge N shows entry N of
- * UnkManager_80079808::field_0x70C. */
+/* The project and the scene of each gauge (name inferred), by HeroDarkGauges::Kind. */
 static const struct {
     const char *project;
     const char *scene;
@@ -61,15 +60,15 @@ TGiHdGage::~TGiHdGage() {
     ReleaseProjects();
 }
 
-/* For each gauge whose project has the scene: the value becomes the entry's first word, or the
- * mean of the two (rounded towards zero) while the first word is above the value, and is then
- * capped at the entry's second word. The scene's frame is set to the motion's end frame
- * (truncated to an integer) times the value, divided by the second word as integers, and the
- * project is updated by the default step. The second word must be nonzero. The conversion, sum,
- * product and quotient must fit in a signed 32-bit integer. */
+/* For each gauge whose project has the scene: the shown value becomes the gauge's, or the mean of
+ * the two (rounded towards zero) while the gauge's is above it, and is then capped at the gauge's
+ * maximum. The scene's frame is set to the motion's end frame (truncated to an integer) times the
+ * value, divided by the maximum as integers, and the project is updated by the default step. The
+ * maximum must be nonzero. The conversion, sum, product and quotient must fit in a signed 32-bit
+ * integer. */
 void TGiHdGage::Update(float dt) {
     int i;
-    UnkState_8016F0CC *state = &UnkManager_80079808::Instance()->field_0x70C;
+    HeroDarkGauges *gauges = &StageStatus::Instance()->m_gauges;
 
     for (i = 0; i < 2; i++) {
         RCPtr<CScene> scene = m_gauges[i].project->GetScene(s_gaugeFiles[i].scene);
@@ -77,17 +76,17 @@ void TGiHdGage::Update(float dt) {
         if (scene != lbl_805EE118) {
             int end = scene->GetMotionEnd();
 
-            if (state->field_0x0[i][0] > m_gauges[i].value) {
-                m_gauges[i].value = (m_gauges[i].value + state->field_0x0[i][0]) / 2;
+            if (gauges->m_states[i].value > m_gauges[i].value) {
+                m_gauges[i].value = (m_gauges[i].value + gauges->m_states[i].value) / 2;
             } else {
-                m_gauges[i].value = state->field_0x0[i][0];
+                m_gauges[i].value = gauges->m_states[i].value;
             }
 
-            if (m_gauges[i].value > state->field_0x0[i][1]) {
-                m_gauges[i].value = state->field_0x0[i][1];
+            if (m_gauges[i].value > gauges->m_states[i].max) {
+                m_gauges[i].value = gauges->m_states[i].max;
             }
 
-            scene->SetFrame(end * m_gauges[i].value / state->field_0x0[i][1]);
+            scene->SetFrame(end * m_gauges[i].value / gauges->m_states[i].max);
             m_gauges[i].project->Update();
         }
     }

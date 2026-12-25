@@ -44,8 +44,8 @@ struct ScoreTable {
 };
 CHECK_SIZEOF(ScoreTable, 0x8);
 
-/* Static initializer value truncated from lbl_805F4BF0 (USA 0x805EFC28; unused in this TU). */
-static const s32 s_unk_805EFC28 = lbl_805F4BF0;
+/* USA 0x805EFC28; g_gaugeMax as an integer (name inferred). Nothing in this file uses it. */
+static const s32 s_gaugeMax = g_gaugeMax;
 static void *s_scoreDataBuf;            /* USA 0x805EFC2C */
 static UnkTable_8040E61C *s_scoreTable; /* USA 0x805EFC30 */
 static ScoreRow *s_scoreRows;           /* USA 0x805EFC34 */

@@ -17,7 +17,7 @@
 #include "boost/bind.hpp"
 #include "Game/PlayerOption.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
@@ -240,24 +240,24 @@ void ShadowWeapon::fn_8023AC40() {
 }
 
 int ShadowWeapon::GetAmmo() {
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry) {
-        return fn_8016EF30(&entry->m_bulletCount);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
+    if (playerStatus) {
+        return playerStatus->m_bullets.Get();
     }
     return 0;
 }
 
 void ShadowWeapon::SetAmmo(int ammo) {
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry) {
-        fn_8016EF74(&entry->m_bulletCount, ammo);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
+    if (playerStatus) {
+        playerStatus->m_bullets.Set(ammo);
     }
 }
 
 void ShadowWeapon::AddAmmo(int amount) {
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry && (amount > 0 || !m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet))) {
-        fn_8016EF38(&entry->m_bulletCount, amount);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
+    if (playerStatus && (amount > 0 || !m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet))) {
+        playerStatus->m_bullets.Add(amount);
     }
 }
 
@@ -265,9 +265,9 @@ bool ShadowWeapon::fn_8023AAB4() {
     if (m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet)) {
         return true;
     }
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry) {
-        return fn_8016EF30(&entry->m_bulletCount) > 0;
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
+    if (playerStatus) {
+        return playerStatus->m_bullets.Get() > 0;
     }
     return false;
 }
@@ -326,11 +326,11 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
 
         m_owner->field_0xA8.Set(0x1F);
         if (!m_owner->field_0xA8.Test(0x24)) {
-            UnkEntry_80178B5C *entry =
-                fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-            if (entry) {
-                fn_8016EEE8(entry, m_weapon->m_type);
-                fn_8016EEE0(entry, m_weapon->m_kind);
+            PlayerStageStatus *playerStatus =
+                StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
+            if (playerStatus) {
+                playerStatus->m_buttons.SetWeaponType(m_weapon->m_type);
+                playerStatus->m_buttons.SetWeaponKind(m_weapon->m_kind);
             }
         }
         if (m_owner->fn_80073A20()) {
@@ -359,10 +359,10 @@ void ShadowWeapon::ReleaseWeapon() {
     }
     m_owner->field_0xA8.Reset(0x1F);
 
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry) {
-        fn_8016EEE8(entry, 0);
-        fn_8016EEE0(entry, 0);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
+    if (playerStatus) {
+        playerStatus->m_buttons.SetWeaponType(0);
+        playerStatus->m_buttons.SetWeaponKind(0);
     }
 }
 

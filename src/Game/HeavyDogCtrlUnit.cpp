@@ -32,7 +32,7 @@
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/Target.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkParams_80051D10.h"
@@ -205,8 +205,8 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_8023357C(AttackCallbackParam &par
     param.field_0x54 = 1;
     m_heavyDogParam->field_0x117 = 1;
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
-    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
-                (float)m_heavyDogParam->m_params.field_0x28 * param.m_damage);
+    StageStatus::Instance()->m_gauges.Add(
+        HeroDarkGauges::DARK, (float)m_heavyDogParam->m_params.field_0x28 * param.m_damage);
 
     float before = m_heavyDogParam->field_0x24;
     m_heavyDogParam->field_0x24 -= param.m_damage;
@@ -472,8 +472,8 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
     }
     param.field_0x54 = 1;
     m_heavyDogParam->field_0x117 = 1;
-    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
-                (float)m_heavyDogParam->m_params.field_0x2C * param.m_damage);
+    StageStatus::Instance()->m_gauges.Add(
+        HeroDarkGauges::DARK, (float)m_heavyDogParam->m_params.field_0x2C * param.m_damage);
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
 
     float before = m_heavyDogParam->field_0x24;

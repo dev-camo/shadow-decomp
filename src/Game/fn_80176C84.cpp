@@ -8,7 +8,7 @@
 #include "Game/NowLoading.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
  * instance pointers of UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
  * 0x805EF314) stand between the .sbss of Game/StageAction.cpp and that of Game/StageManager.cpp.
@@ -65,7 +65,7 @@ void TStageInitalizeTask::Update(float dt) {
     }
     if (m_blockTriggered == 0 && (m_pendingMask & 3) != 0) {
         if (lbl_8051CE88[0] != 0) {
-            m_startPos = UnkManager_80079808::Instance()->GetCurrentPosition(0);
+            m_startPos = StageStatus::Instance()->m_savePoints.GetCurrentPosition(0);
             lbl_8051CE88[0]->fn_8003ACA8(&m_startPos);
             lbl_8051CE88[0]->fn_8003A52C();
             m_blockTriggered = 1;
@@ -145,22 +145,22 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 }
 
 extern "C" void fn_80176E84(bool useOffset) {
-    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
+    StageStatus *stageStatus = StageStatus::Instance();
     if (fn_80177D14()->field_0x29 != 0 || g_gameState.sequence.isFlashback) {
         Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
-        fn_800B7F88(lbl_805EE588, pos, manager->GetCurrentRotation(lbl_805EE588));
+        fn_800B7F88(lbl_805EE588, pos, stageStatus->m_savePoints.GetCurrentRotation(lbl_805EE588));
     } else if (useOffset == true) {
-        fn_800B7F88(lbl_805EE588, manager->GetCurrentPosition(lbl_805EE588),
-                    manager->GetCurrentRotation(lbl_805EE588));
+        fn_800B7F88(lbl_805EE588, stageStatus->m_savePoints.GetCurrentPosition(lbl_805EE588),
+                    stageStatus->m_savePoints.GetCurrentRotation(lbl_805EE588));
 
         const Vector3 &pos1 =
-            manager->GetCurrentPosition(lbl_805E4968) + Vector3(10.0f, 0.0f, 0.0f);
-        fn_800B7F88(lbl_805E4968, pos1, manager->GetCurrentRotation(lbl_805E4968));
+            stageStatus->m_savePoints.GetCurrentPosition(lbl_805E4968) + Vector3(10.0f, 0.0f, 0.0f);
+        fn_800B7F88(lbl_805E4968, pos1, stageStatus->m_savePoints.GetCurrentRotation(lbl_805E4968));
     } else {
-        fn_800B7F88(lbl_805EE588, manager->GetCurrentPosition(lbl_805EE588),
-                    manager->GetCurrentRotation(lbl_805EE588));
-        fn_800B7F88(lbl_805E4968, manager->GetCurrentPosition(lbl_805E4968),
-                    manager->GetCurrentRotation(lbl_805E4968));
+        fn_800B7F88(lbl_805EE588, stageStatus->m_savePoints.GetCurrentPosition(lbl_805EE588),
+                    stageStatus->m_savePoints.GetCurrentRotation(lbl_805EE588));
+        fn_800B7F88(lbl_805E4968, stageStatus->m_savePoints.GetCurrentPosition(lbl_805E4968),
+                    stageStatus->m_savePoints.GetCurrentRotation(lbl_805E4968));
     }
 }
 

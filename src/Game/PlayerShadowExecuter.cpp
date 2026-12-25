@@ -13,7 +13,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerWeaponBase.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -145,27 +145,28 @@ void ShadowExecuter::fn_800AF480() {
 void ShadowExecuter::fn_800AF3D0() {
     if (!m_player->field_0xA8.Test(PlayerStatus::Drive) && !m_player->field_0xA8.Test(0x23) &&
         !m_player->field_0xA8.Test(0x22)) {
-        UnkManager_80079808 *manager = UnkManager_80079808::Instance();
-        if (manager->field_0x70C.field_0x0[1][0] >= manager->field_0x70C.field_0x0[1][1]) {
+        StageStatus *stageStatus = StageStatus::Instance();
+        if (stageStatus->m_gauges.m_states[HeroDarkGauges::DARK].value >=
+            stageStatus->m_gauges.m_states[HeroDarkGauges::DARK].max) {
             fn_800A2C00(m_player->field_0x23C);
-        } else if (manager->field_0x70C.field_0x0[0][0] >= manager->field_0x70C.field_0x0[0][1]) {
+        } else if (stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].value >=
+                   stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].max) {
             fn_800A2BD8(m_player->field_0x23C);
         }
     }
 }
 
-/* When bit 0x24 of the player's bit set at 0xA8 is set and UnkManager_80079808's table has an entry
- * for the player's word at 0x54: adds the float that the player's pointer at 0x60 refers to to
+/* When bit 0x24 of the player's bit set at 0xA8 is set and StageStatus::GetPlayer does not return
+ * null for the player's word at 0x54: adds the float that the player's pointer at 0x60 refers to to
  * field_0x50, and when that reaches 1, takes 1 off and, unless bit 1 of the player's flags at 0x214
- * is set, adds -1 to the entry's word at 0x28 (fn_8016F288). When that word is not positive, it
- * passes fn_800A7F14 the id 0x1F when bit 0x25 is set, and otherwise calls the player's effect
- * task's fn_800A2B44. */
+ * is set, takes one of the player's rings. When there is no ring left, it passes fn_800A7F14 the id
+ * 0x1F when bit 0x25 is set, and otherwise calls the player's effect task's fn_800A2B44. */
 void ShadowExecuter::fn_800AF2BC() {
     if (!m_player->field_0xA8.Test(0x24)) {
         return;
     }
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    if (entry == 0) {
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    if (playerStatus == 0) {
         return;
     }
 
@@ -173,10 +174,10 @@ void ShadowExecuter::fn_800AF2BC() {
     if (field_0x50 >= 1.0f) {
         field_0x50 -= 1.0f;
         if (!m_player->field_0x214.Test(1)) {
-            fn_8016F288(&entry->field_0x28, -1);
+            playerStatus->m_rings.Add(-1);
         }
     }
-    if (fn_8016F280(&entry->field_0x28) <= 0) {
+    if (playerStatus->m_rings.Get() <= 0) {
         if (m_player->field_0xA8.Test(0x25)) {
             fn_800A7F14(Behavior::InitializeArgs(0x1F));
         } else {
@@ -187,7 +188,7 @@ void ShadowExecuter::fn_800AF2BC() {
 
 void ShadowExecuter::fn_800AF224() {
     if (m_player->field_0xA8.Test(0x15)) {
-        if (UnkManager_80079808::Instance()->field_0x70C.field_0x0[0][0] <= 0.0f ||
+        if (StageStatus::Instance()->m_gauges.m_states[HeroDarkGauges::HERO].value <= 0.0f ||
             !m_player->field_0xA8.Test(0x22)) {
             fn_800A29E4(m_player->field_0x23C);
         }

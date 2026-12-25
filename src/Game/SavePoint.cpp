@@ -26,7 +26,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/UnkManager_80117578.h"
@@ -93,13 +93,12 @@ void PauseWatch::Update(float dt) {
  * fn_8015AA84 skips the call (0x8015ABAC). It does nothing when there is no context or the
  * context's m_saved is set. While the gadget's character info is alive, it transforms the point (0,
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
- * gadget's rotation and the "priority" parameter to SaveCheckpoint, and passes sound 0xE013
- * to AudioManager::Play even when SaveCheckpoint rejects the index. Whether or not that info is
- * alive, it then calls fn_80074AEC, fn_8016DFF8, SetManager::Save, the fn_801A23F4
- * method of the Unk801A2AF4 instance and fn_801690F8 for their managers, and passes the character
- * to fn_8015F6EC with 6, 1 and 1 when the word fn_8016F280 reads (at 0x28 of entry 0 of the table
- * of UnkManager_80079808) is 100 or more, with 0, 20 and 1 when it is 50 or more and with 0, 10 and
- * 1 when it is 0 or more (nothing for a negative value). Last it calls fn_80301F2C and sets m_saved
+ * gadget's rotation and the "priority" parameter to SavePoints::Save, and passes sound 0xE013 to
+ * AudioManager::Play even when SavePoints::Save rejects the index. Whether or not that info is
+ * alive, it then calls fn_80074AEC, fn_8016DFF8, SetManager::Save, the fn_801A23F4 method of the
+ * Unk801A2AF4 instance and fn_801690F8 for their managers, and passes the character to fn_8015F6EC
+ * with 6, 1 and 1 when player 0 has 100 rings or more, with 0, 20 and 1 for 50 or more and with 0,
+ * 10 and 1 for 0 or more (nothing for a negative count). Last it calls fn_80301F2C and sets m_saved
  * (behaviour inferred). */
 static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkSaveContext_80118F68 *context = static_cast<UnkSaveContext_80118F68 *>(arg);
@@ -115,8 +114,8 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             matrix.RotateX(info->m_rotation.x);
             matrix.RotateZ(info->m_rotation.z);
             position = matrix * position;
-            UnkManager_80079808::Instance()->SaveCheckpoint(position, info->m_rotation,
-                                                            *context->m_priority);
+            StageStatus::Instance()->m_savePoints.Save(position, info->m_rotation,
+                                                       *context->m_priority);
             AudioManager::Instance()->Play(0xE013, 0, 0);
         }
 
@@ -126,7 +125,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
         Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A23F4();
         fn_801690F8(UnkManager_800CB69C::Instance());
 
-        int value = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x28);
+        int value = StageStatus::Instance()->GetPlayer(0)->m_rings.Get();
 
         if (value >= 100) {
             fn_8015F6EC(hit, 6, 1, 1);
@@ -198,7 +197,7 @@ void SavePoint::UpdateBody(float dt) {
     case 2:
         if (m_flags.Test(1)) {
             if (CanSave()) {
-                if (fn_80330CB0() && UnkManager_80079808::Instance()->CountCheckpoints() > 0) {
+                if (fn_80330CB0() && StageStatus::Instance()->m_savePoints.CountSaved() > 0) {
                     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
@@ -292,8 +291,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 
 void SavePoint::OnSelect(SavePointSelect::Args &args) {
     if (args.field_0x0 != -1) {
-        Vector3 position =
-            UnkManager_80079808::Instance()->GetCheckpointPosition(args.field_0x0, 0);
+        Vector3 position = StageStatus::Instance()->m_savePoints.GetPosition(args.field_0x0, 0);
         boost::weak_ptr<CharInfo> player =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 

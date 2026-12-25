@@ -75,15 +75,14 @@ CHECK_SIZEOF(InitAction, 0x4);
 
 class PlayAction : public IAction {
   public:
-    /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in
-     * 0..0x3A) to check bit 1 of the stage record's flags. On Japan and PAL builds, when bit 1 is
-     * set, also calls fn_8016F0B4 on UnkManager_80079808::Instance()->field_0x70C for indices 0 and
-     * 1. */
+    /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
+     * to check bit 1 of the stage record's flags. On Japan and PAL builds, when bit 1 is set, also
+     * locks the hero and the dark gauge. */
     PlayAction();
-    /* On Japan and PAL builds (#if !defined(VERSION_GUPE8P)), repeats the unchecked
-     * record lookup with g_gameState.currentStage.stageIndex to call fn_8016F094 for
-     * indices 0 and 1 when bit 1 is set; currentStage.stageIndex must remain in 0..0x3A and still
-     * identify the stage record whose flags governed setup. */
+    /* On Japan and PAL builds (#if !defined(VERSION_GUPE8P)), repeats the unchecked record lookup
+     * with g_gameState.currentStage.stageIndex to unlock both gauges when bit 1 is set;
+     * currentStage.stageIndex must remain in 0..0x3A and still identify the stage record whose
+     * flags governed setup. */
     ~PlayAction();
 
     virtual void fn_8017458C(); /* 0x80205DDC */
@@ -98,14 +97,13 @@ class EventAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
      * AudioManager::Instance()), caches sound mode (UnkObject_801723E0::Instance()->field_0x0 == 0)
-     * in file-local state (requires non-overlapping EventAction lifetimes), calls fn_8016F0B4 for
-     * indices 0 and 1 on UnkManager_80079808::Instance()->field_0x70C, and saves/clears
-     * g_gameState.displayFlags.isShown[0]. */
+     * in file-local state (requires non-overlapping EventAction lifetimes), locks the hero and the
+     * dark gauge, and saves/clears g_gameState.displayFlags.isShown[0]. */
     EventAction();
-    /* Calls fn_8016F094 for indices 0 and 1 on UnkManager_80079808::Instance()->field_0x70C,
-     * restores sound via AudioManager::Instance()->ReleaseMuteForEvent(cachedMode)
-     * (requires live sound manager), restores g_gameState.frameTime.playTimeScale = 1.0f and
-     * g_gameState.displayFlags.isShown[0], and unfreezes players and the message manager. */
+    /* Unlocks the hero and the dark gauge, restores sound via
+     * AudioManager::Instance()->ReleaseMuteForEvent(cachedMode) (requires live sound manager),
+     * restores g_gameState.frameTime.playTimeScale = 1.0f and g_gameState.displayFlags.isShown[0],
+     * and unfreezes players and the message manager. */
     ~EventAction();
 
     virtual void fn_8017458C(); /* 0x80204B20 */
@@ -168,9 +166,7 @@ class GoalAction : public IAction {
      * path (g_gameState.sequence.isHardMode clear), g_gameState.currentStage.stageIndex must be in
      * 0..0x3A (indexes 59 rows unchecked), m_missionType must be in 0..2 when
      * g_gameState.currentStage.isBoss is clear, and g_gameState.clock.stageTime must be finite with
-     * a truncated value fitting in s32 for UnkGameTime_801E45A4(float); paths reading
-     * fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 require a non-null
-     * entry 0. */
+     * a truncated value fitting in s32 for UnkGameTime_801E45A4(float). */
     void fn_80204D00(); /* 0x80204D00 */
 
     /* 0x04 */ s32 m_timer;               /* name inferred; countdown/elapsed ticks */
@@ -201,8 +197,8 @@ class RestartAction : public IAction {
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and enters
      * state 1 (m_timer = 2).
-     * State 1: after countdown, resets stage entry via fn_80178C54(UnkManager_80079808::Instance(),
-     * 0), respawns players (0..1) with useOffset = false, and enters state 2 (m_timer = 2).
+     * State 1: after countdown, calls StageStatus::Reset(false), respawns players (0..1) with
+     * useOffset = false, and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
      * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, calls the stage
      * record's m_startOver if non-null, sets the three time scales of g_gameState.frameTime to
@@ -231,8 +227,7 @@ class ContinueAction : public IAction {
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/effects/owners/switch
      * counter and enters state 1 (m_timer = 2).
-     * State 1: after countdown, if fn_80178B5C(UnkManager_80079808::Instance(),
-     * 0)->field_0x20.field_0x0 == 0 (requires entry 0 non-null) requests StageAction::TryAgain;
+     * State 1: after countdown, requests StageAction::TryAgain if player 0 has no lives left;
      * otherwise resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA),
      * respawns players (0..1), and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
@@ -373,9 +368,8 @@ class TimeupAction : public IAction {
     /* Reads the stage record at g_gameState.currentStage.stageIndex unchecked (must be in 0..0x3A)
      * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
      * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10()
-     * returns STATE_COVERED requests StageAction::TryAgain when
-     * fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0 (requires entry 0
-     * non-null) or StageAction::Restart otherwise. */
+     * returns STATE_COVERED requests StageAction::TryAgain when player 0 has no lives left and
+     * StageAction::Restart otherwise. */
     virtual void fn_8017458C(); /* 0x80351BDC */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */

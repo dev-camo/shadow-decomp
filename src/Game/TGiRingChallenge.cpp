@@ -10,7 +10,7 @@
 #include "Game/TGiNumberDisplay.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -24,11 +24,9 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
 /* The ring display: in two-player play (g_gameState.currentStage.isTwoPlayer set) the CSD project
- * 2P_Ring with a ring count for each player, otherwise the project InfoWindow with player 0's
- * ring count and, in its "Zanki" scene, the lives and key counts. It draws through a draw layer
- * and updates the project in its draw callback. The lives count is the count in the entry's
- * field_0x20, which fn_8016EF8C keeps between 0 and 99 (inferred from that clamp, the scene name
- * "Zanki" and the continue action's test of the count for 0).
+ * 2P_Ring with a ring count for each player, otherwise the project InfoWindow with player 0's ring
+ * count and, in its "Zanki" scene, the lives and key counts. It draws through a draw layer and
+ * updates the project in its draw callback.
  *
  * How it must be used (from what the functions check and what they do not):
  * - TGiRingChallenge's constructor assumes that allocating this object succeeds: this object's
@@ -37,18 +35,17 @@ using Chao::CSD::RCPtr;
  *   objects and a non-null draw layer from fn_8004E24C, and uses the new project and number
  *   displays without a null check (operator new is assumed to succeed). It checks each scene
  *   lookup.
- * - The draw callback holds the raw `this`: the layer must not draw after the object is
- *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
- * - The draw callback requires a live UnkManager_80079808::Instance() manager. In two-player play
- *   it checks the project and both entries; otherwise it checks entry 0 and uses the project
- *   without a check.
- * - In one-player play, once the Zanki scene has stopped, the lives and key counts are drawn
- *   only while its speed is positive, before any change of direction. Each frame stamp
- *   (field_0x4 of the entry's count and the manager's field_0x724) gives its own unsigned test
- *   frame - stamp < 180 against g_gameState.clock.stageFrameCount, so the test holds across a
- *   wrap of the count, and a stamp later than the count fails that test only; the pause or the
- *   other stamp can still ask the scene to open. The stored words are tested as they are, so a
- *   stamp that holds zero before any adjustment passes while the frame count is below 180. */
+ * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
+ *   so nothing else may keep the layer drawing once m_layer is released.
+ * - The draw callback requires a live StageStatus::Instance(). In two-player play it checks the
+ *   project; otherwise it uses the project without a check.
+ * - In one-player play, once the Zanki scene has stopped, the lives and key counts are drawn only
+ *   while its speed is positive, before any change of direction. Each frame stamp (LifeCount's and
+ *   KeyCount's GetChangeFrame) gives its own unsigned test frame - stamp < 180 against
+ *   g_gameState.clock.stageFrameCount, so the test holds across a wrap of the count, and a stamp
+ *   later than the count fails that test only; the pause or the other stamp can still ask the scene
+ *   to open. The stored words are tested as they are, so a stamp that holds zero before any
+ *   adjustment passes while the frame count is below 180. */
 class TGiRingChallengeImpl {
   public:
     TGiRingChallengeImpl();
@@ -133,10 +130,10 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
 
     RCPtr<CScene> scene;
     RCPtr<CNode> node;
-    UnkEntry_80178B5C *entry;
+    PlayerStageStatus *playerStatus;
     /* Its size is inferred: the frame fits 5 to 20 bytes, and TGiCommandWindow's draw callback,
-     * whose bytes do fix it, uses 8 for the same "%03d". The values fit 8 bytes: fn_8016F288
-     * keeps the ring count between 0 and 999, fn_8016EF8C the lives count between 0 and 99, and
+     * whose bytes do fix it, uses 8 for the same "%03d". The values fit 8 bytes: RingCount::Add
+     * keeps the ring count between 0 and 999, LifeCount::Add the lives between 0 and 99, and
      * fn_8011BE9C counts at most five keys. */
     char text[8];
 
@@ -148,20 +145,20 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Draw();
 
         scene = m_project->GetScene("Ring1P");
-        if (scene != NULL && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 0)) != 0 &&
+        if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(0)) != 0 &&
             scene->IsPaused()) {
-            sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
+            sprintf(text, "%03d", playerStatus->m_rings.Get());
             m_numbers[0]->fn_800BC7BC(text, 1, 84.0f, 68.0f);
         }
         scene = m_project->GetScene("Ring2P");
-        if (scene != NULL && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 1)) != 0 &&
+        if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(1)) != 0 &&
             scene->IsPaused()) {
-            sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
+            sprintf(text, "%03d", playerStatus->m_rings.Get());
             m_numbers[1]->fn_800BC7BC(text, 1, 560.0f, 68.0f);
         }
     } else {
-        entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
-        if (entry == 0) {
+        playerStatus = StageStatus::Instance()->GetPlayer(0);
+        if (playerStatus == 0) {
             return;
         }
         m_project->Update();
@@ -169,16 +166,16 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
 
         scene = m_project->GetScene("Ring");
         if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-            sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
+            sprintf(text, "%03d", playerStatus->m_rings.Get());
             m_numbers[0]->fn_800BC7BC(text, 1, 78.0f, 395.0f);
         }
 
         scene = m_project->GetScene("Zanki");
         if (scene != NULL && scene->IsPaused()) {
             if (scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%d", fn_8016EF84(&entry->field_0x20));
+                sprintf(text, "%d", playerStatus->m_lives.Get());
                 m_numbers[1]->fn_800BC7BC(text, 1, 78.0f, 332.0f);
-                sprintf(text, "%d", fn_803357B8(&UnkManager_80079808::Instance()->field_0x724));
+                sprintf(text, "%d", StageStatus::Instance()->m_keys.Get());
                 m_numbers[2]->fn_800BC7BC(text, 1, 78.0f, 266.0f);
             }
 
@@ -191,9 +188,9 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
             bool show = false;
             if (g_gameState.isPaused ||
                 g_gameState.clock.stageFrameCount -
-                        fn_803357B0(&UnkManager_80079808::Instance()->field_0x724) <
+                        StageStatus::Instance()->m_keys.GetChangeFrame() <
                     180 ||
-                g_gameState.clock.stageFrameCount - fn_8016EF7C(&entry->field_0x20) < 180) {
+                g_gameState.clock.stageFrameCount - playerStatus->m_lives.GetChangeFrame() < 180) {
                 show = true;
             }
 

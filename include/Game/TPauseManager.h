@@ -166,11 +166,10 @@ class TPauseManager : public Task, public HandleUser {
     /* While it is set, Update skips the state machine and the per-frame resets after it; the
      * constructor clears it and nothing in this file sets it. */
     /* 0x3C */ u8 field_0x3C;
-    /* fn_801E2F88 sets it when g_gameState.currentStage.isTwoPlayer is clear and fn_8016EF84
-     * returns a positive value for the address of the word at 0x20 of entry 0 of
-     * UnkManager_80079808, and clears it otherwise. While it is clear, fn_801E3404 skips entry 1 of
-     * the pause text, and folderPause hides the "restart" node of the pause text and places the
-     * "resume" and "quit" nodes for two entries. */
+    /* fn_801E2F88 sets it when g_gameState.currentStage.isTwoPlayer is clear and player 0 has a
+     * life left, and clears it otherwise. While it is clear, fn_801E3404 skips entry 1 of the pause
+     * text, and folderPause hides the "restart" node of the pause text and places the "resume" and
+     * "quit" nodes for two entries. */
     /* 0x3D */ u8 field_0x3D;
     /* fn_801E2F88 clears it; Update plays sound 0xE000 and sets it once field_0x40 has counted down
      * to 0 or less. */

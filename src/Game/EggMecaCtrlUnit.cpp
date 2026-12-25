@@ -33,7 +33,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
@@ -152,11 +152,11 @@ bool EggMecaCtrlUnit_AttackCallback::Update(float arg) {
 /* While the variables' field_0x19 is set the hit is refused (result 5). Otherwise the hit is
  * accepted (result 1): a damage effect unit and effect 0x225 at the hit position are created, the
  * health in field_0x24 drops by the attack's damage but not below 0, m_totalDamage gains the
- * damage, and the damage times m_params.heroGaugePerDamage is added to the first entry of the
- * manager's field_0x70C. The requested mode (field_0x14) becomes MODE_DEATH when the health is
- * used up, MODE_BELOW_HALF when it falls below half of field_0x8, and MODE_GET_ATK when the attack
- * object of field_0x0 has bit 3 of field_0x40 (behaviour from the body; meanings inferred). That
- * attack object is not checked for null. */
+ * damage, and the damage times m_params.heroGaugePerDamage is added to the hero gauge. The
+ * requested mode (field_0x14) becomes MODE_DEATH when the health is used up, MODE_BELOW_HALF when
+ * it falls below half of field_0x8, and MODE_GET_ATK when the attack object of field_0x0 has bit 3
+ * of field_0x40 (behaviour from the body; meanings inferred). That attack object is not checked for
+ * null. */
 void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     if (m_eggMecaParam->field_0x19) {
         param.field_0x54 = 5;
@@ -175,8 +175,8 @@ void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     }
     float health = m_eggMecaParam->field_0x24;
     m_eggMecaParam->m_totalDamage += param.m_damage;
-    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
-                (float)m_eggMecaParam->m_params.heroGaugePerDamage * param.m_damage);
+    StageStatus::Instance()->m_gauges.Add(
+        HeroDarkGauges::HERO, (float)m_eggMecaParam->m_params.heroGaugePerDamage * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
     if (health <= 0.0f) {

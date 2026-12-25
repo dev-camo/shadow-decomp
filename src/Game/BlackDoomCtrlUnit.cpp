@@ -26,7 +26,7 @@
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -172,8 +172,8 @@ void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
     float health = m_blackDoomParam->field_0x24;
     m_blackDoomParam->field_0x154 += param.m_damage;
     m_blackDoomParam->field_0x160 += param.m_damage;
-    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
-                (float)m_blackDoomParam->m_params.field_0x1C * param.m_damage);
+    StageStatus::Instance()->m_gauges.Add(
+        HeroDarkGauges::HERO, (float)m_blackDoomParam->m_params.field_0x1C * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
     if (health <= 0.0f) {

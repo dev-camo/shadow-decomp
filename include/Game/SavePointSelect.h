@@ -10,13 +10,13 @@
 namespace SavePointSelect {
 
 /* SavePointSelect::SavePointSelectImpl (class name from the RTTI name of its draw callback's
- * binder): the 0x84-byte checkpoint selection screen that the task owns. Defined in
+ * binder): the 0x84-byte save point selection screen that the task owns. Defined in
  * Game/SavePointSelect.cpp, the only file that uses its members. */
 class SavePointSelectImpl;
 
 /* SavePointSelect::Args (name from the RTTI name of the SAVEPOINT gadget's callback binder): the
  * argument of the task's two callbacks. The task builds it on the stack and passes the id of the
- * chosen checkpoint to the select callback and -1 to the cancel callback. Only the word at 0x0 is
+ * chosen save point to the select callback and -1 to the cancel callback. Only the word at 0x0 is
  * known; nothing reads past it. */
 struct Args {
     /* Inferred, see SavePointSelectImpl::GetSelectedId in Game/SavePointSelect.cpp. */
@@ -61,16 +61,16 @@ class UnkSelectCallback_80331190 {
 };
 CHECK_SIZEOF(UnkSelectCallback_80331190, 0xC);
 
-/* SavePointSelect::SavePointSelectTask (class name from RTTI): a 0x48-byte task that shows the
- * checkpoint selection screen. Its constructor (0x80331114) runs Task's, creates the screen and
- * stores the name "SavePointSelectTask". Each update draws the screen; once the player has chosen
- * a checkpoint it calls m_onSelect with that checkpoint's id, and once the player has cancelled it
- * calls m_onCancel with -1, then finishes the task in both cases. */
+/* SavePointSelect::SavePointSelectTask (class name from RTTI): a 0x48-byte task that shows the save
+ * point selection screen. Its constructor (0x80331114) runs Task's, creates the screen and stores
+ * the name "SavePointSelectTask". Each update draws the screen; once the player has chosen a save
+ * point it calls m_onSelect with that save point's id, and once the player has cancelled it calls
+ * m_onCancel with -1, then finishes the task in both cases. */
 class SavePointSelectTask : public Task {
   public:
-    /* currentCheckpoint is the id of the checkpoint the player stands at (the SAVEPOINT gadget
+    /* currentSavePoint is the id of the save point the player stands at (the SAVEPOINT gadget
      * passes its "priority" parameter); the screen starts on it and marks it. */
-    SavePointSelectTask(Task *parent, int currentCheckpoint);
+    SavePointSelectTask(Task *parent, int currentSavePoint);
     /* 0x80330FD8 */
     virtual ~SavePointSelectTask();
     /* 0x80330EAC */
@@ -86,16 +86,15 @@ CHECK_SIZEOF(SavePointSelectTask, 0x48);
 } // namespace SavePointSelect
 
 extern "C" {
-/* Returns the flag byte at 0x805F0C39 in USA (GUPE8P), which fn_80330CC4 sets when the stage has
- * 5 to 8 checkpoints and clears otherwise, and fn_80330CB8 clears (behaviour from their bodies;
- * the result type is inferred). */
+/* Returns the flag byte at 0x805F0C39 in USA (GUPE8P), which fn_80330CC4 sets when the stage has 5
+ * to 8 save points and clears otherwise, and fn_80330CB8 clears (behaviour from their bodies; the
+ * result type is inferred). */
 bool fn_80330CB0(void);
 /* Clears the flag byte that fn_80330CB0 returns (the SAVEPOINT descriptor's second hook). */
 void fn_80330CB8(void);
-/* The work of the SAVEPOINT descriptor's first hook after its resource request: counts the
- * stage's checkpoints, and when there are 5 to 8 of them requests the matching CHECKPOINT5 to
- * CHECKPOINT8 CSD file and sets the flag byte that fn_80330CB0 returns (behaviour inferred from
- * its body). */
+/* The work of the SAVEPOINT descriptor's first hook after its resource request: counts the stage's
+ * save points, and when there are 5 to 8 of them requests the matching CHECKPOINT5 to CHECKPOINT8
+ * CSD file and sets the flag byte that fn_80330CB0 returns (behaviour inferred from its body). */
 void fn_80330CC4(void);
 }
 

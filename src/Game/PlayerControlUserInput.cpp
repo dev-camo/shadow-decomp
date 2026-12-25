@@ -19,7 +19,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/VehicleArrow.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -536,26 +536,26 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
 void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
                             const CommandPair *cmdB, const CommandPair *cmdY) {
     (void)cmdA;
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    int commandX = 0;
-    int commandB = 0;
-    int commandY = 0;
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    ActionButtons::CommandX commandX = ActionButtons::COMMAND_X_NONE;
+    ActionButtons::CommandB commandB = ActionButtons::COMMAND_B_NONE;
+    ActionButtons::CommandY commandY = ActionButtons::COMMAND_Y_NONE;
 
     if (cmdX->press != 0) {
         switch (cmdX->press->m_type) {
         case 0x123:
-            commandX = UnkEntry_80178B5C::COMMAND_X_VEHICLE;
+            commandX = ActionButtons::COMMAND_X_VEHICLE;
             break;
         case 0x102:
             if (m_player->field_0xA8.Test(0x1F)) {
-                commandX = UnkEntry_80178B5C::COMMAND_X_WEAPON;
+                commandX = ActionButtons::COMMAND_X_WEAPON;
             }
             break;
         case 0x115:
-            commandX = UnkEntry_80178B5C::COMMAND_X_WEAPON;
+            commandX = ActionButtons::COMMAND_X_WEAPON;
             break;
         case 0x109:
-            commandX = UnkEntry_80178B5C::COMMAND_X_SLIDING;
+            commandX = ActionButtons::COMMAND_X_SLIDING;
             break;
         case 0x15:
             break;
@@ -565,37 +565,37 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
     if (cmdB->press != 0) {
         switch (cmdB->press->m_type) {
         case 0x110:
-            commandB = UnkEntry_80178B5C::COMMAND_B_LIGHT_DASH;
+            commandB = ActionButtons::COMMAND_B_LIGHT_DASH;
             break;
         case 0x119:
-            commandB = UnkEntry_80178B5C::COMMAND_B_CAST;
+            commandB = ActionButtons::COMMAND_B_CAST;
             break;
         case 0x118:
             if (m_player->field_0xA8.Test(0x1F)) {
-                commandB = UnkEntry_80178B5C::COMMAND_B_WEAPON_CHANGE;
+                commandB = ActionButtons::COMMAND_B_WEAPON_CHANGE;
             } else {
-                commandB = UnkEntry_80178B5C::COMMAND_B_PICKUP;
+                commandB = ActionButtons::COMMAND_B_PICKUP;
             }
             break;
         case 0x10F:
-            commandB = UnkEntry_80178B5C::COMMAND_B_DARK_SPIN_DASH;
+            commandB = ActionButtons::COMMAND_B_DARK_SPIN_DASH;
             break;
         case 0x11E:
-            commandB = UnkEntry_80178B5C::COMMAND_B_THROW;
+            commandB = ActionButtons::COMMAND_B_THROW;
             break;
         case 0x109:
-            commandB = UnkEntry_80178B5C::COMMAND_B_SLIDING;
+            commandB = ActionButtons::COMMAND_B_SLIDING;
             break;
         case 0x10E:
-            commandB = UnkEntry_80178B5C::COMMAND_B_SPIN_DASH;
+            commandB = ActionButtons::COMMAND_B_SPIN_DASH;
             break;
         case 0x11C:
             switch (static_cast<ApproachControlCommand *>(cmdB->press)->m_mode) {
             case 1:
-                commandB = UnkEntry_80178B5C::COMMAND_B_PICKUP;
+                commandB = ActionButtons::COMMAND_B_PICKUP;
                 break;
             case 2:
-                commandB = UnkEntry_80178B5C::COMMAND_B_TURN_OVER;
+                commandB = ActionButtons::COMMAND_B_TURN_OVER;
                 break;
             }
             break;
@@ -603,18 +603,18 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                 static_cast<GetOnVehicleCommand *>(cmdB->press)->m_vehicle.lock();
             if (vehicle) {
-                commandB = UnkEntry_80178B5C::COMMAND_B_GET_ON_VEHICLE;
-                if (entry != 0) {
-                    fn_8016EED8(entry, vehicle->fn_801B6938());
+                commandB = ActionButtons::COMMAND_B_GET_ON_VEHICLE;
+                if (playerStatus != 0) {
+                    playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
                 }
             }
             break;
         }
         case 0x15:
-            commandB = UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE;
+            commandB = ActionButtons::COMMAND_B_CONTROL_VEHICLE;
             break;
         case 0xF:
-            commandB = UnkEntry_80178B5C::COMMAND_B_CANCEL;
+            commandB = ActionButtons::COMMAND_B_CANCEL;
             break;
         }
     }
@@ -622,29 +622,29 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
     if (cmdY->press != 0) {
         switch (cmdY->press->m_type) {
         case 0x119:
-            commandY = UnkEntry_80178B5C::COMMAND_Y_CAST;
+            commandY = ActionButtons::COMMAND_Y_CAST;
             break;
         case 0x113:
-            commandY = UnkEntry_80178B5C::COMMAND_Y_CHAOS_BLAST;
+            commandY = ActionButtons::COMMAND_Y_CHAOS_BLAST;
             break;
         case 0x114:
-            commandY = UnkEntry_80178B5C::COMMAND_Y_CHAOS_CONTROL;
+            commandY = ActionButtons::COMMAND_Y_CHAOS_CONTROL;
             break;
         }
     }
 
-    if (entry != 0) {
-        fn_8016EF08(entry, commandX);
-        fn_8016EF00(entry, 0);
-        fn_8016EEF8(entry, commandB);
-        fn_8016EEF0(entry, commandY);
+    if (playerStatus != 0) {
+        playerStatus->m_buttons.SetCommandX(commandX);
+        playerStatus->m_buttons.SetCommandA(ActionButtons::COMMAND_A_NONE);
+        playerStatus->m_buttons.SetCommandB(commandB);
+        playerStatus->m_buttons.SetCommandY(commandY);
     }
 }
 
 void UserInput::fn_8009FA44() {
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    if (entry != 0) {
-        fn_8016EEF0(entry, 0);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    if (playerStatus != 0) {
+        playerStatus->m_buttons.SetCommandY(ActionButtons::COMMAND_Y_NONE);
     }
 }
 

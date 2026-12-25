@@ -47,9 +47,7 @@ class ChaosBlast : public Behavior {
      *   1: while m_flags bit 0 is clear, adds m_player->fn_80079698() * 12.5f to field_0x24; once
      *   set, zeros field_0x18, spawns effect 0x45, sets player flag 0x35, starts attack 0xA, sets
      *   m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0 without a time limit
-     *   (amplitude 2.0f, frequency 15.0f), calls
-     *   fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000), and sets m_state =
-     *   2.
+     *   (amplitude 2.0f, frequency 15.0f), takes 10000 off the dark gauge, and sets m_state = 2.
      *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
      *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->field_0x234).
      *   3: requests behaviour 2 via m_player->field_0x22C->fn_800A7F14 and returns without stepping

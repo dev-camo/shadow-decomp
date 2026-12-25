@@ -9,7 +9,7 @@
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
@@ -507,20 +507,18 @@ static UnkFileRequest_80045044 s_request;
  *   one static object that every Init overwrites; nothing checks that a previous request is still
  *   queued, so a caller must not start a second result screen while one is loading.
  * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
- *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
- *   and ShowRank then use both scenes.
+ *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update and
+ *   ShowRank then use both scenes.
  * - Update does nothing in state 0. It draws the project only while
- *   g_gameState.displayFlags.isShown[1] is set, and uses the number display created by Init
- *   without a check.
- * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a
- *   line of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690
- *   must be 0 or 1 (it is not checked).
- * - Player 0's entry (fn_80178B5C(UnkManager_80079808::Instance(), 0)) must exist whenever
- *   DrawItems shows a score or ring line and when ComputeTotal runs for types 0 to 2. ShowRank
- *   reads the static TGameDefaultParam object's records with g_gameState.currentStage.stageIndex as
- *   the index, which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set.
- *   The stage time g_gameState.clock.stageTime must be finite with a truncated value that
- *   fits in s32 (UnkGameTime_801E45A4's conversion). */
+ *   g_gameState.displayFlags.isShown[1] is set, and uses the number display created by Init without
+ *   a check.
+ * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a line
+ *   of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690 must
+ *   be 0 or 1 (it is not checked).
+ * - ShowRank reads the static TGameDefaultParam object's records with
+ *   g_gameState.currentStage.stageIndex as the index, which must be 0 to 58; type 3 must reach
+ *   ShowRank with field_0x9 of that record set. The stage time g_gameState.clock.stageTime must be
+ *   finite with a truncated value that fits in s32 (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
     Init();
@@ -663,8 +661,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d",
-                    fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x2C.field_0x0[1]);
+            sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_heroScore);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 1:
@@ -672,8 +669,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d",
-                    fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x2C.field_0x0[2]);
+            sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_darkScore);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 2:
@@ -681,8 +677,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d",
-                    fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x2C.field_0x0[0]);
+            sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_normalScore);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 3: {
@@ -705,8 +700,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%3d",
-                    fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x28));
+            sprintf(text, "%3d", StageStatus::Instance()->GetPlayer(0)->m_rings.Get());
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 5:
@@ -807,7 +801,7 @@ void ResultTask::ShowRank() {
  * is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
  * g_gameState.currentStage.score. */
 void ResultTask::ComputeTotal() {
-    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
+    StageStatus *stageStatus = StageStatus::Instance();
     g_gameState.currentStage.score = 0;
     m_timeBonus = 0;
 
@@ -824,19 +818,19 @@ void ResultTask::ComputeTotal() {
 
     switch (m_type) {
     case 0:
-        g_gameState.currentStage.score += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[1];
-        g_gameState.currentStage.score -= fn_80178B5C(manager, 0)->field_0x2C.field_0x0[2];
-        g_gameState.currentStage.score += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
+        g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_heroScore;
+        g_gameState.currentStage.score -= stageStatus->GetPlayer(0)->m_scores.m_darkScore;
+        g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
     case 1:
-        g_gameState.currentStage.score -= fn_80178B5C(manager, 0)->field_0x2C.field_0x0[1];
-        g_gameState.currentStage.score += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[2];
-        g_gameState.currentStage.score += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
+        g_gameState.currentStage.score -= stageStatus->GetPlayer(0)->m_scores.m_heroScore;
+        g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_darkScore;
+        g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
     case 2:
-        g_gameState.currentStage.score += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
+        g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
     case 3:

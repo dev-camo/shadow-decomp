@@ -10,7 +10,7 @@
 #include "Game/TGiNumberDisplay.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -26,7 +26,7 @@ using Chao::CSD::RCPtr;
 
 /* The command window: the CSD project CommandWindow and, in two-player play
  * (g_gameState.currentStage.isTwoPlayer set), the project 2P_CommandWindow for player 0, drawn
- * through a draw layer, with a number display for each player's count.
+ * through a draw layer, with a number display for each player's bullets.
  *
  * How it must be used (from what the functions check and what they do not):
  * - The constructor requires live UnkLayerManager_80046178::Instance() and TCsdSystem::Instance()
@@ -35,19 +35,19 @@ using Chao::CSD::RCPtr;
  *   constructor uses the new projects and number displays without one (operator new is assumed to
  *   succeed). lbl_805EE68C (the "number.txd" dictionary that TGameInfomation loads) is passed to
  *   the number displays as it is.
- * - The draw callback holds the raw `this`: the layer must not draw after the object is
- *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
- * - The constructor leaves the windows' field_0x14 unset, as the original does: Update reads it
- *   to add the frame time, so it can be read before UpdateWindow first resets it. No other code
- *   uses the accumulated value.
- * - Update and the draw callback require a live UnkManager_80079808::Instance() manager. In
- *   two-player play its entries 0 and 1 and both projects must be non-null; otherwise entry 0 and
- *   project 0 are used. Update reads the window scenes "Weapon" and "Car_BCom" only after checking
- *   them, but the scenes "CarMeter" and the second "Window" lookup, and the nodes "icon_gun",
- *   "button1", "icon_car" and "button2", are used without a null check.
- * - The draw callback formats the entries' m_bulletCount with "%03d" into an 8-byte buffer, so the
- *   value must lie between -999999 and 9999999.
- * - The CarMeter frame divides the entry's field_0x44 by field_0x48 without a zero check. */
+ * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
+ *   so nothing else may keep the layer drawing once m_layer is released.
+ * - The constructor leaves the windows' field_0x14 unset, as the original does: Update reads it to
+ *   add the frame time, so it can be read before UpdateWindow first resets it. No other code uses
+ *   the accumulated value.
+ * - Update and the draw callback require a live StageStatus::Instance(). In two-player play both
+ *   projects must be non-null; otherwise player 0 and project 0 are used. Update reads the window
+ *   scenes "Weapon" and "Car_BCom" only after checking them, but the scenes "CarMeter" and the
+ *   second "Window" lookup, and the nodes "icon_gun", "button1", "icon_car" and "button2", are used
+ *   without a null check.
+ * - The draw callback formats the players' bullets with "%03d" into an 8-byte buffer, so the count
+ *   must lie between -999999 and 9999999.
+ * - The CarMeter frame divides the vehicle's health by its maximum without a zero check. */
 class TGiCommandWindowImpl {
   public:
     /* The patterns of the nodes "icon_gun" (the first six) and "icon_car" (the others). The names
@@ -103,9 +103,9 @@ class TGiCommandWindowImpl {
 
   private:
     void InitScenes(CProject *project);
-    void UpdateWindow(CProject *project, UnkEntry_80178B5C *entry, PlayerWindow *window);
-    Patterns GetVehiclePatterns(UnkEntry_80178B5C *entry);
-    Patterns GetWeaponPatterns(UnkEntry_80178B5C *entry);
+    void UpdateWindow(CProject *project, PlayerStageStatus *playerStatus, PlayerWindow *window);
+    Patterns GetVehiclePatterns(PlayerStageStatus *playerStatus);
+    Patterns GetWeaponPatterns(PlayerStageStatus *playerStatus);
 
     /* 0x00 */ boost::shared_ptr<Render> m_layer;
     /* 0x08 */ CProject *m_projects[2];
@@ -199,10 +199,10 @@ void TGiCommandWindowImpl::Update(float dt) {
     m_windows[1].field_0x14 += dt;
 
     if (g_gameState.currentStage.isTwoPlayer) {
-        UpdateWindow(m_projects[1], fn_80178B5C(UnkManager_80079808::Instance(), 0), &m_windows[0]);
-        UpdateWindow(m_projects[0], fn_80178B5C(UnkManager_80079808::Instance(), 1), &m_windows[1]);
+        UpdateWindow(m_projects[1], StageStatus::Instance()->GetPlayer(0), &m_windows[0]);
+        UpdateWindow(m_projects[0], StageStatus::Instance()->GetPlayer(1), &m_windows[1]);
     } else {
-        UpdateWindow(m_projects[0], fn_80178B5C(UnkManager_80079808::Instance(), 0), &m_windows[0]);
+        UpdateWindow(m_projects[0], StageStatus::Instance()->GetPlayer(0), &m_windows[0]);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -226,37 +226,35 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
         if (g_gameState.currentStage.isTwoPlayer) {
             scene = m_projects[1]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d",
-                        fn_80178B5C(UnkManager_80079808::Instance(), 0)->m_bulletCount);
+                sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
                 m_numbers[0]->fn_800BC7BC(text, 1, 120.0f, 397.0f);
             }
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d",
-                        fn_80178B5C(UnkManager_80079808::Instance(), 1)->m_bulletCount);
+                sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(1)->m_bullets.m_count);
                 m_numbers[1]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d",
-                        fn_80178B5C(UnkManager_80079808::Instance(), 0)->m_bulletCount);
+                sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
                 m_numbers[0]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         }
     }
 }
 
-TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_80178B5C *entry) {
+TGiCommandWindowImpl::Patterns
+TGiCommandWindowImpl::GetWeaponPatterns(PlayerStageStatus *playerStatus) {
     Patterns patterns = {ICON_NONE, BUTTON_B};
 
-    if (entry == 0) {
+    if (playerStatus == 0) {
         return patterns;
     }
 
-    switch (fn_8016EED0(entry)) {
-    case UnkEntry_80178B5C::COMMAND_X_WEAPON:
-        switch (entry->field_0x10) {
+    switch (playerStatus->m_buttons.GetCommandX()) {
+    case ActionButtons::COMMAND_X_WEAPON:
+        switch (playerStatus->m_buttons.m_weaponType) {
         case Weapon::Type::Gun:
             patterns.icon = ICON_GUN;
             break;
@@ -277,42 +275,43 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_
             break;
         }
         break;
-    case UnkEntry_80178B5C::COMMAND_X_VEHICLE:
+    case ActionButtons::COMMAND_X_VEHICLE:
         /* A vehicle keeps the default patterns; the original tests it as a case of its own. */
         break;
     }
     return patterns;
 }
 
-TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry_80178B5C *entry) {
+TGiCommandWindowImpl::Patterns
+TGiCommandWindowImpl::GetVehiclePatterns(PlayerStageStatus *playerStatus) {
     Patterns patterns = {ICON_NONE, BUTTON_X};
 
-    if (entry == 0) {
+    if (playerStatus == 0) {
         return patterns;
     }
 
-    switch (fn_8016EEC8(entry)) {
-    case UnkEntry_80178B5C::COMMAND_B_LIGHT_DASH:
+    switch (playerStatus->m_buttons.GetCommandB()) {
+    case ActionButtons::COMMAND_B_LIGHT_DASH:
         patterns.icon = ICON_LIGHT_DASH;
         break;
-    case UnkEntry_80178B5C::COMMAND_B_PICKUP:
-    case UnkEntry_80178B5C::COMMAND_B_THROW:
-    case UnkEntry_80178B5C::COMMAND_B_TURN_OVER:
+    case ActionButtons::COMMAND_B_PICKUP:
+    case ActionButtons::COMMAND_B_THROW:
+    case ActionButtons::COMMAND_B_TURN_OVER:
         patterns.icon = ICON_HAND;
         break;
-    case UnkEntry_80178B5C::COMMAND_B_WEAPON_CHANGE:
+    case ActionButtons::COMMAND_B_WEAPON_CHANGE:
         patterns.icon = ICON_SWAP_WEAPON;
         break;
-    case UnkEntry_80178B5C::COMMAND_B_CANCEL:
+    case ActionButtons::COMMAND_B_CANCEL:
         patterns.icon = ICON_CANCEL;
         break;
-    case UnkEntry_80178B5C::COMMAND_B_DARK_SPIN_DASH:
+    case ActionButtons::COMMAND_B_DARK_SPIN_DASH:
         patterns.icon = ICON_DARK_SPIN;
         break;
-    case UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE:
+    case ActionButtons::COMMAND_B_CONTROL_VEHICLE:
         patterns.button = BUTTON_A;
-    case UnkEntry_80178B5C::COMMAND_B_GET_ON_VEHICLE:
-        switch (entry->field_0x18) {
+    case ActionButtons::COMMAND_B_GET_ON_VEHICLE:
+        switch (playerStatus->m_buttons.m_vehicleKind) {
         case 1:
         case 2:
         case 3:
@@ -342,7 +341,7 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry
  * changed weapon or vehicle icon plays its scene backwards to hide the old icon, or, when nothing
  * is shown, forwards with the new patterns; the meter shows while a vehicle that the player
  * controls stays shown; and the window opens while any icon is shown and closes when none is. */
-void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *entry,
+void TGiCommandWindowImpl::UpdateWindow(CProject *project, PlayerStageStatus *playerStatus,
                                         PlayerWindow *window) {
     RCPtr<CScene> scene;
     RCPtr<CNode> node;
@@ -357,7 +356,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
         return;
     }
 
-    next.patterns[0] = GetWeaponPatterns(entry);
+    next.patterns[0] = GetWeaponPatterns(playerStatus);
     scene = project->GetScene("Weapon");
     if (scene != NULL && scene->IsPaused() && next.patterns[0].icon != window->patterns[0].icon) {
         if (window->patterns[0].icon == ICON_NONE) {
@@ -375,7 +374,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
         window->patterns[0] = next.patterns[0];
     }
 
-    next.patterns[1] = GetVehiclePatterns(entry);
+    next.patterns[1] = GetVehiclePatterns(playerStatus);
     scene = project->GetScene("Car_BCom");
     bool showMeter = false;
     if (scene != NULL && scene->IsPaused()) {
@@ -400,9 +399,11 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     }
 
     scene = project->GetScene("CarMeter");
-    if (showMeter && fn_8016EEC8(entry) == UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE) {
+    if (showMeter &&
+        playerStatus->m_buttons.GetCommandB() == ActionButtons::COMMAND_B_CONTROL_VEHICLE) {
         scene->SetHidden(0);
-        scene->SetFrame(20.0f * (1.0f - entry->field_0x44 / entry->field_0x48));
+        scene->SetFrame(20.0f * (1.0f - playerStatus->m_vehicle.m_health /
+                                            playerStatus->m_vehicle.m_maxHealth));
     } else {
         scene->SetHidden(1);
     }

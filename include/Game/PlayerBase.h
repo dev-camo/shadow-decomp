@@ -266,8 +266,8 @@ class PlayerBase : public PlayerObject {
         return boost::weak_ptr<PickupCharInfo>();
     }
     /* Returns false when bit 0x24 or 0x20 of the bit set at 0xA8 is set, when the word at 0x54 is
-     * negative or when fn_80178B5C finds no object for it; otherwise whether fn_8016F280 returns
-     * 0 for that object. */
+     * negative or when StageStatus::GetPlayer returns null for it; otherwise whether that player
+     * has no rings. */
     virtual bool fn_80079770();
 
     /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls
@@ -743,10 +743,10 @@ bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target
                  const boost::shared_ptr<Player::PlayerBase> &player, const Vector2 *offsets);
 /* Returns at once when player->field_0x54 is negative. When bit 0x20 of the bit set at 0xA8 is set,
  * passes player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
- * unchecked); when bit 0x24 or bit 1 of field_0x214 is set, or fn_80178B5C finds no entry, does
- * nothing. Otherwise caps count at fn_8016F280(&entry->field_0x28), creates a ScatteringRing of
- * count rings at the player's position when count > 0, and passes -count to fn_80178B20 (defined in
- * Game/fn_800B75DC.cpp). player must be non-null (unchecked). */
+ * unchecked); when bit 0x24 or bit 1 of field_0x214 is set, or StageStatus::GetPlayer returns null,
+ * does nothing. Otherwise caps count at the player's rings, creates a ScatteringRing of count rings
+ * at the player's position when count > 0, and passes -count to PlayerStageStatus::AddRings. player
+ * must be non-null (unchecked). Defined in Game/fn_800B75DC.cpp. */
 void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count);
 }
 

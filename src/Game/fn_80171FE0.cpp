@@ -11,7 +11,7 @@
 #include "Game/PjsEventCt.h"
 #include "Game/EffectElement.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include <cstring>
 
 using Sonicteam::System::CreateStatic;

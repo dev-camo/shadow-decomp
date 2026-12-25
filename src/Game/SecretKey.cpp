@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
@@ -216,7 +216,7 @@ extern "C" bool fn_8011BED0(s32 id) {
     for (int i = 0; i < KEY_COUNT; i++) {
         if (s_keys[i] == KEY_FREE) {
             s_keys[i] = id;
-            fn_803357F4(&UnkManager_80079808::Instance()->field_0x724);
+            StageStatus::Instance()->m_keys.MarkChanged();
             return true;
         }
     }

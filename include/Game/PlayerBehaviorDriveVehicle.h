@@ -49,8 +49,8 @@ class DriveVehicle : public Behavior {
      * and referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits DriveVehicle: clears driving flags, enables motion update, releases the vehicle via
-     * fn_8007DDA4, and clears the HUD vehicle id. m_player and the entry fn_80178B5C returns for
-     * m_player->field_0x54 must be non-null (unchecked). */
+     * fn_8007DDA4, and clears the vehicle kind of the player's ActionButtons. m_player and what
+     * StageStatus::GetPlayer returns for m_player->field_0x54 must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Does nothing once m_vehicle has expired. Otherwise forwards command 0x1
      * (AccelerateInputCommand, marked as received only when forwarded) and 0x15

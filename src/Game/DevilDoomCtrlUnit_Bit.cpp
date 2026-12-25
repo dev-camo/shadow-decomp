@@ -14,7 +14,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
@@ -662,8 +662,8 @@ void DevilDoomCtrlUnit_Bit::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
-        fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
-                    m_devilDoomParam->m_params.field_0x88);
+        StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
+                                              m_devilDoomParam->m_params.field_0x88);
         m_state = 6;
     }
 }

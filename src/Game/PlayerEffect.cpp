@@ -27,7 +27,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
@@ -153,8 +153,8 @@ struct UnkAwakeParams_804B2904 {
     /* 0x08 */ int field_0x8;
     /* 0x0C */ int field_0xC;
     /* 0x10 */ int field_0x10;
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ int field_0x18;
+    /* 0x14 */ HeroDarkGauges::Kind drainedGauge;
+    /* 0x18 */ HeroDarkGauges::Kind lockedGauge;
     /* 0x1C */ const char *field_0x1C;
 };
 CHECK_SIZEOF(UnkAwakeParams_804B2904, 0x20);
@@ -763,8 +763,8 @@ void Grind::fn_800A5048() {
 }
 
 const UnkAwakeParams_804B2904 s_awakeParams[2] = {
-    {0x23, 0x4B, 0x54, 0x1A, 3, 1, 0, "EFFSHADOWEVIL.DFF"},
-    {0x22, 0x3F, 0x49, 0x19, 4, 0, 1, "EFFSHADOWHERO.DFF"},
+    {0x23, 0x4B, 0x54, 0x1A, 3, HeroDarkGauges::DARK, HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
+    {0x22, 0x3F, 0x49, 0x19, 4, HeroDarkGauges::HERO, HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
 };
 
 Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type)
@@ -806,7 +806,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->field_0xA8.Set(params->field_0x0);
     m_player->field_0x240->fn_80305CA8(params->field_0xC);
     fn_801D3888(params->field_0x10);
-    fn_8016F0B4(&UnkManager_80079808::Instance()->field_0x70C, params->field_0x18);
+    StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
     fn_8034DE74(8, m_player->field_0x54, 2.0f);
     m_state = 0;
 }
@@ -823,7 +823,7 @@ Awake::~Awake() {
     }
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     fn_801D3838(params->field_0x10);
-    fn_8016F094(&UnkManager_80079808::Instance()->field_0x70C, params->field_0x18);
+    StageStatus::Instance()->m_gauges.Unlock(params->lockedGauge);
     fn_800A47D0();
     if (m_30 != 0) {
         delete m_30;
@@ -836,12 +836,12 @@ Awake::~Awake() {
 void Awake::Update(float) {
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     float speed = *m_player->field_0x60;
-    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
+    StageStatus *stageStatus = StageStatus::Instance();
     if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14) &&
         !m_player->field_0xA8.Test(0x15)) {
-        fn_8016F0CC(&manager->field_0x70C, params->field_0x14, -1500.0f * speed);
+        stageStatus->m_gauges.Add(params->drainedGauge, -1500.0f * speed);
     }
-    if (manager->field_0x70C.field_0x0[params->field_0x14][0] <= 0.0f) {
+    if (stageStatus->m_gauges.m_states[params->drainedGauge].value <= 0.0f) {
         m_player->field_0xA8.Reset(params->field_0x0);
     }
     if (!m_player->field_0xA8.Test(params->field_0x0)) {
@@ -991,7 +991,7 @@ void Slow::Update(float dt) {
     }
     g_gameState.frameTime.characterTimeScale = g_gameState.frameTime.field_0x24 = 0.125f * m_level;
     fn_800A43C8();
-    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0, -2000.0f * *m_player->field_0x60);
+    StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO, -2000.0f * *m_player->field_0x60);
     if (m_level <= 0.0f) {
         Finish();
     }

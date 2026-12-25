@@ -104,15 +104,14 @@ extern "C" {
  * UnkObject_800BB74C::Instance returns null. Its only caller is fn_80204D00. */
 bool fn_8011BDA4(void);
 /* Sets every entry to -1, then copies those five words back when UnkObject_800BB74C::Instance does
- * not return null. Its callers are the SECRETKEY descriptor's first hook and fn_80335808, which
+ * not return null. Its callers are the SECRETKEY descriptor's first hook and KeyCount::Reset, which
  * calls it when g_gameState.currentStage.isBoss is set. */
 void fn_8011BE14(void);
 /* fn_8011BE9C, declared in Game/fn_8011BE9C.h, returns the number of entries that are not -1. Its
- * callers are the SECRETDOOR gadget and fn_803357B8, which returns 0 instead when
+ * callers are the SECRETDOOR gadget and KeyCount::Get, which returns 0 instead when
  * g_gameState.currentStage.isBoss is set. */
-/* Stores id in the first entry that is -1, passes the address of field_0x724 of UnkManager_80079808
- * to fn_803357F4 and returns true; returns false when no entry is -1. Its only caller in the
- * retail games is SecretKey::UpdateBody. */
+/* Stores id in the first entry that is -1, calls KeyCount::MarkChanged and returns true; returns
+ * false when no entry is -1. Its only caller in the retail games is SecretKey::UpdateBody. */
 bool fn_8011BED0(s32 id);
 }
 

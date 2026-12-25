@@ -46,11 +46,12 @@ class UserInput : public ControlBase {
     static const char *s_name;
 
   private:
-    /* Clears m_commandY of the player's entry via fn_8016EEF0 when the entry exists. */
+    /* Clears the command of Y in the player's ActionButtons when StageStatus::GetPlayer does not
+     * return null. */
     void fn_8009FA44();
-    /* Stores what cmdX, cmdB, and cmdY do as the commands of the player's entry (and the vehicle's
-     * kind when cmdB holds a GetOnVehicleCommand). cmdA is unused and m_commandA is always set to 0
-     * via fn_8016EF00. */
+    /* Stores what cmdX, cmdB, and cmdY do as the commands of the player's ActionButtons (and the
+     * vehicle's kind when cmdB holds a GetOnVehicleCommand). cmdA is unused and the command of A is
+     * always COMMAND_A_NONE. */
     void fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA, const CommandPair *cmdB,
                      const CommandPair *cmdY);
     /* Populates cmdX/cmdA/cmdB/cmdY and targetA/targetB based on player state, nearby targets,

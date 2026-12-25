@@ -19,7 +19,7 @@
 #include "Game/EffectElement.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "rw/rpdmorph.h"
 #include <cstring>
 

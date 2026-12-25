@@ -19,7 +19,7 @@
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_801D3140.h"
@@ -425,7 +425,7 @@ void GoalAction::fn_80204D00() {
     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
         if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
             g_gameState.sequence.lastStoryLives =
-                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+                StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
         } else {
             data->field_0x4[data->field_0x0] = g_gameState.currentStage.stageIndex;
             data->field_0x0++;
@@ -441,13 +441,12 @@ void GoalAction::fn_80204D00() {
                     data->field_0x74.Reset(i);
                 }
             }
-            data->field_0x64 =
-                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+            data->field_0x64 = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
         }
     }
     if (g_gameState.sequence.isHardMode) {
         data->field_0x6C++;
-        data->field_0x70 = fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+        data->field_0x70 = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
     } else {
         MissionType slot = (g_gameState.currentStage.isBoss) ? MISSION_NORMAL : m_missionType;
         UnkRecord_801E5684 *stageRec =

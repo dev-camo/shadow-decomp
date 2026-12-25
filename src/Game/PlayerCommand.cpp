@@ -40,7 +40,7 @@
 #include "Game/CharCommandManager.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/ItemIcon.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
@@ -362,25 +362,25 @@ void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        /* A negative player index maps to manager entry 0 and suppresses the pickup sound. */
+        /* A negative player index stands for player 0 and suppresses the pickup sound. */
         int playerIdx = player->field_0x54;
         bool playSound = true;
         if (playerIdx < 0) {
             playerIdx = 0;
             playSound = false;
         }
-        UnkManager_80079808 *mgr = UnkManager_80079808::Instance();
-        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), playerIdx);
-        if (entry != NULL) {
+        StageStatus *stageStatus = StageStatus::Instance();
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(playerIdx);
+        if (playerStatus != NULL) {
             switch (m_item) {
             case 7:
-                fn_8016F0CC(&mgr->field_0x70C, 0, m_count);
+                stageStatus->m_gauges.Add(HeroDarkGauges::HERO, m_count);
                 break;
             case 8:
-                fn_8016F0CC(&mgr->field_0x70C, 1, m_count);
+                stageStatus->m_gauges.Add(HeroDarkGauges::DARK, m_count);
                 break;
             case 0:
-                fn_80178B20(entry, m_count);
+                playerStatus->AddRings(m_count);
                 playSound = false;
                 break;
             case 5:
@@ -390,7 +390,7 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 }
                 break;
             case 6:
-                fn_8016EF8C(&entry->field_0x20, 1);
+                playerStatus->m_lives.Add(1);
                 break;
             case 9:
                 AudioManager::Instance()->Play(0xE01F, 0, 0);

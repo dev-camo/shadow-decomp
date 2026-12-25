@@ -11,7 +11,7 @@
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
 #include "boost/bind.hpp"
@@ -26,44 +26,42 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
 /* The time display, drawn through a draw layer in its draw callback. The callback returns at once
- * while g_gameState.displayFlags.isShown[0] is clear, and in one-player play also when entry 0 of
- * UnkManager_80079808 is null. Otherwise:
+ * while g_gameState.displayFlags.isShown[0] is clear, and in one-player play also when
+ * StageStatus::GetPlayer(0) returns null. Otherwise:
  * - while g_gameState.clock.timeLimit is positive, it processes g_gameState.clock.remainingTime:
- * fn_8020114C colours m_numbers[4], updates the step state and pulse, and
- *   at a step asks for sound 0xE016 when g_gameState.displayFlags.isShown[2] is set. The time
- * itself is drawn only while that is set too;
+ *   fn_8020114C colours m_numbers[4], updates the step state and pulse, and at a step asks for
+ *   sound 0xE016 when g_gameState.displayFlags.isShown[2] is set. The time itself is drawn only
+ *   while that is set too;
  * - it draws the stage time (clock.stageTime) with m_numbers[0], except in two-player play
- *   (g_gameState.currentStage.isTwoPlayer set) when the time in clock.remainingTime was just
- *   drawn: that time then takes its place at (320, 41). In one-player play both are drawn, the time
- *   in clock.remainingTime below the stage time;
- * - in one-player play, the three counters of player 0's entry (field_0x2C.field_0x0[0..2]);
+ *   (g_gameState.currentStage.isTwoPlayer set) when the time in clock.remainingTime was just drawn:
+ *   that time then takes its place at (320, 41). In one-player play both are drawn, the time in
+ *   clock.remainingTime below the stage time;
+ * - in one-player play, the three scores of player 0;
  * - in two-player play, the CSD project 2P_Star, whose star nodes star1P_1 and star1P_2 are shown
  *   while sequence.firstPlayerWins is above 0 and 1, and star2P_1 and star2P_2 while
  *   sequence.secondPlayerWins is (inferred: the rounds each player has won).
  *
- *   How it must be used (from what the functions check and what they do not):
+ * How it must be used (from what the functions check and what they do not):
  * - TGiScoreDisplay's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
  * - The constructor requires live UnkLayerManager_80046178::Instance() and, in two-player play,
  *   TCsdSystem::Instance() objects and a non-null draw layer from fn_8004E24C. It uses the new
  *   project and number displays without a null check (operator new is assumed to succeed) and
  *   checks the scene and node lookups.
- * - The draw callback holds the raw `this`: the layer must not draw after the object is
- *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
+ * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
+ *   so nothing else may keep the layer drawing once m_layer is released.
  * - The draw callback reads g_gameState.currentStage.isTwoPlayer again on every call: the project
  *   exists only if the flag was set when the object was constructed, and the two-player branch uses
- *   it without a null check. In one-player play it requires a live UnkManager_80079808::Instance()
- *   manager and checks entry 0.
- * - The draw callback returns at once while g_gameState.displayFlags.isShown[0] is clear, so a
- *   step is measured against the time of the last call that reached fn_8020114C, starting from the
- *   zero time that the constructor leaves in m_lastTime.
+ *   it without a null check. In one-player play it requires a live StageStatus::Instance().
+ * - The draw callback returns at once while g_gameState.displayFlags.isShown[0] is clear, so a step
+ *   is measured against the time of the last call that reached fn_8020114C, starting from the zero
+ *   time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
- * - The sound request uses AudioManager::Instance(), which constructs its
- *   manager on first use, and ignores
- *   the result of AudioManager::Play, which can return false without playing anything.
+ * - The sound request uses AudioManager::Instance(), which constructs its manager on first use, and
+ *   ignores the result of AudioManager::Play, which can return false without playing anything.
  * - The times are split by UnkGameTime_801E45A4, which requires finite values whose truncated
- *   seconds fit in s32. A time of 100 minutes or more is shown as 99:59:99. The text buffer
- *   assumes times that are not negative; see its comment. */
+ *   seconds fit in s32. A time of 100 minutes or more is shown as 99:59:99. The text buffer assumes
+ *   times that are not negative; see its comment. */
 class TGiScoreDisplayImpl {
   public:
     TGiScoreDisplayImpl();
@@ -231,8 +229,8 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Update();
         m_project->Draw();
     } else {
-        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
-        if (entry == 0) {
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
+        if (playerStatus == 0) {
             return;
         }
 
@@ -240,11 +238,11 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         FormatTime(text, time);
         m_numbers[0]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
 
-        sprintf(text, "%08d", entry->field_0x2C.field_0x0[0]);
+        sprintf(text, "%08d", playerStatus->m_scores.m_normalScore);
         m_numbers[1]->fn_800BC7BC(text, 1, 320.0f, 61.0f);
-        sprintf(text, "%07d", entry->field_0x2C.field_0x0[1]);
+        sprintf(text, "%07d", playerStatus->m_scores.m_heroScore);
         m_numbers[2]->fn_800BC7BC(text, 0, 477.0f, 61.0f);
-        sprintf(text, "%07d", entry->field_0x2C.field_0x0[2]);
+        sprintf(text, "%07d", playerStatus->m_scores.m_darkScore);
         m_numbers[3]->fn_800BC7BC(text, 0, 54.0f, 61.0f);
 
         if (g_gameState.clock.timeLimit > 0.0f) {
