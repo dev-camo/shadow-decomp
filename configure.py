@@ -1529,7 +1529,7 @@ config.libs = [
             Object(Matching, "Game/AdvRealLogo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/WalkerCannonModel.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
             # Vibration::Manager and ManagerTask, then ManagerUnit and its request list: two units,

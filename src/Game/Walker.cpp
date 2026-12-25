@@ -163,12 +163,12 @@ void Walker::OnCommand(CharCommand *command) {
             break;
         case 6:
             if (m_cannon != 0) {
-                m_cannon->fn_8034790C();
+                m_cannon->StartFire();
             }
             break;
         case 7:
             if (m_cannon != 0) {
-                m_cannon->fn_803478E0();
+                m_cannon->StopFire();
             }
             break;
         }
@@ -193,14 +193,14 @@ void Walker::Update(float dt) {
     if (field_0x108 > 0.0f) {
         m_model->StartBlink();
         if (m_cannon != 0) {
-            m_cannon->fn_8034785C();
+            m_cannon->StartBlink();
         }
         field_0x108 -= dt;
         if (field_0x108 <= 0.0f) {
             field_0x108 = 0.0f;
             m_model->StopBlink();
             if (m_cannon != 0) {
-                m_cannon->fn_8034781C();
+                m_cannon->StopBlink();
             }
         }
     }
@@ -311,7 +311,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     AudioManager::Instance()->Play(0x204A, 0, 0);
     if (m_cannon != 0) {
-        m_cannon->fn_803478B4();
+        m_cannon->StartAim();
     }
     fn_801ADB50();
 }
@@ -323,8 +323,8 @@ void Walker::fn_801B6254() {
     field_0xA4.fn_801B4CF4();
     field_0xA4.fn_801B4D60();
     if (m_cannon != 0) {
-        m_cannon->fn_80347888();
-        m_cannon->fn_803478E0();
+        m_cannon->StopAim();
+        m_cannon->StopFire();
     }
     fn_801ADCA8();
 }
@@ -340,14 +340,14 @@ float Walker::fn_801B6224() {
 void Walker::fn_801B6220() {
     m_model->StartBlink();
     if (m_cannon != 0) {
-        m_cannon->fn_8034785C();
+        m_cannon->StartBlink();
     }
 }
 
 void Walker::fn_801B621C() {
     m_model->StopBlink();
     if (m_cannon != 0) {
-        m_cannon->fn_8034781C();
+        m_cannon->StopBlink();
     }
 }
 
@@ -358,14 +358,14 @@ bool Walker::fn_801B6214() {
 void Walker::fn_801B6210() {
     m_model->Hide();
     if (m_cannon != 0) {
-        m_cannon->fn_803477F8();
+        m_cannon->Hide();
     }
 }
 
 void Walker::fn_801B620C() {
     m_model->Show();
     if (m_cannon != 0) {
-        m_cannon->fn_803477D4();
+        m_cannon->Show();
     }
 }
 
@@ -682,7 +682,7 @@ void Walker::fn_801ACB94() {
     m_model = new WalkerModel(this);
     if (fn_801B6938() == 6) {
         Matrix34 *frame = m_model->GetFrameMatrix(3);
-        m_cannon = new UnkObject_80347A18(this, frame);
+        m_cannon = new WalkerCannonModel(this, frame);
     }
     if (field_0x74 != 0) {
         fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
@@ -701,7 +701,7 @@ void Walker::fn_801ACAB0(float dt) {
     m_model->SetTransform(&position, &m_rotation);
     m_model->Update(dt);
     if (m_cannon != 0) {
-        m_cannon->fn_80347938(dt);
+        m_cannon->Update(dt);
     }
 }
 
