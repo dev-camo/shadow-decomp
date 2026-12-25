@@ -117,9 +117,6 @@ bool fn_800C9E80(SetAdapter *owner, u32 bits);
  * set (behaviour from its body; purpose unknown). The RING gadget's destructor leaves the owner's
  * state alone while it is true. */
 bool fn_800C9870(SetAdapter *owner);
-/* Sets bit 0x20000000 of the word at 0x18 of the record that owner points to (behaviour inferred
- * from its body). */
-void fn_800C9690(SetAdapter *owner);
 /* Bit 0 of the flags object that fn_800C9A64 tests: fn_800C96CC sets it, fn_800C96A4 clears it,
  * and fn_800C96F4 and fn_800C9718 clear every bit (behaviour from their bodies; the set object
  * manager, SetManagerTask.cpp, calls them). */

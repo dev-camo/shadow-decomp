@@ -30,9 +30,8 @@ struct UnkOwnerRecord_800C9D24 {
 
     /* 0x00 */ Vector3 position;
     /* 0x0C */ UnkRotation3 rotation; /* degrees; fn_800C9ED4 converts them to radians */
-    /* Bit 0x20000000 is the error mark: fn_800C9690 sets it (the function at 0x2589E0 in the North
-     * American Xbox release calls itself MarkError), and fn_800C9DBC and fn_800C9D68 set it when
-     * the size of the parameters is wrong and clear it otherwise. */
+    /* Bit 0x20000000 is the error mark: SetAdapter::MarkError sets it, and fn_800C9DBC and
+     * fn_800C9D68 set it when the size of the parameters is wrong and clear it otherwise. */
     /* 0x18 */ u32 flags;
     /* When bit 0x40000000 of flags is set and the record has parameters, fn_800C9BE8 passes
      * parameters to fn_80049B34 and clears this word's bit 0x200000 only while that bit is set. */
@@ -48,7 +47,7 @@ CHECK_SIZEOF(UnkOwnerRecord_800C9D24, 0x2C);
 
 /* The object that connects a record of the set data with its gadget: the gadget registers with it
  * and keeps it as its owner. The North American Xbox release names the class in messages of the
- * functions at 0x2589E0 and 0x258D70, the counterparts of fn_800C9690 and fn_800C973C.
+ * functions at 0x2589E0 and 0x258D70, the counterparts of MarkError and fn_800C973C.
  * SetDataControl's constructor (0x800CB08C) allocates 0x800 of these 0x20-byte adapters,
  * constructed by 0x800CB1F0 and destroyed by 0x800CB03C, and gives each one of its records. */
 class SetAdapter {
@@ -57,6 +56,9 @@ class SetAdapter {
      * (0x800CB1F0). */
     SetAdapter();
     ~SetAdapter();
+
+    /* Sets the error mark in the record's flags. */
+    void MarkError();
 
     /* 0x00 */ UnkOwnerRecord_800C9D24 *m_record;
     /* Links in the per-id lists (SetDataControl::m_lists), indexed by the record's field_0x22:

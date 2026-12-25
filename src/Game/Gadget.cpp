@@ -1,6 +1,7 @@
 /* Gadget (class described in Game/Gadget.h). File name inferred from the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Gadget.h"
+#include "Game/SetAdapter.h"
 
 const char *Gadget::s_name = "Gadget";
 
@@ -54,7 +55,7 @@ extern "C" bool fn_8015A818(Gadget *gadget) {
 
 extern "C" void fn_8015A7EC(Gadget *gadget) {
     if (gadget->m_owner != 0) {
-        fn_800C9690(gadget->m_owner);
+        gadget->m_owner->MarkError();
     }
 }
 
