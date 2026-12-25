@@ -18,6 +18,10 @@ class Beam : public BehaviorBase {
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
+    static boost::shared_ptr<BehaviorBase> Create(const boost::shared_ptr<Diablon> &diablon);
+    static void OnExecuterCreate(Executer::Impl *impl);
+    static void OnExecuterDestroy(Executer::Impl *impl);
+
     /* 0x14 */ bool m_active;
     /* 0x18 */ float m_timer;
     /* 0x1C */ s32 m_state;
@@ -79,21 +83,19 @@ void Beam::Update(float dt) {
     }
 }
 
+boost::shared_ptr<BehaviorBase> Beam::Create(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<BehaviorBase>(new Beam(diablon));
+}
+
+void Beam::OnExecuterCreate(Executer::Impl *) {}
+void Beam::OnExecuterDestroy(Executer::Impl *) {}
+
+const BehaviorDesc g_beamBehaviorDesc = {
+    Beam::Create,
+    Beam::OnExecuterCreate,
+    Beam::OnExecuterDestroy,
+};
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
-fn_802E625C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
-        new Boss::Diablon::Behavior::Beam(diablon));
-}
-
-extern "C" void fn_802E6258(Boss::Diablon::Executer::Impl *) {}
-extern "C" void fn_802E6254(Boss::Diablon::Executer::Impl *) {}
-
-const UnkDiablonBehaviorDesc_80501798 lbl_80507018 = {
-    fn_802E625C,
-    fn_802E6258,
-    fn_802E6254,
-};

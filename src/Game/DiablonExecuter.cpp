@@ -16,14 +16,20 @@
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 
-/* The behaviour descriptors by id; id 0 has none (the entries for 1 to 6 are declared in
- * DiablonBehaviorBase.h). */
-UnkDiablonBehaviorDesc_80501798 const *lbl_80558CA8[7] = {
-    0, &lbl_80501798, &lbl_8050CCF0, &lbl_80507140, &lbl_80507018, &lbl_80507268, &lbl_805015B4,
-};
-
 namespace Boss {
 namespace Diablon {
+
+/* The behaviour descriptors by id; id 0 has none (the entries for 1 to 6 are declared in
+ * DiablonBehaviorBase.h; name inferred). */
+static const Behavior::BehaviorDesc *s_behaviorDescs[7] = {
+    0,
+    &Behavior::g_idleBehaviorDesc,
+    &Behavior::g_moveBehaviorDesc,
+    &Behavior::g_bombBehaviorDesc,
+    &Behavior::g_beamBehaviorDesc,
+    &Behavior::g_wipeBehaviorDesc,
+    &Behavior::g_eventBehaviorDesc,
+};
 
 /* The Executer's implementation (name inferred): the boss, the matrix that follows its position
  * and rotation, and the current behaviour. */
@@ -48,7 +54,7 @@ CHECK_SIZEOF(Executer::Impl, 0x40);
  * id has no descriptor or the descriptor no create function. The id indexes the table unchecked,
  * so it must be 0 to 6. */
 boost::shared_ptr<Behavior::BehaviorBase> Executer::Impl::CreateBehavior(s32 id) {
-    const UnkDiablonBehaviorDesc_80501798 *desc = lbl_80558CA8[id];
+    const Behavior::BehaviorDesc *desc = s_behaviorDescs[id];
     if (desc != 0 && desc->create != 0) {
         return desc->create(m_diablon);
     }
@@ -65,9 +71,9 @@ boost::shared_ptr<Behavior::BehaviorBase> Executer::Impl::CreateBehavior(s32 id)
  * up. */
 inline void Executer::Impl::CallConstructionHooks() {
     for (u32 i = 0; i < 7; i++) {
-        const UnkDiablonBehaviorDesc_80501798 *desc = lbl_80558CA8[i];
-        if (desc != 0 && desc->fn1 != 0) {
-            desc->fn1(this);
+        const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
+        if (desc != 0 && desc->onExecuterCreate != 0) {
+            desc->onExecuterCreate(this);
         }
     }
 }
@@ -75,9 +81,9 @@ inline void Executer::Impl::CallConstructionHooks() {
 /* Calls the second hook of every behaviour that has one. */
 inline void Executer::Impl::CallDestructionHooks() {
     for (u32 i = 0; i < 7; i++) {
-        const UnkDiablonBehaviorDesc_80501798 *desc = lbl_80558CA8[i];
-        if (desc != 0 && desc->fn2 != 0) {
-            desc->fn2(this);
+        const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
+        if (desc != 0 && desc->onExecuterDestroy != 0) {
+            desc->onExecuterDestroy(this);
         }
     }
 }

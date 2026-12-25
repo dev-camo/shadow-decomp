@@ -52,25 +52,29 @@ class Event : public BehaviorBase {
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
+    static boost::shared_ptr<BehaviorBase> Create(const boost::shared_ptr<Diablon> &diablon);
+    static void OnExecuterCreate(Executer::Impl *impl);
+    static void OnExecuterDestroy(Executer::Impl *impl);
+
     /* Places the boss and the two characters as the current event's entry gives (name
      * inferred from the body). */
-    void fn_802D3934();
+    void PlaceCharacters();
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the
      * boss's position and yaw (does nothing while m_motion is null). */
-    void fn_802D3ADC();
+    void UpdateCamera();
     void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
     /* Loads the event's camera motion, creates m_cameraMode with both callbacks and requests the
      * external camera; does nothing when the event has no motion. */
-    void fn_802D41A0();
+    void StartCamera();
     /* The messages at the end of event 1 and the end signal of event 2. */
-    void fn_802D466C();
+    void EndEvent();
     /* The start of each event: event 0 shows the CSD file and its message, event 1 sends
      * ToUnderCommand to the character at Diablon's 0x78 and event 2 plays its messages, starts
      * the parts' action 12 and creates the object of fn_8034DF48(7, -2). */
-    void fn_802D4768();
+    void StartEvent();
     /* True while the character at Diablon's 0x78 still exists. */
-    bool fn_802D49D0();
+    bool HasPartner();
 
     /* 0x14 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x1C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
@@ -111,7 +115,7 @@ struct EventDesc {
 /* The three events. The static initialiser (USA (GUPE8P) 0x802D513C) stores each component of their
  * positions, the zeros included, while the delays and the ids are static data. So the components
  * were converted; that they were in metres is inferred from the round numbers. That the table is
- * const shows in fn_802D3934, which loads two components of a position before it stores the
+ * const shows in PlaceCharacters, which loads two components of a position before it stores the
  * first. */
 const EventDesc s_events[3] = {
     {0.0f,
@@ -152,7 +156,7 @@ void Event::Initialize(s32, const InitializeArgs &args) {
     m_diablon->field_0x88.Set(8);
     m_eventId = static_cast<const InitializeArgsEvent &>(args).m_eventId;
     m_flags.Clear();
-    fn_802D4768();
+    StartEvent();
     m_timer = s_events[m_eventId].m_delay;
     m_state = 0;
 }
@@ -172,7 +176,7 @@ void Event::Exit(s32) {
 void Event::Update(float dt) {
     switch (m_state) {
     case 0:
-        if (fn_802D49D0()) {
+        if (HasPartner()) {
             m_state++;
         }
         break;
@@ -181,9 +185,9 @@ void Event::Update(float dt) {
         if (m_timer <= 0.0f) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
             m_flags.Set(0);
-            fn_802D3934();
+            PlaceCharacters();
             m_diablon->m_executer->SendAction(Parts::Action(s_events[m_eventId].m_action));
-            fn_802D41A0();
+            StartCamera();
             m_state++;
         }
         break;
@@ -195,7 +199,7 @@ void Event::Update(float dt) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
         }
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
-            fn_802D466C();
+            EndEvent();
             if (s_events[m_eventId].m_nextBehavior != 0) {
                 m_diablon->m_executer->ChangeBehavior(
                     InitializeArgs(s_events[m_eventId].m_nextBehavior));
@@ -205,13 +209,13 @@ void Event::Update(float dt) {
     }
 }
 
-bool Event::fn_802D49D0() {
+bool Event::HasPartner() {
     return !m_diablon->field_0x78.expired();
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (event 2 also requires
  * m_diablon->m_executer). */
-void Event::fn_802D4768() {
+void Event::StartEvent() {
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
     case 0:
@@ -242,7 +246,7 @@ void Event::fn_802D4768() {
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
-void Event::fn_802D466C() {
+void Event::EndEvent() {
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
     case 0:
@@ -271,7 +275,7 @@ void Event::fn_802D466C() {
 /* Preconditions: m_diablon must be non-null. The callbacks bind this: the owner of m_cameraMode
  * must not call them after the behaviour is destroyed (the destructor only releases
  * m_cameraMode). */
-void Event::fn_802D41A0() {
+void Event::StartCamera() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_diablon->field_0x84;
     int motion = s_events[m_eventId].m_motion;
@@ -291,14 +295,14 @@ void Event::fn_802D41A0() {
 }
 
 void Event::OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
-    fn_802D3ADC();
+    UpdateCamera();
 }
 
 void Event::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &) {
-    fn_802D3ADC();
+    UpdateCamera();
 }
 
-void Event::fn_802D3ADC() {
+void Event::UpdateCamera() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_diablon->m_position);
         matrix.RotateY(m_diablon->m_rotation.y);
@@ -307,7 +311,7 @@ void Event::fn_802D3ADC() {
 }
 
 /* Preconditions: m_diablon must be non-null; m_eventId must be 0, 1 or 2. */
-void Event::fn_802D3934() {
+void Event::PlaceCharacters() {
     const EventDesc &event = s_events[m_eventId];
     m_diablon->m_position.x = event.m_position.x;
     m_diablon->m_position.y = event.m_position.y;
@@ -331,21 +335,19 @@ void Event::fn_802D3934() {
     }
 }
 
+boost::shared_ptr<BehaviorBase> Event::Create(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<BehaviorBase>(new Event(diablon));
+}
+
+void Event::OnExecuterCreate(Executer::Impl *) {}
+void Event::OnExecuterDestroy(Executer::Impl *) {}
+
+const BehaviorDesc g_eventBehaviorDesc = {
+    Event::Create,
+    Event::OnExecuterCreate,
+    Event::OnExecuterDestroy,
+};
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
-fn_802D377C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
-        new Boss::Diablon::Behavior::Event(diablon));
-}
-
-extern "C" void fn_802D3778(Boss::Diablon::Executer::Impl *) {}
-extern "C" void fn_802D3774(Boss::Diablon::Executer::Impl *) {}
-
-const UnkDiablonBehaviorDesc_80501798 lbl_805015B4 = {
-    fn_802D377C,
-    fn_802D3778,
-    fn_802D3774,
-};

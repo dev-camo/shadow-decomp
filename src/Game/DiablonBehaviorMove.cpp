@@ -17,6 +17,10 @@ class Move : public BehaviorBase {
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
+    static boost::shared_ptr<BehaviorBase> Create(const boost::shared_ptr<Diablon> &diablon);
+    static void OnExecuterCreate(Executer::Impl *impl);
+    static void OnExecuterDestroy(Executer::Impl *impl);
+
     float GetTargetProjection();
 
     /* 0x14 */ Vector3 m_targetPos;
@@ -98,21 +102,19 @@ float Move::GetTargetProjection() {
     return fn_8000A980(Dot(forward, diff));
 }
 
+boost::shared_ptr<BehaviorBase> Move::Create(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<BehaviorBase>(new Move(diablon));
+}
+
+void Move::OnExecuterCreate(Executer::Impl *) {}
+void Move::OnExecuterDestroy(Executer::Impl *) {}
+
+const BehaviorDesc g_moveBehaviorDesc = {
+    Move::Create,
+    Move::OnExecuterCreate,
+    Move::OnExecuterDestroy,
+};
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
-fn_8031B9B8(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
-        new Boss::Diablon::Behavior::Move(diablon));
-}
-
-extern "C" void fn_8031B9B4(Boss::Diablon::Executer::Impl *) {}
-extern "C" void fn_8031B9B0(Boss::Diablon::Executer::Impl *) {}
-
-const UnkDiablonBehaviorDesc_80501798 lbl_8050CCF0 = {
-    fn_8031B9B8,
-    fn_8031B9B4,
-    fn_8031B9B0,
-};

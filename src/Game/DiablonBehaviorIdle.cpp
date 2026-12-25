@@ -20,6 +20,10 @@ class Idle : public BehaviorBase {
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
+    static boost::shared_ptr<BehaviorBase> Create(const boost::shared_ptr<Diablon> &diablon);
+    static void OnExecuterCreate(Executer::Impl *impl);
+    static void OnExecuterDestroy(Executer::Impl *impl);
+
     bool IsTargetRight();
 
     /* 0x14 */ float m_timer;
@@ -105,21 +109,19 @@ bool Idle::IsTargetRight() {
     return dot >= 0.0f;
 }
 
+boost::shared_ptr<BehaviorBase> Idle::Create(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<BehaviorBase>(new Idle(diablon));
+}
+
+void Idle::OnExecuterCreate(Executer::Impl *) {}
+void Idle::OnExecuterDestroy(Executer::Impl *) {}
+
+const BehaviorDesc g_idleBehaviorDesc = {
+    Idle::Create,
+    Idle::OnExecuterCreate,
+    Idle::OnExecuterDestroy,
+};
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
-fn_802D51D4(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
-        new Boss::Diablon::Behavior::Idle(diablon));
-}
-
-extern "C" void fn_802D51D0(Boss::Diablon::Executer::Impl *) {}
-extern "C" void fn_802D51CC(Boss::Diablon::Executer::Impl *) {}
-
-const UnkDiablonBehaviorDesc_80501798 lbl_80501798 = {
-    fn_802D51D4,
-    fn_802D51D0,
-    fn_802D51CC,
-};
