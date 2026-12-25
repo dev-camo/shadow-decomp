@@ -17,7 +17,7 @@ class EffectLocusRW3 : public System::EffectLocus {
     virtual void Update(float deltaTime);
     virtual void Render();
 
-    void fn_80439B18();
+    void BuildVertices();
 
     /* 0x170 */ RwIm3DVertex *m_vertices;
     /* Original size accounting includes these bytes; their type and use are unknown. */

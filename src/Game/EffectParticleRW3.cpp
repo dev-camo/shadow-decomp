@@ -1,4 +1,5 @@
-/* RW3 particle methods; class identities come from RTTI, original filename unknown. */
+/* RW3 particle methods; class identities come from RTTI (file name inferred from
+ * EffectParticleRW3). */
 #include "Game/EffectParticleRW3.h"
 #include "Game/EffectParticle3DRW3.h"
 #include "Game/EffectCommandExec.h"

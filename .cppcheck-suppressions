@@ -46,7 +46,7 @@ identicalInnerCondition:src/PowerPC_EABI_Support/MetroTRK/notify.c
 invalidPrintfArgType_sint:src/dolphin/OSExec.c
 invalidPrintfArgType_uint:src/CRI/mwsfdlib.c
 invalidPrintfArgType_uint:src/CRI/mwsfdply.c
-nullPointer:src/Game/fn_8042A2D8.cpp
+nullPointer:src/Game/EffectSystem.cpp
 nullPointerArithmeticRedundantCheck:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
 nullPointerRedundantCheck:src/CRI/adx_lsc.c
 nullPointerRedundantCheck:src/CRI/cri_cvfs.c

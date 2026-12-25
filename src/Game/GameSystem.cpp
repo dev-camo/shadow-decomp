@@ -60,10 +60,6 @@
 #include "rw/rwcore.h"
 #include <dolphin/card.h>
 
-extern "C" {
-void fn_8042A5E0(Effect::System::EffectSystem *system);
-}
-
 GameSystem *g_unk805EF9A8;
 /* Whether the current GameSystem's UnkSlot1 has returned true (name inferred). */
 static u8 l_started;
@@ -235,7 +231,7 @@ bool fn_801E2234(void) {
     fn_801DDEF0();
     fn_800AD3A8(CHARACTER_SHADOW);
     fn_801D2DE8(0);
-    fn_8042A5E0(new Effect::PJS::EffectSystemPJS);
+    Effect::System::EffectSystem::SetInstance(new Effect::PJS::EffectSystemPJS);
     Sonicteam::System::Singleton<
         Effect::PJS::EffectManagerPJS,
         Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();

@@ -14,7 +14,6 @@
 #include "Game/UnkVolumeShadowManager_80028AE8.h"
 #include "Game/Vector3.h"
 #include "Game/fn_80037A80.h"
-#include "Game/fn_8042A444.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -99,7 +98,8 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     if (!m_parameters.field_0x0) {
         return;
     }
-    EffectSystemUSA *system = dynamic_cast<EffectSystemUSA *>(fn_8042A5D0());
+    EffectSystemUSA *system =
+        dynamic_cast<EffectSystemUSA *>(::Effect::System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }

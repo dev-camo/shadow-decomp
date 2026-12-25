@@ -8,9 +8,9 @@ namespace Effect {
 namespace System {
 
 class EffectCommandExec;
-struct UnkCommandData;
+struct EffectCommandData;
 struct UnkEffectElementData3;
-struct UnkEffectPool;
+struct EffectPool;
 
 /* Launch commands retain a borrowed transform source for this option (name inferred). */
 enum { ARRANGER_LINK_TRANSFORM = 0x800 };
@@ -24,16 +24,16 @@ class EffectArranger : public EffectElement {
     virtual void Update(float deltaTime);
     virtual void Render() {}
 
-    void fn_80426700();
+    void ParseCommands();
 
     /* 0xFC */ unsigned int m_commandFlags;
     /* 0x100 */ unsigned int m_definitionFlags;
     /* 0x104 */ EffectLaunchInfo *m_launchInfo;
-    /* 0x108 */ const UnkCommandData *m_command;
+    /* 0x108 */ const EffectCommandData *m_command;
     /* 0x10C */ EffectCommandExec *m_commandHead;
     /* 0x110 */ EffectCommandExec *m_commandTail;
-    /* 0x114 */ UnkEffectPool *m_commandPool;
-    /* 0x118 */ UnkEffectPool *m_launchPool;
+    /* 0x114 */ EffectPool *m_commandPool;
+    /* 0x118 */ EffectPool *m_launchPool;
 };
 CHECK_SIZEOF(EffectArranger, 0x11C);
 

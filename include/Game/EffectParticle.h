@@ -8,8 +8,8 @@ namespace Effect {
 namespace System {
 
 class EffectCommandExec;
-struct UnkCommandData;
-struct UnkEffectPool;
+struct EffectCommandData;
+struct EffectPool;
 struct UnkEffectParticleData120;
 struct UnkEffectParticleData124;
 struct UnkEffectElementData2;
@@ -19,18 +19,18 @@ struct UnkEffectElementData5;
  * are inferred from their users. */
 class EffectParticleExecUnit {
   public:
-    EffectParticleExecUnit(const UnkEffectElementData5 *definition, UnkEffectPool *commandPool);
-    EffectParticleExecUnit(const UnkEffectElementData2 *definition, UnkEffectPool *commandPool);
+    EffectParticleExecUnit(const UnkEffectElementData5 *definition, EffectPool *commandPool);
+    EffectParticleExecUnit(const UnkEffectElementData2 *definition, EffectPool *commandPool);
     virtual ~EffectParticleExecUnit();
 
-    void fn_804281D4();
+    void ParseCommands();
 
     /* The node allocation and constructor-cleanup paths use the allocator's current pool. */
     static void *operator new(unsigned long size) throw() {
-        return fn_8042A50C(fn_8042A5D0());
+        return EffectSystem::GetInstance()->AllocFromPool();
     }
     static void operator delete(void *block) {
-        fn_8042A444(fn_8042A5D0(), block);
+        EffectSystem::GetInstance()->FreeToPool(block);
     }
 
     /* 0x04 */ Vector3 m_position;
@@ -48,10 +48,10 @@ class EffectParticleExecUnit {
     /* 0x54 */ int m_color[4];
     /* 0x64 */ EffectParticleExecUnit *m_prev;
     /* 0x68 */ EffectParticleExecUnit *m_next;
-    /* 0x6C */ const UnkCommandData *m_command;
+    /* 0x6C */ const EffectCommandData *m_command;
     /* 0x70 */ EffectCommandExec *m_commandHead;
     /* 0x74 */ EffectCommandExec *m_commandTail;
-    /* 0x78 */ UnkEffectPool *m_commandPool;
+    /* 0x78 */ EffectPool *m_commandPool;
 };
 CHECK_SIZEOF(EffectParticleExecUnit, 0x7C);
 
@@ -64,9 +64,9 @@ class EffectParticle : public EffectElement {
     virtual ~EffectParticle();
     virtual void Update(float deltaTime);
 
-    void fn_80426FF4(float deltaTime);
-    void fn_804272E8(float deltaTime);
-    void fn_80427970();
+    void UpdateParticles(float deltaTime);
+    void EmitParticles(float deltaTime);
+    void ParseCommands();
 
     /* 0xFC */ EffectParticleExecUnit *m_head;
     /* 0x100 */ EffectParticleExecUnit *m_tail;
@@ -74,17 +74,17 @@ class EffectParticle : public EffectElement {
     /* 0x108 */ unsigned int m_definitionFlags;
     /* 0x10C */ int m_maxCount;
     /* 0x110 */ int m_count;
-    /* 0x114 */ float field_0x114;
-    /* 0x118 */ float field_0x118;
-    /* 0x11C */ float field_0x11C;
+    /* 0x114 */ float m_gravity;
+    /* 0x118 */ float m_friction;
+    /* 0x11C */ float m_genQuantity;
     /* Borrowed definition views have measured prefixes; full serialized extents are unknown. */
-    /* 0x120 */ const UnkEffectParticleData120 *field_0x120;
-    /* 0x124 */ const UnkEffectParticleData124 *field_0x124;
-    /* 0x128 */ const UnkCommandData *m_command;
+    /* 0x120 */ const UnkEffectParticleData120 *m_emitterData;
+    /* 0x124 */ const UnkEffectParticleData124 *m_particleData;
+    /* 0x128 */ const EffectCommandData *m_command;
     /* 0x12C */ EffectCommandExec *m_commandHead;
     /* 0x130 */ EffectCommandExec *m_commandTail;
-    /* 0x134 */ UnkEffectPool *m_commandPool;
-    /* 0x138 */ UnkEffectPool *m_particlePool;
+    /* 0x134 */ EffectPool *m_commandPool;
+    /* 0x138 */ EffectPool *m_particlePool;
 };
 CHECK_SIZEOF(EffectParticle, 0x13C);
 

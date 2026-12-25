@@ -3,14 +3,14 @@
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectRayExecUnit.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkEffectPool.h"
+#include "Game/EffectPool.h"
 #include <cmath>
 
 namespace Effect {
 namespace System {
 
 EffectRayExecUnit::EffectRayExecUnit(const UnkEffectElementData6 *definition,
-                                     UnkEffectPool *commandPool)
+                                     EffectPool *commandPool)
     : m_flags(0), m_elapsed(0.0f), m_length(definition->field_0x3C),
       m_width(definition->field_0x40), m_prev(0), m_next(0), m_command(0), m_commandHead(0),
       m_commandTail(0), m_commandPool(commandPool) {
@@ -25,16 +25,16 @@ EffectRayExecUnit::EffectRayExecUnit(const UnkEffectElementData6 *definition,
 EffectRayExecUnit::~EffectRayExecUnit() {
     EffectCommandExec *command = m_commandHead;
     EffectCommandExec *next;
-    UnkEffectPool *previousPool = fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+    EffectPool *previousPool = EffectSystem::GetInstance()->SetPool(m_commandPool);
     while (command != 0) {
         next = command->m_next;
         delete command;
         command = next;
     }
-    fn_8042A5C0(fn_8042A5D0(), previousPool);
+    EffectSystem::GetInstance()->SetPool(previousPool);
 }
 
-void EffectRayExecUnit::fn_80429B48() {
+void EffectRayExecUnit::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
@@ -44,11 +44,11 @@ void EffectRayExecUnit::fn_80429B48() {
         switch (m_command->type) {
         case COMMAND_3D_POSITION:
             command = new EffCmd3DPosExec(m_command, &m_flags, &m_position);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_VELOCITY:
             command = new EffCmd3DVelExec(m_command, &m_flags, &m_velocity);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_MAT_COLOR:
             command = new EffCmdMatColorExec(m_command, &m_flags, m_color);
@@ -76,20 +76,20 @@ void EffectRayExecUnit::fn_80429B48() {
             break;
         case COMMAND_WAIT:
             command = new EffCmdWaitExec(m_command, &m_flags, m_commandTail);
-            stride = sizeof(UnkWaitData);
+            stride = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_flags);
-            stride = sizeof(UnkLoopStartData);
+            stride = sizeof(EffectLoopStartData);
             break;
         case COMMAND_LOOP_END: {
-            const UnkCommandData *restart = 0;
+            const EffectCommandData *restart = 0;
             command = new EffCmdLoopEndExec(m_command, &m_flags, m_commandTail, &restart);
             if (restart != 0) {
                 m_command = restart;
-                stride = sizeof(UnkLoopStartData);
+                stride = sizeof(EffectLoopStartData);
             } else {
-                stride = sizeof(UnkCommandData);
+                stride = sizeof(EffectCommandData);
             }
             break;
         }
@@ -99,11 +99,11 @@ void EffectRayExecUnit::fn_80429B48() {
             break;
         case COMMAND_LENGTH:
             command = new EffCmdLengthExec(m_command, &m_flags, &m_length);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         case COMMAND_WIDTH:
             command = new EffCmdWidthExec(m_command, &m_flags, &m_width);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         }
         if (command != 0) {
@@ -119,7 +119,7 @@ void EffectRayExecUnit::fn_80429B48() {
             return;
         }
         if (m_command->hasNext != 0 && stride != 0) {
-            m_command = reinterpret_cast<const UnkCommandData *>(
+            m_command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(m_command) + stride);
         } else {
             m_command = 0;
@@ -148,7 +148,7 @@ EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
     if ((m_definitionFlags & 0x400) != 0) {
         m_friction = definition->field_0x44;
     }
-    m_rayPool = new UnkEffectPool(sizeof(EffectRayExecUnit), m_capacity);
+    m_rayPool = new EffectPool(sizeof(EffectRayExecUnit), m_capacity);
     if (m_rayPool == 0 ||
         (m_capacity != 0 &&
          m_rayPool->m_blockStride * (m_rayPool->m_usedCount + m_rayPool->m_freeCount) == 0)) {
@@ -156,13 +156,13 @@ EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
         return;
     }
     m_size += m_rayPool->m_blockStride * (m_rayPool->m_usedCount + m_rayPool->m_freeCount) +
-              sizeof(UnkEffectPool);
+              sizeof(EffectPool);
     int commandCount = definition->emitter.commandCount;
     if (commandCount == 0) {
-        commandCount = m_capacity * fn_804220CC(definition->field_0x54);
-        commandCount += fn_804220CC(definition->emitter.command);
+        commandCount = m_capacity * CountCommands(definition->field_0x54);
+        commandCount += CountCommands(definition->emitter.command);
     }
-    m_commandPool = new UnkEffectPool(0x30, commandCount);
+    m_commandPool = new EffectPool(0x30, commandCount);
     if (m_commandPool == 0 ||
         (commandCount != 0 &&
          m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
@@ -172,12 +172,12 @@ EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
     }
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(UnkEffectPool);
+        sizeof(EffectPool);
     m_command = definition->emitter.command;
 }
 
 EffectRay::~EffectRay() {
-    fn_8042A5C0(fn_8042A5D0(), m_rayPool);
+    EffectSystem::GetInstance()->SetPool(m_rayPool);
     EffectRayExecUnit *ray = m_head;
     while (ray != 0) {
         EffectRayExecUnit *next = ray->m_next;
@@ -187,7 +187,7 @@ EffectRay::~EffectRay() {
     m_head = 0;
     m_tail = 0;
     EffectCommandExec *command = m_commandHead;
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
     while (command != 0) {
         EffectCommandExec *next = command->m_next;
         delete command;
@@ -201,7 +201,7 @@ EffectRay::~EffectRay() {
     }
 }
 
-void EffectRay::fn_804293B4() {
+void EffectRay::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
@@ -215,38 +215,38 @@ void EffectRay::fn_804293B4() {
             break;
         case COMMAND_3D_POSITION:
             command = new EffCmd3DPosExec(m_command, &m_commandFlags, &m_translation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_ROTATION:
             command = new EffCmd3DRotExec(m_command, &m_commandFlags, &m_rotation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_SCALE:
             command = new EffCmd3DSclExec(m_command, &m_commandFlags, &m_scale);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_VELOCITY:
             command = new EffCmd3DVelExec(m_command, &m_commandFlags, &m_velocity);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_FRICTION:
             command = new EffCmdFrictionExec(m_command, &m_commandFlags, &m_friction);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         case COMMAND_WAIT:
             command = new EffCmdWaitExec(m_command, &m_commandFlags, m_commandTail);
-            stride = sizeof(UnkWaitData);
+            stride = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
-            stride = sizeof(UnkLoopStartData);
+            stride = sizeof(EffectLoopStartData);
             ++field_0x4;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 ++field_0x5;
             }
             break;
         case COMMAND_LOOP_END: {
-            const UnkCommandData *restart = 0;
+            const EffectCommandData *restart = 0;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (field_0x5 != 0) {
@@ -258,9 +258,9 @@ void EffectRay::fn_804293B4() {
             }
             if (restart != 0) {
                 m_command = restart;
-                stride = sizeof(UnkLoopStartData);
+                stride = sizeof(EffectLoopStartData);
             } else {
-                stride = sizeof(UnkCommandData);
+                stride = sizeof(EffectCommandData);
                 --field_0x4;
             }
             break;
@@ -271,11 +271,11 @@ void EffectRay::fn_804293B4() {
             break;
         case COMMAND_GEN_QUANTITY:
             command = new EffCmdGenQuantityExec(m_command, &m_commandFlags, &m_genQuantity);
-            stride = sizeof(UnkSingleData);
+            stride = sizeof(EffectSingleData);
             break;
         case COMMAND_REQUEST_STOP:
             command = new EffCmdRequestStopExec(m_command, &m_commandFlags, this);
-            stride = sizeof(UnkCommandData);
+            stride = sizeof(EffectCommandData);
             break;
         default:
             return;
@@ -293,7 +293,7 @@ void EffectRay::fn_804293B4() {
             return;
         }
         if (m_command->hasNext != 0 && stride != 0) {
-            m_command = reinterpret_cast<const UnkCommandData *>(
+            m_command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(m_command) + stride);
         } else {
             m_command = 0;
@@ -304,14 +304,14 @@ void EffectRay::fn_804293B4() {
 /* Matching workaround: the shape pointer precedes the quantity, and angleRange and
  * extent precede their cases. Declaring them at first use changes register allocation
  * across the shape switch. Revisit if the original emitter helpers are recovered. */
-void EffectRay::fn_80428DFC(float deltaTime) {
+void EffectRay::EmitRays(float deltaTime) {
     const UnkEffectParticleShape *shape;
     const UnkEffectElementData6 *definition =
         static_cast<const UnkEffectElementData6 *>(m_definition);
     int quantity = 0;
     float generated = m_genQuantity * deltaTime;
     if (generated < 1.0f) {
-        if (fn_8042A5D0()->Random() < generated) {
+        if (EffectSystem::GetInstance()->Random() < generated) {
             quantity = 1;
         }
     } else {
@@ -324,7 +324,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
         if (m_capacity == m_count) {
             break;
         }
-        fn_8042A5C0(fn_8042A5D0(), m_rayPool);
+        EffectSystem::GetInstance()->SetPool(m_rayPool);
         EffectRayExecUnit *ray = new EffectRayExecUnit(
             static_cast<const UnkEffectElementData6 *>(m_definition), m_commandPool);
         if (ray == 0) {
@@ -339,7 +339,8 @@ void EffectRay::fn_80428DFC(float deltaTime) {
             m_head = m_tail = ray;
         }
         float angleRange;
-        float speed = definition->field_0x34 * fn_8042A5D0()->Random() + definition->field_0x30;
+        float speed =
+            definition->field_0x34 * EffectSystem::GetInstance()->Random() + definition->field_0x30;
         shape = definition->emitter.shape;
         float extent;
         /* The spawning path requires a shape, including for the default case. */
@@ -370,7 +371,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
                 }
                 angle -= angleRange / 2.0f;
             } else {
-                angle = angleRange * fn_8042A5D0()->Random() - data->angle / 2.0f;
+                angle = angleRange * EffectSystem::GetInstance()->Random() - data->angle / 2.0f;
             }
             float radius = 0.0f;
             float spread = 0.0f;
@@ -378,7 +379,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
                 if ((m_definitionFlags & 0x80) != 0) {
                     radius = data->radius;
                 } else {
-                    radius = data->radius * fn_8042A5D0()->Random();
+                    radius = data->radius * EffectSystem::GetInstance()->Random();
                 }
                 spread = data->spread * (radius / data->radius);
             }
@@ -386,7 +387,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
             float height = 0.0f;
             float cosine = std::cos(angle);
             if (data->height > 0.0001f) {
-                height = data->height * fn_8042A5D0()->Random();
+                height = data->height * EffectSystem::GetInstance()->Random();
             }
             ray->m_position.Set(sine * radius, height, cosine * radius);
             float spreadSine = std::sin(spread);
@@ -401,16 +402,16 @@ void EffectRay::fn_80428DFC(float deltaTime) {
             float radius;
             float spread;
             float range = data->angle;
-            float angle = range * fn_8042A5D0()->Random() - data->angle;
+            float angle = range * EffectSystem::GetInstance()->Random() - data->angle;
             radius = 0.0f;
             if (data->radius > 0.0001f) {
                 if ((m_definitionFlags & 0x80) != 0) {
                     radius = data->radius;
                 } else {
-                    radius = data->radius * fn_8042A5D0()->Random();
+                    radius = data->radius * EffectSystem::GetInstance()->Random();
                 }
             }
-            spread = data->spread * fn_8042A5D0()->Random();
+            spread = data->spread * EffectSystem::GetInstance()->Random();
             float spreadSine = std::sin(spread);
             float spreadCosine = std::cos(spread);
             float x = spreadSine * std::sin(angle);
@@ -428,11 +429,11 @@ void EffectRay::fn_80428DFC(float deltaTime) {
             const UnkEffectParticleShape2 *data =
                 static_cast<const UnkEffectParticleShape2 *>(shape);
             extent = data->width;
-            ray->m_position.x = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            ray->m_position.x = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
             extent = data->height;
-            ray->m_position.y = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            ray->m_position.y = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
             extent = data->depth;
-            ray->m_position.z = extent * fn_8042A5D0()->Random() - extent * 0.5f;
+            ray->m_position.z = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
             ray->m_velocity.Set(0.0f, speed, 0.0f);
             break;
         }
@@ -446,7 +447,7 @@ void EffectRay::fn_80428DFC(float deltaTime) {
     }
 }
 
-void EffectRay::fn_80428B20(float deltaTime) {
+void EffectRay::UpdateRays(float deltaTime) {
     const UnkEffectElementData6 *definition =
         static_cast<const UnkEffectElementData6 *>(m_definition);
     if ((m_definitionFlags & 0x100) == 0) {
@@ -468,12 +469,12 @@ void EffectRay::fn_80428B20(float deltaTime) {
     EffectCommandExec *command;
     EffectRayExecUnit *moving;
     EffectRayExecUnit *commandRay = m_head;
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
     for (; commandRay != 0; commandRay = commandRay->m_next) {
         if ((commandRay->m_flags & COMMAND_STOP_REQUESTED) != 0) {
             continue;
         }
-        commandRay->fn_80429B48();
+        commandRay->ParseCommands();
         if ((commandRay->m_flags & COMMAND_STOP_REQUESTED) != 0) {
             continue;
         }
@@ -502,7 +503,7 @@ void EffectRay::fn_80428B20(float deltaTime) {
     }
     EffectRayExecUnit *next;
     EffectRayExecUnit *ray = m_head;
-    fn_8042A5C0(fn_8042A5D0(), m_rayPool);
+    EffectSystem::GetInstance()->SetPool(m_rayPool);
     while (ray != 0) {
         next = ray->m_next;
         if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
@@ -551,8 +552,8 @@ void EffectRay::Update(float deltaTime) {
             m_flags &= ~ELEMENT_ACTIVE;
             return;
         }
-        fn_8042A5C0(fn_8042A5D0(), m_commandPool);
-        fn_804293B4();
+        EffectSystem::GetInstance()->SetPool(m_commandPool);
+        ParseCommands();
         if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
             EffectCommandExec *next;
             EffectCommandExec *command = m_commandHead;
@@ -585,17 +586,17 @@ void EffectRay::Update(float deltaTime) {
         fn_80425C34(this, deltaTime);
         if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
             if ((m_definitionFlags & 0x40000) != 0 && m_commandHead != 0) {
-                fn_80428DFC(deltaTime);
-                fn_80428B20(deltaTime);
+                EmitRays(deltaTime);
+                UpdateRays(deltaTime);
             } else {
-                fn_80428B20(deltaTime);
+                UpdateRays(deltaTime);
                 if (m_count == 0) {
                     m_flags &= ~ELEMENT_ACTIVE;
                 }
             }
         } else {
-            fn_80428DFC(deltaTime);
-            fn_80428B20(deltaTime);
+            EmitRays(deltaTime);
+            UpdateRays(deltaTime);
         }
     }
 }

@@ -1,5 +1,5 @@
-/* RW3 Glare screen-effect methods; original filename unknown. */
-/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+/* RW3 Glare screen-effect methods (file name inferred from Effect::RW3::Glare). */
+/* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectSystemRW3.h"
@@ -105,7 +105,7 @@ GlareParam EffectManagerRW3::GetGlareParam() {
 }
 
 Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manager(manager) {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     // The original early exits leave the raster storage uninitialized.
     if (system == 0) {
         return;
@@ -198,7 +198,7 @@ void Glare::PreGlare() {
     if (!m_parameters.m_enable2 && !m_parameters.m_enable4) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -316,7 +316,7 @@ void Glare::PostGlare() {
     if (!m_parameters.m_enable2 && !m_parameters.m_enable4) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }

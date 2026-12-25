@@ -18,8 +18,8 @@ EffectLocusRW3::EffectLocusRW3(System::UnkEffectElementData7 *definition,
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_vertices = static_cast<RwIm3DVertex *>(
-        fn_8042A5D0()->Allocate(sizeof(RwIm3DVertex) * (m_capacity * m_pointCount * 2)));
+    m_vertices = static_cast<RwIm3DVertex *>(System::EffectSystem::GetInstance()->Allocate(
+        sizeof(RwIm3DVertex) * (m_capacity * m_pointCount * 2)));
     if (m_vertices == 0) {
         m_flags &= ~System::ELEMENT_ACTIVE;
         return;
@@ -30,7 +30,7 @@ EffectLocusRW3::EffectLocusRW3(System::UnkEffectElementData7 *definition,
 EffectLocusRW3::~EffectLocusRW3() {
     RwIm3DVertex *vertices = m_vertices;
     if (vertices != 0) {
-        fn_8042A5D0()->Free(vertices);
+        System::EffectSystem::GetInstance()->Free(vertices);
         m_vertices = 0;
     }
 }
@@ -44,7 +44,7 @@ void EffectLocusRW3::Update(float deltaTime) {
         return;
     }
     if (m_unitCount != 0 && m_previousUnit != 0 && (m_definitionFlags & 0x4000) == 0) {
-        fn_80439B18();
+        BuildVertices();
     }
 }
 
@@ -52,7 +52,7 @@ void EffectLocusRW3::Render() {
     if ((m_flags & System::ELEMENT_ACTIVE) && !(m_flags & System::ELEMENT_FLAG_8) &&
         m_unitCount != 0 && m_previousUnit) {
         if (m_definitionFlags & 0x4000) {
-            fn_80439B18();
+            BuildVertices();
         }
 
         RwInt32 cullMode;
@@ -98,13 +98,14 @@ void EffectLocusRW3::Render() {
     }
 }
 
-void EffectLocusRW3::fn_80439B18() {
+void EffectLocusRW3::BuildVertices() {
     int prevRow;
     const System::UnkEffectElementData7 *definition =
         static_cast<const System::UnkEffectElementData7 *>(m_definition);
     Vector3 cameraPosition;
     if ((m_definitionFlags & 0x4000) != 0) {
-        EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+        EffectSystemRW3 *system =
+            dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
         RwCamera *camera = system->GetCamera();
         RwFrame *frame = RwCameraGetFrame(camera);
         cameraPosition.x = frame->modelling.pos.x;
@@ -129,7 +130,7 @@ void EffectLocusRW3::fn_80439B18() {
     Vector3 position;
     RwRGBAReal color = {lastColor.red, lastColor.green, lastColor.blue, lastColor.alpha};
     System::EffectLocusExecUnit *unit = m_head;
-    const System::UnkCommandData *command;
+    const System::EffectCommandData *command;
     int row = 0;
     int pointIndex;
     int vertexIndex;
@@ -182,8 +183,8 @@ void EffectLocusRW3::fn_80439B18() {
             if (command->type != System::COMMAND_LOCUS_POINT) {
                 break;
             }
-            const System::UnkLocusPointData *point =
-                static_cast<const System::UnkLocusPointData *>(command);
+            const System::EffectLocusPointData *point =
+                static_cast<const System::EffectLocusPointData *>(command);
             if (m_capacity <= m_pointCount) {
                 vertexIndex = (pointIndex + row * m_pointCount) * 2;
                 if (row > 0) {
@@ -223,9 +224,9 @@ void EffectLocusRW3::fn_80439B18() {
                 m_vertices[previousIndex] = m_vertices[vertexIndex];
             }
             if (command->hasNext != 0) {
-                command = reinterpret_cast<const System::UnkCommandData *>(
+                command = reinterpret_cast<const System::EffectCommandData *>(
                     reinterpret_cast<const unsigned char *>(command) +
-                    sizeof(System::UnkLocusPointData));
+                    sizeof(System::EffectLocusPointData));
             } else {
                 if ((m_definitionFlags & 0x2000) != 0) {
                     if (m_capacity <= m_pointCount) {

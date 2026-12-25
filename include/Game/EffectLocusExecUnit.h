@@ -2,7 +2,7 @@
 #define GAME_EFFECTLOCUSEXECUNIT_H
 
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_8042A444.h"
+#include "Game/EffectSystem.h"
 #include "layout_check.h"
 
 namespace Effect {
@@ -15,11 +15,11 @@ class EffectLocusExecUnit {
     virtual ~EffectLocusExecUnit();
 
     static void *operator new(unsigned long) throw() {
-        return fn_8042A50C(fn_8042A5D0());
+        return EffectSystem::GetInstance()->AllocFromPool();
     }
 
     static void operator delete(void *block) {
-        fn_8042A444(fn_8042A5D0(), block);
+        EffectSystem::GetInstance()->FreeToPool(block);
     }
 
     /* 0x04 */ Matrix34 m_transform;

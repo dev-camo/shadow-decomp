@@ -1,4 +1,4 @@
-/* RW3 Blur screen-effect methods; original filename unknown. */
+/* RW3 Blur screen-effect methods (file name inferred from Effect::RW3::Blur). */
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp, and before the headers, because
  * ScreenColorParam's inline constructor also uses constants. The functions below address each of
  * their .rodata constants separately. */
@@ -89,7 +89,7 @@ BlurParam EffectManagerRW3::GetBlurParam() {
 }
 
 Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(manager) {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -265,7 +265,7 @@ void Blur::SaveScreen() {
     if (m_parameters.m_alpha == 0) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -298,7 +298,7 @@ void Blur::Draw() {
     if (m_parameters.m_alpha == 0) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }

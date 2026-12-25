@@ -8,9 +8,9 @@ namespace Effect {
 namespace System {
 
 class EffectCommandExec;
-struct UnkCommandData;
+struct EffectCommandData;
 struct UnkEffectElementData10;
-struct UnkEffectPool;
+struct EffectPool;
 /* Accessed payload prefix; original type name and complete extent are unknown. */
 struct UnkEffectShimmerData {
     /* 0x00 */ int type;
@@ -25,7 +25,7 @@ class EffectShimmer : public EffectElement {
     virtual ~EffectShimmer();
     virtual void Update(float deltaTime);
 
-    void fn_8042AAB0();
+    void ParseCommands();
 
     /* 0xFC */ unsigned int m_commandFlags;
     /* 0x100 */ unsigned int m_definitionFlags;
@@ -38,10 +38,10 @@ class EffectShimmer : public EffectElement {
     /* 0x13C */ int field_0x13C;
     /* 0x140 */ int m_alpha;
     /* 0x144 */ UnkEffectShimmerData *m_parameters;
-    /* 0x148 */ const UnkCommandData *m_command;
+    /* 0x148 */ const EffectCommandData *m_command;
     /* 0x14C */ EffectCommandExec *m_commandHead;
     /* 0x150 */ EffectCommandExec *m_commandTail;
-    /* 0x154 */ UnkEffectPool *m_commandPool;
+    /* 0x154 */ EffectPool *m_commandPool;
 };
 CHECK_SIZEOF(EffectShimmer, 0x158);
 

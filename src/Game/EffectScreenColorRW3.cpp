@@ -1,5 +1,5 @@
-/* RW3 ScreenColor screen-effect methods; original filename unknown. */
-/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+/* RW3 ScreenColor screen-effect methods (file name inferred from Effect::RW3::ScreenColor). */
+/* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
 #include "Game/EffectScreenColorRW3.h"
 #include "Game/EffectSystemRW3.h"
@@ -41,7 +41,7 @@ ScreenColorParam EffectManagerRW3::GetScreenColorParam() {
 ScreenColor::ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *parameters)
     : m_manager(manager) {
     // The original leaves raster and vertex storage untouched when no camera is available.
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -102,7 +102,8 @@ ScreenColorParam ScreenColor::GetParam() {
 
 void ScreenColor::Draw() {
     if ((m_parameters.m_enable || m_parameters.m_inverse) && m_raster != 0) {
-        EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+        EffectSystemRW3 *system =
+            dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
         if (system != 0) {
             RwCamera *camera = system->GetCamera();
             if (camera != 0) {

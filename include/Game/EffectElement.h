@@ -3,7 +3,6 @@
 
 #include "Game/fn_8040_vector_types.h"
 #include "Game/EffectSystem.h"
-#include "Game/fn_8042A444.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -33,13 +32,14 @@ class EffectElement {
     virtual void Render() = 0;
 
     /* Inferred: each new expression in EffectManagerRW3::CreateElement allocates through
-     * fn_8042A5D0()->Allocate, and its cleanup uses EffectElement::operator delete. */
+     * EffectSystem::GetInstance()->Allocate, and its cleanup uses EffectElement::operator
+     * delete. */
     static void *operator new(unsigned long size) {
-        return fn_8042A5D0()->Allocate(size);
+        return EffectSystem::GetInstance()->Allocate(size);
     }
 
     static void operator delete(void *block) {
-        fn_8042A5D0()->Free(block);
+        EffectSystem::GetInstance()->Free(block);
     }
 
     /* Matching workaround: inline accessors keep shared_ptr::operator-> out of line, as

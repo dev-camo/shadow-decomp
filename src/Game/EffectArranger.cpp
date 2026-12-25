@@ -2,8 +2,7 @@
 #include "Game/EffectArranger.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkEffectPool.h"
-#include "Game/fn_8042A444.h"
+#include "Game/EffectPool.h"
 
 namespace Effect {
 namespace System {
@@ -30,7 +29,7 @@ EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchIn
         return;
     }
     m_definitionFlags = definition->field_0x2C;
-    m_commandPool = new UnkEffectPool(0x30, definition->field_0x30);
+    m_commandPool = new EffectPool(0x30, definition->field_0x30);
     if (m_commandPool == 0 ||
         (definition->field_0x30 != 0 &&
          m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
@@ -40,8 +39,8 @@ EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchIn
     }
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(UnkEffectPool);
-    m_launchPool = new UnkEffectPool(0x80, definition->field_0x32);
+        sizeof(EffectPool);
+    m_launchPool = new EffectPool(0x80, definition->field_0x32);
     if (m_launchPool == 0 ||
         (definition->field_0x32 != 0 &&
          m_launchPool->m_blockStride * (m_launchPool->m_usedCount + m_launchPool->m_freeCount) ==
@@ -52,7 +51,7 @@ EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchIn
     /* The original accounts for the command pool again here. */
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(UnkEffectPool);
+        sizeof(EffectPool);
     m_command = definition->field_0x38;
 }
 
@@ -63,9 +62,9 @@ EffectArranger::~EffectArranger() {
         /* The original returns only type 0x11 to the launch pool; timed launches (0x12)
          * are released through the command pool. */
         if (command->m_command->type == COMMAND_LAUNCH) {
-            fn_8042A5C0(fn_8042A5D0(), m_launchPool);
+            EffectSystem::GetInstance()->SetPool(m_launchPool);
         } else {
-            fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+            EffectSystem::GetInstance()->SetPool(m_commandPool);
         }
         delete command;
         command = next;
@@ -78,8 +77,8 @@ EffectArranger::~EffectArranger() {
     }
 }
 
-void EffectArranger::fn_80426700() {
-    fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+void EffectArranger::ParseCommands() {
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
@@ -89,34 +88,34 @@ void EffectArranger::fn_80426700() {
         switch (m_command->type) {
         case COMMAND_3D_POSITION:
             command = new EffCmd3DPosExec(m_command, &m_commandFlags, &m_translation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_ROTATION:
             command = new EffCmd3DRotExec(m_command, &m_commandFlags, &m_rotation);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_SCALE:
             command = new EffCmd3DSclExec(m_command, &m_commandFlags, &m_scale);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_3D_VELOCITY:
             command = new EffCmd3DVelExec(m_command, &m_commandFlags, &m_velocity);
-            stride = sizeof(UnkVector3Data);
+            stride = sizeof(EffectVector3Data);
             break;
         case COMMAND_WAIT:
             command = new EffCmdWaitExec(m_command, &m_commandFlags, m_commandTail);
-            stride = sizeof(UnkWaitData);
+            stride = sizeof(EffectWaitData);
             break;
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
-            stride = sizeof(UnkLoopStartData);
+            stride = sizeof(EffectLoopStartData);
             ++field_0x4;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 ++field_0x5;
             }
             break;
         case COMMAND_LOOP_END: {
-            const UnkCommandData *restart = 0;
+            const EffectCommandData *restart = 0;
             if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (field_0x5 != 0) {
@@ -128,9 +127,9 @@ void EffectArranger::fn_80426700() {
             }
             if (restart != 0) {
                 m_command = restart;
-                stride = sizeof(UnkLoopStartData);
+                stride = sizeof(EffectLoopStartData);
             } else {
-                stride = sizeof(UnkCommandData);
+                stride = sizeof(EffectCommandData);
                 --field_0x4;
             }
             break;
@@ -141,25 +140,25 @@ void EffectArranger::fn_80426700() {
             break;
         case COMMAND_LAUNCH:
             if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 || (m_definitionFlags & 0x40000) != 0) {
-                fn_8042A5C0(fn_8042A5D0(), m_launchPool);
+                EffectSystem::GetInstance()->SetPool(m_launchPool);
                 command =
                     new EffCmdLaunchExec(m_command, &m_commandFlags, m_manager, m_launchInfo, this);
-                fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+                EffectSystem::GetInstance()->SetPool(m_commandPool);
             }
-            stride = sizeof(UnkLaunchData);
+            stride = sizeof(EffectLaunchData);
             break;
         case COMMAND_TIMED_LAUNCH:
             if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 || (m_definitionFlags & 0x40000) != 0) {
-                fn_8042A5C0(fn_8042A5D0(), m_launchPool);
+                EffectSystem::GetInstance()->SetPool(m_launchPool);
                 command =
                     new EffCmdLaunchExec(m_command, &m_commandFlags, m_manager, m_launchInfo, this);
-                fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+                EffectSystem::GetInstance()->SetPool(m_commandPool);
             }
-            stride = sizeof(UnkTimedLaunchData);
+            stride = sizeof(EffectTimedLaunchData);
             break;
         case COMMAND_REQUEST_STOP:
             command = new EffCmdRequestStopExec(m_command, &m_commandFlags, this);
-            stride = sizeof(UnkCommandData);
+            stride = sizeof(EffectCommandData);
             break;
         default:
             return;
@@ -177,7 +176,7 @@ void EffectArranger::fn_80426700() {
             return;
         }
         if (m_command->hasNext != 0 && stride != 0) {
-            m_command = reinterpret_cast<const UnkCommandData *>(
+            m_command = reinterpret_cast<const EffectCommandData *>(
                 reinterpret_cast<const unsigned char *>(m_command) + stride);
         } else {
             m_command = 0;
@@ -190,7 +189,7 @@ void EffectArranger::Update(float deltaTime) {
         return;
     }
     if ((m_flags & ELEMENT_FLAG_4) != 0) {
-        fn_8042A5C0(fn_8042A5D0(), m_launchPool);
+        EffectSystem::GetInstance()->SetPool(m_launchPool);
         EffectCommandExec *next;
         EffectCommandExec *command = m_commandHead;
         while (command != 0) {
@@ -230,9 +229,9 @@ void EffectArranger::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    fn_80426700();
+    ParseCommands();
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
-        fn_8042A5C0(fn_8042A5D0(), m_commandPool);
+        EffectSystem::GetInstance()->SetPool(m_commandPool);
         EffectCommandExec *next;
         EffectCommandExec *command = m_commandHead;
         while (command != 0) {
@@ -267,7 +266,7 @@ void EffectArranger::Update(float deltaTime) {
         return;
     }
     fn_80425C34(this, deltaTime);
-    fn_8042A5C0(fn_8042A5D0(), m_launchPool);
+    EffectSystem::GetInstance()->SetPool(m_launchPool);
     EffectCommandExec *next;
     EffectCommandExec *command = m_commandHead;
     while (command != 0) {

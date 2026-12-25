@@ -25,8 +25,8 @@ struct UnkEffectFileData {
 };
 CHECK_SIZEOF(UnkEffectFileData, 0x30);
 
-struct UnkCommandData;
-struct UnkEffectGlobalParamData;
+struct EffectCommandData;
+struct EffectGlobalParamData;
 struct UnkEffectShimmerData;
 
 /* Particle definition subrecords. Names and types are inferred from the base Particle
@@ -70,7 +70,7 @@ struct UnkEffectParticleData124 {
     /* 0x10 */ float scale;
     /* 0x14 */ float gravity;
     /* 0x18 */ float friction;
-    /* 0x1C */ const UnkCommandData *command;
+    /* 0x1C */ const EffectCommandData *command;
 };
 CHECK_SIZEOF(UnkEffectParticleData124, 0x20);
 
@@ -79,7 +79,7 @@ struct UnkEffectParticleData120 {
     /* 0x04 */ short capacity;
     /* 0x06 */ short commandCount;
     /* 0x08 */ float duration;
-    /* 0x0C */ const UnkCommandData *command;
+    /* 0x0C */ const EffectCommandData *command;
     /* 0x10 */ float generationRate;
     /* 0x14 */ const UnkEffectParticleShape *shape;
 };
@@ -112,7 +112,7 @@ struct UnkEffectElementData3 : UnkEffectElementData {
     /* 0x30 */ short field_0x30;
     /* 0x32 */ short field_0x32;
     /* 0x34 */ float field_0x34;
-    /* 0x38 */ const UnkCommandData *field_0x38;
+    /* 0x38 */ const EffectCommandData *field_0x38;
 };
 CHECK_SIZEOF(UnkEffectElementData3, 0x3C);
 
@@ -132,7 +132,7 @@ struct UnkEffectElementData4 : UnkEffectElementData {
     /* 0x38 */ unsigned char field_0x38;
     /* 0x39 */ unsigned char field_0x39[3];
     /* 0x3C */ UnkEffectElementData4Sub *field_0x3C;
-    /* 0x40 */ const UnkCommandData *field_0x40;
+    /* 0x40 */ const EffectCommandData *field_0x40;
 };
 CHECK_SIZEOF(UnkEffectElementData4, 0x44);
 
@@ -159,7 +159,7 @@ struct UnkEffectElementData6 : UnkEffectElementData {
     /* 0x48 */ unsigned int field_0x48;
     /* 0x4C */ int field_0x4C; /* Read signed by EffectRayUSA's constructor. */
     /* 0x50 */ unsigned char field_0x50[4];
-    /* 0x54 */ const UnkCommandData *field_0x54;
+    /* 0x54 */ const EffectCommandData *field_0x54;
     /* 0x58 */ UnkEffectParticleData120 emitter;
 };
 CHECK_SIZEOF(UnkEffectElementData6, 0x70);
@@ -175,15 +175,15 @@ struct UnkEffectElementData7 : UnkEffectElementData {
     /* 0x48 */ short field_0x48;
     /* 0x4A */ short field_0x4A;
     /* 0x4C */ float field_0x4C;
-    /* 0x50 */ const UnkCommandData *field_0x50;
-    /* 0x54 */ const UnkCommandData *field_0x54;
+    /* 0x50 */ const EffectCommandData *field_0x50;
+    /* 0x54 */ const EffectCommandData *field_0x54;
 };
 CHECK_SIZEOF(UnkEffectElementData7, 0x58);
 
 struct UnkEffectElementData8 : UnkEffectElementData {
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ float field_0x30;
-    /* 0x34 */ const UnkEffectGlobalParamData *field_0x34;
+    /* 0x34 */ const EffectGlobalParamData *field_0x34;
 };
 CHECK_SIZEOF(UnkEffectElementData8, 0x38);
 
@@ -207,7 +207,7 @@ struct UnkEffectElementData10 : UnkEffectElementData {
     /* 0x32 */ short field_0x32;
     /* 0x34 */ float field_0x34;
     /* 0x38 */ UnkEffectShimmerData *field_0x38;
-    /* 0x3C */ const UnkCommandData *field_0x3C;
+    /* 0x3C */ const EffectCommandData *field_0x3C;
 };
 CHECK_SIZEOF(UnkEffectElementData10, 0x40);
 

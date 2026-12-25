@@ -1,9 +1,8 @@
-/* RW3 VolumeShadow rendering routines; original filename unknown. */
-/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+/* RW3 VolumeShadow rendering routines (file name inferred from Effect::RW3::VolumeShadow). */
+/* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
 #include "Game/EffectVolumeShadowRW3.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/fn_8042A444.h"
 #include <dolphin/gx/GXPixel.h>
 
 namespace Effect {
@@ -23,7 +22,7 @@ void VolumeShadow::BeginFrontFacePass() {
     if (m_sceneRaster == 0) {
         return;
     }
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
@@ -186,7 +185,7 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
 }
 
 void VolumeShadow::Draw(RpClump *clump, bool add, int overlapMax, const RwRGBA &color) {
-    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }

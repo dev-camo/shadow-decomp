@@ -8761,7 +8761,7 @@ Game/EffectRay.cpp:
 	.rodata     start:0x8051AC40 end:0x8051AE48
 	.data       start:0x8056A648 end:0x8056A8A8
 
-Game/fn_8042A2D8.cpp:
+Game/EffectSystem.cpp:
 	extab       start:0x80006CF8 end:0x80006D08
 	extabindex  start:0x80008714 end:0x8000872C
 	.text       start:0x8042A2D8 end:0x8042A5EC
@@ -8802,21 +8802,21 @@ Game/EffectRayRW3.cpp:
 	.rodata     start:0x8051B150 end:0x8051B200
 	.data       start:0x8056ABA8 end:0x8056AC10
 
-Game/fn_8042D204.cpp:
+Game/EffectBlurRW3.cpp:
 	extab       start:0x80007068 end:0x800070C8
 	extabindex  start:0x80008864 end:0x800088DC
 	.text       start:0x8042D204 end:0x8042E208
 	.rodata     start:0x8051B200 end:0x8051B290
 	.data       start:0x8056AC10 end:0x8056AC30
 
-Game/fn_8042E208.cpp:
+Game/EffectGlareRW3.cpp:
 	extab       start:0x800070C8 end:0x80007130
 	extabindex  start:0x800088DC end:0x80008960
 	.text       start:0x8042E208 end:0x80430A54
 	.rodata     start:0x8051B290 end:0x8051B318
 	.data       start:0x8056AC30 end:0x8056AC50
 
-Game/fn_80430A54.cpp:
+Game/EffectGlobalLensFlareRW3.cpp:
 	extab       start:0x80007130 end:0x800071CC
 	extabindex  start:0x80008960 end:0x80008A14
 	.text       start:0x80430A54 end:0x8043237C
@@ -8837,35 +8837,35 @@ Game/EffectObjectRW3.cpp:
 	.rodata     start:0x8051B520 end:0x8051B5C8
 	.data       start:0x8056AD78 end:0x8056ADE0
 
-Game/fn_80432D58.cpp:
+Game/EffectParticleRW3.cpp:
 	extab       start:0x800072D0 end:0x80007338
 	extabindex  start:0x80008ABC end:0x80008B1C
 	.text       start:0x80432D58 end:0x804340CC
 	.rodata     start:0x8051B5C8 end:0x8051B6A8
 	.data       start:0x8056ADE0 end:0x8056AE78
 
-Game/fn_804340CC.cpp:
+Game/EffectArrangerRW3.cpp:
 	extab       start:0x80007338 end:0x80007374
 	extabindex  start:0x80008B1C end:0x80008B40
 	.text       start:0x804340CC end:0x804342CC
 	.rodata     start:0x8051B6A8 end:0x8051B750
 	.data       start:0x8056AE78 end:0x8056AEF8
 
-Game/fn_804342CC.cpp:
+Game/EffectFullScreenShimmerRW3.cpp:
 	extab       start:0x80007374 end:0x80007438
 	extabindex  start:0x80008B40 end:0x80008C30
 	.text       start:0x804342CC end:0x80437118
 	.rodata     start:0x8051B750 end:0x8051B8B0
 	.data       start:0x8056AEF8 end:0x8056AF80
 
-Game/fn_80437118.cpp:
+Game/EffectVolumeShadowRW3.cpp:
 	extab       start:0x80007438 end:0x80007458
 	extabindex  start:0x80008C30 end:0x80008C60
 	.text       start:0x80437118 end:0x80437C40
 	.rodata     start:0x8051B8B0 end:0x8051B920
 	.data       start:0x8056AF80 end:0x8056AFA0
 
-Game/fn_80437C40.cpp:
+Game/EffectScreenColorRW3.cpp:
 	extab       start:0x80007458 end:0x800074A0
 	extabindex  start:0x80008C60 end:0x80008CB4
 	.text       start:0x80437C40 end:0x80438A3C

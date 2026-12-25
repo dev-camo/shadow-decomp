@@ -9,7 +9,6 @@
 #include "Game/Render.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8032BAE0.h"
-#include "Game/fn_8042A444.h"
 #include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/TaskManager.h"
 
@@ -375,7 +374,7 @@ EffectDeleteResourceTask::EffectDeleteResourceTask()
 EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
     void *buffer = fn_80049B90(poolSize, 1);
     g_unk805F0B88 = buffer;
-    fn_8042A5D0()->Init(buffer, poolSize);
+    System::EffectSystem::GetInstance()->Init(buffer, poolSize);
     EffectManagerPJS::Instance()->CreateScreenRasters();
     EffectManagerPJS::Instance()->CreateGlare(0);
     EffectManagerPJS::Instance()->CreateBlur(0);
@@ -422,7 +421,7 @@ EffectTask::Impl::~Impl() {
     EffectManagerPJS::Instance()->DestroyGlobalLensFlare();
     EffectManagerPJS::Instance()->DestroyFullScreenShimmer();
     EffectManagerPJS::Instance()->DestroyScreenRasters();
-    fn_80049B34(fn_8042A5D0()->Finish());
+    fn_80049B34(System::EffectSystem::GetInstance()->Finish());
 }
 
 } // namespace PJS

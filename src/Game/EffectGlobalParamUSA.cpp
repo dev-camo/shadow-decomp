@@ -1,16 +1,16 @@
-/* SonicteamUSA::System::Effect::EffectGlobalParamUSA (class name from RTTI). File name inferred from
- * the class name. Definitions are in reverse address order (deferred inlining emits functions
+/* SonicteamUSA::System::Effect::EffectGlobalParamUSA (class name from RTTI). File name inferred
+ * from the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/EffectGlobalParamUSA.h"
 #include "Game/EffectManagerUSA.h"
-#include "Game/UnkEffectGlobalParamData.h"
+#include "Game/EffectGlobalParamData.h"
 
 namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
 /* For a type-4 parameter record, stores the record that the manager's fn_800288D8 returns as
- * m_initial4 and builds m_target4 from the parameter record. Requires field_0x108 to be non-null
+ * m_initial4 and builds m_target4 from the parameter record. Requires m_paramData to be non-null
  * when m_flags bit 0 is set after base construction and m_manager is an EffectManagerUSA. */
 EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::UnkEffectElementData8 *definition,
                                            ::Effect::System::EffectLaunchInfo *info,
@@ -23,11 +23,11 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::UnkEffectElementDat
     }
     EffectManagerUSA *usaManager = dynamic_cast<EffectManagerUSA *>(m_manager);
     if (usaManager != 0) {
-        switch (field_0x108->type) {
-        case 4: {
+        switch (m_paramData->type) {
+        case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW: {
             m_initial4 = usaManager->fn_800288D8();
-            const ::Effect::System::UnkEffectGlobalParamData4 *data =
-                static_cast<const ::Effect::System::UnkEffectGlobalParamData4 *>(field_0x108);
+            const ::Effect::System::EffectVolumeShadowParamData *data =
+                static_cast<const ::Effect::System::EffectVolumeShadowParamData *>(m_paramData);
             if ((m_definitionFlags & 0x10000) != 0) {
                 m_target4.field_0x0 = 1;
             } else {
@@ -38,10 +38,10 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::UnkEffectElementDat
             } else {
                 m_target4.field_0x1 = 0;
             }
-            m_target4.field_0x4 = data->field_0x8;
-            m_target4.field_0x8.red = data->field_0xC.red;
-            m_target4.field_0x8.blue = data->field_0xC.blue;
-            m_target4.field_0x8.green = data->field_0xC.green;
+            m_target4.field_0x4 = data->overlapMax;
+            m_target4.field_0x8.red = data->color.red;
+            m_target4.field_0x8.blue = data->color.blue;
+            m_target4.field_0x8.green = data->color.green;
             break;
         }
         }
@@ -49,12 +49,12 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::UnkEffectElementDat
 }
 
 /* Passes m_target4 to fn_80028984 when m_manager is an EffectManagerUSA and the parameter record
- * is of type 4, whatever m_flags holds; field_0x108 must be non-null in the first case. */
+ * is of type 4, whatever m_flags holds; m_paramData must be non-null in the first case. */
 EffectGlobalParamUSA::~EffectGlobalParamUSA() {
     EffectManagerUSA *manager = dynamic_cast<EffectManagerUSA *>(m_manager);
     if (manager != 0) {
-        switch (field_0x108->type) {
-        case 4:
+        switch (m_paramData->type) {
+        case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW:
             manager->fn_80028984(m_target4);
             break;
         }
@@ -79,8 +79,8 @@ void EffectGlobalParamUSA::Update(float dt) {
     if (manager == 0) {
         return;
     }
-    switch (field_0x108->type) {
-    case 4: {
+    switch (m_paramData->type) {
+    case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW: {
         UnkRecord_8002893C result = m_target4;
         if (m_progress < 0.9999f) {
             if (result.field_0x0 || m_initial4.field_0x0) {
