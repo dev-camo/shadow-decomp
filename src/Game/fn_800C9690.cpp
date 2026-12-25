@@ -244,8 +244,8 @@ void fn_800C96CC() {
 void fn_800C96A4() {
     s_flags.Reset(0);
 }
-
-void fn_800C9690(SetAdapter *owner) {
-    owner->m_record->flags |= 0x20000000;
 }
+
+void SetAdapter::MarkError() {
+    m_record->flags |= 0x20000000;
 }
