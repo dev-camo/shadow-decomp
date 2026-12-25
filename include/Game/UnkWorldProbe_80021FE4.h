@@ -283,7 +283,8 @@ struct CollisionResult {
     /* The two parts of the range's flags: the low 28 bits and the number in the high 4 bits (names
      * inferred; the readers call them attr and kind).
      * Matching workaround: two inferred functions that no release has a copy of. Every function that
-     * reads both parts calls GetRangeFlags twice in a row, and SweepSphere in Game/fn_80333098.cpp
+     * reads both parts calls GetRangeFlags twice in a row, and SweepSphere in
+     * Game/VehicleCharaColli.cpp
      * copies each part through a temporary, as the result of an inline function. With the two
      * expressions in the assignments it has 1,952 bytes instead of 1,960; with a local variable for
      * each it compiles the same as with these functions. Revisit when a copy is found. */

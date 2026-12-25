@@ -12,9 +12,10 @@ class TVehicleBase;
  * (behaviour from its body; the meaning of the bit and the original name are unknown). It returns
  * false without a test when the segment is shorter than 0.01 (squared length below 0.0001), and
  * when fn_800979E8 stores no attribute (no hit, or a distance that is not positive), since the
- * word starts at 0. The car's code calls it at USA (GUPE8P) 0x801BC430, and fn_80333590 at
- * 0x80333690. The reference parameter is inferred: fn_80333590 passes the segment that the
- * constructor has just built, with no reload of its address, as for a temporary. */
+ * word starts at 0. The car's code calls it at USA (GUPE8P) 0x801BC430, and
+ * VehicleCharaColli::Move at 0x80333690. The reference parameter is inferred:
+ * VehicleCharaColli::Move passes the segment that the constructor has just built, with no reload
+ * of its address, as for a temporary. */
 extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
 
 /* The ground sweep of the vehicles and of the dropped and thrown gadgets (behaviour inferred from

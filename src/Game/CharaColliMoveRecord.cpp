@@ -2,7 +2,7 @@
  * CharaColliMovePose::Sample; USA (GUPE8P) 0x80333098..0x803334F0; file, class and method names
  * and translation unit boundary inferred from CharaColliMoveArgs, bodies, and the separate
  * placement in the North American Xbox release at 0x156D80..0x1571F2 with Sample at 0x157040,
- * separate from the vehicle sweep's SweepSphere at 0x24E780 and ResolveOverlap at 0x24F430).
+ * separate from SweepSphere at 0x24E780 and ResolveOverlap at 0x24F430).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliMoveRecord.h"

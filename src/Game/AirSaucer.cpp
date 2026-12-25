@@ -93,7 +93,7 @@ AirSaucer::AirSaucer(int kind) : TVehicleBase(kind), m_model(0) {
     field_0xDC.Set(0.0f, 1.0f, 0.0f);
     field_0x104 = 0.0f;
     field_0x15C = 0.0f;
-    field_0x9C = new UnkObject_8033377C(this);
+    m_charaColli = new VehicleCharaColli(this);
     m_state = 0;
 }
 
@@ -106,8 +106,8 @@ inline void AirSaucer::ReleaseModel() {
 
 AirSaucer::~AirSaucer() {
     ReleaseModel();
-    if (field_0x9C != 0) {
-        delete field_0x9C;
+    if (m_charaColli != 0) {
+        delete m_charaColli;
     }
     field_0x160.Stop();
 }
@@ -150,7 +150,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
     case 4:
     case 5:
         command->fn_801D9CFC(GetSelf());
-        field_0x9C->fn_80333568();
+        m_charaColli->ClearOnGround();
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7: /* DamageCommand */ {
@@ -237,9 +237,9 @@ void AirSaucer::Update(float dt) {
         }
     }
 
-    if (field_0x9C != 0) {
-        field_0x9C->fn_80333700(field_0x18.LengthSquared() > 100.0f);
-        field_0x9C->fn_80333708(dt);
+    if (m_charaColli != 0) {
+        m_charaColli->SetEffectEnabled(field_0x18.LengthSquared() > 100.0f);
+        m_charaColli->UpdateEffect(dt);
     }
 
     switch (m_state) {
@@ -266,7 +266,7 @@ void AirSaucer::Update(float dt) {
         fn_801B073C(dt, &field_0x10C);
         fn_801B05FC(dt);
         fn_801B04AC(dt);
-        if (field_0x9C->fn_80333518() && field_0x144.Test(4)) {
+        if (m_charaColli->IsOnGround() && field_0x144.Test(4)) {
             m_state = 2;
             break;
         }
@@ -276,8 +276,8 @@ void AirSaucer::Update(float dt) {
         break;
     case 2:
         fn_8040F990(0, &field_0x18, field_0x18, field_0xDC);
-        field_0x18 += field_0x9C->field_0xC * 100.0f;
-        field_0x9C->fn_80333568();
+        field_0x18 += m_charaColli->m_groundNormal * 100.0f;
+        m_charaColli->ClearOnGround();
         AudioManager::Instance()->Play(0x2044, &m_position, 0, SE_OPTION_POSITION);
         m_state = 3;
         /* fall through */
@@ -300,7 +300,7 @@ void AirSaucer::Update(float dt) {
             m_state = 5;
             break;
         }
-        if (field_0x9C->fn_80333518()) {
+        if (m_charaColli->IsOnGround()) {
             m_state = 1;
         }
         break;
@@ -390,10 +390,10 @@ void AirSaucer::Update(float dt) {
 
     fn_801C067C(this, field_0xD0.fn_801B4D84());
 
-    if (!field_0x144.Test(1) && field_0x9C->fn_80333540() && !fn_801B67C4().expired()) {
+    if (!field_0x144.Test(1) && m_charaColli->IsJustLanded() && !fn_801B67C4().expired()) {
         fn_8034DF48(10, fn_801B67C4().lock()->field_0x54);
     }
-    if (field_0x9C->fn_803334F0()) {
+    if (m_charaColli->HitDeadSurface()) {
         fn_801B5FA4();
     }
 
@@ -470,8 +470,8 @@ void AirSaucer::fn_801B0E8C(float dt) {
         Vector3 movement = m_position - field_0x64;
         Vector3 position = field_0x64;
 
-        field_0x9C->fn_80333590(&position, &movement, 1, 0);
-        if (field_0x9C->fn_80333518() && !fn_8000A950(dt)) {
+        m_charaColli->Move(&position, &movement, 1, 0);
+        if (m_charaColli->IsOnGround() && !fn_8000A950(dt)) {
             field_0x18 = movement * (1.0f / dt);
         }
         m_position = position;
@@ -479,8 +479,8 @@ void AirSaucer::fn_801B0E8C(float dt) {
 }
 
 void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
-    /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the rider
-     * moves and turns with the saucer. */
+    /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the saucer
+     * (args.m_owner) moves and turns with the surface it rides. */
     Matrix34 matrix;
     matrix = Matrix34::Translation(args.m_currentPose.m_position);
     matrix = fn_8040FFBC(matrix, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
@@ -500,7 +500,7 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
         if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
             ignored.push_back(args.m_record->m_colli.lock());
         }
-        field_0x9C->fn_80333590(&position, &movement, 0, &ignored);
+        m_charaColli->Move(&position, &movement, 0, &ignored);
         m_position = position;
         field_0x64 = position;
     }
@@ -512,7 +512,7 @@ void AirSaucer::fn_801B0B64(float dt) {
     float verticalDamping;
     float acceleration;
 
-    if (field_0x9C->fn_80333518()) {
+    if (m_charaColli->IsOnGround()) {
         acceleration = 270.0f;
         push = -1300.0f;
         damping = 0.98f;
@@ -618,8 +618,8 @@ void AirSaucer::fn_801B04AC(float dt) {
     Vector3 up;
     Vector3 normal;
     up = Vector3(0.0f, 1.0f, 0.0f);
-    if (field_0x9C->fn_80333518()) {
-        normal = field_0x9C->field_0xC;
+    if (m_charaColli->IsOnGround()) {
+        normal = m_charaColli->m_groundNormal;
     } else {
         normal = Vector3(0.0f, 1.0f, 0.0f);
     }
@@ -716,7 +716,7 @@ void AirSaucer::fn_801B006C(float dt) {
 }
 
 bool AirSaucer::fn_801B0014(float dt) {
-    if (fn_801B67C4().expired() && field_0x9C->fn_80333518()) {
+    if (fn_801B67C4().expired() && m_charaColli->IsOnGround()) {
         field_0x18 *= 0.7f;
     }
     return false;

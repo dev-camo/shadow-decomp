@@ -421,32 +421,32 @@ void TVehicleBase::SetMaterialParam(const MaterialParam *parameters) {}
 
 void TVehicleBase::fn_801B61DC(const CharaColliMoveCallback &callback) {
     if (field_0x7C != 0) {
-        field_0x7C->fn_80335264(callback);
+        field_0x7C->SetCallback(callback);
     }
 }
 
 void TVehicleBase::fn_801B61B0(const CharaColliMoveRecord &record) {
     if (field_0x7C != 0) {
-        field_0x7C->fn_80334E24(record);
+        field_0x7C->SetRecord(record);
     }
 }
 
 void TVehicleBase::fn_801B6184() {
     if (field_0x7C != 0) {
-        field_0x7C->fn_80334DDC();
+        field_0x7C->ClearRecord();
     }
 }
 
 CharaColliMoveRecord *TVehicleBase::fn_801B6150() const {
     if (field_0x7C != 0) {
-        return field_0x7C->fn_80334DD0();
+        return field_0x7C->GetRecord();
     }
     return 0;
 }
 
 Vector3 TVehicleBase::fn_801B6108() const {
     if (field_0x7C != 0) {
-        return field_0x7C->fn_80334DA8();
+        return field_0x7C->GetVelocity();
     }
     return lbl_805E07A0;
 }

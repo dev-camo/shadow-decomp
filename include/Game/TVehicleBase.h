@@ -41,8 +41,8 @@ class VehicleBaseImpl;
 
 /* The argument of TVehicleBase::fn_801B6348 (placeholder name; Player::CollisionEventArgs is the
  * player's counterpart). The sweeps in Game/fn_801BFB70.cpp, Game/TVehicleCarMove.cpp and
- * Game/fn_80333098.cpp declare one as a local for each such hit: in the last one its stack word
- * (USA (GUPE8P) 0x80333E1C) lies next to the loop's iterator, above the temporaries of the
+ * Game/VehicleCharaColli.cpp declare one as a local for each such hit: in the last one its stack
+ * word (USA (GUPE8P) 0x80333E1C) lies next to the loop's iterator, above the temporaries of the
  * earlier statements. The result and its hit belong to the sweep's list, which the sweep deletes
  * before it returns, so an override must copy what it needs afterwards. */
 struct UnkHitArgs_801B6348 {
@@ -130,14 +130,14 @@ class TVehicleBase : public CharInfo {
     /* Sends a new Player::StartJumpCommand (with 4, and the direction when it is not null) to the
      * character info at 0x80 unless it has expired (0x801B6030). */
     void fn_801B6030(const Vector3 *direction);
-    /* Returns fn_80334DA8 of the CharaColliMove at 0x7C, or lbl_805E07A0 when there is none
+    /* Returns GetVelocity of the CharaColliMove at 0x7C, or lbl_805E07A0 when there is none
      * (0x801B6108). */
     Vector3 fn_801B6108() const;
-    /* Returns fn_80334DD0 of the CharaColliMove at 0x7C, or null when there is none
+    /* Returns GetRecord of the CharaColliMove at 0x7C, or null when there is none
      * (0x801B6150). */
     CharaColliMoveRecord *fn_801B6150() const;
-    /* Call fn_80334DDC, fn_80334E24 and fn_80335264 of the CharaColliMove at 0x7C when there is
-     * one (0x801B6184, 0x801B61B0 and 0x801B61DC). */
+    /* Call ClearRecord, SetRecord and SetCallback of the CharaColliMove at 0x7C when there is one
+     * (0x801B6184, 0x801B61B0 and 0x801B61DC). */
     void fn_801B6184();
     void fn_801B61B0(const CharaColliMoveRecord &record);
     void fn_801B61DC(const CharaColliMoveCallback &callback);

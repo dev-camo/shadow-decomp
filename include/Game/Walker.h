@@ -8,7 +8,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AttackHitList.h"
 #include "Game/WalkerModel.h"
-#include "Game/UnkObject_8033377C.h"
+#include "Game/VehicleCharaColli.h"
 #include "Game/WalkerCannonModel.h"
 #include "Game/VehicleAttack.h"
 #include "Game/fn_8040_vector_types.h"
@@ -24,7 +24,7 @@ namespace Vehicle {
  * counts its own steps in m_step. The constructor leaves m_model null and allocates the object
  * at 0xA8; fn_801B634C builds the model, which Update, the placement (fn_801ACAB0) and the
  * members that forward to the model then use without a test. Update also needs the object at
- * 0xA8: it tests it before fn_80333708 but calls its fn_80333518 without a test. The method
+ * m_charaColli: it tests it before UpdateEffect but calls its IsOnGround without a test. The method
  * names marked "(name inferred)", s_name and the member names that are not placeholders are
  * inferred, and so are the pointer and reference spellings of the parameters. */
 class Walker : public TVehicleBase {
@@ -102,12 +102,13 @@ class Walker : public TVehicleBase {
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
      * plays sound 0x2052 and gives the rider, when there is one, vibration 4 (fn_8034DF48). */
     void fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction);
-    /* The CharaColliMove callback: moves the rider (args.m_owner, which must be live: it is not
-     * tested) with the walker and moves the walker from field_0x64 to m_position through the
-     * object at 0xA8, ignoring the probe of args.m_record when that record is valid. */
+    /* The CharaColliMove callback: moves and turns the walker (args.m_owner, the vehicle itself,
+     * which must be live: it is not tested) with the surface it rides and moves the walker from
+     * field_0x64 to m_position through m_charaColli, ignoring the probe of args.m_record when that
+     * record is valid. */
     void fn_801AD8F4(CharaColliMoveArgs &args);
-    /* Moves the walker from field_0x64 to m_position through the object at 0xA8; when that
-     * reports fn_80333518 and dt is not near zero, field_0x18 becomes the movement over dt. */
+    /* Moves the walker from field_0x64 to m_position through m_charaColli; when that reports
+     * IsOnGround and dt is not near zero, field_0x18 becomes the movement over dt. */
     void fn_801ADA88(float dt);
     /* Creates the walker's probe sphere in the world (fn_800C7DEC, radius lbl_805EF77C + 0.51)
      * and stores it at 0x18 of the object at 0x98 (fn_801B6470), and clears the probe at 0x10 of
@@ -145,7 +146,7 @@ class Walker : public TVehicleBase {
     /* 0x09C */ WalkerCannonModel *m_cannon;
     /* 0x0A0 */ WalkerModel *m_model;
     /* 0x0A4 */ UnkVehicleAttack_801B4EBC field_0xA4;
-    /* 0x0A8 */ UnkObject_8033377C *field_0xA8;
+    /* 0x0A8 */ VehicleCharaColli *m_charaColli;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
     /* 0x0AC */ UnkPlayerRecord_800A2FC8 field_0xAC;
     /* 0x0D4 */ int m_state;

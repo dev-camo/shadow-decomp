@@ -56,7 +56,7 @@ Walker::Walker(int kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
     field_0xF8.Clear();
     field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
     field_0x108 = 0.0f;
-    field_0xA8 = new UnkObject_8033377C(this);
+    m_charaColli = new VehicleCharaColli(this);
 }
 
 inline void Walker::ReleaseModel() {
@@ -72,8 +72,8 @@ inline void Walker::ReleaseModel() {
 
 Walker::~Walker() {
     ReleaseModel();
-    if (field_0xA8 != 0) {
-        delete field_0xA8;
+    if (m_charaColli != 0) {
+        delete m_charaColli;
     }
 }
 
@@ -147,7 +147,7 @@ void Walker::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 2:
-            if (field_0xA8->fn_80333518()) {
+            if (m_charaColli->IsOnGround()) {
                 field_0x104.Set(5);
             } else {
                 field_0x104.Set(6);
@@ -205,11 +205,11 @@ void Walker::Update(float dt) {
         }
     }
 
-    if (field_0xA8 != 0) {
-        field_0xA8->fn_80333708(dt);
+    if (m_charaColli != 0) {
+        m_charaColli->UpdateEffect(dt);
     }
 
-    if (field_0xA8->fn_80333518()) {
+    if (m_charaColli->IsOnGround()) {
         if (field_0x104.Test(5)) {
             ChangeState(1);
         }
@@ -235,7 +235,7 @@ void Walker::Update(float dt) {
         break;
     case 4:
         fn_801AD228(dt);
-        if (field_0xA8->fn_80333518()) {
+        if (m_charaColli->IsOnGround()) {
             canLeave = true;
         }
         break;
@@ -288,7 +288,7 @@ void Walker::Update(float dt) {
         fn_801B6944();
     }
 
-    if (field_0xA8->fn_803334F0()) {
+    if (m_charaColli->HitDeadSurface()) {
         fn_801B5FA4();
     }
 }
@@ -398,16 +398,16 @@ void Walker::fn_801ADA88(float dt) {
     Vector3 movement = m_position - field_0x64;
     Vector3 position = field_0x64;
 
-    field_0xA8->fn_80333590(&position, &movement, 1, 0);
-    if (field_0xA8->fn_80333518() && !fn_8000A950(dt)) {
+    m_charaColli->Move(&position, &movement, 1, 0);
+    if (m_charaColli->IsOnGround() && !fn_8000A950(dt)) {
         field_0x18 = movement * (1.0f / dt);
     }
     m_position = position;
 }
 
 void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
-    /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the rider
-     * moves and turns with the walker. */
+    /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the walker
+     * (args.m_owner) moves and turns with the surface it rides. */
     Matrix34 matrix;
     matrix = Matrix34::Translation(args.m_currentPose.m_position);
     matrix = fn_8040FFBC(matrix, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
@@ -424,7 +424,7 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
-    field_0xA8->fn_80333590(&position, &movement, 0, &ignored);
+    m_charaColli->Move(&position, &movement, 0, &ignored);
     m_position = position;
     field_0x64 = position;
 }
@@ -498,7 +498,7 @@ void Walker::fn_801AD59C(float dt) {
         break;
     }
     field_0xE0 = 2400.0f;
-    if (!field_0xA8->fn_80333518()) {
+    if (!m_charaColli->IsOnGround()) {
         ChangeState(2);
     }
 }
@@ -513,7 +513,7 @@ void Walker::fn_801AD3BC(float dt) {
         return;
     case 1:
         if (m_model->GetFlags()->Test(WalkerModel::FLAG_JUMP_LAUNCH)) {
-            field_0xA8->fn_80333568();
+            m_charaColli->ClearOnGround();
             field_0x18 += field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f);
             field_0xE0 = 2400.0f;
             m_step++;
@@ -534,7 +534,7 @@ void Walker::fn_801AD3BC(float dt) {
 
     if (Dot(field_0x18, field_0xEC) <= 0.0f) {
         ChangeState(2);
-    } else if (field_0xA8->fn_80333518()) {
+    } else if (m_charaColli->IsOnGround()) {
         ChangeState(3);
     }
 }
@@ -547,7 +547,7 @@ void Walker::fn_801AD338(float dt) {
         m_step++;
         break;
     default:
-        if (field_0xA8->fn_80333518()) {
+        if (m_charaColli->IsOnGround()) {
             ChangeState(3);
         }
         break;
@@ -593,7 +593,7 @@ void Walker::fn_801AD158(float dt) {
     case 1:
         if (!field_0x104.Test(3)) {
             ChangeState(2);
-        } else if (field_0xA8->fn_80333518()) {
+        } else if (m_charaColli->IsOnGround()) {
             ChangeState(3);
             field_0x104.Reset(3);
         }
@@ -605,13 +605,13 @@ void Walker::fn_801ACE34(float dt) {
     Vector3 up(field_0xEC);
 
     if (field_0x104.Test(0)) {
-        float gravity = field_0xA8->fn_80333518() ? -4000.0f : -475.0f;
+        float gravity = m_charaColli->IsOnGround() ? -4000.0f : -475.0f;
 
         /* Within 30 degrees of upright, the ground's normal becomes the up vector. */
         float maxTilt = DegreesToRadians(30.0f);
-        float cosine = Dot(field_0xA8->field_0xC, Vector3(0.0f, 1.0f, 0.0f));
+        float cosine = Dot(m_charaColli->m_groundNormal, Vector3(0.0f, 1.0f, 0.0f));
         if (cosine > std::cos(maxTilt)) {
-            up = field_0xA8->field_0xC;
+            up = m_charaColli->m_groundNormal;
         }
         field_0x24 += up * gravity;
     }
@@ -634,7 +634,7 @@ void Walker::fn_801ACE34(float dt) {
 
         float speed = Dot(field_0xF8, forward);
         speed = Max(speed, 0.05f);
-        if (field_0xA8->fn_80333518()) {
+        if (m_charaColli->IsOnGround()) {
             field_0x24 += forward * speed * field_0xE0;
         } else {
             field_0x24 += field_0xF8 * speed * field_0xE0;
