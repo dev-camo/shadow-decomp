@@ -465,7 +465,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x1A)
                 .lock();
         if (effect) {
-            fn_80425E4C(effect.get(), hit->GetPoint());
+            effect->SetBasePosition(hit->GetPoint());
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
@@ -525,7 +525,7 @@ void BlackDoomCtrlUnit_Disk::fn_80233574(AttackCallbackParam &param) {
             ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x1A)
             .lock();
     if (effect) {
-        fn_80425E4C(effect.get(), param.field_0x18);
+        effect->SetBasePosition(param.field_0x18);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
@@ -583,7 +583,7 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x12)
                  .lock();
     if (effect) {
-        fn_80425E4C(effect.get(), m_position);
+        effect->SetBasePosition(m_position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     AudioManager::Instance()->Play(0x8036, &m_position, 0, SE_OPTION_POSITION);
@@ -677,7 +677,7 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x16)
                  .lock();
     if (effect) {
-        fn_80425E4C(effect.get(), field_0x40);
+        effect->SetBasePosition(field_0x40);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     if (m_probe) {
@@ -714,7 +714,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x16)
                 .lock();
         if (effect) {
-            fn_80425E4C(effect.get(), m_position);
+            effect->SetBasePosition(m_position);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         AudioManager::Instance()->Play(0x8039, &m_position, 0, SE_OPTION_POSITION);

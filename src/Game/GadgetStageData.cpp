@@ -74,8 +74,8 @@ boost::weak_ptr<EffectElement> fn_80168C48(const Vector3 *position, const Vector
 
         fn_8003B9E8(negated, &rotation.x, &rotation.y);
         rotation.z = 0.0f;
-        fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), rotation);
+        effect->SetBasePosition(*position);
+        effect->SetBaseRotation(rotation);
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
     }
 
@@ -91,8 +91,8 @@ boost::weak_ptr<EffectElement> fn_80168B38(const Vector3 *position, const UnkRot
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), Vector3(rotation->x, rotation->y, rotation->z));
+        effect->SetBasePosition(*position);
+        effect->SetBaseRotation(Vector3(rotation->x, rotation->y, rotation->z));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
     }
 
@@ -107,7 +107,7 @@ boost::weak_ptr<EffectElement> fn_80168A50(const Matrix34 &matrix, int id) {
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
     }
 

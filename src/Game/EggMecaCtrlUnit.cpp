@@ -478,13 +478,13 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x1A);
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
-            fn_80425E68(created.get(), matrix);
+            created->SetBaseMatrix(matrix);
             created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
@@ -641,7 +641,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x11);
                     boost::shared_ptr<EffectElement> effect = m_effect0.lock();
                     if (effect) {
-                        fn_80425E4C(effect.get(), m_eggMecaParam->m_ironBallPosition);
+                        effect->SetBasePosition(m_eggMecaParam->m_ironBallPosition);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
                     m_effect1 = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -652,7 +652,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                         MotionTransform *transform =
                             fn_80415E70(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
                         fn_80016370(&matrix, &transform->matrix);
-                        fn_80425E68(effect.get(), matrix);
+                        effect->SetBaseMatrix(matrix);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
                 } else {
@@ -738,7 +738,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         } else {
             boost::shared_ptr<EffectElement> effect(m_effect0.lock());
             if (effect) {
-                fn_80425E4C(effect.get(), m_eggMecaParam->m_ironBallPosition);
+                effect->SetBasePosition(m_eggMecaParam->m_ironBallPosition);
             }
         }
         /* The node lookup's result is not used. */
@@ -916,7 +916,7 @@ UnkRotation3 EggMecaCtrlUnit_Laser::GetBeamRotation() {
 /* Places the hit effect at the beam's end. */
 void EggMecaCtrlUnit_Laser::UpdateHitEffect(boost::shared_ptr<EffectElement> effect, bool started) {
     if (effect) {
-        fn_80425E4C(effect.get(), m_end);
+        effect->SetBasePosition(m_end);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
@@ -1005,7 +1005,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeamEffect() {
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
         matrix.Scale(Vector3(m_width, m_width, m_length));
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
@@ -1096,8 +1096,8 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x1D);
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
-        fn_80425E4C(effect.get(), m_position);
-        fn_80425D94(effect.get(), Vector3(0.0f, m_angle, 0.0f));
+        effect->SetBasePosition(m_position);
+        effect->SetBaseRotation(Vector3(0.0f, m_angle, 0.0f));
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     m_time = 0.0f;
@@ -1144,7 +1144,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
             Matrix34 matrix(Matrix34::Translation(m_position));
             matrix.RotateY(m_angle);
             matrix.Scale(Vector3(scale, scale, scale));
-            fn_80425E68(effect.get(), matrix);
+            effect->SetBaseMatrix(matrix);
         }
         break;
     }
@@ -1159,8 +1159,8 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         UpdatePosition();
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
         if (effect) {
-            fn_80425E4C(effect.get(), m_position);
-            fn_80425D94(effect.get(), Vector3(0.0f, m_angle, 0.0f));
+            effect->SetBasePosition(m_position);
+            effect->SetBaseRotation(Vector3(0.0f, m_angle, 0.0f));
         }
         break;
     }
@@ -1263,13 +1263,13 @@ void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x1B);
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
-            fn_80425E68(created.get(), matrix);
+            created->SetBaseMatrix(matrix);
             created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
@@ -1329,7 +1329,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
     if (effect) {
         position = m_eggMecaParam->m_ironBallPosition;
         position.y = 0.0f;
-        fn_80425E4C(effect.get(), position);
+        effect->SetBasePosition(position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 

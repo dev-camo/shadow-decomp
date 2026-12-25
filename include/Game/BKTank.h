@@ -66,7 +66,7 @@ class SetBKTank : public PathObject {
     virtual ~SetBKTank();
 
     /* Computes m_speed, advances the model, field_0x14 and the timers, moves the effects 0, 9, 7,
-     * 1, 2 and 6 to the GetNodeMatrix matrix (fn_80425E68) and runs the state (see State; leaving
+     * 1, 2 and 6 to the GetNodeMatrix matrix (SetBaseMatrix) and runs the state (see State; leaving
      * STATE_HEALTH_LOW also sets m_timer to 1.5). While field_0x28 is above 0 it subtracts dt from
      * it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it set field_0x28 to
      * 0, request the effects 1 and 2 to stop (RequestStop) and clear field_0xA8: a result of

@@ -425,7 +425,7 @@ void EffectLocus::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    fn_80425C34(this, deltaTime);
+    UpdateTransform(deltaTime);
     if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
         if ((m_definitionFlags & 0x40000) != 0 && m_commandHead != 0) {
             EmitUnits(deltaTime);

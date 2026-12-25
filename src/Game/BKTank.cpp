@@ -188,27 +188,27 @@ void SetBKTank::Update(float dt) {
 
     effect = m_effects[0].lock();
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), GetNodeMatrix());
+        effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[9].lock();
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), GetNodeMatrix());
+        effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[7].lock();
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), GetNodeMatrix());
+        effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[1].lock();
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), GetNodeMatrix());
+        effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[2].lock();
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), GetNodeMatrix());
+        effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[6].lock();
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), GetNodeMatrix());
+        effect->SetBaseMatrix(GetNodeMatrix());
     }
 
     switch (m_state) {

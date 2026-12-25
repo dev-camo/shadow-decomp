@@ -196,7 +196,7 @@ void EffectObject::Update(float deltaTime) {
     if (m_commandFlags & COMMAND_STOP_REQUESTED) {
         m_flags &= ~ELEMENT_ACTIVE;
     } else {
-        fn_80425C34(this, deltaTime);
+        UpdateTransform(deltaTime);
     }
 }
 

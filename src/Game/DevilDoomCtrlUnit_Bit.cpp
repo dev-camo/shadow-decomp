@@ -727,7 +727,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
         if (effect) {
             Matrix34 matrix;
             fn_80016370(&matrix, &transform->matrix);
-            fn_80425E68(effect.get(), matrix);
+            effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
@@ -792,7 +792,7 @@ void DevilDoomCtrlUnit_Bit::Break() {
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0)
                  .lock();
     if (effect) {
-        fn_80425E4C(effect.get(), fn_8040FB08(&m_matrix));
+        effect->SetBasePosition(fn_8040FB08(&m_matrix));
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     AudioManager::Instance()->Play(0x8132, &m_laserStart, 0, SE_OPTION_POSITION);

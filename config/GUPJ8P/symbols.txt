@@ -33580,10 +33580,10 @@ CreateElement__Q36Effect6System13EffectManagerFPQ36Effect6System20UnkEffectEleme
 RelocateEffectFile__Q36Effect6System13EffectManagerFPv = .text:0x80425EA0; // type:function size:0x2EC
 __dt__Q36Effect6System13EffectManagerFv = .text:0x8042618C; // type:function size:0x80
 __ct__Q36Effect6System13EffectManagerFv = .text:0x8042620C; // type:function size:0x68
-fn_80425C34 = .text:0x80426274; // type:function size:0x160
-fn_80425D94 = .text:0x804263D4; // type:function size:0xB8
-fn_80425E4C = .text:0x8042648C; // type:function size:0x1C
-fn_80425E68 = .text:0x804264A8; // type:function size:0x24
+UpdateTransform__Q36Effect6System13EffectElementFf = .text:0x80426274; // type:function size:0x160
+SetBaseRotation__Q36Effect6System13EffectElementFRC7Vector3 = .text:0x804263D4; // type:function size:0xB8
+SetBasePosition__Q36Effect6System13EffectElementFRC7Vector3 = .text:0x8042648C; // type:function size:0x1C
+SetBaseMatrix__Q36Effect6System13EffectElementFRC8Matrix34 = .text:0x804264A8; // type:function size:0x24
 __dt__Q36Effect6System13EffectElementFv = .text:0x804264CC; // type:function size:0xB0
 __ct__Q36Effect6System13EffectElementFPQ36Effect6System20UnkEffectElementDataPQ36Effect6System16EffectLaunchInfoPQ36Effect6System13EffectManager = .text:0x8042657C; // type:function size:0x134
 __dt__Q35boost6detail113sp_counted_base_impl<PQ36Effect6System13EffectElement,Q25boost48checked_deleter<Q36Effect6System13EffectElement>>Fv = .text:0x804266B0; // type:function size:0x5C scope:weak

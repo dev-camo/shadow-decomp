@@ -952,7 +952,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
             Matrix34 matrix;
             MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, 40);
             fn_80016370(&matrix, &transform->matrix);
-            fn_80425E68(effect.get(), matrix);
+            effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }

@@ -1042,8 +1042,8 @@ void Footmark::Update(float) {
         }
         if (element.get() != 0) {
             Vector2 angles = fn_8040F664(-direction);
-            fn_80425E4C(element.get(), position);
-            fn_80425D94(element.get(), Vector3(angles.x, angles.y, 0.0f));
+            element->SetBasePosition(position);
+            element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
             if (m_player->fn_80073A20()) {
                 element->SetFlags(Effect::System::ELEMENT_FLAG_8);
             } else {
@@ -1119,7 +1119,7 @@ void RangeEffect::fn_800A39C0(int index) {
     if (element.get() != 0) {
         UnkMotionRecord_800AAB74 *record =
             m_player->field_0x230->fn_800AA760(s_rangeEffects[index].record);
-        fn_80425E68(element.get(), *record->field_0x0);
+        element->SetBaseMatrix(*record->field_0x0);
         if (m_player->fn_80073A20()) {
             element->SetFlags(Effect::System::ELEMENT_FLAG_8);
         } else {

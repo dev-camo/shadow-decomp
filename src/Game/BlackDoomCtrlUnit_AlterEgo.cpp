@@ -356,7 +356,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             if (effect) {
                 Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
                 position.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
-                fn_80425E4C(effect.get(), position);
+                effect->SetBasePosition(position);
                 effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
             }
             AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,

@@ -44,7 +44,7 @@ class VacuumObject {
     /* Advances the object by dt (name inferred): copies the matrix of the virtual fn_80237EE4
      * (possibly left unwritten; see fn_80237EE4) into the object at 0x4, passes that object and dt
      * to fn_80238654 and, when the object's effect has not expired, passes the effect and the
-     * position (fn_802382B0) to fn_80425E4C. */
+     * position (fn_802382B0) to SetBasePosition. */
     virtual void Update(float dt);
     /* VacuumObject's two following implementations are empty. In the North American Xbox release
      * the first one (0x669F0) says that Shoot has to be implemented. VacuumContainer::Container's

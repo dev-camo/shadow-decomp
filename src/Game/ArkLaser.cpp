@@ -236,7 +236,7 @@ void ArkLaser::OnStateChange(int previous, int next) {
 
                 MakeBeamMatrix(&matrix, &m_charInfo->m_position, &m_charInfo->m_rotation,
                                m_params.length);
-                fn_80425E68(effect.get(), matrix);
+                effect->SetBaseMatrix(matrix);
             }
         }
         break;

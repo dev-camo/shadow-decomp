@@ -81,7 +81,7 @@ boost::weak_ptr<EffectElement> fn_803055F8(Launcher *launcher, const Matrix34 *m
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        fn_80425E68(effect.get(), *matrix);
+        effect->SetBaseMatrix(*matrix);
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 
         if (timeScale != 0) {
@@ -102,8 +102,8 @@ boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Vector3 *po
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), Vector3(rotation->x, rotation->y, 0.0f));
+        effect->SetBasePosition(*position);
+        effect->SetBaseRotation(Vector3(rotation->x, rotation->y, 0.0f));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 
         if (timeScale != 0) {
@@ -126,8 +126,8 @@ boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Vector3 *po
     if (effect.get() != 0) {
         Vector2 angles = fn_8040F664(-*direction);
 
-        fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), Vector3(angles.x, angles.y, 0.0f));
+        effect->SetBasePosition(*position);
+        effect->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 
         if (timeScale != 0) {

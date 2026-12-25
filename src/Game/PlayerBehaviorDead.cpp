@@ -101,7 +101,7 @@ void Dead::Update(float) {
     fn_8009728C(m_player, 0);
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> element(m_effect.lock());
-        fn_80425E4C(element.get(), m_player->m_position);
+        element->SetBasePosition(m_player->m_position);
     }
 }
 

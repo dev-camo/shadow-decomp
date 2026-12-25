@@ -157,8 +157,8 @@ void ControlCannon::UpdateAimEffect() {
         if (hit.field_0x34) {
             Vector2 angles = fn_8040F760(hit.field_0x18.Normalized());
             Vector3 rotation(angles.x, angles.y, 0.0f);
-            fn_80425E4C(effect.get(), hit.field_0x0);
-            fn_80425D94(effect.get(), rotation);
+            effect->SetBasePosition(hit.field_0x0);
+            effect->SetBaseRotation(rotation);
             effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
         }
     }

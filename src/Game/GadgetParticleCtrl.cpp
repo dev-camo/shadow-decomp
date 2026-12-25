@@ -105,7 +105,7 @@ void GadgetParticleCtrl::fn_8016761C(float dt) {
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect && it->frame != 0) {
             copyFrameMatrix(it->matrix, it->frame);
-            fn_80425E68(effect.get(), it->matrix);
+            effect->SetBaseMatrix(it->matrix);
         }
     }
 }
@@ -133,7 +133,7 @@ void GadgetParticleCtrl::Play(int num) {
         boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
         if (effect) {
             copyFrameMatrix(it->matrix, it->frame);
-            fn_80425E68(effect.get(), it->matrix);
+            effect->SetBaseMatrix(it->matrix);
         } else {
             Effect::PJS::EffectManagerPJS::Instance();
         }
@@ -161,7 +161,7 @@ void GadgetParticleCtrl::PlayRef(int num) {
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect) {
-            fn_80425E68(effect.get(), it->matrix);
+            effect->SetBaseMatrix(it->matrix);
             it->flag |= 4;
         } else {
             Effect::PJS::EffectManagerPJS::Instance();
@@ -193,7 +193,7 @@ void GadgetParticleCtrl::PlayExternal(int num) {
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect) {
-            fn_80425E68(effect.get(), it->matrix);
+            effect->SetBaseMatrix(it->matrix);
         } else {
             Effect::PJS::EffectManagerPJS::Instance();
         }
@@ -224,7 +224,7 @@ void GadgetParticleCtrl::PlayRefExternal(int num) {
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect) {
-            fn_80425E68(effect.get(), it->matrix);
+            effect->SetBaseMatrix(it->matrix);
             it->flag |= 4;
         } else {
             Effect::PJS::EffectManagerPJS::Instance();

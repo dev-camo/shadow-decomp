@@ -129,7 +129,7 @@ void GoalRing::UpdatePositions() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
 
         if (effect.get() != 0) {
-            fn_80425E4C(effect.get(), m_charInfo->m_position);
+            effect->SetBasePosition(m_charInfo->m_position);
         }
     }
 
@@ -137,7 +137,7 @@ void GoalRing::UpdatePositions() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
         if (effect.get() != 0) {
-            fn_80425E4C(effect.get(), m_charInfo->m_position);
+            effect->SetBasePosition(m_charInfo->m_position);
         }
     }
 

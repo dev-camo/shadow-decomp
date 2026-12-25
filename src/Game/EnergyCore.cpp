@@ -128,7 +128,7 @@ void EnergyCore::SetTransform(Vector3 *position, UnkRotation3 *rotation) {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        fn_80425E4C(effect.get(), m_charInfo->m_position);
+        effect->SetBasePosition(m_charInfo->m_position);
     }
 }
 
