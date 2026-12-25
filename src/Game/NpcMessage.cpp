@@ -1,10 +1,9 @@
-/* The hint requests that player code makes (behaviour in the header). The original file name is
- * unknown. The PS2 release (SLUS-21261) has these functions at 0x601520, apart from those of the
- * hint controller at 0x5E4F40, so they are a file of their own. The data of the two are apart in
- * the Xbox release (NA) as well: s_rows is at 0x44C1F0, the text "HINT CONTROLLER" at 0x4673FC.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
-#include "Game/fn_802F28A8.h"
+/* The hint requests that player code makes (behaviour in the header; file name inferred). The PS2
+ * release (SLUS-21261) has these functions at 0x601520, apart from those of the hint controller at
+ * 0x5E4F40, so they are a file of their own. The data of the two are apart in the Xbox release
+ * (NA) as well: s_rows is at 0x44C1F0, the text "HINT CONTROLLER" at 0x4673FC. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/NpcMessage.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
 #include "Game/UnkActor_800740E4.h"
@@ -12,19 +11,19 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/fn_8040_random.h"
 
-/* A row of message ids (placeholder name; the rows are indexed by
- * g_gameState.currentStage.stageIndex). CallMessageChangeNpc picks one of the first three by the
- * npc's fn_800736FC, fn_802F299C and fn_802F2A9C one of the next four at random, and fn_802F2B40
- * takes the last. A negative id requests nothing. */
-struct UnkHintRow_805095A8 {
-    /* 0x00 */ s32 field_0x0[3];
-    /* 0x0C */ s32 field_0xC[4];
-    /* 0x1C */ s32 field_0x1C;
+/* A row of message ids (struct and member names inferred; the rows are indexed by
+ * g_gameState.currentStage.stageIndex). CallMessageChangeNpc picks one of changeNpc by the npc's
+ * fn_800736FC, CallMessageWaitTalkingNpc and CallMessageWaitTalking one of waitTalking at random,
+ * and CallMessageShowNpc takes showNpc. A negative id requests nothing. */
+struct StageMessageRow {
+    /* 0x00 */ s32 changeNpc[3];
+    /* 0x0C */ s32 waitTalking[4];
+    /* 0x1C */ s32 showNpc;
 };
-CHECK_SIZEOF(UnkHintRow_805095A8, 0x20);
+CHECK_SIZEOF(StageMessageRow, 0x20);
 
 /* The last three rows are all zero: indexed, they would request message 0. */
-static const UnkHintRow_805095A8 s_rows[59] = {
+static const StageMessageRow s_rows[59] = {
     {{-1, -1, -1}, {-1, -1, -1, -1}, -1},
     {{-1, -1, -1}, {-1, -1, -1, -1}, -1},
     {{-1, -1, -1}, {-1, -1, -1, -1}, -1},
@@ -108,50 +107,50 @@ static void EntryMessage(int messageId, int branch) {
 
 void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
     if (!player.expired()) {
-        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
+        const StageMessageRow *row = &s_rows[g_gameState.currentStage.stageIndex];
         boost::shared_ptr<Player::PlayerBase> base = player.lock();
         boost::shared_ptr<Player::Npc::Npc> npc =
             boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
         int index = Min(npc->fn_800736FC(), 2);
-        if (row->field_0x0[index] < 0) {
+        if (row->changeNpc[index] < 0) {
             return;
         }
 
-        int messageId = row->field_0x0[index];
+        int messageId = row->changeNpc[index];
         int branch = fn_801FAAC4(npc->fn_80073A08());
         Player::Npc::EntryMessage(messageId, branch);
     }
 }
 
-extern "C" void fn_802F2B40(const boost::weak_ptr<Player::PlayerBase> &player) {
+void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
     if (!player.expired()) {
-        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
-        if (row->field_0x1C >= 0) {
+        const StageMessageRow *row = &s_rows[g_gameState.currentStage.stageIndex];
+        if (row->showNpc >= 0) {
             boost::shared_ptr<Player::PlayerBase> base = player.lock();
             boost::shared_ptr<Player::Npc::Npc> npc =
                 boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
-            int messageId = row->field_0x1C;
+            int messageId = row->showNpc;
             int branch = fn_801FAAC4(npc->fn_80073A08());
             Player::Npc::EntryMessage(messageId, branch);
         }
     }
 }
 
-extern "C" void fn_802F2A9C(float chance) {
+void CallMessageWaitTalking(float chance) {
     int branch = fn_801FAAC4(MISSION_NORMAL);
     int messageId;
     if (fn_8040EE90() <= chance) {
         messageId = 441;
     } else {
         int index = fn_8040EA90(g_gameState.currentStage.isBoss ? 2 : 4);
-        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
-        messageId = row->field_0xC[index];
+        const StageMessageRow *row = &s_rows[g_gameState.currentStage.stageIndex];
+        messageId = row->waitTalking[index];
     }
 
     Player::Npc::EntryMessage(messageId, branch);
 }
 
-extern "C" void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, float chance) {
+void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player, float chance) {
     if (!player.expired()) {
         boost::shared_ptr<Player::PlayerBase> base = player.lock();
         boost::shared_ptr<Player::Npc::Npc> npc =
@@ -162,15 +161,16 @@ extern "C" void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, f
             messageId = 441;
         } else {
             int index = fn_8040EA90(4);
-            const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
-            messageId = row->field_0xC[index];
+            const StageMessageRow *row = &s_rows[g_gameState.currentStage.stageIndex];
+            messageId = row->waitTalking[index];
         }
 
         Player::Npc::EntryMessage(messageId, branch);
     }
 }
 
-extern "C" void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int group, int count) {
+void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, int group,
+                                  int count) {
     int step = count - 1;
     if (step % 3 == 0) {
         int index = step / 3 % 3;

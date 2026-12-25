@@ -16,7 +16,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/fn_802F28A8.h"
+#include "Game/NpcMessage.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

@@ -4,7 +4,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
-#include "Game/fn_802F28A8.h"
+#include "Game/NpcMessage.h"
 #include <cstdio>
 
 namespace Player {
@@ -51,7 +51,7 @@ void ShowCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             if (!npc->fn_80073708() && npc->fn_800736E4()) {
                 npc->fn_80073730(true);
                 npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(4));
-                fn_802F2B40(boost::weak_ptr<PlayerBase>(npc));
+                CallMessageShowNpc(boost::weak_ptr<PlayerBase>(npc));
             }
             break;
         case 2:
@@ -74,12 +74,12 @@ EnemyDeadByPlayerCommand::EnemyDeadByPlayerCommand(int arg0, int arg1)
 
 EnemyDeadByPlayerCommand::~EnemyDeadByPlayerCommand() {}
 
-/* Passes the dynamic_pointer_cast<Npc> result directly to fn_802F28A8, which dereferences it
- * unchecked when (field_0x18 - 1) % 3 == 0. */
+/* Passes the dynamic_pointer_cast<Npc> result directly to CallMessageEnemyDeadByPlayer, which
+ * dereferences it unchecked when (field_0x18 - 1) % 3 == 0. */
 void EnemyDeadByPlayerCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
-        fn_802F28A8(npc, field_0x14, field_0x18);
+        CallMessageEnemyDeadByPlayer(npc, field_0x14, field_0x18);
         m_flags |= FLAG_RECEIVED;
     }
 }

@@ -1415,7 +1415,7 @@ config.libs = [
             Object(Matching, "Game/ChaosSpear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DarkHammer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Helicopter.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_802F28A8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HintController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyShot.cpp", cflags=cflags_game_cpp),
             # The data match by contents once the 83 definitions the linker discards are set aside

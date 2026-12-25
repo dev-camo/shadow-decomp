@@ -5967,7 +5967,7 @@ Game/BulletChaosSpear.cpp:
 	.sbss       start:0x805F07B8 end:0x805F07D0
 	.sdata2     start:0x805F93F8 end:0x805F9410
 
-Game/fn_802F28A8.cpp:
+Game/NpcMessage.cpp:
 	.text       start:0x802F28A8 end:0x802F2D94
 	.rodata     start:0x805095A8 end:0x80509D58
 	.sdata      start:0x805ECA68 end:0x805ECA70
