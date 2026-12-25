@@ -255,7 +255,7 @@ bool StageManager::stageInitialize() {
     if (record != 0 && record->m_initialize != 0) {
         record->m_initialize();
     }
-    fn_80344420();
+    SetStageCollisionEffect();
     field_0x18 = boost::shared_ptr<TFogSet>(
         new TFogSet(UnkLayerManager_80046178::Instance()->GetLevel(2), 0));
     // The same load start as fn_80177FC8, written out here: the original repeats the body.
@@ -296,7 +296,7 @@ bool StageManager::stageFinalize() {
     if (record != 0 && record->m_finish != 0) {
         record->m_finish();
     }
-    fn_803443CC();
+    ResetStageCollisionEffect();
     fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();

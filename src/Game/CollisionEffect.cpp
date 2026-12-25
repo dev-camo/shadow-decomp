@@ -16,8 +16,9 @@ using Effect::System::EffectElement;
  * last-defined first. */
 
 /* This file's copy of the player's effect table (USA (GUPE8P) 0x8055EE40): the collision effect
- * of each type reads its effect ids from it, and fn_80344420 and fn_803443CC change entry 14 here
- * and, through fn_800A2730 and fn_800A26F0, in the player's table. */
+ * of each type reads its effect ids from it, and SetStageCollisionEffect and
+ * ResetStageCollisionEffect change entry 14 here and, through fn_800A2730 and fn_800A26F0, in the
+ * player's table. */
 static UnkEffectEntry_805217E0 s_effects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
@@ -27,9 +28,9 @@ static UnkEffectEntry_805217E0 s_effects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* The defaults that fn_803443CC restores in s_effects. This table and s_effects hold the same
- * values as PlayerEffect.cpp's s_defaultEffects and s_effects, which suggests a shared definition
- * that is not recovered. */
+/* The defaults that ResetStageCollisionEffect restores in s_effects. This table and s_effects
+ * hold the same values as PlayerEffect.cpp's s_defaultEffects and s_effects, which suggests a
+ * shared definition that is not recovered. */
 static const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
@@ -39,15 +40,15 @@ static const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* The effect entry 14 takes in a stage (placeholder name; the stage word is
+/* The effect entry 14 takes in a stage (struct name inferred; the stage word is
  * g_gameState.currentStage.stageId). */
-struct UnkStageEffect_8055EF40 {
+struct StageCollisionEffect {
     /* 0x00 */ s32 stage;
     /* 0x04 */ UnkEffectEntry_805217E0 effect;
 };
-CHECK_SIZEOF(UnkStageEffect_8055EF40, 0x14);
+CHECK_SIZEOF(StageCollisionEffect, 0x14);
 
-static UnkStageEffect_8055EF40 s_stageEffects[11] = {
+static StageCollisionEffect s_stageEffects[11] = {
     {0x12D, {0x25D, -1, -1, 0x7012}},
     {0x190, {0x268, 0x262, -1, 0x7012}},
     {0x191, {0x247, 0x24D, -1, 0x7012}},
@@ -62,35 +63,35 @@ static UnkStageEffect_8055EF40 s_stageEffects[11] = {
 };
 
 /* The farthest the position may move and the largest angle the direction may turn (90 degrees)
- * before fn_803446E8 restarts an effect of the same id (names inferred). */
+ * before PlayContinuous restarts an effect of the same id (names inferred). */
 static const float s_maxDistance = MetersToUnits(200.0f);
 static const float s_maxAngle = 0.5f * lbl_805FAD38;
 
-/* The state behind CollisionEffect (placeholder name after its first function; layout from the
- * functions below, member names inferred). It keeps one effect, created from the effect table by
- * fn_803446E8 or fn_80344980 and stopped by fn_80344650 or the destructor.
+/* The implementation behind CollisionEffect (class and member names inferred; layout from the
+ * functions below). It keeps one effect, created from the effect table by PlayContinuous or
+ * PlayOneShot and stopped by Stop or the destructor.
  *
- * Unchecked contracts: type indexes the 16 entries of s_effects without a range check.
- * fn_80344650 and the destructor lock the effect after the expiry check and use it without a null
- * test (the other three users test it). The angle test in fn_803446E8 compares the dot product
- * of the two directions with a cosine, so it assumes both have unit length. */
-class UnkCollisionEffectState_80344650 {
+ * Unchecked contracts: kind indexes the 16 entries of s_effects without a range check. Stop and
+ * the destructor lock the effect after the expiry check and use it without a null test (the other
+ * three users test it). The angle test in PlayContinuous compares the dot product of the two
+ * directions with a cosine, so it assumes both have unit length. */
+class CollisionEffectImpl {
   public:
-    UnkCollisionEffectState_80344650();
-    ~UnkCollisionEffectState_80344650();
+    CollisionEffectImpl();
+    ~CollisionEffectImpl();
 
-    void fn_80344650();
-    void fn_803446E8(const Vector3 *position, const Vector3 *direction, int arg2,
-                     unsigned int type);
-    void fn_80344980(const Vector3 *position, const Vector3 *direction, int arg2,
-                     unsigned int type);
-    void fn_80344A90(float dt);
+    void Stop();
+    void PlayContinuous(const Vector3 *position, const Vector3 *direction, int attr,
+                        unsigned int kind);
+    void PlayOneShot(const Vector3 *position, const Vector3 *direction, int attr,
+                     unsigned int kind);
+    void Update(float dt);
 
-    /* Set while a continuous effect (fn_803446E8) is shown; CollisionEffect::fn_803444B0 returns
+    /* Set while a continuous effect (PlayContinuous) is shown; CollisionEffect::IsActive returns
      * it. */
     /* 0x00 */ bool m_active;
-    /* Set by fn_803446E8 and cleared by each fn_80344A90, which stops the effect when a frame
-     * passes without a request. */
+    /* Set by PlayContinuous and cleared by each Update, which stops the effect when a frame passes
+     * without a request. */
     /* 0x01 */ bool m_requested;
     /* 0x04 */ boost::weak_ptr<EffectElement> m_effect;
     /* The id of the continuous effect in m_effect. */
@@ -100,12 +101,12 @@ class UnkCollisionEffectState_80344650 {
     /* 0x1C */ Vector3 m_direction;
 
   private:
-    UnkCollisionEffectState_80344650(const UnkCollisionEffectState_80344650 &);
-    UnkCollisionEffectState_80344650 &operator=(const UnkCollisionEffectState_80344650 &);
+    CollisionEffectImpl(const CollisionEffectImpl &);
+    CollisionEffectImpl &operator=(const CollisionEffectImpl &);
 };
-CHECK_SIZEOF(UnkCollisionEffectState_80344650, 0x28);
+CHECK_SIZEOF(CollisionEffectImpl, 0x28);
 
-UnkCollisionEffectState_80344650::UnkCollisionEffectState_80344650() {
+CollisionEffectImpl::CollisionEffectImpl() {
     m_active = false;
     m_requested = false;
 #ifndef SHADOW_MATCHING
@@ -116,7 +117,7 @@ UnkCollisionEffectState_80344650::UnkCollisionEffectState_80344650() {
 #endif
 }
 
-UnkCollisionEffectState_80344650::~UnkCollisionEffectState_80344650() {
+CollisionEffectImpl::~CollisionEffectImpl() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         effect->RequestStop();
@@ -126,9 +127,9 @@ UnkCollisionEffectState_80344650::~UnkCollisionEffectState_80344650() {
 /* Stops the effect when no request came since the last call; otherwise sets the effect's time
  * scale to dt divided by g_gameState.frameTime.playFrameTime (a scaled frame time), or to 0 when
  * that field is 0. */
-void UnkCollisionEffectState_80344650::fn_80344A90(float dt) {
+void CollisionEffectImpl::Update(float dt) {
     if (m_active && !m_requested) {
-        fn_80344650();
+        Stop();
     } else {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
@@ -143,12 +144,11 @@ void UnkCollisionEffectState_80344650::fn_80344A90(float dt) {
     }
 }
 
-/* Starts the one-shot effect of the type (field_0x0 of its entry; none when it is -1) at
- * position, turned to direction. arg2 is not used. */
-void UnkCollisionEffectState_80344650::fn_80344980(const Vector3 *position,
-                                                   const Vector3 *direction, int arg2,
-                                                   unsigned int type) {
-    int id = s_effects[type].field_0x0;
+/* Starts the one-shot effect for the surface kind (field_0x0 of its entry; none when it is -1) at
+ * position, turned to direction. attr is not used. */
+void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *direction, int attr,
+                                      unsigned int kind) {
+    int id = s_effects[kind].field_0x0;
     if (id != -1) {
         m_effect = fn_801D2BB0(0, id, 0);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -163,14 +163,13 @@ void UnkCollisionEffectState_80344650::fn_80344980(const Vector3 *position,
     m_active = false;
 }
 
-/* Shows the continuous effect of the type (field_0x4 of its entry; none when it is -1) at
+/* Shows the continuous effect for the surface kind (field_0x4 of its entry; none when it is -1) at
  * position, turned to direction. A running effect of another id, or of the same id that has moved
- * s_maxDistance or more or turned by s_maxAngle or more, is stopped and a new one started. arg2
+ * s_maxDistance or more or turned by s_maxAngle or more, is stopped and a new one started. attr
  * is not used. */
-void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
-                                                   const Vector3 *direction, int arg2,
-                                                   unsigned int type) {
-    int id = s_effects[type].field_0x4;
+void CollisionEffectImpl::PlayContinuous(const Vector3 *position, const Vector3 *direction,
+                                         int attr, unsigned int kind) {
+    int id = s_effects[kind].field_0x4;
     bool restart = false;
     if (id == -1) {
         return;
@@ -219,7 +218,7 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
 }
 
 /* Stops the effect and clears both flags. */
-void UnkCollisionEffectState_80344650::fn_80344650() {
+void CollisionEffectImpl::Stop() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         effect->RequestStop();
@@ -228,38 +227,38 @@ void UnkCollisionEffectState_80344650::fn_80344650() {
     m_requested = false;
 }
 
-CollisionEffect::CollisionEffect() : m_impl(new UnkCollisionEffectState_80344650) {}
+CollisionEffect::CollisionEffect() : m_impl(new CollisionEffectImpl) {}
 
 CollisionEffect::~CollisionEffect() {}
 
-void CollisionEffect::fn_80344528(float dt) {
-    m_impl->fn_80344A90(dt);
+void CollisionEffect::Update(float dt) {
+    m_impl->Update(dt);
 }
 
-void CollisionEffect::fn_80344504(const Vector3 *position, const Vector3 *direction, int arg2,
-                                  unsigned int type) {
-    m_impl->fn_80344980(position, direction, arg2, type);
+void CollisionEffect::PlayOneShot(const Vector3 *position, const Vector3 *direction, int attr,
+                                  unsigned int kind) {
+    m_impl->PlayOneShot(position, direction, attr, kind);
 }
 
-void CollisionEffect::fn_803444E0(const Vector3 *position, const Vector3 *direction, int arg2,
-                                  unsigned int type) {
-    m_impl->fn_803446E8(position, direction, arg2, type);
+void CollisionEffect::PlayContinuous(const Vector3 *position, const Vector3 *direction, int attr,
+                                     unsigned int kind) {
+    m_impl->PlayContinuous(position, direction, attr, kind);
 }
 
-void CollisionEffect::fn_803444BC() {
-    m_impl->fn_80344650();
+void CollisionEffect::Stop() {
+    m_impl->Stop();
 }
 
-bool CollisionEffect::fn_803444B0() {
+bool CollisionEffect::IsActive() {
     return m_impl->m_active;
 }
 
-/* Sets entry 14 of both effect tables to the entry of the current stage in s_stageEffects
- * (placeholder name; the empty signature is inferred, as for fn_803443CC: neither reads an
+/* Sets entry 14 of both effect tables to the entry of the current stage in s_stageEffects (name
+ * inferred; the empty signature is inferred, as for ResetStageCollisionEffect: neither reads an
  * argument register). The original searches 59 entries while the table has 11, the last with stage
  * -1, so a stage that is not in the table reads past it (USA (GUPE8P) 0x80344438). Portable builds
  * search the table's own entries. */
-void fn_80344420() {
+void SetStageCollisionEffect() {
 #ifdef SHADOW_MATCHING
     const int count = 59;
 #else
@@ -276,8 +275,8 @@ void fn_80344420() {
     }
 }
 
-/* Restores entry 14 of both effect tables to its default (placeholder name). */
-void fn_803443CC() {
+/* Restores entry 14 of both effect tables to its default (name inferred). */
+void ResetStageCollisionEffect() {
     s_effects[14] = s_defaultEffects[14];
     fn_800A26F0(14);
 }

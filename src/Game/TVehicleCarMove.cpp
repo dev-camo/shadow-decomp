@@ -1446,7 +1446,7 @@ void TVehicleCarMove::fn_801BB3A8() {
  * below the body, probes from the corner raised back along the body's up vector to one unit below
  * it (fn_801B995C) and records the result in field_0x2A8. The corner's collision effect, if there
  * is one, plays at the hit point when there was a hit and the speed is above lbl_805E858C;
- * otherwise it is stopped (fn_803444BC).
+ * otherwise it is stopped (CollisionEffect::Stop).
  * Unchecked contracts: m_car must be valid and the parameter at 0x8 not zero. The health is
  * truncated to whole thirds; a health below minus a third of the parameter at 0x8 would give a
  * row above 2, which fn_801BC484 uses as an index (this file only stores values from 0 to the
@@ -1521,10 +1521,10 @@ void TVehicleCarMove::fn_801BB01C() {
     field_0x2A8.field_0xE = fn_801B995C(segment, &field_0x2A8.field_0x10, &kind);
     if (field_0x2C4[slot]) {
         if (field_0x2A8.field_0xE && fn_8000A980(m_bodies[0].field_0x34) > lbl_805E858C) {
-            field_0x2C4[slot]->fn_803444E0(&field_0x2A8.field_0x10, &m_bodies[0].field_0x1C, 0,
-                                           kind);
+            field_0x2C4[slot]->PlayContinuous(&field_0x2A8.field_0x10, &m_bodies[0].field_0x1C, 0,
+                                              kind);
         } else {
-            field_0x2C4[slot]->fn_803444BC();
+            field_0x2C4[slot]->Stop();
         }
     }
 }
