@@ -31,6 +31,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -170,7 +171,7 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
 namespace StretchGrass {
 
 SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_clump(0), m_clumpOne(0), m_morphData(0), m_drawStretch(0.0f),
+    : Gadget(parent, owner), m_clump(0), m_clumpOne(0), m_animation(0), m_drawStretch(0.0f),
       m_drawState(0) {
     m_name = s_name;
 
@@ -189,13 +190,13 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
         RESOURCE_STAGE_GADGET, "JG0404STRETCH.DFF"));
     m_clumpOne = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "JG0404STRETCHONE.DFF"));
-    m_morphData = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
-                                                                   "JG0404STRETCH.DMA");
+    m_animation = static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
+        RESOURCE_STAGE_GADGET, "JG0404STRETCH.DMA"));
     m_drawState = &m_state;
     m_drawStretch = 0.0f;
     fn_80038B18(m_clump);
     fn_80038B18(m_clumpOne);
-    fn_80037A80(m_clump, m_morphData);
+    SetClumpDMorphAnimation(m_clump, m_animation);
 
     m_target = fn_801E72DC(0x400);
 

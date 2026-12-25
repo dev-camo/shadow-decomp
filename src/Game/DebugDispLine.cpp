@@ -4,7 +4,7 @@
 #include "Game/DebugDispLine.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwV3d.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_80039920.h"
 #include <rw/rpworld.h>
 
@@ -45,7 +45,7 @@ void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &co
     RwFrameScale(frame, &scale, rwCOMBINEPRECONCAT);
 
     RwRGBA rgba = ToRwRGBA(color);
-    fn_80037B84(clump, &rgba);
+    SetClumpRenderColor(clump, &rgba);
     RpClumpRender(clump);
 }
 

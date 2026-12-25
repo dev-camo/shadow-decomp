@@ -13,6 +13,7 @@
 #include "layout_check.h"
 
 struct RpClump;
+struct RpDMorphAnimation;
 
 namespace StretchGrass {
 
@@ -64,11 +65,11 @@ CHECK_SIZEOF(StretchGrassState, 0x2C);
 /* StretchGrass::SetStretchGrass (class name from RTTI; the gadget's descriptor is "NOBI_KUSA"): a
  * stretching grass. A character in its probe sphere is taken out of control and carried while the
  * grass stretches up to its "length"; the grass then holds for its "charge" time and springs back,
- * launching the character at a speed that the parameter "level" selects. The grass is drawn
- * through a draw layer: with the delta morph clump of JG0404STRETCH.DFF when it is the grass
- * selected globally (the one that last began carrying a character) and its draw stretch is
- * nonzero, otherwise with the clump of JG0404STRETCHONE.DFF (behaviour inferred). Method names marked
- * "(name inferred)" and the member names are inferred. */
+ * launching the character at a speed that the parameter "level" selects. The grass is drawn through
+ * a draw layer: with the delta morph clump of JG0404STRETCH.DFF when it is the grass selected
+ * globally (the one that last began carrying a character) and its draw stretch is nonzero,
+ * otherwise with the clump of JG0404STRETCHONE.DFF (behaviour inferred). Method names marked "(name
+ * inferred)" and the member names are inferred. */
 class SetStretchGrass : public Gadget {
   public:
     SetStretchGrass(Task *parent, SetAdapter *owner);
@@ -98,7 +99,7 @@ class SetStretchGrass : public Gadget {
     /* 0x70 */ boost::shared_ptr<GadgetCharInfo> m_charInfo; /* follows the tip of the grass */
     /* 0x78 */ RpClump *m_clump;                             /* JG0404STRETCH.DFF */
     /* 0x7C */ RpClump *m_clumpOne;                          /* JG0404STRETCHONE.DFF */
-    /* 0x80 */ void *m_morphData;   /* JG0404STRETCH.DMA, handed to m_clump's atomics */
+    /* 0x80 */ RpDMorphAnimation *m_animation; /* JG0404STRETCH.DMA, handed to m_clump's atomics */
     /* 0x84 */ float m_drawStretch; /* the stretch the draw callback uses as morph weight */
     /* 0x88 */ StretchGrassState *m_drawState; /* &m_state */
     /* 0x8C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

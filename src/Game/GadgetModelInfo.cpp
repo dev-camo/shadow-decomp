@@ -21,7 +21,7 @@
 #include "Game/HandleUser.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/FrameRotationAxes.h"
-#include "Game/UnkAtomicData_80037E0C.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/CLIGHT.h"
@@ -53,9 +53,9 @@ static const int s_groupWorlds[] = {6, 4, 2, 5, 1, 9, 8, 4, 11, 11, 13, 14, 12, 
 
 /* The three words a model part keeps in the game data of each of its atomics (placeholder name):
  * the entry of the light table that the part's render callback selects (-1 for none), the part's
- * resource entry and its colour state. The plugin keeps three 32-bit words (fn_80037D80 copies
- * them, the stream callbacks save them); this view names them. Two of them are pointers, so the
- * view only fits targets with 32-bit pointers: a 64-bit port needs the plugin to keep these
+ * resource entry and its colour state. The plugin keeps three 32-bit words (RpAtomicMCCSetUsrData
+ * copies them, the stream callbacks save them); this view names them. Two of them are pointers, so
+ * the view only fits targets with 32-bit pointers: a 64-bit port needs the plugin to keep these
  * members itself. */
 struct UnkModelAtomicParams {
     UnkModelAtomicParams() : lightEntry(-1), entry(0), state(0) {}
@@ -103,7 +103,8 @@ static RpMaterial *fn_801643B4(RpMaterial *material, void *data) {
  * to 2 of the part's colour state, applies its colour or its alpha to the materials before calling
  * the atomic's own render callback (behaviour from its body). */
 static RpAtomic *fn_801641EC(RpAtomic *atomic) {
-    UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
+    UnkModelAtomicParams *params =
+        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
     if (params != 0) {
         if (params->lightEntry != -1) {
             CLIGHT *light = CLIGHT::Instance();
@@ -133,7 +134,7 @@ static RpAtomic *fn_801641EC(RpAtomic *atomic) {
             }
         }
     }
-    fn_80037D04(atomic)->renderCallBack(atomic);
+    RpAtomicMCCGetCustomRenderCallBack(atomic)->renderCallBack(atomic);
     if (params != 0 && params->state != 0 && params->state->flags.Test(2) &&
         !params->state->flags.Test(0) && atomic->geometry != 0) {
         atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
@@ -145,18 +146,18 @@ static RpAtomic *fn_801641EC(RpAtomic *atomic) {
  * in front of the atomic's own, unless it is already there (an RpAtomicCallBack for
  * RpClumpForAllAtomics; behaviour from its body). */
 static RpAtomic *fn_80164168(RpAtomic *atomic, void *data) {
-    fn_80037D80(atomic, data, sizeof(UnkModelAtomicParams));
-    UnkAtomicRenderLink_80037D04 link;
-    //! @bug The link's data word is left unset and its stack word is copied as it is; fn_801641EC
+    RpAtomicMCCSetUsrData(atomic, data, sizeof(UnkModelAtomicParams));
+    OBJ_CUSTOMRENDER customRender;
+    //! @bug customRender.data is left unset and its stack word is copied as it is; fn_801641EC
     //! never reads it. Builds without SHADOW_MATCHING clear it.
 #ifndef SHADOW_MATCHING
-    link.data = 0;
+    customRender.data = 0;
 #endif
-    link.renderCallBack = atomic->renderCallBack;
-    if (link.renderCallBack == fn_801641EC) {
+    customRender.renderCallBack = atomic->renderCallBack;
+    if (customRender.renderCallBack == fn_801641EC) {
         return atomic;
     }
-    fn_80037D28(atomic, &link);
+    RpAtomicMCCSetCustomRenderCallBack(atomic, &customRender);
     RpAtomicSetRenderCallBack(atomic, fn_801641EC);
     return atomic;
 }
@@ -164,7 +165,8 @@ static RpAtomic *fn_80164168(RpAtomic *atomic, void *data) {
 /* Stores the part's colour state in the atomic's game data (an RpAtomicCallBack for
  * RpClumpForAllAtomics; behaviour from its body). */
 static RpAtomic *fn_80164128(RpAtomic *atomic, void *data) {
-    UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
+    UnkModelAtomicParams *params =
+        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
     if (params != 0) {
         params->state = static_cast<UnkModelAtomicState *>(data);
     }
@@ -175,7 +177,8 @@ static RpAtomic *fn_80164128(RpAtomic *atomic, void *data) {
  * sets bit 0 of the state's flags (an RpAtomicCallBack; behaviour from its body). */
 static RpAtomic *fn_801640A4(RpAtomic *atomic, void *data) {
     const UnkModelAtomicEntry *entry = static_cast<const UnkModelAtomicEntry *>(data);
-    UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
+    UnkModelAtomicParams *params =
+        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
     if (params != 0 && params->state != 0) {
         if (entry != 0) {
             UnkModelAtomicState *state = params->state;
@@ -189,7 +192,8 @@ static RpAtomic *fn_801640A4(RpAtomic *atomic, void *data) {
 
 /* Detaches the atomic's colour state (an RpAtomicCallBack; behaviour from its body). */
 static RpAtomic *fn_80164064(RpAtomic *atomic, void *data) {
-    UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
+    UnkModelAtomicParams *params =
+        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
     if (params != 0) {
         params->state = 0;
     }
@@ -198,7 +202,8 @@ static RpAtomic *fn_80164064(RpAtomic *atomic, void *data) {
 
 /* Clears bit 0 of the part's colour state flags (an RpAtomicCallBack; behaviour from its body). */
 static RpAtomic *fn_80164014(RpAtomic *atomic, void *data) {
-    UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
+    UnkModelAtomicParams *params =
+        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
     if (params != 0 && params->state != 0) {
         params->state->flags.Reset(0);
     }

@@ -3,7 +3,7 @@
  * and frame searches, atomic visibility by frame or bone, an atomic iterator and material colours
  * (USA (GUPE8P) 0x80038120..0x80039528; original file name unknown). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/UnkAtomicData_80037E0C.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_80027D5C.h"
@@ -413,31 +413,31 @@ extern "C" void fn_80038B18(RpClump *clump) {
     RpClumpForAllAtomics(clump, fn_80038B44, NULL);
 }
 
-/* The render callback that fn_80038A24 installs: selects and applies the entry of the light table
- * (CLIGHT) that the link keeps, then calls the render callback that the link keeps. Like the colour
- * render callbacks below, it does not check the link: the game's atomic plugin must be registered
- * (fn_80037D04 returns null otherwise). */
+/* The render callback that fn_80038A24 installs: selects and applies the light (an entry of
+ * CLIGHT's table) whose number is kept for it, then calls the render callback that it replaced.
+ * Like the colour render callbacks below, it needs the game's atomic plugin: without it
+ * RpAtomicMCCGetCustomRenderCallBack returns null, which is not checked. */
 static RpAtomic *fn_80038AB8(RpAtomic *atomic) {
-    UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
+    OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     CLIGHT::Instance()->SetCurrentNum(
-        static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(link->data)));
+        static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(customRender->data)));
     CLIGHT::Instance()->SetLightCurrent();
-    link->renderCallBack(atomic);
+    customRender->renderCallBack(atomic);
     return atomic;
 }
 
-/* Keeps data, an index of the light table, in the atomic's link and installs fn_80038AB8, keeping
- * the render callback it replaces (or the link's callback when fn_80038AB8 is already
- * installed). The link is not checked when fn_80038AB8 is already installed. */
+/* Installs fn_80038AB8 on the atomic and keeps data, the number of a light, and the render callback
+ * that it replaces (or the one that was kept when fn_80038AB8 is installed already; this case needs
+ * the plugin). */
 static RpAtomic *fn_80038A24(RpAtomic *atomic, void *data) {
-    UnkAtomicRenderLink_80037D04 link;
+    OBJ_CUSTOMRENDER customRender;
     if (atomic->renderCallBack == fn_80038AB8) {
-        link = *fn_80037D04(atomic);
+        customRender = *RpAtomicMCCGetCustomRenderCallBack(atomic);
     } else {
-        link.renderCallBack = atomic->renderCallBack;
+        customRender.renderCallBack = atomic->renderCallBack;
     }
-    link.data = data;
-    fn_80037D28(atomic, &link);
+    customRender.data = data;
+    RpAtomicMCCSetCustomRenderCallBack(atomic, &customRender);
     RpAtomicSetRenderCallBack(atomic, fn_80038AB8);
     return atomic;
 }
@@ -506,8 +506,8 @@ static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
 
 /* The colour render callback without UV animations. */
 static RpAtomic *fn_800386C4(RpAtomic *atomic) {
-    UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(link->data);
+    OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
+    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
     RpGeometry *geometry = NULL;
     if (parameters != NULL) {
         CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
@@ -518,7 +518,7 @@ static RpAtomic *fn_800386C4(RpAtomic *atomic) {
             RpGeometryForAllMaterials(geometry, fn_80038780, parameters);
         }
     }
-    link->renderCallBack(atomic);
+    customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, fn_80038950, NULL);
@@ -562,8 +562,8 @@ static RpMaterial *fn_800385B8(RpMaterial *material, void *data) {
 
 /* The colour and environment map render callback without UV animations. */
 static RpAtomic *fn_800384F4(RpAtomic *atomic) {
-    UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(link->data);
+    OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
+    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
     if (parameters != NULL) {
@@ -575,7 +575,7 @@ static RpAtomic *fn_800384F4(RpAtomic *atomic) {
             RpGeometryForAllMaterials(geometry, fn_80038620, parameters);
         }
     }
-    link->renderCallBack(atomic);
+    customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, fn_800385B8, NULL);
@@ -602,8 +602,8 @@ static RpMaterial *fn_80038484(RpMaterial *material, void *data) {
 
 /* The colour render callback with UV animations. */
 static RpAtomic *fn_800383B4(RpAtomic *atomic) {
-    UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(link->data);
+    OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
+    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
     RpGeometry *geometry = NULL;
     if (parameters != NULL) {
         CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
@@ -615,7 +615,7 @@ static RpAtomic *fn_800383B4(RpAtomic *atomic) {
             RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
         }
     }
-    link->renderCallBack(atomic);
+    customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, fn_80038950, NULL);
@@ -625,8 +625,8 @@ static RpAtomic *fn_800383B4(RpAtomic *atomic) {
 
 /* The colour and environment map render callback with UV animations. */
 static RpAtomic *fn_800382DC(RpAtomic *atomic) {
-    UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(link->data);
+    OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
+    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
     if (parameters != NULL) {
@@ -648,7 +648,7 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
         }
 #endif
     }
-    link->renderCallBack(atomic);
+    customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, fn_800385B8, NULL);
@@ -656,12 +656,12 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
     return atomic;
 }
 
-/* Keeps data, the parameters, in the atomic's link and installs the render callback for them,
- * keeping the render callback it replaces (or the link's callback when that one is already
- * installed), then makes the geometry modulate the material colours (the geometry is not
- * checked). The callback changes the environment map coefficients too when the atomic has
- * material effects, and sets the UV animation time when the parameters' field_0x28 is not
- * negative. The link is not checked when that callback is already installed. */
+/* Installs the render callback for data, the parameters, on the atomic and keeps them and the
+ * render callback that it replaces (or the one that was kept when this callback is installed
+ * already; this case needs the plugin), then makes the geometry modulate the material colours (the
+ * geometry is not checked). The callback changes the environment map coefficients too when the
+ * atomic has material effects, and sets the UV animation time when the parameters' field_0x28 is
+ * not negative. */
 static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
     const Unk801A35ACParameters *parameters = static_cast<const Unk801A35ACParameters *>(data);
     RpAtomicCallBackRender previous = atomic->renderCallBack;
@@ -677,14 +677,14 @@ static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
     } else {
         renderCallBack = fn_800386C4;
     }
-    UnkAtomicRenderLink_80037D04 link;
+    OBJ_CUSTOMRENDER customRender;
     if (previous == renderCallBack) {
-        link = *fn_80037D04(atomic);
+        customRender = *RpAtomicMCCGetCustomRenderCallBack(atomic);
     } else {
-        link.renderCallBack = previous;
+        customRender.renderCallBack = previous;
     }
-    link.data = data;
-    fn_80037D28(atomic, &link);
+    customRender.data = data;
+    RpAtomicMCCSetCustomRenderCallBack(atomic, &customRender);
     RpAtomicSetRenderCallBack(atomic, renderCallBack);
     atomic->geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
     return atomic;

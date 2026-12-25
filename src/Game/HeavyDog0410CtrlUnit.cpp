@@ -14,7 +14,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -162,8 +162,8 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
  *   Target and the probe when they exist and becomes state 4. This change does not clear m_time.
  * - 4: the colour gets alpha 0. Once m_time is above field_0x1F0 the function returns true at once,
  *   without the steps below; until then the mine does not move. The colour, white with alpha 255
- *   unless the state changed it, is then passed to fn_80037B84 for each model that exists. Unless
- *   the state was 4 at the start of the call, the mine then moves: the acceleration is
+ *   unless the state changed it, is then passed to SetClumpRenderColor for each model that exists.
+ *   Unless the state was 4 at the start of the call, the mine then moves: the acceleration is
  *   (m_destination - m_position) * field_0x1F4 - m_velocity * field_0x1F8, m_velocity gains the
  *   acceleration times arg and m_position gains m_velocity times arg. The update that leaves state
  *   3 still moves the mine. Last each frame that exists, the Target when there is one and the probe
@@ -221,7 +221,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     int i;
     for (i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
-            fn_80037B84(m_clumps[i], &color);
+            SetClumpRenderColor(m_clumps[i], &color);
         }
     }
 

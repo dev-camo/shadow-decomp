@@ -22,7 +22,7 @@
 #include "rw/rpworld.h"
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/Render.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_8006_resource_list.h"
@@ -70,14 +70,16 @@ CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSPOLE.BIN");
     m_model->CreateModel(0, 0);
 
-    /* fn_80037A80 hands the .DMA resource to each atomic of the clump. The resource loader returns
-     * the clump of the .DFF file as an opaque pointer (type inferred from its uses). */
-    void *dmaResource = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
-                                                                         "PR0302CIRCUSPOLETOP.DMA");
+    /* SetClumpDMorphAnimation hands the .DMA resource to each atomic of the clump. The resource
+     * loader returns the clump of the .DFF file as an opaque pointer (type inferred from its
+     * uses). */
+    RpDMorphAnimation *animation =
+        static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DMA"));
 
     m_clump = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DFF"));
-    fn_80037A80(m_clump, dmaResource);
+    SetClumpDMorphAnimation(m_clump, animation);
     fn_801DE0EC(UnkRegistry_801DE414Singleton::Instance(), std::string("CircusPole"), m_clump);
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "CircusPole");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CircusPole::OnDraw, this, _1));

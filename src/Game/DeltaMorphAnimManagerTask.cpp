@@ -5,7 +5,7 @@
 #include "Game/Task.h"
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "Game/TaskManager.h"
 #include <cstring>
 
@@ -26,7 +26,7 @@ extern "C" {
 void fn_801DE1F0(UnkRegistry_801DE414 *registry, float dt) {
     std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it;
     for (it = registry->m_clumps.begin(); it != registry->m_clumps.end(); ++it) {
-        fn_80037A48(it->second.m_clump, dt);
+        AddClumpDMorphTime(it->second.m_clump, dt);
     }
 }
 

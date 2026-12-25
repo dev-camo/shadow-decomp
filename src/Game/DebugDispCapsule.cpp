@@ -10,7 +10,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include <rw/rpworld.h>
 
 /* The shape's name (the original string, USA (GUPE8P) 0x80505A40). Nothing reads it in any region;
@@ -47,7 +47,7 @@ void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float rad
     RwFrameUpdateObjects(frame);
 
     RwRGBA rgba = ToRwRGBA(color);
-    fn_80037B84(clump, &rgba);
+    SetClumpRenderColor(clump, &rgba);
 
     RwFrame *part = frame->child->child;
     float diameter = 2.0f * radius;

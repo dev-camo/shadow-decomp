@@ -13,7 +13,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkVolumeShadowManager_80028AE8.h"
 #include "Game/Vector3.h"
-#include "Game/fn_80037A80.h"
+#include "Game/RpAtomicMCC.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -32,10 +32,10 @@ void EffectManagerUSA::DrawVolumeShadow(RpClump *clump, bool add, int overlapMax
         grey.red = level;
         grey.green = level;
         grey.blue = level;
-        fn_80037B84(clump, &grey);
+        SetClumpRenderColor(clump, &grey);
     } else {
         RwRGBA white = {0xFF, 0xFF, 0xFF, 0x80};
-        fn_80037B84(clump, &white);
+        SetClumpRenderColor(clump, &white);
     }
     ::Effect::RW3::EffectManagerRW3::DrawVolumeShadow(clump, add, overlapMax, color);
 }
