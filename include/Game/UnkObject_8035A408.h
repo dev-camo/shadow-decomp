@@ -7,8 +7,8 @@
 
 /* The memory-card check that SaveCycle::Check::Phase runs (placeholder name after its constructor,
  * USA (GUPE8P) 0x8035A408). It shows messages through fn_802E58B4 and fn_802E585C, starts the
- * memory-card task's operations 7, 1, 2 and 8 (TMemoryCardCtrl::fn_802999CC, fn_80299A8C,
- * fn_80299B4C and fn_8029996C) and runs a nested save cycle in mode 8
+ * memory-card task's format, create, read and delete requests (TMemoryCardCtrl::Req_Format,
+ * Req_Create, Req_Read and Req_Delete) and runs a nested save cycle in mode 8
  * (SaveCycle::CheckModule::Phase). Member and method names are inferred. */
 class UnkObject_8035A408 {
   public:

@@ -8,8 +8,8 @@
 /* The save that SaveCycle::Save::Phase runs (placeholder name after its constructor, USA (GUPE8P)
  * 0x8035B9FC). It first asks about settings that changed since the last save (fn_8035B014), then
  * runs a nested save cycle in mode 8 (SaveCycle::CheckModule::Phase), shows messages through
- * fn_802E58B4 and fn_802E585C and starts the memory-card task's operations 7, 1 and 8
- * (TMemoryCardCtrl::fn_802999CC, fn_80299A8C and fn_8029996C) and fn_80299AEC. Member and method
+ * fn_802E58B4 and fn_802E585C and starts the memory-card task's format, create, delete and write
+ * requests (TMemoryCardCtrl::Req_Format, Req_Create, Req_Delete and Req_Write). Member and method
  * names are inferred. */
 class UnkObject_8035B9FC {
   public:

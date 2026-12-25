@@ -3,6 +3,7 @@
  * from the namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/SaveCycle.h"
+#include "Game/TMemoryCardCtrl.h"
 #include "Game/UnkObject_802E4908.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -20,8 +21,8 @@ Task *UnkObject_802E4908::fn_802E48A8() {
         return m_task;
     }
 
-    fn_80299FE0();
-    m_task = fn_80299F14(TaskManager::Instance()->GetTaskRoot(0));
+    TMemoryCardCtrl::Initialize();
+    m_task = TMemoryCardCtrl::Create(TaskManager::Instance()->GetTaskRoot(0));
     return m_task;
 }
 
@@ -37,7 +38,7 @@ bool UnkObject_802E4908::fn_802E483C() {
 
     m_task->Finish();
     m_task = 0;
-    fn_80299F5C();
+    TMemoryCardCtrl::Finalize();
     return true;
 }
 
