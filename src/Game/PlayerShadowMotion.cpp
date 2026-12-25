@@ -28,7 +28,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/fn_8004962C.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
 #include "boost/bind.hpp"
@@ -414,7 +414,7 @@ void ShadowMotion::fn_800B4754() {
 
 /* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is used
  * without a check, although RpClumpClone has three paths that return null: a null clone would be
- * passed to fn_80169364, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
+ * passed to GetClumpWorldParm, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
  * RpClumpGetWorld returns another world) and SetClumpMaterialParam. The only caller, fn_800B4B44,
  * waits only until ResourceManager::GetLoadState reports LOAD_FINISHED for the owner's resource
  * key. When stMtnCreatePlayWork returns null (after reporting "Cannot find bone data.", "Illegal
@@ -433,7 +433,7 @@ void ShadowMotion::fn_800B44B4() {
     if (clump != 0) {
         clump = RpClumpClone(clump);
         LandManager *worlds = LandManager::Instance();
-        int index = fn_80169350(fn_80169364(clump));
+        WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
         SetClumpMaterialParam(clump, GetMaterialParam());
     }

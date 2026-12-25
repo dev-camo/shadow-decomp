@@ -22,25 +22,34 @@ using Sonicteam::System::Singleton;
 /* Longer names come before their prefixes (SOLDIERS before SOLDIER) because the lookup takes
  * the first name a file name contains. */
 const UnkEventModel_804C39E0 lbl_804C39E0[EVENT_MODEL_COUNT] = {
-    {"BKBOSS!2C", 6, 1.0f},     {"BKBOSS!4C", 6, 1.0f},     {"BKGIANT", 6, 1.0f},
-    {"BKSOLDIER", 6, 1.0f},     {"BKWINGL", 6, 1.0f},       {"BKWINGS", 6, 1.0f},
-    {"SHADOW!ROBOT", 6, 1.0f},  {"SOLDIERS!GRIP", 6, 1.0f}, {"SOLDIERS", 6, 1.0f},
-    {"SOLDIER!ARMED", 6, 1.0f}, {"SOLDIER!GRIP", 6, 1.0f},  {"SOLDIERO", 6, 1.0f},
-    {"SOLDIER", 6, 1.0f},       {"AMYL", 6, 1.0f},          {"AMY", 6, 1.0f},
-    {"BEE", 6, 1.0f},           {"BKLARVA", 6, 1.0f},       {"BLACKDOOMG", 13, 1.0f},
-    {"BLACKDOOMN", 6, 1.0f},    {"DOOMSEYE", 6, 1.0f},      {"EFFSUPERSHADOW", 13, 1.0f},
-    {"EGGMANGC", 6, 1.0f},      {"EGGMANL", 6, 1.0f},       {"EGGMAN", 6, 1.0f},
-    {"ESPIOGC", 6, 1.0f},       {"ESPIO", 6, 1.0f},         {"EV!DAITORYO", 6, 1.0f},
-    {"EV!GERALD", 6, 1.0f},     {"EV!MARIA", 6, 1.0f},      {"EV!OPERATOR!A", 6, 1.0f},
-    {"EV!OPERATOR!B", 6, 1.0f}, {"EV!OPERATOR!C", 6, 1.0f}, {"EV!OPERATOR!D", 6, 1.0f},
-    {"EV!OPERATOR!E", 6, 1.0f}, {"EV!OPERATOR!F", 6, 1.0f}, {"EV!OPERATOR!G", 6, 1.0f},
-    {"EV!OPERATOR!H", 6, 1.0f}, {"EV!OPERATOR!O", 6, 1.0f}, {"EV!SIREIKAN1", 6, 1.0f},
-    {"EV!SIREIKAN2", 6, 1.0f},  {"KNUCKLESL", 6, 1.0f},     {"KNUCKLES", 6, 1.0f},
-    {"OMEGA", 6, 1.0f},         {"ROUGEL2", 6, 1.0f},       {"ROUGEL", 6, 1.0f},
-    {"ROUGE", 6, 1.0f},         {"SUPERSHADOW", 6, 1.0f},   {"SUPERSHABE", 6, 1.0f},
-    {"SHADOWL", 6, 1.0f},       {"SHADOW", 6, 1.0f},        {"SONICL", 6, 1.0f},
-    {"SONIC", 6, 1.0f},         {"TAILSGC", 6, 1.0f},       {"TAILSL", 6, 1.0f},
-    {"TAILS", 6, 1.0f},         {"VECTOR", 6, 1.0f},
+    {"BKBOSS!2C", WORLD_OL, 1.0f},     {"BKBOSS!4C", WORLD_OL, 1.0f},
+    {"BKGIANT", WORLD_OL, 1.0f},       {"BKSOLDIER", WORLD_OL, 1.0f},
+    {"BKWINGL", WORLD_OL, 1.0f},       {"BKWINGS", WORLD_OL, 1.0f},
+    {"SHADOW!ROBOT", WORLD_OL, 1.0f},  {"SOLDIERS!GRIP", WORLD_OL, 1.0f},
+    {"SOLDIERS", WORLD_OL, 1.0f},      {"SOLDIER!ARMED", WORLD_OL, 1.0f},
+    {"SOLDIER!GRIP", WORLD_OL, 1.0f},  {"SOLDIERO", WORLD_OL, 1.0f},
+    {"SOLDIER", WORLD_OL, 1.0f},       {"AMYL", WORLD_OL, 1.0f},
+    {"AMY", WORLD_OL, 1.0f},           {"BEE", WORLD_OL, 1.0f},
+    {"BKLARVA", WORLD_OL, 1.0f},       {"BLACKDOOMG", WORLD_G, 1.0f},
+    {"BLACKDOOMN", WORLD_OL, 1.0f},    {"DOOMSEYE", WORLD_OL, 1.0f},
+    {"EFFSUPERSHADOW", WORLD_G, 1.0f}, {"EGGMANGC", WORLD_OL, 1.0f},
+    {"EGGMANL", WORLD_OL, 1.0f},       {"EGGMAN", WORLD_OL, 1.0f},
+    {"ESPIOGC", WORLD_OL, 1.0f},       {"ESPIO", WORLD_OL, 1.0f},
+    {"EV!DAITORYO", WORLD_OL, 1.0f},   {"EV!GERALD", WORLD_OL, 1.0f},
+    {"EV!MARIA", WORLD_OL, 1.0f},      {"EV!OPERATOR!A", WORLD_OL, 1.0f},
+    {"EV!OPERATOR!B", WORLD_OL, 1.0f}, {"EV!OPERATOR!C", WORLD_OL, 1.0f},
+    {"EV!OPERATOR!D", WORLD_OL, 1.0f}, {"EV!OPERATOR!E", WORLD_OL, 1.0f},
+    {"EV!OPERATOR!F", WORLD_OL, 1.0f}, {"EV!OPERATOR!G", WORLD_OL, 1.0f},
+    {"EV!OPERATOR!H", WORLD_OL, 1.0f}, {"EV!OPERATOR!O", WORLD_OL, 1.0f},
+    {"EV!SIREIKAN1", WORLD_OL, 1.0f},  {"EV!SIREIKAN2", WORLD_OL, 1.0f},
+    {"KNUCKLESL", WORLD_OL, 1.0f},     {"KNUCKLES", WORLD_OL, 1.0f},
+    {"OMEGA", WORLD_OL, 1.0f},         {"ROUGEL2", WORLD_OL, 1.0f},
+    {"ROUGEL", WORLD_OL, 1.0f},        {"ROUGE", WORLD_OL, 1.0f},
+    {"SUPERSHADOW", WORLD_OL, 1.0f},   {"SUPERSHABE", WORLD_OL, 1.0f},
+    {"SHADOWL", WORLD_OL, 1.0f},       {"SHADOW", WORLD_OL, 1.0f},
+    {"SONICL", WORLD_OL, 1.0f},        {"SONIC", WORLD_OL, 1.0f},
+    {"TAILSGC", WORLD_OL, 1.0f},       {"TAILSL", WORLD_OL, 1.0f},
+    {"TAILS", WORLD_OL, 1.0f},         {"VECTOR", WORLD_OL, 1.0f},
 };
 
 const char *lbl_8052BA58[FACE_PART_COUNT] = {"", "CHEEK", "EYEL", "HEAD"};
@@ -118,7 +127,7 @@ bool UnkSceneTableA_80170C58::fn_801729F0(TOneFile *archive, int index) {
     if (nFileName::CheckFileExt(name, ".DFF")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);
         record->field_0x34->fn_80170730(archive, index);
-        record->field_0x34->field_0x0 = lbl_804C39E0[fn_80172E24(name)].worldIndex;
+        record->field_0x34->m_worldIndex = lbl_804C39E0[fn_80172E24(name)].worldIndex;
         record->field_0x34->field_0xE30 = lbl_804C39E0[fn_80172E24(name)].opacity;
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);

@@ -8,7 +8,7 @@
 #include "Game/UnkEffectFileData.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #ifndef __MWERKS__
@@ -29,9 +29,9 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
         return;
     }
 
-    int slot = fn_80169364(m_clump);
-    if (slot != 0) {
-        int index = fn_80169350(slot);
+    WorldParm parm = GetClumpWorldParm(m_clump);
+    if (parm != WORLD_PARM_NONE) {
+        WorldIndex index = GetWorldIndex(parm);
         m_world = LandManager::Instance()->GetWorld(index);
         if (m_world != 0) {
             SetClumpWorld(m_world, m_clump);

@@ -161,7 +161,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         }
         m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 3;
         if (RpClumpGetWorld(m_clump) == 0) {
-            RpWorld *world = LandManager::Instance()->GetWorld(14);
+            RpWorld *world = LandManager::Instance()->GetWorld(WORLD_GL);
             SetClumpWorld(world, m_clump);
         }
         stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 7);

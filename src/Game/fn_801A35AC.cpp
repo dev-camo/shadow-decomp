@@ -1,6 +1,7 @@
 /* Model wrapper and items; original class and filename unknown. */
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80015A7C.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
@@ -24,14 +25,14 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
             m_clump = RpClumpClone(source);
             if (m_clump != 0) {
                 m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-                WorldIndex selector = fn_80169350(fn_80169364(m_clump));
-                if (selector == WORLD_A) {
-                    selector = WORLD_AL;
+                WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
+                if (worldIndex == WORLD_A) {
+                    worldIndex = WORLD_AL;
                 }
-                RpWorld *world = LandManager::Instance()->GetWorld(selector);
+                RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
                 if (world != 0) {
-                    field_0x10 = selector;
-                    field_0x14 = selector;
+                    field_0x10 = worldIndex;
+                    field_0x14 = worldIndex;
                 }
                 SetClumpWorld(world, m_clump);
                 m_materialParam.lightNum = 8;

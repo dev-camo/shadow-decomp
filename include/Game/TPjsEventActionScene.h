@@ -5,6 +5,7 @@
 #include "Game/MotionControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/TTextureChangeManager.h"
+#include "Game/WorldIndex.h"
 #include "layout_check.h"
 
 struct RpAtomic;
@@ -135,8 +136,9 @@ class UnkActor_80170A9C {
         }
         return transform;
     }
-    /* Sets field_0xE38, puts the main clump and clones 1 to 19 in world field_0x0 and attaches the
-     * frame effects to them; returns whether any clump was set (behaviour from its body). */
+    /* Sets field_0xE38, puts the main clump and clones 1 to 19 in the world m_worldIndex and
+     * attaches the frame effects to them; returns whether any clump was set (behaviour from its
+     * body). */
     bool fn_8016F88C();
     /* Whether the actor's calls are deferred (behaviour not yet recovered). */
     bool fn_8016FEC4();
@@ -178,9 +180,8 @@ class UnkActor_80170A9C {
      * Japanese (0x22A960, USA (GUPE8P) 0x80170540). */
     int fn_80170540(TOneFile *archive, int index, int clone, int cut);
 
-    /* The index of the world the actor's clumps go in (the land manager's GetWorld); 4 from the
-     * constructor. */
-    /* 0x000 */ s32 field_0x0;
+    /* The world that the actor's clumps go in; WORLD_O from the constructor. */
+    /* 0x000 */ WorldIndex m_worldIndex;
     /* The actor's main clump, which fn_8016F88C puts in the world, and its load state (1 while
      * loading, 2 when it is there). The North American Xbox release prints "there is a clump
      * although loading has not finished" and the same about "a dmorph", in Japanese, when the
@@ -227,10 +228,10 @@ inline void UnkSceneTableB_80170C58::ReleaseActor(int index) {
 }
 
 /* The event models that belong to the main actor table (placeholder name): a name that a file
- * name contains, the actor's world index and its opacity (fn_801729F0). */
+ * name contains, the actor's world and its opacity (fn_801729F0). */
 struct UnkEventModel_804C39E0 {
     /* 0x0 */ const char *name;
-    /* 0x4 */ s32 worldIndex;
+    /* 0x4 */ WorldIndex worldIndex;
     /* 0x8 */ float opacity;
 };
 CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
@@ -244,8 +245,8 @@ extern const char *lbl_8052BA58[FACE_PART_COUNT];
 UnkEventModelId_80172E24 fn_80172E24(const char *name);
 /* Whether name belongs to a model of lbl_804C39E0. */
 bool fn_80172EB8(const char *name);
-/* Finds the world a model named name belongs in (see the scene code). */
-void fn_8016F9E0(s32 *world, const char *name);
+/* Finds the world that a model named name belongs in (function name inferred). */
+void GetEventWorldIndex(WorldIndex *world, const char *name);
 
 /* The request fn_80170540 passes to its load callback (placeholder name; 8 bytes from
  * AllocateMemory, freed by the callback). */

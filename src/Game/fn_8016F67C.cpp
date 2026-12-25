@@ -27,7 +27,7 @@ using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *owner) {
-    field_0x0 = 4;
+    m_worldIndex = WORLD_O;
     field_0xE24 = name;
     field_0xE28 = true;
     field_0xE2C = 0;
@@ -130,7 +130,7 @@ void UnkActor_80170A9C::ReleaseMotion() {
 int UnkActor_80170A9C::fn_80170730(TOneFile *archive, int index) {
     archive->OneFileLoadClump(index, reinterpret_cast<OneFileCallback>(fn_8017066C), this);
     m_clumpState = 1;
-    fn_8016F9E0(&field_0x0, archive->GetEntry(index)->name);
+    GetEventWorldIndex(&m_worldIndex, archive->GetEntry(index)->name);
     return 1;
 }
 
@@ -143,9 +143,9 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
         TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(clump, owner->field_0x1C58, "Event",
                                                                 false, owner);
     }
-    /* World 10 draws the clump with the actor's opacity (0 to 1) as its alpha. */
-    switch (actor->field_0x0) {
-    case 10:
+    /* The world WORLD_AL draws the clump with the actor's opacity (0 to 1) as its alpha. */
+    switch (actor->m_worldIndex) {
+    case WORLD_AL:
         RwRGBA color;
         color.alpha = 255.0f * actor->field_0xE30;
         color.red = 255;
@@ -422,11 +422,11 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     field_0xE28 = false;
 }
 
-/* Stores in *world the index of the world whose tag (with '!' for '_') name contains: 6 when
- * fn_80172EB8 accepts the name, 4 when no tag matches (behaviour from its body). */
-void fn_8016F9E0(s32 *world, const char *name) {
+/* Stores in *world the entry of the world table whose tag (with '!' for '_') name contains:
+ * WORLD_OL when fn_80172EB8 accepts the name, WORLD_O when no tag matches. */
+void GetEventWorldIndex(WorldIndex *world, const char *name) {
     if (fn_80172EB8(name)) {
-        *world = 6;
+        *world = WORLD_OL;
         return;
     }
     for (int i = 0; i < WORLD_COUNT; i++) {
@@ -438,18 +438,18 @@ void fn_8016F9E0(s32 *world, const char *name) {
             }
         }
         if (strstr(name, tag) != 0) {
-            *world = i;
+            *world = static_cast<WorldIndex>(i);
             return;
         }
     }
-    *world = 4;
+    *world = WORLD_O;
 }
 
 bool UnkActor_80170A9C::fn_8016F88C() {
     bool attached = false;
     field_0xE38 = true;
     if (m_clump != 0) {
-        SetClumpWorld(LandManager::Instance()->GetWorld(field_0x0), m_clump);
+        SetClumpWorld(LandManager::Instance()->GetWorld(m_worldIndex), m_clump);
         attached = true;
         Singleton<UnkFrameEffectPool_803284B4,
                   CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
@@ -457,7 +457,7 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     }
     for (int i = 1; i < 20; i++) {
         if (m_clones[i].field_0x8 != 0) {
-            SetClumpWorld(LandManager::Instance()->GetWorld(field_0x0), m_clones[i].field_0x8);
+            SetClumpWorld(LandManager::Instance()->GetWorld(m_worldIndex), m_clones[i].field_0x8);
             attached = true;
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()

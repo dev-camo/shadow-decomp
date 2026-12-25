@@ -9,7 +9,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "rw/rpworld.h"
 
 namespace Player {
@@ -110,7 +110,7 @@ void UnkMotionSubImpl_8034FBFC::AddToWorlds() {
     LandManager *manager = LandManager::Instance();
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
-            RpWorld *world = manager->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
+            RpWorld *world = manager->GetWorld(GetWorldIndex(GetClumpWorldParm(m_clumps[i])));
             if (world != 0) {
                 SetClumpWorld(world, m_clumps[i]);
             }

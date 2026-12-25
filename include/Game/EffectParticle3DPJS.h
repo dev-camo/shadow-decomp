@@ -12,8 +12,8 @@ namespace PJS {
  * EffectManagerPJS::CreateElement allocates 0x188 bytes (USA (GUPE8P) 0x801D0C28). */
 class EffectParticle3DPJS : public SonicteamUSA::System::Effect::EffectParticle3DUSA {
   public:
-    /* When ELEMENT_ACTIVE is set and m_clump is non-null with a non-zero fn_80169364(m_clump),
-     * replaces m_world with the world table entry for fn_80169350(fn_80169364(m_clump)). */
+    /* When ELEMENT_ACTIVE is set and m_clump is non-null and its model says in which world it is
+     * drawn (GetClumpWorldParm), replaces m_world with that world. */
     EffectParticle3DPJS(System::UnkEffectElementData5 *definition, System::EffectLaunchInfo *info,
                         System::EffectManager *manager);
     virtual ~EffectParticle3DPJS();

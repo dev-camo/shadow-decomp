@@ -3,7 +3,7 @@
  * first). */
 #include "Game/EffectParticle3DPJS.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 
 namespace Effect {
 namespace PJS {
@@ -18,9 +18,9 @@ EffectParticle3DPJS::EffectParticle3DPJS(System::UnkEffectElementData5 *definiti
         return;
     }
     if (m_clump != 0) {
-        int slot = fn_80169364(m_clump);
-        if (slot != 0) {
-            int index = fn_80169350(slot);
+        WorldParm parm = GetClumpWorldParm(m_clump);
+        if (parm != WORLD_PARM_NONE) {
+            WorldIndex index = GetWorldIndex(parm);
             m_world = LandManager::Instance()->GetWorld(index);
         }
     }

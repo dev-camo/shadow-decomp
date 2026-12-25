@@ -12,7 +12,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/MotionControl.h"
 
 namespace Player {
@@ -154,9 +154,9 @@ void NpcMotion::SyncAfterStep(const Vector3 &vec) {
  * SetClumpMaterialParam. Returns the wrapper, or null when work or the resource is null. owner must
  * be non-null and ResourceManager::Instance must return a live manager. On the attach
  * path the clone goes to the wrapper's constructor (which dereferences it), the world functions and
- * SetClumpMaterialParam without a check, although RpClumpClone can return null; and fn_80169350
- * must give a world index of 0 to 14, because GetWorld indexes its 15-entry world table without a
- * bounds check, and the indexed world must be live when SetClumpWorld adds the clone to it. */
+ * SetClumpMaterialParam without a check, although RpClumpClone can return null; GetWorldIndex does
+ * not check the model's WorldParm, and the world that it gives must be live when SetClumpWorld adds
+ * the clone to it. */
 Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
     RpClump *clump =
@@ -166,7 +166,7 @@ Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnP
         clump = RpClumpClone(clump);
         model = new Unk80015A7C(clump, work);
         LandManager *worlds = LandManager::Instance();
-        int worldIndex = fn_80169350(fn_80169364(clump));
+        WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), clump);
         if (owner->field_0x230 != 0) {
             SetClumpMaterialParam(clump, owner->field_0x230->GetMaterialParam());

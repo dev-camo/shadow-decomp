@@ -119,7 +119,7 @@ void LandManager::FreeAll() {
     FreeBlockDict();
 }
 
-void LandManager::Render(RwCamera *camera, int index) {
+void LandManager::Render(RwCamera *camera, WorldIndex index) {
     if (index & 0x200) {
         return;
     }
@@ -561,7 +561,7 @@ LandDispManager::LandDispManager(Task *parent, WorldIndex index) : Task(parent) 
 
 /* The first task also calls the land manager's accessor and discards the result. */
 void LandDispManager::Update(float dt) {
-    if (m_index == 0) {
+    if (m_index == WORLD_N) {
         LandManager::Instance();
     }
     LandManager::Instance()->Render(UnkSingleton_8000DCC0::Instance()->field_0x0, m_index);

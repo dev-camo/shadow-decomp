@@ -20,7 +20,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
@@ -439,7 +439,7 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E
         if (source != 0) {
             part.clump = RpClumpClone(source);
             objClumpHierarchyAttach(part.clump);
-            int worldIndex = fn_80169350(fn_80169364(part.clump));
+            WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(part.clump));
             SetClumpWorld(worlds->GetWorld(worldIndex), part.clump);
             if (group.field_0x00 >= 0) {
                 part.frame = objClumpGetFrameFromNodeID(m_parts[0].clump, group.field_0x00);
