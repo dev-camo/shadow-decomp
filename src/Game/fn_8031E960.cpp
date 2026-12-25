@@ -7,22 +7,26 @@
 #include "Game/fn_8031E960.h"
 #include "Game/BKTank.h"
 
-bool fn_8031E9CC(void) {
+namespace BKTank {
+
+bool OnStageInitialize() {
     fn_8031EBEC();
     return true;
 }
 
-bool fn_8031E9A8(void) {
+bool OnStageResume() {
     fn_8031EBA0();
     return true;
 }
 
-bool fn_8031E984(void) {
+bool OnStageStartOver() {
     fn_8031EB54();
     return true;
 }
 
-bool fn_8031E960(void) {
+bool OnStageFinish() {
     fn_8031EBA4();
     return true;
 }
+
+} // namespace BKTank

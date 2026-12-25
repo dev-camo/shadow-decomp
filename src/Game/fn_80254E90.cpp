@@ -8,22 +8,26 @@
 #include "Game/fn_80254E90.h"
 #include "Game/EscapePlane.h"
 
-bool fn_80254EFC(void) {
+namespace EscapePlane {
+
+bool OnStageInitialize() {
     fn_80255074();
     return true;
 }
 
-bool fn_80254ED8(void) {
+bool OnStageResume() {
     fn_80255000();
     return true;
 }
 
-bool fn_80254EB4(void) {
+bool OnStageStartOver() {
     fn_80254FB4();
     return true;
 }
 
-bool fn_80254E90(void) {
+bool OnStageFinish() {
     fn_8025502C();
     return true;
 }
+
+} // namespace EscapePlane

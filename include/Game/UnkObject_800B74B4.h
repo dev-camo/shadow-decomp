@@ -41,10 +41,10 @@ CHECK_SIZEOF(UnkRecord_80176C3C, 0x50);
 
 /* The stage callbacks that the records' four callback slots point to, besides those that
  * BASwitch.h, FrameEffectPool.h, fn_80254E90.h and fn_8031E960.h declare. The eight fn_8016A*
- * callbacks are defined in fn_8016A9E0.cpp, the twelve fn_80286* callbacks in fn_80286D4C.cpp and
- * the four fn_802733* ones in EggBalloonColi.cpp. Every callback returns 1, and the four callers
- * (one per slot: USA (GUPE8P) 0x80177E04, 0x80178020 and the Continue and Restart actions) discard
- * the result, so the bool return type is inferred. */
+ * callbacks are defined in fn_8016A9E0.cpp, the twelve Circuit/eWorld/BossLast callbacks in
+ * fn_80286D4C.cpp and the four EggBalloon callbacks in EggBalloonColi.cpp. Every callback returns
+ * true, and the four callers (one per slot: USA (GUPE8P) 0x80177E04, 0x80178020 and the Continue
+ * and Restart actions) discard the result, so the bool return type is inferred. */
 extern "C" {
 bool fn_8016A9E0(void);
 bool fn_8016AA20(void);
@@ -54,23 +54,32 @@ bool fn_8016AA70(void);
 bool fn_8016AA78(void);
 bool fn_8016AA80(void);
 bool fn_8016AA88(void);
-bool fn_802733C4(void);
-bool fn_802733E8(void);
-bool fn_8027340C(void);
-bool fn_80273430(void);
-bool fn_80286D4C(void);
-bool fn_80286D80(void);
-bool fn_80286D88(void);
-bool fn_80286D90(void);
-bool fn_80286DC4(void);
-bool fn_80286DF8(void);
-bool fn_80286E00(void);
-bool fn_80286E08(void);
-bool fn_80286E4C(void);
-bool fn_80286E80(void);
-bool fn_80286E88(void);
 }
-bool fn_80286E90();
+
+/* Jungle stage callbacks, defined in Game/EggBalloonColi.cpp (names inferred, matching
+ * BASwitch::OnStage*). */
+namespace EggBalloon {
+bool OnStageFinish();
+bool OnStageStartOver();
+bool OnStageResume();
+bool OnStageInitialize();
+} // namespace EggBalloon
+
+/* Circuit, eWorld and BossLast stage callbacks, defined in Game/fn_80286D4C.cpp (names inferred
+ * from the stage table and the step messages of the North American Xbox release at
+ * 0x2367C0-0x236A40). */
+bool OnBossLastStageFinish();
+bool OnBossLastStageStartOver();
+bool OnBossLastStageResume();
+bool OnBossLastStageInitialize();
+bool OnEWorldStageFinish();
+bool OnEWorldStageStartOver();
+bool OnEWorldStageResume();
+bool OnEWorldStageInitialize();
+bool OnCircuitStageFinish();
+bool OnCircuitStageStartOver();
+bool OnCircuitStageResume();
+bool OnCircuitStageInitialize();
 
 /* The class through which the stage table is read (placeholder name after its accessor, USA
  * (GUPE8P) 0x800B74B4; it has no RTTI). It is empty by inference: the accessor constructs nothing

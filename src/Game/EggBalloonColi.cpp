@@ -191,22 +191,28 @@ GadgetTypeInfo lbl_8054CE54 = {
     s_paramInfo,
 };
 
-bool fn_80273430(void) {
+/* The four callbacks of the "Jungle" stage's record (names and return type inferred, matching
+ * BASwitch::OnStage*). */
+namespace EggBalloon {
+
+bool OnStageInitialize() {
     fn_8014565C();
     return true;
 }
 
-bool fn_8027340C(void) {
+bool OnStageResume() {
     fn_801455E8();
     return true;
 }
 
-bool fn_802733E8(void) {
+bool OnStageStartOver() {
     fn_8014559C();
     return true;
 }
 
-bool fn_802733C4(void) {
+bool OnStageFinish() {
     fn_80145614();
     return true;
 }
+
+} // namespace EggBalloon
