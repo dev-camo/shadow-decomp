@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
@@ -81,7 +81,7 @@ class UnkSuperObject_8027EFC4 {
 
     /* 0x00 */ Super **m_slot;
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
-    /* 0x0C */ Unk80015A7C *m_motionModels[4];
+    /* 0x0C */ MotionBinding *m_motionBindings[4];
     /* 0x1C */ UnkMotionRecord_800AAB74 *m_record;
     /* 0x20 */ RpClump *m_models[2];
     /* 0x28 */ int m_switchIndex;
@@ -99,7 +99,7 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
     UnkManager_80078C88Singleton::Instance()->AddRef(0xE);
     fn_801D2DE8(2);
     for (int i = 0; i < 4; i++) {
-        m_motionModels[i] = 0;
+        m_motionBindings[i] = 0;
     }
     m_record = 0;
     m_models[0] = 0;
@@ -201,7 +201,7 @@ void UnkSuperObject_8027EFC4::Load() {
             RpClump *clump = static_cast<RpClump *>(manager->GetData(key, s_motionModelIds[i]));
             if (clump != 0 && controls[i] != 0) {
                 clump = RpClumpClone(clump);
-                m_motionModels[i] = new Unk80015A7C(clump, controls[i]);
+                m_motionBindings[i] = new MotionBinding(clump, controls[i]);
                 SetClumpMaterialParam(clump, &m_materialParam);
             }
         }
@@ -232,10 +232,10 @@ void UnkSuperObject_8027EFC4::Load() {
 void UnkSuperObject_8027EFC4::Release() {
     RemoveAll();
     for (int i = 0; i < 4; i++) {
-        if (m_motionModels[i] != 0) {
-            RpClump *clump = m_motionModels[i]->fn_8027E4D8();
-            delete m_motionModels[i];
-            m_motionModels[i] = 0;
+        if (m_motionBindings[i] != 0) {
+            RpClump *clump = m_motionBindings[i]->GetClump();
+            delete m_motionBindings[i];
+            m_motionBindings[i] = 0;
             RpClumpDestroy(clump);
         }
     }
@@ -255,9 +255,9 @@ void UnkSuperObject_8027EFC4::Release() {
 
 void UnkSuperObject_8027EFC4::UpdateModels(float dt) {
     for (int i = 0; i < 4; i++) {
-        if (m_motionModels[i] != 0) {
-            UpdateClumpUVAnim(m_motionModels[i]->field_0x0, dt, -1.0f);
-            m_motionModels[i]->fn_800159AC();
+        if (m_motionBindings[i] != 0) {
+            UpdateClumpUVAnim(m_motionBindings[i]->GetClump(), dt, -1.0f);
+            m_motionBindings[i]->Update();
         }
     }
     if (m_record != 0) {
@@ -298,8 +298,8 @@ void UnkSuperObject_8027EFC4::UpdateVisibility() {
         if (!m_hidden) {
             m_hidden = true;
             for (int i = 0; i < 4; i++) {
-                if (m_motionModels[i] != 0 && m_motionModels[i]->field_0x0 != 0) {
-                    objRpClumpForAllAtomicsToHide(m_motionModels[i]->field_0x0);
+                if (m_motionBindings[i] != 0 && m_motionBindings[i]->GetClump() != 0) {
+                    objRpClumpForAllAtomicsToHide(m_motionBindings[i]->GetClump());
                 }
             }
             for (int i = 0; i < 2; i++) {
@@ -314,8 +314,8 @@ void UnkSuperObject_8027EFC4::UpdateVisibility() {
     } else if (m_hidden) {
         m_hidden = false;
         for (int i = 0; i < 4; i++) {
-            if (m_motionModels[i] != 0 && m_motionModels[i]->field_0x0 != 0) {
-                objRpClumpForAllAtomicsToRender(m_motionModels[i]->field_0x0);
+            if (m_motionBindings[i] != 0 && m_motionBindings[i]->GetClump() != 0) {
+                objRpClumpForAllAtomicsToRender(m_motionBindings[i]->GetClump());
             }
         }
         for (int i = 0; i < 2; i++) {
@@ -331,8 +331,8 @@ void UnkSuperObject_8027EFC4::UpdateVisibility() {
 
 void UnkSuperObject_8027EFC4::AddAll() {
     for (int i = 0; i < 4; i++) {
-        if (m_motionModels[i] != 0) {
-            AddToWorld(m_motionModels[i]->field_0x0);
+        if (m_motionBindings[i] != 0) {
+            AddToWorld(m_motionBindings[i]->GetClump());
         }
     }
     for (int i = 0; i < 2; i++) {
@@ -349,8 +349,8 @@ void UnkSuperObject_8027EFC4::AddAll() {
 
 void UnkSuperObject_8027EFC4::RemoveAll() {
     for (int i = 0; i < 4; i++) {
-        if (m_motionModels[i] != 0) {
-            RemoveClumpFromWorld(m_motionModels[i]->fn_8027E4D8());
+        if (m_motionBindings[i] != 0) {
+            RemoveClumpFromWorld(m_motionBindings[i]->GetClump());
         }
     }
     for (int i = 0; i < 2; i++) {

@@ -7,7 +7,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_80015B60.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
@@ -54,7 +54,7 @@ class UnkModel_8006465C {
         /* 0x00 */ RwFrame *m_parentFrame;
         /* 0x04 */ RwFrame *m_clumpFrame;
         /* 0x08 */ RpClump *m_clump;
-        /* 0x0C */ Unk80015A7C *m_motionBinding;
+        /* 0x0C */ MotionBinding *m_motionBinding;
         /* 0x10 */ _stMtnPlayWork *m_playWork;
         /* 0x14 */ Vector3 m_scale;
         /* 0x20 */ int m_motionCount;
@@ -294,7 +294,7 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
                 stMtnRequestFrameSpeed(part->m_playWork, 0, motionSpeed);
                 stMtnUpdatePlayWork(part->m_playWork);
                 if (part->m_motionBinding != 0) {
-                    part->m_motionBinding->fn_800159AC();
+                    part->m_motionBinding->Update();
                 }
             } else if (part->m_clumpFrame != 0) {
                 RwMatrix *modelling = &part->m_clumpFrame->modelling;
@@ -395,7 +395,7 @@ void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
         if (partDesc->field_0xC >= 0) {
             part->m_playWork =
                 stMtnCreatePlayWork(resMgr->GetBoneId(resourceKey, partDesc->field_0xC), 1);
-            part->m_motionBinding = new Unk80015A7C(part->m_clump, part->m_playWork);
+            part->m_motionBinding = new MotionBinding(part->m_clump, part->m_playWork);
             if (partDesc->field_0x4 >= 0) {
                 stMtnSetNodeCallback(part->m_playWork, partDesc->field_0x4,
                                      UpdateMotionNodeCallback, part);

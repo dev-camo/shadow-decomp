@@ -17,7 +17,7 @@ struct RpClump;
 struct RwFrame;
 struct _stMtnPlayWork;
 struct MaterialParam;
-class Unk80015A7C;
+class MotionBinding;
 
 /* The control units of the BLACK_DOOM boss (class names and bases from RTTI). Except where noted,
  * the constructors and destructors are defined in the boss's control-unit file, which starts at
@@ -173,8 +173,8 @@ class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
 CHECK_SIZEOF(BlackDoomCtrlUnit_CheckMotionAttribute, 0x24);
 
 /* Constructor at 0x8027F3C4. It keeps a clone of resource 7 of resource key RESOURCE_BOSS at 0xC
- * and, when the clone exists, its animation player at 0x10 (only when the variables' word at 0x3C
- * is set) and its render parameters at 0x14 (behaviour and member names inferred). */
+ * and, when the clone exists, its motion binding at 0x10 (only when the variables' word at 0x3C is
+ * set) and its render parameters at 0x14 (behaviour and member names inferred). */
 class BlackDoomCtrlUnit_DispAura : public BlackDoomCtrlUnit {
   public:
     BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param);
@@ -182,7 +182,7 @@ class BlackDoomCtrlUnit_DispAura : public BlackDoomCtrlUnit {
     virtual bool Update(float arg);
 
     /* 0x0C */ RpClump *m_clump;
-    /* 0x10 */ Unk80015A7C *m_motion;
+    /* 0x10 */ MotionBinding *m_motionBinding;
     /* 0x14 */ MaterialParam *m_materialParam;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispAura, 0x28);
@@ -206,7 +206,7 @@ CHECK_SIZEOF(BlackDoomCtrlUnit_DispEye, 0x28);
  * next slot of BlackDoomVarParam::m_alterEgos and stores its index at 0xC. At the limit it stores
  * -1 and returns. Otherwise it clones the resource of key RESOURCE_BOSS whose index is the first
  * word of the boss's parameter table. It creates the clone's render parameters, the motion named by
- * the second word and an animation player (behaviour and member names inferred). */
+ * the second word and a motion binding (behaviour and member names inferred). */
 class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
   public:
     BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param);
@@ -220,7 +220,7 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
      * fn_802BF494 (behaviour from its body; name unknown). */
     void fn_802BF5F0();
     /* Places the motion at the slot's position and angle, advances it at the game speed, updates
-     * field_0x20 and keeps the payload of event 0x5000 in field_0x24 (behaviour from its body;
+     * m_motionBinding and keeps the payload of event 0x5000 in field_0x24 (behaviour from its body;
      * name unknown). Update passes its frame time, which this function does not read (the parameter
      * is kept for the call sites, which load it into f1). */
     void fn_802BF6E4(float arg);
@@ -236,7 +236,7 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* 0x14 */ RpClump *m_clump;
     /* 0x18 */ MaterialParam *m_materialParam;
     /* 0x1C */ _stMtnPlayWork *field_0x1C; /* the motion stMtnCreatePlayWork returns */
-    /* 0x20 */ Unk80015A7C *field_0x20;
+    /* 0x20 */ MotionBinding *m_motionBinding;
     /* The payload of the last motion event 0x5000 (fn_802BF6E4). */
     /* 0x24 */ UnkMotionEventPayload_802A5A20 *field_0x24;
     /* 0x28 */ Vector3 field_0x28[5];

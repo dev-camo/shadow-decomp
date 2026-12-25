@@ -10,7 +10,7 @@
 #include <vector>
 #include "layout_check.h"
 
-class Unk80015A7C;
+class MotionBinding;
 struct _stMtnCallbackParam;
 
 namespace Player {
@@ -143,7 +143,7 @@ class ShadowMotion : public PlayerMotion {
     void fn_800B4B44();
 
     /* 0x458 */ int field_0x458;
-    /* 0x45C */ Unk80015A7C *field_0x45C;
+    /* 0x45C */ MotionBinding *m_motionBinding;
     /* 0x460 */ StateFunction field_0x460;
     /* 0x46C */ StateFunction field_0x46C;
     /* 0x478 */ float field_0x478;

@@ -8,7 +8,7 @@
 #include "Game/TVehicleCarMove.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/LandManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
@@ -294,10 +294,10 @@ void TVehicleCar::fn_801B8F04(int index) {
                     m_models.m_body[index].m_motion =
                         stMtnCreatePlayWork(m_models.m_boneIds[index], 1);
                     stMtnRequestSingleMotion(m_models.m_body[index].m_motion, motion);
-                    m_models.m_body[index].m_animator = new Unk80015A7C(
+                    m_models.m_body[index].m_motionBinding = new MotionBinding(
                         m_models.m_body[index].m_clump, m_models.m_body[index].m_motion);
                 } else {
-                    m_models.m_body[index].m_animator = 0;
+                    m_models.m_body[index].m_motionBinding = 0;
                     m_models.m_body[index].m_motion = 0;
                 }
             }
@@ -337,11 +337,11 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
                     m_models.m_parts[row][index].m_motion =
                         stMtnCreatePlayWork(m_models.m_boneIds[index], 1);
                     stMtnRequestSingleMotion(m_models.m_parts[row][index].m_motion, motion);
-                    m_models.m_parts[row][index].m_animator =
-                        new Unk80015A7C(m_models.m_parts[row][index].m_clump,
-                                        m_models.m_parts[row][index].m_motion);
+                    m_models.m_parts[row][index].m_motionBinding =
+                        new MotionBinding(m_models.m_parts[row][index].m_clump,
+                                          m_models.m_parts[row][index].m_motion);
                 } else {
-                    m_models.m_parts[row][index].m_animator = 0;
+                    m_models.m_parts[row][index].m_motionBinding = 0;
                     m_models.m_parts[row][index].m_motion = 0;
                 }
             }
@@ -361,9 +361,9 @@ void TVehicleCar::fn_801B8C68(int row) {
 
 inline void TVehicleCar::ReleaseBodyModel(int index) {
     if (m_models.m_body[index].m_clump != 0) {
-        if (m_models.m_body[index].m_animator != 0) {
-            delete m_models.m_body[index].m_animator;
-            m_models.m_body[index].m_animator = 0;
+        if (m_models.m_body[index].m_motionBinding != 0) {
+            delete m_models.m_body[index].m_motionBinding;
+            m_models.m_body[index].m_motionBinding = 0;
         }
         if (m_models.m_body[index].m_motion != 0) {
             stMtnDestroyPlayWork(m_models.m_body[index].m_motion);
@@ -388,9 +388,9 @@ void TVehicleCar::fn_801B8BB4() {
 
 inline void TVehicleCar::ReleasePartModel(int row, int index) {
     if (m_models.m_parts[row][index].m_clump != 0) {
-        if (m_models.m_parts[row][index].m_animator != 0) {
-            delete m_models.m_parts[row][index].m_animator;
-            m_models.m_parts[row][index].m_animator = 0;
+        if (m_models.m_parts[row][index].m_motionBinding != 0) {
+            delete m_models.m_parts[row][index].m_motionBinding;
+            m_models.m_parts[row][index].m_motionBinding = 0;
         }
         if (m_models.m_parts[row][index].m_motion != 0) {
             stMtnDestroyPlayWork(m_models.m_parts[row][index].m_motion);

@@ -31,7 +31,7 @@
 #include "Game/InitManager.h"
 #include "Game/SetManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/CameraRender.h"
 #include "Game/TBlockManage.h"
 #include "Game/IsndADX.h"
@@ -75,7 +75,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     case 7201:
     case 7211:
     case 7811:
-        fn_80015344(true);
+        SetLargeBoundingSpheres(true);
         break;
     }
 }
@@ -100,7 +100,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     fn_8025D144(InitManagerSingleton::Instance(), this);
     AudioManager::Instance()->ResetBGMVolume();
     lbl_805EF948 = 0;
-    fn_80015344(false);
+    SetLargeBoundingSpheres(false);
     if (TBlockManage::s_instances[0] != 0) {
         TBlockManage::s_instances[0]->m_waitFrames = 2;
     }

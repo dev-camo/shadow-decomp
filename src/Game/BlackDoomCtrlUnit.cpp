@@ -10,7 +10,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyDispCommon.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_80015B60.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
@@ -843,7 +843,8 @@ BlackDoomCtrlUnit::BlackDoomCtrlUnit(BlackDoomVarParam *param)
     : BossCtrlUnit(m_blackDoomParam), m_blackDoomParam(param) {}
 
 BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
-    : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motion(0), m_materialParam(0) {
+    : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motionBinding(0),
+      m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
@@ -855,7 +856,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         if (m_blackDoomParam->field_0x3C != 0) {
-            m_motion = new Unk80015A7C(m_clump, m_blackDoomParam->field_0x3C);
+            m_motionBinding = new MotionBinding(m_clump, m_blackDoomParam->field_0x3C);
         }
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
@@ -869,9 +870,9 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
 BlackDoomCtrlUnit::~BlackDoomCtrlUnit() {}
 
 BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
-    if (m_motion != 0) {
-        delete m_motion;
-        m_motion = 0;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
+        m_motionBinding = 0;
     }
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
@@ -890,8 +891,8 @@ BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
 /* Plays the aura's motion at the boss's motion offset, fades it with the boss and plays sound
  * 0x8030 at the boss while the boss is visible (behaviour from the body). */
 bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
-    if (m_motion != 0) {
-        m_motion->fn_80015980(&m_blackDoomParam->field_0x48);
+    if (m_motionBinding != 0) {
+        m_motionBinding->Update(&m_blackDoomParam->field_0x48);
     }
     if (m_materialParam != 0) {
         m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);

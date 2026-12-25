@@ -31,7 +31,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_802285A0.h"
@@ -182,7 +182,7 @@ class Awake : public Task {
     }
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
-    /* 0x30 */ Unk80015A7C *m_30;
+    /* 0x30 */ MotionBinding *m_motionBinding;
     /* 0x34 */ Awake **m_slot;
     /* 0x38 */ float m_level;
     /* 0x3C */ int m_state;
@@ -770,7 +770,7 @@ const UnkAwakeParams_804B2904 s_awakeParams[2] = {
 Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type)
     : Task(parent), m_player(player), m_slot(slot), m_type(type) {
     m_name = "Awake";
-    m_30 = 0;
+    m_motionBinding = 0;
     m_48 = false;
     _stMtnPlayWork *motionWork = 0;
     if (m_player->field_0x230 != 0) {
@@ -787,7 +787,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
     RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->field_0x1C));
     if (clump != 0 && motionWork != 0) {
-        m_30 = new Unk80015A7C(clump, motionWork);
+        m_motionBinding = new MotionBinding(clump, motionWork);
     }
 
     m_player->fn_8007939C(1);
@@ -825,8 +825,8 @@ Awake::~Awake() {
     fn_801D3838(params->field_0x10);
     StageStatus::Instance()->m_gauges.Unlock(params->lockedGauge);
     fn_800A47D0();
-    if (m_30 != 0) {
-        delete m_30;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
     }
     if (m_slot != 0) {
         *m_slot = 0;
@@ -890,15 +890,15 @@ void Awake::Update(float) {
         }
         break;
     }
-    if (m_30 != 0) {
+    if (m_motionBinding != 0) {
         RwRGBAReal color;
         color.alpha = m_level;
         color.red = -1.0f;
         color.green = -1.0f;
         color.blue = -1.0f;
-        objRpClumpForAllMaterialsToChangeMaterialColor(m_30->fn_8027E4D8(), &color);
-        UpdateClumpUVAnim(m_30->fn_8027E4D8(), speed, -1.0f);
-        m_30->fn_800159AC();
+        objRpClumpForAllMaterialsToChangeMaterialColor(m_motionBinding->GetClump(), &color);
+        UpdateClumpUVAnim(m_motionBinding->GetClump(), speed, -1.0f);
+        m_motionBinding->Update();
     }
     if (m_player->fn_80073A20()) {
         fn_800A48F8();
@@ -910,8 +910,8 @@ void Awake::Update(float) {
 void Awake::fn_800A48F8() {
     if (!m_48) {
         m_48 = true;
-        if (m_30 != 0 && m_30->fn_8027E4D8() != 0) {
-            objRpClumpForAllAtomicsToHide(m_30->fn_8027E4D8());
+        if (m_motionBinding != 0 && m_motionBinding->GetClump() != 0) {
+            objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
     }
 }
@@ -919,15 +919,15 @@ void Awake::fn_800A48F8() {
 void Awake::fn_800A48AC() {
     if (m_48) {
         m_48 = false;
-        if (m_30 != 0 && m_30->fn_8027E4D8() != 0) {
-            objRpClumpForAllAtomicsToRender(m_30->fn_8027E4D8());
+        if (m_motionBinding != 0 && m_motionBinding->GetClump() != 0) {
+            objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
     }
 }
 
 void Awake::fn_800A481C() {
-    if (m_30 != 0) {
-        RpClump *clump = m_30->fn_8027E4D8();
+    if (m_motionBinding != 0) {
+        RpClump *clump = m_motionBinding->GetClump();
         RpWorld *world = LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(clump)));
         if (world != 0) {
             SetClumpWorld(world, clump);
@@ -936,8 +936,8 @@ void Awake::fn_800A481C() {
 }
 
 void Awake::fn_800A47D0() {
-    if (m_30 != 0) {
-        RpClump *clump = m_30->fn_8027E4D8();
+    if (m_motionBinding != 0) {
+        RpClump *clump = m_motionBinding->GetClump();
         RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
             RpWorldRemoveClump(world, clump);

@@ -14,7 +14,7 @@
 #include "Game/HeavyDogVarParam.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"

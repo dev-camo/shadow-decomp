@@ -15,7 +15,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_80015B60.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
@@ -67,12 +67,12 @@ class VehicleModel::Impl {
      * The constructor leaves nextMotion unset; CreateMotions sets it through SetMotion when the
      * clump has motions. */
     struct Part {
-        Part() : frame(0), field_0x4(0), clump(0), anim(0), control(0), motionCount(0) {}
+        Part() : frame(0), field_0x4(0), clump(0), motionBinding(0), control(0), motionCount(0) {}
 
         /* 0x00 */ RwFrame *frame; /* the frame the clump follows */
         /* 0x04 */ s32 field_0x4;  /* only cleared */
         /* 0x08 */ RpClump *clump;
-        /* 0x0C */ Unk80015A7C *anim;
+        /* 0x0C */ MotionBinding *motionBinding;
         /* 0x10 */ _stMtnPlayWork *control;
         /* 0x14 */ s32 motionCount;
         /* 0x18 */ s32 nextMotion;
@@ -205,8 +205,8 @@ void VehicleModel::Impl::Update(float dt) {
         if (part.control != 0) {
             stMtnRequestFrameSpeed(part.control, 0, speed);
             stMtnUpdatePlayWork(part.control);
-            if (part.anim != 0) {
-                part.anim->fn_800159AC();
+            if (part.motionBinding != 0) {
+                part.motionBinding->Update();
             }
             if (stMtnControlWorkFlag(part.control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
                 SetMotion(part.nextMotion, 0.0f);
@@ -422,13 +422,13 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E
 void VehicleModel::Impl::DestroyParts() {
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
-        if (part.anim != 0) {
-            delete part.anim;
+        if (part.motionBinding != 0) {
+            delete part.motionBinding;
         }
         if (part.control != 0) {
             stMtnDestroyPlayWork(part.control);
         }
-        part.anim = 0;
+        part.motionBinding = 0;
         part.control = 0;
         if (part.clump != 0) {
             RpWorld *world = RpClumpGetWorld(part.clump);
@@ -440,9 +440,9 @@ void VehicleModel::Impl::DestroyParts() {
     }
 }
 
-/* Resolves the group's motion ids and, when the group has a motion set, creates the motion
- * control and its frame binding for part's clump (which must then be set) and starts motion 0.
- * The motion set resource must exist and the allocations must succeed (unchecked). */
+/* Resolves the group's motion ids and, when the group has a motion set, creates the motion control
+ * and its motion binding for part's clump (which must then be set) and starts motion 0. The motion
+ * set resource must exist and the allocations must succeed (unchecked). */
 void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
                                        const UnkModelGroup_804CD5D0 *group) {
     part->motionCount = group->field_0x10;
@@ -462,7 +462,7 @@ void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
         if (group->field_0x08 >= 0) {
             part->control =
                 stMtnCreatePlayWork(resources->GetBoneId(resourceKey, group->field_0x08), 1);
-            part->anim = new Unk80015A7C(part->clump, part->control);
+            part->motionBinding = new MotionBinding(part->clump, part->control);
         }
         m_motion = -1;
         SetMotion(0, 0.0f);

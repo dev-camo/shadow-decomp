@@ -25,7 +25,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
@@ -1073,7 +1073,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
     for (int i = 0; i < 3; i++) {
         m_clumps[i] = 0;
         m_motions[i] = 0;
-        m_motionObjects[i] = 0;
+        m_motionBindings[i] = 0;
 
         RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_BOSS, 0x12 + i);
         if (source == 0) {
@@ -1087,7 +1087,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         m_motions[i] =
             stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
         if (m_motions[i] != 0) {
-            m_motionObjects[i] = new Unk80015A7C(m_clumps[i], m_motions[i]);
+            m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
             stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->field_0x44);
         }
     }
@@ -1095,9 +1095,9 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
 
 DevilDoomCtrlUnit_Cloud::~DevilDoomCtrlUnit_Cloud() {
     for (int i = 0; i < 3; i++) {
-        if (m_motionObjects[i] != 0) {
-            delete m_motionObjects[i];
-            m_motionObjects[i] = 0;
+        if (m_motionBindings[i] != 0) {
+            delete m_motionBindings[i];
+            m_motionBindings[i] = 0;
         }
         if (m_motions[i] != 0) {
             stMtnDestroyPlayWork(m_motions[i]);
@@ -1120,8 +1120,8 @@ bool DevilDoomCtrlUnit_Cloud::Update(float arg) {
         if (m_motions[i] != 0) {
             stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
             stMtnUpdatePlayWork(m_motions[i]);
-            if (m_motionObjects[i] != 0) {
-                m_motionObjects[i]->fn_800159AC();
+            if (m_motionBindings[i] != 0) {
+                m_motionBindings[i]->Update();
             }
         }
     }
@@ -1204,7 +1204,7 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     if (m_clump != 0) {
         m_motion = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
     }
-    m_motionObject = 0;
+    m_motionBinding = 0;
     if (m_motion != 0) {
         Vector3 position;
         Vector3 rotation;
@@ -1215,7 +1215,7 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
         rotation.y = m_devilDoomParam->m_charInfo->m_rotation.y;
         rotation.z = m_devilDoomParam->m_charInfo->m_rotation.z;
         stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
-        m_motionObject = new Unk80015A7C(m_clump, m_motion);
+        m_motionBinding = new MotionBinding(m_clump, m_motion);
     }
     stMtnRequestSingleMotion(m_motion, motionId);
     if (m_devilDoomParam->field_0x190) {
@@ -1229,9 +1229,9 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
 DevilDoomCtrlUnit::~DevilDoomCtrlUnit() {}
 
 DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
-    if (m_motionObject != 0) {
-        delete m_motionObject;
-        m_motionObject = 0;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
+        m_motionBinding = 0;
     }
     if (m_motion != 0) {
         stMtnDestroyPlayWork(m_motion);
@@ -1269,8 +1269,8 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
     stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
     stMtnRequestBlendSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
     stMtnUpdatePlayWork(m_motion);
-    if (m_motionObject != 0) {
-        m_motionObject->fn_800159AC();
+    if (m_motionBinding != 0) {
+        m_motionBinding->Update();
     }
     if (stMtnControlWorkFlag(m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
         return true;

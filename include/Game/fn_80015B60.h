@@ -5,10 +5,10 @@
 
 typedef struct RwMatrixTag RwMatrix;
 
-/* Joint-chain helpers after Unk80015A7C's functions (placeholder names; the original names and the
- * owning file are unknown). The parameter roles are inferred from Player::Shadow::ShadowMotion's
- * calls: the matrices of a chain's joints, a target position, a frame matrix and the chain's
- * segment lengths. */
+/* Joint-chain helpers after MotionBinding's functions (placeholder names; the original names and
+ * the owning file are unknown). The parameter roles are inferred from
+ * Player::Shadow::ShadowMotion's calls: the matrices of a chain's joints, a target position, a
+ * frame matrix and the chain's segment lengths. */
 extern "C" {
 /* Three-joint solvers (fn_80015B60, fn_80015DBC, fn_80015EC8; fn_80015DBC calls fn_80015EC8 with
  * bendPositive = false). All pointer arguments must be non-null. Returns 0.0f when target distance

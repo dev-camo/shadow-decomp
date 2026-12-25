@@ -15,7 +15,7 @@
 #include "Game/EnemyDispCommon.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
@@ -1386,7 +1386,8 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
 void EggMecaCtrlUnit_ShockWave::OnHitBefore(AttackCallbackParam &param) {}
 
 EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
-    : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motion(0), m_materialParam(0) {
+    : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motionBinding(0),
+      m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
@@ -1399,7 +1400,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         if (m_eggMecaParam->field_0x3C != 0) {
-            m_motion = new Unk80015A7C(m_clump, m_eggMecaParam->field_0x3C);
+            m_motionBinding = new MotionBinding(m_clump, m_eggMecaParam->field_0x3C);
         }
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
@@ -1413,9 +1414,9 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
 
 EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
     UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("Aura"));
-    if (m_motion != 0) {
-        delete m_motion;
-        m_motion = 0;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
+        m_motionBinding = 0;
     }
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
@@ -1438,8 +1439,8 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clump);
         }
-        if (m_motion != 0) {
-            m_motion->fn_80015980(&m_eggMecaParam->field_0x48);
+        if (m_motionBinding != 0) {
+            m_motionBinding->Update(&m_eggMecaParam->field_0x48);
         }
         if (m_materialParam != 0) {
             m_materialParam->SetAlpha(m_eggMecaParam->field_0x38);

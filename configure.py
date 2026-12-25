@@ -979,7 +979,7 @@ config.libs = [
             Object(Matching, "rw/plugin/matfx/multiTex.c", cflags=cflags_game),
             Object(Matching, "rw/plugin/matfx/multiTexEffect.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/MotionBinding.cpp", cflags=cflags_game_cpp),
             # The loader and the task each have a 1.0f literal. The loader's pointer and
             # the task's creation guard also start at separate eight-byte boundaries.
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),

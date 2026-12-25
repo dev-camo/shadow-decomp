@@ -16,7 +16,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MotionControl.h"
 
@@ -52,7 +52,7 @@ class MotionImpl : public NpcMotion {
     void PostUpdateDamage();
 
     /* 0x460 */ int m_state;
-    /* 0x464 */ Unk80015A7C *m_model;
+    /* 0x464 */ MotionBinding *m_model;
     /* 0x468 */ StateFunction m_preUpdateFn;
     /* 0x474 */ StateFunction m_postUpdateFn;
 };
@@ -160,8 +160,7 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
 /* Precondition: whenever bit 2 of field_0x60 is set (by UpdateMotion), m_model must be non-null. */
 void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
     if (field_0x60.Test(2)) {
-        void *clump = m_model->field_0x0;
-        objects.push_back(clump);
+        objects.push_back(m_model->GetClump());
     }
 }
 
@@ -189,11 +188,11 @@ void MotionImpl::UpdateMotion(float dt) {
         if (m_npcOwner.get()->fn_80073908() < 1.0f) {
             Matrix34 mat = m_npcOwner->fn_80073844();
             if (m_model != 0) {
-                m_model->fn_80015954(&mat);
+                m_model->Update(&mat);
             }
         } else {
             if (m_model != 0) {
-                m_model->fn_800159AC();
+                m_model->Update();
             }
         }
 
@@ -340,7 +339,7 @@ void MotionImpl::UnkSlot13() {
     if (field_0x60.Test(3)) {
         field_0x60.Reset(3);
         if (m_model != 0) {
-            objRpClumpForAllAtomicsToRender(m_model->field_0x0);
+            objRpClumpForAllAtomicsToRender(m_model->GetClump());
         }
     }
 }
@@ -349,7 +348,7 @@ void MotionImpl::UnkSlot14() {
     if (!field_0x60.Test(3)) {
         field_0x60.Set(3);
         if (m_model != 0) {
-            objRpClumpForAllAtomicsToHide(m_model->field_0x0);
+            objRpClumpForAllAtomicsToHide(m_model->GetClump());
         }
     }
 }

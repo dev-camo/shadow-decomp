@@ -5,7 +5,7 @@
 #include "Game/PlayerMotion.h"
 #include "layout_check.h"
 
-struct Unk80015A7C;
+class MotionBinding;
 
 namespace Player {
 namespace Npc {
@@ -28,9 +28,9 @@ class NpcMotion : public PlayerMotion {
     void SyncAfterStep(const Vector3 &vec);
 
     /* Model helpers used by the derived motions (signatures and names inferred from bodies). */
-    static void DestroyModel(Unk80015A7C *model);
-    static Unk80015A7C *CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
-                                    int resourceKey, int index);
+    static void DestroyModel(MotionBinding *model);
+    static MotionBinding *CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
+                                      int resourceKey, int index);
 
     /* 0x458 */ boost::shared_ptr<Npc> m_npcOwner;
 };

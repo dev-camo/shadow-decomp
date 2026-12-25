@@ -13,7 +13,7 @@ struct RpClump;
 typedef struct RwMatrixTag RwMatrix;
 struct RwFrame;
 struct RpDMorphAnimation;
-class Unk80015A7C;
+class MotionBinding;
 class TOneFile;
 struct PackEntry;
 
@@ -39,7 +39,7 @@ struct UnkActorClone_80170A9C {
     /* The motion path fn_8016FAAC registers the cut's motion data under. */
     /* 0x10 */ char field_0x10[0x2C];
     /* 0x3C */ _stMtnPlayWork *field_0x3C;
-    /* 0x40 */ Unk80015A7C *field_0x40;
+    /* 0x40 */ MotionBinding *motionBinding;
     /* Motion data per cut, released to fn_80412BFC once registered. */
     /* 0x44 */ void *field_0x44[12];
     /* The load state of each cut's motion data (0 none, 1 loading; meanings inferred). */
@@ -78,7 +78,7 @@ CHECK_SIZEOF(UnkActorCall_80170A9C, 0xC);
 struct UnkActorMotion_80170A9C {
     /* The actor's motion control. */
     /* 0x00 */ _stMtnPlayWork *field_0x0;
-    /* 0x04 */ Unk80015A7C *field_0x4;
+    /* 0x04 */ MotionBinding *motionBinding;
     /* The motion's load state: 1 while loading, 2 when done (meanings inferred). */
     /* 0x08 */ s32 field_0x8;
     /* The clump fn_8016F7F4 takes out of its world (meaning unknown). */

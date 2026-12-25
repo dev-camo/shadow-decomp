@@ -41,7 +41,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_8003B8F4.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/MotionControl.h"
@@ -413,7 +413,7 @@ void TVehicleCarMove::fn_801BDFA8() {
                 stMtnRequestCurrentFrame(m_car->m_models.m_parts[row][i].m_motion, 0,
                                          body->field_0x3C);
                 stMtnUpdatePlayWork(m_car->m_models.m_parts[row][i].m_motion);
-                m_car->m_models.m_parts[row][i].m_animator->fn_800159AC();
+                m_car->m_models.m_parts[row][i].m_motionBinding->Update();
             } else {
                 RwFrameTransform(
                     static_cast<RwFrame *>(

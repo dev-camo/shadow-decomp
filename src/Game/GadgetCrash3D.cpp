@@ -37,7 +37,7 @@ class UnkDeletable_8015EF54 {
 };
 
 namespace GadgetCrash3D {
-static RwFrame *fn_8015D9BC(RwFrame *frame, void *data);
+static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data);
 static RpAtomic *fn_8015E17C(RpAtomic *atomic, void *frame);
 } // namespace GadgetCrash3D
 
@@ -408,17 +408,17 @@ void TObjEffCrash3DChildObj::Update(float) {
     }
 }
 
-/* The animation hierarchy of the clump's frame or of one below it (fn_8015D9BC); null without one.
- * Matching workaround: the function and its name are inferred; no release has a copy. The
- * constructor below keeps the clump in r28 for this part (USA (GUPE8P) 0x8015E3B4 to 0x8015E3D8),
- * as the compiler does for an inline function's parameter; a local of the constructor gets r27.
- * Game/fn_80015344.cpp has a similar function, which does not try the clump's own frame first.
- * Revisit if a copy is found or a form without the function gives r28. */
-static inline RpHAnimHierarchy *GetClumpHierarchy(RpClump *clump) {
+/* Returns the animation hierarchy of the clump's frame or of one below it, or null. An unstripped
+ * PS2 binary of Sonic Heroes has this function and its callback, with these names. Here it is
+ * inline: the constructor below keeps the clump in r28 for this part (USA (GUPE8P) 0x8015E3B4 to
+ * 0x8015E3D8), as the compiler does for an inline function's parameter; a local of the constructor
+ * gets r27. The function of the same name in Game/MotionBinding.cpp does not try the clump's own
+ * frame first. */
+static inline RpHAnimHierarchy *GetHierarchy(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = 0;
     hierarchy = RpHAnimFrameGetHierarchy(static_cast<RwFrame *>(clump->object.parent));
     if (hierarchy == 0) {
-        RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC,
+        RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), GetChildFrameHierarchy,
                               &hierarchy);
     }
     return hierarchy;
@@ -444,7 +444,7 @@ inline RwFrame *TObjEffCrash3DR::GetNodeFrame(int index) {
 }
 
 /* Clones the clump of params and puts the clone in its world, then attaches the animation hierarchy
- * of its frame or one found below it (fn_8015D9BC). For each node index from 1 up to the node
+ * of its frame or one found below it (GetHierarchy). For each node index from 1 up to the node
  * count, it creates a piece for the frame with that index and the clone's atomic on that frame (no
  * piece when no atomic has that frame); it stops at the first index without a frame. When
  * field_0x54 of params is set, it also creates a GadgetParticle::GadgetParticleCtrl for the clone
@@ -466,7 +466,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     SetClumpWorld(world, m_clump);
     objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, params->lightNum);
 
-    m_hierarchy = GetClumpHierarchy(m_clump);
+    m_hierarchy = GetHierarchy(m_clump);
     if (m_hierarchy != 0) {
         RpHAnimHierarchyAttach(m_hierarchy);
     }
@@ -696,13 +696,13 @@ void TObjEffCrash3DRChildObj::Update(float) {
     }
 }
 
-/* The frame callback of the TObjEffCrash3DR constructor: stores the animation hierarchy of the
- * frame in data, or, when it has none, searches the frame's children in the same way. A find stops
- * the search of that frame's children only, so a later child with a hierarchy replaces it. */
-static RwFrame *fn_8015D9BC(RwFrame *frame, void *data) {
+/* The callback of GetHierarchy: stores the animation hierarchy of the frame in *data, or, when it
+ * has none, searches the frame's children in the same way. A find stops the search of that frame's
+ * children only, so a later child with a hierarchy replaces it. */
+static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
     if (hierarchy == 0) {
-        RwFrameForAllChildren(frame, fn_8015D9BC, data);
+        RwFrameForAllChildren(frame, GetChildFrameHierarchy, data);
         return frame;
     }
     *static_cast<RpHAnimHierarchy **>(data) = hierarchy;

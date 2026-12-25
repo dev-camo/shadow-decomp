@@ -13,7 +13,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/LandManager.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rpworld.h"
 #include "Game/EffectElement.h"
@@ -69,8 +69,8 @@ UnkActor_80170A9C::~UnkActor_80170A9C() {
 
 void UnkActor_80170A9C::fn_8017079C() {
     for (int i = 1; i < 20; i++) {
-        if (m_clones[i].field_0x40 != 0) {
-            delete m_clones[i].field_0x40;
+        if (m_clones[i].motionBinding != 0) {
+            delete m_clones[i].motionBinding;
         }
         /* The control is released inside a 12-step loop; only the first step finds it set. */
         for (int j = 0; j < 12; j++) {
@@ -102,8 +102,8 @@ void UnkActor_80170A9C::fn_8017079C() {
 }
 
 void UnkActor_80170A9C::ReleaseMotion() {
-    if (field_0x20.field_0x4 != 0) {
-        delete field_0x20.field_0x4;
+    if (field_0x20.motionBinding != 0) {
+        delete field_0x20.motionBinding;
     }
     if (field_0x20.field_0x8 == 2) {
         /* As in fn_8017079C, a 12-step loop where only the first step finds the control. */
@@ -261,8 +261,8 @@ inline void StartMorph(RpClump *clump, RpDMorphAnimation *animation) {
 }
 
 void UnkActor_80170A9C::fn_8017000C() {
-    if (field_0x20.field_0x4 == 0 && m_clumpState == 2 && field_0x20.field_0x0 != 0) {
-        field_0x20.field_0x4 = new Unk80015A7C(m_clump, field_0x20.field_0x0);
+    if (field_0x20.motionBinding == 0 && m_clumpState == 2 && field_0x20.field_0x0 != 0) {
+        field_0x20.motionBinding = new MotionBinding(m_clump, field_0x20.field_0x0);
     }
     if (!m_dmorph.field_0xC && m_clumpState == 2 && m_dmorph.state == 2) {
         m_dmorph.field_0x8 = objRpClumpGetAtomic(m_clump, 0);
@@ -271,10 +271,10 @@ void UnkActor_80170A9C::fn_8017000C() {
     }
     if (m_clumpState == 2) {
         for (int i = 1; i < 20; i++) {
-            if (m_clones[i].field_0x3C != 0 && m_clones[i].field_0x40 == 0) {
+            if (m_clones[i].field_0x3C != 0 && m_clones[i].motionBinding == 0) {
                 m_clones[i].field_0x8 = RpClumpClone(m_clump);
-                m_clones[i].field_0x40 =
-                    new Unk80015A7C(m_clones[i].field_0x8, m_clones[i].field_0x3C);
+                m_clones[i].motionBinding =
+                    new MotionBinding(m_clones[i].field_0x8, m_clones[i].field_0x3C);
             }
         }
     }
@@ -304,7 +304,7 @@ bool UnkActor_80170A9C::fn_8016FEC4() {
             }
         }
         if (m_clones[i].field_0x3C != 0 &&
-            (m_clones[i].field_0x40 == 0 || m_clones[i].field_0x8 == 0)) {
+            (m_clones[i].motionBinding == 0 || m_clones[i].field_0x8 == 0)) {
             busy = true;
         }
         if (empty != 12 && !busy) {
@@ -404,8 +404,8 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     if (field_0x20.field_0x0 != 0) {
         stMtnRequestCurrentFrame(field_0x20.field_0x0, 0, to);
         stMtnUpdatePlayWork(field_0x20.field_0x0);
-        if (field_0x20.field_0x4 != 0) {
-            field_0x20.field_0x4->fn_800159AC();
+        if (field_0x20.motionBinding != 0) {
+            field_0x20.motionBinding->Update();
         }
     }
     if (field_0x20.field_0x0 == 0 && m_dmorph.animation == 0) {
@@ -416,7 +416,7 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
         if (m_clones[i].field_0x8 != 0 && m_clones[i].field_0x3C != 0) {
             stMtnRequestCurrentFrame(m_clones[i].field_0x3C, 0, to);
             stMtnUpdatePlayWork(m_clones[i].field_0x3C);
-            m_clones[i].field_0x40->fn_800159AC();
+            m_clones[i].motionBinding->Update();
         }
     }
     field_0xE28 = false;

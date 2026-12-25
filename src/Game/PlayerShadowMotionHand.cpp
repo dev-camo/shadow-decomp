@@ -10,7 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015A7C.h"
+#include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
@@ -61,7 +61,7 @@ static const s32 s_handPairModelIndices[4][2] = {
 
 /* One hand (left or right) within a hand pair (placeholder layout; names inferred). */
 struct HandPart {
-    HandPart() : m_anim(0), m_clump(0), m_playWork(0) {}
+    HandPart() : m_motionBinding(0), m_clump(0), m_playWork(0) {}
     ~HandPart() {}
 
     void Destroy();
@@ -81,7 +81,7 @@ struct HandPart {
         }
     }
 
-    /* 0x0 */ Unk80015A7C *m_anim;
+    /* 0x0 */ MotionBinding *m_motionBinding;
     /* 0x4 */ RpClump *m_clump;
     /* 0x8 */ _stMtnPlayWork *m_playWork;
 };
@@ -91,14 +91,14 @@ void HandPart::Destroy() {
     DetachFromWorld();
     m_clump = 0;
     m_playWork = 0;
-    if (m_anim != 0) {
-        delete m_anim;
-        m_anim = 0;
+    if (m_motionBinding != 0) {
+        delete m_motionBinding;
+        m_motionBinding = 0;
     }
 }
 
 bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const float *timeScale) {
-    if (m_anim == 0) {
+    if (m_motionBinding == 0) {
         if (m_clump != 0) {
             RwFrame *frame = reinterpret_cast<RwFrame *>(m_clump->object.parent);
             Matrix34 matrix(*record->field_0x0);
@@ -117,7 +117,7 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
         stMtnSetRotationMatrix(m_playWork, &rwMatrix);
         stMtnRequestFrameSpeed(m_playWork, 0, timeScale[1]);
         stMtnUpdatePlayWork(m_playWork);
-        m_anim->fn_800159AC();
+        m_motionBinding->Update();
         if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             return true;
         }
@@ -400,9 +400,9 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
             s32 modelIdx = s_handPairModelIndices[p][s];
             part.Set(m_clumps[modelIdx], m_playWorks[modelIdx]);
             if (part.m_clump != 0 && part.m_playWork != 0) {
-                part.m_anim = new Unk80015A7C(part.m_clump, part.m_playWork);
+                part.m_motionBinding = new MotionBinding(part.m_clump, part.m_playWork);
             } else {
-                part.m_anim = 0;
+                part.m_motionBinding = 0;
             }
         }
     }
