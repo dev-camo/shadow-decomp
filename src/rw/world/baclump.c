@@ -158,10 +158,10 @@ static void GeometryListDeinitialize(rpGeometryList *geomList) {
 /* Reads the geometries of a clump stream */
 static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *geomList) {
     RwInt32 gl;
+    RwInt32 i;
     RwUInt32 size;
     RwUInt32 version;
     RpGeometry *geometry;
-    RwInt32 i;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
@@ -265,11 +265,11 @@ static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *data) {
 /* Reads an atomic: its header, its frame and geometry from the clump's lists (or its own
  * geometry), then its plugin data and rights */
 static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl) {
+    RwBool status;
     RwUInt32 size;
     RwUInt32 version;
-    RwBool status;
-    rpAtomicBinary a;
     RpAtomic *atom;
+    rpAtomicBinary a;
     RpGeometry *geom;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
@@ -392,8 +392,8 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic) {
 
 /* Brings an atomic's world bounding sphere up to date with its frame and returns it */
 RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic) {
-    RwFrame *frame = atomic->object.object.parent;
     RwMatrix *matrix;
+    RwFrame *frame = atomic->object.object.parent;
     RwReal atomicXScale2;
     RwReal atomicYScale2;
     RwReal atomicZScale2;
@@ -780,22 +780,22 @@ RpClump *RpClumpRemoveCamera(RpClump *clump, RwCamera *camera) {
 /* Reads a clump: its header, frame list and geometry list, then its atomics, lights (each on a
  * frame from the list) and cameras, then its plugin data */
 RpClump *RpClumpStreamRead(RwStream *stream) {
+    RwBool status;
     RwUInt32 size;
     RwUInt32 version;
-    RwUInt32 chunkversion;
-    RpClumpChunkInfo cl;
-    RpClump *clump;
-    RpAtomic *atom;
-    RwBool status;
-    RwInt32 i;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         RPWORLDERROR((E_RW_READ));
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
+        RpClump *clump;
+        RpAtomic *atom;
+        RpClumpChunkInfo cl;
         rwFrameList fl;
         rpGeometryList gl;
+        RwInt32 i;
+        RwUInt32 chunkversion;
 
         status = RwStreamRead(stream, &cl, sizeof(cl)) == sizeof(cl);
         if (!status) {

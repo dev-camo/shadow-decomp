@@ -157,9 +157,9 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
     const RpMaterial *srcMaterial;
     const rpMatFXMaterialData *srcMaterialData;
     RpMaterial *dstMaterial;
-    RpMatFXMaterialFlags effect;
-    RwUInt8 pass;
     rpMatFXMaterialData *dstMaterialData;
+    RwUInt8 pass;
+    RpMatFXMaterialFlags effect;
 
     srcMaterial = srcObject;
     dstMaterial = dstObject;
@@ -393,10 +393,10 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
 
         switch (effect) {
         case rpMATFXEFFECTBUMPMAP: {
+            RwReal coef;
             RwTexture *texture = NULL;
             RwTexture *bumpTexture = NULL;
             MatFXBumpMapData *bumpMapData = &materialData->data[pass].data.bumpMap;
-            RwReal coef;
 
             if (RwStreamReadReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
@@ -597,10 +597,10 @@ static RwInt32 MatFXWorldSectorStreamGetSize(const void *object, RwInt32 offset,
  * the characters of the two textures' names interleaved, up to 30 of them */
 static void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTexture,
                                  const RwTexture *maskTexture) {
-    const RwChar *oldName[2];
     RwInt32 i = 0;
-    RwChar *newPtr = bumpedTexName;
     RwInt32 j;
+    const RwChar *oldName[2];
+    RwChar *newPtr = bumpedTexName;
 
     if (baseTexture != NULL) {
         oldName[0] = baseTexture->name;
@@ -625,21 +625,23 @@ static void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTex
 RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *maskTexture) {
     RwRaster *baseRaster;
     RwRaster *maskRaster;
+    RwRaster *newRaster;
     RwInt32 maskX;
     RwInt32 maskY;
     RwInt32 baseX;
     RwInt32 baseY;
     RwImage *maskImage;
     RwImage *baseImage;
+    RwTexture *result;
+    RwTextureFilterMode filterMode;
+    RwTextureAddressMode addrsMode;
+    RwInt32 x;
+    RwInt32 y;
     RwImage *resampleImage;
     RwInt32 rasterWidth;
     RwInt32 rasterHeight;
     RwInt32 rasterDepth;
     RwInt32 rasterFlags;
-    RwRaster *newRaster;
-    RwTexture *result;
-    RwTextureAddressMode addrsMode;
-    RwTextureFilterMode filterMode;
 
     maskRaster = maskTexture->raster;
     baseRaster = NULL;
@@ -657,9 +659,6 @@ RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *maskText
         RwImageAllocatePixels(baseImage);
         RwImageSetFromRaster(baseImage, baseRaster);
     } else {
-        RwInt32 x;
-        RwInt32 y;
-
         baseX = maskRaster->width;
         baseY = maskRaster->height;
         baseImage = RwImageCreate(baseX, baseY, 32);
@@ -841,7 +840,6 @@ RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material) {
 RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bumpTexture) {
     MatFXBumpMapData *bumpMapData =
         &MatFXGetData(*MATFXMATERIALGETDATA(material), rpMATFXEFFECTBUMPMAP)->data.bumpMap;
-    RwTexture *baseTexture;
 
     if (bumpMapData->bumpTexture != NULL) {
         RwTextureDestroy(bumpMapData->bumpTexture);
@@ -855,18 +853,24 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bu
 
     if (bumpTexture != NULL) {
         RwBool dummyTextures;
+        RwRaster *bumpRaster;
+        RwTexture *baseTexture;
+        RwRaster *baseRaster;
 
         bumpMapData->bumpTexture = bumpTexture;
         bumpMapData->bumpTexture->refCount++;
 
         baseTexture = material->texture;
-        dummyTextures = bumpTexture->raster->width == 0;
+        bumpRaster = bumpTexture->raster;
+        dummyTextures = bumpRaster->width == 0;
         if (!dummyTextures && baseTexture != NULL) {
-            dummyTextures = baseTexture->raster->width == 0;
+            baseRaster = baseTexture->raster;
+            dummyTextures = baseRaster->width == 0;
         }
         if (!dummyTextures) {
             RwChar bumpedName[rwTEXTUREBASENAMELENGTH] = {0};
             RwTexDictionary *dict;
+            RwRaster *bumpedRaster;
 
             GenBumpedTextureName(bumpedName, baseTexture, bumpTexture);
 
@@ -886,11 +890,15 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bu
             } else {
                 bumpMapData->texture->refCount++;
             }
-            bumpMapData->invBumpWidth = 1.0f / bumpMapData->texture->raster->width;
+            bumpedRaster = bumpMapData->texture->raster;
+            bumpMapData->invBumpWidth = 1.0f / bumpedRaster->width;
         }
     } else {
         /* the material must have a texture here: a NULL one is dereferenced, as in the original */
-        bumpMapData->invBumpWidth = 1.0f / material->texture->raster->width;
+        RwTexture *baseTexture = material->texture;
+        RwRaster *raster = baseTexture->raster;
+
+        bumpMapData->invBumpWidth = 1.0f / raster->width;
     }
     return material;
 }

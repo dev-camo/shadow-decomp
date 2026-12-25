@@ -165,13 +165,13 @@ static RwStream *MultiTextureStreamWrite(RwStream *stream, RwInt32 length, const
 
 static RwStream *MultiTextureStreamRead(RwStream *stream, RwInt32 length, void *object,
                                         RwInt32 offset, RwInt32 size) {
-    RpMultiTexture *multiTexture;
-    rpMultiTextureRegEntry *regEntry;
     RwInt32 version;
     _MultiTextureStreamHdr header;
+    rpMultiTextureRegEntry *regEntry;
+    RpMultiTexture *multiTexture;
+    RwUInt32 i;
     RwChar name[rpMTEFFECTNAMELENGTH];
     RpMTEffect *effect;
-    RwUInt32 i;
 
     if (RwStreamReadInt32(stream, &version, sizeof(version)) == NULL) {
         return NULL;
@@ -241,8 +241,8 @@ RwBool _rpMultiTexturePluginAttach(void) {
 
 RwBool _rpMaterialRegisterMultiTexturePlugin(RwPlatformID platformID, RwUInt32 pluginID,
                                              RwUInt32 extensionSize) {
-    rpMultiTextureRegEntry *regEntry;
     RwInt32 offset;
+    rpMultiTextureRegEntry *regEntry;
 
     offset = RpMaterialRegisterPlugin(sizeof(RpMultiTexture *), pluginID, MultiTextureConstructor,
                                       MultiTextureDestructor, MultiTextureCopy);

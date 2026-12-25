@@ -538,9 +538,10 @@ RwBool _rwDlRasterUnlockPalette(void *out, void *rasterIn, RwInt32 numIn) {
  * raster format's pixel format chooses the GX texture format, or the depth does when it has
  * none */
 static RwBool DlGetRasterFormat(RwRaster *raster, RwInt32 flags) {
+    RwUInt32 format;
     RwGameCubeRasterExtension *rasExt = RASTEREXT(raster);
-    RwUInt32 format = flags & rwRASTERFORMATMASK;
 
+    format = flags & rwRASTERFORMATMASK;
     raster->cType = flags & rwRASTERTYPEMASK;
     raster->cFlags = flags & rwRASTERFLAGSMASK;
     switch (raster->cType) {

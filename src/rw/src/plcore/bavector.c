@@ -136,10 +136,12 @@ static inline RwBool InvSqrtTableCreate(void) {
 
 /* Normalizes a vector, returning its length; a zero length reports an error */
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
+    RwReal length;
     RwReal length2 = in->x * in->x + in->y * in->y + in->z * in->z;
-    RwReal length = _rwSqrt(length2);
-    RwReal recip = _rwInvSqrt(length2);
+    RwReal recip;
 
+    length = _rwSqrt(length2);
+    recip = _rwInvSqrt(length2);
     out->x = in->x * recip;
     out->y = in->y * recip;
     out->z = in->z * recip;

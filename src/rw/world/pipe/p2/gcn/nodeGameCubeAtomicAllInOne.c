@@ -217,9 +217,9 @@ RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *object, RxGameCubePipeD
 /* Creates the instanced data of an atomic's geometry, owned by the atomic when it has several
  * morph targets */
 void *_rxGCAtomicDefaultInstanceCallback(void *object, RxGameCubePipeData *pipeData) {
+    void *owner;
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
-    void *owner;
     RwResEntry **resEntryOwner;
 
     if (geometry->numMorphTargets != 1) {
@@ -247,17 +247,17 @@ void *_rxGCAtomicDefaultInstanceCallback(void *object, RxGameCubePipeData *pipeD
  * existing instanced data, then lights and renders it */
 static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     RpAtomic *atomic = params->dataParam;
-    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
     RpGeometry *geometry;
+    RpMeshHeader *meshHeader;
+    RwUInt32 numVerts;
     RxGameCubePipeData pipeData;
+    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
 
     geometry = atomic->geometry;
     pipeData.nodeData = nodeData;
     if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-        RpMeshHeader *meshHeader;
         /* the original tests the count as unsigned although the field is signed */
-        RwUInt32 numVerts = geometry->numVertices;
-
+        numVerts = geometry->numVertices;
         if (numVerts == 0) {
             return TRUE;
         }

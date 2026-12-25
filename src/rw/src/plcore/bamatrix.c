@@ -66,10 +66,10 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
     RwReal recipRight;
     RwReal recipUp;
     RwReal recipAt;
-    RwReal recip;
     RwV3d *vpU;
     RwV3d *vpV;
     RwV3d *vpW;
+    RwReal recip;
 
     NORMALIZEV3D(right, recipRight);
     NORMALIZEV3D(up, recipUp);
@@ -468,9 +468,9 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 /* Rotates a matrix about an axis by an angle in degrees */
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
                          RwOpCombineType combineOp) {
+    RwV3d unitAxis;
     RwReal radians = 0.017453292f * angle;
     RwReal recip = _rwInvSqrt(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
-    RwV3d unitAxis;
 
     unitAxis.x = axis->x * recip;
     unitAxis.y = axis->y * recip;

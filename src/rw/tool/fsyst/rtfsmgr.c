@@ -177,14 +177,13 @@ RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName) {
 
 RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *fileName) {
     if (fsm.curNbFS != 0) {
-        RwUInt32 len = rwstrlen(fileName);
-        RwChar deviceName[rtFSMANAGERMAXDEVICENAME];
         RwUInt32 nIndex;
+        RwChar deviceName[rtFSMANAGERMAXDEVICENAME];
+        RtFileSystem *fs;
+        RwUInt32 len = rwstrlen(fileName);
 
         for (nIndex = 0; nIndex < len; nIndex++) {
             if (fileName[nIndex] == ':') {
-                RtFileSystem *fs;
-
                 strncpy(deviceName, fileName, nIndex + 1);
                 deviceName[nIndex + 1] = '\0';
                 fs = _rtGetFileSystemFromDeviceName(deviceName);

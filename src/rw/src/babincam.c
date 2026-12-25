@@ -23,6 +23,8 @@ RwInt32 RwCameraRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCal
 
 /* Reads a camera: its structure chunk, then its plugins' data */
 RwCamera *RwCameraStreamRead(RwStream *stream) {
+    RwCamera *camera;
+    rwStreamCamera cam;
     RwUInt32 size;
     RwUInt32 version;
 
@@ -30,9 +32,6 @@ RwCamera *RwCameraStreamRead(RwStream *stream) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        rwStreamCamera cam;
-        RwCamera *camera;
-
         memset(&cam, 0, sizeof(cam));
         if (RwStreamRead(stream, &cam, size) != size) {
             return NULL;

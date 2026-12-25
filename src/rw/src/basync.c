@@ -76,11 +76,15 @@ static void FrameSyncHierarchy(RwFrame *frame) {
 
 /* Synchronizes every dirty hierarchy and empties the dirty list */
 RwBool _rwFrameSyncDirty(void) {
+    RwLLLink *lpFrameCur = RwEngineInstance->dirtyFrameList.link.next;
     RwLLLink *lpFrameEnd = &RwEngineInstance->dirtyFrameList.link;
-    RwLLLink *lpFrameCur;
 
-    for (lpFrameCur = lpFrameEnd->next; lpFrameCur != lpFrameEnd; lpFrameCur = lpFrameCur->next) {
-        FrameSyncHierarchy((RwFrame *)((RwUInt8 *)lpFrameCur - offsetof(RwFrame, inDirtyListLink)));
+    while (lpFrameCur != lpFrameEnd) {
+        RwFrame *rootFrame =
+            (RwFrame *)((RwUInt8 *)lpFrameCur - offsetof(RwFrame, inDirtyListLink));
+
+        FrameSyncHierarchy(rootFrame);
+        lpFrameCur = lpFrameCur->next;
     }
     rwLinkListInitialize(&RwEngineInstance->dirtyFrameList);
     return TRUE;

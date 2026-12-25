@@ -47,8 +47,8 @@ RwBool _rwPluginRegistryClose(void) {
             RwUInt32 i;
 
             for (i = 0; i < numRegToolkits; i++) {
-                RwPluginRegistry *parentReg = NULL;
                 RwPluginRegEntry *entry = toolkitNonFLRegList[i]->firstRegEntry;
+                RwPluginRegistry *parentReg = NULL;
 
                 if (entry != NULL) {
                     parentReg = entry->parentRegistry;

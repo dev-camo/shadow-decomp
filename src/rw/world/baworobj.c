@@ -141,8 +141,8 @@ static void *WorldObjectClose(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* Makes room for more sectors in a camera's frustum sector list */
 static RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum) {
-    RwInt32 memSize = (cameraExt->space + nNum) * sizeof(RpWorldSector *);
     RpWorldSector **newFrustumSectors;
+    RwInt32 memSize = (cameraExt->space + nNum) * sizeof(RpWorldSector *);
 
     if (cameraExt->frustumSectors != NULL) {
         newFrustumSectors =
@@ -201,8 +201,8 @@ static RwCamera *WorldCameraSync(RwCamera *object) {
 
 /* camera plugin constructor: hooks the camera's updates and sync */
 static void *WorldInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
+    RpWorldCameraExt *cameraExt = CAMERAEXT(object);
     RwCamera *camera = object;
-    RpWorldCameraExt *cameraExt = CAMERAEXT(camera);
 
     cameraExt->frustumSectors = NULL;
     cameraExt->space = 0;
@@ -234,8 +234,8 @@ static void *WorldCopyCameraExt(void *dstObject, const void *srcObject, RwInt32 
 
 /* camera plugin destructor: restores the camera's updates and sync */
 static void *WorldDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
+    RpWorldCameraExt *cameraExt = CAMERAEXT(object);
     RwCamera *camera = object;
-    RpWorldCameraExt *cameraExt = CAMERAEXT(camera);
 
     if (cameraExt->frustumSectors != NULL) {
         RwFree(cameraExt->frustumSectors);
@@ -278,12 +278,12 @@ static void AtomicDestroyTies(RpAtomic *atomic) {
 
 /* Ties an atomic to each world sector its bounding sphere's box meets */
 static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
-    RpSector *spaStack[rpWORLDMAXBSPDEPTH];
     RpSector *spSect;
+    RpSector *spaStack[rpWORLDMAXBSPDEPTH];
     RwInt32 nStack = 0;
-    const RwSphere *worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
     RwV3d inf;
     RwV3d sup;
+    const RwSphere *worldSphere = RpAtomicGetWorldBoundingSphere(atomic);
 
     inf = worldSphere->center;
     sup = worldSphere->center;
@@ -343,8 +343,8 @@ static RpAtomic *WorldAtomicSync(RpAtomic *type) {
 
 /* atomic plugin constructor: hooks the atomic's sync */
 static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
+    RpWorldAtomicExt *atomicExt = ATOMICEXT(object);
     RpAtomic *atomic = object;
-    RpWorldAtomicExt *atomicExt = ATOMICEXT(atomic);
 
     atomicExt->world = NULL;
     atomic->renderFrame = RwEngineInstance->renderFrame - 1;
@@ -361,8 +361,8 @@ static void *WorldCopyAtomicExt(void *dstObject, const void *srcObject, RwInt32 
 
 /* atomic plugin destructor: unties the atomic and restores its sync */
 static void *WorldDeInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
+    RpWorldAtomicExt *atomicExt = ATOMICEXT(object);
     RpAtomic *atomic = object;
-    RpWorldAtomicExt *atomicExt = ATOMICEXT(atomic);
 
     AtomicDestroyTies(atomic);
     atomic->object.sync = atomicExt->oldSync;
@@ -419,13 +419,14 @@ static RpLight *WorldLightSync(RpLight *object) {
         world = lightExt->world;
         lightFrame = object->object.object.parent;
         if (world != NULL && lightFrame != NULL) {
-            RwReal radius = object->radius;
+            RwInt32 type;
+            RpSector *sect;
             RpSector *spaStack[rpWORLDMAXBSPDEPTH];
             RwInt32 nStack = 0;
             const RwV3d *position;
             RwV3d inf;
             RwV3d sup;
-            RpSector *sect;
+            RwReal radius = object->radius;
 
             LightDestroyTies(object);
             position = &RwFrameGetLTM(lightFrame)->pos;
@@ -440,8 +441,7 @@ static RpLight *WorldLightSync(RpLight *object) {
             sect = world->rootSector;
 
             do {
-                RwInt32 type = sect->type;
-
+                type = sect->type;
                 if (type < 0) {
                     RpLightTie *tie = RwFreeListAlloc(WORLDOBJGLOBAL(lightTieFreeList),
                                                       rwMEMHINTDUR_EVENT | rwID_WORLDMODULE);

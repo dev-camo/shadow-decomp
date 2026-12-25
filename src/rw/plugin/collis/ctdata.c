@@ -175,6 +175,10 @@ RpCollTree *_rpCollTreeStreamReadPre36001(RwStream *stream, RwUInt32 numEntries,
     RpCollTree *tree;
     RpCollSplit *split;
     RwUInt32 i;
+    RwUInt32 types;
+    RwUInt32 indices;
+    RwUInt32 leftType;
+    RwUInt32 rightType;
     RpCollSector start;
     RpCollSector *curr;
     RpCollSector *stack[33];
@@ -188,11 +192,6 @@ RpCollTree *_rpCollTreeStreamReadPre36001(RwStream *stream, RwUInt32 numEntries,
     if (tree->numSplits != 0) {
         split = tree->splits;
         for (i = 0; i < tree->numSplits; i++, split++) {
-            RwUInt32 types;
-            RwUInt32 indices;
-            RwUInt32 leftType;
-            RwUInt32 rightType;
-
             if (RwStreamReadInt32(stream, (RwInt32 *)&types, sizeof(types)) == NULL ||
                 RwStreamReadInt32(stream, (RwInt32 *)&indices, sizeof(indices)) == NULL ||
                 RwStreamReadReal(stream, &split->leftSector.value, sizeof(RwReal)) == NULL ||
@@ -226,8 +225,8 @@ RpCollTree *_rpCollTreeStreamReadPre36001(RwStream *stream, RwUInt32 numEntries,
         nStack = 1;
         while (nStack != 0) {
             if (curr->contents != 0xFF) {
-                RwUInt32 data;
                 RwUInt16 count;
+                RwUInt32 data;
 
                 if (RwStreamReadInt32(stream, (RwInt32 *)&data, sizeof(data)) == NULL) {
                     _rpCollTreeDestroy(tree);

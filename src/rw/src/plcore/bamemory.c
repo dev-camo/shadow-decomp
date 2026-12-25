@@ -59,8 +59,8 @@ static void _RwFreeListFree(RwFreeList *freeList);
  * blocks */
 static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
                                   RwUInt32 blocks, RwFreeList *freeList, RwUInt32 hint) {
-    RwUInt32 heapSize;
     RwUInt32 alignedBlockSize;
+    RwUInt32 heapSize;
 
     if (!FreeListsEnabled) {
         blocks = 0;
@@ -205,11 +205,11 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
 
     /* Otherwise a new block */
     if (freeEntry == NULL) {
-        RwUInt8 *aligned;
         RwLLLink *link =
             RwMalloc(sizeof(RwLLLink) + heapEntries +
                          freeList->entriesPerBlock * freeList->entrySize + freeList->alignment - 1,
                      hint);
+        RwUInt8 *aligned;
 
         if (link == NULL) {
             return NULL;

@@ -164,9 +164,9 @@ RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadC
 RpMaterial *RpMaterialStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
+    RpMaterial *material;
     RpMaterialChunkInfo mat;
     RwRGBA tmp;
-    RpMaterial *material;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;

@@ -8,6 +8,7 @@
 static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixed _nEndX,
                                  RwFixed _nY, RwRGBAReal *_rrpCol) {
     RwReal nArea = (RwReal)(_nEndX - _nStartX) * (1.0f / 65536.0f);
+    RwReal nScale;
     const RwRGBA *rpSpan = (const RwRGBA *)(_image->cpPixels + (_nY >> 16) * _image->stride);
     const RwRGBA *pixel = rpSpan + (_nStartX >> 16);
     RwInt32 x = _nStartX >> 16; /* the first pixel, then each pixel covered completely */
@@ -41,12 +42,10 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
         RwRGBARealScale(&rrAdd, &rrAdd, weight);
         RwRGBARealAdd(_rrpCol, _rrpCol, &rrAdd);
     }
-    {
-        /* The sum covers the span's width of pixels */
-        RwReal nScale = 1.0f / nArea;
 
-        RwRGBARealScale(_rrpCol, _rrpCol, nScale);
-    }
+    /* The sum covers the span's width of pixels */
+    nScale = 1.0f / nArea;
+    RwRGBARealScale(_rrpCol, _rrpCol, nScale);
 }
 
 /* The average color of the rectangle from _nXStart to _nXEnd and _nYStart to __nYEnd (16.16),
@@ -54,6 +53,7 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
 static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, RwFixed _nXEnd,
                                      RwFixed _nYStart, RwFixed __nYEnd, RwRGBAReal *_rrpCol) {
     RwReal nArea = (RwReal)(__nYEnd - _nYStart) * (1.0f / 65536.0f);
+    RwReal nScale;
     RwInt32 row = _nYStart >> 16; /* the first row, then each row covered completely */
     RwInt32 endY = __nYEnd >> 16;
 
@@ -83,12 +83,10 @@ static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, Rw
         RwRGBARealScale(&rrAdd, &rrAdd, weight);
         RwRGBARealAdd(_rrpCol, _rrpCol, &rrAdd);
     }
-    {
-        /* The sum covers the rectangle's height of rows */
-        RwReal nScale = 1.0f / nArea;
 
-        RwRGBARealScale(_rrpCol, _rrpCol, nScale);
-    }
+    /* The sum covers the rectangle's height of rows */
+    nScale = 1.0f / nArea;
+    RwRGBARealScale(_rrpCol, _rrpCol, nScale);
 }
 
 /* Resamples a 32-bit image into dstImage, each pixel the average of the source rectangle it

@@ -192,14 +192,14 @@ static void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTra
  * code. */
 static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline) {
     RxNodeDefinition *nodeDef;
+    RwUInt32 numUniqueClusters;
     RwUInt32 i = pipeline->numNodes;
+    RwUInt32 j;
+    RwUInt32 k;
     RxPipelineNode *node = &pipeline->nodes[i - 1];
 
     do {
-        RwUInt32 numUniqueClusters;
         rxReq *req;
-        RwUInt32 j;
-        RwUInt32 k;
 
         nodeDef = node->nodeDef;
         for (j = 0; j < nodeDef->io.numClustersOfInterest; j++) {
@@ -543,10 +543,10 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
     RxPipelineNode *node;
     RwUInt8 *titeBase;
     RwUInt8 *miteBase;
+    RwUInt32 slotsContinueAND;
     RwUInt32 i;
     RwUInt32 j;
     RwUInt32 k;
-    RwUInt32 slotsContinueAND;
 
     numPipelineRequiresClusters = _CountHeadNodeRqdsAndOpts(pipeline);
     numPipelineClusters = _EnumPipelineClusters(stHead, NULL, NULL);

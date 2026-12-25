@@ -99,16 +99,15 @@ RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
  * data, then lights and renders it */
 static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
                                            const RxPipelineNodeParam *params) {
-    RpWorldSector *sector = params->dataParam;
-    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
     RpWorld *world;
+    RpWorldSector *sector = params->dataParam;
+    RpMeshHeader *meshHeader;
+    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
     RxGameCubePipeData pipeData;
 
     pipeData.nodeData = nodeData;
     world = RwEngineInstance->curWorld;
     if (!(world->flags & rpWORLDNATIVE)) {
-        RpMeshHeader *meshHeader;
-
         if (sector->numVertices == 0) {
             return TRUE;
         }

@@ -101,8 +101,8 @@ CHECK_SIZEOF(_StreamTevStage, 0x1C);
 
 /* The bytes of a GameCube effect's data in a stream */
 static RwInt32 GameCubeMTEffectStreamGetSize(const RpMTEffect *effect) {
-    const RpGameCubeMTConfig *config = &((const RpMTEffectGameCube *)effect)->data;
     RwUInt32 size = sizeof(_StreamMTConfig);
+    const RpGameCubeMTConfig *config = &((const RpMTEffectGameCube *)effect)->data;
 
     size += config->numTexMtx * (sizeof(_StreamTexMtx) + sizeof(Mtx));
     size += config->numTexGens * sizeof(_StreamTexGen);
@@ -114,13 +114,8 @@ static RwInt32 GameCubeMTEffectStreamGetSize(const RpMTEffect *effect) {
 
 static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, RwStream *stream) {
     const RpGameCubeMTConfig *config = &((const RpMTEffectGameCube *)effect)->data;
-    _StreamMTConfig binConfig;
-    _StreamTevStage binTevStage;
-    _StreamTexGen binTexGen;
-    _StreamIndStage binIndStage;
-    _StreamTexMtx binTexMtx;
-    _StreamIndMtx binIndMtx;
     RwUInt32 i;
+    _StreamMTConfig binConfig;
 
     if (_rwStreamWriteVersionedChunkHeader(stream, rwID_EXTENSION,
                                            GameCubeMTEffectStreamGetSize(effect), RW_STREAM_VERSION,
@@ -144,6 +139,7 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
     for (i = 0; i < config->numTexGens; i++) {
         const RpGameCubeTexGen *texGen = &config->texGens[i];
+        _StreamTexGen binTexGen;
 
         binTexGen.flags = texGen->flags;
         binTexGen.func = texGen->func;
@@ -163,6 +159,7 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
     for (i = 0; i < config->numTevStages; i++) {
         const RpGameCubeTevStage *tevStage = &config->tevStages[i];
+        _StreamTevStage binTevStage;
 
         binTevStage.colorA = tevStage->op.colorA;
         binTevStage.colorB = tevStage->op.colorB;
@@ -200,6 +197,7 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
     for (i = 0; i < config->numTexMtx; i++) {
         const RpGameCubeTexMtx *texMtx = &config->texMtx[i];
+        _StreamTexMtx binTexMtx;
 
         binTexMtx.offset = texMtx->offset;
         binTexMtx.refFrame = texMtx->refFrame;
@@ -213,6 +211,7 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
     for (i = 0; i < config->numIndMtx; i++) {
         const RpGameCubeIndMtx *indMtx = &config->indMtx[i];
+        _StreamIndMtx binIndMtx;
 
         binIndMtx.id = indMtx->id;
         binIndMtx.refFrame = indMtx->refFrame;
@@ -226,6 +225,7 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
     for (i = 0; i < config->numIndStages; i++) {
         const RpGameCubeIndStage *indStage = &config->indStages[i];
+        _StreamIndStage binIndStage;
 
         binIndStage.flags = indStage->flags;
         binIndStage.texCoordID = indStage->texCoordID;
@@ -244,13 +244,8 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
 static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID platformID,
                                               RwUInt32 version, RwUInt32 length) {
-    _StreamMTConfig binConfig;
-    _StreamTevStage binTevStage;
-    _StreamTexGen binTexGen;
-    _StreamIndStage binIndStage;
-    _StreamTexMtx binTexMtx;
-    _StreamIndMtx binIndMtx;
     RpMTEffect *effect;
+    _StreamMTConfig binConfig;
     RpGameCubeMTConfig *config;
     RwUInt32 i;
 
@@ -273,6 +268,7 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
     memcpy(config->reg, binConfig.reg, sizeof(config->reg));
 
     for (i = 0; i < config->numTexGens; i++) {
+        _StreamTexGen binTexGen;
         RpGameCubeTexGen *texGen = &config->texGens[i];
 
         if (RwStreamRead(stream, &binTexGen, sizeof(binTexGen)) != sizeof(binTexGen)) {
@@ -290,6 +286,7 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
     }
 
     for (i = 0; i < config->numTevStages; i++) {
+        _StreamTevStage binTevStage;
         RpGameCubeTevStage *tevStage = &config->tevStages[i];
 
         if (RwStreamRead(stream, &binTevStage, sizeof(binTevStage)) != sizeof(binTevStage)) {
@@ -330,6 +327,7 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
 
     for (i = 0; i < config->numTexMtx; i++) {
         RpGameCubeTexMtx *texMtx = &config->texMtx[i];
+        _StreamTexMtx binTexMtx;
 
         if (RwStreamRead(stream, &binTexMtx, sizeof(binTexMtx)) != sizeof(binTexMtx) ||
             RwStreamReadReal(stream, &texMtx->data[0][0], sizeof(Mtx)) == NULL) {
@@ -343,6 +341,7 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
 
     for (i = 0; i < config->numIndMtx; i++) {
         RpGameCubeIndMtx *indMtx = &config->indMtx[i];
+        _StreamIndMtx binIndMtx;
 
         if (RwStreamRead(stream, &binIndMtx, sizeof(binIndMtx)) != sizeof(binIndMtx) ||
             RwStreamReadReal(stream, &indMtx->data[0][0], sizeof(indMtx->data)) == NULL) {
@@ -357,6 +356,7 @@ static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID pla
 
     for (i = 0; i < config->numIndStages; i++) {
         RpGameCubeIndStage *indStage = &config->indStages[i];
+        _StreamIndStage binIndStage;
 
         if (RwStreamRead(stream, &binIndStage, sizeof(binIndStage)) != sizeof(binIndStage)) {
             RwFree(effect);
@@ -386,8 +386,8 @@ RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens,
     RwInt32 texGensSize = numTexGens * sizeof(RpGameCubeTexGen);
     RwInt32 indMtxSize = numIndMtx * sizeof(RpGameCubeIndMtx);
     RwInt32 indStagesSize = numIndStages * sizeof(RpGameCubeIndStage);
-    RwInt32 size;
     RpMTEffectGameCube *effect;
+    RwInt32 size;
     RwUInt8 *offsetData;
 
     size = sizeof(RpMTEffectGameCube) + texGensSize;
