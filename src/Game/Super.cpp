@@ -11,9 +11,9 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-/* The length of the player's vector at 0x18 at which fn_802EB060's factor reaches 1, and the length
- * of the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from its
- * position, beyond which fn_802EB0C4 adds that part to the vector at 0x24 (names inferred). */
+/* The length of the player's vector at 0x18 at which UpdateAccel's factor reaches 1, and the
+ * length of the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from
+ * its position, beyond which UpdateActive adds that part to the vector at 0x24 (names inferred). */
 static const float s_fullSpeed = MetersToUnits(75.0f);
 static const float s_offsetLimit = MetersToUnits(1.0f);
 
@@ -39,7 +39,7 @@ void Super::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(7);
     m_player->field_0xA0.Set(9);
-    field_0x24 = 0.0f;
+    m_accel = 0.0f;
     field_0x28 = 0.0f;
     SetState(STATE_WAIT_LOADED);
 }
@@ -60,34 +60,34 @@ void Super::fn_80072420(CharCommand *command) {
 void Super::Update(float dt) {
     switch (m_state) {
     case STATE_WAIT_LOADED:
-        fn_802EB39C();
+        UpdateWaitLoaded();
         break;
     case STATE_ACTIVE:
-        fn_802EB0C4(dt);
+        UpdateActive(dt);
         break;
     }
 }
 
-void Super::fn_802EB3E0() {
+void Super::EnterActive() {
     SetState(STATE_ACTIVE);
     m_subState = 0;
 }
 
-void Super::fn_802EB39C() {
+void Super::UpdateWaitLoaded() {
     if (UnkManager_80078C88Singleton::Instance()->IsLoaded(kSuperManagerEntry)) {
-        fn_802EB3E0();
+        EnterActive();
     }
 }
 
 /* In order:
- * - Only while m_subState is 0 (fn_802EB3E0 clears it): calls the motion's fn_8006CB7C with 0x2B
+ * - Only while m_subState is 0 (EnterActive clears it): calls the motion's fn_8006CB7C with 0x2B
  *   and 10.0f and increments m_subState.
- * - field_0x24: fn_802EB060 while bit 0x1B of the player's bit set is clear; otherwise 250 when
+ * - m_accel: UpdateAccel while bit 0x1B of the player's bit set is clear; otherwise 250 when
  *   bit 0x3C is set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9;
  *   otherwise 250 + 150 * (dot - 0.766) / (1 - 0.766), where dot is the dot product of the
  *   player's facing direction (fn_800796DC) and that vector normalised, or 250 when dot is below
  *   0.766.
- * - Adds the vector at 0xB8 times field_0x24 to the player's vector at 0x24. When the part of
+ * - Adds the vector at 0xB8 times m_accel to the player's vector at 0x24. When the part of
  *   the offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is
  *   longer than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
  * - Calls fn_80079720, clears bit 2 of the bit set and calls fn_8009728C with 0.
@@ -96,7 +96,7 @@ void Super::fn_802EB39C() {
  *   vector at 0x18 is at most 150 * 150, 2 when it is above 300 * 300, and in between
  *   2 + 2 * (length - 300) / -150; then, only when bit 0x1B is set, it passes field_0x28 * dt to
  *   fn_80093AF8. */
-void Super::fn_802EB0C4(float dt) {
+void Super::UpdateActive(float dt) {
     /* The original compares m_subState with beq and b, which a switch with one case produces
      * (an if gives a single bne). */
     switch (m_subState) {
@@ -108,11 +108,11 @@ void Super::fn_802EB0C4(float dt) {
 
     Vector3 vectorB8(m_player->field_0xB8);
     if (!m_player->field_0xA8.Test(0x1B)) {
-        fn_802EB060();
+        UpdateAccel();
     } else if (m_player->field_0xA8.Test(0x3C)) {
-        field_0x24 = 250.0f;
+        m_accel = 250.0f;
     } else if (m_player->field_0xB8.LengthSquared() < 0.9f * 0.9f) {
-        field_0x24 = 250.0f;
+        m_accel = 250.0f;
     } else {
         float dot = Dot(m_player->fn_800796DC(), vectorB8.Normalized());
         float factor;
@@ -121,10 +121,10 @@ void Super::fn_802EB0C4(float dt) {
         } else {
             factor = (dot - 0.766f) / (1.0f - 0.766f);
         }
-        field_0x24 = 150.0f * factor + 250.0f;
+        m_accel = 150.0f * factor + 250.0f;
     }
 
-    m_player->field_0x24 += vectorB8 * field_0x24;
+    m_player->field_0x24 += vectorB8 * m_accel;
 
     Vector3 offset = m_player->field_0xDC - m_player->m_position;
     Vector3 along;
@@ -157,10 +157,10 @@ void Super::fn_802EB0C4(float dt) {
     }
 }
 
-void Super::fn_802EB060() {
+void Super::UpdateAccel() {
     float factor = m_player->field_0x18.Length() / s_fullSpeed;
     factor = Min(factor, 1.0f);
-    field_0x24 = 150.0f * factor + 250.0f;
+    m_accel = 150.0f * factor + 250.0f;
 }
 
 Behavior *Super::Create(const boost::shared_ptr<PlayerBase> &player) {

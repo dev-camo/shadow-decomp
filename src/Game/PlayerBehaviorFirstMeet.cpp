@@ -18,7 +18,7 @@ namespace Behavior {
 namespace {
 
 /* The camera motion of the demo by the NPC's character; a negative entry has none, and the 2-player
- * characters use motion 0. fn_801FC614 indexes the table without a range check (see the class
+ * characters use motion 0. StartCamera indexes the table without a range check (see the class
  * comment). */
 const int s_firstMeetMotions[20] = {-1,  0xA, 0xC, 0x8, 0xA, 0x6, 0x6, 0xA,
                                     0xC, 0xA, 0xC, 0xD, 0x6, -1,  -1};
@@ -39,30 +39,30 @@ bool FirstMeet::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void FirstMeet::Initialize(int, const InitializeArgs &) {
-    field_0x30 = false;
+    m_demoStarted = false;
 }
 
 void FirstMeet::fn_802EB454(int) {
-    fn_801FCAFC();
+    EndDemo();
 }
 
 void FirstMeet::fn_80072420(CharCommand *) {}
 
 void FirstMeet::Update(float dt) {
-    if (!field_0x30 && fn_801FCBC0()) {
-        fn_801FCB4C();
+    if (!m_demoStarted && CanStartDemo()) {
+        StartDemo();
     }
     m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     m_speed = 60.0f * dt;
-    if (field_0x30) {
+    if (m_demoStarted) {
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
         }
     }
 }
 
-bool FirstMeet::fn_801FCBC0() const {
+bool FirstMeet::CanStartDemo() const {
     UnkManager_80074470 *manager = UnkManager_80074470::Instance();
     if (manager->field_0x8 == StageAction::Play && manager->m_entry == StageAction::None) {
         return true;
@@ -70,24 +70,24 @@ bool FirstMeet::fn_801FCBC0() const {
     return false;
 }
 
-void FirstMeet::fn_801FCB4C() {
-    field_0x30 = true;
+void FirstMeet::StartDemo() {
+    m_demoStarted = true;
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
     m_player->field_0x230->fn_8006CB7C(0x2E, 0.0f);
-    fn_801FC614();
+    StartCamera();
     fn_80204240(m_npc->m_character);
 }
 
-void FirstMeet::fn_801FCAFC() {
-    if (field_0x30) {
-        field_0x30 = false;
+void FirstMeet::EndDemo() {
+    if (m_demoStarted) {
+        m_demoStarted = false;
         fn_801CEAD4(m_request);
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
         fn_80204214();
     }
 }
 
-void FirstMeet::fn_801FC614() {
+void FirstMeet::StartCamera() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_npc->fn_80078C4C();
     int motion = s_firstMeetMotions[m_npc->GetCharacter()];
@@ -109,14 +109,14 @@ void FirstMeet::fn_801FC614() {
 }
 
 void FirstMeet::OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
-    fn_801FBF00();
+    UpdateCamera();
 }
 
 void FirstMeet::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &) {
-    fn_801FBF00();
+    UpdateCamera();
 }
 
-void FirstMeet::fn_801FBF00() {
+void FirstMeet::UpdateCamera() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_npc->m_position);
         matrix *= m_npc->field_0x1E4;
