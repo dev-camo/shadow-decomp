@@ -57,11 +57,11 @@ class EggLastMechSlotDisp2D::Impl {
      * otherwise it runs UpdateSmallDisplay and updates the project by args.dt, then draws it. */
     void OnDraw(RednerDrawArgs &args);
     /* Steps m_state when "DisplaySml" exists: a request from RequestOpen plays the scene
-     * forwards (state 1); state 1 becomes 2 once the scene has stopped, with field_0x24 set to
-     * 2, and state 3 becomes 0 once it has stopped, with the scene back at frame 0. The step is
-     * not used. */
+     * forwards (STATE_OPENING); that state becomes STATE_OPEN once the scene has stopped, with
+     * field_0x24 set to 2, and STATE_CLOSING becomes STATE_CLOSED once it has stopped, with the
+     * scene back at frame 0. The step is not used. */
     void UpdateSmallDisplay(float step);
-    /* When "DisplaySml" exists, plays it backwards and sets m_state to 3. */
+    /* When "DisplaySml" exists, plays it backwards and sets m_state to STATE_CLOSING. */
     void CloseSmallDisplay();
     /* When icon scene slot exists, sets its frame to 60 times value, less 50 when that is
      * above 50, and updates it by 0.001. slot must be 0, 1 or 2 (not checked). */
@@ -88,7 +88,7 @@ class EggLastMechSlotDisp2D::Impl {
     /* 0x20 */ bool m_openRequested;
     /* 0x24 */ float field_0x24; /* set to 2 when the opening ends; not read in this file */
     enum State { STATE_CLOSED, STATE_OPENING, STATE_OPEN, STATE_CLOSING };
-    /* 0x28 */ State m_state; /* 0 closed, 1 opening, 2 open, 3 closing */
+    /* 0x28 */ State m_state;
     /* 0x2C */ bool m_hidden; /* set by Hide: stops drawing for good */
 };
 CHECK_SIZEOF(EggLastMechSlotDisp2D::Impl, 0x30);
@@ -187,17 +187,17 @@ void EggLastMechSlotDisp2D::Impl::UpdateSmallDisplay(float step) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_CLOSED:
         break;
-    case 1:
+    case STATE_OPENING:
         if (m_displaySml->IsPaused()) {
             field_0x24 = 2.0f;
             m_state = STATE_OPEN;
         }
         break;
-    case 2:
+    case STATE_OPEN:
         break;
-    case 3:
+    case STATE_CLOSING:
         if (m_displaySml->IsPaused()) {
             m_displaySml->SetFrame(0.0f);
             m_state = STATE_CLOSED;

@@ -179,10 +179,10 @@ void Event::Execute(EggLastMech *mech) {
             const EventInfo *event = &s_events[mech->m_currentEvent];
             if (event->executeCamera < 0) {
                 switch (mech->m_currentEvent) {
-                case 0:
-                    mech->ChangeState(Event::Instance(), 6);
+                case EVENT_START:
+                    mech->ChangeState(Event::Instance(), EVENT_FEVER_MISSILE);
                     break;
-                case 4:
+                case EVENT_FEVER_BOMB:
                     if (mech->GetSlotManager()->m_result.m_side == SLOT_SIDE_PLAYER) {
                         mech->ChangeState(FeverBombFailed::Instance(), 0);
                     } else {
@@ -205,7 +205,7 @@ void Event::Execute(EggLastMech *mech) {
                     }
                     fn_800A8DFC(UnkManager_80074194::Instance());
                     switch (mech->m_currentEvent) {
-                    case 7: {
+                    case EVENT_FEVER_RING: {
                         SpawnFeverRings(player);
                         UnkRotation3 rotation(
                             0.0f, std::atan2(player->m_position.x, player->m_position.z), 0.0f);
@@ -214,12 +214,12 @@ void Event::Execute(EggLastMech *mech) {
                                                       rotation);
                         break;
                     }
-                    case 3:
+                    case EVENT_FEVER_PAWN:
                         WakeNearbyObjects(player);
                         mech->GetCamera()->PlayMotion(event->executeCamera, player->m_position,
                                                       player->m_rotation);
                         break;
-                    case 5:
+                    case EVENT_FEVER_SHADOW:
                         FillDarkGauge();
                         mech->GetCamera()->PlayMotion(event->executeCamera, player->m_position,
                                                       player->m_rotation);
@@ -258,7 +258,7 @@ void Start::Enter(EggLastMech *mech, std::intptr_t arg) {
 void Start::Execute(EggLastMech *mech) {
     if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
         fn_8035367C("csdFiles/BChara_EDealer", "bchara", "open");
-        mech->ChangeState(Event::Instance(), 0);
+        mech->ChangeState(Event::Instance(), EVENT_START);
         EggLastMech::ShowMessage(MESSAGE_CLEAR);
     }
 }

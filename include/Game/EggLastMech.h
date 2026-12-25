@@ -128,7 +128,7 @@ class EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech) = 0;
     /* Called with the boss when the state is left. */
     virtual void Exit(EggLastMech *mech) = 0;
-    /* Returns a number; IsPlayingEvent1 compares it with 4. */
+    /* Returns a number; IsPlayingHalfHealthEvent compares it with 4. */
     virtual int GetId() = 0;
 };
 CHECK_SIZEOF(EggLastMechAIStateBase, 0x4);
@@ -238,8 +238,8 @@ class SlotSwitch {
     /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
     Matrix34 *GetNodeMatrix();
 
-    /* The state: 0 after Reset and the constructor, 1 while turning, 2 until the reel reaches
-     * m_targetMark, 3 while it settles and 4 once stopped. */
+    /* STATE_START after Reset and the constructor, STATE_TURN while turning, STATE_STOP until the
+     * reel reaches m_targetMark, STATE_SETTLE while it settles and STATE_DONE once stopped. */
     /* 0x00 */ State m_state;
     /* 0x04 */ EggLastMech *m_mech;
     /* 0x08 */ int m_index;
@@ -247,7 +247,7 @@ class SlotSwitch {
     /* 0x0C */ unsigned int m_nodeId;
     /* The symbol to stop at, from StopAt. */
     /* 0x10 */ SlotMark m_targetMark;
-    /* The time left to settle in state 3 (0.2 seconds at first). */
+    /* The time left to settle in STATE_SETTLE (0.2 seconds at first). */
     /* 0x14 */ float m_settleTimer;
     /* 0x18 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0x20 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
@@ -355,14 +355,15 @@ class SlotManager {
     /* HandleSlotReaction picks a reaction for it when it is 0 or more. */
     /* 0x04 */ SlotReaction m_reaction;
     /* 0x08 */ SlotResult m_result;
-    /* 0x1C */ float m_waitTimer; /* counted down by the boss's frame time in state 3 */
+    /* 0x1C */ float m_waitTimer; /* counted down by the boss's frame time in STATE_WAIT */
     /* 0x20 */ State m_state;
     /* Owned: created by the constructor, deleted by the destructor in reverse order, and assumed
      * non-null on every update. The class has no copy operations of its own, so a copy would
      * share these pointers and delete them twice. */
     /* 0x24 */ SlotSwitch *m_switches[3];
     /* From EggLastMechSlotDisp2D::Create, so it can hold null. SetDisplayReelPosition and
-     * OpenDisplay check it; HideDisplay and the reaction in state 3 of Update use it unchecked. */
+     * OpenDisplay check it; HideDisplay and the reaction in STATE_WAIT of Update use it
+     * unchecked. */
     /* 0x30 */ boost::shared_ptr<EggLastMechSlotDisp2D> m_display;
     /* 0x38 */ AudioLoopHandle m_spinSound;
     /* Bit i is set while switch i has no mark yet (7: none has one). */
@@ -599,7 +600,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     void InitModel();
     void InitCommandHandler();
     void OnCommand(CharCommand &command);
-    bool IsPlayingEvent1();
+    bool IsPlayingHalfHealthEvent();
     void StartReactionState(SlotReaction reaction);
     void UnlockStateMachine();
     void LockStateMachine();
