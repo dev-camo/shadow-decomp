@@ -15,13 +15,13 @@ class Npc;
  * names and the reference spellings inferred). Each one makes at most one request: it passes a
  * message id and a branch to a file-local function that calls UnkManager_80109D64::EntryMessage
  * with them and 1 only when the id is not negative. Most ids come from a table with one row for
- * each value of the word at 0xAC of lbl_8057D6A0. The npc is what boost::dynamic_pointer_cast to
+ * each value of the word at 0xAC of g_gameState. The npc is what boost::dynamic_pointer_cast to
  * Player::Npc::Npc gives for the locked player, and the branch is fn_801FAAC4 of its fn_80073A08
  * unless stated otherwise. None of them checks the result of the cast. */
 extern "C" {
 /* Only when (count - 1) % 3 is 0: requests the first id of the npc's character plus
  * ((count - 1) / 3) % 3, or nothing when that character has none (a negative id). For Maria the
- * offset grows by 3 for group 0 when the stage (the word at 0xA8 of lbl_8057D6A0) is 504 and by 6
+ * offset grows by 3 for group 0 when the stage (the word at 0xA8 of g_gameState) is 504 and by 6
  * for group 2; for the other characters by 6 for group 1 and by 3 for group 2.
  * EnemyDeadByPlayerCommand passes its two numbers, which its description prints as "Group" and
  * "Count". */
@@ -30,7 +30,7 @@ void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int group, int 
  * most chance, otherwise the id at 0xC of the row with the index that fn_8040EA90(4) returns. */
 void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, float chance);
 /* As fn_802F299C without a player: the branch is fn_801FAAC4(MISSION_NORMAL), and the random index
- * comes from fn_8040EA90(2) instead of fn_8040EA90(4) when the byte at 0xB1 of lbl_8057D6A0 is
+ * comes from fn_8040EA90(2) instead of fn_8040EA90(4) when the byte at 0xB1 of g_gameState is
  * set. */
 void fn_802F2A9C(float chance);
 /* Unless the weak pointer has expired: requests the row's id at 0x1C. */

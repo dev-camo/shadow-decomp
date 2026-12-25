@@ -34,7 +34,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -316,7 +316,7 @@ void BkLarva::Update(float dt) {
         }
         m_charInfo->m_rotation.x += m_spinX * dt;
         m_charInfo->m_rotation.z += m_spinZ * dt;
-        if (lbl_8057D6A0.field_0x88.field_0x8 & 1) {
+        if (g_gameState.field_0x88.field_0x8 & 1) {
             fn_80038FC0(field_0x44.fn_801A378C());
         } else {
             fn_80038F94(field_0x44.fn_801A378C());
@@ -582,7 +582,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         }
         break;
     case STATE_WATCH: {
-        if ((lbl_8057D6A0.field_0x88.field_0x8 & 7) == 0) {
+        if ((g_gameState.field_0x88.field_0x8 & 7) == 0) {
             boost::weak_ptr<CharInfo> player =
                 fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
             boost::shared_ptr<CharInfo> character = player.lock();
@@ -590,8 +590,8 @@ void BkLarvaGenerator::UpdateBody(float dt) {
                 field_0x138 = m_boundary.fn_801A68C0(character->m_position);
             }
         }
-        if (s_motionFrame != lbl_8057D6A0.field_0x88.field_0x8) {
-            s_motionFrame = lbl_8057D6A0.field_0x88.field_0x8;
+        if (s_motionFrame != g_gameState.field_0x88.field_0x8) {
+            s_motionFrame = g_gameState.field_0x88.field_0x8;
             float speed = 60.0f * dt + 0.000001f;
             for (int i = 0; i < 5; i++) {
                 stMtnRequestFrameSpeed(s_motions[i], 0, speed);

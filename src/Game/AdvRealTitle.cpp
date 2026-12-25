@@ -10,7 +10,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TPjsSceneTour.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/MenuSettings.h"
@@ -94,7 +94,7 @@ class Phase::phaseImpl {
     /* 0x2C */ bool m_loaded; /* set once fn_802BE028 has loaded the project (name inferred) */
                               /* Only deleted here, by the destructor (never set by this file). */
     /* 0x30 */ UnkObject_802E472C *field_0x30;
-    /* Seconds the title waits while field_0x80 of lbl_8057D6A0 is set (meaning unknown). */
+    /* Seconds the title waits while field_0x80 of g_gameState is set (meaning unknown). */
     /* 0x34 */ float field_0x34;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x38);
@@ -203,7 +203,7 @@ void Phase::phaseImpl::fn_802BE028() {
 }
 
 /* Runs the title (state 2): opens it (step 0). While the scenes play (m_busy), start closes the
- * title to the main menu (state 3), after field_0x34 seconds when field_0x80 of lbl_8057D6A0 is
+ * title to the main menu (state 3), after field_0x34 seconds when field_0x80 of g_gameState is
  * set; once they have ended, goes to state 6 (step 1). Step 2 enters m_nextState once the scenes
  * have ended. */
 void Phase::phaseImpl::fn_802BDE90() {
@@ -219,12 +219,12 @@ void Phase::phaseImpl::fn_802BDE90() {
         break;
     case 1:
         if (m_busy) {
-            if (lbl_8057D6A0.field_0x80) {
-                field_0x34 -= lbl_8057D6A0.field_0xC.field_0x14;
+            if (g_gameState.field_0x80) {
+                field_0x34 -= g_gameState.field_0xC.field_0x14;
                 if (field_0x34 > 0.0f) {
                     break;
                 }
-                lbl_8057D6A0.field_0x80 = 0;
+                g_gameState.field_0x80 = 0;
             }
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
@@ -522,8 +522,8 @@ void Phase::phaseImpl::fn_802BD2C4(bool resume) {
     } else {
         lbl_80584720.field_0x20 = 0;
     }
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    g_gameState.field_0xCC.Reset();
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
     m_stageStarted = true;
 }
 

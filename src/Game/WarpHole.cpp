@@ -17,7 +17,7 @@
 #include "Game/PadStatusChecker.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80117514.h"
@@ -241,7 +241,7 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
     user->ReceiveCommand(new ClrVelocityCommand(4));
     user->ReceiveCommand(new Player::StartExternalControlCommand(0, 4));
 
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    g_gameState.field_0xA8.SetStopped(true);
 
     TPauseManager::Instance()->Disable();
     m_warpFlags.Reset(1);
@@ -260,7 +260,7 @@ ManagerTask::~ManagerTask() {
 #else
         if (fn_80342284() != 1) {
 #endif
-            fn_80203970(&lbl_8057D6A0.field_0xA8, false);
+            g_gameState.field_0xA8.SetStopped(false);
         }
     }
 

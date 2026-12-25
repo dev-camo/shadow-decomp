@@ -5,7 +5,7 @@
 #include "Game/BossVarParam.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/Gadget.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8040_vector_types.h"
@@ -74,12 +74,11 @@ void BossRootTask::ReadOwner() {
     m_param->m_charInfo->m_rotation.z = fn_8040E99C(m_param->m_charInfo->m_rotation.z);
 }
 
-/* Sets up the record at 0x60 of lbl_8057D6A0. That it belongs to this file is inferred from its
- * address: it has no data of its own and lies between the static initializer that ends the
- * previous file and ReadOwner. */
-extern "C" void fn_8027DE0C(UnkRecord_8027DE0C *record) {
-    record->field_0x0 = 0;
-    record->field_0x4[0] = 0;
-    record->field_0x4[1] = 0;
-    record->field_0x14 = lbl_805F1C08;
+/* That this function belongs to this file is inferred from its address: it has no data of its own
+ * and lies between the static initializer that ends the previous file and ReadOwner. */
+void SplitScreen::Init() {
+    field_0x0 = 0;
+    field_0x4[0] = 0;
+    field_0x4[1] = 0;
+    field_0x14 = lbl_805F1C08;
 }

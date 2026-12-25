@@ -8,7 +8,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TGiNumberDisplay.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/WeaponBase.h"
@@ -25,7 +25,7 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
 /* The command window: the CSD project CommandWindow and, in two-player play
- * (lbl_8057D6A0.field_0xA8.field_0xA set), the project 2P_CommandWindow for player 0, drawn
+ * (g_gameState.field_0xA8.field_0xA set), the project 2P_CommandWindow for player 0, drawn
  * through a draw layer, with a number display for each player's count.
  *
  * How it must be used (from what the functions check and what they do not):
@@ -133,7 +133,7 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
     }
 
     m_projects[1] = 0;
-    if (lbl_8057D6A0.field_0xA8.field_0xA) {
+    if (g_gameState.field_0xA8.field_0xA) {
         m_projects[1] = new CProject;
         TCsdSystem::Instance()->fn_800422A8(m_projects[0],
                                             fn_800C02CC("CsdFiles/2P_CommnandWindow"));
@@ -198,7 +198,7 @@ void TGiCommandWindowImpl::Update(float dt) {
     m_windows[0].field_0x14 += dt;
     m_windows[1].field_0x14 += dt;
 
-    if (lbl_8057D6A0.field_0xA8.field_0xA) {
+    if (g_gameState.field_0xA8.field_0xA) {
         UpdateWindow(m_projects[1], fn_80178B5C(UnkManager_80079808::Instance(), 0), &m_windows[0]);
         UpdateWindow(m_projects[0], fn_80178B5C(UnkManager_80079808::Instance(), 1), &m_windows[1]);
     } else {
@@ -213,7 +213,7 @@ void TGiCommandWindowImpl::Update(float dt) {
 }
 
 void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0[0]) {
+    if (g_gameState.field_0x148.field_0x0[0]) {
         for (int i = 0; i < 2; i++) {
             if (m_projects[i] != 0) {
                 m_projects[i]->Draw();
@@ -223,7 +223,7 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene;
         char text[8];
 
-        if (lbl_8057D6A0.field_0xA8.field_0xA) {
+        if (g_gameState.field_0xA8.field_0xA) {
             scene = m_projects[1]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d",

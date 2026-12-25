@@ -6,7 +6,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
@@ -22,10 +22,10 @@ using Chao::CSD::RCPtr;
 namespace StageAction {
 
 ShowAction::ShowAction() : m_state(0) {
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    g_gameState.field_0xA8.SetStopped(true);
     AudioManager::Instance()->SetPause(AudioManager::PAUSE_GAME);
-    lbl_8057D6A0.field_0x60.field_0x0 = 0;
-    lbl_8057D6A0.field_0xCC.field_0x5 = 0;
+    g_gameState.field_0x60.field_0x0 = 0;
+    g_gameState.field_0xCC.field_0x5 = 0;
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
@@ -34,17 +34,17 @@ ShowAction::ShowAction() : m_state(0) {
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Start", 0));
         m_project->CreateScenes(0);
     }
-    lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
+    g_gameState.field_0x148.field_0x0[0] = 0;
     AudioManager::Instance()->StopBGM();
 }
 
 ShowAction::~ShowAction() {
     AudioManager::Instance()->ReleasePause();
-    lbl_8057D6A0.field_0xCC.field_0x5 = 1;
+    g_gameState.field_0xCC.field_0x5 = 1;
     if (m_project != 0) {
         delete m_project;
     }
-    lbl_8057D6A0.field_0x148.field_0x0[0] = 1;
+    g_gameState.field_0x148.field_0x0[0] = 1;
     AudioManager::Instance()->PlayBGM("sng_stg0800.adx");
 }
 
@@ -53,7 +53,7 @@ void ShowAction::fn_8017458C() {
     switch (m_state) {
     case 0: {
         int eventId;
-        switch (lbl_8057D6A0.field_0xCC.characters[0]) {
+        switch (g_gameState.field_0xCC.characters[0]) {
         case CHARACTER_SHADOW:
             eventId = 0x3B6;
             break;
@@ -99,7 +99,7 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             int eventId;
-            switch (lbl_8057D6A0.field_0xCC.characters[1]) {
+            switch (g_gameState.field_0xCC.characters[1]) {
             case CHARACTER_SHADOW:
                 eventId = 0x3B6;
                 break;
@@ -145,10 +145,10 @@ void ShowAction::fn_8017458C() {
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             fn_80173834(0.0f, 1);
-            lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
-            lbl_8057D6A0.field_0x60.field_0x0 = 1;
-            lbl_8057D6A0.field_0x60.field_0x4[0] = 0;
-            lbl_8057D6A0.field_0x60.field_0x4[1] = 1;
+            g_gameState.field_0xC.field_0x10 = 1.0f;
+            g_gameState.field_0x60.field_0x0 = 1;
+            g_gameState.field_0x60.field_0x4[0] = 0;
+            g_gameState.field_0x60.field_0x4[1] = 1;
             m_state = 3;
             m_sceneStarted = false;
             AudioManager::Instance()->ReleasePause();
@@ -189,7 +189,7 @@ void ShowAction::OnDraw(RednerDrawArgs &args) {
 }
 
 void ShowAction::fn_8034888C(int player) {
-    if (lbl_8057D6A0.field_0xCC.field_0x64 == 0) {
+    if (g_gameState.field_0xCC.field_0x64 == 0) {
         switch (player) {
         case 0:
             AudioManager::Instance()->PlaySerif(0x1B, -1, -1);
@@ -198,7 +198,7 @@ void ShowAction::fn_8034888C(int player) {
             AudioManager::Instance()->PlaySerif(0x1D, -1, -1);
             break;
         }
-    } else if (lbl_8057D6A0.field_0x144 == player) {
+    } else if (g_gameState.field_0x144 == player) {
         AudioManager::Instance()->PlaySerif(0x1E, -1, -1);
     } else {
         AudioManager::Instance()->PlaySerif(0x20, -1, -1);

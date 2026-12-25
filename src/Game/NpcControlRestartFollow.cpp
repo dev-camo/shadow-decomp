@@ -117,7 +117,7 @@ void NpcRestartFollow::Update(float) {
             fn_8006D360();
             return;
         }
-        UnkMissionType selected = MissionManager::Instance()->m_selected;
+        MissionType selected = MissionManager::Instance()->m_selected;
         if (selected != m_npc->fn_80073A08()) {
             fn_8006D360();
             return;

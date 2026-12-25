@@ -3,7 +3,7 @@
 #include "Game/TMemoryCardDrive.h"
 #include "Game/TMemoryCardHeader.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/gcn.h"
 #include <cstdio>
@@ -77,7 +77,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_drive = TMemoryCardDrive::Create(0);
     CreateHeader("GAMENAME", "FILEINFO");
     if (m_drive != 0) {
-        switch (lbl_8057D6A0.field_0x38.area) {
+        switch (g_gameState.field_0x38.area) {
         case AREA_US:
             m_drive->SetGameCode(s_makerCode, s_gameCodeE);
             break;
@@ -580,7 +580,7 @@ void TMemoryCardCtrl::CreateHeaderTitle() {
     if (m_header != 0) {
         delete m_header;
     }
-    if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
+    if (g_gameState.field_0x38.area == AREA_JP) {
         sprintf(title, "シャドウ・ザ・ヘッジホッグ");
         sprintf(comment, "ゲームデータ");
     } else {

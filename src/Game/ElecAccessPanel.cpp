@@ -17,7 +17,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/AudioManager.h"
@@ -123,7 +123,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_timer = 0.5f;
             /* The original repeats the lookup in each branch (one lookup with the id chosen
              * first compiles to different code). */
-            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+            if (g_gameState.field_0xCC.field_0x59 != 0) {
                 boost::shared_ptr<Mission::Mission> mission =
                     fn_800740E4(MissionManager::Instance(), MISSION_NORMAL).lock();
 

@@ -11,7 +11,7 @@
 #include "Game/BossRender.h"
 #include "Game/BossTarget.h"
 #include "Game/BossVarParam.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "boost/shared_ptr.hpp"
 
@@ -74,5 +74,5 @@ BossCtrl::BossCtrl(Task *parent, BossVarParam *varParam)
 BossCtrl::~BossCtrl() {}
 
 void BossCtrl::Update(float dt) {
-    m_impl->Update(lbl_8057D6A0.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.field_0xC.field_0x14);
 }

@@ -5,7 +5,7 @@
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include <cstdio>
 #include <dolphin/types.h>
@@ -33,11 +33,11 @@ bool UnkObject_80208D4C::Open(int stage) {
         return false;
     }
     m_state = 4;
-    if (lbl_8057D6A0.field_0xA8.field_0x9) {
+    if (g_gameState.field_0xA8.field_0x9) {
         return false;
     }
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
-            lbl_8051D528[lbl_8057D6A0.field_0x58.language]);
+            g_languageSuffixes[g_gameState.field_0x58.language]);
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (!files->m_exists(textures)) {
         return false;

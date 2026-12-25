@@ -5,7 +5,7 @@
 #include "CRI/crimwsfd.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPerfomance.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003A840.h"
@@ -77,7 +77,7 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
 
 /* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears
  * the image and Z buffer of UnkSingleton_8000DCC0's camera to the colour at the start of
- * lbl_8057D6A0 and records the time in record 0. */
+ * g_gameState and records the time in record 0. */
 void RenderStart::Update(float dt) {
     OSYieldThread();
     if (lbl_805EE0B0 != 0) {
@@ -85,7 +85,7 @@ void RenderStart::Update(float dt) {
     }
     /* The colour record's byte names come from TFogSet's stores; the clear reads the same four
      * bytes as an RwRGBA. */
-    RwCameraClear(UnkSingleton_8000DCC0::Instance()->field_0x0, (RwRGBA *)&lbl_8057D6A0.field_0x0,
+    RwCameraClear(UnkSingleton_8000DCC0::Instance()->field_0x0, (RwRGBA *)&g_gameState.field_0x0,
                   rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     fn_801CFFDC(0);
 }

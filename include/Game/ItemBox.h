@@ -64,7 +64,7 @@ class ItemBox {
     void Update(float dt);
     /* Returns fn_80169BE4 of the character info's position (name inferred): false when the
      * squared distance to the camera, or also to the second one while the byte at 0xB2 of
-     * lbl_8057D6A0 is set, is below squaredDistance. */
+     * g_gameState is set, is below squaredDistance. */
     bool IsFarFromCameras(float squaredDistance);
     /* Moves the character info and updates the model, the icon and the Target (name inferred).
      * rotation is not const (inferred from the load order): the original loads each of its

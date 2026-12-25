@@ -34,7 +34,7 @@ class CityBombSmall : public Gadget {
 
     CityBombSmall(Task *parent, SetAdapter *owner);
     virtual ~CityBombSmall();
-    /* STATE_WAITING: when lbl_8057D6A0's word at 0xAC is 8 and fn_801DCB14 returns an entry for
+    /* STATE_WAITING: when g_gameState's word at 0xAC is 8 and fn_801DCB14 returns an entry for
      * 0x91, and that entry's character info locks to a non-null pointer, sets FLAG_TRIGGERED when
      * the length of the character info's position minus that one's (Vector3::Length) is below
      * m_range. Then it makes the same test with the character info nearest to the position
@@ -97,7 +97,7 @@ class CityBombSmall : public Gadget {
         m_target;             /* the model's part target */
     /* 0x48 */ float m_range; /* the "Range (point)" parameter */
     /* 0x4C */ boost::shared_ptr<Target> m_object;
-    /* Created by the constructor only when lbl_8057D6A0's word at 0xAC is 12. */
+    /* Created by the constructor only when g_gameState's word at 0xAC is 12. */
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x5C */ s32 m_state; /* a State */
     /* 0x60 */ UnkBitFlags_80014E04 m_stateFlags;

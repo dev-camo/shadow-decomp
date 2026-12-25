@@ -14,7 +14,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/Task.h"
 #include "Game/Thread.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80051A94.h"
 #include "Game/TaskManager.h"
@@ -635,8 +635,8 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
         }
     }
     g_unk805F0BB0 = FALSE;
-    fn_801E1BD4();
-    if (lbl_8057D6A0.field_0x84 == 0) {
+    UpdateFrameTime();
+    if (g_gameState.field_0x84 == 0) {
         TPauseManager::Instance()->fn_801E3B40(0);
     }
     return 1;
@@ -717,7 +717,7 @@ void fn_8032BB78(bool deferReset) {
                     AudioManager::Instance()->StopAllSerif();
                 }
                 blackedOut = 1;
-                lbl_8057D6A0.field_0xC.field_0x4 = 0;
+                g_gameState.field_0xC.field_0x4 = 0;
             }
             if (!deferReset && CARDGetResultCode(0) != CARD_RESULT_BUSY) {
                 if (AudioManager::Instance()->m_audio != 0) {

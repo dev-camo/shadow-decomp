@@ -51,7 +51,7 @@ class SpringPanel : public Gadget {
      * Target pointer is non-null, places the Target there. Without a model nothing is updated
      * (name inferred). */
     void UpdateModelMatrix();
-    /* Sets the colour of the model's "mat" part from t, the float at 0x94 of lbl_8057D6A0 minus
+    /* Sets the colour of the model's "mat" part from t, the float at 0x94 of g_gameState minus
      * its integer part (truncated toward zero): below 0.5 it fades from s_cycleColor0 to
      * s_cycleColor1, otherwise below 0.8333333f from s_cycleColor1 to s_cycleColor2, otherwise
      * below 1 from s_cycleColor2 back to s_cycleColor0. Any t below 0.5 takes the first branch: a

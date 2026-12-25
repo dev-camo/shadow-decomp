@@ -9,7 +9,7 @@
 #include "Game/StageSequencePlayHard.h"
 #include "Game/StageSequencePlayOnce.h"
 #include "Game/StageSequencePlayStory.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_801E59B8.h"
 
 UnkGlobal_80584720 lbl_80584720;
@@ -40,56 +40,56 @@ bool Manager::UnkSlot1() {
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayOnce::Phase());
         break;
     case MODE_STORY:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayStory::Phase());
         break;
     case MODE_EVENT:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayEvent::Phase());
         break;
     case MODE_2P_ONCE:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new Play2POnce::Phase());
         break;
     case MODE_2P_THREE:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new Play2PThree::Phase());
         break;
     case MODE_MOVIE_TEST:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new MovieTest::Phase());
         break;
     case MODE_HARD:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayHard::Phase());
         break;
     case MODE_FLASHBACK:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
-        lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
+        g_gameState.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayFlashback::Phase());
         break;
     }

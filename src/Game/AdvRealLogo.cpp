@@ -6,7 +6,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPjsSceneTour.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/AdvModeManager.h"
@@ -35,10 +35,10 @@ static const char *const s_sceneNames[1] = {"GC"};
 class Phase::phaseImpl {
   public:
     phaseImpl();
-    /* Clears field_0x7F of lbl_8057D6A0 (which UnkSlot1 tests before it lets a button skip the
+    /* Clears field_0x7F of g_gameState (which UnkSlot1 tests before it lets a button skip the
      * logo). */
     ~phaseImpl() {
-        lbl_8057D6A0.field_0x7F = 0;
+        g_gameState.field_0x7F = 0;
     }
     bool UnkSlot1();
     bool UnkSlot2();
@@ -62,7 +62,7 @@ Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(1) {
 
 /* State 2 shows the logo until its motion has stopped (then state 3 requests MODE_MOVIE through
  * AdvModeManager::RequestMode on every later step). After 60 steps it starts "Op.sfd" paused
- * when no movie plays. Unless field_0x7F of lbl_8057D6A0 is set, start on pad 4 requests
+ * when no movie plays. Unless field_0x7F of g_gameState is set, start on pad 4 requests
  * MODE_TITLE and stops the movie. */
 bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
@@ -79,7 +79,7 @@ bool Phase::phaseImpl::UnkSlot1() {
         if (++m_frame > 60 && lbl_805EE0B0 == NULL && fn_80036E78(s_movieName, 0, 0, 0)) {
             fn_8003636C();
         }
-        if (lbl_8057D6A0.field_0x7F == 0 && IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
+        if (g_gameState.field_0x7F == 0 && IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_TITLE);
             if (lbl_805EE0B0 != NULL) {
@@ -139,7 +139,7 @@ void Phase::phaseImpl::fn_803440B0() {
  * (fn_8003CEF8) is ignored. */
 bool Phase::phaseImpl::fn_80343FC4() {
     const char *name;
-    switch (lbl_8057D6A0.field_0x38.area) {
+    switch (g_gameState.field_0x38.area) {
     case AREA_JP:
         name = s_projectNameJP;
         break;

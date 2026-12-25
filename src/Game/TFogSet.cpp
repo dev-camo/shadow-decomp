@@ -1,7 +1,7 @@
 /* TFogSet blends the active fog records for the stage. File name inferred
  * from the class name in RTTI. */
 #include "Game/TFogSet.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003A840.h"
@@ -139,14 +139,14 @@ void TFogSet::Update(float) {
         //! @bug Update and fn_8016A35C both copy the incoming low byte of r31.
         /* Matching workaround: the original never sets field_0x3. Clear it in portable
          * builds at both stores. Revisit if the original colour type is recovered. */
-        UnkColor_8057D6A0 globalColor;
+        BackgroundColor globalColor;
         globalColor.blue = fogColor.blue;
         globalColor.green = fogColor.green;
         globalColor.red = fogColor.red;
 #ifndef SHADOW_MATCHING
         globalColor.field_0x3 = 0;
 #endif
-        lbl_8057D6A0.field_0x0 = globalColor;
+        g_gameState.field_0x0 = globalColor;
     } else {
         UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
         manager->field_0x1809 = 0;
@@ -198,12 +198,12 @@ void TFogSet::fn_8016A35C() {
     UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
     manager->field_0x1809 = 0;
     //! @bug As in Update, the original leaves the fourth byte unset.
-    UnkColor_8057D6A0 globalColor;
+    BackgroundColor globalColor;
     globalColor.blue = 0;
     globalColor.green = 0;
     globalColor.red = 0;
 #ifndef SHADOW_MATCHING
     globalColor.field_0x3 = 0;
 #endif
-    lbl_8057D6A0.field_0x0 = globalColor;
+    g_gameState.field_0x0 = globalColor;
 }

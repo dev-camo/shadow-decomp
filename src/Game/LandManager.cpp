@@ -13,7 +13,7 @@
 #include "Game/TDestroyManager.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/TOneFile.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/InitManager.h"
 #include "Game/UnkObject_80014534.h"

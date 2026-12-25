@@ -20,7 +20,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
@@ -442,7 +442,7 @@ void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
 }
 
 void ElecSearchLight::Sweep() {
-    m_timer += lbl_8057D6A0.field_0xC.field_0x1C;
+    m_timer += g_gameState.field_0xC.field_0x1C;
 
     m_yaw = std::sin(DegreesToRadians(m_params.rotateSpeed) * m_timer) *
             DegreesToRadians(m_params.rotateRange);

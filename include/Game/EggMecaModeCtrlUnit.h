@@ -22,7 +22,7 @@
 #include "rw/rwcore.h"
 #include "Game/EggMecaCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
@@ -60,7 +60,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     virtual ~EggMecaModeCtrlUnit_WAIT() {}
 
     /* Does nothing while the player passes fn_800B77A0. Otherwise counts m_timer down to zero and
-     * then picks the next mode by stage (lbl_8057D6A0's record field_0x0): stage 310 in
+     * then picks the next mode by stage (g_gameState's record field_0x0): stage 310 in
      * ChooseNextMode310, stage 511 in ChooseNextMode511, and stage 411 here. In stage 411, while
      * the player is at or above m_params.outOfReachHeight, the boss moves (MODE_MOVE) at a
      * distance m_targetDistance of m_params.shootDistance or more and otherwise returns to
@@ -75,11 +75,11 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         if (playerInfo && fn_800B77A0(playerInfo)) {
             return false;
         }
-        m_timer -= lbl_8057D6A0.field_0xC.field_0x14;
+        m_timer -= g_gameState.field_0xC.field_0x14;
         if (m_timer < 0.0f) {
             m_timer = 0.0f;
         }
-        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        switch (g_gameState.field_0xA8.field_0x0) {
         case 310:
             ChooseNextMode310();
             break;
@@ -139,7 +139,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
                 m_eggMecaParam->m_messageTimer = m_eggMecaParam->m_params.messageInterval;
             }
         } else {
-            param->m_messageTimer -= lbl_8057D6A0.field_0xC.field_0x14;
+            param->m_messageTimer -= g_gameState.field_0xC.field_0x14;
             if (m_eggMecaParam->m_messageTimer < 0.0f) {
                 m_eggMecaParam->m_messageTimer = 0.0f;
             }
@@ -342,7 +342,7 @@ class EggMecaModeCtrlUnit_GET_ATK : public EggMecaCtrlUnit {
      * frames left. */
     virtual bool Update(float arg) {
         if (m_eggMecaParam->field_0x18) {
-            m_time += lbl_8057D6A0.field_0xC.field_0xC;
+            m_time += g_gameState.field_0xC.field_0xC;
             if (m_time > m_eggMecaParam->m_params.hitInvincibleTime &&
                 m_eggMecaParam->m_totalDamage <= m_eggMecaParam->m_params.maxComboDamage) {
                 m_eggMecaParam->field_0x18 = 0;
@@ -388,7 +388,7 @@ class EggMecaModeCtrlUnit_MOVE : public EggMecaCtrlUnit {
      * in m_dashStartPosition) closer than m_params.dashDistance, and shoots (MODE_ATK_SHOOT) at
      * m_params.shootDistance or more when m_ironBallReady is set (behaviour from the body). */
     void ChooseNextMode() {
-        if (lbl_8057D6A0.field_0xA8.field_0x0 == 411 &&
+        if (g_gameState.field_0xA8.field_0x0 == 411 &&
             m_eggMecaParam->m_params.outOfReachHeight <= m_eggMecaParam->m_targetPosition.y) {
             if (m_eggMecaParam->m_targetDistance < m_eggMecaParam->m_params.dashDistance) {
                 m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_WAIT;
@@ -432,7 +432,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
         m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
         fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
                     &m_eggMecaParam->m_charInfo->field_0x18, &velocity,
-                    m_eggMecaParam->m_params.dashDrag, lbl_8057D6A0.field_0xC.field_0x14);
+                    m_eggMecaParam->m_params.dashDrag, g_gameState.field_0xC.field_0x14);
         CheckDashEnd();
         AudioManager::Instance()->Play(0x7C2F, &m_eggMecaParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
@@ -529,7 +529,7 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 AudioManager::Instance()->Play(0x7C37, &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_eggMecaParam->m_turnStopped = 1;
-                switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+                switch (g_gameState.field_0xA8.field_0x0) {
                 case 310:
                     UnkManager_80109D64::Instance()->EntryMessage(0xC0, 0, 0, 0);
                     break;
@@ -580,7 +580,7 @@ class EggMecaModeCtrlUnit_ATK_MOVE : public EggMecaCtrlUnit {
 
     /* Requests MODE_WAIT once m_time reaches m_params.attackMoveTime. */
     virtual bool Update(float arg) {
-        m_time += lbl_8057D6A0.field_0xC.field_0x14;
+        m_time += g_gameState.field_0xC.field_0x14;
         if (m_time >= m_eggMecaParam->m_params.attackMoveTime) {
             m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_WAIT;
         }
@@ -718,7 +718,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
         // Case 411 has no break, so stage 411 requests message 0xD7 twice.
-        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        switch (g_gameState.field_0xA8.field_0x0) {
         case 310:
             UnkManager_80109D64::Instance()->EntryMessage(0xBF, 0, 0, 0);
             break;
@@ -756,12 +756,12 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                     fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
                                 &m_eggMecaParam->m_charInfo->field_0x18,
                                 &m_eggMecaParam->m_charInfo->field_0x24, 0.0f,
-                                lbl_8057D6A0.field_0xC.field_0x14);
+                                g_gameState.field_0xC.field_0x14);
                 }
             }
         } else if (current == (u16)(param->field_0x44 + EggMecaModeCtrlUnit::MOTION_JUMP)) {
             fn_804103E8(&param->m_charInfo->m_position, &param->m_charInfo->field_0x18,
-                        &param->m_charInfo->field_0x24, 0.0f, lbl_8057D6A0.field_0xC.field_0x14);
+                        &param->m_charInfo->field_0x24, 0.0f, g_gameState.field_0xC.field_0x14);
             if (m_eggMecaParam->m_charInfo->m_position.y <= 0.0f) {
                 m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
                 m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
@@ -869,7 +869,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x1A = 0;
         m_eggMecaParam->m_auraVisible = 1;
         m_eggMecaParam->m_attacksCanceled = 1;
-        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        switch (g_gameState.field_0xA8.field_0x0) {
         case 310:
             UnkManager_80109D64::Instance()->EntryMessage(0xBD, 0, 0, 0);
             break;
@@ -932,7 +932,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x1A = 0;
         m_eggMecaParam->m_auraVisible = 1;
         m_eggMecaParam->m_attacksCanceled = 1;
-        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        switch (g_gameState.field_0xA8.field_0x0) {
         case 310:
             UnkManager_80109D64::Instance()->EntryMessage(0xBE, 0, 0, 0);
             break;
@@ -952,7 +952,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
             MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, 40);
             fn_80016370(&matrix, &transform->matrix);
             fn_80425E68(effect.get(), matrix);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
     }
     virtual ~EggMecaModeCtrlUnit_DEATH() {

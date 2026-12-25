@@ -31,7 +31,7 @@
 #include "Game/Target.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -62,7 +62,7 @@ using SonicteamUSA::System::Camera::CameraModeUser;
 /* One row of the table of stage settings (name inferred). The meaning of most members is not
  * known; the comments say where the code uses them. */
 struct CoasterStage {
-    /* 0x00 */ s32 stage;        /* compared with the word at 0xAC of lbl_8057D6A0 */
+    /* 0x00 */ s32 stage;        /* compared with the word at 0xAC of g_gameState */
     /* 0x04 */ float field_0x4;  /* the y of the position and of both ends of the follower path */
     /* 0x08 */ u32 pathCount;    /* the number of paths */
     /* 0x0C */ const s32 *paths; /* the path number of each path */
@@ -227,7 +227,7 @@ Coaster::~Coaster() {
 void Coaster::Initialize() {
     fn_8006B474("COASTER.BIN", 1);
 
-    s32 stage = lbl_8057D6A0.field_0xA8.field_0x4;
+    s32 stage = g_gameState.field_0xA8.field_0x4;
 
     for (int i = 0; i < 5; i++) {
         if (stage == s_stages[i].stage) {
@@ -701,7 +701,7 @@ void Coaster::OnCommand(CharCommand &command) {
             /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
 
-            strength *= lbl_8057D6A0.field_0xC.field_0x1C;
+            strength *= g_gameState.field_0xC.field_0x1C;
             strength *= accelerate->m_vector.Length();
 
             Matrix34 matrix = lbl_805E0720;

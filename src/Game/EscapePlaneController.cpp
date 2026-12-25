@@ -18,7 +18,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -157,17 +157,17 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
         } else {
             if (!fn_80169CD0()) {
                 if (m_targetSpeed > m_speed) {
-                    m_speed += 5.0f * lbl_8057D6A0.field_0xC.field_0x14;
+                    m_speed += 5.0f * g_gameState.field_0xC.field_0x14;
                     if (m_speed > m_targetSpeed) {
                         m_speed = m_targetSpeed;
                     }
                 } else if (m_targetSpeed < m_speed) {
-                    m_speed -= 5.0f * lbl_8057D6A0.field_0xC.field_0x14;
+                    m_speed -= 5.0f * g_gameState.field_0xC.field_0x14;
                     if (m_speed < m_targetSpeed) {
                         m_speed = m_targetSpeed;
                     }
                 }
-                m_distance += lbl_8057D6A0.field_0xC.field_0x14 * MetersToUnits(m_speed);
+                m_distance += g_gameState.field_0xC.field_0x14 * MetersToUnits(m_speed);
             }
             m_path.fn_80018304();
             UnkRotation3 rotation;

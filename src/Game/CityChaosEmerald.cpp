@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
@@ -83,7 +83,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
 
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
         AudioManager::Instance()->Play(0xE017, 0, 0);
-        lbl_8057D6A0.field_0xA8.field_0x19 = 1;
+        g_gameState.field_0xA8.field_0x19 = 1;
         fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_owner->DeactivateAndKeepState();
         Finish();

@@ -1,5 +1,5 @@
 #include "Game/Vibration.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/TaskManager.h"
@@ -88,7 +88,7 @@ boost::shared_ptr<ManagerUnit> &Manager::GetUnit(int index) {
 }
 
 bool Manager::IsValidPad(int pad) {
-    if (lbl_8057D6A0.field_0x7C.IsEnabled()) {
+    if (g_gameState.field_0x7C.IsRumbleEnabled()) {
         if (pad == -2) {
             return true;
         }

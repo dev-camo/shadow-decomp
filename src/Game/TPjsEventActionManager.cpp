@@ -23,7 +23,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/FrameEffectPool.h"
 #include "Game/PlayerManage.h"
@@ -57,15 +57,15 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
     fn_80328640();
-    field_0x38 = lbl_8057D6A0.field_0xC.field_0x4;
+    field_0x38 = g_gameState.field_0xC.field_0x4;
     s_isHalfRate = true;
-    lbl_8057D6A0.field_0xC.field_0x4 = 2;
-    lbl_8057D6A0.field_0xC.SetMaxFrameCount(60);
+    g_gameState.field_0xC.field_0x4 = 2;
+    g_gameState.field_0xC.SetMaxFrameCount(60);
     fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "EventManager");
     s_holdsLastFrame = s_eventId < 950;
     fn_800A8D48(UnkManager_80074194::Instance());
     if (eventId == 8203) {
-        lbl_8057D6A0.field_0xCC.keepBgm = false;
+        g_gameState.field_0xCC.keepBgm = false;
     }
     AudioManager::Instance()->SetBGMVolume(-20);
     lbl_805EF948 = 1;
@@ -86,16 +86,16 @@ TPjsEventActionManager::~TPjsEventActionManager() {
         ->fn_80328474();
     UnkObject_801723E0::Instance()->field_0x0 = 0;
     fn_801738E4();
-    if (!field_0x50 || !lbl_8057D6A0.field_0xCC.keepBgm) {
+    if (!field_0x50 || !g_gameState.field_0xCC.keepBgm) {
         AudioManager::Instance()->StopBGM();
         AudioManager::Instance()->StopSubBGM();
     }
     SetManager::Instance()->Resume();
     if (s_isHalfRate) {
         s_isHalfRate = false;
-        lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
+        g_gameState.field_0xC.field_0x4 = field_0x38;
     }
-    lbl_8057D6A0.field_0xC.SetMaxFrameCount(3);
+    g_gameState.field_0xC.SetMaxFrameCount(3);
     s_keyIndex = -1;
     fn_8025D144(InitManagerSingleton::Instance(), this);
     AudioManager::Instance()->ResetBGMVolume();
@@ -132,7 +132,7 @@ void TPjsEventActionManager::fn_801738E4() {
 }
 
 void TPjsEventActionManager::fn_801738C4() {
-    if (lbl_8057D6A0.field_0xCC.field_0x5 != 0) {
+    if (g_gameState.field_0xCC.field_0x5 != 0) {
         field_0x34 = true;
     }
 }
@@ -143,7 +143,7 @@ static char lbl_80580240[0x20];
 void TPjsEventActionManager::Update(float) {
     if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x8 & 0x400) == 0x400 &&
-        !UnkObject_801723E0::Instance()->field_0x8 && lbl_8057D6A0.field_0xCC.field_0x5) {
+        !UnkObject_801723E0::Instance()->field_0x8 && g_gameState.field_0xCC.field_0x5) {
         field_0x34 = true;
     }
     if (field_0x34 && m_state == STATE_PLAY) {
@@ -217,7 +217,7 @@ void TPjsEventActionManager::Update(float) {
                         AudioManager::Instance()->PlayBGM("sng_Battle2.adx");
                     }
                 } else {
-                    if (lbl_8057D6A0.field_0x58.field_0x4 == 0) {
+                    if (g_gameState.field_0x58.field_0x4 == 0) {
                         sprintf(lbl_80580240, "sng_EV%04d_J.adx", s_eventId);
                     } else {
                         sprintf(lbl_80580240, "sng_EV%04d_E.adx", s_eventId);
@@ -291,7 +291,7 @@ void TPjsEventActionManager::Update(float) {
                 field_0x44++;
                 if (field_0x44 > 2) {
                     field_0x50 = true;
-                    if (lbl_8057D6A0.field_0xCC.field_0x5) {
+                    if (g_gameState.field_0xCC.field_0x5) {
                         field_0x34 = true;
                     }
                     switch (s_eventId) {
@@ -314,7 +314,7 @@ void TPjsEventActionManager::Update(float) {
                     case 8104:
                     case 8106:
                     case 8202:
-                        lbl_8057D6A0.field_0xCC.keepBgm = true;
+                        g_gameState.field_0xCC.keepBgm = true;
                         break;
                     }
                 }

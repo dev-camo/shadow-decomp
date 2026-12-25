@@ -10,7 +10,7 @@
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/fn_80051A94.h"
 #include "Game/fn_8040_vector_types.h"
@@ -70,7 +70,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
         u32 flags = target.get()->m_flags;
         flags |= 0x90080;
         const UnkRecord_80176C3C *record =
-            UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
+            UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.field_0x0);
         if ((record->field_0x8 & 1) != 0) {
             flags |= 0x2C00;
         }

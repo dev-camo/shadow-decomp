@@ -33,7 +33,7 @@
 #include "Game/Target.h"
 #include "Game/EnemyRender.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/fn_80169BB0.h"
@@ -610,7 +610,7 @@ void EggLastMech::ShowMessage(MessageId id) {
             paused = true;
             UnkManager_80109D64::Instance()->Enable();
         }
-        switch (lbl_8057D6A0.field_0xA8.field_0x4) {
+        switch (g_gameState.field_0xA8.field_0x4) {
         case 37:
             UnkManager_80109D64::Instance()->EntryMessage(id + 0x11E, 0, 0, 0);
             break;

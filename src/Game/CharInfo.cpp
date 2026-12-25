@@ -1,5 +1,5 @@
 #include "Game/CharInfo.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include <cstring>
 
 /* Empty shared pointer initialized at startup (USA .sbss 0x805EF980). */
@@ -20,7 +20,7 @@ CharInfo::CharInfo(int arg0) {
     fn_8040E970(&m_rotation);
     field_0x5C = 0;
     field_0x34 = 0;
-    field_0x60 = &lbl_8057D6A0.field_0xC.field_0x14;
+    field_0x60 = &g_gameState.field_0xC.field_0x14;
 }
 
 CharInfo::~CharInfo() {}

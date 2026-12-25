@@ -20,7 +20,7 @@ namespace StageAction {
 
 class Result2PAction : public IAction {
   public:
-    /* Freezes players via fn_800A8D48, locks stage action requests, saves lbl_8057D6A0.field_0xD1,
+    /* Freezes players via fn_800A8D48, locks stage action requests, saves g_gameState.field_0xD1,
      * sets UnkManager_80074470::Instance()->field_0x14 = 1, registers OnDraw on layer level 21
      * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), queues async
      * loads of "csdFiles/2P_Result" texlist and GNCP data (requires
@@ -46,7 +46,7 @@ class Result2PAction : public IAction {
      * zeroed. The render layer must not dispatch OnDraw until construction completes
      * (single-threaded game loop: action creation runs before the frame's render pass). */
     Result2PAction();
-    /* Restores lbl_8057D6A0.field_0xD1, resumes players via fn_800A8DFC, deletes m_project, and
+    /* Restores g_gameState.field_0xD1, resumes players via fn_800A8DFC, deletes m_project, and
      * frees delivered non-null m_texListData and m_projectData buffers via fn_80049B34.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
@@ -66,8 +66,8 @@ class Result2PAction : public IAction {
      * UnkObject_801723E0::Instance(), live lbl_8051CE88[0] in state 7, and valid "Result"/"TimeUp"
      * scenes in m_project. When both async buffers arrive, both `new CProject()` and
      * `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
-     * checks). State 5 indexes lbl_8057D6A0.field_0x13C with winner index 0 or 1 (field_0x144).
-     * Every call subtracts lbl_8057D6A0.field_0xC.field_0xC from m_timer before switching on
+     * checks). State 5 indexes g_gameState.field_0x13C with winner index 0 or 1 (field_0x144).
+     * Every call subtracts g_gameState.field_0xC.field_0xC from m_timer before switching on
      * m_state, so the time-up (state 0) and double-death (state 2) paths read and decrement m_timer
      * before any assignment; only states 4 (initialized to 1.0f in Result2PAction() on
      * single-player death) and 9/10 (initialized to 3.8f in state 7) test m_timer < 0.0f to control

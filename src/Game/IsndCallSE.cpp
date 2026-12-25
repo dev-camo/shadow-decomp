@@ -3,7 +3,7 @@
  * first). */
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioTableUnit.h"
 #include "Game/AudioManager.h"
@@ -174,7 +174,7 @@ s8 IsndCallSE::GetOffsetVolume() {
     }
 
     s16 volume;
-    int mode = lbl_8057D6A0.field_0x78.GetMode();
+    int mode = g_gameState.field_0x78.GetMode();
     s16 floor;
     if (mode == 2) {
         floor = 30;
@@ -227,10 +227,10 @@ s8 IsndCallSE::GetRealVol(s8 volume) {
 }
 
 s8 IsndCallSE::GetOffsetPan(s8 *rear) {
-    if (lbl_8057D6A0.field_0x78.GetMode() == 1) {
+    if (g_gameState.field_0x78.GetMode() == 1) {
         return 0;
     }
-    if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
+    if (g_gameState.field_0xA8.field_0xA != 0) {
         return 0;
     }
 
@@ -242,7 +242,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
     offset.y = 0.0f;
     float distance = offset.Length();
 
-    if (lbl_8057D6A0.field_0x78.GetMode() == 2) {
+    if (g_gameState.field_0x78.GetMode() == 2) {
         if (rear != 0) {
             /* Original behaviour: the angle is computed and not used, and the rear value is 0. */
             float angle = std::atan2(-offset.z, -offset.x);
@@ -268,7 +268,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
     }
 
     /* Original behaviour: this test is never true, because sound mode 2 returned above. */
-    if (lbl_8057D6A0.field_0x78.GetMode() == 2 && rear != 0) {
+    if (g_gameState.field_0x78.GetMode() == 2 && rear != 0) {
         *rear = fn_8000A980(127.0f * std::cos(angle));
     }
     return pan;
@@ -311,7 +311,7 @@ void IsndCallSE::SetPan() {
     s8 channel;
     GetMidiInfoFromHandle(&player, &channel);
 
-    if (lbl_8057D6A0.field_0x78.GetMode() == 2) {
+    if (g_gameState.field_0x78.GetMode() == 2) {
         rear = m_rear;
         if (rear != 0) {
             AudioManager::Instance()->SetVoiceRear(rear, player, channel);

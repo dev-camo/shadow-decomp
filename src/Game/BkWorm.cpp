@@ -11,7 +11,7 @@
 #include "Game/LockonTarget.h"
 #include "Game/PlayerBase.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -196,7 +196,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_8019AA40(this, 0x6023, true);
-        if (lbl_8057D6A0.field_0xA8.field_0x0 == 0x259) {
+        if (g_gameState.field_0xA8.field_0x0 == 0x259) {
             fn_801A1F54(fn_8017C690(m_enemy), &s_effectAngles, 0x293);
         } else {
             fn_801A1F54(fn_8017C690(m_enemy), &s_effectAngles, 0x85);
@@ -218,7 +218,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_80192744(1);
         AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);
-        if (lbl_8057D6A0.field_0xA8.field_0x0 == 0x259) {
+        if (g_gameState.field_0xA8.field_0x0 == 0x259) {
             fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x293);
         } else {
             fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x85);

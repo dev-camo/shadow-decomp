@@ -25,12 +25,12 @@ namespace SavePoint {
  * clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is true and a checkpoint
  * has been saved, it creates a SavePointSelectTask under task root 11 (the callbacks are assigned
  * without checking the allocation), binds OnSelect and OnCancel to it, goes to state 3, passes true
- * to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1 and disables the pause menu;
- * in any other case flag 1 stays set for the next update. Both callbacks store state 2. The second
- * model (the entry with id 1 of the same resource) gets the first model's matrix. While the byte at
- * 0x84 of lbl_8057D6A0 is set, the PauseWatch task the constructor creates clears flags 0 and 1 in
- * its own updates. Behaviour inferred; method and member names marked "(name inferred)" are not
- * original. */
+ * to CurrentStage::SetStopped for the record at 0xA8 of g_gameState, clears flag 1 and disables the
+ * pause menu; in any other case flag 1 stays set for the next update. Both callbacks store state 2.
+ * The second model (the entry with id 1 of the same resource) gets the first model's matrix. While
+ * the byte at 0x84 of g_gameState is set, the PauseWatch task the constructor creates clears flags
+ * 0 and 1 in its own updates. Behaviour inferred; method and member names marked "(name inferred)"
+ * are not original. */
 class SavePoint : public Gadget {
   public:
     SavePoint(Task *parent, SetAdapter *owner);
@@ -66,14 +66,15 @@ class SavePoint : public Gadget {
      * If that call returns (or is not made), it then stores state 2 and passes 10.0 to the first
      * model's fn_80161308 without checking the model pointer (name inferred). */
     void OnSelect(SavePointSelect::Args &args);
-    /* The SavePointSelectTask's second callback: stores state 2, passes false to fn_80203970 for
-     * the record at 0xA8 of lbl_8057D6A0 unless the running stage action is StageAction::Goal, and
-     * enables the pause menu again; the argument is not used (name inferred). */
+    /* The SavePointSelectTask's second callback: stores state 2, passes false to
+     * CurrentStage::SetStopped for the record at 0xA8 of g_gameState unless the running stage
+     * action is StageAction::Goal, and enables the pause menu again; the argument is not used (name
+     * inferred). */
     void OnCancel(SavePointSelect::Args &args);
     /* The character info's command handler: a command with id 0xD sets flag 0 when the gadget is
      * in state 2; nothing else happens (name inferred). */
     void OnCommand(CharCommand &command);
-    /* Whether a save may start: false while the byte at 0x84 of lbl_8057D6A0 is set, when
+    /* Whether a save may start: false while the byte at 0x84 of g_gameState is set, when
      * fn_8020261C is false for the singleton UnkManager_80117578, or when the running stage action
      * is StageAction::Goal; otherwise whether fn_802E5810 is true for the singleton
      * UnkManager_80117514, tested in that order (name inferred). */
@@ -97,7 +98,7 @@ CHECK_SIZEOF(SavePoint, 0x58);
 /* SavePoint::PauseWatch (class name from RTTI; the name it stores is "PauseWatch::PauseWatch"): a
  * task that the gadget's constructor creates as the gadget's child (nothing is constructed when
  * the allocation fails). Each update clears flags 0 and 1 of the gadget's flag word while the byte
- * at 0x84 of lbl_8057D6A0 is set (behaviour inferred; the member name is inferred). */
+ * at 0x84 of g_gameState is set (behaviour inferred; the member name is inferred). */
 class PauseWatch : public Task {
   public:
     /* Stores flags and sets bit 0x100 of the task flags (meaning unknown). */

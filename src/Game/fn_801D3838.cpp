@@ -8,7 +8,7 @@
  * last-defined first). */
 #include "Game/fn_801D3838.h"
 #include "Game/ActStageController.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/AudioManager.h"
 
 /* The jingles by index, each with a "_j" and an "_e" file name; the last three have one file for
@@ -30,7 +30,7 @@ void fn_801D3888(int index) {
     }
 
     const char *file;
-    if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
+    if (g_gameState.field_0x38.area == AREA_JP) {
         file = s_jingleFiles[index][0];
     } else {
         file = s_jingleFiles[index][1];

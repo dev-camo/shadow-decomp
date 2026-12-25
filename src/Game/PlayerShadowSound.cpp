@@ -8,7 +8,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerWeaponBase.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponStickBase.h"
@@ -704,7 +704,7 @@ void Sound::fn_80305CA8(int index) {
         }
         break;
     case 17:
-        if (lbl_8057D6A0.field_0xA8.field_0x0 == 710) {
+        if (g_gameState.field_0xA8.field_0x0 == 710) {
             AudioManager::Instance()->PlaySerif(0x11, -1, -1);
         } else {
             AudioManager::Instance()->PlaySerif(3, -1, -1);

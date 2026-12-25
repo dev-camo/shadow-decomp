@@ -22,7 +22,7 @@
 #include "Game/PlayerTargetBase.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_801F42C8.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_802285A0.h"
@@ -317,7 +317,7 @@ void NpcSonicType::Update(float dt) {
     if (fn_801F42C8(m_npc->field_0x260, m_anchorPos)) {
         return;
     }
-    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (g_gameState.field_0xA8.IsStopped()) {
         return;
     }
     if (m_npc->fn_80073708() && m_npc->GetInput()->GetIdleTime() == 0.0f) {

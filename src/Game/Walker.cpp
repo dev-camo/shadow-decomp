@@ -23,7 +23,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -94,7 +94,7 @@ void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
 }
 
 void Walker::fn_801B634C() {
-    if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
+    if (g_gameState.field_0xA8.field_0xA != 0) {
         fn_801B6570(40.0f);
         fn_801B6504(40.0f);
     } else {

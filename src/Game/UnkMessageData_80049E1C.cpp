@@ -14,7 +14,7 @@
 #include "Game/TMovieManager.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFilePath_80051810.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkSingleton_8000DCC0.h"
@@ -108,12 +108,12 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
     }
 
     char path[0x100];
-    sprintf(path, "fonts/%s/%s%s", name, name, lbl_8051D528[lbl_805EE180]);
+    sprintf(path, "fonts/%s/%s%s", name, name, g_languageSuffixes[g_textLanguage]);
     if (!fn_8004A684(self, path)) {
         return false;
     }
 
-    sprintf(path, "fonts/%s/%s%s.txd", name, name, lbl_8051D528[lbl_805EE180]);
+    sprintf(path, "fonts/%s/%s%s.txd", name, name, g_languageSuffixes[g_textLanguage]);
     self->m_txd = fn_80039650(
         Sonicteam::System::Singleton<
             UnkObject_80014534, Sonicteam::System::CreateStatic<UnkObject_80014534> >::Instance(),
@@ -126,7 +126,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
     fn_80473E8C(self->m_txd);
 
     if (self->field_0x61) {
-        sprintf(path, "fonts/%s/%s%s.fnb", name, name, lbl_8051D528[lbl_805EE180]);
+        sprintf(path, "fonts/%s/%s%s.fnb", name, name, g_languageSuffixes[g_textLanguage]);
         RwMemory mem;
         u32 size;
         mem.start = static_cast<RwUInt8 *>(UnkFileManager_800371D8::Instance()->Load(path, &size));
@@ -142,14 +142,14 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
         fn_80049B34(mem.start);
     } else {
         int idx = 0;
-        sprintf(path, "%s/%s%s%02d", name, name, lbl_8051D528[lbl_805EE180], 0);
+        sprintf(path, "%s/%s%s%02d", name, name, g_languageSuffixes[g_textLanguage], 0);
         char metPath[0x100];
         do {
             if (fn_8004A604(self, path) == NULL) {
                 return false;
             }
             idx++;
-            sprintf(path, "%s/%s%s%02d", name, name, lbl_8051D528[lbl_805EE180], idx);
+            sprintf(path, "%s/%s%s%02d", name, name, g_languageSuffixes[g_textLanguage], idx);
             sprintf(metPath, "fonts/%s.met", path);
         } while (UnkFileManager_800371D8::Instance()->m_exists(metPath));
     }
@@ -513,7 +513,7 @@ extern "C" const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int ar
 extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2, int arg3,
                                                  s32 *arg4, float arg5, float arg6, int arg7) {
     (void)arg7;
-    if (lbl_8057D6A0.field_0xA == 0) {
+    if (g_gameState.field_0xA == 0) {
         return NULL;
     }
     const u16 *text = fn_80049D38(data, arg1, arg2, arg3, NULL, arg4);

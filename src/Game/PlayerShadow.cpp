@@ -20,7 +20,7 @@
 #include "Game/PlayerWatch.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/VehicleArrow.h"
 #include "Game/WeaponCannonBase.h"
@@ -50,7 +50,7 @@ boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId charId) {
 PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(charId)) {
     fn_800AD3A8(charId);
     SetRadius(s_radius);
-    field_0x60 = &lbl_8057D6A0.field_0xC.field_0xC;
+    field_0x60 = &g_gameState.field_0xC.field_0xC;
     fn_8033A938();
 }
 

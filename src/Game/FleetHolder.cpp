@@ -39,7 +39,7 @@
 #include "Game/Mission.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/PlayerManage.h"
@@ -342,7 +342,7 @@ void EggCannon::fn_800CECCC(float dt) {
     m_barrelModel->fn_80162FB0(dt);
 
     if (m_fleet->field_0x38.Test(3)) {
-        if (lbl_8057D6A0.field_0x88.field_0x8 & 2) {
+        if (g_gameState.field_0x88.field_0x8 & 2) {
             m_baseModel->fn_80162790();
             m_barrelModel->fn_80162790();
         } else {
@@ -635,7 +635,7 @@ void EggFleet::fn_800CCF30(float dt) {
             field_0x14->fn_8016271C();
             field_0x38.Set(4);
             field_0x38.Reset(3);
-        } else if (lbl_8057D6A0.field_0x88.field_0x8 & 2) {
+        } else if (g_gameState.field_0x88.field_0x8 & 2) {
             field_0x14->fn_80162790();
         } else {
             field_0x14->fn_8016271C();

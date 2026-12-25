@@ -2,7 +2,7 @@
  * unknown. Checkpoint names are inferred from the save point and player spawn code. */
 #include "Game/UnkManager_80079808.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cstring>
@@ -39,7 +39,7 @@ void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount) {
         counters->field_0x0[2] += amount;
         break;
     }
-    counters->field_0xC[index] = lbl_8057D6A0.field_0x88.field_0x8;
+    counters->field_0xC[index] = g_gameState.field_0x88.field_0x8;
 }
 
 } // extern "C"
@@ -51,7 +51,7 @@ void UnkCheckpoints_80178D9C::ResetCheckpoints() {
 
     const UnkRecord_801E1A24 &record =
         TGameDefaultParam::Instance()->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(
-            lbl_8057D6A0.field_0xA8.GetStageId())];
+            g_gameState.field_0xA8.GetStageId())];
 
     for (int player = 0; player < 2; player++) {
         m_checkpoints[player][0].m_position = record.starts[player].position;
@@ -68,8 +68,8 @@ bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Vector3 &position, UnkRotatio
         return false;
     }
 
-    m_savedFrame = lbl_8057D6A0.field_0x88.field_0x8;
-    m_savedTime = lbl_8057D6A0.field_0x88.field_0xC;
+    m_savedFrame = g_gameState.field_0x88.field_0x8;
+    m_savedTime = g_gameState.field_0x88.field_0xC;
 
     /* The second player starts 0.1 units farther along the x axis. */
     for (int player = 0; player < 2; player++) {
@@ -112,7 +112,7 @@ extern "C" {
 
 void fn_8016F2DC(s32 *word) {
     const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->GetRecord(lbl_8057D6A0.field_0xA8.field_0x4);
+        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.field_0xA8.field_0x4);
     if (record->field_0x8 & 8) {
         *word = 50;
     } else {

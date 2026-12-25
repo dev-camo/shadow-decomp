@@ -5,7 +5,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGameTime_801E45A4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "layout_check.h"
 
 /* One of the three 0x18-byte parts at 0x4 of a UnkRecord_801E5684 (placeholder name). The
@@ -17,7 +17,7 @@ struct UnkPart_801E5684 {
     /* 0x00 */ u8 field_0x0;
     /* The best rank so far; UnkObject_800BB74C::fn_801E51E4 stores RANK_E in every part (name
      * inferred). */
-    /* 0x04 */ UnkRank rank;
+    /* 0x04 */ StageRank rank;
     /* UnkObject_800BB74C::fn_801E51E4 sets it to 99 minutes, 59 seconds and 99 centiseconds. */
     /* 0x08 */ UnkGameTime_801E45A4 field_0x8;
     /* 0x14 */ s32 field_0x14;
@@ -35,7 +35,7 @@ struct UnkRecord_801E5684 {
     /* 0x04 */ UnkPart_801E5684 field_0x4[3];
     /* UnkObject_800BB74C::fn_801E51E4 sets the five words to -1 in every record, and the
      * SECRETKEY gadget's file copies its key list to and from the record that
-     * lbl_8057D6A0.field_0xA8.field_0x4 selects. */
+     * g_gameState.field_0xA8.field_0x4 selects. */
     /* 0x4C */ s32 field_0x4C[5];
 };
 CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
@@ -74,17 +74,17 @@ struct UnkProgress_801E5040 {
      * 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
     /* 0x64 */ s32 field_0x64;
     /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when the
-     * byte at 0xB1 of lbl_8057D6A0 is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and 5
+     * byte at 0xB1 of g_gameState is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and 5
      * as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for record
      * number 0x27. The original has an enum here too (a byte at 0x2D1BA4 in the PS2 release); its
      * other values are unknown. */
     /* 0x68 */ s32 field_0x68;
-    /* fn_80204D00 adds 1 to it when the byte at 0x125 of lbl_8057D6A0 is set (0x80204E60; meaning
+    /* fn_80204D00 adds 1 to it when the byte at 0x125 of g_gameState is set (0x80204E60; meaning
      * unknown). */
     /* 0x6C */ s32 field_0x6C;
     /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and
      * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of UnkManager_80079808
-     * here when the byte at 0x125 of lbl_8057D6A0 is set (meaning unknown). */
+     * here when the byte at 0x125 of g_gameState is set (meaning unknown). */
     /* 0x70 */ s32 field_0x70;
     /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
 };
@@ -120,17 +120,17 @@ CHECK_SIZEOF(UnkPair_801E52F0, 0x8);
 
 /* The 0x18 bytes at 0x18 of UnkObject_801E55E0, which its copy assignment copies as one block
  * (placeholder name). UnkObject_800BB74C::fn_801E51E4 fills the first 0xD bytes of an object that
- * it clears from lbl_8057D6A0: the text and the voice language at 0x58, the sound mode word at
+ * it clears from g_gameState: the text and the voice language at 0x58, the sound mode word at
  * 0x78 and the byte at 0x7C. */
 struct UnkRecord_801E51E4 {
-    /* 0x00 */ UnkLanguage language; /* name inferred */
+    /* 0x00 */ Language language; /* name inferred */
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8;
-    /* bool inferred: UnkObject_8035A408::fn_80359BC8 passes it to fn_80305AF0's bool parameter
-     * without normalising it (USA 0x80359C04). */
+    /* bool inferred: UnkObject_8035A408::fn_80359BC8 passes it to OptionFlags::SetRumbleEnabled's
+     * bool parameter without normalising it (USA 0x80359C04). */
     /* 0x0C */ bool field_0xC;
     /* 0x0D */ u8 field_0xD[0x10 - 0xD];
-    /* Updated from lbl_8057D6A0.field_0x88.field_0x4 on stage goal (offset 0x28 of
+    /* Updated from g_gameState.field_0x88.field_0x4 on stage goal (offset 0x28 of
      * UnkObject_800BB74C). */
     /* 0x10 */ u32 field_0x10;
     /* 0x14 */ u8 field_0x14[0x18 - 0x14];
@@ -164,7 +164,7 @@ class UnkObject_800BB74C : public Sonicteam::System::Singleton<UnkObject_800BB74
     UnkObject_800BB74C();
 
     /* Copies 0x1F5C bytes from source to field_0x0, or, when source is null, clears field_0x0 and
-     * sets the first record number to 5 and field_0x18 from lbl_8057D6A0. In both cases it then
+     * sets the first record number to 5 and field_0x18 from g_gameState. In both cases it then
      * resets the parts' field_0x4 and time and the five key words of every record of field_0x0,
      * and copies field_0x0 to field_0x1F5C. The parameter type is inferred from the size; the only
      * known caller is the constructor. A non-null source must have 0x1F5C readable bytes that do

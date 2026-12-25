@@ -12,7 +12,7 @@
  * (Game/PlayerEffect.cpp). The other fields are typed from the table's values only (meanings
  * unknown). */
 struct UnkCharacterRecord_804F1834 {
-    /* The UnkMissionType of the mission that the character belongs to, or -1 (name inferred). */
+    /* The MissionType of the mission that the character belongs to, or -1 (name inferred). */
     /* 0x00 */ s32 mission;
     /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
     /* 0x04 */ float field_0x4;
@@ -46,7 +46,7 @@ extern const UnkCharacterRecord_804F1834 lbl_804F1834[20];
  * The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
 extern "C" {
 /* Returns the character's mission from the table, except that it returns MISSION_HERO for
- * CHARACTER_EGG_MONITOR while the word at 0xA8 of lbl_8057D6A0 is 0x192. The gadget looks the
+ * CHARACTER_EGG_MONITOR while the word at 0xA8 of g_gameState is 0x192. The gadget looks the
  * mission up with the result (fn_800740E4). */
 int fn_802285A0(int character);
 /* Returns the name of character index ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),

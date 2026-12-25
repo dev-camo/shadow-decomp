@@ -2,7 +2,7 @@
  * and TimerMessageManage. Definitions are in reverse address order (deferred inlining emits
  * last-defined first). */
 #include "Game/TimerMission.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 extern "C" bool fn_8000A950(float value);
 
@@ -14,7 +14,7 @@ TimerMission::TimerMission(int id, int index, float time)
 TimerMission::~TimerMission() {}
 
 void TimerMission::fn_8016AA98() {
-    float timer = lbl_8057D6A0.field_0x88.field_0x18;
+    float timer = g_gameState.field_0x88.field_0x18;
     field_0xC.fn_802EF224(timer);
     if (fn_8000A950(timer)) {
         fn_8016B270();

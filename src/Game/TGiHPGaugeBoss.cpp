@@ -5,7 +5,7 @@
  * first). */
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -30,7 +30,7 @@ class TGiHPGaugeBossImpl {
     /* While the gauge is enabled and the project has the scene "Scene_0000": sets the scene's
      * frame from the value and updates the project by the default step. */
     void Update();
-    /* The draw layer's callback: draws the project while lbl_8057D6A0's byte at 0x148 is set and
+    /* The draw layer's callback: draws the project while g_gameState's byte at 0x148 is set and
      * the gauge is enabled. */
     void OnDraw(RednerDrawArgs &args) const;
 
@@ -71,7 +71,7 @@ void TGiHPGaugeBossImpl::Update() {
 }
 
 void TGiHPGaugeBossImpl::OnDraw(RednerDrawArgs &args) const {
-    if (lbl_8057D6A0.field_0x148.field_0x0[0] && s_enabled) {
+    if (g_gameState.field_0x148.field_0x0[0] && s_enabled) {
         m_project->Draw();
     }
 }

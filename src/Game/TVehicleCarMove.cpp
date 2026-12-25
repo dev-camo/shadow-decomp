@@ -29,7 +29,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/TVehicleCamera.h"
 #include "Game/TVehicleCar.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
@@ -271,7 +271,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
 }
 
 void TVehicleCarMove::fn_801BE8B0(float dt) {
-    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (g_gameState.field_0xA8.IsStopped()) {
         return;
     }
 
@@ -1441,7 +1441,7 @@ void TVehicleCarMove::fn_801BB3A8() {
  * speed has dropped by more than 100 since the previous body. It picks the part row from the car's
  * health (fn_801B64F8) in thirds of the parameter at 0x8: row 0 from two thirds up, 1 from one
  * third and 2 below. Then it probes one corner per frame, chosen by the frame counter of
- * lbl_8057D6A0: the four corners at the parameter's vector at 0x84 with x and z mirrored, or for
+ * g_gameState: the four corners at the parameter's vector at 0x84 with x and z mirrored, or for
  * the bike (m_index 3) the two points at x 0 with z mirrored. It places the corner the vector's y
  * below the body, probes from the corner raised back along the body's up vector to one unit below
  * it (fn_801B995C) and records the result in field_0x2A8. The corner's collision effect, if there
@@ -1470,7 +1470,7 @@ void TVehicleCarMove::fn_801BB01C() {
     int slot;
     Vector3 offset;
     if (m_index == 3) {
-        slot = lbl_8057D6A0.field_0x88.field_0x8 & 1;
+        slot = g_gameState.field_0x88.field_0x8 & 1;
         switch (slot) {
         case 0:
             offset.x = 0.0f;
@@ -1484,7 +1484,7 @@ void TVehicleCarMove::fn_801BB01C() {
             break;
         }
     } else {
-        slot = lbl_8057D6A0.field_0x88.field_0x8 & 3;
+        slot = g_gameState.field_0x88.field_0x8 & 3;
         switch (slot) {
         case 0:
             offset.x = -param->field_0x84->x;

@@ -5,8 +5,8 @@
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "Game/Singleton.h"
-#include "Game/UnkBuildSettings_800CBA58.h"
-#include "Game/UnkMissionType.h"
+#include "Game/BuildSettings.h"
+#include "Game/MissionType.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -25,7 +25,7 @@ struct UnkStart_801E1A68 {
 };
 CHECK_SIZEOF(UnkStart_801E1A68, 0x28);
 
-/* One of the three 0x1C-byte elements at 0x50 of UnkRecord_801E1A24, one for each UnkMissionType
+/* One of the three 0x1C-byte elements at 0x50 of UnkRecord_801E1A24, one for each MissionType
  * (placeholder name). The RANK_H, RANK_N and RANK_D keys fill field_0x0, the scores that
  * ResultTask's ShowRank compares the total with, and the GOALEVENTPOS_H, _N and _D keys the
  * position, which the .CEN reader copies. */
@@ -39,7 +39,7 @@ CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
  * function that its constructor fn_801E0910 passes to __construct_array for them): the values
  * that a "[name]" section of the parameter file sets for the stage record of that name (the record
  * at the same index of the stage table). The .CEN reader indexes the records with the word at 0xAC
- * of lbl_8057D6A0. */
+ * of g_gameState. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
     /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */
@@ -151,9 +151,9 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void fn_801DED34(TGameDefaultParam *param);
 
     /* ROM, REGION and AREA (member names from the keys). */
-    /* 0x0000 */ UnkRomKind m_rom;
-    /* 0x0004 */ UnkRegion m_region;
-    /* 0x0008 */ UnkArea m_area;
+    /* 0x0000 */ RomKind m_rom;
+    /* 0x0004 */ VideoRegion m_region;
+    /* 0x0008 */ SalesArea m_area;
     /* PREDVDLIST, HEAPINFO, LOGFILE and CHECKSIZE: set by a value of 0 or 1 (bool inferred). */
     /* 0x000C */ bool field_0xC;
     /* 0x000D */ bool field_0xD;

@@ -7,7 +7,7 @@
 #include "Game/TargetManageTask.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
@@ -272,7 +272,7 @@ void UnkObject_8034808C::Update(float dt) {
 #endif
     if (m_flags.Test(3)) {
         /* Blinks: hidden on odd frames unless the game is paused. */
-        if (lbl_805EE1DC || !(lbl_8057D6A0.field_0x88.field_0x0 & 1)) {
+        if (lbl_805EE1DC || !(g_gameState.field_0x88.field_0x0 & 1)) {
             Show();
         } else {
             Hide();

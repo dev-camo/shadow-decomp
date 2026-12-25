@@ -7,7 +7,7 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
@@ -324,7 +324,7 @@ void EnemyAIState_BkSoldierAI_ChaseTarget::Update() {
 void EnemyAIState_BkSoldierAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_BkSoldierAI_NearAttack::Enter() {
-    m_ai->field_0x80->field_0x348 = lbl_8057D6A0.field_0x88.field_0x0 & 1;
+    m_ai->field_0x80->field_0x348 = g_gameState.field_0x88.field_0x0 & 1;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
 }
 
@@ -342,7 +342,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
         } else {
             m_ai->field_0x7D = true;
-            m_ai->field_0x80->field_0x348 = lbl_8057D6A0.field_0x88.field_0x0 & 1;
+            m_ai->field_0x80->field_0x348 = g_gameState.field_0x88.field_0x0 & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         }
     }
@@ -365,7 +365,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) || m_ai->IsTimeUp()) {
-            m_ai->field_0x80->field_0x348 = lbl_8057D6A0.field_0x88.field_0x0 & 1;
+            m_ai->field_0x80->field_0x348 = g_gameState.field_0x88.field_0x0 & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));

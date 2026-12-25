@@ -15,7 +15,7 @@
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFilePath_80051810.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/ItemIcon.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
@@ -44,15 +44,15 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     SetUpdateWhilePaused();
     g_giPause = 0;
 
-    if (lbl_8057D6A0.field_0xA8.field_0xC == 0) {
+    if (g_gameState.field_0xA8.field_0xC == 0) {
         if (lbl_805EE68C == 0) {
             lbl_805EE68C = fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
         }
 
-        if (lbl_8057D6A0.field_0xA8.field_0xA == 0) {
+        if (g_gameState.field_0xA8.field_0xA == 0) {
             new TGiHdGage(this);
             new TGiHissatu(this);
-            if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
+            if (g_gameState.field_0xA8.field_0x9 != 0) {
                 new TGiHPGaugeBoss(this);
             }
 
@@ -108,7 +108,8 @@ extern "C" bool fn_800C0358(void) {
 }
 
 extern "C" const char *fn_800C02CC(const char *name) {
-    std::sprintf(lbl_8057A810, "%s%s.txd", name, lbl_8051D528[lbl_8057D6A0.field_0x58.language]);
+    std::sprintf(lbl_8057A810, "%s%s.txd", name,
+                 g_languageSuffixes[g_gameState.field_0x58.language]);
     char *copy = fn_80051810(lbl_8057A810);
     std::strcpy(lbl_8057A810, copy);
     fn_80051830(copy);

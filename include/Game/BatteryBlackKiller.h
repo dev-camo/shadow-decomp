@@ -48,7 +48,7 @@ class BatteryBlackKiller : public TVehicleBase {
      * SetUpAttack. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times the float at 0x20 of
-     * lbl_8057D6A0 times its z in radians and m_angles.y by minus that factor times twice its x in
+     * g_gameState times its z in radians and m_angles.y by minus that factor times twice its x in
      * radians, keeps m_angles.x between -20 and 60 degrees and passes sound 0x1016 to
      * AudioManager::Play. A ControlVehicleCommand (id 0x15) with the value 6 sets bit 0 of m_flags
      * (which the next state-1 update resets if m_shotTimer is still above 0, so no shot follows

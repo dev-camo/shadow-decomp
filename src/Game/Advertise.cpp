@@ -4,7 +4,7 @@
 #include "Game/NowLoading.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/AudioManager.h"
@@ -21,12 +21,12 @@ Advertise::~Advertise() {}
 bool Advertise::UnkSlot1() {
     m_finished = 0;
     AudioManager::Instance()->SetStageSE(-1, 0, 0);
-    switch (lbl_8057D6A0.field_0x38.rom) {
+    switch (g_gameState.field_0x38.rom) {
     case ROM_ALPHA:
     case ROM_BETA:
     case ROM_FINAL:
         m_task = new AdvReal::AdvFolder(UnkLayerManager_80046178::Instance()->GetLevel(14));
-        fn_802062FC(&lbl_8057D6A0.field_0xCC);
+        g_gameState.field_0xCC.Reset();
         break;
     }
     fn_8025D6FC(UnkManager_801D3140::Instance());

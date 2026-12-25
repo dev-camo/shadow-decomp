@@ -5,7 +5,7 @@
 #include "Game/EffectKage.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8032BAE0.h"
@@ -263,13 +263,13 @@ EffectTask::EffectTask(Task *parent, u32 poolSize)
 
 EffectTask::~EffectTask() {}
 
-/* Original precondition: assumes lbl_8057D6A0.field_0x50 is non-zero. */
+/* Original precondition: assumes g_gameState.field_0x50 is non-zero. */
 void EffectTask::Update(float dt) {
-    s32 step = lbl_8057D6A0.field_0xC.field_0x0;
-    if (step > lbl_8057D6A0.field_0xC.maxFrameCount) {
-        step = lbl_8057D6A0.field_0xC.maxFrameCount;
+    s32 step = g_gameState.field_0xC.field_0x0;
+    if (step > g_gameState.field_0xC.maxFrameCount) {
+        step = g_gameState.field_0xC.maxFrameCount;
     }
-    float scale = 60.0f / static_cast<float>(lbl_8057D6A0.field_0x50);
+    float scale = 60.0f / static_cast<float>(g_gameState.field_0x50);
     EffectManagerPJS::Instance()->Update(scale * static_cast<float>(step));
 }
 

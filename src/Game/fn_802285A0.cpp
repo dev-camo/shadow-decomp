@@ -2,8 +2,8 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/fn_802285A0.h"
-#include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkMissionType.h"
+#include "Game/GameState.h"
+#include "Game/MissionType.h"
 
 /* The character names, indexed like lbl_804F1834 (name inferred from the strings and from the
  * SET_CHARACTOR gadget, which shows them as its "Characotr" choices). */
@@ -44,9 +44,9 @@ const char *fn_802285D4(int index) {
 int fn_802285A0(int character) {
     int mission = lbl_804F1834[character].mission;
 
-    /* The EggMonitor belongs to the hero mission while lbl_8057D6A0.field_0xA8.field_0x0 is 402,
+    /* The EggMonitor belongs to the hero mission while g_gameState.field_0xA8.field_0x0 is 402,
      * the value NpcEggMonitor's constructor also tests (meaning unknown). */
-    if (character == CHARACTER_EGG_MONITOR && lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
+    if (character == CHARACTER_EGG_MONITOR && g_gameState.field_0xA8.field_0x0 == 402) {
         mission = MISSION_HERO;
     }
     return mission;

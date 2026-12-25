@@ -43,7 +43,7 @@ class UnkFogData_8016A4C8 : public Sonicteam::System::Singleton<UnkFogData_8016A
     bool Load();
     /* Sets m_state to 0 and releases the data when there is some (0x8016A240). */
     void Unload();
-    /* Formats "stg%04d/stg%04d.fog" with the word at 0xA8 of lbl_8057D6A0 into m_path
+    /* Formats "stg%04d/stg%04d.fog" with the word at 0xA8 of g_gameState into m_path
      * (0x8016A200). */
     void FormatPath();
 
@@ -87,7 +87,7 @@ class TFogSet : public Task {
      * averages (a near plane below 1 becomes 1); when some of them are of type 1, also moves the
      * camera's fog distance and the fog colour 2% of the way towards their averages with those
      * records' field_0x1C and colours, sets the fog type to linear, sets field_0x1809 of
-     * UnkManager_8003A840 and stores the colour at the start of lbl_8057D6A0, and otherwise clears
+     * UnkManager_8003A840 and stores the colour at the start of g_gameState, and otherwise clears
      * field_0x1809 (0x8016A520). The planes are left alone when no record is marked. dt is not
      * used. */
     virtual void Update(float dt);
@@ -99,7 +99,7 @@ class TFogSet : public Task {
      * active must point to 24 writable bytes (USA function start 0x8016A3A4). */
     void fn_8016A3A4(u8 *active);
     /* Clears field_0x1809 of UnkManager_8003A840 and stores 0 in the blue, green and red of the fog
-     * colour at the start of lbl_8057D6A0 (0x8016A35C). */
+     * colour at the start of g_gameState (0x8016A35C). */
     void fn_8016A35C();
 
     static const char *s_name;

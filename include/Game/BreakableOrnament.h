@@ -64,13 +64,13 @@ class BreakableOrnament : public Gadget {
      * when it is not (also for a NaN damage). A NaN health takes the damage test. Outside state 1,
      * and for a rejected attack, it reports 5 and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Returns at once when fn_802039E8 is true and fn_802039C8 false for the record at 0xA8 of
-     * lbl_8057D6A0, and does nothing without crash information. Otherwise, when the crash
-     * information has a table entry whose file gives a clump, passes fn_8015D93C a parameter block
-     * with that clump at the character info's position plus the entry's offset (with m_stateFlags
-     * bit 1 set, the block also gets the character info's height at 0x40 and 1 at 0x4A); and when
-     * it has a resource record, passes the record's sound and the character info's position plus
-     * the record's offset to AudioManager::Play (name inferred). */
+    /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
+     * false for the record at 0xA8 of g_gameState, and does nothing without crash information.
+     * Otherwise, when the crash information has a table entry whose file gives a clump, passes
+     * fn_8015D93C a parameter block with that clump at the character info's position plus the
+     * entry's offset (with m_stateFlags bit 1 set, the block also gets the character info's height
+     * at 0x40 and 1 at 0x4A); and when it has a resource record, passes the record's sound and the
+     * character info's position plus the record's offset to AudioManager::Play (name inferred). */
     void StartCrashEffect();
     /* Returns false, without a change, when there is no crash information or it names no entry for
      * the broken ornament. Otherwise asks the model to switch to that entry (CreateModel); when the

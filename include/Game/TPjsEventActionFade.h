@@ -16,7 +16,7 @@
  * - kind 2: the constructor makes the same calls with 1/12 and the colour (0, 0, 0, 0); the first
  *   Update marks the task finished.
  * - kind 3: the constructor creates a draw layer whose callback, OnDraw, fills the rectangle from
- *   (0, 0) with the size at 0x44 and 0x48 of lbl_8057D6A0 with the colour (255, 128, 0, 64); Update
+ *   (0, 0) with the size at 0x44 and 0x48 of g_gameState with the colour (255, 128, 0, 64); Update
  *   does nothing.
  * - any other kind: the constructor does nothing more and the first Update marks the task finished.
  * While the file's stop flag is set (fn_80328618), Update marks a task of any kind but 3 finished

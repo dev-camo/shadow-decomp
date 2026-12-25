@@ -22,7 +22,7 @@ class Phase : public StageSequenceBase {
     virtual ~Phase();
     /* Polls m_impl's StageManager: returns true for status 1, false for status 2 or any status
      * outside 1..6, and recreates the StageManager for lbl_80584720.field_0x0C (resetting the 2P
-     * progress words in lbl_8057D6A0) and returns true for statuses 3..6. Requires m_impl and its
+     * progress words in g_gameState) and returns true for statuses 3..6. Requires m_impl and its
      * StageManager to be non-null. */
     virtual bool UnkSlot1();
     /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its

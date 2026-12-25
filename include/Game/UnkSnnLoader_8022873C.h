@@ -34,16 +34,16 @@ extern "C" {
  * code). */
 extern const char UnkSnnExtension_805F6F80[];
 
-/* All functions below dereference self/user unchecked. fn_8022887C requires a
- * valid archive/index (fn_8004CA28 non-null) and a name fitting in field_0x12[0x40]; fn_8004C358
- * retains the self pointer until the asynchronous read completes, so self must remain live until
- * fn_8022873C runs. On failure paths, the original preserves unchecked behavior: if fn_8004C358
- * invokes fn_8022873C with null data after a failed read, data is passed unchecked to fn_80010648;
- * if the light animation cannot be allocated, field_0x8 is stored as null and fn_802287C4 is still
- * called, passing the null field_0x8 to UnkLightAnim_80048A44::Update (which reads offset 0x18)
- * whenever field_0xC >= 0. When field_0x0 is still null (no NSML chunk was found), the light
- * animation is created without its values, which Update and its destructor then use (see
- * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero lbl_8057D6A0.field_0x50 when
+/* All functions below dereference self/user unchecked. fn_8022887C requires a valid archive/index
+ * (fn_8004CA28 non-null) and a name fitting in field_0x12[0x40]; fn_8004C358 retains the self
+ * pointer until the asynchronous read completes, so self must remain live until fn_8022873C runs.
+ * On failure paths, the original preserves unchecked behavior: if fn_8004C358 invokes fn_8022873C
+ * with null data after a failed read, data is passed unchecked to fn_80010648; if the light
+ * animation cannot be allocated, field_0x8 is stored as null and fn_802287C4 is still called,
+ * passing the null field_0x8 to UnkLightAnim_80048A44::Update (which reads offset 0x18) whenever
+ * field_0xC >= 0. When field_0x0 is still null (no NSML chunk was found), the light animation is
+ * created without its values, which Update and its destructor then use (see
+ * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero g_gameState.field_0x50 when
  * field_0xC >= 0. */
 void fn_8022890C(UnkSnnLoader_8022873C *self);
 bool fn_8022887C(UnkSnnLoader_8022873C *self, TOneFile *archive, int index);

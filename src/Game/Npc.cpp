@@ -12,7 +12,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
@@ -41,14 +41,14 @@ namespace Npc {
 
 class UnkNpcState_800745C8 {
   public:
-    UnkNpcState_800745C8(UnkMissionType type);
+    UnkNpcState_800745C8(MissionType type);
     ~UnkNpcState_800745C8();
 
     bool fn_8007435C(const boost::shared_ptr<PlayerBase> &self,
                      const boost::weak_ptr<CharInfo> &other);
 
     /* 0x00 */ UnkBitFlags_80014E04 field_0x0;
-    /* 0x04 */ UnkMissionType m_missionType; /* name inferred */
+    /* 0x04 */ MissionType m_missionType; /* name inferred */
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ float field_0x10;
@@ -58,7 +58,7 @@ class UnkNpcState_800745C8 {
 };
 CHECK_SIZEOF(UnkNpcState_800745C8, 0x24);
 
-UnkNpcState_800745C8::UnkNpcState_800745C8(UnkMissionType type)
+UnkNpcState_800745C8::UnkNpcState_800745C8(MissionType type)
     : field_0x0(), m_missionType(type), field_0x1C() {
     field_0x8 = 1.0f;
     field_0xC = 400.0f;
@@ -87,7 +87,7 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     return true;
 }
 
-Npc::Npc(int arg0, UnkCharacterId character, const char *name, UnkMissionType type)
+Npc::Npc(int arg0, UnkCharacterId character, const char *name, MissionType type)
     : PlayerBase(arg0, character, name), field_0x290(new UnkNpcState_800745C8(type)) {}
 
 Npc::~Npc() {}
@@ -130,7 +130,7 @@ void Npc::fn_80073AD0() {
             fn_80073730(true);
             fn_80073664(player);
             MissionManager::Instance()->fn_8016DE3C(fn_80073A08());
-            s32 &metFlag = lbl_8057D6A0.field_0xCC.field_0x8[m_character];
+            s32 &metFlag = g_gameState.field_0xCC.field_0x8[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
                     fn_800740E4(MissionManager::Instance(), fn_80073A08());
@@ -142,7 +142,7 @@ void Npc::fn_80073AD0() {
             CallMessageChangeNpc(field_0x260);
             if (metFlag == 0) {
                 metFlag = 1;
-                if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
+                if (g_gameState.field_0xA8.field_0x9 == 0) {
                     field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0x24));
                 }
             }
@@ -163,11 +163,11 @@ bool Npc::fn_80073A20() {
     return field_0x290->field_0x0.Test(1) || field_0x290->field_0x8 >= 1.0f;
 }
 
-void Npc::fn_80073A14(UnkMissionType type) {
+void Npc::fn_80073A14(MissionType type) {
     field_0x290->m_missionType = type;
 }
 
-UnkMissionType Npc::fn_80073A08() {
+MissionType Npc::fn_80073A08() {
     return field_0x290->m_missionType;
 }
 

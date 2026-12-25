@@ -14,7 +14,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/GadgetCommand.h"
 #include "Game/ScatteringRing.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -231,7 +231,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     param.time = 9.0f;
     param.floor = lbl_805F3CB0;
 
-    if (lbl_8057D6A0.field_0xA8.field_0x4 == 0x28) {
+    if (g_gameState.field_0xA8.field_0x4 == 0x28) {
         param.floor += 20.0f;
     }
 

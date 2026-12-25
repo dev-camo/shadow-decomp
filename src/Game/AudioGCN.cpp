@@ -9,7 +9,7 @@
 #include <dolphin/os.h>
 #include "Game/AudioGCN.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/gcaxSnd.h"
 
 /* The MIDI status bytes of the messages sent to players 0 to 2; the channel is added to them. */
@@ -185,21 +185,21 @@ bool AudioGCN::fn_801F2770(int kind, int stage) {
         loaded = fn_801F29D4("sound/B2_WEAPONS.mlt");
         break;
     case 3:
-        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
+        if (g_gameState.field_0x38.area == AREA_JP) {
             loaded = fn_801F29D4("sound/B3_SHADOW_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B3_SHADOW_E.mlt");
         }
         break;
     case 4:
-        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
+        if (g_gameState.field_0x38.area == AREA_JP) {
             loaded = fn_801F29D4("sound/B4_SUBHERO_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B4_SUBHERO_E.mlt");
         }
         break;
     case 5:
-        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
+        if (g_gameState.field_0x38.area == AREA_JP) {
             loaded = fn_801F29D4("sound/B5_SUBDARK_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B5_SUBDARK_E.mlt");
@@ -350,10 +350,10 @@ void AudioGCN::fn_801F2298(s8 value, s8 player, s8 channel) {
     }
 }
 
-/* Centres a sound: pan 0 and, when lbl_8057D6A0's field_0x78.mode is 2, first controller 0x3E's value
- * 0 (fn_801F2298). */
+/* Centres a sound: pan 0 and, when g_gameState's field_0x78.mode is 2, first controller 0x3E's
+ * value 0 (fn_801F2298). */
 void AudioGCN::fn_801F21F8(s8 player, s8 channel) {
-    if (lbl_8057D6A0.field_0x78.mode == 2) {
+    if (g_gameState.field_0x78.mode == 2) {
         fn_801F2298(0, player, channel);
         fn_801F23C4(0, player, channel);
     } else {

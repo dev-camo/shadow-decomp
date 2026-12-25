@@ -16,7 +16,7 @@
 #include "Game/PlayerController.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkDesireManager_80337510.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -35,7 +35,7 @@ namespace {
 /* ControlAI (class name from RTTI, with Player::Control::ControlBase as its only base): the
  * control with id 2 and name "BossSonicAI", 0x30 bytes. The constructor registers the Move,
  * Attack, CounterAttack and Dodge desires (slots 0 to 3) in the work's desire manager. While
- * active (Update), unless updates are suspended through lbl_8057D6A0, it picks the work's target
+ * active (Update), unless updates are suspended through g_gameState, it picks the work's target
  * and, while both the target and the work's field_0x20 are live, runs the desires and acts on the
  * state they leave in the work's field_0x4.field_0x4: 1 turns towards the target, 2 runs to the
  * work's goal point, 3 jumps at the target player's own target, 4 jumps without one and 5 dodges.
@@ -109,7 +109,7 @@ void ControlAI::Initialize(int, const InitializeArgs &) {}
 void ControlAI::fn_8009E17C(int) {}
 
 void ControlAI::Update(float dt) {
-    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (!g_gameState.field_0xA8.IsStopped()) {
         m_work->fn_8033A5D4();
         if (!m_work->m_target.expired() && !m_work->field_0x20.expired()) {
             fn_80294BF0(dt);

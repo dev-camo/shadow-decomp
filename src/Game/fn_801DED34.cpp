@@ -10,7 +10,7 @@
 #include <cstring>
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/AudioManager.h"
@@ -109,13 +109,13 @@ void TGameDefaultParam::fn_801E0258() {
     }
 }
 
-/* Reads the file at path with the file manager's Load and returns false when that
- * returns null. Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the
- * end of the data, releases the data with fn_80049B34 and returns true; when the ROM kind is TGS
- * it also sets the text language to Japanese and passes 0 and false to fn_801DF6A0. The data is
- * not terminated here, and the first line is scanned before the end is checked: a successful read
- * must return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or
- * '\r', since fn_801DFFB4 scans each line up to one of those and writes there. */
+/* Reads the file at path with the file manager's Load and returns false when that returns null.
+ * Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the end of the
+ * data, releases the data with fn_80049B34 and returns true; when the ROM kind is TGS it also sets
+ * the text language to Japanese and passes 0 and false to SetVoiceLanguage. The data is not
+ * terminated here, and the first line is scanned before the end is checked: a successful read must
+ * return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or '\r',
+ * since fn_801DFFB4 scans each line up to one of those and writes there. */
 bool TGameDefaultParam::fn_801E0194(const char *path) {
     u32 size;
     char *data = (char *)UnkFileManager_800371D8::Instance()->Load(path, &size);
@@ -149,9 +149,9 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
     case ROM_FINAL:
         break;
     case ROM_TGS:
-        lbl_805EE180 = LANGUAGE_JAPANESE;
-        lbl_8057D6A0.field_0x58.language = LANGUAGE_JAPANESE;
-        lbl_8057D6A0.field_0x58.fn_801DF6A0(0, false);
+        g_textLanguage = LANGUAGE_JAPANESE;
+        g_gameState.field_0x58.language = LANGUAGE_JAPANESE;
+        g_gameState.field_0x58.SetVoiceLanguage(0, false);
         break;
     }
 
@@ -403,7 +403,7 @@ void TGameDefaultParam::fn_801DF898(TGameDefaultParam *param) {
     }
 }
 
-/* LANGUAGE: the text language, stored in lbl_805EE180 and at 0x58 of lbl_8057D6A0. The USA and
+/* LANGUAGE: the text language, stored in g_textLanguage and at 0x58 of g_gameState. The USA and
  * Japan releases (USA (GUPE8P) 0x801DF6F8, Japan (GUPJ8P) 0x801DFA5C) take it from the value:
  * JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN or ITALIAN. The PAL release (GUPP8P,
  * 0x801DFA98) reads the value but takes the language from OSGetLanguage instead (ENGLISH for a
@@ -416,55 +416,55 @@ void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
         /* OSGetLanguage's numbers: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian. */
         switch (OSGetLanguage()) {
         case 0:
-            lbl_805EE180 = LANGUAGE_ENGLISH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_ENGLISH;
+            g_textLanguage = LANGUAGE_ENGLISH;
+            g_gameState.field_0x58.language = LANGUAGE_ENGLISH;
             break;
         case 3:
-            lbl_805EE180 = LANGUAGE_SPANISH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_SPANISH;
+            g_textLanguage = LANGUAGE_SPANISH;
+            g_gameState.field_0x58.language = LANGUAGE_SPANISH;
             break;
         case 2:
-            lbl_805EE180 = LANGUAGE_FRENCH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_FRENCH;
+            g_textLanguage = LANGUAGE_FRENCH;
+            g_gameState.field_0x58.language = LANGUAGE_FRENCH;
             break;
         case 1:
-            lbl_805EE180 = LANGUAGE_GERMAN;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_GERMAN;
+            g_textLanguage = LANGUAGE_GERMAN;
+            g_gameState.field_0x58.language = LANGUAGE_GERMAN;
             break;
         case 4:
-            lbl_805EE180 = LANGUAGE_ITALIAN;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_ITALIAN;
+            g_textLanguage = LANGUAGE_ITALIAN;
+            g_gameState.field_0x58.language = LANGUAGE_ITALIAN;
             break;
         default:
-            lbl_805EE180 = LANGUAGE_ENGLISH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_ENGLISH;
+            g_textLanguage = LANGUAGE_ENGLISH;
+            g_gameState.field_0x58.language = LANGUAGE_ENGLISH;
             break;
         }
 #else
         if (strstr(text, "JAPANESE") != 0) {
-            lbl_805EE180 = LANGUAGE_JAPANESE;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_JAPANESE;
+            g_textLanguage = LANGUAGE_JAPANESE;
+            g_gameState.field_0x58.language = LANGUAGE_JAPANESE;
         } else if (strstr(text, "ENGLISH") != 0) {
-            lbl_805EE180 = LANGUAGE_ENGLISH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_ENGLISH;
+            g_textLanguage = LANGUAGE_ENGLISH;
+            g_gameState.field_0x58.language = LANGUAGE_ENGLISH;
         } else if (strstr(text, "SPANISH") != 0) {
-            lbl_805EE180 = LANGUAGE_SPANISH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_SPANISH;
+            g_textLanguage = LANGUAGE_SPANISH;
+            g_gameState.field_0x58.language = LANGUAGE_SPANISH;
         } else if (strstr(text, "FRENCH") != 0) {
-            lbl_805EE180 = LANGUAGE_FRENCH;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_FRENCH;
+            g_textLanguage = LANGUAGE_FRENCH;
+            g_gameState.field_0x58.language = LANGUAGE_FRENCH;
         } else if (strstr(text, "GERMAN") != 0) {
-            lbl_805EE180 = LANGUAGE_GERMAN;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_GERMAN;
+            g_textLanguage = LANGUAGE_GERMAN;
+            g_gameState.field_0x58.language = LANGUAGE_GERMAN;
         } else if (strstr(text, "ITALIAN") != 0) {
-            lbl_805EE180 = LANGUAGE_ITALIAN;
-            lbl_8057D6A0.field_0x58.language = LANGUAGE_ITALIAN;
+            g_textLanguage = LANGUAGE_ITALIAN;
+            g_gameState.field_0x58.language = LANGUAGE_ITALIAN;
         }
 #endif
     }
 }
 
-void UnkLanguage_801DF6A0::fn_801DF6A0(s32 voice, bool noReload) {
+void LanguageSettings::SetVoiceLanguage(s32 voice, bool noReload) {
     if (!noReload) {
         AudioManager::Instance()->StopAll();
         AudioManager::Instance()->DestroyADXTask();
@@ -475,15 +475,16 @@ void UnkLanguage_801DF6A0::fn_801DF6A0(s32 voice, bool noReload) {
     }
 }
 
-/* SPEECH: the voice language, 0 for JAPANESE and 1 for ENGLISH (fn_801DF6A0 with noReload true). */
+/* SPEECH: the voice language, 0 for JAPANESE and 1 for ENGLISH (SetVoiceLanguage with noReload
+ * true). */
 void TGameDefaultParam::fn_801DF5A8(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(field_0x2E04, text)) {
         if (strstr(text, "JAPANESE") != 0) {
-            lbl_8057D6A0.field_0x58.fn_801DF6A0(0, true);
+            g_gameState.field_0x58.SetVoiceLanguage(0, true);
         } else if (strstr(text, "ENGLISH") != 0) {
-            lbl_8057D6A0.field_0x58.fn_801DF6A0(1, true);
+            g_gameState.field_0x58.SetVoiceLanguage(1, true);
         }
     }
 }

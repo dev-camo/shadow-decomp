@@ -4,7 +4,7 @@
  * emits functions last-defined first). */
 #include "Game/TGiHdGage.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -103,7 +103,7 @@ void TGiHdGage::LoadProjects() {
 }
 
 void TGiHdGage::OnDraw(RednerDrawArgs &args) const {
-    if (lbl_8057D6A0.field_0x148.field_0x0[0]) {
+    if (g_gameState.field_0x148.field_0x0[0]) {
         for (int i = 0; i < 2; i++) {
             m_gauges[i].project->Draw();
         }

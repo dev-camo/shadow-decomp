@@ -100,16 +100,16 @@ CHECK_SIZEOF(VacuumSecretKey, 0x14);
  * original names are unknown, and the bool and u32 results and the s32 parameter are inferred). */
 extern "C" {
 /* Copies the list into the five words at 0x4C of the record of UnkObject_800BB74C that
- * lbl_8057D6A0.field_0xA8.field_0x4 selects and returns true; returns false without copying when
+ * g_gameState.field_0xA8.field_0x4 selects and returns true; returns false without copying when
  * UnkObject_800BB74C::Instance returns null. Its only caller is fn_80204D00. */
 bool fn_8011BDA4(void);
 /* Sets every entry to -1, then copies those five words back when UnkObject_800BB74C::Instance does
  * not return null. Its callers are the SECRETKEY descriptor's first hook and fn_80335808, which
- * calls it when byte 0xB1 of lbl_8057D6A0 is set. */
+ * calls it when byte 0xB1 of g_gameState is set. */
 void fn_8011BE14(void);
 /* fn_8011BE9C, declared in Game/fn_8011BE9C.h, returns the number of entries that are not -1. Its
  * callers are the SECRETDOOR gadget and fn_803357B8, which returns 0 instead when byte 0xB1 of
- * lbl_8057D6A0 is set. */
+ * g_gameState is set. */
 /* Stores id in the first entry that is -1, passes the address of field_0x724 of UnkManager_80079808
  * to fn_803357F4 and returns true; returns false when no entry is -1. Its only caller in the
  * retail games is SecretKey::UpdateBody. */

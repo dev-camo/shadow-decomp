@@ -4,7 +4,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EggLastMech.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -47,7 +47,7 @@ void ArenaGrid::Update() {
         if (chara->GetField0x60()) {
             m_cellTime[i] += *chara->GetField0x60();
         } else {
-            m_cellTime[i] += lbl_8057D6A0.field_0xC.field_0xC;
+            m_cellTime[i] += g_gameState.field_0xC.field_0xC;
         }
     }
 }
@@ -105,7 +105,7 @@ bool ArenaGrid::IsBossInCorner() {
 }
 
 Vector3 GetArenaCenter() {
-    if (lbl_8057D6A0.field_0xA8.field_0x4 == 40) {
+    if (g_gameState.field_0xA8.field_0x4 == 40) {
         return Vector3(0.0f, 20.0f, 0.0f);
     }
     return lbl_805E07A0;

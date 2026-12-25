@@ -4,7 +4,7 @@
  * last-defined first). The values are the original's; their meanings are described at
  * UnkMessageRecord_802EEBF8. */
 #include "Game/Message.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "layout_check.h"
 
 /* One entry of the two list tables: a mission's message records and how many there are
@@ -244,7 +244,7 @@ static const UnkMessageList_802EEBF8 lbl_80508E38[41] = {
 
 const UnkMessageRecord_802EEBF8 *fn_802EEBF8(int id) {
     if (id >= 0 && id < 41) {
-        if (lbl_8057D6A0.field_0x38.rom == ROM_TGS) {
+        if (g_gameState.field_0x38.rom == ROM_TGS) {
             return lbl_80508E38[id].records;
         }
         return lbl_80508CC0[id].records;
@@ -254,7 +254,7 @@ const UnkMessageRecord_802EEBF8 *fn_802EEBF8(int id) {
 
 u32 fn_802EEB9C(int id) {
     if (id >= 0 && id < 41) {
-        if (lbl_8057D6A0.field_0x38.rom == ROM_TGS) {
+        if (g_gameState.field_0x38.rom == ROM_TGS) {
             return lbl_80508E38[id].count;
         }
         return lbl_80508CC0[id].count;

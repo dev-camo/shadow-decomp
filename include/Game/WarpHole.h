@@ -28,14 +28,14 @@ namespace WarpHole {
 class ManagerTask : public Task {
   public:
     /* Stores the position, the user and the com id and, for a com id of 0 or more, sets its table
-     * entry and bit 0 of m_warpFlags. Sends the user the two commands, passes true to fn_80203970,
-     * disables the pause menu and clears bit 1 of m_warpFlags. It calls through user without
-     * testing it. */
+     * entry and bit 0 of m_warpFlags. Sends the user the two commands, passes true to
+     * CurrentStage::SetStopped, disables the pause menu and clears bit 1 of m_warpFlags. It calls
+     * through user without testing it. */
     ManagerTask(Task *parent, const Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
     /* Clears the table entry when bit 0 of m_warpFlags is set; unless the running stage action is
-     * StageAction::Goal, passes false to fn_80203970 when fn_802E5810 is true (USA) or when
-     * fn_80342284 does not return 1 (Japan and PAL); then enables the pause menu. */
+     * StageAction::Goal, passes false to CurrentStage::SetStopped when fn_802E5810 is true (USA) or
+     * when fn_80342284 does not return 1 (Japan and PAL); then enables the pause menu. */
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when fn_802E5810 is false. Then, by state:
      * 0: passes 1.0f to UnkManager_80044254::FadeOut, plays sound 0xE014 and moves to 1.

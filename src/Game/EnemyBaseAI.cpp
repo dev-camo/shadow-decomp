@@ -21,7 +21,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -318,7 +318,7 @@ void EnemyBaseAI::fn_8019E798() {
             field_0x28.fn_8019F9F0();
             fn_8019CCB4();
         }
-    } else if (lbl_8057D6A0.field_0xA8.IsStopped()) {
+    } else if (g_gameState.field_0xA8.IsStopped()) {
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Idle::Instance());
     } else if (m_enemy->m_status->fn_8017B83C()->Test(5)) {
         m_enemy->m_status->fn_8017B83C()->Reset(5);
@@ -411,7 +411,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x1A:
-        if (lbl_8057D6A0.field_0x88.field_0x8 - m_enemy->field_0xF8 < 10 &&
+        if (g_gameState.field_0x88.field_0x8 - m_enemy->field_0xF8 < 10 &&
             !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->fn_8017B750()) {
             m_enemy->m_status->fn_8017B83C()->Set(0xE);
             field_0x28.fn_8019F9F0();
@@ -652,7 +652,7 @@ void EnemyAIState_EnemyBaseAI_Idle::Enter() {
 }
 
 void EnemyAIState_EnemyBaseAI_Idle::Update() {
-    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (!g_gameState.field_0xA8.IsStopped()) {
         m_ai->field_0x28.fn_8019F9F0();
         m_ai->field_0x28.fn_8019F898();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {

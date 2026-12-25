@@ -31,7 +31,7 @@ class Controller : public Task {
     Controller(Task *parent, boost::shared_ptr<PathObject> object);
     virtual ~Controller();
     /* Subtracts dt from the wait time, not below 0, and returns while the byte at 0xC8 of
-     * lbl_8057D6A0 is set. Otherwise, by state:
+     * g_gameState is set. Otherwise, by state:
      * - loading: once UnkResourceManager_800122D4::GetLoadState returns 3 for key 1 and fn_80177CF8
      *   returns 1, initialises the object, creates the path control, updates it once with the
      *   object's character info, places the model and goes on to moving;

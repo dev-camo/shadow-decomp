@@ -18,7 +18,7 @@
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
@@ -101,7 +101,7 @@ void BlackDoom::Init() {
         Vector3(176.7f, 0.0f, -176.7f),
     };
     /* The stage number selects the arena: its first-damage threshold and its stage objects. */
-    switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+    switch (g_gameState.field_0xA8.field_0x0) {
     case 610:
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 252, 0));
         for (int i = 0; i < 4; i++) {

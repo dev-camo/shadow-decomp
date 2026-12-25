@@ -26,7 +26,7 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     ~MissionManager();
 
     /* Resets field_0x4 to -1, releases all three mission slots, resets the timer record at
-     * &lbl_8057D6A0.field_0x88 via fn_80336FD0, and clears field_0x0 (called by
+     * &g_gameState.field_0x88 via GameClock::ClearTimeLimit, and clears field_0x0 (called by
      * ~MissionManagerTask). */
     void fn_8016D89C();
     /* Updates each non-null mission slot via Mission::fn_8016B1D0(dt) (called by
@@ -39,31 +39,31 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
      * first non-failed type-5 mission (field_0xC != 2) or else the first type-1 mission and
      * returns true, or returns false when none qualifies. */
     bool fn_8016DA34();
-    /* Returns false when lbl_8057D6A0.field_0xA8.field_0x9 is non-zero; otherwise returns true
+    /* Returns false when g_gameState.field_0xA8.field_0x9 is non-zero; otherwise returns true
      * for MISSION_NORMAL, or field_0x8[type]->GetField0x14() != 0 when that slot is non-null (type
      * must then be one of the three types). */
-    u8 fn_8016DDC4(UnkMissionType type);
+    u8 fn_8016DDC4(MissionType type);
     /* Selects type and passes it to fn_800749FC with UnkManager_8006F754; then, when field_0x28 is
-     * set and field_0x29 is clear, sets lbl_8057D6A0.field_0x148.field_0x0[2] to 1 when
+     * set and field_0x29 is clear, sets g_gameState.field_0x148.field_0x0[2] to 1 when
      * field_0x8[type] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0 otherwise
      * (type must then be one of the three types). */
-    void fn_8016DE3C(UnkMissionType type);
-    /* Resets each non-null mission via fn_8016B0AC, resets the timer at &lbl_8057D6A0.field_0x88
+    void fn_8016DE3C(MissionType type);
+    /* Resets each non-null mission via fn_8016B0AC, resets the timer at &g_gameState.field_0x88
      * to field_0x2C when field_0x28 is set, selects MISSION_NORMAL via fn_8016DE3C, and runs
      * fn_8016E070(). */
     void fn_8016DEF4();
     /* Restores each non-null mission via fn_8016B110, restores the timer at
-     * &lbl_8057D6A0.field_0x88 when field_0x28 is set, and restores the saved slot via
+     * &g_gameState.field_0x88 when field_0x28 is set, and restores the saved slot via
      * fn_8016DE3C(m_savedSelected). */
     void fn_8016DF7C();
-    /* Saves each non-null mission via fn_8016B170, saves the timer at &lbl_8057D6A0.field_0x88
+    /* Saves each non-null mission via fn_8016B170, saves the timer at &g_gameState.field_0x88
      * when field_0x28 is set, and copies m_selected to m_savedSelected. */
     void fn_8016DFF8();
     /* For each non-null mission whose m_missionId == 0x1C, sets its field_0x14 and field_0x15 to 1
      * and selects that slot in m_selected, m_savedSelected, and fn_8016DE3C. */
     void fn_8016E070();
     /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
-     * into the stage table), configures timer flags/duration and lbl_8057D6A0's timer record, runs
+     * into the stage table), configures timer flags/duration and g_gameState's timer record, runs
      * fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0.
      * Precondition: because Initialize overwrites field_0x0 and ~MissionManagerTask calls
      * fn_8016D89C() on this same manager (clearing field_0x4, field_0x8[0..2], the timer record,
@@ -76,8 +76,8 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     /* 0x08 */ boost::shared_ptr<Mission::Mission> field_0x8[3];
     /* The type of the selected mission and the copy of it that fn_8016DFF8 saves and fn_8016DF7C
      * restores (names inferred). */
-    /* 0x20 */ UnkMissionType m_selected;
-    /* 0x24 */ UnkMissionType m_savedSelected;
+    /* 0x20 */ MissionType m_selected;
+    /* 0x24 */ MissionType m_savedSelected;
     /* 0x28 */ u8 field_0x28;
     /* Mission::Mission's fn_8016AF4C opens its failure display only while it is clear. */
     /* 0x29 */ u8 field_0x29;

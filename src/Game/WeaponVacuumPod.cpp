@@ -13,7 +13,7 @@
  * - fn_80239C8C and PlayShootEffects require a live sound manager from AudioManager::Instance().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or
- *   lbl_8057D6A0.field_0xC.field_0x10 when expired).
+ *   g_gameState.field_0xC.field_0x10 when expired).
  * - In Update, a non-expired targetWeak from fn_80239604 must not expire before lock(), and any
  *   non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
  *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).

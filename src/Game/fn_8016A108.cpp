@@ -2,7 +2,7 @@
  * from the separate 1.0f literals and the alignment of the cached pointer and guard. */
 #include "Game/TFogSet.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_80043C58.h"
 #include <cstdio>
 
@@ -50,8 +50,8 @@ void UnkFogData_8016A4C8::Unload() {
 }
 
 void UnkFogData_8016A4C8::FormatPath() {
-    sprintf(m_path, "stg%04d/stg%04d.fog", lbl_8057D6A0.field_0xA8.GetStageId(),
-            lbl_8057D6A0.field_0xA8.GetStageId());
+    sprintf(m_path, "stg%04d/stg%04d.fog", g_gameState.field_0xA8.GetStageId(),
+            g_gameState.field_0xA8.GetStageId());
 }
 
 /* The load callback: sets m_state to 2, stores the file's data, reverses the byte order of the

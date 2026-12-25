@@ -7,7 +7,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -145,5 +145,5 @@ BossCharaColli::BossCharaColli(Task *parent, BossVarParam *param)
 BossCharaColli::~BossCharaColli() {}
 
 void BossCharaColli::Update(float dt) {
-    m_impl->Update(lbl_8057D6A0.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.field_0xC.field_0x14);
 }

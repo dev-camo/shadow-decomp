@@ -21,7 +21,7 @@
 #include "Game/SavePointSelect.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/Player.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
@@ -80,7 +80,7 @@ PauseWatch::~PauseWatch() {
 }
 
 void PauseWatch::Update(float dt) {
-    if (m_gadgetFlags != 0 && lbl_8057D6A0.field_0x84 != 0) {
+    if (m_gadgetFlags != 0 && g_gameState.field_0x84 != 0) {
         m_gadgetFlags->Reset(0);
         m_gadgetFlags->Reset(1);
     }
@@ -208,7 +208,7 @@ void SavePoint::UpdateBody(float dt) {
                     task->m_onCancel = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnCancel, this, _1));
                     m_state = 3;
-                    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+                    g_gameState.field_0xA8.SetStopped(true);
                     m_flags.Reset(1);
 
                     TPauseManager::Instance()->Disable();
@@ -313,7 +313,7 @@ void SavePoint::OnCancel(SavePointSelect::Args &args) {
     m_state = 2;
 
     if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
-        fn_80203970(&lbl_8057D6A0.field_0xA8, false);
+        g_gameState.field_0xA8.SetStopped(false);
     }
 
     TPauseManager::Instance()->Enable();
@@ -330,7 +330,7 @@ void SavePoint::OnCommand(CharCommand &command) {
 }
 
 bool SavePoint::CanSave() {
-    if (lbl_8057D6A0.field_0x84 != 0) {
+    if (g_gameState.field_0x84 != 0) {
         return false;
     }
 

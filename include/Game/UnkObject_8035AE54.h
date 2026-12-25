@@ -35,11 +35,11 @@ class UnkObject_8035AE54 {
     }
 
     /* Steps the load and returns false when it has finished (name inferred). Without a
-     * memory-card task it returns false at once. State 18 sets lbl_8057D6A0's byte at 0x7D and
+     * memory-card task it returns false at once. State 18 sets g_gameState's byte at 0x7D and
      * the save cycle's byte (fn_802E478C(true)), and state 19 clears the latter; both end the
      * load. */
     bool Update();
-    /* Copies words of the loaded save data's first half (UnkObject_800BB74C) to lbl_8057D6A0 and
+    /* Copies words of the loaded save data's first half (UnkObject_800BB74C) to g_gameState and
      * the options it holds to their setters, passes the name of the BGM that is playing back to the
      * audio manager, then copies the first half to the second. Does not read this. */
     void fn_8035A5CC();

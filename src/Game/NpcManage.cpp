@@ -59,7 +59,7 @@ void fn_80074C10(UnkManager_8006F754 *manager) {
 }
 
 void fn_80074B58(UnkManager_8006F754 *manager) {
-    UnkMissionType selected = MissionManager::Instance()->m_selected;
+    MissionType selected = MissionManager::Instance()->m_selected;
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
@@ -84,7 +84,7 @@ void fn_80074AEC(UnkManager_8006F754 *manager) {
     }
 }
 
-void fn_800749FC(UnkManager_8006F754 *manager, UnkMissionType type) {
+void fn_800749FC(UnkManager_8006F754 *manager, MissionType type) {
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
@@ -109,7 +109,7 @@ boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id) {
 }
 
 int fn_800747E0(UnkManager_8006F754 *manager) {
-    UnkMissionType selected = MissionManager::Instance()->m_selected;
+    MissionType selected = MissionManager::Instance()->m_selected;
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);
@@ -120,7 +120,7 @@ int fn_800747E0(UnkManager_8006F754 *manager) {
     return 0;
 }
 
-int fn_800746E0(UnkManager_8006F754 *manager, UnkMissionType type) {
+int fn_800746E0(UnkManager_8006F754 *manager, MissionType type) {
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);

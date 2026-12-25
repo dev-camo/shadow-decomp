@@ -13,7 +13,7 @@
 #include "Game/StageManager.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_80305BE8.h"
 #include "rw/rwcore.h"
@@ -80,8 +80,8 @@ inline TMovieManager::TMovieManager(Task *parent, TMovieManagerCallback callback
     m_callbackArg = callbackArg;
     memset(&m_frame, 0, sizeof(m_frame));
 #if !defined(VERSION_GUPE8P)
-    m_savedNoFrameWait = lbl_8057D6A0.field_0xC.field_0x8;
-    lbl_8057D6A0.field_0xC.field_0x8 = 1;
+    m_savedNoFrameWait = g_gameState.field_0xC.field_0x8;
+    g_gameState.field_0xC.field_0x8 = 1;
 #endif
 }
 
@@ -140,7 +140,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     }
     if (fn_80342388() == 0) {
         lbl_805EE0C4 = false;
-    } else if (lbl_8057D6A0.field_0x78.mode == 2) {
+    } else if (g_gameState.field_0x78.mode == 2) {
         lbl_805EE0C4 = true;
     } else {
         lbl_805EE0C4 = false;
@@ -196,7 +196,7 @@ TMovieManager::~TMovieManager() {
         s_work.field_0x114 = NULL;
     }
 #if !defined(VERSION_GUPE8P)
-    lbl_8057D6A0.field_0xC.field_0x8 = m_savedNoFrameWait;
+    g_gameState.field_0xC.field_0x8 = m_savedNoFrameWait;
 #endif
     lbl_805EE0B0 = NULL;
 }

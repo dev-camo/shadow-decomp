@@ -37,7 +37,7 @@ class UnkObject_8035A408 {
      * (GUPJ8P) wait in state 22 until message 0x28 is answered with 2; PAL (GUPP8P) waits for that
      * answer in state 0 instead, before the check starts. */
     bool Update();
-    /* Copies words of the save data's first half (UnkObject_800BB74C) to lbl_8057D6A0 and the
+    /* Copies words of the save data's first half (UnkObject_800BB74C) to g_gameState and the
      * options it holds to their setters, then copies the first half to the second. Does not read
      * this. */
     void fn_80359BC8();

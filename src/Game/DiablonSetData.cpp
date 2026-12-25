@@ -23,7 +23,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80078C88.h"
@@ -134,11 +134,11 @@ void DiablonSet::CreateBossSonic() {
 }
 
 /* Stage 0x263 takes the first table, 0x265 the second and every other stage the third (the
- * stage word is lbl_8057D6A0.field_0xA8.field_0x0). */
+ * stage word is g_gameState.field_0xA8.field_0x0). */
 void DiablonSet::CreateDiablon() {
     if (m_diablon.expired()) {
         const Boss::Diablon::UnkDiablonParams_80558710 *params;
-        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        switch (g_gameState.field_0xA8.field_0x0) {
         case 0x263:
             params = &lbl_80558710;
             break;

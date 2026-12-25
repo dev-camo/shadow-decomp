@@ -4,7 +4,7 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyDispFunc.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_8000A950_near_zero.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -142,7 +142,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         } else {
             mode = 0;
         }
-        unsigned int phase = lbl_8057D6A0.field_0x88.field_0x8 + m_enemy->field_0x28;
+        unsigned int phase = g_gameState.field_0x88.field_0x8 + m_enemy->field_0x28;
         if (mode == 2 || (mode == 1 && (phase & 1) != 0) || (mode == 0 && (phase & 15) == 0)) {
             field_0x8.fn_801A5EA8(field_0x2C);
             movement += field_0x8.fn_801A5CB4();

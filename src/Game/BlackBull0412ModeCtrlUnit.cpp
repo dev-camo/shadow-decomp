@@ -13,7 +13,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -281,7 +281,7 @@ bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
             Vector3 position(m_blackBull0412Param->m_charInfo->m_position);
             position.y = 0.0f;
             fn_80425E4C(effect.get(), position);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         m_blackBull0412Param->field_0x184 = 0;
     }
@@ -348,7 +348,7 @@ BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
  * motion down. */
 bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackBull0412Param->field_0x18) {
-        m_time += lbl_8057D6A0.field_0xC.field_0x1C;
+        m_time += g_gameState.field_0xC.field_0x1C;
         if (m_time > m_blackBull0412Param->m_params.field_0x1C &&
             m_blackBull0412Param->field_0x17C < m_blackBull0412Param->m_params.field_0x24) {
             m_blackBull0412Param->field_0x18 = 0;

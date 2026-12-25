@@ -8,7 +8,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 void fn_8005E528(void) {}
 
@@ -19,7 +19,7 @@ const float *fn_8005E4B8(const boost::weak_ptr<CharInfo> &owner) {
     if (!owner.expired()) {
         result = owner.lock()->field_0x60 + 1;
     } else {
-        result = &lbl_8057D6A0.field_0xC.field_0x10;
+        result = &g_gameState.field_0xC.field_0x10;
     }
     return result;
 }

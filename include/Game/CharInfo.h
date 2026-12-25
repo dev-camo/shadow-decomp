@@ -141,7 +141,7 @@ class CharInfo {
      * written by fn_801DCD8C, and read by fn_801DCCF4 (inferred from their bodies). */
     /* 0x58 */ s32 field_0x58;
     /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
-    /* The constructor stores the address of the float at 0x20 of lbl_8057D6A0 here; the
+    /* The constructor stores the address of the float at 0x20 of g_gameState here; the
      * FootingMovable gadget adds the float it points to onto its sync time at every update. */
     /* 0x60 */ float *field_0x60;
 };

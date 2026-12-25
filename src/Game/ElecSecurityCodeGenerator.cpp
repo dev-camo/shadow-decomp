@@ -6,7 +6,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/ElecSecurityCode.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkOwnerSet_80260E48.h"
 #include "Game/fn_8006_resource_list.h"
@@ -69,7 +69,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             }
 
             if (field_0x3C.get() != 0) {
-                if (lbl_8057D6A0.field_0xA8.field_0x0 == 200) {
+                if (g_gameState.field_0xA8.field_0x0 == 200) {
                     fn_8020642C(field_0x3C, 0x31);
                 } else {
                     fn_8020642C(field_0x3C, 0x32);

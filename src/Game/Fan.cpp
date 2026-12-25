@@ -23,7 +23,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/Player.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
@@ -58,7 +58,7 @@ CHECK_SIZEOF(UnkHitContext_80103098, 0x18);
  * expired; otherwise passes the character info's ReceiveCommand a new AccelerateCommand (null when
  * the allocation fails) along the fan's axis scaled by the parameter "power", for an upward fan
  * also by (top - height) / top, where height is the character's height above the fan (at least 0)
- * and top is twice "Z" plus 5 times the cosine of the float at 0x98 of lbl_8057D6A0, then sets
+ * and top is twice "Z" plus 5 times the cosine of the float at 0x98 of g_gameState, then sets
  * m_hit and m_target whether or not the allocation succeeded (behaviour inferred). */
 static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80103098 *context = static_cast<UnkHitContext_80103098 *>(arg);
@@ -84,7 +84,7 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
             above = 0.0f;
         }
         float top =
-            2.0f * context->m_params->z + 5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10);
+            2.0f * context->m_params->z + 5.0f * std::cos(g_gameState.field_0x88.field_0x10);
         acceleration *= (top - above) / top;
     }
 
@@ -276,7 +276,7 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
         m_charInfo->m_rotation.x = 90.0f * (lbl_805FAD38 / 180.0f);
     }
 
-    if (m_params.type == 1 && lbl_8057D6A0.field_0xA8.field_0x0 == 0x1F5) {
+    if (m_params.type == 1 && g_gameState.field_0xA8.field_0x0 == 0x1F5) {
         m_state.Set(4);
     }
 }

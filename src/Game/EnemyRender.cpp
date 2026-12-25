@@ -3,7 +3,7 @@
  * address order (-inline deferred). */
 #include "Game/EnemyRender.h"
 
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "layout_check.h"
@@ -88,7 +88,7 @@ void EnemyRender::Impl::fn_802CDF28(int key, const Unk801A35ACDescriptor &parts,
 
 void EnemyRender::Impl::fn_802CDEDC(float dt) {
     (void)dt;
-    GetMotion()->fn_801A4848(lbl_8057D6A0.field_0xC.field_0x18 * m_speedScale);
+    GetMotion()->fn_801A4848(g_gameState.field_0xC.field_0x18 * m_speedScale);
     GetMotion()->fn_801A4934();
 }
 

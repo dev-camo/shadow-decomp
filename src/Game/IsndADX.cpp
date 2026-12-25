@@ -20,7 +20,7 @@
 #include "CRI/adx_t.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 #include <cstring>
@@ -228,8 +228,8 @@ void IsndADX::ExecMain() {
 void IsndADX::CreateTask() {
     special_mode = 0;
     now_current = 0;
-    if (local_speach != lbl_8057D6A0.field_0x58.field_0x4) {
-        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
+    if (local_speach != g_gameState.field_0x58.field_0x4) {
+        if (g_gameState.field_0x38.area == AREA_JP) {
             ADXF_LoadPartitionNw(0, s_voiceFileJ, 0, s_voicePartition);
         } else {
             ADXF_LoadPartitionNw(0, s_voiceFileE, 0, s_voicePartition);
@@ -238,7 +238,7 @@ void IsndADX::CreateTask() {
         for (;;) {
             Sint32 stat = ADXF_GetPtStat(0);
             if (stat == ADXF_STAT_READEND) {
-                local_speach = lbl_8057D6A0.field_0x58.field_0x4;
+                local_speach = g_gameState.field_0x58.field_0x4;
                 break;
             }
             if (stat == ADXF_STAT_ERROR) {
@@ -572,7 +572,7 @@ void IsndADX::BGM_SetVolume(int volume) {
 
 void IsndADX::BGM_ResetVolume() {
     int volume = -100;
-    if (lbl_8057D6A0.field_0x78.mode == 1) {
+    if (g_gameState.field_0x78.mode == 1) {
         volume = -150;
     }
     if (BGMTask[0]) {
@@ -611,7 +611,7 @@ void TObjBGM::ResetParameter() {
     m_waitCount = 0;
     field_0x30 = 0;
     m_endTime = 0;
-    if (lbl_8057D6A0.field_0x78.mode == 1) {
+    if (g_gameState.field_0x78.mode == 1) {
         m_targetVolume = -150;
         m_volume = -150;
     } else {
