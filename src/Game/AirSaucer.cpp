@@ -307,7 +307,7 @@ void AirSaucer::Update(float dt) {
     case 5:
         field_0x100 = field_0x18.Length();
         field_0xF4 = Vector3(0.0f, 1.0f, 0.0f);
-        field_0xA0.GetPose(0, &field_0xE8, 0);
+        m_pathFollower.GetPose(0, &field_0xE8, 0);
         field_0x104 = 0.25f;
         field_0x108 = 0.0f;
         field_0x144.Set(1);
@@ -319,7 +319,7 @@ void AirSaucer::Update(float dt) {
             field_0x100 += 50.0f;
             field_0x108 = 0.5f;
         }
-        if (field_0xA0.Advance(dt * field_0x100)) {
+        if (m_pathFollower.Advance(dt * field_0x100)) {
             fn_801B0154(dt);
             fn_801B006C(dt);
         } else {
@@ -644,11 +644,11 @@ bool AirSaucer::fn_801B03A8(float dt) {
         field_0x104 -= dt;
         return false;
     }
-    if (field_0xA0.AttachNearest(&m_position, &field_0x18)) {
+    if (m_pathFollower.AttachNearest(&m_position, &field_0x18)) {
         Vector3 point;
         Vector3 forward;
         Vector3 normal;
-        field_0xA0.GetPose(&point, &forward, &normal);
+        m_pathFollower.GetPose(&point, &forward, &normal);
         Vector3 offset = point - m_position;
         if (Dot(normal, offset) >= 0.0f) {
             return false;
@@ -666,7 +666,7 @@ void AirSaucer::fn_801B0154(float dt) {
     Vector3 point;
     Vector3 forward;
     Vector3 normal;
-    field_0xA0.GetPose(&point, &forward, &normal);
+    m_pathFollower.GetPose(&point, &forward, &normal);
 
     float maxTurn = dt * DegreesToRadians(360.0f);
     field_0xF4 = fn_801B29C4(field_0xF4, normal, maxTurn);

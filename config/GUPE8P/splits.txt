@@ -6447,7 +6447,7 @@ Game/fn_80333098.cpp:
 	.sbss       start:0x805F0C58 end:0x805F0C68
 	.sdata2     start:0x805F9F40 end:0x805F9F68
 
-Game/fn_80334480.cpp:
+Game/AirSaucerPathFollower.cpp:
 	.text       start:0x80334480 end:0x80334918
 	.sdata2     start:0x805F9F68 end:0x805F9F78
 

@@ -1,6 +1,7 @@
 #ifndef GAME_AIRSAUCER_H
 #define GAME_AIRSAUCER_H
 
+#include "Game/AirSaucerPathFollower.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/PlayerBase.h"
@@ -17,45 +18,12 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The path follower at 0xA0 of Vehicle::AirSaucer (placeholder name; USA (GUPE8P) constructor
- * 0x803345C4). Like UnkPathFollower_801B42E0, whose code has the same shape, it forwards to an
- * Impl that holds a PathCtrl (fn_80334480.cpp). The method names are inferred from that class.
- * The forwarding methods require the allocation in the constructor to have succeeded. */
-class UnkObject_803345C4 {
-  public:
-    class Impl;
-
-    UnkObject_803345C4();
-    ~UnkObject_803345C4();
-
-    /* Copies the cached position, forward and up vectors when attached; each output pointer may
-     * be null (AirSaucer passes null for two of them at USA (GUPE8P) 0x801B187C). */
-    void GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) const;
-    /* Moves along the attached path by distance and recomputes the pose. Returns false when no
-     * path is attached or when fn_8001C91C reports the end of the path, and true while the
-     * follower is still on it (AirSaucer keeps updating its pose while this is true). */
-    bool Advance(float distance);
-    /* Attaches to the nearest path near position along direction whose record has bit 0x200 or
-     * 0x80000 set. Returns false when none is found, otherwise the result of Advance(0.0f), so a
-     * false result can still leave the follower attached. Both pointers must be valid: they are
-     * passed on to fn_8001CDA0 without a null test. */
-    bool AttachNearest(const Vector3 *position, const Vector3 *direction);
-
-    /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
-
-  private:
-    /* Copying is not recovered (declared only, as in C++03). */
-    UnkObject_803345C4(const UnkObject_803345C4 &);
-    UnkObject_803345C4 &operator=(const UnkObject_803345C4 &);
-};
-CHECK_SIZEOF(UnkObject_803345C4, 0x4);
-
 namespace Vehicle {
 
 /* Vehicle::AirSaucer (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
  * bases): the vehicle of the kind "AirSaucer" (vehicle kind 7), whose model is the weapon model
  * description in AirSaucer.cpp. Update steps m_state through seven states (0 to 6), with the
- * rider's presence, the flags in field_0x144 and the results of the objects at 0x9C and 0xA0
+ * rider's presence, the flags in field_0x144 and the results of field_0x9C and m_pathFollower
  * choosing the next one. The method names marked "(name inferred)", s_name and the member names
  * that are not placeholders are inferred, and so are the pointer and reference spellings of the
  * parameters. */
@@ -163,7 +131,7 @@ class AirSaucer : public TVehicleBase {
     void fn_801B12EC();
 
     /* 0x09C */ UnkObject_8033377C *field_0x9C;
-    /* 0x0A0 */ UnkObject_803345C4 field_0xA0;
+    /* 0x0A0 */ AirSaucerPathFollower m_pathFollower;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
     /* 0x0A4 */ UnkPlayerRecord_800A2FC8 field_0xA4;
     /* 0x0CC */ WeaponModel *m_model;
