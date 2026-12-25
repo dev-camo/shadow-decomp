@@ -62,8 +62,8 @@ class SecretKey : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ State m_state;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0x8D */
-    /* The owner's byte that SetAdapter::GetComId widens (the value sibling gadgets store as
-     * m_comId); the id the key list stores (name inferred). */
+    /* The owner's com id (SetAdapter::GetComId), which is the key's id in the key list (name
+     * inferred). */
     /* 0x4C */ s32 m_keyId;
     /* 0x50 */ boost::shared_ptr<Target> m_target;
 };

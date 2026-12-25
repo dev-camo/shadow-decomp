@@ -58,7 +58,7 @@ class PowerDeviceNaked : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, the rotation, the parameters and the tag from the owner (name
+    /* Reads the position, the rotation, the parameters and the com id from the owner (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When both models exist, places them at the character info, m_object above it and, while
@@ -90,7 +90,7 @@ class PowerDeviceNaked : public Gadget {
      * level has changed. */
     /* 0x68 */ UnkBitFlags_80014E04 m_flags;
     /* 0x6C */ PowerDeviceNakedParams m_params;
-    /* 0x70 */ u8 m_tag; /* copied from the owner; passed to fn_8016907C */
+    /* 0x70 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(PowerDeviceNaked, 0x90);
@@ -217,7 +217,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
 
             state->m_broken = true;
             m_owner->KeepState();
-            SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
@@ -342,7 +342,7 @@ void PowerDeviceNaked::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 }
 
 void PowerDeviceNaked::UpdateModelMatrix() {

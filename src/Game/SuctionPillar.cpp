@@ -136,7 +136,7 @@ void SuctionPillar::ResetFromOwner(SetAdapter *owner) {
 void SuctionPillar::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&m_switchId);
+    owner->GetComId(&m_comId);
     m_state = 0;
     m_basePosition = m_charInfo->m_position;
     m_flags.Clear();
@@ -174,8 +174,8 @@ void SuctionPillar::OnCommand(CharCommand &command) {
     case 0x14:
         if (!m_flags.Test(0)) {
             m_flags.Set(0);
-            if (m_switchId > 0) {
-                SwitchManager::Instance()->SetState(m_switchId, 1);
+            if (m_comId > 0) {
+                SwitchManager::Instance()->SetState(m_comId, 1);
             }
             m_commandObject = fn_80169B1C(8, &m_charInfo->m_position);
         }

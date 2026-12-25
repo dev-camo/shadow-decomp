@@ -74,8 +74,7 @@ class Tornado : public Gadget {
     /* 0x38 */ boost::shared_ptr<TornadoCharInfo> m_charInfo;
     /* 0x40 */ std::vector<TornadoTowing *> m_towings;
     /* 0x4C */ TornadoParams m_params;
-    /* 0x74 */ u8
-        m_tag; /* the owner's com id (SetAdapter::GetComId); TornadoCollision compares its own */
+    /* 0x74 */ u8 m_comId; /* takes the characters of a TornadoCollision with the same com id */
     /* 0x78 */ AudioLoopHandle m_sound;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

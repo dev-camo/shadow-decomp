@@ -251,22 +251,22 @@ void Unk801A2AF4::fn_801A2150(SetAdapter *owner, int category, unsigned int flag
     if (flags == 0) {
         return;
     }
-    unsigned char id = 0;
+    unsigned char comId = 0;
     if (owner == 0) {
         return;
     }
-    owner->GetComId(&id);
-    CountMap::iterator it = m_counts.find(id);
+    owner->GetComId(&comId);
+    CountMap::iterator it = m_counts.find(comId);
     if (it != m_counts.end()) {
         // The original queries the kind here even though its result is not used.
         owner->GetKind();
         if ((flags & 2) != 0) {
             --m_current[category];
-            ++m_counts[id];
+            ++m_counts[comId];
         } else if ((flags & 1) != 0) {
             fn_801A2574(flags, category);
-            if (--m_counts[id] <= 0) {
-                SwitchManager::Instance()->SetStateAndKeep(id, 1);
+            if (--m_counts[comId] <= 0) {
+                SwitchManager::Instance()->SetStateAndKeep(comId, 1);
             }
         }
     }

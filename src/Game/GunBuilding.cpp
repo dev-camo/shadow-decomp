@@ -51,7 +51,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_state = 0;
     m_hitDelay = 0.0f;
     m_health = 10.0f;
-    SwitchManager::Instance()->SetState(m_tag, 1);
+    SwitchManager::Instance()->SetState(m_comId, 1);
 }
 
 GunBuilding::~GunBuilding() {
@@ -109,7 +109,7 @@ void GunBuilding::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 }
 
 void GunBuilding::UpdateModelMatrix() {
@@ -131,7 +131,7 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
         param.field_0x54 = 3;
         m_state = 1;
         m_target.reset();
-        SwitchManager::Instance()->SetState(m_tag, 0);
+        SwitchManager::Instance()->SetState(m_comId, 0);
     } else {
         param.field_0x54 = 1;
     }

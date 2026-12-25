@@ -68,8 +68,8 @@ void BombingWall::UpdateBody(float dt) {
         m_model->fn_80162790();
         m_model->fn_80161880();
 
-        if (m_switchId >= 1) {
-            SwitchManager::Instance()->SetStateAndKeep(m_switchId, 1);
+        if (m_comId >= 1) {
+            SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
         }
 
         m_owner->DeactivateAndKeepState();
@@ -78,7 +78,7 @@ void BombingWall::UpdateBody(float dt) {
     }
 
     case 0:
-        if (m_switchId >= 1 && SwitchManager::Instance()->GetState(m_switchId) == 1) {
+        if (m_comId >= 1 && SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 2;
             break;
         }
@@ -123,7 +123,7 @@ void BombingWall::ResetFromOwner(SetAdapter *owner) {
 void BombingWall::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&m_switchId);
+    owner->GetComId(&m_comId);
     owner->GetParams(&m_params, sizeof(m_params));
 }
 

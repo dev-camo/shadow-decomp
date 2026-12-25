@@ -95,7 +95,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 ElecPanel::~ElecPanel() {
     if (m_type == 1) {
-        SwitchManager::Instance()->SetState(m_tag, 0);
+        SwitchManager::Instance()->SetState(m_comId, 0);
     }
     if (m_model != 0) {
         delete m_model;
@@ -121,7 +121,7 @@ void ElecPanel::UpdateBody(float dt) {
             break;
         }
         case 0:
-            if (SwitchManager::Instance()->GetState(m_tag) == 1) {
+            if (SwitchManager::Instance()->GetState(m_comId) == 1) {
                 m_moveState = 2;
             } else {
                 if (field_0x88 == 0.0f) {
@@ -165,8 +165,8 @@ void ElecPanel::UpdateBody(float dt) {
 
     UpdateModelMatrix();
 
-    u8 tag = m_tag;
-    if (tag != 0 && SwitchManager::Instance()->GetState(tag) == 1) {
+    u8 comId = m_comId;
+    if (comId != 0 && SwitchManager::Instance()->GetState(comId) == 1) {
         if (m_type == 0 && field_0x8C == 0.0f) {
             ElecPanelData *data = dynamic_cast<ElecPanelData *>(m_owner->m_adapterState);
             data->m_colour = m_colour;
@@ -217,7 +217,7 @@ void ElecPanel::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
     m_type = m_params.type;
     m_moveState = 1;
 }
@@ -236,7 +236,7 @@ void ElecPanel::UpdateModelMatrix() {
 }
 
 void ElecPanel::OnCollision(ColliDetectArgs &args) {
-    if (SwitchManager::Instance()->GetState(m_tag) != 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
         std::set<boost::weak_ptr<CharInfo> > touching;
 
@@ -270,7 +270,7 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
 }
 
 void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
-    if (SwitchManager::Instance()->GetState(m_tag) != 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         field_0x88 = 0.3333f;
     }
 }
@@ -278,7 +278,7 @@ void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
 void ElecPanel::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 5;
 
-    if (SwitchManager::Instance()->GetState(m_tag) != 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
         bool riddenByPlayer = false;
 
@@ -328,7 +328,7 @@ void ElecPanel::NextColour() {
     m_model->fn_80162804();
     m_model->CreateModel(m_colour, 0);
     m_model->EnableMaterialSetting("mat");
-    ElecPanelManagerSingleton::Instance()->QueueGroupCheck(m_tag);
+    ElecPanelManagerSingleton::Instance()->QueueGroupCheck(m_comId);
 
     switch (m_colour) {
     case 0:

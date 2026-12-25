@@ -72,7 +72,7 @@ class Cream : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, the rotation and the tag from the owner and places the character info
+    /* Reads the position, the rotation and the com id from the owner and places the character info
      * the height s_charInfoHeight above the position (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the Cream's position, the probe and the object at 0x44 at the character
@@ -97,7 +97,7 @@ class Cream : public Gadget {
      * time, 2 touched before, 3 attacked, 4 after the attack motion. */
     /* 0x68 */ s32 m_state;
     /* 0x6C */ bool m_touched; /* the probe reported a hit in the last update */
-    /* 0x6D */ u8 m_tag;       /* copied from the owner; passed to fn_8016907C (name inferred) */
+    /* 0x6D */ u8 m_comId;     /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(Cream, 0x70);
 
@@ -183,7 +183,7 @@ void Cream::UpdateBody(float dt) {
 
                     m_object2.reset();
                     m_owner->KeepState();
-                    SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
+                    SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
                 }
             }
 
@@ -224,7 +224,7 @@ void Cream::ResetFromOwner(SetAdapter *owner) {
 void Cream::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
     m_charInfo->m_position = m_position;
     m_charInfo->m_position.y += s_charInfoHeight;
 }

@@ -16,12 +16,12 @@
 
 namespace SuctionPillar {
 
-/* SuctionPillar::SuctionPillar (class name from RTTI; the gadget's descriptor is "SUCTION
- * PILLAR"): a pillar that, once its character info receives a command with id 0x14, sets its
- * stage switch (if it has one), creates an object of kind 8 at its position (fn_80169B1C) and
- * rises along its local z axis to a fixed height, playing a sound while it moves and another when
- * it stops (behaviour inferred). Method names marked "(name inferred)" are not original; all
- * member names are inferred. */
+/* SuctionPillar::SuctionPillar (class name from RTTI; the gadget's descriptor is "SUCTION PILLAR"):
+ * a pillar that, once its character info receives a command with id 0x14, turns the switch of its
+ * com id on (if it has one), creates an object of kind 8 at its position (fn_80169B1C) and rises
+ * along its local z axis to a fixed height, playing a sound while it moves and another when it
+ * stops (behaviour inferred). Method names marked "(name inferred)" are not original; all member
+ * names are inferred. */
 class SuctionPillar : public Gadget {
   public:
     SuctionPillar(Task *parent, SetAdapter *owner);
@@ -32,8 +32,8 @@ class SuctionPillar : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and switch id, keeps the position as the base of the
-     * rise and resets the state, the flags and the rise (name inferred). */
+    /* Copies the owner's position, rotation and com id, keeps the position as the base of the rise
+     * and resets the state, the flags and the rise (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation, and the two objects at
      * fixed offsets in the model's frame (name inferred). */
@@ -54,7 +54,7 @@ class SuctionPillar : public Gadget {
     /* 0x5C */ Vector3 m_basePosition;       /* the owner's position, where the rise starts */
     /* 0x68 */ UnkBitFlags_80014E04 m_flags; /* bit 0: the command has been received */
     /* 0x6C */ float m_rise;                 /* the distance risen so far */
-    /* 0x70 */ s32 m_switchId; /* the id of the stage switch that the command sets (inferred) */
+    /* 0x70 */ s32 m_comId;                  /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_commandObject; /* fn_80169B1C's object */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

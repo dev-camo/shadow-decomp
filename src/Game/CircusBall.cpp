@@ -1,10 +1,10 @@
-/* CircusBall::CircusBall (class name from RTTI; the gadget's descriptor is "CIRCUS_BALL"): a
- * ball of the circus stage that, when a character touches it, takes the character's control for
- * a time and launches it along a direction given by the gadget's angle with a speed that the
- * gadget's level selects (behaviour inferred). The parameter "type" tells whether the ball starts
- * on its own (normal) or waits for a stage switch (key). File name inferred from the class.
- * Method names marked "(name inferred)" are not original. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+/* CircusBall::CircusBall (class name from RTTI; the gadget's descriptor is "CIRCUS_BALL"): a ball
+ * of the circus stage that, when a character touches it, takes the character's control for a time
+ * and launches it along a direction given by the gadget's angle with a speed that the gadget's
+ * level selects (behaviour inferred). The parameter "type" tells whether the ball starts on its own
+ * (normal) or waits for the switch of its com id (key). File name inferred from the class. Method
+ * names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
@@ -129,7 +129,7 @@ class CircusBall : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads position, rotation, parameters and key id from the owner (name inferred). */
+    /* Reads position, rotation, parameters and com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info and the object at 0x48 at the model's origin (name
      * inferred). */
@@ -150,7 +150,7 @@ class CircusBall : public Gadget {
     /* 0x54 */ CircusBallParams m_params;
     /* 0x64 */ Vector3 m_position;
     /* 0x70 */ s32 m_state; /* 0 not started, 1 waiting for the switch, 2 active (inferred) */
-    /* 0x74 */ s32 m_key;   /* the id of the stage switch the ball waits for (inferred) */
+    /* 0x74 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(CircusBall, 0x78);
 
@@ -194,7 +194,7 @@ void CircusBall::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        /* A normal ball is active at once, a key ball waits for its stage switch. */
+        /* A normal ball is active at once, a key ball waits for its switch. */
         if (m_params.type == 0) {
             m_state = 2;
             StartCollision();
@@ -205,7 +205,7 @@ void CircusBall::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (SwitchManager::Instance()->GetState(m_key) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->fn_8016271C();
             m_model->fn_80160A84(0, 1);
             m_state = 2;
@@ -255,7 +255,7 @@ void CircusBall::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    owner->GetComId(&m_key);
+    owner->GetComId(&m_comId);
     m_state = 0;
 }
 

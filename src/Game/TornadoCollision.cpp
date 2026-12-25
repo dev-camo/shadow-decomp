@@ -26,8 +26,8 @@ class TornadoCollision : public Task {
     /* Creates the task under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Offers charInfo to each tornado character info (word at 0x50, the constructor argument,
-     * equal to 0x2A) until one accepts it for this task's tag byte (name inferred). */
+    /* Offers charInfo to each tornado character info (word at 0x50, the constructor argument, equal
+     * to 0x2A) until one accepts it for this task's com id (name inferred). */
     bool AddToTornado(boost::shared_ptr<CharInfo> charInfo);
     /* Offers the characters that the probe touches to the tornado (name inferred). The float is
      * the time step that Update passes; the function does not use it. */
@@ -39,7 +39,7 @@ class TornadoCollision : public Task {
     /* 0x2C */ boost::shared_ptr<CharaColliBase> m_target;
     /* 0x34 */ float m_radius; /* the gadget parameter "Radius" */
     /* 0x38 */ Vector3 m_position;
-    /* 0x44 */ u8 m_tag; /* copied from the owner; compared with the tornado's tag (inferred) */
+    /* 0x44 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(TornadoCollision, 0x48);
 
@@ -52,7 +52,7 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
         m_owner->AttachTask(this);
         m_owner->GetPosition(&m_position);
         m_owner->GetParams(&m_radius, sizeof(m_radius));
-        m_owner->GetComId(&m_tag);
+        m_owner->GetComId(&m_comId);
         m_target = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_radius, 0x40100, 10, 0,
                                                            lbl_805EE698, lbl_805E07A0);
     }
@@ -80,7 +80,7 @@ void TornadoCollision::Update(float dt) {
         if (m_owner->IsEditing() && m_owner->IsChanged()) {
             m_owner->GetPosition(&m_position);
             m_owner->GetParams(&m_radius, sizeof(m_radius));
-            m_owner->GetComId(&m_tag);
+            m_owner->GetComId(&m_comId);
             if (m_target.get() != 0) {
                 m_target->SetPosition(m_position);
                 m_target->SetSize(m_radius, -2, 0.0f, 0.0f);
@@ -146,7 +146,7 @@ bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
             boost::static_pointer_cast<TornadoCharInfo>(node->charInfo.lock());
 
         if (tornadoInfo.get() != 0) {
-            if (tornadoInfo->AttachTarget(m_tag, charInfo)) {
+            if (tornadoInfo->AttachTarget(m_comId, charInfo)) {
                 return true;
             }
         }

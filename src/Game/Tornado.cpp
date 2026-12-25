@@ -27,8 +27,8 @@ const char *Tornado::s_name = "Tornado";
  * class's vtable in this file. */
 TornadoCharInfo::~TornadoCharInfo() {}
 
-bool TornadoCharInfo::AttachTarget(int tag, boost::shared_ptr<CharInfo> victim) {
-    if (tag == m_tornado->m_tag) {
+bool TornadoCharInfo::AttachTarget(int comId, boost::shared_ptr<CharInfo> victim) {
+    if (comId == m_tornado->m_comId) {
         m_tornado->AddTowing(victim);
         return true;
     }
@@ -307,7 +307,7 @@ bool Tornado::AddTowing(boost::shared_ptr<CharInfo> charInfo) {
 
 void Tornado::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
     owner->GetParams(&m_params, sizeof(m_params));
 
     m_params.turnSpeed = MetersToUnits(m_params.turnSpeed);

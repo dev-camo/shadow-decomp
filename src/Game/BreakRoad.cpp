@@ -61,7 +61,7 @@ void BreakRoad::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (SwitchManager::Instance()->GetState(m_tag) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->fn_80162804();
             m_model->CreateModel(m_modelType, 0);
             m_model->SetupMotion(m_modelType);
@@ -143,7 +143,7 @@ void BreakRoad::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     owner->GetParams(&m_roadType, sizeof(m_roadType));
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 }
 
 void BreakRoad::UpdateModelMatrix() {

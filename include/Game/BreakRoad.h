@@ -22,7 +22,7 @@ class BreakRoad : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (keeping only the rotation about the y axis), the
-     * road type parameter and the owner's byte (name inferred). */
+     * road type parameter and the com id (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis (name
      * inferred). */
@@ -40,13 +40,13 @@ class BreakRoad : public Gadget {
      * for null; the constructor, the state code in UpdateBody and OnAttack assume the allocation
      * succeeded. */
     /* 0x3C */ GadgetModelInfo *m_model;
-    /* 0 waiting for the tag, 1 motion started by the tag, 2 breaking, 3 waiting for the motion to
-     * end (inferred) */
+    /* 0 waiting for the switch, 1 motion started by the switch, 2 breaking, 3 waiting for the
+     * motion to end (inferred) */
     /* 0x40 */ s32 m_state;
-    /* 0x44 */ u8 m_tag;        /* copied from the owner with SetAdapter::GetComId */
+    /* 0x44 */ u8 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
     /* 0x48 */ float m_timer;   /* the time spent in state 2 */
     /* 0x4C */ int m_modelType; /* the road type the model was set up for */
-    /* Created in state 1, after the tag starts the motion; an accepted attack skips state 1 and
+    /* Created in state 1, after the switch starts the motion; an accepted attack skips state 1 and
      * leaves it unset. Used without a null test (fn_80166AF4 is assumed to succeed). */
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
 };

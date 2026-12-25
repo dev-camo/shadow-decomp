@@ -103,7 +103,7 @@ class CityLaser {
     /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x2C */ std::vector<boost::weak_ptr<CharaColliBase> > m_hits;
     /* 0x38 */ float m_timer;
-    /* 0x3C */ u8 m_tag; /* copied from the owner; passed to fn_801690D0 (name inferred) */
+    /* 0x3C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(CityLaser, 0x40);
 
@@ -147,7 +147,7 @@ CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x51, 4);
     fn_8040E970(&m_charInfo->m_rotation);
     owner->GetPosition(&m_charInfo->m_position);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYLASER.BIN");
 }
@@ -267,7 +267,7 @@ void CityLaser::Update(float dt) {
 
 void CityLaser::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
     UpdateModelMatrix();
     DrawRange();
     m_model->fn_80162EF4();
@@ -326,7 +326,7 @@ void CityLaser::SetState(int state) {
 
         m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, halfLength, s_beamRadius,
                                                           0x40000, 15, 0, offset, rotation, 0);
-        SwitchManager::Instance()->SetState(m_tag, 1);
+        SwitchManager::Instance()->SetState(m_comId, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();
         if (m_config->hasTarget) {

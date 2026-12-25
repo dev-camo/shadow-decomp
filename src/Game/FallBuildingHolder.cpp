@@ -97,7 +97,7 @@ class FallBuilding {
     FallBuilding(FallBuildingHolder *holder, SetAdapter *owner);
     ~FallBuilding();
 
-    /* Re-reads the owner's position, rotation and byte and places the model (name inferred). */
+    /* Re-reads the owner's position, rotation and com id and places the model (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by its rotation
      * (name inferred). */
@@ -115,7 +115,7 @@ class FallBuilding {
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x2C */ u8 m_tag; /* copied from the owner (name inferred) */
+    /* 0x2C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(FallBuilding, 0x30);
 
@@ -150,7 +150,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x50, 4);
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 
     if (owner->m_adapterState == 0) {
         m_data = new FallBuildingData;
@@ -227,7 +227,7 @@ void FallBuilding::Update(float dt) {
     switch (m_state) {
     case 0:
         if (!m_flags.Test(0)) {
-            if (SwitchManager::Instance()->GetState(m_tag) == 1) {
+            if (SwitchManager::Instance()->GetState(m_comId) == 1) {
                 m_flags.Set(0);
             }
         }
@@ -361,7 +361,7 @@ void FallBuilding::Update(float dt) {
 void FallBuilding::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
 }

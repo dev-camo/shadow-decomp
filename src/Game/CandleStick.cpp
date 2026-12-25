@@ -103,7 +103,7 @@ class CandleStick : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x48 */ u8 m_comId; /* copied from the owner (name inferred) */
+    /* 0x48 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* Set by OnAttack and consumed by UpdateBody: bit 0 the candle stick has broken, bit 1 it was
      * lit (behaviour inferred). */
     /* 0x4C */ UnkBitFlags_80014E04 m_flags;
