@@ -25,14 +25,16 @@ class GunBigfootAI : public EnemyBaseAI {
     GunBigfootAI();
 
   public:
-    // The constructor stores a dynamic_cast of the enemy's display component to GunBigfoot here.
-    /* 0x74 */ GunBigfoot *field_0x74;
-    // The constructor sets it to bit 0 of the enemy's field_0x28; the WaitHovering state flips it
-    // when field_0x7C passes field_0x74->m_setData.offsetY or its negative.
-    /* 0x78 */ bool field_0x78;
-    // Zero after construction; the WaitHovering state adds or subtracts 20.0f * field_0x20 from it,
-    // as field_0x78 selects.
-    /* 0x7C */ float field_0x7C;
+    // The constructor stores a dynamic_cast of the enemy's display component to GunBigfoot here
+    // (member names below inferred from GunBigfootAI.cpp).
+    /* 0x74 */ GunBigfoot *m_bigfoot;
+    // Direction of WaitHovering's sideways swing: initialized from bit 0 of the enemy's
+    // field_0x28 and flipped when m_hoverSwingOffset passes m_bigfoot->m_setData.offsetY or its
+    // negative.
+    /* 0x78 */ bool m_hoverSwingDir;
+    // Zero after construction; WaitHovering adds or subtracts 20.0f * field_0x20 from it, as
+    // m_hoverSwingDir selects.
+    /* 0x7C */ float m_hoverSwingOffset;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI

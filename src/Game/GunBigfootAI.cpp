@@ -143,33 +143,33 @@ void EnemyAIState_GunBigfootAI_HoverAttack::SetOwner(EnemyBaseAI *ai) {
 }
 
 GunBigfootAI::GunBigfootAI() {
-    field_0x74 = dynamic_cast<GunBigfoot *>(m_enemy->m_display);
-    field_0x78 = m_enemy->field_0x28 & 1;
-    field_0x7C = 0.0f;
+    m_bigfoot = dynamic_cast<GunBigfoot *>(m_enemy->m_display);
+    m_hoverSwingDir = m_enemy->field_0x28 & 1;
+    m_hoverSwingOffset = 0.0f;
 }
 
 GunBigfootAI::~GunBigfootAI() {}
 
 void GunBigfootAI::fn_8019D4D8() {
-    switch (field_0x74->m_setData.appearType) {
-    case 0:
+    switch (m_bigfoot->m_setData.appearType) {
+    case GunBigfoot::APPEAR_WAIT_CROUCH:
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_WaitCrouching::Instance());
         break;
-    case 1:
-    case 4:
+    case GunBigfoot::APPEAR_HOVERING:
+    case GunBigfoot::APPEAR_ZUTTO_HOVERING:
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_WaitHovering::Instance());
         break;
-    case 2:
+    case GunBigfoot::APPEAR_DROP:
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
         break;
-    case 3:
+    case GunBigfoot::APPEAR_ACT_ATTACKING:
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_WaitActAttack::Instance());
         break;
     }
 }
 
 void GunBigfootAI::fn_8019D428() {
-    if (field_0x74->field_0x2A0) {
+    if (m_bigfoot->m_hovering) {
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_WaitHovering::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
@@ -177,7 +177,7 @@ void GunBigfootAI::fn_8019D428() {
 }
 
 void GunBigfootAI::fn_8019D1C8() {
-    if (field_0x74->field_0x2A0) {
+    if (m_bigfoot->m_hovering) {
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_HoverAttack::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_GunBigfootAI_GunAttack::Instance());
@@ -185,7 +185,7 @@ void GunBigfootAI::fn_8019D1C8() {
 }
 
 void EnemyAIState_GunBigfootAI_WaitCrouching::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(1, true);
+    m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_WAIT_CROUCHING, true);
     m_ai->field_0x24 = 0;
 }
 
@@ -193,7 +193,7 @@ void EnemyAIState_GunBigfootAI_WaitCrouching::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-            m_ai->m_enemy->m_status->fn_8017B61C(6, true);
+            m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_STAND_UP, true);
             m_ai->field_0x24++;
         }
         break;
@@ -208,7 +208,7 @@ void EnemyAIState_GunBigfootAI_WaitCrouching::Update() {
 void EnemyAIState_GunBigfootAI_WaitCrouching::Exit() {}
 
 void EnemyAIState_GunBigfootAI_WaitHovering::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(4, true);
+    m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_WAIT_HOVERING, true);
     m_ai->field_0x24 = 0;
 }
 
@@ -217,24 +217,25 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
     case 0: {
         fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
         m_ai->m_enemy->fn_8019ABF4();
-        float amplitude = m_ai->field_0x74->m_setData.offsetY;
+        float amplitude = m_ai->m_bigfoot->m_setData.offsetY;
         if (amplitude > 0.1f) {
             float step = 20.0f * m_ai->field_0x20;
-            if (m_ai->field_0x78) {
-                float phase = m_ai->field_0x7C + step;
-                m_ai->field_0x7C = phase;
+            if (m_ai->m_hoverSwingDir) {
+                float phase = m_ai->m_hoverSwingOffset + step;
+                m_ai->m_hoverSwingOffset = phase;
                 if (phase > amplitude) {
-                    m_ai->field_0x78 = false;
+                    m_ai->m_hoverSwingDir = false;
                 }
             } else {
-                float phase = m_ai->field_0x7C - step;
-                m_ai->field_0x7C = phase;
+                float phase = m_ai->m_hoverSwingOffset - step;
+                m_ai->m_hoverSwingOffset = phase;
                 if (phase < -amplitude) {
-                    m_ai->field_0x78 = true;
+                    m_ai->m_hoverSwingDir = true;
                 }
             }
             Vector3 offset = m_ai->m_enemy->field_0x48 - *fn_8017C690(m_ai->m_enemy);
-            float sway = amplitude * std::sin(0.5f * m_ai->field_0x7C * lbl_805FAD38 / amplitude);
+            float sway =
+                amplitude * std::sin(0.5f * m_ai->m_hoverSwingOffset * lbl_805FAD38 / amplitude);
             offset -= RotateY(Vector3(sway, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
             if (offset.Length() > 2.0f * step) {
                 offset.Normalize();
@@ -243,9 +244,9 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
             *fn_80181F0C(m_ai->m_enemy) += offset;
         }
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-            if (m_ai->field_0x74->m_setData.appearType == 1) {
-                m_ai->m_enemy->m_status->fn_8017B61C(5, true);
-                m_ai->field_0x74->field_0x2A0 = false;
+            if (m_ai->m_bigfoot->m_setData.appearType == GunBigfoot::APPEAR_HOVERING) {
+                m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_HOVER_END, true);
+                m_ai->m_bigfoot->m_hovering = false;
                 m_ai->field_0x24++;
             } else {
                 m_ai->fn_8019D1C8();
@@ -264,7 +265,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
 void EnemyAIState_GunBigfootAI_WaitHovering::Exit() {}
 
 void EnemyAIState_GunBigfootAI_WaitActAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017FA78(), true);
+    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_bigfoot->fn_8017FA78(), true);
     m_ai->field_0x24 = 0;
 }
 
@@ -300,18 +301,18 @@ void EnemyAIState_GunBigfootAI_WaitActAttack::Update() {
 void EnemyAIState_GunBigfootAI_WaitActAttack::Exit() {}
 
 void EnemyAIState_GunBigfootAI_GunAttack::Enter() {
-    m_ai->field_0x74->fn_802875C8();
+    m_ai->m_bigfoot->ResetMissileSlot();
     m_ai->field_0x24 = -1;
 }
 
 void EnemyAIState_GunBigfootAI_GunAttack::Update() {
-    m_ai->field_0x74->fn_80184C20(*m_ai->fn_8017C3C8() +
-                                  RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
+    m_ai->m_bigfoot->SetAimPosition(*m_ai->fn_8017C3C8() +
+                                    RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
     switch (m_ai->field_0x24) {
     case -1:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
-            m_ai->field_0x74->field_0x2A2 = 1;
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017FA78(), true);
+            m_ai->m_bigfoot->m_aiming = true;
+            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_bigfoot->fn_8017FA78(), true);
             m_ai->field_0x24 = 0;
         }
         break;
@@ -340,11 +341,11 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
 }
 
 void EnemyAIState_GunBigfootAI_GunAttack::Exit() {
-    m_ai->field_0x74->field_0x2A2 = 0;
+    m_ai->m_bigfoot->m_aiming = false;
 }
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Enter() {
-    m_ai->field_0x74->field_0x2A2 = 1;
+    m_ai->m_bigfoot->m_aiming = true;
     m_ai->SetTimer(1.0f);
     m_ai->field_0x24 = 0;
 }
@@ -356,14 +357,14 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
     }
     switch (m_ai->field_0x24) {
     case 0: {
-        m_ai->field_0x74->fn_80184C20(m_ai->fn_80196628(-1.0f) +
-                                      RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
+        m_ai->m_bigfoot->SetAimPosition(m_ai->fn_80196628(-1.0f) +
+                                        RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
         Vector3 target(*m_ai->field_0x38.fn_8019F65C());
         m_ai->field_0x60.fn_8019F53C(&target);
         if (m_ai->IsTimeUp()) {
             m_ai->SetTimer(2.0f);
-            m_ai->m_enemy->m_status->fn_8017B61C(8, true);
-            m_ai->field_0x74->fn_802875C8();
+            m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_HOVER_ATTACK, true);
+            m_ai->m_bigfoot->ResetMissileSlot();
             m_ai->field_0x24++;
         }
         break;
@@ -375,11 +376,11 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         } else {
             ratio = 0.0f;
         }
-        m_ai->field_0x74->fn_80184C20(
+        m_ai->m_bigfoot->SetAimPosition(
             m_ai->fn_80196628(-1.0f) +
             RotateY(Vector3(0.0f, 0.0f, -20.0f * ratio), m_ai->fn_8019B430()));
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(4, true);
+            m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_WAIT_HOVERING, true);
             m_ai->m_enemy->fn_8017DE10(
                 fn_8019AADC(m_ai->m_enemy, fn_8017C690(m_ai->m_enemy), 30.0f));
             m_ai->field_0x24++;
@@ -387,8 +388,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         break;
     }
     case 2: {
-        m_ai->field_0x74->fn_80184C20(m_ai->fn_80196628(-1.0f) +
-                                      RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
+        m_ai->m_bigfoot->SetAimPosition(m_ai->fn_80196628(-1.0f) +
+                                        RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
         Vector3 target(*m_ai->field_0x38.fn_8019F65C());
         m_ai->field_0x60.fn_8019F53C(&target);
         if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
@@ -411,7 +412,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
 }
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Exit() {
-    m_ai->field_0x74->field_0x2A2 = 0;
+    m_ai->m_bigfoot->m_aiming = false;
 }
 
 } // namespace GunBigfoot

@@ -260,7 +260,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8053A9A8,                                       /* 0x0EB EnemyEntryStart */
     &GunSoldier::lbl_80538760,                           /* 0x0EC GUN_SOLDIER */
     &lbl_80536050,                                       /* 0x0ED GUN_BEETLE */
-    &GunBigfoot::lbl_8054E85C,                           /* 0x0EE GUN_BIGFOOT */
+    &GunBigfoot::g_gunBigfootGadgetTypeInfo,             /* 0x0EE GUN_BIGFOOT */
     &lbl_805373A4,                                       /* 0x0EF GUN_ROBOT */
     &BkGiant::lbl_8054F7E4,                              /* 0x0F0 BK_GIANT */
     &lbl_80530D68,                                       /* 0x0F1 BK_SOLDIER */
