@@ -39,7 +39,8 @@ int fn_804211CC(void);
 int fn_804211D4(int byteOrder);
 
 /* Start-up (fn_80420C50: the motion playback state and the ARAM area) and shut-down (fn_80420C30:
- * the ARAM area) wrappers, called by fn_800151EC and fn_80015160 (roles inferred). */
+ * the ARAM area) wrappers, called by the constructor and the destructor of MotionSystem (roles
+ * inferred). */
 void fn_80420C30(void);
 void fn_80420C50(void);
 /* Release (fn_80421500) and reserve (fn_80421560) the 6 MB ARAM area that fn_80421368 allocates

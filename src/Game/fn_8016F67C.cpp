@@ -5,7 +5,7 @@
 #include "Game/TPjsEventActionScene.h"
 #include "Game/FrameEffectPool.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkMotionSystem_800151EC.h"
+#include "Game/MotionSystem.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
@@ -234,7 +234,7 @@ void fn_80170298(PackEntry *motions, UnkActor_80170A9C *actor) {
 
 void UnkActor_80170A9C::fn_8017014C() {
     if (field_0x20.field_0x18 == 2) {
-        UnkMotionSystem_800151EC::Instance()->fn_800150FC(1);
+        MotionSystem::Instance()->SetMemoryHeap(HEAP_EVENT);
         if (field_0x20.field_0x0 == 0 && field_0x20.field_0x18 == 2) {
             field_0x20.field_0x0 = stMtnCreatePlayWork(field_0x20.field_0x14, 1);
             stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, ST_MTN_FLAG_CTRL_SET);
@@ -245,7 +245,7 @@ void UnkActor_80170A9C::fn_8017014C() {
                 stMtnControlWorkFlag(m_clones[i].field_0x3C, 0, 15, ST_MTN_FLAG_CTRL_SET);
             }
         }
-        UnkMotionSystem_800151EC::Instance()->fn_800150FC(2);
+        MotionSystem::Instance()->SetMemoryHeap(HEAP_ETC);
     }
     fn_8017000C();
 }

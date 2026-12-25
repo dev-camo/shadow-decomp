@@ -51,7 +51,7 @@
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/ItemIcon.h"
-#include "Game/UnkMotionSystem_800151EC.h"
+#include "Game/MotionSystem.h"
 #include "Game/UnkNodePool_8005A91C.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkPackList_801702E4.h"
@@ -173,7 +173,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManager_80009548::Instance();
     UnkSingleton_8000DCC0::Instance();
     UnkVertexFormatsSingleton_800144C8::Instance();
-    UnkMotionSystem_800151EC::Instance();
+    MotionSystem::Instance();
     TCsdSystem::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();

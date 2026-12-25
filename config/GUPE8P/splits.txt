@@ -133,7 +133,7 @@ Game/ResourceOneFile.cpp:
 	.sdata2     start:0x805F1830 end:0x805F18A0
 
 
-Game/fn_800150FC.cpp:
+Game/MotionSystem.cpp:
 	.text       start:0x800150FC end:0x80015344
 	.sbss       start:0x805EDFF8 end:0x805EE000
 
