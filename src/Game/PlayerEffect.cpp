@@ -23,7 +23,7 @@
 #include "Game/TestEffBelt.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/fn_80169BB0.h"
@@ -954,11 +954,11 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
     m_level = 0.0f;
     m_player->field_0xA8.Set(0x15);
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 1);
-    Effect::RW3::UnkEffectRW3Param2 parameters;
-    parameters = EffectManagerPJS::Instance()->fn_804388A4();
-    parameters.field_0x0 = 1;
-    parameters.field_0x1 = 1;
-    EffectManagerPJS::Instance()->fn_8043891C(parameters);
+    Effect::RW3::ScreenColorParam parameters;
+    parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
+    parameters.m_enable = true;
+    parameters.m_inverse = true;
+    EffectManagerPJS::Instance()->SetScreenColorParam(parameters);
 }
 
 Slow::~Slow() {
@@ -966,11 +966,11 @@ Slow::~Slow() {
     fn_802039C0(&lbl_8057D6A0.field_0xA8, 0);
     lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
     fn_801D3838(2);
-    Effect::RW3::UnkEffectRW3Param2 parameters;
-    parameters = EffectManagerPJS::Instance()->fn_804388A4();
-    parameters.field_0x0 = 0;
-    parameters.field_0x1 = 0;
-    EffectManagerPJS::Instance()->fn_8043891C(parameters);
+    Effect::RW3::ScreenColorParam parameters;
+    parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
+    parameters.m_enable = false;
+    parameters.m_inverse = false;
+    EffectManagerPJS::Instance()->SetScreenColorParam(parameters);
     if (m_slot != 0) {
         *m_slot = 0;
     }
@@ -997,11 +997,11 @@ void Slow::Update(float dt) {
 }
 
 void Slow::fn_800A43C8() {
-    Effect::RW3::UnkEffectRW3Param1 parameters;
-    parameters.field_0x0 = m_level <= 0.0f ? 0 : 1;
-    parameters.field_0x1 = 64.0f * m_level;
-    parameters.field_0x4 = 1.05f;
-    EffectManagerPJS::Instance()->fn_8042E0C4(&parameters);
+    Effect::RW3::BlurParam parameters;
+    parameters.m_enable = m_level <= 0.0f ? false : true;
+    parameters.m_alpha = 64.0f * m_level;
+    parameters.m_scale = 1.05f;
+    EffectManagerPJS::Instance()->SetBlurParam(&parameters);
 }
 
 Footmark::Footmark(Task *parent, const boost::shared_ptr<PlayerBase> &player, Footmark **slot)
@@ -1237,23 +1237,23 @@ void EffectImpl::fn_800A33BC(Effect *effect) {
     new Awake(effect, m_player, &m_awake, 1);
 }
 
-/* The meanings of the effect manager parameters here, in fn_800A3140 and in Slow::fn_800A43C8,
- * and of the effect id 0x51 are unknown. */
+/* Enables the screen blur (alpha 0x80, scale 1.05) and starts effect id 0x51 (meaning of 0x51
+ * unknown); fn_800A3140 turns the blur off again. */
 void EffectImpl::fn_800A332C() {
-    ::Effect::RW3::UnkEffectRW3Param1 parameters;
-    parameters.field_0x0 = 1;
-    parameters.field_0x1 = 0x80;
-    parameters.field_0x4 = 1.05f;
-    EffectManagerPJS::Instance()->fn_8042E0C4(&parameters);
+    ::Effect::RW3::BlurParam parameters;
+    parameters.m_enable = 1;
+    parameters.m_alpha = 0x80;
+    parameters.m_scale = 1.05f;
+    EffectManagerPJS::Instance()->SetBlurParam(&parameters);
     m_effect = fn_800A2854(m_player->field_0x23C, 1, 0x51);
 }
 
 void EffectImpl::fn_800A3140() {
-    ::Effect::RW3::UnkEffectRW3Param1 parameters;
-    parameters.field_0x0 = 0;
-    parameters.field_0x1 = 0x80;
-    parameters.field_0x4 = 1.05f;
-    EffectManagerPJS::Instance()->fn_8042E0C4(&parameters);
+    ::Effect::RW3::BlurParam parameters;
+    parameters.m_enable = 0;
+    parameters.m_alpha = 0x80;
+    parameters.m_scale = 1.05f;
+    EffectManagerPJS::Instance()->SetBlurParam(&parameters);
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }

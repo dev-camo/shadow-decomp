@@ -22,14 +22,14 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Colours the clump grey before the RW3 manager's handling: 0x100 / count in each colour channel
- * with alpha 0x80 when count is above 1, white with alpha 0x80 otherwise. count is above 1 when
- * it is divided. */
-void EffectManagerUSA::fn_80437C14(RpClump *clump, unsigned char flag, int count,
-                                   const RwRGBA &color) {
-    if (count > 1) {
+/* Colours the clump grey before the RW3 manager's handling: 0x100 / overlapMax in each colour
+ * channel with alpha 0x80 when overlapMax is above 1, white with alpha 0x80 otherwise. overlapMax
+ * is above 1 when it is divided. */
+void EffectManagerUSA::DrawVolumeShadow(RpClump *clump, bool add, int overlapMax,
+                                        const RwRGBA &color) {
+    if (overlapMax > 1) {
         RwRGBA grey = {0, 0, 0, 0x80};
-        unsigned char level = 0x100 / count;
+        unsigned char level = 0x100 / overlapMax;
         grey.red = level;
         grey.green = level;
         grey.blue = level;
@@ -38,16 +38,16 @@ void EffectManagerUSA::fn_80437C14(RpClump *clump, unsigned char flag, int count
         RwRGBA white = {0xFF, 0xFF, 0xFF, 0x80};
         fn_80037B84(clump, &white);
     }
-    ::Effect::RW3::EffectManagerRW3::fn_80437C14(clump, flag, count, color);
+    ::Effect::RW3::EffectManagerRW3::DrawVolumeShadow(clump, add, overlapMax, color);
 }
 
 /* Matching workaround: stands in for a class whose code the linker removed. Two copies of inline
  * functions show that a class was defined here:
  * - The copy of Vector3's default constructor (USA (GUPE8P) 0x80028BA0) stands between the list
- *   pool's Instance and fn_80437C14, and no other function of the file uses it. The compiler puts
- *   such a copy behind the first function that uses it, and it generates a file's last function
- *   first, so a function defined here constructed an array of vectors (the constructor of a single
- *   vector is expanded).
+ *   pool's Instance and DrawVolumeShadow, and no other function of the file uses it. The compiler
+ *   puts such a copy behind the first function that uses it, and it generates a file's last
+ *   function first, so a function defined here constructed an array of vectors (the constructor of
+ *   a single vector is expanded).
  * - The copy of ~EffectManagerUSA is the last function (0x80028C3C). The compiler writes the table
  *   of the file's last class with virtual functions, then the functions, then the other tables with
  *   the copies they need, so such a class was defined behind EffectManagerUSA.

@@ -16,12 +16,12 @@
 namespace Effect {
 namespace RW3 {
 
-EffectManagerRW3::EffectManagerRW3() : field_0x2C(0), field_0x30(0), field_0x34(0) {}
+EffectManagerRW3::EffectManagerRW3() : m_ptankCache(0), m_ptankCacheCount(0), m_screenRaster(0) {}
 
 EffectManagerRW3::~EffectManagerRW3() {
-    if (field_0x34 != 0) {
-        RwRasterDestroy(field_0x34);
-        field_0x34 = 0;
+    if (m_screenRaster != 0) {
+        RwRasterDestroy(m_screenRaster);
+        m_screenRaster = 0;
     }
 }
 
@@ -59,7 +59,7 @@ System::EffectElement *EffectManagerRW3::CreateElement(System::UnkEffectElementD
     return System::EffectManager::CreateElement(definition, info);
 }
 
-void EffectManagerRW3::fn_804325E8() {
+void EffectManagerRW3::CreateScreenRasters() {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     if (system != 0) {
         RwCamera *camera = system->GetCamera();
@@ -67,49 +67,49 @@ void EffectManagerRW3::fn_804325E8() {
             int width = camera->frameBuffer->width;
             int height = camera->frameBuffer->height;
             RwRect rect = {0, 0, width, height};
-            field_0x34 = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+            m_screenRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
             RwRasterSubRaster(
-                field_0x34,
+                m_screenRaster,
                 RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
                 &rect);
-            field_0x38 = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+            m_auxRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
             RwRasterSubRaster(
-                field_0x38,
+                m_auxRaster,
                 RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
                 &rect);
         }
     }
 }
 
-void EffectManagerRW3::fn_80432578() {
-    if (field_0x34 != 0) {
-        RwRasterDestroy(field_0x34->parent);
-        RwRasterDestroy(field_0x34);
-        field_0x34 = 0;
+void EffectManagerRW3::DestroyScreenRasters() {
+    if (m_screenRaster != 0) {
+        RwRasterDestroy(m_screenRaster->parent);
+        RwRasterDestroy(m_screenRaster);
+        m_screenRaster = 0;
     }
-    if (field_0x38 != 0) {
-        RwRasterDestroy(field_0x38->parent);
-        RwRasterDestroy(field_0x38);
-        field_0x38 = 0;
+    if (m_auxRaster != 0) {
+        RwRasterDestroy(m_auxRaster->parent);
+        RwRasterDestroy(m_auxRaster);
+        m_auxRaster = 0;
     }
 }
 
-RpAtomic *EffectManagerRW3::fn_804324C4(int count) {
-    if (field_0x2C == 0) {
+RpAtomic *EffectManagerRW3::AcquirePTank(int count) {
+    if (m_ptankCache == 0) {
         return 0;
     }
-    UnkEffectManagerRW3Data2C *previous = 0;
-    UnkEffectManagerRW3Data2C *node = field_0x2C;
+    PTankCacheNode *previous = 0;
+    PTankCacheNode *node = m_ptankCache;
     while (node != 0) {
         if (node->count == count) {
             RpAtomic *atomic = node->atomic;
             if (previous != 0) {
                 previous->next = node->next;
             } else {
-                field_0x2C = node->next;
+                m_ptankCache = node->next;
             }
             fn_8042A5D0()->Free(node);
-            --field_0x30;
+            --m_ptankCacheCount;
             return atomic;
         }
         previous = node;
@@ -118,46 +118,46 @@ RpAtomic *EffectManagerRW3::fn_804324C4(int count) {
     return 0;
 }
 
-void EffectManagerRW3::fn_804324A0(RpAtomic *atomic, int count) {
+void EffectManagerRW3::ReleasePTank(RpAtomic *atomic, int count) {
     RpPTankAtomicDestroy(atomic);
 }
 
-void EffectManagerRW3::fn_804323F8() {
-    UnkEffectManagerRW3Data2C *node = field_0x2C;
-    UnkEffectManagerRW3Data2C *next;
-    UnkEffectManagerRW3Data2C *previous = 0;
+void EffectManagerRW3::UpdatePTankCache() {
+    PTankCacheNode *node = m_ptankCache;
+    PTankCacheNode *next;
+    PTankCacheNode *previous = 0;
     for (; node != 0; node = next) {
         next = node->next;
-        if (node->field_0x4 == 0) {
+        if (node->ttl == 0) {
             if (node->atomic != 0) {
                 RpPTankAtomicDestroy(node->atomic);
             }
             if (previous != 0) {
                 previous->next = next;
             } else {
-                field_0x2C = next;
+                m_ptankCache = next;
             }
-            --field_0x30;
+            --m_ptankCacheCount;
             fn_8042A5D0()->Free(node);
         } else {
-            --node->field_0x4;
+            --node->ttl;
             previous = node;
         }
     }
 }
 
-void EffectManagerRW3::fn_8043237C() {
-    UnkEffectManagerRW3Data2C *node = field_0x2C;
+void EffectManagerRW3::ClearPTankCache() {
+    PTankCacheNode *node = m_ptankCache;
     while (node != 0) {
-        UnkEffectManagerRW3Data2C *next = node->next;
+        PTankCacheNode *next = node->next;
         if (node->atomic != 0) {
             RpPTankAtomicDestroy(node->atomic);
         }
-        --field_0x30;
+        --m_ptankCacheCount;
         fn_8042A5D0()->Free(node);
         node = next;
     }
-    field_0x2C = 0;
+    m_ptankCache = 0;
 }
 
 } // namespace RW3

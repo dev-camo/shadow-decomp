@@ -1,7 +1,7 @@
-/* RW3 lens-flare and parameter-state methods; original filename unknown. */
+/* RW3 GlobalLensFlare and EffectLensFlareRW3 methods; original filename unknown. */
 /* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
 #include <cmath>
-#include "Game/fn_80430A54.h"
+#include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/EffectLensFlareRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/UnkEffectFileData.h"
@@ -9,52 +9,51 @@
 namespace Effect {
 namespace RW3 {
 
-void EffectManagerRW3::fn_804322E0(const UnkEffectRW3Param4 *parameters) {
-    field_0x50 = new UnkEffectManagerRW3Data50(this, parameters);
+void EffectManagerRW3::CreateGlobalLensFlare(const GlobalLensFlareParam *parameters) {
+    m_globalLensFlare = new GlobalLensFlare(this, parameters);
 }
 
-void EffectManagerRW3::fn_80432278() {
-    if (field_0x50 != 0) {
-        delete field_0x50;
-        field_0x50 = 0;
+void EffectManagerRW3::DestroyGlobalLensFlare() {
+    if (m_globalLensFlare != 0) {
+        delete m_globalLensFlare;
+        m_globalLensFlare = 0;
     }
 }
 
-void EffectManagerRW3::fn_8043224C() {
-    if (field_0x50 != 0) {
-        field_0x50->fn_80431310();
+void EffectManagerRW3::UpdateGlobalLensFlare() {
+    if (m_globalLensFlare != 0) {
+        m_globalLensFlare->Update();
     }
 }
 
-void EffectManagerRW3::fn_80432220(unsigned char flag) {
-    if (field_0x50 != 0) {
-        field_0x50->fn_80430DE8(flag);
+void EffectManagerRW3::DrawGlobalLensFlare(bool glare) {
+    if (m_globalLensFlare != 0) {
+        m_globalLensFlare->Draw(glare);
     }
 }
 
-void EffectManagerRW3::fn_804321F4(const UnkEffectRW3Param4 &parameters) {
-    if (field_0x50 != 0) {
-        field_0x50->fn_80431F6C(parameters);
+void EffectManagerRW3::SetGlobalLensFlareParam(const GlobalLensFlareParam &parameters) {
+    if (m_globalLensFlare != 0) {
+        m_globalLensFlare->SetParam(parameters);
     }
 }
 
-UnkEffectRW3Param4 EffectManagerRW3::fn_80432174() {
-    if (field_0x50 != 0) {
-        return field_0x50->fn_80431F38();
+GlobalLensFlareParam EffectManagerRW3::GetGlobalLensFlareParam() {
+    if (m_globalLensFlare != 0) {
+        return m_globalLensFlare->GetParam();
     }
-    UnkEffectRW3Param4 result;
+    GlobalLensFlareParam result;
     return result;
 }
 
-void EffectManagerRW3::fn_80432148(RwTexDictionary *dictionary,
-                                   UnkEffectManagerRW3Data50Item *items, int count) {
-    if (field_0x50 != 0) {
-        field_0x50->fn_80431D18(dictionary, items, count);
+void EffectManagerRW3::SetGlobalLensFlareItems(RwTexDictionary *dictionary,
+                                               GlobalLensFlareItem *items, int count) {
+    if (m_globalLensFlare != 0) {
+        m_globalLensFlare->SetItems(dictionary, items, count);
     }
 }
 
-UnkEffectManagerRW3Data50::UnkEffectManagerRW3Data50(EffectManagerRW3 *manager,
-                                                     const UnkEffectRW3Param4 *parameters)
+GlobalLensFlare::GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlareParam *parameters)
     : m_manager(manager), m_textures(0), m_vertices(0) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     if (system == 0) {
@@ -84,33 +83,32 @@ UnkEffectManagerRW3Data50::UnkEffectManagerRW3Data50(EffectManagerRW3 *manager,
     m_quad[3].b = 0xFF;
     m_quad[3].a = 0xFF;
     if (parameters != 0) {
-        fn_80431FA0(parameters);
+        SetParam(parameters);
     } else {
-        m_parameters.field_0x0 = 0;
+        m_parameters.m_enable = false;
         m_parameters.m_position.x = 0.0f;
         m_parameters.m_position.y = 1000.0f;
         m_parameters.m_position.z = 0.0f;
-        m_parameters.field_0x1 = 0xFF;
-        m_parameters.field_0x2 = 0x20;
+        m_parameters.m_alpha = 0xFF;
+        m_parameters.m_halation = 0x20;
     }
 }
 
-void UnkEffectManagerRW3Data50::fn_80431FA0(const UnkEffectRW3Param4 *parameters) {
+void GlobalLensFlare::SetParam(const GlobalLensFlareParam *parameters) {
     if (parameters != 0) {
         m_parameters = *parameters;
     }
 }
 
-void UnkEffectManagerRW3Data50::fn_80431F6C(const UnkEffectRW3Param4 &parameters) {
+void GlobalLensFlare::SetParam(const GlobalLensFlareParam &parameters) {
     m_parameters = parameters;
 }
 
-UnkEffectRW3Param4 UnkEffectManagerRW3Data50::fn_80431F38() {
+GlobalLensFlareParam GlobalLensFlare::GetParam() {
     return m_parameters;
 }
 
-void UnkEffectManagerRW3Data50::fn_80431D18(RwTexDictionary *dictionary,
-                                            UnkEffectManagerRW3Data50Item *items, int count) {
+void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem *items, int count) {
     m_items = items;
     m_dictionary = dictionary;
     if (m_dictionary == 0 || m_items == 0) {
@@ -146,14 +144,14 @@ void UnkEffectManagerRW3Data50::fn_80431D18(RwTexDictionary *dictionary,
     }
 }
 
-void UnkEffectManagerRW3Data50::fn_80431310() {
-    field_0x8C = 1;
-    field_0x8D = 1;
+void GlobalLensFlare::Update() {
+    m_sunCulled = true;
+    m_flareCulled = true;
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     if (system == 0) {
         return;
     }
-    if (m_parameters.field_0x0 == 0) {
+    if (!m_parameters.m_enable) {
         return;
     }
     if (m_vertices == 0) {
@@ -185,41 +183,44 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     RwV2d point;
     float extent = (width > height ? width : height) * 0.5f;
     if (!(offset.x > extent || offset.x < -extent || offset.y > extent || offset.y < -extent)) {
-        field_0x8D = 0;
+        m_flareCulled = false;
         float brightness = (extent - RwV2dLength(&offset)) / extent;
         if (brightness < 0.0f) {
             brightness = 0.0f;
         }
-        brightness *= m_parameters.field_0x1 / 255.0f;
+        brightness *= m_parameters.m_alpha / 255.0f;
         for (int i = 1; i < m_count; ++i) {
-            point.x = m_items[i].field_0x8 * offset.x + center.x;
-            point.y = m_items[i].field_0x8 * offset.y + center.y;
-            m_vertices[i * 4 + 0].x = point.x - m_items[i].field_0x6 * 0.5f;
-            m_vertices[i * 4 + 0].y = point.y - m_items[i].field_0x4 * 0.5f;
-            m_vertices[i * 4 + 0].r = m_items[i].field_0x1C[0];
-            m_vertices[i * 4 + 0].g = m_items[i].field_0x1C[2];
-            m_vertices[i * 4 + 0].b = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 0].a = m_items[i].field_0x1C[3] * brightness;
-            m_vertices[i * 4 + 1].x = point.x - m_items[i].field_0x6 * 0.5f;
-            m_vertices[i * 4 + 1].y = point.y + m_items[i].field_0x4 * 0.5f;
-            m_vertices[i * 4 + 1].r = m_items[i].field_0x1C[0];
-            m_vertices[i * 4 + 1].g = m_items[i].field_0x1C[2];
-            m_vertices[i * 4 + 1].b = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 1].a = m_items[i].field_0x1C[3] * brightness;
-            m_vertices[i * 4 + 2].x = point.x + m_items[i].field_0x6 * 0.5f;
-            m_vertices[i * 4 + 2].y = point.y - m_items[i].field_0x4 * 0.5f;
-            m_vertices[i * 4 + 2].r = m_items[i].field_0x1C[0];
-            m_vertices[i * 4 + 2].g = m_items[i].field_0x1C[2];
-            m_vertices[i * 4 + 2].b = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 2].a = m_items[i].field_0x1C[3] * brightness;
-            m_vertices[i * 4 + 3].x = point.x + m_items[i].field_0x6 * 0.5f;
-            m_vertices[i * 4 + 3].y = point.y + m_items[i].field_0x4 * 0.5f;
-            m_vertices[i * 4 + 3].r = m_items[i].field_0x1C[0];
-            m_vertices[i * 4 + 3].g = m_items[i].field_0x1C[2];
-            m_vertices[i * 4 + 3].b = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 3].a = m_items[i].field_0x1C[3] * brightness;
+            point.x = m_items[i].m_ratio * offset.x + center.x;
+            point.y = m_items[i].m_ratio * offset.y + center.y;
+            /* Original swaps the green and blue channels here and for item 0 below (matching the
+             * E3 2005 prototype at 0x80372BD4-0x80372C68); all seven items are grey, so it has no
+             * visible effect. */
+            m_vertices[i * 4 + 0].x = point.x - m_items[i].m_width * 0.5f;
+            m_vertices[i * 4 + 0].y = point.y - m_items[i].m_height * 0.5f;
+            m_vertices[i * 4 + 0].r = m_items[i].m_color.red;
+            m_vertices[i * 4 + 0].g = m_items[i].m_color.blue;
+            m_vertices[i * 4 + 0].b = m_items[i].m_color.green;
+            m_vertices[i * 4 + 0].a = m_items[i].m_color.alpha * brightness;
+            m_vertices[i * 4 + 1].x = point.x - m_items[i].m_width * 0.5f;
+            m_vertices[i * 4 + 1].y = point.y + m_items[i].m_height * 0.5f;
+            m_vertices[i * 4 + 1].r = m_items[i].m_color.red;
+            m_vertices[i * 4 + 1].g = m_items[i].m_color.blue;
+            m_vertices[i * 4 + 1].b = m_items[i].m_color.green;
+            m_vertices[i * 4 + 1].a = m_items[i].m_color.alpha * brightness;
+            m_vertices[i * 4 + 2].x = point.x + m_items[i].m_width * 0.5f;
+            m_vertices[i * 4 + 2].y = point.y - m_items[i].m_height * 0.5f;
+            m_vertices[i * 4 + 2].r = m_items[i].m_color.red;
+            m_vertices[i * 4 + 2].g = m_items[i].m_color.blue;
+            m_vertices[i * 4 + 2].b = m_items[i].m_color.green;
+            m_vertices[i * 4 + 2].a = m_items[i].m_color.alpha * brightness;
+            m_vertices[i * 4 + 3].x = point.x + m_items[i].m_width * 0.5f;
+            m_vertices[i * 4 + 3].y = point.y + m_items[i].m_height * 0.5f;
+            m_vertices[i * 4 + 3].r = m_items[i].m_color.red;
+            m_vertices[i * 4 + 3].g = m_items[i].m_color.blue;
+            m_vertices[i * 4 + 3].b = m_items[i].m_color.green;
+            m_vertices[i * 4 + 3].a = m_items[i].m_color.alpha * brightness;
         }
-        float color = m_parameters.field_0x2 * brightness;
+        float color = m_parameters.m_halation * brightness;
         m_quad[0].r = color;
         m_quad[0].g = color;
         m_quad[0].b = color;
@@ -239,43 +240,43 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     }
     if (!(offset.x > width * 1.5f || offset.x < -width * 0.5f || offset.y > height * 1.5f ||
           offset.y < -height * 0.5f)) {
-        field_0x8C = 0;
+        m_sunCulled = false;
         float farZ = RwEngineInstance->dOpenDevice.zBufferFar;
         float nearZ = RwIm2DGetNearScreenZ();
         float screenRange = farZ - nearZ;
         float viewRange = farPlane - nearPlane;
         float depth =
             screenRange / viewRange * (position.z - nearPlane) * (farPlane / position.z) + nearZ;
-        point.x = m_items[0].field_0x8 * offset.x + center.x;
-        point.y = m_items[0].field_0x8 * offset.y + center.y;
-        m_vertices[0].x = point.x - m_items[0].field_0x6 * 0.5f;
-        m_vertices[0].y = point.y - m_items[0].field_0x4 * 0.5f;
+        point.x = m_items[0].m_ratio * offset.x + center.x;
+        point.y = m_items[0].m_ratio * offset.y + center.y;
+        m_vertices[0].x = point.x - m_items[0].m_width * 0.5f;
+        m_vertices[0].y = point.y - m_items[0].m_height * 0.5f;
         m_vertices[0].z = depth;
-        m_vertices[0].r = m_items[0].field_0x1C[0];
-        m_vertices[0].g = m_items[0].field_0x1C[2];
-        m_vertices[0].b = m_items[0].field_0x1C[1];
-        m_vertices[0].a = m_items[0].field_0x1C[3];
-        m_vertices[1].x = point.x - m_items[0].field_0x6 * 0.5f;
-        m_vertices[1].y = point.y + m_items[0].field_0x4 * 0.5f;
+        m_vertices[0].r = m_items[0].m_color.red;
+        m_vertices[0].g = m_items[0].m_color.blue;
+        m_vertices[0].b = m_items[0].m_color.green;
+        m_vertices[0].a = m_items[0].m_color.alpha;
+        m_vertices[1].x = point.x - m_items[0].m_width * 0.5f;
+        m_vertices[1].y = point.y + m_items[0].m_height * 0.5f;
         m_vertices[1].z = depth;
-        m_vertices[1].r = m_items[0].field_0x1C[0];
-        m_vertices[1].g = m_items[0].field_0x1C[2];
-        m_vertices[1].b = m_items[0].field_0x1C[1];
-        m_vertices[1].a = m_items[0].field_0x1C[3];
-        m_vertices[2].x = point.x + m_items[0].field_0x6 * 0.5f;
-        m_vertices[2].y = point.y - m_items[0].field_0x4 * 0.5f;
+        m_vertices[1].r = m_items[0].m_color.red;
+        m_vertices[1].g = m_items[0].m_color.blue;
+        m_vertices[1].b = m_items[0].m_color.green;
+        m_vertices[1].a = m_items[0].m_color.alpha;
+        m_vertices[2].x = point.x + m_items[0].m_width * 0.5f;
+        m_vertices[2].y = point.y - m_items[0].m_height * 0.5f;
         m_vertices[2].z = depth;
-        m_vertices[2].r = m_items[0].field_0x1C[0];
-        m_vertices[2].g = m_items[0].field_0x1C[2];
-        m_vertices[2].b = m_items[0].field_0x1C[1];
-        m_vertices[2].a = m_items[0].field_0x1C[3];
-        m_vertices[3].x = point.x + m_items[0].field_0x6 * 0.5f;
-        m_vertices[3].y = point.y + m_items[0].field_0x4 * 0.5f;
+        m_vertices[2].r = m_items[0].m_color.red;
+        m_vertices[2].g = m_items[0].m_color.blue;
+        m_vertices[2].b = m_items[0].m_color.green;
+        m_vertices[2].a = m_items[0].m_color.alpha;
+        m_vertices[3].x = point.x + m_items[0].m_width * 0.5f;
+        m_vertices[3].y = point.y + m_items[0].m_height * 0.5f;
         m_vertices[3].z = depth;
-        m_vertices[3].r = m_items[0].field_0x1C[0];
-        m_vertices[3].g = m_items[0].field_0x1C[2];
-        m_vertices[3].b = m_items[0].field_0x1C[1];
-        m_vertices[3].a = m_items[0].field_0x1C[3];
+        m_vertices[3].r = m_items[0].m_color.red;
+        m_vertices[3].g = m_items[0].m_color.blue;
+        m_vertices[3].b = m_items[0].m_color.green;
+        m_vertices[3].a = m_items[0].m_color.alpha;
     }
     m_quad[0].x = 0.0f;
     m_quad[0].y = 0.0f;
@@ -287,19 +288,19 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     m_quad[3].y = height;
 }
 
-void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
+void GlobalLensFlare::Draw(bool glare) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     if (system == 0) {
         return;
     }
-    if (m_parameters.field_0x0 == 0) {
+    if (!m_parameters.m_enable) {
         return;
     }
     RwCamera *camera = system->GetCamera();
     if (camera == 0) {
         return;
     }
-    if (field_0x8C != 0 && field_0x8D != 0) {
+    if (m_sunCulled && m_flareCulled) {
         return;
     }
     RwInt32 srcBlend;
@@ -323,15 +324,15 @@ void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
-        if (field_0x8C == 0 && flag != m_items[0].field_0x20) {
+        if (!m_sunCulled && glare != m_items[0].m_glare) {
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_textures[0]->raster);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         }
-        if (field_0x8D == 0) {
+        if (!m_flareCulled) {
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
             for (int i = 1; i < m_count; ++i) {
-                if (flag == m_items[i].field_0x20) {
+                if (glare == m_items[i].m_glare) {
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_textures[i]->raster);
                     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, &m_vertices[i * 4], 4);
                 }
@@ -340,7 +341,7 @@ void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
         RwCameraEndUpdate(camera);
     }
     if (RwCameraBeginUpdate(camera)) {
-        if (field_0x8D == 0 && flag == 0) {
+        if (!m_flareCulled && !glare) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
@@ -368,14 +369,14 @@ EffectLensFlareRW3::EffectLensFlareRW3(System::UnkEffectElementData9 *definition
     }
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
     if (rwManager != 0) {
-        m_initial = rwManager->fn_80432174();
+        m_initial = rwManager->GetGlobalLensFlareParam();
         if ((m_definitionFlags & 0x10000) != 0) {
-            m_target.field_0x0 = 1;
+            m_target.m_enable = true;
         } else {
-            m_target.field_0x0 = 0;
+            m_target.m_enable = false;
         }
-        m_target.field_0x1 = definition->field_0x30;
-        m_target.field_0x2 = definition->field_0x31;
+        m_target.m_alpha = definition->field_0x30;
+        m_target.m_halation = definition->field_0x31;
         m_target.m_position.x = definition->field_0x38;
         m_target.m_position.y = definition->field_0x3C;
         m_target.m_position.z = definition->field_0x40;
@@ -396,20 +397,20 @@ void EffectLensFlareRW3::Update(float deltaTime) {
     if (manager == 0) {
         return;
     }
-    UnkEffectRW3Param4 result = m_target;
+    GlobalLensFlareParam result = m_target;
     if (m_progress < 0.9999f) {
-        if (result.field_0x0 || m_initial.field_0x0) {
-            result.field_0x0 = 1;
+        if (result.m_enable || m_initial.m_enable) {
+            result.m_enable = true;
         } else {
-            result.field_0x0 = 0;
+            result.m_enable = false;
         }
-        if (result.field_0x1 != m_initial.field_0x1) {
-            result.field_0x1 = static_cast<int>(result.field_0x1 * m_progress +
-                                                m_initial.field_0x1 * (1.0f - m_progress));
+        if (result.m_alpha != m_initial.m_alpha) {
+            result.m_alpha = static_cast<int>(result.m_alpha * m_progress +
+                                              m_initial.m_alpha * (1.0f - m_progress));
         }
-        if (result.field_0x2 != m_initial.field_0x2) {
-            result.field_0x2 = static_cast<int>(result.field_0x2 * m_progress +
-                                                m_initial.field_0x2 * (1.0f - m_progress));
+        if (result.m_halation != m_initial.m_halation) {
+            result.m_halation = static_cast<int>(result.m_halation * m_progress +
+                                                 m_initial.m_halation * (1.0f - m_progress));
         }
         result.m_position.x =
             result.m_position.x * m_progress + m_initial.m_position.x * (1.0f - m_progress);
@@ -418,7 +419,7 @@ void EffectLensFlareRW3::Update(float deltaTime) {
         result.m_position.z =
             result.m_position.z * m_progress + m_initial.m_position.z * (1.0f - m_progress);
     }
-    manager->fn_804321F4(result);
+    manager->SetGlobalLensFlareParam(result);
 }
 
 } // namespace RW3

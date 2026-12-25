@@ -19,109 +19,109 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
     if (rwManager != 0) {
         switch (field_0x108->type) {
         case 0: {
-            m_initial0 = rwManager->fn_80430844();
+            m_initialGlare = rwManager->GetGlareParam();
             const System::UnkEffectGlobalParamData0 *data =
                 static_cast<const System::UnkEffectGlobalParamData0 *>(field_0x108);
             if ((m_definitionFlags & 0x10000) != 0) {
-                m_target0.field_0x0 = 1;
+                m_targetGlare.m_enable = true;
             } else {
-                m_target0.field_0x0 = 0;
+                m_targetGlare.m_enable = false;
             }
             if ((data->flags & 1) != 0) {
-                m_target0.field_0x1 = 1;
+                m_targetGlare.m_enable2 = true;
             } else {
-                m_target0.field_0x1 = 0;
+                m_targetGlare.m_enable2 = false;
             }
             if ((data->flags & 2) != 0) {
-                m_target0.field_0x2 = 1;
+                m_targetGlare.m_enable4 = true;
             } else {
-                m_target0.field_0x2 = 0;
+                m_targetGlare.m_enable4 = false;
             }
             if ((data->flags & 4) != 0) {
-                m_target0.field_0x3 = 1;
+                m_targetGlare.m_writeBackToBase = true;
             } else {
-                m_target0.field_0x3 = 0;
+                m_targetGlare.m_writeBackToBase = false;
             }
             if ((data->flags & 8) != 0) {
-                m_target0.field_0x4 = 1;
+                m_targetGlare.m_getRasterFromBase = true;
             } else {
-                m_target0.field_0x4 = 0;
+                m_targetGlare.m_getRasterFromBase = false;
             }
-            m_target0.field_0x5 = data->field_0x8;
-            m_target0.field_0x6 = data->field_0x9;
-            m_target0.field_0x8 = data->field_0xC;
-            m_target0.field_0xC = data->field_0x10;
-            m_target0.field_0x10 = data->field_0x14;
-            m_target0.field_0x14 = data->field_0x18;
-            m_target0.field_0x18 = data->field_0x1C;
-            m_target0.field_0x1C = data->field_0x20;
+            m_targetGlare.m_alpha2 = data->field_0x8;
+            m_targetGlare.m_alpha4 = data->field_0x9;
+            m_targetGlare.m_shift2 = data->field_0xC;
+            m_targetGlare.m_shift4 = data->field_0x10;
+            m_targetGlare.m_xRepeat2 = data->field_0x14;
+            m_targetGlare.m_yRepeat2 = data->field_0x18;
+            m_targetGlare.m_xRepeat4 = data->field_0x1C;
+            m_targetGlare.m_yRepeat4 = data->field_0x20;
             break;
         }
         case 1: {
-            m_initial1 = rwManager->fn_8042E034();
+            m_initialBlur = rwManager->GetBlurParam();
             const System::UnkEffectGlobalParamData1 *data =
                 static_cast<const System::UnkEffectGlobalParamData1 *>(field_0x108);
             if ((m_definitionFlags & 0x10000) != 0) {
-                m_target1.field_0x0 = 1;
+                m_targetBlur.m_enable = true;
             } else {
-                m_target1.field_0x0 = 0;
+                m_targetBlur.m_enable = false;
             }
-            m_target1.field_0x1 = data->field_0x8;
-            m_target1.field_0x4 = data->field_0xC;
-            m_target1.field_0x8[0] = data->field_0x10;
-            m_target1.field_0x8[1] = data->field_0x14;
+            m_targetBlur.m_alpha = data->field_0x8;
+            m_targetBlur.m_scale = data->field_0xC;
+            m_targetBlur.field_0x8[0] = data->field_0x10;
+            m_targetBlur.field_0x8[1] = data->field_0x14;
             break;
         }
         case 2: {
-            m_initial2 = rwManager->fn_804388A4();
+            m_initialScreenColor = rwManager->GetScreenColorParam();
             const System::UnkEffectGlobalParamData2 *data =
                 static_cast<const System::UnkEffectGlobalParamData2 *>(field_0x108);
             if ((m_definitionFlags & 0x10000) != 0) {
-                m_target2.field_0x0 = 1;
+                m_targetScreenColor.m_enable = true;
             } else {
-                m_target2.field_0x0 = 0;
+                m_targetScreenColor.m_enable = false;
             }
             if ((data->flags & 0x10) != 0) {
-                m_target2.field_0x1 = 1;
+                m_targetScreenColor.m_inverse = true;
             } else {
-                m_target2.field_0x1 = 0;
+                m_targetScreenColor.m_inverse = false;
             }
             if ((data->flags & 0x20) != 0) {
-                m_target2.field_0x2 = 1;
+                m_targetScreenColor.field_0x2 = true;
             } else {
-                m_target2.field_0x2 = 0;
+                m_targetScreenColor.field_0x2 = false;
             }
-            m_target2.field_0x3.red = data->field_0x8.red;
-            m_target2.field_0x3.green = data->field_0x8.green;
-            m_target2.field_0x3.blue = data->field_0x8.blue;
-            m_target2.field_0x3.alpha = data->field_0x8.alpha;
-            m_target2.field_0x7.red = data->field_0xC.red;
-            m_target2.field_0x7.green = data->field_0xC.green;
-            m_target2.field_0x7.blue = data->field_0xC.blue;
-            m_target2.field_0x7.alpha = data->field_0xC.alpha;
+            m_targetScreenColor.m_vertexColor.red = data->field_0x8.red;
+            m_targetScreenColor.m_vertexColor.green = data->field_0x8.green;
+            m_targetScreenColor.m_vertexColor.blue = data->field_0x8.blue;
+            m_targetScreenColor.m_vertexColor.alpha = data->field_0x8.alpha;
+            m_targetScreenColor.m_bgColor.red = data->field_0xC.red;
+            m_targetScreenColor.m_bgColor.green = data->field_0xC.green;
+            m_targetScreenColor.m_bgColor.blue = data->field_0xC.blue;
+            m_targetScreenColor.m_bgColor.alpha = data->field_0xC.alpha;
             break;
         }
         case 3: {
-            m_initial3 = rwManager->fn_80436F2C();
+            m_initialShimmer = rwManager->GetFullScreenShimmerParam();
             const System::UnkEffectGlobalParamData3 *data =
                 static_cast<const System::UnkEffectGlobalParamData3 *>(field_0x108);
             if ((m_definitionFlags & 0x10000) != 0) {
-                m_target3.field_0x0 = 1;
+                m_targetShimmer.m_enable = true;
             } else {
-                m_target3.field_0x0 = 0;
+                m_targetShimmer.m_enable = false;
             }
-            m_target3.field_0x8.field_0x0 = data->field_0xC;
-            m_target3.field_0x8.field_0x4 = data->field_0x24;
-            m_target3.field_0x8.field_0x8 = data->field_0x2C;
-            m_target3.field_0x8.field_0xC = data->field_0x34;
-            m_target3.field_0x8.field_0x10 = data->field_0x14;
-            m_target3.field_0x8.field_0x14 = data->field_0x1C;
-            m_target3.field_0x20.field_0x0 = data->field_0x10;
-            m_target3.field_0x20.field_0x4 = data->field_0x28;
-            m_target3.field_0x20.field_0x8 = data->field_0x30;
-            m_target3.field_0x20.field_0xC = data->field_0x38;
-            m_target3.field_0x20.field_0x10 = data->field_0x18;
-            m_target3.field_0x20.field_0x14 = data->field_0x20;
+            m_targetShimmer.m_width.m_divisions = data->field_0xC;
+            m_targetShimmer.m_width.m_amplitude = data->field_0x24;
+            m_targetShimmer.m_width.m_cycle = data->field_0x2C;
+            m_targetShimmer.m_width.m_waveLength = data->field_0x34;
+            m_targetShimmer.m_width.m_rangeMin = data->field_0x14;
+            m_targetShimmer.m_width.m_rangeMax = data->field_0x1C;
+            m_targetShimmer.m_height.m_divisions = data->field_0x10;
+            m_targetShimmer.m_height.m_amplitude = data->field_0x28;
+            m_targetShimmer.m_height.m_cycle = data->field_0x30;
+            m_targetShimmer.m_height.m_waveLength = data->field_0x38;
+            m_targetShimmer.m_height.m_rangeMin = data->field_0x18;
+            m_targetShimmer.m_height.m_rangeMax = data->field_0x20;
             break;
         }
         }
@@ -133,16 +133,16 @@ EffectGlobalParamRW3::~EffectGlobalParamRW3() {
     if (manager != 0) {
         switch (field_0x108->type) {
         case 0:
-            manager->fn_804308C0(m_target0);
+            manager->SetGlareParam(m_targetGlare);
             break;
         case 1:
-            manager->fn_8042E098(m_target1);
+            manager->SetBlurParam(m_targetBlur);
             break;
         case 2:
-            manager->fn_8043891C(m_target2);
+            manager->SetScreenColorParam(m_targetScreenColor);
             break;
         case 3:
-            manager->fn_80436FC0(m_target3);
+            manager->SetFullScreenShimmerParam(m_targetShimmer);
             break;
         }
     }
@@ -162,159 +162,166 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
     }
     switch (field_0x108->type) {
     case 0: {
-        UnkEffectRW3Param0 result = m_target0;
+        GlareParam result = m_targetGlare;
         if (m_progress < 0.9999f) {
-            if (result.field_0x0 || m_initial0.field_0x0) {
-                result.field_0x0 = 1;
+            if (result.m_enable || m_initialGlare.m_enable) {
+                result.m_enable = true;
             } else {
-                result.field_0x0 = 0;
+                result.m_enable = false;
             }
-            if (result.field_0x1 || m_initial0.field_0x1) {
-                result.field_0x1 = 1;
+            if (result.m_enable2 || m_initialGlare.m_enable2) {
+                result.m_enable2 = true;
             } else {
-                result.field_0x1 = 0;
+                result.m_enable2 = false;
             }
-            if (result.field_0x2 || m_initial0.field_0x2) {
-                result.field_0x2 = 1;
+            if (result.m_enable4 || m_initialGlare.m_enable4) {
+                result.m_enable4 = true;
             } else {
-                result.field_0x2 = 0;
+                result.m_enable4 = false;
             }
-            if (result.field_0x5 != m_initial0.field_0x5) {
-                result.field_0x5 = static_cast<int>(result.field_0x5 * m_progress +
-                                                    m_initial0.field_0x5 * (1.0f - m_progress));
+            if (result.m_alpha2 != m_initialGlare.m_alpha2) {
+                result.m_alpha2 = static_cast<int>(result.m_alpha2 * m_progress +
+                                                   m_initialGlare.m_alpha2 * (1.0f - m_progress));
             }
-            if (result.field_0x6 != m_initial0.field_0x6) {
-                result.field_0x6 = static_cast<int>(result.field_0x6 * m_progress +
-                                                    m_initial0.field_0x6 * (1.0f - m_progress));
+            if (result.m_alpha4 != m_initialGlare.m_alpha4) {
+                result.m_alpha4 = static_cast<int>(result.m_alpha4 * m_progress +
+                                                   m_initialGlare.m_alpha4 * (1.0f - m_progress));
             }
-            result.field_0x8 =
-                result.field_0x8 * m_progress + m_initial0.field_0x8 * (1.0f - m_progress);
-            result.field_0xC =
-                result.field_0xC * m_progress + m_initial0.field_0xC * (1.0f - m_progress);
-            if (result.field_0x10 != m_initial0.field_0x10) {
-                result.field_0x10 = static_cast<int>(result.field_0x10 * m_progress +
-                                                     m_initial0.field_0x10 * (1.0f - m_progress));
+            result.m_shift2 =
+                result.m_shift2 * m_progress + m_initialGlare.m_shift2 * (1.0f - m_progress);
+            result.m_shift4 =
+                result.m_shift4 * m_progress + m_initialGlare.m_shift4 * (1.0f - m_progress);
+            if (result.m_xRepeat2 != m_initialGlare.m_xRepeat2) {
+                result.m_xRepeat2 =
+                    static_cast<int>(result.m_xRepeat2 * m_progress +
+                                     m_initialGlare.m_xRepeat2 * (1.0f - m_progress));
             }
-            if (result.field_0x14 != m_initial0.field_0x14) {
-                result.field_0x14 = static_cast<int>(result.field_0x14 * m_progress +
-                                                     m_initial0.field_0x14 * (1.0f - m_progress));
+            if (result.m_yRepeat2 != m_initialGlare.m_yRepeat2) {
+                result.m_yRepeat2 =
+                    static_cast<int>(result.m_yRepeat2 * m_progress +
+                                     m_initialGlare.m_yRepeat2 * (1.0f - m_progress));
             }
-            if (result.field_0x18 != m_initial0.field_0x18) {
-                result.field_0x18 = static_cast<int>(result.field_0x18 * m_progress +
-                                                     m_initial0.field_0x18 * (1.0f - m_progress));
+            if (result.m_xRepeat4 != m_initialGlare.m_xRepeat4) {
+                result.m_xRepeat4 =
+                    static_cast<int>(result.m_xRepeat4 * m_progress +
+                                     m_initialGlare.m_xRepeat4 * (1.0f - m_progress));
             }
-            if (result.field_0x1C != m_initial0.field_0x1C) {
-                result.field_0x1C = static_cast<int>(result.field_0x1C * m_progress +
-                                                     m_initial0.field_0x1C * (1.0f - m_progress));
+            if (result.m_yRepeat4 != m_initialGlare.m_yRepeat4) {
+                result.m_yRepeat4 =
+                    static_cast<int>(result.m_yRepeat4 * m_progress +
+                                     m_initialGlare.m_yRepeat4 * (1.0f - m_progress));
             }
         }
-        manager->fn_804308C0(result);
+        manager->SetGlareParam(result);
         break;
     }
     case 1: {
-        UnkEffectRW3Param1 result = m_target1;
+        BlurParam result = m_targetBlur;
         if (m_progress < 0.9999f) {
-            if (result.field_0x0 || m_initial1.field_0x0) {
-                result.field_0x0 = 1;
+            if (result.m_enable || m_initialBlur.m_enable) {
+                result.m_enable = true;
             } else {
-                result.field_0x0 = 0;
+                result.m_enable = false;
             }
-            if (result.field_0x1 != m_initial1.field_0x1) {
-                result.field_0x1 = static_cast<int>(result.field_0x1 * m_progress +
-                                                    m_initial1.field_0x1 * (1.0f - m_progress));
+            if (result.m_alpha != m_initialBlur.m_alpha) {
+                result.m_alpha = static_cast<int>(result.m_alpha * m_progress +
+                                                  m_initialBlur.m_alpha * (1.0f - m_progress));
             }
-            result.field_0x4 =
-                result.field_0x4 * m_progress + m_initial1.field_0x4 * (1.0f - m_progress);
+            result.m_scale =
+                result.m_scale * m_progress + m_initialBlur.m_scale * (1.0f - m_progress);
             result.field_0x8[0] =
-                result.field_0x8[0] * m_progress + m_initial1.field_0x8[0] * (1.0f - m_progress);
+                result.field_0x8[0] * m_progress + m_initialBlur.field_0x8[0] * (1.0f - m_progress);
             result.field_0x8[1] =
-                result.field_0x8[1] * m_progress + m_initial1.field_0x8[1] * (1.0f - m_progress);
+                result.field_0x8[1] * m_progress + m_initialBlur.field_0x8[1] * (1.0f - m_progress);
         }
-        manager->fn_8042E098(result);
+        manager->SetBlurParam(result);
         break;
     }
     case 2: {
-        UnkEffectRW3Param2 result = m_target2;
+        ScreenColorParam result = m_targetScreenColor;
         if (m_progress < 0.9999f) {
-            if (result.field_0x0 || m_initial2.field_0x0) {
-                result.field_0x0 = 1;
+            if (result.m_enable || m_initialScreenColor.m_enable) {
+                result.m_enable = true;
             } else {
-                result.field_0x0 = 0;
+                result.m_enable = false;
             }
-            if (result.field_0x3.red != m_initial2.field_0x3.red) {
-                result.field_0x3.red =
-                    static_cast<int>(result.field_0x3.red * m_progress +
-                                     m_initial2.field_0x3.red * (1.0f - m_progress));
+            if (result.m_vertexColor.red != m_initialScreenColor.m_vertexColor.red) {
+                result.m_vertexColor.red =
+                    static_cast<int>(result.m_vertexColor.red * m_progress +
+                                     m_initialScreenColor.m_vertexColor.red * (1.0f - m_progress));
             }
-            if (result.field_0x3.green != m_initial2.field_0x3.green) {
-                result.field_0x3.green =
-                    static_cast<int>(result.field_0x3.green * m_progress +
-                                     m_initial2.field_0x3.green * (1.0f - m_progress));
+            if (result.m_vertexColor.green != m_initialScreenColor.m_vertexColor.green) {
+                result.m_vertexColor.green = static_cast<int>(
+                    result.m_vertexColor.green * m_progress +
+                    m_initialScreenColor.m_vertexColor.green * (1.0f - m_progress));
             }
-            if (result.field_0x3.blue != m_initial2.field_0x3.blue) {
-                result.field_0x3.blue =
-                    static_cast<int>(result.field_0x3.blue * m_progress +
-                                     m_initial2.field_0x3.blue * (1.0f - m_progress));
+            if (result.m_vertexColor.blue != m_initialScreenColor.m_vertexColor.blue) {
+                result.m_vertexColor.blue =
+                    static_cast<int>(result.m_vertexColor.blue * m_progress +
+                                     m_initialScreenColor.m_vertexColor.blue * (1.0f - m_progress));
             }
-            if (result.field_0x3.alpha != m_initial2.field_0x3.alpha) {
-                result.field_0x3.alpha =
-                    static_cast<int>(result.field_0x3.alpha * m_progress +
-                                     m_initial2.field_0x3.alpha * (1.0f - m_progress));
+            if (result.m_vertexColor.alpha != m_initialScreenColor.m_vertexColor.alpha) {
+                result.m_vertexColor.alpha = static_cast<int>(
+                    result.m_vertexColor.alpha * m_progress +
+                    m_initialScreenColor.m_vertexColor.alpha * (1.0f - m_progress));
             }
-            if (result.field_0x7.red != m_initial2.field_0x7.red) {
-                result.field_0x7.red =
-                    static_cast<int>(result.field_0x7.red * m_progress +
-                                     m_initial2.field_0x7.red * (1.0f - m_progress));
+            if (result.m_bgColor.red != m_initialScreenColor.m_bgColor.red) {
+                result.m_bgColor.red =
+                    static_cast<int>(result.m_bgColor.red * m_progress +
+                                     m_initialScreenColor.m_bgColor.red * (1.0f - m_progress));
             }
-            if (result.field_0x7.green != m_initial2.field_0x7.green) {
-                result.field_0x7.green =
-                    static_cast<int>(result.field_0x7.green * m_progress +
-                                     m_initial2.field_0x7.green * (1.0f - m_progress));
+            if (result.m_bgColor.green != m_initialScreenColor.m_bgColor.green) {
+                result.m_bgColor.green =
+                    static_cast<int>(result.m_bgColor.green * m_progress +
+                                     m_initialScreenColor.m_bgColor.green * (1.0f - m_progress));
             }
-            if (result.field_0x7.blue != m_initial2.field_0x7.blue) {
-                result.field_0x7.blue =
-                    static_cast<int>(result.field_0x7.blue * m_progress +
-                                     m_initial2.field_0x7.blue * (1.0f - m_progress));
+            if (result.m_bgColor.blue != m_initialScreenColor.m_bgColor.blue) {
+                result.m_bgColor.blue =
+                    static_cast<int>(result.m_bgColor.blue * m_progress +
+                                     m_initialScreenColor.m_bgColor.blue * (1.0f - m_progress));
             }
-            if (result.field_0x7.alpha != m_initial2.field_0x7.alpha) {
-                result.field_0x7.alpha =
-                    static_cast<int>(result.field_0x7.alpha * m_progress +
-                                     m_initial2.field_0x7.alpha * (1.0f - m_progress));
+            if (result.m_bgColor.alpha != m_initialScreenColor.m_bgColor.alpha) {
+                result.m_bgColor.alpha =
+                    static_cast<int>(result.m_bgColor.alpha * m_progress +
+                                     m_initialScreenColor.m_bgColor.alpha * (1.0f - m_progress));
             }
         }
-        manager->fn_8043891C(result);
+        manager->SetScreenColorParam(result);
         break;
     }
     case 3: {
-        UnkEffectRW3Param3 result = m_target3;
+        FullScreenShimmerParam result = m_targetShimmer;
         if (m_progress < 0.9999f) {
-            if (result.field_0x0 || m_initial3.field_0x0) {
-                result.field_0x0 = 1;
+            if (result.m_enable || m_initialShimmer.m_enable) {
+                result.m_enable = true;
             } else {
-                result.field_0x0 = 0;
+                result.m_enable = false;
             }
-            result.field_0x8.field_0x4 = result.field_0x8.field_0x4 * m_progress +
-                                         m_initial3.field_0x8.field_0x4 * (1.0f - m_progress);
-            result.field_0x8.field_0x8 = result.field_0x8.field_0x8 * m_progress +
-                                         m_initial3.field_0x8.field_0x8 * (1.0f - m_progress);
-            result.field_0x8.field_0xC = result.field_0x8.field_0xC * m_progress +
-                                         m_initial3.field_0x8.field_0xC * (1.0f - m_progress);
-            result.field_0x8.field_0x10 = result.field_0x8.field_0x10 * m_progress +
-                                          m_initial3.field_0x8.field_0x10 * (1.0f - m_progress);
-            result.field_0x8.field_0x14 = result.field_0x8.field_0x14 * m_progress +
-                                          m_initial3.field_0x8.field_0x14 * (1.0f - m_progress);
-            result.field_0x20.field_0x4 = result.field_0x20.field_0x4 * m_progress +
-                                          m_initial3.field_0x20.field_0x4 * (1.0f - m_progress);
-            result.field_0x20.field_0x8 = result.field_0x20.field_0x8 * m_progress +
-                                          m_initial3.field_0x20.field_0x8 * (1.0f - m_progress);
-            result.field_0x20.field_0xC = result.field_0x20.field_0xC * m_progress +
-                                          m_initial3.field_0x20.field_0xC * (1.0f - m_progress);
-            result.field_0x20.field_0x10 = result.field_0x20.field_0x10 * m_progress +
-                                           m_initial3.field_0x20.field_0x10 * (1.0f - m_progress);
-            result.field_0x20.field_0x14 = result.field_0x20.field_0x14 * m_progress +
-                                           m_initial3.field_0x20.field_0x14 * (1.0f - m_progress);
+            result.m_width.m_amplitude = result.m_width.m_amplitude * m_progress +
+                                         m_initialShimmer.m_width.m_amplitude * (1.0f - m_progress);
+            result.m_width.m_cycle = result.m_width.m_cycle * m_progress +
+                                     m_initialShimmer.m_width.m_cycle * (1.0f - m_progress);
+            result.m_width.m_waveLength =
+                result.m_width.m_waveLength * m_progress +
+                m_initialShimmer.m_width.m_waveLength * (1.0f - m_progress);
+            result.m_width.m_rangeMin = result.m_width.m_rangeMin * m_progress +
+                                        m_initialShimmer.m_width.m_rangeMin * (1.0f - m_progress);
+            result.m_width.m_rangeMax = result.m_width.m_rangeMax * m_progress +
+                                        m_initialShimmer.m_width.m_rangeMax * (1.0f - m_progress);
+            result.m_height.m_amplitude =
+                result.m_height.m_amplitude * m_progress +
+                m_initialShimmer.m_height.m_amplitude * (1.0f - m_progress);
+            result.m_height.m_cycle = result.m_height.m_cycle * m_progress +
+                                      m_initialShimmer.m_height.m_cycle * (1.0f - m_progress);
+            result.m_height.m_waveLength =
+                result.m_height.m_waveLength * m_progress +
+                m_initialShimmer.m_height.m_waveLength * (1.0f - m_progress);
+            result.m_height.m_rangeMin = result.m_height.m_rangeMin * m_progress +
+                                         m_initialShimmer.m_height.m_rangeMin * (1.0f - m_progress);
+            result.m_height.m_rangeMax = result.m_height.m_rangeMax * m_progress +
+                                         m_initialShimmer.m_height.m_rangeMax * (1.0f - m_progress);
         }
-        manager->fn_80436FC0(result);
+        manager->SetFullScreenShimmerParam(result);
         break;
     }
     }

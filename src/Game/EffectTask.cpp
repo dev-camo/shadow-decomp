@@ -10,20 +10,20 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8042A444.h"
-#include "Game/fn_80430A54.h"
+#include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/TaskManager.h"
 
 namespace Effect {
 namespace PJS {
 
-static RW3::UnkEffectManagerRW3Data50Item s_lensFlareItems[] = {
-    {"ef_lensf", 128, 128, 1.0f, {0.0f, 0.5f}, {0.0f, 0.5f}, {0xFF, 0xFF, 0xFF, 0xFF}, 0},
-    {"ef_lensf", 128, 128, 0.6f, {0.5f, 1.0f}, {0.0f, 0.5f}, {0xFF, 0xFF, 0xFF, 0x80}, 0},
-    {"ef_lensf", 64, 64, 0.4f, {0.0f, 0.25f}, {0.5f, 0.75f}, {0xFF, 0xFF, 0xFF, 0x80}, 0},
-    {"ef_lensf", 64, 64, 0.2f, {0.25f, 0.5f}, {0.5f, 0.75f}, {0xFF, 0xFF, 0xFF, 0x80}, 0},
-    {"ef_lensf", 64, 64, -0.2f, {0.25f, 0.5f}, {0.5f, 0.75f}, {0xFF, 0xFF, 0xFF, 0x80}, 0},
-    {"ef_lensf", 64, 64, -0.4f, {0.0f, 0.25f}, {0.75f, 1.0f}, {0xFF, 0xFF, 0xFF, 0x80}, 0},
-    {"ef_lensf", 128, 128, -0.6f, {0.5f, 1.0f}, {0.5f, 1.0f}, {0xFF, 0xFF, 0xFF, 0x80}, 0},
+static RW3::GlobalLensFlareItem s_lensFlareItems[] = {
+    {"ef_lensf", 128, 128, 1.0f, {0.0f, 0.5f}, {0.0f, 0.5f}, {0xFF, 0xFF, 0xFF, 0xFF}, false},
+    {"ef_lensf", 128, 128, 0.6f, {0.5f, 1.0f}, {0.0f, 0.5f}, {0xFF, 0xFF, 0xFF, 0x80}, false},
+    {"ef_lensf", 64, 64, 0.4f, {0.0f, 0.25f}, {0.5f, 0.75f}, {0xFF, 0xFF, 0xFF, 0x80}, false},
+    {"ef_lensf", 64, 64, 0.2f, {0.25f, 0.5f}, {0.5f, 0.75f}, {0xFF, 0xFF, 0xFF, 0x80}, false},
+    {"ef_lensf", 64, 64, -0.2f, {0.25f, 0.5f}, {0.5f, 0.75f}, {0xFF, 0xFF, 0xFF, 0x80}, false},
+    {"ef_lensf", 64, 64, -0.4f, {0.0f, 0.25f}, {0.75f, 1.0f}, {0xFF, 0xFF, 0xFF, 0x80}, false},
+    {"ef_lensf", 128, 128, -0.6f, {0.5f, 1.0f}, {0.5f, 1.0f}, {0xFF, 0xFF, 0xFF, 0x80}, false},
 };
 
 class EffectDrawFullScreenShimmerSubTask : public Task {
@@ -31,7 +31,7 @@ class EffectDrawFullScreenShimmerSubTask : public Task {
     EffectDrawFullScreenShimmerSubTask();
     virtual ~EffectDrawFullScreenShimmerSubTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_80437018(dt);
+        EffectManagerPJS::Instance()->UpdateFullScreenShimmer(dt);
     }
 };
 CHECK_SIZEOF(EffectDrawFullScreenShimmerSubTask, 0x28);
@@ -41,7 +41,7 @@ class EffectDrawFullScreenShimmerTask : public Task {
     EffectDrawFullScreenShimmerTask(Task *parent);
     virtual ~EffectDrawFullScreenShimmerTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_80436FEC();
+        EffectManagerPJS::Instance()->DrawFullScreenShimmer();
     }
 
     /* 0x28 */ EffectDrawFullScreenShimmerSubTask *m_subTask;
@@ -53,7 +53,7 @@ class EffectPreGlareTask : public Task {
     EffectPreGlareTask();
     virtual ~EffectPreGlareTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_80430918();
+        EffectManagerPJS::Instance()->PreGlare();
     }
 };
 CHECK_SIZEOF(EffectPreGlareTask, 0x28);
@@ -63,7 +63,7 @@ class EffectPostGlareTask : public Task {
     EffectPostGlareTask();
     virtual ~EffectPostGlareTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_804308EC();
+        EffectManagerPJS::Instance()->PostGlare();
     }
 };
 CHECK_SIZEOF(EffectPostGlareTask, 0x28);
@@ -73,7 +73,7 @@ class EffectSaveScreenTask : public Task {
     EffectSaveScreenTask();
     virtual ~EffectSaveScreenTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_8042E0F0();
+        EffectManagerPJS::Instance()->SaveScreen();
     }
 };
 CHECK_SIZEOF(EffectSaveScreenTask, 0x28);
@@ -87,7 +87,7 @@ class EffectDrawBlurTask : public Task {
         }
     }
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_8042E11C();
+        EffectManagerPJS::Instance()->DrawBlur();
     }
 
     /* 0x28 */ EffectSaveScreenTask *m_saveScreenTask;
@@ -99,7 +99,7 @@ class EffectDrawScreenColorTask : public Task {
     EffectDrawScreenColorTask();
     virtual ~EffectDrawScreenColorTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_80438948();
+        EffectManagerPJS::Instance()->DrawScreenColor();
     }
 };
 CHECK_SIZEOF(EffectDrawScreenColorTask, 0x28);
@@ -135,7 +135,7 @@ class EffectDrawGlobalLensFlareAnotherTask : public Task {
     }
     virtual ~EffectDrawGlobalLensFlareAnotherTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_80432220(0);
+        EffectManagerPJS::Instance()->DrawGlobalLensFlare(false);
     }
 };
 CHECK_SIZEOF(EffectDrawGlobalLensFlareAnotherTask, 0x28);
@@ -147,11 +147,11 @@ inline void EffectDrawGlobalLensFlareTask::Update(float dt) {
         }
         /* Original precondition: assumes m_resource is non-null once the resource status is 3. */
         m_txd = static_cast<RwTexDictionary *>(m_resource->GetData("LENSFLARE.TXD"));
-        EffectManagerPJS::Instance()->fn_80432148(m_txd, s_lensFlareItems, 7);
+        EffectManagerPJS::Instance()->SetGlobalLensFlareItems(m_txd, s_lensFlareItems, 7);
         m_anotherTask = new EffectDrawGlobalLensFlareAnotherTask();
     }
-    EffectManagerPJS::Instance()->fn_8043224C();
-    EffectManagerPJS::Instance()->fn_80432220(1);
+    EffectManagerPJS::Instance()->UpdateGlobalLensFlare();
+    EffectManagerPJS::Instance()->DrawGlobalLensFlare(true);
 }
 
 class EffectDrawOpaqTask : public Task {
@@ -229,7 +229,7 @@ class EffectDeleteResourceTask : public Task {
     EffectDeleteResourceTask();
     virtual ~EffectDeleteResourceTask() {}
     virtual void Update(float dt) {
-        EffectManagerPJS::Instance()->fn_804323F8();
+        EffectManagerPJS::Instance()->UpdatePTankCache();
     }
 };
 CHECK_SIZEOF(EffectDeleteResourceTask, 0x28);
@@ -376,12 +376,12 @@ EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
     void *buffer = fn_80049B90(poolSize, 1);
     g_unk805F0B88 = buffer;
     fn_8042A5D0()->Init(buffer, poolSize);
-    EffectManagerPJS::Instance()->fn_804325E8();
-    EffectManagerPJS::Instance()->fn_80430A08(0);
-    EffectManagerPJS::Instance()->fn_8042E1BC(0);
-    EffectManagerPJS::Instance()->fn_804389F0(0);
-    EffectManagerPJS::Instance()->fn_804322E0(0);
-    EffectManagerPJS::Instance()->fn_80437088(0);
+    EffectManagerPJS::Instance()->CreateScreenRasters();
+    EffectManagerPJS::Instance()->CreateGlare(0);
+    EffectManagerPJS::Instance()->CreateBlur(0);
+    EffectManagerPJS::Instance()->CreateScreenColor(0);
+    EffectManagerPJS::Instance()->CreateGlobalLensFlare(0);
+    EffectManagerPJS::Instance()->CreateFullScreenShimmer(0);
     m_preGlareTask = new EffectPreGlareTask();
     m_postGlareTask = new EffectPostGlareTask();
     m_blurTask = new EffectDrawBlurTask();
@@ -415,13 +415,13 @@ EffectTask::Impl::~Impl() {
     m_lensFlareTask->Finish();
     m_deleteResourceTask->Finish();
     EffectManagerPJS::Instance()->Clear();
-    EffectManagerPJS::Instance()->fn_8043237C();
-    EffectManagerPJS::Instance()->fn_80430944();
-    EffectManagerPJS::Instance()->fn_8042E148();
-    EffectManagerPJS::Instance()->fn_80438974();
-    EffectManagerPJS::Instance()->fn_80432278();
-    EffectManagerPJS::Instance()->fn_80437044();
-    EffectManagerPJS::Instance()->fn_80432578();
+    EffectManagerPJS::Instance()->ClearPTankCache();
+    EffectManagerPJS::Instance()->DestroyGlare();
+    EffectManagerPJS::Instance()->DestroyBlur();
+    EffectManagerPJS::Instance()->DestroyScreenColor();
+    EffectManagerPJS::Instance()->DestroyGlobalLensFlare();
+    EffectManagerPJS::Instance()->DestroyFullScreenShimmer();
+    EffectManagerPJS::Instance()->DestroyScreenRasters();
     fn_80049B34(fn_8042A5D0()->Finish());
 }
 

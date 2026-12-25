@@ -11,7 +11,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
@@ -96,16 +96,16 @@ void GoalAction::fn_8017458C() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->Clear();
-            Effect::RW3::UnkEffectRW3Param1 param =
+            Effect::RW3::BlurParam param =
                 Sonicteam::System::Singleton<
                     Effect::PJS::EffectManagerPJS,
                     Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
-                    ->fn_8042E034();
-            param.field_0x0 = 0;
+                    ->GetBlurParam();
+            param.m_enable = false;
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
-                ->fn_8042E098(param);
+                ->SetBlurParam(param);
             UnkManager_80109D64::Instance()->Disable();
             m_state = 1;
             int missionEvent = fn_800746E0(UnkManager_8006F754::Instance(), m_missionType);

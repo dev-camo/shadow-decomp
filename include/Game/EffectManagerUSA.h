@@ -23,11 +23,11 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
   public:
     EffectManagerUSA() {}
     virtual ~EffectManagerUSA() {}
-    /* Declared before CreateElement: this makes fn_80437C14, which is defined with the class's
-     * other out-of-line members, the first non-inline virtual function, so the vtable and RTTI
-     * are emitted in that file (USA (GUPE8P) 0x8051CA58) and not in CreateElement's. Both are
+    /* Declared before CreateElement: this makes DrawVolumeShadow, which is defined with the
+     * class's other out-of-line members, the first non-inline virtual function, so the vtable and
+     * RTTI are emitted in that file (USA (GUPE8P) 0x8051CA58) and not in CreateElement's. Both are
      * overrides, so the order leaves the vtable layout unchanged. */
-    virtual void fn_80437C14(RpClump *clump, unsigned char flag, int count, const RwRGBA &color);
+    virtual void DrawVolumeShadow(RpClump *clump, bool add, int overlapMax, const RwRGBA &color);
     virtual ::Effect::System::EffectElement *
     CreateElement(::Effect::System::UnkEffectElementData *definition,
                   ::Effect::System::EffectLaunchInfo *info);

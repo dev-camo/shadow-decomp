@@ -1,20 +1,22 @@
-/* RW3 raster filtering and parameter state; original filename and class name unknown. */
+/* RW3 Glare screen-effect methods; original filename unknown. */
 /* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
 #include <cmath>
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 #include "rw/rpworld.h"
 
-float lbl_8056AC30 = 0.95f;
+/* Factor applied to m_alpha2/m_alpha4 when sampling from the base framebuffer (name inferred). */
+float g_glareBaseAlphaScale = 0.95f;
 
 namespace Effect {
 namespace RW3 {
 
-/* The methods, field names and signatures are inferred from the native callers and accesses. */
-struct UnkEffectManagerRW3Data3C {
-    UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager, const UnkEffectRW3Param0 *parameters);
-    ~UnkEffectManagerRW3Data3C() {
+/* Glare screen effect (E3 2005 prototype (G9SJ8P) variable-editor group "Glare"; C++ class, method
+ * and member names inferred from use and EffectPreGlareTask / EffectPostGlareTask). */
+struct Glare {
+    Glare(EffectManagerRW3 *manager, const GlareParam *parameters);
+    ~Glare() {
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 2; ++j) {
                 if (m_ownedRasters[i][j] != 0) {
@@ -31,19 +33,19 @@ struct UnkEffectManagerRW3Data3C {
             field_0x44 = 0;
         }
     }
-    void fn_8042E208();
-    void fn_8042F29C(RwRaster **rasters, int *index, int xCount, int yCount, float distance);
-    /* These two are expanded in fn_8042E208. The RC1 prototype (disc ID GUPP8P) has the same code
-     * as functions at 0x8042BB7C and 0x8042B4D8 (names inferred). */
+    void Render();
+    void BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, float distance);
+    /* These two are expanded in Render. The RC1 prototype (disc ID GUPP8P) has the same code as
+     * functions at 0x8042BB7C and 0x8042B4D8 (names inferred). */
     void Downsample(RwRaster *destination, RwRaster *source, unsigned char color);
     void AddRaster(RwRaster *area, RwRaster *source);
-    void fn_8042F800(float x, float y, float width, float height, float u0, float v0, float u1,
-                     float v1);
-    void fn_8042F8B4();
-    void fn_8042FD14();
-    UnkEffectRW3Param0 fn_804303D8();
-    void fn_80430444(const UnkEffectRW3Param0 &parameters);
-    void fn_804304B0(const UnkEffectRW3Param0 *parameters);
+    void SetQuad(float x, float y, float width, float height, float u0, float v0, float u1,
+                 float v1);
+    void PostGlare();
+    void PreGlare();
+    GlareParam GetParam();
+    void SetParam(const GlareParam &parameters);
+    void SetParam(const GlareParam *parameters);
 
     /* 0x00 */ RwRaster *m_frameBuffer;
     /* 0x04 */ RwRaster *m_zBuffer;
@@ -56,55 +58,53 @@ struct UnkEffectManagerRW3Data3C {
     /* 0xC0 */ float m_v[3][2];
     /* 0xD8 */ float m_recipNearPlane;
     /* 0xDC */ RwCamera *m_camera;
-    /* 0xE0 */ UnkEffectRW3Param0 m_parameters;
+    /* 0xE0 */ GlareParam m_parameters;
     /* 0x100 */ EffectManagerRW3 *m_manager;
 
   private:
-    UnkEffectManagerRW3Data3C(const UnkEffectManagerRW3Data3C &);
-    UnkEffectManagerRW3Data3C &operator=(const UnkEffectManagerRW3Data3C &);
+    Glare(const Glare &);
+    Glare &operator=(const Glare &);
 };
-CHECK_SIZEOF(UnkEffectManagerRW3Data3C, 0x104);
+CHECK_SIZEOF(Glare, 0x104);
 
-void EffectManagerRW3::fn_80430A08(const UnkEffectRW3Param0 *parameters) {
-    field_0x3C = new UnkEffectManagerRW3Data3C(this, parameters);
+void EffectManagerRW3::CreateGlare(const GlareParam *parameters) {
+    m_glare = new Glare(this, parameters);
 }
 
-void EffectManagerRW3::fn_80430944() {
-    if (field_0x3C != 0) {
-        delete field_0x3C;
-        field_0x3C = 0;
+void EffectManagerRW3::DestroyGlare() {
+    if (m_glare != 0) {
+        delete m_glare;
+        m_glare = 0;
     }
 }
 
-void EffectManagerRW3::fn_80430918() {
-    if (field_0x3C != 0) {
-        field_0x3C->fn_8042FD14();
+void EffectManagerRW3::PreGlare() {
+    if (m_glare != 0) {
+        m_glare->PreGlare();
     }
 }
 
-void EffectManagerRW3::fn_804308EC() {
-    if (field_0x3C != 0) {
-        field_0x3C->fn_8042F8B4();
+void EffectManagerRW3::PostGlare() {
+    if (m_glare != 0) {
+        m_glare->PostGlare();
     }
 }
 
-void EffectManagerRW3::fn_804308C0(const UnkEffectRW3Param0 &parameters) {
-    if (field_0x3C != 0) {
-        field_0x3C->fn_80430444(parameters);
+void EffectManagerRW3::SetGlareParam(const GlareParam &parameters) {
+    if (m_glare != 0) {
+        m_glare->SetParam(parameters);
     }
 }
 
-UnkEffectRW3Param0 EffectManagerRW3::fn_80430844() {
-    if (field_0x3C != 0) {
-        return field_0x3C->fn_804303D8();
+GlareParam EffectManagerRW3::GetGlareParam() {
+    if (m_glare != 0) {
+        return m_glare->GetParam();
     }
-    UnkEffectRW3Param0 result;
+    GlareParam result;
     return result;
 }
 
-UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
-                                                     const UnkEffectRW3Param0 *parameters)
-    : m_manager(manager) {
+Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manager(manager) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     // The original early exits leave the raster storage uninitialized.
     if (system == 0) {
@@ -135,7 +135,7 @@ UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
         RwRasterCreate(128, 128, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
     m_rasters[2][0] = m_ownedRasters[2][0] =
         RwRasterCreate(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-    RwRaster *secondRaster = manager->GetField0x38();
+    RwRaster *secondRaster = manager->GetAuxRaster();
     if (secondRaster != 0) {
         m_rasters[0][1] = secondRaster;
     } else {
@@ -156,46 +156,46 @@ UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
         m_quad[i].a = 255;
     }
     if (parameters != 0) {
-        fn_804304B0(parameters);
+        SetParam(parameters);
     } else {
-        m_parameters.field_0x0 = 1;
-        m_parameters.field_0x3 = 0;
-        m_parameters.field_0x4 = 0;
-        m_parameters.field_0x1 = 1;
-        m_parameters.field_0x5 = 0x20;
-        m_parameters.field_0x8 = 1.0f;
-        m_parameters.field_0x10 = 2;
-        m_parameters.field_0x14 = 2;
-        m_parameters.field_0x2 = 1;
-        m_parameters.field_0x6 = 0x30;
-        m_parameters.field_0xC = 1.0f;
-        m_parameters.field_0x18 = 4;
-        m_parameters.field_0x1C = 4;
+        m_parameters.m_enable = true;
+        m_parameters.m_writeBackToBase = false;
+        m_parameters.m_getRasterFromBase = false;
+        m_parameters.m_enable2 = true;
+        m_parameters.m_alpha2 = 0x20;
+        m_parameters.m_shift2 = 1.0f;
+        m_parameters.m_xRepeat2 = 2;
+        m_parameters.m_yRepeat2 = 2;
+        m_parameters.m_enable4 = true;
+        m_parameters.m_alpha4 = 0x30;
+        m_parameters.m_shift4 = 1.0f;
+        m_parameters.m_xRepeat4 = 4;
+        m_parameters.m_yRepeat4 = 4;
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_804304B0(const UnkEffectRW3Param0 *parameters) {
+void Glare::SetParam(const GlareParam *parameters) {
     if (parameters != 0) {
         m_parameters = *parameters;
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_80430444(const UnkEffectRW3Param0 &parameters) {
+void Glare::SetParam(const GlareParam &parameters) {
     m_parameters = parameters;
 }
 
-UnkEffectRW3Param0 UnkEffectManagerRW3Data3C::fn_804303D8() {
+GlareParam Glare::GetParam() {
     return m_parameters;
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042FD14() {
+void Glare::PreGlare() {
     if (m_rasters[0][0] == 0) {
         return;
     }
-    if (m_parameters.field_0x0 == 0) {
+    if (!m_parameters.m_enable) {
         return;
     }
-    if (m_parameters.field_0x1 == 0 && m_parameters.field_0x2 == 0) {
+    if (!m_parameters.m_enable2 && !m_parameters.m_enable4) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -306,14 +306,14 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042F8B4() {
+void Glare::PostGlare() {
     if (m_rasters[0][0] == 0) {
         return;
     }
-    if (m_parameters.field_0x0 == 0) {
+    if (!m_parameters.m_enable) {
         return;
     }
-    if (m_parameters.field_0x1 == 0 && m_parameters.field_0x2 == 0) {
+    if (!m_parameters.m_enable2 && !m_parameters.m_enable4) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -347,10 +347,10 @@ void UnkEffectManagerRW3Data3C::fn_8042F8B4() {
         RwCameraEndUpdate(m_camera);
     }
     RwGameCubeCameraTextureFlush(m_rasters[0][0], FALSE);
-    fn_8042E208();
+    Render();
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        fn_8042F800(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
-                    m_u[0][1], m_v[0][1]);
+        SetQuad(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
+                m_u[0][1], m_v[0][1]);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_rasters[0][1]->parent);
@@ -366,8 +366,8 @@ void UnkEffectManagerRW3Data3C::fn_8042F8B4() {
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042F800(float x, float y, float width, float height, float u0,
-                                            float v0, float u1, float v1) {
+void Glare::SetQuad(float x, float y, float width, float height, float u0, float v0, float u1,
+                    float v1) {
     float left = 0.0f;
     if (x >= 0.0f) {
         u1 -= (u1 - u0) * (x / width);
@@ -404,8 +404,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F800(float x, float y, float width, float
 
 /* Draws source in the size of destination, multiplied by the gray level color, and copies the image
  * to destination. */
-void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *source,
-                                           unsigned char color) {
+void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char color) {
     for (int i = 0; i < 4; ++i) {
         m_quad[i].r = color;
         m_quad[i].g = color;
@@ -416,8 +415,8 @@ void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *sour
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-        fn_8042F800(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
-                    m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
+        SetQuad(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
+                m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
         RwCameraEndUpdate(m_camera);
     }
@@ -430,8 +429,7 @@ void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *sour
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int xCount, int yCount,
-                                            float distance) {
+void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, float distance) {
     RwRGBA clear = {0, 0, 0, 255};
     if (xCount != 0) {
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
@@ -439,15 +437,15 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rasters[*index]->parent);
-            fn_8042F800(-0.5f, -0.5f, rasters[*index]->width, rasters[*index]->height,
-                        m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                        m_v[m_indices[0]][1]);
+            SetQuad(-0.5f, -0.5f, rasters[*index]->width, rasters[*index]->height,
+                    m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
+                    m_v[m_indices[0]][1]);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
             float sign = 1.0f;
             for (int i = 0; i < xCount; ++i) {
-                fn_8042F800((i / 2 + 1) * (sign * distance) - 0.5f, -0.5f, rasters[*index]->width,
-                            rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
-                            m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
+                SetQuad((i / 2 + 1) * (sign * distance) - 0.5f, -0.5f, rasters[*index]->width,
+                        rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
+                        m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
                 sign = sign > 0.0f ? -1.0f : 1.0f;
             }
@@ -461,15 +459,15 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rasters[*index]->parent);
-            fn_8042F800(-0.5f, -0.5f, rasters[*index]->width, rasters[*index]->height,
-                        m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                        m_v[m_indices[0]][1]);
+            SetQuad(-0.5f, -0.5f, rasters[*index]->width, rasters[*index]->height,
+                    m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
+                    m_v[m_indices[0]][1]);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
             float sign = 1.0f;
             for (int i = 0; i < yCount; ++i) {
-                fn_8042F800(-0.5f, (i / 2 + 1) * (sign * distance) - 0.5f, rasters[*index]->width,
-                            rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
-                            m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
+                SetQuad(-0.5f, (i / 2 + 1) * (sign * distance) - 0.5f, rasters[*index]->width,
+                        rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
+                        m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
                 sign = sign > 0.0f ? -1.0f : 1.0f;
             }
@@ -480,10 +478,10 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
 }
 
 /* Adds source to the camera's image, in the size of area. */
-void UnkEffectManagerRW3Data3C::AddRaster(RwRaster *area, RwRaster *source) {
+void Glare::AddRaster(RwRaster *area, RwRaster *source) {
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        fn_8042F800(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0],
-                    m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
+        SetQuad(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
+                m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
@@ -492,47 +490,47 @@ void UnkEffectManagerRW3Data3C::AddRaster(RwRaster *area, RwRaster *source) {
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042E208() {
-    if (m_parameters.field_0x1 != 0) {
+void Glare::Render() {
+    if (m_parameters.m_enable2) {
         m_indices[0] = 0;
         Downsample(m_rasters[1][m_indices[1]], m_rasters[0][0],
-                   m_parameters.field_0x5 * lbl_8056AC30);
+                   m_parameters.m_alpha2 * g_glareBaseAlphaScale);
         m_indices[0] = 1;
-        fn_8042F29C(m_rasters[1], &m_indices[1], m_parameters.field_0x10, m_parameters.field_0x14,
-                    m_parameters.field_0x8);
+        BlurRaster(m_rasters[1], &m_indices[1], m_parameters.m_xRepeat2, m_parameters.m_yRepeat2,
+                   m_parameters.m_shift2);
     }
-    if (m_parameters.field_0x2 != 0) {
-        if (m_parameters.field_0x4 != 0) {
+    if (m_parameters.m_enable4) {
+        if (m_parameters.m_getRasterFromBase) {
             m_indices[0] = 0;
             Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0],
-                       m_parameters.field_0x6 * lbl_8056AC30);
-        } else if (m_parameters.field_0x1 != 0) {
+                       m_parameters.m_alpha4 * g_glareBaseAlphaScale);
+        } else if (m_parameters.m_enable2) {
             m_indices[0] = 1;
             Downsample(m_rasters[2][m_indices[2]], m_rasters[1][m_indices[1]],
-                       m_parameters.field_0x6);
+                       m_parameters.m_alpha4);
         } else {
             m_indices[0] = 0;
             Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0],
-                       m_parameters.field_0x6 * lbl_8056AC30);
+                       m_parameters.m_alpha4 * g_glareBaseAlphaScale);
         }
         m_indices[0] = 2;
-        fn_8042F29C(m_rasters[2], &m_indices[2], m_parameters.field_0x18, m_parameters.field_0x1C,
-                    m_parameters.field_0xC);
+        BlurRaster(m_rasters[2], &m_indices[2], m_parameters.m_xRepeat4, m_parameters.m_yRepeat4,
+                   m_parameters.m_shift4);
     }
     RwRGBA clear = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
-    if (m_parameters.field_0x3 != 0) {
-        if (m_parameters.field_0x1 != 0) {
+    if (m_parameters.m_writeBackToBase) {
+        if (m_parameters.m_enable2) {
             m_indices[0] = 1;
             AddRaster(m_rasters[0][0], m_rasters[1][m_indices[1]]);
         }
-        if (m_parameters.field_0x2 != 0) {
+        if (m_parameters.m_enable4) {
             m_indices[0] = 2;
             AddRaster(m_rasters[0][0], m_rasters[2][m_indices[2]]);
         }
     } else {
-        if (m_parameters.field_0x2 != 0) {
-            if (m_parameters.field_0x1 != 0) {
+        if (m_parameters.m_enable4) {
+            if (m_parameters.m_enable2) {
                 m_indices[0] = 1;
                 AddRaster(m_rasters[1][m_indices[1]], m_rasters[1][m_indices[1]]);
                 m_indices[0] = 2;
@@ -544,7 +542,7 @@ void UnkEffectManagerRW3Data3C::fn_8042E208() {
                 AddRaster(m_rasters[0][0], m_rasters[2][m_indices[2]]);
             }
         }
-        if (m_parameters.field_0x1 != 0) {
+        if (m_parameters.m_enable2) {
             m_indices[0] = 1;
             AddRaster(m_rasters[0][0], m_rasters[1][m_indices[1]]);
         }
