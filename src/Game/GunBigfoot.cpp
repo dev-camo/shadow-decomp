@@ -25,7 +25,7 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
 
@@ -198,7 +198,7 @@ GunBigfoot::~GunBigfoot() {
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
-            fn_80415808(motion, 0xC9E, NULL, NULL);
+            stMtnSetNodeCallback(motion, 0xC9E, NULL, NULL);
         }
     }
 }
@@ -273,7 +273,7 @@ void GunBigfoot::fn_801919C0() {
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
-            fn_80415808(motion, 0xC9E, fn_8028821C, this);
+            stMtnSetNodeCallback(motion, 0xC9E, fn_8028821C, this);
         }
     }
 }

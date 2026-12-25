@@ -22,7 +22,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include <cstring>
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -231,7 +231,7 @@ void GunRobot::fn_801919C0() {
     EnemyDispCommon::field_0x14 = fn_802CDB08(key, s_parts[m_setData.bodyType], boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
-        fn_80415808(motion, 25, fn_801963D0, this);
+        stMtnSetNodeCallback(motion, 25, fn_801963D0, this);
     }
 }
 

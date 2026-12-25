@@ -18,7 +18,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 
 namespace Player {
 namespace Npc {
@@ -111,7 +111,7 @@ MotionImpl::~MotionImpl() {
     NpcMotion::DestroyModel(m_model);
     m_model = 0;
     if (field_0x3E8 != 0) {
-        fn_8041B884(field_0x3E8);
+        stMtnDestroyPlayWork(field_0x3E8);
     }
     field_0x3E8 = 0;
 }
@@ -180,7 +180,7 @@ void MotionImpl::UpdateMotion(float dt) {
             (this->*m_preUpdateFn)();
         }
         SyncBeforeStep(vec);
-        fn_80415EA4(field_0x3E8);
+        stMtnUpdatePlayWork(field_0x3E8);
         field_0x60.Set(2);
 
         if (m_npcOwner.get()->fn_80073908() < 1.0f) {
@@ -361,7 +361,7 @@ void MotionImpl::Setup() {
     int key = m_npcOwner->fn_80078C4C();
     unsigned int boneId = res->GetBoneId(key, 4);
     field_0x3E0 = res->GetMotionId(key, 5);
-    field_0x3E8 = fn_8041B908(boneId, 2);
+    field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
     SetNodes(s_nodeIds);
 }

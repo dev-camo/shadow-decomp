@@ -5,7 +5,7 @@
  * order with deferred inlining (see configure.py). */
 #include <cmath>
 
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 
 namespace {
 extern const float zero;

@@ -13,7 +13,7 @@
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 
 namespace Player {
 namespace Npc {
@@ -72,7 +72,7 @@ bool NpcMotion::TrySetup() {
 /* Points the 14 motion records at their matrices: id -1 is field_0x70, id -2 is field_0xA0, and
  * any other id is the transform of that node of the motion work. For a node without a transform
  * the record gets a null matrix and is marked as not owned (the original stores the null result
- * of fn_80415E70). Does nothing without motion work.
+ * of stMtnGetNodeTransform). Does nothing without motion work.
  * nodeIds must hold 14 ids. */
 void NpcMotion::SetNodes(const int *nodeIds) {
     if (field_0x3E8 != 0) {
@@ -88,7 +88,7 @@ void NpcMotion::SetNodes(const int *nodeIds) {
                 matrix = &field_0xA0;
                 break;
             default: {
-                MotionTransform *transform = fn_80415E70(field_0x3E8, id);
+                MotionTransform *transform = stMtnGetNodeTransform(field_0x3E8, id);
                 if (transform == 0) {
                     owned = false;
                 }
@@ -113,9 +113,9 @@ void NpcMotion::SetNodes(const int *nodeIds) {
 void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
     fn_800AA404();
     Vector3 root;
-    fn_80415E34(field_0x3E8, &root);
+    stMtnGetPosition(field_0x3E8, &root);
     root = m_npcOwner->m_position + vec - root;
-    fn_80415BDC(field_0x3E8, &root);
+    stMtnTranslate(field_0x3E8, &root);
     field_0xA0.SetIdentity();
     field_0xA0 *= m_npcOwner->field_0x198;
     field_0xA0.RotateY(m_npcOwner->m_rotation.y);
@@ -124,7 +124,7 @@ void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
     field_0x70 = field_0xA0;
     Matrix34 matrix;
     fn_800163F4(&matrix, &field_0xA0);
-    fn_8041734C(field_0x3E8, &matrix);
+    stMtnSetRotationMatrix(field_0x3E8, &matrix);
     Vector3 head;
     head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
     fn_8040FA20(&field_0x70, m_npcOwner->m_position + head);
@@ -142,7 +142,7 @@ void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
 void NpcMotion::SyncAfterStep(const Vector3 &vec) {
     fn_800A9EA0();
     Vector3 position;
-    fn_80415E34(field_0x3E8, &position);
+    stMtnGetPosition(field_0x3E8, &position);
     m_npcOwner->field_0xC4 = position - vec - m_npcOwner->m_position;
     m_npcOwner->m_position = position - vec;
     fn_800AA0D4();

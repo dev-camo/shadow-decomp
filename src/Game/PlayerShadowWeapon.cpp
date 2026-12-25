@@ -13,7 +13,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "boost/bind.hpp"
 #include "Game/PlayerOption.h"
 #include "Game/AudioManager.h"

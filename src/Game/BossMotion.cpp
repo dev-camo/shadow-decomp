@@ -7,7 +7,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 
@@ -16,16 +16,16 @@
  * resource's value for the table's field_0x8 less the table's field_0xC. Update creates the
  * Unk80015A7C object once it has the motion and the variables have a clump, passes the character
  * info's position and rotation to the motion, sets the frame speed and the blend speed of each of
- * its players to g_gameState.frameTime.characterTimeScale, updates the motion (fn_80415EA4), copies
- * its position back to the character info and passes the variables' field_0x48 to the Unk80015A7C
- * object (behaviour inferred). */
+ * its players to g_gameState.frameTime.characterTimeScale, updates the motion
+ * (stMtnUpdatePlayWork), copies its position back to the character info and passes the variables'
+ * field_0x48 to the Unk80015A7C object (behaviour inferred). */
 class UnkBossMotionImpl_8017A66C {
   public:
     UnkBossMotionImpl_8017A66C(BossVarParam *param);
     /* Inline: checked_delete expands it (0x8017A430). */
     ~UnkBossMotionImpl_8017A66C() {
         if (m_motion != 0) {
-            fn_8041B884(m_motion);
+            stMtnDestroyPlayWork(m_motion);
             m_motion = 0;
             m_param->field_0x3C = 0;
         }
@@ -43,9 +43,9 @@ class UnkBossMotionImpl_8017A66C {
     /* 0x8 */ BossVarParam *m_param;
 
   private:
-    /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: the destructor releases the motion (fn_8041B884) and deletes the object at 0x4,
-     * so a memberwise copy would release both twice. Declared and not defined. */
+    /* Copying is disabled in this reconstructed interface because the copy contract is unrecovered:
+     * the destructor releases the motion (stMtnDestroyPlayWork) and deletes the object at 0x4, so a
+     * memberwise copy would release both twice. Declared and not defined. */
     UnkBossMotionImpl_8017A66C(const UnkBossMotionImpl_8017A66C &);
     UnkBossMotionImpl_8017A66C &operator=(const UnkBossMotionImpl_8017A66C &);
 };
@@ -61,7 +61,7 @@ UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
     m_param->field_0x44 = UnkResourceManager_800122D4::Instance()->GetMotionId(
         RESOURCE_BOSS, m_param->field_0x4->field_0x8);
     m_param->field_0x44 -= m_param->field_0x4->field_0xC;
-    m_motion = fn_8041B908(boneId, m_param->field_0x4->field_0x10);
+    m_motion = stMtnCreatePlayWork(boneId, m_param->field_0x4->field_0x10);
     m_param->field_0x3C = m_motion;
 }
 
@@ -78,15 +78,15 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     rotation.x = m_param->m_charInfo->m_rotation.x;
     rotation.y = m_param->m_charInfo->m_rotation.y;
     rotation.z = m_param->m_charInfo->m_rotation.z;
-    fn_804173A8(m_motion, &position, &rotation, 0);
-    for (int i = 0; i < fn_8041583C(m_motion); i++) {
+    stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
+    for (int i = 0; i < stMtnGetPlayerCount(m_motion); i++) {
         stMtnRequestFrameSpeed(m_motion, i, g_gameState.frameTime.characterTimeScale);
         stMtnRequestBlendSpeed(m_motion, i, g_gameState.frameTime.characterTimeScale);
     }
-    fn_80415EA4(m_motion);
+    stMtnUpdatePlayWork(m_motion);
 
     Vector3 motionPosition;
-    fn_80415E34(m_motion, &motionPosition);
+    stMtnGetPosition(m_motion, &motionPosition);
     m_param->m_charInfo->m_position.x = motionPosition.x;
     m_param->m_charInfo->m_position.y = motionPosition.y;
     m_param->m_charInfo->m_position.z = motionPosition.z;

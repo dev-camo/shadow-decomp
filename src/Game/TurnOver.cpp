@@ -18,7 +18,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -155,20 +155,20 @@ void TurnOverTask::UpdateBody(float dt) {
                 }
             }
 
-            /* fn_80415A18 copies the data of the motion's events 0x5001 and 0x5000 into these
+            /* stMtnGetEventData copies the data of the motion's events 0x5001 and 0x5000 into these
              * buffers; their first words are a sound id and the selector passed to the target's
              * Play. The two-word size is inferred from the 8-byte stack slots that the
              * original gives each buffer. */
             u32 sound[2];
 
-            if (fn_80415A18(motion.get(), 0, 0x5001, sound, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, 0x5001, sound, 0) != 0) {
                 AudioManager::Instance()->Play(sound[0], &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 
             s32 selector[2];
 
-            if (fn_80415A18(motion.get(), 0, 0x5000, selector, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, 0x5000, selector, 0) != 0) {
                 if (m_target.get() != 0) {
                     m_target->Play(selector[0]);
                 }

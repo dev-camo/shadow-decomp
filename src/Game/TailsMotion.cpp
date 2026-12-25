@@ -21,7 +21,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 
 namespace Player {
 namespace Npc {
@@ -128,7 +128,7 @@ MotionImpl::~MotionImpl() {
     NpcMotion::DestroyModel(m_model);
     m_model = 0;
     if (field_0x3E8 != 0) {
-        fn_8041B884(field_0x3E8);
+        stMtnDestroyPlayWork(field_0x3E8);
     }
     field_0x3E8 = 0;
 }
@@ -209,7 +209,7 @@ void MotionImpl::UpdateMotion(float dt) {
             (this->*m_preUpdateFn)();
         }
         SyncBeforeStep(vec);
-        fn_80415EA4(field_0x3E8);
+        stMtnUpdatePlayWork(field_0x3E8);
         field_0x60.Set(2);
 
         if (m_npcOwner.get()->fn_80073908() < 1.0f) {
@@ -254,7 +254,7 @@ void MotionImpl::SetNodes(const int *nodeIds) {
                 matrix = &field_0xA0;
                 break;
             default: {
-                MotionTransform *transform = fn_80415E70(field_0x3E8, id);
+                MotionTransform *transform = stMtnGetNodeTransform(field_0x3E8, id);
                 if (transform == 0) {
                     owned = false;
                 }
@@ -437,9 +437,9 @@ void MotionImpl::UnkSlot14() {
  * motion (field_0x230, set by PlayerMotion's constructor; this task unless another motion of the
  * same owner was constructed after it) and its updates dereference that pointer without a check
  * while its model exists (see TailsTail.cpp). For this task, record 12 is node 400 (s_nodeIds[12]):
- * SetNodes leaves its matrix null when fn_80415E70 finds no transform and does not touch the
- * records at all without motion work. So the owner's registered motion must hold a live matrix in
- * record 12 when the tail task is created here, and that matrix must stay valid through the tail
+ * SetNodes leaves its matrix null when stMtnGetNodeTransform finds no transform and does not touch
+ * the records at all without motion work. So the owner's registered motion must hold a live matrix
+ * in record 12 when the tail task is created here, and that matrix must stay valid through the tail
  * task's updates. PreUpdateSpeedBlend later calls the tail task without a check. Setup invariant:
  * whenever field_0x3E8 is created non-null, m_model must also be created non-null before reaching
  * UpdateMotion and UnkSlot3, because UpdateMotion sets bit 2 of field_0x60 solely on field_0x3E8 !=
@@ -449,7 +449,7 @@ void MotionImpl::Setup() {
     int key = m_npcOwner->fn_80078C4C();
     unsigned int boneId = res->GetBoneId(key, 9);
     field_0x3E0 = res->GetMotionId(key, 11);
-    field_0x3E8 = fn_8041B908(boneId, 2);
+    field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
     SetNodes(s_nodeIds);
     m_hand = new NpcHand(this, m_npcOwner);

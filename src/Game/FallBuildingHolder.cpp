@@ -15,7 +15,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/CharaColliAttack.h"
@@ -306,7 +306,7 @@ void FallBuilding::Update(float dt) {
             if (m_flags.Test(1)) {
                 MotionRange range;
 
-                fn_80415D40(motion.get(), 0, &range);
+                stMtnGetRange(motion.get(), 0, &range);
                 stMtnRequestCurrentFrame(motion.get(), 0, range.endFrame);
                 m_model->fn_8016271C();
 

@@ -14,8 +14,8 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -92,7 +92,7 @@ HeavyDog0410ModeCtrlUnit_DESTROY::~HeavyDog0410ModeCtrlUnit_DESTROY() {
 bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
     if (field_0x18 == 0) {
         MotionRange range;
-        fn_80415D40(m_heavyDog0410Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_heavyDog0410Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
             field_0x18 = 1;
@@ -102,7 +102,7 @@ bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
 }
 
 HeavyDog0410ModeCtrlUnit_BELOW_HALF::~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
-    fn_80417568(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
+    stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
     m_heavyDog0410Param->field_0x18 = 0;
     m_heavyDog0410Param->field_0x1A = 1;
     m_heavyDog0410Param->field_0x1C4 *= 0.5f;
@@ -117,7 +117,7 @@ bool HeavyDog0410ModeCtrlUnit_BELOW_HALF::Update(float arg) {
 }
 
 HeavyDog0410ModeCtrlUnit_START::~HeavyDog0410ModeCtrlUnit_START() {
-    fn_80417568(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
+    stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
     m_heavyDog0410Param->field_0x18 = 0;
     m_heavyDog0410Param->field_0x1A = 1;
 }
@@ -225,10 +225,11 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
     if (m_heavyDog0410Param->field_0x1B0 < m_heavyDog0410Param->m_params.field_0x5C) {
         if (m_heavyDog0410Param->field_0x118 > m_heavyDog0410Param->field_0x1D8) {
             Matrix34 matrix;
-            MotionTransform *transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4500);
+            MotionTransform *transform =
+                stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
             fn_80016370(&matrix, &transform->matrix);
             Vector3 nodePosition4500 = fn_8040FB08(&matrix);
-            transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4010);
+            transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
             fn_80016370(&matrix, &transform->matrix);
             Vector3 nodePosition4010 = fn_8040FB08(&matrix);
             Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;

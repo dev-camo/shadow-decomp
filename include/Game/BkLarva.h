@@ -4,7 +4,7 @@
 #include "Game/SBkLarvaStateData.h"
 #include "Game/SetEnemyBase.h"
 #include "Game/Unk8018A374.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/AttackCallback.h"

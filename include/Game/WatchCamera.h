@@ -219,8 +219,8 @@ class SetWatchCamera : public Gadget {
      * cleared at the start of each update and set by OnCollision for accepted hits. Bit 2 is set
      * when OnCollision starts the camera and cleared when UpdateBody stops it. Bit 4 is set once by
      * the constructor, after its ReadOwner call, so a later ResetFromOwner turns it off for good;
-     * while it is set, when the motion still exists and fn_80415A18 returns non-zero for event
-     * 0x5001, the update tries to play the sound id it copies. */
+     * while it is set, when the motion still exists and stMtnGetEventData returns non-zero for
+     * event 0x5001, the update tries to play the sound id it copies. */
     /* 0x98 */ UnkBitFlags_80014E04 m_flags;
     /* 0x9C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
     /* 0xA4 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;

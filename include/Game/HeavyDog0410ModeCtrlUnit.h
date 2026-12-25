@@ -10,7 +10,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -99,7 +99,8 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_START(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        fn_80417568(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 4);
+        stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
+                                 m_heavyDog0410Param->field_0x44 + 4);
         m_heavyDog0410Param->m_charInfo->m_position = lbl_805E07A0;
         m_heavyDog0410Param->m_charInfo->m_rotation = lbl_805E07B8;
         m_heavyDog0410Param->field_0x18 = 1;
@@ -120,7 +121,8 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_BELOW_HALF(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        fn_80417568(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 2);
+        stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
+                                 m_heavyDog0410Param->field_0x44 + 2);
         m_heavyDog0410Param->field_0x18 = 1;
         m_heavyDog0410Param->field_0x114 = 1;
         m_heavyDog0410Param->field_0x115 = 1;
@@ -140,7 +142,8 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
     HeavyDog0410ModeCtrlUnit_DESTROY(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         field_0x18 = 0;
-        fn_80417568(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 3);
+        stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C,
+                                 m_heavyDog0410Param->field_0x44 + 3);
         m_heavyDog0410Param->m_charInfo->m_position = lbl_805E07A0;
         m_heavyDog0410Param->m_charInfo->m_rotation = lbl_805E07B8;
         m_heavyDog0410Param->field_0x18 = 1;
@@ -209,10 +212,10 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
          * 1e-6, so minePoint is then node 4010's translation and mineVector has no horizontal part
          * before field_0x11C is added. */
         Matrix34 matrix;
-        MotionTransform *transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4500);
+        MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
         fn_80016370(&matrix, &transform->matrix);
         Vector3 nodePosition4500 = fn_8040FB08(&matrix);
-        transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4010);
+        transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
         fn_80016370(&matrix, &transform->matrix);
         Vector3 nodePosition4010 = fn_8040FB08(&matrix);
         Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;

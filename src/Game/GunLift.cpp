@@ -25,7 +25,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -336,7 +336,7 @@ void GunLift::Update(float dt) {
                     unsigned short eventId;
                     void *payload;
 
-                    while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+                    while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
                         if (eventId == 0x5001) {
                             u32 *sound = static_cast<u32 *>(payload);
 

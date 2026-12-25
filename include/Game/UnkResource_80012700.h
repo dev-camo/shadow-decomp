@@ -67,12 +67,12 @@ class UnkResourceManager_800122D4
     /* Return the motion id of the resource's file with that name or index. */
     unsigned int GetMotionId(int key, const char *name);
     unsigned int GetMotionId(int key, int index);
-    /* Returns the bone id of the resource's file with that index. For a ResourceOneFile
-     * the file is number index - 2, and the result is the id that fn_804109C4 or fn_804108F0
-     * returned when the file was loaded, or zero when it is not a file of bones. The BossMotion
-     * task's object passes it to fn_8041B908 as the id (0x8017A6F0); fn_802CDB08 passes it on
-     * through fn_802CD870, which gives a non-zero id to Unk801A4430::fn_801A4B30, and that passes
-     * it to fn_8041B908 when it has no control yet. */
+    /* Returns the bone id of the resource's file with that index. For a ResourceOneFile the file is
+     * number index - 2, and the result is the id that fn_804109C4 or fn_804108F0 returned when the
+     * file was loaded, or zero when it is not a file of bones. The BossMotion task's object passes
+     * it to stMtnCreatePlayWork as the id (0x8017A6F0); fn_802CDB08 passes it on through
+     * fn_802CD870, which gives a non-zero id to Unk801A4430::fn_801A4B30, and that passes it to
+     * stMtnCreatePlayWork when it has no control yet. */
     unsigned int GetBoneId(int key, int index);
     /* Return the data of the resource's file with that name or index. The data's type depends on
      * the file's kind; callers cast it to the type they expect. */

@@ -15,7 +15,7 @@
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -212,8 +212,9 @@ void UnkModel_8006465C::RequestMotion(int motionIndex) {
         for (int i = 0; i < m_partCount; ++i) {
             Part *part = &m_parts[i];
             if (part->m_playWork != 0) {
-                fn_80417568(part->m_playWork,
-                            static_cast<unsigned short>(part->m_motions[m_motionIndex].m_motionId));
+                stMtnRequestSingleMotion(
+                    part->m_playWork,
+                    static_cast<unsigned short>(part->m_motions[m_motionIndex].m_motionId));
                 stMtnControlWorkFlag(part->m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
                 part->m_currentMotionParam = part->m_motions[m_motionIndex].m_param;
                 if (m_motionIndex == 0) {
@@ -289,9 +290,9 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
                 Matrix34 matrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
                 fn_80016414(&matrix, ltm);
-                fn_804172D8(part->m_playWork, &matrix);
+                stMtnSetMatrix(part->m_playWork, &matrix);
                 stMtnRequestFrameSpeed(part->m_playWork, 0, motionSpeed);
-                fn_80415EA4(part->m_playWork);
+                stMtnUpdatePlayWork(part->m_playWork);
                 if (part->m_motionBinding != 0) {
                     part->m_motionBinding->fn_800159AC();
                 }
@@ -355,7 +356,7 @@ void UnkModel_8006465C::DestroyParts() {
             delete part->m_motionBinding;
         }
         if (part->m_playWork != 0) {
-            fn_8041B884(part->m_playWork);
+            stMtnDestroyPlayWork(part->m_playWork);
         }
         part->m_motionBinding = 0;
         part->m_playWork = 0;
@@ -391,10 +392,12 @@ void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
             part->m_motions[i].m_param = subPart->field_0x8;
         }
         if (partDesc->field_0xC >= 0) {
-            part->m_playWork = fn_8041B908(resMgr->GetBoneId(resourceKey, partDesc->field_0xC), 1);
+            part->m_playWork =
+                stMtnCreatePlayWork(resMgr->GetBoneId(resourceKey, partDesc->field_0xC), 1);
             part->m_motionBinding = new Unk80015A7C(part->m_clump, part->m_playWork);
             if (partDesc->field_0x4 >= 0) {
-                fn_80415808(part->m_playWork, partDesc->field_0x4, UpdateMotionNodeCallback, part);
+                stMtnSetNodeCallback(part->m_playWork, partDesc->field_0x4,
+                                     UpdateMotionNodeCallback, part);
             }
         }
         m_motionIndex = -1;

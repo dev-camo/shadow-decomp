@@ -4,7 +4,7 @@
  * fn_800C9528 and fn_800C954C follow fn_800C9178, which calls fn_800C9484 directly and the other
  * two through the vtable. */
 #include "Game/MotionSequenceModule.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 
 bool MotionSequenceModule::fn_800C961C(const UnkEnemyParaGroup_800C961C *group) {
     bool selected = false;
@@ -109,7 +109,7 @@ void MotionSequenceModule::fn_800C9178(_stMtnPlayWork *motion, int motionBase, f
         } else {
             stMtnAbortBlend(motion, 0);
         }
-        fn_80417568(motion, m_motion + motionBase - 1);
+        stMtnRequestSingleMotion(motion, m_motion + motionBase - 1);
         stMtnRequestStartFrame(motion, 0, entry->field_0x2);
         stMtnRequestEndFrame(motion, 0, entry->field_0x4);
         if (entry->field_0x7 & 3) {

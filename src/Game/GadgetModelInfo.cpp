@@ -28,7 +28,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "rw/rpworld.h"
 #include <cstring>
 
@@ -331,7 +331,7 @@ void GadgetModelInfo::fn_801633DC(const Matrix34 *matrix) {
          ++it) {
         Matrix34 motionMatrix;
         fn_80016414(&motionMatrix, &transform);
-        fn_804172D8(it->field_0x4.get(), &motionMatrix);
+        stMtnSetMatrix(it->field_0x4.get(), &motionMatrix);
     }
 }
 
@@ -373,7 +373,7 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
          ++it) {
         if (!(it->field_0x1C & 1)) {
             if (!(it->field_0x1C & 2)) {
-                fn_80415EA4(it->field_0x4.get());
+                stMtnUpdatePlayWork(it->field_0x4.get());
             }
             it->field_0xC->fn_800159AC();
         }
@@ -442,7 +442,7 @@ void GadgetModelInfo::fn_80162EF4() {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         if (!(it->field_0x1C & 2)) {
-            fn_80415EA4(it->field_0x4.get());
+            stMtnUpdatePlayWork(it->field_0x4.get());
         }
         it->field_0xC->fn_800159AC();
     }
@@ -1055,12 +1055,12 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
                 motionId = fn_80412738(resource->field_0x14);
             }
 
-            _stMtnPlayWork *control = fn_8041B908(id, 1);
+            _stMtnPlayWork *control = stMtnCreatePlayWork(id, 1);
             Unk80015A7C *counter = new Unk80015A7C(it->field_0x0, control);
 
             UnkModelMotionData motion;
             motion.field_0x0 = resource->name;
-            motion.field_0x4 = boost::shared_ptr<_stMtnPlayWork>(control, fn_8041B884);
+            motion.field_0x4 = boost::shared_ptr<_stMtnPlayWork>(control, stMtnDestroyPlayWork);
             motion.field_0x10 = id;
             motion.motionId = motionId;
             motion.field_0xC = counter;
@@ -1100,7 +1100,7 @@ bool GadgetModelInfo::fn_80160B18(int arg0) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (arg0 == entry.field_0x18->field_0x18) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
+            stMtnRequestSingleMotion(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
             return true;
         }
     }
@@ -1112,7 +1112,8 @@ bool GadgetModelInfo::fn_80160A84(int arg0, int arg1) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (arg0 == entry.field_0x18->field_0x18) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(arg1 + entry.motionId - 1));
+            stMtnRequestSingleMotion(entry.field_0x4.get(),
+                                     static_cast<u16>(arg1 + entry.motionId - 1));
             return true;
         }
     }
@@ -1124,7 +1125,7 @@ bool GadgetModelInfo::fn_801609F8(const char *name) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (strcmp(entry.field_0x0, name) == 0) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
+            stMtnRequestSingleMotion(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
             return true;
         }
     }
@@ -1136,7 +1137,8 @@ bool GadgetModelInfo::fn_80160960(const char *name, int arg1) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (strcmp(entry.field_0x0, name) == 0) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(arg1 + entry.motionId - 1));
+            stMtnRequestSingleMotion(entry.field_0x4.get(),
+                                     static_cast<u16>(arg1 + entry.motionId - 1));
             return true;
         }
     }
@@ -1149,7 +1151,7 @@ bool GadgetModelInfo::fn_801608AC(int arg0, int arg1) {
         UnkModelMotionData &entry = *it;
         if (arg0 == entry.field_0x18->field_0x18) {
             u16 motion = arg1 + entry.motionId - 1;
-            fn_80417568(entry.field_0x4.get(), motion);
+            stMtnRequestSingleMotion(entry.field_0x4.get(), motion);
             MotionRange range;
             fn_804125F4(&range, motion);
             stMtnRequestCurrentFrame(entry.field_0x4.get(), 0, range.endFrame);

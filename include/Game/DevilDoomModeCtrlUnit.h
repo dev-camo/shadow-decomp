@@ -10,35 +10,36 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkManager_80109D64.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 /* The units that DevilDoomModeCtrlUnit (DevilDoomCtrlUnit.h) creates, one for each mode of the
- * DEVIL_DOOM boss (class names and bases from RTTI). The units request the next mode by storing
- * it in BossVarParam::field_0x14, which BossModeCtrlUnit::Update moves to field_0xC and passes to
+ * DEVIL_DOOM boss (class names and bases from RTTI). The units request the next mode by storing it
+ * in BossVarParam::field_0x14, which BossModeCtrlUnit::Update moves to field_0xC and passes to
  * CreateUnit (see BossVarParam; the word "mode" is inferred from the class names). The mode units'
  * constructors are inline: the copies the linker keeps are those of DevilDoomModeCtrlUnit.cpp,
  * which follow CreateUnit. Each unit uses the variables through
  * DevilDoomCtrlUnit::m_devilDoomParam; the parameter types are inferred from the boss task, which
  * passes its DevilDoomVarParam. The motions are numbered from the base id at
- * BossVarParam::field_0x44: a unit passes that word plus the motion's number as a 16-bit motion
- * id. Where a unit compares fn_80415CDC's result with a motion id, both are locals and the id is
- * set before the call, as the original computes it there and compares the result with it (a
- * later motion request, when made, reads field_0x44 again). */
+ * BossVarParam::field_0x44: a unit passes that word plus the motion's number as a 16-bit motion id.
+ * Where a unit compares stMtnGetMotionId's result with a motion id, both are locals and the id is
+ * set before the call, as the original computes it there and compares the result with it (a later
+ * motion request, when made, reads field_0x44 again). */
 
 class DevilDoomModeCtrlUnit_WAIT : public DevilDoomCtrlUnit {
   public:
-    /* Blends to motion 4 unless fn_80415CDC already reports it for player 0. */
+    /* Blends to motion 4 unless stMtnGetMotionId already reports it for player 0. */
     DevilDoomModeCtrlUnit_WAIT(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         u16 motionId = m_devilDoomParam->field_0x44 + 4;
-        u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+        u16 current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current != motionId) {
             stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 4);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 4);
             stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
             if (m_devilDoomParam->field_0x18F) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
@@ -55,7 +56,7 @@ class DevilDoomModeCtrlUnit_EDIT : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_EDIT(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 4);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 4);
         m_devilDoomParam->field_0x18C = 1;
     }
     virtual ~DevilDoomModeCtrlUnit_EDIT();
@@ -69,7 +70,7 @@ class DevilDoomModeCtrlUnit_GET_ATK : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 13);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 13);
         if (m_devilDoomParam->field_0x191[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
@@ -112,7 +113,7 @@ class DevilDoomModeCtrlUnit_INVERSE : public DevilDoomCtrlUnit {
     DevilDoomModeCtrlUnit_INVERSE(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 11);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 11);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
         if (m_devilDoomParam->field_0x18F) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
@@ -132,11 +133,12 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
         u16 motionId = m_devilDoomParam->field_0x44 + 4;
-        u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+        u16 current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current != motionId) {
             stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 4);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 4);
             stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
             if (m_devilDoomParam->field_0x18F) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
@@ -177,7 +179,7 @@ class DevilDoomModeCtrlUnit_ATK_FIRE : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 1);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 1);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
         if (m_devilDoomParam->field_0x18F) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
@@ -215,7 +217,7 @@ class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x19C = 1;
         m_devilDoomParam->field_0x1A4 = m_devilDoomParam->m_params.field_0x30;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 5);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 5);
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
         if (m_devilDoomParam->field_0x18F) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
@@ -241,10 +243,12 @@ class DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         if (m_devilDoomParam->field_0x193) {
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 9);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 9);
             m_devilDoomParam->field_0x193 = 0;
         } else {
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 8);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 8);
             m_devilDoomParam->field_0x193 = 1;
         }
         stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
@@ -318,7 +322,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_START(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 10);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 10);
         if (m_devilDoomParam->field_0x18F) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
@@ -354,7 +358,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
          * passCharPose in r30 and this in r31. The const ID restores the original order
          * in all 38 instructions. Revisit if the motion request interface changes. */
         const u16 motionId = m_devilDoomParam->field_0x44 + 13;
-        fn_80417568(m_devilDoomParam->field_0x3C, motionId);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, motionId);
         if (m_devilDoomParam->field_0x191[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
@@ -405,7 +409,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         bool passCharPose = false;
         field_0xC = 0;
-        fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 14);
+        stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 14);
         if (m_devilDoomParam->field_0x191[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);

@@ -32,7 +32,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8012773C.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -383,10 +383,10 @@ void Vine::UpdateAttack(float dt) {
         break;
     case 1:
         if (boost::shared_ptr<_stMtnPlayWork> motion = m_motions[0].lock()) {
-            /* fn_80415A18 copies the event's data here; it is not used. */
+            /* stMtnGetEventData copies the event's data here; it is not used. */
             u8 payload[8];
 
-            if (fn_80415A18(motion.get(), 0, s_fireBallEvent, payload, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, s_fireBallEvent, payload, 0) != 0) {
                 ShootFireBall();
             }
         }

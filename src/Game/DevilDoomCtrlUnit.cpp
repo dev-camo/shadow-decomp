@@ -30,8 +30,8 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
 #include "rw/rpworld.h"
@@ -290,8 +290,8 @@ DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *para
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_callback = fn_8033637C();
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x403, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x3F9, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, fn_80335844, &m_callback.function);
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x37);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -303,8 +303,8 @@ DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *para
 }
 
 DevilDoomCtrlUnit_AdjustEye::~DevilDoomCtrlUnit_AdjustEye() {
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x403, 0, 0);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x3F9, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, 0, 0);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->RequestStop();
@@ -400,14 +400,14 @@ DevilDoomCtrlUnit_AdjustNeck::DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *pa
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_callback = fn_8033637C();
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x3FE, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x3F4, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, fn_80335844, &m_callback.function);
     m_blend = 0.0f;
 }
 
 DevilDoomCtrlUnit_AdjustNeck::~DevilDoomCtrlUnit_AdjustNeck() {
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x3FE, 0, 0);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x3F4, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, 0, 0);
 }
 
 /* Blends the neck towards the target while field_0x195 is set and back otherwise. */
@@ -677,35 +677,35 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
 
-    m_motions[0] =
-        fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
-    m_motions[1] =
-        fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
+    m_motions[0] = stMtnCreatePlayWork(
+        UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
+    m_motions[1] = stMtnCreatePlayWork(
+        UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
     for (int i = 0; i < 2; i++) {
-        fn_804173A8(m_motions[i], &position, &rotation, 0);
+        stMtnSetPositionAndRotation(m_motions[i], &position, &rotation, 0);
     }
-    fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 24);
+    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 24);
     stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[0], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 23);
-    fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 21);
+    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 23);
+    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 21);
     stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[1], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 20);
+    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 20);
 
     m_callback = fn_8033637C();
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback.function);
-    m_anchor = fn_80415E70(m_devilDoomParam->field_0x3C, 1001);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback.function);
+    m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1001);
 
     m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::fn_80307888, this, _1));
@@ -740,7 +740,7 @@ DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
     boost::shared_ptr<EffectElement> effect;
     for (int i = 0; i < 2; i++) {
         if (m_motions[i] != 0) {
-            fn_8041B884(m_motions[i]);
+            stMtnDestroyPlayWork(m_motions[i]);
             m_motions[i] = 0;
         }
         if (m_gauges[i]) {
@@ -814,7 +814,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
         stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
         stMtnRequestBlendSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
         stMtnRequestBlendRatio(m_motions[i], 0, field_0x14[i]);
-        fn_80415EA4(m_motions[i]);
+        stMtnUpdatePlayWork(m_motions[i]);
     }
     return false;
 }
@@ -858,7 +858,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
     switch (param.nodeId) {
     case 0x407:
         fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[0], param.nodeId)->matrix);
+                    &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
         m_gauges[0]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
                                          param.matrix->values[2][3]));
         fn_80016370(&m_matrices[0], param.matrix);
@@ -867,11 +867,11 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
     case 0x408:
     case 0x409:
         fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[0], param.nodeId)->matrix);
+                    &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
         break;
     case 0x411:
         fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[1], param.nodeId)->matrix);
+                    &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
         m_gauges[1]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
                                          param.matrix->values[2][3]));
         fn_80016370(&m_matrices[1], param.matrix);
@@ -880,7 +880,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
     case 0x412:
     case 0x413:
         fn_80411634(param.matrix, &m_anchor->matrix,
-                    &fn_80415E70(m_motions[1], param.nodeId)->matrix);
+                    &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
         break;
     }
 }
@@ -950,14 +950,14 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
             stMtnPrepareBlendWithTarget(m_motions[side], ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
-                fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 22);
+                stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 22);
                 UnkManager_80109D64::Instance()->EntryMessage(0x1A6, 0, 0, 0);
             } else {
-                fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 19);
+                stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 19);
                 UnkManager_80109D64::Instance()->EntryMessage(0x1A7, 0, 0, 0);
             }
             MotionRange range;
-            fn_80415D40(m_motions[1 - side], 0, &range);
+            stMtnGetRange(m_motions[1 - side], 0, &range);
             stMtnRequestCurrentFrame(m_motions[side], 0, range.currentFrame);
             AudioManager::Instance()->Play(0x8140, &param.field_0x18, 0, SE_OPTION_POSITION);
         } else {
@@ -1033,38 +1033,40 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
 
-    m_motion = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
+    m_motion = stMtnCreatePlayWork(
+        UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
-    fn_804173A8(m_motion, &position, &rotation, 0);
-    fn_80417568(m_motion, m_devilDoomParam->field_0x44 + 18);
+    stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
+    stMtnRequestSingleMotion(m_motion, m_devilDoomParam->field_0x44 + 18);
 
     m_callback = fn_8033637C();
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x42E, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x42F, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x430, fn_80335844, &m_callback.function);
-    fn_80415808(m_devilDoomParam->field_0x3C, 0x431, fn_80335844, &m_callback.function);
-    m_anchor = fn_80415E70(m_devilDoomParam->field_0x3C, 1000);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42E, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42F, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x430, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x431, fn_80335844, &m_callback.function);
+    m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1000);
 }
 
 DevilDoomCtrlUnit_BallControl::~DevilDoomCtrlUnit_BallControl() {
     if (m_motion != 0) {
-        fn_8041B884(m_motion);
+        stMtnDestroyPlayWork(m_motion);
         m_motion = 0;
     }
 }
 
 bool DevilDoomCtrlUnit_BallControl::Update(float arg) {
     stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
-    fn_80415EA4(m_motion);
+    stMtnUpdatePlayWork(m_motion);
     return false;
 }
 
 /* Composes the anchor node with the matching node of this unit's motion for nodes 0x42E-0x431 of
  * the boss motion (behaviour inferred). */
 void DevilDoomCtrlUnit_BallControl::fn_803365D4(_stMtnCallbackParam &param) {
-    fn_80411634(param.matrix, &m_anchor->matrix, &fn_80415E70(m_motion, param.nodeId)->matrix);
+    fn_80411634(param.matrix, &m_anchor->matrix,
+                &stMtnGetNodeTransform(m_motion, param.nodeId)->matrix);
 }
 
 DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
@@ -1086,11 +1088,11 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
         SetClumpWorld(world, m_clumps[i]);
 
-        m_motions[i] = fn_8041B908(
+        m_motions[i] = stMtnCreatePlayWork(
             UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
         if (m_motions[i] != 0) {
             m_motionObjects[i] = new Unk80015A7C(m_clumps[i], m_motions[i]);
-            fn_80417568(m_motions[i], 30 + i + m_devilDoomParam->field_0x44);
+            stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->field_0x44);
         }
     }
 }
@@ -1102,7 +1104,7 @@ DevilDoomCtrlUnit_Cloud::~DevilDoomCtrlUnit_Cloud() {
             m_motionObjects[i] = 0;
         }
         if (m_motions[i] != 0) {
-            fn_8041B884(m_motions[i]);
+            stMtnDestroyPlayWork(m_motions[i]);
             m_motions[i] = 0;
         }
         if (m_clumps[i] != 0) {
@@ -1121,7 +1123,7 @@ bool DevilDoomCtrlUnit_Cloud::Update(float arg) {
     for (int i = 0; i < 3; i++) {
         if (m_motions[i] != 0) {
             stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
-            fn_80415EA4(m_motions[i]);
+            stMtnUpdatePlayWork(m_motions[i]);
             if (m_motionObjects[i] != 0) {
                 m_motionObjects[i]->fn_800159AC();
             }
@@ -1204,8 +1206,8 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     }
     m_motion = 0;
     if (m_clump != 0) {
-        m_motion =
-            fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
+        m_motion = stMtnCreatePlayWork(
+            UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
     }
     m_motionObject = 0;
     if (m_motion != 0) {
@@ -1217,10 +1219,10 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
         rotation.x = m_devilDoomParam->m_charInfo->m_rotation.x;
         rotation.y = m_devilDoomParam->m_charInfo->m_rotation.y;
         rotation.z = m_devilDoomParam->m_charInfo->m_rotation.z;
-        fn_804173A8(m_motion, &position, &rotation, 0);
+        stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
         m_motionObject = new Unk80015A7C(m_clump, m_motion);
     }
-    fn_80417568(m_motion, motionId);
+    stMtnRequestSingleMotion(m_motion, motionId);
     if (m_devilDoomParam->field_0x190) {
         stMtnControlWorkFlag(m_motion, 0, ST_MTN_FLG_MIRROR, ST_MTN_FLAG_CTRL_SET);
     }
@@ -1237,7 +1239,7 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
         m_motionObject = 0;
     }
     if (m_motion != 0) {
-        fn_8041B884(m_motion);
+        stMtnDestroyPlayWork(m_motion);
         m_motion = 0;
     }
     if (m_clump != 0) {
@@ -1256,7 +1258,7 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
 bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
     if (RpClumpGetWorld(m_clump) == 0) {
         MotionRange range;
-        fn_80415D40(m_devilDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame < m_startFrame) {
             return false;
         }
@@ -1271,7 +1273,7 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
     }
     stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
     stMtnRequestBlendSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
-    fn_80415EA4(m_motion);
+    stMtnUpdatePlayWork(m_motion);
     if (m_motionObject != 0) {
         m_motionObject->fn_800159AC();
     }

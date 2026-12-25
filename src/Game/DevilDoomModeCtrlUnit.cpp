@@ -17,8 +17,8 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8041116C_matrix_stack.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -27,10 +27,11 @@ DevilDoomModeCtrlUnit_DEATH::~DevilDoomModeCtrlUnit_DEATH() {}
 
 bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
     u16 motionId = m_devilDoomParam->field_0x44 + 14;
-    u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+    u16 current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
     if (current == motionId) {
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 15);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 15);
             if (m_devilDoomParam->field_0x191[1]) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
@@ -38,11 +39,12 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
         }
     } else {
         motionId = m_devilDoomParam->field_0x44 + 15;
-        current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+        current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current == motionId) {
             if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
                 0) {
-                fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 16);
+                stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                         m_devilDoomParam->field_0x44 + 16);
                 if (m_devilDoomParam->field_0x191[1]) {
                     stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                          ST_MTN_FLAG_CTRL_SET);
@@ -50,10 +52,10 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
             }
         } else {
             motionId = m_devilDoomParam->field_0x44 + 16;
-            current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+            current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
             if (current == motionId && !field_0xC) {
                 MotionRange range;
-                fn_80415D40(m_devilDoomParam->field_0x3C, 0, &range);
+                stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
                 if (range.currentFrame > range.endFrame - 60.0f) {
                     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
                     field_0xC = 1;
@@ -150,7 +152,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW::Update(float arg) {
     }
     if (m_devilDoomParam->field_0x1A4 > 0.0f && m_devilDoomParam->field_0x196 && field_0xC < 0.0f) {
         MotionRange range;
-        fn_80415D40(m_devilDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame + 60.0f * field_0xC) {
             m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
             return false;
@@ -166,7 +168,7 @@ DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::~DevilDoomModeCtrlUnit_ATK_PSYCHO_PREP
 
 bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
     u16 motionId = m_devilDoomParam->field_0x44 + 5;
-    u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+    u16 current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
     if (current == motionId) {
         if (m_devilDoomParam->field_0x634) {
             m_devilDoomParam->AddCtrlUnit(
@@ -176,7 +178,8 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             fn_8034DE74(8, -2, 3.0f);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 6);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 6);
             if (m_devilDoomParam->field_0x18F) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
@@ -185,7 +188,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
         }
     } else {
         motionId = m_devilDoomParam->field_0x44 + 6;
-        current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+        current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current == motionId) {
             m_timer += arg;
             if (m_timer > m_devilDoomParam->m_params.field_0x2C) {
@@ -193,7 +196,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             }
         } else {
             motionId = m_devilDoomParam->field_0x44 + 7;
-            current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+            current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
             if (current == motionId) {
                 if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3,
                                          ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -213,10 +216,11 @@ DevilDoomModeCtrlUnit_ATK_FIRE::~DevilDoomModeCtrlUnit_ATK_FIRE() {
 
 bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
     u16 motionId = m_devilDoomParam->field_0x44 + 1;
-    u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+    u16 current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
     if (current == motionId) {
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 2);
+            stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                     m_devilDoomParam->field_0x44 + 2);
             if (m_devilDoomParam->field_0x18F) {
                 stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
@@ -230,9 +234,9 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
              * makes it the zero vector when it is too short to normalise). */
             MotionTransform *transform;
             if (m_devilDoomParam->field_0x18F) {
-                transform = fn_80415E70(m_devilDoomParam->field_0x3C, 1018);
+                transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1018);
             } else {
-                transform = fn_80415E70(m_devilDoomParam->field_0x3C, 1028);
+                transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1028);
             }
             Vector3 translation;
             fn_804114D0(&translation, &transform->matrix);
@@ -249,13 +253,14 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
         }
     } else {
         motionId = m_devilDoomParam->field_0x44 + 2;
-        current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+        current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
         if (current == motionId) {
             m_timer += arg;
             if (m_timer > 800.0f / m_devilDoomParam->m_params.field_0xEC) {
                 stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
                                             -1, -1);
-                fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 3);
+                stMtnRequestSingleMotion(m_devilDoomParam->field_0x3C,
+                                         m_devilDoomParam->field_0x44 + 3);
                 stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
                 if (m_devilDoomParam->field_0x18F) {
                     stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
@@ -264,7 +269,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
             }
         } else {
             motionId = m_devilDoomParam->field_0x44 + 3;
-            current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
+            current = stMtnGetMotionId(m_devilDoomParam->field_0x3C, 0);
             if (current == motionId) {
                 if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3,
                                          ST_MTN_FLAG_CTRL_READ) != 0) {

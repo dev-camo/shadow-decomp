@@ -15,7 +15,7 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80410630_pack.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -109,14 +109,14 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
     } else if (record->field_0x0 != 0) {
         Matrix34 matrix(*record->field_0x0);
         Vector3 offset;
-        fn_80415E34(m_playWork, &offset);
+        stMtnGetPosition(m_playWork, &offset);
         offset = record->field_0x4 - offset;
-        fn_80415BDC(m_playWork, &offset);
+        stMtnTranslate(m_playWork, &offset);
         Matrix34 rwMatrix;
         fn_800163F4(&rwMatrix, &matrix);
-        fn_8041734C(m_playWork, &rwMatrix);
+        stMtnSetRotationMatrix(m_playWork, &rwMatrix);
         stMtnRequestFrameSpeed(m_playWork, 0, timeScale[1]);
-        fn_80415EA4(m_playWork);
+        stMtnUpdatePlayWork(m_playWork);
         m_anim->fn_800159AC();
         if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             return true;
@@ -167,7 +167,7 @@ class UnkMotionHandImpl_800B0C3C {
     Matrix34 *FindNodeMatrix(int nodeId) {
         for (u32 i = 0; i < 5; i++) {
             if (m_playWorks[i] != 0) {
-                MotionTransform *transform = fn_80415E70(m_playWorks[i], nodeId);
+                MotionTransform *transform = stMtnGetNodeTransform(m_playWorks[i], nodeId);
                 if (transform != 0) {
                     return reinterpret_cast<Matrix34 *>(transform);
                 }
@@ -191,8 +191,8 @@ class UnkMotionHandImpl_800B0C3C {
         m_targetMotion = 14;
         m_currentMotion = m_requestedMotion;
 
-        fn_80417568(m_pairs[0][0].m_playWork, leftId);
-        fn_80417568(m_pairs[0][1].m_playWork, rightId);
+        stMtnRequestSingleMotion(m_pairs[0][0].m_playWork, leftId);
+        stMtnRequestSingleMotion(m_pairs[0][1].m_playWork, rightId);
         stMtnControlWorkFlag(m_pairs[0][0].m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         stMtnControlWorkFlag(m_pairs[0][1].m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
 
@@ -351,8 +351,8 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
                 stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
             }
 
-            fn_80417568(part.m_playWork,
-                        GetMotionId(s_handMotionTable[m_requestedMotion].motionIds[i]));
+            stMtnRequestSingleMotion(
+                part.m_playWork, GetMotionId(s_handMotionTable[m_requestedMotion].motionIds[i]));
             stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
             stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
             if (m_requestedMotion == s_handMotionTable[m_requestedMotion].nextState) {
@@ -389,7 +389,7 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
             }
             s32 bonIndex = s_handModelInfo[i].bonIndex;
             if (bonIndex >= 0) {
-                m_playWorks[i] = fn_8041B908(bonIds[bonIndex], 1);
+                m_playWorks[i] = stMtnCreatePlayWork(bonIds[bonIndex], 1);
             }
         }
     }
@@ -416,7 +416,7 @@ void UnkMotionHandImpl_800B0C3C::ReleaseResources() {
     }
 
     for (u32 i = 0; i < 5; i++) {
-        fn_8041B884(m_playWorks[i]);
+        stMtnDestroyPlayWork(m_playWorks[i]);
         m_playWorks[i] = 0;
         if (m_clumps[i] != 0) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);

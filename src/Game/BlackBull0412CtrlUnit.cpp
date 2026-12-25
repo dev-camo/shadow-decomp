@@ -6,7 +6,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 
 BlackBull0412CtrlUnit_MoveMotion::BlackBull0412CtrlUnit_MoveMotion(BlackBull0412VarParam *param)
     : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
@@ -21,7 +21,7 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
     }
 
     u32 targetOffset = 0;
-    u32 current = fn_80415CDC(m_blackBull0412Param->field_0x3C, 0);
+    u32 current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
 
     float absAngle = fn_8000A980(m_blackBull0412Param->field_0x118);
     if (absAngle * (180.0f / lbl_805FAD38) > m_blackBull0412Param->m_params.field_0x14) {
@@ -60,8 +60,8 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         current != static_cast<u16>(m_blackBull0412Param->field_0x44 + targetOffset)) {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
-        fn_80417568(m_blackBull0412Param->field_0x3C,
-                    m_blackBull0412Param->field_0x44 + targetOffset);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + targetOffset);
         if (targetOffset == 7 || IsMotionPlaying(m_blackBull0412Param->field_0x3C,
                                                  m_blackBull0412Param->field_0x44 + 7)) {
             stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);

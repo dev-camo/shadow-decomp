@@ -52,8 +52,8 @@ class MotionHand : public Task {
     void fn_800B00F0(float arg0);
     /* Applies external left/right hand motion IDs from arg0 (truncated to u16; arg1 is unused;
      * behaviour from body). Precondition: both pair-0 play-work pointers must be live (non-null),
-     * because fn_80417568 and stMtnControlWorkFlag are called on them before later null tests
-     * (resource loading can leave play-work slots null). */
+     * because stMtnRequestSingleMotion and stMtnControlWorkFlag are called on them before later
+     * null tests (resource loading can leave play-work slots null). */
     void fn_800B0124(const UnkModelCommand_804CD558 &arg0, float arg1);
     /* Requests hand motion state arg0 with blend duration arg1 when arg0 differs from the target
      * state (behaviour from body). Precondition: arg0 must be in 0..14 (indexed into the 15-entry

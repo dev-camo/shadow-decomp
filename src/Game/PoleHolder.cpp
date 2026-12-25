@@ -22,7 +22,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionRange.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -69,7 +69,8 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
 
         if (motion.get() != 0) {
             Matrix34 matrix;
-            MotionTransform *transform = fn_80415E70(motion.get(), m_pole->GetStoneNode(m_index));
+            MotionTransform *transform =
+                stMtnGetNodeTransform(motion.get(), m_pole->GetStoneNode(m_index));
 
             fn_80016370(&matrix, &transform->matrix);
             fn_80049690(&m_charInfo->m_position, &matrix);
@@ -382,7 +383,7 @@ void StonePole::Update(float dt) {
         if (!m_softStonesBroken) {
             MotionRange range;
 
-            fn_80415D40(m_motion.lock().get(), 0, &range);
+            stMtnGetRange(m_motion.lock().get(), 0, &range);
 
             if (range.currentFrame > 70.0f) {
                 for (int i = 0;
@@ -618,7 +619,7 @@ void StonePoleFlat::UpdateSound(float dt) {
     if (!m_stones.empty() && !m_soundPlayed) {
         MotionRange range;
 
-        fn_80415D40(m_motion.lock().get(), 0, &range);
+        stMtnGetRange(m_motion.lock().get(), 0, &range);
 
         if (range.currentFrame > 65.0f) {
             AudioManager::Instance()->Play(0x7333, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -654,7 +655,7 @@ void StonePoleSlope::UpdateSound(float dt) {
     if (!m_stones.empty() && !m_soundPlayed) {
         MotionRange range;
 
-        fn_80415D40(m_motion.lock().get(), 0, &range);
+        stMtnGetRange(m_motion.lock().get(), 0, &range);
 
         if (range.currentFrame > 80.0f) {
             AudioManager::Instance()->Play(0x7333, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

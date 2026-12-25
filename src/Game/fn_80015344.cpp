@@ -3,7 +3,7 @@
 
 #include "Game/ToRwMatrix.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "rw/rphanim.h"
 #include "rw/rpskin.h"
 #include "rw/rwcore.h"
@@ -127,7 +127,8 @@ void Unk80015A7C::AddHierarchyNodes(RwFrame *frame) {
         if (hierarchy->pNodeInfo[i].pFrame == 0) {
             continue;
         }
-        MotionTransform *transform = fn_80415E70(field_0x4, hierarchy->pNodeInfo[i].nodeID);
+        MotionTransform *transform =
+            stMtnGetNodeTransform(field_0x4, hierarchy->pNodeInfo[i].nodeID);
         if (transform == 0) {
             continue;
         }

@@ -126,15 +126,15 @@ float DistanceSquared(const Vector3 &left, const Vector3 &right);
 
 extern Vector3 lbl_805E07A0; /* zero */
 
-/* Three components about the x, y and z axes (placeholder name; the original type name is
- * unknown). Their unit depends on the use: radians in CharInfo::m_rotation, degrees in
+/* Three components about the x, y and z axes (placeholder name; the original type name is unknown).
+ * Their unit depends on the use: radians in CharInfo::m_rotation, degrees in
  * SetAdapterRecord::rotation (SetAdapter::GetRotation converts them), angular rates in
  * UnkMeteorsParams_8021FCE4::m_rotateSpeed. It is a type of its own because the original copies
- * these values inline, member by member, in places where it copies positions and directions
- * through the out-of-line copy members of Vector3: for example by value to fn_8001DB08,
- * in the rotation-vector interpolation fn_8040F16C, and in the EnergyCoreTask constructor, which
- * does both one after the other. This is not universal: fn_804173A8 copies the angles it stores
- * through the assignment (0x800091D0 at 0x804173E8). */
+ * these values inline, member by member, in places where it copies positions and directions through
+ * the out-of-line copy members of Vector3: for example by value to fn_8001DB08, in the
+ * rotation-vector interpolation fn_8040F16C, and in the EnergyCoreTask constructor, which does both
+ * one after the other. This is not universal: stMtnSetPositionAndRotation copies the angles it
+ * stores through the assignment (0x800091D0 at 0x804173E8). */
 struct UnkRotation3 {
     /* Unlike Vector3's, this default constructor sets the components to zero. Its copy is at
      * 0x80147830 in USA (GUPE8P), where EggBalloon and BkChaos pass it to __construct_array, and at

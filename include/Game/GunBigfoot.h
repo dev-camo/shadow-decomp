@@ -59,10 +59,10 @@ class GunBigfoot : public EnemyWalkerCommon {
   public:
     GunBigfoot();
     /* The original (0x80288004, USA) deletes the object held at 0x298 through its virtual
-     * destructor when set and clears the pointer, calls Stop on the AudioLoopHandle
-     * at 0x2BC, and when the EnemyRender pointer at 0x1BC is set and its fn_802CD420 returns
-     * non-null, passes that result, 0xC9E, 0 and 0 to fn_80415808; then it runs
-     * EnemyWalkerCommon's destructor. */
+     * destructor when set and clears the pointer, calls Stop on the AudioLoopHandle at 0x2BC, and
+     * when the EnemyRender pointer at 0x1BC is set and its fn_802CD420 returns non-null, passes
+     * that result, 0xC9E, 0 and 0 to stMtnSetNodeCallback; then it runs EnemyWalkerCommon's
+     * destructor. */
     virtual ~GunBigfoot();
     virtual void fn_8019B3A8(float dt);                                                     // 0x234
     virtual void fn_801A7FA0();                                                             // 0x238

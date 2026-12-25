@@ -8661,7 +8661,7 @@ Game/fn_80413B30.c:
 	.bss        start:0x805E2380 end:0x805E23A0
 	.sdata2     start:0x805FBE50 end:0x805FBE78
 
-Game/fn_804157E8.cpp:
+Game/MotionControl.cpp:
 	extab       start:0x80005D74 end:0x80005FF4
 	extabindex  start:0x80007DE4 end:0x800081A4
 	.text       start:0x80416838 end:0x80421774

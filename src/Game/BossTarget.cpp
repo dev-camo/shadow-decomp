@@ -7,7 +7,7 @@
 #include "Game/Target.h"
 #include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -16,13 +16,12 @@
  * created for the boss's character info with the entry's first word. While the boss has a motion,
  * Update moves each target to the entry's offset transformed by the matrix of the entry's motion
  * node, and clears flag 0x1 of every target while the variables' field_0x18 is non-zero and sets it
- * otherwise (behaviour inferred).
- * Two preconditions are unchecked. The factory fn_801E7128 assumes its allocation succeeds: when
- * operator new fails, the branch at USA (GUPE8P) 0x801E7150 skips Target's constructor, but the
- * null pointer still goes on to the registration at 0x801E7AF4, which loads it at 0x801E7B08 and
- * reads its word 0x30 at 0x801E7B0C. Update assumes that every list entry holds a target and that
- * the records still run in step with the targets, each with a motion node that fn_80415E70 finds
- * and a valid offset pointer. */
+ * otherwise (behaviour inferred). Two preconditions are unchecked. The factory fn_801E7128 assumes
+ * its allocation succeeds: when operator new fails, the branch at USA (GUPE8P) 0x801E7150 skips
+ * Target's constructor, but the null pointer still goes on to the registration at 0x801E7AF4, which
+ * loads it at 0x801E7B08 and reads its word 0x30 at 0x801E7B0C. Update assumes that every list
+ * entry holds a target and that the records still run in step with the targets, each with a motion
+ * node that stMtnGetNodeTransform finds and a valid offset pointer. */
 UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_param(param) {
     const UnkBossParamRecord2 *record = m_param->field_0x4->field_0x18;
     /* Matching workaround: an unused shared_ptr<Target>. The original constructs a
@@ -56,7 +55,8 @@ void UnkBossTargetImpl_8017B218::Update(float arg) {
              it++, record++) {
             Matrix34 matrix;
 
-            fn_80016370(&matrix, &fn_80415E70(m_param->field_0x3C, record->field_0x4)->matrix);
+            fn_80016370(&matrix,
+                        &stMtnGetNodeTransform(m_param->field_0x3C, record->field_0x4)->matrix);
             fn_800CCE38((*it).get(), matrix.TransformPoint(*record->field_0x8));
             if (m_param->field_0x18 != 0 && ((*it)->m_flags & 1)) {
                 (*it)->ClearFlags(1);

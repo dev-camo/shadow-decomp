@@ -2,7 +2,7 @@
 #define GAME_TPJSEVENTACTIONSCENE_H
 
 #include <dolphin/types.h>
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "layout_check.h"
@@ -84,7 +84,7 @@ struct UnkActorMotion_80170A9C {
     /* 0x0C */ RpClump *field_0xC;
     /* The loaded motion file, which fn_80170298 registers with the pack list. */
     /* 0x10 */ PackEntry *field_0x10;
-    /* The motion id fn_8041B908 creates the control from (the pack list id). */
+    /* The motion id stMtnCreatePlayWork creates the control from (the pack list id). */
     /* 0x14 */ u32 field_0x14;
     /* The motion's load state: 2 once loaded (meaning inferred). */
     /* 0x18 */ s32 field_0x18;
@@ -127,7 +127,8 @@ class UnkActor_80170A9C {
         if (field_0xA4->field_0x20.field_0x0 == 0) {
             return 0;
         }
-        MotionTransform *transform = fn_80415E70(field_0xA4->field_0x20.field_0x0, field_0xA8);
+        MotionTransform *transform =
+            stMtnGetNodeTransform(field_0xA4->field_0x20.field_0x0, field_0xA8);
         if (transform == 0) {
             field_0xB0 = false;
             return 0;

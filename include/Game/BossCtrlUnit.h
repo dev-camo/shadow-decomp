@@ -101,8 +101,8 @@ class BossCtrlUnit_CheckMotionAttribute : public virtual BossCtrlUnit {
     virtual ~BossCtrlUnit_CheckMotionAttribute();
     virtual bool Update(float arg);
     /* Pure (null in the class's vtable). Update (0x80290CBC) calls it for each event that
-     * fn_80415854 reports for the motion at 0x3C of the variables, with the 16-bit event id and the
-     * event's payload, and ignores any result (name inferred). */
+     * stMtnGetEvent reports for the motion at 0x3C of the variables, with the 16-bit event id and
+     * the event's payload, and ignores any result (name inferred). */
     virtual void OnMotionEvent(u16 id, void *payload) = 0;
 };
 CHECK_SIZEOF(BossCtrlUnit_CheckMotionAttribute, 0x18);

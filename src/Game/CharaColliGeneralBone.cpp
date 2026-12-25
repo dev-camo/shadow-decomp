@@ -18,7 +18,7 @@ CharaColliGeneralBone::CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner,
     MotionTransform **transform = m_transforms;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++, transform++) {
-        *transform = fn_80415E70(motion, (*it)->field_0x20);
+        *transform = stMtnGetNodeTransform(motion, (*it)->field_0x20);
     }
     UnkSlot34();
 }

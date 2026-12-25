@@ -17,7 +17,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -129,7 +129,7 @@ void Stick::UpdateBody(float dt) {
                 unsigned short eventId;
                 void *payload;
 
-                while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+                while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
                     if (eventId == 0x5001) {
                         u32 *sound = static_cast<u32 *>(payload);
 

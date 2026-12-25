@@ -9,8 +9,8 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/AngleConversion.h"
 #include "Game/SharedConstants.h"
@@ -72,7 +72,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         }
         unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
-        field_0x1C = fn_8041B908(boneId, 1);
+        field_0x1C = stMtnCreatePlayWork(boneId, 1);
     }
     field_0x20 = 0;
     if (field_0x1C != 0) {
@@ -94,7 +94,7 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
         field_0x20 = 0;
     }
     if (field_0x1C != 0) {
-        fn_8041B884(field_0x1C);
+        stMtnDestroyPlayWork(field_0x1C);
         field_0x1C = 0;
     }
     if (field_0x18 != 0) {
@@ -163,7 +163,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(14);
             SetClumpWorld(world, m_clump);
         }
-        fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 7);
+        stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 7);
         m_fade = 0.0f;
     }
     case 3:
@@ -198,7 +198,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     case 5: {
         if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 1)) {
             stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 1);
+            stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 1);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
@@ -237,7 +237,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_point = m_point == 0 ? 1 : 0;
             if (m_remaining != 0) {
                 MotionRange range;
-                fn_80415D40(field_0x1C, 0, &range);
+                stMtnGetRange(field_0x1C, 0, &range);
                 float blend = m_blackDoomParam->m_params.field_0x40;
                 if (blend > m_blackDoomParam->m_params.field_0x44) {
                     blend = m_blackDoomParam->m_params.field_0x44;
@@ -245,7 +245,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 float start = range.currentFrame - m_blackDoomParam->m_params.field_0x40;
                 stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(field_0x1C, 0, blend);
-                fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 1);
+                stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 1);
                 if (start > 0.0f) {
                     stMtnRequestCurrentFrame(field_0x1C, 0, start);
                 }
@@ -269,7 +269,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     case 6: {
         if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 3)) {
             stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 3);
+            stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 3);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             field_0x24 = 0;
             m_remaining = 5;
@@ -347,7 +347,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     case 7: {
         if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 2)) {
             stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 2);
+            stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 2);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             field_0x64[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                 boost::shared_ptr<Effect::System::EffectLaunchInfo>(m_blackDoomParam->field_0x6C),
@@ -438,10 +438,10 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
     rotation.x = 0.0f;
     rotation.y = m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
     rotation.z = 0.0f;
-    fn_804173A8(field_0x1C, &position, &rotation, 0);
+    stMtnSetPositionAndRotation(field_0x1C, &position, &rotation, 0);
     stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
     stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
-    fn_80415EA4(field_0x1C);
+    stMtnUpdatePlayWork(field_0x1C);
     if (field_0x20 != NULL) {
         field_0x20->fn_800159AC();
     }
@@ -449,7 +449,7 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
     _stMtnPlayWork *control = field_0x1C;
     u16 eventId;
     void *payload;
-    while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+    while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         switch (eventId) {
         case 0x5001:
             break;

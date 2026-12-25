@@ -25,7 +25,7 @@
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
@@ -357,7 +357,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             }
         }
         m_callback = fn_8033637C();
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_callback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_callback);
     }
     m_reloadTime = 0.0f;
 }
@@ -399,10 +399,10 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_heavyDogParam->field_0x144[m_index].field_0x1) {
         m_heavyDogParam->field_0x144[m_index].field_0x0 = 0;
         Matrix34 matrix;
-        fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, m_node)->matrix);
+        fn_80016370(&matrix, &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node)->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         UnkRotation3 rotation = fn_80410204(Quat::FromMatrix(matrix), 0);
-        fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, 4010)->matrix);
+        fn_80016370(&matrix, &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - fn_8040FB08(&matrix));
         away = away.Normalized() * 20.0f;
         fn_80221BA8(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
@@ -424,7 +424,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         m_loaded = 1;
     }
     if (m_aimed && m_loaded) {
-        MotionTransform *barrel = fn_80415E70(m_heavyDogParam->field_0x3C, m_node + 1);
+        MotionTransform *barrel = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node + 1);
         Matrix34 matrix;
         fn_80016370(&matrix, &barrel->matrix);
         matrix.RotateX(lbl_805FAD38);
@@ -577,7 +577,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
         fn_800CCE38(m_target.get(), position);
     }
 
-    MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     if (body != 0) {
         fn_80016370(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
@@ -600,19 +600,24 @@ HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int no
     if (m_heavyDogParam->field_0x3C != 0) {
         m_positionCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B33C, this, _1));
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_positionCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, fn_80335844, &m_positionCallback);
         m_tiltCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B128, this, _1));
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 1, fn_80335844, &m_tiltCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 1, fn_80335844, &m_tiltCallback);
         m_exhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AFD4, this, _1));
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 10, fn_80335844, &m_exhaustCallback);
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 11, fn_80335844, &m_exhaustCallback);
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 12, fn_80335844, &m_exhaustCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 10, fn_80335844,
+                             &m_exhaustCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 11, fn_80335844,
+                             &m_exhaustCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 12, fn_80335844,
+                             &m_exhaustCallback);
         m_backExhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AE34, this, _1));
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 20, fn_80335844, &m_backExhaustCallback);
-        fn_80415808(m_heavyDogParam->field_0x3C, m_node + 21, fn_80335844, &m_backExhaustCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 20, fn_80335844,
+                             &m_backExhaustCallback);
+        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 21, fn_80335844,
+                             &m_backExhaustCallback);
     }
 }
 
@@ -902,7 +907,7 @@ bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
     if (m_heavyDogParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
-    MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     RwMatrix *modelling = &m_frame->modelling;
     fn_80016390(modelling, &body->matrix);
     modelling->pos.x += m_heavyDogParam->field_0x48.x;
@@ -994,7 +999,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         fn_80039114(m_clump, &color);
     }
 
-    MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     RwMatrix *modelling = &m_frame->modelling;
     fn_80016390(modelling, &body->matrix);
     Vector3 position(modelling->pos.x, modelling->pos.y, modelling->pos.z);
@@ -1057,7 +1062,7 @@ HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {
 
 /* Keeps the effect at the translation of model node 4010. */
 bool HeavyDogCtrlUnit_DestroyEffect::Update(float arg) {
-    MotionTransform *transform = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *transform = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     m_position.x = transform->matrix.values[0][3];
     m_position.y = transform->matrix.values[1][3];
     m_position.z = transform->matrix.values[2][3];
