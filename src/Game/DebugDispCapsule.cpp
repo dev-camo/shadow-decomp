@@ -23,25 +23,24 @@ static const char *s_name = "DebugDispCapsule";
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispCapsule::DebugDispCapsule(const Vector3 *center, const UnkRotation3 *rotation,
-                                   const UnkDebugColor_802E0E84 &color, int order, float halfLength,
+DebugDispCapsule::DebugDispCapsule(const Vector3 &center, const UnkRotation3 &rotation,
+                                   const ColorARGB &color, int order, float halfLength,
                                    float radius)
-    : DebugDispBase(color), m_capsule(*center, *rotation, 0, halfLength, radius), m_order(order) {}
+    : DebugDispBase(color), m_capsule(center, rotation, 0, halfLength, radius), m_order(order) {}
 
 void DebugDispCapsule::Draw() {
     Render(fn_800169F8(&m_capsule.m_center), m_capsule.GetHalfLength(), m_capsule.GetRadius(),
-           &m_capsule.m_rotation, m_color, m_order);
+           m_capsule.m_rotation, m_color, m_order);
 }
 
 void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float radius,
-                              const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
-                              int order) {
+                              const UnkRotation3 &rotation, const ColorARGB &color, int order) {
     Matrix34 matrix = Matrix34::Translation(center);
-    fn_8001E070(&matrix, rotation, order);
+    fn_8001E070(&matrix, &rotation, order);
 
     /* Declared const: without it the clump is loaded into another register and copied (as in
      * DebugDispBox). */
-    RpClump *const clump = lbl_805F06E8;
+    RpClump *const clump = g_debugCapsuleModel;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
     frame->modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(frame);

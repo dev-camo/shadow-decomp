@@ -356,22 +356,20 @@ void CityLaser::UpdateModelMatrix() {
 }
 
 void CityLaser::DrawRange() {
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_holder->m_params.rangeLength);
-    fn_802E0E84(&m_charInfo->m_position, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 50.0f);
+    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_holder->m_params.rangeLength);
+    DrawDebugSphere(m_charInfo->m_position, ColorARGB(0xC0, 0xFF, 0xFF, 0), 50.0f);
 
     float halfLength = 0.5f * s_beamLength;
     Vector3 up(0.0f, halfLength, 0.0f);
     UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
-    const Vector3 &center = m_charInfo->m_position + up;
-    fn_802E0B7C(&center, &rotation, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 0, halfLength,
-                s_beamRadius);
+    DrawDebugCylinder(m_charInfo->m_position + up, rotation, ColorARGB(0xC0, 0xFF, 0xFF, 0), 0,
+                      halfLength, s_beamRadius);
 
     halfLength = 0.5f * s_hitHeight;
     Vector3 hitUp(0.0f, halfLength, 0.0f);
     UnkRotation3 hitRotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
-    const Vector3 &hitCenter = m_charInfo->m_position + hitUp;
-    fn_802E0B7C(&hitCenter, &hitRotation, UnkDebugColor_802E0E84(0x80, 0, 0, 0xFF), 0, halfLength,
-                s_hitRadius);
+    DrawDebugCylinder(m_charInfo->m_position + hitUp, hitRotation, ColorARGB(0x80, 0, 0, 0xFF), 0,
+                      halfLength, s_hitRadius);
 }
 
 CityLaserHolder::CityLaserHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

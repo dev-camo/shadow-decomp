@@ -374,7 +374,7 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
     Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     end += start;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
     m_model->fn_8016108C();
 }
 

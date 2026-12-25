@@ -56,7 +56,7 @@ class TargetSwitch : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner (CopyFromOwner) and places the model (UpdateModelMatrix). When the model
      * pointer is non-null it also calls the model's fn_80162EF4 and fn_8016108C and queues a debug
-     * line from the character info's position to that position plus the offset (fn_802E0B58). */
+     * line from the character info's position to that position plus the offset. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */

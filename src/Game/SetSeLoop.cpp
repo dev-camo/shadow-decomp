@@ -171,24 +171,24 @@ void SetSeLoop::DrawRange() {
     m_probe->UnkSlot26();
 
     if (m_params.type == 0) {
-        UnkDebugColor_802E0E84 color = lbl_805F1378;
+        ColorARGB color = g_colorMagenta;
 
-        color.field_0x0 = 0x80;
+        color.alpha = 0x80;
         switch (m_params.rangeType) {
         case 0:
-            fn_802E0E84(&m_charInfo->m_position, color,
-                        m_params.colliParam0 * m_params.dampingRate);
+            DrawDebugSphere(m_charInfo->m_position, color,
+                            m_params.colliParam0 * m_params.dampingRate);
             break;
         case 1: {
             Vector3 halfSize(m_params.colliParam0, m_params.colliParam1,
                              m_params.colliParam2 * m_params.dampingRate);
 
-            fn_802E0D94(&m_charInfo->m_position, &halfSize, &m_charInfo->m_rotation, color, 2);
+            DrawDebugBox(m_charInfo->m_position, halfSize, m_charInfo->m_rotation, color, 2);
             break;
         }
         case 3:
-            fn_802E0B7C(&m_charInfo->m_position, &m_charInfo->m_rotation, color, 2,
-                        m_params.colliParam2 * m_params.dampingRate, m_params.colliParam0);
+            DrawDebugCylinder(m_charInfo->m_position, m_charInfo->m_rotation, color, 2,
+                              m_params.colliParam2 * m_params.dampingRate, m_params.colliParam0);
             break;
         }
     }

@@ -3,7 +3,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponAirBolt.h"
 #include "Game/AngleConversion.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffectLauncher.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
@@ -14,7 +14,7 @@
 namespace Weapon {
 namespace AirBolt {
 
-static UnkDebugColor_802E0E84 s_lockonColor(0, 0, 0, 0);
+static ColorARGB s_lockonColor(0, 0, 0, 0);
 
 AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices)
     : WeaponLockonBase(owner, 6, 0x44), m_muzzleMatrices(matrices) {

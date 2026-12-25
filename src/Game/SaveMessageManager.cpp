@@ -16,7 +16,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_800396D0.h"
+#include "Game/DrawUtility.h"
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_803560C8.h"
 #include "boost/shared_ptr.hpp"
@@ -503,7 +503,7 @@ void SaveMessageState::DrawWindow() const {
         fb->width,
         fb->height,
     };
-    fn_800396D0(&backdropRect, &s_backdropColor, NULL);
+    Display2DSquare(&backdropRect, &s_backdropColor, NULL);
 
     width *= 2;
     RwRect boxRect = {
@@ -512,7 +512,7 @@ void SaveMessageState::DrawWindow() const {
         width - 10,
         height - 10,
     };
-    fn_800396D0(&boxRect, &s_boxColor, NULL);
+    Display2DSquare(&boxRect, &s_boxColor, NULL);
 
     RwRect borderRects[4] = {
         {left, top, 4, height},
@@ -520,10 +520,10 @@ void SaveMessageState::DrawWindow() const {
         {left + 4, top, width - 8, 4},
         {left + 4, top + (height - 4), width - 8, 4},
     };
-    fn_800396D0(&borderRects[0], &s_borderColor, NULL);
-    fn_800396D0(&borderRects[1], &s_borderColor, NULL);
-    fn_800396D0(&borderRects[2], &s_borderColor, NULL);
-    fn_800396D0(&borderRects[3], &s_borderColor, NULL);
+    Display2DSquare(&borderRects[0], &s_borderColor, NULL);
+    Display2DSquare(&borderRects[1], &s_borderColor, NULL);
+    Display2DSquare(&borderRects[2], &s_borderColor, NULL);
+    Display2DSquare(&borderRects[3], &s_borderColor, NULL);
 
     u32 pts[5][2] = {
         {boxRect.x - 1, boxRect.y + boxRect.h}, {boxRect.x - 1, boxRect.y - 1},

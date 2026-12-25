@@ -11,7 +11,7 @@
  * words at 0x4, 0x8 and 0xC). CharaColliGeneral's constructor passes each entry of an array that
  * ends with an entry whose word at 0x4 is null. */
 struct UnkRangeDesc_80037668;
-struct UnkDebugColor_802E0E84;
+struct ColorARGB;
 
 namespace SonicteamUSA {
 namespace System {
@@ -132,7 +132,7 @@ class CharaColliBase {
      * reads each of its ranges, uses none of them and sets no return value, and LightColli, which
      * passes color (USA (GUPE8P) 0x801EF258), uses no result. CharaColliBody's (0x800C0A20)
      * calls slot 8 for index 0 and ignores color. */
-    virtual void UnkSlot18(const UnkDebugColor_802E0E84 &color) = 0;
+    virtual void UnkSlot18(const ColorARGB &color) = 0;
     /* The creators at 0x800C81F4 and 0x800C86A8 pass a weak pointer made from the new object's own
      * shared pointer (0x800C8290-0x800C82A8, 0x800C875C-0x800C8774), and CharaColliBody and
      * CharaColliGeneral hand it to their ranges (name of the parameter inferred). */

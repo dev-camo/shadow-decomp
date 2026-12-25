@@ -548,8 +548,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2
     /* 0x3C is the belt's ring capacity: 60 slots, keeping at most 59 points (see Test::EffBelt). */
     m_belt = new Test::EffBelt(
         m_player, 0x3C,
-        UnkDebugColor_802E0E84(character->field_0x20, character->field_0x24, character->field_0x28),
-        arg2);
+        ColorARGB(character->field_0x20, character->field_0x24, character->field_0x28), arg2);
 
     PlayerMotion *motion = m_player->field_0x230;
     if (motion != 0) {

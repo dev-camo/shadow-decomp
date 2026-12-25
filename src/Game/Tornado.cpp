@@ -352,8 +352,8 @@ void Tornado::RemoveTowing(TornadoTowing *towing) {
 }
 
 void Tornado::DrawRange() {
-    fn_802E0C60(m_charInfo->m_position, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), 0,
-                m_params.cylinderY, m_params.cylinderRadius);
+    DrawDebugCylinder(m_charInfo->m_position, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), 0,
+                      m_params.cylinderY, m_params.cylinderRadius);
 
     Line line;
     Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -364,7 +364,7 @@ void Tornado::DrawRange() {
     direction = RotateY(direction, m_params.launchY);
     direction *= 0.1f * m_params.launchSpeed;
     line.end = line.start + direction;
-    fn_802E0AA0(line, UnkDebugColor_802E0E84(255, 255, 0, 0), 5.0f);
+    DrawDebugLine(line, ColorARGB(255, 255, 0, 0), 5.0f);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

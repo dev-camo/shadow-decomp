@@ -671,10 +671,10 @@ bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
             if (entry->field_0x8 == 0) {
                 /* The entry's colour bytes (alpha first) as fractions of 255. */
                 RwRGBAReal color;
-                color.alpha = entry->color.field_0x0 / 255.0f;
-                color.red = entry->color.field_0x1 / 255.0f;
-                color.green = entry->color.field_0x2 / 255.0f;
-                color.blue = entry->color.field_0x3 / 255.0f;
+                color.alpha = entry->color.alpha / 255.0f;
+                color.red = entry->color.red / 255.0f;
+                color.green = entry->color.green / 255.0f;
+                color.blue = entry->color.blue / 255.0f;
                 objRpClumpForAllMaterialsToChangeMaterialColor(it->field_0x0, &color);
                 return true;
             }

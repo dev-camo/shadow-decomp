@@ -43,9 +43,9 @@ using Sonicteam::System::Geometry::Line;
 static const float s_turnSpeed = 2.0f * lbl_805FAD38;
 /* The colours that FadeIn blends the model's materials through: (0, 0, 0, 0), (0xFF, 0xFF, 0x33, 0)
  * and (0xFF, 0xFF, 0xFF, 0xFF) (names inferred). */
-static UnkDebugColor_802E0E84 s_fadeColor0(0x00, 0x00, 0x00, 0x00);
-static UnkDebugColor_802E0E84 s_fadeColor1(0xFF, 0xFF, 0x33, 0x00);
-static UnkDebugColor_802E0E84 s_fadeColor2(0xFF, 0xFF, 0xFF, 0xFF);
+static ColorARGB s_fadeColor0(0x00, 0x00, 0x00, 0x00);
+static ColorARGB s_fadeColor1(0xFF, 0xFF, 0x33, 0x00);
+static ColorARGB s_fadeColor2(0xFF, 0xFF, 0xFF, 0xFF);
 
 /* What OnCollision passes with the hits (placeholder name): the gadget's character info and its
  * parameters. The callback below reads neither. */

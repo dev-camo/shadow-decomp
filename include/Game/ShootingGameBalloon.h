@@ -179,8 +179,8 @@ class BalloonGenerator : public Gadget {
     BalloonGenerator(Task *parent, SetAdapter *owner);
     virtual ~BalloonGenerator();
     virtual void UpdateBody(float dt);
-    /* Reads the owner again and queues a debug cylinder (fn_802E0C60) of the gadget's height and
-     * radius, centred half the height above the gadget and turned 90 degrees about x. */
+    /* Reads the owner again and draws a debug cylinder of the gadget's height and radius, centred
+     * half the height above the gadget and turned 90 degrees about x. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */

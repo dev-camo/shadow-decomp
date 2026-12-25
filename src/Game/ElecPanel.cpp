@@ -206,7 +206,7 @@ void ElecPanel::ResetFromOwner(SetAdapter *owner) {
         Vector3 start(m_charInfo->m_position);
         Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
         move += start;
-        fn_802E0B58(Line(start, move), lbl_805F06D8);
+        DrawDebugLine(Line(start, move), g_defaultDebugColor);
         m_model->fn_8016108C();
     }
 

@@ -251,7 +251,7 @@ void ThreatObj::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_holder->GetParams()->radius);
+    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_holder->GetParams()->radius);
 }
 
 void ThreatObj::CopyFromOwner(SetAdapter *owner) {

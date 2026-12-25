@@ -176,7 +176,7 @@ void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_80162EF4();
         ApplyScale();
         m_model->fn_8016108C();
-        fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.searchRange);
+        DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.searchRange);
     }
 }
 

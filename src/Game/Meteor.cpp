@@ -45,8 +45,8 @@ static const s32 s_partIds[3] = {1, 2, 3};
 /* The model colour at the start and at the end of the last second of the lifetime (names
  * inferred). The first byte is 0xFF in both and the update interpolates the other three, which
  * suggests alpha, red, green and blue (inferred). */
-static UnkDebugColor_802E0E84 s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
-static UnkDebugColor_802E0E84 s_endColor(0xFF, 0xFF, 0x73, 0x00);
+static ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
+static ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
 /* The fragments' move speed (meaning inferred from Meteors' use of the setting). */
 static const float lbl_805EFD5C = MetersToUnits(10.0f);
@@ -138,14 +138,14 @@ void Meteor::UpdateBody(float dt) {
             float green;
             float blue;
 
-            red = t * (s_endColor.field_0x1 - s_startColor.field_0x1);
-            green = t * (s_endColor.field_0x2 - s_startColor.field_0x2);
-            blue = t * (s_endColor.field_0x3 - s_startColor.field_0x3);
-            red += s_startColor.field_0x1;
+            red = t * (s_endColor.red - s_startColor.red);
+            green = t * (s_endColor.green - s_startColor.green);
+            blue = t * (s_endColor.blue - s_startColor.blue);
+            red += s_startColor.red;
             red = Clamp(red, 0.0f, 255.0f);
-            green += s_startColor.field_0x2;
+            green += s_startColor.green;
             green = Clamp(green, 0.0f, 255.0f);
-            blue += s_startColor.field_0x3;
+            blue += s_startColor.blue;
             blue = Clamp(blue, 0.0f, 255.0f);
 
             UnkModelAtomicState *state = m_model->fn_80162298(0);
@@ -215,7 +215,7 @@ void Meteor::ResetFromOwner(SetAdapter *owner) {
     m_model->fn_8016108C();
 
     /* Draws the range around the meteor and a line along its path, at least 100 long. */
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.range);
+    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
 
     float length = m_params.lifetime * m_params.moveSpeed;
     if (length < 100.0f) {
@@ -225,7 +225,7 @@ void Meteor::ResetFromOwner(SetAdapter *owner) {
     Vector3 path = m_direction * length;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + path);
 
-    fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFF, 0), 10.0f);
+    DrawDebugLine(segment, ColorARGB(0xFF, 0xFF, 0xFF, 0), 10.0f);
 }
 
 void Meteor::ReadOwner(SetAdapter *owner) {

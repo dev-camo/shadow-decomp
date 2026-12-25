@@ -32,10 +32,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * the appearance the colour is set along a fade from the first to the second, and while the flash
  * timer is not running its last three bytes are then overwritten with the health colour, which goes
  * from the second (6 health) through the third (3 health) towards the fourth. */
-static UnkDebugColor_802E0E84 s_appearColorStart(0xFF, 0x00, 0x00, 0x00);
-static UnkDebugColor_802E0E84 s_appearColorEnd(0xFF, 0x00, 0x33, 0x00);
-static UnkDebugColor_802E0E84 s_damageColorMiddle(0xFF, 0x26, 0x26, 0x00);
-static UnkDebugColor_802E0E84 s_damageColorEnd(0xFF, 0x33, 0x00, 0x00);
+static ColorARGB s_appearColorStart(0xFF, 0x00, 0x00, 0x00);
+static ColorARGB s_appearColorEnd(0xFF, 0x00, 0x33, 0x00);
+static ColorARGB s_damageColorMiddle(0xFF, 0x26, 0x26, 0x00);
+static ColorARGB s_damageColorEnd(0xFF, 0x33, 0x00, 0x00);
 
 const char *ElecCristalWall::s_name = "ElecCristalWall";
 
@@ -169,21 +169,17 @@ void ElecCristalWall::UpdateBody(float dt) {
             if (m_health <= 3) {
                 float t = (float)(3 - m_health) / m_health;
 
-                state->SetColor1(s_damageColorEnd.field_0x1 * t +
-                                 s_damageColorMiddle.field_0x1 * (1.0f - t));
-                state->SetColor2(s_damageColorEnd.field_0x2 * t +
-                                 s_damageColorMiddle.field_0x2 * (1.0f - t));
-                state->SetColor3(s_damageColorEnd.field_0x3 * t +
-                                 s_damageColorMiddle.field_0x3 * (1.0f - t));
+                state->SetColor1(s_damageColorEnd.red * t + s_damageColorMiddle.red * (1.0f - t));
+                state->SetColor2(s_damageColorEnd.green * t +
+                                 s_damageColorMiddle.green * (1.0f - t));
+                state->SetColor3(s_damageColorEnd.blue * t + s_damageColorMiddle.blue * (1.0f - t));
             } else {
                 float t = (float)(6 - m_health) / 3.0f;
 
-                state->SetColor1(s_damageColorMiddle.field_0x1 * t +
-                                 s_appearColorEnd.field_0x1 * (1.0f - t));
-                state->SetColor2(s_damageColorMiddle.field_0x2 * t +
-                                 s_appearColorEnd.field_0x2 * (1.0f - t));
-                state->SetColor3(s_damageColorMiddle.field_0x3 * t +
-                                 s_appearColorEnd.field_0x3 * (1.0f - t));
+                state->SetColor1(s_damageColorMiddle.red * t + s_appearColorEnd.red * (1.0f - t));
+                state->SetColor2(s_damageColorMiddle.green * t +
+                                 s_appearColorEnd.green * (1.0f - t));
+                state->SetColor3(s_damageColorMiddle.blue * t + s_appearColorEnd.blue * (1.0f - t));
             }
         }
     }
@@ -208,7 +204,7 @@ void ElecCristalWall::fn_800CBC1C(float) {
     direction = RotateY(direction, DegreesToRadians(m_params.appearAngleY));
     Line line(m_charInfo->m_position, m_charInfo->m_position + direction);
 
-    fn_802E0AA0(line, lbl_805F06D8, 3.0f);
+    DrawDebugLine(line, g_defaultDebugColor, 3.0f);
     if (m_model != 0) {
         m_model->fn_8016108C();
     }

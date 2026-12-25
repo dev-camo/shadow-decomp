@@ -15,7 +15,7 @@
 #include "Game/ElecCoreProgram.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
@@ -143,14 +143,14 @@ void ElecCoreProgram::UpdateBody(float dt) {
 }
 
 void ElecCoreProgram::UpdateBreakColors(float dt) {
-    static UnkDebugColor_802E0E84 s_mat1Color0(0xFE, 0xB2, 0xB2, 0xB2);
-    static UnkDebugColor_802E0E84 s_mat1Color1(0xFE, 0x19, 0x19, 0x19);
-    static UnkDebugColor_802E0E84 s_mat1Color2(0xFE, 0xFF, 0xFF, 0xFF);
-    static UnkDebugColor_802E0E84 s_mat1Color3(0xFE, 0x00, 0x00, 0x00);
-    static UnkDebugColor_802E0E84 s_fadeColor0(0xFE, 0xFF, 0xFF, 0xFF);
-    static UnkDebugColor_802E0E84 s_fadeColor1(0xFE, 0x00, 0x00, 0x00);
-    static UnkDebugColor_802E0E84 s_mat5Color0(0xFE, 0x00, 0x00, 0x00);
-    static UnkDebugColor_802E0E84 s_mat5Color1(0xFE, 0x7F, 0x7F, 0x7F);
+    static ColorARGB s_mat1Color0(0xFE, 0xB2, 0xB2, 0xB2);
+    static ColorARGB s_mat1Color1(0xFE, 0x19, 0x19, 0x19);
+    static ColorARGB s_mat1Color2(0xFE, 0xFF, 0xFF, 0xFF);
+    static ColorARGB s_mat1Color3(0xFE, 0x00, 0x00, 0x00);
+    static ColorARGB s_fadeColor0(0xFE, 0xFF, 0xFF, 0xFF);
+    static ColorARGB s_fadeColor1(0xFE, 0x00, 0x00, 0x00);
+    static ColorARGB s_mat5Color0(0xFE, 0x00, 0x00, 0x00);
+    static ColorARGB s_mat5Color1(0xFE, 0x7F, 0x7F, 0x7F);
 
     UnkModelAtomicState *mat1 = m_model->fn_801621F0("mat1");
     UnkModelAtomicState *mat2 = m_model->fn_801621F0("mat2");
@@ -201,8 +201,8 @@ static float TimeInCycle(float time, float period);
 void ElecCoreProgram::UpdateIdle(float dt) {
     m_time += dt;
 
-    static UnkDebugColor_802E0E84 s_pulseColor0(0xFE, 0x7F, 0x66, 0x00);
-    static UnkDebugColor_802E0E84 s_pulseColor1(0xFE, 0xB2, 0xB2, 0xB2);
+    static ColorARGB s_pulseColor0(0xFE, 0x7F, 0x66, 0x00);
+    static ColorARGB s_pulseColor1(0xFE, 0xB2, 0xB2, 0xB2);
 
     float period = 1.0f / 3.0f;
     float phase = TimeInCycle(m_time, period);

@@ -42,20 +42,20 @@ static Line s_markLine3(Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
 
 /* The debug colours of the types 0 (DK), 1 (NM), 2 (HR) and 3 (BOSS), for the lines and for the
  * sphere. */
-static UnkDebugColor_802E0E84 s_lineColorDK(0xC0, 0xE0, 0x10, 0x00);
-static UnkDebugColor_802E0E84 s_sphereColorDK(0x80, 0xE0, 0x10, 0x00);
-static UnkDebugColor_802E0E84 s_lineColorNM(0xC0, 0xFF, 0xFF, 0x10);
-static UnkDebugColor_802E0E84 s_sphereColorNM(0x80, 0xFF, 0xFF, 0x10);
-static UnkDebugColor_802E0E84 s_lineColorHR(0xC0, 0x35, 0xAD, 0xFF);
-static UnkDebugColor_802E0E84 s_sphereColorHR(0x80, 0x35, 0xAD, 0xFF);
-static UnkDebugColor_802E0E84 s_lineColorBOSS(0xC0, 0xFF, 0xFF, 0xFF);
-static UnkDebugColor_802E0E84 s_sphereColorBOSS(0x80, 0xFF, 0xFF, 0xFF);
+static ColorARGB s_lineColorDK(0xC0, 0xE0, 0x10, 0x00);
+static ColorARGB s_sphereColorDK(0x80, 0xE0, 0x10, 0x00);
+static ColorARGB s_lineColorNM(0xC0, 0xFF, 0xFF, 0x10);
+static ColorARGB s_sphereColorNM(0x80, 0xFF, 0xFF, 0x10);
+static ColorARGB s_lineColorHR(0xC0, 0x35, 0xAD, 0xFF);
+static ColorARGB s_sphereColorHR(0x80, 0x35, 0xAD, 0xFF);
+static ColorARGB s_lineColorBOSS(0xC0, 0xFF, 0xFF, 0xFF);
+static ColorARGB s_sphereColorBOSS(0x80, 0xFF, 0xFF, 0xFF);
 
 static Line *s_markLines[] = {&s_markLine0, &s_markLine1, &s_markLine2, &s_markLine3};
-static UnkDebugColor_802E0E84 *s_sphereColors[] = {&s_sphereColorDK, &s_sphereColorNM,
-                                                   &s_sphereColorHR, &s_sphereColorBOSS};
-static UnkDebugColor_802E0E84 *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM, &s_lineColorHR,
-                                                 &s_lineColorBOSS};
+static ColorARGB *s_sphereColors[] = {&s_sphereColorDK, &s_sphereColorNM, &s_sphereColorHR,
+                                      &s_sphereColorBOSS};
+static ColorARGB *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM, &s_lineColorHR,
+                                    &s_lineColorBOSS};
 
 /* Radians per unit of dt. */
 static float s_turnSpeed = DegreesToRadians(90.0f);
@@ -141,7 +141,7 @@ void DebugMissionClearCollision::CopyFromOwner(SetAdapter *owner) {
 }
 
 void DebugMissionClearCollision::DrawDebugMarker() {
-    fn_802E0E84(&m_charInfo->m_position, *s_sphereColors[m_params.type], s_radius);
+    DrawDebugSphere(m_charInfo->m_position, *s_sphereColors[m_params.type], s_radius);
 
     Matrix34 matrix;
 
@@ -154,6 +154,6 @@ void DebugMissionClearCollision::DrawDebugMarker() {
 
         line.start = matrix * line.start;
         line.end = matrix * line.end;
-        fn_802E0AA0(line, *s_lineColors[m_params.type], s_lineWidth);
+        DrawDebugLine(line, *s_lineColors[m_params.type], s_lineWidth);
     }
 }

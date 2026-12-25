@@ -147,25 +147,25 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
                   m_charInfo->m_position +
                       Vector3(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ));
 
-    fn_802E0AA0(moveLine, lbl_805F06D8, 5.0f);
+    DrawDebugLine(moveLine, g_defaultDebugColor, 5.0f);
 
-    UnkDebugColor_802E0E84 color(0xFF, 0x00, 0x00, 0x00);
+    ColorARGB color(0xFF, 0x00, 0x00, 0x00);
 
     axis.Set(0.0f, 0.0f, 0.0f);
 
     switch (m_params.rotAxis) {
     case 0:
-        color.field_0x1 = 0xFF;
+        color.red = 0xFF;
         axis.x = 1.0f;
         break;
 
     case 1:
-        color.field_0x2 = 0xFF;
+        color.green = 0xFF;
         axis.y = 1.0f;
         break;
 
     case 2:
-        color.field_0x3 = 0xFF;
+        color.blue = 0xFF;
         axis.z = 1.0f;
         break;
     }
@@ -176,7 +176,7 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
     axis *= 1000.0f;
     Line axisLine(m_charInfo->m_position, m_charInfo->m_position + axis);
 
-    fn_802E0AA0(axisLine, color, 2.0f);
+    DrawDebugLine(axisLine, color, 2.0f);
 }
 
 void FootingRoll::ReadOwner(SetAdapter *owner) {

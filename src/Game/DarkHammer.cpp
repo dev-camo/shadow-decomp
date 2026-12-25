@@ -8,7 +8,7 @@
  * and the names of the static and non-virtual methods are inferred from the code. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -144,7 +144,7 @@ void DarkHammer::fn_8005CF38() {
 
 void DarkHammer::StartAttack() {
     if (m_trail == 0 && !field_0x54) {
-        UnkDebugColor_802E0E84 color(0x80, 0x20, 0);
+        ColorARGB color(0x80, 0x20, 0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();
     }

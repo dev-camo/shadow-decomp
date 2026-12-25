@@ -115,7 +115,7 @@ void EscapePlaneRail::ResetFromOwner(SetAdapter *owner) {
 
     Line path(start, end);
 
-    fn_802E0B58(path, lbl_805F06D8);
+    DrawDebugLine(path, g_defaultDebugColor);
 }
 
 void EscapePlaneRail::CopyFromOwner(SetAdapter *owner) {

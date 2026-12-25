@@ -19,7 +19,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/LightColli.h"
 #include "Game/CharCommandUnit.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Singleton.h"
@@ -35,7 +35,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The colour that fn_800CBC1C hands to the probe. */
-static UnkDebugColor_802E0E84 s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
+static ColorARGB s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
 
 const char *LightColli::s_name = "LightColli";
 

@@ -464,7 +464,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
     direction *= 50.0f;
     Line segment(m_position, m_position + direction);
 
-    fn_802E0B58(segment, lbl_805F1370);
+    DrawDebugLine(segment, g_colorGreen);
 }
 
 bool Coaster::IsFinished() {

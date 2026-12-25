@@ -208,10 +208,10 @@ class RocketBase : public Gadget {
      * the next update. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places everything. When the model pointer is non-null it
-     * also calls the model's fn_8016108C and queues a debug line from the position of
-     * m_mountMatrix to the point "distance" away along the launch direction (fn_802E0B58), and a
-     * debug cylinder at that point with half length "distance" and radius 200, turned by 90
-     * degrees about x (fn_802E0C60). It reads m_mountMatrix without testing it. */
+     * also calls the model's fn_8016108C and queues a debug line from the position of m_mountMatrix
+     * to the point "distance" away along the launch direction, and a debug cylinder at that point
+     * with half length "distance" and radius 200, turned by 90 degrees about x. It reads
+     * m_mountMatrix without testing it. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */

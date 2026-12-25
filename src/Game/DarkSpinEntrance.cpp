@@ -65,7 +65,7 @@ void DarkSpinEntrance::DrawDebug() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 position = matrix * Vector3(0.0f, 0.0f, 0.5f * -m_radius);
-        fn_802E0D6C(&position, &m_charInfo->m_rotation, 2, 0.5f * m_radius, 1.25f);
+        DrawDebugCapsule(position, m_charInfo->m_rotation, 2, 0.5f * m_radius, 1.25f);
     }
 }
 

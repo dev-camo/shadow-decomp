@@ -13,7 +13,7 @@
  * come from the boost headers. */
 #include "Game/ElecAccessPanel.h"
 #include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
@@ -31,8 +31,8 @@
 #include "boost/weak_ptr.hpp"
 
 /* The two colours of the fade (names inferred). */
-static UnkDebugColor_802E0E84 s_fadeColorStart(0x00, 0x00, 0x00, 0x00);
-static UnkDebugColor_802E0E84 s_fadeColorEnd(0xFF, 0xFF, 0xFF, 0xFF);
+static ColorARGB s_fadeColorStart(0x00, 0x00, 0x00, 0x00);
+static ColorARGB s_fadeColorEnd(0xFF, 0xFF, 0xFF, 0xFF);
 
 const char *ElecAccessPanel::s_name = "ElecAccessPanel";
 

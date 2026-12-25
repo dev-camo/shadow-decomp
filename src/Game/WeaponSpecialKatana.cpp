@@ -9,7 +9,7 @@
  * first). */
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
@@ -59,7 +59,7 @@ const char *s_katana01Name = "Katana01";
 const char *s_katana02Name = "Katana02";
 
 /* The colour that StartAttack passes to the trail. */
-UnkDebugColor_802E0E84 s_trailColor(0xA5, 0, 0xFF);
+ColorARGB s_trailColor(0xA5, 0, 0xFF);
 
 class Katana : public Weapon::WeaponStickBase {
   public:

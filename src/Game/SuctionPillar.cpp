@@ -128,7 +128,7 @@ void SuctionPillar::ResetFromOwner(SetAdapter *owner) {
 
         end = matrix * end;
 
-        fn_802E0B58(Line(start, end), lbl_805F06D8);
+        DrawDebugLine(Line(start, end), g_defaultDebugColor);
         m_model->fn_8016108C();
     }
 }

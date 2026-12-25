@@ -29,9 +29,9 @@ class DarkSpinEntrance : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Passes the radius, -2, 0 and 2.5 to the probe's SetSize (name inferred). */
     void UpdateProbe();
-    /* Calls fn_8015BE64 on the handle target, then passes fn_802E0D6C the character info's
-     * position plus the vector (0, 0, -radius / 2) turned by the character info's rotation, that
-     * rotation, 2, half the radius and 1.25 (name inferred). */
+    /* Calls fn_8015BE64 on the handle target, then draws a debug capsule that is turned like the
+     * character info, with its centre half the radius behind it. The capsule's half length is half
+     * the radius too, its own radius 1.25 (name inferred). */
     void DrawDebug();
 
     static const char *s_name;

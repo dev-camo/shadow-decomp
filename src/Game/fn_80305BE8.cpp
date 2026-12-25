@@ -10,7 +10,7 @@ int fn_80305BE8(void) {
 
 #if defined(VERSION_GUPP8P)
 #include "Game/UnkPalSel_803070B4.h"
-#include "Game/fn_800396D0.h"
+#include "Game/DrawUtility.h"
 #include "Game/RsFramework.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8040D8DC.h"
@@ -422,7 +422,7 @@ void UnkPalSel_803070B4::DrawFade() {
     color.blue = 0;
     /* opacity is in [0, 1], so the converted value fits the byte. */
     color.alpha = static_cast<RwUInt8>(static_cast<RwInt32>(255.0f * opacity));
-    fn_800396D0(&rect, &color, NULL);
+    Display2DSquare(&rect, &color, NULL);
 }
 
 /* Renders uv (in texels of a 512x512 raster) of raster at screen, tinted by color. */
@@ -512,7 +512,7 @@ void UnkPalSel_803070B4::DrawMenu() {
 void UnkPalSel_803070B4::DrawTest() {
     RwRect rect;
     SetRect(&rect, 0, 0, m_videoMode.width, m_videoMode.height);
-    fn_800396D0(&rect, &m_white, m_texture->raster);
+    Display2DSquare(&rect, &m_white, m_texture->raster);
 }
 
 /* Shows the message for the chosen mode (60 Hz or 50 Hz). m_selection indexes the two messages

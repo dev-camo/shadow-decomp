@@ -73,7 +73,7 @@ class LockonBaseImpl {
     void Reset();
     int GetTargetCount();
     void SetSearchRay(Matrix34 *matrix, float range);
-    void SetDebugColor(const UnkDebugColor_802E0E84 &color);
+    void SetDebugColor(const ColorARGB &color);
     void DefaultSearch();
 
     void AddFiredCount(int count) {
@@ -101,7 +101,7 @@ class LockonBaseImpl {
     /* 0x04 */ UnkBitFlagWord<u32> m_flags;
     /* 0x08 */ Line m_ray;
     /* 0x20 */ float m_range;
-    /* 0x24 */ UnkDebugColor_802E0E84 m_debugColor;
+    /* 0x24 */ ColorARGB m_debugColor;
     /* 0x28 */ LockonTargetList m_targets;
     /* 0x38 */ CallbackHolder<bool, LockonSearchArgs &> m_searchCallback;
     /* 0x44 */ int m_maxTargets;
@@ -257,7 +257,7 @@ LockonBaseImpl::LockonBaseImpl(int maxTargets)
       m_firedCount(0), m_shotIndex(0), m_shotCooldown(0.0f), m_lockonCooldown(0.0f)
 #endif
 {
-    m_debugColor = UnkDebugColor_802E0E84(0xC8, 0xFF, 0, 0);
+    m_debugColor = ColorARGB(0xC8, 0xFF, 0, 0);
 }
 
 LockonBaseImpl::~LockonBaseImpl() {}
@@ -284,8 +284,8 @@ void LockonBaseImpl::TickLockon(float dt) {
     }
 
     if (m_flags.Test(1)) {
-        if (m_debugColor.field_0x0 != 0) {
-            fn_802E0B58(m_ray, m_debugColor);
+        if (m_debugColor.alpha != 0) {
+            DrawDebugLine(m_ray, m_debugColor);
         }
         if (GetTargetCount() < m_maxTargets && m_lockonCooldown <= 0.0f) {
             if (m_searchCallback) {
@@ -347,7 +347,7 @@ void LockonBaseImpl::SetSearchRay(Matrix34 *matrix, float range) {
     m_range = range;
 }
 
-void LockonBaseImpl::SetDebugColor(const UnkDebugColor_802E0E84 &color) {
+void LockonBaseImpl::SetDebugColor(const ColorARGB &color) {
     m_debugColor = color;
 }
 
@@ -434,7 +434,7 @@ void WeaponLockonBase::fn_8005F854(Matrix34 *matrix, float range) {
     m_impl->SetSearchRay(matrix, range);
 }
 
-void WeaponLockonBase::fn_8005F830(const UnkDebugColor_802E0E84 &color) {
+void WeaponLockonBase::fn_8005F830(const ColorARGB &color) {
     m_impl->SetDebugColor(color);
 }
 

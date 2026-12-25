@@ -1,8 +1,9 @@
 #ifndef GAME_TESTEFFBELT_H
 #define GAME_TESTEFFBELT_H
 
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/Task.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -35,13 +36,13 @@ class EffBelt : public Task {
   public:
     /* A belt without a player (signature inferred: the code at USA (GUPE8P) 0x8029DA08 passes an
      * int, a colour and a float). */
-    EffBelt(int pointCount, const UnkDebugColor_802E0E84 &color, float width);
+    EffBelt(int pointCount, const ColorARGB &color, float width);
     /* A belt that is hidden while player's fn_80073A20 returns true. */
     EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-            const UnkDebugColor_802E0E84 &color, float width);
+            const ColorARGB &color, float width);
     virtual ~EffBelt();
-    /* Fades the belt out after Stop and marks the task finished once its colour's first byte
-     * reaches 0 (unless the flag lbl_805EE1DC is set), then draws it. */
+    /* Fades the belt out after Stop and marks the task finished once its colour's alpha reaches 0
+     * (unless the flag lbl_805EE1DC is set), then draws it. */
     virtual void Update(float dt);
 
     /* Starts the fade-out (name inferred). */

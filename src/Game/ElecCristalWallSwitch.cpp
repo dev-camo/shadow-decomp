@@ -72,7 +72,7 @@ void ElecCristalWallSwitch::fn_800CBC1C(float) {
 }
 
 void ElecCristalWallSwitch::DrawDebugRange() {
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_range);
+    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_range);
 }
 
 void ElecCristalWallSwitch::CopyFromOwner(SetAdapter *owner) {

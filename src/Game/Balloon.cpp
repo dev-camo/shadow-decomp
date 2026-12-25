@@ -254,13 +254,13 @@ void Balloon::ResetFromOwner(SetAdapter *owner) {
             UnkRotation3 rotation;
 
             rotation.x = DegreesToRadians(90.0f);
-            fn_802E0C60(m_charInfo->m_position, rotation, 0, 5.0f, m_params.radius);
+            DrawDebugCylinder(m_charInfo->m_position, rotation, 0, 5.0f, m_params.radius);
         } else {
             Vector3 start = m_charInfo->m_position;
             Vector3 end(m_params.x, m_params.y, m_params.z);
 
             end += start;
-            fn_802E0B58(Line(start, end), lbl_805F06D8);
+            DrawDebugLine(Line(start, end), g_defaultDebugColor);
         }
     }
 }

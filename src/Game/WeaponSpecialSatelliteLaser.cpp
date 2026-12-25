@@ -1,7 +1,7 @@
 /* WeaponSpecialSatelliteLaser::SatelliteLaser (class and namespace names from RTTI, with
  * Weapon::WeaponLockonBase as its direct base). File name inferred from namespace. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
@@ -19,7 +19,7 @@ namespace WeaponSpecialSatelliteLaser {
 const int kSatelliteLaser01Kind = 0x3B;
 const int kSatelliteLaser02Kind = 0x3C;
 
-UnkDebugColor_802E0E84 s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
+ColorARGB s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
 
 class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:

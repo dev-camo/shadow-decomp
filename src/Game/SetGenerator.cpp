@@ -328,7 +328,7 @@ void SetGenerator::UpdateBody(float dt) {
 
 /* Precondition: m_charInfo must be non-null. */
 void SetGenerator::fn_800CBC1C(float dt) {
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F1370, s_debugRadius);
+    DrawDebugSphere(m_charInfo->m_position, g_colorGreen, s_debugRadius);
 }
 
 void SetGenerator::ResetFromOwner(SetAdapter *owner) {

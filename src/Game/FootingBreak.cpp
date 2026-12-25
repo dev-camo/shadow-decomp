@@ -228,7 +228,7 @@ void FootingBreak::ResetFromOwner(SetAdapter *owner) {
                   m_charInfo->m_position +
                       Vector3(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ));
 
-    fn_802E0AA0(moveLine, lbl_805F06D8, 5.0f);
+    DrawDebugLine(moveLine, g_defaultDebugColor, 5.0f);
 
     Vector3 hoverLow = m_charInfo->m_position;
     Vector3 hoverHigh = m_charInfo->m_position;
@@ -237,7 +237,7 @@ void FootingBreak::ResetFromOwner(SetAdapter *owner) {
 
     Line hoverLine(hoverLow, hoverHigh);
 
-    fn_802E0AA0(hoverLine, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0x00), 5.0f);
+    DrawDebugLine(hoverLine, ColorARGB(0xC0, 0xFF, 0xFF, 0x00), 5.0f);
 }
 
 void FootingBreak::ReadOwner(SetAdapter *owner) {

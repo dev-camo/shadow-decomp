@@ -82,13 +82,12 @@ class Elevator : public Gadget {
      * otherwise m_loopSound is passed to AudioManager::Play. Both then call UpdateModelMatrix. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model; without a model it returns there. When
-     * the "model" parameter has changed, it releases the target object and the model
-     * (ReleaseModel) and returns when GadgetBuilder::fn_80208BB8 rejects the new id; otherwise it
-     * sets the model up again. Then it calls the debug helpers fn_802E0B58 with the segment from
-     * the character info's position to that position with "distance" added to y, and fn_802E0C60
-     * at the position with flag 0, half length 10, radius "range" and the character info's
-     * rotation with 90 degrees added to its x component (each queues its new shape, or a null
-     * pointer when the shape's allocation fails), and calls the model's fn_8016108C. */
+     * the "model" parameter has changed, it releases the target object and the model (ReleaseModel)
+     * and returns when GadgetBuilder::fn_80208BB8 rejects the new id; otherwise it sets the model
+     * up again. Then it draws a debug line from the character info's position to that position with
+     * "distance" added to y, and a debug cylinder at the position with half length 10, radius
+     * "range" and the character info's rotation with 90 degrees added to its x component, and calls
+     * the model's fn_8016108C. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */

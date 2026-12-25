@@ -55,7 +55,7 @@ CHECK_SIZEOF(EffLocusSamples, 0x1C);
 class EffLocusMultiVtxImpl {
   public:
     EffLocusMultiVtxImpl(int capacity, int pointCount, const Vector3 *points,
-                         const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color);
+                         const Matrix34 *matrix, const ColorARGB &color);
     ~EffLocusMultiVtxImpl();
 
     /* While m_points is set, adds a sample of the points (transformed by m_matrix when it is set)
@@ -67,9 +67,9 @@ class EffLocusMultiVtxImpl {
     /* Draws a triangle strip between each pair of neighbouring points through all their samples,
      * with source-alpha plus one blending, no culling, vertex alpha and no fog, and restores those
      * five render states afterwards (name inferred). It also sets the texture raster to null and
-     * does not restore it. Nothing is drawn while m_hidden is set or with fewer than two samples.
-     * A vertex's alpha is the colour's first byte times the sample's alpha, converted to a 32-bit
-     * integer, of which the low byte is stored. */
+     * does not restore it. Nothing is drawn while m_hidden is set or with fewer than two samples. A
+     * vertex's alpha is the colour's alpha times the sample's, converted to a 32-bit integer, of
+     * which the low byte is stored. */
     void Draw();
     /* Stops Update from reading m_points and m_matrix (name inferred). Matching workaround: an
      * inline member, because EffLocusMultiVtx::DetachPoints calls scoped_ptr's operator-> out of
@@ -84,11 +84,11 @@ class EffLocusMultiVtxImpl {
     /* 0x00 */ boost::scoped_array<Vector3> m_transformed;
     /* 0x04 */ const Vector3 *m_points;
     /* 0x08 */ const Matrix34 *m_matrix;
-    /* The first byte scales the alpha; the other three are the red, green and blue of every
-     * vertex. Const (inferred): nothing changes it, and Draw has its green and blue bytes in the
-     * registers that a const colour gives them and a plain one does not (0x802DEDB8, 0x802DEDC0).
-     * The colour of Test::EffBelt, which fades out, is not const, and its Draw shows that. */
-    /* 0x0C */ const UnkDebugColor_802E0E84 m_color;
+    /* The colour of the vertices; its alpha scales theirs. Const (inferred): nothing changes it,
+     * and Draw has its green and blue in the registers that a const colour gives them and a plain
+     * one does not (0x802DEDB8, 0x802DEDC0). The colour of Test::EffBelt, which fades out, is not
+     * const, and its Draw shows that. */
+    /* 0x0C */ const ColorARGB m_color;
     /* 0x10 */ EffLocusSamples m_samples;
     /* 0x2C */ bool m_hidden;
 };
@@ -129,8 +129,7 @@ Vector3 *EffLocusSamples::Get(int point, int age) {
 }
 
 EffLocusMultiVtxImpl::EffLocusMultiVtxImpl(int capacity, int pointCount, const Vector3 *points,
-                                           const Matrix34 *matrix,
-                                           const UnkDebugColor_802E0E84 &color)
+                                           const Matrix34 *matrix, const ColorARGB &color)
     : m_points(points), m_matrix(matrix), m_color(color), m_samples(capacity, pointCount) {
     m_transformed.reset(new Vector3[pointCount]);
     m_hidden = false;
@@ -205,8 +204,8 @@ void EffLocusMultiVtxImpl::Draw() {
                 const float &alpha = m_samples.GetAlpha(age);
                 RwIm3DVertexSetPos(&vertices[side + age * 2], position->x, position->y,
                                    position->z);
-                RwIm3DVertexSetRGBA(&vertices[side + age * 2], m_color.field_0x1, m_color.field_0x2,
-                                    m_color.field_0x3, m_color.field_0x0 * alpha);
+                RwIm3DVertexSetRGBA(&vertices[side + age * 2], m_color.red, m_color.green,
+                                    m_color.blue, m_color.alpha * alpha);
             }
             if (point > 0) {
                 if (RwIm3DTransform(vertices, count * 2, NULL,
@@ -227,7 +226,7 @@ void EffLocusMultiVtxImpl::Draw() {
 }
 
 EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points,
-                                   const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color)
+                                   const Matrix34 *matrix, const ColorARGB &color)
     : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)),
       m_impl(new EffLocusMultiVtxImpl(capacity, pointCount, points, matrix, color)) {
     m_name = "Eff::LocusMultiVtx";

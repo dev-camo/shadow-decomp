@@ -170,7 +170,7 @@ void DashPanel::ResetFromOwner(SetAdapter *owner) {
 
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(Line(start, end), lbl_805F06D8);
+        DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
 
