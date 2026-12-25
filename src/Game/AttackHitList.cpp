@@ -1,17 +1,17 @@
-/* UnkHitList_803555CC (described in Game/UnkHitList_803555CC.h), USA (GUPE8P)
- * 0x8035511C-0x80355D0C. File name after the class's placeholder name. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
-#include "Game/UnkHitList_803555CC.h"
+/* AttackHitList (described in Game/AttackHitList.h), USA (GUPE8P) 0x8035511C-0x80355D0C. File name
+ * inferred from the class name. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/AttackHitList.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <list>
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-UnkHitList_803555CC::Entry::Entry(const boost::weak_ptr<CharaColliAttack> &attack_, int count_)
+AttackHitList::Entry::Entry(const boost::weak_ptr<CharaColliAttack> &attack_, int count_)
     : attack(attack_), count(count_) {}
 
-UnkHitList_803555CC::Entry::~Entry() {}
+AttackHitList::Entry::~Entry() {}
 
 /* Whether a and b refer to the same attack object, compared through locked copies (0x8035562C;
  * name inferred). */
@@ -20,11 +20,11 @@ static bool IsSameAttack(const boost::weak_ptr<CharaColliAttack> &a,
     return a.lock() == b.lock();
 }
 
-UnkHitList_803555CC::UnkHitList_803555CC() {}
+AttackHitList::AttackHitList() {}
 
-UnkHitList_803555CC::~UnkHitList_803555CC() {}
+AttackHitList::~AttackHitList() {}
 
-bool UnkHitList_803555CC::fn_803553E8(const boost::weak_ptr<CharaColliAttack> &attack) {
+bool AttackHitList::Contains(const boost::weak_ptr<CharaColliAttack> &attack) {
     for (std::list<Entry>::iterator it = m_entries.begin(); it != m_entries.end(); it++) {
         if (IsSameAttack(it->attack, attack)) {
             return true;
@@ -33,7 +33,7 @@ bool UnkHitList_803555CC::fn_803553E8(const boost::weak_ptr<CharaColliAttack> &a
     return false;
 }
 
-void UnkHitList_803555CC::fn_803552DC(const boost::weak_ptr<CharaColliAttack> &attack) {
+void AttackHitList::Add(const boost::weak_ptr<CharaColliAttack> &attack) {
     for (std::list<Entry>::iterator it = m_entries.begin(); it != m_entries.end(); it++) {
         if (IsSameAttack(it->attack, attack)) {
             it->count++;
@@ -43,13 +43,13 @@ void UnkHitList_803555CC::fn_803552DC(const boost::weak_ptr<CharaColliAttack> &a
     m_entries.push_back(Entry(attack, 5));
 }
 
-void UnkHitList_803555CC::fn_80355260(int step) {
+void AttackHitList::Decrement(int step) {
     for (std::list<Entry>::iterator it = m_entries.begin(); it != m_entries.end(); it++) {
         it->count -= step;
     }
 }
 
-void UnkHitList_803555CC::fn_8035511C() {
+void AttackHitList::RemoveExpired() {
     std::list<Entry>::iterator it = m_entries.begin();
     while (it != m_entries.end()) {
         if (it->count <= 0 || it->attack.expired()) {

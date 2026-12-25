@@ -10,7 +10,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
-#include "Game/UnkHitList_803555CC.h"
+#include "Game/AttackHitList.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -71,7 +71,7 @@ class HeatEffect : public Task {
     /* 0x38 */ boost::weak_ptr<CharaColliAttack> m_attack;
 
   public:
-    /* 0x40 */ UnkHitList_803555CC m_hitList;
+    /* 0x40 */ AttackHitList m_hitList;
 };
 CHECK_SIZEOF(HeatEffect, 0x50);
 CHECK_OFFSETOF(HeatEffect, m_hitList, 0x40);
@@ -90,16 +90,16 @@ HeatEffect::~HeatEffect() {
 
 void HeatEffect::Update(float /*dt*/) {
     UpdateCollisionPosition();
-    m_hitList.fn_80355260(1);
-    m_hitList.fn_8035511C();
+    m_hitList.Decrement(1);
+    m_hitList.RemoveExpired();
 }
 
 void HeatEffect::OnAttack(AttackCallbackParam &param) {
     if (!param.field_0x8.expired()) {
-        if (m_hitList.fn_803553E8(param.field_0x8)) {
+        if (m_hitList.Contains(param.field_0x8)) {
             param.field_0x30 = 1;
         }
-        m_hitList.fn_803552DC(param.field_0x8);
+        m_hitList.Add(param.field_0x8);
     }
 }
 

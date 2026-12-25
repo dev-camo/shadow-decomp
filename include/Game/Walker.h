@@ -6,7 +6,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHitList_803555CC.h"
+#include "Game/AttackHitList.h"
 #include "Game/WalkerModel.h"
 #include "Game/UnkObject_8033377C.h"
 #include "Game/WalkerCannonModel.h"
@@ -90,8 +90,8 @@ class Walker : public TVehicleBase {
     /* The attack part's second callback; does nothing. */
     void fn_801AD6FC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack part's first callback. When the weak attack reference param.field_0x8 is live,
-     * it sets param.field_0x30 (the hit is ignored) if field_0x10C already holds that attack,
-     * records the attack in field_0x10C, and returns if param.field_0x30 is set, also when it was
+     * it sets param.field_0x30 (the hit is ignored) if m_hitList already holds that attack,
+     * records the attack in m_hitList, and returns if param.field_0x30 is set, also when it was
      * set before the call and the attack is new. With an expired reference the list and that
      * early return are skipped. Then param.field_0x30 is set when the state is not 2 or when the
      * hit (param.field_0x18) is not below m_position; otherwise the damage (param.m_damage) is
@@ -162,7 +162,7 @@ class Walker : public TVehicleBase {
     /* 0x104 */ UnkBitFlags_80014E04 field_0x104;
     /* Set to 2 by a hit that does damage; counts down in Update. */
     /* 0x108 */ float field_0x108;
-    /* 0x10C */ UnkHitList_803555CC field_0x10C;
+    /* 0x10C */ AttackHitList m_hitList;
 
     static const char *s_name;
 

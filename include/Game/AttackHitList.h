@@ -1,5 +1,5 @@
-#ifndef GAME_UNKHITLIST_803555CC_H
-#define GAME_UNKHITLIST_803555CC_H
+#ifndef GAME_ATTACKHITLIST_H
+#define GAME_ATTACKHITLIST_H
 
 #include "boost/weak_ptr.hpp"
 #include <list>
@@ -14,16 +14,15 @@ class CharaColliAttack;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* A list of the attack objects that hit recently, each with a count (placeholder name; the
- * original class name is unknown). Its code is in Game/UnkHitList_803555CC.cpp (USA (GUPE8P)
- * 0x8035511C..0x80355D0C); the member functions are named after their addresses, with behaviour
- * inferred from their bodies. HeatEffect (Game/PlayerBarrierHeatEffect.cpp) and
- * Vehicle::TVehicleCarMove each keep one.
+/* A list of the attack objects that hit recently, each with a count (class and member names are
+ * inferred from the bodies and the callers; the original class name is unknown). Its code is in
+ * Game/AttackHitList.cpp (USA (GUPE8P) 0x8035511C..0x80355D0C). HeatEffect
+ * (Game/PlayerBarrierHeatEffect.cpp), Vehicle::TVehicleCarMove and Vehicle::Walker each keep one.
  *
  * Its only member is a std::list of Entry records. */
-class UnkHitList_803555CC {
+class AttackHitList {
   public:
-    /* One attack object and its count (placeholder name). */
+    /* One attack object and its count (name inferred). */
     struct Entry {
         /* 0x803556FC. */
         Entry(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack_,
@@ -35,32 +34,31 @@ class UnkHitList_803555CC {
     };
 
     /* 0x803555CC: constructs the empty list. */
-    UnkHitList_803555CC();
+    AttackHitList();
     /* 0x80355478: destroys the list and its nodes. */
-    ~UnkHitList_803555CC();
+    ~AttackHitList();
 
     /* Whether an entry refers to the same attack object as attack: both weak pointers are locked
      * and the results compared (0x803553E8). */
     bool
-    fn_803553E8(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
+    Contains(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
     /* Adds one to attack's count when it is in the list, otherwise adds it with a count of 5
      * (0x803552DC). */
-    void
-    fn_803552DC(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
+    void Add(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
     /* Subtracts step from every entry's count (0x80355260). */
-    void fn_80355260(int step);
+    void Decrement(int step);
     /* Removes the entries whose count is not positive or whose attack object no longer exists
      * (0x8035511C). */
-    void fn_8035511C();
+    void RemoveExpired();
 
   private:
     /* Reconstruction safeguard: the list's copy behaviour is not recovered, and the implicit
      * copy would leave two objects owning the same nodes. */
-    UnkHitList_803555CC(const UnkHitList_803555CC &);
-    UnkHitList_803555CC &operator=(const UnkHitList_803555CC &);
+    AttackHitList(const AttackHitList &);
+    AttackHitList &operator=(const AttackHitList &);
 
     /* 0x0 */ std::list<Entry> m_entries;
 };
-CHECK_SIZEOF(UnkHitList_803555CC, 0xC);
+CHECK_SIZEOF(AttackHitList, 0xC);
 
 #endif

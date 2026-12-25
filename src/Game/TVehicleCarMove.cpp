@@ -1391,10 +1391,10 @@ void TVehicleCarMove::fn_801BB5F4(AttackCallbackParam &param) {
 
 void TVehicleCarMove::fn_801BB554(AttackCallbackParam &param) {
     if (!param.field_0x8.expired()) {
-        if (field_0x2E4.fn_803553E8(param.field_0x8)) {
+        if (m_hitList.Contains(param.field_0x8)) {
             param.field_0x30 = 1;
         }
-        field_0x2E4.fn_803552DC(param.field_0x8);
+        m_hitList.Add(param.field_0x8);
         if (param.field_0x30) {
             return;
         }
@@ -1433,8 +1433,8 @@ void TVehicleCarMove::fn_801BB3F0(float dt) {
 
 void TVehicleCarMove::fn_801BB3A8() {
     m_bodies[1] = m_bodies[0];
-    field_0x2E4.fn_80355260(1);
-    field_0x2E4.fn_8035511C();
+    m_hitList.Decrement(1);
+    m_hitList.RemoveExpired();
 }
 
 /* The end-of-update step (behaviour inferred). For the first two updates (field_0x0 below 2) it

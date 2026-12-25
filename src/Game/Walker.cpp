@@ -263,8 +263,8 @@ void Walker::Update(float dt) {
     fn_803563D0(&field_0xAC, 8.0f);
 
     fn_801C067C(this, field_0xA4.fn_801B4D84());
-    field_0x10C.fn_80355260(1);
-    field_0x10C.fn_8035511C();
+    m_hitList.Decrement(1);
+    m_hitList.RemoveExpired();
 
     field_0x24.Clear();
     field_0xF8.Clear();
@@ -449,10 +449,10 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
 
 void Walker::fn_801AD700(AttackCallbackParam &param) {
     if (!param.field_0x8.expired()) {
-        if (field_0x10C.fn_803553E8(param.field_0x8)) {
+        if (m_hitList.Contains(param.field_0x8)) {
             param.field_0x30 = 1;
         }
-        field_0x10C.fn_803552DC(param.field_0x8);
+        m_hitList.Add(param.field_0x8);
         if (param.field_0x30 != 0) {
             return;
         }

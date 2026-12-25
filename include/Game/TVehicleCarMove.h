@@ -2,7 +2,7 @@
 #define GAME_TVEHICLECARMOVE_H
 
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHitList_803555CC.h"
+#include "Game/AttackHitList.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -306,14 +306,14 @@ class TVehicleCarMove {
     /* 0x2A8 */ UnkCarMoveSub_801BF6F0 field_0x2A8;
     /* Indexed by a slot (0x801BB34C). */
     /* 0x2C4 */ boost::shared_ptr<CollisionEffect> field_0x2C4[4];
-    /* 0x2E4 */ UnkHitList_803555CC field_0x2E4;
+    /* 0x2E4 */ AttackHitList m_hitList;
 
   private:
     /* Reconstruction safeguard: this object must not be copied. */
     TVehicleCarMove(const TVehicleCarMove &);
     TVehicleCarMove &operator=(const TVehicleCarMove &);
 };
-CHECK_OFFSETOF(Vehicle::TVehicleCarMove, field_0x2E4, 0x2E4);
+CHECK_OFFSETOF(Vehicle::TVehicleCarMove, m_hitList, 0x2E4);
 CHECK_SIZEOF(Vehicle::TVehicleCarMove, 0x2F0);
 
 } // namespace Vehicle
