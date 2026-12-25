@@ -4,15 +4,17 @@
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
 
-/* A ring buffer of the last capacity - 1 samples of pointCount points each (placeholder name).
+namespace Test {
+
+/* A ring buffer of the last capacity - 1 samples of pointCount points each (class name inferred).
  * Sample slot s holds point p at m_positions[p * capacity + s]. */
-class UnkLocusSamples_802DF3B4 {
+class EffLocusSamples {
   public:
     /* Allocates capacity slots for each point, one more than the samples it keeps, one alpha per
      * slot and two vertices per slot. Push and Get index the arrays without checks, so adding a
      * sample needs a positive capacity; the allocations are not tested. */
-    UnkLocusSamples_802DF3B4(int capacity, int pointCount);
-    ~UnkLocusSamples_802DF3B4();
+    EffLocusSamples(int capacity, int pointCount);
+    ~EffLocusSamples();
 
     /* Returns point of the sample added age additions ago (0 is the newest), or null when age is
      * not below the sample count (name inferred). point and a negative age are not checked. */
@@ -20,17 +22,18 @@ class UnkLocusSamples_802DF3B4 {
     /* Makes the oldest slot the newest sample and copies pointCount points from points into it;
      * the sample count stops at capacity - 1 (name inferred). */
     void Push(const Vector3 *points);
-    /* Returns the alpha of the sample added age additions ago, as UnkLocus_802DF0E0::Update last
+    /* Returns the alpha of the sample added age additions ago, as EffLocusMultiVtxImpl::Update last
      * set it: from 0 to 1 with two or more samples, a NaN with one (name inferred). The index is
      * not checked. */
     float &GetAlpha(int age);
-    /* Returns the vertex buffer that UnkLocus_802DF0E0::Draw fills (name inferred). */
+    /* Returns the vertex buffer that EffLocusMultiVtxImpl::Draw fills (name inferred). */
     RwIm3DVertex *GetVertices();
     /* The number of samples, and of points in each. Matching workaround: two inferred inline
-     * members (names inferred), of which no copy is known. The Update and Draw of UnkLocus_802DF0E0
-     * keep both numbers in the registers that a function's result gets, not in those of a member
-     * (USA (GUPE8P) 0x802DEF10, 0x802DED2C, 0x802DED34): with the members read there, 4 of Update's
-     * 82 words and 9 of Draw's 185 differ. Revisit when a release with copies turns up. */
+     * members (names inferred), of which no copy is known. The Update and Draw of
+     * EffLocusMultiVtxImpl keep both numbers in the registers that a function's result gets, not in
+     * those of a member (USA (GUPE8P) 0x802DEF10, 0x802DED2C, 0x802DED34): with the members read
+     * there, 4 of Update's 82 words and 9 of Draw's 185 differ. Revisit when a release with copies
+     * turns up. */
     int GetCount() const {
         return m_count;
     }
@@ -47,13 +50,13 @@ class UnkLocusSamples_802DF3B4 {
     /* 0x14 */ int m_capacity;
     /* 0x18 */ int m_pointCount;
 };
-CHECK_SIZEOF(UnkLocusSamples_802DF3B4, 0x1C);
+CHECK_SIZEOF(EffLocusSamples, 0x1C);
 
-class UnkLocus_802DF0E0 {
+class EffLocusMultiVtxImpl {
   public:
-    UnkLocus_802DF0E0(int capacity, int pointCount, const Vector3 *points, const Matrix34 *matrix,
-                      const UnkDebugColor_802E0E84 &color);
-    ~UnkLocus_802DF0E0();
+    EffLocusMultiVtxImpl(int capacity, int pointCount, const Vector3 *points,
+                         const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color);
+    ~EffLocusMultiVtxImpl();
 
     /* While m_points is set, adds a sample of the points (transformed by m_matrix when it is set)
      * and returns true. Once m_points is cleared, drops the oldest sample instead and returns false
@@ -69,9 +72,9 @@ class UnkLocus_802DF0E0 {
      * integer, of which the low byte is stored. */
     void Draw();
     /* Stops Update from reading m_points and m_matrix (name inferred). Matching workaround: an
-     * inline member, because EffLocusMultiVtx::fn_802DE9DC calls scoped_ptr's operator-> out of
+     * inline member, because EffLocusMultiVtx::DetachPoints calls scoped_ptr's operator-> out of
      * line (USA (GUPE8P) 0x802DE9EC, copy at 0x802DEA08). This compiler does that only when the
-     * arrow's object is an inline call that is the whole statement; m_locus->m_points = 0 inlines
+     * arrow's object is an inline call that is the whole statement; m_impl->m_points = 0 inlines
      * it. Revisit if another build shows this function out of line. */
     void DetachPoints() {
         m_points = 0;
@@ -86,21 +89,21 @@ class UnkLocus_802DF0E0 {
      * registers that a const colour gives them and a plain one does not (0x802DEDB8, 0x802DEDC0).
      * The colour of Test::EffBelt, which fades out, is not const, and its Draw shows that. */
     /* 0x0C */ const UnkDebugColor_802E0E84 m_color;
-    /* 0x10 */ UnkLocusSamples_802DF3B4 m_samples;
+    /* 0x10 */ EffLocusSamples m_samples;
     /* 0x2C */ bool m_hidden;
 };
-CHECK_SIZEOF(UnkLocus_802DF0E0, 0x30);
+CHECK_SIZEOF(EffLocusMultiVtxImpl, 0x30);
 
-UnkLocusSamples_802DF3B4::UnkLocusSamples_802DF3B4(int capacity, int pointCount)
+EffLocusSamples::EffLocusSamples(int capacity, int pointCount)
     : m_head(0), m_count(0), m_capacity(capacity), m_pointCount(pointCount) {
     m_positions.reset(new Vector3[capacity * m_pointCount]);
     m_alphas.reset(new float[capacity]);
     m_vertices.reset(new RwIm3DVertex[capacity * 2]);
 }
 
-UnkLocusSamples_802DF3B4::~UnkLocusSamples_802DF3B4() {}
+EffLocusSamples::~EffLocusSamples() {}
 
-void UnkLocusSamples_802DF3B4::Push(const Vector3 *points) {
+void EffLocusSamples::Push(const Vector3 *points) {
     m_head++;
     if (m_head >= m_capacity) {
         m_head = 0;
@@ -114,7 +117,7 @@ void UnkLocusSamples_802DF3B4::Push(const Vector3 *points) {
     }
 }
 
-Vector3 *UnkLocusSamples_802DF3B4::Get(int point, int age) {
+Vector3 *EffLocusSamples::Get(int point, int age) {
     if (age >= m_count) {
         return 0;
     }
@@ -125,16 +128,17 @@ Vector3 *UnkLocusSamples_802DF3B4::Get(int point, int age) {
     return &m_positions[point * m_capacity + slot];
 }
 
-UnkLocus_802DF0E0::UnkLocus_802DF0E0(int capacity, int pointCount, const Vector3 *points,
-                                     const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color)
+EffLocusMultiVtxImpl::EffLocusMultiVtxImpl(int capacity, int pointCount, const Vector3 *points,
+                                           const Matrix34 *matrix,
+                                           const UnkDebugColor_802E0E84 &color)
     : m_points(points), m_matrix(matrix), m_color(color), m_samples(capacity, pointCount) {
     m_transformed.reset(new Vector3[pointCount]);
     m_hidden = false;
 }
 
-UnkLocus_802DF0E0::~UnkLocus_802DF0E0() {}
+EffLocusMultiVtxImpl::~EffLocusMultiVtxImpl() {}
 
-bool UnkLocus_802DF0E0::Update() {
+bool EffLocusMultiVtxImpl::Update() {
     if (m_points != 0) {
         int pointCount = m_samples.GetPointCount();
         if (m_matrix != 0) {
@@ -162,15 +166,15 @@ bool UnkLocus_802DF0E0::Update() {
     return true;
 }
 
-RwIm3DVertex *UnkLocusSamples_802DF3B4::GetVertices() {
+RwIm3DVertex *EffLocusSamples::GetVertices() {
     return &m_vertices[0];
 }
 
-float &UnkLocusSamples_802DF3B4::GetAlpha(int age) {
+float &EffLocusSamples::GetAlpha(int age) {
     return m_alphas[age];
 }
 
-void UnkLocus_802DF0E0::Draw() {
+void EffLocusMultiVtxImpl::Draw() {
     if (!m_hidden && m_samples.GetCount() >= 2) {
         int srcBlend;
         int destBlend;
@@ -222,12 +226,10 @@ void UnkLocus_802DF0E0::Draw() {
     }
 }
 
-namespace Test {
-
 EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points,
                                    const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color)
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
-      m_locus(new UnkLocus_802DF0E0(capacity, pointCount, points, matrix, color)) {
+      m_impl(new EffLocusMultiVtxImpl(capacity, pointCount, points, matrix, color)) {
     m_name = "Eff::LocusMultiVtx";
     SetUpdateWhilePaused();
 }
@@ -236,23 +238,23 @@ EffLocusMultiVtx::~EffLocusMultiVtx() {}
 
 void EffLocusMultiVtx::Update(float) {
     if (!lbl_805EE1DC) {
-        if (!m_locus->Update()) {
+        if (!m_impl->Update()) {
             Finish();
         }
     }
-    m_locus->Draw();
+    m_impl->Draw();
 }
 
-void EffLocusMultiVtx::fn_802DE9DC() {
-    m_locus->DetachPoints();
+void EffLocusMultiVtx::DetachPoints() {
+    m_impl->DetachPoints();
 }
 
-void EffLocusMultiVtx::fn_802DE9CC() {
-    m_locus->m_hidden = true;
+void EffLocusMultiVtx::Hide() {
+    m_impl->m_hidden = true;
 }
 
-void EffLocusMultiVtx::fn_802DE9BC() {
-    m_locus->m_hidden = false;
+void EffLocusMultiVtx::Show() {
+    m_impl->m_hidden = false;
 }
 
 } // namespace Test

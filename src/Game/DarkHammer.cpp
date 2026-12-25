@@ -32,8 +32,7 @@ class DarkHammer : public WeaponStickBase {
     /* Also passes dt to fn_800632A0 of the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Pass the model to fn_80063130 or fn_80063154 when it exists, as the base implementations do,
-     * call the trail's fn_802DE9BC or fn_802DE9CC when there is a trail, and clear or set
-     * field_0x54. */
+     * call the trail's Show or Hide when there is a trail, and clear or set field_0x54. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
     /* StartAttack also creates the trail when there is none and field_0x54 is clear; EndAttack
@@ -53,11 +52,11 @@ class DarkHammer : public WeaponStickBase {
      * forgets the trail. */
     void UpdateLine();
 
-    /* Calls the trail's fn_802DE9DC, which stops it reading m_points, and forgets it, if there is
+    /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
      * one. */
     void ReleaseTrail() {
         if (m_trail != 0) {
-            m_trail->fn_802DE9DC();
+            m_trail->DetachPoints();
             m_trail = 0;
         }
     }
@@ -128,7 +127,7 @@ void DarkHammer::fn_8005CF64() {
         field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9BC();
+        m_trail->Show();
     }
     field_0x54 = false;
 }
@@ -138,7 +137,7 @@ void DarkHammer::fn_8005CF38() {
         field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9CC();
+        m_trail->Hide();
     }
     field_0x54 = true;
 }

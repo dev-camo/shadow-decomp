@@ -122,7 +122,7 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
 
 Torch::~Torch() {
     if (m_trail != 0) {
-        m_trail->fn_802DE9DC();
+        m_trail->DetachPoints();
         m_trail = 0;
     }
     ResetCollision();
@@ -146,7 +146,7 @@ void Torch::fn_8005CF64() {
         field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9BC();
+        m_trail->Show();
     }
     if (!m_flame.expired()) {
         m_flame.lock()->ClearFlags(Effect::System::ELEMENT_FLAG_8);
@@ -159,7 +159,7 @@ void Torch::fn_8005CF38() {
         field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9CC();
+        m_trail->Hide();
     }
     if (!m_flame.expired()) {
         m_flame.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
@@ -178,7 +178,7 @@ void Torch::StartAttack() {
 
 void Torch::EndAttack() {
     if (m_trail != 0) {
-        m_trail->fn_802DE9DC();
+        m_trail->DetachPoints();
         m_trail = 0;
     }
     WeaponStickBase::EndAttack();

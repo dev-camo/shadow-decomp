@@ -15,8 +15,8 @@ void fn_802DE99C(UnkPlayerRecord_800A2FC8 *object, float value) {
 
 namespace Test {
 
-/* One point of a belt (placeholder name). */
-struct UnkEffBeltPoint_802DE998 {
+/* One point of a belt (struct name inferred). */
+struct EffBeltPoint {
     /* 0x00 */ Vector3 position;
     /* The vector from the position to the first vertex of the point's cross section; its length
      * is the belt's width, or 0 when the section collapses (see AddPoint). */
@@ -28,20 +28,20 @@ struct UnkEffBeltPoint_802DE998 {
      * the low byte. */
     /* 0x28 */ float alpha;
 };
-CHECK_SIZEOF(UnkEffBeltPoint_802DE998, 0x2C);
+CHECK_SIZEOF(EffBeltPoint, 0x2C);
 
-/* A ring buffer of the last capacity - 1 points (placeholder name). */
-class UnkEffBeltPoints_802DE8EC {
+/* A ring buffer of the last capacity - 1 points (class name inferred). */
+class EffBeltPoints {
   public:
     /* Allocates capacity slots, one more than the points it keeps. Push and Get index the array
      * without checks, so adding a point needs a positive capacity; the allocation is not tested. */
-    UnkEffBeltPoints_802DE8EC(int capacity);
-    ~UnkEffBeltPoints_802DE8EC();
+    EffBeltPoints(int capacity);
+    ~EffBeltPoints();
 
     /* Returns the point added age additions ago (0 is the newest), or null when age is not
      * below the point count (name inferred). A negative age is not checked: it indexes past the
      * newest point and reaches beyond the buffer when -age exceeds capacity - 1 - m_head. */
-    UnkEffBeltPoint_802DE998 *Get(int age);
+    EffBeltPoint *Get(int age);
     /* Makes the oldest slot the newest point and stores the three values in it; the point count
      * stops at capacity - 1 (name inferred). */
     void Push(const Vector3 &position, const Vector3 &offset, const Quat &rotation);
@@ -50,20 +50,20 @@ class UnkEffBeltPoints_802DE8EC {
         return m_count;
     }
 
-    /* 0x00 */ boost::scoped_array<UnkEffBeltPoint_802DE998> m_points;
+    /* 0x00 */ boost::scoped_array<EffBeltPoint> m_points;
     /* The index of the newest point. */
     /* 0x04 */ int m_head;
     /* 0x08 */ int m_count;
     /* 0x0C */ int m_capacity;
 };
-CHECK_SIZEOF(UnkEffBeltPoints_802DE8EC, 0x10);
+CHECK_SIZEOF(EffBeltPoints, 0x10);
 
-class UnkEffBeltObject_802DE6E8 {
+class EffBeltImpl {
   public:
-    UnkEffBeltObject_802DE6E8(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-                              const UnkDebugColor_802E0E84 &color, float width);
-    UnkEffBeltObject_802DE6E8(int pointCount, const UnkDebugColor_802E0E84 &color, float width);
-    ~UnkEffBeltObject_802DE6E8();
+    EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
+                const UnkDebugColor_802E0E84 &color, float width);
+    EffBeltImpl(int pointCount, const UnkDebugColor_802E0E84 &color, float width);
+    ~EffBeltImpl();
 
     /* Adds a point at position. Its cross section is perpendicular to the direction from position
      * to the previous point ((0, 0, -1) for the first point), and its offset points along
@@ -103,22 +103,20 @@ class UnkEffBeltObject_802DE6E8 {
      * the red, green and blue of every vertex. */
     /* 0x08 */ UnkDebugColor_802E0E84 m_color;
     /* 0x0C */ float m_width;
-    /* 0x10 */ UnkEffBeltPoints_802DE8EC m_points;
+    /* 0x10 */ EffBeltPoints m_points;
     /* Set by Stop: the colour fades out. */
     /* 0x20 */ bool m_stopping;
     /* 0x21 */ bool m_visible;
 };
-CHECK_SIZEOF(UnkEffBeltObject_802DE6E8, 0x24);
+CHECK_SIZEOF(EffBeltImpl, 0x24);
 
-UnkEffBeltPoints_802DE8EC::UnkEffBeltPoints_802DE8EC(int capacity)
-    : m_head(0), m_count(0), m_capacity(capacity) {
-    m_points.reset(new UnkEffBeltPoint_802DE998[capacity]);
+EffBeltPoints::EffBeltPoints(int capacity) : m_head(0), m_count(0), m_capacity(capacity) {
+    m_points.reset(new EffBeltPoint[capacity]);
 }
 
-UnkEffBeltPoints_802DE8EC::~UnkEffBeltPoints_802DE8EC() {}
+EffBeltPoints::~EffBeltPoints() {}
 
-void UnkEffBeltPoints_802DE8EC::Push(const Vector3 &position, const Vector3 &offset,
-                                     const Quat &rotation) {
+void EffBeltPoints::Push(const Vector3 &position, const Vector3 &offset, const Quat &rotation) {
     m_head++;
     if (m_head >= m_capacity) {
         m_head = 0;
@@ -127,13 +125,13 @@ void UnkEffBeltPoints_802DE8EC::Push(const Vector3 &position, const Vector3 &off
     if (m_count >= m_capacity) {
         m_count = m_capacity - 1;
     }
-    UnkEffBeltPoint_802DE998 &point = m_points[m_head];
+    EffBeltPoint &point = m_points[m_head];
     point.position = position;
     point.offset = offset;
     point.rotation = rotation;
 }
 
-UnkEffBeltPoint_802DE998 *UnkEffBeltPoints_802DE8EC::Get(int age) {
+EffBeltPoint *EffBeltPoints::Get(int age) {
     if (age >= m_count) {
         return 0;
     }
@@ -144,22 +142,19 @@ UnkEffBeltPoint_802DE998 *UnkEffBeltPoints_802DE8EC::Get(int age) {
     return &m_points[index];
 }
 
-UnkEffBeltObject_802DE6E8::UnkEffBeltObject_802DE6E8(
-    const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-    const UnkDebugColor_802E0E84 &color, float width)
+EffBeltImpl::EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
+                         const UnkDebugColor_802E0E84 &color, float width)
     : m_player(player), m_color(color), m_width(width), m_points(pointCount), m_stopping(false),
       m_visible(true) {}
 
-UnkEffBeltObject_802DE6E8::UnkEffBeltObject_802DE6E8(int pointCount,
-                                                     const UnkDebugColor_802E0E84 &color,
-                                                     float width)
+EffBeltImpl::EffBeltImpl(int pointCount, const UnkDebugColor_802E0E84 &color, float width)
     : m_color(color), m_width(width), m_points(pointCount), m_stopping(false), m_visible(true) {}
 
-UnkEffBeltObject_802DE6E8::~UnkEffBeltObject_802DE6E8() {}
+EffBeltImpl::~EffBeltImpl() {}
 
-void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
+void EffBeltImpl::AddPoint(const Vector3 &position) {
     Vector3 direction;
-    const UnkEffBeltPoint_802DE998 *previous = m_points.Get(0);
+    const EffBeltPoint *previous = m_points.Get(0);
     if (previous != 0) {
         direction = (previous->position - position).Normalized();
     } else {
@@ -175,7 +170,7 @@ void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
     m_points.Push(position, offset, rotation);
 }
 
-bool UnkEffBeltObject_802DE6E8::UpdateFade() {
+bool EffBeltImpl::UpdateFade() {
     if (!m_player.expired()) {
         boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
         m_visible = !player->fn_80073A20();
@@ -192,7 +187,7 @@ bool UnkEffBeltObject_802DE6E8::UpdateFade() {
         return true;
     }
     int alpha = m_color.field_0x0;
-    UnkEffBeltPoint_802DE998 *point = m_points.Get(0);
+    EffBeltPoint *point = m_points.Get(0);
     point->alpha = 0.0f;
     int age;
     for (age = 1; age < count; age++) {
@@ -211,9 +206,9 @@ bool UnkEffBeltObject_802DE6E8::UpdateFade() {
     return true;
 }
 
-void UnkEffBeltObject_802DE6E8::Draw() {
-    const UnkEffBeltPoint_802DE998 *point = m_points.Get(0);
-    const UnkEffBeltPoint_802DE998 *next;
+void EffBeltImpl::Draw() {
+    const EffBeltPoint *point = m_points.Get(0);
+    const EffBeltPoint *next;
     int age = 1;
     next = m_points.Get(age);
     if (m_visible && next != 0) {
@@ -280,14 +275,14 @@ void UnkEffBeltObject_802DE6E8::Draw() {
 EffBelt::EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
                  const UnkDebugColor_802E0E84 &color, float width)
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
-      m_impl(new UnkEffBeltObject_802DE6E8(player, pointCount, color, width)) {
+      m_impl(new EffBeltImpl(player, pointCount, color, width)) {
     m_name = "Eff::Belt";
     SetUpdateWhilePaused();
 }
 
 EffBelt::EffBelt(int pointCount, const UnkDebugColor_802E0E84 &color, float width)
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
-      m_impl(new UnkEffBeltObject_802DE6E8(pointCount, color, width)) {
+      m_impl(new EffBeltImpl(pointCount, color, width)) {
     m_name = "Eff::Belt";
     SetUpdateWhilePaused();
 }
