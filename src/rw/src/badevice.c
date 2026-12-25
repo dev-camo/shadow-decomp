@@ -120,7 +120,9 @@ RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, v
         case rwDEVICESYSTEMGETSUBSYSTEMINFO:
             result = (numIn == 0);
             if (result) {
-                rwstrcpy(((RwSubSystemInfo *)pOut)->name, "Only rendering sub system");
+                RwSubSystemInfo *subSystemInfo = (RwSubSystemInfo *)pOut;
+
+                rwstrcpy(subSystemInfo->name, "Only rendering sub system");
             }
             break;
         case rwDEVICESYSTEMGETCURRENTSUBSYSTEM:
@@ -149,11 +151,15 @@ RwUInt32 RwEngineGetVersion(void) {
 
 RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor initCB,
                                RwPluginObjectDestructor termCB) {
-    return _rwPluginRegistryAddPlugin(&engineTKList, size, pluginID, initCB, termCB, NULL);
+    RwInt32 plug = _rwPluginRegistryAddPlugin(&engineTKList, size, pluginID, initCB, termCB, NULL);
+
+    return plug;
 }
 
 RwInt32 RwEngineGetPluginOffset(RwUInt32 pluginID) {
-    return _rwPluginRegistryGetPluginOffset(&engineTKList, pluginID);
+    RwInt32 offset = _rwPluginRegistryGetPluginOffset(&engineTKList, pluginID);
+
+    return offset;
 }
 
 RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex) {

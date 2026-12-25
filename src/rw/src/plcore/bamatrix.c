@@ -172,15 +172,21 @@ static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src) {
 
 /* The determinant: the right axis dotted with the cross product of the up and at axes */
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix) {
+    RwReal result;
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
     RwV3d cross;
 
-    RwV3dCrossProduct(&cross, &matrix->up, &matrix->at);
+    RwV3dCrossProduct(&cross, my, mz);
+    result = RwV3dDotProduct(&cross, mx);
 
-    return RwV3dDotProduct(&cross, &matrix->right);
+    return result;
 }
 
 /* The sum of the squared dot products of the matrix's axes */
 RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix) {
+    RwReal result;
     const RwV3d *mx = &matrix->right;
     const RwV3d *my = &matrix->up;
     const RwV3d *mz = &matrix->at;
@@ -190,11 +196,14 @@ RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix) {
     dot.y = RwV3dDotProduct(mz, mx);
     dot.z = RwV3dDotProduct(mx, my);
 
-    return RwV3dDotProduct(&dot, &dot);
+    result = RwV3dDotProduct(&dot, &dot);
+
+    return result;
 }
 
 /* The sum of the squared errors of the matrix's axis lengths squared from one */
 RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
+    RwReal result;
     const RwV3d *x = &matrix->right;
     const RwV3d *y = &matrix->up;
     const RwV3d *z = &matrix->at;
@@ -204,12 +213,15 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
     dot.y = RwV3dDotProduct(y, y) - 1.0f;
     dot.z = RwV3dDotProduct(z, z) - 1.0f;
 
-    return RwV3dDotProduct(&dot, &dot);
+    result = RwV3dDotProduct(&dot, &dot);
+
+    return result;
 }
 
 /* The deviation of a matrix from the identity: the squared deviations of each axis and
  * of the position, summed */
 RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
+    RwReal result;
     const RwV3d *mx = &matrix->right;
     const RwV3d *my = &matrix->up;
     const RwV3d *mz = &matrix->at;
@@ -230,7 +242,9 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
 
     error_w = RwV3dDotProduct(mw, mw);
 
-    return error_x + error_y + error_z + error_w;
+    result = error_x + error_y + error_z + error_w;
+
+    return result;
 }
 
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size) {
@@ -261,7 +275,9 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *const tolerance) {
-    RWMATRIXGLOBAL(tolerance) = *tolerance;
+    RwMatrixTolerance *const dest = &RWMATRIXGLOBAL(tolerance);
+
+    *dest = *tolerance;
     return TRUE;
 }
 
@@ -306,76 +322,75 @@ RwMatrix *RwMatrixUpdate(RwMatrix *matrix) {
     return matrix;
 }
 
-/* The product of two matrices with paired-single arithmetic, matrixA applied first; the original
- * is hand-written assembly */
-/* clang-format off */
-asm RwMatrix *RwMatrixMultiply(register RwMatrix *dst, register const RwMatrix *src1,
-                          register const RwMatrix *src2) {
-    nofralloc
-    stwu r1, -0x30(r1)
-    stfd f31, 0x20(r1)
-    psq_st f31, 0x28(r1), 0, 0
-    stfd f30, 0x10(r1)
-    psq_st f30, 0x18(r1), 0, 0
-    psq_l f8, 0x0(r5), 0, 0
-    psq_l f0, 0x0(r4), 0, 0
-    psq_l f2, 0x10(r4), 0, 0
-    ps_muls0 f12, f8, f0
-    psq_l f9, 0x10(r5), 0, 0
-    ps_muls0 f13, f8, f2
-    psq_l f4, 0x20(r4), 0, 0
-    psq_l f6, 0x30(r4), 0, 0
-    ps_muls0 f30, f8, f4
-    psq_l f11, 0x30(r5), 0, 0
-    ps_madds1 f12, f9, f0, f12
-    psq_l f10, 0x20(r5), 0, 0
-    ps_madds1 f13, f9, f2, f13
-    ps_madds0 f31, f8, f6, f11
-    psq_l f1, 0x8(r4), 1, 0
-    ps_madds1 f30, f9, f4, f30
-    psq_l f3, 0x18(r4), 1, 0
-    ps_madds0 f12, f10, f1, f12
-    psq_l f5, 0x28(r4), 1, 0
-    ps_madds1 f31, f9, f6, f31
-    psq_l f7, 0x38(r4), 1, 0
-    ps_madds0 f13, f10, f3, f13
-    psq_l f8, 0x8(r5), 1, 0
-    psq_st f12, 0x0(r3), 0, 0
-    ps_madds0 f30, f10, f5, f30
-    ps_madds0 f31, f10, f7, f31
-    psq_l f11, 0x38(r5), 1, 0
-    psq_st f13, 0x10(r3), 0, 0
-    ps_muls0 f12, f8, f0
-    psq_l f9, 0x18(r5), 1, 0
-    psq_st f30, 0x20(r3), 0, 0
-    ps_muls0 f13, f8, f2
-    psq_l f10, 0x28(r5), 1, 0
-    ps_madds1 f12, f9, f0, f12
-    lwz r0, 0xc(r4)
-    lwz r4, 0xc(r5)
-    ps_madds0 f11, f8, f6, f11
-    ps_muls0 f30, f8, f4
-    psq_st f31, 0x30(r3), 0, 0
-    ps_madds1 f13, f9, f2, f13
-    and r4, r0, r4
-    ps_madds1 f11, f9, f6, f11
-    stw r4, 0xc(r3)
-    ps_madds0 f12, f10, f1, f12
-    ps_madds1 f8, f9, f4, f30
-    ps_madds0 f13, f10, f3, f13
-    psq_st f12, 0x8(r3), 1, 0
-    ps_madds0 f11, f10, f7, f11
-    ps_madds0 f8, f10, f5, f8
-    psq_st f13, 0x18(r3), 1, 0
-    psq_st f8, 0x28(r3), 1, 0
-    psq_st f11, 0x38(r3), 1, 0
-    psq_l f31, 0x28(r1), 0, 0
-    lfd f31, 0x20(r1)
-    psq_l f30, 0x18(r1), 0, 0
-    lfd f30, 0x10(r1)
-    addi r1, r1, 0x30
-    blr
-} /* clang-format on */
+/* The product of two matrices, src1 applied first */
+RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *src2) {
+#ifdef __MWERKS__
+    register RwMatrix *_dst = dst;
+    register const RwMatrix *_matA = src1; /* holds the flags after its last use */
+    register const RwMatrix *_matB = src2;
+
+    // clang-format off
+    asm {
+        psq_l f8, 0x0(_matB), 0, 0
+        psq_l f0, 0x0(_matA), 0, 0
+        psq_l f2, 0x10(_matA), 0, 0
+        ps_muls0 f12, f8, f0
+        psq_l f9, 0x10(_matB), 0, 0
+        ps_muls0 f13, f8, f2
+        psq_l f4, 0x20(_matA), 0, 0
+        psq_l f6, 0x30(_matA), 0, 0
+        ps_muls0 f30, f8, f4
+        psq_l f11, 0x30(_matB), 0, 0
+        ps_madds1 f12, f9, f0, f12
+        psq_l f10, 0x20(_matB), 0, 0
+        ps_madds1 f13, f9, f2, f13
+        ps_madds0 f31, f8, f6, f11
+        psq_l f1, 0x8(_matA), 1, 0
+        ps_madds1 f30, f9, f4, f30
+        psq_l f3, 0x18(_matA), 1, 0
+        ps_madds0 f12, f10, f1, f12
+        psq_l f5, 0x28(_matA), 1, 0
+        ps_madds1 f31, f9, f6, f31
+        psq_l f7, 0x38(_matA), 1, 0
+        ps_madds0 f13, f10, f3, f13
+        psq_l f8, 0x8(_matB), 1, 0
+        psq_st f12, 0x0(_dst), 0, 0
+        ps_madds0 f30, f10, f5, f30
+        ps_madds0 f31, f10, f7, f31
+        psq_l f11, 0x38(_matB), 1, 0
+        psq_st f13, 0x10(_dst), 0, 0
+        ps_muls0 f12, f8, f0
+        psq_l f9, 0x18(_matB), 1, 0
+        psq_st f30, 0x20(_dst), 0, 0
+        ps_muls0 f13, f8, f2
+        psq_l f10, 0x28(_matB), 1, 0
+        ps_madds1 f12, f9, f0, f12
+        lwz r0, 0xc(_matA)
+        lwz _matA, 0xc(_matB)
+        ps_madds0 f11, f8, f6, f11
+        ps_muls0 f30, f8, f4
+        psq_st f31, 0x30(_dst), 0, 0
+        ps_madds1 f13, f9, f2, f13
+        and _matA, r0, _matA
+        ps_madds1 f11, f9, f6, f11
+        stw _matA, 0xc(_dst)
+        ps_madds0 f12, f10, f1, f12
+        ps_madds1 f8, f9, f4, f30
+        ps_madds0 f13, f10, f3, f13
+        psq_st f12, 0x8(_dst), 1, 0
+        ps_madds0 f11, f10, f7, f11
+        ps_madds0 f8, f10, f5, f8
+        psq_st f13, 0x18(_dst), 1, 0
+        psq_st f8, 0x28(_dst), 1, 0
+        psq_st f11, 0x38(_dst), 1, 0
+    }
+    // clang-format on
+#else
+    MatrixMultiply(dst, src1, src2);
+    dst->flags = src1->flags & src2->flags;
+#endif
+    return dst;
+}
 
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
     return MatrixOrthoNormalize(dst, src);
@@ -501,6 +516,7 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
         matrix = NULL;
         break;
     }
+    /* cppcheck-suppress nullPointer ; matrix is NULL after a wrong combineOp, see above */
     matrix->flags &= ~(rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL);
     return matrix;
 }
@@ -530,6 +546,7 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
         matrix = NULL;
         break;
     }
+    /* cppcheck-suppress nullPointer ; matrix is NULL after a wrong combineOp, see above */
     matrix->flags &= ~rwMATRIXINTERNALIDENTITY;
     return matrix;
 }

@@ -122,24 +122,28 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fs, const RwChar *fileName, RtFileAc
             _rtGetFSManager()->lastError = RTFSM_ERROR_TOOMANYOPENFILES;
             TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_TOOMANYOPENFILES);
             return NULL;
-        }
-        if ((access & RTFILE_ACCESS_OPEN_ASYNC) || file->isAsync) {
-            file->outstandingFileOp = RTFS_FILEOP_OPEN;
-            file->outstandingCB = CallBack;
-            file->outstandingCBData = CallBackData;
-        }
-        if (fs->defaultToAsync) {
-            access |= RTFILE_ACCESS_OPEN_ASYNC;
-            file->outstandingFileOp = RTFS_FILEOP_OPEN;
-            file->outstandingCB = CallBack;
-            file->outstandingCBData = CallBackData;
-        }
-        if (fs->fsFileFunc.open(fs, file, fileName, access) != RTFS_ERROR_NOERROR) {
-            file->status = RTFILE_STATUS_CLOSED;
-            file = NULL;
-        }
-        if (file != NULL) {
-            file->priority = 2;
+        } else {
+            RtFileSystemError fsErr;
+
+            if ((access & RTFILE_ACCESS_OPEN_ASYNC) || file->isAsync) {
+                file->outstandingFileOp = RTFS_FILEOP_OPEN;
+                file->outstandingCB = CallBack;
+                file->outstandingCBData = CallBackData;
+            }
+            if (fs->defaultToAsync) {
+                access |= RTFILE_ACCESS_OPEN_ASYNC;
+                file->outstandingFileOp = RTFS_FILEOP_OPEN;
+                file->outstandingCB = CallBack;
+                file->outstandingCBData = CallBackData;
+            }
+            fsErr = fs->fsFileFunc.open(fs, file, fileName, access);
+            if (fsErr != RTFS_ERROR_NOERROR) {
+                file->status = RTFILE_STATUS_CLOSED;
+                file = NULL;
+            }
+            if (file != NULL) {
+                file->priority = 2;
+            }
         }
         return file;
     }
@@ -353,6 +357,7 @@ RwBool RwFexist(const RwChar *name) {
 
 RwInt32 RwFtell(void *fptr) {
     RtFile *file = fptr;
+    RwInt32 pos = (RwInt32)file->position.supportValue;
 
-    return (RwInt32)file->position.supportValue;
+    return pos;
 }

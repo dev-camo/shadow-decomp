@@ -81,7 +81,7 @@ static RwUInt32 DlRasterGetMipLevelOffset(RwRaster *raster, RwUInt8 level) {
 
 /* The size of all of a raster's mip levels */
 RwUInt32 _rwDlRasterGetSize(RwRaster *raster) {
-    RwInt32 size = 0;
+    RwUInt32 size = 0;
     RwInt32 numMipLevels;
 
     _rwDlRasterGetNumMipLevels(&numMipLevels, raster, 0);
@@ -493,6 +493,7 @@ RwBool _rwDlRasterUnlock(void *out, void *rasterIn, RwInt32 numIn) {
 /* Locks a raster's palette: palette is the palette, rasterIn the raster and accessMode the lock
  * mode */
 RwBool _rwDlRasterLockPalette(void *palette, void *rasterIn, RwInt32 accessMode) {
+    RwUInt8 **cppPalette = (RwUInt8 **)palette;
     RwRaster *raster = (RwRaster *)rasterIn;
 
     switch (raster->cType & rwRASTERTYPEMASK) {
@@ -509,7 +510,7 @@ RwBool _rwDlRasterLockPalette(void *palette, void *rasterIn, RwInt32 accessMode)
                 raster->privateFlags |= rwRASTERPALETTELOCKEDWRITE;
             }
             raster->palette = rasExt->palette;
-            *(RwUInt8 **)palette = raster->palette;
+            *cppPalette = raster->palette;
         }
         return TRUE;
     case RASTERTYPEUNDEFINED:
@@ -863,11 +864,11 @@ RwBool _rwDlRasterDestroy(void *out, void *rasterIn, RwInt32 numIn) {
 
 /* Sets a texture's raster: textureIn is the texture and rasterIn the raster */
 RwBool _rwDlTextureSetRaster(void *textureIn, void *rasterIn, RwInt32 numIn) {
-    RwTexture *texture = (RwTexture *)textureIn;
+    _rwDlTextureExt *texExt;
 
-    texture->raster = (RwRaster *)rasterIn;
-    RWPLUGINOFFSET(_rwDlTextureExt, texture, _RwGameCubeTextureExtOffset)->flags =
-        rwGAMECUBETEXTURENOTBUILT;
+    ((RwTexture *)textureIn)->raster = (RwRaster *)rasterIn;
+    texExt = RWPLUGINOFFSET(_rwDlTextureExt, textureIn, _RwGameCubeTextureExtOffset);
+    texExt->flags = rwGAMECUBETEXTURENOTBUILT;
     return TRUE;
 }
 

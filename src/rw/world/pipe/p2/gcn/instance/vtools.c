@@ -53,7 +53,9 @@ void _rwGCNVertexBufferFill(rwVertexDescriptor *vtxDesc, RxGameCubeVertexBuffer 
         case GX_VA_POS:
             type = (vtxDesc->VCDRegLO >> 9) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                if ((vtxDesc->VATRegA & 1) == GX_POS_XYZ) {
+                RwUInt32 cnt = vtxDesc->VATRegA & 1;
+
+                if (cnt == GX_POS_XYZ) {
                     fmt = (vtxDesc->VATRegA >> 1) & 7;
                     scale = FixedPointScale((vtxDesc->VATRegA >> 4) & 0x1F);
                     _rwGCNVtxFmtInstPos3D(vtxBufHeader->attr[count].array, vtxBufData->data[i], fmt,
@@ -66,8 +68,10 @@ void _rwGCNVertexBufferFill(rwVertexDescriptor *vtxDesc, RxGameCubeVertexBuffer 
         case GX_VA_NRM:
             type = (vtxDesc->VCDRegLO >> 11) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
+                RwUInt32 cnt = (vtxDesc->VATRegA >> 9) & 1;
+
                 fmt = (vtxDesc->VATRegA >> 10) & 7;
-                if (((vtxDesc->VATRegA >> 9) & 1) == GX_NRM_NBT) {
+                if (cnt == GX_NRM_NBT) {
                     if (!cmpNrm) {
                         _rwGCNVtxFmtInstNBT(vtxBufHeader->attr[count].array, vtxBufData->data[i],
                                             fmt, vtxBufData->num[i],

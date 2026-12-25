@@ -194,7 +194,9 @@ RpGeometry *RpGeometryForAllMaterials(RpGeometry *geometry, RpMaterialCallBack f
     RwInt32 i;
 
     for (i = 0; i < numMaterials; i++) {
-        if (fpCallBack(geometry->matList.materials[i], pData) == NULL) {
+        RpMaterial *material = geometry->matList.materials[i];
+
+        if (fpCallBack(material, pData) == NULL) {
             return geometry;
         }
     }
@@ -432,14 +434,19 @@ RwBool RpGeometryDestroy(RpGeometry *geometry) {
 RwInt32 RpGeometryRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                                  RwPluginObjectConstructor constructCB,
                                  RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&geometryTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug = _rwPluginRegistryAddPlugin(&geometryTKList, size, pluginID, constructCB,
+                                              destructCB, copyCB);
+
+    return plug;
 }
 
 RwInt32 RpGeometryRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                        RwPluginDataChunkWriteCallBack writeCB,
                                        RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return _rwPluginRegistryAddPluginStream(&geometryTKList, pluginID, readCB, writeCB, getSizeCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPluginStream(&geometryTKList, pluginID, readCB, writeCB, getSizeCB);
+
+    return plug;
 }
 
 /* Reads a geometry: its header, prelit colours, texture coordinates and triangles (unless it is

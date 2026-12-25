@@ -80,10 +80,13 @@ RwReal RpLightGetConeAngle(const RpLight *light) {
 
 /* Sets the cone angle of a spot light: 0 to pi/2 radians */
 RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle) {
+    RwReal minusCosAngle;
+
     if (angle < 0.0f || angle > 1.5707964f) {
         return NULL;
     }
-    light->minusCosAngle = -(RwReal)cos(angle);
+    minusCosAngle = -(RwReal)cos(angle);
+    light->minusCosAngle = minusCosAngle;
     return light;
 }
 
@@ -91,14 +94,19 @@ RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle) {
 RwInt32 RpLightRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                               RwPluginObjectConstructor constructCB,
                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&lightTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&lightTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return plug;
 }
 
 RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                     RwPluginDataChunkWriteCallBack writeCB,
                                     RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return _rwPluginRegistryAddPluginStream(&lightTKList, pluginID, readCB, writeCB, getSizeCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPluginStream(&lightTKList, pluginID, readCB, writeCB, getSizeCB);
+
+    return plug;
 }
 
 /* Reads a light: its header, then its plugin data */
@@ -128,8 +136,11 @@ RpLight *RpLightStreamRead(RwStream *stream) {
         light->color.blue = lite.blue;
         if (version < rwSTREAMLIGHTCONEVERSION) {
             /* older streams store the tangent of the cone angle */
-            light->minusCosAngle =
-                -_rwSqrt(1.0f / (1.0f + lite.minusCosAngle * lite.minusCosAngle));
+            RwReal TanAngle2 = lite.minusCosAngle * lite.minusCosAngle;
+            RwReal CosAngle2 = 1.0f / (1.0f + TanAngle2);
+            RwReal CosAngle = _rwSqrt(CosAngle2);
+
+            light->minusCosAngle = -CosAngle;
         } else {
             light->minusCosAngle = lite.minusCosAngle;
         }

@@ -16,7 +16,7 @@ static RwUInt32 QuantDepth = 6;
 
 /* Each component value's bits, spread out to every fourth bit so that four components interleave
  * into a tree index */
-static RwUInt32 splice[256];
+static unsigned long splice[256];
 
 /* Weights the red and blue of a color for color distances */
 static void ToMatchSpace(RwRGBAReal *col) {
@@ -208,7 +208,7 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight) {
             while (width-- != 0) {
                 RwRGBA *color = &palette[*linePixels];
                 _rwPalQuantOctNode *leaf;
-                RwUInt32 Octs = GetOctAdr(color);
+                unsigned long Octs = GetOctAdr(color);
 
                 leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
                 LeafAddPixel(&leaf->Leaf, color, weight);
@@ -224,7 +224,7 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight) {
             width = img->width;
             while (width-- != 0) {
                 _rwPalQuantOctNode *leaf;
-                RwUInt32 Octs = GetOctAdr(color);
+                unsigned long Octs = GetOctAdr(color);
 
                 leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
                 LeafAddPixel(&leaf->Leaf, color, weight);
@@ -527,10 +527,14 @@ static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 n
 }
 
 static RwUInt8 GetIndex(_rwPalQuantOctNode *root, unsigned long Octs, RwInt32 depth) {
+    RwUInt8 result;
+
     if (depth == 0) {
-        return root->Leaf.palIndex;
+        result = root->Leaf.palIndex;
+    } else {
+        result = GetIndex(root->Branch.dir[Octs & 0xF], Octs >> 4, depth - 1);
     }
-    return GetIndex(root->Branch.dir[Octs & 0xF], Octs >> 4, depth - 1);
+    return result;
 }
 
 /* Makes a palette of at most maxcols colors from the colors added; returns how many it has */
@@ -612,11 +616,11 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
     RwUInt32 width;
     RwUInt32 x;
     RwUInt32 height;
-    RwInt32 stride;
+    RwUInt32 stride;
     RwUInt8 *pixels;
     RwUInt8 *dstLinePixels;
     RwUInt8 nodeIndex;
-    RwUInt32 Octs;
+    unsigned long Octs;
 
     stride = img->stride;
     pixels = img->cpPixels;
@@ -733,7 +737,7 @@ RwBool RwPalQuantInit(RwPalQuant *pq) {
 
     maxval = 1 << QuantDepth;
     for (i = 0; i < maxval; i++) {
-        RwUInt32 mask = 0;
+        unsigned long mask = 0;
 
         for (j = 0; j < QuantDepth; j++) {
             mask |= (i & (1 << j)) ? (1 << ((QuantDepth - 1 - j) * 4)) : 0;

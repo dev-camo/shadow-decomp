@@ -108,9 +108,10 @@ RwBool _rpSkinVertexBuffersUpdate(RpSkin *skin, RpAtomic *atomic, RxGameCubeVert
             size = ((geometry->numVertices * vtxSizeConvTable[vtxFmt->pos] + 31) & ~31) + 6;
             if (geometry->flags & rpGEOMETRYNORMALS) {
                 /* binormals and tangents, when present, follow each normal */
-                RwInt32 normalSize = vtxSizeConvTable[vtxFmt->norm] * (vtxFmt->nbt != 0 ? 3 : 1);
-
-                size += (geometry->numVertices * normalSize + 31) & ~31;
+                size += (geometry->numVertices *
+                             (vtxSizeConvTable[vtxFmt->norm] * (vtxFmt->nbt != 0 ? 3 : 1)) +
+                         31) &
+                        ~31;
             }
         } else {
             size = ((geometry->numVertices * sizeof(RwV3d) + 31) & ~31) + 6;
@@ -221,6 +222,7 @@ void _rpSkinMatrixBlendUpdate(RwMatrix *matDst, const RpSkin *skin, const RwMatr
 void _rpSkinBlendBodyP(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *dstVertices,
                        RpGameCubeVtxFmt *vtxFmt, RwInt32 numVertices) {
     RwUInt32 gqr5value; /* GQR5 is restored after the kernels */
+    register RwUInt32 *gqr5address = &gqr5value;
     /* GQR5 passes through this register to and from gqr5value */
     register RwUInt32 tmp;
     /* GQR5 loads the byte weights as unsigned bytes scaled by 2^-7 */
@@ -246,7 +248,7 @@ void _rpSkinBlendBodyP(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, v
     // clang-format off
     asm {
         mfspr tmp, GQR5
-        stw tmp, gqr5value
+        stw tmp, 0(gqr5address)
         mtspr GQR5, weightGQR
         mtspr GQR6, posGQR
     }
@@ -279,7 +281,7 @@ void _rpSkinBlendBodyP(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, v
 
     // clang-format off
     asm {
-        lwz tmp, gqr5value
+        lwz tmp, 0(gqr5address)
         mtspr GQR5, tmp
     }
     // clang-format on
@@ -294,6 +296,7 @@ void _rpSkinBlendBodyPN(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, 
                         void *dstVertices, void *dstNormals, RpGameCubeVtxFmt *vtxFmt,
                         RwInt32 numVertices) {
     RwUInt32 gqr5value; /* GQR5 is restored after the kernels */
+    register RwUInt32 *gqr5address = &gqr5value;
     /* GQR5 passes through this register to and from gqr5value */
     register RwUInt32 tmp;
     /* GQR5 loads the byte weights as unsigned bytes scaled by 2^-7 */
@@ -329,7 +332,7 @@ void _rpSkinBlendBodyPN(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, 
     // clang-format off
     asm {
         mfspr tmp, GQR5
-        stw tmp, gqr5value
+        stw tmp, 0(gqr5address)
         mtspr GQR5, weightGQR
         mtspr GQR6, posGQR
         mtspr GQR7, normGQR
@@ -363,7 +366,7 @@ void _rpSkinBlendBodyPN(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, 
 
     // clang-format off
     asm {
-        lwz tmp, gqr5value
+        lwz tmp, 0(gqr5address)
         mtspr GQR5, tmp
     }
     // clang-format on
@@ -666,6 +669,7 @@ static RpSkin *_rpSkinCreate(RpSkin *skin, RwUInt32 numVertices) {
     }
 
     if (skin->vertexMaps.maxWeights > 1) {
+        RwUInt32 i;
         RwUInt32 size;
         RwUInt8 *weight;
         RwUInt8 *indices;

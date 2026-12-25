@@ -146,34 +146,34 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
 #define BBOXOUTZ_SUP 0x10
 #define BBOXOUTZ_INF 0x20
 
-/* The outcode of a point outside a box on one axis */
-#define BBOXAXISOUTCODE(code, value, sup, inf, supBit, infBit)                                     \
-    do {                                                                                           \
-        if ((value) > (sup)) {                                                                     \
-            (code) = (supBit);                                                                     \
-        } else if ((value) < (inf)) {                                                              \
-            (code) = (infBit);                                                                     \
-        } else {                                                                                   \
-            (code) = 0;                                                                            \
-        }                                                                                          \
-    } while (0)
+/* The outcode of a point: a bit for each face of the box that it lies beyond */
+#define BBOXOUTCODE(point, box)                                                                    \
+    ((((point)->x > (box)->sup.x)   ? BBOXOUTX_SUP                                                 \
+      : ((point)->x < (box)->inf.x) ? BBOXOUTX_INF                                                 \
+                                    : 0) |                                                         \
+     (((point)->y > (box)->sup.y)   ? BBOXOUTY_SUP                                                 \
+      : ((point)->y < (box)->inf.y) ? BBOXOUTY_INF                                                 \
+                                    : 0) |                                                         \
+     (((point)->z > (box)->sup.z)   ? BBOXOUTZ_SUP                                                 \
+      : ((point)->z < (box)->inf.z) ? BBOXOUTZ_INF                                                 \
+                                    : 0))
 
 /* Accepts the triangle when an edge crossing a face of the box crosses it inside the box's other
  * two axes; offset is the edge start's offset from the face, along the edge's delta on that axis */
 #define BBOXFACECROSSING(offset, delta, delta1, sup1, inf1, delta2, sup2, inf2)                    \
     do {                                                                                           \
-        RwReal cross_ = (offset) * (delta1);                                                       \
+        RwReal tmp = (offset) * (delta1);                                                          \
                                                                                                    \
         if ((delta) < 0.0f) {                                                                      \
-            if (cross_ < (sup1) * (delta) && cross_ > (inf1) * (delta)) {                          \
-                cross_ = (offset) * (delta2);                                                      \
-                if (cross_ < (sup2) * (delta) && cross_ > (inf2) * (delta)) {                      \
+            if (tmp < (sup1) * (delta) && tmp > (inf1) * (delta)) {                                \
+                tmp = (offset) * (delta2);                                                         \
+                if (tmp < (sup2) * (delta) && tmp > (inf2) * (delta)) {                            \
                     return TRUE;                                                                   \
                 }                                                                                  \
             }                                                                                      \
-        } else if (cross_ > (sup1) * (delta) && cross_ < (inf1) * (delta)) {                       \
-            cross_ = (offset) * (delta2);                                                          \
-            if (cross_ > (sup2) * (delta) && cross_ < (inf2) * (delta)) {                          \
+        } else if (tmp > (sup1) * (delta) && tmp < (inf1) * (delta)) {                             \
+            tmp = (offset) * (delta2);                                                             \
+            if (tmp > (sup2) * (delta) && tmp < (inf2) * (delta)) {                                \
                 return TRUE;                                                                       \
             }                                                                                      \
         }                                                                                          \
@@ -184,135 +184,117 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
 #define BBOXEDGECROSSING(start, end, startCode, endCode)                                           \
     do {                                                                                           \
         if (!((startCode) & (endCode))) {                                                          \
-            RwInt32 crossed_ = (startCode) ^ (endCode);                                            \
-            RwV3d delta_;                                                                          \
-            RwV3d fromInf_;                                                                        \
-            RwV3d fromSup_;                                                                        \
+            RwV3d del;                                                                             \
+            RwV3d hi;                                                                              \
+            RwV3d lo;                                                                              \
                                                                                                    \
-            RwV3dSub(&delta_, end, start);                                                         \
-            RwV3dSub(&fromInf_, start, &bbox->inf);                                                \
-            RwV3dSub(&fromSup_, start, &bbox->sup);                                                \
-            if (crossed_ & BBOXOUTX_SUP) {                                                         \
-                BBOXFACECROSSING(fromSup_.x, delta_.x, delta_.y, fromSup_.y, fromInf_.y, delta_.z, \
-                                 fromSup_.z, fromInf_.z);                                          \
+            RwV3dSub(&del, end, start);                                                            \
+            RwV3dSub(&lo, start, &bbox->inf);                                                      \
+            RwV3dSub(&hi, start, &bbox->sup);                                                      \
+            if (((startCode) ^ (endCode)) & BBOXOUTX_SUP) {                                        \
+                BBOXFACECROSSING(hi.x, del.x, del.y, hi.y, lo.y, del.z, hi.z, lo.z);               \
             }                                                                                      \
-            if (crossed_ & BBOXOUTX_INF) {                                                         \
-                BBOXFACECROSSING(fromInf_.x, delta_.x, delta_.y, fromSup_.y, fromInf_.y, delta_.z, \
-                                 fromSup_.z, fromInf_.z);                                          \
+            if (((startCode) ^ (endCode)) & BBOXOUTX_INF) {                                        \
+                BBOXFACECROSSING(lo.x, del.x, del.y, hi.y, lo.y, del.z, hi.z, lo.z);               \
             }                                                                                      \
-            if (crossed_ & BBOXOUTY_SUP) {                                                         \
-                BBOXFACECROSSING(fromSup_.y, delta_.y, delta_.z, fromSup_.z, fromInf_.z, delta_.x, \
-                                 fromSup_.x, fromInf_.x);                                          \
+            if (((startCode) ^ (endCode)) & BBOXOUTY_SUP) {                                        \
+                BBOXFACECROSSING(hi.y, del.y, del.z, hi.z, lo.z, del.x, hi.x, lo.x);               \
             }                                                                                      \
-            if (crossed_ & BBOXOUTY_INF) {                                                         \
-                BBOXFACECROSSING(fromInf_.y, delta_.y, delta_.z, fromSup_.z, fromInf_.z, delta_.x, \
-                                 fromSup_.x, fromInf_.x);                                          \
+            if (((startCode) ^ (endCode)) & BBOXOUTY_INF) {                                        \
+                BBOXFACECROSSING(lo.y, del.y, del.z, hi.z, lo.z, del.x, hi.x, lo.x);               \
             }                                                                                      \
-            if (crossed_ & BBOXOUTZ_SUP) {                                                         \
-                BBOXFACECROSSING(fromSup_.z, delta_.z, delta_.x, fromSup_.x, fromInf_.x, delta_.y, \
-                                 fromSup_.y, fromInf_.y);                                          \
+            if (((startCode) ^ (endCode)) & BBOXOUTZ_SUP) {                                        \
+                BBOXFACECROSSING(hi.z, del.z, del.x, hi.x, lo.x, del.y, hi.y, lo.y);               \
             }                                                                                      \
-            if (crossed_ & BBOXOUTZ_INF) {                                                         \
-                BBOXFACECROSSING(fromInf_.z, delta_.z, delta_.x, fromSup_.x, fromInf_.x, delta_.y, \
-                                 fromSup_.y, fromInf_.y);                                          \
+            if (((startCode) ^ (endCode)) & BBOXOUTZ_INF) {                                        \
+                BBOXFACECROSSING(lo.z, del.z, del.x, hi.x, lo.x, del.y, hi.y, lo.y);               \
             }                                                                                      \
         }                                                                                          \
     } while (0)
 
 RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV3d *v1,
                                   const RwV3d *v2) {
-    RwInt32 codeY;
-    RwInt32 codeX;
-    RwInt32 codeZ;
-    RwInt32 code0;
-    RwInt32 code1;
-    RwInt32 code2;
-    RwV3d edge1;
-    RwV3d edge2;
-    RwV3d normal;
-    RwV3d direction;
-    RwV3d origin;
-    RwV3d q;
-    RwInt32 normalXBits;
+    RwInt32 v0Test;
+    RwInt32 v1Test;
+    RwInt32 v2Test;
+    RwV3d v01;
+    RwV3d v02;
+    RwV3d norm;
+    RwV3d diag;
+    RwV3d tVec;
     RwReal det;
-    RwReal t;
-    RwReal u;
-    RwReal v;
+    RwReal dist;
 
     /* a vertex inside the box */
-    BBOXAXISOUTCODE(codeY, v0->y, bbox->sup.y, bbox->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
-    BBOXAXISOUTCODE(codeX, v0->x, bbox->sup.x, bbox->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
-    BBOXAXISOUTCODE(codeZ, v0->z, bbox->sup.z, bbox->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
-    code0 = codeZ | (codeX | codeY);
-    if (code0 == 0) {
+    v0Test = BBOXOUTCODE(v0, bbox);
+    if (v0Test == 0) {
         return TRUE;
     }
-    BBOXAXISOUTCODE(codeY, v1->y, bbox->sup.y, bbox->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
-    BBOXAXISOUTCODE(codeX, v1->x, bbox->sup.x, bbox->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
-    BBOXAXISOUTCODE(codeZ, v1->z, bbox->sup.z, bbox->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
-    code1 = codeZ | (codeX | codeY);
-    if (code1 == 0) {
+    v1Test = BBOXOUTCODE(v1, bbox);
+    if (v1Test == 0) {
         return TRUE;
     }
-    BBOXAXISOUTCODE(codeY, v2->y, bbox->sup.y, bbox->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
-    BBOXAXISOUTCODE(codeX, v2->x, bbox->sup.x, bbox->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
-    BBOXAXISOUTCODE(codeZ, v2->z, bbox->sup.z, bbox->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
-    code2 = codeZ | (codeX | codeY);
-    if (code2 == 0) {
+    v2Test = BBOXOUTCODE(v2, bbox);
+    if (v2Test == 0) {
         return TRUE;
     }
 
     /* all the vertices beyond the same face */
-    if (code2 & (code0 & code1)) {
+    if (v0Test & v1Test & v2Test) {
         return FALSE;
     }
 
     /* an edge crossing a face inside the box */
-    BBOXEDGECROSSING(v0, v1, code0, code1);
-    BBOXEDGECROSSING(v0, v2, code0, code2);
-    BBOXEDGECROSSING(v1, v2, code1, code2);
+    BBOXEDGECROSSING(v0, v1, v0Test, v1Test);
+    BBOXEDGECROSSING(v0, v2, v0Test, v2Test);
+    BBOXEDGECROSSING(v1, v2, v1Test, v2Test);
 
     /* the box's diagonal facing the triangle's plane crossing the triangle */
-    edge1.x = v1->x - v0->x;
-    edge1.y = v1->y - v0->y;
-    edge1.z = v1->z - v0->z;
-    RwV3dSub(&edge2, v2, v0);
-    RwV3dCrossProduct(&normal, &edge1, &edge2);
-    direction.x = bbox->sup.x - bbox->inf.x;
-    origin.x = bbox->inf.x - v0->x;
-    normalXBits = REALBITS(normal.x);
-    if ((normalXBits ^ REALBITS(normal.y)) < 0) {
-        direction.y = bbox->inf.y - bbox->sup.y;
-        origin.y = bbox->sup.y - v0->y;
+    RwV3dSub(&v01, v1, v0);
+    RwV3dSub(&v02, v2, v0);
+    RwV3dCrossProduct(&norm, &v01, &v02);
+    diag.x = bbox->sup.x - bbox->inf.x;
+    tVec.x = bbox->inf.x - v0->x;
+    if ((REALBITS(norm.x) ^ REALBITS(norm.y)) < 0) {
+        diag.y = bbox->inf.y - bbox->sup.y;
+        tVec.y = bbox->sup.y - v0->y;
     } else {
-        direction.y = bbox->sup.y - bbox->inf.y;
-        origin.y = bbox->inf.y - v0->y;
+        diag.y = bbox->sup.y - bbox->inf.y;
+        tVec.y = bbox->inf.y - v0->y;
     }
-    if ((normalXBits ^ REALBITS(normal.z)) < 0) {
-        direction.z = bbox->inf.z - bbox->sup.z;
-        origin.z = bbox->sup.z - v0->z;
+    if ((REALBITS(norm.x) ^ REALBITS(norm.z)) < 0) {
+        diag.z = bbox->inf.z - bbox->sup.z;
+        tVec.z = bbox->sup.z - v0->z;
     } else {
-        direction.z = bbox->sup.z - bbox->inf.z;
-        origin.z = bbox->inf.z - v0->z;
+        diag.z = bbox->sup.z - bbox->inf.z;
+        tVec.z = bbox->inf.z - v0->z;
     }
-    det = -RwV3dDotProduct(&direction, &normal);
-    t = RwV3dDotProduct(&origin, &normal);
+    det = -RwV3dDotProduct(&diag, &norm);
+    dist = RwV3dDotProduct(&tVec, &norm);
     if (det < 0.0f) {
-        if (0.0f > t && t > det) {
-            RwV3dCrossProduct(&q, &origin, &direction);
-            u = RwV3dDotProduct(&edge2, &q);
+        if (0.0f > dist && dist > det) {
+            RwReal u;
+            RwReal v;
+            RwV3d wVec;
+
+            RwV3dCrossProduct(&wVec, &tVec, &diag);
+            u = RwV3dDotProduct(&v02, &wVec);
             if (0.0f > u && u > det) {
-                v = -RwV3dDotProduct(&edge1, &q);
+                v = -RwV3dDotProduct(&v01, &wVec);
                 if (0.0f > v && u + v > det) {
                     return TRUE;
                 }
             }
         }
-    } else if (0.0f < t && t < det) {
-        RwV3dCrossProduct(&q, &origin, &direction);
-        u = RwV3dDotProduct(&edge2, &q);
+    } else if (0.0f < dist && dist < det) {
+        RwReal u;
+        RwReal v;
+        RwV3d wVec;
+
+        RwV3dCrossProduct(&wVec, &tVec, &diag);
+        u = RwV3dDotProduct(&v02, &wVec);
         if (0.0f < u && u < det) {
-            v = -RwV3dDotProduct(&edge1, &q);
+            v = -RwV3dDotProduct(&v01, &wVec);
             if (0.0f < v && u + v < det) {
                 return TRUE;
             }

@@ -609,7 +609,9 @@ RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 }
 
 RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat) {
-    RwEngineInstance->stdFunc[rwSTANDARDPIXELTORGB](rgbOut, &pixelValue, rasterFormat);
+    RwUInt32 nInPixel = pixelValue;
+
+    RwEngineInstance->stdFunc[rwSTANDARDPIXELTORGB](rgbOut, &nInPixel, rasterFormat);
     return rgbOut;
 }
 
@@ -643,6 +645,7 @@ static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource) {
     RwInt32 j;
     RwInt32 width;
     RwInt32 height;
+    RwUInt32 switchKey;
     RwUInt8 *cpDst;
     const RwRGBA *rpSrcPalette;
     const RwUInt8 *cpSrc;
@@ -654,7 +657,8 @@ static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource) {
     cpSrc = ipSource->cpPixels;
     cpDst = ipDestin->cpPixels;
 
-    switch ((ipSource->depth << 8) | ipDestin->depth) {
+    switchKey = (ipSource->depth << 8) | ipDestin->depth;
+    switch (switchKey) {
     case (4 << 8) | 4:
     case (8 << 8) | 8:
     case (32 << 8) | 32:
@@ -769,12 +773,15 @@ RwBool RwImageSetGamma(RwReal gammaValue) {
     for (i = 1; i < 256; i++) {
         RwReal nT = (RwReal)i / 255.0f;
         RwReal scaled;
+        RwInt32 quantize;
 
         /* Each component is scaled back to 0..255 and rounded */
         scaled = 255.0f * (RwReal)pow(nT, nGammaInv);
-        RWIMAGEGLOBAL(gammaTable)[i] = (RwUInt8)(RwInt32)(0.5f + scaled);
+        quantize = (RwInt32)(0.5f + scaled);
+        RWIMAGEGLOBAL(gammaTable)[i] = (RwUInt8)quantize;
         scaled = 255.0f * (RwReal)pow(nT, nGammaExp);
-        RWIMAGEGLOBAL(invGammaTable)[i] = (RwUInt8)(RwInt32)(0.5f + scaled);
+        quantize = (RwInt32)(0.5f + scaled);
+        RWIMAGEGLOBAL(invGammaTable)[i] = (RwUInt8)quantize;
     }
     return TRUE;
 }

@@ -40,29 +40,31 @@ RwBool _rpSkinPipelinesDestroy(void) {
 /* Puts a skinned atomic in a skin pipeline: the given type, or by whether it has material
  * effects */
 RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type) {
-    RwInt32 pipeline;
+    RwUInt32 index;
+    RxPipeline *pipeline;
     RpSkin *skin = RpSkinGeometryGetSkin(atomic->geometry);
 
     switch (type) {
     case rpSKINTYPEGENERIC:
         skin->platformData.skinType = rpSKINTYPEGENERIC;
-        pipeline = rpSKINTYPEGENERIC;
+        index = rpSKINTYPEGENERIC;
         break;
     case rpSKINTYPEMATFX:
         skin->platformData.skinType = rpSKINTYPEMATFX;
-        pipeline = rpSKINTYPEMATFX;
+        index = rpSKINTYPEMATFX;
         break;
     case rpNASKINTYPE:
     default:
         if (RpAtomicGetPluginOffset(rpID_MATFXPLUGIN) > 0 && RpMatFXAtomicQueryEffects(atomic)) {
             skin->platformData.skinType = rpSKINTYPEMATFX;
-            pipeline = rpSKINTYPEMATFX;
+            index = rpSKINTYPEMATFX;
         } else {
             skin->platformData.skinType = rpSKINTYPEGENERIC;
-            pipeline = rpSKINTYPEGENERIC;
+            index = rpSKINTYPEGENERIC;
         }
         break;
     }
-    atomic->pipeline = _rpSkinGlobals.platform.pipelines[pipeline];
+    pipeline = _rpSkinGlobals.platform.pipelines[index];
+    atomic->pipeline = pipeline;
     return atomic;
 }

@@ -60,7 +60,9 @@ static RwBool MeshFreeListsCreate(void) {
 
 /* Allocates a mesh header of size bytes, with its meshes */
 RpMeshHeader *_rpMeshHeaderCreate(RwUInt32 size) {
-    return RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+    RpMeshHeader *meshHeader = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+
+    return meshHeader;
 }
 
 /* engine plugin destructor: the last instance destroys the build mesh free list */
@@ -255,12 +257,6 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
     binMeshHeader bmh;
     RpMeshHeader *meshHeader;
     RwUInt32 size;
-    RwUInt32 type;
-    RpMesh *mesh;
-    RxVertexIndex *meshIndices;
-    RwUInt32 numMeshes;
-    binMesh bm;
-    RwUInt32 remainingIndices;
 
     if (RwStreamReadInt32(stream, (RwInt32 *)&bmh, sizeof(bmh)) == NULL) {
         return NULL;
@@ -271,11 +267,11 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
     if (rpMESHINDEXED(((const RwObject *)object)->type, object)) {
         size += bmh.totalIndicesInMesh * sizeof(RxVertexIndex);
     }
-    meshHeader = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+    meshHeader = _rpMeshHeaderCreate(size);
     if (meshHeader != NULL) {
-        mesh = (RpMesh *)(meshHeader + 1);
-        meshIndices = (RxVertexIndex *)(mesh + bmh.numMeshes);
-        type = ((const RwObject *)object)->type;
+        RpMesh *mesh = (RpMesh *)(meshHeader + 1);
+        RxVertexIndex *meshIndices = (RxVertexIndex *)(mesh + bmh.numMeshes);
+        RwUInt32 numMeshes;
 
         meshHeader->flags = bmh.flags;
         meshHeader->numMeshes = bmh.numMeshes;
@@ -286,6 +282,8 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 
         numMeshes = meshHeader->numMeshes;
         while (numMeshes--) {
+            binMesh bm;
+
             if (RwStreamReadInt32(stream, (RwInt32 *)&bm, sizeof(bm)) == NULL) {
                 return NULL;
             }
@@ -293,16 +291,16 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
             mesh->material = _rpMaterialListGetMaterial(matList, bm.matIndex);
             mesh->indices = meshIndices;
 
-            if (rpMESHINDEXED(type, object)) {
-                remainingIndices = mesh->numIndices;
+            if (rpMESHINDEXED(((const RwObject *)object)->type, object)) {
+                RwUInt32 remainingIndices = mesh->numIndices;
+
                 while (remainingIndices != 0) {
                     RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
-                    RwUInt32 *source = IndexBuffer;
+                    RwInt32 *source = (RwInt32 *)IndexBuffer;
                     RwUInt32 readIndices = (remainingIndices < rpMESHINDEXBUFFERSIZE)
                                                ? remainingIndices
                                                : rpMESHINDEXBUFFERSIZE;
-                    if (RwStreamReadInt32(stream, (RwInt32 *)source,
-                                          readIndices * sizeof(RwUInt32)) == NULL) {
+                    if (RwStreamReadInt32(stream, source, readIndices * sizeof(RwUInt32)) == NULL) {
                         return NULL;
                     }
                     remainingIndices -= readIndices;
@@ -319,14 +317,21 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 
 /* The stream size of a mesh header and its meshes */
 RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object) {
+    RwUInt32 size;
+
     if (rpMESHNATIVE(((const RwObject *)object)->type, object)) {
-        return sizeof(binMeshHeader) + meshHeader->numMeshes * sizeof(binMesh);
+        size = sizeof(binMeshHeader) + meshHeader->numMeshes * sizeof(binMesh);
+    } else {
+        size = sizeof(binMeshHeader) + meshHeader->numMeshes * sizeof(binMesh) +
+               meshHeader->totalIndicesInMesh * sizeof(RwUInt32);
     }
-    return sizeof(binMeshHeader) + meshHeader->numMeshes * sizeof(binMesh) +
-           meshHeader->totalIndicesInMesh * sizeof(RwUInt32);
+    return size;
 }
 
 /* The next mesh serial number */
 RwInt16 _rpMeshGetNextSerialNumber(void) {
-    return RPMESHGLOBAL(nextSerialNum)++;
+    RwInt16 serialNum = RPMESHGLOBAL(nextSerialNum);
+
+    RPMESHGLOBAL(nextSerialNum)++;
+    return serialNum;
 }

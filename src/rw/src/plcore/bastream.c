@@ -43,8 +43,17 @@ void *_rwStreamModuleClose(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* Sets up a stream on an open file */
+/* Turns a pointer to constant data into a plain one */
+typedef union _rwvoidptr {
+    const void *constvoidptr;
+    void *voidptr;
+} _rwvoidptr;
+
 static RwStream *StreamFileInitialize(RwStream *stream, const void *pData) {
-    if (RwFtell((void *)pData) == -1) {
+    _rwvoidptr voidptr;
+
+    voidptr.constvoidptr = pData;
+    if (RwFtell(voidptr.voidptr) == -1) {
         return NULL;
     }
     stream->Type.file.constfpFile = pData;
@@ -255,23 +264,29 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
         void *fp = stream->Type.file.fpFile;
+        RwStream *retVal;
 
         if (RwFseek(fp, offset, 1)) {
             if (RwFeof(fp)) {
                 RWERRORCORE((E_RW_ENDOFSTREAM));
             }
-            return NULL;
+            retVal = NULL;
+        } else {
+            retVal = stream;
         }
-        return stream;
+        return retVal;
     }
-    case rwSTREAMMEMORY:
-        if (stream->Type.memory.position + offset > stream->Type.memory.nSize) {
-            stream->Type.memory.position = stream->Type.memory.nSize;
+    case rwSTREAMMEMORY: {
+        RwStreamMemory *smpMem = &stream->Type.memory;
+
+        if (smpMem->position + offset > smpMem->nSize) {
+            smpMem->position = smpMem->nSize;
             RWERRORCORE((E_RW_ENDOFSTREAM));
             return NULL;
         }
-        stream->Type.memory.position += offset;
+        smpMem->position += offset;
         return stream;
+    }
     case rwSTREAMCUSTOM:
         if (stream->Type.custom.sfnskip(stream->Type.custom.data, offset)) {
             return stream;

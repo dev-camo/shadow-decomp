@@ -124,7 +124,9 @@ static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUs
     /* (sic) When the caller of SkinCreate passes the number of used bones, nothing has filled its
      * list, and this copies uninitialised bytes into the skin. The original does that, too. */
     if (usedBoneList != NULL && numUsedBones != 0) {
-        memcpy(skin->boneData.usedBoneList, usedBoneList, numUsedBones);
+        RwUInt32 size = numUsedBones * sizeof(RwUInt8);
+
+        memcpy(skin->boneData.usedBoneList, usedBoneList, size);
     }
     if (inverseMatrices != NULL) {
         RwUInt32 iBone = skin->boneData.numBones;
@@ -134,11 +136,14 @@ static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUs
         }
     }
     if (vertexIndices != NULL) {
-        memcpy(skin->vertexMaps.matrixIndices, vertexIndices, numVertices * sizeof(RwUInt32));
+        RwUInt32 size = numVertices * sizeof(RwUInt32);
+
+        memcpy(skin->vertexMaps.matrixIndices, vertexIndices, size);
     }
     if (vertexWeights != NULL) {
-        memcpy(skin->vertexMaps.matrixWeights, vertexWeights,
-               numVertices * sizeof(RwMatrixWeights));
+        RwUInt32 size = numVertices * sizeof(RwMatrixWeights);
+
+        memcpy(skin->vertexMaps.matrixWeights, vertexWeights, size);
     }
     return TRUE;
 }
@@ -320,6 +325,7 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 length, const void 
     const RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
     RwUInt32 skinInfo;
     RwUInt32 numVertices;
+    RwStream *success;
 
     if (skin != NULL) {
         if (!(geometry->flags & rpGEOMETRYNATIVE)) {
@@ -327,30 +333,39 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 length, const void 
                        ((skin->boneData.numUsedBones & 0xFF) << 8) |
                        (skin->boneData.numBones & 0xFF);
             numVertices = geometry->numVertices;
-            if (RwStreamWriteInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+            success = RwStreamWriteInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32));
+            if (success == NULL) {
                 return NULL;
             }
-            if (RwStreamWrite(stream, skin->boneData.usedBoneList, skin->boneData.numUsedBones) ==
-                NULL) {
+            success =
+                RwStreamWrite(stream, skin->boneData.usedBoneList, skin->boneData.numUsedBones);
+            if (success == NULL) {
                 return NULL;
             }
-            if (RwStreamWriteInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
-                                   numVertices * sizeof(RwUInt32)) == NULL) {
+            success = RwStreamWriteInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
+                                         numVertices * sizeof(RwUInt32));
+            if (success == NULL) {
                 return NULL;
             }
-            if (RwStreamWriteReal(stream, &skin->vertexMaps.matrixWeights->w0,
-                                  numVertices * sizeof(RwMatrixWeights)) == NULL) {
+            success = RwStreamWriteReal(stream, &skin->vertexMaps.matrixWeights->w0,
+                                        numVertices * sizeof(RwMatrixWeights));
+            if (success == NULL) {
                 return NULL;
             }
-            if (RwStreamWriteReal(stream, &skin->boneData.invBoneToSkinMat->right.x,
-                                  skin->boneData.numBones * sizeof(RwMatrix)) == NULL) {
+            success = RwStreamWriteReal(stream, &skin->boneData.invBoneToSkinMat->right.x,
+                                        skin->boneData.numBones * sizeof(RwMatrix));
+            if (success == NULL) {
                 return NULL;
             }
-            if (_rpSkinSplitDataStreamWrite(stream, skin) == NULL) {
+            success = _rpSkinSplitDataStreamWrite(stream, skin);
+            if (success == NULL) {
                 return NULL;
             }
-        } else if (_rpSkinGeometryNativeWrite(stream, geometry) == NULL) {
-            return NULL;
+        } else {
+            success = _rpSkinGeometryNativeWrite(stream, geometry);
+            if (success == NULL) {
+                return NULL;
+            }
         }
     }
     return stream;
@@ -358,7 +373,7 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 length, const void 
 
 /* Reads a geometry's skin */
 static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                                  RwInt32 size) {
+                                  RwInt32 sizeInObject) {
     RpGeometry *geometry = object;
     RwUInt32 skinInfo;
     RwUInt32 maxWeights;
@@ -366,9 +381,12 @@ static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 length, void *object
     RwUInt32 numUsedBones;
     RwUInt32 numVertices;
     RpSkin *skin;
+    RwStream *success;
+    RwUInt32 size;
 
     if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-        if (RwStreamReadInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+        success = RwStreamReadInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32));
+        if (success == NULL) {
             return NULL;
         }
         numVertices = geometry->numVertices;
@@ -379,28 +397,36 @@ static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 length, void *object
         if (skin == NULL) {
             return NULL;
         }
-        if (numUsedBones != RwStreamRead(stream, skin->boneData.usedBoneList, numUsedBones)) {
+        size = RwStreamRead(stream, skin->boneData.usedBoneList, numUsedBones);
+        if (numUsedBones != size) {
             return NULL;
         }
-        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
-                              numVertices * sizeof(RwUInt32)) == NULL) {
+        success = RwStreamReadInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
+                                    numVertices * sizeof(RwUInt32));
+        if (success == NULL) {
             return NULL;
         }
-        if (RwStreamReadReal(stream, &skin->vertexMaps.matrixWeights->w0,
-                             numVertices * sizeof(RwMatrixWeights)) == NULL) {
+        success = RwStreamReadReal(stream, &skin->vertexMaps.matrixWeights->w0,
+                                   numVertices * sizeof(RwMatrixWeights));
+        if (success == NULL) {
             return NULL;
         }
         skin->vertexMaps.maxWeights = maxWeights;
-        if (RwStreamReadReal(stream, &skin->boneData.invBoneToSkinMat->right.x,
-                             skin->boneData.numBones * sizeof(RwMatrix)) == NULL) {
+        success = RwStreamReadReal(stream, &skin->boneData.invBoneToSkinMat->right.x,
+                                   skin->boneData.numBones * sizeof(RwMatrix));
+        if (success == NULL) {
             return NULL;
         }
-        if (_rpSkinSplitDataStreamRead(stream, skin) == NULL) {
+        success = _rpSkinSplitDataStreamRead(stream, skin);
+        if (success == NULL) {
             return NULL;
         }
         RpSkinGeometrySetSkin(geometry, skin);
-    } else if (_rpSkinGeometryNativeRead(stream, geometry) == NULL) {
-        return NULL;
+    } else {
+        success = _rpSkinGeometryNativeRead(stream, geometry);
+        if (success == NULL) {
+            return NULL;
+        }
     }
     return stream;
 }
@@ -412,35 +438,42 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 length, void *object, 
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin;
+    RwStream *success;
     RwUInt32 numBones;
     RwUInt32 numVertices;
     RwUInt32 iBone;
 
     skin = RpSkinGeometryGetSkin(geometry);
     if (skin == NULL) {
-        if (RwStreamReadInt32(stream, (RwInt32 *)&numBones, sizeof(RwUInt32)) == NULL) {
+        success = RwStreamReadInt32(stream, (RwInt32 *)&numBones, sizeof(RwUInt32));
+        if (success == NULL) {
             return NULL;
         }
         numVertices = geometry->numVertices;
         skin = SkinCreate(numVertices, numBones, numBones, 4, NULL, NULL, NULL);
-        if (RwStreamSkip(stream, sizeof(RwUInt32)) == NULL) {
+        success = RwStreamSkip(stream, sizeof(RwUInt32));
+        if (success == NULL) {
             return NULL;
         }
-        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
-                              numVertices * sizeof(RwUInt32)) == NULL) {
+        success = RwStreamReadInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
+                                    numVertices * sizeof(RwUInt32));
+        if (success == NULL) {
             return NULL;
         }
-        if (RwStreamReadReal(stream, &skin->vertexMaps.matrixWeights->w0,
-                             numVertices * sizeof(RwMatrixWeights)) == NULL) {
+        success = RwStreamReadReal(stream, &skin->vertexMaps.matrixWeights->w0,
+                                   numVertices * sizeof(RwMatrixWeights));
+        if (success == NULL) {
             return NULL;
         }
         for (iBone = 0; iBone < skin->boneData.numBones; iBone++) {
             /* each matrix follows a bone's flags, index and parent */
-            if (RwStreamSkip(stream, 12) == NULL) {
+            success = RwStreamSkip(stream, 12);
+            if (success == NULL) {
                 return NULL;
             }
-            if (RwStreamReadReal(stream, &skin->boneData.invBoneToSkinMat[iBone].right.x,
-                                 sizeof(RwMatrix)) == NULL) {
+            success = RwStreamReadReal(stream, &skin->boneData.invBoneToSkinMat[iBone].right.x,
+                                       sizeof(RwMatrix));
+            if (success == NULL) {
                 return NULL;
             }
         }
@@ -450,8 +483,11 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 length, void *object, 
                              skin->boneData.usedBoneList, &skin->boneData.numUsedBones,
                              numVertices);
         RpSkinGeometrySetSkin(geometry, skin);
-    } else if (RwStreamSkip(stream, sizeInObject) == NULL) {
-        return NULL;
+    } else {
+        success = RwStreamSkip(stream, sizeInObject);
+        if (success == NULL) {
+            return NULL;
+        }
     }
     return stream;
 }
@@ -463,8 +499,10 @@ static RwStream *SkinAtomicWrite(RwStream *stream, RwInt32 length, const void *o
 }
 
 /* The size of an atomic's skin chunk */
-static RwInt32 SkinAtomicGetSize(const void *object, RwInt32 offset, RwInt32 size) {
-    return _rpSkinAtomicNativeSize(object);
+static RwInt32 SkinAtomicGetSize(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject) {
+    RwInt32 size = _rpSkinAtomicNativeSize(object);
+
+    return size;
 }
 
 /* Attaches the plugin to the engine, atomics and geometries */
@@ -495,7 +533,9 @@ RpAtomic *RpSkinAtomicSetHAnimHierarchy(RpAtomic *atomic, RpHAnimHierarchy *hier
 
 /* The skin of a geometry */
 RpSkin *RpSkinGeometryGetSkin(RpGeometry *geometry) {
-    return RPSKINGEOMETRYGETDATA(geometry);
+    RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
+
+    return skin;
 }
 
 /* Sets the skin of a geometry, releasing the previous one's instance data and instancing the new

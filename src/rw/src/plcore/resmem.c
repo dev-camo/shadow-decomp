@@ -56,12 +56,17 @@ static void splitBlock(rwResHeapBlockHeader *block, RwUInt32 size) {
 /* Initializes a heap of size bytes at resHeap: one free block fills the aligned buffer */
 RwBool _rwResHeapInit(void *resHeap, RwUInt32 size) {
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
-    rwResHeapBlockHeader *firstBlock =
-        (rwResHeapBlockHeader *)(((RwUInt32)resHeap + sizeof(rwResHeapHeader) + rwRESHEAPALIGNMENT -
-                                  1) &
-                                 ~(rwRESHEAPALIGNMENT - 1));
-    RwInt32 blockSize = (((RwUInt32)resHeap + size) & ~(rwRESHEAPALIGNMENT - 1)) -
-                        (RwUInt32)firstBlock - sizeof(rwResHeapBlockHeader);
+    rwResHeapBlockHeader *firstBlock;
+    RwUInt32 start;
+    RwUInt32 end;
+    RwInt32 blockSize;
+
+    /* The blocks begin and end at multiples of the alignment */
+    start = ((RwUInt32)resHeap + sizeof(rwResHeapHeader) + rwRESHEAPALIGNMENT - 1) &
+            ~(rwRESHEAPALIGNMENT - 1);
+    end = ((RwUInt32)resHeap + size) & ~(rwRESHEAPALIGNMENT - 1);
+    firstBlock = (rwResHeapBlockHeader *)start;
+    blockSize = end - start - sizeof(rwResHeapBlockHeader);
 
     if (blockSize < rwRESHEAPALIGNMENT) {
         return FALSE;

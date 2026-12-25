@@ -22,11 +22,9 @@ static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
     RwUInt32 entriesUsed = heap->entriesUsed;
 
     if (heap->entriesAlloced <= entriesUsed) {
-        RwUInt32 entriesAlloced = heap->entriesAlloced + rxHEAPFREEBLOCKGROWTH;
-
-        heap->entriesAlloced = entriesAlloced;
-        freeBlocks = RwRealloc(freeBlocks, entriesAlloced * sizeof(rxHeapFreeBlock),
-                               rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
+        freeBlocks = RwRealloc(
+            freeBlocks, (heap->entriesAlloced += rxHEAPFREEBLOCKGROWTH) * sizeof(rxHeapFreeBlock),
+            rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
         if (freeBlocks == NULL) {
             RWERRORCORE((E_RW_NOMEM, heap->entriesAlloced * sizeof(rxHeapFreeBlock)));
             heap->entriesAlloced -= rxHEAPFREEBLOCKGROWTH;

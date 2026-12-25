@@ -290,11 +290,12 @@ static void PipelineTallyInputs(RxPipeline *pipeline) {
 static void PipelineTopSort(tagTopSortData *data, RwUInt32 nodeIndex) {
     RxPipelineNode *curNode;
     RwUInt32 i = data->nodesArraySlot; /* the slot to fill, then the output being followed */
+    RwUInt32 j = nodeIndex;
 
-    if (i != nodeIndex) {
+    if (i != j) {
         RwUInt32 tmpOutput;
         RwUInt32 *outputsI = data->pipeline->nodes[i].outputs;
-        RwUInt32 *outputsJ = data->pipeline->nodes[nodeIndex].outputs;
+        RwUInt32 *outputsJ = data->pipeline->nodes[j].outputs;
         RxPipelineNodeTopSortData tempTopSortData;
         RxPipelineNodeTopSortData *topSortDataI;
         RxPipelineNodeTopSortData *topSortDataJ;
@@ -308,19 +309,19 @@ static void PipelineTopSort(tagTopSortData *data, RwUInt32 nodeIndex) {
             outputsJ[k] = tmpOutput;
         }
         data->pipeline->nodes[i].outputs = outputsJ;
-        data->pipeline->nodes[nodeIndex].outputs = outputsI;
+        data->pipeline->nodes[j].outputs = outputsI;
 
         topSortDataI = data->pipeline->nodes[i].topSortData;
-        topSortDataJ = data->pipeline->nodes[nodeIndex].topSortData;
+        topSortDataJ = data->pipeline->nodes[j].topSortData;
         tempTopSortData = *topSortDataI;
         *topSortDataI = *topSortDataJ;
         *topSortDataJ = tempTopSortData;
         data->pipeline->nodes[i].topSortData = topSortDataJ;
-        data->pipeline->nodes[nodeIndex].topSortData = topSortDataI;
+        data->pipeline->nodes[j].topSortData = topSortDataI;
 
         tmpNode = data->pipeline->nodes[i];
-        data->pipeline->nodes[i] = data->pipeline->nodes[nodeIndex];
-        data->pipeline->nodes[nodeIndex] = tmpNode;
+        data->pipeline->nodes[i] = data->pipeline->nodes[j];
+        data->pipeline->nodes[j] = tmpNode;
 
         /* the outputs that led to either node now lead to the other slot */
         for (k = 0; k < data->pipeline->numNodes; k++) {
@@ -329,8 +330,8 @@ static void PipelineTopSort(tagTopSortData *data, RwUInt32 nodeIndex) {
 
             for (l = 0; l < node->numOutputs; l++) {
                 if (node->outputs[l] == i) {
-                    node->outputs[l] = nodeIndex;
-                } else if (node->outputs[l] == nodeIndex) {
+                    node->outputs[l] = j;
+                } else if (node->outputs[l] == j) {
                     node->outputs[l] = i;
                 }
             }

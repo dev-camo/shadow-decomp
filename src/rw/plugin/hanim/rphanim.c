@@ -341,7 +341,9 @@ RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy) {
     RtAnimInterpolatorDestroy(hierarchy->currentAnim);
     RwFreeListFree(RpHAnimAtomicGlobals.HAnimFreeList, hierarchy);
     if (parentFrame != NULL) {
-        HANIMFRAME(parentFrame)->hierarchy = NULL;
+        RpHAnimFrameExtension *frameExt = HANIMFRAME(parentFrame);
+
+        frameExt->hierarchy = NULL;
     }
     return NULL;
 }
@@ -354,7 +356,10 @@ RpHAnimHierarchy *RpHAnimHierarchyAttach(RpHAnimHierarchy *hierarchy) {
 
 /* The hierarchy a frame holds */
 RpHAnimHierarchy *RpHAnimFrameGetHierarchy(RwFrame *frame) {
-    return HANIMFRAME(frame)->hierarchy;
+    RpHAnimFrameExtension *frameExt = HANIMFRAME(frame);
+    RpHAnimHierarchy *result = frameExt->hierarchy;
+
+    return result;
 }
 
 /* The ID of a frame */

@@ -161,6 +161,8 @@ static void ExecuteNode(RxPipeline *_pipeline, RxPipelineNode *_node,
 }
 
 RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset) {
+    RxPipelineNode *node;
+
     if (heapReset) {
         RxHeapReset(_rxHeapGlobal);
     }
@@ -170,7 +172,8 @@ RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset
     _rxExecCtxGlobal.params.dataParam = data;
     _rxExecCtxGlobal.params.heap = _rxHeapGlobal;
     pipeline->embeddedPacketState = rxPKST_PACKETLESS;
-    ExecuteNode(pipeline, &pipeline->nodes[0], &_rxExecCtxGlobal.params);
+    node = &pipeline->nodes[0];
+    ExecuteNode(pipeline, node, &_rxExecCtxGlobal.params);
 
     /* destroy a packet the nodes left behind */
     if (pipeline->embeddedPacketState > rxPKST_UNUSED) {

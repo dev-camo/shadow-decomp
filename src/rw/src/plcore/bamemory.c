@@ -111,13 +111,15 @@ static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, 
     rwLinkListInitialize(&freeList->blockList);
 
     while (blocks != 0) {
-        RwLLLink *link = RwMalloc(
+        void *block = RwMalloc(
             sizeof(RwLLLink) + heapSize + entriesPerBlock * alignedBlockSize + alignment - 1, hint);
+        RwLLLink *link;
 
-        if (link == NULL) {
+        if (block == NULL) {
             _RwFreeListFree(freeList);
             return NULL;
         }
+        link = (RwLLLink *)block;
         link->prev = NULL;
         link->next = NULL;
         rwLinkListAddLLLink(&freeList->blockList, link);
@@ -199,12 +201,14 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
                     mask = 0x80 >> j;
                     if ((heapElement & mask) == 0) {
                         RwUInt8 *aligned;
+                        void *dataBlock;
 
                         heap[i] = heap[i] | mask;
                         aligned =
                             rwFREELISTBLOCKBITMAP(link) + heapEntries + freeList->alignment - 1;
                         aligned = (RwUInt8 *)((RwUInt32)aligned & ~(freeList->alignment - 1));
-                        freeEntry = aligned + ((i << 3) + j) * freeList->entrySize;
+                        dataBlock = aligned;
+                        freeEntry = (RwUInt8 *)dataBlock + ((i << 3) + j) * freeList->entrySize;
                         break;
                     }
                     j++;
@@ -254,9 +258,13 @@ static RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries) {
 
 RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry) {
     RwUInt32 heapEntries;
-    RwUInt8 *dataBlock;
+    void *dataBlock;
     RwLLLink *link;
     RwLLLink *lastLink;
+    RwUInt8 *heap;
+    RwUInt32 entryIndex;
+    RwUInt32 heapElement;
+    RwUInt8 mask;
 
     heapEntries = freeList->heapSize;
     link = freeList->blockList.link.next;
@@ -266,14 +274,10 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry) {
         /* The entries start here before alignment; the index below is taken from this address */
         dataBlock = rwFREELISTBLOCKBITMAP(link) + heapEntries;
 
-        if ((RwUInt8 *)entry >= dataBlock &&
-            (RwUInt8 *)entry <= dataBlock + freeList->entriesPerBlock * freeList->entrySize) {
-            RwUInt8 *heap;
-            RwUInt32 entryIndex;
-            RwUInt32 heapElement;
-            RwUInt8 mask;
-
-            entryIndex = ((RwUInt8 *)entry - dataBlock) / freeList->entrySize;
+        if ((RwUInt8 *)entry >= (RwUInt8 *)dataBlock &&
+            (RwUInt8 *)entry <=
+                (RwUInt8 *)dataBlock + freeList->entriesPerBlock * freeList->entrySize) {
+            entryIndex = ((RwUInt8 *)entry - (RwUInt8 *)dataBlock) / freeList->entrySize;
             heapElement = entryIndex >> 3;
             mask = (RwUInt8)(0x80 >> (entryIndex - (heapElement << 3)));
             heap = rwFREELISTBLOCKBITMAP(link);
@@ -295,7 +299,7 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry) {
 /* Calls fpCallBack on each entry in use */
 RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*fpCallBack)(void *mem, void *data),
                                  void *pData) {
-    RwInt32 heapEntries;
+    RwUInt32 heapEntries;
     RwLLLink *link;
     RwLLLink *lastLink;
     RwLLLink *nextLink;

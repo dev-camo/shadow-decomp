@@ -94,10 +94,9 @@ static void FrameSyncHierarchyLTMRecurse(RwFrame *frame, RwInt32 flags) {
         RwInt32 accumflags = flags | frame->object.privateFlags;
 
         if (accumflags & rwFRAMEPRIVATESUBTREESYNCLTM) {
-            RwFrame *parent = (RwFrame *)frame->object.parent;
-
-            RwMatrixMultiply(&frame->ltm, &frame->modelling, &parent->ltm);
-            frame->object.privateFlags &= ~rwFRAMEPRIVATESUBTREESYNCLTM;
+            RwMatrixMultiply(&frame->ltm, &frame->modelling,
+                             &((RwFrame *)frame->object.parent)->ltm);
+            frame->object.privateFlags = frame->object.privateFlags & ~rwFRAMEPRIVATESUBTREESYNCLTM;
         }
         FrameSyncHierarchyLTMRecurse(frame->child, accumflags);
         frame = frame->next;

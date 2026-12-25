@@ -38,7 +38,7 @@ static void *MultiTextureClose(void *object, RwInt32 offset, RwInt32 size) {
 
 /* Creates an empty texture set of numTextures textures for a platform */
 static RpMultiTexture *MultiTextureCreate(rpMultiTextureRegEntry *regEntry, RwUInt32 numTextures) {
-    RwInt32 size;
+    RwUInt32 size;
     RpMultiTexture *multiTexture;
 
     size = sizeof(RpMultiTexture) + regEntry->extensionSize;
@@ -137,13 +137,13 @@ static RwStream *MultiTextureStreamWrite(RwStream *stream, RwInt32 length, const
                                          RwInt32 offset, RwInt32 size) {
     const RpMultiTexture *multiTexture =
         RWPLUGINOFFSET(_MultiTextureExt, object, offset)->multiTexture;
-    RwInt32 version;
+    RwUInt32 version;
     _MultiTextureStreamHdr header;
     RwUInt32 i;
 
     if (multiTexture != NULL) {
         version = RwEngineGetVersion();
-        if (RwStreamWriteInt32(stream, &version, sizeof(version)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&version, sizeof(version)) == NULL) {
             return NULL;
         }
 
@@ -175,7 +175,7 @@ static RwStream *MultiTextureStreamWrite(RwStream *stream, RwInt32 length, const
 
 static RwStream *MultiTextureStreamRead(RwStream *stream, RwInt32 length, void *object,
                                         RwInt32 offset, RwInt32 size) {
-    RwInt32 version;
+    RwUInt32 version;
     _MultiTextureStreamHdr header;
     rpMultiTextureRegEntry *regEntry;
     RpMultiTexture *multiTexture;
@@ -183,7 +183,7 @@ static RwStream *MultiTextureStreamRead(RwStream *stream, RwInt32 length, void *
     RwChar name[rpMTEFFECTNAMELENGTH];
     RpMTEffect *effect;
 
-    if (RwStreamReadInt32(stream, &version, sizeof(version)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&version, sizeof(version)) == NULL) {
         return NULL;
     }
     if (RwStreamRead(stream, &header, sizeof(header)) == 0) {

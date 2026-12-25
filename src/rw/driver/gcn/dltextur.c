@@ -37,7 +37,9 @@ RwInt32 _RwGameCubeTextureExtOffset;
 
 /* The texture plugin constructor: the texture object is built when the texture is first set */
 static void *_rwDlTextureConst(void *object, RwInt32 offset, RwInt32 size) {
-    TEXTUREEXT((RwTexture *)object)->flags = rwGAMECUBETEXTURENOTBUILT;
+    _rwDlTextureExt *texExt = TEXTUREEXT((RwTexture *)object);
+
+    texExt->flags = rwGAMECUBETEXTURENOTBUILT;
     return object;
 }
 
@@ -82,13 +84,17 @@ static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwReal lodBias, RwBool 
     GXTexFilter magTexFilter;
 
     if (format & rwRASTERFORMATPALMASK) {
+        RwUInt32 tlutName;
+
+        if (texExt->flags & rwGAMECUBETEXTUREPRELOADED) {
+            tlutName = GXGetTexObjTlut((GXTexObj *)texExt->texObj);
+        } else {
+            tlutName = name;
+        }
         GXInitTexObjCI((GXTexObj *)texExt->texObj, rasExt->pixels, raster->width, raster->height,
                        rasExt->format, _RwDlAddressConvTable[RwTextureGetAddressingU(texture)],
                        _RwDlAddressConvTable[RwTextureGetAddressingV(texture)],
-                       (format & rwRASTERFORMATMIPMAP) ? GX_TRUE : GX_FALSE,
-                       (texExt->flags & rwGAMECUBETEXTUREPRELOADED)
-                           ? GXGetTexObjTlut((GXTexObj *)texExt->texObj)
-                           : name);
+                       (format & rwRASTERFORMATMIPMAP) ? GX_TRUE : GX_FALSE, tlutName);
 
         /* palettized textures do not interpolate between mip levels: the filter modes that do use
          * the filters of rwFILTERMIPLINEAR */

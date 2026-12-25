@@ -25,7 +25,9 @@ static void _rpNativeOffset2Pointer(RxGameCubeVertexBuffer *vbHeader, RxGameCube
  * of the two parts of the data, then the parts themselves. The entry's own size has 31 bytes more,
  * for the alignment of the second part. */
 static RwUInt32 _rpNativeSize(RwResEntry *resEntry) {
-    return rwCHUNKHEADERSIZE + 3 * sizeof(RwInt32) + resEntry->size - 31;
+    RwUInt32 size = rwCHUNKHEADERSIZE + 3 * sizeof(RwInt32) + resEntry->size - 31;
+
+    return size;
 }
 
 /* Reads an object's instanced data from its native data chunk into a new resource entry: the
@@ -122,8 +124,10 @@ static RwStream *_rpNativeWrite(RwStream *stream, RwResEntry *resEntry, RwUInt32
 
     /* Matching workaround: these loops are the function _rpNativePointer2Offset in the debug build.
      * They are written out here, because with that function the compiler expands _rpNativeWrite in
-     * its two callers, which call it (USA (GUPE8P) 0x80465164, 0x80465240). Revisit if another
-     * reason for these two calls is found. */
+     * its two callers, which call it (USA (GUPE8P) 0x80465164, 0x80465240). The compiler expands a
+     * function of up to 30 statements when it counts at most 512 statements and expressions in it
+     * and in the functions expanded in it; _rpNativeWrite then has 23 and 436 (499 in the longest
+     * form tried). Revisit if another reason for these two calls is found. */
     baseAddress = (RwUInt8 *)(((size_t)(dList + numMeshes) + 31) & ~31);
     for (i = 0; i < vbHeader->numAttrArrays; i++) {
         vbHeader->attr[i].array = (void *)((size_t)vbHeader->attr[i].array - (size_t)baseAddress);

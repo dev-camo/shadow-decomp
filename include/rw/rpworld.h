@@ -495,8 +495,9 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
           : (void)0),                                                                              \
      &(atomic)->boundingSphere)
 
-/* The frame that an atomic is attached to */
+/* The frame that an atomic or a clump is attached to */
 #define RpAtomicGetFrame(atomic) ((RwFrame *)(atomic)->object.object.parent)
+#define RpClumpGetFrame(clump) ((RwFrame *)(clump)->object.parent)
 
 /* An atomic's flags, such as rpATOMICRENDER */
 #define RpAtomicGetFlags(atomic) ((atomic)->object.object.flags)

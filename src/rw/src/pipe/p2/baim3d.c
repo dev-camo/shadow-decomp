@@ -10,6 +10,8 @@ RwModuleInfo _rwIm3DModule;
 rwImmediGlobals *_rwIm3DGlobals; /* the immediate module's globals, set when it opens */
 
 void *RwIm3DTransform(RwIm3DVertex *pVerts, RwUInt32 numVerts, RwMatrix *ltm, RwUInt32 flags) {
+    RxPipeline *result;
+
     if (numVerts > rwIM3DMAXVERTICES) {
         RWERRORCORE((E_RX_TOOMANYVERTS));
     } else {
@@ -18,8 +20,9 @@ void *RwIm3DTransform(RwIm3DVertex *pVerts, RwUInt32 numVerts, RwMatrix *ltm, Rw
         RWIMMEDIGLOBAL(curPool.stride) = sizeof(RwIm3DVertex);
         RWIMMEDIGLOBAL(curPool.stash.ltm) = ltm;
         RWIMMEDIGLOBAL(curPool.stash.flags) = flags | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA;
-        if (RxPipelineExecute(RWIMMEDIGLOBAL(im3DTransformPipeline), &RWIMMEDIGLOBAL(curPool),
-                              TRUE) != NULL) {
+        result = RxPipelineExecute(RWIMMEDIGLOBAL(im3DTransformPipeline), &RWIMMEDIGLOBAL(curPool),
+                                   TRUE);
+        if (result != NULL) {
             return pVerts;
         }
     }

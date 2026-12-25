@@ -28,6 +28,7 @@ static GXBlendFactor _RwDlBlendConvTable[12] = {
  * and a white raster */
 void _rwDlRenderStateOpen(void) {
     GXColor white = {255, 255, 255, 255};
+    RwUInt8 *pixels;
 
     _RwDlStateCache.fogEnable = FALSE;
     _RwDlStateCache.fogType = rwFOGTYPELINEAR;
@@ -84,7 +85,8 @@ void _rwDlRenderStateOpen(void) {
     RwTextureSetFilterMode(_RwDlTexture, rwFILTERLINEAR);
     RwTextureSetAddressing(_RwDlTexture, rwTEXTUREADDRESSWRAP);
     _RwDlRasterWhite = RwRasterCreate(4, 4, 16, rwRASTERTYPETEXTURE | rwRASTERFORMAT565);
-    memset(RwRasterLock(_RwDlRasterWhite, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW), 0xFF, 32);
+    pixels = RwRasterLock(_RwDlRasterWhite, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
+    memset(pixels, 0xFF, 32);
     RwRasterUnlock(_RwDlRasterWhite);
 }
 
@@ -330,13 +332,18 @@ static RwBool _rwDlRenderStateZTestEnable(RwBool enable) {
 
 /* Sets the GX blend mode for RenderWare's source and destination blend functions */
 void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction dstBlend) {
-    GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[srcBlend], _RwDlBlendConvTable[dstBlend],
-                   GX_LO_CLEAR);
+    GXBlendFactor gxSrcBlend = _RwDlBlendConvTable[srcBlend];
+    GXBlendFactor gxDstBlend = _RwDlBlendConvTable[dstBlend];
+
+    GXSetBlendMode(GX_BM_BLEND, gxSrcBlend, gxDstBlend, GX_LO_CLEAR);
 }
 
 /* Sets the source blend function; only those GX has as source factors */
 static RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
     if (srcBlend != _RwDlStateCache.srcBlend) {
+        GXBlendFactor gxSrcBlend;
+        GXBlendFactor gxDstBlend;
+
         switch (srcBlend) {
         case rwBLENDZERO:
         case rwBLENDONE:
@@ -346,8 +353,9 @@ static RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
         case rwBLENDINVDESTALPHA:
         case rwBLENDDESTCOLOR:
         case rwBLENDINVDESTCOLOR:
-            GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[srcBlend],
-                           _RwDlBlendConvTable[_RwDlStateCache.dstBlend], GX_LO_CLEAR);
+            gxSrcBlend = _RwDlBlendConvTable[srcBlend];
+            gxDstBlend = _RwDlBlendConvTable[_RwDlStateCache.dstBlend];
+            GXSetBlendMode(GX_BM_BLEND, gxSrcBlend, gxDstBlend, GX_LO_CLEAR);
             _RwDlStateCache.srcBlend = srcBlend;
             break;
         case rwBLENDSRCALPHASAT:
@@ -361,6 +369,9 @@ static RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
 /* Sets the destination blend function; only those GX has as destination factors */
 static RwBool _rwDlRenderStateDstBlend(RwBlendFunction dstBlend) {
     if (dstBlend != _RwDlStateCache.dstBlend) {
+        GXBlendFactor gxSrcBlend;
+        GXBlendFactor gxDstBlend;
+
         switch (dstBlend) {
         case rwBLENDZERO:
         case rwBLENDONE:
@@ -370,8 +381,9 @@ static RwBool _rwDlRenderStateDstBlend(RwBlendFunction dstBlend) {
         case rwBLENDINVSRCALPHA:
         case rwBLENDDESTALPHA:
         case rwBLENDINVDESTALPHA:
-            GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[_RwDlStateCache.srcBlend],
-                           _RwDlBlendConvTable[dstBlend], GX_LO_CLEAR);
+            gxSrcBlend = _RwDlBlendConvTable[_RwDlStateCache.srcBlend];
+            gxDstBlend = _RwDlBlendConvTable[dstBlend];
+            GXSetBlendMode(GX_BM_BLEND, gxSrcBlend, gxDstBlend, GX_LO_CLEAR);
             _RwDlStateCache.dstBlend = dstBlend;
             break;
         case rwBLENDDESTCOLOR:

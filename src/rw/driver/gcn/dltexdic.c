@@ -60,7 +60,6 @@ RwBool _rwDlNativeTextureGetSize(void *sizeIn, void *textureIn, RwInt32 numIn) {
 
 /* Writes a native texture to a stream: textureIn is the texture */
 RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn) {
-    RwTexture *texture = (RwTexture *)textureIn;
     _rwDlNativeTexture nativeTexture;
     _rwDlNativeRaster nativeRaster;
     RwUInt32 size;
@@ -72,7 +71,7 @@ RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn) {
 
     /* bytesLeftToWrite counts down the bytes of the struct chunk left to write; it is updated after
      * every write but never checked */
-    _rwDlNativeTextureGetSize(&bytesLeftToWrite, texture, 0);
+    _rwDlNativeTextureGetSize(&bytesLeftToWrite, textureIn, 0);
     bytesLeftToWrite -= rwCHUNKHEADERSIZE;
     if (_rwStreamWriteVersionedChunkHeader(streamIn, rwID_STRUCT, bytesLeftToWrite,
                                            RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
@@ -80,11 +79,11 @@ RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn) {
     }
 
     nativeTexture.id = rwID_GAMECUBE;
-    texExt = RWPLUGINOFFSET(_rwDlTextureExt, texture, _RwGameCubeTextureExtOffset);
+    texExt = RWPLUGINOFFSET(_rwDlTextureExt, textureIn, _RwGameCubeTextureExtOffset);
     nativeTexture.filterAndAddress =
-        (RwTextureGetFilterMode(texture) & rwTEXTUREFILTERMODEMASK) |
-        ((RwTextureGetAddressingU(texture) << 8) & rwTEXTUREADDRESSINGUMASK) |
-        ((RwTextureGetAddressingV(texture) << 12) & rwTEXTUREADDRESSINGVMASK);
+        (RwTextureGetFilterMode(((RwTexture *)textureIn)) & rwTEXTUREFILTERMODEMASK) |
+        ((RwTextureGetAddressingU(((RwTexture *)textureIn)) << 8) & rwTEXTUREADDRESSINGUMASK) |
+        ((RwTextureGetAddressingV(((RwTexture *)textureIn)) << 12) & rwTEXTUREADDRESSINGVMASK);
     if (texExt->flags & rwGAMECUBETEXTURENOTBUILT) {
         nativeTexture.maxAniso = GX_ANISO_1;
         nativeTexture.biasClamp = TRUE;
@@ -96,14 +95,14 @@ RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn) {
         nativeTexture.edgeLod = GXGetTexObjEdgeLOD((GXTexObj *)texExt->texObj);
         nativeTexture.lodBias = GXGetTexObjLODBias((GXTexObj *)texExt->texObj);
     }
-    memcpy(nativeTexture.name, texture->name, rwTEXTUREBASENAMELENGTH);
-    memcpy(nativeTexture.mask, texture->mask, rwTEXTUREBASENAMELENGTH);
+    memcpy(nativeTexture.name, ((RwTexture *)textureIn)->name, rwTEXTUREBASENAMELENGTH);
+    memcpy(nativeTexture.mask, ((RwTexture *)textureIn)->mask, rwTEXTUREBASENAMELENGTH);
     if (RwStreamWrite(streamIn, &nativeTexture, sizeof(nativeTexture)) == NULL) {
         return FALSE;
     }
     bytesLeftToWrite -= sizeof(nativeTexture);
 
-    raster = texture->raster;
+    raster = ((RwTexture *)textureIn)->raster;
     rasExt = RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
     nativeRaster.formatType = (raster->cFormat << 8) | raster->cType;
     nativeRaster.width = raster->width;

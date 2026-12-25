@@ -209,7 +209,11 @@ const RwPluginRegistry *_rwPluginRegistryDeInitObject(const RwPluginRegistry *re
     RwPluginRegEntry *entry = reg->lastRegEntry;
 
     while (entry != NULL) {
-        entry->destructCB(object, entry->offset, entry->size);
+        const RwPluginObjectDestructor destructCB = entry->destructCB;
+        RwInt32 offsetInObject = entry->offset;
+        RwInt32 sizeInObject = entry->size;
+
+        destructCB(object, offsetInObject, sizeInObject);
         entry = entry->prevRegEntry;
     }
     return reg;

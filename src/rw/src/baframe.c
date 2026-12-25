@@ -126,8 +126,10 @@ RwFrame *_rwFramePurgeClone(RwFrame *root) {
 }
 
 RwBool RwFrameDirty(const RwFrame *frame) {
-    return frame->root->object.privateFlags &
-           (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ);
+    RwBool ret = frame->root->object.privateFlags &
+                 (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ);
+
+    return ret;
 }
 
 /* Creates a frame: an identity modelling matrix and LTM, the root of its own hierarchy */
@@ -224,7 +226,7 @@ RwBool RwFrameDestroyHierarchy(RwFrame *frame) {
 /* Marks a frame's hierarchy for synchronizing: its root joins the dirty list, and the frame's
  * subtree is marked */
 RwFrame *RwFrameUpdateObjects(RwFrame *frame) {
-    RwUInt8 oldFlags = frame->root->object.privateFlags;
+    RwUInt32 oldFlags = frame->root->object.privateFlags;
 
     if (!(oldFlags & (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ))) {
         rwLinkListAddLLLink(&RwEngineInstance->dirtyFrameList, &frame->root->inDirtyListLink);
@@ -347,6 +349,8 @@ RwFrame *RwFrameSetIdentity(RwFrame *frame) {
 RwInt32 RwFrameRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
                               RwPluginObjectConstructor constructCB,
                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return _rwPluginRegistryAddPlugin(&frameTKList, size, pluginID, constructCB, destructCB,
-                                      copyCB);
+    RwInt32 ret =
+        _rwPluginRegistryAddPlugin(&frameTKList, size, pluginID, constructCB, destructCB, copyCB);
+
+    return ret;
 }
