@@ -39,6 +39,16 @@ namespace Shadow {
  * names are inferred unless noted; the vtable is at USA (GUPE8P) 0x80547B3C. */
 class ShadowWeapon : public WeaponBase {
   public:
+    /* Bit indices of m_flags (names inferred from ShadowWeapon and the five ControlWeaponBase
+     * implementations). */
+    enum Flag {
+        FLAG_TRIGGER = 0,   /* trigger held */
+        FLAG_CANCEL = 1,    /* attack cancel requested */
+        FLAG_ATTACKING = 2, /* attack/burst/charge/vacuum active */
+        FLAG_FIRED = 3,     /* shot fired on the current update */
+        FLAG_MELEE_HIT = 4  /* melee hit landed on the current update */
+    };
+
     ShadowWeapon(Task *parent, const boost::shared_ptr<PlayerBase> &owner);
     virtual ~ShadowWeapon();
     virtual void Update(float dt);
@@ -60,18 +70,21 @@ class ShadowWeapon : public WeaponBase {
     virtual bool UnkSlot17();
     virtual bool UnkSlot18();
 
+    /* Allocates and constructs a ShadowWeapon under parent for player (name inferred). */
+    static ShadowWeapon *Create(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+
     /* Non-virtual helpers (names inferred). */
-    void fn_8023A000(IKEventArgs &args);
+    void OnIKEvent(IKEventArgs &args);
     void ReleaseWeapon();
-    void fn_8023A248(int kind, int ammo);
+    void CreateWeapon(int kind, int ammo);
     void SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo);
-    void fn_8023AA28();
-    bool fn_8023AAB4();
+    void UpdateWeaponTransform();
+    bool HasAmmo();
     void AddAmmo(int amount);
     void SetAmmo(int ammo);
     int GetAmmo();
-    void fn_8023AC40();
-    void fn_8023ACA4();
+    void DisableWeaponIK();
+    void EnableWeaponIK();
     void DropWeapon();
 
     /* 0x30 */ UnkBitFlagWord<unsigned long> m_flags;
@@ -80,27 +93,24 @@ class ShadowWeapon : public WeaponBase {
     /* 0x40 */ Vector3 m_recoil;
     /* 0x4C */ Vector3 m_gripOffset;
     /* 0x58 */ float m_gripAngle; /* degrees: 90 times fn_8005B92C of the weapon kind */
-    /* 0x5C */ u32 field_0x5C;    /* not touched by the constructor; size from fn_80239FB0 */
+    /* 0x5C */ u32 field_0x5C;    /* not touched by the constructor; size from Create */
 };
 CHECK_SIZEOF(ShadowWeapon, 0x60);
 
+/* Make the control object for each held weapon type (Gun and Laser, Cannon, Lockon, Stick and
+ * Vacuum); each is defined with its class in its own translation unit (names inferred). */
+ControlWeaponBase *CreateControlGun(ShadowWeapon *owner,
+                                    const boost::shared_ptr<Weapon::WeaponBase> &weapon);
+ControlWeaponBase *CreateControlCannon(ShadowWeapon *owner,
+                                       const boost::shared_ptr<Weapon::WeaponBase> &weapon);
+ControlWeaponBase *CreateControlLockon(ShadowWeapon *owner,
+                                       const boost::shared_ptr<Weapon::WeaponBase> &weapon);
+ControlWeaponBase *CreateControlStick(ShadowWeapon *owner,
+                                      const boost::shared_ptr<Weapon::WeaponBase> &weapon);
+ControlWeaponBase *CreateControlVacuum(ShadowWeapon *owner,
+                                       const boost::shared_ptr<Weapon::WeaponBase> &weapon);
+
 } // namespace Shadow
 } // namespace Player
-
-/* Make the control object for the types of held weapon (Gun and Laser, Cannon, Lockon, Stick and
- * Vacuum); each is defined with its class in one of the files that follow (placeholder names, C
- * linkage until those files are decompiled). */
-extern "C" {
-Player::Shadow::ControlWeaponBase *fn_8023BEDC(Player::Shadow::ShadowWeapon *owner,
-                                               const boost::shared_ptr<Weapon::WeaponBase> &weapon);
-Player::Shadow::ControlWeaponBase *fn_8023B734(Player::Shadow::ShadowWeapon *owner,
-                                               const boost::shared_ptr<Weapon::WeaponBase> &weapon);
-Player::Shadow::ControlWeaponBase *fn_8023D150(Player::Shadow::ShadowWeapon *owner,
-                                               const boost::shared_ptr<Weapon::WeaponBase> &weapon);
-Player::Shadow::ControlWeaponBase *fn_8023D560(Player::Shadow::ShadowWeapon *owner,
-                                               const boost::shared_ptr<Weapon::WeaponBase> &weapon);
-Player::Shadow::ControlWeaponBase *fn_8023D7D0(Player::Shadow::ShadowWeapon *owner,
-                                               const boost::shared_ptr<Weapon::WeaponBase> &weapon);
-}
 
 #endif

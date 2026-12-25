@@ -49,10 +49,10 @@ ShadowWeapon::~ShadowWeapon() {
 void ShadowWeapon::Update(float) {
     float dt = *m_owner->field_0x60;
 
-    m_flags.Reset(3);
-    m_flags.Reset(4);
+    m_flags.Reset(FLAG_FIRED);
+    m_flags.Reset(FLAG_MELEE_HIT);
     if (m_weapon) {
-        fn_8023AA28();
+        UpdateWeaponTransform();
         m_weapon->Update(dt);
         if (m_control) {
             m_control->Update(dt);
@@ -94,7 +94,7 @@ void ShadowWeapon::UnkSlot2(int kind, int ammo) {
         }
         ReleaseWeapon();
     }
-    fn_8023A248(kind, ammo);
+    CreateWeapon(kind, ammo);
 }
 
 void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
@@ -138,32 +138,32 @@ float ShadowWeapon::UnkSlot7() {
 }
 
 void ShadowWeapon::UnkSlot8() {
-    m_flags.Set(0);
-    m_flags.Reset(1);
+    m_flags.Set(FLAG_TRIGGER);
+    m_flags.Reset(FLAG_CANCEL);
     m_owner->field_0xA8.Set(0x19);
 }
 
 void ShadowWeapon::UnkSlot9() {
-    m_flags.Set(1);
-    m_flags.Reset(0);
+    m_flags.Set(FLAG_CANCEL);
+    m_flags.Reset(FLAG_TRIGGER);
     m_owner->field_0xA8.Reset(0x19);
 }
 
 void ShadowWeapon::UnkSlot10() {
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_TRIGGER);
     m_owner->field_0xA8.Reset(0x19);
 }
 
 void ShadowWeapon::UnkSlot11() {
     if (!m_owner->field_0xA8.Test(0x33)) {
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_TRIGGER);
         m_owner->field_0xA8.Reset(0x19);
         DropWeapon();
     }
 }
 
 void ShadowWeapon::UnkSlot12() {
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_TRIGGER);
     m_owner->field_0xA8.Reset(0x19);
     ReleaseWeapon();
 }
@@ -185,15 +185,15 @@ bool ShadowWeapon::UnkSlot15() {
 }
 
 bool ShadowWeapon::UnkSlot16() {
-    return m_flags.Test(2);
+    return m_flags.Test(FLAG_ATTACKING);
 }
 
 bool ShadowWeapon::UnkSlot17() {
-    return m_flags.Test(3);
+    return m_flags.Test(FLAG_FIRED);
 }
 
 bool ShadowWeapon::UnkSlot18() {
-    return m_flags.Test(4);
+    return m_flags.Test(FLAG_MELEE_HIT);
 }
 
 void ShadowWeapon::DropWeapon() {
@@ -224,7 +224,7 @@ void ShadowWeapon::DropWeapon() {
     }
 }
 
-void ShadowWeapon::fn_8023ACA4() {
+void ShadowWeapon::EnableWeaponIK() {
     if (!m_weapon || !m_weapon->fn_8005C0DC()) {
         if (m_owner->field_0x230) {
             m_owner->field_0x230->fn_800AA6C0(true);
@@ -232,7 +232,7 @@ void ShadowWeapon::fn_8023ACA4() {
     }
 }
 
-void ShadowWeapon::fn_8023AC40() {
+void ShadowWeapon::DisableWeaponIK() {
     if (!m_weapon || !m_weapon->fn_8005C0DC()) {
         if (m_owner->field_0x230) {
             m_owner->field_0x230->fn_800AA6C0(false);
@@ -262,7 +262,7 @@ void ShadowWeapon::AddAmmo(int amount) {
     }
 }
 
-bool ShadowWeapon::fn_8023AAB4() {
+bool ShadowWeapon::HasAmmo() {
     if (m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet)) {
         return true;
     }
@@ -273,7 +273,7 @@ bool ShadowWeapon::fn_8023AAB4() {
     return false;
 }
 
-void ShadowWeapon::fn_8023AA28() {
+void ShadowWeapon::UpdateWeaponTransform() {
     UnkMotionRecord_800AAB74 *record = m_owner->field_0x230->fn_800AA760(5);
     Vector3 position(record->field_0x4);
     UnkRotation3 rotation = fn_8040F364(record->field_0x10, record->field_0x1C);
@@ -290,26 +290,26 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     } else {
         SetAmmo(0);
     }
-    m_flags.Reset(0);
-    m_flags.Reset(2);
+    m_flags.Reset(FLAG_TRIGGER);
+    m_flags.Reset(FLAG_ATTACKING);
 
     if (m_weapon) {
         switch (m_weapon->GetType()) {
         case Weapon::Type::Gun:
         case Weapon::Type::Laser:
-            m_control = fn_8023BEDC(this, m_weapon);
+            m_control = CreateControlGun(this, m_weapon);
             break;
         case Weapon::Type::Cannon:
-            m_control = fn_8023B734(this, m_weapon);
+            m_control = CreateControlCannon(this, m_weapon);
             break;
         case Weapon::Type::Lockon:
-            m_control = fn_8023D150(this, m_weapon);
+            m_control = CreateControlLockon(this, m_weapon);
             break;
         case Weapon::Type::Stick:
-            m_control = fn_8023D560(this, m_weapon);
+            m_control = CreateControlStick(this, m_weapon);
             break;
         case Weapon::Type::Vacuum:
-            m_control = fn_8023D7D0(this, m_weapon);
+            m_control = CreateControlVacuum(this, m_weapon);
             break;
         }
 
@@ -321,7 +321,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
             model->SetMaterialParam(m_owner->field_0x230->GetMaterialParam());
         }
         m_owner->field_0x230->fn_8006C090(fn_8005B984(m_weapon->m_kind));
-        m_owner->field_0x230->fn_8006C09C(1, boost::bind(&ShadowWeapon::fn_8023A000, this, _1));
+        m_owner->field_0x230->fn_8006C09C(1, boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
         m_gripOffset = m_weapon->fn_8005CEF8();
         m_gripAngle = 90.0f * fn_8005B92C(m_weapon->m_kind);
 
@@ -340,7 +340,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     }
 }
 
-void ShadowWeapon::fn_8023A248(int kind, int ammo) {
+void ShadowWeapon::CreateWeapon(int kind, int ammo) {
     SetWeapon(fn_8005BBF4(m_owner->field_0x254->fn_800AADA4(1), kind), ammo);
 }
 
@@ -367,7 +367,7 @@ void ShadowWeapon::ReleaseWeapon() {
     }
 }
 
-void ShadowWeapon::fn_8023A000(IKEventArgs &args) {
+void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, args.field_0x0->matrix);
 
@@ -380,9 +380,9 @@ void ShadowWeapon::fn_8023A000(IKEventArgs &args) {
     *args.field_0x4 = position;
 }
 
+ShadowWeapon *ShadowWeapon::Create(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    return new ShadowWeapon(parent, player);
+}
+
 } // namespace Shadow
 } // namespace Player
-
-void *fn_80239FB0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    return new Player::Shadow::ShadowWeapon(parent, player);
-}

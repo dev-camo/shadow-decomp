@@ -7,6 +7,8 @@
 
 namespace {
 
+using Player::Shadow::ShadowWeapon;
+
 /* ControlVacuum (class name from RTTI, @unnamed@PlayerShadowWeaponVacuum_cpp@::ControlVacuum):
  * the control object of a held vacuum weapon (type Vacuum). Member names are inferred. */
 class ControlVacuum : public Player::Shadow::ControlWeaponBase {
@@ -36,19 +38,19 @@ ControlVacuum::ControlVacuum(Player::Shadow::ShadowWeapon *owner,
 #endif
 }
 
-/* Releases the trigger state and clears bit 0x41 of the player's bit set. */
+/* Clears FLAG_ATTACKING, disables weapon IK and clears bit 0x41 of the player's bit set. */
 ControlVacuum::~ControlVacuum() {
-    m_owner->m_flags.Reset(2);
-    m_owner->fn_8023AC40();
+    m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+    m_owner->DisableWeaponIK();
     m_owner->m_owner->field_0xA8.Reset(0x41);
 }
 
 /* Steps the vacuum sequence (behaviour from the bytes; the weapon calls are placeholders):
- * state 0 waits until the weapon holds no objects; state 1 waits for flag 0 of the owner (the
- * trigger); state 100 starts sucking once the player's motion allows it and returns to state 0 when
- * the trigger is released; state 101 stops once an object is caught; state 102 stops when the
- * trigger is released; state 103 shoots a caught object, passing the player's field_0x18 (its
- * velocity, inferred); state 200 waits 0.3 seconds. Every frame the weapon learns the player's
+ * state 0 waits until the weapon holds no objects; state 1 waits for FLAG_TRIGGER; state 100
+ * starts sucking once the player's motion allows it and returns to state 0 when the trigger is
+ * released; state 101 stops once an object is caught; state 102 stops when the trigger is
+ * released; state 103 shoots a caught object, passing the player's field_0x18 (its velocity,
+ * inferred); state 200 waits 0.3 seconds. Every frame the weapon learns the player's
  * PlayerStatus::UnlimitedBullet and bit 0x41 follows whether an object is caught; ammunition spent
  * is taken from the owner, an empty owner stops the weapon, and an idle owner left without
  * ammunition gets its slot 11 call. */
@@ -58,20 +60,20 @@ void ControlVacuum::Update(float dt) {
     switch (m_state) {
     case 0:
         if (m_weapon->fn_80239E8C() == 0) {
-            m_owner->m_flags.Reset(2);
-            m_owner->fn_8023AC40();
+            m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+            m_owner->DisableWeaponIK();
             m_state++;
         }
         break;
     case 1:
-        if (m_owner->m_flags.Test(0)) {
-            m_owner->m_flags.Set(2);
-            m_owner->fn_8023ACA4();
+        if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
+            m_owner->m_flags.Set(ShadowWeapon::FLAG_ATTACKING);
+            m_owner->EnableWeaponIK();
             m_state = 100;
         }
         break;
     case 100:
-        if (!m_owner->m_flags.Test(0)) {
+        if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_state = 0;
         } else if (m_owner->m_owner->field_0x230->fn_800AA640()) {
             m_weapon->fn_80239CEC();
@@ -80,13 +82,13 @@ void ControlVacuum::Update(float dt) {
         break;
     case 101:
         if (m_weapon->fn_80239DD4()) {
-            m_owner->m_flags.Reset(2);
+            m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
             m_weapon->fn_80239CAC();
             m_state++;
         }
         /* fall through */
     case 102:
-        if (!m_owner->m_flags.Test(0)) {
+        if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_weapon->fn_80239CAC();
             m_state = 103;
         }
@@ -94,7 +96,7 @@ void ControlVacuum::Update(float dt) {
     case 103:
         if (m_weapon->fn_80239DD4()) {
             m_weapon->fn_80239A34(&m_owner->m_owner->field_0x18);
-            m_owner->m_flags.Set(3);
+            m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
             m_time = 0.0f;
             m_state = 200;
         } else if (!m_weapon->fn_80239E5C()) {
@@ -120,7 +122,7 @@ void ControlVacuum::Update(float dt) {
         m_weapon->fn_80239CAC();
     }
 
-    if (!m_owner->fn_8023AAB4() && !m_weapon->fn_80239E5C() && !m_weapon->fn_80239DD4() &&
+    if (!m_owner->HasAmmo() && !m_weapon->fn_80239E5C() && !m_weapon->fn_80239DD4() &&
         m_weapon->fn_80239E8C() == 0) {
         m_owner->UnkSlot11();
     }
@@ -128,9 +130,14 @@ void ControlVacuum::Update(float dt) {
 
 } // namespace
 
-/* Makes the control object of a vacuum weapon (placeholder name, see PlayerShadowWeapon.h). */
-Player::Shadow::ControlWeaponBase *
-fn_8023D7D0(Player::Shadow::ShadowWeapon *owner,
-            const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
+namespace Player {
+namespace Shadow {
+
+/* Makes the control object of a vacuum weapon (name inferred; see PlayerShadowWeapon.h). */
+ControlWeaponBase *CreateControlVacuum(ShadowWeapon *owner,
+                                       const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
     return new ControlVacuum(owner, weapon);
 }
+
+} // namespace Shadow
+} // namespace Player

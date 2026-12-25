@@ -7,6 +7,8 @@
 
 namespace {
 
+using Player::Shadow::ShadowWeapon;
+
 /* ControlLockon (class name from RTTI, @unnamed@PlayerShadowWeaponLockon_cpp@::ControlLockon):
  * the control object of a held lock-on weapon (type Lockon). Member names are inferred. */
 class ControlLockon : public Player::Shadow::ControlWeaponBase {
@@ -32,16 +34,16 @@ ControlLockon::ControlLockon(Player::Shadow::ShadowWeapon *owner,
 
 /* Ends a lock-on left running, as state 100 does. */
 ControlLockon::~ControlLockon() {
-    m_owner->m_flags.Reset(2);
-    m_owner->fn_8023AC40();
+    m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+    m_owner->DisableWeaponIK();
 }
 
 /* Steps the lock-on sequence (behaviour from the bytes; the weapon calls are placeholders):
- * state 0 waits out the cooldown and then for flag 0 of the owner (the trigger); state 1 waits
- * for the player's motion and starts locking on; state 2 stops locking on once the lock count
- * reaches the ammunition left; state 3 cancels on flag 1, or fires when the trigger is released;
- * state 4 waits until the weapon is done; state 100 returns to state 0. Shots fired cost
- * ammunition and set flag 3; an owner left without ammunition gets its slot 11 call. */
+ * state 0 waits out the cooldown and then for FLAG_TRIGGER; state 1 waits for the player's motion
+ * and starts locking on; state 2 stops locking on once the lock count reaches the ammunition left;
+ * state 3 cancels on FLAG_CANCEL, or fires when the trigger is released; state 4 waits until the
+ * weapon is done; state 100 returns to state 0. Shots fired cost ammunition and set FLAG_FIRED; an
+ * owner left without ammunition gets its slot 11 call. */
 void ControlLockon::Update(float dt) {
     PlayerStageStatus *playerStatus =
         StageStatus::Instance()->GetPlayer(m_owner->m_owner->field_0x54);
@@ -53,9 +55,9 @@ void ControlLockon::Update(float dt) {
             if (m_cooldown <= 0.0f) {
                 m_cooldown = 0.0f;
             }
-        } else if (m_owner->m_flags.Test(0)) {
-            m_owner->m_flags.Set(2);
-            m_owner->fn_8023ACA4();
+        } else if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
+            m_owner->m_flags.Set(ShadowWeapon::FLAG_ATTACKING);
+            m_owner->EnableWeaponIK();
             m_state++;
         }
         break;
@@ -72,10 +74,10 @@ void ControlLockon::Update(float dt) {
         }
         /* fall through */
     case 3:
-        if (m_owner->m_flags.Test(1)) {
+        if (m_owner->m_flags.Test(ShadowWeapon::FLAG_CANCEL)) {
             m_weapon->fn_8005FA14();
             m_state = 100;
-        } else if (!m_owner->m_flags.Test(0)) {
+        } else if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_weapon->fn_8005FA38();
             m_cooldown = m_weapon->fn_8005FA98();
             m_state++;
@@ -88,27 +90,32 @@ void ControlLockon::Update(float dt) {
         break;
     case 100:
         m_state = 0;
-        m_owner->m_flags.Reset(2);
-        m_owner->fn_8023AC40();
+        m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+        m_owner->DisableWeaponIK();
         break;
     }
 
     int shots = m_weapon->fn_8005F9A0();
     if (shots) {
-        m_owner->m_flags.Set(3);
+        m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
         m_owner->AddAmmo(-shots);
     }
 
-    if (!m_owner->fn_8023AAB4()) {
+    if (!m_owner->HasAmmo()) {
         m_owner->UnkSlot11();
     }
 }
 
 } // namespace
 
-/* Makes the control object of a lock-on weapon (placeholder name, see PlayerShadowWeapon.h). */
-Player::Shadow::ControlWeaponBase *
-fn_8023D150(Player::Shadow::ShadowWeapon *owner,
-            const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
+namespace Player {
+namespace Shadow {
+
+/* Makes the control object of a lock-on weapon (name inferred; see PlayerShadowWeapon.h). */
+ControlWeaponBase *CreateControlLockon(ShadowWeapon *owner,
+                                       const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
     return new ControlLockon(owner, weapon);
 }
+
+} // namespace Shadow
+} // namespace Player

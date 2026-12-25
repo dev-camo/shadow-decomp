@@ -17,6 +17,7 @@
 #include "Game/PlayerShadowMotion.h"
 #include "Game/PlayerShadowSound.h"
 #include "Game/PlayerShadowTarget.h"
+#include "Game/PlayerShadowWeapon.h"
 #include "Game/PlayerWatch.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/Task.h"
@@ -142,7 +143,7 @@ void PlayerShadow::fn_80079AB0() {
 
     fn_800B10CC(field_0x26C, selfBase, resources);
     new Attack(field_0x26C, selfBase);
-    fn_80239FB0(field_0x26C, selfBase);
+    Shadow::ShadowWeapon::Create(field_0x26C, selfBase);
     new Effect(field_0x26C, selfBase);
     Shadow::Sound::Create(field_0x26C, selfBase);
 
