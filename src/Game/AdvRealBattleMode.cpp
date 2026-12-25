@@ -17,7 +17,7 @@
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_802062FC.h"
+
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>

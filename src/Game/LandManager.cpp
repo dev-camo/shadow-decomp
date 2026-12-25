@@ -48,7 +48,7 @@ UnkWorldEntry_8051D208 UnkManager_8003A840::s_worldTable[15] = {
 /* Defined in this file: it lies in the file's .sdata2, after the world table's tags. That the
  * constructor initialises field_0x180C from it is inferred from the value; the compiler gives the
  * constructor its own copy of the literal either way. */
-const float lbl_805F1C08 = -7.0f;
+const float g_defaultMipmapK = -7.0f;
 
 /* The name LandALoadMananger gives its tasks (variable name inferred). */
 static const char *s_loadName = "LandALoadMananger";
@@ -73,7 +73,7 @@ static void OnCollisionLoaded(void *result, void *user);
 static void OnModelLoaded(void *result, void *user);
 
 UnkManager_8003A840::UnkManager_8003A840()
-    : m_blockDict(NULL), field_0x180C(lbl_805F1C08), field_0x1810(0) {
+    : m_blockDict(NULL), field_0x180C(g_defaultMipmapK), field_0x1810(0) {
     memset(m_parts, 0, sizeof(m_parts));
     memset(s_texDicts, 0, sizeof(s_texDicts));
     CreateWorlds();

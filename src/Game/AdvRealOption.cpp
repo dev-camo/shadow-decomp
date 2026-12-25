@@ -24,7 +24,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
-#include "Game/fn_80305AD8.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

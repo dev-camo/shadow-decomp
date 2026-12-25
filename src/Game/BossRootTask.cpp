@@ -73,12 +73,3 @@ void BossRootTask::ReadOwner() {
     m_param->m_charInfo->m_rotation.y = fn_8040E99C(m_param->m_charInfo->m_rotation.y);
     m_param->m_charInfo->m_rotation.z = fn_8040E99C(m_param->m_charInfo->m_rotation.z);
 }
-
-/* That this function belongs to this file is inferred from its address: it has no data of its own
- * and lies between the static initializer that ends the previous file and ReadOwner. */
-void SplitScreen::Init() {
-    screenMode = 0;
-    cameraUnitIndices[0] = 0;
-    cameraUnitIndices[1] = 0;
-    mipmapK = lbl_805F1C08;
-}

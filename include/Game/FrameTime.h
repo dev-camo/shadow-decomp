@@ -1,0 +1,71 @@
+#ifndef GAME_FRAMETIME_H
+#define GAME_FRAMETIME_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* The length of the frames, at 0xC of g_gameState (name inferred): UpdateFrameTime calls Update
+ * once a frame. GameState::Init sets it up with Init; maxFrameCount is the last member that Init
+ * writes, so the size is 0x2C. */
+struct FrameTime {
+    /* The names of the three inline members are inferred. GameState::Init calls this Init (USA
+     * (GUPE8P) 0x800CBBD0), as GC/2.7 does when a function contains a call that could be expanded
+     * as well. The PS2 release (SLUS-21261) has copies of the other two, ResetTimeScales at
+     * 0x400490 and SetMaxFrameCount at 0x400480. */
+
+    /* Sets the wait to one frame period with noFrameWait clear, the scales to 1.0f and the limit to
+     * 3 frame periods. */
+    void Init() {
+        frameInterval = 1;
+        noFrameWait = false;
+        ResetTimeScales();
+        SetMaxFrameCount(3);
+    }
+    void ResetTimeScales() {
+        field_0x24 = 1.0f;
+        playTimeScale = 1.0f;
+        characterTimeScale = 1.0f;
+    }
+    void SetMaxFrameCount(s32 count) {
+        maxFrameCount = count;
+    }
+
+    /* Stores count, raised to at least 1, in frameCount, and time, multiplied by the two scales, in
+     * the lengths of the frame. UpdateFrameTime passes the number of frame periods and the frame
+     * time in seconds. */
+    void Update(int count, float time);
+
+    /* The names of the members are inferred. */
+
+    /* The number of frame periods that the last frame took, at least 1. Its readers limit it to
+     * maxFrameCount. */
+    /* 0x00 */ s32 frameCount;
+    /* UpdateFrameTime waits until this many frame periods have passed since the previous frame: 1,
+     * 2 during an event (TPjsEventActionManager) and 0 before a reset (fn_8032BB78). */
+    /* 0x04 */ s32 frameInterval;
+    /* UpdateFrameTime does not wait. NowLoading and TMovieManager set it. */
+    /* 0x08 */ bool noFrameWait;
+    /* The length of the frame for the play, scaled by playTimeScale. */
+    /* 0x0C */ float playFrameTime;
+    /* 0 while a stage action such as an event or a restart interrupts the play, otherwise 1. */
+    /* 0x10 */ float playTimeScale;
+    /* The length of the frame for the characters, scaled by characterTimeScale. CharInfo's
+     * constructor points every character at it, and the bosses, some vehicles and the clock use it
+     * too. */
+    /* 0x14 */ float characterFrameTime;
+    /* Below 1 during the slow motion (the Slow task of Player::Effect), otherwise 1. */
+    /* 0x18 */ float characterTimeScale;
+    /* The same value as playFrameTime. Coaster, ElecRollHexa, ElecSearchLight and a mode of
+     * BlackBull0412 read it; why it is there twice is not known. */
+    /* 0x1C */ float field_0x1C;
+    /* The same value as characterFrameTime. Nothing reads it. */
+    /* 0x20 */ float field_0x20;
+    /* The same value as characterTimeScale. Nothing reads it. */
+    /* 0x24 */ float field_0x24;
+    /* The most frame periods that one frame may count for: 3, and 60 while a
+     * TPjsEventActionManager exists. */
+    /* 0x28 */ s32 maxFrameCount;
+};
+CHECK_SIZEOF(FrameTime, 0x2C);
+
+#endif

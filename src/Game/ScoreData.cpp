@@ -1,14 +1,12 @@
-/* ScoreData.bin table loader and ScoreCommand dispatcher (USA (GUPE8P) 0x802062FC..0x80206574;
- * original file name unknown). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
-#include "Game/fn_802062FC.h"
+/* ScoreData.bin table loader and ScoreCommand dispatcher (file name inferred from the data file).
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/ScoreData.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/GameState.h"
 #include "Game/UnkTable_8040E61C.h"
-#include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -93,24 +91,4 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
                                          payload.field_0xC, payload.field_0x10);
     charInfo->ReceiveCommand(cmd);
     return 1;
-}
-
-void SequenceState::Init() {
-    memset(metCharacters, 0, sizeof(metCharacters));
-    canSkipEvent = true;
-    keepBgm = false;
-    isHardMode = false;
-    isFlashback = false;
-    lastStoryLives = 5;
-    characters[0] = CHARACTER_SHADOW;
-    characters[1] = CHARACTER_2P_YELLOW;
-}
-
-void SequenceState::Reset() {
-    memset(metCharacters, 0, sizeof(metCharacters));
-    canSkipEvent = true;
-    keepBgm = false;
-    isHardMode = false;
-    isFlashback = false;
-    lastStoryLives = 5;
 }
