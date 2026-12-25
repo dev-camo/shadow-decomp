@@ -41,17 +41,17 @@ enum {
 #define AUDIO_GCN_CHANNELS 16
 
 /* The ARAM allocation stack given to ARInit. */
-static u32 lbl_8053E1A8[4] = {0, 0, 0, 0};
+static u32 s_aramStack[4] = {0, 0, 0, 0};
 
-/* The bank that fn_801F2770 loads for kind 7, by the number it is given (taken to be a stage
- * number: the name is inferred); the list ends at -1. */
-struct UnkStageBank_8053E1B8 {
+/* The bank that LoadBank loads for BANK_STAGE, by the stage number it is given (struct and
+ * table names inferred); the list ends at -1. */
+struct StageBank {
     /* 0x0 */ s32 stage;
     /* 0x4 */ const char *path;
 };
-CHECK_SIZEOF(UnkStageBank_8053E1B8, 0x8);
+CHECK_SIZEOF(StageBank, 0x8);
 
-static UnkStageBank_8053E1B8 lbl_8053E1B8[] = {
+static StageBank s_stageBanks[] = {
     {100, "sound/B71_CITY.mlt"},    {202, "sound/B71_CITY.mlt"},
     {400, "sound/B71_CITY.mlt"},    {200, "sound/B72_ELEC.mlt"},
     {403, "sound/B72_ELEC.mlt"},    {201, "sound/B73_NAZCA.mlt"},
@@ -77,9 +77,9 @@ static UnkStageBank_8053E1B8 lbl_8053E1B8[] = {
 };
 
 /* Unless the reverb is already off: removes the effect from the library's aux bus A and attempts
- * a locked frame update. The same statements are in AudioGCN's destructor, fn_801F2770,
- * fn_801F271C and fn_801F2594. */
-inline void UnkReverb_801F1E24::TurnOff() {
+ * a locked frame update. The same statements are in AudioGCN's destructor, LoadBank, ReleaseBank
+ * and StopAll. */
+inline void AudioGCNReverb::TurnOff() {
     if (m_active) {
         fn_8043F1FC();
         fn_8043F284(2);
@@ -97,7 +97,7 @@ inline void UnkReverb_801F1E24::TurnOff() {
  * free or the library is not set up), so normal use requires a valid work area and all eight
  * players' handles. */
 AudioGCN::AudioGCN() {
-    ARInit(lbl_8053E1A8, 4);
+    ARInit(s_aramStack, 4);
     ARQInit();
     AIInit(NULL);
     AXInit();
@@ -111,12 +111,12 @@ AudioGCN::AudioGCN() {
         }
 
         if (OSGetSoundMode() == 0) {
-            fn_801F1E9C(1);
+            ChangeSoundMode(1);
         } else {
-            fn_801F1E9C(0);
+            ChangeSoundMode(0);
         }
     }
-    m_reverb.fn_801F1E24();
+    m_reverb.TurnOn();
 }
 
 /* Takes the reverb off, shuts the sound library down, releases its work area and shuts the SDK's
@@ -137,7 +137,7 @@ AudioGCN::~AudioGCN() {
  * set up, or none is free) or when loading the banks (fn_8043F70C) reports an error, and true otherwise: an error from
  * fn_8043F980 only skips the load and is not kept. Once the file has been read, the load request
  * (when one was taken) and the file's buffer are released in every case. */
-bool AudioGCN::fn_801F29D4(const char *path) {
+bool AudioGCN::LoadBankFile(const char *path) {
     if (path == NULL) {
         return false;
     }
@@ -167,87 +167,88 @@ bool AudioGCN::fn_801F29D4(const char *path) {
     return true;
 }
 
-/* Loads the bank file of kind: 0 to 2 and 6 name one file each, 3 to 5 take the "_J" file in the
- * JP area and the "_E" file otherwise, and 7 takes the file that lbl_8053E1B8 lists for stage (none
- * when the stage is not listed). Other kinds load nothing. The reverb is taken off before the load
- * and put on after it. Returns fn_801F29D4's result, or false when nothing was loaded. */
-bool AudioGCN::fn_801F2770(int kind, int stage) {
+/* Loads the bank file of kind: BANK_SYSTEM, BANK_COMMON, BANK_WEAPONS, and BANK_ENEMY name one
+ * file each, BANK_SHADOW..BANK_SUBDARK take the "_J" file in the JP area and the "_E" file
+ * otherwise, and BANK_STAGE takes the file that s_stageBanks lists for stage (none when the stage
+ * is not listed). Other kinds load nothing. The reverb is taken off before the load and put on
+ * after it. Returns LoadBankFile's result, or false when nothing was loaded. */
+bool AudioGCN::LoadBank(int kind, int stage) {
     m_reverb.TurnOff();
 
     bool loaded = false;
     switch (kind) {
-    case 0:
-        loaded = fn_801F29D4("sound/B0_SYSTEM.mlt");
+    case BANK_SYSTEM:
+        loaded = LoadBankFile("sound/B0_SYSTEM.mlt");
         break;
-    case 1:
-        loaded = fn_801F29D4("sound/B1_COMMON.mlt");
+    case BANK_COMMON:
+        loaded = LoadBankFile("sound/B1_COMMON.mlt");
         break;
-    case 2:
-        loaded = fn_801F29D4("sound/B2_WEAPONS.mlt");
+    case BANK_WEAPONS:
+        loaded = LoadBankFile("sound/B2_WEAPONS.mlt");
         break;
-    case 3:
+    case BANK_SHADOW:
         if (g_gameState.buildSettings.area == AREA_JP) {
-            loaded = fn_801F29D4("sound/B3_SHADOW_J.mlt");
+            loaded = LoadBankFile("sound/B3_SHADOW_J.mlt");
         } else {
-            loaded = fn_801F29D4("sound/B3_SHADOW_E.mlt");
+            loaded = LoadBankFile("sound/B3_SHADOW_E.mlt");
         }
         break;
-    case 4:
+    case BANK_SUBHERO:
         if (g_gameState.buildSettings.area == AREA_JP) {
-            loaded = fn_801F29D4("sound/B4_SUBHERO_J.mlt");
+            loaded = LoadBankFile("sound/B4_SUBHERO_J.mlt");
         } else {
-            loaded = fn_801F29D4("sound/B4_SUBHERO_E.mlt");
+            loaded = LoadBankFile("sound/B4_SUBHERO_E.mlt");
         }
         break;
-    case 5:
+    case BANK_SUBDARK:
         if (g_gameState.buildSettings.area == AREA_JP) {
-            loaded = fn_801F29D4("sound/B5_SUBDARK_J.mlt");
+            loaded = LoadBankFile("sound/B5_SUBDARK_J.mlt");
         } else {
-            loaded = fn_801F29D4("sound/B5_SUBDARK_E.mlt");
+            loaded = LoadBankFile("sound/B5_SUBDARK_E.mlt");
         }
         break;
-    case 6:
-        loaded = fn_801F29D4("sound/B6_ENEMY.mlt");
+    case BANK_ENEMY:
+        loaded = LoadBankFile("sound/B6_ENEMY.mlt");
         break;
-    case 7:
-        for (int i = 0; lbl_8053E1B8[i].stage != -1; i++) {
-            if (stage == lbl_8053E1B8[i].stage) {
-                loaded = fn_801F29D4(lbl_8053E1B8[i].path);
+    case BANK_STAGE:
+        for (int i = 0; s_stageBanks[i].stage != -1; i++) {
+            if (stage == s_stageBanks[i].stage) {
+                loaded = LoadBankFile(s_stageBanks[i].path);
                 break;
             }
         }
         break;
     }
 
-    m_reverb.fn_801F1E24();
+    m_reverb.TurnOn();
     return loaded;
 }
 
 /* Takes the reverb off and returns false; kind is not read. */
-bool AudioGCN::fn_801F271C(int kind) {
+bool AudioGCN::ReleaseBank(int kind) {
     m_reverb.TurnOff();
     return false;
 }
 
-/* Starts a sound. On players 3 to 7 it starts song song of bank bank; on players 0 to 2 it plays
- * a note at full velocity on channel. The note priority is 15 when arg3 is 3, 2 when it is 2 and 1
- * otherwise. arg6 is not read. */
-void AudioGCN::fn_801F266C(s8 bank, s8 song, u8 arg3, s8 player, s8 channel, float arg6) {
-    s8 priority;
-    if (arg3 == 3) {
-        priority = 15;
-    } else if (arg3 == 2) {
-        priority = 2;
+/* Starts a sound. On players 3 to 7 it starts song of bank; on players 0 to 2 it plays a note at
+ * full velocity on channel. The note priority is 15 when priority is 3, 2 when it is 2 and 1
+ * otherwise. range is not read. */
+void AudioGCN::PlayVoice(s8 bank, s8 song, u8 priority, s8 player, s8 channel, float range) {
+    s8 notePriority;
+    if (priority == 3) {
+        notePriority = 15;
+    } else if (priority == 2) {
+        notePriority = 2;
     } else {
-        priority = 1;
+        notePriority = 1;
     }
 
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043EFF0(m_players[player], bank, song, priority);
+        fn_8043EFF0(m_players[player], bank, song, notePriority);
     } else {
         GcaxMidiMessage msg;
         fn_8043F41C(m_players[player], &msg, channel | MIDI_NOTE_ON, AUDIO_GCN_KEY, 127);
-        fn_8043F35C(m_players[player], &msg, priority);
+        fn_8043F35C(m_players[player], &msg, notePriority);
     }
 }
 
@@ -256,7 +257,7 @@ void AudioGCN::fn_801F2668() {}
 void AudioGCN::fn_801F2664() {}
 
 /* Stops a sound: the sequence of players 3 to 7, the note of channel on players 0 to 2. */
-void AudioGCN::fn_801F25E8(s8 player, s8 channel) {
+void AudioGCN::StopVoice(s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043EF50(m_players[player]);
     } else {
@@ -267,7 +268,7 @@ void AudioGCN::fn_801F25E8(s8 player, s8 channel) {
 }
 
 /* Takes the reverb off and then attempts the library's locked frame update (fn_8043F2F0). */
-void AudioGCN::fn_801F2594() {
+void AudioGCN::StopAll() {
     m_reverb.TurnOff();
     fn_8043F2F0();
 }
@@ -276,7 +277,7 @@ void AudioGCN::fn_801F2594() {
  * 0 to 2 the channel's volume controller is set to volume + 100 limited to 1 through 127, after a
  * positive volume has been scaled by 0.2126 (which maps 127 to 27) and truncated to a signed
  * byte. The sum is held and limited in a 16-bit variable, as the original compares it. */
-void AudioGCN::fn_801F24A4(s8 volume, s8 player, s8 channel) {
+void AudioGCN::SetVoiceVolume(s8 volume, s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043ED7C(m_players[player], volume, 0);
     } else {
@@ -302,7 +303,7 @@ void AudioGCN::fn_801F24A4(s8 volume, s8 player, s8 channel) {
 /* Sets a sound's pan. Players 3 to 7 pass it to fn_8043EF48, which does nothing. On players 0 to
  * 2 the channel's pan controller is set to 0.5 * pan + 64, truncated to a signed byte and then
  * limited to 0 through 127 in a 16-bit variable (the original tests its sign as 16 bits). */
-void AudioGCN::fn_801F23C4(s8 pan, s8 player, s8 channel) {
+void AudioGCN::SetVoicePan(s8 pan, s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043EF48(m_players[player], pan, 0);
     } else {
@@ -321,7 +322,7 @@ void AudioGCN::fn_801F23C4(s8 pan, s8 player, s8 channel) {
 }
 
 /* On players 0 to 2, sets the channel's controller 0x3F to 0.5 * value + 64, converted and
- * limited as in fn_801F23C4. Nothing on players 3 to 7. */
+ * limited as in SetVoicePan. Nothing on players 3 to 7. */
 void AudioGCN::fn_801F2300(s8 value, s8 player, s8 channel) {
     if (player < AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         s16 scaled = (s8)(0.5f * value + 64.0f);
@@ -340,9 +341,9 @@ void AudioGCN::fn_801F2300(s8 value, s8 player, s8 channel) {
 
 /* On players 0 to 2, sets the channel's controller 0x3E to value. Nothing on players 3 to 7. The
  * value is held in a 16-bit variable, like the controller values of the three functions above. */
-void AudioGCN::fn_801F2298(s8 value, s8 player, s8 channel) {
+void AudioGCN::SetVoiceRear(s8 rear, s8 player, s8 channel) {
     if (player < AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        s16 data = value;
+        s16 data = rear;
 
         GcaxMidiMessage msg;
         fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_0x3E,
@@ -352,20 +353,20 @@ void AudioGCN::fn_801F2298(s8 value, s8 player, s8 channel) {
 }
 
 /* Centres a sound: pan 0 and, when g_gameState.soundMode.mode is 2, first controller 0x3E's
- * value 0 (fn_801F2298). */
-void AudioGCN::fn_801F21F8(s8 player, s8 channel) {
+ * value 0 (SetVoiceRear). */
+void AudioGCN::ResetVoicePan(s8 player, s8 channel) {
     if (g_gameState.soundMode.mode == 2) {
-        fn_801F2298(0, player, channel);
-        fn_801F23C4(0, player, channel);
+        SetVoiceRear(0, player, channel);
+        SetVoicePan(0, player, channel);
     } else {
-        fn_801F23C4(0, player, channel);
+        SetVoicePan(0, player, channel);
     }
 }
 
 /* Sets a sound's pitch, limited to -0x4000 through 0x3FFF. Players 3 to 7 take it as their pitch
  * shift, with a fade time of 0. Players 0 to 2 get a pitch bend message whose first data byte is the low seven
  * bits of pitch + 0x4000 and whose second is that sum shifted right by eight bits. */
-void AudioGCN::fn_801F214C(s16 pitch, s8 player, s8 channel) {
+void AudioGCN::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
     if (pitch > 0x3FFF) {
         pitch = 0x3FFF;
     } else if (pitch < -0x4000) {
@@ -389,11 +390,11 @@ void AudioGCN::fn_801F214C(s16 pitch, s8 player, s8 channel) {
 
 /* Pauses a sound: the sequence of players 3 to 7; on players 0 to 2 it sets the volume -128
  * instead. */
-void AudioGCN::fn_801F20F4(s8 player, s8 channel) {
+void AudioGCN::PauseVoice(s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043ECDC(m_players[player]);
     } else {
-        fn_801F24A4(-128, player, channel);
+        SetVoiceVolume(-128, player, channel);
     }
 }
 
@@ -401,24 +402,24 @@ void AudioGCN::fn_801F20F0() {}
 
 /* Resumes a paused sound: the sequence of players 3 to 7; on players 0 to 2 it sets the volume
  * again. */
-void AudioGCN::fn_801F20A4(s8 volume, s8 player, s8 channel) {
+void AudioGCN::ResumeVoice(s8 volume, s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043EC3C(m_players[player]);
     } else {
-        fn_801F24A4(volume, player, channel);
+        SetVoiceVolume(volume, player, channel);
     }
 }
 
 void AudioGCN::fn_801F20A0() {}
 
 /* Resets all channels of all players in the library, then, for every channel of every player,
- * centres it (fn_801F21F8) and queues the same message 0x79, 0 on the player; the status byte
+ * centres it (ResetVoicePan) and queues the same message 0x79, 0 on the player; the status byte
  * 0x79 carries no channel. */
-void AudioGCN::fn_801F1FF4() {
+void AudioGCN::Reset() {
     fn_8043F0D4();
     for (s8 player = 0; player < AUDIO_GCN_PLAYERS; player++) {
         for (s8 channel = 0; channel < AUDIO_GCN_CHANNELS; channel++) {
-            fn_801F21F8(player, channel);
+            ResetVoicePan(player, channel);
 
             GcaxMidiMessage msg;
             fn_8043F41C(m_players[player], &msg, 0x79, 0);
@@ -428,7 +429,7 @@ void AudioGCN::fn_801F1FF4() {
 }
 
 /* Selects the sound that channel of player plays: the bank controller, then a program change. */
-void AudioGCN::fn_801F1F60(s8 player, s8 channel, s8 bank, s8 program) {
+void AudioGCN::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 program) {
     GcaxMidiMessage msg;
     fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_BANK, bank);
     fn_8043F35C(m_players[player], &msg, 0);
@@ -441,7 +442,7 @@ void AudioGCN::fn_801F1F60(s8 player, s8 channel, s8 bank, s8 program) {
  * stereo and AX is set to Dolby Pro Logic II); other values change nothing. The console's sound
  * mode overrides the request: mono (OSGetSoundMode returns 0) turns every mode, 2 included, into
  * 1, and stereo (1) turns mode 1 into 0. */
-void AudioGCN::fn_801F1E9C(int mode) {
+void AudioGCN::ChangeSoundMode(int mode) {
     if (OSGetSoundMode() == 0) {
         mode = 1;
     }
@@ -468,16 +469,16 @@ void AudioGCN::fn_801F1E9C(int mode) {
     }
 }
 
-void UnkReverb_801F1E24::fn_801F1E88() {
+void AudioGCNReverb::Reset() {
     SetField0x1(0);
 }
 
 /* Unless the reverb is already on: puts the library's high-quality reverb on aux bus A and
  * attempts a locked frame update. */
-void UnkReverb_801F1E24::fn_801F1E24() {
+void AudioGCNReverb::TurnOn() {
     if (!m_active) {
         fn_8043F240(0, 0);
-        fn_801F1E88();
+        Reset();
         fn_8043F284(2);
         field_0x1 = 0;
         field_0x2 = 0;
