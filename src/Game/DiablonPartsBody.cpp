@@ -59,8 +59,8 @@ static const Body::ColliderDesc s_colliders[8] = {
     {14.0f, 1, 0, 1},   {17.0f, 1, 0, 1},   {14.0f, 1, 0, 0},   {17.0f, 1, 0, 0},
 };
 
-/* The motions that the motion indices of OnAction and fn_802DA85C select. */
-static const UnkDiablonModelMotion_80501A2C s_motions[23] = {
+/* The motions that the motion indices of OnAction and PlayNodeBlend select. */
+static const ModelMotion s_motions[23] = {
     {10, 0}, {9, 0},  {21, 0}, {20, 0}, {25, 0}, {23, 0}, {24, 0}, {22, 0},
     {13, 0}, {14, 0}, {15, 0}, {2, 0},  {1, 0},  {19, 0}, {18, 0}, {7, 0},
     {5, 0},  {8, 0},  {6, 0},  {12, 0}, {3, 0},  {4, 0},  {11, 0},
@@ -74,7 +74,7 @@ static const s32 s_frameIds[21] = {
     5003, 5004, 4032, 4056, 4046, 4020, 4052, 4053, 4042, 4043,
 };
 
-static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
+static const ModelDesc s_modelDesc = {
     2, 10, s_motions, 23, s_frameIds, 21,
 };
 
@@ -103,7 +103,7 @@ Body::~Body() {
     }
 }
 
-/* m_diablon must be live, as must the bit flags that fn_802DA7AC returns. */
+/* m_diablon must be live, as must the bit flags that GetFlags returns. */
 void Body::Update(float dt) {
     if (m_flags.Test(0)) {
         /* The angle to the target, as a fraction of 60 degrees, limited to 0.05 from the current
@@ -115,11 +115,11 @@ void Body::Update(float dt) {
         float ratio = angle / DegreesToRadians(60.0f);
         m_blendRatio = Clamp(ratio, m_blendRatio - 0.05f, m_blendRatio + 0.05f);
         m_blendRatio = Min(m_blendRatio, 1.0f);
-        fn_802DA80C(m_blendRatio);
+        SetBlendRatio(m_blendRatio);
     }
 
     ModelBase::Update(dt);
-    if (fn_802DA7AC()->Test(3)) {
+    if (GetFlags()->Test(3)) {
         m_diablon->field_0x88.Set(4);
     } else {
         m_diablon->field_0x88.Reset(4);
@@ -152,61 +152,61 @@ void Body::OnAction(const Action &action) {
 
     switch (action.m_type) {
     case 0:
-        fn_802DA880(variant, 20.0f);
+        PlayMotion(variant, 20.0f);
         break;
     case 1:
         switch (static_cast<const ActionMove &>(action).m_direction) {
         case 0:
-            fn_802DA880(2, 30.0f);
+            PlayMotion(2, 30.0f);
             AudioManager::Instance()->Play(0x7E3A, &m_diablon->m_position, 0, SE_OPTION_POSITION);
             break;
         case 1:
-            fn_802DA880(3, 30.0f);
+            PlayMotion(3, 30.0f);
             AudioManager::Instance()->Play(0x7E3B, &m_diablon->m_position, 0, SE_OPTION_POSITION);
             break;
         case 2:
-            fn_802DA838(variant, variant + 4, 10.0f);
+            PlayBlend(variant, variant + 4, 10.0f);
             m_flags.Set(0);
             m_blendRatio = 0.0f;
             break;
         default:
-            fn_802DA838(variant, variant + 6, 10.0f);
+            PlayBlend(variant, variant + 6, 10.0f);
             m_flags.Set(0);
             m_blendRatio = 0.0f;
             break;
         }
         break;
     case 2:
-        fn_802DA880(8, 10.0f);
+        PlayMotion(8, 10.0f);
         break;
     case 3:
-        fn_802DA880(9, 0.0f);
+        PlayMotion(9, 0.0f);
         break;
     case 4:
-        fn_802DA880(10, 0.0f);
+        PlayMotion(10, 0.0f);
         break;
     case 5:
-        fn_802DA880(variant + 11, 10.0f);
+        PlayMotion(variant + 11, 10.0f);
         CreateBeam(this, m_diablon, GetFrameMatrix(5));
         break;
     case 6:
-        fn_802DA880(variant + 13, 0.0f);
+        PlayMotion(variant + 13, 0.0f);
         break;
     case 7:
-        fn_802DA880(variant, 32.0f);
+        PlayMotion(variant, 32.0f);
         break;
     case 8:
-        fn_802DA880(variant + 15, 10.0f);
+        PlayMotion(variant + 15, 10.0f);
         CreateBomb(this, m_diablon, GetFrameMatrix(8));
         break;
     case 9:
-        fn_802DA880(variant + 17, 0.0f);
+        PlayMotion(variant + 17, 0.0f);
         break;
     case 10:
-        fn_802DA880(variant, 32.0f);
+        PlayMotion(variant, 32.0f);
         break;
     case 11:
-        fn_802DA85C(22, 4030);
+        PlayNodeBlend(22, 4030);
         m_diablon->AddHp(-static_cast<const ActionDamage &>(action).m_damage);
         if (!m_diablon->field_0x88.Test(6)) {
             m_diablon->field_0x88.Set(6);
@@ -221,14 +221,14 @@ void Body::OnAction(const Action &action) {
         AudioManager::Instance()->Play(0x7E42, &m_diablon->m_position, 0, SE_OPTION_POSITION);
         break;
     case 15:
-        fn_802DA880(19, 0.0f);
+        PlayMotion(19, 0.0f);
         break;
     case 16:
-        fn_802DA880(20, 0.0f);
+        PlayMotion(20, 0.0f);
         ReplaceColliders();
         break;
     case 17:
-        fn_802DA880(21, 0.0f);
+        PlayMotion(21, 0.0f);
         break;
     }
 }
@@ -236,9 +236,9 @@ void Body::OnAction(const Action &action) {
 /* Handles the events of the model's motion: event 0xD000 selects the attack group (the int its
  * payload points to; -1 when no such event arrives this update), and event 0x5003 requests the
  * sounds and effects of the step that its payload selects. The payload of those two events must
- * point at a readable int (unchecked), and fn_802DA7F4 must return a live play work. */
+ * point at a readable int (unchecked), and GetPlayWork must return a live play work. */
 void Body::HandleMotionEvents() {
-    _stMtnPlayWork *control = fn_802DA7F4();
+    _stMtnPlayWork *control = GetPlayWork();
     int group = -1;
     unsigned short eventId;
     void *payload;

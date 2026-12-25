@@ -11,12 +11,12 @@ namespace Parts {
 
 /* The shoulder's model: motion 0 is entry 0x10 and motion 1 entry 0x11 of the model's motions,
  * and frame 0 has the id 0x100E. */
-static const UnkDiablonModelMotion_80501A2C s_motions[2] = {
+static const ModelMotion s_motions[2] = {
     {0x10, 0},
     {0x11, 0},
 };
 static const s32 s_frameIds[1] = {0x100E};
-static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
+static const ModelDesc s_modelDesc = {
     4, 0xB, s_motions, 2, s_frameIds, 1,
 };
 
@@ -77,8 +77,8 @@ void Shoulder::Update(float dt) {
  * 0x7E3E at the diablon's position. m_diablon and its m_effect must be live, with the same
  * time-scale and matrix requirements as the constructor's request. */
 void Shoulder::EnterBarrierOn() {
-    if (fn_802DA800() != 1) {
-        fn_802DA880(1, 0.0f);
+    if (GetMotion() != 1) {
+        PlayMotion(1, 0.0f);
     }
     Matrix34 *frameMatrix = GetFrameMatrix(0);
     m_barrierEffect1 = m_diablon->m_effect->RequestEffect(frameMatrix, 7);
@@ -93,8 +93,8 @@ void Shoulder::EnterBarrierOn() {
  * must be live; the locked effect pointers are trusted to be non-null while the effects have not
  * expired. */
 void Shoulder::EnterBarrierOff() {
-    if (fn_802DA800() != 0) {
-        fn_802DA880(0, 0.0f);
+    if (GetMotion() != 0) {
+        PlayMotion(0, 0.0f);
     }
     if (!m_barrierEffect1.expired()) {
         m_barrierEffect1.lock()->RequestStop();

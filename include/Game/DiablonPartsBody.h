@@ -82,7 +82,7 @@ class Body : public ModelBase {
     /* 0xD0 */ AudioLoopHandle m_sound;
     /* Bit 0 is set while Update steers the turn blend (kind 1 actions with a turn direction). */
     /* 0xEC */ UnkBitFlags_80014E04 m_flags;
-    /* The blend ratio that Update passes to fn_802DA80C while bit 0 of m_flags is set. */
+    /* The blend ratio that Update passes to SetBlendRatio while bit 0 of m_flags is set. */
     /* 0xF0 */ float m_blendRatio;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Body, 0xF4);
