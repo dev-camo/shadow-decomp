@@ -24,7 +24,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
@@ -415,7 +415,7 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
 }
 
@@ -466,7 +466,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
                 .lock();
         if (effect) {
             fn_80425E4C(effect.get(), hit->GetPoint());
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
         delete hits;
@@ -526,7 +526,7 @@ void BlackDoomCtrlUnit_Disk::fn_80233574(AttackCallbackParam &param) {
             .lock();
     if (effect) {
         fn_80425E4C(effect.get(), param.field_0x18);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
 }
 
@@ -542,7 +542,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetTranslationSource(&m_position);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -584,7 +584,7 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
                  .lock();
     if (effect) {
         fn_80425E4C(effect.get(), m_position);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
     AudioManager::Instance()->Play(0x8036, &m_position, 0, SE_OPTION_POSITION);
     if (m_probe) {
@@ -662,7 +662,7 @@ BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *para
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetTranslationSource(&m_position);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
 }
 
@@ -678,7 +678,7 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
                  .lock();
     if (effect) {
         fn_80425E4C(effect.get(), field_0x40);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
     if (m_probe) {
         m_probe.reset();
@@ -715,7 +715,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
                 .lock();
         if (effect) {
             fn_80425E4C(effect.get(), m_position);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         AudioManager::Instance()->Play(0x8039, &m_position, 0, SE_OPTION_POSITION);
 

@@ -32,7 +32,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/Target.h"
@@ -413,7 +413,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             fn_80425E4C(effect.get(), position);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         return false;
     }
@@ -706,7 +706,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             fn_80425E68(created.get(), matrix);
-            created->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            created->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
     }
 }
@@ -732,7 +732,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             fn_80425E68(created.get(), matrix);
-            created->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            created->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
     }
 }
@@ -756,7 +756,7 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         fn_80425E4C(effect.get(), *position);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
     m_vibration = fn_8034DD9C(8, &m_position, -2);
 }
@@ -1029,7 +1029,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         effect = m_effect.lock();
         if (effect) {
             fn_80425E4C(effect.get(), position);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         m_level = level;
     } else if (effect) {
@@ -1043,7 +1043,7 @@ HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam 
     field_0x4 = 3;
     m_position = lbl_805E07A0;
     m_rotation = lbl_805E07A0;
-    m_effect = fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &lbl_8057D6A0.field_0xC.field_0x18);
+    m_effect = fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &g_gameState.field_0xC.field_0x18);
 }
 
 HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {

@@ -3,7 +3,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/AudioTableUnit.h"
 #include "Game/IsndCallSE.h"
 #include "Game/fn_8040_vector_types.h"
@@ -19,7 +19,7 @@ float GetRange(const SE_TABLE *entry) {
 }
 
 float GetDistanceFromOffsetVolume(const Vector3 *position) {
-    if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
+    if (g_gameState.field_0xA8.field_0xA != 0) {
         float distance0 = 9999999.0f;
         float distance1 = distance0;
 

@@ -97,7 +97,7 @@ class Manager : public GameSystem {
     virtual ~Manager();
     /* Dispatches on s_nextMode and always returns true. For MODE_NONE, clears m_phase only and
      * leaves field_0x4 and s_currentMode unchanged. For the modes MODE_ONCE to MODE_FLASHBACK,
-     * clears m_phase, records field_0x4 / s_currentMode / lbl_8057D6A0.field_0xCC, and replaces
+     * clears m_phase, records field_0x4 / s_currentMode / g_gameState.field_0xCC, and replaces
      * m_phase with a newly allocated StageSequence::*::Phase; if that allocation fails, m_phase
      * remains empty even though the mode was recorded and this slot returns true, causing UnkSlot2
      * to return 1 and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves

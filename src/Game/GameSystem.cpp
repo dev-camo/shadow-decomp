@@ -1,6 +1,6 @@
 /* GameSystem (class name from RTTI; file name inferred from it): the base of the game's modes,
  * the set-up and shutdown of the game's systems (fn_801E2234 and fn_801E21E4) and the frame step
- * with its frame timing (fn_801E1EB8 and fn_801E1BD4). */
+ * with its frame timing (fn_801E1EB8 and UpdateFrameTime). */
 #include "Game/GameSystem.h"
 #include <cstring>
 #include "Game/AudioLoopManagerTask.h"
@@ -28,7 +28,7 @@
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/TOneFile.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
@@ -134,12 +134,12 @@ extern "C" inline bool fn_801E2718(const char *path) {
     return false;
 }
 
-/* Stores the current video mode's size, depth, refresh rate and flag bits in lbl_8057D6A0 (see
+/* Stores the current video mode's size, depth, refresh rate and flag bits in g_gameState (see
  * the members' comments); does nothing when there is no current mode. The helper and its name are
  * inferred: fn_801E2234 and fn_801E1EB8 both contain this code, and writing it out in each gives
  * the same bytes. */
 static inline void UpdateVideoMode() {
-    UnkGlobal_8057D6A0 *global = &lbl_8057D6A0;
+    GameState *global = &g_gameState;
     int mode = RwEngineGetCurrentVideoMode();
 
     if (mode >= 0) {
@@ -190,7 +190,7 @@ bool fn_801E2234(void) {
     UnkFileManager_800371D8 *file_manager = UnkFileManager_800371D8::Instance();
 
     file_manager->m_exists = fn_801E2718;
-    fn_800CBB10(&lbl_8057D6A0);
+    g_gameState.Init();
     lbl_805EE190 = TaskManager::Instance()->GetTaskRoot(0);
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
@@ -204,7 +204,7 @@ bool fn_801E2234(void) {
     AudioManager::Instance()->LoadCommonSE();
     AudioManager::Instance()->CreateADXTask();
 
-    if (lbl_8057D6A0.field_0x50 == 50) {
+    if (g_gameState.field_0x50 == 50) {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 1);
     } else {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 0);
@@ -274,8 +274,8 @@ bool fn_801E21E4(void) {
  *
  * Original behaviour: when UnkSlot3 returns false, the function loops forever. */
 bool fn_801E1EB8(void) {
-    fn_8032BB78(lbl_8057D6A0.field_0x82 == 0);
-    lbl_8057D6A0.field_0x82 = 1;
+    fn_8032BB78(g_gameState.field_0x82 == 0);
+    g_gameState.field_0x82 = 1;
 
     if (!l_started) {
         if (!g_unk805EF9A8->UnkSlot1()) {
@@ -291,17 +291,17 @@ bool fn_801E1EB8(void) {
     Sonicteam::System::Singleton<UnkObject_80359424,
                                  Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance()
         ->DeleteFinished();
-    fn_801E1BD4();
+    UpdateFrameTime();
     g_unclampedFrameTime = l_measuredFrameTime;
     Chao::CSD::SetDefaultStep(l_frameTime);
 
-    int frames = lbl_8057D6A0.field_0xC.field_0x0;
+    int frames = g_gameState.field_0xC.field_0x0;
 
-    if (frames > lbl_8057D6A0.field_0xC.maxFrameCount) {
-        frames = lbl_8057D6A0.field_0xC.maxFrameCount;
+    if (frames > g_gameState.field_0xC.maxFrameCount) {
+        frames = g_gameState.field_0xC.maxFrameCount;
     }
 
-    fn_804157E8(60.0f / static_cast<float>(lbl_8057D6A0.field_0x50) * static_cast<float>(frames));
+    fn_804157E8(60.0f / static_cast<float>(g_gameState.field_0x50) * static_cast<float>(frames));
     TaskManager::Instance()->Update(l_frameTime);
     TPauseManager::Instance()->fn_801E3EC4();
 
@@ -327,32 +327,31 @@ bool fn_801E1EB8(void) {
 }
 
 /* Returns time rounded up to a whole number of periods. The helper and its name are inferred:
- * fn_801E1BD4 contains this code three times, and writing it out gives the same bytes. */
+ * UpdateFrameTime contains this code three times, and writing it out gives the same bytes. */
 static inline u64 RoundUpToPeriod(u64 time, int period) {
     return (time + period - 1) / period * period;
 }
 
 /* Measures the frame time. The frame period in microseconds is 1000000 divided by the refresh
- * rate (field_0x50 of lbl_8057D6A0), truncated. Unless field_0xC.field_0x8 is set, the function
+ * rate (field_0x50 of g_gameState), truncated. Unless field_0xC.field_0x8 is set, the function
  * first waits until field_0xC.field_0x4 periods separate the current time, rounded up to a
  * period, from the previous frame's time rounded up the same way. It stores that difference in
  * l_frameTime and the time since the previous call in l_measuredFrameTime, both in seconds, and
  * replaces both with l_fixedFrameTime when that is above 0. l_frameTime is then limited to the
- * range from one period to maxFrameCount periods and passed to fn_80203A10 with the number of
+ * range from one period to maxFrameCount periods and passed to FrameTime::Update with the number of
  * periods of the difference. The first call takes the current time as the previous frame's time.
  * field_0x50 must hold a valid refresh rate before the first call (above 0 and small enough to give
  * a period of at least 1): the period is computed from 1 / field_0x50 and then used as an integer
  * divisor, and UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
-void fn_801E1BD4(void) {
+void UpdateFrameTime(void) {
     /* Set until the first call has taken the current time as the previous frame's. */
     static bool first = true;
     static u64 last_time;
     u64 now;
 
-    int period =
-        static_cast<int>(1000000.0f * (1.0f / static_cast<float>(lbl_8057D6A0.field_0x50)));
+    int period = static_cast<int>(1000000.0f * (1.0f / static_cast<float>(g_gameState.field_0x50)));
     float min_time = 0.000001f * static_cast<float>(period);
-    float max_time = min_time * static_cast<float>(lbl_8057D6A0.field_0xC.maxFrameCount);
+    float max_time = min_time * static_cast<float>(g_gameState.field_0xC.maxFrameCount);
 
     if (first) {
         last_time = fn_80051A94();
@@ -367,8 +366,8 @@ void fn_801E1BD4(void) {
         mwPlySwitchToIdle();
     }
 
-    if (!lbl_8057D6A0.field_0xC.field_0x8) {
-        while (elapsed < lbl_8057D6A0.field_0xC.field_0x4 * period) {
+    if (!g_gameState.field_0xC.field_0x8) {
+        while (elapsed < g_gameState.field_0xC.field_0x4 * period) {
             now = fn_80051A94();
             elapsed = RoundUpToPeriod(now, period) - start;
         }
@@ -389,6 +388,6 @@ void fn_801E1BD4(void) {
         l_frameTime = min_time;
     }
 
-    fn_80203A10(&lbl_8057D6A0.field_0xC, elapsed / period, l_frameTime);
-    fn_80336FF8(&lbl_8057D6A0.field_0x88, lbl_805EE1DC);
+    g_gameState.field_0xC.Update(elapsed / period, l_frameTime);
+    g_gameState.field_0x88.Update(lbl_805EE1DC);
 }

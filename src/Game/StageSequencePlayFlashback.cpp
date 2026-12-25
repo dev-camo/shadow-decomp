@@ -3,7 +3,7 @@
 #include "Game/StageSequencePlayFlashback.h"
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -34,12 +34,12 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayFlashback::Phase::Impl, 0x90);
 
 Phase::Impl::Impl() : m_isCancelling(false) {
-    lbl_8057D6A0.field_0xCC.field_0x5A = 1;
+    g_gameState.field_0xCC.field_0x5A = 1;
     BuildQueue();
 }
 
 Phase::Impl::~Impl() {
-    lbl_8057D6A0.field_0xCC.field_0x5A = 0;
+    g_gameState.field_0xCC.field_0x5A = 0;
 }
 
 bool Phase::Impl::UnkSlot1() {
@@ -63,7 +63,7 @@ bool Phase::Impl::UnkSlot1() {
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(filename));
                 lbl_80584720.m_flashbackQueue.Pop();
             } else {
-                Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 0, 3);
+                Fill<u8>(g_gameState.field_0x148.field_0x0, 0, 3);
                 m_stage =
                     boost::shared_ptr<StageBase::Base>(new StageManager(entry->stageId, false));
             }

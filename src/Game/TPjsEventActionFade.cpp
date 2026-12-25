@@ -8,7 +8,7 @@
  * from the boost headers. */
 #include "Game/TPjsEventActionFade.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/fn_800396D0.h"
 #include "boost/bind.hpp"
@@ -57,8 +57,8 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
             RenderDrawCallback(boost::bind(&TPjsEventActionFade::OnDraw, this, _1));
         m_rect.x = 0;
         m_rect.y = 0;
-        m_rect.w = lbl_8057D6A0.field_0x44;
-        m_rect.h = lbl_8057D6A0.field_0x48;
+        m_rect.w = g_gameState.field_0x44;
+        m_rect.h = g_gameState.field_0x48;
         break;
     default:
         /* Other kinds leave the constructor here. With "break" or no default case the

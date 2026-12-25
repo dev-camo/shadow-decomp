@@ -18,7 +18,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/MinMax.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
@@ -342,7 +342,7 @@ ThreatObjHolder::~ThreatObjHolder() {}
 
 extern "C" void fn_8013F274(void) {
     fn_8006B474("THREATOBJ.BIN", 1);
-    ThreatObjHolder::s_modelTable = &s_modelTables[lbl_8057D6A0.field_0xA8.field_0x4 != 9 ? 1 : 0];
+    ThreatObjHolder::s_modelTable = &s_modelTables[g_gameState.field_0xA8.field_0x4 != 9 ? 1 : 0];
 }
 
 extern "C" void fn_8013F268(void) {

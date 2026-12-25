@@ -6,7 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerManage.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/SetControl.h"
@@ -168,7 +168,7 @@ void Event::Enter(EggLastMech *mech, std::intptr_t arg) {
 }
 
 void Event::Execute(EggLastMech *mech) {
-    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
+    g_gameState.field_0xC.field_0x10 = 1.0f;
     switch (mech->m_phase) {
     case 0:
         PlayEventCue(mech);

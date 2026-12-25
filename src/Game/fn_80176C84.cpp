@@ -6,7 +6,7 @@
 #include "Game/Task.h"
 #include "Game/fn_800B8000.h"
 #include "Game/NowLoading.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
@@ -53,7 +53,7 @@ TStageInitalizeTask::TStageInitalizeTask(Task *parent, u32 pendingMask) : Task(p
     m_blockTriggered = 0;
     m_waitFrames = 0;
     m_countdown = 0x1E;
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    g_gameState.field_0xA8.SetStopped(true);
     SetUpdateWhilePaused();
 }
 
@@ -102,7 +102,7 @@ void TStageInitalizeTask::Update(float dt) {
 /* Polls block readiness and, when ready, optionally spawns players and updates the block target
  * position. Native input requirements on the ready path:
  * - When spawnPlayers is true, FindRecord must return a non-null stage record for
- *   lbl_8057D6A0.field_0xA8.field_0x0 (dereferenced immediately without a null check).
+ *   g_gameState.field_0xA8.field_0x0 (dereferenced immediately without a null check).
  * - On the ready path in every region, lbl_8051CE88[0] must hold a live object: fn_8003ACA8
  *   stores through its first argument without a null check, and in USA (GUPE8P) the readiness
  *   check tests the handle-derived TBlockManage pointer rather than lbl_8051CE88[0]. */
@@ -117,12 +117,12 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
         (block->field_0x978 | (block->field_0x40 != 0)) == 0) {
         if (spawnPlayers == true) {
             const UnkRecord_80176C3C *record =
-                UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
+                UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.field_0x0);
             if ((record->field_0x8 & 4) == 0) {
                 fn_800AD298(CHARACTER_SHADOW, 0, 0);
             } else {
-                UnkCharacterId char0 = lbl_8057D6A0.field_0xCC.characters[0];
-                UnkCharacterId char1 = lbl_8057D6A0.field_0xCC.characters[1];
+                UnkCharacterId char0 = g_gameState.field_0xCC.characters[0];
+                UnkCharacterId char1 = g_gameState.field_0xCC.characters[1];
                 if (char0 > CHARACTER_2P_CANNON_GREEN || char0 < CHARACTER_SHADOW) {
                     char0 = CHARACTER_SHADOW;
                 }
@@ -146,7 +146,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 
 extern "C" void fn_80176E84(bool useOffset) {
     UnkManager_80079808 *manager = UnkManager_80079808::Instance();
-    if (fn_80177D14()->field_0x29 != 0 || lbl_8057D6A0.field_0xCC.field_0x5A != 0) {
+    if (fn_80177D14()->field_0x29 != 0 || g_gameState.field_0xCC.field_0x5A != 0) {
         Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
         fn_800B7F88(lbl_805EE588, pos, manager->GetCurrentRotation(lbl_805EE588));
     } else if (useOffset == true) {

@@ -119,7 +119,7 @@ class TVehicleBase : public CharInfo {
     virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
     /* True unless one of the cameras (the first, and the second when the global flag at 0xB2 of
-     * lbl_8057D6A0 is set) is nearer to the vehicle's position than radius (0x801B5EE4).
+     * g_gameState is set) is nearer to the vehicle's position than radius (0x801B5EE4).
      * Vehicle::VehicleTask's update passes its field_0x30. */
     bool fn_801B5EE4(float radius);
     /* Sends a new DeadCommand (with 4) to the character info at 0x80 unless it has expired
@@ -189,7 +189,7 @@ class TVehicleBase : public CharInfo {
     /* Stores owner in the weak pointer at 0x88 (0x801B66F4). */
     void fn_801B66F4(const boost::weak_ptr<CharInfo> &owner);
     /* When character refers to the same character info as the weak pointer at 0x80, resets both
-     * weak pointers and points field_0x60 at the float at 0x20 of lbl_8057D6A0 (0x801B6718). The
+     * weak pointers and points field_0x60 at the float at 0x20 of g_gameState (0x801B6718). The
      * comparison locks both weak pointers, so when both have expired they compare equal (both
      * null) and the reset is done too. */
     void fn_801B6718(const boost::weak_ptr<CharInfo> &character);

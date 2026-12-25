@@ -2,7 +2,7 @@
  * unknown. */
 #include "Game/PlayerBase.h"
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 void UnkPlayerRecord_80078CEC::fn_800A849C(Player::PlayerBase *player) {
     field_0x0 = player->field_0xB8;
@@ -16,7 +16,7 @@ void UnkPlayerRecord_80078CEC::fn_800A849C(Player::PlayerBase *player) {
     field_0x54 = behavior.get() != 0 ? behavior->m_name : "";
     field_0x58 = player->field_0xA8;
     field_0x64 = player->field_0xA4;
-    field_0x68 = lbl_8057D6A0.field_0x88.field_0x8;
+    field_0x68 = g_gameState.field_0x88.field_0x8;
     field_0x6C = *player->field_0x60;
 }
 

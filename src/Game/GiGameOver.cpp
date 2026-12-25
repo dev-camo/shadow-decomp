@@ -5,7 +5,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/TGameInfomation.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
@@ -76,7 +76,7 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
 
         RCPtr<CScene> scene = m_project->GetScene("GameOver");
         if (scene != NULL) {
-            if (lbl_8057D6A0.field_0xA8.field_0xA) {
+            if (g_gameState.field_0xA8.field_0xA) {
                 scene->SetMotion("ContinueOpen");
                 m_state = 1;
             } else {
@@ -149,9 +149,9 @@ void GiGameOver::Update(float dt) {
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene->Resume();
             if (m_yes) {
-                if (!lbl_8057D6A0.field_0xA8.field_0xA) {
+                if (!g_gameState.field_0xA8.field_0xA) {
                     AudioManager::Instance()->PlaySerif(0x2A, -1, -1);
-                    if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
+                    if (g_gameState.field_0x58.language == LANGUAGE_JAPANESE) {
                         m_wait = 3.29f;
                     } else {
                         m_wait = 1.97f;

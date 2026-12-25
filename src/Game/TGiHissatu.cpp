@@ -3,7 +3,7 @@
  * File name inferred from the class. Method and member names are inferred. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/TGiHissatu.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80079808.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -101,7 +101,7 @@ void TGiHissatu::LoadProjects() {
 }
 
 void TGiHissatu::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0[0]) {
+    if (g_gameState.field_0x148.field_0x0[0]) {
         for (int i = 0; i < 2; i++) {
             m_displays[i].csd.fn_8003FDF4();
         }

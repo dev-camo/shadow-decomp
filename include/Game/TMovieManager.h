@@ -18,8 +18,8 @@ typedef void (*TMovieManagerCallback)(void *arg);
 class TMovieManager : public Task {
   public:
     /* Inline (expanded in fn_80036E78, no out-of-line copy). Japan (GUPJ8P) and PAL (GUPP8P) also
-     * save lbl_8057D6A0.field_0xC.field_0x8 and set it, so that the game does not wait for its
-     * frame period while the movie plays (meaning of the flag from fn_801E1BD4); the destructor
+     * save g_gameState.field_0xC.field_0x8 and set it, so that the game does not wait for its
+     * frame period while the movie plays (meaning of the flag from UpdateFrameTime); the destructor
      * restores it. */
     TMovieManager(Task *parent, TMovieManagerCallback callback, void *callbackArg);
     virtual ~TMovieManager();

@@ -4,7 +4,7 @@
  * first). */
 #include "Game/MessageTask.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TMessageDisp.h"
@@ -34,9 +34,9 @@ MessageTask::~MessageTask() {
     UnkManager_80109D64::Instance()->fn_801FABE4();
 }
 
-/* Returns at once while fn_802039E8 is true for lbl_8057D6A0.field_0xA8. Otherwise it takes
- * lbl_805426B0 while the manager's field_0x2D is set, else lbl_805426A0 while
- * lbl_8057D6A0.field_0xA8.field_0x9 is set, else lbl_80542690, copies the row's first two floats to
+/* Returns at once while CurrentStage::IsTimeSlowed is true for g_gameState.field_0xA8. Otherwise it
+ * takes lbl_805426B0 while the manager's field_0x2D is set, else lbl_805426A0 while
+ * g_gameState.field_0xA8.field_0x9 is set, else lbl_80542690, copies the row's first two floats to
  * field_0x34 and field_0x38 and its fourth (language word 0) or third float to field_0x3C, and
  * stops there when the manager's weak pointer gives no message data.
  *
@@ -63,13 +63,13 @@ MessageTask::~MessageTask() {
 void MessageTask::Update(float dt) {
     float *row;
 
-    if (fn_802039E8(&lbl_8057D6A0.field_0xA8)) {
+    if (g_gameState.field_0xA8.IsTimeSlowed()) {
         return;
     }
 
     if (UnkManager_80109D64::Instance()->field_0x2D) {
         row = lbl_805426B0;
-    } else if (lbl_8057D6A0.field_0xA8.field_0x9) {
+    } else if (g_gameState.field_0xA8.field_0x9) {
         row = lbl_805426A0;
     } else {
         row = lbl_80542690;
@@ -78,7 +78,7 @@ void MessageTask::Update(float dt) {
     field_0x34 = row[0];
     field_0x38 = row[1];
 
-    if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
+    if (g_gameState.field_0x58.language == LANGUAGE_JAPANESE) {
         field_0x3C = row[3];
     } else {
         field_0x3C = row[2];

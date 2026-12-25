@@ -9,7 +9,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
@@ -30,8 +30,8 @@ namespace StageAction {
 
 Result2PAction::Result2PAction() {
     fn_800A8D48(UnkManager_80074194::Instance());
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
+    g_gameState.field_0xA8.SetStopped(true);
+    m_savedField0xD1 = g_gameState.field_0xCC.field_0x5;
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
@@ -68,35 +68,35 @@ Result2PAction::Result2PAction() {
             s32 rings0 = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x28);
             s32 rings1 = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x28);
             if (rings0 == rings1) {
-                lbl_8057D6A0.field_0x144 = -1;
+                g_gameState.field_0x144 = -1;
                 m_result = 0;
             } else if (rings0 < rings1) {
-                lbl_8057D6A0.field_0xCC.field_0x64++;
-                lbl_8057D6A0.field_0xCC.field_0x6C++;
-                lbl_8057D6A0.field_0x144 = 1;
+                g_gameState.field_0xCC.field_0x64++;
+                g_gameState.field_0xCC.field_0x6C++;
+                g_gameState.field_0x144 = 1;
                 m_result = 1;
             } else {
-                lbl_8057D6A0.field_0xCC.field_0x64++;
-                lbl_8057D6A0.field_0xCC.field_0x68++;
-                lbl_8057D6A0.field_0x144 = 0;
+                g_gameState.field_0xCC.field_0x64++;
+                g_gameState.field_0xCC.field_0x68++;
+                g_gameState.field_0x144 = 0;
                 m_result = 1;
             }
             m_state = 0;
         } else if (dead0 && dead1) {
-            lbl_8057D6A0.field_0x144 = -1;
+            g_gameState.field_0x144 = -1;
             m_result = 0;
             m_state = 2;
         } else if (dead0) {
-            lbl_8057D6A0.field_0xCC.field_0x64++;
-            lbl_8057D6A0.field_0xCC.field_0x6C++;
-            lbl_8057D6A0.field_0x144 = 1;
+            g_gameState.field_0xCC.field_0x64++;
+            g_gameState.field_0xCC.field_0x6C++;
+            g_gameState.field_0x144 = 1;
             m_result = 1;
             m_state = 4;
             m_timer = 1.0f;
         } else {
-            lbl_8057D6A0.field_0xCC.field_0x64++;
-            lbl_8057D6A0.field_0xCC.field_0x68++;
-            lbl_8057D6A0.field_0x144 = 0;
+            g_gameState.field_0xCC.field_0x64++;
+            g_gameState.field_0xCC.field_0x68++;
+            g_gameState.field_0x144 = 0;
             m_result = 1;
             m_state = 4;
             m_timer = 1.0f;
@@ -105,7 +105,7 @@ Result2PAction::Result2PAction() {
 }
 
 Result2PAction::~Result2PAction() {
-    lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
+    g_gameState.field_0xCC.field_0x5 = m_savedField0xD1;
     fn_800A8DFC(UnkManager_80074194::Instance());
     if (m_project != 0) {
         delete m_project;
@@ -137,7 +137,7 @@ void Result2PAction::fn_8017458C() {
         scene->SetSpeed(0.0f);
     }
 
-    m_timer -= lbl_8057D6A0.field_0xC.field_0xC;
+    m_timer -= g_gameState.field_0xC.field_0xC;
 
     switch (m_state) {
     case 0:
@@ -154,10 +154,10 @@ void Result2PAction::fn_8017458C() {
                 m_state = 2;
             } else {
                 AudioManager::Instance()->StopBGM();
-                lbl_8057D6A0.field_0xCC.field_0x5 = 0;
-                s32 winsNeeded = lbl_8057D6A0.field_0xCC.field_0x60 / 2 + 1;
-                if (lbl_8057D6A0.field_0xCC.field_0x68 == winsNeeded ||
-                    lbl_8057D6A0.field_0xCC.field_0x6C == winsNeeded) {
+                g_gameState.field_0xCC.field_0x5 = 0;
+                s32 winsNeeded = g_gameState.field_0xCC.field_0x60 / 2 + 1;
+                if (g_gameState.field_0xCC.field_0x68 == winsNeeded ||
+                    g_gameState.field_0xCC.field_0x6C == winsNeeded) {
                     static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                     fn_80204874(&kWhite);
                     m_result = 2;
@@ -189,10 +189,10 @@ void Result2PAction::fn_8017458C() {
     case 4:
         if (m_timer < 0.0f) {
             AudioManager::Instance()->StopBGM();
-            lbl_8057D6A0.field_0xCC.field_0x5 = 0;
-            s32 winsNeeded = lbl_8057D6A0.field_0xCC.field_0x60 / 2 + 1;
-            if (lbl_8057D6A0.field_0xCC.field_0x68 == winsNeeded ||
-                lbl_8057D6A0.field_0xCC.field_0x6C == winsNeeded) {
+            g_gameState.field_0xCC.field_0x5 = 0;
+            s32 winsNeeded = g_gameState.field_0xCC.field_0x60 / 2 + 1;
+            if (g_gameState.field_0xCC.field_0x68 == winsNeeded ||
+                g_gameState.field_0xCC.field_0x6C == winsNeeded) {
                 static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                 fn_80204874(&kWhite);
                 m_result = 2;
@@ -207,7 +207,7 @@ void Result2PAction::fn_8017458C() {
     case 5:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             int eventId;
-            switch (lbl_8057D6A0.field_0xCC.characters[lbl_8057D6A0.field_0x144]) {
+            switch (g_gameState.field_0xCC.characters[g_gameState.field_0x144]) {
             case CHARACTER_SHADOW:
                 eventId = 0x3B7;
                 break;
@@ -231,7 +231,7 @@ void Result2PAction::fn_8017458C() {
                 break;
             }
             UnkObject_801723E0::Instance()->fn_8017430C(eventId);
-            lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
+            g_gameState.field_0x148.field_0x0[0] = 0;
             fn_800A8D9C(UnkManager_80074194::Instance());
             m_state = 6;
         }
@@ -261,7 +261,7 @@ void Result2PAction::fn_8017458C() {
                     ev->fn_80172F48(false);
                 }
                 fn_80173834(0.0f, 1);
-                lbl_8057D6A0.field_0x60.field_0x0 = 0;
+                g_gameState.field_0x60.field_0x0 = 0;
                 m_state = 8;
                 m_timer = 3.8f;
             }
@@ -274,17 +274,16 @@ void Result2PAction::fn_8017458C() {
                 scene->SetMotion("Winner");
                 scene->SetSpeed(1.0f);
                 m_state = 10;
-                if (lbl_8057D6A0.field_0xCC.field_0x60 == 1) {
+                if (g_gameState.field_0xCC.field_0x60 == 1) {
                     AudioManager::Instance()->PlaySerif(0x28, -1, -1);
-                } else if (lbl_8057D6A0.field_0xCC.field_0x60 ==
-                           lbl_8057D6A0.field_0xCC.field_0x64) {
+                } else if (g_gameState.field_0xCC.field_0x60 == g_gameState.field_0xCC.field_0x64) {
                     AudioManager::Instance()->PlaySerif(0x28, -1, -1);
                 } else {
                     AudioManager::Instance()->PlaySerif(0x24, -1, -1);
                 }
             } else {
                 m_state = 9;
-                if (lbl_8057D6A0.field_0xCC.field_0x64 == 1) {
+                if (g_gameState.field_0xCC.field_0x64 == 1) {
                     AudioManager::Instance()->PlaySerif(0x22, -1, -1);
                 } else {
                     AudioManager::Instance()->PlaySerif(0x26, -1, -1);
@@ -313,7 +312,7 @@ void Result2PAction::fn_8017458C() {
             if (m_result == 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
             } else {
-                lbl_8057D6A0.field_0xCC.field_0x5 = 1;
+                g_gameState.field_0xCC.field_0x5 = 1;
                 UnkObject_801723E0::Instance()->fn_801742E0();
                 if (m_result == 2) {
                     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);

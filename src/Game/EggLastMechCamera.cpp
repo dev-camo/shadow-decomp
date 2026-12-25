@@ -8,7 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -78,7 +78,7 @@ EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     }
     m_camera->Start(0);
 
-    if (lbl_8057D6A0.field_0xA8.field_0x4 == 40) {
+    if (g_gameState.field_0xA8.field_0x4 == 40) {
         m_stopDistanceSquared = 62500.0f;
     } else {
         m_stopDistanceSquared = 90000.0f;

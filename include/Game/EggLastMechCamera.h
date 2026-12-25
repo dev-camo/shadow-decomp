@@ -95,7 +95,7 @@ class EggLastMechCamera {
     /* 0x59 */ bool m_stopped;
     /* 0x5A */ bool field_0x5A;
     /* The squared distance below which the Lamborghini camera stops (62500 or 90000, chosen by
-     * the second word of lbl_8057D6A0's record at 0xA8). */
+     * the second word of g_gameState's record at 0xA8). */
     /* 0x5C */ float m_stopDistanceSquared;
 
   private:

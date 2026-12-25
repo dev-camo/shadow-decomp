@@ -4,13 +4,13 @@
  *
  * The borders (USA (GUPE8P) 0x800CB3AC-0x800CBA58) are inferred. The manager calls small functions
  * of the set objects, SetDataControl::GetAdapters for example, which GC/2.7 would expand if they
- * were in this file. The PS2 release (SLUS-21261) has the function that follows here, fn_800CBA58,
- * far from the manager (0x40D920 and 0x2DAFA0). */
+ * were in this file. The PS2 release (SLUS-21261) has the function that follows here,
+ * BuildSettings::Init, far from the manager (0x40D920 and 0x2DAFA0). */
 #include "Game/SetManagerTask.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetDataControl.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/SetManager.h"
@@ -43,7 +43,7 @@ void SetManager::Load(int stageNumber, int stageIndex) {
     m_dataControl->SelectGadgetTypes(lbl_8052B080, stageIndex);
     GetCommonSetFileName(commonPath, sizeof(commonPath), stageNumber);
     m_dataControl->Load(commonPath);
-    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+    if (g_gameState.field_0xCC.field_0x59 != 0) {
         GetHardSetFileName(difficultyPath, sizeof(difficultyPath), stageNumber);
         m_dataControl->Load(difficultyPath, SetAdapter::FLAG_HARD_SET,
                             SetAdapter::FLAG_COMMON_SET | SetAdapter::FLAG_NORMAL_SET |
@@ -104,7 +104,7 @@ void SetManager::Continue() {
 void SetManager::Update(float dt) {
     if (m_enabled != 0 && m_dataControl != 0 && fn_80177CF8() &&
         UnkResourceManager_800122D4::Instance()->m_loadingCount == 0) {
-        if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
+        if (g_gameState.field_0xA8.field_0xA != 0) {
             const Vector3 &position0 = UnkManager_80009548::Instance()->GetStart(0);
             const Vector3 &position1 = UnkManager_80009548::Instance()->GetStart(1);
             m_dataControl->Update(&position0, &position1);

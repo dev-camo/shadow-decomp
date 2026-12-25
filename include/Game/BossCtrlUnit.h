@@ -31,7 +31,7 @@ class BossCtrlUnit {
     virtual ~BossCtrlUnit() {}
     /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object calls it (0x80179C28) on the units of
      * each of its update passes (see field_0x4), passing its update's argument, which
-     * BossCtrl::Update loads from 0x20 of lbl_8057D6A0 (meaning unknown), and tests the low byte
+     * BossCtrl::Update loads from 0x20 of g_gameState (meaning unknown), and tests the low byte
      * of the result (name inferred). */
     virtual bool Update(float arg) = 0;
 

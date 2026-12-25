@@ -1477,12 +1477,12 @@ Game/SetManagerTask.cpp:
 	.sbss       start:0x805EECF8 end:0x805EED08
 	.sdata2     start:0x805F3710 end:0x805F3718
 
-Game/fn_800CBA58.cpp:
+Game/BuildSettings.cpp:
 	.text       start:0x800CBE04 end:0x800CBEBC
 	.bss        start:0x8057AF08 end:0x8057DD20
 	.sbss       start:0x805EED08 end:0x805EED10
 
-Game/fn_800CBB10.cpp:
+Game/GameState.cpp:
 	.text       start:0x800CBEBC end:0x800CBFC8
 	.ctors      start:0x804AA33C end:0x804AA340
 	.bss        start:0x8057DD20 end:0x8057DE70
@@ -6449,7 +6449,7 @@ Game/EggLastMechEffectController.cpp:
 	.text       start:0x80337094 end:0x80337548
 	.rodata     start:0x80510408 end:0x80510460
 
-Game/fn_80336F98.cpp:
+Game/GameClock.cpp:
 	.text       start:0x80337548 end:0x80337678
 	.sdata2     start:0x805FA5D0 end:0x805FA5D8
 
@@ -9727,7 +9727,7 @@ Game/ResultTask.cpp:
 	.sbss       start:0x805F0200 end:0x805F0208
 	.sdata2     start:0x805F6E90 end:0x805F6EF8
 
-Game/fn_80203890.cpp:
+Game/CurrentStage.cpp:
 	.text       start:0x80203BAC end:0x80203D78
 
 Game/NpcNameDisplay.cpp:

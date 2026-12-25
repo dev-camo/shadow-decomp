@@ -60,7 +60,7 @@ class IsndCallSE {
     /* Returns the pan, from -127 to 127, from the direction of the sound on the ground plane, seen
      * from the camera (the view of unit 0), scaled down within a distance of 50.
      *
-     * In sound mode 1 and while field_0xA of lbl_8057D6A0.field_0xA8 is set it returns 0 at once.
+     * In sound mode 1 and while field_0xA of g_gameState.field_0xA8 is set it returns 0 at once.
      * Otherwise the camera manager must have its unit 0, whose position is copied first (USA
      * (GUPE8P) 0x801D9290). In sound mode 2 it then returns 0 too (the test at 0x801D92E0), after
      * storing 0 through rear when rear is not null. */
@@ -156,7 +156,7 @@ class IsndCallSE {
 CHECK_SIZEOF(IsndCallSE, 0x34);
 
 /* Returns the distance from position to player 0, or to the nearer of players 0 and 1 while
- * field_0xA of lbl_8057D6A0.field_0xA8 is set (9999999 for a player that is not there); 0 when
+ * field_0xA of g_gameState.field_0xA8 is set (9999999 for a player that is not there); 0 when
  * player 0 is not there while that byte is clear. position must be valid whenever a player is
  * there: the subtraction for each player found reads it without a null test (the calls at USA
  * 0x801D9A14, 0x801D9AAC and 0x801D9B5C). Sonic Heroes has this function and GetRange as static

@@ -19,8 +19,8 @@ namespace StageAction {
 
 class ShowAction : public IAction {
   public:
-    /* Sets lbl_8057D6A0.field_0xA8 flag, pauses sound in mode 1 (requires live sound manager),
-     * clears lbl_8057D6A0.field_0x60.field_0x0 and field_0xD1, registers OnDraw on layer level 21
+    /* Sets g_gameState.field_0xA8 flag, pauses sound in mode 1 (requires live sound manager),
+     * clears g_gameState.field_0x60.field_0x0 and field_0xD1, registers OnDraw on layer level 21
      * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), loads
      * "CsdFiles/2P_Start", clears field_0x148, and stops BGM via AudioManager::StopBGM.
      *
@@ -50,7 +50,7 @@ class ShowAction : public IAction {
 
     /* Draws m_project when m_project is non-null and m_sceneStarted is set (name inferred). */
     void OnDraw(RednerDrawArgs &args); /* 0x8034893C */
-    /* Plays the 2P intro voice for player (0 or 1) based on lbl_8057D6A0.field_0x130 and
+    /* Plays the 2P intro voice for player (0 or 1) based on g_gameState.field_0x130 and
      * field_0x144 (requires live sound manager). */
     void fn_8034888C(int player); /* 0x8034888C */
 

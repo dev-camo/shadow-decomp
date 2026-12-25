@@ -8,7 +8,7 @@
  * phaseImpl::UnkSlot1). In USA (GUPE8P) checked_delete contains the destructor's body. */
 #include "Game/AdvRealMemoryCheck.h"
 #include "Game/Singleton.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/AdvModeManager.h"
@@ -41,14 +41,14 @@ class Phase::phaseImpl {
 
     /* 0x00 */ s32 m_state;                 /* name inferred; 0 while the check runs, 1 after it */
     /* 0x04 */ UnkObject_802E472C *m_check; /* name inferred */
-    /* 0x08 */ UnkLanguage m_language;      /* name inferred; the last language seen */
+    /* 0x08 */ Language m_language;         /* name inferred; the last language seen */
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0xC);
 
 Phase::phaseImpl::phaseImpl() : m_state(0) {
     fn_80173834(0.0f, 0);
     m_check = new UnkObject_802E472C(3);
-    m_language = lbl_8057D6A0.field_0x58.language;
+    m_language = g_gameState.field_0x58.language;
 }
 
 Phase::phaseImpl::~phaseImpl() {
@@ -68,15 +68,15 @@ bool Phase::phaseImpl::UnkSlot1() {
             m_check->fn_802E3E7C();
             if (m_check->fn_802E3E34()) {
                 if (fn_802E4784()) {
-                    lbl_8057D6A0.field_0x7C.field_0x1 = 1;
+                    g_gameState.field_0x7C.field_0x1 = 1;
                 } else {
-                    lbl_8057D6A0.field_0x7C.field_0x1 = 0;
+                    g_gameState.field_0x7C.field_0x1 = 0;
                 }
                 m_state = 1;
                 fn_80173878(1.0f, 1, 1);
             } else {
-                if (m_language != lbl_8057D6A0.field_0x58.language) {
-                    m_language = lbl_8057D6A0.field_0x58.language;
+                if (m_language != g_gameState.field_0x58.language) {
+                    m_language = g_gameState.field_0x58.language;
                     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
                         ->fn_802BEF78();
                     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()

@@ -1,5 +1,5 @@
 #include <cstring>
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800BB74C.h"
 
 /* The first part of the game-data code (USA 0x801E4F70 to 0x801E5840; the original file name is
@@ -240,10 +240,10 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
     } else {
         memset(&field_0x0, 0, sizeof(UnkObject_801E55E0));
         field_0x0.field_0x30.progress.field_0x4[0] = 5;
-        field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
-        field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
-        field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
-        field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.IsEnabled();
+        field_0x0.field_0x18.language = g_gameState.field_0x58.language;
+        field_0x0.field_0x18.field_0x4 = g_gameState.field_0x58.field_0x4;
+        field_0x0.field_0x18.field_0x8 = g_gameState.field_0x78.mode;
+        field_0x0.field_0x18.field_0xC = g_gameState.field_0x7C.IsRumbleEnabled();
     }
 
     for (int record = 0; record < 0x3B; record++) {

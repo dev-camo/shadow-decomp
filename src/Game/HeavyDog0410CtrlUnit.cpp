@@ -10,7 +10,7 @@
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -284,7 +284,7 @@ HeavyDog0410CtrlUnit_Dust::HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
         effect->SetTranslationSource(&m_heavyDog0410Param->m_charInfo->m_position);
-        effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
     }
 }
 

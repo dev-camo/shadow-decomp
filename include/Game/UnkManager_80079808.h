@@ -171,9 +171,9 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts);
 /* On continue, resets the state at 0x70C, restores the saved clock values, decrements
  * the first count if positive and resets both player entries. */
 void fn_80178B80(UnkManager_80079808 *manager);
-/* Adds to the selected gauge and clamps the result. A full gauge blocks gains for
- * both gauges. A positive count blocks all adjustments to its gauge. The
- * byte at 0xC8 of lbl_8057D6A0 blocks nonpositive adjustments when set. */
+/* Adds to the selected gauge and clamps the result. A full gauge blocks gains for both gauges. A
+ * positive count blocks all adjustments to its gauge. The byte at 0xC8 of g_gameState blocks
+ * nonpositive adjustments when set. */
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
 /* Sets a gauge directly, clamping the value between zero and its upper bound.
  * FeverShadow sets the second gauge to 30000. */
@@ -200,7 +200,7 @@ void fn_8016F2DC(s32 *word);
 void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 /* Resets count: its value from the save data (the member at 0x70 of the save's game record when
- * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in the stage sequence mode MODE_STORY, the
+ * g_gameState.field_0xCC.field_0x59 is set, otherwise, in the stage sequence mode MODE_STORY, the
  * global's member at 0x5C of field_0xCC for stage 0x2C6 and the record's member at 0x64 for other
  * stages, and 5 in other modes) and its frame from the global frame count (behaviour from its
  * body). */

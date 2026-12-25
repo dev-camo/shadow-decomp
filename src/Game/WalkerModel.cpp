@@ -8,7 +8,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/VehicleModel.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/fn_8006_resource_list.h"
@@ -205,12 +205,12 @@ WalkerModelImpl::~WalkerModelImpl() {
 }
 
 /* While flag 1 is set, the model is shown while the task system's flag is set or bit 0 of
- * lbl_8057D6A0.field_0x88.field_0x0 is clear, and hidden otherwise. The motion advances in every
+ * g_gameState.field_0x88.field_0x0 is clear, and hidden otherwise. The motion advances in every
  * case. */
 void WalkerModelImpl::Update(float dt) {
     m_flags.Reset(3);
     if (m_flags.Test(1)) {
-        if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88.field_0x0 & 1) == 0) {
+        if (lbl_805EE1DC != 0 || (g_gameState.field_0x88.field_0x0 & 1) == 0) {
             ShowModel();
         } else {
             HideModel();

@@ -25,7 +25,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/Singleton.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TVehicleBase.h"
@@ -150,7 +150,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4), field_0x1C(kind + 0x99),
       m_kind(kind), m_resourceKey(static_cast<UnkResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
-      field_0x2C(lbl_8057D6A0.field_0x88.field_0x8), field_0x9C(0.0f, 0.0f, 0.0f) {
+      field_0x2C(g_gameState.field_0x88.field_0x8), field_0x9C(0.0f, 0.0f, 0.0f) {
     field_0x28 =
         Sonicteam::System::Singleton<Unk801A2AF4,
                                      Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()

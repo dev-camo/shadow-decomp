@@ -53,7 +53,7 @@ class GiHPGaugeEnemy {
 CHECK_SIZEOF(GiHPGaugeEnemy, 0x4);
 
 /* The gauge file's functions that take no gauge (placeholder names). TGameInfomation's
- * constructor calls fn_800BECF8 unless the byte at 0xB4 of lbl_8057D6A0 is set (then it skips the
+ * constructor calls fn_800BECF8 unless the byte at 0xB4 of g_gameState is set (then it skips the
  * rest of its body), and its destructor calls fn_800BECB0. */
 extern "C" {
 /* Deletes the project that every gauge copies, when there is one, and clears its pointer. */

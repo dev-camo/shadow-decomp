@@ -2,7 +2,7 @@
 #include "Game/MinMax.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include <cstring>
@@ -45,7 +45,7 @@ void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount) {
     if (state->field_0x0[index][2] > 0) {
         return;
     }
-    if (amount <= 0 && lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (amount <= 0 && g_gameState.field_0xA8.IsStopped()) {
         return;
     }
     state->field_0x0[index][0] += amount;
@@ -63,11 +63,11 @@ void fn_8016F094(UnkState_8016F0CC *state, int index) {
 }
 
 void fn_8016EFE8(UnkCount_8016EF8C *count) {
-    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+    if (g_gameState.field_0xCC.field_0x59 != 0) {
         count->field_0x0 = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x70;
-    } else if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
+    } else if (g_gameState.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
         if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x0 == 0x2C6) {
-            count->field_0x0 = lbl_8057D6A0.field_0xCC.field_0x5C;
+            count->field_0x0 = g_gameState.field_0xCC.field_0x5C;
         } else {
             count->field_0x0 =
                 UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x64;
@@ -75,7 +75,7 @@ void fn_8016EFE8(UnkCount_8016EF8C *count) {
     } else {
         count->field_0x0 = 5;
     }
-    count->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
+    count->field_0x4 = g_gameState.field_0x88.field_0x8;
 }
 
 s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount) {
@@ -88,7 +88,7 @@ s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount) {
     } else if (count->field_0x0 < 0) {
         count->field_0x0 = 0;
     }
-    count->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
+    count->field_0x4 = g_gameState.field_0x88.field_0x8;
     return count->field_0x0;
 }
 

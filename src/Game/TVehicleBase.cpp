@@ -12,7 +12,7 @@
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -254,7 +254,7 @@ void TVehicleBase::fn_801B6718(const boost::weak_ptr<CharInfo> &character) {
     if (field_0x80.lock() == character.lock()) {
         field_0x80.reset();
         field_0x88.reset();
-        field_0x60 = &lbl_8057D6A0.field_0xC.field_0x14;
+        field_0x60 = &g_gameState.field_0xC.field_0x14;
     }
 }
 
@@ -482,7 +482,7 @@ bool TVehicleBase::fn_801B5EE4(float radius) {
         return false;
     }
 
-    if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
+    if (g_gameState.field_0xA8.field_0xA != 0) {
         camera = UnkManager_80009548::Instance()->GetStart(1);
         if (DistanceSquared(camera, m_position) < radius) {
             return false;

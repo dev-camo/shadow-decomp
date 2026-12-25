@@ -17,7 +17,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -111,7 +111,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
         m_model->fn_80162FB0(dt);
     }
 
-    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (g_gameState.field_0xA8.IsStopped()) {
         return true;
     }
 

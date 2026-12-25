@@ -11,7 +11,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -66,7 +66,7 @@ bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
     }
     if (!m_player->field_0xA8.Test(0x34)) {
         m_flags.Clear();
-        if (lbl_8057D6A0.field_0xA8.field_0x8 != 0) {
+        if (g_gameState.field_0xA8.field_0x8 != 0) {
             m_flags.Set(3);
             return true;
         }
@@ -87,7 +87,7 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x14);
     m_player->fn_8007939C(true);
-    fn_802039E0(&lbl_8057D6A0.field_0xA8, true);
+    g_gameState.field_0xA8.SetChaosControlActive(true);
     m_player->field_0x230->fn_8006CB7C(0x25, 0.0f);
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&ChaosControl::fn_8007BA24, this, _1)));
@@ -110,7 +110,7 @@ void ChaosControl::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x38);
     m_player->field_0xA8.Reset(0x14);
     m_player->fn_8007939C(false);
-    fn_802039E0(&lbl_8057D6A0.field_0xA8, false);
+    g_gameState.field_0xA8.SetChaosControlActive(false);
     fn_8007AFE8(&m_player->field_0x74);
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);

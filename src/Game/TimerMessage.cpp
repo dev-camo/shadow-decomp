@@ -37,7 +37,7 @@ void TimerMessageManage::fn_802EF224(float time) {
         if (!(time <= field_0x14 || fn_801C455C(time, field_0x14))) {
             return;
         }
-        UnkMissionType selected = MissionManager::Instance()->m_selected;
+        MissionType selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             TimerMessagePtr message = field_0x18.back();

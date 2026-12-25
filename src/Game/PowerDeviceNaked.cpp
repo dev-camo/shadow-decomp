@@ -19,7 +19,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
@@ -237,7 +237,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             if (m_flashTimer < 0.0f) {
                 m_coreModel->fn_8016271C();
                 m_flags.Reset(1);
-            } else if (lbl_8057D6A0.field_0x88.field_0x8 & 2) {
+            } else if (g_gameState.field_0x88.field_0x8 & 2) {
                 m_coreModel->fn_80162790();
             } else {
                 m_coreModel->fn_8016271C();

@@ -12,7 +12,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AttackObject.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -101,7 +101,7 @@ int AttackObject::fn_80198DD8() {
 }
 
 void AttackObject::fn_80198D84() {
-    field_0x6C += lbl_8057D6A0.field_0xC.field_0x14;
+    field_0x6C += g_gameState.field_0xC.field_0x14;
     if (field_0x6C > m_params.field_0x0) {
         fn_80198D58();
     }

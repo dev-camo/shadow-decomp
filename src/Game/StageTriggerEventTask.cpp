@@ -3,7 +3,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80178678.h"
@@ -28,7 +28,7 @@ void StageTriggerEventTask::Update(float dt) {
             TBlockManage *block = lbl_8051CE88[0];
             if ((block->field_0x978 | (block->field_0x40 != 0)) == 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
-                lbl_8057D6A0.field_0xA8.field_0x18 = 0;
+                g_gameState.field_0xA8.field_0x18 = 0;
                 Finish();
             }
         }

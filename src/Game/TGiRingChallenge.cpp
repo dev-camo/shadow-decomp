@@ -8,7 +8,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TGiNumberDisplay.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TCsdSystem.h"
@@ -23,7 +23,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The ring display: in two-player play (lbl_8057D6A0.field_0xA8.field_0xA set) the CSD project
+/* The ring display: in two-player play (g_gameState.field_0xA8.field_0xA set) the CSD project
  * 2P_Ring with a ring count for each player, otherwise the project InfoWindow with player 0's
  * ring count and, in its "Zanki" scene, the lives and key counts. It draws through a draw layer
  * and updates the project in its draw callback. The lives count is the count in the entry's
@@ -45,7 +45,7 @@ using Chao::CSD::RCPtr;
  * - In one-player play, once the Zanki scene has stopped, the lives and key counts are drawn
  *   only while its speed is positive, before any change of direction. Each frame stamp
  *   (field_0x4 of the entry's count and the manager's field_0x724) gives its own unsigned test
- *   frame - stamp < 180 against the frame count at lbl_8057D6A0.field_0x88.field_0x8, so the
+ *   frame - stamp < 180 against the frame count at g_gameState.field_0x88.field_0x8, so the
  *   test holds across a wrap of the count, and a stamp later than the count fails that test only;
  *   the flag at 0x84 or the other stamp can still ask the scene to open. The stored words are
  *   tested as they are, so a stamp that holds zero before any adjustment passes while the frame
@@ -72,7 +72,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         RenderDrawCallback(boost::bind(&TGiRingChallengeImpl::OnDraw, this, _1));
 
     RCPtr<CScene> scene;
-    if (lbl_8057D6A0.field_0xA8.field_0xA) {
+    if (g_gameState.field_0xA8.field_0xA) {
         m_project = new CProject;
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Ring", 0));
         m_project->CreateScenes(0);
@@ -128,7 +128,7 @@ TGiRingChallengeImpl::~TGiRingChallengeImpl() {
 }
 
 void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
-    if (!lbl_8057D6A0.field_0x148.field_0x0[0]) {
+    if (!g_gameState.field_0x148.field_0x0[0]) {
         return;
     }
 
@@ -141,7 +141,7 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
      * fn_8011BE9C counts at most five keys. */
     char text[8];
 
-    if (lbl_8057D6A0.field_0xA8.field_0xA) {
+    if (g_gameState.field_0xA8.field_0xA) {
         if (m_project == 0) {
             return;
         }
@@ -190,11 +190,11 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
              * own test. When none holds, it is asked to close. Each request plays the scene in its
              * direction and is made only while the scene points the other way. */
             bool show = false;
-            if (lbl_8057D6A0.field_0x84 ||
-                lbl_8057D6A0.field_0x88.field_0x8 -
+            if (g_gameState.field_0x84 ||
+                g_gameState.field_0x88.field_0x8 -
                         fn_803357B0(&UnkManager_80079808::Instance()->field_0x724) <
                     180 ||
-                lbl_8057D6A0.field_0x88.field_0x8 - fn_8016EF7C(&entry->field_0x20) < 180) {
+                g_gameState.field_0x88.field_0x8 - fn_8016EF7C(&entry->field_0x20) < 180) {
                 show = true;
             }
 

@@ -4,7 +4,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 /* Two angles that this file's static initialiser computes; no function in the game reads them
  * (placeholder names). */
@@ -29,7 +29,7 @@ boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0) {
 }
 
 float EnemyCharInfo::fn_8019FFE0() {
-    if (fn_802039D8(&lbl_8057D6A0.field_0xA8)) {
+    if (g_gameState.field_0xA8.IsCameraDemoActive()) {
         return 0.0f;
     }
     return *field_0x60;

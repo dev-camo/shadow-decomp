@@ -18,7 +18,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -64,7 +64,7 @@ class UnkPathCtrl_80274C84 {
     bool NextRoute();
     /* Returns false when charInfo has expired. Otherwise, unless fn_80169CD0 returns true, moves
      * the speed towards the target speed by the scaled frame time (field_0xC.field_0x14 of
-     * lbl_8057D6A0), not past it, and adds 20 * speed * that time to the distance; then moves the
+     * g_gameState), not past it, and adds 20 * speed * that time to the distance; then moves the
      * character info's position and rotation to that distance along the path with fn_8001C91C,
      * whose result it returns. */
     bool Update(boost::weak_ptr<CharInfo> charInfo);
@@ -109,17 +109,17 @@ bool UnkPathCtrl_80274C84::Update(boost::weak_ptr<CharInfo> charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (!fn_80169CD0()) {
             if (m_targetSpeed > m_speed) {
-                m_speed += lbl_8057D6A0.field_0xC.field_0x14;
+                m_speed += g_gameState.field_0xC.field_0x14;
                 if (m_speed > m_targetSpeed) {
                     m_speed = m_targetSpeed;
                 }
             } else if (m_targetSpeed < m_speed) {
-                m_speed -= lbl_8057D6A0.field_0xC.field_0x14;
+                m_speed -= g_gameState.field_0xC.field_0x14;
                 if (m_speed < m_targetSpeed) {
                     m_speed = m_targetSpeed;
                 }
             }
-            m_distance += lbl_8057D6A0.field_0xC.field_0x14 * (20.0f * m_speed);
+            m_distance += g_gameState.field_0xC.field_0x14 * (20.0f * m_speed);
         }
         m_path.fn_80018304();
         return UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position,

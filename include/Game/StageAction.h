@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/StageManager.h"
-#include "Game/UnkMissionType.h"
+#include "Game/MissionType.h"
 #include "layout_check.h"
 
 struct FlashbackEntry;
@@ -75,13 +75,13 @@ CHECK_SIZEOF(InitAction, 0x4);
 
 class PlayAction : public IAction {
   public:
-    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in
+    /* Reads the stage record at g_gameState.field_0xA8.field_0x4 unchecked (must be in
      * 0..0x3A) to check bit 1 of the stage record's flags. On Japan and PAL builds, when bit 1 is
      * set, also calls fn_8016F0B4 on UnkManager_80079808::Instance()->field_0x70C for indices 0 and
      * 1. */
     PlayAction();
     /* On Japan and PAL builds (#if !defined(VERSION_GUPE8P)), repeats the unchecked
-     * record lookup with lbl_8057D6A0.field_0xA8.field_0x4 to call fn_8016F094 for
+     * record lookup with g_gameState.field_0xA8.field_0x4 to call fn_8016F094 for
      * indices 0 and 1 when bit 1 is set; field_0xA8.field_0x4 must remain in 0..0x3A and still
      * identify the stage record whose flags governed setup. */
     ~PlayAction();
@@ -97,22 +97,20 @@ CHECK_SIZEOF(PlayAction, 0x4);
 class EventAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * AudioManager::Instance()), caches sound mode
-     * (UnkObject_801723E0::Instance()->field_0x0 == 0) in file-local state (requires
-     * non-overlapping EventAction lifetimes), calls fn_8016F0B4 for indices 0 and 1 on
-     * UnkManager_80079808::Instance()->field_0x70C, and saves/clears
-     * lbl_8057D6A0.field_0x148.field_0x0[0].
-     */
+     * AudioManager::Instance()), caches sound mode (UnkObject_801723E0::Instance()->field_0x0 == 0)
+     * in file-local state (requires non-overlapping EventAction lifetimes), calls fn_8016F0B4 for
+     * indices 0 and 1 on UnkManager_80079808::Instance()->field_0x70C, and saves/clears
+     * g_gameState.field_0x148.field_0x0[0]. */
     EventAction();
     /* Calls fn_8016F094 for indices 0 and 1 on UnkManager_80079808::Instance()->field_0x70C,
      * restores sound via AudioManager::Instance()->ReleaseMuteForEvent(cachedMode)
-     * (requires live sound manager), restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f and
+     * (requires live sound manager), restores g_gameState.field_0xC.field_0x10 = 1.0f and
      * field_0x148 = m_savedFlag, and unfreezes players and the message manager. */
     ~EventAction();
 
     virtual void fn_8017458C(); /* 0x80204B20 */
 
-    /* 0x4 */ u8 m_savedFlag; /* name inferred; saved lbl_8057D6A0.field_0x148.field_0x0[0] */
+    /* 0x4 */ u8 m_savedFlag; /* name inferred; saved g_gameState.field_0x148.field_0x0[0] */
     /* 0x5 */ u8 field_0x5[0x8 - 0x5];
 
   private:
@@ -123,9 +121,8 @@ CHECK_SIZEOF(EventAction, 0x8);
 
 class PauseAction : public IAction {
   public:
-    /* Sets the flag on lbl_8057D6A0.field_0xA8 via fn_80203970 and pauses sound in mode 1 via
-     * AudioManager::Instance()->SetPause(1) (requires live sound manager).
-     */
+    /* Sets the flag on g_gameState.field_0xA8 via CurrentStage::SetStopped and pauses sound in mode
+     * 1 via AudioManager::Instance()->SetPause(1) (requires live sound manager). */
     PauseAction();
     /* Resumes sound via AudioManager::Instance()->ReleasePause() (requires live
      * sound manager). */
@@ -141,7 +138,7 @@ CHECK_SIZEOF(PauseAction, 0x4);
 
 class GoalAction : public IAction {
   public:
-    /* Freezes players, sets lbl_8057D6A0.field_0xA8 flag, locks stage action requests, stops
+    /* Freezes players, sets g_gameState.field_0xA8 flag, locks stage action requests, stops
      * sound (requires live sound manager), runs fn_802050A0(), saves/clears field_0xD1, sets
      * field_0xA8.field_0xD, and calls fn_801D3928(). */
     GoalAction();
@@ -159,25 +156,25 @@ class GoalAction : public IAction {
 
     /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
      * m_missionType (0..2) from completed missions (or save-data field_0x68 when
-     * lbl_8057D6A0.field_0xA8.field_0x9 is set), and stores m_missionType in
-     * lbl_8057D6A0.field_0xA8.clearedMission. */
+     * g_gameState.field_0xA8.field_0x9 is set), and stores m_missionType in
+     * g_gameState.field_0xA8.clearedMission. */
     void fn_802050A0(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
      * count to UnkObject_800BB74C::Instance(). Preconditions: when the stage sequence mode is
      * MODE_STORY and stage record bit 0x10 is clear, incoming signed data->field_0x0 must be in
      * 0..0x16 (writes field_0x4[index] and field_0x4[index + 1] unchecked); on the stage-record
-     * path (field_0x125 == 0), lbl_8057D6A0.field_0xA8.field_0x4 must be in 0..0x3A (indexes 59
+     * path (field_0x125 == 0), g_gameState.field_0xA8.field_0x4 must be in 0..0x3A (indexes 59
      * rows unchecked), m_missionType must be in 0..2 when field_0xA8.field_0x9 == 0, and
-     * lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value fitting in s32 for
+     * g_gameState.field_0x88.field_0xC must be finite with a truncated value fitting in s32 for
      * UnkGameTime_801E45A4(float); paths reading fn_80178B5C(UnkManager_80079808::Instance(),
      * 0)->field_0x20.field_0x0 require a non-null entry 0. */
     void fn_80204D00(); /* 0x80204D00 */
 
-    /* 0x04 */ s32 m_timer;                  /* name inferred; countdown/elapsed ticks */
-    /* 0x08 */ s32 m_prevTimer;              /* name inferred; m_timer from previous update */
-    /* 0x0C */ s32 m_waitFrames;             /* name inferred; frames waited in state 2 */
-    /* 0x10 */ UnkMissionType m_missionType; /* name inferred */
-    /* 0x14 */ u8 m_savedField0xD1;          /* name inferred; saved lbl_8057D6A0.field_0xD1 */
+    /* 0x04 */ s32 m_timer;               /* name inferred; countdown/elapsed ticks */
+    /* 0x08 */ s32 m_prevTimer;           /* name inferred; m_timer from previous update */
+    /* 0x0C */ s32 m_waitFrames;          /* name inferred; frames waited in state 2 */
+    /* 0x10 */ MissionType m_missionType; /* name inferred */
+    /* 0x14 */ u8 m_savedField0xD1;       /* name inferred; saved g_gameState.field_0xD1 */
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
     /* 0x18 */ s32 m_voiceId; /* name inferred; clear voice ID or -1 */
     /* 0x1C */ s32 m_state;   /* name inferred; 0..10 */
@@ -191,11 +188,12 @@ CHECK_SIZEOF(GoalAction, 0x20);
 class RestartAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 1, 1)), sets
-     * lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, calls
-     * fn_80058B38(UnkManagerSingleton_800522A8::Instance()), and initializes m_state/m_timer = 0. */
+     * g_gameState.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, calls
+     * fn_80058B38(UnkManagerSingleton_800522A8::Instance()), and initializes m_state/m_timer =
+     * 0. */
     RestartAction();
-    /* Unlocks stage action requests, restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, and resets
-     * timer via fn_80336FE4(&lbl_8057D6A0.field_0x88). */
+    /* Unlocks stage action requests, restores g_gameState.field_0xC.field_0x10 = 1.0f, and resets
+     * timer via g_gameState.field_0x88.ResetStageTime(). */
     ~RestartAction();
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and enters
@@ -204,8 +202,8 @@ class RestartAction : public IAction {
      * 0), respawns players (0..1) with useOffset = false, and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
      * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, calls the stage
-     * record's m_startOver if non-null, restores lbl_8057D6A0.field_0xC.field_0x24, field_0x10 and
-     * field_0x18 = 1.0f, and calls fn_80336FE4. */
+     * record's m_startOver if non-null, restores g_gameState.field_0xC.field_0x24, field_0x10 and
+     * field_0x18 = 1.0f, and calls GameClock::ResetStageTime. */
     virtual void fn_8017458C(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80205F14 */
@@ -222,10 +220,10 @@ CHECK_SIZEOF(RestartAction, 0xC);
 class ContinueAction : public IAction {
   public:
     /* Locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), sets
-     * lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, and initializes
+     * g_gameState.field_0xA8 flag and field_0xC.field_0x10 = 0.0f, and initializes
      * m_state/m_timer = 0. */
     ContinueAction();
-    /* Unlocks stage action requests and restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f. */
+    /* Unlocks stage action requests and restores g_gameState.field_0xC.field_0x10 = 1.0f. */
     ~ContinueAction();
 
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/effects/owners/switch
@@ -237,7 +235,7 @@ class ContinueAction : public IAction {
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
      * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
      * Japan/PAL)/renderer, calls the stage record's m_resume if non-null, and sets
-     * lbl_8057D6A0.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f. */
+     * g_gameState.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80204398 */
@@ -256,7 +254,7 @@ class DeadAction : public IAction {
     DeadAction();
     ~DeadAction();
 
-    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in 0..0x3A)
+    /* Reads the stage record at g_gameState.field_0xA8.field_0x4 unchecked (must be in 0..0x3A)
      * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
      * m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and requests
      * StageAction::Continue once fn_80044E10() returns STATE_COVERED. */
@@ -301,21 +299,21 @@ CHECK_SIZEOF(SaveAction, 0x10);
 
 class TryAgainAction : public IAction {
   public:
-    /* Locks stage action requests, sets lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 =
+    /* Locks stage action requests, sets g_gameState.field_0xA8 flag and field_0xC.field_0x10 =
      * 0.0f, disables the messages (UnkManager_80109D64::Disable), sets
      * UnkManager_80074470::Instance()->field_0x10 = 2, and calls fn_800A8CF4 on players. */
     TryAgainAction();
-    /* Restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, enables the messages, unlocks stage action
+    /* Restores g_gameState.field_0xC.field_0x10 = 1.0f, enables the messages, unlocks stage action
      * requests, and marks the GiGameOver task finished via fn_802E3B3C(). */
     ~TryAgainAction();
 
-    /* When lbl_8057D6A0.field_0x125 is non-zero, clears field_0x6C of the save data's
+    /* When g_gameState.field_0x125 is non-zero, clears field_0x6C of the save data's
      * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets
-     * field_0x10 = 2. Otherwise reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4
+     * field_0x10 = 2. Otherwise reads the stage record at g_gameState.field_0xA8.field_0x4
      * unchecked (must be in 0..0x3A) and drives the try-again menu (requires live sound manager
-     * from AudioManager::Instance() for menu sounds). State 0 enters state 1
-     * whenever fn_802E3B64() returns true, including when allocating the GiGameOver task fails and
-     * leaves no instance (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate that). */
+     * from AudioManager::Instance() for menu sounds). State 0 enters state 1 whenever fn_802E3B64()
+     * returns true, including when allocating the GiGameOver task fails and leaves no instance
+     * (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate that). */
     virtual void fn_8017458C(); /* 0x802E5E0C */
 
     /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */
@@ -332,17 +330,17 @@ CHECK_SIZEOF(TryAgainAction, 0xC);
 class FlashbackAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * AudioManager::Instance()), sets lbl_8057D6A0.field_0xC.field_0x10 = 0.0f
-     * and clears field_0x60.field_0x0, and initializes m_state to 0. */
+     * AudioManager::Instance()), sets g_gameState.field_0xC.field_0x10 = 0.0f and clears
+     * field_0x60.field_0x0, and initializes m_state to 0. */
     FlashbackAction();
     /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()
-     * (requires live sound manager), restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, and
+     * (requires live sound manager), restores g_gameState.field_0xC.field_0x10 = 1.0f, and
      * unfreezes players and the message manager. */
     ~FlashbackAction();
 
     /* State 0: when no TPjsEventActionManager is active (UnkObject_801723E0::Instance()->field_0x0
      * == 0), peeks lbl_80584720.m_flashbackQueue.Front() into m_entry (borrowed pointer to queue
-     * slot 0). If non-null and entry->stageId matches lbl_8057D6A0.field_0xA8.field_0x0 (and is
+     * slot 0). If non-null and entry->stageId matches g_gameState.field_0xA8.field_0x0 (and is
      * non-zero), transitions to state 1; otherwise requests StageAction::End.
      * State 1: when fn_80177CB8() returns true, launches m_entry->eventId via fn_8017430C, pops the
      * queue, and returns to state 0. The selected entry must remain at the front of
@@ -368,7 +366,7 @@ class TimeupAction : public IAction {
     TimeupAction();
     ~TimeupAction();
 
-    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in 0..0x3A)
+    /* Reads the stage record at g_gameState.field_0xA8.field_0x4 unchecked (must be in 0..0x3A)
      * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
      * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10()
      * returns STATE_COVERED requests StageAction::TryAgain when
@@ -393,7 +391,7 @@ class EndAction : public IAction {
      * AudioManager::Instance()->SetMute() (requires live sound manager). */
     EndAction();
     /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()
-     * (requires live sound manager), clears lbl_8057D6A0.field_0x60.field_0x0, and calls
+     * (requires live sound manager), clears g_gameState.field_0x60.field_0x0, and calls
      * fn_80178778(fn_80177D14()). */
     ~EndAction();
 

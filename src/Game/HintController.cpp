@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkManager_80109D64.h"
@@ -90,7 +90,7 @@ void HintController::ReadOwner(SetAdapter *owner) {
 } // namespace HintController
 
 /* The descriptor's first hook: loads stg<stage>/stg<stage>_hint.bin (the stage number is the word
- * at 0xA8 of lbl_8057D6A0) and, when the file is found, builds the table from it and keeps its
+ * at 0xA8 of g_gameState) and, when the file is found, builds the table from it and keeps its
  * first array as the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::initialize). */
 extern "C" void fn_802F2E44(void) {
@@ -99,7 +99,7 @@ extern "C" void fn_802F2E44(void) {
     char path[64];
     u32 size;
 
-    sprintf(path, s_format, lbl_8057D6A0.field_0xA8.field_0x0, lbl_8057D6A0.field_0xA8.field_0x0);
+    sprintf(path, s_format, g_gameState.field_0xA8.field_0x0, g_gameState.field_0xA8.field_0x0);
     s_data = 0;
     s_table = 0;
     s_entries = 0;

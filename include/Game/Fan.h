@@ -95,7 +95,7 @@ class Fan : public Gadget {
     /* 0x94 */ float m_speed; /* the motion's frame speed, from 0 to 1 */
     /* Bit 0 is set in the frames in which the fan blows a character info, bit 2 while the fan
      * runs, bit 3 when it alternates on its timer and bit 4 for a sideways fan in the stage whose
-     * word at 0xA8 of lbl_8057D6A0 is 0x1F5 (inferred). */
+     * word at 0xA8 of g_gameState is 0x1F5 (inferred). */
     /* 0x98 */ UnkBitFlags_80014E04 m_state;
     /* Unclassified storage in the original 0xA0-byte allocation; no accesses are identified. */
     /* 0x9C */ unsigned char field_0x9C[4];

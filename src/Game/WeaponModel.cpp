@@ -5,7 +5,7 @@
 #include "Game/Task.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
@@ -182,7 +182,7 @@ void UnkModel_8006465C::SetMatrix(const Matrix34 *matrix) {
 
 void UnkModel_8006465C::Update(float dt) {
     if (m_flags.Test(1)) {
-        if (lbl_805EE1DC != 0 || (lbl_8057D6A0.field_0x88.field_0x0 & 1) == 0) {
+        if (lbl_805EE1DC != 0 || (g_gameState.field_0x88.field_0x0 & 1) == 0) {
             Show();
         } else {
             Hide();
@@ -190,7 +190,7 @@ void UnkModel_8006465C::Update(float dt) {
     }
     float motionSpeed;
     if (m_owner.expired()) {
-        motionSpeed = lbl_8057D6A0.field_0xC.field_0x18;
+        motionSpeed = g_gameState.field_0xC.field_0x18;
     } else {
         motionSpeed = m_owner.lock()->field_0x60[1];
     }

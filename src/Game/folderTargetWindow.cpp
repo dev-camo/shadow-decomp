@@ -73,7 +73,7 @@ static WindowData s_windowData[2] = {
 static float s_narrowScale = 0.8f;
 
 /* The type of each window's mission (name inferred). */
-static UnkMissionType s_missionTypes[2] = {MISSION_DARK, MISSION_HERO};
+static MissionType s_missionTypes[2] = {MISSION_DARK, MISSION_HERO};
 
 /* Matching workaround: both callers fetch the mission's type before calling
  * MissionManager::Instance.
@@ -81,7 +81,7 @@ static UnkMissionType s_missionTypes[2] = {MISSION_DARK, MISSION_HERO};
  * the table after Instance and makes each function one word shorter; a subscript kept in a local
  * changes two words in fn_800BC364 and six in fn_800BC0C0. Revisit if the original table
  * interface is recovered. */
-static inline UnkMissionType GetMissionType(int index) {
+static inline MissionType GetMissionType(int index) {
     return s_missionTypes[index];
 }
 
@@ -249,7 +249,7 @@ bool folderTargetWindow::fn_800BC0C0() {
             switch (window->state) {
             case 0: {
                 const MissionManager *manager = MissionManager::Instance();
-                const UnkMissionType type = mission->m_type;
+                const MissionType type = mission->m_type;
 
                 if (manager->m_selected == type) {
                     window->field_0x4 = true;
@@ -269,7 +269,7 @@ bool folderTargetWindow::fn_800BC0C0() {
                 break;
             case 2: {
                 const MissionManager *manager = MissionManager::Instance();
-                const UnkMissionType type = mission->m_type;
+                const MissionType type = mission->m_type;
 
                 if (manager->m_selected != type) {
                     window->field_0x4 = false;

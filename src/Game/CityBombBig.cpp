@@ -20,7 +20,7 @@
 #include "Game/Mission.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
@@ -138,7 +138,7 @@ void CityBombBig::UpdateBody(float dt) {
             {
                 boost::shared_ptr<Mission::Mission> mission =
                     fn_800740E4(MissionManager::Instance(),
-                                lbl_8057D6A0.field_0xCC.field_0x59 ? 1 : 0)
+                                g_gameState.field_0xCC.field_0x59 ? 1 : 0)
                         .lock();
 
                 if (mission.get() != 0) {

@@ -27,7 +27,7 @@ class Phase : public StageSequenceBase {
      * outside 1..6, advances to the next stage in the 3-stage set (or starts a newly shuffled set
      * once all 3 rounds have run) for statuses 3..5, and starts a newly shuffled set for status 6.
      * Requires m_impl and its StageManager to be non-null; when starting a subsequent set,
-     * lbl_8057D6A0.field_0x130 must be in 1..3 so m_stageOrder[field_0x130 - 1] stays in bounds,
+     * g_gameState.field_0x130 must be in 1..3 so m_stageOrder[field_0x130 - 1] stays in bounds,
      * and StartSet() carries the same fn_8040EE90() == 1.0f upper-edge hazard noted on Phase(). */
     virtual bool UnkSlot1();
     /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its

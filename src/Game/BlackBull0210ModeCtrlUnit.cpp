@@ -10,7 +10,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/SetControl.h"
 #include "Game/fn_8040_vector_types.h"
@@ -174,7 +174,7 @@ bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
             Vector3 position(m_blackBull0210Param->m_charInfo->m_position);
             position.y = 0.0f;
             fn_80425E4C(effect.get(), position);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         m_blackBull0210Param->field_0x184 = 0;
     }
@@ -245,7 +245,7 @@ BlackBull0210ModeCtrlUnit_GET_ATK::~BlackBull0210ModeCtrlUnit_GET_ATK() {
  * m_params.field_0x24, GET_COMBO before; near its end it slows the motion down. */
 bool BlackBull0210ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackBull0210Param->field_0x18) {
-        m_time += lbl_8057D6A0.field_0xC.field_0xC;
+        m_time += g_gameState.field_0xC.field_0xC;
         if (m_time > m_blackBull0210Param->m_params.field_0x1C &&
             m_blackBull0210Param->field_0x174 <= m_blackBull0210Param->m_params.field_0x74) {
             m_blackBull0210Param->field_0x18 = 0;

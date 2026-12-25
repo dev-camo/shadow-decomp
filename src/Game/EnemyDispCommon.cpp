@@ -11,7 +11,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/GiHPGaugeEnemy.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -191,7 +191,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         if (m_enemy->m_status->fn_8017B728()) {
             hidden = true;
         } else if (m_enemy->m_status->fn_8017B750() && m_enemy->GetKind() != ENEMY_GUN_SOLDIER &&
-                   (lbl_8057D6A0.field_0x88.field_0x8 & 1)) {
+                   (g_gameState.field_0x88.field_0x8 & 1)) {
             hidden = true;
         }
         if (hidden) {

@@ -17,7 +17,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -59,12 +59,12 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
     return npc;
 }
 
-/* When the word at 0xA8 of lbl_8057D6A0 is 402 (meaning unknown), the NPC belongs to the hero
+/* When the word at 0xA8 of g_gameState is 402 (meaning unknown), the NPC belongs to the hero
  * mission instead of the dark one. */
 NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, MISSION_DARK) {
     SetRadius(s_radius);
     fn_80073820(s_stateValue);
-    if (lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
+    if (g_gameState.field_0xA8.field_0x0 == 402) {
         fn_80073A14(MISSION_HERO);
     }
 }

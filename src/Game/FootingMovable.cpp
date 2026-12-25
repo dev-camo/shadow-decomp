@@ -22,7 +22,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
@@ -103,7 +103,7 @@ void FootingMovable::UpdateWaitSwitch(float dt) {
 
 void FootingMovable::UpdateNormalStart(float dt) {
     /* The start phase from "spd" (see the class comment). */
-    m_angle = ModuloRounded(lbl_8057D6A0.field_0x88.field_0x8, m_params.spd);
+    m_angle = ModuloRounded(g_gameState.field_0x88.field_0x8, m_params.spd);
     m_state = STATE_NORMAL;
     SetupTarget();
 }
@@ -115,7 +115,7 @@ void FootingMovable::UpdatePathStart(float dt) {
         m_charInfo->m_rotation = m_path.fn_80018434(0, 0);
 
         /* The start phase from "spd" (see the class comment). */
-        m_angle = ModuloRounded(lbl_8057D6A0.field_0x88.field_0x8, m_params.spd);
+        m_angle = ModuloRounded(g_gameState.field_0x88.field_0x8, m_params.spd);
         m_state = STATE_PATH;
     }
     SetupTarget();
@@ -192,7 +192,7 @@ void FootingMovable::UpdateOneWay(float dt) {
 }
 
 void FootingMovable::UpdateNormalSyncStart(float dt) {
-    m_syncTime = lbl_8057D6A0.field_0x88.field_0xC;
+    m_syncTime = g_gameState.field_0x88.field_0xC;
     MoveNormalSync(m_syncTime);
     UpdateModelMatrix();
     m_state = STATE_NORMAL_SYNC;
@@ -213,7 +213,7 @@ void FootingMovable::UpdatePathSyncStart(float dt) {
         m_state = STATE_PATH_SYNC;
         UpdateModelMatrix();
     }
-    m_syncTime = lbl_8057D6A0.field_0x88.field_0xC;
+    m_syncTime = g_gameState.field_0x88.field_0xC;
     SetupTarget();
 }
 

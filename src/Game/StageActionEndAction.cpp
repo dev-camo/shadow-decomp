@@ -3,7 +3,7 @@
 #include "Game/StageAction.h"
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/TPauseManager.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/TOneFile.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_80044254.h"
@@ -26,7 +26,7 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
 
 EndAction::~EndAction() {
     AudioManager::Instance()->ReleaseMute();
-    lbl_8057D6A0.field_0x60.field_0x0 = 0;
+    g_gameState.field_0x60.field_0x0 = 0;
     fn_80178778(fn_80177D14());
 }
 

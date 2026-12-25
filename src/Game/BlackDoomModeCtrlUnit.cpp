@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/AudioManager.h"
@@ -169,7 +169,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                 effect = m_effects[point].lock();
                 if (effect) {
                     effect->SetTranslationSource(&m_points[point]);
-                    effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+                    effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
                 }
                 m_charging = true;
             } else if (event->field_0x0 == 2) {
@@ -401,7 +401,7 @@ BlackDoomModeCtrlUnit_GET_ATK::~BlackDoomModeCtrlUnit_GET_ATK() {
  * near its end it slows the motion down. */
 bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackDoomParam->field_0x18) {
-        m_time += lbl_8057D6A0.field_0xC.field_0xC;
+        m_time += g_gameState.field_0xC.field_0xC;
         if (m_time > m_blackDoomParam->m_params.field_0x18 &&
             m_blackDoomParam->field_0x154 <= m_blackDoomParam->m_params.field_0x2C &&
             m_blackDoomParam->field_0x158 <= m_blackDoomParam->m_params.field_0x30) {

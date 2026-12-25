@@ -10,7 +10,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/Gadget.h"
 #include "Game/TEnemySetBase.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80177CF8.h"
 
@@ -95,7 +95,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
     case 3:
         m_enemy->m_status->fn_801A7FA0();
         if (m_enemy->m_status->fn_8017B720()) {
-            m_enemy->field_0xF8 = lbl_8057D6A0.field_0x88.field_0x8;
+            m_enemy->field_0xF8 = g_gameState.field_0x88.field_0x8;
             m_enemy->m_status->fn_801A8CE8();
             field_0x8 = 4;
         }

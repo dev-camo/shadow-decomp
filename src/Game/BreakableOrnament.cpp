@@ -13,7 +13,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -348,9 +348,9 @@ void BreakableOrnament::OnAttack(AttackCallbackParam &param) {
 }
 
 void BreakableOrnament::StartCrashEffect() {
-    const UnkRecord_802039C8 *record = &lbl_8057D6A0.field_0xA8;
+    const CurrentStage *record = &g_gameState.field_0xA8;
 
-    if (fn_802039E8(record) && !fn_802039C8(record)) {
+    if (record->IsTimeSlowed() && !record->IsSlowMotionActive()) {
         return;
     }
 

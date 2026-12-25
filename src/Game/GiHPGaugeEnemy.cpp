@@ -5,7 +5,7 @@
  * first). */
 #include "Game/GiHPGaugeEnemy.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/TCsdSystem.h"
@@ -46,7 +46,7 @@ class GiHPGaugeEnemyImpl {
      * scale of "outline", and each of the three nodes gets its x translation from the project
      * times the factor. */
     void UpdateOutline(RCPtr<CScene> scene);
-    /* The draw layer's callback. Does nothing unless lbl_8057D6A0's byte at 0x148 is set, the
+    /* The draw layer's callback. Does nothing unless g_gameState's byte at 0x148 is set, the
      * gauge is enabled and there is a project. When the project has the scene "HPBar", it places
      * the scene for the current screen and returns without drawing when PlaceScene returns false;
      * otherwise it updates the outline, sets the scene's frame to 20 times 1 less the value and
@@ -216,7 +216,7 @@ void GiHPGaugeEnemyImpl::UpdateOutline(RCPtr<CScene> scene) {
 }
 
 void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_enabled && m_project != 0) {
+    if (g_gameState.field_0x148.field_0x0[0] && m_enabled && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
         if (scene != NULL) {

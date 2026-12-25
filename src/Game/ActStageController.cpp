@@ -6,7 +6,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80177CF8.h"
@@ -107,10 +107,10 @@ ActStageController::~ActStageController() {
     s_flags.Clear();
 }
 
-/* Starts the song once: only when lbl_8057D6A0.field_0xA8.field_0x18 is 0, flag 1 is clear, the
+/* Starts the song once: only when g_gameState.field_0xA8.field_0x18 is 0, flag 1 is clear, the
  * song has not started, the file name is not "" and fn_80177CF8 returns non-zero. */
 void ActStageController::Update(float) {
-    if (lbl_8057D6A0.field_0xA8.field_0x18 != 0) {
+    if (g_gameState.field_0xA8.field_0x18 != 0) {
         return;
     }
     if (s_flags.Test(1)) {

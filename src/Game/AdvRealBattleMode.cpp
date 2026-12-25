@@ -9,7 +9,7 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/UnkCharacterId.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -159,15 +159,15 @@ bool Phase::phaseImpl::fn_802C3EBC() {
     return false;
 }
 
-/* Opens the menu: takes the cursors from the two characters in lbl_8057D6A0's field_0xCC, plays the
+/* Opens the menu: takes the cursors from the two characters in g_gameState's field_0xCC, plays the
  * opening motions and leaves the selection scenes at the end of their closing motions.
  * Unchecked contract: the project is loaded (fn_802C36E4 calls this only after fn_802C3EBC
  * succeeds), and both characters are in CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN (the 2P stage
  * starters store the first two), so that the cursors index s_boxNames in fn_802C1028. */
 void Phase::phaseImpl::fn_802C3754() {
     m_settings.m_returnState = -1;
-    m_settings.Get().cursor[0] = lbl_8057D6A0.field_0xCC.characters[0] - CHARACTER_SHADOW;
-    m_settings.Get().cursor[1] = lbl_8057D6A0.field_0xCC.characters[1] - CHARACTER_SHADOW;
+    m_settings.Get().cursor[0] = g_gameState.field_0xCC.characters[0] - CHARACTER_SHADOW;
+    m_settings.Get().cursor[1] = g_gameState.field_0xCC.characters[1] - CHARACTER_SHADOW;
     m_settings.Get().field_0x8 = 0;
 
     RCPtr<CScene> scene = m_project->GetScene("Kazari");
@@ -307,7 +307,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4) ||
             IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-            lbl_8057D6A0.field_0xCC.characters[0] =
+            g_gameState.field_0xCC.characters[0] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
@@ -319,7 +319,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene->Resume();
             AudioManager::Instance()->PlaySerif(0x18, -1, -1);
-            if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
+            if (g_gameState.field_0x58.language == LANGUAGE_JAPANESE) {
                 m_wait = 2.39f;
             } else {
                 m_wait = 3.56f;
@@ -334,7 +334,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         }
         break;
     case 2:
-        m_wait -= lbl_8057D6A0.field_0xC.field_0xC;
+        m_wait -= g_gameState.field_0xC.field_0xC;
         if (m_wait > 0.0f) {
             break;
         }
@@ -372,7 +372,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 5) ||
             IsMenuButtonPressed(MENU_BUTTON_START, 5)) {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-            lbl_8057D6A0.field_0xCC.characters[1] =
+            g_gameState.field_0xCC.characters[1] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
@@ -384,7 +384,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene->Resume();
             AudioManager::Instance()->PlaySerif(0x1A, -1, -1);
-            if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
+            if (g_gameState.field_0x58.language == LANGUAGE_JAPANESE) {
                 m_wait = 2.1f;
             } else {
                 m_wait = 2.43f;
@@ -416,7 +416,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         }
         break;
     case 4:
-        m_wait -= lbl_8057D6A0.field_0xC.field_0xC;
+        m_wait -= g_gameState.field_0xC.field_0xC;
         if (m_wait > 0.0f) {
             break;
         }
@@ -703,8 +703,8 @@ void Phase::phaseImpl::fn_802C0F94() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
     lbl_80584720.SetField0x0C(s_values[m_settings.Get().field_0x8 - 1]);
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    g_gameState.field_0xCC.Reset();
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
 }
 
 /* Starts the battle sequence (MODE_2P_THREE) with all three values. */
@@ -714,8 +714,8 @@ void Phase::phaseImpl::fn_802C0F0C() {
     for (int i = 0; i < 3; i++) {
         lbl_80584720.field_0x10[i] = s_values[i];
     }
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    g_gameState.field_0xCC.Reset();
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}

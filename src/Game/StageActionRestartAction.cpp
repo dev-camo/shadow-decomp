@@ -10,7 +10,7 @@
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
@@ -34,16 +34,16 @@ RestartAction::RestartAction() : m_state(0), m_timer(0) {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 1, 1);
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
+    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.field_0xC.field_0x10 = 0.0f;
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
 }
 
 RestartAction::~RestartAction() {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
-    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
-    fn_80336FE4(&lbl_8057D6A0.field_0x88);
+    g_gameState.field_0xC.field_0x10 = 1.0f;
+    g_gameState.field_0x88.ResetStageTime();
 }
 
 void RestartAction::fn_8017458C() {
@@ -99,12 +99,12 @@ void RestartAction::fn_8017458C() {
             CLIGHT::Instance()->ClearNumPlayer();
             fn_800A8DFC(UnkManager_80074194::Instance());
             const UnkRecord_80176C3C *record =
-                UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
+                UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.field_0x0);
             if (record != 0 && record->m_startOver != 0) {
                 record->m_startOver();
             }
-            lbl_8057D6A0.field_0xC.ResetTimeScales();
-            fn_80336FE4(&lbl_8057D6A0.field_0x88);
+            g_gameState.field_0xC.ResetTimeScales();
+            g_gameState.field_0x88.ResetStageTime();
         }
         break;
     }

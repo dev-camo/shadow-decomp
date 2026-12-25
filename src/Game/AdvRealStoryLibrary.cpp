@@ -10,7 +10,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TPjsSceneTour.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -515,8 +515,8 @@ void Phase::phaseImpl::SetupNewStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 0;
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    g_gameState.field_0xCC.Reset();
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
 }
 
 /* Starts the library stage sequence (MODE_FLASHBACK) for the selected entry: field_0x228 of
@@ -543,7 +543,7 @@ void Phase::phaseImpl::SetupLibraryStory() {
         }
     }
     lbl_80584720.field_0x228 = i;
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
+    g_gameState.field_0xCC.Reset();
 }
 
 /* Prepares the story stage sequence for the last story (field_0x04 of lbl_80584720 = 2, starting
@@ -552,8 +552,8 @@ void Phase::phaseImpl::SetupLastStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 2;
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    g_gameState.field_0xCC.Reset();
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
 }
 
 /* Returns whether the save data has a story in progress (its first word is non-zero). */

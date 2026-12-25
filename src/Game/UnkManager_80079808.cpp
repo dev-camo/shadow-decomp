@@ -3,7 +3,7 @@
  * pointer functions in all three releases. */
 #include "Game/UnkManager_80079808.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 UnkManager_80079808::UnkManager_80079808() {
     fn_80178C54(this, true);
@@ -40,8 +40,8 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts) {
 
 void fn_80178B80(UnkManager_80079808 *manager) {
     fn_8016F1C8(&manager->field_0x70C, lbl_805F4BF0);
-    lbl_8057D6A0.field_0x88.field_0x8 = manager->m_savedFrame;
-    lbl_8057D6A0.field_0x88.field_0xC = manager->m_savedTime;
+    g_gameState.field_0x88.field_0x8 = manager->m_savedFrame;
+    g_gameState.field_0x88.field_0xC = manager->m_savedTime;
     if (fn_8016EF84(&manager->field_0x728[0].field_0x20) > 0) {
         fn_8016EF8C(&manager->field_0x728[0].field_0x20, -1);
     }

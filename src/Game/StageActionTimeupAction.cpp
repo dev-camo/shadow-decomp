@@ -2,7 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerManage.h"
 #include "Game/StageAction.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -23,7 +23,7 @@ TimeupAction::~TimeupAction() {}
 
 void TimeupAction::fn_8017458C() {
     const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->GetRecord(lbl_8057D6A0.field_0xA8.field_0x4);
+        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.field_0xA8.field_0x4);
     if (record != 0 && (record->field_0x8 & 4) != 0) {
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Result2P, true);
         return;

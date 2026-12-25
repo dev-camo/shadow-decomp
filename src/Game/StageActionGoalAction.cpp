@@ -13,7 +13,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGameTime_801E45A4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
@@ -59,24 +59,24 @@ namespace StageAction {
 GoalAction::GoalAction() {
     fn_800A8D48(UnkManager_80074194::Instance());
     fn_800A8CF4(UnkManager_80074194::Instance());
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
+    g_gameState.field_0xA8.SetStopped(true);
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     AudioManager::Instance()->StopBGM();
     fn_802050A0();
-    m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
-    lbl_8057D6A0.field_0xCC.field_0x5 = 0;
-    lbl_8057D6A0.field_0xA8.field_0xD = 1;
+    m_savedField0xD1 = g_gameState.field_0xCC.field_0x5;
+    g_gameState.field_0xCC.field_0x5 = 0;
+    g_gameState.field_0xA8.field_0xD = 1;
     fn_801D3928();
 }
 
 GoalAction::~GoalAction() {
     fn_800A8DFC(UnkManager_80074194::Instance());
-    lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
+    g_gameState.field_0xCC.field_0x5 = m_savedField0xD1;
     UnkManager_8003A840::Instance()->FreeAll();
     UnkManager_8003A840 *mgr = UnkManager_8003A840::Instance();
     mgr->field_0x1810 = 1;
-    lbl_8057D6A0.field_0xA8.field_0xD = 0;
+    g_gameState.field_0xA8.field_0xD = 0;
     UnkManager_80109D64::Instance()->Enable();
     AudioManager::Instance()->StopAll();
 }
@@ -85,7 +85,7 @@ void GoalAction::fn_8017458C() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
+            m_timer -= g_gameState.field_0xC.field_0x0;
             if (m_timer > 0) {
                 return;
             }
@@ -114,8 +114,8 @@ void GoalAction::fn_8017458C() {
             fn_80074CA8(UnkManager_8006F754::Instance());
             UnkManager_80078C88Singleton::Instance()->UnloadAll();
             int eventId;
-            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0 ||
-                lbl_8057D6A0.field_0xA8.field_0x0 == 0x2BC) {
+            if (g_gameState.field_0xCC.field_0x59 != 0 ||
+                g_gameState.field_0xA8.field_0x0 == 0x2BC) {
                 eventId = 0x3D4;
             } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x8) != 0) {
                 eventId = 0x39E;
@@ -132,7 +132,7 @@ void GoalAction::fn_8017458C() {
                     break;
                 }
             }
-            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+            if (g_gameState.field_0xCC.field_0x59 != 0) {
                 m_voiceId = 0x24E;
             } else {
                 UnkMessageEntry_80049BC0 *entry = 0;
@@ -151,7 +151,7 @@ void GoalAction::fn_8017458C() {
             msgMgr->field_0x2C = 0;
             UnkObject_801723E0::Instance()->fn_8017430C(eventId);
             AudioManager::Instance()->SetMute();
-            lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
+            g_gameState.field_0x148.field_0x0[0] = 0;
             fn_800C0358();
         }
         break;
@@ -182,25 +182,25 @@ void GoalAction::fn_8017458C() {
                 fn_80173834(0.0f, 1);
                 m_state = 3;
                 m_timer = 0xB4;
-                lbl_8057D6A0.field_0x60.field_0x0 = 0;
+                g_gameState.field_0x60.field_0x0 = 0;
             }
         }
         break;
     case 3:
-        m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
+        m_timer -= g_gameState.field_0xC.field_0x0;
         if (m_timer < 0x5A && m_prevTimer >= 0x5A && m_voiceId >= 0) {
             AudioManager::Instance()->PlaySerif(m_voiceId, -1, -1);
         }
         if (m_timer <= 0) {
             AudioManager::Instance()->PlayBGM("sng_jin_roundclear.adx");
-            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+            if (g_gameState.field_0xCC.field_0x59 != 0) {
                 m_state = 6;
                 m_timer = 0;
             } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
                 m_state = 5;
                 m_timer = 0;
-            } else if (lbl_8057D6A0.field_0xA8.field_0xA == 0) {
-                if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
+            } else if (g_gameState.field_0xA8.field_0xA == 0) {
+                if (g_gameState.field_0xA8.field_0x9 != 0) {
                     fn_80202688(
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
@@ -236,7 +236,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 5:
-        m_timer += lbl_8057D6A0.field_0xC.field_0x0;
+        m_timer += g_gameState.field_0xC.field_0x0;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
@@ -244,7 +244,7 @@ void GoalAction::fn_8017458C() {
             if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 UnkEntry_801D3140 entry;
                 if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false) &&
-                    entry.movie.stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
+                    entry.movie.stageId == g_gameState.field_0xA8.field_0x0) {
                     m_state = 7;
                     m_timer = 0;
                 } else {
@@ -262,7 +262,7 @@ void GoalAction::fn_8017458C() {
             fn_80173878(1.0f, 0, 1);
             UnkEntry_801D3140 entry;
             if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false) &&
-                entry.movie.stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
+                entry.movie.stageId == g_gameState.field_0xA8.field_0x0) {
                 m_state = 7;
                 m_timer = 0;
             } else {
@@ -271,7 +271,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 6:
-        m_timer += lbl_8057D6A0.field_0xC.field_0x0;
+        m_timer += g_gameState.field_0xC.field_0x0;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
@@ -284,7 +284,7 @@ void GoalAction::fn_8017458C() {
     case 7:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_timer == 0) {
-                lbl_8057D6A0.field_0xCC.field_0x5 = 1;
+                g_gameState.field_0xCC.field_0x5 = 1;
                 UnkObject_801723E0::Instance()->fn_801742E0();
                 fn_80177FA4(Sonicteam::System::Singleton<
                             UnkManager_80117578,
@@ -317,7 +317,7 @@ void GoalAction::fn_8017458C() {
         break;
     case 10:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
+            if (g_gameState.field_0xA8.field_0x9 != 0) {
                 UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                 mgr->field_0x10 = 6;
             } else {
@@ -339,14 +339,14 @@ void GoalAction::fn_8017458C() {
                 }
                 }
             }
-            lbl_8057D6A0.field_0xCC.field_0x5 = 1;
+            g_gameState.field_0xCC.field_0x5 = 1;
             UnkObject_801723E0::Instance()->fn_801742E0();
             fn_80204D00();
-            switch (lbl_8057D6A0.field_0x38.rom) {
+            switch (g_gameState.field_0x38.rom) {
             case ROM_ALPHA:
             case ROM_BETA:
             case ROM_FINAL:
-                switch (lbl_8057D6A0.field_0xA8.field_0x4) {
+                switch (g_gameState.field_0xA8.field_0x4) {
                 case 0x23:
                 case 0x24:
                 case 0x25:
@@ -357,14 +357,14 @@ void GoalAction::fn_8017458C() {
                 case 0x2A:
                 case 0x2B:
                 case 0x2C:
-                    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
+                    if (g_gameState.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
                         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                     } else {
                         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
                     }
                     break;
                 case 0x1B:
-                    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+                    if (g_gameState.field_0xCC.field_0x59 != 0) {
                         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                     } else {
                         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
@@ -393,12 +393,12 @@ void GoalAction::fn_802050A0() {
     m_state = 0;
     m_timer = 0x3C;
     m_missionType = MISSION_NORMAL;
-    if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
+    if (g_gameState.field_0xA8.field_0x9 == 0) {
         for (int i = 0; i < 3; ++i) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), i).lock();
             if (mission && mission->Field0xCEquals(1)) {
-                m_missionType = static_cast<UnkMissionType>(i);
+                m_missionType = static_cast<MissionType>(i);
             }
         }
     } else {
@@ -414,7 +414,7 @@ void GoalAction::fn_802050A0() {
             break;
         }
     }
-    lbl_8057D6A0.field_0xA8.clearedMission = m_missionType;
+    g_gameState.field_0xA8.clearedMission = m_missionType;
 }
 
 void GoalAction::fn_80204D00() {
@@ -423,20 +423,20 @@ void GoalAction::fn_80204D00() {
         return;
     }
     UnkProgress_801E5040 *data = &save->field_0x0.field_0x30.progress;
-    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
+    if (g_gameState.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
         if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
-            lbl_8057D6A0.field_0xCC.field_0x5C =
+            g_gameState.field_0xCC.field_0x5C =
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
         } else {
-            data->field_0x4[data->field_0x0] = lbl_8057D6A0.field_0xA8.field_0x4;
+            data->field_0x4[data->field_0x0] = g_gameState.field_0xA8.field_0x4;
             data->field_0x0++;
             data->field_0x4[data->field_0x0] =
                 UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x1C[m_missionType][0];
-            if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
+            if (g_gameState.field_0xA8.field_0x9 == 0) {
                 data->field_0x68 = UnkManager_80074470::Instance()->field_0x10;
             }
             for (int i = 0; i < 0x14; ++i) {
-                if (lbl_8057D6A0.field_0xCC.field_0x8[i] != 0) {
+                if (g_gameState.field_0xCC.field_0x8[i] != 0) {
                     data->field_0x74.Set(i);
                 } else {
                     data->field_0x74.Reset(i);
@@ -446,24 +446,23 @@ void GoalAction::fn_80204D00() {
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
         }
     }
-    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+    if (g_gameState.field_0xCC.field_0x59 != 0) {
         data->field_0x6C++;
         data->field_0x70 = fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
     } else {
-        UnkMissionType slot =
-            (lbl_8057D6A0.field_0xA8.field_0x9 != 0) ? MISSION_NORMAL : m_missionType;
+        MissionType slot = (g_gameState.field_0xA8.field_0x9 != 0) ? MISSION_NORMAL : m_missionType;
         UnkRecord_801E5684 *stageRec =
-            &save->field_0x0.field_0x30.field_0x78[lbl_8057D6A0.field_0xA8.field_0x4];
+            &save->field_0x0.field_0x30.field_0x78[g_gameState.field_0xA8.field_0x4];
         stageRec->field_0x4[slot].field_0x0 = 1;
         stageRec->field_0x0++;
 
-        if (stageRec->field_0x4[slot].rank > lbl_8057D6A0.field_0xA8.rank) {
-            stageRec->field_0x4[slot].rank = lbl_8057D6A0.field_0xA8.rank;
+        if (stageRec->field_0x4[slot].rank > g_gameState.field_0xA8.rank) {
+            stageRec->field_0x4[slot].rank = g_gameState.field_0xA8.rank;
         }
-        if (stageRec->field_0x4[slot].field_0x14 < lbl_8057D6A0.field_0xA8.field_0x10) {
-            stageRec->field_0x4[slot].field_0x14 = lbl_8057D6A0.field_0xA8.field_0x10;
+        if (stageRec->field_0x4[slot].field_0x14 < g_gameState.field_0xA8.field_0x10) {
+            stageRec->field_0x4[slot].field_0x14 = g_gameState.field_0xA8.field_0x10;
         }
-        UnkGameTime_801E45A4 clearTime(lbl_8057D6A0.field_0x88.field_0xC);
+        UnkGameTime_801E45A4 clearTime(g_gameState.field_0x88.field_0xC);
         if (IsEarlierTime(clearTime, stageRec->field_0x4[slot].field_0x8)) {
             stageRec->field_0x4[slot].field_0x8 = clearTime;
         }
@@ -501,7 +500,7 @@ void GoalAction::fn_80204D00() {
             save->field_0x0.field_0x30.field_0x1699 = allA;
         }
     }
-    save->field_0x0.field_0x18.field_0x10 = lbl_8057D6A0.field_0x88.field_0x4;
+    save->field_0x0.field_0x18.field_0x10 = g_gameState.field_0x88.field_0x4;
 }
 
 } // namespace StageAction

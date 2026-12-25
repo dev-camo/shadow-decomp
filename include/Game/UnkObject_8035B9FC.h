@@ -33,7 +33,7 @@ class UnkObject_8035B9FC {
     }
 
     /* Steps the save and returns false when it has finished (name inferred). Without a
-     * memory-card task it returns false at once. State 23 sets lbl_8057D6A0's byte at 0x7D and
+     * memory-card task it returns false at once. State 23 sets g_gameState's byte at 0x7D and
      * the save cycle's byte (fn_802E478C(true)), and state 24 clears both; both end the save. */
     bool Update();
     /* Steps the nested cycle; when it has ended, moves to field_0x4 if fn_802E4774 returned

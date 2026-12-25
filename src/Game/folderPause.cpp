@@ -3,7 +3,7 @@
  * placeholders. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/folderPause.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -61,7 +61,7 @@ void folderPause::fn_800BA734(CProject *project) {
         m_srText.fn_800BAC10(m_scenes->GetScene("SRText"));
     }
 
-    if (lbl_8057D6A0.field_0xCC.field_0x0 != StageSequence::Manager::MODE_STORY ||
+    if (g_gameState.field_0xCC.field_0x0 != StageSequence::Manager::MODE_STORY ||
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10)) {
         field_0x4 = false;
     } else {
@@ -276,7 +276,7 @@ bool folderPause::fn_800B9D04() {
     return count != 0;
 }
 
-/* Only in state 2, with lbl_8057D6A0's byte at 0x125 clear. It looks the current record up and
+/* Only in state 2, with g_gameState's byte at 0x125 clear. It looks the current record up and
  * reads the second word of the record's entry for the first selection word, without checking that
  * the lookup found a record or that the selection word is 0, 1 or 2. When that word is not -1 it
  * looks the record up again, also unchecked, and when the record's field_0x44 is above 0 it takes
@@ -286,7 +286,7 @@ bool folderPause::fn_800B9D04() {
 void folderPause::fn_800B9B2C() {
     switch (m_state) {
     case 2:
-        if (!lbl_8057D6A0.field_0xCC.field_0x59) {
+        if (!g_gameState.field_0xCC.field_0x59) {
             const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
 
             if (record->field_0x1C[TPauseManager::Instance()->m_status.selections.field_0x0[0]]

@@ -27,7 +27,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
@@ -238,7 +238,7 @@ extern "C" void fn_8019A9DC(Enemy *enemy, int id, bool flag) {
 }
 
 extern "C" void fn_8019A954(Enemy *enemy, int id, bool flag) {
-    u32 frame = lbl_8057D6A0.field_0x88.field_0x8;
+    u32 frame = g_gameState.field_0x88.field_0x8;
     if (enemy->field_0xFC != frame - enemy->field_0x2C) {
         enemy->field_0xFC = frame - enemy->field_0x2C;
         if (flag) {

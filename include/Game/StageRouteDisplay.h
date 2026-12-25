@@ -36,7 +36,7 @@ class StageRouteDisplay : public StageBase::Base {
     virtual ~StageRouteDisplay();
     /* Advances the route display (returns 1 while active, 2 when done):
      * - Returns 2 immediately if m_project is null.
-     * - Updates m_project and accumulates lbl_8057D6A0.field_0xC.field_0xC into m_elapsedTime
+     * - Updates m_project and accumulates g_gameState.field_0xC.field_0xC into m_elapsedTime
      *   before the state switch (so state 0 reads and adds to the uninitialized m_elapsedTime
      *   before resetting it to 0.0f at fade-in completion; state 1's cursor timing uses the reset
      *   value).

@@ -53,7 +53,7 @@ void CountMessageManage::fn_802ED4E0(int count) {
         if (field_0x14 > count) {
             return;
         }
-        UnkMissionType selected = MissionManager::Instance()->m_selected;
+        MissionType selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             CountMessagePtr message = field_0x18.back();

@@ -16,7 +16,7 @@
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80079808.h"
@@ -75,7 +75,7 @@ void UserInput::Update(float dt) {
         m_indicator->SetVisible(false);
     }
 
-    if (lbl_8057D6A0.field_0xA8.IsStopped() ||
+    if (g_gameState.field_0xA8.IsStopped() ||
         m_player->field_0xA8.Test(PlayerStatus::IgnoreInput)) {
         if (m_player->field_0xA8.Test(0x19)) {
             m_player->ReceiveCommand(new EndUseWeaponCommand(2));
@@ -95,10 +95,10 @@ void UserInput::Update(float dt) {
         m_player->ReceiveCommand(new EndParallelMoveCommand(1));
     }
 
-    if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
+    if (g_gameState.field_0xCC.field_0x59 == 0) {
         MissionManager *mgr = MissionManager::Instance();
-        UnkMissionType cur = mgr->m_selected;
-        UnkMissionType next = cur;
+        MissionType cur = mgr->m_selected;
+        MissionType next = cur;
         if ((input->field_0x20 & 0x200) != 0) {
             next = MISSION_DARK;
         }

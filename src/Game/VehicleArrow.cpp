@@ -5,7 +5,7 @@
 #include "Game/VehicleArrow.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/Task.h"
 #include "Game/TCsdSystem.h"
@@ -46,7 +46,7 @@ class VehicleArrowImpl {
     /* As above for another screen, with the camera unit lbl_805F0170 and the screen's rectangle;
      * the translation is taken from the rectangle's corner. */
     bool PlaceScene(RCPtr<CScene> scene, int screen);
-    /* The draw layer's callback. Does nothing unless lbl_8057D6A0's byte at 0x148 is set, the
+    /* The draw layer's callback. Does nothing unless g_gameState's byte at 0x148 is set, the
      * arrow is visible and there is a project with the scene "VHArrow". It places the scene for
      * the current screen and returns without drawing when that fails; otherwise it updates the
      * project by the frame's time, unless lbl_805EE1DC pauses the game, and draws it. */
@@ -150,7 +150,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
 }
 
 void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
-    if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible && m_project != 0) {
+    if (g_gameState.field_0x148.field_0x0[0] && m_visible && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
         if (scene != NULL) {

@@ -6,7 +6,7 @@
 #include "Game/BossVarParam.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80027D5C.h"
 #include "Game/fn_80038198.h"
@@ -140,5 +140,5 @@ BossRender::BossRender(Task *parent, BossVarParam *param)
 BossRender::~BossRender() {}
 
 void BossRender::Update(float dt) {
-    m_impl->Update(lbl_8057D6A0.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.field_0xC.field_0x14);
 }

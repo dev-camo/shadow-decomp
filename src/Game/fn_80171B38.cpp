@@ -4,7 +4,7 @@
  * placeholders unless stated. */
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkArchive_8004CA28.h"
@@ -77,7 +77,7 @@ void UnkSceneTrack_80171B38::fn_80171BA0() {
     fn_80010010(field_0x0, field_0x8, &position);
     UnkViewAngles_80171D6C angles(fn_8000AB90(lbl_805E6838[0]), fn_8000AB90(lbl_805E6838[1]));
     field_0x58->SetViewAngles(angles);
-    float step = 1.0f / static_cast<float>(lbl_8057D6A0.field_0x50);
+    float step = 1.0f / static_cast<float>(g_gameState.field_0x50);
     field_0x8 -= step;
     if (fn_80011B7C(field_0x0, &field_0x8, &step)) {
         field_0xC = true;

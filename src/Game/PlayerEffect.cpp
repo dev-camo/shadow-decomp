@@ -24,7 +24,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/EffectScreenParamsRW3.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkManager_80079808.h"
@@ -437,7 +437,7 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
 
 CameraDemo::~CameraDemo() {
     fn_801CEAD4(m_request);
-    fn_802039D0(&lbl_8057D6A0.field_0xA8, 0);
+    g_gameState.field_0xA8.SetCameraDemoActive(0);
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 0);
 }
 
@@ -491,7 +491,7 @@ void CameraDemo::fn_800A6D4C() {
         fn_800A5E8C();
         break;
     }
-    fn_802039D0(&lbl_8057D6A0.field_0xA8, 1);
+    g_gameState.field_0xA8.SetCameraDemoActive(1);
 }
 
 void CameraDemo::fn_800A65AC() {
@@ -520,7 +520,7 @@ void CameraDemo::fn_800A5E8C() {
 
 void CameraDemo::fn_800A5C74() {
     fn_801CEAD4(m_request);
-    fn_802039D0(&lbl_8057D6A0.field_0xA8, 0);
+    g_gameState.field_0xA8.SetCameraDemoActive(0);
     /* The mode is "LookFront" (0xB in PJSCameraFactory) for camera unit 0. 140 degrees is its
      * diagonal view angle (fn_8000F2E8), and the six floats are its parameters (see
      * UnkLookFrontState_801C557C). The two pairs are the times that the points and the view angles
@@ -745,7 +745,7 @@ void Grind::fn_800A5048() {
         /* For two values of this word (meanings unknown), the grind sound is 0x7503, started
          * after sound 0x7502, instead of the player's sound 0xB; the sound ids' meanings are
          * unknown too. */
-        switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+        switch (g_gameState.field_0xA8.field_0x0) {
         case 0x12E:
         case 0x194:
             AudioManager::Instance()->Play(0x7502, 0, 0);
@@ -953,7 +953,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
     m_ending = false;
     m_level = 0.0f;
     m_player->field_0xA8.Set(0x15);
-    fn_802039C0(&lbl_8057D6A0.field_0xA8, 1);
+    g_gameState.field_0xA8.SetSlowMotionActive(1);
     Effect::RW3::ScreenColorParam parameters;
     parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
     parameters.m_enable = true;
@@ -963,8 +963,8 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
 
 Slow::~Slow() {
     m_player->field_0xA8.Reset(0x15);
-    fn_802039C0(&lbl_8057D6A0.field_0xA8, 0);
-    lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
+    g_gameState.field_0xA8.SetSlowMotionActive(0);
+    g_gameState.field_0xC.field_0x18 = g_gameState.field_0xC.field_0x24 = 1.0f;
     fn_801D3838(2);
     Effect::RW3::ScreenColorParam parameters;
     parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
@@ -988,7 +988,7 @@ void Slow::Update(float dt) {
             m_level = 1.0f;
         }
     }
-    lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0xC.field_0x24 = 0.125f * m_level;
+    g_gameState.field_0xC.field_0x18 = g_gameState.field_0xC.field_0x24 = 0.125f * m_level;
     fn_800A43C8();
     fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0, -2000.0f * *m_player->field_0x60);
     if (m_level <= 0.0f) {

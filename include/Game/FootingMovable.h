@@ -56,7 +56,7 @@ CHECK_SIZEOF(FootingMovableParams, 0x28);
  *   at 0; every update adds 0.001 * "spd" * dt to it and sets it to 1 when it is then above 1
  *   (there is no lower limit). With "spd" 0, the default, the footing stays at its start.
  * For types 0 and 1, "spd" only sets the start: their start states (type 1's once fn_8001C7B4
- * finds the path) set the angle to the word at 0x90 of lbl_8057D6A0 modulo the rounded "spd",
+ * finds the path) set the angle to the word at 0x90 of g_gameState modulo the rounded "spd",
  * or to 0 unless "spd" >= 0.5 (so also for NaN) (purpose unknown).
  * Type 3 waits for the switch of its com id, types 0 and 6 do when the id is > 0. While "pause
  * damage" is > 0, some attacks on the model's attack object stop it for that many seconds. Only
@@ -217,7 +217,7 @@ class FootingMovable : public Gadget {
     /* 0x138 */ AudioLoopHandle m_sound;
     /* 0x154 */ Vector3 m_lastPosition; /* the position at the last sound update */
     /* The time that the sync types add the float that the character info's field_0x60 points to
-     * at every update; it starts at the float at 0x94 of lbl_8057D6A0. */
+     * at every update; it starts at the float at 0x94 of g_gameState. */
     /* 0x160 */ float m_syncTime;
     /* 0x164 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
 };

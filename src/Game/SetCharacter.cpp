@@ -10,7 +10,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -67,7 +67,7 @@ class SetCharacterTask : public Gadget {
      * its fn_80073708 returns false. Then it reads the owner's parameters again (copied only when
      * their size is 8), passes the character info, the owner's position and its rotation to
      * fn_800B8000, passes "ContactRange(m)", converted from metres, to the character's fn_80073770
-     * and, when the byte at 0xB1 of lbl_8057D6A0 is non-zero, also to its fn_80073838. Last it
+     * and, when the byte at 0xB1 of g_gameState is non-zero, also to its fn_80073838. Last it
      * passes the new command ShowCommand(0, 4) to the character's ReceiveCommand (null when the
      * allocation fails; the call still happens) (name and behaviour inferred). */
     void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, SetAdapter *owner);
@@ -139,7 +139,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
         fn_800B8000(charInfo, position, rotation);
         npc->fn_80073770(MetersToUnits(params.contactRange));
 
-        if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
+        if (g_gameState.field_0xA8.field_0x9 != 0) {
             npc->fn_80073838(MetersToUnits(params.contactRange));
         }
 

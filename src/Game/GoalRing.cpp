@@ -10,7 +10,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -159,7 +159,7 @@ void GoalRing::OnCollision(ColliDetectArgs &args) {
         m_sound.Stop();
 
         if (m_color != 7) {
-            lbl_8057D6A0.field_0xA8.field_0x19 = 1;
+            g_gameState.field_0xA8.field_0x19 = 1;
         }
     }
 }

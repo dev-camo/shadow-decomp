@@ -1,7 +1,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_801D3140.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/fn_80050BA0.h"
@@ -274,11 +274,11 @@ void fn_8025D6FC(UnkManager_801D3140 *manager) {
 }
 
 void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
-    if (lbl_8057D6A0.field_0xCC.field_0x4) {
+    if (g_gameState.field_0xCC.field_0x4) {
         return;
     }
-    if (lbl_8057D6A0.field_0xCC.field_0x0 != StageSequence::Manager::MODE_STORY &&
-        lbl_8057D6A0.field_0xCC.field_0x0 != StageSequence::Manager::MODE_FLASHBACK) {
+    if (g_gameState.field_0xCC.field_0x0 != StageSequence::Manager::MODE_STORY &&
+        g_gameState.field_0xCC.field_0x0 != StageSequence::Manager::MODE_FLASHBACK) {
         return;
     }
     u32 index;
@@ -324,11 +324,11 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
 }
 
 bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int filter, bool pop) {
-    if (lbl_8057D6A0.field_0xCC.field_0x4) {
+    if (g_gameState.field_0xCC.field_0x4) {
         return false;
     }
-    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY ||
-        lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_FLASHBACK) {
+    if (g_gameState.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY ||
+        g_gameState.field_0xCC.field_0x0 == StageSequence::Manager::MODE_FLASHBACK) {
         if (manager->m_entries.empty()) {
             return false;
         }
@@ -360,7 +360,7 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
     const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     if (record != 0) {
         if (record->field_0x8 & 4) {
-            return s_alternateGoalEvents[lbl_8057D6A0.field_0x88.field_0x0 & 1][1];
+            return s_alternateGoalEvents[g_gameState.field_0x88.field_0x0 & 1][1];
         }
         if (record->field_0x8 & 8) {
             return 926;

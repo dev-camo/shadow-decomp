@@ -14,7 +14,7 @@
 #include "Game/StageCameraPostProcess.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_801C88A8.h"
@@ -66,7 +66,7 @@ class UnkStageCameraImpl_801CBB30 {
     void Clear();
     /* 0x801C9B00: empties m_requests and rebuilds the triggers: for each entry of the stage's
      * SetCameraDataManager (the one in fn_80099954's manager) whose m_setFlag has
-     * SET_CAMERA_BIT_HARD_SET set when the byte at 0x125 of lbl_8057D6A0 is set, otherwise
+     * SET_CAMERA_BIT_HARD_SET set when the byte at 0x125 of g_gameState is set, otherwise
      * SET_CAMERA_BIT_NORMAL_SET, it creates a trigger and keeps it in m_modeTriggers when the
      * entry's m_mode is not 0, otherwise in m_noModeTriggers. The vectors are emptied without
      * deleting the triggers they held; the constructor is the only caller. Unchecked preconditions:
@@ -742,8 +742,8 @@ void UnkStageCameraImpl_801CBB30::BuildTriggers() {
     m_noModeTriggers.clear();
     if (count > 0) {
         /* SET_CAMERA_BIT_HARD_SET or SET_CAMERA_BIT_NORMAL_SET */
-        int bit = lbl_8057D6A0.field_0xCC.field_0x59 ? SET_CAMERA_BIT_HARD_SET
-                                                     : SET_CAMERA_BIT_NORMAL_SET;
+        int bit =
+            g_gameState.field_0xCC.field_0x59 ? SET_CAMERA_BIT_HARD_SET : SET_CAMERA_BIT_NORMAL_SET;
         std::vector<UnkSetCameraData_801C7D58 *>::iterator it;
         std::vector<UnkSetCameraData_801C7D58 *>::iterator begin = setData->GetDataBegin();
         std::vector<UnkSetCameraData_801C7D58 *>::iterator end = setData->GetDataEnd();

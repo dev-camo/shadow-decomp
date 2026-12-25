@@ -7,7 +7,7 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/SharedConstants.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -89,7 +89,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
     case 0:
         break;
     case 1:
-        if ((lbl_8057D6A0.field_0x88.field_0x8 & 1) != 0) {
+        if ((g_gameState.field_0x88.field_0x8 & 1) != 0) {
             m_model.fn_801A3AFC();
         } else {
             m_model.fn_801A3AA0();

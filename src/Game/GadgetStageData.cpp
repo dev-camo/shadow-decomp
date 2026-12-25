@@ -8,7 +8,7 @@
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFileReq.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include <cstdio>
 
@@ -37,8 +37,8 @@ void fn_80168E64(void) {
     char gadgetPath[0x20];
     char effectPath[0x20];
 
-    sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", lbl_8057D6A0.field_0xA8.field_0x0,
-            lbl_8057D6A0.field_0xA8.field_0x0);
+    sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.field_0xA8.field_0x0,
+            g_gameState.field_0xA8.field_0x0);
 
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(gadgetPath)) {
@@ -46,8 +46,8 @@ void fn_80168E64(void) {
             RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
     }
 
-    sprintf(effectPath, "stg%04d/stg%04d_fx.one", lbl_8057D6A0.field_0xA8.field_0x0,
-            lbl_8057D6A0.field_0xA8.field_0x0);
+    sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.field_0xA8.field_0x0,
+            g_gameState.field_0xA8.field_0x0);
 
     files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(effectPath)) {

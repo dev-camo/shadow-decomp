@@ -19,7 +19,7 @@ namespace GoalRing {
  * through a table of effect ids, a colour effect; colour 7 has no colour effect. When the model's
  * collision callback reports a character, it passes MissionManager to fn_8016DA34, calls the
  * model's fn_801612E0, stops the sound and, unless the colour is 7, sets the byte at 0xC1 of
- * lbl_8057D6A0 to 1 (behaviour inferred). Method and member names are inferred. */
+ * g_gameState to 1 (behaviour inferred). Method and member names are inferred. */
 class GoalRing : public Gadget {
   public:
     GoalRing(Task *parent, SetAdapter *owner);

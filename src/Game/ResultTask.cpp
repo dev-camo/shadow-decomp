@@ -7,7 +7,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGameTime_801E45A4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80117578.h"
@@ -499,7 +499,7 @@ static UnkFileRequest_80045044 s_request;
 
 /* How it must be used (from what the functions check and what they do not):
  * - Init requires live TCsdSystem::Instance() and UnkFileManager_800371D8::Instance() objects and a
- *   language in lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the
+ *   language in g_gameState.field_0x58 that selects one of the six suffixes. It fills the
  *   static request (whose user data is the raw `this`) and passes it to the file manager's
  *   LoadAsync, ignoring the result: when the request is not queued, OnLoaded is never called and
  *   the task stays in state 0. The file queue takes the request's words, including the raw task
@@ -510,16 +510,16 @@ static UnkFileRequest_80045044 s_request;
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
  *   and ShowRank then use both scenes.
  * - Update does nothing in state 0. It draws the project only while
- *   lbl_8057D6A0.field_0x148.field_0x0[1] is set, and uses the number display created by Init
+ *   g_gameState.field_0x148.field_0x0[1] is set, and uses the number display created by Init
  *   without a check.
  * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a
  *   line of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690
  *   must be 0 or 1 (it is not checked).
  * - Player 0's entry (fn_80178B5C(UnkManager_80079808::Instance(), 0)) must exist whenever
  *   DrawItems shows a score or ring line and when ComputeTotal runs for types 0 to 2. ShowRank
- *   reads the static TGameDefaultParam object's records with lbl_8057D6A0.field_0xA8.field_0x4 as
+ *   reads the static TGameDefaultParam object's records with g_gameState.field_0xA8.field_0x4 as
  *   the index, which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set.
- *   The stage time lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value that
+ *   The stage time g_gameState.field_0x88.field_0xC must be finite with a truncated value that
  *   fits in s32 (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
@@ -543,7 +543,7 @@ void ResultTask::Update(float dt) {
     int mainPlaying = m_main.fn_8003D914(false);
     int rankPlaying = m_rank.fn_8003D914(false);
     bool playing = (mainPlaying + rankPlaying) != 0;
-    if (lbl_8057D6A0.field_0x148.field_0x0[1]) {
+    if (g_gameState.field_0x148.field_0x0[1]) {
         m_project.Draw();
     }
 
@@ -583,7 +583,7 @@ void ResultTask::Update(float dt) {
             m_state = 5;
         }
         if (field_0xB8 < 0.0f) {
-            if (lbl_8057D6A0.field_0xA8.rank == RANK_A) {
+            if (g_gameState.field_0xA8.rank == RANK_A) {
                 field_0xB8 = 10000.0f;
                 AudioManager::Instance()->PlaySerif(0x24E, -1, -1);
             }
@@ -605,8 +605,8 @@ void ResultTask::Update(float dt) {
  * static s_request (see the contract above the constructor). */
 bool ResultTask::Init() {
     char path[64];
-    const UnkLanguage language = lbl_8057D6A0.field_0x58.language;
-    sprintf(path, "CsdFiles/Result%s", lbl_8051D528[language]);
+    const Language language = g_gameState.field_0x58.language;
+    sprintf(path, "CsdFiles/Result%s", g_languageSuffixes[language]);
     s_request.path = TCsdSystem::Instance()->fn_800423B8(path, 0);
     s_request.data = 0;
     s_request.field_0x8 = 0;
@@ -647,7 +647,7 @@ void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
 
 /* Draws the first m_count lines. The values are read when they are drawn: counters 1, 2 and 0 of
  * player 0's entry (hero, dark and normal score), the stage time, the rings of player 0's ring
- * count record, the time bonus and the total in lbl_8057D6A0.field_0xA8.field_0x10. */
+ * count record, the time bonus and the total in g_gameState.field_0xA8.field_0x10. */
 void ResultTask::DrawItems() {
     /* Sizes 29 to 36 give the original frame (measured). An integer field is at most 11
      * characters; the time text is 8 for a non-negative time (minutes below 100, or the fixed
@@ -690,7 +690,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            UnkGameTime_801E45A4 time(lbl_8057D6A0.field_0x88.field_0xC);
+            UnkGameTime_801E45A4 time(g_gameState.field_0x88.field_0xC);
             if (time.m_minutes >= 100) {
                 sprintf(text, "99:59:99");
             } else {
@@ -722,7 +722,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d", lbl_8057D6A0.field_0xA8.field_0x10);
+            sprintf(text, "%8d", g_gameState.field_0xA8.field_0x10);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         }
@@ -747,9 +747,9 @@ bool ResultTask::RevealNext(float dt) {
 
 /* Shows the rank (called from Update in state 2, which sets state 3 afterwards): the index of
  * the first of the four thresholds of the stage's record (the TGameDefaultParam record selected
- * by lbl_8057D6A0.field_0xA8.field_0x4, which must be 0 to 58) that the total reaches, or 4 when
+ * by g_gameState.field_0xA8.field_0x4, which must be 0 to 58) that the total reaches, or 4 when
  * it reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank
- * in lbl_8057D6A0.field_0xA8.rank. While field_0x9 of the record at 0xA8 is set
+ * in g_gameState.field_0xA8.rank. While field_0x9 of the record at 0xA8 is set
  * (StageActionGoalAction then creates type 3, whose only line is the time), the total must be at
  * most MISSION_NORMAL's threshold; otherwise it must be at least the threshold of the type's
  * mission.
@@ -763,13 +763,13 @@ void ResultTask::ShowRank() {
     }
 
     int rank;
-    UnkMissionType kind;
+    MissionType kind;
     for (rank = 0; rank < 4; rank++) {
-        if (lbl_8057D6A0.field_0xA8.field_0x9) {
+        if (g_gameState.field_0xA8.field_0x9) {
             kind = MISSION_NORMAL;
-            if (lbl_8057D6A0.field_0xA8.field_0x10 <=
+            if (g_gameState.field_0xA8.field_0x10 <=
                 TGameDefaultParam::Instance()
-                    ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
+                    ->field_0x10[g_gameState.field_0xA8.field_0x4]
                     .field_0x50[kind]
                     .field_0x0[rank]) {
                 break;
@@ -786,9 +786,9 @@ void ResultTask::ShowRank() {
                 kind = MISSION_NORMAL;
                 break;
             }
-            if (lbl_8057D6A0.field_0xA8.field_0x10 >=
+            if (g_gameState.field_0xA8.field_0x10 >=
                 TGameDefaultParam::Instance()
-                    ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
+                    ->field_0x10[g_gameState.field_0xA8.field_0x4]
                     .field_0x50[kind]
                     .field_0x0[rank]) {
                 break;
@@ -797,22 +797,22 @@ void ResultTask::ShowRank() {
     }
     node->SetPattern(rank);
     m_rank.fn_8003DA58("RankOpen", 1);
-    lbl_8057D6A0.field_0xA8.rank = static_cast<UnkRank>(rank);
+    g_gameState.field_0xA8.rank = static_cast<StageRank>(rank);
 }
 
 /* Computes the time bonus and the total. With the stage time's whole seconds (minutes * 60 +
- * seconds of lbl_8057D6A0.field_0x88.field_0xC), the bonus is 50000 below 90 seconds and otherwise
+ * seconds of g_gameState.field_0x88.field_0xC), the bonus is 50000 below 90 seconds and otherwise
  * 50000 - 80 * seconds, not below 0 (so it drops to 42800 at 90 seconds). A hero result adds the
  * hero score and subtracts the dark score, a dark one the reverse, and both then add the normal
  * score and the bonus; a normal result adds the normal score and the bonus; a boss result (type 3)
  * is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
- * lbl_8057D6A0.field_0xA8.field_0x10. */
+ * g_gameState.field_0xA8.field_0x10. */
 void ResultTask::ComputeTotal() {
     UnkManager_80079808 *manager = UnkManager_80079808::Instance();
-    lbl_8057D6A0.field_0xA8.field_0x10 = 0;
+    g_gameState.field_0xA8.field_0x10 = 0;
     m_timeBonus = 0;
 
-    UnkGameTime_801E45A4 time(lbl_8057D6A0.field_0x88.field_0xC);
+    UnkGameTime_801E45A4 time(g_gameState.field_0x88.field_0xC);
     int seconds = time.m_minutes * 60 + time.m_seconds;
     if (seconds < 90) {
         m_timeBonus = 50000;
@@ -825,28 +825,28 @@ void ResultTask::ComputeTotal() {
 
     switch (m_type) {
     case 0:
-        lbl_8057D6A0.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[1];
-        lbl_8057D6A0.field_0xA8.field_0x10 -= fn_80178B5C(manager, 0)->field_0x2C.field_0x0[2];
-        lbl_8057D6A0.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
-        lbl_8057D6A0.field_0xA8.field_0x10 += m_timeBonus;
+        g_gameState.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[1];
+        g_gameState.field_0xA8.field_0x10 -= fn_80178B5C(manager, 0)->field_0x2C.field_0x0[2];
+        g_gameState.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
+        g_gameState.field_0xA8.field_0x10 += m_timeBonus;
         break;
     case 1:
-        lbl_8057D6A0.field_0xA8.field_0x10 -= fn_80178B5C(manager, 0)->field_0x2C.field_0x0[1];
-        lbl_8057D6A0.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[2];
-        lbl_8057D6A0.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
-        lbl_8057D6A0.field_0xA8.field_0x10 += m_timeBonus;
+        g_gameState.field_0xA8.field_0x10 -= fn_80178B5C(manager, 0)->field_0x2C.field_0x0[1];
+        g_gameState.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[2];
+        g_gameState.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
+        g_gameState.field_0xA8.field_0x10 += m_timeBonus;
         break;
     case 2:
-        lbl_8057D6A0.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
-        lbl_8057D6A0.field_0xA8.field_0x10 += m_timeBonus;
+        g_gameState.field_0xA8.field_0x10 += fn_80178B5C(manager, 0)->field_0x2C.field_0x0[0];
+        g_gameState.field_0xA8.field_0x10 += m_timeBonus;
         break;
     case 3:
         m_timeBonus = 0;
-        lbl_8057D6A0.field_0xA8.field_0x10 = seconds;
+        g_gameState.field_0xA8.field_0x10 = seconds;
         break;
     }
-    if (lbl_8057D6A0.field_0xA8.field_0x10 < 0) {
-        lbl_8057D6A0.field_0xA8.field_0x10 = 0;
+    if (g_gameState.field_0xA8.field_0x10 < 0) {
+        g_gameState.field_0xA8.field_0x10 = 0;
     }
 }
 

@@ -2,7 +2,7 @@
 #define GAME_NPC_H
 
 #include "Game/PlayerBase.h"
-#include "Game/UnkMissionType.h"
+#include "Game/MissionType.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -28,7 +28,7 @@ class Npc : public PlayerBase {
      * (UnkNpcState_800745C8::UnkNpcState_800745C8). Its 13 callers pass 2 or 3 as arg0. The 12 NPC
      * files that fn_80076218 dispatches to pass the character for which it calls them; the 13th
      * caller is BossSonic (parameter names and types inferred). */
-    Npc(int arg0, UnkCharacterId character, const char *name, UnkMissionType type);
+    Npc(int arg0, UnkCharacterId character, const char *name, MissionType type);
     /* USA 0x80074224: destroys the member at 0x290 (boost::scoped_ptr<UnkNpcState_800745C8>
      * destructor at USA 0x8007428C), then the PlayerBase part. */
     virtual ~Npc();
@@ -81,11 +81,11 @@ class Npc : public PlayerBase {
      * of the object that the pointer at 0x290 refers to (behaviour from their bodies). The mission
      * manager's slots and the selected mission are compared with the first; the second is an int
      * because the HintController file compares it as signed. */
-    UnkMissionType fn_80073A08();
+    MissionType fn_80073A08();
     int fn_800736FC();
     /* Stores the mission that fn_80073A08 returns (behaviour from its body; unchecked non-null
      * pointer at 0x290). */
-    void fn_80073A14(UnkMissionType type);
+    void fn_80073A14(MissionType type);
     /* Stores target in the weak pointer at 0x1C of the object at 0x290 and sets bit 3 of its flag
      * word at 0x0 (behaviour from its body; unchecked non-null pointer at 0x290). */
     void fn_80073664(const boost::weak_ptr<PlayerBase> &target);

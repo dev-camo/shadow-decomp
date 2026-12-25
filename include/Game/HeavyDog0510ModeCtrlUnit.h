@@ -9,7 +9,7 @@
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_random.h"
@@ -232,7 +232,7 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
 
     virtual bool Update(float arg) {
         if (m_heavyDog0510Param->field_0x18) {
-            field_0x10 += lbl_8057D6A0.field_0xC.field_0xC;
+            field_0x10 += g_gameState.field_0xC.field_0xC;
             if (field_0x10 > m_heavyDog0510Param->m_params.field_0x24) {
                 m_heavyDog0510Param->field_0x14 = 2;
             }
@@ -240,7 +240,7 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
         return false;
     }
 
-    /* Cleared by the constructor; Update adds the float at 0x18 of lbl_8057D6A0 while
+    /* Cleared by the constructor; Update adds the float at 0x18 of g_gameState while
      * BossVarParam::field_0x18 is set. */
     /* 0x10 */ float field_0x10;
 };

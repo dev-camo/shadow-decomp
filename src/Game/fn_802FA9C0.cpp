@@ -3,7 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_802FA9C0.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkManager_80109D64.h"
 
@@ -58,10 +58,10 @@ static const UnkMessageChoice_802FAAB8 s_messages7[5] = {
 static const UnkMessageChoice_802FAAB8 s_messages8[5] = {
     {2, s_ids16}, {2, s_ids17}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
 
-/* The message choice of slot index for the current stage (the word at 0x4 of lbl_8057D6A0's
+/* The message choice of slot index for the current stage (the word at 0x4 of g_gameState's
  * record at 0xA8), or null for a stage without messages. */
 static const UnkMessageChoice_802FAAB8 *fn_802FAAB8(int index) {
-    switch (lbl_8057D6A0.field_0xA8.GetStageIndex()) {
+    switch (g_gameState.field_0xA8.GetStageIndex()) {
     case 5:
         return &s_messages0[index];
     case 7:

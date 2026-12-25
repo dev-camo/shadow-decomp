@@ -5,7 +5,7 @@
 #include "Game/Singleton.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMemoryCardCtrl.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_802E4908.h"
@@ -177,12 +177,12 @@ bool UnkObject_8035AE54::Update() {
         break;
     case 8:
         if (card->Req_Delete()) {
-            lbl_8057D6A0.field_0x82 = 0;
+            g_gameState.field_0x82 = 0;
             SetState(9);
         }
         break;
     case 9:
-        lbl_8057D6A0.field_0x82 = 0;
+        g_gameState.field_0x82 = 0;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x33, 0, 0);
         if (card->GetStatus() == 0) {
@@ -212,11 +212,11 @@ bool UnkObject_8035AE54::Update() {
     case 13:
         if (card->Req_Format()) {
             SetState(14);
-            lbl_8057D6A0.field_0x82 = 0;
+            g_gameState.field_0x82 = 0;
         }
         break;
     case 14:
-        lbl_8057D6A0.field_0x82 = 0;
+        g_gameState.field_0x82 = 0;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x17, 0, 0);
         if (card->GetStatus() == 0) {
@@ -244,7 +244,7 @@ bool UnkObject_8035AE54::Update() {
         fn_8035ADB8(0x12, 19, 0, 19);
         break;
     case 18:
-        lbl_8057D6A0.field_0x7C.field_0x1 = 1;
+        g_gameState.field_0x7C.field_0x1 = 1;
         fn_802E478C(true);
         return false;
     case 19:
@@ -270,18 +270,18 @@ void UnkObject_8035AE54::fn_8035A5CC() {
         }
 
         const UnkRecord_801E51E4 &options = saveData->field_0x0.field_0x18;
-        lbl_8057D6A0.field_0x88.field_0x4 = options.field_0x10;
-        lbl_8057D6A0.field_0x58.language = options.language;
-        lbl_805EE180 = options.language;
-        fn_80305AF0(&lbl_8057D6A0.field_0x7C, options.field_0xC);
+        g_gameState.field_0x88.field_0x4 = options.field_0x10;
+        g_gameState.field_0x58.language = options.language;
+        g_textLanguage = options.language;
+        g_gameState.field_0x7C.SetRumbleEnabled(options.field_0xC);
         if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
             if (options.field_0x8 == 2) {
-                fn_80305B88(&lbl_8057D6A0.field_0x78, 2);
+                g_gameState.field_0x78.SetMode(2);
             } else {
-                fn_80305B88(&lbl_8057D6A0.field_0x78, 0);
+                g_gameState.field_0x78.SetMode(0);
             }
         } else {
-            fn_80305B88(&lbl_8057D6A0.field_0x78, 1);
+            g_gameState.field_0x78.SetMode(1);
         }
 
         if (bgmName[0] != '\0') {

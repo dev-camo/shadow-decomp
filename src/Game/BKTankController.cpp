@@ -16,7 +16,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -190,7 +190,7 @@ void Controller::Update(float dt) {
         m_waitTime = 0.0f;
     }
 
-    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (g_gameState.field_0xA8.IsStopped()) {
         return;
     }
 

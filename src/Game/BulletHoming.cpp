@@ -13,7 +13,7 @@
 #include "Game/Singleton.h"
 #include "Game/Target.h"
 #include "Game/UnkBulletModel_8005930C.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -60,7 +60,7 @@ static const HomingParams s_homingParams[8] = {
 };
 
 /* Steering and speed constants (names inferred; s_group0* is used when field_0x28 == 0 and
- * lbl_8057D6A0.field_0xA8.field_0xA == 0). */
+ * g_gameState.field_0xA8.field_0xA == 0). */
 static float s_defaultSpeed = MetersToUnits(15.0f);
 static float s_defaultTurnRate = 40.0f;
 static float s_defaultTurnAccel = 0.0f;
@@ -146,7 +146,7 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
         m_turnRate = s_kind4TurnRate * (lbl_805FAD38 / 180.0f);
         m_turnAccel = s_kind4TurnAccel * (lbl_805FAD38 / 180.0f);
         m_flags.Set(2);
-    } else if (field_0x28 == 0 && lbl_8057D6A0.field_0xA8.field_0xA == 0) {
+    } else if (field_0x28 == 0 && g_gameState.field_0xA8.field_0xA == 0) {
         speed = s_group0Speed;
         m_turnRate = s_group0TurnRate * (lbl_805FAD38 / 180.0f);
         m_turnAccel = s_group0TurnAccel * (lbl_805FAD38 / 180.0f);

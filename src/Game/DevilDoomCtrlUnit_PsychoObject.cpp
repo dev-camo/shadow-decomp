@@ -18,7 +18,7 @@
 #include "Game/Target.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -248,7 +248,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             position.y = 0.5f * (m_devilDoomParam->m_params.field_0x44 +
                                  m_devilDoomParam->m_params.field_0x40);
             fn_80425E4C(effect.get(), position);
-            effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
         }
         m_created = 1;
     }
@@ -632,7 +632,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
 
         if (s_kinds[m_link.m_kind].m_category == 0) {
-            fn_801D2B38(0, &m_position, &m_rotation, 0xA9, &lbl_8057D6A0.field_0xC.field_0x18);
+            fn_801D2B38(0, &m_position, &m_rotation, 0xA9, &g_gameState.field_0xC.field_0x18);
             AudioManager::Instance()->Play(0x813D, &m_position, 0, SE_OPTION_POSITION);
         } else if (s_kinds[m_link.m_kind].m_breakEffect != -1) {
             boost::weak_ptr<EffectElement> effectWeak(
@@ -642,7 +642,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             boost::shared_ptr<EffectElement> effect(effectWeak.lock());
             if (effect) {
                 fn_80425E4C(effect.get(), m_position);
-                effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
+                effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
             }
             if (s_kinds[m_link.m_kind].m_breakSound != -1) {
                 AudioManager::Instance()->Play(s_kinds[m_link.m_kind].m_breakSound, &m_position, 0,

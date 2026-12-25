@@ -22,7 +22,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkManager_80079808.h"
@@ -416,9 +416,9 @@ FallBuildingHolder::~FallBuildingHolder() {}
 /* Chooses the highest allowed type from the word at 0xAC of the global at 0x8057D6A0 (1 when it
  * is 12, 2 when it is 5, otherwise 0) and loads the model. */
 extern "C" void fn_800E292C(void) {
-    if (lbl_8057D6A0.field_0xA8.field_0x4 == 12) {
+    if (g_gameState.field_0xA8.field_0x4 == 12) {
         s_maxType = 1;
-    } else if (lbl_8057D6A0.field_0xA8.field_0x4 == 5) {
+    } else if (g_gameState.field_0xA8.field_0x4 == 5) {
         s_maxType = 2;
     } else {
         s_maxType = 0;

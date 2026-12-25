@@ -3,7 +3,7 @@
 #include "Game/BossVarParam.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/SecretKey.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/fn_8011BE9C.h"
@@ -67,18 +67,18 @@ void fn_80335844(_stMtnCallbackParam *param) {
 }
 
 void fn_80335808(u32 *value) {
-    *value = lbl_8057D6A0.field_0x88.field_0x8;
-    if (lbl_8057D6A0.field_0xA8.field_0x9) {
+    *value = g_gameState.field_0x88.field_0x8;
+    if (g_gameState.field_0xA8.field_0x9) {
         fn_8011BE14();
     }
 }
 
 void fn_803357F4(u32 *value) {
-    *value = lbl_8057D6A0.field_0x88.field_0x8;
+    *value = g_gameState.field_0x88.field_0x8;
 }
 
 u32 fn_803357B8(const u32 *value) {
-    if (lbl_8057D6A0.field_0xA8.field_0x9) {
+    if (g_gameState.field_0xA8.field_0x9) {
         return 0;
     }
     return fn_8011BE9C();

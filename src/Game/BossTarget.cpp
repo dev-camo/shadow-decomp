@@ -5,7 +5,7 @@
 #include "Game/BossTarget.h"
 #include "Game/BossVarParam.h"
 #include "Game/Target.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_vector_types.h"
@@ -75,5 +75,5 @@ BossTarget::BossTarget(Task *parent, BossVarParam *param)
 BossTarget::~BossTarget() {}
 
 void BossTarget::Update(float dt) {
-    m_impl->Update(lbl_8057D6A0.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.field_0xC.field_0x14);
 }

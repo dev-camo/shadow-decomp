@@ -16,7 +16,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
@@ -106,7 +106,7 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */ {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
-        float rate = 20.0f * lbl_8057D6A0.field_0xC.field_0x14;
+        float rate = 20.0f * g_gameState.field_0xC.field_0x14;
 
         m_angles.x += rate * DegreesToRadians(input->m_vector.z);
         m_angles.y -= rate * DegreesToRadians(2.0f * input->m_vector.x);

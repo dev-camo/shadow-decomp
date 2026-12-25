@@ -10,7 +10,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -233,7 +233,7 @@ void VehicleModel::Impl::Update(float dt) {
     if (info.get() != 0) {
         speed = info->field_0x60[1];
     } else {
-        speed = lbl_8057D6A0.field_0xC.field_0x18;
+        speed = g_gameState.field_0xC.field_0x18;
     }
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];

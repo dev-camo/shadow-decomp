@@ -6,7 +6,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkTable_8040E61C.h"
 #include <cstring>
 #include <dolphin/types.h>
@@ -95,22 +95,22 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
     return 1;
 }
 
-void fn_80206354(UnkRecord_802062FC *record) {
-    memset(record->field_0x8, 0, sizeof(record->field_0x8));
-    record->field_0x5 = 1;
-    record->keepBgm = false;
-    record->field_0x59 = 0;
-    record->field_0x5A = 0;
-    record->field_0x5C = 5;
-    record->characters[0] = CHARACTER_SHADOW;
-    record->characters[1] = CHARACTER_2P_YELLOW;
+void SequenceState::Init() {
+    memset(field_0x8, 0, sizeof(field_0x8));
+    field_0x5 = 1;
+    keepBgm = false;
+    field_0x59 = 0;
+    field_0x5A = 0;
+    field_0x5C = 5;
+    characters[0] = CHARACTER_SHADOW;
+    characters[1] = CHARACTER_2P_YELLOW;
 }
 
-void fn_802062FC(UnkRecord_802062FC *record) {
-    memset(record->field_0x8, 0, sizeof(record->field_0x8));
-    record->field_0x5 = 1;
-    record->keepBgm = false;
-    record->field_0x59 = 0;
-    record->field_0x5A = 0;
-    record->field_0x5C = 5;
+void SequenceState::Reset() {
+    memset(field_0x8, 0, sizeof(field_0x8));
+    field_0x5 = 1;
+    keepBgm = false;
+    field_0x59 = 0;
+    field_0x5A = 0;
+    field_0x5C = 5;
 }

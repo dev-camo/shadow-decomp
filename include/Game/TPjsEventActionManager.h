@@ -93,7 +93,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* Creates scene sceneId in slot (the slot not in use when slot is negative) unless the slot is
      * taken, and returns whether it did (USA 0x80172F9C). */
     bool fn_80172F9C(int sceneId, int slot);
-    /* Sets field_0x34 when lbl_8057D6A0.field_0xCC.field_0x5 is set (USA 0x801738C4). */
+    /* Sets field_0x34 when g_gameState.field_0xCC.field_0x5 is set (USA 0x801738C4). */
     void fn_801738C4();
     /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4). */
     void fn_801738E4();
@@ -112,11 +112,11 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* 0x2C */ s32 m_slot;
     /* The frame (of s_frame) at which the running scene ends and the next one starts. */
     /* 0x30 */ float field_0x30;
-    /* Set by fn_801738C4 when lbl_8057D6A0.field_0xCC.field_0x5 is set; StageTriggerEventTask's
+    /* Set by fn_801738C4 when g_gameState.field_0xCC.field_0x5 is set; StageTriggerEventTask's
      * Update starts its fade only while it is clear (meaning unknown). */
     /* 0x34 */ bool field_0x34;
     /* 0x35 */ u8 field_0x35[0x38 - 0x35];
-    /* lbl_8057D6A0.field_0xC.field_0x4 when the manager started, put back when it ends. */
+    /* g_gameState.field_0xC.field_0x4 when the manager started, put back when it ends. */
     /* 0x38 */ s32 field_0x38;
     /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
     /* The updates left to wait in STATE_INIT_WAIT and STATE_START_SONG. */
@@ -129,7 +129,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* The player that the event presents (SetPlayer), which picks the song of a battle event. */
     /* 0x4C */ s32 m_player;
     /* The last scene is at its end; Update sets it at the third update counted in field_0x44. The
-     * destructor stops the music unless this and lbl_8057D6A0.field_0xCC.keepBgm are set. */
+     * destructor stops the music unless this and g_gameState.field_0xCC.keepBgm are set. */
     /* 0x50 */ bool field_0x50;
     /* 0x51 */ u8 field_0x51[0x54 - 0x51];
     /* The letters (0 = A) of the event's scene files that exist, in order; field_0x84 counts

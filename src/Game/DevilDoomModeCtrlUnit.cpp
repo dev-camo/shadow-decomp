@@ -9,7 +9,7 @@
 #include "Game/DevilDoomVarParam.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
@@ -482,7 +482,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             }
             break;
         case 2:
-            if (!fn_802039E8(&lbl_8057D6A0.field_0xA8)) {
+            if (!g_gameState.field_0xA8.IsTimeSlowed()) {
                 m_devilDoomParam->field_0x14 = 7; /* mode 7: ATK_PSYCHO_PREPARE */
             }
             break;

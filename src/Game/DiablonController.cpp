@@ -6,7 +6,7 @@
 #include "Game/DiablonDesireBase.h"
 #include "Game/Task.h"
 #include "Game/UnkDesireManager_80337510.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -62,7 +62,7 @@ Controller::~Controller() {
 void Controller::Update(float dt) {
     (void)dt;
     float step = *m_impl->m_diablon->field_0x60;
-    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
+    if (!g_gameState.field_0xA8.IsStopped()) {
         m_impl->Update(step);
     }
 }

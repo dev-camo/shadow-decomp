@@ -15,7 +15,7 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
@@ -1039,8 +1039,8 @@ void Phase::phaseImpl::fn_802C4334() {
             fn_802BF3C0(settings.column, settings.row, false));
     }
     lbl_80584720.field_0x00 = stage->field_0x0;
-    fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    g_gameState.field_0xCC.Reset();
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}

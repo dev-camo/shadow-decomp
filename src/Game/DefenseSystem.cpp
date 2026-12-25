@@ -20,7 +20,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -38,10 +38,10 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The mission that UpdateBody counts the gadget for and the two break models; the load hook selects
- * the A10500 files when lbl_8057D6A0.field_0xA8.field_0x4 is 17 and the A10503 files otherwise
+ * the A10500 files when g_gameState.field_0xA8.field_0x4 is 17 and the A10503 files otherwise
  * (member names inferred, the file members' from the file names). */
 struct DefenseSystemBreakModels {
-    /* 0x0 */ UnkMissionType missionType;
+    /* 0x0 */ MissionType missionType;
     /* 0x4 */ const char *brkFile;    /* shown on entering the damaged state */
     /* 0x8 */ const char *aftBrkFile; /* shown on destruction */
 };
@@ -107,7 +107,7 @@ DefenseSystem::~DefenseSystem() {
 }
 
 extern "C" void fn_8022440C(void) {
-    if (lbl_8057D6A0.field_0xA8.field_0x4 == 17) {
+    if (g_gameState.field_0xA8.field_0x4 == 17) {
         s_breakModels = &s_breakModelsA10500;
     } else {
         s_breakModels = &s_breakModelsA10503;

@@ -9,7 +9,7 @@
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
@@ -33,14 +33,14 @@ ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 0, 1);
-    fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
+    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.field_0xC.field_0x10 = 0.0f;
 }
 
 ContinueAction::~ContinueAction() {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
-    lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
+    g_gameState.field_0xC.field_0x10 = 1.0f;
 }
 
 void ContinueAction::fn_8017458C() {
@@ -106,12 +106,12 @@ void ContinueAction::fn_8017458C() {
 #endif
             CLIGHT::Instance()->ClearNumPlayer();
             const UnkRecord_80176C3C *record =
-                UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
+                UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.field_0x0);
             if (record != 0 && record->m_resume != 0) {
                 record->m_resume();
             }
-            lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
-            lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
+            g_gameState.field_0xC.field_0x24 = 1.0f;
+            g_gameState.field_0xC.field_0x18 = 1.0f;
         }
         break;
     }

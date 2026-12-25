@@ -11,7 +11,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsSceneTour.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/MenuSettings.h"
@@ -94,7 +94,7 @@ static const RowId s_grid[3][2] = {
 
 /* The values of the options menu (struct and member names inferred). */
 struct OptionValues {
-    /* Reads the values from lbl_8057D6A0 and builds the Sound row's list. Inline (inferred): its
+    /* Reads the values from g_gameState and builds the Sound row's list. Inline (inferred): its
      * copy stands behind its first caller UpdateLoadSave, and the PS2 release expands it there
      * (0x59C690). */
     void LoadFromGameState(bool languageOffset);
@@ -130,16 +130,16 @@ struct OptionValues {
 CHECK_SIZEOF(OptionValues, 0x38);
 
 inline void OptionValues::LoadFromGameState(bool languageOffset) {
-    value[kRowAudio] = lbl_8057D6A0.field_0x58.field_0x4;
-    value[kRowVibe] = !lbl_8057D6A0.field_0x7C.IsEnabled();
+    value[kRowAudio] = g_gameState.field_0x58.field_0x4;
+    value[kRowVibe] = !g_gameState.field_0x7C.IsRumbleEnabled();
     value[kRowSound] = 0;
     if (languageOffset) {
-        value[kRowSubtitle] = lbl_8057D6A0.field_0x58.language - 1;
+        value[kRowSubtitle] = g_gameState.field_0x58.language - 1;
     } else {
-        value[kRowSubtitle] = lbl_8057D6A0.field_0x58.language;
+        value[kRowSubtitle] = g_gameState.field_0x58.language;
     }
     value[kRowLoad] = 0;
-    switch (lbl_8057D6A0.field_0x78.mode) {
+    switch (g_gameState.field_0x78.mode) {
     case 0:
         value[kRowSystem] = 0;
         break;
@@ -529,7 +529,7 @@ void Phase::phaseImpl::UpdateClose() {
         break;
     case 1:
         if (!m_busy) {
-            if (lbl_8057D6A0.field_0x7C.field_0x1) {
+            if (g_gameState.field_0x7C.field_0x1) {
                 m_saveTask =
                     new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15), 2);
                 m_step = 2;
@@ -679,23 +679,22 @@ void Phase::phaseImpl::ApplySettings() {
     if (current.value[kRowAudio] != committed.value[kRowAudio]) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
-        lbl_8057D6A0.field_0x58.fn_801DF6A0(current.value[kRowAudio], false);
+        g_gameState.field_0x58.SetVoiceLanguage(current.value[kRowAudio], false);
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(3);
     }
     if (current.value[kRowVibe] != committed.value[kRowVibe]) {
-        fn_80305AF0(&lbl_8057D6A0.field_0x7C, current.value[kRowVibe] == 0);
+        g_gameState.field_0x7C.SetRumbleEnabled(current.value[kRowVibe] == 0);
         fn_8034DF48(4, -2);
     }
     if (current.value[kRowSubtitle] != committed.value[kRowSubtitle]) {
         if (m_languageOffset) {
             int language = current.value[kRowSubtitle] + 1;
-            lbl_805EE180 = language;
-            lbl_8057D6A0.field_0x58.language = static_cast<UnkLanguage>(language);
+            g_textLanguage = language;
+            g_gameState.field_0x58.language = static_cast<Language>(language);
         } else {
-            lbl_805EE180 = current.value[kRowSubtitle];
-            lbl_8057D6A0.field_0x58.language =
-                static_cast<UnkLanguage>(current.value[kRowSubtitle]);
+            g_textLanguage = current.value[kRowSubtitle];
+            g_gameState.field_0x58.language = static_cast<Language>(current.value[kRowSubtitle]);
         }
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReloadTexList(
             m_project, s_projectName);
@@ -707,13 +706,13 @@ void Phase::phaseImpl::ApplySettings() {
             ->fn_802C839C(0);
         switch (current.value[kRowSystem]) {
         case 0:
-            fn_80305B88(&lbl_8057D6A0.field_0x78, 0);
+            g_gameState.field_0x78.SetMode(0);
             break;
         case 1:
-            fn_80305B88(&lbl_8057D6A0.field_0x78, 1);
+            g_gameState.field_0x78.SetMode(1);
             break;
         case 2:
-            fn_80305B88(&lbl_8057D6A0.field_0x78, 2);
+            g_gameState.field_0x78.SetMode(2);
             break;
         }
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
@@ -722,10 +721,10 @@ void Phase::phaseImpl::ApplySettings() {
 
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != NULL) {
-        save->field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
-        save->field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
-        save->field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
-        save->field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.IsEnabled();
+        save->field_0x0.field_0x18.language = g_gameState.field_0x58.language;
+        save->field_0x0.field_0x18.field_0x4 = g_gameState.field_0x58.field_0x4;
+        save->field_0x0.field_0x18.field_0x8 = g_gameState.field_0x78.mode;
+        save->field_0x0.field_0x18.field_0xC = g_gameState.field_0x7C.IsRumbleEnabled();
     }
     committed = current;
     m_applied = true;

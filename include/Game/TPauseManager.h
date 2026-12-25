@@ -103,22 +103,22 @@ class TPauseManager : public Task, public HandleUser {
 
     /* Creates the manager under task root 0 unless it exists. */
     static void fn_801E3F24();
-    /* Ends PAUSE_STATE_SUSPENDED: clears byte 0x84 of lbl_8057D6A0, makes the menu ready, asks for
-     * the tasks to resume, passes lbl_8057D6A0's record at 0xA8 and false to fn_80203970 and
-     * requests StageAction::Play. */
+    /* Ends PAUSE_STATE_SUSPENDED: clears byte 0x84 of g_gameState, makes the menu ready, asks for
+     * the tasks to resume, passes g_gameState's record at 0xA8 and false to
+     * CurrentStage::SetStopped and requests StageAction::Play. */
     void fn_801E2E30();
-    /* Goes from PAUSE_STATE_DISABLED to PAUSE_STATE_SUSPENDED: sets byte 0x84 of lbl_8057D6A0, asks
-     * for the tasks to pause, passes the record at 0xA8 and true to fn_80203970 and requests
-     * StageAction::Pause. */
+    /* Goes from PAUSE_STATE_DISABLED to PAUSE_STATE_SUSPENDED: sets byte 0x84 of g_gameState, asks
+     * for the tasks to pause, passes the record at 0xA8 and true to CurrentStage::SetStopped and
+     * requests StageAction::Pause. */
     void fn_801E2E88();
-    /* Asks for the tasks to resume, clears byte 0x84 of lbl_8057D6A0, lets the streams go on
-     * (AudioManager::ReleaseADX) and clears byte 0xB5 of lbl_8057D6A0. */
+    /* Asks for the tasks to resume, clears byte 0x84 of g_gameState, lets the streams go on
+     * (AudioManager::ReleaseADX) and clears byte 0xB5 of g_gameState. */
     void fn_801E2EDC();
     /* Clears byte 0x180A of UnkManager_8003A840 and, when field_0x4C is set, plays sound 0xE001
      * through AudioManager::Play and clears field_0x4C. */
     void fn_801E2F28();
     /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
-     * sets the task system's flag, the bytes 0x84 and 0xB5 of lbl_8057D6A0 and 0x180A of
+     * sets the task system's flag, the bytes 0x84 and 0xB5 of g_gameState and 0x180A of
      * UnkManager_8003A840, starts the sound timer, pauses the streams (AudioManager::PauseADX),
      * sets field_0x4C and requests StageAction::Pause. */
     void fn_801E2F88();
@@ -127,7 +127,7 @@ class TPauseManager : public Task, public HandleUser {
     void fn_801E30C4();
     /* Asks fn_802E58B4 about id 0x14 for the pad in field_0x50. For the answer 2 it stores 2 in the
      * word at 0x10 of UnkManager_80074470, requests StageAction::Save (after copying a word into
-     * UnkObject_800BB74C) when the byte at 0x125 of lbl_8057D6A0 is set and StageAction::End
+     * UnkObject_800BB74C) when the byte at 0x125 of g_gameState is set and StageAction::End
      * otherwise, and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
     int fn_801E3120();
     /* Asks fn_802E58B4 about id 0x13 for the pad in field_0x50: requests StageAction::Restart and
@@ -136,7 +136,7 @@ class TPauseManager : public Task, public HandleUser {
     /* True when field_0x4D is set and bit 0x10 of the word at 0x8 of the first pad's element is
      * set. */
     bool fn_801E3260();
-    /* Unless the byte at 0x125 of lbl_8057D6A0 is set, reads field_0x48 of the stage record
+    /* Unless the byte at 0x125 of g_gameState is set, reads field_0x48 of the stage record
      * FindRecord returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
      * field and the selected mission icon to UnkManager_80109D64::EntryMessage. */
     void fn_801E32C4();
@@ -151,7 +151,7 @@ class TPauseManager : public Task, public HandleUser {
     /* Returns -1 unless the running stage action is StageAction::Play, no action is requested,
      * fn_80044E10 returns STATE_CLEAR and the menu is not disabled. Then it returns 0 when
      * field_0x4D is set and bit 0x400 of the first pad's word at 0x8 is set, 1 when the byte at
-     * 0xB2 of lbl_8057D6A0 and field_0x4D are set and that bit of the second pad's word is set,
+     * 0xB2 of g_gameState and field_0x4D are set and that bit of the second pad's word is set,
      * otherwise field_0x54 when it is not negative, or -1. */
     int fn_801E3A28();
     /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
@@ -165,7 +165,7 @@ class TPauseManager : public Task, public HandleUser {
     /* While it is set, Update skips the state machine and the per-frame resets after it; the
      * constructor clears it and nothing in this file sets it. */
     /* 0x3C */ u8 field_0x3C;
-    /* fn_801E2F88 sets it when the byte at 0xB2 of lbl_8057D6A0 is clear and fn_8016EF84 returns a
+    /* fn_801E2F88 sets it when the byte at 0xB2 of g_gameState is clear and fn_8016EF84 returns a
      * positive value for the address of the word at 0x20 of entry 0 of UnkManager_80079808, and
      * clears it otherwise. While it is clear, fn_801E3404 skips entry 1 of the pause text, and
      * folderPause hides the "restart" node of the pause text and places the "resume" and "quit"

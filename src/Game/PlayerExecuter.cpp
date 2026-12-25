@@ -332,7 +332,7 @@ void Executer::fn_800A72E4(float dt) {
 
     field_0x48 -= dt;
     if (field_0x48 <= 0.0f) {
-        UnkMissionType selected = MissionManager::Instance()->m_selected;
+        MissionType selected = MissionManager::Instance()->m_selected;
         boost::shared_ptr<CharInfo> receiver(m_player);
         switch (selected) {
         case MISSION_DARK:

@@ -6,7 +6,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/NowLoading.h"
 #include "Game/TGameInfomation.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/TCsdSystem.h"
@@ -135,7 +135,7 @@ int StageRouteDisplay::UnkSlot1() {
         return 2;
     }
     m_project->Update();
-    m_elapsedTime += lbl_8057D6A0.field_0xC.field_0xC;
+    m_elapsedTime += g_gameState.field_0xC.field_0xC;
     RCPtr<CScene> scene;
     switch (m_state) {
     case 0:

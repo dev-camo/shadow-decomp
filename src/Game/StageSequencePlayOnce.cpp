@@ -3,7 +3,7 @@
 #include "Game/StageSequencePlayOnce.h"
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -23,7 +23,7 @@ CHECK_SIZEOF(StageSequence::PlayOnce::Phase::Impl, 0x8);
 Phase::Impl::Impl()
     : m_stage(
           boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x00, false))) {
-    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
 }
 
 Phase::Impl::~Impl() {}

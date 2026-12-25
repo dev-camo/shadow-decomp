@@ -23,7 +23,7 @@ class UnkPlayerShadowTargetImpl_800B7538;
  * Preconditions: owner passed to the constructor must be non-null, and the constructor's
  * UnkPlayerShadowTargetImpl_800B7538 allocation must succeed (m_impl->Init is called immediately
  * without a null check). The constructor's Init helper dereferences
- * UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0) without a null
+ * UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.field_0x0) without a null
  * check when m_target is non-null. UnkSlot1..UnkSlot9 require m_impl != 0; UnkSlot1 requires
  * m_owner->field_0x60 != 0, m_owner->field_0x230 != 0, a live target manager from fn_80060058(),
  * and a successful TargetSearchList allocation from CreateSearchList() (dereferenced without a null

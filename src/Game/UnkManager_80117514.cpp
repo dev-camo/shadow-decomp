@@ -12,7 +12,7 @@
 #include "Game/Render.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"
@@ -373,9 +373,9 @@ void UnkObject_802E5B74::UpdateFade() {
         }
         if (m_fade < 1.0f) {
 #if defined(VERSION_GUPE8P)
-            float dt = lbl_8057D6A0.field_0xC.field_0x14;
+            float dt = g_gameState.field_0xC.field_0x14;
 #else
-            float dt = lbl_8057D6A0.field_0xC.field_0xC;
+            float dt = g_gameState.field_0xC.field_0xC;
 #endif
             if (dt <= 0.0f) {
                 dt = 1.0f / 60.0f;
@@ -388,9 +388,9 @@ void UnkObject_802E5B74::UpdateFade() {
     } else if (m_closeDelay <= 0) {
         if (m_fade > 0.0f) {
 #if defined(VERSION_GUPE8P)
-            float dt = lbl_8057D6A0.field_0xC.field_0x14;
+            float dt = g_gameState.field_0xC.field_0x14;
 #else
-            float dt = lbl_8057D6A0.field_0xC.field_0xC;
+            float dt = g_gameState.field_0xC.field_0xC;
 #endif
             if (dt <= 0.0f) {
                 dt = 1.0f / 60.0f;
@@ -409,13 +409,12 @@ void UnkObject_802E5B74::UpdateFade() {
 
 void UnkObject_802E5B74::fn_802E4F60() {
 #if defined(VERSION_GUPE8P)
-    float dt = (lbl_8057D6A0.field_0xC.field_0x14 <= 1.0f / 60.0f)
+    float dt = (g_gameState.field_0xC.field_0x14 <= 1.0f / 60.0f)
                    ? (1.0f / 60.0f)
-                   : lbl_8057D6A0.field_0xC.field_0x14;
+                   : g_gameState.field_0xC.field_0x14;
 #else
-    float dt = (lbl_8057D6A0.field_0xC.field_0xC <= 1.0f / 60.0f)
-                   ? (1.0f / 60.0f)
-                   : lbl_8057D6A0.field_0xC.field_0xC;
+    float dt = (g_gameState.field_0xC.field_0xC <= 1.0f / 60.0f) ? (1.0f / 60.0f)
+                                                                 : g_gameState.field_0xC.field_0xC;
 #endif
     m_time += dt;
     if (m_fade < 1.0f || m_currentId < 0) {

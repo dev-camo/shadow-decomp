@@ -10,7 +10,7 @@
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 namespace Player {
 namespace Behavior {
@@ -47,7 +47,7 @@ void Launch::Initialize(int, const InitializeArgs &args) {
     } else {
         m_player->field_0xA0.Set(7);
         m_player->field_0x230->fn_8006CB7C(0x26, 0.0f);
-        if (m_player->field_0x54 != -1 && !lbl_8057D6A0.field_0xA8.field_0xA) {
+        if (m_player->field_0x54 != -1 && !g_gameState.field_0xA8.field_0xA) {
             fn_800A2854(m_player->field_0x23C, 1, 0x5C);
         }
     }

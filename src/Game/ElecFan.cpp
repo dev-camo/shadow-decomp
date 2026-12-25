@@ -16,7 +16,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/Player.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -145,7 +145,7 @@ void ElecFan::BlowCharacter() {
                         above = 0.0f;
                     }
                     float top =
-                        5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10) + m_params.height;
+                        5.0f * std::cos(g_gameState.field_0x88.field_0x10) + m_params.height;
                     acceleration *= (top - above) / top;
                     target->ReceiveCommand(new AccelerateCommand(acceleration, 4));
 

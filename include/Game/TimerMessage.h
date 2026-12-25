@@ -80,7 +80,7 @@ class TimerMessageManage : public MessageManage {
      * both tests is removed without the call (USA 0x802EF2C8 branches past the call).
      * fn_801C455C tests |time - field_0x14| < 0.0001 (behaviour inferred), so a message is also
      * due when time is above the message's time by less than 0.0001. A Mission::TimerMission
-     * passes the float at 0xA0 of lbl_8057D6A0 (the parameter name is inferred). */
+     * passes the float at 0xA0 of g_gameState (the parameter name is inferred). */
     void fn_802EF224(float time);
     /* Sets field_0x14 to the field_0x8 of the last message of field_0x18, or to MESSAGE_TIME_NONE
      * when that list is empty. */

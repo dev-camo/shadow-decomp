@@ -13,7 +13,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
@@ -170,8 +170,8 @@ void Researcher::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 16:
         if (m_state == 0) {
-            UnkMissionType type = MISSION_HERO;
-            if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
+            MissionType type = MISSION_HERO;
+            if (g_gameState.field_0xCC.field_0x59 != 0) {
                 type = MISSION_NORMAL;
             }
 

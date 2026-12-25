@@ -4,7 +4,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerEffect.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -40,7 +40,7 @@ static const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
 };
 
 /* The effect entry 14 takes in a stage (placeholder name; the stage word is
- * lbl_8057D6A0.field_0xA8.field_0x0). */
+ * g_gameState.field_0xA8.field_0x0). */
 struct UnkStageEffect_8055EF40 {
     /* 0x00 */ s32 stage;
     /* 0x04 */ UnkEffectEntry_805217E0 effect;
@@ -124,7 +124,7 @@ UnkCollisionEffectState_80344650::~UnkCollisionEffectState_80344650() {
 }
 
 /* Stops the effect when no request came since the last call; otherwise sets the effect's time
- * scale to dt divided by field_0xC.field_0xC of lbl_8057D6A0 (a scaled frame time), or to 0 when
+ * scale to dt divided by field_0xC.field_0xC of g_gameState (a scaled frame time), or to 0 when
  * that field is 0. */
 void UnkCollisionEffectState_80344650::fn_80344A90(float dt) {
     if (m_active && !m_requested) {
@@ -132,7 +132,7 @@ void UnkCollisionEffectState_80344650::fn_80344A90(float dt) {
     } else {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
-            float frameTime = lbl_8057D6A0.field_0xC.field_0xC;
+            float frameTime = g_gameState.field_0xC.field_0xC;
             if (frameTime == 0.0f) {
                 effect->SetTimeScale(0.0f);
             } else {
@@ -265,7 +265,7 @@ void fn_80344420() {
 #else
     const int count = sizeof(s_stageEffects) / sizeof(s_stageEffects[0]);
 #endif
-    int stage = lbl_8057D6A0.field_0xA8.field_0x0;
+    int stage = g_gameState.field_0xA8.field_0x0;
     for (int i = 0; i < count; i++) {
         if (stage == s_stageEffects[i].stage) {
             s_effects[14] = s_stageEffects[i].effect;

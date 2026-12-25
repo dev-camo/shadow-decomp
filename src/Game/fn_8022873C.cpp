@@ -4,7 +4,7 @@
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkLightAnim_80048A44.h"
 #include <cstring>
 #include <dolphin/types.h>
@@ -70,7 +70,7 @@ void UnkSnnLoader_8022873C::fn_802287C4() {
     if (field_0xC < 0.0f) {
         return;
     }
-    if (field_0x8->Update(1.0f / static_cast<float>(lbl_8057D6A0.field_0x50)) != 0) {
+    if (field_0x8->Update(1.0f / static_cast<float>(g_gameState.field_0x50)) != 0) {
         field_0x10 = 1;
     }
 }

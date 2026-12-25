@@ -17,7 +17,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/TestEffBelt.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"

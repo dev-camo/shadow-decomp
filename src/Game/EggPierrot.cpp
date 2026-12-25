@@ -24,7 +24,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
@@ -684,7 +684,7 @@ extern "C" const char *fn_80289928(UnkParamCursor_800CBC20 *cursor) {
  * comment on the includes). */
 extern "C" void fn_80289818() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    switch (lbl_8057D6A0.field_0xA8.field_0x0) {
+    switch (g_gameState.field_0xA8.field_0x0) {
     case 300:
     case 301:
         EggPierrot::s_variant = 1;

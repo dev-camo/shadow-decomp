@@ -4,7 +4,7 @@
  * checking, matching the original 4-entry tables. */
 #include "Game/EffectLauncher.h"
 #include "Game/PJSLauncher.h"
-#include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/GameState.h"
 
 /* Layout and member names inferred from lbl_804D0294 and fn_801D2DE8. */
 struct LauncherArchiveEntry {
@@ -50,7 +50,7 @@ static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[4];
 
 void fn_801D2DE8(int index) {
     if (s_launcherEntries[index].stagePaths != 0) {
-        s32 stageId = lbl_8057D6A0.field_0xA8.field_0x4;
+        s32 stageId = g_gameState.field_0xA8.field_0x4;
         if (s_launcherEntries[index].minStageId > stageId ||
             s_launcherEntries[index].maxStageId < stageId) {
             return;
