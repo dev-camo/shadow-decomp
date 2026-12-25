@@ -33,7 +33,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/UnkMotionSystem_800151EC.h"
+#include "Game/MotionSystem.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -215,7 +215,7 @@ bool fn_801E2234(void) {
     new NowLoading(TaskManager::Instance()->GetTaskRoot(0));
     fn_802BEBE0(-1);
     TPauseManager::fn_801E3F24();
-    UnkMotionSystem_800151EC::Instance();
+    MotionSystem::Instance();
 
     ResourceManager *resourceManager = ResourceManager::Instance();
 
