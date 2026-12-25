@@ -71,14 +71,14 @@ void Mission::fn_8016B1D0(float dt) {
 void Mission::fn_8016B170() {
     field_0x10 = field_0xC;
     field_0x15 = field_0x14;
-    field_0x18.fn_802EBDF0();
+    field_0x18.Save();
     fn_8016AF40();
 }
 
 void Mission::fn_8016B110() {
     field_0xC = field_0x10;
     field_0x14 = field_0x15;
-    field_0x18.fn_802EBCF0();
+    field_0x18.Restore();
     fn_8016AF44();
 }
 
@@ -87,13 +87,13 @@ void Mission::fn_8016B0AC() {
     field_0xC = 0;
     field_0x15 = 0;
     field_0x14 = 0;
-    field_0x18.fn_802EB9E0();
+    field_0x18.Reset();
     fn_8016AF48();
 }
 
 void Mission::fn_8016B058() {
     if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Dead) {
-        field_0x18.fn_802EBE68(1);
+        field_0x18.OnEvent(1);
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
     }
 }
@@ -108,7 +108,7 @@ void Mission::fn_8016AF4C() {
         manager->fn_8016DE3C(MISSION_NORMAL);
     }
     field_0x14 = 0;
-    field_0x18.fn_802EBE68(2);
+    field_0x18.OnEvent(2);
 
     if (manager->field_0x29 == 0) {
         char file[0x40];

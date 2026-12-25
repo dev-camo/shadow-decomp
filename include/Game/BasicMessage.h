@@ -9,42 +9,43 @@
 namespace Mission {
 
 /* Mission::BasicMessage (class name from RTTI): the message that BasicMessageManage creates for
- * each record whose word at 0x4 is 0. It adds nothing to Message. */
+ * each KIND_BASIC record. It adds nothing to Message. */
 class BasicMessage : public Message {
   public:
-    BasicMessage(const UnkMessageRecord_802EEBF8 *record) : Message(record) {}
+    BasicMessage(const MessageRecord *record) : Message(record) {}
     virtual ~BasicMessage();
 };
 CHECK_SIZEOF(BasicMessage, 0x8);
 
 /* Mission::BasicMessageManage (class name from RTTI): the message manager that a Mission holds at
- * 0x18. It keeps the messages it has created in field_0x10 and a snapshot of that list in
- * field_0x1C. The snapshot is empty after construction and after fn_802EB9E0, which clear both
- * lists and fill only field_0x10. fn_802EBDF0 saves field_0x10 into it and fn_802EBCF0 restores
- * field_0x10 from it. The removals in fn_802EBE68 leave the snapshot unchanged. */
+ * 0x18. It keeps the messages it has created in m_messages and a snapshot of that list in
+ * m_savedMessages. The snapshot is empty after construction and after Reset, which clear both
+ * lists and fill only m_messages. Save copies m_messages into m_savedMessages and Restore copies
+ * m_savedMessages back. Removals in OnEvent leave the snapshot unchanged. Method and member names
+ * are inferred. */
 class BasicMessageManage : public MessageManage {
   public:
-    /* Reserves room for four messages in each list, then builds the messages (fn_802EB9E0). */
-    BasicMessageManage(int id, int index);
+    /* Reserves room for four messages in each list, then builds the messages (Reset). */
+    BasicMessageManage(int id, int missionType);
     ~BasicMessageManage();
-    /* Saves the snapshot: replaces field_0x1C with the current messages of field_0x10. */
-    virtual void fn_802EBDF0();
-    /* Restores the snapshot: replaces field_0x10 with the messages of field_0x1C. */
-    virtual void fn_802EBCF0();
-    /* Empties both lists, then adds a new message to field_0x10 for each record of the list
-     * whose word at 0x4 is 0 (none when the list is null). When a message's own allocation fails,
-     * the shared pointer added holds null; a failure to allocate the shared pointer's control
-     * block goes to the deleter and boost::throw_exception instead. */
-    virtual void fn_802EB9E0();
-    /* Removes the current messages that fn_802EC130 selects for arg. The missions pass 1 or 2
-     * and do not read a result (the void return is inferred). The type of arg is inferred too:
-     * the game has two copies of the accessor that reads a bound value (0x802EC4BC and
-     * 0x802EC4C4 in the USA release), one for arg and one for the index at 0xC, so the two have
-     * different types; which of them is not int is not known. */
-    void fn_802EBE68(s32 arg);
+    /* Saves the snapshot: replaces m_savedMessages with the current messages of m_messages. */
+    virtual void Save();
+    /* Restores the snapshot: replaces m_messages with the messages of m_savedMessages. */
+    virtual void Restore();
+    /* Empties both lists, then adds a new message to m_messages for each KIND_BASIC record of the
+     * list (none when the list is null). When a message's own allocation fails, the shared pointer
+     * added holds null; a failure to allocate the shared pointer's control block goes to the
+     * deleter and boost::throw_exception instead. */
+    virtual void Reset();
+    /* Removes the current messages selected for event (1 = mission complete, 2 = mission failed;
+     * name and void return inferred). The s32 parameter type is inferred: the game emits two
+     * copies of boost::_bi::list1<...>::operator[]<T>(const boost::_bi::value<T> &) (USA
+     * 0x802EC4BC for long and 0x802EC4C4 for int), one for event and one for m_missionType, so
+     * the two have different types. */
+    void OnEvent(s32 event);
 
-    /* 0x10 */ std::vector<boost::shared_ptr<BasicMessage> > field_0x10;
-    /* 0x1C */ std::vector<boost::shared_ptr<BasicMessage> > field_0x1C;
+    /* 0x10 */ std::vector<boost::shared_ptr<BasicMessage> > m_messages;
+    /* 0x1C */ std::vector<boost::shared_ptr<BasicMessage> > m_savedMessages;
 };
 CHECK_SIZEOF(BasicMessageManage, 0x28);
 

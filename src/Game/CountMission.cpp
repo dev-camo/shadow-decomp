@@ -38,7 +38,7 @@ void CountMission::AddCount(int value, int which) {
             }
         } else {
             field_0x18 += value;
-            field_0x28.fn_802ED4E0(field_0x18);
+            field_0x28.Update(field_0x18);
             if (field_0x18 >= field_0x8) {
                 fn_8016B2A4();
             }
@@ -57,7 +57,7 @@ void CountMission::SetCount(int value, int which) {
             field_0x18 = 0;
         } else {
             field_0x18 = value;
-            field_0x28.fn_802ED4E0(field_0x18);
+            field_0x28.Update(field_0x18);
             if (field_0x18 >= field_0x8) {
                 fn_8016B2A4();
             }
@@ -81,19 +81,19 @@ void CountMission::SetMaxCount(int value, int which) {
 void CountMission::fn_8016AF40() {
     field_0x20 = field_0x18;
     field_0x24 = field_0x1C;
-    field_0x28.fn_802EBDF0();
+    field_0x28.Save();
 }
 
 void CountMission::fn_8016AF44() {
     field_0x18 = field_0x20;
     field_0x1C = field_0x24;
-    field_0x28.fn_802EBCF0();
+    field_0x28.Restore();
 }
 
 void CountMission::fn_8016AF48() {
     field_0x18 = field_0x20 = field_0x10;
     field_0x1C = field_0x24 = field_0x14;
-    field_0x28.fn_802EB9E0();
+    field_0x28.Reset();
 }
 
 int CountMission::fn_8016AF38() {

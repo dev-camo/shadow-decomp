@@ -18,83 +18,83 @@ typedef boost::shared_ptr<TimerMessage> TimerMessagePtr;
 
 TimerMessage::~TimerMessage() {}
 
-/* The order in which fn_802EB9E0 sorts the messages: whether a's field_0x8 is less than b's. */
-static bool fn_802EF60C(TimerMessagePtr a, TimerMessagePtr b) {
-    return a->field_0x8 < b->field_0x8;
+/* The order in which Reset sorts the messages: ascending by m_triggerTime (name inferred). */
+static bool CompareTimeAscending(TimerMessagePtr a, TimerMessagePtr b) {
+    return a->m_triggerTime < b->m_triggerTime;
 }
 
-TimerMessageManage::TimerMessageManage(int id, int index, float time)
-    : MessageManage(id, index), field_0x10(time), field_0x14(MESSAGE_TIME_NONE) {
-    field_0x18.reserve(field_0x8);
-    field_0x24.reserve(field_0x8);
-    fn_802EB9E0();
+TimerMessageManage::TimerMessageManage(int id, int missionType, float duration)
+    : MessageManage(id, missionType), m_duration(duration), m_nextTime(MESSAGE_TIME_NONE) {
+    m_messages.reserve(m_recordCount);
+    m_savedMessages.reserve(m_recordCount);
+    Reset();
 }
 
 TimerMessageManage::~TimerMessageManage() {}
 
-void TimerMessageManage::fn_802EF224(float time) {
-    while (field_0x14 >= 0.0f || fn_8000A950(field_0x14)) {
-        if (!(time <= field_0x14 || fn_801C455C(time, field_0x14))) {
+void TimerMessageManage::Update(float time) {
+    while (m_nextTime >= 0.0f || fn_8000A950(m_nextTime)) {
+        if (!(time <= m_nextTime || fn_801C455C(time, m_nextTime))) {
             return;
         }
         MissionType selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
-            TimerMessagePtr message = field_0x18.back();
-            const UnkMessageRecord_802EEBF8 *record = message->field_0x4;
-            if (record->field_0x14 == -1 && field_0xC == selected) {
-                message->fn_802EEAF0(field_0xC);
-            } else if (record->field_0x14 == selected) {
-                message->fn_802EEAF0(record->field_0x14);
+            TimerMessagePtr message = m_messages.back();
+            const MessageRecord *record = message->m_record;
+            if (record->targetMissionType == -1 && m_missionType == selected) {
+                message->Show(m_missionType);
+            } else if (record->targetMissionType == selected) {
+                message->Show(record->targetMissionType);
             }
         }
-        field_0x18.pop_back();
-        fn_802EEC4C();
+        m_messages.pop_back();
+        UpdateNextTime();
     }
 }
 
-/* This and fn_802EBCF0 copy each element into a local shared_ptr before push_back: the original
- * calls the copy constructor into a stack temporary and destroys it after push_back.
- * push_back(*it) emits no copy and makes each function 24 bytes shorter. */
-void TimerMessageManage::fn_802EBDF0() {
-    field_0x24.clear();
-    for (std::vector<TimerMessagePtr>::iterator it = field_0x18.begin(); it != field_0x18.end();
+/* This and Restore copy each element into a local shared_ptr before push_back: the original calls
+ * the copy constructor into a stack temporary and destroys it after push_back. push_back(*it)
+ * emits no copy and makes each function 24 bytes shorter. */
+void TimerMessageManage::Save() {
+    m_savedMessages.clear();
+    for (std::vector<TimerMessagePtr>::iterator it = m_messages.begin(); it != m_messages.end();
          ++it) {
         TimerMessagePtr message = *it;
-        field_0x24.push_back(message);
+        m_savedMessages.push_back(message);
     }
 }
 
-void TimerMessageManage::fn_802EBCF0() {
-    field_0x18.clear();
-    for (std::vector<TimerMessagePtr>::iterator it = field_0x24.begin(); it != field_0x24.end();
-         ++it) {
+void TimerMessageManage::Restore() {
+    m_messages.clear();
+    for (std::vector<TimerMessagePtr>::iterator it = m_savedMessages.begin();
+         it != m_savedMessages.end(); ++it) {
         TimerMessagePtr message = *it;
-        field_0x18.push_back(message);
+        m_messages.push_back(message);
     }
-    fn_802EEC4C();
+    UpdateNextTime();
 }
 
-void TimerMessageManage::fn_802EB9E0() {
-    field_0x18.clear();
-    field_0x24.clear();
-    if (field_0x4 != 0) {
-        for (u32 i = 0; i < field_0x8; i++) {
-            const UnkMessageRecord_802EEBF8 *record = &field_0x4[i];
-            if (record->field_0x4 == 2) {
-                field_0x18.push_back(TimerMessagePtr(new TimerMessage(record, field_0x10)));
+void TimerMessageManage::Reset() {
+    m_messages.clear();
+    m_savedMessages.clear();
+    if (m_records != 0) {
+        for (u32 i = 0; i < m_recordCount; i++) {
+            const MessageRecord *record = &m_records[i];
+            if (record->kind == MessageRecord::KIND_TIMER) {
+                m_messages.push_back(TimerMessagePtr(new TimerMessage(record, m_duration)));
             }
         }
-        std::sort(field_0x18.begin(), field_0x18.end(), fn_802EF60C);
-        fn_802EEC4C();
+        std::sort(m_messages.begin(), m_messages.end(), CompareTimeAscending);
+        UpdateNextTime();
     }
 }
 
-void TimerMessageManage::fn_802EEC4C() {
-    if (field_0x18.empty()) {
-        field_0x14 = MESSAGE_TIME_NONE;
+void TimerMessageManage::UpdateNextTime() {
+    if (m_messages.empty()) {
+        m_nextTime = MESSAGE_TIME_NONE;
     } else {
-        field_0x14 = field_0x18.back()->field_0x8;
+        m_nextTime = m_messages.back()->m_triggerTime;
     }
 }
 

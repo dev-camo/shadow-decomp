@@ -13,74 +13,75 @@ typedef boost::shared_ptr<BasicMessage> BasicMessagePtr;
 
 BasicMessage::~BasicMessage() {}
 
-/* Whether fn_802EBE68 removes message for arg:
- * - arg 1: when the record's word at 0x8 is 0, after calling fn_802EEAF0(index) on the message;
- * - arg 2: when the record's word at 0x8 is 1; fn_802EEAF0(index) is called on the message first
- *   only when the record's word at 0x14 is -1 or equals the word at 0x20 of MissionManager;
+/* Whether OnEvent removes message for event (name inferred):
+ * - event 1 (mission complete): when record->mode is BASIC_COMPLETE, after calling
+ *   Show(missionType);
+ * - event 2 (mission failed): when record->mode is BASIC_FAILED; Show(missionType) is called first
+ *   only when record->targetMissionType is -1 or equals MissionManager::m_selected;
  * - otherwise the message is kept. */
-static bool fn_802EC130(BasicMessagePtr message, int index, s32 arg) {
-    const UnkMessageRecord_802EEBF8 *record = message->field_0x4;
+static bool HandleAndMatchEvent(BasicMessagePtr message, int missionType, s32 event) {
+    const MessageRecord *record = message->m_record;
 
-    if (arg == 1 && record->field_0x8 == 0) {
-        message->fn_802EEAF0(index);
+    if (event == 1 && record->mode == MessageRecord::BASIC_COMPLETE) {
+        message->Show(missionType);
         return true;
     }
-    if (arg == 2 && record->field_0x8 == 1) {
-        if (record->field_0x14 == -1) {
-            message->fn_802EEAF0(index);
+    if (event == 2 && record->mode == MessageRecord::BASIC_FAILED) {
+        if (record->targetMissionType == -1) {
+            message->Show(missionType);
             return true;
         }
-        if (record->field_0x14 == MissionManager::Instance()->m_selected) {
-            message->fn_802EEAF0(index);
+        if (record->targetMissionType == MissionManager::Instance()->m_selected) {
+            message->Show(missionType);
         }
         return true;
     }
     return false;
 }
 
-BasicMessageManage::BasicMessageManage(int id, int index) : MessageManage(id, index) {
-    field_0x10.reserve(4);
-    field_0x1C.reserve(4);
-    fn_802EB9E0();
+BasicMessageManage::BasicMessageManage(int id, int missionType) : MessageManage(id, missionType) {
+    m_messages.reserve(4);
+    m_savedMessages.reserve(4);
+    Reset();
 }
 
 BasicMessageManage::~BasicMessageManage() {}
 
-void BasicMessageManage::fn_802EBE68(s32 arg) {
-    field_0x10.erase(std::remove_if(field_0x10.begin(), field_0x10.end(),
-                                    boost::bind(fn_802EC130, _1, field_0xC, arg)),
-                     field_0x10.end());
+void BasicMessageManage::OnEvent(s32 event) {
+    m_messages.erase(std::remove_if(m_messages.begin(), m_messages.end(),
+                                    boost::bind(HandleAndMatchEvent, _1, m_missionType, event)),
+                     m_messages.end());
 }
 
-/* This and fn_802EBCF0 copy each element into a local shared_ptr before push_back: the original
- * calls the copy constructor into a stack temporary and destroys it after push_back.
- * push_back(*it) emits no copy and makes each function 24 bytes shorter. */
-void BasicMessageManage::fn_802EBDF0() {
-    field_0x1C.clear();
-    for (std::vector<BasicMessagePtr>::iterator it = field_0x10.begin(); it != field_0x10.end();
+/* This and Restore copy each element into a local shared_ptr before push_back: the original calls
+ * the copy constructor into a stack temporary and destroys it after push_back. push_back(*it)
+ * emits no copy and makes each function 24 bytes shorter. */
+void BasicMessageManage::Save() {
+    m_savedMessages.clear();
+    for (std::vector<BasicMessagePtr>::iterator it = m_messages.begin(); it != m_messages.end();
          ++it) {
         BasicMessagePtr message = *it;
-        field_0x1C.push_back(message);
+        m_savedMessages.push_back(message);
     }
 }
 
-void BasicMessageManage::fn_802EBCF0() {
-    field_0x10.clear();
-    for (std::vector<BasicMessagePtr>::iterator it = field_0x1C.begin(); it != field_0x1C.end();
-         ++it) {
+void BasicMessageManage::Restore() {
+    m_messages.clear();
+    for (std::vector<BasicMessagePtr>::iterator it = m_savedMessages.begin();
+         it != m_savedMessages.end(); ++it) {
         BasicMessagePtr message = *it;
-        field_0x10.push_back(message);
+        m_messages.push_back(message);
     }
 }
 
-void BasicMessageManage::fn_802EB9E0() {
-    field_0x10.clear();
-    field_0x1C.clear();
-    if (field_0x4 != 0) {
-        for (u32 i = 0; i < field_0x8; i++) {
-            const UnkMessageRecord_802EEBF8 *record = &field_0x4[i];
-            if (record->field_0x4 == 0) {
-                field_0x10.push_back(BasicMessagePtr(new BasicMessage(record)));
+void BasicMessageManage::Reset() {
+    m_messages.clear();
+    m_savedMessages.clear();
+    if (m_records != 0) {
+        for (u32 i = 0; i < m_recordCount; i++) {
+            const MessageRecord *record = &m_records[i];
+            if (record->kind == MessageRecord::KIND_BASIC) {
+                m_messages.push_back(BasicMessagePtr(new BasicMessage(record)));
             }
         }
     }

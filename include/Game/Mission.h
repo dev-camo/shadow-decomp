@@ -47,9 +47,9 @@ class Mission {
     /* Empty here. A CountMission updates the counter that which selects, adding value (AddCount) or
      * storing it (SetCount):
      * - which 0: for a negative value the counter at 0x18 becomes 0 (storing) or the sum clamped to
-     *   0 (adding), and nothing else happens; otherwise the counter is updated and passed with this
-     *   + 0x28 to fn_802ED4E0, and when it is at least its word at 0x8 fn_8016B2A4 is called on the
-     *   Mission part;
+     *   0 (adding), and nothing else happens; otherwise the counter is updated and passed to
+     *   CountMessageManage::Update, and when it is at least its word at 0x8 fn_8016B2A4 is called
+     *   on the Mission part;
      * - any other which: nothing happens while its m_FailureCount is 0; otherwise the counter at
      *   0x1C is updated, and when it is at least m_FailureCount fn_8016B270 is called on the
      *   Mission part. SetMaxCount sets the word at 0x8 or m_FailureCount. The North American Xbox
@@ -70,7 +70,7 @@ class Mission {
     virtual void fn_8016AF44();
     virtual void fn_8016AF48();
     /* Empty here; a TimerMission passes g_gameState.clock.remainingTime to its message manager
-     * (fn_802EF224) and may then call fn_8016B270. */
+     * (TimerMessageManage::Update) and may then call fn_8016B270. */
     virtual void fn_8016AA98() {}
 
     /* Declared as members (inferred): CountMission's SetCount and AddCount (USA 0x8016AB90,
@@ -86,7 +86,7 @@ class Mission {
      * MissionId:[%d]" here (0x801B54F4). Returns at once when the running stage action is
      * StageAction::Dead. Otherwise passes MissionManager and MISSION_NORMAL to fn_8016DE3C when the
      * mission is the selected one, clears the byte at 0x14 and passes 2 to the message manager's
-     * fn_802EBE68. When the manager's byte at 0x29 is clear it also formats
+     * OnEvent. When the manager's byte at 0x29 is clear it also formats
      * "CsdFiles/MissionFailed%s" with the suffix that g_languageSuffixes holds for
      * g_gameState.languageSettings.language, passes that name to fn_8035367C with "mf" and "Hero"
      * for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it passes
@@ -94,7 +94,7 @@ class Mission {
     void fn_8016AF4C();
     /* The mission is complete: the E3 2005 prototype prints "Mission Complete!!! MissionId:[%d]"
      * here (0x801B5540). Unless the running stage action is StageAction::Dead, passes 1 to the
-     * message manager's fn_802EBE68, then StageAction::Goal and false to fn_80175EEC of
+     * message manager's OnEvent, then StageAction::Goal and false to fn_80175EEC of
      * UnkManager_80074470. */
     void fn_8016B058();
     /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
