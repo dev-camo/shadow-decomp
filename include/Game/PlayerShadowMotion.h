@@ -152,7 +152,7 @@ class ShadowMotion : public PlayerMotion {
     /* 0x490 */ UnkIKRecord_800B1264 field_0x490[4];
     /* 0x7E0 */ MotionHand *field_0x7E0;
     /* 0x7E4 */ MotionEye *field_0x7E4;
-    /* 0x7E8 */ MotionSub *field_0x7E8;
+    /* 0x7E8 */ MotionSub *m_motionSub;
     /* 0x7EC */ UnkMotionResources_800B0D3C field_0x7EC;
     /* 0x864 */ u8 field_0x864[4]; /* Unrecovered storage. */
 };

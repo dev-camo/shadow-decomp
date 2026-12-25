@@ -16,24 +16,24 @@ namespace Player {
 namespace Shadow {
 
 /* One model of a variant: the owner's motion node it follows and the resource to clone (a node
- * of 0xE or more means no model). */
-struct UnkMotionSubModel_80511C20 {
+ * of 0xE or more means no model; struct and table names inferred). */
+struct MotionSubModel {
     /* 0x0 */ int node;
     /* 0x4 */ int resource;
 };
 
-/* The three models of each of the four variants fn_8034F890 selects. */
-static const UnkMotionSubModel_80511C20 lbl_80511C20[4][3] = {
+/* The three models of each of the four variants CreateMotionSub selects. */
+static const MotionSubModel s_variantModels[4][3] = {
     {{2, 5}, {5, 8}, {5, 9}},
     {{2, 5}, {5, 8}, {5, 9}},
     {{2, 5}, {5, 8}, {0xE, -1}},
     {{2, 5}, {5, 8}, {0xE, -1}},
 };
 
-class UnkMotionSubImpl_8034FBFC {
+class MotionSub::Impl {
   public:
-    UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<PlayerBase> &owner, int variant);
-    ~UnkMotionSubImpl_8034FBFC();
+    Impl(const boost::shared_ptr<PlayerBase> &owner, int variant);
+    ~Impl();
 
     /* Removes the models from their worlds. */
     void RemoveFromWorlds() {
@@ -54,13 +54,12 @@ class UnkMotionSubImpl_8034FBFC {
     /* 0x08 */ UnkMotionRecord_800AAB74 *m_nodes[3];
     /* 0x14 */ RpClump *m_clumps[3];
 };
+CHECK_SIZEOF(MotionSub::Impl, 0x20);
 
-UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<PlayerBase> &owner,
-                                                     int variant)
-    : m_owner(owner) {
+MotionSub::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner, int variant) : m_owner(owner) {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_owner->fn_80078C4C();
-    const UnkMotionSubModel_80511C20 *model = lbl_80511C20[variant];
+    const MotionSubModel *model = s_variantModels[variant];
     for (int i = 0; i < 3; model++, i++) {
         if (model->node < 0xE) {
             m_nodes[i] = m_owner->field_0x230->fn_800AA760(model->node);
@@ -77,7 +76,7 @@ UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<Pla
     AddToWorlds();
 }
 
-UnkMotionSubImpl_8034FBFC::~UnkMotionSubImpl_8034FBFC() {
+MotionSub::Impl::~Impl() {
     RemoveFromWorlds();
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
@@ -87,7 +86,7 @@ UnkMotionSubImpl_8034FBFC::~UnkMotionSubImpl_8034FBFC() {
     }
 }
 
-void UnkMotionSubImpl_8034FBFC::PlaceModels() {
+void MotionSub::Impl::PlaceModels() {
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
             UnkMotionRecord_800AAB74 *node = m_nodes[i];
@@ -98,7 +97,7 @@ void UnkMotionSubImpl_8034FBFC::PlaceModels() {
     }
 }
 
-void UnkMotionSubImpl_8034FBFC::CollectModels(std::vector<void *> &objects) {
+void MotionSub::Impl::CollectModels(std::vector<void *> &objects) {
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
             objects.push_back(m_clumps[i]);
@@ -106,7 +105,7 @@ void UnkMotionSubImpl_8034FBFC::CollectModels(std::vector<void *> &objects) {
     }
 }
 
-void UnkMotionSubImpl_8034FBFC::AddToWorlds() {
+void MotionSub::Impl::AddToWorlds() {
     LandManager *manager = LandManager::Instance();
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
@@ -118,11 +117,7 @@ void UnkMotionSubImpl_8034FBFC::AddToWorlds() {
     }
 }
 
-} // namespace Shadow
-} // namespace Player
-
-Player::Shadow::MotionSub *fn_8034F890(Task *parent,
-                                       const boost::shared_ptr<Player::PlayerBase> &owner) {
+MotionSub *CreateMotionSub(Task *parent, const boost::shared_ptr<PlayerBase> &owner) {
     int variant = -1;
     switch (owner->GetCharacter()) {
     case CHARACTER_2P_GUN_PINK:
@@ -139,16 +134,13 @@ Player::Shadow::MotionSub *fn_8034F890(Task *parent,
         break;
     }
     if (variant >= 0) {
-        return new Player::Shadow::MotionSub(parent, owner, variant);
+        return new MotionSub(parent, owner, variant);
     }
     return 0;
 }
 
-namespace Player {
-namespace Shadow {
-
 MotionSub::MotionSub(Task *parent, const boost::shared_ptr<PlayerBase> &owner, int variant)
-    : Task(parent), m_impl(new UnkMotionSubImpl_8034FBFC(owner, variant)) {}
+    : Task(parent), m_impl(new Impl(owner, variant)) {}
 
 MotionSub::~MotionSub() {}
 
@@ -158,15 +150,15 @@ void MotionSub::Update(float dt) {
 
 void MotionSub::fn_8034F728() {}
 
-void MotionSub::fn_8034F704(std::vector<void *> &objects) {
+void MotionSub::CollectModels(std::vector<void *> &objects) {
     m_impl->CollectModels(objects);
 }
 
-void MotionSub::fn_8034F6E0() {
+void MotionSub::Show() {
     m_impl->AddToWorlds();
 }
 
-void MotionSub::fn_8034F66C() {
+void MotionSub::Hide() {
     m_impl->RemoveFromWorlds();
 }
 
