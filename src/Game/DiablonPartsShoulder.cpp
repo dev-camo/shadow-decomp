@@ -20,14 +20,14 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
     4, 0xB, s_motions, 2, s_frameIds, 1,
 };
 
-/* diablon and its m_effect must be live. The effect request goes through Effect::fn_802DC998,
+/* diablon and its m_effect must be live. The effect request goes through Effect::RequestEffect,
  * which uses the float after the one that the diablon's field_0x60 points to as the time-scale
  * source, so that float must exist; the effect keeps the matrix of frame 0 and that time-scale
  * storage as its sources, so both must stay valid while the effect uses them. */
 Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : ModelBase(parent, "Shoulder", diablon, &s_modelDesc, matrix) {
     Matrix34 *frameMatrix = GetFrameMatrix(0);
-    m_effect = diablon->m_effect->fn_802DC998(frameMatrix, 5);
+    m_effect = diablon->m_effect->RequestEffect(frameMatrix, 5);
     m_state = STATE_BARRIER_OFF_START;
 }
 
@@ -81,8 +81,8 @@ void Shoulder::EnterBarrierOn() {
         fn_802DA880(1, 0.0f);
     }
     Matrix34 *frameMatrix = GetFrameMatrix(0);
-    m_barrierEffect1 = m_diablon->m_effect->fn_802DC998(frameMatrix, 7);
-    m_barrierEffect2 = m_diablon->m_effect->fn_802DC998(frameMatrix, 0xE);
+    m_barrierEffect1 = m_diablon->m_effect->RequestEffect(frameMatrix, 7);
+    m_barrierEffect2 = m_diablon->m_effect->RequestEffect(frameMatrix, 0xE);
     AudioManager::Instance()->Play(0x7E3E, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 

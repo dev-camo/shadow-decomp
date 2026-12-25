@@ -79,7 +79,7 @@ class Bomb : public PartsBase {
      * (AudioManager::Play plays nothing when its sound setup returns null) and asks fn_8034DE08 for
      * an object of kind 7 there with -2, discarding the result. */
     void Explode();
-    /* Asks the diablon's Effect for effect 0x32 (fn_802DC95C) and, when it locks, passes a matrix
+    /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a matrix
      * with the identity rotation and the translation (m_position.x, 0, m_position.z) to
      * SetBaseMatrix; the effect is not kept. */
     void fn_8031E3B0();
@@ -89,7 +89,7 @@ class Bomb : public PartsBase {
     /* When m_effect has not expired, requests the effect to stop through the locked pointer (which
      * is not tested for null) and resets m_effect; then, in either case, stops m_sound. */
     void StopEffect();
-    /* Asks the diablon's Effect for effect 0 (fn_802DC998, which keeps m_matrix as the effect's
+    /* Asks the diablon's Effect for effect 0 (RequestEffect, which keeps m_matrix as the effect's
      * matrix source when the effect locks) and keeps it in m_effect, then starts sound 0x7E33 that
      * follows the diablon's position, with this part as its owner, and keeps its handle in
      * m_sound. */

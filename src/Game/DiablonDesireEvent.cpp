@@ -2,6 +2,7 @@
  * names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
+#include "Game/DiablonExecuter.h"
 #include "Game/DiablonDesireBase.h"
 
 namespace Boss {
@@ -25,8 +26,8 @@ CHECK_SIZEOF(Boss::Diablon::Desire::Event, 0x20);
 
 Event::~Event() {}
 
-/* Preconditions: m_diablon, m_diablon->field_0x68, and m_diablon->m_params (with nonzero word
- * 0x00, read by fn_802D96FC) must be non-null. */
+/* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params (with nonzero word
+ * 0x00, read by Diablon::GetHpRatio) must be non-null. */
 void Event::Update(float dt) {
     (void)dt;
     switch (m_state) {
@@ -34,27 +35,27 @@ void Event::Update(float dt) {
         m_value += 1.0f;
         break;
     case 1:
-        if (fn_802D9E78(m_diablon->field_0x68) != 6) {
+        if (m_diablon->m_executer->GetBehaviorId() != 6) {
             m_state = 100;
         }
         break;
     case 100:
-        if (fn_802D96FC(m_diablon.get()) <= 0.8f) {
+        if (m_diablon->GetHpRatio() <= 0.8f) {
             m_value += 1.0f;
         }
         break;
     case 101:
-        if (fn_802D9E78(m_diablon->field_0x68) != 6) {
+        if (m_diablon->m_executer->GetBehaviorId() != 6) {
             m_state = 200;
         }
         break;
     case 200:
-        if (m_diablon->field_0xCC <= 0) {
+        if (m_diablon->m_hp <= 0) {
             m_value += 1.0f;
         }
         break;
     case 201:
-        if (fn_802D9E78(m_diablon->field_0x68) != 6) {
+        if (m_diablon->m_executer->GetBehaviorId() != 6) {
             m_state = 300;
         }
         break;
@@ -63,20 +64,20 @@ void Event::Update(float dt) {
     }
 }
 
-/* Preconditions: m_diablon and m_diablon->field_0x68 must be non-null. */
+/* Preconditions: m_diablon and m_diablon->m_executer must be non-null. */
 void Event::OnSelect() {
     DiablonDesireBase::OnSelect();
     switch (m_state) {
     case 0:
-        fn_802D9ED8(m_diablon->field_0x68, Behavior::InitializeArgsEvent(0));
+        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(0));
         ++m_state;
         break;
     case 100:
-        fn_802D9ED8(m_diablon->field_0x68, Behavior::InitializeArgsEvent(1));
+        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(1));
         ++m_state;
         break;
     case 200:
-        fn_802D9ED8(m_diablon->field_0x68, Behavior::InitializeArgsEvent(2));
+        m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgsEvent(2));
         ++m_state;
         break;
     }

@@ -17,13 +17,14 @@ namespace Diablon {
 namespace Parts {
 
 /* Boss::Diablon::Parts::Charge (class name from RTTI, with PartsBase as its only base): the part
- * that charges the boss's charge level (the diablon's field_0xD0, kept in 0 to 5 by fn_802D9664)
- * at the matrix that Body gives it. While bit 1 of the diablon's field_0x88 is set and the level
- * is below 5, Update plays a charging sound and adds dt to m_timer. Once m_timer reaches
- * m_params->field_0x04 it subtracts that interval once, raises the level by one and starts effect
- * 0x1F at the matrix, so the level rises at most once per update and any excess time carries over
- * even when dt spans several intervals. When the level reaches 5 it also sends message
- * m_params->field_0xBC and plays sound 0x7E2F. Whenever the id that s_levelEffectIds selects for
+ * that charges the boss's charge level (the diablon's m_chargeLevel, kept in 0 to 5 by
+ * Diablon::AddChargeLevel) at the matrix that Body gives it. While bit 1 of the diablon's
+ * field_0x88 is set and the level is below 5, Update plays a charging sound and adds dt to
+ * m_timer. Once m_timer reaches m_params->field_0x04 it subtracts that interval once, raises the
+ * level by one and starts effect 0x1F at the matrix, so the level rises at most once per update
+ * and any excess time carries over even when dt spans several intervals. When the level reaches 5
+ * it also sends message m_params->field_0xBC and plays sound 0x7E2F. Whenever the id that
+ * s_levelEffectIds selects for
  * the level changes, Update stops the current level effect, caches the new id and, unless that id
  * is -1 (levels 0 to 2), requests a new level effect at the matrix (see m_levelEffectId).
  * Method and member names are inferred, as are the pointer, reference and const spellings. The

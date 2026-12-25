@@ -2,6 +2,7 @@
  * names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
+#include "Game/DiablonExecuter.h"
 #include "Game/DiablonDesireBase.h"
 #include "Game/AngleConversion.h"
 #include <cmath>
@@ -29,11 +30,11 @@ Beam::~Beam() {}
  * m_params->field_0x48 (fill times) must be nonzero on the in-cone, in-range branch (divided by
  * without a zero check). */
 void Beam::Update(float dt) {
-    if (m_diablon->field_0xD0 <= 0) {
+    if (m_diablon->m_chargeLevel <= 0) {
         m_value = 0.0f;
         return;
     }
-    if (m_diablon->field_0xD0 >= 5 || !IsTargetInCone()) {
+    if (m_diablon->m_chargeLevel >= 5 || !IsTargetInCone()) {
         if (m_value >= 1.0f) {
             m_value = 0.98f;
         }
@@ -46,17 +47,17 @@ void Beam::Update(float dt) {
     }
 }
 
-/* Preconditions: m_diablon and m_diablon->field_0x68 must be non-null. */
+/* Preconditions: m_diablon and m_diablon->m_executer must be non-null. */
 void Beam::OnSelect() {
     DiablonDesireBase::OnSelect();
-    fn_802D9ED8(m_diablon->field_0x68, Behavior::InitializeArgs(4));
+    m_diablon->m_executer->ChangeBehavior(Behavior::InitializeArgs(4));
     m_value = 0.0f;
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
 bool Beam::IsTargetInCone() const {
     const UnkDiablonParams_80558710 *params = m_diablon->m_params;
-    float dot = fn_802D9570(m_diablon.get());
+    float dot = m_diablon->GetTargetForwardDot();
     return !(dot < std::cos(params->field_0x5C * (lbl_805FAD38 / 180.0f)));
 }
 
@@ -67,7 +68,7 @@ bool Beam::IsTargetInRange() {
     if (!target) {
         return false;
     }
-    float dist = fn_802D94B8(m_diablon.get());
+    float dist = m_diablon->GetTargetDistanceXZ();
     if (params->field_0x64 < dist) {
         return false;
     }

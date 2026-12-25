@@ -152,7 +152,7 @@ void Barrier::OnAttack(AttackCallbackParam &param) {
     m_hitDir = (m_position - param.field_0x18).Normalized();
     UpdateMatrix();
     if (m_effect.expired()) {
-        m_effect = m_diablon->m_effect->fn_802DC998(&m_matrix, 10);
+        m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 10);
     }
     m_diablon->field_0x88.Set(5);
     AudioManager::Instance()->Play(0x7E40, &m_diablon->m_position, 0, SE_OPTION_POSITION);

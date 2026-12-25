@@ -9,7 +9,7 @@
 using Boss::Diablon::UnkDiablonParams_80558710;
 
 UnkDiablonParams_80558710 lbl_80558710 = {
-    /* The greatest value of Diablon::field_0xCC, the time per charge level, the barrier's delay */
+    /* The greatest value of Diablon::m_hp, the time per charge level, the barrier's delay */
     200, 4.0f, 0.0f,
     /* Idle */
     1.0f, 1.5f, 5.0f, 145.0f, 145.0f,
@@ -27,7 +27,7 @@ UnkDiablonParams_80558710 lbl_80558710 = {
     2.0f, 150.0f, 70.0f, 40.0f, 20.0f, 0.001f, 1.5f, 50.0f, 75.0f};
 
 UnkDiablonParams_80558710 lbl_805587F4 = {
-    /* The greatest value of Diablon::field_0xCC, the time per charge level, the barrier's delay */
+    /* The greatest value of Diablon::m_hp, the time per charge level, the barrier's delay */
     200, 4.0f, 0.0f,
     /* Idle */
     1.0f, 1.5f, 5.0f, 145.0f, 145.0f,
@@ -45,7 +45,7 @@ UnkDiablonParams_80558710 lbl_805587F4 = {
     2.0f, 150.0f, 70.0f, 40.0f, 20.0f, 0.25f, 1.0f, 20.0f, 75.0f};
 
 UnkDiablonParams_80558710 lbl_805588D8 = {
-    /* The greatest value of Diablon::field_0xCC, the time per charge level, the barrier's delay */
+    /* The greatest value of Diablon::m_hp, the time per charge level, the barrier's delay */
     200, 4.0f, 0.0f,
     /* Idle */
     1.0f, 1.5f, 5.0f, 145.0f, 145.0f,
