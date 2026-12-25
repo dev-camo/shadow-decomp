@@ -38,13 +38,13 @@ class CsdOneShot : public Task {
      *
      * Async-load ordering and rejection: StartLoad() fills a file-scope FileRequest with raw `this`
      * in userData and calls the file manager's LoadAsync before setting m_state = 2 and calling
-     * fn_8025D1C4 (requires TCsdSystem::Instance() and FileManager::Instance() non-null). LoadAsync
-     * copies the request into its queue, so the shared request must stay undisturbed through that
-     * copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise m_state = 2 and
-     * fn_8025D1C4 would overwrite the callback's state and unregister), and the task must remain
-     * live until OnLoadComplete returns. If LoadAsync rejects the request, StartLoad() still sets
-     * m_state = 2 and attempts registration (unlike a delivered buffer that fails
-     * TPjsCsd::fn_8003E750, which enters state 4, frees request->data, and unregisters). */
+     * InitManager::Register (requires TCsdSystem::Instance() and FileManager::Instance() non-null).
+     * LoadAsync copies the request into its queue, so the shared request must stay undisturbed
+     * through that copy; OnLoadComplete must dispatch only after StartLoad() finishes (otherwise
+     * m_state = 2 and InitManager::Register would overwrite the callback's state and unregister),
+     * and the task must remain live until OnLoadComplete returns. If LoadAsync rejects the request,
+     * StartLoad() still sets m_state = 2 and attempts registration (unlike a delivered buffer that
+     * fails TPjsCsd::fn_8003E750, which enters state 4, frees request->data, and unregisters). */
     CsdOneShot(Task *parent, const char *fileName, const char *sceneName, const char *motionName);
     virtual ~CsdOneShot();
 
@@ -57,13 +57,14 @@ class CsdOneShot : public Task {
     void OnDraw(RednerDrawArgs &args);
 
     /* Queues the async load of m_fileName into the file-scope request struct, sets m_state = 2,
-     * and registers this task with InitManager via fn_8025D1C4(..., 1, "CsdOneShot"). */
+     * and registers this task with InitManager via InitManager::Register(..., 1, "CsdOneShot"). */
     void StartLoad();
 
     /* Async file-load callback (USA 0x80352E9C): loads the delivered buffer into m_csd, copies
      * m_sceneName into m_csd.m_sceneName, queues and starts m_motionName (entering state 3 on
      * success or state 4 on failure), frees request->data via FreeMemory, and unregisters the task
-     * from InitManager via fn_8025D144. Requires request and request->userData non-null. */
+     * from InitManager via InitManager::Unregister. Requires request and request->userData
+     * non-null. */
     static void OnLoadComplete(FileRequest *request);
 
     /* 0x028 */ s32 m_state; /* 2 = loading, 3 = playing, 4 = load failed */
@@ -133,7 +134,7 @@ void CsdOneShot::StartLoad() {
     s_fileRequest.callback = OnLoadComplete;
     FileManager::Instance()->LoadAsync(&s_fileRequest, READ_PRIORITY_NORMAL);
     m_state = 2;
-    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "CsdOneShot");
+    InitManagerSingleton::Instance()->Register(this, 1, "CsdOneShot");
 }
 
 void CsdOneShot::OnLoadComplete(FileRequest *request) {
@@ -148,5 +149,5 @@ void CsdOneShot::OnLoadComplete(FileRequest *request) {
         self->m_state = 4;
     }
     FreeMemory(request->data);
-    fn_8025D144(InitManagerSingleton::Instance(), self);
+    InitManagerSingleton::Instance()->Unregister(self);
 }

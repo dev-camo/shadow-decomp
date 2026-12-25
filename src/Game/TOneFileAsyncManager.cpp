@@ -21,7 +21,7 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
     s_busy = true;
 #endif
     if (IsEmpty()) {
-        fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "TOneFileAsyncManager");
+        InitManagerSingleton::Instance()->Register(this, 1, "TOneFileAsyncManager");
     }
 #ifndef VERSION_GUPE8P
     BeginCriticalRegion();
@@ -60,7 +60,7 @@ bool TOneFileAsyncManager::Remove(Task *item) {
             EndCriticalRegion();
 #endif
             if (IsEmpty()) {
-                fn_8025D144(InitManagerSingleton::Instance(), this);
+                InitManagerSingleton::Instance()->Unregister(this);
             }
 #ifdef VERSION_GUPE8P
             s_busy = false;

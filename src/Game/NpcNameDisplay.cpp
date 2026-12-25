@@ -120,14 +120,14 @@ NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     StartLoad(character);
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&NpcNameDisplay::OnDraw, this, _1));
-    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "NpcName");
+    InitManagerSingleton::Instance()->Register(this, 1, "NpcName");
 }
 
 NpcNameDisplay::~NpcNameDisplay() {
     if (s_instance == this) {
         s_instance = 0;
     }
-    fn_8025D144(InitManagerSingleton::Instance(), this);
+    InitManagerSingleton::Instance()->Unregister(this);
 }
 
 void NpcNameDisplay::Update(f32) {

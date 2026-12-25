@@ -81,7 +81,7 @@ void ResourceOneFile::Read() {
                 const char *name = m_fileName.c_str();
                 if (file->LoadOneFileAsync(name, OnArchiveRead, &m_readParam, 0, 0)) {
                     m_state = LOAD_READING;
-                    fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "ResourceOneFile");
+                    InitManagerSingleton::Instance()->Register(this, 0, "ResourceOneFile");
                 } else {
                     m_state = LOAD_FAILED;
                 }
@@ -98,7 +98,7 @@ void ResourceOneFile::Read() {
             m_readParam.file = NULL;
             m_readParam.state = NULL;
             m_state = LOAD_FINISHED;
-            fn_8025D144(InitManagerSingleton::Instance(), this);
+            InitManagerSingleton::Instance()->Unregister(this);
         }
         break;
     case LOAD_FINISHED:

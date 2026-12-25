@@ -4655,11 +4655,14 @@ Game/ElecPanelManagerTask.cpp:
 	.sdata      start:0x805EABA0 end:0x805EABB8
 	.sdata2     start:0x805F7E18 end:0x805F7E20
 
+Game/InitManager.cpp:
+	.text       start:0x8025D494 end:0x8025D680
+	.sbss       start:0x805F0630 end:0x805F0638
+
 Game/fn_8025D104.cpp:
-	.text       start:0x8025D494 end:0x8025DFC0
+	.text       start:0x8025D680 end:0x8025DFC0
 	.rodata     start:0x804F57F8 end:0x804F5818
 	.data       start:0x8054A8B8 end:0x8054BD08
-	.sbss       start:0x805F0630 end:0x805F0638
 	.sdata2     start:0x805F7E20 end:0x805F80D0
 
 Game/StageTriggerEventTask.cpp:

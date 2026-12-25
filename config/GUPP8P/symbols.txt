@@ -21601,9 +21601,9 @@ allocate__Q23std71allocator<Q33std47__tree<i,i,Q23std7less<i>,Q23std12allocator<
 max_size__Q23std47__tree<i,i,Q23std7less<i>,Q23std12allocator<i>>CFv = .text:0x8025D458; // type:function size:0x8 scope:weak
 size__Q23std47__tree<i,i,Q23std7less<i>,Q23std12allocator<i>>CFv = .text:0x8025D460; // type:function size:0x24 scope:weak
 __size__Q23std47__tree<i,i,Q23std7less<i>,Q23std12allocator<i>>CFv = .text:0x8025D484; // type:function size:0x4 scope:weak
-fn_8025D104 = .text:0x8025D488; // type:function size:0x40
-fn_8025D144 = .text:0x8025D4C8; // type:function size:0xB8
-fn_8025D1C4 = .text:0x8025D580; // type:function size:0xB4
+HasActive__11InitManagerFi = .text:0x8025D488; // type:function size:0x40
+Unregister__11InitManagerFPv = .text:0x8025D4C8; // type:function size:0xB8
+Register__11InitManagerFPviPCc = .text:0x8025D580; // type:function size:0xB4
 __ct__11InitManagerFv = .text:0x8025D634; // type:function size:0x40
 fn_8025D280 = .text:0x8025D674; // type:function size:0x44
 fn_8025D2C4 = .text:0x8025D6B8; // type:function size:0xC8

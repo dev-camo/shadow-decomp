@@ -394,7 +394,7 @@ class EndAction : public IAction {
     ~EndAction();
 
     /* While fn_80044E10() returns STATE_COVERED, resets m_timer to 10 if
-     * fn_8025D104(InitManagerSingleton::Instance(), 2) returns true, TOneFileAsyncManager still has
+     * InitManagerSingleton::Instance()->HasActive(2) returns true, TOneFileAsyncManager still has
      * tasks or g_oneFileLoadCount is nonzero. Otherwise counts down to zero, requests
      * StageAction::Reset and unlocks stage action requests. */
     virtual void fn_8017458C(); /* 0x80204950 */
