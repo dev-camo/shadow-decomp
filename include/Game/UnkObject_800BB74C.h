@@ -69,9 +69,9 @@ struct UnkProgress_801E5040 {
      * The original has an enum here, whose enumerators are unknown: the PS2 release (SLUS-21261)
      * copies each number as a byte (0x2D1B74). */
     /* 0x04 */ s32 field_0x4[0x18];
-    /* fn_80204D00 stores the word at 0x20 of entry 0 of UnkManager_80079808 here (0x80204E40), in
-     * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit
-     * 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
+    /* The lives of player 0 in story mode. fn_80204D00 stores them here (0x80204E40) in the branch
+     * where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit 0x10 of the
+     * word at 0x8 of the current stage record is clear. LifeCount::Reset reads them. */
     /* 0x64 */ s32 field_0x64;
     /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when
      * g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and
@@ -82,10 +82,9 @@ struct UnkProgress_801E5040 {
     /* fn_80204D00 adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60; meaning
      * unknown). */
     /* 0x6C */ s32 field_0x6C;
-    /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of
-     * SaveMessageManager::PollMessage) and fn_801E333C (pause text entry 2) store the word at 0x20
-     * of entry 0 of UnkManager_80079808 here when g_gameState.sequence.isHardMode is set (meaning
-     * unknown). */
+    /* The lives of player 0 in hard mode. fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120
+     * (answer 2 of SaveMessageManager::PollMessage) and fn_801E333C (pause text entry 2) store them
+     * here when g_gameState.sequence.isHardMode is set, and LifeCount::Reset reads them. */
     /* 0x70 */ s32 field_0x70;
     /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
 };

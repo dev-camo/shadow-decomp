@@ -19,7 +19,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -54,8 +54,8 @@ struct UnkPsychoObjectKind_8055C9C0 {
     /* 0x10 */ s32 m_collision;
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ float m_health;
-    /* Passed to fn_8016F0CC with index 1 when the object breaks. */
-    /* 0x1C */ s32 m_score;
+    /* Added to the dark gauge when the object breaks. */
+    /* 0x1C */ s32 m_darkGauge;
     /* The item that the player gets when the object breaks. */
     /* 0x20 */ s32 m_item;
     /* 0x24 */ s32 field_0x24;
@@ -714,8 +714,8 @@ void DevilDoomCtrlUnit_PsychoObject::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.m_damage;
     if (m_health <= 0.0f) {
-        fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
-                    s_kinds[m_link.m_kind].m_score);
+        StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK,
+                                              s_kinds[m_link.m_kind].m_darkGauge);
 
         boost::shared_ptr<CharInfo> character =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();

@@ -1,6 +1,6 @@
-/* SavePointSelect: the checkpoint selection screen that the SAVEPOINT gadget opens, its task and
- * the checkpoint count it is set up with (class names from RTTI; the file name is inferred from
- * them). Definitions are in reverse address order (deferred inlining emits functions last-defined
+/* SavePointSelect: the selection screen that the SAVEPOINT gadget opens, its task and the number of
+ * save points it is set up with (class names from RTTI; the file name is inferred from them).
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 /* The four TNumEdit type names open the original's .rodata, so TNumEdit.h is included first.
  * Matching workaround: the header's stand-in inline functions (see TNumEdit.h) emit those names,
@@ -17,8 +17,8 @@
 #include "Game/TCsdSystem.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
 #include "Game/SaveMessageManager.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -39,16 +39,16 @@ using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The scenes of the screen's CSD projects (names inferred): the frame, one checkpoint icon per
- * project and the marker on the current checkpoint. */
+/* The scenes of the screen's CSD projects (names inferred): the frame, one save point's icon per
+ * project and the marker on the current save point. */
 static const char *s_boxScene = "Box";
 static const char *s_iconScene = "Icons";
 static const char *s_shadowScene = "Shadow";
 
 /* Whether fn_80330CC4 found a CHECKPOINT file for the stage (name inferred). */
 static bool s_hasCheckpointFile;
-/* The number of checkpoints fn_80330CC4 counted (name inferred). */
-static int s_checkpointCount;
+/* The number of save points fn_80330CC4 counted (name inferred). */
+static int s_savePointCount;
 
 namespace SavePointSelect {
 
@@ -63,23 +63,23 @@ class EventArgs : public SetAdapterEventArgs {
 };
 CHECK_SIZEOF(EventArgs, 0xC);
 
-/* The screen (see SavePointSelect.h). It keeps one CSD project per checkpoint icon and draws
- * them through its own render layer. Member names are inferred.
+/* The screen (see SavePointSelect.h). It keeps one CSD project per icon and draws them through its
+ * own render layer. Member names are inferred.
  *
  * The flags in m_flags:
- * - 0: the player has chosen another checkpoint and the closing motion has ended.
+ * - 0: the player has chosen another save point and the closing motion has ended.
  * - 1: the player has cancelled and the closing motion has ended, or saving became blocked
  *   while the screen was closing (UpdateClosing sets it at once then).
- * - 2: the player has confirmed another checkpoint (the closing motion runs).
+ * - 2: the player has confirmed another save point (the closing motion runs).
  * - 3: the player has cancelled (the closing motion runs).
  *
  * How it must be used (from what the functions check and what they do not):
  * - count must be at most 8: the constructor fills that many entries and icon projects without a
  *   check, and at least one entry must be enabled, or the loops that skip disabled entries never
- *   end. The current checkpoint's entry is always enabled when it is in range.
+ *   end. The current save point's entry is always enabled when it is in range.
  * - The CHECKPOINT file of the count must be loaded: for a count other than 5 to 8 the
  *   constructor copies a null project.
- * - currentCheckpoint must be in 1..count. The constructor sets m_shadow only for the entry
+ * - currentSavePoint must be in 1..count. The constructor sets m_shadow only for the entry
  *   whose id matches it, and SavePoint passes its own value without a range check. For any other
  *   value the original leaves m_shadow uninitialized, and Update, OnDraw and the destructor then
  *   read it (a bug of the original that the matching build keeps; other builds start it null).
@@ -87,8 +87,8 @@ CHECK_SIZEOF(EventArgs, 0xC);
  *   destroyed. */
 class SavePointSelectImpl {
   public:
-    /* An icon of the screen: the checkpoint id and whether it may be chosen (the checkpoint has
-     * been saved, or it is the current one). */
+    /* An icon of the screen: the save point's id and whether it may be chosen (the player has saved
+     * there, or it is the current one). */
     struct Entry {
         Entry() : m_id(-1), m_enabled(false) {}
 
@@ -96,7 +96,7 @@ class SavePointSelectImpl {
         /* 0x4 */ bool m_enabled;
     };
 
-    SavePointSelectImpl(int count, int currentCheckpoint);
+    SavePointSelectImpl(int count, int currentSavePoint);
     ~SavePointSelectImpl();
 
     void Update(float dt);
@@ -128,7 +128,7 @@ class SavePointSelectImpl {
     /* 0x30 */ s32 m_state;
     /* 0x34 */ s32 m_selection;
     /* 0x38 */ s32 m_count;
-    /* 0x3C */ s32 m_currentCheckpoint;
+    /* 0x3C */ s32 m_currentSavePoint;
     /* 0x40 */ Entry m_entries[8];
     /* 0x80 */ UnkBitFlagWord<unsigned long> m_flags;
 
@@ -155,11 +155,11 @@ class SavePointSelectImpl {
 };
 CHECK_SIZEOF(SavePointSelectImpl, 0x84);
 
-SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
+SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
     m_state = 0;
     m_selection = 0;
     m_count = count;
-    m_currentCheckpoint = currentCheckpoint;
+    m_currentSavePoint = currentSavePoint;
 #ifndef SHADOW_MATCHING
     m_shadow = 0;
 #endif
@@ -197,14 +197,14 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
         box->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     }
 
-    UnkManager_80079808 *save = UnkManager_80079808::Instance();
-    /* Checkpoint ids start at 1. */
+    StageStatus *stageStatus = StageStatus::Instance();
+    /* Save point ids start at 1; number 0 is the start of the stage (SavePoints::Reset). */
     int id = 1;
     for (int i = 0; i < m_count; i++, id++) {
-        if (m_currentCheckpoint == id) {
+        if (m_currentSavePoint == id) {
             m_entries[i].m_enabled = true;
             m_selection = i;
-        } else if (!save->m_checkpoints[0][id].m_saved) {
+        } else if (!stageStatus->m_savePoints.m_table.points[0][id].saved) {
             m_entries[i].m_enabled = false;
         } else {
             m_entries[i].m_enabled = true;
@@ -245,7 +245,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
     }
 
     for (int i = 0; i < m_count; i++) {
-        if (m_entries[i].m_id == m_currentCheckpoint) {
+        if (m_entries[i].m_id == m_currentSavePoint) {
             m_shadow = new CProject(*resource);
             m_shadow->CreateScene(s_shadowScene, 1, 0);
             RCPtr<CScene> scene = m_shadow->GetScene(s_shadowScene);
@@ -308,7 +308,7 @@ void SavePointSelectImpl::Update(float dt) {
     }
 }
 
-/* Reads the buttons: A on another checkpoint confirms it, A on the current one or B cancels, and
+/* Reads the buttons: A on another save point confirms it, A on the current one or B cancels, and
  * the left and right buttons (sets 5 and 6 of fn_80356260; meaning inferred) move the selection
  * over the enabled entries. Once confirmed or cancelled (or once saving is blocked), every icon
  * plays its closing motion and the screen goes to state 3. */
@@ -316,7 +316,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
     int previous = m_selection;
 
     if (fn_80356260(1, 4)) {
-        if (m_entries[m_selection].m_id == m_currentCheckpoint) {
+        if (m_entries[m_selection].m_id == m_currentSavePoint) {
             m_flags.Set(3);
             AudioManager::Instance()->Play(0xE004, 0, 0);
         } else {
@@ -433,8 +433,8 @@ bool SavePointSelectImpl::IsSaveBlocked() {
 /* The name of the task (name inferred). */
 static const char *s_taskName = "SavePointSelectTask";
 
-SavePointSelectTask::SavePointSelectTask(Task *parent, int currentCheckpoint)
-    : Task(parent), m_impl(new SavePointSelectImpl(s_checkpointCount, currentCheckpoint)) {
+SavePointSelectTask::SavePointSelectTask(Task *parent, int currentSavePoint)
+    : Task(parent), m_impl(new SavePointSelectImpl(s_savePointCount, currentSavePoint)) {
     m_name = s_taskName;
 }
 
@@ -459,8 +459,8 @@ void SavePointSelectTask::Update(float dt) {
 
 } // namespace SavePointSelect
 
-/* Counts the owners of kind 5 (checkpoints, inferred from the CHECKPOINT5 to CHECKPOINT8 files
- * that fn_80330CC4 picks by the count). */
+/* Counts the owners of kind 5 (save points, inferred from the CHECKPOINT5 to CHECKPOINT8 files that
+ * fn_80330CC4 picks by the count). */
 static SetAdapter *fn_80330E54(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SavePointSelect::EventArgs *args = static_cast<SavePointSelect::EventArgs *>(baseArgs);
     if (owner != 0 && owner->GetKind() == 5 && args != 0) {
@@ -477,7 +477,7 @@ void fn_80330CC4(void) {
     SetManager::Instance()->ForEachAdapter(fn_80330E54, &args);
 
     s_hasCheckpointFile = true;
-    s_checkpointCount = args.m_count;
+    s_savePointCount = args.m_count;
     switch (args.m_count) {
     case 5:
         fn_8006B474(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1), 0);

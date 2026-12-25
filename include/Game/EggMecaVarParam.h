@@ -113,8 +113,7 @@ struct EggMecaParams {
     /* 0x18 */ float waitTime;
     /* Post-hit invincibility duration in GET_ATK (seconds). */
     /* 0x1C */ float hitInvincibleTime;
-    /* Multiplied by incoming damage and added to the hero gauge (the first entry of
-     * UnkManager_80079808's field_0x70C) in OnDamage. */
+    /* Multiplied by incoming damage and added to the hero gauge in OnDamage. */
     /* 0x20 */ s32 heroGaugePerDamage;
     /* Combo hit limit in GET_COMBO. */
     /* 0x24 */ s32 maxComboHits;

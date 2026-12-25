@@ -10,8 +10,9 @@
 /* pi */
 extern const float lbl_805FAD38;
 
-/* 30000.0f. Its readers convert it to an integer (meaning unknown). */
-extern const float lbl_805F4BF0;
+/* 30000.0f, the maximum of the hero and the dark gauge (HeroDarkGauges in StageStatus.h). Its
+ * readers convert it to an integer. */
+extern const float g_gaugeMax;
 
 /* 7, the number of launcher entries that the constructor of HeavyDogCtrlUnit.cpp's RocketLauncher
  * allows (it matches the size of HeavyDogVarParam::field_0x144). */

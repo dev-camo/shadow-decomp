@@ -8,10 +8,10 @@
 #include "layout_check.h"
 
 /* TGiHissatu (class name from RTTI): the task of the in-game display that shows the CSD projects
- * Hissatu_Hero and Hissatu_Dark through a draw layer. Each update compares the word at 0xC of
- * entry 0 of UnkManager_80079808's table with each display's value (2 for the hero display, 1
- * for the dark one) and plays the display's opening or closing motions when that starts or stops
- * matching. TGameInfomation's constructor creates it. Member and method names are inferred. */
+ * Hissatu_Hero and Hissatu_Dark through a draw layer. Each update compares what the Y button does
+ * for player 0 with each display's command (Chaos Control for the hero display, Chaos Blast for the
+ * dark one) and plays the display's opening or closing motions when that starts or stops matching.
+ * TGameInfomation's constructor creates it. Member and method names are inferred. */
 class TGiHissatu : public Task {
   public:
     TGiHissatu(Task *parent);
@@ -29,7 +29,7 @@ class TGiHissatu : public Task {
 
     struct Display {
         /* 0x00 */ TPjsCsd csd;
-        /* 0x54 */ bool open; /* set while the entry's word equals the display's value */
+        /* 0x54 */ bool open; /* set while the Y button has the display's command */
     };
 
     /* 0x28 */ Display m_displays[2];

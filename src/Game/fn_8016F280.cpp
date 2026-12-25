@@ -1,50 +1,45 @@
-/* Checkpoints, meters and counters that UnkManager_80079808 keeps for a stage. The file name is
- * unknown. Checkpoint names are inferred from the save point and player spawn code. */
-#include "Game/UnkManager_80079808.h"
+/* The rings, the save points, the scores and the vehicle's health of StageStatus. The file name is
+ * unknown. */
+#include "Game/StageStatus.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/fn_8040_vector_types.h"
 #include <cstring>
 
-extern "C" {
-
-void fn_8016F674(float *meter, float value) {
-    meter[0] = value;
+void VehicleHealth::SetHealth(float health) {
+    m_health = health;
 }
 
-void fn_8016F66C(float *meter, float value) {
-    meter[1] = value;
+void VehicleHealth::SetMaxHealth(float maxHealth) {
+    m_maxHealth = maxHealth;
 }
 
-void fn_8016F62C(UnkCounters_8016F5B8 *counters) {
-    counters->field_0x0[0] = 0;
-    counters->field_0x0[1] = 0;
-    counters->field_0x0[2] = 0;
-    memset(counters->field_0xC, 0, sizeof(counters->field_0xC));
+void ScoreCounters::Reset() {
+    m_normalScore = 0;
+    m_heroScore = 0;
+    m_darkScore = 0;
+    memset(m_changeFrames, 0, sizeof(m_changeFrames));
 }
 
-void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount) {
+void ScoreCounters::Add(Kind kind, int amount) {
     if (amount == 0) {
         return;
     }
-    switch (index) {
-    case 0:
-        counters->field_0x0[0] += amount;
+    switch (kind) {
+    case NORMAL:
+        m_normalScore += amount;
         break;
-    case 1:
-        counters->field_0x0[1] += amount;
+    case HERO:
+        m_heroScore += amount;
         break;
-    case 2:
-        counters->field_0x0[2] += amount;
+    case DARK:
+        m_darkScore += amount;
         break;
     }
-    counters->field_0xC[index] = g_gameState.clock.stageFrameCount;
+    m_changeFrames[kind] = g_gameState.clock.stageFrameCount;
 }
 
-} // extern "C"
-
-void UnkCheckpoints_80178D9C::ResetCheckpoints() {
+void SavePoints::Reset() {
     m_currentIndex = 0;
     m_savedFrame = 0;
     m_savedTime = 0.0f;
@@ -54,16 +49,15 @@ void UnkCheckpoints_80178D9C::ResetCheckpoints() {
             g_gameState.currentStage.GetStageId())];
 
     for (int player = 0; player < 2; player++) {
-        m_checkpoints[player][0].m_position = record.starts[player].position;
-        m_checkpoints[player][0].m_rotation = record.starts[player].rotation;
+        m_table.points[player][0].position = record.starts[player].position;
+        m_table.points[player][0].rotation = record.starts[player].rotation;
         for (int i = 0; i < 32; i++) {
-            m_checkpoints[player][i].m_saved = false;
+            m_table.points[player][i].saved = false;
         }
     }
 }
 
-bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Vector3 &position, UnkRotation3 &rotation,
-                                             int index) {
+bool SavePoints::Save(const Vector3 &position, UnkRotation3 &rotation, int index) {
     if (index >= 32) {
         return false;
     }
@@ -71,12 +65,11 @@ bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Vector3 &position, UnkRotatio
     m_savedFrame = g_gameState.clock.stageFrameCount;
     m_savedTime = g_gameState.clock.stageTime;
 
-    /* The second player starts 0.1 units farther along the x axis. */
     for (int player = 0; player < 2; player++) {
-        m_checkpoints[player][index].m_position = position;
-        m_checkpoints[player][index].m_rotation = rotation;
-        m_checkpoints[player][index].m_position.x += 0.1f * player;
-        m_checkpoints[player][index].m_saved = true;
+        m_table.points[player][index].position = position;
+        m_table.points[player][index].rotation = rotation;
+        m_table.points[player][index].position.x += 0.1f * player;
+        m_table.points[player][index].saved = true;
     }
 
     if (m_currentIndex < index) {
@@ -85,56 +78,52 @@ bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Vector3 &position, UnkRotatio
     return true;
 }
 
-int UnkCheckpoints_80178D9C::CountCheckpoints() const {
+int SavePoints::CountSaved() const {
     int count = 0;
 
     for (int i = 0; i < 32; i++) {
-        if (m_checkpoints[0][i].m_saved) {
+        if (m_table.points[0][i].saved) {
             count++;
         }
     }
     return count;
 }
 
-const Vector3 &UnkCheckpoints_80178D9C::GetCurrentPosition(s32 player) const {
-    return m_checkpoints[player][m_currentIndex].m_position;
+const Vector3 &SavePoints::GetCurrentPosition(int player) const {
+    return m_table.points[player][m_currentIndex].position;
 }
 
-const UnkRotation3 &UnkCheckpoints_80178D9C::GetCurrentRotation(s32 player) const {
-    return m_checkpoints[player][m_currentIndex].m_rotation;
+const UnkRotation3 &SavePoints::GetCurrentRotation(int player) const {
+    return m_table.points[player][m_currentIndex].rotation;
 }
 
-const Vector3 &UnkCheckpoints_80178D9C::GetCheckpointPosition(int index, int player) const {
-    return m_checkpoints[player][index].m_position;
+const Vector3 &SavePoints::GetPosition(int index, int player) const {
+    return m_table.points[player][index].position;
 }
 
-extern "C" {
-
-void fn_8016F2DC(s32 *word) {
+void RingCount::Reset() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
     if (record->field_0x8 & 8) {
-        *word = 50;
+        m_count = 50;
     } else {
-        *word = 0;
+        m_count = 0;
     }
 }
 
-s32 fn_8016F288(s32 *value, int amount) {
-    *value += amount;
-    if (*value >= 1000) {
-        s32 v = *value;
-        *value = v % 1000;
-        return v / 1000;
-    } else if (*value < 0) {
-        *value = 0;
+int RingCount::Add(int amount) {
+    m_count += amount;
+    if (m_count >= 1000) {
+        int total = m_count;
+        m_count = total % 1000;
+        return total / 1000;
+    } else if (m_count < 0) {
+        m_count = 0;
         return 0;
     }
     return 0;
 }
 
-s32 fn_8016F280(const s32 *value) {
-    return *value;
+int RingCount::Get() const {
+    return m_count;
 }
-
-} // extern "C"

@@ -1,7 +1,7 @@
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/WeaponLockonBase.h"
 #include "boost/shared_ptr.hpp"
 
@@ -43,8 +43,8 @@ ControlLockon::~ControlLockon() {
  * state 4 waits until the weapon is done; state 100 returns to state 0. Shots fired cost
  * ammunition and set flag 3; an owner left without ammunition gets its slot 11 call. */
 void ControlLockon::Update(float dt) {
-    UnkEntry_80178B5C *entry =
-        fn_80178B5C(UnkManager_80079808::Instance(), m_owner->m_owner->field_0x54);
+    PlayerStageStatus *playerStatus =
+        StageStatus::Instance()->GetPlayer(m_owner->m_owner->field_0x54);
 
     switch (m_state) {
     case 0:
@@ -66,7 +66,7 @@ void ControlLockon::Update(float dt) {
         }
         break;
     case 2:
-        if (entry == NULL || fn_8016EF30(&entry->m_bulletCount) <= m_weapon->fn_8005F9C8()) {
+        if (playerStatus == NULL || playerStatus->m_bullets.Get() <= m_weapon->fn_8005F9C8()) {
             m_weapon->fn_8005FA38();
             m_state++;
         }

@@ -14,7 +14,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
@@ -71,11 +71,11 @@ void ContinueAction::fn_8017458C() {
         break;
     case 1:
         if (m_timer-- < 0) {
-            if (fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0) {
+            if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 SetManager::Instance()->Continue();
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
             } else {
-                fn_80178B80(UnkManager_80079808::Instance());
+                StageStatus::Instance()->Continue();
 #if defined(VERSION_GUPE8P)
                 MissionManager::Instance()->fn_8016DF7C();
 #endif

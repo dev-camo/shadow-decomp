@@ -13,7 +13,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/fn_80169BB0.h"
 #include "boost/bind.hpp"
 #include <cmath>
@@ -111,7 +111,7 @@ void ChaosBlast::Update(float dt) {
             m_radius = s_minRadius;
             m_timer = 0.0f;
             UnkManager_80009548::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
-            fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000);
+            StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK, -10000);
             m_state = 2;
         } else {
             /* Matching workaround: calls m_player.operator->() explicitly instead of

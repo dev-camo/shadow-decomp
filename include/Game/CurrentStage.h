@@ -19,7 +19,7 @@ struct CurrentStage {
      * FormatPath, which reads only this number, stays a call in its own file (USA (GUPE8P)
      * 0x8016A2D8), which the compiler does with a short function only when it contains a call that
      * could be expanded as well. Four functions load the number before they call Instance, as the
-     * compiler does with a getter's result: ResetCheckpoints (0x8016F518) and the stage manager's
+     * compiler does with a getter's result: SavePoints::Reset (0x8016F518) and the stage manager's
      * fn_801773E4 (0x80177410), stageFinalize (0x80177E20) and stageInitialize (0x80178278). Where
      * it is loaded after that call, as at 0x800B7464 and 0x8017707C, the functions read stageId
      * themselves. Revisit when a release with a copy turns up. */

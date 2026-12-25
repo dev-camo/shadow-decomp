@@ -32,7 +32,7 @@
 #include "Game/TargetManageTask.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/TPauseManager.h"
 #include "Game/TBGReadManager.h"
 #include "Game/UnkManager_80044254.h"
@@ -176,7 +176,7 @@ int StageManager::UnkSlot1() {
  * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from
  * its body). Returns whether loading started. */
 bool StageManager::stageInitialize() {
-    fn_80178C54(UnkManager_80079808::Instance(), true);
+    StageStatus::Instance()->Reset(true);
 
     Task *setParent = TaskManager::Instance()->GetTaskRoot(6);
     new SetManagerTask(setParent);

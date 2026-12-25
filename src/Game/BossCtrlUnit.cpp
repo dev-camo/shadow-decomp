@@ -22,7 +22,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
@@ -212,8 +212,9 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
 
     if (fn_80291514()) {
         if (field_0x28.expired()) {
-            UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
-            if (entry == 0 || fn_8016EEC8(entry) != UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE) {
+            PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
+            if (playerStatus == 0 ||
+                playerStatus->m_buttons.GetCommandB() != ActionButtons::COMMAND_B_CONTROL_VEHICLE) {
                 UnkCameraModeParams_8000EBB0 params;
                 params.m_float[0] = field_0x8;
                 params.m_float[1] = field_0xC;

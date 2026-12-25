@@ -14,7 +14,7 @@
 class TGameDefaultParam;
 
 /* One player's start settings (placeholder name, after the copy of the implicit constructor at USA
- * (GUPE8P) 0x801E1A68). PLAYER supplies the position and rotation. ResetCheckpoints copies the
+ * (GUPE8P) 0x801E1A68). PLAYER supplies the position and rotation. SavePoints::Reset copies the
  * position with Vector3::operator= and the rotation with three float loads and stores. The
  * remaining fields follow the STARTSPD and STARTDEMO keys. */
 struct UnkStart_801E1A68 {

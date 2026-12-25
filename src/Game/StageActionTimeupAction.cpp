@@ -5,7 +5,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkManager_80074194.h"
 
@@ -41,7 +41,7 @@ void TimeupAction::fn_8017458C() {
         break;
     case 1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            if (fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0) {
+            if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
             } else {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);

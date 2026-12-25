@@ -8,7 +8,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/SetControl.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
@@ -58,10 +58,9 @@ static const float s_unusedValue = MetersToUnits(30.0f);
 /* The distance from the player within which FeverPawn wakes objects (name inferred). */
 static const float s_wakeUpRange = MetersToUnits(10.0f);
 
-/* Passes lbl_805F4BF0 (30000) to entry 1 (the dark gauge) of UnkManager_80079808::field_0x70C via
- * fn_8016F178 (name inferred). */
+/* Fills the dark gauge (name inferred). */
 static void FillDarkGauge() {
-    fn_8016F178(&UnkManager_80079808::Instance()->field_0x70C, 1, lbl_805F4BF0);
+    StageStatus::Instance()->m_gauges.Set(HeroDarkGauges::DARK, g_gaugeMax);
 }
 
 /* Creates the fever ring generator at EggLastMech::GetArenaCenter() with 30 rings (name inferred).

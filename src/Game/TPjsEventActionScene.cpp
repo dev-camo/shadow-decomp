@@ -21,7 +21,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/EffectLauncher.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80170D8C.h"
 #include <cstdio>
 #include <cstring>

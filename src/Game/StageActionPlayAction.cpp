@@ -4,7 +4,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include <dolphin/types.h>
 
@@ -20,8 +20,8 @@ PlayAction::PlayAction() {
         g_gameState.splitScreen.cameraUnitIndices[0] = 0;
         g_gameState.splitScreen.cameraUnitIndices[1] = 1;
 #if !defined(VERSION_GUPE8P)
-        fn_8016F0B4(&UnkManager_80079808::Instance()->field_0x70C, 0);
-        fn_8016F0B4(&UnkManager_80079808::Instance()->field_0x70C, 1);
+        StageStatus::Instance()->m_gauges.Lock(HeroDarkGauges::HERO);
+        StageStatus::Instance()->m_gauges.Lock(HeroDarkGauges::DARK);
 #endif
     } else {
         g_gameState.splitScreen.screenMode = 0;
@@ -37,8 +37,8 @@ PlayAction::~PlayAction() {
 #if !defined(VERSION_GUPE8P)
     if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->field_0x8 &
          2) != 0) {
-        fn_8016F094(&UnkManager_80079808::Instance()->field_0x70C, 0);
-        fn_8016F094(&UnkManager_80079808::Instance()->field_0x70C, 1);
+        StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::HERO);
+        StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::DARK);
     }
 #endif
 }

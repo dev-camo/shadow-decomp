@@ -44,13 +44,13 @@ extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CD90(int arg0, int arg1);
  * the shared pointer is returned without a post-allocation dereference. */
 extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CE20(int arg0);
 
-/* Passes target a new Player::GetItemCommand (class name from RTTI) built from arg0, arg1, arg2
- * and 4, or a null command when the allocation fails (the call is made either way), and returns
- * 1 (behaviour inferred; the meaning of the arguments is unknown). The EnergyCore gadget passes
- * an item id, the integer value of lbl_805F4BF0 and 0. The command (id 0x11B, constructor at
+/* Passes target a new Player::GetItemCommand (class name from RTTI) built from arg0, arg1, arg2 and
+ * 4, or a null command when the allocation fails (the call is made either way), and returns 1
+ * (behaviour inferred; the meaning of the arguments is unknown). The EnergyCore gadget passes an
+ * item id, a full gauge (g_gaugeMax as an integer) and 0. The command (id 0x11B, constructor at
  * 0x8015F760) goes to the character info's ReceiveCommand and keeps arg0 and arg1 as words and arg2
- * as a byte; the shooting game table passes 0, an amount that depends on the entry's count and
- * can be negative (meaning unknown), and 0. */
+ * as a byte; the shooting game table passes 0, an amount that depends on the entry's count and can
+ * be negative (meaning unknown), and 0. */
 extern "C" int fn_8015F6EC(boost::shared_ptr<CharInfo> target, int arg0, int arg1, int arg2);
 
 #endif

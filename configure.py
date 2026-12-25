@@ -1353,7 +1353,7 @@ config.libs = [
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016EEC0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/lbl_805F4BF0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GaugeMax.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016F280.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerGoalMission.cpp", cflags=cflags_game_cpp),
@@ -1864,7 +1864,7 @@ config.libs = [
             Object(Matching, "Game/BossAfterCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageStatus.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
@@ -2712,7 +2712,7 @@ USA_TEXT_START_ADDRESSES = read_text_start_addresses(
 GAME_UNITS_WITHOUT_USA_TEXT = {
     "Game/DiablonParam.cpp",
     "Game/PadStatusChecker.cpp",
-    "Game/lbl_805F4BF0.cpp",
+    "Game/GaugeMax.cpp",
     "Game/lbl_805F7558.cpp",
     "Game/lbl_805FAD38.cpp",
 }

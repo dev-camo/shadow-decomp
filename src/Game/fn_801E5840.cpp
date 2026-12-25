@@ -64,8 +64,8 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
 #include "Game/SaveMessageManager.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkManager_801D3140.h"
@@ -219,7 +219,7 @@ extern "C" void fn_801E59C4(void) {
     SetManager::Instance();
     UnkManager_80074470::Instance();
     UnkObject_800B74B4::Instance();
-    UnkManager_80079808::Instance();
+    StageStatus::Instance();
     UnkManager_80178678::Instance();
     UnkObject_801723E0::Instance();
     UnkManager_801D3140::Instance();

@@ -12,7 +12,7 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/fn_80015D68.h"
 #include "Game/MotionControl.h"
@@ -184,8 +184,8 @@ void BlackBullCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     }
     float health = m_blackBullParam->field_0x24;
     m_blackBullParam->field_0x174 += param.m_damage;
-    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
-                (float)m_blackBullParam->m_params.field_0x20 * param.m_damage);
+    StageStatus::Instance()->m_gauges.Add(
+        HeroDarkGauges::HERO, (float)m_blackBullParam->m_params.field_0x20 * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
     if (attack->field_0x40 & 0xBC0) {

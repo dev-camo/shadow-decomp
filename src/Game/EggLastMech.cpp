@@ -34,7 +34,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
@@ -420,21 +420,21 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-/* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, passes
- * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when
- * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When
- * EVENT_HALF_HEALTH has not been played and the health is below 75, creates object 12 at the
- * position (fn_8034DE08) and changes to the Event state with EVENT_HALF_HEALTH; otherwise
- * fn_80336888 creates its object under m_task with the parameters of the model's part 0. */
+/* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, adds 100
+ * times the health taken (converted to an int) to the hero gauge when StageStatus::Instance does
+ * not return null, and halves field_0x18. When EVENT_HALF_HEALTH has not been played and the health
+ * is below 75, creates object 12 at the position (fn_8034DE08) and changes to the Event state with
+ * EVENT_HALF_HEALTH; otherwise fn_80336888 creates its object under m_task with the parameters of
+ * the model's part 0. */
 void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
     if ((m_health -= param.m_damage) < 0.0f) {
         m_health = 0.0f;
     }
-    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
-    if (manager != 0) {
-        fn_8016F0CC(&manager->field_0x70C, 0, 100.0f * (health - m_health));
+    StageStatus *stageStatus = StageStatus::Instance();
+    if (stageStatus != 0) {
+        stageStatus->m_gauges.Add(HeroDarkGauges::HERO, 100.0f * (health - m_health));
     }
     field_0x18 *= 0.5f;
     if (!m_playedEvents.Test(EVENT_HALF_HEALTH) && m_health < 75.0f) {
@@ -445,13 +445,13 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     }
 }
 
-/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1
- * calls m_slotManager->SelectSlot with kind 0 when entry 0 of UnkManager_80079808's table exists
- * and the count in its field_0x20 is 0, and with kind 1 otherwise; with the first word 2 it fires
- * a missile (FireMissile) of m_slotManager's last kind from the frame the second word selects.
- * Events 0x5003 and 0xD004 pass 0x7F2E to m_effectController->PlaySoundAtMech for the first word
- * 0x24 (without a test of m_effectController) and create object 7 (fn_8034DF48) for 0x21. Events
- * without a payload are ignored. */
+/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1 calls
+ * m_slotManager->SelectSlot for the player's side when player 0 has no lives left, and for the
+ * boss's side otherwise; with the first word 2 it fires a missile (FireMissile) of m_slotManager's
+ * last kind from the frame the second word selects. Events 0x5003 and 0xD004 pass 0x7F2E to
+ * m_effectController->PlaySoundAtMech for the first word 0x24 (without a test of
+ * m_effectController) and create object 7 (fn_8034DF48) for 0x21. Events without a payload are
+ * ignored. */
 void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     switch (event.field_0x0) {
     case 0x5000: {
@@ -459,8 +459,8 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
         if (data != 0) {
             switch (data[0]) {
             case 1: {
-                UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
-                if (entry != 0 && fn_8016EF84(&entry->field_0x20) == 0) {
+                PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
+                if (playerStatus != 0 && playerStatus->m_lives.Get() == 0) {
                     m_slotManager->SelectSlot(m_slotManager->GetFirstSpinningSlot(),
                                               SLOT_SIDE_PLAYER, SLOT_MARK_MISSILE);
                 } else {

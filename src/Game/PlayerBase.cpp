@@ -16,7 +16,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/MaterialParam.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -131,9 +131,9 @@ bool PlayerBase::fn_80079770() {
         return false;
     }
     if (index >= 0) {
-        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), index);
-        if (entry != NULL) {
-            return fn_8016F280(&entry->field_0x28) == 0;
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(index);
+        if (playerStatus != NULL) {
+            return playerStatus->m_rings.Get() == 0;
         }
     }
     return false;

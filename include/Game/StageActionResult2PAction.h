@@ -26,8 +26,7 @@ class Result2PAction : public IAction {
      * level-21 layer non-null), queues async loads of "csdFiles/2P_Result" texlist and GNCP data
      * (requires UnkFileManager_800371D8::Instance() non-null), and resolves the 2P round outcome
      * from player death states and ring counts (requires UnkManager_80074194::Instance() and
-     * UnkManager_80079808::Instance() live, and entries 0 and 1 of fn_80178B5C non-null when
-     * neither player is dead).
+     * StageStatus::Instance() live).
      *
      * Initial state contract: m_state and m_result are assigned only if both player CharInfo
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction

@@ -12,7 +12,7 @@
 #include "Game/PlayerOption.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -108,10 +108,10 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     m_startPos = m_player->m_position;
     m_startRot = m_player->m_rotation;
     m_state = 0;
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    if (entry != 0) {
-        fn_8016EED8(entry, vehicle->fn_801B6938());
-        fn_8016F66C(&entry->field_0x44, vehicle->fn_801B6564());
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    if (playerStatus != 0) {
+        playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
+        playerStatus->m_vehicle.SetMaxHealth(vehicle->fn_801B6564());
     }
 }
 
@@ -129,8 +129,8 @@ void DriveVehicle::fn_802EB454(int) {
         m_player->field_0x230->fn_800AA700(true);
     }
     fn_8007DDA4();
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    fn_8016EED8(entry, 0);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    playerStatus->m_buttons.SetVehicleKind(0);
 }
 
 void DriveVehicle::fn_80072420(CharCommand *command) {
@@ -174,10 +174,9 @@ void DriveVehicle::Update(float dt) {
             fn_8007E51C();
             break;
         }
-        UnkEntry_80178B5C *entry =
-            fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-        if (entry != 0) {
-            fn_8016F674(&entry->field_0x44, vehicle->fn_801B64F8());
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+        if (playerStatus != 0) {
+            playerStatus->m_vehicle.SetHealth(vehicle->fn_801B64F8());
         }
         if (m_flags.Test(2)) {
             m_player->field_0x230->fn_800AA7C0(vehicle->fn_801B6224());
@@ -269,9 +268,9 @@ void DriveVehicle::fn_8007DDA4() {
     m_flags.Reset(2);
     m_player->field_0x230->fn_8006C098(2);
     m_player->field_0x230->fn_8006C098(3);
-    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    if (entry != 0) {
-        fn_8016F674(&entry->field_0x44, 0.0f);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    if (playerStatus != 0) {
+        playerStatus->m_vehicle.SetHealth(0.0f);
     }
     m_player->field_0xA8.Reset(0x28);
 }

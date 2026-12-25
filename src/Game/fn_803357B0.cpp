@@ -4,7 +4,7 @@
 #include "Game/MotionCallbackContainer.h"
 #include "Game/SecretKey.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/fn_8011BE9C.h"
 #include "Game/MotionControl.h"
@@ -66,24 +66,24 @@ void fn_80335844(_stMtnCallbackParam *param) {
     }
 }
 
-void fn_80335808(u32 *value) {
-    *value = g_gameState.clock.stageFrameCount;
+void KeyCount::Reset() {
+    m_changeFrame = g_gameState.clock.stageFrameCount;
     if (g_gameState.currentStage.isBoss) {
         fn_8011BE14();
     }
 }
 
-void fn_803357F4(u32 *value) {
-    *value = g_gameState.clock.stageFrameCount;
+void KeyCount::MarkChanged() {
+    m_changeFrame = g_gameState.clock.stageFrameCount;
 }
 
-u32 fn_803357B8(const u32 *value) {
+u32 KeyCount::Get() const {
     if (g_gameState.currentStage.isBoss) {
         return 0;
     }
     return fn_8011BE9C();
 }
 
-u32 fn_803357B0(const u32 *value) {
-    return *value;
+u32 KeyCount::GetChangeFrame() const {
+    return m_changeFrame;
 }

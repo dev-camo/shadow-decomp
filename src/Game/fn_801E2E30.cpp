@@ -10,8 +10,8 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
 #include "Game/SaveMessageManager.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -454,10 +454,9 @@ int TPauseManager::fn_801E333C() const {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
         if (g_gameState.sequence.isHardMode) {
-            /* Entry 0 is used without a null test (0x801E33B8, USA). */
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
-                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+                StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
         } else {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
@@ -512,10 +511,9 @@ int TPauseManager::fn_801E3120() {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
         if (g_gameState.sequence.isHardMode) {
-            /* Entry 0 is used without a null test (0x801E3194, USA). */
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
-                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+                StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
         } else {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
@@ -541,10 +539,8 @@ void TPauseManager::fn_801E30C4() {
 }
 
 void TPauseManager::fn_801E2F88() {
-    /* Entry 0 is used without a null test: the address of its field_0x20 is formed at 0x801E2FBC
-     * (USA) and fn_8016EF84 reads through it. */
     if (!g_gameState.currentStage.isTwoPlayer &&
-        fn_8016EF84(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20) > 0) {
+        StageStatus::Instance()->GetPlayer(0)->m_lives.Get() > 0) {
         field_0x3D = 1;
     } else {
         field_0x3D = 0;

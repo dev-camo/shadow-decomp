@@ -12,7 +12,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -140,7 +140,7 @@ void ChaosControl::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    UnkManager_80079808 *mgr = UnkManager_80079808::Instance();
+    StageStatus *stageStatus = StageStatus::Instance();
     switch (m_state) {
     case 0:
         m_state = 1;
@@ -156,12 +156,12 @@ void ChaosControl::Update(float dt) {
         break;
     case 2: {
         m_timer += dt;
-        int drain = static_cast<int>(dt * fn_8016F1C0(&mgr->field_0x70C) / 4.5f);
+        int drain = static_cast<int>(dt * stageStatus->m_gauges.GetMax() / 4.5f);
         if (drain <= 0) {
             drain = 1;
         }
-        fn_8016F0CC(&mgr->field_0x70C, 0, -drain);
-        if (mgr->field_0x70C.field_0x0[0][0] <= 0.0f) {
+        stageStatus->m_gauges.Add(HeroDarkGauges::HERO, -drain);
+        if (stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].value <= 0.0f) {
             m_flags.Set(1);
         }
         m_speed += 0.03f * (s_maxSpeed - m_speed);

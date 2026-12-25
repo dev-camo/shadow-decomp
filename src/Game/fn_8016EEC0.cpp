@@ -1,170 +1,164 @@
-/* Gauges and counts that UnkManager_80079808 keeps for a stage. The file name is unknown. */
-#include "Game/MinMax.h"
+/* The buttons, the bullets, the lives and the gauges of StageStatus. The file name is unknown. */
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
+#include "Game/MinMax.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include <cstring>
 
-extern "C" {
-
-void fn_8016F1C8(UnkState_8016F0CC *state, int bound) {
-    memset(state, 0, sizeof(*state));
+void HeroDarkGauges::Reset(int max) {
+    memset(m_states, 0, sizeof(m_states));
     for (int i = 0; i < 2; i++) {
-        state->field_0x0[i][1] = bound;
+        m_states[i].max = max;
     }
 }
 
-int fn_8016F1C0(const UnkState_8016F0CC *state) {
-    return state->field_0x0[0][1];
+int HeroDarkGauges::GetMax() const {
+    return m_states[HERO].max;
 }
 
-/* Limits a gauge to the range from 0 to its bound (name inferred). It is an inline function in the
- * original: both callers pass the same zero by reference (USA (GUPE8P) 0x805E6808), and separate
- * calls to Clamp would give each its own. The PS2 release (SLUS-21261) has the clamp in both
- * functions too (0x4518F0 and 0x4519C0), with one zero at 0x7C2908. */
-static inline void ClampGauge(UnkState_8016F0CC *state, int index) {
-    state->field_0x0[index][0] =
-        Clamp<s32>(state->field_0x0[index][0], 0, state->field_0x0[index][1]);
+/* Name inferred. That Set and Add share a function which the compiler expands is shown by the zero
+ * that both pass to Clamp by reference: there is one of them (USA (GUPE8P) 0x805E6808), and a call
+ * of Clamp in each function would give each its own. The PS2 release (SLUS-21261) expands it in
+ * both as well (0x4519C0 and 0x4518F0) and has one zero (0x7C2908). */
+inline void HeroDarkGauges::State::Limit() {
+    value = Clamp<s32>(value, 0, max);
 }
 
-void fn_8016F178(UnkState_8016F0CC *state, int index, int value) {
-    state->field_0x0[index][0] = value;
-    ClampGauge(state, index);
+void HeroDarkGauges::Set(Kind kind, int value) {
+    m_states[kind].value = value;
+    m_states[kind].Limit();
 }
 
-void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount) {
+void HeroDarkGauges::Add(Kind kind, int amount) {
     if (amount > 0) {
         for (int i = 0; i < 2; i++) {
-            if (state->field_0x0[i][0] >= state->field_0x0[i][1]) {
+            if (m_states[i].value >= m_states[i].max) {
                 return;
             }
         }
     }
-    if (state->field_0x0[index][2] > 0) {
+    if (m_states[kind].lockCount > 0) {
         return;
     }
     if (amount <= 0 && g_gameState.currentStage.IsStopped()) {
         return;
     }
-    state->field_0x0[index][0] += amount;
-    ClampGauge(state, index);
+    m_states[kind].value += amount;
+    m_states[kind].Limit();
 }
 
-void fn_8016F0B4(UnkState_8016F0CC *state, int index) {
-    state->field_0x0[index][2]++;
+void HeroDarkGauges::Lock(Kind kind) {
+    m_states[kind].lockCount++;
 }
 
-void fn_8016F094(UnkState_8016F0CC *state, int index) {
-    if (state->field_0x0[index][2] > 0) {
-        state->field_0x0[index][2]--;
+void HeroDarkGauges::Unlock(Kind kind) {
+    if (m_states[kind].lockCount > 0) {
+        m_states[kind].lockCount--;
     }
 }
 
-void fn_8016EFE8(UnkCount_8016EF8C *count) {
+void LifeCount::Reset() {
     if (g_gameState.sequence.isHardMode) {
-        count->field_0x0 = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x70;
+        m_count = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x70;
     } else if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
         if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x0 == 0x2C6) {
-            count->field_0x0 = g_gameState.sequence.lastStoryLives;
+            m_count = g_gameState.sequence.lastStoryLives;
         } else {
-            count->field_0x0 =
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x64;
+            m_count = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x64;
         }
     } else {
-        count->field_0x0 = 5;
+        m_count = 5;
     }
-    count->field_0x4 = g_gameState.clock.stageFrameCount;
+    m_changeFrame = g_gameState.clock.stageFrameCount;
 }
 
-s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount) {
+int LifeCount::Add(int amount) {
     if (amount == 0) {
-        return count->field_0x0;
+        return m_count;
     }
-    count->field_0x0 += amount;
-    if (count->field_0x0 > 99) {
-        count->field_0x0 = 99;
-    } else if (count->field_0x0 < 0) {
-        count->field_0x0 = 0;
+    m_count += amount;
+    if (m_count > 99) {
+        m_count = 99;
+    } else if (m_count < 0) {
+        m_count = 0;
     }
-    count->field_0x4 = g_gameState.clock.stageFrameCount;
-    return count->field_0x0;
+    m_changeFrame = g_gameState.clock.stageFrameCount;
+    return m_count;
 }
 
-s32 fn_8016EF84(const UnkCount_8016EF8C *count) {
-    return count->field_0x0;
+int LifeCount::Get() const {
+    return m_count;
 }
 
-u32 fn_8016EF7C(const UnkCount_8016EF8C *count) {
-    return count->field_0x4;
+u32 LifeCount::GetChangeFrame() const {
+    return m_changeFrame;
 }
 
-void fn_8016EF74(s32 *count, int value) {
-    *count = value;
+void BulletCount::Set(int count) {
+    m_count = count;
 }
 
-s32 fn_8016EF38(s32 *count, int amount) {
-    *count += amount;
-    if (*count >= 999) {
-        *count = 999;
-    } else if (*count < 0) {
-        *count = 0;
+int BulletCount::Add(int amount) {
+    m_count += amount;
+    if (m_count >= 999) {
+        m_count = 999;
+    } else if (m_count < 0) {
+        m_count = 0;
     }
-    return *count;
+    return m_count;
 }
 
-s32 fn_8016EF30(const s32 *count) {
-    return *count;
+int BulletCount::Get() const {
+    return m_count;
 }
 
-void fn_8016EF10(UnkEntry_80178B5C *entry) {
-    entry->m_commandX = 0;
-    entry->m_commandA = 0;
-    entry->m_commandB = 0;
-    entry->field_0x10 = 0;
-    entry->field_0x14 = 0;
-    entry->field_0x18 = 0;
+void ActionButtons::Reset() {
+    m_commandX = COMMAND_X_NONE;
+    m_commandA = COMMAND_A_NONE;
+    m_commandB = COMMAND_B_NONE;
+    m_weaponType = 0;
+    m_weaponKind = 0;
+    m_vehicleKind = 0;
 }
 
-void fn_8016EF08(UnkEntry_80178B5C *entry, int value) {
-    entry->m_commandX = value;
+void ActionButtons::SetCommandX(CommandX command) {
+    m_commandX = command;
 }
 
-void fn_8016EF00(UnkEntry_80178B5C *entry, int value) {
-    entry->m_commandA = value;
+void ActionButtons::SetCommandA(CommandA command) {
+    m_commandA = command;
 }
 
-void fn_8016EEF8(UnkEntry_80178B5C *entry, int value) {
-    entry->m_commandB = value;
+void ActionButtons::SetCommandB(CommandB command) {
+    m_commandB = command;
 }
 
-void fn_8016EEF0(UnkEntry_80178B5C *entry, int value) {
-    entry->m_commandY = value;
+void ActionButtons::SetCommandY(CommandY command) {
+    m_commandY = command;
 }
 
-void fn_8016EEE8(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0x10 = value;
+void ActionButtons::SetWeaponType(int type) {
+    m_weaponType = type;
 }
 
-void fn_8016EEE0(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0x14 = value;
+void ActionButtons::SetWeaponKind(int kind) {
+    m_weaponKind = kind;
 }
 
-void fn_8016EED8(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0x18 = value;
+void ActionButtons::SetVehicleKind(int kind) {
+    m_vehicleKind = kind;
 }
 
-s32 fn_8016EED0(const UnkEntry_80178B5C *entry) {
-    return entry->m_commandX;
+ActionButtons::CommandX ActionButtons::GetCommandX() const {
+    return m_commandX;
 }
 
-s32 fn_8016EEC8(const UnkEntry_80178B5C *entry) {
-    return entry->m_commandB;
+ActionButtons::CommandB ActionButtons::GetCommandB() const {
+    return m_commandB;
 }
 
-s32 fn_8016EEC0(const UnkEntry_80178B5C *entry) {
-    return entry->m_commandY;
+ActionButtons::CommandY ActionButtons::GetCommandY() const {
+    return m_commandY;
 }
-
-} // extern "C"

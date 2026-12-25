@@ -25,7 +25,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -59,9 +59,9 @@ struct FallBuildingConfig {
     /* 0x0C */ s32 field_0xC;  /* a part that gets a character info and an attack object */
     /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
     /* 0x14 */ s32 field_0x14; /* a third such part, or -1 */
-    /* 0x18 */ u8 field_0x18; /* when set, an accepted hit also calls fn_8016F0CC and fn_8016F5B8 */
-    /* 0x19 */ u8 hasTarget;  /* the fall creates an GadgetParticle::GadgetParticleCtrl when set */
-    /* 0x1C */ s32 fallSound; /* played when the fall starts, or -1 */
+    /* 0x18 */ u8 field_0x18;  /* when set, an accepted hit also adds to the dark gauge and score */
+    /* 0x19 */ u8 hasTarget;   /* the fall creates an GadgetParticle::GadgetParticleCtrl when set */
+    /* 0x1C */ s32 fallSound;  /* played when the fall starts, or -1 */
     /* Played when the fall motion ends while flag 1 is set (only state 1 sets it, for a building
      * that had fallen already), or -1. */
     /* 0x20 */ s32 endSound;
@@ -385,14 +385,14 @@ void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPara
             param.field_0x54 = 1;
 
             if (m_config->field_0x18) {
-                UnkManager_80079808 *manager = UnkManager_80079808::Instance();
+                StageStatus *stageStatus = StageStatus::Instance();
 
-                fn_8016F0CC(&manager->field_0x70C, 1, 900);
+                stageStatus->m_gauges.Add(HeroDarkGauges::DARK, 900);
 
-                UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
+                PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
 
-                if (entry != 0) {
-                    fn_8016F5B8(&entry->field_0x2C, 2, 200);
+                if (playerStatus != 0) {
+                    playerStatus->m_scores.Add(ScoreCounters::DARK, 200);
                 }
             }
 

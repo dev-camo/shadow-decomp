@@ -15,7 +15,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
@@ -73,7 +73,7 @@ void RestartAction::fn_8017458C() {
         break;
     case 1:
         if (m_timer-- < 0) {
-            fn_80178C54(UnkManager_80079808::Instance(), 0);
+            StageStatus::Instance()->Reset(false);
             fn_80176E84(false);
             for (int i = 0; i < 2; ++i) {
                 boost::weak_ptr<CharInfo> wp = fn_800A8B74(UnkManager_80074194::Instance(), i);
