@@ -72,6 +72,10 @@ class Phase::phaseImpl {
         STATE_FAILED = 10
     };
 
+    /* Sub-step within the current state (names inferred; one byte at offset 2 in the PS2 release
+     * (SLUS-21261) at 0x59AC2C and 0x59AC34). */
+    enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3, STEP_4 = 4 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
@@ -95,7 +99,7 @@ class Phase::phaseImpl {
 
     /* 0x00 */ State m_state;
     /* 0x04 */ State m_nextState; /* the state ApplyNextState enters (name inferred) */
-    /* 0x08 */ int m_step;
+    /* 0x08 */ Step m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
     /* 0x10 */ TPjsSceneTourList m_tours;
     /* 0x1C */ bool m_busy;       /* the last result of m_tours.fn_8003CDF4 (name inferred) */
@@ -188,9 +192,9 @@ bool Phase::phaseImpl::Update() {
 void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
-        m_step = 0;
+        m_step = STEP_0;
     } else {
-        m_step = 1;
+        m_step = STEP_1;
     }
     s_settings.RequestRedraw();
 }
@@ -224,16 +228,16 @@ void Phase::phaseImpl::UpdateLoad() {
  * Step 2 enters m_nextState once the scenes have ended. */
 void Phase::phaseImpl::UpdateTitle() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.fn_8003CE5C();
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_tours.fn_8003C8D8(s_sceneNames[1], false);
-        m_step = 1;
+        m_step = STEP_1;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_TITLE);
         break;
-    case 1:
+    case STEP_1:
         if (m_busy) {
             if (g_gameState.isFirstTitle) {
                 m_firstTitleDelay -= g_gameState.frameTime.characterFrameTime;
@@ -247,16 +251,16 @@ void Phase::phaseImpl::UpdateTitle() {
                 m_tours.GetTour(s_sceneNames[0])->fn_8003D870();
                 m_nextState = STATE_MAIN_MENU;
                 m_restart = true;
-                m_step = 2;
+                m_step = STEP_2;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
             }
         } else {
             m_nextState = STATE_LOGO;
             m_restart = true;
-            m_step = 2;
+            m_step = STEP_2;
         }
         break;
-    case 2:
+    case STEP_2:
         if (!m_busy) {
             ApplyNextState();
         }
@@ -284,24 +288,24 @@ void Phase::phaseImpl::UpdateStartHard() {
 void Phase::phaseImpl::UpdateMainMenu() {
     TitleValues &current = s_settings.Get();
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.fn_8003CE5C();
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
-        m_step = 1;
+        m_step = STEP_1;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
         break;
-    case 1:
+    case STEP_1:
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 if (current.menu == 1 && !HasTwoPads()) {
-                    m_step = 3;
+                    m_step = STEP_3;
                     AudioManager::Instance()->Play(0xE004, 0, NULL);
                 } else {
-                    m_step = 2;
+                    m_step = STEP_2;
                     AudioManager::Instance()->Play(0xE003, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
@@ -326,7 +330,7 @@ void Phase::phaseImpl::UpdateMainMenu() {
             s_settings.Commit();
         }
         break;
-    case 2:
+    case STEP_2:
         switch (current.menu) {
         case 0:
             ChangeState(STATE_ONE_PLAYER, true);
@@ -343,10 +347,10 @@ void Phase::phaseImpl::UpdateMainMenu() {
             break;
         }
         break;
-    case 3:
+    case STEP_3:
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->PollMessage(0x4A, 0, 0) == ANSWER_2) {
-            m_step = 1;
+            m_step = STEP_1;
         }
         break;
     }
@@ -360,24 +364,24 @@ void Phase::phaseImpl::UpdateOnePlayer() {
     TitleValues &current = s_settings.Get();
     int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.fn_8003CE5C();
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1POpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
-            m_step = 4;
+            m_step = STEP_4;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
             m_nextState = STATE_MAIN_MENU;
             m_restart = false;
-            m_step = 2;
+            m_step = STEP_2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             if (current.subMenu[kOnePlayer] > 0) {
@@ -398,7 +402,7 @@ void Phase::phaseImpl::UpdateOnePlayer() {
             s_settings.Commit();
         }
         break;
-    case 4:
+    case STEP_4:
         switch (current.subMenu[kOnePlayer]) {
         case 0:
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
@@ -415,9 +419,9 @@ void Phase::phaseImpl::UpdateOnePlayer() {
             m_restart = true;
             break;
         }
-        m_step = 2;
+        m_step = STEP_2;
         break;
-    case 2:
+    case STEP_2:
         if (!m_busy) {
             ApplyNextState();
         }
@@ -432,30 +436,30 @@ void Phase::phaseImpl::UpdateOnePlayer() {
 void Phase::phaseImpl::UpdateHardMode() {
     TitleValues &current = s_settings.Get();
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.fn_8003CE5C();
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             s_settings.m_returnState = m_state;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             StartHardMode(current.subMenu[kHard] != 0);
             m_nextState = STATE_START_HARD;
             m_restart = false;
-            m_step = 2;
+            m_step = STEP_2;
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->SetCopiedState(GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
             m_nextState = STATE_ONE_PLAYER;
             m_restart = false;
-            m_step = 2;
+            m_step = STEP_2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             if (current.subMenu[kHard] > 0) {
@@ -475,7 +479,7 @@ void Phase::phaseImpl::UpdateHardMode() {
             s_settings.Commit();
         }
         break;
-    case 2:
+    case STEP_2:
         if (!m_busy) {
             ApplyNextState();
         }
@@ -493,17 +497,17 @@ void Phase::phaseImpl::UpdateLogo() {
  * otherwise shows the message 0x4A; at step 2, requests MODE_BATTLE_MODE. */
 void Phase::phaseImpl::UpdateCheckBattle() {
     switch (m_step) {
-    case 0:
-    case 1:
+    case STEP_0:
+    case STEP_1:
         /* The original compares the result with 1 (USA 0x802BD49C). */
         if (HasTwoPads() == true) {
-            m_step = 2;
+            m_step = STEP_2;
         } else {
             Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->RequestMessage(0x4A, 0, 0);
         }
         break;
-    case 2:
+    case STEP_2:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_BATTLE_MODE);
         break;

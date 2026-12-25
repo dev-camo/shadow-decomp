@@ -194,6 +194,10 @@ class Phase::phaseImpl {
         STATE_FAILED
     };
 
+    /* Sub-step within the current state (names inferred; one byte at offset 2 in the PS2 release
+     * (SLUS-21261) at 0x59D6BC and 0x59D6C4). */
+    enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
@@ -227,7 +231,7 @@ class Phase::phaseImpl {
 
     /* 0x00 */ State m_state;
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];
-    /* 0x08 */ int m_step;
+    /* 0x08 */ Step m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
     /* 0x10 */ TPjsSceneTourList m_tours;
     /* 0x1C */ bool m_busy; /* the last result of m_tours.fn_8003CDF4 */
@@ -293,9 +297,9 @@ bool Phase::phaseImpl::Update() {
 void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
-        m_step = 0;
+        m_step = STEP_0;
     } else {
-        m_step = 1;
+        m_step = STEP_1;
     }
     s_settings.RequestRedraw();
 }
@@ -458,12 +462,12 @@ void Phase::phaseImpl::UpdateEdit() {
  * across a fade (STATE_APPLY); otherwise commits and returns to browsing. */
 void Phase::phaseImpl::UpdateLoadSave() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_saveTask = new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15),
                                               SaveCycle::MODE_LOAD);
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
@@ -487,27 +491,27 @@ void Phase::phaseImpl::UpdateLoadSave() {
 void Phase::phaseImpl::UpdateApply() {
     m_ready = true;
     switch (m_step) {
-    case 0:
+    case STEP_0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED &&
             Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
-            m_step = 1;
+            m_step = STEP_1;
         }
         break;
-    case 1:
+    case STEP_1:
         ApplySettings();
         s_settings.Commit();
-        m_step = 3;
+        m_step = STEP_3;
         fn_80173834(0.0f, 1);
         break;
-    case 2:
+    case STEP_2:
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             fn_80173834(0.0f, 1);
-            m_step = 3;
+            m_step = STEP_3;
         }
         break;
-    case 3:
+    case STEP_3:
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
             ChangeState(STATE_BROWSE, true);
         }
@@ -519,31 +523,31 @@ void Phase::phaseImpl::UpdateApply() {
  * OptionFlags::canSave is set, fades in and requests MODE_TITLE. */
 void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGClose", 1);
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuClose", 1);
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (!m_busy) {
             if (g_gameState.optionFlags.canSave) {
                 m_saveTask = new SaveCycle::CycleTask(
                     UnkLayerManager_80046178::Instance()->GetLevel(15), SaveCycle::MODE_SAVE);
-                m_step = 2;
+                m_step = STEP_2;
             } else {
-                m_step = 3;
+                m_step = STEP_3;
                 fn_80173834(0.0f, 1);
             }
         }
         break;
-    case 2:
+    case STEP_2:
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             fn_80173834(0.0f, 1);
-            m_step = 3;
+            m_step = STEP_3;
         }
         break;
-    case 3:
+    case STEP_3:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_TITLE);
         break;

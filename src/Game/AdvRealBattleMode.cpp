@@ -56,6 +56,10 @@ class Phase::phaseImpl {
         STATE_FAILED = 4
     };
 
+    /* Sub-step within the current state (names inferred; one byte at offset 2 in the PS2 release
+     * (SLUS-21261) at 0x5AC4CC and 0x5AC4D4). */
+    enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3, STEP_4 = 4, STEP_5 = 5 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
@@ -74,7 +78,7 @@ class Phase::phaseImpl {
 
     /* 0x00 */ State m_state;
     /* 0x04 */ int field_0x4;
-    /* 0x08 */ int m_step;
+    /* 0x08 */ Step m_step;
     /* 0x0C */ MenuSettings<BattleValues> m_settings;
     /* 0x2C */ Chao::CSD::CProject *m_project;
     /* 0x30 */ u8 field_0x30[0x34 - 0x30];
@@ -153,9 +157,9 @@ bool Phase::phaseImpl::Draw() {
 void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
-        m_step = 0;
+        m_step = STEP_0;
     } else {
-        m_step = 1;
+        m_step = STEP_1;
     }
     m_settings.RequestRedraw();
 }
@@ -242,9 +246,9 @@ void Phase::phaseImpl::StartScenes() {
     scene->Resume();
 }
 
-/* STATE_LOAD: loads the project and opens the menu (STATE_CHARACTER_SELECT, battle music 5),
- * otherwise enters STATE_FAILED, which Update does not handle (the menu then stays idle; name
- * inferred). */
+/* STATE_LOAD: loads the project and opens the menu (STATE_CHARACTER_SELECT,
+ * AdvBgmSelector::BGM_BATTLE), otherwise enters STATE_FAILED, which Update does not handle (the
+ * menu then stays idle; name inferred). */
 bool Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         StartScenes();
@@ -284,7 +288,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
     RCPtr<CScene> scene;
     RCPtr<CNode> node;
     switch (m_step) {
-    case 0:
+    case STEP_0:
         scene = m_project->GetScene("Kazari");
         node = scene->GetNode("tx_2p");
         node->SetTint(s_waitTx2pTint);
@@ -304,9 +308,9 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         node->SetTint(s_waitShadow2pTint);
         m_activePlayer = 0;
         m_selectShown = false;
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (!m_project->GetScene("Kazari")->IsPaused()) {
             break;
         }
@@ -340,7 +344,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             } else {
                 m_wait = 3.56f;
             }
-            m_step = 2;
+            m_step = STEP_2;
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
             m_nextMode = AdvModeManager::MODE_TITLE;
@@ -349,7 +353,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             AudioManager::Instance()->Play(0xE002, 0, NULL);
         }
         break;
-    case 2:
+    case STEP_2:
         m_wait -= g_gameState.frameTime.playFrameTime;
         if (m_wait > 0.0f) {
             break;
@@ -371,10 +375,10 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         node = scene->GetNode("shadow_2p");
         node->SetTint(s_p2Shadow2pTint);
         m_activePlayer = 1;
-        m_step = 3;
+        m_step = STEP_3;
         m_selectShown = false;
         break;
-    case 3:
+    case STEP_3:
         if (!m_selectShown) {
             scene = m_project->GetScene("Cursor2P");
             if (scene->IsPaused()) {
@@ -405,7 +409,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             } else {
                 m_wait = 2.43f;
             }
-            m_step = 4;
+            m_step = STEP_4;
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
             AudioManager::Instance()->StopAllSerif();
@@ -426,12 +430,12 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             scene = m_project->GetScene("2PCharaSelect");
             node = scene->GetNode("shadow_2p");
             node->SetTint(s_p1Shadow2pTint);
-            m_step = 1;
+            m_step = STEP_1;
         } else if (MoveCursor(&m_settings.Get().cursor[1], 5)) {
             AudioManager::Instance()->Play(0xE002, 0, NULL);
         }
         break;
-    case 4:
+    case STEP_4:
         m_wait -= g_gameState.frameTime.playFrameTime;
         if (m_wait > 0.0f) {
             break;
@@ -449,9 +453,9 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         node->SetTint(s_doneShadow2pTint);
         m_activePlayer = 0;
         m_selectShown = false;
-        m_step = 5;
+        m_step = STEP_5;
         break;
-    case 5:
+    case STEP_5:
         scene = m_project->GetScene("Kazari");
         scene->SetMotion("ArenaOpen");
         scene->SetFrame(scene->GetMotionStart("ArenaOpen"));
@@ -495,7 +499,7 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
     RCPtr<CScene> scene;
     RCPtr<CNode> node; /* unused */
     switch (m_step) {
-    case 0:
+    case STEP_0:
         scene = m_project->GetScene("Arena");
         scene->SetMotion("ArenaOpen");
         scene->SetFrame(scene->GetMotionStart("ArenaOpen"));
@@ -503,9 +507,9 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
         scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene->Resume();
         m_selectShown = false;
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (!m_selectShown) {
             scene = m_project->GetScene("Arena");
             if (!scene->IsPaused()) {
@@ -572,11 +576,11 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
 /* STATE_CLOSE: fades out, then switches to the advertise mode m_nextMode (name inferred). */
 bool Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         fn_80173878(1.0f, 1, 1);
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 m_nextMode);

@@ -466,8 +466,12 @@ class Phase::phaseImpl {
         node->spacing = 80.0f;
     }
 
+    /* Sub-step within UpdatePlay (names inferred; one byte at offset 1 in the PS2 release
+     * (SLUS-21261) at 0x64CD84 and 0x64CDA4). */
+    enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3 };
+
     /* 0x00 */ State m_state;
-    /* 0x04 */ s32 m_step; /* see UpdatePlay; set by UpdateLoad */
+    /* 0x04 */ Step m_step; /* see UpdatePlay; set by UpdateLoad */
     /* 0x08 */ Chao::CSD::CProject *m_project;
     /* 0x0C */ TPjsSceneTourList m_tours;
     /* 0x18 */ bool m_busy; /* fn_8003CDF4: a scene motion is running */
@@ -519,18 +523,19 @@ bool Phase::phaseImpl::Update() {
     return true;
 }
 
-/* Loads the project: on success starts the scenes, enters STATE_PLAY and selects BGM 2; on failure
- * enters STATE_END (the phase then ends; name inferred). */
+/* Loads the project: on success starts the scenes, enters STATE_PLAY and selects
+ * AdvBgmSelector::BGM_SYNOPSIS; on failure enters STATE_END (the phase then ends; name
+ * inferred). */
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         m_tours.fn_8003CE5C();
         m_state = STATE_PLAY;
-        m_step = 0;
+        m_step = STEP_0;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_SYNOPSIS);
     } else {
         m_state = STATE_END;
-        m_step = 0;
+        m_step = STEP_0;
     }
 }
 
@@ -542,7 +547,7 @@ void Phase::phaseImpl::UpdateLoad() {
  * 2 requires m_tail non-null (see BuildLines's contract). */
 void Phase::phaseImpl::UpdatePlay() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[2], true);
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
@@ -553,27 +558,27 @@ void Phase::phaseImpl::UpdatePlay() {
             RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
             node->SetPattern(m_pattern);
         }
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (!m_busy) {
             BuildLines();
-            m_step = 2;
+            m_step = STEP_2;
         }
         break;
-    case 2:
+    case STEP_2:
         if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
-            m_step = 3;
+            m_step = STEP_3;
             AudioManager::Instance()->Play(0xE004, 0, 0);
             fn_80173878(1.0f, 1, 1);
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {
-            m_step = 3;
+            m_step = STEP_3;
             m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Close", 1);
             fn_80173878(1.0f, 1, 1);
         }
         break;
-    case 3:
+    case STEP_3:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             ContinueStory();
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
