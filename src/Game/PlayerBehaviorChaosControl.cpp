@@ -78,7 +78,7 @@ bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
             }
         }
     }
-    m_player->field_0x240->fn_80305CA8(0x1B);
+    m_player->field_0x240->PlaySound(0x1B);
     return false;
 }
 
@@ -170,7 +170,7 @@ void ChaosControl::Update(float dt) {
         break;
     }
     case 3:
-        m_player->field_0x240->fn_80305CA8(0x1C);
+        m_player->field_0x240->PlaySound(0x1C);
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         fn_8034DB60(m_effect);
         break;

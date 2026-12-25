@@ -103,7 +103,7 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
     }
     m_blendTimer = 0.1f;
     fn_8008A838();
-    m_player->field_0x240->fn_80305CA8(0x14);
+    m_player->field_0x240->PlaySound(0x14);
     fn_8034DF48(0xA, m_player->field_0x54);
 }
 

@@ -390,7 +390,7 @@ void Ground::fn_80082FF4(float dt) {
 void Ground::fn_80082F04(float) {
     switch (m_subState) {
     case 0: {
-        m_player->field_0x240->fn_80305CA8(7);
+        m_player->field_0x240->PlaySound(7);
         m_player->field_0xA8.Set(0x1A);
         PlayerMotion *motion = m_player->field_0x230;
         int motionId = 10;

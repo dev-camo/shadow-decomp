@@ -90,7 +90,7 @@ void PickupObject::Update(float) {
                     new PickupCommand(m_player->field_0x260,
                                       m_player->m_position + m_player->fn_80079628(s_grabOffset),
                                       0.4f, m_player->field_0xE8));
-                m_player->field_0x240->fn_80305CA8(0x16);
+                m_player->field_0x240->PlaySound(0x16);
                 m_state++;
             }
             break;

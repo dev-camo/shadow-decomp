@@ -44,7 +44,7 @@ void WallJump::Initialize(int, const InitializeArgs &args) {
         m_timer = 0.75f;
         m_player->field_0x18 = m_jumpDir * 60.0f;
     }
-    m_player->field_0x240->fn_80305CA8(3);
+    m_player->field_0x240->PlaySound(3);
 }
 
 void WallJump::fn_802EB454(int) {

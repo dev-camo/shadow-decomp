@@ -112,7 +112,7 @@ void UserInput::Update(float dt) {
             if (mgr->fn_8016DDC4(next)) {
                 mgr->fn_8016DE3C(next);
             } else {
-                m_player->field_0x240->fn_80305CA8(0);
+                m_player->field_0x240->PlaySound(0);
             }
         }
     }

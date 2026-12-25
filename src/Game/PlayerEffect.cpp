@@ -642,7 +642,7 @@ void Jet::Update(float) {
     case 0:
         m_sound.Stop();
         if (m_type) {
-            m_sound = m_player->field_0x240->fn_80305C50(6, this);
+            m_sound = m_player->field_0x240->PlayLoopSound(6, this);
         }
         m_state++;
         break;
@@ -753,8 +753,8 @@ void Grind::fn_800A5048() {
             m_sound = PlayLoop(0x7503, this);
             break;
         default:
-            m_player->field_0x240->fn_80305CA8(0xA);
-            m_sound = m_player->field_0x240->fn_80305C50(0xB, this);
+            m_player->field_0x240->PlaySound(0xA);
+            m_sound = m_player->field_0x240->PlayLoopSound(0xB, this);
             break;
         }
         fn_8034DF48(0xA, m_player->field_0x54);
@@ -804,7 +804,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
         }
     }
     m_player->field_0xA8.Set(params->field_0x0);
-    m_player->field_0x240->fn_80305CA8(params->field_0xC);
+    m_player->field_0x240->PlaySound(params->field_0xC);
     fn_801D3888(params->field_0x10);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
     fn_8034DE74(8, m_player->field_0x54, 2.0f);

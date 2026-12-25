@@ -259,7 +259,7 @@ void PlayerMotion::fn_800AA0D4() {
         }
         case 0x5001: {
             int *args = static_cast<int *>(payload);
-            m_owner->field_0x240->fn_80305CE4(args[0], args[1]);
+            m_owner->field_0x240->PlayMotionSound(args[0], args[1]);
             break;
         }
         case 0xD000:

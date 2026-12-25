@@ -53,7 +53,7 @@ void SpinDash::Initialize(int, const InitializeArgs &) {
 #endif
     m_state = 0;
     m_released = false;
-    m_sound = m_player->field_0x240->fn_80305C50(0xC, this);
+    m_sound = m_player->field_0x240->PlayLoopSound(0xC, this);
     m_effect =
         fn_800A2794(m_player->field_0x23C, &m_player->m_position, &m_player->m_rotation, 0x31F);
 }
@@ -85,7 +85,7 @@ void SpinDash::fn_80072420(CharCommand *command) {
         break;
     case 0x113:
         if (!fn_8008EC04()) {
-            m_player->field_0x240->fn_80305CA8(0);
+            m_player->field_0x240->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -174,7 +174,7 @@ void SpinDash::fn_8008F044(float dt) {
         fn_8008ED2C();
         m_dashTimer = 2.0f * charge;
         m_player->field_0x18 = m_player->fn_800796DC() * (850.0f * charge + 150.0f);
-        m_player->field_0x240->fn_80305CA8(0xD);
+        m_player->field_0x240->PlaySound(0xD);
         fn_8034DF48(1, m_player->field_0x54);
         m_player->field_0xA8.Reset(0x3E);
         m_state = 2;

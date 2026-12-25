@@ -44,7 +44,7 @@ void JumpDash::Initialize(int, const InitializeArgs &) {
         m_player->field_0x68 = boost::bind(&JumpDash::fn_800880F8, this, _1);
     }
     m_state = 0;
-    m_player->field_0x240->fn_80305CA8(4);
+    m_player->field_0x240->PlaySound(4);
     fn_800A2D54(m_player->field_0x23C, 5.0f);
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 5);

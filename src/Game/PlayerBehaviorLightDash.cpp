@@ -74,7 +74,7 @@ void LightDash::Initialize(int, const InitializeArgs &) {
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
 #endif
-    m_sound = m_player->field_0x240->fn_80305C50(0xE, this);
+    m_sound = m_player->field_0x240->PlayLoopSound(0xE, this);
 }
 
 void LightDash::fn_802EB454(int) {

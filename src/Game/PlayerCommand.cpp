@@ -403,7 +403,7 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             fn_800A2920(player->field_0x23C, m_item);
         }
         if (playSound) {
-            player->field_0x240->fn_80305CA8(0x18);
+            player->field_0x240->PlaySound(0x18);
         }
         m_flags |= FLAG_RECEIVED;
     }

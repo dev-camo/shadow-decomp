@@ -32,7 +32,7 @@ void Ottotto::fn_802EB454(int) {
 void Ottotto::Update(float) {
     switch (m_state) {
     case 0:
-        m_player->field_0x240->fn_80305CA8(0x15);
+        m_player->field_0x240->PlaySound(0x15);
         m_state++;
         break;
     }

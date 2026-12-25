@@ -43,7 +43,7 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
     m_player->field_0xA8.Set(0x38);
     m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
     m_player->field_0x68 = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
-    m_player->field_0x240->fn_80305CA8(5);
+    m_player->field_0x240->PlaySound(5);
     fn_800A2D54(m_player->field_0x23C, 5.0f);
     m_player->field_0xA8.Set(0x31);
     m_player->field_0xA8.Set(0x35);
