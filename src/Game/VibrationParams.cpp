@@ -11,8 +11,8 @@ inline float FramesToSeconds(float frames) {
     return frames / 60.0f;
 }
 
-/* The vibration patterns, by kind. */
-static Params lbl_8055F218[13] = {
+/* The vibration patterns, by preset kind (name inferred). */
+static Params s_presets[13] = {
     {0.4f, 0.04f, 0.0f, 0.0f, FramesToSeconds(10.0f)},
     {0.5f, 0.08f, 0.0f, 0.0f, FramesToSeconds(5.0f)},
     {0.6f, 0.04f, 0.0f, 0.0f, FramesToSeconds(10.0f)},
@@ -29,7 +29,7 @@ static Params lbl_8055F218[13] = {
 };
 
 const Params &GetPreset(int kind) {
-    return lbl_8055F218[kind];
+    return s_presets[kind];
 }
 
 } // namespace Vibration

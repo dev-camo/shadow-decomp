@@ -7,41 +7,41 @@
 
 namespace Vibration {
 
-ServerGC::ServerGC(int pad) : Server(pad), field_0xC(0.0f), field_0x10(0.0f) {
-    field_0x8.Clear();
+ServerGC::ServerGC(int pad) : Server(pad), m_strength(0.0f), m_pulseAccum(0.0f) {
+    m_flags.Clear();
 }
 
 ServerGC::~ServerGC() {}
 
 void ServerGC::Start(float left, float right) {
-    if (field_0x8.Test(1)) {
+    if (m_flags.Test(FLAG_STOP_PENDING)) {
         return;
     }
 
-    field_0xC = left + right;
-    if (field_0xC > 0.8f) {
-        field_0x8.Set(3);
-        field_0x8.Reset(4);
-        field_0x10 = 0.0f;
-    } else if (field_0xC < 0.2f) {
-        field_0x8.Reset(3);
-        field_0x8.Reset(4);
-        field_0x10 = 0.0f;
+    m_strength = left + right;
+    if (m_strength > 0.8f) {
+        m_flags.Set(FLAG_RUN);
+        m_flags.Reset(FLAG_PULSE);
+        m_pulseAccum = 0.0f;
+    } else if (m_strength < 0.2f) {
+        m_flags.Reset(FLAG_RUN);
+        m_flags.Reset(FLAG_PULSE);
+        m_pulseAccum = 0.0f;
     } else {
-        field_0x8.Reset(3);
-        field_0x8.Set(4);
-        field_0x10 += field_0xC;
+        m_flags.Reset(FLAG_RUN);
+        m_flags.Set(FLAG_PULSE);
+        m_pulseAccum += m_strength;
     }
-    field_0x8.Set(0);
+    m_flags.Set(FLAG_START_PENDING);
 }
 
 void ServerGC::Stop() {
-    field_0x8.Reset(0);
-    field_0x8.Set(1);
-    field_0x8.Reset(3);
-    field_0x8.Reset(4);
-    field_0xC = 0.0f;
-    field_0x10 = 0.0f;
+    m_flags.Reset(FLAG_START_PENDING);
+    m_flags.Set(FLAG_STOP_PENDING);
+    m_flags.Reset(FLAG_RUN);
+    m_flags.Reset(FLAG_PULSE);
+    m_strength = 0.0f;
+    m_pulseAccum = 0.0f;
 }
 
 void ServerGC::Update(float dt) {
@@ -49,18 +49,18 @@ void ServerGC::Update(float dt) {
     UnkObject_80051734 *input = UnkObjectSingleton_80051734::Instance();
     Fn8040DB6CEntry *entry = input->field_0x20[pad];
     if (entry != 0 && entry->field_0x28 == 0) {
-        if (field_0x8.Test(1)) {
-            if (field_0x8.Test(2)) {
+        if (m_flags.Test(FLAG_STOP_PENDING)) {
+            if (m_flags.Test(FLAG_MOTOR_DRIVEN)) {
                 PADControlMotor(m_pad, PAD_MOTOR_STOP_HARD);
-                field_0x8.Reset(2);
-                field_0x8.Reset(1);
+                m_flags.Reset(FLAG_MOTOR_DRIVEN);
+                m_flags.Reset(FLAG_STOP_PENDING);
             } else {
-                field_0x8.Reset(1);
+                m_flags.Reset(FLAG_STOP_PENDING);
             }
-        } else if (field_0x8.Test(0)) {
-            bool on = field_0x8.Test(3);
-            if (field_0x8.Test(4) && field_0x10 > 0.8f) {
-                field_0x10 = 0.0f;
+        } else if (m_flags.Test(FLAG_START_PENDING)) {
+            bool on = m_flags.Test(FLAG_RUN);
+            if (m_flags.Test(FLAG_PULSE) && m_pulseAccum > 0.8f) {
+                m_pulseAccum = 0.0f;
                 on = true;
             }
             if (on) {
@@ -68,8 +68,8 @@ void ServerGC::Update(float dt) {
             } else {
                 PADControlMotor(m_pad, PAD_MOTOR_STOP);
             }
-            field_0x8.Set(2);
-            field_0x8.Reset(0);
+            m_flags.Set(FLAG_MOTOR_DRIVEN);
+            m_flags.Reset(FLAG_START_PENDING);
         }
     }
 }

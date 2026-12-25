@@ -192,7 +192,7 @@ bool fn_801E2234(void) {
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
     fn_803563C0();
-    Vibration::Manager::Instance()->fn_8034B4F4();
+    Vibration::Manager::Instance()->Init();
     fn_801D0AD8();
     AudioManager::Instance()->Initialize();
     new AudioManagerTask(TaskManager::Instance()->GetTaskRoot(1));
