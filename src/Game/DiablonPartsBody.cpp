@@ -83,13 +83,13 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
 Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *rootMatrix)
     : ModelBase(parent, "Body", diablon, &s_modelDesc, rootMatrix) {
     field_0x1C = 1;
-    fn_802D82F0(this, diablon, GetFrameMatrix(0), GetFrameMatrix(6));
-    fn_802D80A0(this, diablon, GetFrameMatrix(1));
-    fn_802D8044(this, diablon, GetFrameMatrix(2));
-    fn_802D86B4(this, diablon, GetFrameMatrix(3));
-    fn_802D86B4(this, diablon, GetFrameMatrix(4));
-    fn_802D7B64(this, diablon, GetFrameMatrix(7));
-    fn_802E8938(this, diablon, GetFrameMatrix(7));
+    CreateHead(this, diablon, GetFrameMatrix(0), GetFrameMatrix(6));
+    CreateChargeMeter0(this, diablon, GetFrameMatrix(1));
+    CreateChargeMeter1(this, diablon, GetFrameMatrix(2));
+    CreateShoulder(this, diablon, GetFrameMatrix(3));
+    CreateShoulder(this, diablon, GetFrameMatrix(4));
+    CreateCharge(this, diablon, GetFrameMatrix(7));
+    CreateBarrier(this, diablon, GetFrameMatrix(7));
     StartEffects();
     CreateColliders();
 }
@@ -187,7 +187,7 @@ void Body::OnAction(const Action &action) {
         break;
     case 5:
         fn_802DA880(variant + 11, 10.0f);
-        fn_8031C5C4(this, m_diablon, GetFrameMatrix(5));
+        CreateBeam(this, m_diablon, GetFrameMatrix(5));
         break;
     case 6:
         fn_802DA880(variant + 13, 0.0f);
@@ -197,7 +197,7 @@ void Body::OnAction(const Action &action) {
         break;
     case 8:
         fn_802DA880(variant + 15, 10.0f);
-        fn_8031DB34(this, m_diablon, GetFrameMatrix(8));
+        CreateBomb(this, m_diablon, GetFrameMatrix(8));
         break;
     case 9:
         fn_802DA880(variant + 17, 0.0f);
@@ -357,8 +357,8 @@ Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const Coll
         if (desc.receivesDamage) {
             locked->fn_80096B64(1, AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
         }
-        locked->fn_80054DD0(1, 1.0f, 1, AttackCallback(boost::bind(&Body::fn_802D6440, this, _1)),
-                            AttackCallback(boost::bind(&Body::fn_802D643C, this, _1)));
+        locked->fn_80054DD0(1, 1.0f, 1, AttackCallback(boost::bind(&Body::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&Body::OnHitAfter, this, _1)));
         locked->m_owner = m_diablon;
     }
     return attack;
@@ -380,9 +380,9 @@ void Body::SetAttackGroup(int group) {
     }
 }
 
-void Body::fn_802D6440(AttackCallbackParam &param) {}
+void Body::OnHitBefore(AttackCallbackParam &param) {}
 
-void Body::fn_802D643C(AttackCallbackParam &param) {}
+void Body::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Broadcasts the hit's damage to the parts as an ActionDamage through Executer::SendAction when the
  * diablon's m_executer is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
@@ -407,12 +407,11 @@ void Body::OnDamage(AttackCallbackParam &param) {
     AudioManager::Instance()->Play(0x7E3C, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
+PartsBase *CreateBody(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *rootMatrix) {
+    return new Body(parent, diablon, rootMatrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802D6214(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *rootMatrix) {
-    return new Boss::Diablon::Parts::Body(parent, diablon, rootMatrix);
-}

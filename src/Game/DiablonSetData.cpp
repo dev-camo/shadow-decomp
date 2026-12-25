@@ -50,8 +50,13 @@ class DiablonSet : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* GadgetTypeInfo hooks (Initialize, Finalize and Create names inferred; fn_802D8BAC is the
+     * empty function that this descriptor has in field_0x10, like those of the other bosses). */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
+    static void fn_802D8BAC();
     /* True when ResourceManager::GetLoadState reports LOAD_FINISHED for RESOURCE_BOSS, which it
      * asks twice, and PJS launcher 1 has its file data (name inferred). */
     static bool IsResourceReady();
@@ -181,14 +186,14 @@ void DiablonSet::FinishDiablon() {
     }
 }
 
-extern "C" void fn_802D8C40(void) {
+void DiablonSet::Initialize() {
     ResourceManager::Instance()->Register(RESOURCE_BOSS,
                                           new ResourceOneFile("enemy/boss/diablon.one", false));
     fn_801D2DE8(1);
     UnkManager_80078C88Singleton::Instance()->AddRef(0);
 }
 
-extern "C" void fn_802D8C04(void) {
+void DiablonSet::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     fn_801D2D14(1);
     UnkManager_80078C88Singleton::Instance()->Release(0);
@@ -198,8 +203,18 @@ void DiablonSet::Create(SetAdapter *owner) {
     new DiablonSet(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
-extern "C" void fn_802D8BAC(void) {}
+void DiablonSet::fn_802D8BAC() {}
 
 GadgetTypeInfo lbl_80558BE0 = {
-    lbl_805EC460, fn_802D8C40, fn_802D8C04, DiablonSet::Create, fn_802D8BAC, 0, 0xBC, 2, 0, 10, 0,
+    lbl_805EC460,
+    DiablonSet::Initialize,
+    DiablonSet::Finalize,
+    DiablonSet::Create,
+    DiablonSet::fn_802D8BAC,
+    0,
+    0xBC,
+    2,
+    0,
+    10,
+    0,
 };

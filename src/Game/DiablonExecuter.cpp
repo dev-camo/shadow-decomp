@@ -139,9 +139,9 @@ Executer::~Executer() {
 }
 
 void Executer::CreateParts() {
-    fn_802D6214(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon, &m_impl->m_matrix);
-    fn_802DA638(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon);
-    fn_80322590(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon);
+    Parts::CreateBody(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon, &m_impl->m_matrix);
+    Parts::CreateHPGauge(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon);
+    Parts::CreateCameraControl(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon);
 }
 
 /* Uses the boss's frame time (the float that field_0x60 points to) instead of dt. Runs the

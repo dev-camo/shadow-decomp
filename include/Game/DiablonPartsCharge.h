@@ -24,11 +24,10 @@ namespace Parts {
  * level by one and starts effect 0x1F at the matrix, so the level rises at most once per update
  * and any excess time carries over even when dt spans several intervals. When the level reaches 5
  * it also sends message m_params->field_0xBC and plays sound 0x7E2F. Whenever the id that
- * s_levelEffectIds selects for
- * the level changes, Update stops the current level effect, caches the new id and, unless that id
- * is -1 (levels 0 to 2), requests a new level effect at the matrix (see m_levelEffectId).
- * Method and member names are inferred, as are the pointer, reference and const spellings. The
- * factory allocates 0x60 bytes. */
+ * s_levelEffectIds selects for the level changes, Update stops the current level effect, caches
+ * the new id and, unless that id is -1 (levels 0 to 2), requests a new level effect at the matrix
+ * (see m_levelEffectId). Method and member names are inferred, as are the pointer, reference and
+ * const spellings. The factory allocates 0x60 bytes. */
 class Charge : public PartsBase {
   public:
     Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
@@ -59,16 +58,13 @@ class Charge : public PartsBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Charge, 0x60);
 
+/* Creates the Charge part beneath parent following matrix and returns it (null when the
+ * allocation fails). The name, return type and pointer spellings are inferred. */
+PartsBase *CreateCharge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                        Matrix34 *matrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Creates the Charge part beneath parent following matrix and returns it (null when the
- * allocation fails). The return type and pointer spellings are inferred. */
-Boss::Diablon::Parts::PartsBase *
-fn_802D7B64(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
-}
 
 #endif

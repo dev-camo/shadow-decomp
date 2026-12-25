@@ -17,14 +17,14 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc0 = {5, -1, 0, 0, 0, 0};
 static const UnkDiablonModelDesc_80501B38 s_modelDesc1 = {6, -1, 0, 0, 0, 0};
 
 /* What the meter index selects (type and member names inferred). */
-struct UnkChargeMeterDesc_80558B28 {
+struct ChargeMeterDesc {
     /* 0x0 */ const UnkDiablonModelDesc_80501B38 *modelDesc;
     /* 0x4 */ const s32 *effectIds;
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::UnkChargeMeterDesc_80558B28, 0x8);
+CHECK_SIZEOF(Boss::Diablon::Parts::ChargeMeterDesc, 0x8);
 
 /* Indexed by the meter index. The original keeps the table in .data, so it is not const. */
-static UnkChargeMeterDesc_80558B28 s_meters[2] = {
+static ChargeMeterDesc s_meters[2] = {
     {&s_modelDesc0, s_effectIds0},
     {&s_modelDesc1, s_effectIds1},
 };
@@ -65,18 +65,16 @@ void ChargeMeter::Update(float dt) {
     }
 }
 
+PartsBase *CreateChargeMeter0(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                              Matrix34 *matrix) {
+    return new ChargeMeter(parent, diablon, 0, matrix);
+}
+
+PartsBase *CreateChargeMeter1(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                              Matrix34 *matrix) {
+    return new ChargeMeter(parent, diablon, 1, matrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802D80A0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::ChargeMeter(parent, diablon, 0, matrix);
-}
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802D8044(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::ChargeMeter(parent, diablon, 1, matrix);
-}

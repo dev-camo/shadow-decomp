@@ -158,12 +158,11 @@ void Barrier::OnAttack(AttackCallbackParam &param) {
     AudioManager::Instance()->Play(0x7E40, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
+PartsBase *CreateBarrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                         Matrix34 *matrix) {
+    return new Barrier(parent, diablon, matrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802E8938(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::Barrier(parent, diablon, matrix);
-}

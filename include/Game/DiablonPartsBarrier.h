@@ -17,8 +17,8 @@ namespace Diablon {
 namespace Parts {
 
 /* Boss::Diablon::Parts::Barrier (class name from RTTI, with PartsBase as its only base): a part
- * that fn_802E8938 creates around the matrix source it is given. Each Update tracks the translation
- * of *m_matrixSrc shifted up by s_yOffset, drives the barrier state machine from
+ * that CreateBarrier creates around the matrix source it is given. Each Update tracks the
+ * translation of *m_matrixSrc shifted up by s_yOffset, drives the barrier state machine from
  * m_diablon->field_0x88 bit 3 (enabling/disabling m_probe and m_diablon->field_0x88 bit 2, and
  * growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while bit 2 is
  * set, and updates the hit effect timer. Behaviour inferred; method and member names are inferred
@@ -118,17 +118,14 @@ class Barrier : public PartsBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Barrier, 0x98);
 
+/* Creates a Boss::Diablon::Parts::Barrier under parent tracking *matrix and returns it (null when
+ * the allocation fails). The body part calls it with itself, its m_diablon and a matrix pointer
+ * that stays live with the boss. The name, return type and pointer spellings are inferred. */
+PartsBase *CreateBarrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                         Matrix34 *matrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Creates a Boss::Diablon::Parts::Barrier under parent tracking *matrix and returns it (null when
- * the allocation fails). The body part calls it with itself, its m_diablon and a matrix pointer
- * that stays live with the boss. The return type and pointer spellings are inferred. */
-Boss::Diablon::Parts::PartsBase *
-fn_802E8938(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
-}
 
 #endif

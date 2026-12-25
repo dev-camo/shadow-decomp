@@ -18,7 +18,7 @@ namespace Diablon {
 namespace Parts {
 
 /* Boss::Diablon::Parts::Bomb (class name from RTTI, with PartsBase as its only base): a part that
- * fn_8031DB34 creates at the translation of the matrix it is given. When its first update finds it
+ * CreateBomb creates at the translation of the matrix it is given. When its first update finds it
  * still in STATE_START (the constructor's state), it starts an effect with m_matrix as its matrix
  * source (kept in m_effect), a sound that follows the diablon's position, and a second effect that
  * it does not keep; an action of kind 9 or 10 that arrives before that update changes the state
@@ -47,7 +47,7 @@ class Bomb : public PartsBase {
     /* Calls StopEffect before the members are destroyed. */
     virtual ~Bomb();
     /* First the state:
-     * - STATE_START: StartEffect, then fn_8031E3B0, then enters STATE_WAITING.
+     * - STATE_START: StartEffect, then StartGroundEffect, then enters STATE_WAITING.
      * - STATE_EXPLODE: Explode, then enters STATE_GROWING.
      * - STATE_GROWING: with the diablon's m_params, adds dt * (field_0x70 - s_startRadius) /
      *   field_0x74 to m_radius, then replaces m_radius by field_0x70 unless m_radius is less
@@ -62,11 +62,11 @@ class Bomb : public PartsBase {
     virtual void OnAction(const Action &action);
 
     /* The attack object's second callback (see Explode); it does nothing. */
-    void fn_8031DB8C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's first callback (see Explode): stores the normalised direction from the
      * diablon's position to param's field_0x18 in field_0x34 (the zero vector when that
      * difference is too short to normalise), and 1 in field_0x4C and m_damage. */
-    void fn_8031DB90(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
      * SetSize (with -2, 0 and 0). */
     void UpdateProbe();
@@ -74,15 +74,15 @@ class Bomb : public PartsBase {
      * with 0x40000, 6 and 0) and stores it in m_probe; UpdateProbe moves and sizes it later. When
      * the probe pointer is not null, sets the probe's byte at 0x2C, asks fn_800C4374 for its attack
      * object and keeps it in m_attack; when that locks, passes 4, 1.0f, 0x100 and the callbacks
-     * fn_8031DB90 and fn_8031DB8C to its fn_80054DD0 and stores the diablon in its m_owner. Then,
+     * OnHitBefore and OnHitAfter to its fn_80054DD0 and stores the diablon in its m_owner. Then,
      * in either case, stops m_sound, requests sound 0x7E34 at the diablon's position
      * (AudioManager::Play plays nothing when its sound setup returns null) and asks fn_8034DE08 for
      * an object of kind 7 there with -2, discarding the result. */
     void Explode();
-    /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a matrix
-     * with the identity rotation and the translation (m_position.x, 0, m_position.z) to
+    /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a
+     * matrix with the identity rotation and the translation (m_position.x, 0, m_position.z) to
      * SetBaseMatrix; the effect is not kept. */
-    void fn_8031E3B0();
+    void StartGroundEffect();
     /* Sets m_matrix to the identity rotation with the translation m_position, then scales its
      * rotation columns by m_radius / s_baseRadius. */
     void UpdateMatrix();
@@ -106,18 +106,15 @@ class Bomb : public PartsBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Bomb, 0x9C);
 
+/* Creates a Boss::Diablon::Parts::Bomb under parent at the translation of *matrix and returns it
+ * (null when the allocation fails). The body part's OnAction calls it for one action kind, passing
+ * itself, its m_diablon and the matrix that its GetFrameMatrix returns for 8, and discards the
+ * result. The name, return type and pointer spellings are inferred. */
+PartsBase *CreateBomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *matrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Creates a Boss::Diablon::Parts::Bomb under parent at the translation of *matrix and returns it
- * (null when the allocation fails). The body part's OnAction (0x802D7224) calls it for one action
- * kind, passing itself, its m_diablon and the matrix that its GetFrameMatrix returns for 8, and
- * discards the result. The return type and the pointer spellings are inferred. */
-Boss::Diablon::Parts::PartsBase *
-fn_8031DB34(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
-}
 
 #endif

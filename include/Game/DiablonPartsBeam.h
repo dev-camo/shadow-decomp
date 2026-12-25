@@ -40,8 +40,8 @@ class Beam : public PartsBase {
     bool Probe(Vector3 &position, Vector3 &hitVector);
     void CreateAttack();
     void ApplyAttack();
-    void fn_8031C83C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8031C838(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void StartChargeEffect();
     void StopChargeEffect();
     /* The second vector is supplied by Probe but is unused by this function. */
@@ -65,16 +65,13 @@ class Beam : public PartsBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Beam, 0xB8);
 
+/* Creates the Beam part beneath parent; Body::OnAction passes its matrix for part 5.
+ * The name and return type are inferred. Allocation failure returns null. */
+PartsBase *CreateBeam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *matrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Creates the Beam part beneath parent; fn_802D7224 passes its matrix for part 5.
- * The return type is inferred. Allocation failure returns null. */
-Boss::Diablon::Parts::PartsBase *
-fn_8031C5C4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
-}
 
 #endif

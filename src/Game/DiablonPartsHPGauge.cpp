@@ -58,12 +58,10 @@ void HPGauge::Update(float dt) {
     }
 }
 
+PartsBase *CreateHPGauge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon) {
+    return new HPGauge(parent, diablon);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802DA638(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return new Boss::Diablon::Parts::HPGauge(parent, diablon);
-}

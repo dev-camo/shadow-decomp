@@ -157,12 +157,10 @@ void CameraControl::OnAction(const Action &action) {
     }
 }
 
+PartsBase *CreateCameraControl(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon) {
+    return new CameraControl(parent, diablon);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_80322590(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return new Boss::Diablon::Parts::CameraControl(parent, diablon);
-}
