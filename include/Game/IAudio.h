@@ -43,7 +43,7 @@ class IAudio {
     /* Called just before every sound slot is given its voice (fn_801D6858, fn_801D6644,
      * fn_801D615C, fn_801D6340). */
     virtual void fn_801F1FF4() = 0;
-    /* Called by fn_801D4D0C with its argument, which it also passes to fn_801D763C. */
+    /* Called by fn_801D4D0C with its argument, which it also passes to IsndADX::ChangeSoundMode. */
     virtual void fn_801F1E9C(int mode) = 0;
     /* Called for the sound slots that fn_801D4FBC pauses. */
     virtual void fn_801F20F4(s8 player, s8 channel) = 0;

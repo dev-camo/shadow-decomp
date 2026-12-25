@@ -1,11 +1,11 @@
 /* Game/AudioManagerTask.cpp (file name inferred from its class, whose type name is
  * AudioManagerTask): the audio manager (UnkSoundManager_80053164) with its 43 sound slots, the task
- * that updates it every frame and the forwarders into Game/TObjBGM.cpp. Definitions are in reverse
+ * that updates it every frame and the forwarders into Game/IsndADX.cpp. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/AudioGCN.h"
 #include "Game/AudioManagerTask.h"
 #include "Game/IAudio.h"
-#include "Game/TObjBGM.h"
+#include "Game/IsndADX.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioTableUnit.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -70,7 +70,7 @@ extern "C" {
 
 void fn_801D6858(UnkSoundManager_80053164 *manager) {
     manager->field_0x0 = new AudioGCN();
-    fn_801D83AC();
+    IsndADX::Initialize();
     manager->field_0x4 = new IsndCallSE[43];
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
@@ -83,7 +83,7 @@ void fn_801D6760(UnkSoundManager_80053164 *manager) {
         delete[] manager->field_0x4;
         manager->field_0x4 = 0;
     }
-    fn_801D830C();
+    IsndADX::Finalize();
     delete manager->field_0x0;
     manager->field_0x0 = 0;
 }
@@ -128,7 +128,7 @@ void fn_801D656C(UnkSoundManager_80053164 *) {
 }
 
 void fn_801D654C(UnkSoundManager_80053164 *) {
-    fn_801D7FF0();
+    IsndADX::DestroyTask();
 }
 
 void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keepBgm) {
@@ -138,7 +138,7 @@ void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keep
     }
     ResetSlots(manager);
     if (!keepBgm) {
-        fn_801D7EAC();
+        IsndADX::BGM_Stop();
     }
     if (manager->field_0x0 != 0 && stage != -1) {
         manager->field_0x0->fn_801F2770(3, arg2);
@@ -165,7 +165,7 @@ void fn_801D615C(UnkSoundManager_80053164 *manager, u8 keepBgm) {
     manager->field_0x10 = 0;
     manager->field_0x18 = 0.0f;
     if (!keepBgm) {
-        fn_801D7EAC();
+        IsndADX::BGM_Stop();
     }
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F271C(7);
@@ -198,7 +198,7 @@ void fn_801D6094(UnkSoundManager_80053164 *manager, float dt) {
         manager->field_0x18 = 0.0f;
     }
     fn_801D5ED0(manager);
-    fn_801D82EC();
+    IsndADX::ExecMain();
 }
 
 void fn_801D5ED0(UnkSoundManager_80053164 *manager) {
@@ -604,52 +604,52 @@ void fn_801D5288(UnkSoundManager_80053164 *, IsndCallSE *sound, u16 *option) {
 }
 
 void fn_801D524C(UnkSoundManager_80053164 *, const char *name) {
-    fn_801D7F2C(name);
+    IsndADX::BGM_Play(name);
     fn_801E4F70(UnkObject_800BB74C::Instance(), name);
 }
 
 void fn_801D522C(UnkSoundManager_80053164 *) {
-    fn_801D7EAC();
+    IsndADX::BGM_Stop();
 }
 
 void fn_801D520C(UnkSoundManager_80053164 *) {
-    fn_801D7CB8();
+    IsndADX::ALL_Pause();
 }
 
 void fn_801D51EC(UnkSoundManager_80053164 *) {
-    fn_801D7BE0();
+    IsndADX::ALL_Release();
 }
 
 const char *fn_801D51CC(UnkSoundManager_80053164 *) {
-    return fn_801D7ED8();
+    return IsndADX::BGM_GetFileName();
 }
 
-void fn_801D51A0(UnkSoundManager_80053164 *, int id, s8 arg2, int arg3) {
-    fn_801D7A50(id, arg2, arg3);
+void fn_801D51A0(UnkSoundManager_80053164 *, int id, int arg2, int arg3) {
+    IsndADX::Serif_Play(id, arg2, arg3);
 }
 
 void fn_801D517C(UnkSoundManager_80053164 *, int fid) {
-    fn_801D7830(fid);
+    IsndADX::Serif_StopFile(fid);
 }
 
 void fn_801D515C(UnkSoundManager_80053164 *) {
-    fn_801D77AC();
+    IsndADX::Serif_AllStop();
 }
 
 void fn_801D5138(UnkSoundManager_80053164 *, const char *name) {
-    fn_801D7E10(name);
+    IsndADX::Jingle_Play(name);
 }
 
 void fn_801D5118(UnkSoundManager_80053164 *) {
-    fn_801D7DA0();
+    IsndADX::Jingle_Stop();
 }
 
 void fn_801D50F4(UnkSoundManager_80053164 *, const char *name) {
-    fn_801D75B0(name);
+    IsndADX::SubBGM_Play(name);
 }
 
 void fn_801D50D4(UnkSoundManager_80053164 *) {
-    fn_801D756C();
+    IsndADX::SubBGM_Stop();
 }
 
 void fn_801D4FBC(UnkSoundManager_80053164 *manager, int mode) {
@@ -723,8 +723,8 @@ void fn_801D4D0C(UnkSoundManager_80053164 *manager, int mono) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1E9C(mono);
     }
-    fn_801D763C(mono);
-    fn_801D7F74();
+    IsndADX::ChangeSoundMode(mono);
+    IsndADX::Reset();
 }
 
 void fn_801D4C5C(UnkSoundManager_80053164 *manager) {
@@ -748,11 +748,11 @@ void fn_801D4C5C(UnkSoundManager_80053164 *manager) {
 }
 
 void fn_801D4C38(UnkSoundManager_80053164 *, int volume) {
-    fn_801D7544(volume);
+    IsndADX::BGM_SetVolume(volume);
 }
 
 void fn_801D4C18(UnkSoundManager_80053164 *) {
-    fn_801D7500();
+    IsndADX::BGM_ResetVolume();
 }
 }
 

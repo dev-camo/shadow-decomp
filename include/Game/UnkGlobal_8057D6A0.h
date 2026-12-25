@@ -45,8 +45,8 @@ struct UnkLanguage_801DF6A0 {
     /* 0x0 */ UnkLanguage language;
     /* IsndADX::CreateTask loads the voice archive only when this differs from the value it last
      * recorded (this word after a successful load; 6 initially, after a failed load and after
-     * fn_801D83AC or fn_801D830C). The SPEECH key of TGameDefaultParam sets it to 0 for JAPANESE
-     * and 1 for ENGLISH (meaning inferred). */
+     * IsndADX::Initialize or IsndADX::Finalize). The SPEECH key of TGameDefaultParam sets it to 0
+     * for JAPANESE and 1 for ENGLISH (meaning inferred). */
     /* 0x4 */ s32 field_0x4;
 };
 CHECK_SIZEOF(UnkLanguage_801DF6A0, 0x8);
@@ -393,7 +393,7 @@ struct UnkGlobal_8057D6A0 {
     /* 0x60 */ UnkRecord_8027DE0C field_0x60;
     /* fn_800CBB10 sets it up with fn_80305B34, which stores 1 when OSGetSoundMode returns 0
      * (OS_SOUND_MODE_MONO) and 0 otherwise. fn_80305B88 stores its argument here and calls
-     * OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/TObjBGM.cpp
+     * OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/IsndADX.cpp
      * take -150 as their target volume when it is 1, otherwise -100. */
     /* 0x78 */ UnkSoundModeOption_80305B34 field_0x78;
     /* fn_80305AD8 initializes it and fn_80305AF0 sets enabled; UnkObject_800BB74C::fn_801E51E4

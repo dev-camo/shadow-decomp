@@ -34,7 +34,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/CameraRender.h"
 #include "Game/TBlockManage.h"
-#include "Game/TObjBGM.h"
+#include "Game/IsndADX.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkObject_80051734.h"
 #include <cstdio>
@@ -237,7 +237,7 @@ void TPjsEventActionManager::Update(float) {
         break;
     }
     case STATE_WAIT_FOR_SONG: {
-        int song = fn_801D7B0C();
+        int song = IsndADX::BGM_GetStatus();
         if ((song == 1 || song == 2) && ++field_0x48 <= 100) {
             break;
         }
