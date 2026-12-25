@@ -69,11 +69,11 @@
     } while (0)
 
 /* Writes a keyframe as a matrix: its rotation (a unit quaternion) and its translation */
-void RpHAnimKeyFrameApply(RwMatrix *matrix, RpHAnimInterpFrame *frame) {
-    RwReal x = frame->q.imag.x;
-    RwReal y = frame->q.imag.y;
-    RwReal z = frame->q.imag.z;
-    RwReal w = frame->q.real;
+void RpHAnimKeyFrameApply(RwMatrix *pMatrix, RpHAnimInterpFrame *pVoidIFrame) {
+    RwReal x = pVoidIFrame->q.imag.x;
+    RwReal y = pVoidIFrame->q.imag.y;
+    RwReal z = pVoidIFrame->q.imag.z;
+    RwReal w = pVoidIFrame->q.real;
     RwV3d square;
     RwV3d cross;
     RwV3d wimag;
@@ -88,51 +88,51 @@ void RpHAnimKeyFrameApply(RwMatrix *matrix, RpHAnimInterpFrame *frame) {
     wimag.y = w * y;
     wimag.z = w * z;
 
-    matrix->right.x = 1.0f - 2.0f * (square.y + square.z);
-    matrix->right.y = 2.0f * (cross.z + wimag.z);
-    matrix->right.z = 2.0f * (cross.y - wimag.y);
-    matrix->up.x = 2.0f * (cross.z - wimag.z);
-    matrix->up.y = 1.0f - 2.0f * (square.x + square.z);
-    matrix->up.z = 2.0f * (cross.x + wimag.x);
-    matrix->at.x = 2.0f * (cross.y + wimag.y);
-    matrix->at.y = 2.0f * (cross.x - wimag.x);
-    matrix->at.z = 1.0f - 2.0f * (square.x + square.y);
+    pMatrix->right.x = 1.0f - 2.0f * (square.y + square.z);
+    pMatrix->right.y = 2.0f * (cross.z + wimag.z);
+    pMatrix->right.z = 2.0f * (cross.y - wimag.y);
+    pMatrix->up.x = 2.0f * (cross.z - wimag.z);
+    pMatrix->up.y = 1.0f - 2.0f * (square.x + square.z);
+    pMatrix->up.z = 2.0f * (cross.x + wimag.x);
+    pMatrix->at.x = 2.0f * (cross.y + wimag.y);
+    pMatrix->at.y = 2.0f * (cross.x - wimag.x);
+    pMatrix->at.z = 1.0f - 2.0f * (square.x + square.y);
     /* (sic) the position is cleared and then overwritten with the frame's translation below */
-    matrix->pos.x = 0.0f;
-    matrix->pos.y = 0.0f;
-    matrix->pos.z = 0.0f;
-    matrix->flags = rwMATRIXTYPEORTHONORMAL;
+    pMatrix->pos.x = 0.0f;
+    pMatrix->pos.y = 0.0f;
+    pMatrix->pos.z = 0.0f;
+    pMatrix->flags = rwMATRIXTYPEORTHONORMAL;
 
-    matrix->pos.x = frame->t.x;
-    matrix->pos.y = frame->t.y;
-    matrix->pos.z = frame->t.z;
+    pMatrix->pos.x = pVoidIFrame->t.x;
+    pMatrix->pos.y = pVoidIFrame->t.y;
+    pMatrix->pos.z = pVoidIFrame->t.z;
 }
 
 /* Interpolates between two keyframes at time */
-void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2,
-                                RwReal time, void *customData) {
-    RwReal t = (time - in1->time) / (in2->time - in1->time);
+void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *pVoidOut, RpHAnimKeyFrame *pVoidIn1,
+                                RpHAnimKeyFrame *pVoidIn2, RwReal time, void *customData) {
+    RwReal t = (time - pVoidIn1->time) / (pVoidIn2->time - pVoidIn1->time);
 
-    HAnimKeyFrameLerpMacro(out, in1, in2, t);
+    HAnimKeyFrameLerpMacro(pVoidOut, pVoidIn1, pVoidIn2, t);
 }
 
-/* Blends two interpolated frames by alpha */
-void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *out, RpHAnimInterpFrame *in1, RpHAnimInterpFrame *in2,
-                          RwReal alpha) {
-    HAnimKeyFrameLerpMacro(out, in1, in2, alpha);
+/* Blends two interpolated frames by fAlpha */
+void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *pVoidOut, RpHAnimInterpFrame *pVoidIn1,
+                          RpHAnimInterpFrame *pVoidIn2, RwReal fAlpha) {
+    HAnimKeyFrameLerpMacro(pVoidOut, pVoidIn1, pVoidIn2, fAlpha);
 }
 
 /* Reads the keyframes of an animation: each is its time, rotation and translation, then the byte
  * offset of the frame it follows */
-RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *animation) {
+RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pAnimation) {
     RpHAnimKeyFrame *frame;
     RwInt32 i;
     RpHAnimKeyFrame *frames;
 
-    frames = animation->pFrames;
+    frames = pAnimation->pFrames;
     frame = frames;
 
-    for (i = 0; i < animation->numFrames; i++, frame++) {
+    for (i = 0; i < pAnimation->numFrames; i++, frame++) {
         RwUInt32 prevOffset;
 
         if (RwStreamReadReal(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
@@ -143,19 +143,19 @@ RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *an
         }
         frame->prevFrame = &frames[prevOffset / sizeof(RpHAnimKeyFrame)];
     }
-    return animation;
+    return pAnimation;
 }
 
 /* Writes the keyframes of an animation */
-RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *animation, RwStream *stream) {
+RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream) {
     RwInt32 numFrames;
     RpHAnimKeyFrame *frame;
     RwInt32 i;
     RpHAnimKeyFrame *frames;
 
-    frames = animation->pFrames;
+    frames = pAnimation->pFrames;
     frame = frames;
-    numFrames = animation->numFrames;
+    numFrames = pAnimation->numFrames;
     for (i = 0; i < numFrames; frame++, i++) {
         RwInt32 prevOffset;
 
@@ -178,67 +178,75 @@ RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation) {
     return size;
 }
 
-/* Makes a keyframe relative to start: its rotation becomes start^-1 * rotation and its translation
- * the offset from start's */
-void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start) {
-    RtQuat recip;
-    RtQuat q;
-    RwReal norm = start->q.imag.x * start->q.imag.x + start->q.imag.y * start->q.imag.y +
-                  start->q.imag.z * start->q.imag.z + start->q.real * start->q.real;
+/* Makes a keyframe relative to a start keyframe: its rotation becomes start^-1 * rotation and its
+ * translation the offset from the start's */
+void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *pVoidFrame, RpHAnimKeyFrame *pVoidStart) {
+    RtQuat qInverse;
+    RtQuat qFrame;
+    RwReal norm =
+        pVoidStart->q.imag.x * pVoidStart->q.imag.x + pVoidStart->q.imag.y * pVoidStart->q.imag.y +
+        pVoidStart->q.imag.z * pVoidStart->q.imag.z + pVoidStart->q.real * pVoidStart->q.real;
 
-    /* (sic) recip stays unset when the norm is not positive, and the rotation below reads it.
+    /* (sic) qInverse stays unset when the norm is not positive, and the rotation below reads it.
      * Matching workaround: setting it adds stores, so only portable builds start from the zero
      * quaternion (a zero start rotation then gives a zero rotation). See cflags_game_guarded. */
 #ifndef SHADOW_MATCHING
-    recip.real = 0.0f;
-    recip.imag.x = 0.0f;
-    recip.imag.y = 0.0f;
-    recip.imag.z = 0.0f;
+    qInverse.real = 0.0f;
+    qInverse.imag.x = 0.0f;
+    qInverse.imag.y = 0.0f;
+    qInverse.imag.z = 0.0f;
 #endif
     if (norm > 0.0f) {
         RwReal recipNorm = 1.0f / norm;
 
-        recip.real = start->q.real * recipNorm;
-        recip.imag.x = start->q.imag.x * -recipNorm;
-        recip.imag.y = start->q.imag.y * -recipNorm;
-        recip.imag.z = start->q.imag.z * -recipNorm;
+        qInverse.real = pVoidStart->q.real * recipNorm;
+        qInverse.imag.x = pVoidStart->q.imag.x * -recipNorm;
+        qInverse.imag.y = pVoidStart->q.imag.y * -recipNorm;
+        qInverse.imag.z = pVoidStart->q.imag.z * -recipNorm;
     }
 
-    q = frame->q;
-    /* cppcheck-suppress [uninitvar, uninitStructMember] ; recip can be unset, see above */
-    frame->q.real = recip.real * q.real -
-                    (recip.imag.x * q.imag.x + recip.imag.y * q.imag.y + recip.imag.z * q.imag.z);
-    frame->q.imag.x = recip.imag.y * q.imag.z - recip.imag.z * q.imag.y;
-    frame->q.imag.y = recip.imag.z * q.imag.x - recip.imag.x * q.imag.z;
-    frame->q.imag.z = recip.imag.x * q.imag.y - recip.imag.y * q.imag.x;
-    frame->q.imag.x += q.imag.x * recip.real;
-    frame->q.imag.y += q.imag.y * recip.real;
-    frame->q.imag.z += q.imag.z * recip.real;
-    frame->q.imag.x += recip.imag.x * q.real;
-    frame->q.imag.y += recip.imag.y * q.real;
-    frame->q.imag.z += recip.imag.z * q.real;
+    qFrame = pVoidFrame->q;
+    /* cppcheck-suppress [uninitvar, uninitStructMember] ; qInverse can be unset, see above */
+    pVoidFrame->q.real = qInverse.real * qFrame.real -
+                         (qInverse.imag.x * qFrame.imag.x + qInverse.imag.y * qFrame.imag.y +
+                          qInverse.imag.z * qFrame.imag.z);
+    pVoidFrame->q.imag.x = qInverse.imag.y * qFrame.imag.z - qInverse.imag.z * qFrame.imag.y;
+    pVoidFrame->q.imag.y = qInverse.imag.z * qFrame.imag.x - qInverse.imag.x * qFrame.imag.z;
+    pVoidFrame->q.imag.z = qInverse.imag.x * qFrame.imag.y - qInverse.imag.y * qFrame.imag.x;
+    pVoidFrame->q.imag.x += qFrame.imag.x * qInverse.real;
+    pVoidFrame->q.imag.y += qFrame.imag.y * qInverse.real;
+    pVoidFrame->q.imag.z += qFrame.imag.z * qInverse.real;
+    pVoidFrame->q.imag.x += qInverse.imag.x * qFrame.real;
+    pVoidFrame->q.imag.y += qInverse.imag.y * qFrame.real;
+    pVoidFrame->q.imag.z += qInverse.imag.z * qFrame.real;
 
-    frame->t.x -= start->t.x;
-    frame->t.y -= start->t.y;
-    frame->t.z -= start->t.z;
+    pVoidFrame->t.x -= pVoidStart->t.x;
+    pVoidFrame->t.y -= pVoidStart->t.y;
+    pVoidFrame->t.z -= pVoidStart->t.z;
 }
 
-/* Adds two keyframes: out = in1 * in2 */
-void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2) {
-    out->q.real =
-        in1->q.real * in2->q.real - (in1->q.imag.x * in2->q.imag.x + in1->q.imag.y * in2->q.imag.y +
-                                     in1->q.imag.z * in2->q.imag.z);
-    out->q.imag.x = in1->q.imag.y * in2->q.imag.z - in1->q.imag.z * in2->q.imag.y;
-    out->q.imag.y = in1->q.imag.z * in2->q.imag.x - in1->q.imag.x * in2->q.imag.z;
-    out->q.imag.z = in1->q.imag.x * in2->q.imag.y - in1->q.imag.y * in2->q.imag.x;
-    out->q.imag.x += in2->q.imag.x * in1->q.real;
-    out->q.imag.y += in2->q.imag.y * in1->q.real;
-    out->q.imag.z += in2->q.imag.z * in1->q.real;
-    out->q.imag.x += in1->q.imag.x * in2->q.real;
-    out->q.imag.y += in1->q.imag.y * in2->q.real;
-    out->q.imag.z += in1->q.imag.z * in2->q.real;
+/* Adds two keyframes: multiplies the rotations (the first times the second) and adds the
+ * translations */
+void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *pVoidOut, RpHAnimKeyFrame *pVoidIn1,
+                        RpHAnimKeyFrame *pVoidIn2) {
+    pVoidOut->q.real =
+        pVoidIn1->q.real * pVoidIn2->q.real -
+        (pVoidIn1->q.imag.x * pVoidIn2->q.imag.x + pVoidIn1->q.imag.y * pVoidIn2->q.imag.y +
+         pVoidIn1->q.imag.z * pVoidIn2->q.imag.z);
+    pVoidOut->q.imag.x =
+        pVoidIn1->q.imag.y * pVoidIn2->q.imag.z - pVoidIn1->q.imag.z * pVoidIn2->q.imag.y;
+    pVoidOut->q.imag.y =
+        pVoidIn1->q.imag.z * pVoidIn2->q.imag.x - pVoidIn1->q.imag.x * pVoidIn2->q.imag.z;
+    pVoidOut->q.imag.z =
+        pVoidIn1->q.imag.x * pVoidIn2->q.imag.y - pVoidIn1->q.imag.y * pVoidIn2->q.imag.x;
+    pVoidOut->q.imag.x += pVoidIn2->q.imag.x * pVoidIn1->q.real;
+    pVoidOut->q.imag.y += pVoidIn2->q.imag.y * pVoidIn1->q.real;
+    pVoidOut->q.imag.z += pVoidIn2->q.imag.z * pVoidIn1->q.real;
+    pVoidOut->q.imag.x += pVoidIn1->q.imag.x * pVoidIn2->q.real;
+    pVoidOut->q.imag.y += pVoidIn1->q.imag.y * pVoidIn2->q.real;
+    pVoidOut->q.imag.z += pVoidIn1->q.imag.z * pVoidIn2->q.real;
 
-    out->t.x = in1->t.x + in2->t.x;
-    out->t.y = in1->t.y + in2->t.y;
-    out->t.z = in1->t.z + in2->t.z;
+    pVoidOut->t.x = pVoidIn1->t.x + pVoidIn2->t.x;
+    pVoidOut->t.y = pVoidIn1->t.y + pVoidIn2->t.y;
+    pVoidOut->t.z = pVoidIn1->t.z + pVoidIn2->t.z;
 }

@@ -5,48 +5,48 @@
 #include <dolphin/gx.h>
 
 /* Instances a skinned geometry for the material effects pipeline */
-RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
-    RwInt32 mode;
+RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
+    RwInt32 instOpt;
 
-    if (_rpGameCubeMTPipeDataQueryNBTs(renderMesh)) {
-        if (GAMECUBEVERTEXFORMAT(atomic->geometry) == NULL) {
-            RpGameCubeGeometrySetVtxFmt(atomic->geometry, _rpGCMatFXVtxFmtNBT);
+    if (_rpGameCubeMTPipeDataQueryNBTs(pipeData)) {
+        if (GAMECUBEVERTEXFORMAT(object->geometry) == NULL) {
+            RpGameCubeGeometrySetVtxFmt(object->geometry, _rpGCMatFXVtxFmtNBT);
         }
-        mode = RxGameCubePreInstanceGetOptimize();
-        if (mode == 1) {
+        instOpt = RxGameCubePreInstanceGetOptimize();
+        if (instOpt == 1) {
             RxGameCubePreInstanceSetOptimize(0);
         }
-        atomic = _rpSkinInstanceCallback(atomic, renderMesh);
-        if (mode == 1) {
+        object = _rpSkinInstanceCallback(object, pipeData);
+        if (instOpt == 1) {
             RxGameCubePreInstanceSetOptimize(1);
         }
-        return atomic;
+        return object;
     }
-    return _rpSkinInstanceCallback(atomic, renderMesh);
+    return _rpSkinInstanceCallback(object, pipeData);
 }
 
 /* Reinstances a skinned geometry for the material effects pipeline, rebuilding the material effects
  * data of geometries with binormals and tangents */
-RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
+RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
     RpGeometry *geometry;
-    RpGameCubeVtxFmt *format;
+    RpGameCubeVtxFmt *vtxFmt;
 
-    if (_rpSkinAtomicReinstanceCallBack(atomic, renderMesh) == NULL) {
+    if (_rpSkinAtomicReinstanceCallBack(object, pipeData) == NULL) {
         return NULL;
     }
-    geometry = atomic->geometry;
-    format = GAMECUBEVERTEXFORMAT(geometry);
-    if (RpSkinGeometryGetSkin(geometry)->vertexMaps.maxWeights > 1 && format != NULL &&
-        format->nbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
-        _rpGameCubeMTPipeDataCalcNBTs(renderMesh, format, geometry->numVertices);
+    geometry = object->geometry;
+    vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    if (RpSkinGeometryGetSkin(geometry)->vertexMaps.maxWeights > 1 && vtxFmt != NULL &&
+        vtxFmt->nbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
+        _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, geometry->numVertices);
     }
-    return atomic;
+    return object;
 }
 
 /* Renders a skinned atomic with material effects */
-RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
-    RxGameCubeVertexBuffer *instance = (RxGameCubeVertexBuffer *)(renderMesh->resEntry + 1);
-    RxGameCubeDisplayList *displayList;
+RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *object, RxGameCubePipeData *pipeData) {
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
+    RxGameCubeDisplayList *dList;
     RpMeshHeader *meshHeader;
     RpSkin *skin;
     RwMatrix *ltm;
@@ -55,15 +55,15 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *rende
     RwUInt32 index;
     RwUInt32 i;
 
-    displayList = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
-    instance->token = _RwDlTokenCurrent;
-    meshHeader = atomic->geometry->mesh;
-    ltm = RwFrameGetLTM(atomic->object.object.parent);
-    _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
+    dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
+    vbHeader->token = _RwDlTokenCurrent;
+    meshHeader = object->geometry->mesh;
+    ltm = RwFrameGetLTM(object->object.object.parent);
+    _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(object->geometry), pipeData);
 
-    skin = RpSkinGeometryGetSkin(atomic->geometry);
+    skin = RpSkinGeometryGetSkin(object->geometry);
     if (skin->vertexMaps.maxWeights > 1) {
-        _rwDlTransformSetup(ltm, (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
+        _rwDlTransformSetup(ltm, (pipeData->flags & rpGEOMETRYNORMALS) != 0);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }
@@ -72,7 +72,7 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *rende
     if (skin->vertexMaps.maxWeights == 1 && skin->skinSplitData.numMeshes == 0) {
         for (i = 0, index = 0; i < skin->boneData.numUsedBones; index += 3, i++) {
             _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache.aligned[skin->boneData.usedBoneList[i]],
-                              index, (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
+                              index, (pipeData->flags & rpGEOMETRYNORMALS) != 0);
         }
     }
 
@@ -81,12 +81,12 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *rende
     mesh = (RpMesh *)(meshHeader + 1);
     while (numMeshes-- != 0) {
         if (skin->vertexMaps.maxWeights == 1 && skin->skinSplitData.numMeshes != 0) {
-            _rpSkinLoadMatrixPalette(skin, renderMesh->meshHeader->numMeshes - (numMeshes + 1),
-                                     (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
+            _rpSkinLoadMatrixPalette(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
+                                     (pipeData->flags & rpGEOMETRYNORMALS) != 0);
         }
-        _rpDlMatFXMeshRender(mesh, displayList, atomic, ltm, renderMesh);
-        displayList++;
+        _rpDlMatFXMeshRender(mesh, dList, object, ltm, pipeData);
+        dList++;
         mesh++;
     }
-    return atomic;
+    return object;
 }

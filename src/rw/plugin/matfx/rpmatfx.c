@@ -43,40 +43,40 @@ RwInt32 MatFXMaterialDataOffset;
 #define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, MatFXWorldSectorDataOffset)
 
 /* The slot of a material's effects that has an effect, or NULL */
-static inline MatFXEffectData *MatFXGetData(rpMatFXMaterialData *data, RpMatFXMaterialFlags flag) {
-    RwUInt8 i;
+static inline MatFXEffectData *MatFXGetData(rpMatFXMaterialData *material,
+                                            RpMatFXMaterialFlags flags) {
+    RwUInt8 pass;
 
-    for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        if (data->data[i].flag == flag) {
-            return &data->data[i];
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        if (material->data[pass].flag == flags) {
+            return &material->data[pass];
         }
     }
     return NULL;
 }
 
-/* A material's effects, made empty when it has none, or NULL when they cannot be allocated
- * */
+/* A material's effects, made empty when it has none, or NULL when they cannot be allocated */
 static inline rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material) {
-    rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
+    rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
 
-    if (data == NULL) {
-        data = RwFreeListAlloc(MatFXInfo.MaterialData, rwMEMHINT_MATFX);
-        if (data == NULL) {
+    if (materialData == NULL) {
+        materialData = RwFreeListAlloc(MatFXInfo.MaterialData, rwMEMHINT_MATFX);
+        if (materialData == NULL) {
             return NULL;
         }
-        memset(data, 0, sizeof(rpMatFXMaterialData));
-        *MATFXMATERIALGETDATA(material) = data;
+        memset(materialData, 0, sizeof(rpMatFXMaterialData));
+        *MATFXMATERIALGETDATA(material) = materialData;
     }
-    return data;
+    return materialData;
 }
 
 /* Releases the textures of a material's effects and clears them */
-static inline void MatFXMaterialDataClean(rpMatFXMaterialData *data) {
+static inline void MatFXMaterialDataClean(rpMatFXMaterialData *materialData) {
     MatFXEffectData *effect;
-    RwUInt8 i;
+    RwUInt8 pass;
 
-    for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        effect = &data->data[i];
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        effect = &materialData->data[pass];
         switch (effect->flag) {
         case rpMATFXEFFECTBUMPMAP:
             if (effect->data.bumpMap.texture != NULL) {
@@ -102,33 +102,33 @@ static inline void MatFXMaterialDataClean(rpMatFXMaterialData *data) {
             break;
         }
     }
-    memset(data, 0, sizeof(rpMatFXMaterialData));
+    memset(materialData, 0, sizeof(rpMatFXMaterialData));
 }
 
 /* Writes the name of the bumped texture made from a base texture (or none) and a bump map texture:
  * the characters of the two textures' names interleaved, up to 30 of them */
-static inline void GenBumpedTextureName(RwChar *name, const RwTexture *baseTexture,
-                                        const RwTexture *bumpTexture) {
-    const RwChar *names[2];
-    RwInt32 count = 0;
-    RwChar *out = name;
+static inline void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTexture,
+                                        const RwTexture *maskTexture) {
+    const RwChar *oldName[2];
+    RwInt32 i = 0;
+    RwChar *newPtr = bumpedTexName;
     RwInt32 j;
 
     if (baseTexture != NULL) {
-        names[0] = baseTexture->name;
-        names[1] = bumpTexture->name;
+        oldName[0] = baseTexture->name;
+        oldName[1] = maskTexture->name;
     } else {
-        names[0] = names[1] = bumpTexture->name;
+        oldName[0] = oldName[1] = maskTexture->name;
     }
-    while (count < rwTEXTUREBASENAMELENGTH - 2 && (*names[0] != '\0' || *names[1] != '\0')) {
+    while (i < rwTEXTUREBASENAMELENGTH - 2 && (*oldName[0] != '\0' || *oldName[1] != '\0')) {
         for (j = 0; j < 2; j++) {
-            if (*names[j] != '\0') {
-                *out++ = *names[j]++;
-                count++;
+            if (*oldName[j] != '\0') {
+                *newPtr++ = *oldName[j]++;
+                i++;
             }
         }
     }
-    *out = '\0';
+    *newPtr = '\0';
 }
 
 static void *MatFXClose(void *instance, RwInt32 offset, RwInt32 size) {
@@ -165,11 +165,11 @@ static void *MatFXMaterialConstructor(void *object, RwInt32 offset, RwInt32 size
 }
 
 static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size) {
-    rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
+    rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(object);
 
-    if (data != NULL) {
-        MatFXMaterialDataClean(data);
-        RwFreeListFree(MatFXInfo.MaterialData, data);
+    if (materialData != NULL) {
+        MatFXMaterialDataClean(materialData);
+        RwFreeListFree(MatFXInfo.MaterialData, materialData);
         *MATFXMATERIALGETDATA(object) = NULL;
     }
     return object;
@@ -182,47 +182,47 @@ static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size)
 static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 offset,
                                RwInt32 size) {
     const RpMaterial *srcMaterial;
-    const rpMatFXMaterialData *srcData;
+    const rpMatFXMaterialData *srcMaterialData;
     RpMaterial *dstMaterial;
-    RpMatFXMaterialFlags effectType;
-    RwUInt8 i;
-    rpMatFXMaterialData *dstData;
+    RpMatFXMaterialFlags effect;
+    RwUInt8 pass;
+    rpMatFXMaterialData *dstMaterialData;
 
     srcMaterial = srcObject;
     dstMaterial = dstObject;
-    srcData = *MATFXMATERIALGETDATA(srcMaterial);
+    srcMaterialData = *MATFXMATERIALGETDATA(srcMaterial);
 
-    if (srcData == NULL) {
+    if (srcMaterialData == NULL) {
         return NULL;
     }
-    dstData = MatFXMaterialGetData(dstMaterial);
-    if (dstData == NULL) {
+    dstMaterialData = MatFXMaterialGetData(dstMaterial);
+    if (dstMaterialData == NULL) {
         return NULL;
     }
 
     /* Set up the material's effect first. A combined effect such as BUMPENVMAP
      * selects a different effect in each slot. */
-    effectType = srcData->flags;
-    RpMatFXMaterialSetEffects(dstMaterial, effectType);
+    effect = srcMaterialData->flags;
+    RpMatFXMaterialSetEffects(dstMaterial, effect);
 
-    for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        effectType = srcData->data[i].flag;
-        switch (effectType) {
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        effect = srcMaterialData->data[pass].flag;
+        switch (effect) {
         case rpMATFXEFFECTBUMPMAP: {
-            const MatFXBumpMapData *srcBump = &srcData->data[i].data.bumpMap;
-            MatFXBumpMapData *dstBump = &dstData->data[i].data.bumpMap;
+            const MatFXBumpMapData *srcBumpMapData = &srcMaterialData->data[pass].data.bumpMap;
+            MatFXBumpMapData *dstBumpMapData = &dstMaterialData->data[pass].data.bumpMap;
             RwFrame *frame = RpMatFXMaterialGetBumpMapFrame(srcMaterial);
             RwReal coef = RpMatFXMaterialGetBumpMapCoefficient(srcMaterial);
 
             RpMatFXMaterialSetBumpMapFrame(dstMaterial, frame);
             RpMatFXMaterialSetBumpMapCoefficient(dstMaterial, coef);
-            dstBump->texture = srcBump->texture;
-            dstBump->bumpTexture = srcBump->bumpTexture;
-            if (dstBump->texture != NULL) {
-                dstBump->texture->refCount++;
+            dstBumpMapData->texture = srcBumpMapData->texture;
+            dstBumpMapData->bumpTexture = srcBumpMapData->bumpTexture;
+            if (dstBumpMapData->texture != NULL) {
+                dstBumpMapData->texture->refCount++;
             }
-            if (dstBump->bumpTexture != NULL) {
-                dstBump->bumpTexture->refCount++;
+            if (dstBumpMapData->bumpTexture != NULL) {
+                dstBumpMapData->bumpTexture->refCount++;
             }
             break;
         }
@@ -269,12 +269,12 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
 }
 
 RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture) {
-    RwBool hasTexture = texture != NULL;
+    RwBool present = texture != NULL;
 
-    if (RwStreamWriteInt32(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
+    if (RwStreamWriteInt32(stream, &present, sizeof(present)) == NULL) {
         return NULL;
     }
-    if (hasTexture) {
+    if (present) {
         if (RwTextureStreamWrite(texture, stream) == NULL) {
             return NULL;
         }
@@ -283,25 +283,25 @@ RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture)
 }
 
 RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture) {
-    RwBool hasTexture;
-    RwError error;
+    RwBool present;
+    RwError err;
 
-    if (RwStreamReadInt32(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
+    if (RwStreamReadInt32(stream, &present, sizeof(present)) == NULL) {
         return NULL;
     }
-    if (hasTexture) {
+    if (present) {
         if (!RwStreamFindChunk(stream, rwID_TEXTURE, NULL, NULL)) {
             return NULL;
         }
 
         /* a texture that cannot be read is no error, unless reading it reported one other than
          * E_RW_READTEXMASK (the texture read callback returned NULL) */
-        RwErrorGet(&error);
+        RwErrorGet(&err);
         *texture = RwTextureStreamRead(stream);
         if (*texture == NULL) {
-            RwErrorGet(&error);
-            if (error.errorCode != E_RW_NOERROR && error.errorCode != E_RW_READTEXMASK) {
-                RwErrorSet(&error);
+            RwErrorGet(&err);
+            if (err.errorCode != E_RW_NOERROR && err.errorCode != E_RW_READTEXMASK) {
+                RwErrorSet(&err);
                 return NULL;
             }
         }
@@ -320,65 +320,72 @@ RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture) {
     return size;
 }
 
-static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 length, const void *object,
-                                          RwInt32 offset, RwInt32 size) {
-    const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
-    RwInt32 value;
-    RpMatFXMaterialFlags flag;
-    RwReal coef;
-    RwUInt8 i;
+static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength,
+                                          const void *object, RwInt32 offset, RwInt32 size) {
+    const RpMaterial *material = object;
+    const rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
+    RwUInt8 pass;
+    RwInt32 temp;
 
-    value = data->flags;
-    if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
+    temp = materialData->flags;
+    if (RwStreamWriteInt32(stream, &temp, sizeof(temp)) == NULL) {
         return NULL;
     }
 
-    for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        const MatFXEffectData *effect = &data->data[i];
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        RpMatFXMaterialFlags effect = materialData->data[pass].flag;
 
-        flag = effect->flag;
-        if (RwStreamWriteInt32(stream, (RwInt32 *)&flag, sizeof(flag)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&effect, sizeof(effect)) == NULL) {
             return NULL;
         }
 
-        switch (flag) {
-        case rpMATFXEFFECTBUMPMAP:
-            coef = -effect->data.bumpMap.coef;
+        switch (effect) {
+        case rpMATFXEFFECTBUMPMAP: {
+            const MatFXBumpMapData *bumpData = &materialData->data[pass].data.bumpMap;
+            RwReal coef = -bumpData->coef;
+
             if (RwStreamWriteReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, bumpData->texture) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.bumpTexture) == NULL) {
-                return NULL;
-            }
-            break;
-        case rpMATFXEFFECTENVMAP:
-            if (RwStreamWriteReal(stream, &effect->data.envMap.coef, sizeof(RwReal)) == NULL) {
-                return NULL;
-            }
-            value = effect->data.envMap.useFrameBufferAlpha;
-            if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
-                return NULL;
-            }
-            if (_rpMatFXStreamWriteTexture(stream, effect->data.envMap.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, bumpData->bumpTexture) == NULL) {
                 return NULL;
             }
             break;
-        case rpMATFXEFFECTDUAL:
-            value = effect->data.dual.srcBlendMode;
-            if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
+        }
+        case rpMATFXEFFECTENVMAP: {
+            const MatFXEnvMapData *envData = &materialData->data[pass].data.envMap;
+
+            if (RwStreamWriteReal(stream, &envData->coef, sizeof(RwReal)) == NULL) {
                 return NULL;
             }
-            value = effect->data.dual.dstBlendMode;
-            if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
+            temp = envData->useFrameBufferAlpha;
+            if (RwStreamWriteInt32(stream, &temp, sizeof(temp)) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamWriteTexture(stream, effect->data.dual.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, envData->texture) == NULL) {
                 return NULL;
             }
             break;
+        }
+        case rpMATFXEFFECTDUAL: {
+            const MatFXDualData *dualData = &materialData->data[pass].data.dual;
+
+            temp = dualData->srcBlendMode;
+            if (RwStreamWriteInt32(stream, &temp, sizeof(temp)) == NULL) {
+                return NULL;
+            }
+            temp = dualData->dstBlendMode;
+            if (RwStreamWriteInt32(stream, &temp, sizeof(temp)) == NULL) {
+                return NULL;
+            }
+            if (_rpMatFXStreamWriteTexture(stream, dualData->texture) == NULL) {
+                return NULL;
+            }
+            break;
+        }
         case rpMATFXEFFECTUVTRANSFORM:
             break;
         }
@@ -386,18 +393,17 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 length, cons
     return stream;
 }
 
-static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void *object,
+static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength, void *object,
                                          RwInt32 offset, RwInt32 size) {
     RpMaterial *material;
-    rpMatFXMaterialData *data;
+    rpMatFXMaterialData *materialData;
     RpMatFXMaterialFlags flags;
-    RpMatFXMaterialFlags flag;
-    RwUInt8 i;
+    RwUInt8 pass;
 
     material = object;
-    data = MatFXMaterialGetData(material);
+    materialData = MatFXMaterialGetData(material);
 
-    if (data == NULL) {
+    if (materialData == NULL) {
         return NULL;
     }
     if (RwStreamReadInt32(stream, (RwInt32 *)&flags, sizeof(flags)) == NULL) {
@@ -405,51 +411,52 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
     }
     RpMatFXMaterialSetEffects(material, flags);
 
-    for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        if (RwStreamReadInt32(stream, (RwInt32 *)&flag, sizeof(flag)) == NULL) {
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        RpMatFXMaterialFlags effect;
+
+        if (RwStreamReadInt32(stream, (RwInt32 *)&effect, sizeof(effect)) == NULL) {
             return NULL;
         }
 
-        switch (flag) {
+        switch (effect) {
         case rpMATFXEFFECTBUMPMAP: {
-            RwTexture *bumpedTexture = NULL;
             RwTexture *texture = NULL;
-            MatFXEffectData *effect = &data->data[i];
+            RwTexture *bumpTexture = NULL;
+            MatFXBumpMapData *bumpMapData = &materialData->data[pass].data.bumpMap;
             RwReal coef;
 
             if (RwStreamReadReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamReadTexture(stream, &bumpedTexture) == NULL) {
+            if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
-                if (bumpedTexture != NULL) {
-                    RwTextureDestroy(bumpedTexture);
+            if (_rpMatFXStreamReadTexture(stream, &bumpTexture) == NULL) {
+                if (texture != NULL) {
+                    RwTextureDestroy(texture);
                 }
                 return NULL;
             }
 
             /* without the bumped texture, it is made again from the texture */
-            if (bumpedTexture != NULL) {
-                effect->data.bumpMap.texture = bumpedTexture;
-                effect->data.bumpMap.bumpTexture = texture;
-                effect->data.bumpMap.invBumpWidth =
-                    1.0f / effect->data.bumpMap.texture->raster->width;
-            } else if (texture != NULL) {
-                RpMatFXMaterialSetBumpMapTexture(material, texture);
-                RwTextureDestroy(texture);
+            if (texture != NULL) {
+                bumpMapData->texture = texture;
+                bumpMapData->bumpTexture = bumpTexture;
+                bumpMapData->invBumpWidth = 1.0f / bumpMapData->texture->raster->width;
+            } else if (bumpTexture != NULL) {
+                RpMatFXMaterialSetBumpMapTexture(material, bumpTexture);
+                RwTextureDestroy(bumpTexture);
             } else {
-                effect->data.bumpMap.texture = NULL;
-                effect->data.bumpMap.bumpTexture = NULL;
+                bumpMapData->texture = NULL;
+                bumpMapData->bumpTexture = NULL;
             }
             RpMatFXMaterialSetBumpMapCoefficient(material, coef);
             break;
         }
         case rpMATFXEFFECTENVMAP: {
-            RwTexture *texture = NULL;
             RwReal coef;
             RwBool useFrameBufferAlpha;
+            RwTexture *texture = NULL;
 
             if (RwStreamReadReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
@@ -470,10 +477,10 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
             break;
         }
         case rpMATFXEFFECTDUAL: {
+            RwBlendFunction blendFuncs[2]; /* source, destination */
             RwTexture *texture = NULL;
-            RwBlendFunction blendModes[2]; /* source, destination */
 
-            if (RwStreamReadInt32(stream, (RwInt32 *)blendModes, sizeof(blendModes)) == NULL) {
+            if (RwStreamReadInt32(stream, (RwInt32 *)blendFuncs, sizeof(blendFuncs)) == NULL) {
                 return NULL;
             }
             if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
@@ -483,7 +490,7 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
                 RpMatFXMaterialSetDualTexture(material, texture);
                 RwTextureDestroy(texture);
             }
-            RpMatFXMaterialSetDualBlendModes(material, blendModes[0], blendModes[1]);
+            RpMatFXMaterialSetDualBlendModes(material, blendFuncs[0], blendFuncs[1]);
             break;
         }
         case rpMATFXEFFECTUVTRANSFORM:
@@ -493,40 +500,41 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
     return stream;
 }
 
-static RwInt32 MatFXMaterialStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 MatFXMaterialStreamGetSize(const void *object, RwInt32 offset,
+                                          RwInt32 sizeInObject) {
     const MatFXEffectData *effect;
-    const rpMatFXMaterialData *data;
-    RwInt32 streamSize;
-    RwUInt8 i;
+    const rpMatFXMaterialData *materialData;
+    RwInt32 size;
+    RwUInt8 pass;
 
-    data = *MATFXMATERIALGETDATA(object);
-    if (data == NULL || data->flags == rpMATFXEFFECTNULL) {
+    materialData = *MATFXMATERIALGETDATA(object);
+    if (materialData == NULL || materialData->flags == rpMATFXEFFECTNULL) {
         return 0;
     }
 
-    streamSize = sizeof(RwInt32);
-    for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        effect = &data->data[i];
-        streamSize += sizeof(RwInt32);
+    size = sizeof(RwInt32);
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        effect = &materialData->data[pass];
+        size += sizeof(RwInt32);
         switch (effect->flag) {
         case rpMATFXEFFECTBUMPMAP:
-            streamSize += sizeof(RwReal);
-            streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.texture);
-            streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.bumpTexture);
+            size += sizeof(RwReal);
+            size += _rpMatFXStreamSizeTexture(effect->data.bumpMap.texture);
+            size += _rpMatFXStreamSizeTexture(effect->data.bumpMap.bumpTexture);
             break;
         case rpMATFXEFFECTENVMAP:
-            streamSize += sizeof(RwReal) + sizeof(RwBool);
-            streamSize += _rpMatFXStreamSizeTexture(effect->data.envMap.texture);
+            size += sizeof(RwReal) + sizeof(RwBool);
+            size += _rpMatFXStreamSizeTexture(effect->data.envMap.texture);
             break;
         case rpMATFXEFFECTDUAL:
-            streamSize += sizeof(RwInt32) + sizeof(RwInt32);
-            streamSize += _rpMatFXStreamSizeTexture(effect->data.dual.texture);
+            size += sizeof(RwInt32) + sizeof(RwInt32);
+            size += _rpMatFXStreamSizeTexture(effect->data.dual.texture);
             break;
         case rpMATFXEFFECTUVTRANSFORM:
             break;
         }
     }
-    return streamSize;
+    return size;
 }
 
 static void *MatFXAtomicConstructor(void *object, RwInt32 offset, RwInt32 size) {
@@ -546,14 +554,14 @@ static void *MatFXAtomicCopy(void *dstObject, const void *srcObject, RwInt32 off
     return dstObject;
 }
 
-static RwStream *MatFXAtomicStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+static RwStream *MatFXAtomicStreamWrite(RwStream *stream, RwInt32 binaryLength, const void *object,
                                         RwInt32 offset, RwInt32 size) {
-    RwBool enabled = *MATFXATOMICGETDATA(object);
+    RwBool temp = *MATFXATOMICGETDATA(object);
 
-    return RwStreamWriteInt32(stream, &enabled, sizeof(enabled));
+    return RwStreamWriteInt32(stream, &temp, sizeof(temp));
 }
 
-static RwStream *MatFXAtomicStreamRead(RwStream *stream, RwInt32 length, void *object,
+static RwStream *MatFXAtomicStreamRead(RwStream *stream, RwInt32 binaryLength, void *object,
                                        RwInt32 offset, RwInt32 size) {
     RwBool enabled;
 
@@ -588,14 +596,14 @@ static void *MatFXWorldSectorCopy(void *dstObject, const void *srcObject, RwInt3
     return dstObject;
 }
 
-static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 length, const void *object,
-                                             RwInt32 offset, RwInt32 size) {
-    RwBool enabled = *MATFXWORLDSECTORGETDATA(object);
+static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 binaryLength,
+                                             const void *object, RwInt32 offset, RwInt32 size) {
+    RwBool temp = *MATFXWORLDSECTORGETDATA(object);
 
-    return RwStreamWriteInt32(stream, &enabled, sizeof(enabled));
+    return RwStreamWriteInt32(stream, &temp, sizeof(temp));
 }
 
-static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 length, void *object,
+static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 binaryLength, void *object,
                                             RwInt32 offset, RwInt32 size) {
     RwBool enabled;
 
@@ -615,97 +623,97 @@ static RwInt32 MatFXWorldSectorStreamGetSize(const void *object, RwInt32 offset,
 /* Makes the texture rendered for a bump map: the base texture (white without one) with the bump
  * map's brightness, resampled to the base texture's size, as its alpha. It takes the base
  * texture's filtering and addressing and both textures' names. */
-RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpTexture) {
+RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *maskTexture) {
     RwRaster *baseRaster;
-    RwRaster *bumpRaster;
-    RwInt32 bumpWidth;
-    RwInt32 bumpHeight;
-    RwInt32 width;
-    RwInt32 height;
-    RwImage *bumpImage;
-    RwImage *image;
-    RwImage *resampled;
+    RwRaster *maskRaster;
+    RwInt32 maskX;
+    RwInt32 maskY;
+    RwInt32 baseX;
+    RwInt32 baseY;
+    RwImage *maskImage;
+    RwImage *baseImage;
+    RwImage *resampleImage;
     RwInt32 rasterWidth;
     RwInt32 rasterHeight;
     RwInt32 rasterDepth;
-    RwInt32 rasterFormat;
-    RwRaster *raster;
-    RwTexture *texture;
-    RwTextureAddressMode addressing;
-    RwTextureFilterMode filtering;
+    RwInt32 rasterFlags;
+    RwRaster *newRaster;
+    RwTexture *result;
+    RwTextureAddressMode addrsMode;
+    RwTextureFilterMode filterMode;
 
-    bumpRaster = bumpTexture->raster;
+    maskRaster = maskTexture->raster;
     baseRaster = NULL;
-    bumpWidth = bumpRaster->width;
-    bumpHeight = bumpRaster->height;
-    bumpImage = RwImageCreate(bumpWidth, bumpHeight, 32);
-    RwImageAllocatePixels(bumpImage);
-    RwImageSetFromRaster(bumpImage, bumpRaster);
+    maskX = maskRaster->width;
+    maskY = maskRaster->height;
+    maskImage = RwImageCreate(maskX, maskY, 32);
+    RwImageAllocatePixels(maskImage);
+    RwImageSetFromRaster(maskImage, maskRaster);
 
     if (baseTexture != NULL) {
         baseRaster = baseTexture->raster;
-        width = baseRaster->width;
-        height = baseRaster->height;
-        image = RwImageCreate(width, height, 32);
-        RwImageAllocatePixels(image);
-        RwImageSetFromRaster(image, baseRaster);
+        baseX = baseRaster->width;
+        baseY = baseRaster->height;
+        baseImage = RwImageCreate(baseX, baseY, 32);
+        RwImageAllocatePixels(baseImage);
+        RwImageSetFromRaster(baseImage, baseRaster);
     } else {
         RwInt32 x;
         RwInt32 y;
 
-        width = bumpRaster->width;
-        height = bumpRaster->height;
-        image = RwImageCreate(width, height, 32);
-        RwImageAllocatePixels(image);
-        for (y = 0; y < height; y++) {
-            for (x = 0; x < width; x++) {
-                *(RwUInt32 *)(image->cpPixels + image->stride * y + (x << 2)) = 0xFFFFFFFF;
+        baseX = maskRaster->width;
+        baseY = maskRaster->height;
+        baseImage = RwImageCreate(baseX, baseY, 32);
+        RwImageAllocatePixels(baseImage);
+        for (y = 0; y < baseY; y++) {
+            for (x = 0; x < baseX; x++) {
+                *(RwUInt32 *)(baseImage->cpPixels + baseImage->stride * y + (x << 2)) = 0xFFFFFFFF;
             }
         }
     }
 
-    if (width != bumpWidth || height != bumpHeight) {
-        resampled = RwImageCreate(width, height, 32);
-        RwImageAllocatePixels(resampled);
-        RwImageResample(resampled, bumpImage);
-        RwImageDestroy(bumpImage);
-        bumpImage = resampled;
+    if (baseX != maskX || baseY != maskY) {
+        resampleImage = RwImageCreate(baseX, baseY, 32);
+        RwImageAllocatePixels(resampleImage);
+        RwImageResample(resampleImage, maskImage);
+        RwImageDestroy(maskImage);
+        maskImage = resampleImage;
     }
-    RwImageMakeMask(bumpImage);
-    RwImageApplyMask(image, bumpImage);
+    RwImageMakeMask(maskImage);
+    RwImageApplyMask(baseImage, maskImage);
 
-    RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight, &rasterDepth,
-                            &rasterFormat);
-    if ((baseTexture != NULL ? RwRasterGetFormat(baseRaster) : RwRasterGetFormat(bumpRaster)) &
+    RwImageFindRasterFormat(baseImage, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
+                            &rasterDepth, &rasterFlags);
+    if ((baseTexture != NULL ? RwRasterGetFormat(baseRaster) : RwRasterGetFormat(maskRaster)) &
         rwRASTERFORMATMIPMAP) {
-        rasterFormat |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
+        rasterFlags |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
     }
-    raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFormat);
-    RwRasterSetFromImage(raster, image);
-    texture = RwTextureCreate(raster);
+    newRaster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
+    RwRasterSetFromImage(newRaster, baseImage);
+    result = RwTextureCreate(newRaster);
 
     if (baseTexture != NULL) {
-        filtering = RwTextureGetFilterMode(baseTexture);
-        addressing = MatFXTextureAddressing(baseTexture->filterAddressing);
+        filterMode = RwTextureGetFilterMode(baseTexture);
+        addrsMode = MatFXTextureAddressing(baseTexture->filterAddressing);
     } else {
-        filtering = RwTextureGetFilterMode(bumpTexture);
-        addressing = MatFXTextureAddressing(bumpTexture->filterAddressing);
+        filterMode = RwTextureGetFilterMode(maskTexture);
+        addrsMode = MatFXTextureAddressing(maskTexture->filterAddressing);
     }
-    RwTextureSetAddressing(texture, addressing);
-    RwTextureSetFilterMode(texture, filtering);
+    RwTextureSetAddressing(result, addrsMode);
+    RwTextureSetFilterMode(result, filterMode);
 
-    RwImageDestroy(image);
-    RwImageDestroy(bumpImage);
+    RwImageDestroy(baseImage);
+    RwImageDestroy(maskImage);
 
     /* the name buffer's initializer runs after the images are destroyed, so it is declared in this
      * block */
     {
-        RwChar name[rwTEXTUREBASENAMELENGTH] = {0};
+        RwChar newName[rwTEXTUREBASENAMELENGTH] = {0};
 
-        GenBumpedTextureName(name, baseTexture, bumpTexture);
-        RwTextureSetName(texture, name);
+        GenBumpedTextureName(newName, baseTexture, maskTexture);
+        RwTextureSetName(result, newName);
     }
-    return texture;
+    return result;
 }
 
 RwBool RpMatFXPluginAttach(void) {
@@ -780,39 +788,40 @@ RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector) {
 
 /* Sets the effects, clearing the slots when they change; a dual pass blends by source alpha */
 RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags flags) {
-    rpMatFXMaterialData *data = MatFXMaterialGetData(material);
+    rpMatFXMaterialData *materialData = MatFXMaterialGetData(material);
 
-    if (data == NULL) {
+    if (materialData == NULL) {
         return NULL;
     }
-    if (flags == rpMATFXEFFECTNULL || (data->flags != rpMATFXEFFECTNULL && data->flags != flags)) {
-        MatFXMaterialDataClean(data);
+    if (flags == rpMATFXEFFECTNULL ||
+        (materialData->flags != rpMATFXEFFECTNULL && materialData->flags != flags)) {
+        MatFXMaterialDataClean(materialData);
     }
 
-    data->flags = flags;
-    switch (data->flags) {
+    materialData->flags = flags;
+    switch (materialData->flags) {
     case rpMATFXEFFECTNULL:
         break;
     case rpMATFXEFFECTBUMPMAP:
-        data->data[0].flag = rpMATFXEFFECTBUMPMAP;
+        materialData->data[0].flag = rpMATFXEFFECTBUMPMAP;
         break;
     case rpMATFXEFFECTENVMAP:
-        data->data[0].flag = rpMATFXEFFECTENVMAP;
+        materialData->data[0].flag = rpMATFXEFFECTENVMAP;
         break;
     case rpMATFXEFFECTBUMPENVMAP:
-        data->data[0].flag = rpMATFXEFFECTBUMPMAP;
-        data->data[1].flag = rpMATFXEFFECTENVMAP;
+        materialData->data[0].flag = rpMATFXEFFECTBUMPMAP;
+        materialData->data[1].flag = rpMATFXEFFECTENVMAP;
         break;
     case rpMATFXEFFECTDUAL:
-        data->data[0].flag = rpMATFXEFFECTDUAL;
+        materialData->data[0].flag = rpMATFXEFFECTDUAL;
         RpMatFXMaterialSetDualBlendModes(material, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
         break;
     case rpMATFXEFFECTUVTRANSFORM:
-        data->data[0].flag = rpMATFXEFFECTUVTRANSFORM;
+        materialData->data[0].flag = rpMATFXEFFECTUVTRANSFORM;
         break;
     case rpMATFXEFFECTDUALUVTRANSFORM:
-        data->data[0].flag = rpMATFXEFFECTUVTRANSFORM;
-        data->data[1].flag = rpMATFXEFFECTDUAL;
+        materialData->data[0].flag = rpMATFXEFFECTUVTRANSFORM;
+        materialData->data[1].flag = rpMATFXEFFECTDUAL;
         RpMatFXMaterialSetDualBlendModes(material, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
         break;
     }
@@ -820,69 +829,69 @@ RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags
 }
 
 RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material) {
-    const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
+    const rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
 
-    if (data == NULL) {
+    if (materialData == NULL) {
         return rpMATFXEFFECTNULL;
     }
-    return data->flags;
+    return materialData->flags;
 }
 
 /* Sets the bump map texture, and the bumped texture made from it and the material's texture,
  * which is shared through the current texture dictionary */
-RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *texture) {
-    MatFXBumpMapData *bumpMap =
+RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bumpTexture) {
+    MatFXBumpMapData *bumpMapData =
         &MatFXGetData(*MATFXMATERIALGETDATA(material), rpMATFXEFFECTBUMPMAP)->data.bumpMap;
     RwTexture *baseTexture;
 
-    if (bumpMap->bumpTexture != NULL) {
-        RwTextureDestroy(bumpMap->bumpTexture);
-        bumpMap->bumpTexture = NULL;
+    if (bumpMapData->bumpTexture != NULL) {
+        RwTextureDestroy(bumpMapData->bumpTexture);
+        bumpMapData->bumpTexture = NULL;
     }
-    if (bumpMap->texture != NULL) {
-        RwTextureDestroy(bumpMap->texture);
-        bumpMap->texture = NULL;
-        bumpMap->invBumpWidth = 0.0f;
+    if (bumpMapData->texture != NULL) {
+        RwTextureDestroy(bumpMapData->texture);
+        bumpMapData->texture = NULL;
+        bumpMapData->invBumpWidth = 0.0f;
     }
 
-    if (texture != NULL) {
-        RwBool unsized;
+    if (bumpTexture != NULL) {
+        RwBool dummyTextures;
 
-        bumpMap->bumpTexture = texture;
-        bumpMap->bumpTexture->refCount++;
+        bumpMapData->bumpTexture = bumpTexture;
+        bumpMapData->bumpTexture->refCount++;
 
         baseTexture = material->texture;
-        unsized = texture->raster->width == 0;
-        if (!unsized && baseTexture != NULL) {
-            unsized = baseTexture->raster->width == 0;
+        dummyTextures = bumpTexture->raster->width == 0;
+        if (!dummyTextures && baseTexture != NULL) {
+            dummyTextures = baseTexture->raster->width == 0;
         }
-        if (!unsized) {
-            RwChar name[rwTEXTUREBASENAMELENGTH] = {0};
+        if (!dummyTextures) {
+            RwChar bumpedName[rwTEXTUREBASENAMELENGTH] = {0};
             RwTexDictionary *dict;
 
-            GenBumpedTextureName(name, baseTexture, texture);
+            GenBumpedTextureName(bumpedName, baseTexture, bumpTexture);
 
             dict = RwTexDictionaryGetCurrent();
-            bumpMap->texture = NULL;
+            bumpMapData->texture = NULL;
             if (dict != NULL) {
-                bumpMap->texture = RwTexDictionaryFindNamedTexture(dict, name);
+                bumpMapData->texture = RwTexDictionaryFindNamedTexture(dict, bumpedName);
             }
-            if (bumpMap->texture == NULL) {
-                bumpMap->texture = _rpMatFXSetupBumpMapTexture(baseTexture, texture);
-                if (bumpMap->texture == NULL) {
+            if (bumpMapData->texture == NULL) {
+                bumpMapData->texture = _rpMatFXSetupBumpMapTexture(baseTexture, bumpTexture);
+                if (bumpMapData->texture == NULL) {
                     return NULL;
                 }
                 if (dict != NULL) {
-                    RwTexDictionaryAddTexture(dict, bumpMap->texture);
+                    RwTexDictionaryAddTexture(dict, bumpMapData->texture);
                 }
             } else {
-                bumpMap->texture->refCount++;
+                bumpMapData->texture->refCount++;
             }
-            bumpMap->invBumpWidth = 1.0f / bumpMap->texture->raster->width;
+            bumpMapData->invBumpWidth = 1.0f / bumpMapData->texture->raster->width;
         }
     } else {
         /* the material must have a texture here: a NULL one is dereferenced, as in the original */
-        bumpMap->invBumpWidth = 1.0f / material->texture->raster->width;
+        bumpMapData->invBumpWidth = 1.0f / material->texture->raster->width;
     }
     return material;
 }
@@ -913,14 +922,14 @@ RwReal RpMatFXMaterialGetBumpMapCoefficient(const RpMaterial *material) {
 }
 
 RpMaterial *RpMatFXMaterialSetEnvMapTexture(RpMaterial *material, RwTexture *texture) {
-    MatFXEnvMapData *envMap = &MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap;
+    MatFXEnvMapData *envMapData = &MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap;
 
     texture->refCount++;
-    if (envMap->texture != NULL) {
-        RwTextureDestroy(envMap->texture);
-        envMap->texture = NULL;
+    if (envMapData->texture != NULL) {
+        RwTextureDestroy(envMapData->texture);
+        envMapData->texture = NULL;
     }
-    envMap->texture = texture;
+    envMapData->texture = texture;
     return material;
 }
 
@@ -957,27 +966,27 @@ RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material) {
 }
 
 RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture) {
-    MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
+    MatFXDualData *dualData = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
     texture->refCount++;
-    if (dual->texture != NULL) {
-        RwTextureDestroy(dual->texture);
-        dual->texture = NULL;
+    if (dualData->texture != NULL) {
+        RwTextureDestroy(dualData->texture);
+        dualData->texture = NULL;
     }
-    dual->texture = texture;
-    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATETEXTUREADDRESS);
-    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATETEXTURERASTER);
+    dualData->texture = texture;
+    _rpMatFXSetupDualRenderState(dualData, rwRENDERSTATETEXTUREADDRESS);
+    _rpMatFXSetupDualRenderState(dualData, rwRENDERSTATETEXTURERASTER);
     return material;
 }
 
 RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFunction srcBlendMode,
                                              RwBlendFunction dstBlendMode) {
-    MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
+    MatFXDualData *dualData = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
-    dual->srcBlendMode = srcBlendMode;
-    dual->dstBlendMode = dstBlendMode;
-    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATESRCBLEND);
-    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATEDESTBLEND);
+    dualData->srcBlendMode = srcBlendMode;
+    dualData->dstBlendMode = dstBlendMode;
+    _rpMatFXSetupDualRenderState(dualData, rwRENDERSTATESRCBLEND);
+    _rpMatFXSetupDualRenderState(dualData, rwRENDERSTATEDESTBLEND);
     return material;
 }
 
@@ -988,32 +997,32 @@ RwTexture *RpMatFXMaterialGetDualTexture(const RpMaterial *material) {
 const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
                                                    RwBlendFunction *srcBlendMode,
                                                    RwBlendFunction *dstBlendMode) {
-    const MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
+    const MatFXDualData *dualData = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
-    *srcBlendMode = dual->srcBlendMode;
-    *dstBlendMode = dual->dstBlendMode;
+    *srcBlendMode = dualData->srcBlendMode;
+    *dstBlendMode = dualData->dstBlendMode;
     return material;
 }
 
 RpMaterial *RpMatFXMaterialSetUVTransformMatrices(RpMaterial *material, RwMatrix *baseTransform,
                                                   RwMatrix *dualTransform) {
-    MatFXUVAnimData *uvAnim = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
+    MatFXUVAnimData *uvAnimData = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
-    uvAnim->baseTransform = baseTransform;
-    uvAnim->dualTransform = dualTransform;
+    uvAnimData->baseTransform = baseTransform;
+    uvAnimData->dualTransform = dualTransform;
     return material;
 }
 
 const RpMaterial *RpMatFXMaterialGetUVTransformMatrices(const RpMaterial *material,
                                                         RwMatrix **baseTransform,
                                                         RwMatrix **dualTransform) {
-    const MatFXUVAnimData *uvAnim = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
+    const MatFXUVAnimData *uvAnimData = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
     if (baseTransform != NULL) {
-        *baseTransform = uvAnim->baseTransform;
+        *baseTransform = uvAnimData->baseTransform;
     }
     if (dualTransform != NULL) {
-        *dualTransform = uvAnim->dualTransform;
+        *dualTransform = uvAnimData->dualTransform;
     }
     return material;
 }

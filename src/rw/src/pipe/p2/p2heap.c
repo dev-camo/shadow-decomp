@@ -33,13 +33,13 @@ static inline rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
         } else {
             /* the table moved: point each free block at its entry again */
             if (freeBlocks != heap->freeBlocks) {
-                rxHeapFreeBlock *entry;
+                rxHeapFreeBlock *iter;
 
                 if (entriesUsed != 0) {
-                    entry = freeBlocks;
+                    iter = freeBlocks;
                     do {
-                        entry->ptr->freeEntry = entry;
-                        entry++;
+                        iter->ptr->freeEntry = iter;
+                        iter++;
                     } while (--entriesUsed != 0);
                 }
             }
@@ -55,38 +55,40 @@ static inline rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
 
 /* Makes a superblock one free block between an empty header at its start and one at its end,
  * and chains it after the previous superblock's end header */
-static inline RwBool HeapSuperBlockReset(RxHeap *heap, rxHeapSuperBlockDescriptor *superBlock,
-                                         rxHeapSuperBlockDescriptor *prevSuperBlock) {
-    rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
+static inline RwBool HeapSuperBlockReset(RxHeap *superBlock,
+                                         rxHeapSuperBlockDescriptor *attach2SuperBlock,
+                                         rxHeapSuperBlockDescriptor *heap) {
+    rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(superBlock);
 
     if (freeEntry != NULL) {
-        rxHeapBlockHeader *first = superBlock->start;
-        rxHeapBlockHeader *block = first + 1;
-        rxHeapBlockHeader *last =
-            (rxHeapBlockHeader *)((RwUInt8 *)first + superBlock->size - sizeof(rxHeapBlockHeader));
+        rxHeapBlockHeader *blockHdrBeg = attach2SuperBlock->start;
+        rxHeapBlockHeader *blockHdrPrincipal = blockHdrBeg + 1;
+        rxHeapBlockHeader *blockHdrEnd =
+            (rxHeapBlockHeader *)((RwUInt8 *)blockHdrBeg + attach2SuperBlock->size -
+                                  sizeof(rxHeapBlockHeader));
 
-        first->prev = NULL;
-        first->next = NULL;
-        first->size = 0;
-        first->freeEntry = NULL;
-        *last = *first;
+        blockHdrBeg->prev = NULL;
+        blockHdrBeg->next = NULL;
+        blockHdrBeg->size = 0;
+        blockHdrBeg->freeEntry = NULL;
+        *blockHdrEnd = *blockHdrBeg;
 
-        first->next = block;
-        block->prev = first;
-        block->next = last;
-        last->prev = block;
-        block->size = (RwUInt8 *)last - (RwUInt8 *)(block + 1);
-        block->freeEntry = freeEntry;
-        freeEntry->ptr = block;
-        freeEntry->size = block->size;
+        blockHdrBeg->next = blockHdrPrincipal;
+        blockHdrPrincipal->prev = blockHdrBeg;
+        blockHdrPrincipal->next = blockHdrEnd;
+        blockHdrEnd->prev = blockHdrPrincipal;
+        blockHdrPrincipal->size = (RwUInt8 *)blockHdrEnd - (RwUInt8 *)(blockHdrPrincipal + 1);
+        blockHdrPrincipal->freeEntry = freeEntry;
+        freeEntry->ptr = blockHdrPrincipal;
+        freeEntry->size = blockHdrPrincipal->size;
 
-        if (prevSuperBlock != NULL) {
-            rxHeapBlockHeader *prevLast =
-                (rxHeapBlockHeader *)((RwUInt8 *)prevSuperBlock->start + prevSuperBlock->size -
+        if (heap != NULL) {
+            rxHeapBlockHeader *blockHdrAttach2 =
+                (rxHeapBlockHeader *)((RwUInt8 *)heap->start + heap->size -
                                       sizeof(rxHeapBlockHeader));
 
-            prevLast->next = first;
-            first->prev = prevLast;
+            blockHdrAttach2->next = blockHdrBeg;
+            blockHdrBeg->prev = blockHdrAttach2;
         }
         return TRUE;
     }
@@ -94,17 +96,17 @@ static inline RwBool HeapSuperBlockReset(RxHeap *heap, rxHeapSuperBlockDescripto
 }
 
 /* Frees a block, merging it with free neighbours */
-void RxHeapFree(RxHeap *heap, void *ptr) {
-    rxHeapBlockHeader *block = (rxHeapBlockHeader *)ptr - 1;
-    RwBool prevFree = block->prev != NULL && block->prev->freeEntry != NULL;
-    RwBool nextFree = block->next != NULL && block->next->freeEntry != NULL;
+void RxHeapFree(RxHeap *heap, void *block) {
+    rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
+    RwBool mergeBack = blockHdr->prev != NULL && blockHdr->prev->freeEntry != NULL;
+    RwBool mergeFwd = blockHdr->next != NULL && blockHdr->next->freeEntry != NULL;
 
-    if (prevFree) {
-        if (nextFree) {
+    if (mergeBack) {
+        if (mergeFwd) {
             /* the three become the previous block: drop the next block's table entry by moving
              * the last entry into its place */
             rxHeapFreeBlock *lastEntry = &heap->freeBlocks[heap->entriesUsed - 1];
-            rxHeapFreeBlock *nextEntry = block->next->freeEntry;
+            rxHeapFreeBlock *nextEntry = blockHdr->next->freeEntry;
 
             if (lastEntry != nextEntry) {
                 *nextEntry = heap->freeBlocks[heap->entriesUsed - 1];
@@ -112,36 +114,37 @@ void RxHeapFree(RxHeap *heap, void *ptr) {
             }
             heap->entriesUsed--;
 
-            block->prev->size += block->size + block->next->size + 2 * sizeof(rxHeapBlockHeader);
-            block->prev->freeEntry->size = block->prev->size;
-            block->prev->next = block->next->next;
-            if (block->next->next != NULL) {
-                block->next->next->prev = block->prev;
+            blockHdr->prev->size +=
+                blockHdr->size + blockHdr->next->size + 2 * sizeof(rxHeapBlockHeader);
+            blockHdr->prev->freeEntry->size = blockHdr->prev->size;
+            blockHdr->prev->next = blockHdr->next->next;
+            if (blockHdr->next->next != NULL) {
+                blockHdr->next->next->prev = blockHdr->prev;
             }
         } else {
-            block->prev->size += block->size + sizeof(rxHeapBlockHeader);
-            block->prev->freeEntry->size = block->prev->size;
-            block->prev->next = block->next;
-            if (block->next != NULL) {
-                block->next->prev = block->prev;
+            blockHdr->prev->size += blockHdr->size + sizeof(rxHeapBlockHeader);
+            blockHdr->prev->freeEntry->size = blockHdr->prev->size;
+            blockHdr->prev->next = blockHdr->next;
+            if (blockHdr->next != NULL) {
+                blockHdr->next->prev = blockHdr->prev;
             }
         }
-    } else if (nextFree) {
-        block->size += block->next->size + sizeof(rxHeapBlockHeader);
-        block->freeEntry = block->next->freeEntry;
-        block->next->freeEntry->ptr = block;
-        block->next->freeEntry->size = block->size;
-        block->next = block->next->next;
-        if (block->next != NULL) {
-            block->next->prev = block;
+    } else if (mergeFwd) {
+        blockHdr->size += blockHdr->next->size + sizeof(rxHeapBlockHeader);
+        blockHdr->freeEntry = blockHdr->next->freeEntry;
+        blockHdr->next->freeEntry->ptr = blockHdr;
+        blockHdr->next->freeEntry->size = blockHdr->size;
+        blockHdr->next = blockHdr->next->next;
+        if (blockHdr->next != NULL) {
+            blockHdr->next->prev = blockHdr;
         }
     } else {
         rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
         if (freeEntry != NULL) {
-            freeEntry->ptr = block;
-            freeEntry->size = block->size;
-            block->freeEntry = freeEntry;
+            freeEntry->ptr = blockHdr;
+            freeEntry->size = blockHdr->size;
+            blockHdr->freeEntry = freeEntry;
         }
     }
 }
@@ -149,26 +152,26 @@ void RxHeapFree(RxHeap *heap, void *ptr) {
 /* Frees every block of a heap: each superblock becomes one free block again, the ones after the
  * first in their list order and the first last */
 RwBool _rxHeapReset(RxHeap *heap) {
-    rxHeapSuperBlockDescriptor *prevSuperBlock = NULL;
-    rxHeapSuperBlockDescriptor *superBlock;
+    rxHeapSuperBlockDescriptor *prev = NULL;
+    rxHeapSuperBlockDescriptor *iter;
 
     heap->entriesUsed = 0;
-    for (superBlock = heap->head->next; superBlock != NULL; superBlock = superBlock->next) {
-        if (!HeapSuperBlockReset(heap, superBlock, prevSuperBlock)) {
+    for (iter = heap->head->next; iter != NULL; iter = iter->next) {
+        if (!HeapSuperBlockReset(heap, iter, prev)) {
             return FALSE;
         }
-        if (prevSuperBlock == NULL) {
-            heap->headBlock = superBlock->start;
+        if (prev == NULL) {
+            heap->headBlock = iter->start;
         }
-        prevSuperBlock = superBlock;
+        prev = iter;
     }
 
-    superBlock = heap->head;
-    if (!HeapSuperBlockReset(heap, superBlock, prevSuperBlock)) {
+    iter = heap->head;
+    if (!HeapSuperBlockReset(heap, iter, prev)) {
         return FALSE;
     }
-    if (prevSuperBlock == NULL) {
-        heap->headBlock = superBlock->start;
+    if (prev == NULL) {
+        heap->headBlock = iter->start;
     }
     heap->dirty = FALSE;
     return TRUE;

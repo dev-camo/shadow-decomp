@@ -8,11 +8,11 @@
 /* Reports an error of the toolkit; args is the parenthesized error code and its arguments */
 #define RWERROR(args)                                                                              \
     do {                                                                                           \
-        RwError error_;                                                                            \
+        RwError _rwErrorCode;                                                                      \
                                                                                                    \
-        error_.pluginID = rwID_DICTTOOLKIT;                                                        \
-        error_.errorCode = _rwerror args;                                                          \
-        RwErrorSet(&error_);                                                                       \
+        _rwErrorCode.pluginID = rwID_DICTTOOLKIT;                                                  \
+        _rwErrorCode.errorCode = _rwerror args;                                                    \
+        RwErrorSet(&_rwErrorCode);                                                                 \
     } while (0)
 
 RtDictSchema *RtDictSchemaInit(RtDictSchema *schema) {

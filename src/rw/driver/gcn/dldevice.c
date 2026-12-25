@@ -154,15 +154,15 @@ RwMatrix _RwDlInvCamLTM;
  * frame as drawn (after both halves of a double height frame) */
 static inline void _rwDlBreakNext(void) {
     static RwInt32 swap = 0; /* counts the halves of a frame drawn in two halves */
-    RwInt32 next = (_RwDlFrameCurrent + 1) % _RwDlLatency;
+    RwInt32 nextFrame = (_RwDlFrameCurrent + 1) % _RwDlLatency;
 
-    if (next == _RwDlFrameNew) {
+    if (nextFrame == _RwDlFrameNew) {
         GXDisableBreakPt();
         _RwDlBreakPointEnabled = 0;
     } else {
-        GXEnableBreakPt(_RwGCFrameQueue[next].FIFOWritePtr);
+        GXEnableBreakPt(_RwGCFrameQueue[nextFrame].FIFOWritePtr);
     }
-    _RwDlFrameCurrent = next;
+    _RwDlFrameCurrent = nextFrame;
     OSWakeupThread(&_RwDlWaitingDoneRender);
 
     if (_RwDlFSAA == 0) {
@@ -218,12 +218,12 @@ static void _rwDlVIPostRetraceCallback(u32 retraceCount) {
 }
 
 /* The standard function of the standards the device does not implement */
-static RwBool _rwDlNullStandard(void *out, void *inOut, RwInt32 numIn) {
+static RwBool _rwDlNullStandard(void *out, void *inOut, RwInt32 in) {
     return FALSE;
 }
 
 /* Sets the render mode: the given one (and pixel format), or the TV format's default */
-static void _rwDlRenderModeSelect(GXRenderModeObj *renderMode, GXPixelFmt pixelFormat) {
+static void _rwDlRenderModeSelect(GXRenderModeObj *renderMode, GXPixelFmt pixFmt) {
     if (renderMode != NULL) {
         GXPixelFmt format;
 
@@ -234,13 +234,13 @@ static void _rwDlRenderModeSelect(GXRenderModeObj *renderMode, GXPixelFmt pixelF
         if (_RwDlRenderMode->aa) {
             format = GX_PF_RGB565_Z16;
         } else {
-            format = pixelFormat;
+            format = pixFmt;
         }
         _RwDlPixelFormat = format;
         _RwDlCurPixelFormat = format;
         _RwDlVideoModes[3].width = _RwDlRenderMode->fbWidth;
         _RwDlVideoModes[3].height = _RwDlRenderMode->efbHeight;
-        switch (pixelFormat) {
+        switch (pixFmt) {
         case GX_PF_RGB8_Z24:
         case GX_PF_RGBA6_Z24:
             _RwDlVideoModes[3].depth = 24;
@@ -380,11 +380,10 @@ static inline RwBool DeviceStart(void) {
     return TRUE;
 }
 
-/* Fills in the standard functions: the device's, and _rwDlNullStandard for the others (inferred
- * helper) */
+/* Fills in the standard functions: the device's, and _rwDlNullStandard for the others */
 static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
-                                                RwInt32 numStandards) {
-    RwStandard rwStandards[] = {
+                                                RwInt32 numStandardsFunctions) {
+    RwStandard rwDlStandards[] = {
         {rwSTANDARDCAMERABEGINUPDATE, _rwDlCameraBeginUpdate},
         {rwSTANDARDCAMERAENDUPDATE, _rwDlCameraEndUpdate},
         {rwSTANDARDCAMERACLEAR, _rwDlCameraClear},
@@ -414,47 +413,47 @@ static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunction
         {rwSTANDARDRASTERGETMIPLEVELS, _rwDlRasterGetNumMipLevels},
     };
     RwInt32 i;
-    RwInt32 numDriverFunctions = sizeof(rwStandards) / sizeof(RwStandard);
+    RwInt32 numDriverFunctions = sizeof(rwDlStandards) / sizeof(RwStandard);
 
-    for (i = 0; i < numStandards; i++) {
+    for (i = 0; i < numStandardsFunctions; i++) {
         standardFunctions[i] = _rwDlNullStandard;
     }
 
     /* The range check reads the first entry for every entry */
     while (numDriverFunctions--) {
-        if (rwStandards->nStandard < numStandards && rwStandards->nStandard >= 0) {
-            standardFunctions[rwStandards[numDriverFunctions].nStandard] =
-                rwStandards[numDriverFunctions].fpStandard;
+        if (rwDlStandards->nStandard < numStandardsFunctions && rwDlStandards->nStandard >= 0) {
+            standardFunctions[rwDlStandards[numDriverFunctions].nStandard] =
+                rwDlStandards[numDriverFunctions].fpStandard;
         }
     }
     return TRUE;
 }
 
 /* The device's system function */
-static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 numIn) {
+static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 in) {
     switch (request) {
     case rwDEVICESYSTEMUSEMODE:
-        return numIn < 1;
+        return in < 1;
     case rwDEVICESYSTEMGETNUMMODES:
         *(RwInt32 *)out = 1;
         return TRUE;
     case rwDEVICESYSTEMGETMODEINFO:
-        if (numIn < 1) {
-            RwVideoMode *videoMode = (RwVideoMode *)out;
+        if (in < 1) {
+            RwVideoMode *vpMode = (RwVideoMode *)out;
 
             switch (_RwGameCubeVideoMode) {
             case VI_NTSC:
-                *videoMode = _RwDlVideoModes[0];
+                *vpMode = _RwDlVideoModes[0];
                 break;
             case VI_PAL:
             case VI_EURGB60:
-                *videoMode = _RwDlVideoModes[1];
+                *vpMode = _RwDlVideoModes[1];
                 break;
             case VI_MPAL:
-                *videoMode = _RwDlVideoModes[2];
+                *vpMode = _RwDlVideoModes[2];
                 break;
             case TVFORMATCUSTOM:
-                *videoMode = _RwDlVideoModes[3];
+                *vpMode = _RwDlVideoModes[3];
                 break;
             }
             return TRUE;
@@ -497,7 +496,7 @@ static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 numIn
     case rwDEVICESYSTEMINITPIPELINE:
         return TRUE;
     case rwDEVICESYSTEMSTANDARDS:
-        return _rwDlDeviceSystemStandards((RwStandardFunc *)out, numIn);
+        return _rwDlDeviceSystemStandards((RwStandardFunc *)out, in);
     case rwDEVICESYSTEMGETMAXTEXTURESIZE:
         *(RwInt32 *)out = MAXTEXTURESIZE;
         return TRUE;
@@ -513,9 +512,9 @@ static f32 projVector[7] = {GX_PERSPECTIVE, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f};
 
 /* Clears a camera's raster: by drawing a rectangle, or with the next frame buffer copy when
  * clearing with copies */
-RwBool _rwDlCameraClear(void *out, void *inOut, RwInt32 numIn) {
-    RwCamera *camera = (RwCamera *)out;
-    RwRGBA *color = (RwRGBA *)inOut;
+RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags) {
+    RwCamera *camera = (RwCamera *)cameraIn;
+    RwRGBA *color = (RwRGBA *)colorIn;
 
     if (_RwDlCopyClear == 0) {
         RwRaster *raster = camera->frameBuffer;
@@ -532,8 +531,8 @@ RwBool _rwDlCameraClear(void *out, void *inOut, RwInt32 numIn) {
             rect.w = raster->width;
             rect.h = raster->height * 2;
         }
-        _rwDlRasterCamera_ZClearRect(raster, &rect, color, numIn);
-    } else if (numIn & rwCAMERACLEARIMAGE) {
+        _rwDlRasterCamera_ZClearRect(raster, &rect, color, clearFlags);
+    } else if (clearFlags & rwCAMERACLEARIMAGE) {
         GXColor clearColor = *(GXColor *)color;
 
         GXSetCopyClear(clearColor, 0xFFFFFF);
@@ -543,9 +542,9 @@ RwBool _rwDlCameraClear(void *out, void *inOut, RwInt32 numIn) {
 
 /* Begins a camera's update: its view matrix and projection, and the viewport and scissor box of
  * its raster */
-RwBool _rwDlCameraBeginUpdate(void *out, void *inOut, RwInt32 numIn) {
-    RwCamera *camera = (RwCamera *)inOut;
-    RwMatrix viewOffset;
+RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn) {
+    RwCamera *camera = (RwCamera *)cameraIn;
+    RwMatrix viewoffset;
     RwRaster *raster;
 
     GXSetCurrentGXThread();
@@ -553,22 +552,22 @@ RwBool _rwDlCameraBeginUpdate(void *out, void *inOut, RwInt32 numIn) {
 
     /* The camera's view offset as a matrix: unit right and up vectors, the view direction offset
      * by (-x, y) of the view offset and the position by (x, -y); the identity for a zero offset */
-    viewOffset.flags = 0;
-    viewOffset.right.x = 1.0f;
-    viewOffset.right.y = 0.0f;
-    viewOffset.right.z = 0.0f;
-    viewOffset.up.x = 0.0f;
-    viewOffset.up.y = 1.0f;
-    viewOffset.up.z = 0.0f;
-    viewOffset.at.x = -camera->viewOffset.x;
-    viewOffset.at.y = camera->viewOffset.y;
-    viewOffset.at.z = 1.0f;
-    viewOffset.pos.x = camera->viewOffset.x;
-    viewOffset.pos.y = -camera->viewOffset.y;
-    viewOffset.pos.z = 0.0f;
+    viewoffset.flags = 0;
+    viewoffset.right.x = 1.0f;
+    viewoffset.right.y = 0.0f;
+    viewoffset.right.z = 0.0f;
+    viewoffset.up.x = 0.0f;
+    viewoffset.up.y = 1.0f;
+    viewoffset.up.z = 0.0f;
+    viewoffset.at.x = -camera->viewOffset.x;
+    viewoffset.at.y = camera->viewOffset.y;
+    viewoffset.at.z = 1.0f;
+    viewoffset.pos.x = camera->viewOffset.x;
+    viewoffset.pos.y = -camera->viewOffset.y;
+    viewoffset.pos.z = 0.0f;
     _RwDlInvCamLTM.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
     RwMatrixInvert(&_RwDlInvCamLTM, RwFrameGetLTM(RwCameraGetFrame(camera)));
-    RwMatrixTransform(&_RwDlInvCamLTM, &viewOffset, rwCOMBINEPOSTCONCAT);
+    RwMatrixTransform(&_RwDlInvCamLTM, &viewoffset, rwCOMBINEPOSTCONCAT);
 
     projVector[1] = camera->recipViewWindow.x;
     projVector[3] = camera->recipViewWindow.y;
@@ -709,26 +708,26 @@ static inline void SwapCopyFrameBuffer(void) {
 /* Shows the frame: copies the frame buffer to the next external frame buffer and queues it to be
  * shown, waiting while the queue is full; a double height frame is copied in two halves */
 RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
-    BOOL enabled;
-    void *readPointer;
-    void *writePointer;
+    BOOL interruptsEnabled;
+    void *tmpRead;
+    void *tmpWrite;
     /* Matching workaround: volatile. The original stores the flag to the stack and reloads it at
      * once before the compare, which the compiler only emits for a volatile object; without the
      * qualifier _rwDlRasterShowRaster is 264 words against the original 269, 244 of them differing.
      * Revisit when a source form without the qualifier reproduces the reload. */
-    volatile RwBool full;
+    volatile RwBool waitFrame;
 
-    enabled = OSDisableInterrupts();
-    full = FrameQueueFull() != FALSE;
-    if (full == TRUE) {
+    interruptsEnabled = OSDisableInterrupts();
+    waitFrame = FrameQueueFull() != FALSE;
+    if (waitFrame == TRUE) {
         OSSleepThread(&_RwDlWaitingDoneRender);
     }
-    OSRestoreInterrupts(enabled);
+    OSRestoreInterrupts(interruptsEnabled);
 
     if (_RwDlFSAA == 0) {
         GXFlush();
-        GXGetFifoPtrs(GXGetCPUFifo(), &readPointer, &writePointer);
-        FRAMEQUEUEADD(writePointer, TRUE);
+        GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
+        FRAMEQUEUEADD(tmpWrite, TRUE);
         GXCopyDisp(_RwGCXFBCopy, (GXBool)_RwDlCopyClear);
         SetDrawSyncToken();
         GXFlush();
@@ -736,8 +735,8 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
     } else if (_RwDlFSAATop != 0) {
         /* The first half */
         GXFlush();
-        GXGetFifoPtrs(GXGetCPUFifo(), &readPointer, &writePointer);
-        FRAMEQUEUEADD(writePointer, FALSE);
+        GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
+        FRAMEQUEUEADD(tmpWrite, FALSE);
         GXCopyDisp(_RwGCXFBCopy, (GXBool)_RwDlCopyClear);
         SetDrawSyncToken();
         GXFlush();
@@ -747,8 +746,8 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
         RwInt32 width;
 
         GXFlush();
-        GXGetFifoPtrs(GXGetCPUFifo(), &readPointer, &writePointer);
-        FRAMEQUEUEADD(writePointer, TRUE);
+        GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
+        FRAMEQUEUEADD(tmpWrite, TRUE);
         GXSetCopyClamp(GX_CLAMP_BOTTOM);
         GXSetDispCopySrc(0, 2, _RwDlRenderMode->fbWidth, _RwDlRenderMode->efbHeight - 2);
         width = (_RwDlRenderMode->fbWidth + 15) & 0xFFF0;
@@ -788,70 +787,70 @@ RwDevice *_rwDeviceGetHandle(void) {
 
 /* Loads a matrix (or the identity) times the camera's view matrix as GX's position matrix, and as
  * its normal matrix when normals is set */
-void _rwDlTransformSetup(RwMatrix *matrix, RwBool normals) {
-    RwMatrix viewMatrix;
-    RwMatrix *transform;
-    Mtx gxMatrix;
+void _rwDlTransformSetup(RwMatrix *ltm, RwBool normals) {
+    RwMatrix tmpMtx;
+    RwMatrix *transMtx;
+    Mtx mtx;
 
-    if (matrix != NULL) {
-        viewMatrix.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
-        RwMatrixMultiply(&viewMatrix, matrix, &_RwDlInvCamLTM);
-        transform = &viewMatrix;
+    if (ltm != NULL) {
+        tmpMtx.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
+        RwMatrixMultiply(&tmpMtx, ltm, &_RwDlInvCamLTM);
+        transMtx = &tmpMtx;
     } else {
-        transform = &_RwDlInvCamLTM;
+        transMtx = &_RwDlInvCamLTM;
     }
 
     /* The right, up, at and pos vectors become the columns of GX's matrix, with their x and z
      * components negated */
-    gxMatrix[0][0] = -transform->right.x;
-    gxMatrix[0][1] = -transform->up.x;
-    gxMatrix[0][2] = -transform->at.x;
-    gxMatrix[0][3] = -transform->pos.x;
-    gxMatrix[1][0] = transform->right.y;
-    gxMatrix[1][1] = transform->up.y;
-    gxMatrix[1][2] = transform->at.y;
-    gxMatrix[1][3] = transform->pos.y;
-    gxMatrix[2][0] = -transform->right.z;
-    gxMatrix[2][1] = -transform->up.z;
-    gxMatrix[2][2] = -transform->at.z;
-    gxMatrix[2][3] = -transform->pos.z;
-    GXLoadPosMtxImm(gxMatrix, GX_PNMTX0);
+    mtx[0][0] = -transMtx->right.x;
+    mtx[0][1] = -transMtx->up.x;
+    mtx[0][2] = -transMtx->at.x;
+    mtx[0][3] = -transMtx->pos.x;
+    mtx[1][0] = transMtx->right.y;
+    mtx[1][1] = transMtx->up.y;
+    mtx[1][2] = transMtx->at.y;
+    mtx[1][3] = transMtx->pos.y;
+    mtx[2][0] = -transMtx->right.z;
+    mtx[2][1] = -transMtx->up.z;
+    mtx[2][2] = -transMtx->at.z;
+    mtx[2][3] = -transMtx->pos.z;
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
     if (normals) {
-        GXLoadNrmMtxImm(gxMatrix, GX_PNMTX0);
+        GXLoadNrmMtxImm(mtx, GX_PNMTX0);
     }
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
 /* Copies the frame buffer behind a sub raster of a camera texture into the texture, halved with a
- * box filter when halve is set */
-void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool halve) {
-    RwRaster *parent = raster->parent;
-    RwGameCubeRasterExtension *rasterExt =
-        RWPLUGINOFFSET(RwGameCubeRasterExtension, parent, _RwGameCubeRasterExtOffset);
+ * box filter when boxFilter is set */
+void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool boxFilter) {
+    RwRaster *dstParent = raster->parent;
+    RwGameCubeRasterExtension *dstRasExt =
+        RWPLUGINOFFSET(RwGameCubeRasterExtension, dstParent, _RwGameCubeRasterExtOffset);
     RwInt32 offset;
 
     GXSetCopyFilter(GX_FALSE, NULL, GX_FALSE, NULL);
-    if (halve) {
+    if (boxFilter) {
         GXSetTexCopySrc(raster->nOffsetX * 2, raster->nOffsetY * 2, raster->width * 2,
                         raster->height * 2);
     } else {
         GXSetTexCopySrc(raster->nOffsetX, raster->nOffsetY, raster->width, raster->height);
     }
-    GXSetTexCopyDst(parent->width, parent->height, rasterExt->format, halve);
+    GXSetTexCopyDst(dstParent->width, dstParent->height, dstRasExt->format, boxFilter);
 
     /* The offset of the sub raster's first tile */
-    switch (parent->depth) {
+    switch (dstParent->depth) {
     case 4:
-        offset = ((raster->nOffsetX << 3) + ((parent->width + 7) & ~7) * raster->nOffsetY) >> 1;
+        offset = ((raster->nOffsetX << 3) + ((dstParent->width + 7) & ~7) * raster->nOffsetY) >> 1;
         break;
     case 8:
-        offset = (raster->nOffsetX << 2) + ((parent->width + 7) & ~7) * raster->nOffsetY;
+        offset = (raster->nOffsetX << 2) + ((dstParent->width + 7) & ~7) * raster->nOffsetY;
         break;
     case 16:
-        offset = ((raster->nOffsetX << 2) + ((parent->width + 3) & ~3) * raster->nOffsetY) << 1;
+        offset = ((raster->nOffsetX << 2) + ((dstParent->width + 3) & ~3) * raster->nOffsetY) << 1;
         break;
     case 32:
-        offset = ((raster->nOffsetX << 2) + ((parent->width + 3) & ~3) * raster->nOffsetY) << 2;
+        offset = ((raster->nOffsetX << 2) + ((dstParent->width + 3) & ~3) * raster->nOffsetY) << 2;
         break;
     case 24:
     default:
@@ -859,12 +858,12 @@ void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool halve) {
         return;
     }
 
-    GXCopyTex(rasterExt->pixels + offset, _RwDlCopyClear);
+    GXCopyTex(dstRasExt->pixels + offset, _RwDlCopyClear);
     GXPixModeSync();
     GXSetCopyFilter(_RwDlRenderMode->aa, _RwDlRenderMode->sample_pattern, GX_TRUE,
                     _RwDlRenderMode->vfilter);
-    if (rasterExt->region != NULL) {
-        GXInvalidateTexRegion(rasterExt->region);
+    if (dstRasExt->region != NULL) {
+        GXInvalidateTexRegion(dstRasExt->region);
     } else {
         GXInvalidateTexAll();
     }
@@ -872,9 +871,9 @@ void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool halve) {
 
 /* Waits for the queued frames to be shown, then gives the shown external frame buffer and the
  * one the next frame is copied to */
-void RwGameCubeGetXFBs(void **shownFrameBuffer, void **nextFrameBuffer) {
+void RwGameCubeGetXFBs(void **xfbDisp, void **xfbCopy) {
     while (_RwDlFrameReadyOnToken == 1 || _RwDlFrameTokenNew != _RwDlFrameTokenCurrent) {
     }
-    *shownFrameBuffer = _RwGCXFBDisp;
-    *nextFrameBuffer = _RwGCXFBCopy;
+    *xfbDisp = _RwGCXFBDisp;
+    *xfbCopy = _RwGCXFBCopy;
 }

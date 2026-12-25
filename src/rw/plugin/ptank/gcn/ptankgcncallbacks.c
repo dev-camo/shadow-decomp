@@ -10,135 +10,139 @@ RpPTankCallBacks defaultCB = {NULL, _rpPTankGameCubeCreateCallBack,
 
 /* Chooses the particle kernel and the platform flags for the tank's data flags */
 static void PTankGameCubeSetupRenderCallback(RpAtomic *atomic) {
-    RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
-    RwUInt32 platFlags = 0;
+    RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
+    RwUInt32 renderFlags = 0;
 
-    ptank->insSetupCB = NULL;
-    ptank->insPosCB = NULL;
-    ptank->insUVCB = NULL;
-    ptank->insColorsCB = NULL;
-    ptank->insNormalsCB = NULL;
-    ptank->insEndingCB = NULL;
+    pTankPrvData->insSetupCB = NULL;
+    pTankPrvData->insPosCB = NULL;
+    pTankPrvData->insUVCB = NULL;
+    pTankPrvData->insColorsCB = NULL;
+    pTankPrvData->insNormalsCB = NULL;
+    pTankPrvData->insEndingCB = NULL;
 
-    if (ptank->publicData.format.dataFlags & rpPTANKDFLAGMATRIX) {
-        if (ptank->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_PPM;
-            platFlags |= PTANKPLATFLAGKERNELMATRIXCENTER;
+    if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGMATRIX) {
+        if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_PPM;
+            renderFlags |= PTANKPLATFLAGKERNELMATRIXCENTER;
         } else {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_PPM;
-            platFlags |= PTANKPLATFLAGKERNELMATRIX;
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_PPM;
+            renderFlags |= PTANKPLATFLAGKERNELMATRIX;
         }
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGCNSMATRIX) {
-        if (ptank->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_CS_NR;
-            platFlags |= PTANKPLATFLAGKERNELBASICCENTER;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGCNSMATRIX) {
+        if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_CS_NR;
+            renderFlags |= PTANKPLATFLAGKERNELBASICCENTER;
         } else {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_CS_NR;
-            platFlags |= PTANKPLATFLAGKERNELBASIC;
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_CS_NR;
+            renderFlags |= PTANKPLATFLAGKERNELBASIC;
         }
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAG2DROTATE) {
-        if (ptank->publicData.format.dataFlags & rpPTANKDFLAGSIZE) {
-            if (ptank->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
-                ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_PPS_PPR;
-                platFlags |= PTANKPLATFLAGKERNELROTATESIZECENTER;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAG2DROTATE) {
+        if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGSIZE) {
+            if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
+                pTankPrvData->insPosCB =
+                    (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_PPS_PPR;
+                renderFlags |= PTANKPLATFLAGKERNELROTATESIZECENTER;
             } else {
-                ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_PPS_PPR;
-                platFlags |= PTANKPLATFLAGKERNELROTATESIZE;
+                pTankPrvData->insPosCB =
+                    (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_PPS_PPR;
+                renderFlags |= PTANKPLATFLAGKERNELROTATESIZE;
             }
         } else {
-            if (ptank->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
-                ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_CS_PPR;
-                platFlags |= PTANKPLATFLAGKERNELROTATECENTER;
+            if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
+                pTankPrvData->insPosCB =
+                    (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_CS_PPR;
+                renderFlags |= PTANKPLATFLAGKERNELROTATECENTER;
             } else {
-                ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_CS_PPR;
-                platFlags |= PTANKPLATFLAGKERNELROTATE;
+                pTankPrvData->insPosCB =
+                    (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_CS_PPR;
+                renderFlags |= PTANKPLATFLAGKERNELROTATE;
             }
         }
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGSIZE) {
-        if (ptank->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_PPS_NR;
-            platFlags |= PTANKPLATFLAGKERNELSIZECENTER;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGSIZE) {
+        if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_PPS_NR;
+            renderFlags |= PTANKPLATFLAGKERNELSIZECENTER;
         } else {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_PPS_NR;
-            platFlags |= PTANKPLATFLAGKERNELSIZE;
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_PPS_NR;
+            renderFlags |= PTANKPLATFLAGKERNELSIZE;
         }
     } else {
-        if (ptank->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_CS_NR;
-            platFlags |= PTANKPLATFLAGKERNELBASICCENTER;
+        if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGUSECENTER) {
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_CC_CS_NR;
+            renderFlags |= PTANKPLATFLAGKERNELBASICCENTER;
         } else {
-            ptank->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_CS_NR;
-            platFlags |= PTANKPLATFLAGKERNELBASIC;
+            pTankPrvData->insPosCB = (PTankInsPosCallBack)_rpPTankGameCubeAsmVtxRender_NC_CS_NR;
+            renderFlags |= PTANKPLATFLAGKERNELBASIC;
         }
     }
 
-    if (ptank->publicData.format.dataFlags & rpPTANKDFLAGVTX2TEXCOORDS) {
-        platFlags |= PTANKPLATFLAGVTX2TEXCOORDS;
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGVTX4TEXCOORDS) {
-        platFlags |= PTANKPLATFLAGVTX4TEXCOORDS;
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGCNSVTX2TEXCOORDS) {
-        platFlags |= PTANKPLATFLAGCNSVTX2TEXCOORDS;
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGCNSVTX4TEXCOORDS) {
-        platFlags |= PTANKPLATFLAGCNSVTX4TEXCOORDS;
+    if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGVTX2TEXCOORDS) {
+        renderFlags |= PTANKPLATFLAGVTX2TEXCOORDS;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGVTX4TEXCOORDS) {
+        renderFlags |= PTANKPLATFLAGVTX4TEXCOORDS;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGCNSVTX2TEXCOORDS) {
+        renderFlags |= PTANKPLATFLAGCNSVTX2TEXCOORDS;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGCNSVTX4TEXCOORDS) {
+        renderFlags |= PTANKPLATFLAGCNSVTX4TEXCOORDS;
     }
 
-    if (ptank->publicData.format.dataFlags & rpPTANKDFLAGCOLOR) {
-        platFlags |= PTANKPLATFLAGCOLOR;
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGVTXCOLOR) {
-        platFlags |= PTANKPLATFLAGVTXCOLOR;
-    } else if (ptank->publicData.format.dataFlags & rpPTANKDFLAGCNSVTXCOLOR) {
-        platFlags |= PTANKPLATFLAGCNSVTXCOLOR;
+    if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGCOLOR) {
+        renderFlags |= PTANKPLATFLAGCOLOR;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGVTXCOLOR) {
+        renderFlags |= PTANKPLATFLAGVTXCOLOR;
+    } else if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGCNSVTXCOLOR) {
+        renderFlags |= PTANKPLATFLAGCNSVTXCOLOR;
     } else {
-        platFlags |= PTANKPLATFLAGCNSCOLOR;
+        renderFlags |= PTANKPLATFLAGCNSCOLOR;
     }
 
-    if (ptank->publicData.format.dataFlags & rpPTANKDFLAGNORMAL) {
-        platFlags |= PTANKPLATFLAGNORMAL;
+    if (pTankPrvData->publicData.format.dataFlags & rpPTANKDFLAGNORMAL) {
+        renderFlags |= PTANKPLATFLAGNORMAL;
     }
-    ptank->platFlags = platFlags;
+    pTankPrvData->platFlags = renderFlags;
 }
 
 /* The default create callback: a one-vertex geometry with one material and one empty mesh, in the
  * tank pipeline */
-RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount,
+RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 maxPCount,
                                       RwUInt32 dataFlags, RwUInt32 platFlags) {
     RpGeometry *geometry;
-    RwUInt32 geometryFlags;
-    RpGameCubeVtxFmt *format;
+    RwUInt32 geometryFlag;
+    RpGameCubeVtxFmt *fmt;
     RpMaterial *material;
-    RwSurfaceProperties surfaceProps;
+    RwSurfaceProperties surfProp;
     RpTriangle triangle;
     RpMeshHeader *meshHeader;
     RpMesh *mesh;
 
-    format = RpGameCubeVtxFmtCreate();
-    geometryFlags = rpGEOMETRYPOSITIONS;
-    RpGameCubeVtxFmtSetPosition(format, rpF32, 0);
+    fmt = RpGameCubeVtxFmtCreate();
+    geometryFlag = rpGEOMETRYPOSITIONS;
+    RpGameCubeVtxFmtSetPosition(fmt, rpF32, 0);
     if ((dataFlags & rpPTANKDFLAGNORMAL) == rpPTANKDFLAGNORMAL) {
-        geometryFlags |= rpGEOMETRYNORMALS | rpGEOMETRYLIGHT;
-        RpGameCubeVtxFmtSetNormal(format, rpF32, 0);
+        geometryFlag |= rpGEOMETRYNORMALS | rpGEOMETRYLIGHT;
+        RpGameCubeVtxFmtSetNormal(fmt, rpF32, 0);
     }
     if (dataFlags & (rpPTANKDFLAGCOLOR | rpPTANKDFLAGVTXCOLOR | rpPTANKDFLAGCNSVTXCOLOR)) {
-        geometryFlags |= rpGEOMETRYPRELIT;
-        RpGameCubeVtxFmtSetPreLight(format, rpRGBA8);
+        geometryFlag |= rpGEOMETRYPRELIT;
+        RpGameCubeVtxFmtSetPreLight(fmt, rpRGBA8);
     }
     if (dataFlags & (rpPTANKDFLAGVTX2TEXCOORDS | rpPTANKDFLAGVTX4TEXCOORDS |
                      rpPTANKDFLAGCNSVTX2TEXCOORDS | rpPTANKDFLAGCNSVTX4TEXCOORDS)) {
-        geometryFlags |= rpGEOMETRYTEXTURED;
-        RpGameCubeVtxFmtSetTexCoord(format, rwTEXTURECOORDINATEINDEX0, rpF32, 0);
+        geometryFlag |= rpGEOMETRYTEXTURED;
+        RpGameCubeVtxFmtSetTexCoord(fmt, rwTEXTURECOORDINATEINDEX0, rpF32, 0);
     }
 
     geometry = RpGeometryCreateSpace(1.0f);
-    geometry->flags = geometryFlags;
+    geometry->flags = geometryFlag;
     geometry->numVertices = 1;
-    RpGameCubeGeometrySetVtxFmt(geometry, format);
-    RpGameCubeVtxFmtDestroy(format);
+    RpGameCubeGeometrySetVtxFmt(geometry, fmt);
+    RpGameCubeVtxFmtDestroy(fmt);
 
     material = RpMaterialCreate();
-    surfaceProps.ambient = 0.3f;
-    surfaceProps.specular = 1.0f;
-    surfaceProps.diffuse = 1.0f;
-    material->surfaceProps = surfaceProps;
+    surfProp.ambient = 0.3f;
+    surfProp.specular = 1.0f;
+    surfProp.diffuse = 1.0f;
+    material->surfaceProps = surfProp;
     /* (sic) triangle is an uninitialised scratch value: the call is made for its side effect of
      * adding the material to the geometry's material list, and the material index it writes into
      * the triangle is not used */
@@ -167,63 +171,62 @@ RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal
 }
 
 /* The default instance callback: the kernels read the streams while rendering */
-RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
-                                        RwInt32 actPCount, RwUInt32 instFlags) {
+RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 actPCount,
+                                        RwUInt32 instFlags) {
     return TRUE;
 }
 
 /* The default render callback: renders the tank facing the current camera with the tank's blend
  * states */
-RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
-                                      RwInt32 actPCount) {
-    RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
-    RwInt32 dataFlags = ptank->publicData.format.dataFlags;
+RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 actPCount) {
+    RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
+    RwInt32 format = pTankPrvData->publicData.format.dataFlags;
     RwV3d axes[2];
-    RwMatrix *ltm;
-    RwReal sinRotate;
-    RwReal cosRotate;
+    RwMatrix *camLTM;
+    RwReal sinA;
+    RwReal cosA;
     RwReal negSin;
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
 
-    if ((dataFlags & rpPTANKDFLAGCNSMATRIX) == rpPTANKDFLAGCNSMATRIX) {
-        axes[0] = ptank->publicData.cMatrix.right;
-        axes[1] = ptank->publicData.cMatrix.up;
+    if ((format & rpPTANKDFLAGCNSMATRIX) == rpPTANKDFLAGCNSMATRIX) {
+        axes[0] = pTankPrvData->publicData.cMatrix.right;
+        axes[1] = pTankPrvData->publicData.cMatrix.up;
     } else {
-        ltm = RwFrameGetLTM(RwCameraGetFrame(RwEngineInstance->curCamera));
-        if ((dataFlags & rpPTANKDFLAGCNS2DROTATE) == rpPTANKDFLAGCNS2DROTATE) {
-            sinRotate = sin(ptank->publicData.cRotate);
-            cosRotate = cos(ptank->publicData.cRotate);
-            negSin = -sinRotate;
-            axes[0].x = cosRotate * ltm->right.x + negSin * ltm->up.x;
-            axes[0].y = cosRotate * ltm->right.y + negSin * ltm->up.y;
-            axes[0].z = cosRotate * ltm->right.z + negSin * ltm->up.z;
-            axes[1].x = sinRotate * ltm->right.x + cosRotate * ltm->up.x;
-            axes[1].y = sinRotate * ltm->right.y + cosRotate * ltm->up.y;
-            axes[1].z = sinRotate * ltm->right.z + cosRotate * ltm->up.z;
+        camLTM = RwFrameGetLTM(RwCameraGetFrame(RwEngineInstance->curCamera));
+        if ((format & rpPTANKDFLAGCNS2DROTATE) == rpPTANKDFLAGCNS2DROTATE) {
+            sinA = sin(pTankPrvData->publicData.cRotate);
+            cosA = cos(pTankPrvData->publicData.cRotate);
+            negSin = -sinA;
+            axes[0].x = cosA * camLTM->right.x + negSin * camLTM->up.x;
+            axes[0].y = cosA * camLTM->right.y + negSin * camLTM->up.y;
+            axes[0].z = cosA * camLTM->right.z + negSin * camLTM->up.z;
+            axes[1].x = sinA * camLTM->right.x + cosA * camLTM->up.x;
+            axes[1].y = sinA * camLTM->right.y + cosA * camLTM->up.y;
+            axes[1].z = sinA * camLTM->right.z + cosA * camLTM->up.z;
         } else {
-            axes[0] = ltm->right;
-            axes[1] = ltm->up;
+            axes[0] = camLTM->right;
+            axes[1] = camLTM->up;
         }
     }
     axes[1].x = -1.0f * axes[1].x;
     axes[1].y = -1.0f * axes[1].y;
     axes[1].z = -1.0f * axes[1].z;
-    ptank->publicData.userData = axes;
+    pTankPrvData->publicData.userData = axes;
 
-    if (ptank->publicData.vertexAlphaBlend) {
+    if (pTankPrvData->publicData.vertexAlphaBlend) {
         RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)ptank->publicData.srcBlend);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)pTankPrvData->publicData.srcBlend);
         RwRenderStateGet(rwRENDERSTATEDESTBLEND, &dstBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)ptank->publicData.dstBlend);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)pTankPrvData->publicData.dstBlend);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     } else {
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     }
 
-    ptank->defaultRenderCB(atomic);
+    pTankPrvData->defaultRenderCB(atomic);
 
-    if (ptank->publicData.vertexAlphaBlend) {
+    if (pTankPrvData->publicData.vertexAlphaBlend) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
     }

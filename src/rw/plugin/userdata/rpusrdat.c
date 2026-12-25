@@ -452,11 +452,11 @@ RwInt32 RpGeometryGetUserDataArrayCount(const RpGeometry *geometry) {
     return UserDataListGetNumElements(userDataList);
 }
 
-RpUserDataArray *RpGeometryGetUserDataArray(const RpGeometry *geometry, RwInt32 index) {
+RpUserDataArray *RpGeometryGetUserDataArray(const RpGeometry *geometry, RwInt32 data) {
     const RpUserDataList *userDataList = USERDATALIST(geometry, userDataGeometryOffset);
 
-    if (index < userDataList->numElements) {
-        return &userDataList->userData[index];
+    if (data < userDataList->numElements) {
+        return &userDataList->userData[data];
     }
     return NULL;
 }

@@ -2,39 +2,39 @@
  * and render pipelines. */
 #include "rw/rwcore.h"
 
-RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **transformPipeline) {
-    RxPipeline *pipeline = RxPipelineCreate();
+RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **globalPipe) {
+    RxPipeline *pipe = RxPipelineCreate();
 
-    if (pipeline != NULL) {
-        RxPipeline *lockedPipeline;
+    if (pipe != NULL) {
+        RxPipeline *lpipe;
 
-        pipeline->pluginId = rwID_COREPLUGIN;
-        lockedPipeline = RxPipelineLock(pipeline);
-        if (lockedPipeline != NULL) {
-            pipeline = RxLockedPipeUnlock(RxLockedPipeAddFragment(
-                lockedPipeline, NULL, RxNodeDefinitionGetGameCubeImmInstance(), NULL));
-            if (pipeline != NULL) {
-                *transformPipeline = pipeline;
-                RwIm3DSetTransformPipeline(pipeline);
+        pipe->pluginId = rwID_COREPLUGIN;
+        lpipe = RxPipelineLock(pipe);
+        if (lpipe != NULL) {
+            pipe = RxLockedPipeUnlock(RxLockedPipeAddFragment(
+                lpipe, NULL, RxNodeDefinitionGetGameCubeImmInstance(), NULL));
+            if (pipe != NULL) {
+                *globalPipe = pipe;
+                RwIm3DSetTransformPipeline(pipe);
                 return TRUE;
             }
         }
-        /* When the unlock fails, pipeline is NULL here, so the new pipeline is not destroyed, as
+        /* When the unlock fails, pipe is NULL here, so the new pipeline is not destroyed, as
          * in the original; when the lock fails, it is destroyed */
-        _rxPipelineDestroy(pipeline);
+        _rxPipelineDestroy(pipe);
     }
     return FALSE;
 }
 
-void _rwIm3DDestroyPlatformTransformPipeline(RxPipeline **transformPipeline) {
+void _rwIm3DDestroyPlatformTransformPipeline(RxPipeline **globalPipe) {
     RwIm3DSetTransformPipeline(NULL);
-    if (*transformPipeline != NULL) {
-        _rxPipelineDestroy(*transformPipeline);
-        *transformPipeline = NULL;
+    if (*globalPipe != NULL) {
+        _rxPipelineDestroy(*globalPipe);
+        *globalPipe = NULL;
     }
 }
 
-void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines) {
+void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *globalPipes) {
     RwIm3DSetRenderPipeline(NULL, rwPRIMTYPETRILIST);
     RwIm3DSetRenderPipeline(NULL, rwPRIMTYPETRIFAN);
     RwIm3DSetRenderPipeline(NULL, rwPRIMTYPETRISTRIP);
@@ -42,44 +42,44 @@ void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *renderPipeline
     RwIm3DSetRenderPipeline(NULL, rwPRIMTYPEPOLYLINE);
 
     /* one pipeline serves the five render primitive types */
-    if (renderPipelines->triList != NULL) {
-        _rxPipelineDestroy(renderPipelines->triList);
+    if (globalPipes->triList != NULL) {
+        _rxPipelineDestroy(globalPipes->triList);
     }
-    renderPipelines->triList = NULL;
-    renderPipelines->triFan = NULL;
-    renderPipelines->triStrip = NULL;
-    renderPipelines->lineList = NULL;
-    renderPipelines->polyLine = NULL;
+    globalPipes->triList = NULL;
+    globalPipes->triFan = NULL;
+    globalPipes->triStrip = NULL;
+    globalPipes->lineList = NULL;
+    globalPipes->polyLine = NULL;
 }
 
-RwBool _rwIm3DCreatePlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines) {
-    RxPipeline *pipeline = RxPipelineCreate();
+RwBool _rwIm3DCreatePlatformRenderPipelines(rwIm3DRenderPipelines *globalPipes) {
+    RxPipeline *pipe = RxPipelineCreate();
 
-    if (pipeline != NULL) {
-        RxPipeline *lockedPipeline;
+    if (pipe != NULL) {
+        RxPipeline *lpipe;
 
-        pipeline->pluginId = rwID_COREPLUGIN;
-        lockedPipeline = RxPipelineLock(pipeline);
-        if (lockedPipeline != NULL) {
-            pipeline = RxLockedPipeUnlock(RxLockedPipeAddFragment(
-                lockedPipeline, NULL, RxNodeDefinitionGetGameCubeSubmitNoLight(), NULL));
-            if (pipeline != NULL) {
-                renderPipelines->triList = pipeline;
-                renderPipelines->triFan = pipeline;
-                renderPipelines->triStrip = pipeline;
-                renderPipelines->lineList = pipeline;
-                renderPipelines->polyLine = pipeline;
-                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPETRILIST);
-                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPETRIFAN);
-                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPETRISTRIP);
-                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPELINELIST);
-                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPEPOLYLINE);
+        pipe->pluginId = rwID_COREPLUGIN;
+        lpipe = RxPipelineLock(pipe);
+        if (lpipe != NULL) {
+            pipe = RxLockedPipeUnlock(RxLockedPipeAddFragment(
+                lpipe, NULL, RxNodeDefinitionGetGameCubeSubmitNoLight(), NULL));
+            if (pipe != NULL) {
+                globalPipes->triList = pipe;
+                globalPipes->triFan = pipe;
+                globalPipes->triStrip = pipe;
+                globalPipes->lineList = pipe;
+                globalPipes->polyLine = pipe;
+                RwIm3DSetRenderPipeline(pipe, rwPRIMTYPETRILIST);
+                RwIm3DSetRenderPipeline(pipe, rwPRIMTYPETRIFAN);
+                RwIm3DSetRenderPipeline(pipe, rwPRIMTYPETRISTRIP);
+                RwIm3DSetRenderPipeline(pipe, rwPRIMTYPELINELIST);
+                RwIm3DSetRenderPipeline(pipe, rwPRIMTYPEPOLYLINE);
                 return TRUE;
             }
         }
-        /* When the unlock fails, pipeline is NULL here, so the new pipeline is not destroyed, as
+        /* When the unlock fails, pipe is NULL here, so the new pipeline is not destroyed, as
          * in the original; when the lock fails, it is destroyed */
-        _rxPipelineDestroy(pipeline);
+        _rxPipelineDestroy(pipe);
     }
     return FALSE;
 }

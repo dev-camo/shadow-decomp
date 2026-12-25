@@ -221,15 +221,15 @@ RwBool _rtFSManagerIsNewFSRegistrable(void); /* whether another one fits */
 RwBool RtFSManagerRegister(RtFileSystem *fileSystem);
 RtFileSystem *RtFSManagerGetFileSystemFromName(const RwChar *name); /* by name, or NULL */
 RwBool _rtFSManagerIsFSNameInUse(const RwChar *name);
-RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFlag mode,
-                              RtFileCallBack callBack, void *callBackData); /* opens a file */
-RtFile *RtFSManagerFOpen(const RwChar *name, RtFileAccessFlag mode, RtFileCallBack callBack,
-                         void *callBackData); /* opens a file by its path */
+RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fs, const RwChar *fileName, RtFileAccessFlag access,
+                              RtFileCallBack CallBack, void *CallBackData); /* opens a file */
+RtFile *RtFSManagerFOpen(const RwChar *filename, RtFileAccessFlag access, RtFileCallBack CallBack,
+                         void *CallBackData); /* opens a file by its path */
 RtFSManager *_rtGetFSManager(void);
 /* by device name, or NULL */
 RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName);
 /* of a path, or the default */
-RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path);
+RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *fileName);
 void RtFSManagerSetDefaultFileSystem(RtFileSystem *fileSystem);
 RtFileSystem *RtFSManagerGetDefaultFileSystem(void);
 

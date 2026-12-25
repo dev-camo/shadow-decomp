@@ -4,16 +4,16 @@
 #include "rw/rpskin.h"
 
 /* Opens the skin pipelines for the plugins present (flags: SKINPIPELINEOPEN*) */
-RwBool _rpSkinPipelinesCreate(RwUInt32 flags) {
+RwBool _rpSkinPipelinesCreate(RwUInt32 type) {
     SkinGlobals *globals = &_rpSkinGlobals;
 
-    if (flags & SKINPIPELINEOPENGENERIC) {
+    if (type & SKINPIPELINEOPENGENERIC) {
         globals->platform.pipelines[rpSKINTYPEGENERIC] = _rpDlAtomicPipelineCreate(
             rpID_SKINPLUGIN, rpSKINTYPEGENERIC, (RpGameCubeInstanceCallBack)_rpSkinInstanceCallback,
             (RpGameCubeInstanceCallBack)_rpSkinAtomicReinstanceCallBack,
             _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rpSkinRenderCallback);
     }
-    if (flags & SKINPIPELINEOPENMATFX) {
+    if (type & SKINPIPELINEOPENMATFX) {
         globals->platform.pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(
             rpID_SKINPLUGIN, rpSKINTYPEMATFX, _rpSkinMatFXAtomicInstanceCallBack,
             _rpSkinMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,

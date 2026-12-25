@@ -549,32 +549,32 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris,
             trisUsed++;
         } else {
             /* start from a triangle with the fewest neighbours */
-            j = 1;
-            while (binListArray[j].head == NULL) {
-                j++;
+            i = 1;
+            while (binListArray[i].head == NULL) {
+                i++;
             }
 
             /* start along two edges that both lead on, or else the most promising one */
-            if (TRISTRIPNUMFREE(binListArray[j].head->edge[2]) >= 2 &&
-                TRISTRIPNUMFREE(binListArray[j].head->edge[1]) >= 2) {
+            if (TRISTRIPNUMFREE(binListArray[i].head->edge[2]) >= 2 &&
+                TRISTRIPNUMFREE(binListArray[i].head->edge[1]) >= 2) {
                 offset = 1;
-            } else if (TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >= 2 &&
-                       TRISTRIPNUMFREE(binListArray[j].head->edge[2]) >= 2) {
+            } else if (TRISTRIPNUMFREE(binListArray[i].head->edge[0]) >= 2 &&
+                       TRISTRIPNUMFREE(binListArray[i].head->edge[2]) >= 2) {
                 offset = 2;
-            } else if (TRISTRIPNUMFREE(binListArray[j].head->edge[1]) >= 2 &&
-                       TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >= 2) {
+            } else if (TRISTRIPNUMFREE(binListArray[i].head->edge[1]) >= 2 &&
+                       TRISTRIPNUMFREE(binListArray[i].head->edge[0]) >= 2) {
                 offset = 0;
-            } else if (TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >
-                       TRISTRIPNUMFREE(binListArray[j].head->edge[1])) {
-                if (TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >
-                    TRISTRIPNUMFREE(binListArray[j].head->edge[2])) {
+            } else if (TRISTRIPNUMFREE(binListArray[i].head->edge[0]) >
+                       TRISTRIPNUMFREE(binListArray[i].head->edge[1])) {
+                if (TRISTRIPNUMFREE(binListArray[i].head->edge[0]) >
+                    TRISTRIPNUMFREE(binListArray[i].head->edge[2])) {
                     offset = 2;
                 } else {
                     offset = 1;
                 }
             } else {
-                if (TRISTRIPNUMFREE(binListArray[j].head->edge[1]) >
-                    TRISTRIPNUMFREE(binListArray[j].head->edge[2])) {
+                if (TRISTRIPNUMFREE(binListArray[i].head->edge[1]) >
+                    TRISTRIPNUMFREE(binListArray[i].head->edge[2])) {
                     offset = 0;
                 } else {
                     offset = 1;
@@ -587,8 +587,8 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris,
             for (;;) {
                 /* each attempt starts over from the triangles stripped so far */
                 trisUsed = trisUsedTemp;
-                for (i = 0; i < numTris; i++) {
-                    binEntryArray[i]->used2 = binEntryArray[i]->used;
+                for (j = 0; j < numTris; j++) {
+                    binEntryArray[j]->used2 = binEntryArray[j]->used;
                 }
                 switch (currentAttempt++) {
                 case 0:
@@ -606,25 +606,25 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris,
                 }
                 switch (offset) {
                 case 0:
-                    nextEdge = binListArray[j].head->edge[1];
-                    firstEdge = binListArray[j].head->edge[0];
+                    nextEdge = binListArray[i].head->edge[1];
+                    firstEdge = binListArray[i].head->edge[0];
                     break;
                 case 1:
-                    nextEdge = binListArray[j].head->edge[2];
-                    firstEdge = binListArray[j].head->edge[1];
+                    nextEdge = binListArray[i].head->edge[2];
+                    firstEdge = binListArray[i].head->edge[1];
                     break;
                 case 2:
-                    nextEdge = binListArray[j].head->edge[0];
-                    firstEdge = binListArray[j].head->edge[2];
+                    nextEdge = binListArray[i].head->edge[0];
+                    firstEdge = binListArray[i].head->edge[2];
                     break;
                 }
 
-                source = &triList[binListArray[j].head->tri];
+                source = &triList[binListArray[i].head->tri];
                 buildStrip->strip[0] = source->vertIndex[offset % 3];
                 buildStrip->strip[1] = source->vertIndex[(offset + 1) % 3];
                 buildStrip->strip[2] = source->vertIndex[(offset + 2) % 3];
                 buildStrip->stripLen = 3;
-                TriStripMarkTriUsed(binListArray[j].head, binListArray, currentAttempt);
+                TriStripMarkTriUsed(binListArray[i].head, binListArray, currentAttempt);
                 trisUsed++;
                 trisUsed +=
                     TriStripFollow(buildStrip, nextEdge, binListArray, triList, currentAttempt);

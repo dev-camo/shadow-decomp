@@ -43,7 +43,7 @@ void _rpWorldPipelineClose(void) {
 
 /* Opens the pipelines: TRUE on success */
 RwBool _rpWorldPipelineOpen(void) {
-    RwBool status;
+    RwBool success;
 
     RXPIPELINEGLOBAL(currentAtomicPipeline) = NULL;
     RXPIPELINEGLOBAL(currentWorldSectorPipeline) = NULL;
@@ -55,14 +55,14 @@ RwBool _rpWorldPipelineOpen(void) {
     RXPIPELINEGLOBAL(platformWorldSectorPipeline) = NULL;
     RXPIPELINEGLOBAL(platformMaterialPipeline) = NULL;
 
-    status = _rpCreatePlatformMaterialPipelines();
-    if (status) {
-        status = _rpCreatePlatformAtomicPipelines();
+    success = _rpCreatePlatformMaterialPipelines();
+    if (success) {
+        success = _rpCreatePlatformAtomicPipelines();
     }
-    if (status) {
-        status = _rpCreatePlatformWorldSectorPipelines();
+    if (success) {
+        success = _rpCreatePlatformWorldSectorPipelines();
     }
-    if (status) {
+    if (success) {
         return TRUE;
     }
     _rpWorldPipelineClose();

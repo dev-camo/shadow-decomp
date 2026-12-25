@@ -197,10 +197,10 @@ static void rwFrameDestroyRecurse(RwFrame *frame) {
         RwFrame *child = frame->child;
 
         while (child != NULL) {
-            RwFrame *next = child->next;
+            RwFrame *nextChild = child->next;
 
             rwFrameDestroyRecurse(child);
-            child = next;
+            child = nextChild;
         }
         rwFrameDestroyRecurseDestroyLeaf(frame);
     }
@@ -271,42 +271,42 @@ RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child) {
 }
 
 /* Removes a frame from its parent's children; it becomes the dirty root of its own hierarchy */
-RwFrame *RwFrameRemoveChild(RwFrame *oldChild) {
-    RwFrame *parent = (RwFrame *)oldChild->object.parent;
-    RwFrame *current = parent->child;
+RwFrame *RwFrameRemoveChild(RwFrame *child) {
+    RwFrame *parent = (RwFrame *)child->object.parent;
+    RwFrame *curFrame = parent->child;
 
-    if (current == oldChild) {
-        parent->child = oldChild->next;
+    if (curFrame == child) {
+        parent->child = child->next;
     } else {
-        while (current->next != oldChild) {
-            current = current->next;
+        while (curFrame->next != child) {
+            curFrame = curFrame->next;
         }
-        current->next = oldChild->next;
+        curFrame->next = child->next;
     }
 
-    oldChild->object.parent = NULL;
-    oldChild->next = NULL;
-    rwSetHierarchyRoot(oldChild, oldChild);
-    RwFrameUpdateObjects(oldChild);
-    return oldChild;
+    child->object.parent = NULL;
+    child->next = NULL;
+    rwSetHierarchyRoot(child, child);
+    RwFrameUpdateObjects(child);
+    return child;
 }
 
 RwFrame *RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack, void *data) {
-    RwFrame *child = frame->child;
+    RwFrame *childFrame = frame->child;
 
-    while (child != NULL) {
-        RwFrame *next = child->next;
+    while (childFrame != NULL) {
+        RwFrame *nextChildFrame = childFrame->next;
 
-        if (callBack(child, data) == NULL) {
+        if (callBack(childFrame, data) == NULL) {
             return frame;
         }
-        child = next;
+        childFrame = nextChildFrame;
     }
     return frame;
 }
 
-RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwOpCombineType combine) {
-    RwMatrixTranslate(&frame->modelling, translation, combine);
+RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwOpCombineType combineOp) {
+    RwMatrixTranslate(&frame->modelling, translation, combineOp);
     RwFrameUpdateObjects(frame);
     return frame;
 }
@@ -317,14 +317,14 @@ RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwOpCombineType combin
     return frame;
 }
 
-RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine) {
-    RwMatrixTransform(&frame->modelling, transform, combine);
+RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combineOp) {
+    RwMatrixTransform(&frame->modelling, transform, combineOp);
     RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combine) {
-    RwMatrixRotate(&frame->modelling, axis, angle, combine);
+RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combineOp) {
+    RwMatrixRotate(&frame->modelling, axis, angle, combineOp);
     RwFrameUpdateObjects(frame);
     return frame;
 }

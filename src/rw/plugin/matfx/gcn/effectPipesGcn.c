@@ -603,10 +603,10 @@ void _rpDlMatFXMeshRender(RpMesh *mesh, RxGameCubeDisplayList *dList, void *obje
 
 /* Instances an atomic, with binormals and tangents in a vertex format that holds them when its
  * meshes' multi-texture effects need them */
-RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *pipeData) {
+RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
     if (_rpGameCubeMTPipeDataQueryNBTs(pipeData)) {
         RwInt32 instOpt;
-        RpGeometry *geom = atomic->geometry;
+        RpGeometry *geom = object->geometry;
         RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geom);
 
         if (vtxFmt == NULL) {
@@ -617,22 +617,22 @@ RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *atomic, RxGameCubePipeData 
         if (instOpt == 1) {
             RxGameCubePreInstanceSetOptimize(0);
         }
-        atomic = _rxGCAtomicDefaultInstanceCallback(atomic, pipeData);
+        object = _rxGCAtomicDefaultInstanceCallback(object, pipeData);
         if (instOpt == 1) {
             RxGameCubePreInstanceSetOptimize(1);
         }
-        if (atomic != NULL) {
+        if (object != NULL) {
             _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, geom->numVertices);
         }
-        return atomic;
+        return object;
     }
-    return _rxGCAtomicDefaultInstanceCallback(atomic, pipeData);
+    return _rxGCAtomicDefaultInstanceCallback(object, pipeData);
 }
 
 /* Reinstances an atomic, rebuilding its binormals and tangents when its vertices, normals or
  * texture coordinates changed or it is morphing */
-RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *pipeData) {
-    RpGeometry *geometry = atomic->geometry;
+RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
+    RpGeometry *geometry = object->geometry;
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwBool regenNBTs = FALSE;
 
@@ -641,34 +641,34 @@ RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeDat
             geometry->lockedSinceLastInst & (rpGEOMETRYLOCKPOLYGONS | rpGEOMETRYLOCKVERTICES |
                                              rpGEOMETRYLOCKNORMALS | rpGEOMETRYLOCKTEXCOORDS);
         RwUInt32 morph = geometry->numMorphTargets != 1 &&
-                         (atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE);
+                         (object->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE);
         regenNBTs = locked || morph;
     }
-    if (_rxGCAtomicDefaultReinstanceCallback(atomic, pipeData) == NULL) {
+    if (_rxGCAtomicDefaultReinstanceCallback(object, pipeData) == NULL) {
         return NULL;
     }
     if (regenNBTs) {
         _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, geometry->numVertices);
     }
-    return atomic;
+    return object;
 }
 
 /* Instances a world sector, with binormals and tangents when the world's vertex format holds
  * them */
-RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *sector,
+RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *object,
                                                 RxGameCubePipeData *pipeData) {
     RpGameCubeVtxFmt *vtxFmt;
 
-    if (_rxGCSectorDefaultInstanceCallback(sector, pipeData) == NULL) {
+    if (_rxGCSectorDefaultInstanceCallback(object, pipeData) == NULL) {
         return NULL;
     }
     vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
     if (vtxFmt != NULL && vtxFmt->nbt != 0) {
-        RwUInt32 numVerts = sector->numVertices;
+        RwUInt32 numVerts = object->numVertices;
 
         _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, numVerts);
     }
-    return sector;
+    return object;
 }
 
 /* Renders an atomic's or world sector's meshes with their material effects. A world sector whose
@@ -759,15 +759,15 @@ RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic) {
     return atomic;
 }
 
-RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *sector) {
-    sector->pipeline = _RpMatFXWorldSectorPipe;
-    return sector;
+RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *worldSector) {
+    worldSector->pipeline = _RpMatFXWorldSectorPipe;
+    return worldSector;
 }
 
 RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwInt32 renderState) {
     return TRUE;
 }
 
-RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *bumpTexture) {
-    return _rpMatFXTextureMaskCreate(baseTexture, bumpTexture);
+RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *effectTexture) {
+    return _rpMatFXTextureMaskCreate(baseTexture, effectTexture);
 }

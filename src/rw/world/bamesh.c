@@ -95,39 +95,39 @@ void *_rpMeshOpen(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
-/* Creates a build mesh with room for numTriangles triangles */
-RpBuildMesh *_rpBuildMeshCreate(RwUInt32 numTriangles) {
-    RpBuildMesh *buildMesh = RwFreeListAlloc(MeshStatic, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+/* Creates a build mesh with room for bufferSize triangles */
+RpBuildMesh *_rpBuildMeshCreate(RwUInt32 bufferSize) {
+    RpBuildMesh *mesh = RwFreeListAlloc(MeshStatic, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 
-    if (buildMesh != NULL) {
-        buildMesh->numTriangles = 0;
-        if (numTriangles != 0) {
-            RwUInt32 bytes = numTriangles * sizeof(RpBuildMeshTriangle);
+    if (mesh != NULL) {
+        mesh->numTriangles = 0;
+        if (bufferSize != 0) {
+            RwUInt32 size = bufferSize * sizeof(RpBuildMeshTriangle);
 
-            buildMesh->meshTriangles =
-                RwMalloc(bytes, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-            if (buildMesh->meshTriangles == NULL) {
-                RwFreeListFree(MeshStatic, buildMesh);
-                RPWORLDERROR((E_RW_NOMEM, bytes));
+            mesh->meshTriangles =
+                RwMalloc(size, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+            if (mesh->meshTriangles == NULL) {
+                RwFreeListFree(MeshStatic, mesh);
+                RPWORLDERROR((E_RW_NOMEM, size));
                 return NULL;
             }
-            buildMesh->triangleBufferSize = numTriangles;
+            mesh->triangleBufferSize = bufferSize;
         } else {
-            buildMesh->meshTriangles = NULL;
-            buildMesh->triangleBufferSize = 0;
+            mesh->meshTriangles = NULL;
+            mesh->triangleBufferSize = 0;
         }
-        return buildMesh;
+        return mesh;
     }
     RPWORLDERROR((E_RW_NOMEM, sizeof(RpBuildMesh)));
     return NULL;
 }
 
-RwBool _rpBuildMeshDestroy(RpBuildMesh *buildMesh) {
-    if (buildMesh->meshTriangles != NULL) {
-        RwFree(buildMesh->meshTriangles);
-        buildMesh->meshTriangles = NULL;
+RwBool _rpBuildMeshDestroy(RpBuildMesh *mesh) {
+    if (mesh->meshTriangles != NULL) {
+        RwFree(mesh->meshTriangles);
+        mesh->meshTriangles = NULL;
     }
-    RwFreeListFree(MeshStatic, buildMesh);
+    RwFreeListFree(MeshStatic, mesh);
     return TRUE;
 }
 
@@ -141,48 +141,49 @@ RwBool _rpMeshDestroy(RpMeshHeader *mesh) {
 }
 
 /* Adds a triangle, growing the triangle buffer by one when it is full */
-RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 vert0,
-                                     RwUInt16 vert1, RwUInt16 vert2, RwUInt16 matIndex,
+RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *mesh, RpMaterial *material, RwUInt16 vert1,
+                                     RwUInt16 vert2, RwUInt16 vert3, RwUInt16 matIndex,
                                      RwUInt16 textureIndex, RwUInt16 rasterIndex,
                                      RwUInt16 pipelineIndex) {
-    if (buildMesh->numTriangles >= buildMesh->triangleBufferSize) {
-        RwUInt32 bytes = (buildMesh->numTriangles + 1) * sizeof(RpBuildMeshTriangle);
-        RpBuildMeshTriangle *triangles;
+    if (mesh->numTriangles >= mesh->triangleBufferSize) {
+        RwUInt32 size = (mesh->numTriangles + 1) * sizeof(RpBuildMeshTriangle);
+        RpBuildMeshTriangle *newMeshTriangles;
 
-        if (buildMesh->numTriangles != 0) {
-            triangles = RwRealloc(buildMesh->meshTriangles, bytes,
-                                  rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+        if (mesh->numTriangles != 0) {
+            newMeshTriangles =
+                RwRealloc(mesh->meshTriangles, size,
+                          rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
         } else {
-            triangles =
-                RwMalloc(bytes, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+            newMeshTriangles =
+                RwMalloc(size, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
         }
-        if (triangles == NULL) {
-            RPWORLDERROR((E_RW_NOMEM, bytes));
+        if (newMeshTriangles == NULL) {
+            RPWORLDERROR((E_RW_NOMEM, size));
             return NULL;
         }
-        buildMesh->meshTriangles = triangles;
-        buildMesh->triangleBufferSize = buildMesh->numTriangles + 1;
+        mesh->meshTriangles = newMeshTriangles;
+        mesh->triangleBufferSize = mesh->numTriangles + 1;
     }
-    buildMesh->meshTriangles[buildMesh->numTriangles].material = material;
-    buildMesh->meshTriangles[buildMesh->numTriangles].vertIndex[0] = vert0;
-    buildMesh->meshTriangles[buildMesh->numTriangles].vertIndex[1] = vert1;
-    buildMesh->meshTriangles[buildMesh->numTriangles].vertIndex[2] = vert2;
-    buildMesh->meshTriangles[buildMesh->numTriangles].matIndex = matIndex;
-    buildMesh->meshTriangles[buildMesh->numTriangles].textureIndex = textureIndex;
-    buildMesh->meshTriangles[buildMesh->numTriangles].rasterIndex = rasterIndex;
-    buildMesh->meshTriangles[buildMesh->numTriangles].pipelineIndex = pipelineIndex;
-    buildMesh->numTriangles++;
-    return buildMesh;
+    mesh->meshTriangles[mesh->numTriangles].material = material;
+    mesh->meshTriangles[mesh->numTriangles].vertIndex[0] = vert1;
+    mesh->meshTriangles[mesh->numTriangles].vertIndex[1] = vert2;
+    mesh->meshTriangles[mesh->numTriangles].vertIndex[2] = vert3;
+    mesh->meshTriangles[mesh->numTriangles].matIndex = matIndex;
+    mesh->meshTriangles[mesh->numTriangles].textureIndex = textureIndex;
+    mesh->meshTriangles[mesh->numTriangles].rasterIndex = rasterIndex;
+    mesh->meshTriangles[mesh->numTriangles].pipelineIndex = pipelineIndex;
+    mesh->numTriangles++;
+    return mesh;
 }
 
 /* Calls back for each mesh of a header until the callback returns NULL */
-RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack callBack,
-                                        void *data) {
+RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack fpCallBack,
+                                        void *pData) {
     RwInt32 numMeshes = meshHeader->numMeshes;
     RpMesh *mesh = (RpMesh *)((RwUInt8 *)(meshHeader + 1) + meshHeader->firstMeshOffset);
 
     while (numMeshes--) {
-        if (callBack(mesh, meshHeader, data) == NULL) {
+        if (fpCallBack(mesh, meshHeader, pData) == NULL) {
             return meshHeader;
         }
         mesh++;
@@ -195,13 +196,13 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
                        const RpMaterialList *matList) {
     binMeshHeader bmh;
     binMesh bm;
-    RwUInt32 buffer[rpMESHINDEXBUFFERSIZE];
-    RwUInt32 count;
+    RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
+    RwUInt32 writeIndices;
     RwUInt32 type;
     RwUInt32 numMeshes;
     const RpMesh *mesh;
-    RwUInt32 remaining;
-    const RxVertexIndex *indices;
+    RwUInt32 numIndices;
+    const RxVertexIndex *meshIndices;
 
     bmh.flags = meshHeader->flags;
     bmh.numMeshes = meshHeader->numMeshes;
@@ -224,20 +225,21 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
         }
 
         if (rpMESHINDEXED(type, object)) {
-            remaining = mesh->numIndices;
-            indices = mesh->indices;
-            while (remaining != 0) {
+            numIndices = mesh->numIndices;
+            meshIndices = mesh->indices;
+            while (numIndices != 0) {
                 RwUInt32 i;
 
-                count = (remaining < rpMESHINDEXBUFFERSIZE) ? remaining : rpMESHINDEXBUFFERSIZE;
-                for (i = 0; i < count; i++) {
-                    buffer[i] = *indices++;
+                writeIndices =
+                    (numIndices < rpMESHINDEXBUFFERSIZE) ? numIndices : rpMESHINDEXBUFFERSIZE;
+                for (i = 0; i < writeIndices; i++) {
+                    IndexBuffer[i] = *meshIndices++;
                 }
-                if (RwStreamWriteInt32(stream, (RwInt32 *)buffer, count * sizeof(RwUInt32)) ==
-                    NULL) {
+                if (RwStreamWriteInt32(stream, (RwInt32 *)IndexBuffer,
+                                       writeIndices * sizeof(RwUInt32)) == NULL) {
                     return NULL;
                 }
-                remaining -= count;
+                numIndices -= writeIndices;
             }
         }
         mesh++;
@@ -249,15 +251,15 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
 RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterialList *matList) {
     binMeshHeader bmh;
     binMesh bm;
-    RwUInt32 buffer[rpMESHINDEXBUFFERSIZE];
+    RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
     RwUInt32 size;
     RpMeshHeader *meshHeader;
-    RwUInt32 count;
+    RwUInt32 readIndices;
     RwUInt32 numMeshes;
     RwUInt32 type;
     RpMesh *mesh;
-    RwUInt32 remaining;
-    RxVertexIndex *indices;
+    RwUInt32 remainingIndices;
+    RxVertexIndex *meshIndices;
 
     if (RwStreamReadInt32(stream, (RwInt32 *)&bmh, sizeof(bmh)) == NULL) {
         return NULL;
@@ -271,7 +273,7 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
     meshHeader = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
     if (meshHeader != NULL) {
         mesh = (RpMesh *)(meshHeader + 1);
-        indices = (RxVertexIndex *)(mesh + bmh.numMeshes);
+        meshIndices = (RxVertexIndex *)(mesh + bmh.numMeshes);
         type = ((const RwObject *)object)->type;
 
         meshHeader->flags = bmh.flags;
@@ -288,21 +290,23 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
             }
             mesh->numIndices = bm.numIndices;
             mesh->material = _rpMaterialListGetMaterial(matList, bm.matIndex);
-            mesh->indices = indices;
+            mesh->indices = meshIndices;
 
             if (rpMESHINDEXED(type, object)) {
-                remaining = mesh->numIndices;
-                while (remaining != 0) {
-                    RwUInt32 *source = buffer;
+                remainingIndices = mesh->numIndices;
+                while (remainingIndices != 0) {
+                    RwUInt32 *source = IndexBuffer;
 
-                    count = (remaining < rpMESHINDEXBUFFERSIZE) ? remaining : rpMESHINDEXBUFFERSIZE;
-                    if (RwStreamReadInt32(stream, (RwInt32 *)source, count * sizeof(RwUInt32)) ==
-                        NULL) {
+                    readIndices = (remainingIndices < rpMESHINDEXBUFFERSIZE)
+                                      ? remainingIndices
+                                      : rpMESHINDEXBUFFERSIZE;
+                    if (RwStreamReadInt32(stream, (RwInt32 *)source,
+                                          readIndices * sizeof(RwUInt32)) == NULL) {
                         return NULL;
                     }
-                    remaining -= count;
-                    while (count--) {
-                        *indices++ = *source++;
+                    remainingIndices -= readIndices;
+                    while (readIndices--) {
+                        *meshIndices++ = *source++;
                     }
                 }
             }

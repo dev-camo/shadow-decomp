@@ -86,29 +86,29 @@ static void _rwDlRasterRenderQuadInit(RwRect *rect) {
 }
 
 /* Draws raster into the raster context at rect, through the raster's parent as a texture; scaled
- * filters linearly (rect has the drawn size), and blend blends with the raster's alpha. It saves
+ * filters linearly (rect has the drawn size), and alpha blends with the raster's alpha. It saves
  * and restores the fog, texture filter, U/V addressing and texture raster render states, and
  * restores the cached cull and blend modes. Setting up the texture also selects the alpha test for
  * the parent's format; that is not restored, as restoring the texture raster only sets the raster
  * back. */
-static void _rwDlRasterRenderQuad(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
-    RwRaster *parent = raster->parent;
+static void _rwDlRasterRenderQuad(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool alpha) {
+    RwRaster *parentRaster = raster->parent;
     RwInt32 fogEnable;
-    RwTextureFilterMode filter;
-    RwTextureAddressMode addressU;
-    RwTextureAddressMode addressV;
-    RwRaster *textureRaster;
-    RwReal invWidth;
-    RwReal invHeight;
+    RwTextureFilterMode filterMode;
+    RwTextureAddressMode addressModeU;
+    RwTextureAddressMode addressModeV;
+    RwRaster *curRaster;
+    RwReal recipWidth;
+    RwReal recipHeight;
 
     _rwDlGetRenderState(rwRENDERSTATEFOGENABLE, &fogEnable);
-    _rwDlGetRenderState(rwRENDERSTATETEXTUREFILTER, &filter);
-    _rwDlGetRenderState(rwRENDERSTATETEXTUREADDRESSU, &addressU);
-    _rwDlGetRenderState(rwRENDERSTATETEXTUREADDRESSV, &addressV);
-    _rwDlGetRenderState(rwRENDERSTATETEXTURERASTER, &textureRaster);
+    _rwDlGetRenderState(rwRENDERSTATETEXTUREFILTER, &filterMode);
+    _rwDlGetRenderState(rwRENDERSTATETEXTUREADDRESSU, &addressModeU);
+    _rwDlGetRenderState(rwRENDERSTATETEXTUREADDRESSV, &addressModeV);
+    _rwDlGetRenderState(rwRENDERSTATETEXTURERASTER, &curRaster);
 
     GXSetCullMode(GX_CULL_NONE);
-    if (blend) {
+    if (alpha) {
         _rwDlSetRenderStateSrcDestBlend(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
     } else {
         _rwDlSetRenderStateSrcDestBlend(rwBLENDONE, rwBLENDZERO);
@@ -117,70 +117,72 @@ static void _rwDlRasterRenderQuad(RwRaster *raster, RwRect *rect, RwBool scaled,
     _rwDlSetRenderState(rwRENDERSTATETEXTUREFILTER,
                         scaled ? (void *)rwFILTERLINEAR : (void *)rwFILTERNEAREST);
     _rwDlSetRenderState(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
-    _rwDlSetRenderState(rwRENDERSTATETEXTURERASTER, parent);
+    _rwDlSetRenderState(rwRENDERSTATETEXTURERASTER, parentRaster);
     _rwDlTextureRasterFlush();
     _rwDlRasterRenderQuadInit(rect);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     if (scaled) {
-        invWidth = 1.0f / parent->width;
-        invHeight = 1.0f / parent->height;
+        recipWidth = 1.0f / parentRaster->width;
+        recipHeight = 1.0f / parentRaster->height;
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x,
                        _RwDlRasterTarget->nOffsetY + rect->y);
-        GXTexCoord2f32(raster->nOffsetX * invWidth, raster->nOffsetY * invHeight);
+        GXTexCoord2f32(raster->nOffsetX * recipWidth, raster->nOffsetY * recipHeight);
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x,
                        _RwDlRasterTarget->nOffsetY + rect->y + rect->h);
-        GXTexCoord2f32(raster->nOffsetX * invWidth,
-                       invHeight * (raster->nOffsetY + raster->height));
+        GXTexCoord2f32(raster->nOffsetX * recipWidth,
+                       recipHeight * (raster->nOffsetY + raster->height));
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x + rect->w,
                        _RwDlRasterTarget->nOffsetY + rect->y + rect->h);
-        GXTexCoord2f32(invWidth * (raster->nOffsetX + raster->width),
-                       invHeight * (raster->nOffsetY + raster->height));
+        GXTexCoord2f32(recipWidth * (raster->nOffsetX + raster->width),
+                       recipHeight * (raster->nOffsetY + raster->height));
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x + rect->w,
                        _RwDlRasterTarget->nOffsetY + rect->y);
-        GXTexCoord2f32(invWidth * (raster->nOffsetX + raster->width), raster->nOffsetY * invHeight);
+        GXTexCoord2f32(recipWidth * (raster->nOffsetX + raster->width),
+                       raster->nOffsetY * recipHeight);
     } else {
-        invWidth = 1.0f / parent->width;
-        invHeight = 1.0f / parent->height;
+        recipWidth = 1.0f / parentRaster->width;
+        recipHeight = 1.0f / parentRaster->height;
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x,
                        _RwDlRasterTarget->nOffsetY + rect->y);
-        GXTexCoord2f32(raster->nOffsetX * invWidth, raster->nOffsetY * invHeight);
+        GXTexCoord2f32(raster->nOffsetX * recipWidth, raster->nOffsetY * recipHeight);
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x,
                        _RwDlRasterTarget->nOffsetY + rect->y + raster->height);
-        GXTexCoord2f32(raster->nOffsetX * invWidth,
-                       invHeight * (raster->nOffsetY + raster->height));
+        GXTexCoord2f32(raster->nOffsetX * recipWidth,
+                       recipHeight * (raster->nOffsetY + raster->height));
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x + raster->width,
                        _RwDlRasterTarget->nOffsetY + rect->y + raster->height);
-        GXTexCoord2f32(invWidth * (raster->nOffsetX + raster->width),
-                       invHeight * (raster->nOffsetY + raster->height));
+        GXTexCoord2f32(recipWidth * (raster->nOffsetX + raster->width),
+                       recipHeight * (raster->nOffsetY + raster->height));
         GXPosition2s16(_RwDlRasterTarget->nOffsetX + rect->x + raster->width,
                        _RwDlRasterTarget->nOffsetY + rect->y);
-        GXTexCoord2f32(invWidth * (raster->nOffsetX + raster->width), raster->nOffsetY * invHeight);
+        GXTexCoord2f32(recipWidth * (raster->nOffsetX + raster->width),
+                       raster->nOffsetY * recipHeight);
     }
 
     GXSetCullMode(_RwDlStateCache.cullMode - 1);
     _rwDlSetRenderStateSrcDestBlend(_RwDlStateCache.srcBlend, _RwDlStateCache.dstBlend);
     _rwDlSetRenderState(rwRENDERSTATEFOGENABLE, (void *)fogEnable);
-    _rwDlSetRenderState(rwRENDERSTATETEXTUREFILTER, (void *)filter);
-    _rwDlSetRenderState(rwRENDERSTATETEXTUREADDRESSU, (void *)addressU);
-    _rwDlSetRenderState(rwRENDERSTATETEXTUREADDRESSV, (void *)addressV);
-    _rwDlSetRenderState(rwRENDERSTATETEXTURERASTER, textureRaster);
+    _rwDlSetRenderState(rwRENDERSTATETEXTUREFILTER, (void *)filterMode);
+    _rwDlSetRenderState(rwRENDERSTATETEXTUREADDRESSU, (void *)addressModeU);
+    _rwDlSetRenderState(rwRENDERSTATETEXTUREADDRESSV, (void *)addressModeV);
+    _rwDlSetRenderState(rwRENDERSTATETEXTURERASTER, curRaster);
 }
 
 /* Renders raster into the raster context at the position in rect (and its size when scaled); only
  * normal, texture and camera texture rasters can be drawn, and only into a camera raster */
 static RwBool _rwDlRasterRenderGeneric(RwRaster *raster, RwRect *rect, RwBool scaled,
-                                       RwBool blend) {
-    RwRect drawRect;
+                                       RwBool alpha) {
+    RwRect scissorRect;
 
-    drawRect.x = rect->x;
-    drawRect.y = rect->y;
+    scissorRect.x = rect->x;
+    scissorRect.y = rect->y;
     if (scaled) {
-        drawRect.w = rect->w;
-        drawRect.h = rect->h;
+        scissorRect.w = rect->w;
+        scissorRect.h = rect->h;
     } else {
-        drawRect.w = raster->width;
-        drawRect.h = raster->height;
+        scissorRect.w = raster->width;
+        scissorRect.h = raster->height;
     }
 
     switch (_RwDlRasterTarget->cType) {
@@ -206,7 +208,7 @@ static RwBool _rwDlRasterRenderGeneric(RwRaster *raster, RwRect *rect, RwBool sc
         case rwRASTERTYPENORMAL:
         case rwRASTERTYPETEXTURE:
         case rwRASTERTYPECAMERATEXTURE:
-            _rwDlRasterRenderQuad(raster, &drawRect, scaled, blend);
+            _rwDlRasterRenderQuad(raster, &scissorRect, scaled, alpha);
             break;
         case rwRASTERTYPEZBUFFER:
         case rwRASTERTYPECAMERA:
@@ -224,18 +226,18 @@ static RwBool _rwDlRasterRenderGeneric(RwRaster *raster, RwRect *rect, RwBool sc
 }
 
 /* Renders a raster (the standard raster render function) */
-RwBool _rwDlRasterRender(void *out, void *inOut, RwInt32 numIn) {
-    return _rwDlRasterRenderGeneric(out, inOut, FALSE, TRUE);
+RwBool _rwDlRasterRender(void *rasterIn, void *rectIn, RwInt32 numIn) {
+    return _rwDlRasterRenderGeneric(rasterIn, rectIn, FALSE, TRUE);
 }
 
 /* Renders a raster without blending (the standard fast raster render function) */
-RwBool _rwDlRasterRenderFast(void *out, void *inOut, RwInt32 numIn) {
-    return _rwDlRasterRenderGeneric(out, inOut, FALSE, FALSE);
+RwBool _rwDlRasterRenderFast(void *rasterIn, void *rectIn, RwInt32 numIn) {
+    return _rwDlRasterRenderGeneric(rasterIn, rectIn, FALSE, FALSE);
 }
 
 /* Renders a raster scaled to a rectangle (the standard scaled raster render function) */
-RwBool _rwDlRasterRenderScaled(void *out, void *inOut, RwInt32 numIn) {
-    return _rwDlRasterRenderGeneric(out, inOut, TRUE, TRUE);
+RwBool _rwDlRasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 numIn) {
+    return _rwDlRasterRenderGeneric(rasterIn, rectIn, TRUE, TRUE);
 }
 
 /* Sets up GX to clear raster: untextured positions colored by the material color, and the
@@ -317,25 +319,25 @@ static void _rwDlRasterCamera_ZClearRectInit(RwRaster *raster) {
 }
 
 /* Clears rect of raster (in frame buffer coordinates) to color and/or the far Z by drawing a quad,
- * as clearMode selects. Afterwards it turns fog back on if it was on, sets the cached blend mode,
+ * as clearFlags selects. Afterwards it turns fog back on if it was on, sets the cached blend mode,
  * Z compare and Z write (with the Z test on) and cull mode, and turns color updates on; alpha
  * testing stays off for opaque drawing, and the GX setup of the clear is left as is. */
 void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
-                                  RwInt32 clearMode) {
-    RwBool fogEnabled = FALSE;
+                                  RwInt32 clearFlags) {
+    RwBool enableFog = FALSE;
     GXColor clearColor;
 
-    if (clearMode & rwCAMERACLEARIMAGE) {
+    if (clearFlags & rwCAMERACLEARIMAGE) {
         clearColor.r = color->red;
         clearColor.g = color->green;
         clearColor.b = color->blue;
         clearColor.a = color->alpha;
-        if (clearMode & rwCAMERACLEARZ) {
+        if (clearFlags & rwCAMERACLEARZ) {
             GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
         } else {
             GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
         }
-    } else if (clearMode & rwCAMERACLEARZ) {
+    } else if (clearFlags & rwCAMERACLEARZ) {
         /* Only the Z buffer: leave the colors */
         clearColor.r = 0;
         clearColor.g = 0;
@@ -353,7 +355,7 @@ void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
     _rwDlRenderStateSetZCompLoc(TRUE);
     if (_RwDlStateCache.fogEnable) {
         _rwDlRenderStateFogEnable(FALSE);
-        fogEnabled = TRUE;
+        enableFog = TRUE;
     }
     _rwDlRasterCamera_ZClearRectInit(raster);
 
@@ -364,7 +366,7 @@ void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
     GXPosition3f32(rect->x + rect->w, rect->y + rect->h, 0.99999994f);
     GXPosition3f32(rect->x + rect->w, rect->y, 0.99999994f);
 
-    if (fogEnabled) {
+    if (enableFog) {
         _rwDlRenderStateFogEnable(TRUE);
     }
     _rwDlSetRenderStateSrcDestBlend(_RwDlStateCache.srcBlend, _RwDlStateCache.dstBlend);
@@ -373,20 +375,21 @@ void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
     GXSetColorUpdate(GX_TRUE);
 }
 
-/* Clears rect of the raster context to color, a pixel value of its format: a camera raster through
- * a drawn quad, a Z raster to the far Z, and other rasters by writing their locked pixels */
-static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 color) {
-    RwBool locked;
+/* Clears rect of the raster context to packedColor, a pixel value of its format: a camera raster
+ * through a drawn quad, a Z raster to the far Z, and other rasters by writing their locked
+ * pixels */
+static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 packedColor) {
+    RwBool rasterLocked;
     RwInt32 y;
 
     switch (_RwDlRasterTarget->cType) {
     case rwRASTERTYPECAMERA: {
-        RwRGBA rgba;
+        RwRGBA color;
 
-        RwRGBASetFromPixel(&rgba, color, RwRasterGetFormat(_RwDlRasterTarget));
+        RwRGBASetFromPixel(&color, packedColor, RwRasterGetFormat(_RwDlRasterTarget));
         rect->x += _RwDlRasterTarget->nOffsetX;
         rect->y += _RwDlRasterTarget->nOffsetY;
-        _rwDlRasterCamera_ZClearRect(raster, rect, &rgba, rwCAMERACLEARIMAGE);
+        _rwDlRasterCamera_ZClearRect(raster, rect, &color, rwCAMERACLEARIMAGE);
         break;
     }
     case rwRASTERTYPEZBUFFER:
@@ -397,49 +400,49 @@ static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 co
     case rwRASTERTYPENORMAL:
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE:
-        locked = FALSE;
+        rasterLocked = FALSE;
         if (_RwDlRasterTarget->parent == _RwDlRasterTarget && _RwDlRasterTarget->nOffsetX == 0 &&
             _RwDlRasterTarget->nOffsetY == 0 && _RwDlRasterTarget->width == rect->w &&
             _RwDlRasterTarget->height == rect->h) {
             /* The whole raster */
             if (!(_RwDlRasterTarget->privateFlags & rwRASTERPIXELLOCKEDWRITE)) {
-                locked = TRUE;
+                rasterLocked = TRUE;
                 RwRasterLock(_RwDlRasterTarget, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
             }
-            if (color == 0 || color == -1) {
+            if (packedColor == 0 || packedColor == -1) {
                 /* Every byte of the pixels is the same */
-                memset(_RwDlRasterTarget->cpPixels, color,
+                memset(_RwDlRasterTarget->cpPixels, packedColor,
                        _RwDlRasterTarget->stride * _RwDlRasterTarget->height);
-                if (locked) {
+                if (rasterLocked) {
                     RwRasterUnlock(_RwDlRasterTarget);
                 }
                 return TRUE;
             }
         } else if (!(_RwDlRasterTarget->privateFlags & rwRASTERPIXELLOCKEDWRITE)) {
-            locked = TRUE;
+            rasterLocked = TRUE;
             RwRasterLock(_RwDlRasterTarget, 0, rwRASTERLOCKWRITE | rwRASTERLOCKREAD);
         }
 
         switch (_RwDlRasterTarget->depth) {
         case 4:
             /* Both pixels of each byte */
-            color = (((color << 4) & 0xF0) | (color & 0xF)) & 0xFF;
+            packedColor = (((packedColor << 4) & 0xF0) | (packedColor & 0xF)) & 0xFF;
             for (y = 0; y < rect->h; y++) {
                 memset(_RwDlRasterTarget->cpPixels + _RwDlRasterTarget->stride * (rect->y + y) +
                            (rect->x >> 1),
-                       color, rect->w >> 1);
+                       packedColor, rect->w >> 1);
             }
             break;
         case 8:
-            color &= 0xFF;
+            packedColor &= 0xFF;
             for (y = 0; y < rect->h; y++) {
                 memset(_RwDlRasterTarget->cpPixels + _RwDlRasterTarget->stride * (rect->y + y) +
                            rect->x,
-                       color, rect->w);
+                       packedColor, rect->w);
             }
             break;
         case 16: {
-            RwUInt16 color16 = color;
+            RwUInt16 color = packedColor;
             RwInt32 x;
 
             for (y = 0; y < rect->h; y++) {
@@ -448,7 +451,7 @@ static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 co
                                  _RwDlRasterTarget->stride * (rect->y + y) + (rect->x << 1));
 
                 for (x = 0; x < rect->w; x++) {
-                    *pixel++ = color16;
+                    *pixel++ = color;
                 }
             }
             break;
@@ -462,7 +465,7 @@ static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 co
                                  _RwDlRasterTarget->stride * (rect->y + y) + (rect->x << 2));
 
                 for (x = 0; x < rect->w; x++) {
-                    *pixel++ = color;
+                    *pixel++ = packedColor;
                 }
             }
             break;
@@ -473,7 +476,7 @@ static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 co
             break;
         }
 
-        if (locked) {
+        if (rasterLocked) {
             RwRasterUnlock(_RwDlRasterTarget);
         }
         break;
@@ -486,23 +489,23 @@ static RwBool _rwDlRasterClearGeneric(RwRaster *raster, RwRect *rect, RwInt32 co
 
 /* Clears a rectangle of the raster context (the standard raster clear rectangle
  * function) */
-RwBool _rwDlRasterClearRect(void *out, void *inOut, RwInt32 numIn) {
-    return _rwDlRasterClearGeneric(_RwDlRasterTarget, inOut, numIn);
+RwBool _rwDlRasterClearRect(void *out, void *rectIn, RwInt32 packedColor) {
+    return _rwDlRasterClearGeneric(_RwDlRasterTarget, rectIn, packedColor);
 }
 
 /* Clears the raster context (the standard raster clear function) */
-RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 packedColor) {
     RwRect rect;
 
     rect.x = 0;
     rect.y = 0;
     rect.w = _RwDlRasterTarget->width;
     rect.h = _RwDlRasterTarget->height;
-    return _rwDlRasterClearGeneric(_RwDlRasterTarget, &rect, numIn);
+    return _rwDlRasterClearGeneric(_RwDlRasterTarget, &rect, packedColor);
 }
 
 /* Sets the raster context (the standard set raster context function) */
-RwBool _rwDlSetRasterContext(void *out, void *inOut, RwInt32 numIn) {
-    _RwDlRasterTarget = inOut;
+RwBool _rwDlSetRasterContext(void *out, void *rasIn, RwInt32 numIn) {
+    _RwDlRasterTarget = rasIn;
     return TRUE;
 }

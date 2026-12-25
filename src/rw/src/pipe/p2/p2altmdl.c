@@ -6,15 +6,15 @@ RxExecutionContext _rxExecCtxGlobal;
 /* Destroys a packet: frees the heap data of each of its clusters that has any and empties them,
  * and marks its pipeline's embedded packet unused */
 void _rxPacketDestroy(RxPacket *packet) {
-    RwUInt32 count;
-    RxCluster *cluster = packet->clusters;
+    RwUInt32 n;
+    RxCluster *cl = packet->clusters;
 
     packet->pipeline->embeddedPacketState = rxPKST_UNUSED;
-    count = packet->numClusters;
+    n = packet->numClusters;
     do {
-        if (cluster->clusterRef != NULL) {
-            if (cluster->data != NULL && !(cluster->flags & rxCLFLAGS_EXTERNAL)) {
-                RxHeapFree(_rxHeapGlobal, cluster->data);
+        if (cl->clusterRef != NULL) {
+            if (cl->data != NULL && !(cl->flags & rxCLFLAGS_EXTERNAL)) {
+                RxHeapFree(_rxHeapGlobal, cl->data);
             }
             /* Matching workaround: the original clears flags and stride with one 32-bit store
              * (USA (GUPE8P) 0x8049B1B0); assigning the two 16-bit members separately (in either
@@ -24,13 +24,13 @@ void _rxPacketDestroy(RxPacket *packet) {
              * outside strict C aliasing rules; it is kept only for this original-toolchain
              * store. Revisit when the original's 32-bit access to the pair (member, union or
              * struct copy) is found. */
-            *(RwUInt32 *)&cluster->flags = 0;
-            cluster->data = NULL;
-            cluster->numAlloced = 0;
-            cluster->numUsed = 0;
-            cluster->clusterRef = NULL;
+            *(RwUInt32 *)&cl->flags = 0;
+            cl->data = NULL;
+            cl->numAlloced = 0;
+            cl->numUsed = 0;
+            cl->clusterRef = NULL;
         }
-        cluster++;
-    } while (--count != 0);
+        cl++;
+    } while (--n != 0);
     packet->flags = 0;
 }

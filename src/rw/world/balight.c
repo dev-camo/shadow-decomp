@@ -39,13 +39,13 @@ static RwInt32 _rpLightFreeListPreallocBlocks = 1; /* light free list blocks to 
 static RwModuleInfo lightModule;
 
 /* the free list callback that destroys the lights still in use when the module closes */
-static void LightTidyDestroyLight(void *light, void *data) {
-    RpLightDestroy(light);
+static void LightTidyDestroyLight(void *object, void *data) {
+    RpLightDestroy(object);
 }
 
 /* the light's frame sync: nothing to do */
-static void *LightSync(void *object) {
-    return object;
+static void *LightSync(void *type) {
+    return type;
 }
 
 /* Sets a light's radius */
@@ -72,10 +72,10 @@ RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color) {
 
 /* The cone angle of a spot light, in radians */
 RwReal RpLightGetConeAngle(const RpLight *light) {
-    RwReal angle;
+    RwReal result;
 
-    RwACosMacro(angle, -light->minusCosAngle);
-    return angle;
+    RwACosMacro(result, -light->minusCosAngle);
+    return result;
 }
 
 /* Sets the cone angle of a spot light: 0 to pi/2 radians */
@@ -89,55 +89,56 @@ RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle) {
 
 /* plugin registration with lights */
 RwInt32 RpLightRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
-                              RwPluginObjectConstructor constructor,
-                              RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return _rwPluginRegistryAddPlugin(&lightTKList, size, pluginID, constructor, destructor, copy);
+                              RwPluginObjectConstructor constructCB,
+                              RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
+    return _rwPluginRegistryAddPlugin(&lightTKList, size, pluginID, constructCB, destructCB,
+                                      copyCB);
 }
 
-RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                                    RwPluginDataChunkWriteCallBack write,
-                                    RwPluginDataChunkGetSizeCallBack getSize) {
-    return _rwPluginRegistryAddPluginStream(&lightTKList, pluginID, read, write, getSize);
+RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                    RwPluginDataChunkWriteCallBack writeCB,
+                                    RwPluginDataChunkGetSizeCallBack getSizeCB) {
+    return _rwPluginRegistryAddPluginStream(&lightTKList, pluginID, readCB, writeCB, getSizeCB);
 }
 
 /* Reads a light: its header, then its plugin data */
 RpLight *RpLightStreamRead(RwStream *stream) {
-    RwUInt32 length;
+    RwUInt32 size;
     RwUInt32 version;
-    RpLightChunkInfo header;
+    RpLightChunkInfo lite;
     RpLight *light;
 
-    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        memset(&header, 0, sizeof(header));
-        if (length != RwStreamRead(stream, &header, length)) {
+        memset(&lite, 0, sizeof(lite));
+        if (size != RwStreamRead(stream, &lite, size)) {
             return NULL;
         }
-        RwMemNative32(&header, sizeof(header));
+        RwMemNative32(&lite, sizeof(lite));
 
-        light = RpLightCreate((header.typeAndFlags >> 16) & 0xFF);
+        light = RpLightCreate((lite.typeAndFlags >> 16) & 0xFF);
         if (light == NULL) {
             return NULL;
         }
-        light->radius = header.radius;
-        light->color.red = header.red;
-        light->color.green = header.green;
-        light->color.blue = header.blue;
+        light->radius = lite.radius;
+        light->color.red = lite.red;
+        light->color.green = lite.green;
+        light->color.blue = lite.blue;
         if (version < rwSTREAMLIGHTCONEVERSION) {
             /* older streams store the tangent of the cone angle */
             light->minusCosAngle =
-                -_rwSqrt(1.0f / (1.0f + header.minusCosAngle * header.minusCosAngle));
+                -_rwSqrt(1.0f / (1.0f + lite.minusCosAngle * lite.minusCosAngle));
         } else {
-            light->minusCosAngle = header.minusCosAngle;
+            light->minusCosAngle = lite.minusCosAngle;
         }
         if (light->color.red == light->color.green && light->color.red == light->color.blue) {
             light->object.object.privateFlags = rpLIGHTPRIVATENOCHROMA;
         } else {
             light->object.object.privateFlags = 0;
         }
-        light->object.object.flags = header.typeAndFlags;
+        light->object.object.flags = lite.typeAndFlags;
 
         if (_rwPluginRegistryReadDataChunks(&lightTKList, stream, light) == NULL) {
             return NULL;

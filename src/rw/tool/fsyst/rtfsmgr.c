@@ -101,21 +101,21 @@ RwBool _rtFSManagerIsFSNameInUse(const RwChar *name) {
     return FALSE;
 }
 
-RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFlag mode,
-                              RtFileCallBack callBack, void *callBackData) {
+RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fs, const RwChar *fileName, RtFileAccessFlag access,
+                              RtFileCallBack CallBack, void *CallBackData) {
     RtFile *file = NULL;
 
-    if (fileSystem != NULL) {
-        RwInt32 i;
+    if (fs != NULL) {
+        RwInt32 index;
 
         /* take a free file before anything else can */
         OSDisableInterrupts();
-        for (i = 0; i < fileSystem->maxNbOpenFiles; i++) {
-            RtFile *candidate = fileSystem->fsGetObject(fileSystem, i);
+        for (index = 0; index < fs->maxNbOpenFiles; index++) {
+            RtFile *nextFile = fs->fsGetObject(fs, index);
 
-            if (candidate->status == RTFILE_STATUS_CLOSED) {
-                file = candidate;
-                candidate->status = RTFILE_STATUS_OPENING;
+            if (nextFile->status == RTFILE_STATUS_CLOSED) {
+                file = nextFile;
+                nextFile->status = RTFILE_STATUS_OPENING;
                 break;
             }
         }
@@ -126,18 +126,18 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
             TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_TOOMANYOPENFILES);
             return NULL;
         }
-        if ((mode & RTFILE_ACCESS_OPEN_ASYNC) || file->isAsync) {
+        if ((access & RTFILE_ACCESS_OPEN_ASYNC) || file->isAsync) {
             file->outstandingFileOp = RTFS_FILEOP_OPEN;
-            file->outstandingCB = callBack;
-            file->outstandingCBData = callBackData;
+            file->outstandingCB = CallBack;
+            file->outstandingCBData = CallBackData;
         }
-        if (fileSystem->defaultToAsync) {
-            mode |= RTFILE_ACCESS_OPEN_ASYNC;
+        if (fs->defaultToAsync) {
+            access |= RTFILE_ACCESS_OPEN_ASYNC;
             file->outstandingFileOp = RTFS_FILEOP_OPEN;
-            file->outstandingCB = callBack;
-            file->outstandingCBData = callBackData;
+            file->outstandingCB = CallBack;
+            file->outstandingCBData = CallBackData;
         }
-        if (fileSystem->fsFileFunc.open(fileSystem, file, name, mode) != RTFS_ERROR_NOERROR) {
+        if (fs->fsFileFunc.open(fs, file, fileName, access) != RTFS_ERROR_NOERROR) {
             file->status = RTFILE_STATUS_CLOSED;
             file = NULL;
         }
@@ -150,12 +150,12 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
     return NULL;
 }
 
-RtFile *RtFSManagerFOpen(const RwChar *name, RtFileAccessFlag mode, RtFileCallBack callBack,
-                         void *callBackData) {
-    RtFileSystem *fileSystem = RtFSManagerGetFileSystemFromFileName(name);
+RtFile *RtFSManagerFOpen(const RwChar *filename, RtFileAccessFlag access, RtFileCallBack CallBack,
+                         void *CallBackData) {
+    RtFileSystem *fs = RtFSManagerGetFileSystemFromFileName(filename);
 
-    if (fileSystem != NULL) {
-        return _rtFSManagerFOpenOnFS(fileSystem, name, mode, callBack, callBackData);
+    if (fs != NULL) {
+        return _rtFSManagerFOpenOnFS(fs, filename, access, CallBack, CallBackData);
     }
     return NULL;
 }
@@ -165,32 +165,31 @@ RtFSManager *_rtGetFSManager(void) {
 }
 
 RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName) {
-    RtFileSystem *fileSystem;
+    RtFileSystem *fs;
 
-    for (fileSystem = (RtFileSystem *)fsm.fs.link.next; fileSystem != NULL;
-         fileSystem = (RtFileSystem *)fileSystem->next) {
-        if (rwstricmp(deviceName, fileSystem->deviceName) == 0) {
-            return fileSystem;
+    for (fs = (RtFileSystem *)fsm.fs.link.next; fs != NULL; fs = (RtFileSystem *)fs->next) {
+        if (rwstricmp(deviceName, fs->deviceName) == 0) {
+            return fs;
         }
     }
     return NULL;
 }
 
-RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path) {
+RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *fileName) {
     if (fsm.curNbFS != 0) {
-        RwUInt32 length = rwstrlen(path);
+        RwUInt32 len = rwstrlen(fileName);
         RwChar deviceName[rtFSMANAGERMAXDEVICENAME];
-        RwUInt32 i;
+        RwUInt32 nIndex;
 
-        for (i = 0; i < length; i++) {
-            if (path[i] == ':') {
-                RtFileSystem *fileSystem;
+        for (nIndex = 0; nIndex < len; nIndex++) {
+            if (fileName[nIndex] == ':') {
+                RtFileSystem *fs;
 
-                strncpy(deviceName, path, i + 1);
-                deviceName[i + 1] = '\0';
-                fileSystem = _rtGetFileSystemFromDeviceName(deviceName);
-                if (fileSystem != NULL) {
-                    return fileSystem;
+                strncpy(deviceName, fileName, nIndex + 1);
+                deviceName[nIndex + 1] = '\0';
+                fs = _rtGetFileSystemFromDeviceName(deviceName);
+                if (fs != NULL) {
+                    return fs;
                 }
             }
         }
@@ -212,44 +211,44 @@ RtFileSystem *RtFSManagerGetDefaultFileSystem(void) {
 
 /* Opens a file with a standard access mode string */
 void *RwFopen(const RwChar *name, const RwChar *access) {
-    RtFileAccessFlag mode = 0;
-    RwBool update = FALSE;
-    RwBool binary = FALSE;
+    RtFileAccessFlag flags = 0;
+    RwBool plus = FALSE;
+    RwBool bin = FALSE;
     RtFileSystem *fileSystem;
 
     if (strstr(access, "+") != NULL) {
-        update = TRUE;
+        plus = TRUE;
     }
     if (strstr(access, "b") != NULL) {
-        binary = TRUE;
+        bin = TRUE;
     }
     if (strstr(access, "r") != NULL) {
-        mode |= RTFILE_ACCESS_OPEN_READ;
-        if (update) {
-            mode |= RTFILE_ACCESS_OPEN_WRITE;
-            mode |= RTFILE_ACCESS_OPEN_APPEND;
+        flags |= RTFILE_ACCESS_OPEN_READ;
+        if (plus) {
+            flags |= RTFILE_ACCESS_OPEN_WRITE;
+            flags |= RTFILE_ACCESS_OPEN_APPEND;
         }
     }
     if (strstr(access, "w") != NULL) {
-        mode |= RTFILE_ACCESS_OPEN_WRITE;
-        mode |= RTFILE_ACCESS_OPEN_CREATE;
-        if (update) {
-            mode |= RTFILE_ACCESS_OPEN_READ;
+        flags |= RTFILE_ACCESS_OPEN_WRITE;
+        flags |= RTFILE_ACCESS_OPEN_CREATE;
+        if (plus) {
+            flags |= RTFILE_ACCESS_OPEN_READ;
         }
     }
     if (strstr(access, "a") != NULL) {
-        mode |= RTFILE_ACCESS_OPEN_WRITE;
-        mode |= RTFILE_ACCESS_OPEN_APPEND;
-        if (update) {
-            mode |= RTFILE_ACCESS_OPEN_READ;
+        flags |= RTFILE_ACCESS_OPEN_WRITE;
+        flags |= RTFILE_ACCESS_OPEN_APPEND;
+        if (plus) {
+            flags |= RTFILE_ACCESS_OPEN_READ;
         }
-        if (binary) {
-            mode |= RTFILE_ACCESS_OPEN_CREATE;
+        if (bin) {
+            flags |= RTFILE_ACCESS_OPEN_CREATE;
         }
     }
     fileSystem = RtFSManagerGetFileSystemFromFileName(name);
     if (fileSystem != NULL) {
-        return _rtFSManagerFOpenOnFS(fileSystem, name, mode, NULL, NULL);
+        return _rtFSManagerFOpenOnFS(fileSystem, name, flags, NULL, NULL);
     }
     return NULL;
 }
@@ -266,16 +265,16 @@ RwInt32 RwFclose(void *fptr) {
     return 0;
 }
 
-RwUInt32 RwFread(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
+RwUInt32 RwFread(void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
-    RwUInt32 bytesRead = file->fileSystem->fsFileFunc.read(file, buffer, size * count);
+    RwUInt32 bytesRead = file->fileSystem->fsFileFunc.read(file, addr, size * count);
 
     return bytesRead / size;
 }
 
-RwUInt32 RwFwrite(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
+RwUInt32 RwFwrite(const void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
-    RwUInt32 bytesWritten = file->fileSystem->fsFileFunc.write(file, buffer, size * count);
+    RwUInt32 bytesWritten = file->fileSystem->fsFileFunc.write(file, addr, size * count);
 
     return bytesWritten / size;
 }
@@ -351,12 +350,12 @@ RwBool RwFeof(void *fptr) {
 }
 
 RwBool RwFexist(const RwChar *name) {
-    RtFileSystem *fileSystem = RtFSManagerGetFileSystemFromFileName(name);
+    RtFileSystem *fs = RtFSManagerGetFileSystemFromFileName(name);
 
-    if (fileSystem == NULL) {
+    if (fs == NULL) {
         return FALSE;
     }
-    return fileSystem->fsFileFunc.fExists(fileSystem, name);
+    return fs->fsFileFunc.fExists(fs, name);
 }
 
 RwInt32 RwFtell(void *fptr) {

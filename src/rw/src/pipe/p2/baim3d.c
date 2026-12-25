@@ -9,18 +9,18 @@
 RwModuleInfo _rwIm3DModule;
 rwImmediGlobals *_rwIm3DGlobals; /* the immediate module's globals, set when it opens */
 
-void *RwIm3DTransform(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags) {
-    if (numVertices > rwIM3DMAXVERTICES) {
+void *RwIm3DTransform(RwIm3DVertex *pVerts, RwUInt32 numVerts, RwMatrix *ltm, RwUInt32 flags) {
+    if (numVerts > rwIM3DMAXVERTICES) {
         RWERRORCORE((E_RX_TOOMANYVERTS));
     } else {
-        RWIMMEDIGLOBAL(curPool.numElements) = numVertices;
-        RWIMMEDIGLOBAL(curPool.elements) = vertices;
+        RWIMMEDIGLOBAL(curPool.numElements) = numVerts;
+        RWIMMEDIGLOBAL(curPool.elements) = pVerts;
         RWIMMEDIGLOBAL(curPool.stride) = sizeof(RwIm3DVertex);
         RWIMMEDIGLOBAL(curPool.stash.ltm) = ltm;
         RWIMMEDIGLOBAL(curPool.stash.flags) = flags | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA;
         if (RxPipelineExecute(RWIMMEDIGLOBAL(im3DTransformPipeline), &RWIMMEDIGLOBAL(curPool),
                               TRUE) != NULL) {
-            return vertices;
+            return pVerts;
         }
     }
     return NULL;
@@ -84,10 +84,10 @@ RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *i
 }
 
 RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType) {
-    RwBool active = RWIMMEDIGLOBAL(curPool.elements) != NULL;
+    RwBool im3dactive = RWIMMEDIGLOBAL(curPool.elements) != NULL;
 
     RxHeapGetGlobalHeap(); /* the original fetches the pipeline heap here and ignores it */
-    if (active) {
+    if (im3dactive) {
         _rwIm3DPoolStash *stash = &RWIMMEDIGLOBAL(curPool.stash);
 
         stash->pipeline = NULL;
@@ -233,20 +233,20 @@ void *_rwIm3DClose(void *instance, RwInt32 offset, RwInt32 size) {
 /* Opens the immediate module with its globals at offset in the engine instance and creates the
  * platform's pipelines */
 void *_rwIm3DOpen(void *instance, RwInt32 offset, RwInt32 size) {
-    RwBool created;
+    RwBool success;
 
     _rwIm3DModule.globalsOffset = offset;
     _rwIm3DGlobals = RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, offset);
     _rwIm3DModule.numInstances++;
     memset(_rwIm3DGlobals, 0, sizeof(rwImmediGlobals));
 
-    created =
+    success =
         _rwIm3DCreatePlatformTransformPipeline(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
-    if (created) {
-        created =
+    if (success) {
+        success =
             _rwIm3DCreatePlatformRenderPipelines(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
     }
-    if (created) {
+    if (success) {
         return instance;
     }
 

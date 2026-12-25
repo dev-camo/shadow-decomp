@@ -215,12 +215,12 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
             delta_.x = (end)->x - (start)->x;                                                      \
             delta_.y = (end)->y - (start)->y;                                                      \
             delta_.z = (end)->z - (start)->z;                                                      \
-            fromInf_.x = (start)->x - box->inf.x;                                                  \
-            fromInf_.y = (start)->y - box->inf.y;                                                  \
-            fromInf_.z = (start)->z - box->inf.z;                                                  \
-            fromSup_.x = (start)->x - box->sup.x;                                                  \
-            fromSup_.y = (start)->y - box->sup.y;                                                  \
-            fromSup_.z = (start)->z - box->sup.z;                                                  \
+            fromInf_.x = (start)->x - bbox->inf.x;                                                 \
+            fromInf_.y = (start)->y - bbox->inf.y;                                                 \
+            fromInf_.z = (start)->z - bbox->inf.z;                                                 \
+            fromSup_.x = (start)->x - bbox->sup.x;                                                 \
+            fromSup_.y = (start)->y - bbox->sup.y;                                                 \
+            fromSup_.z = (start)->z - bbox->sup.z;                                                 \
             if (crossed_ & BBOXOUTX_SUP) {                                                         \
                 BBOXFACECROSSING(fromSup_.x, delta_.x, delta_.y, fromSup_.y, fromInf_.y, delta_.z, \
                                  fromSup_.z, fromInf_.z);                                          \
@@ -248,7 +248,7 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
         }                                                                                          \
     } while (0)
 
-RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3d *v1,
+RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV3d *v1,
                                   const RwV3d *v2) {
     RwInt32 codeY;
     RwInt32 codeX;
@@ -269,23 +269,23 @@ RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3
     RwReal v;
 
     /* a vertex inside the box */
-    BBOXAXISOUTCODE(codeY, v0->y, box->sup.y, box->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
-    BBOXAXISOUTCODE(codeX, v0->x, box->sup.x, box->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
-    BBOXAXISOUTCODE(codeZ, v0->z, box->sup.z, box->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
+    BBOXAXISOUTCODE(codeY, v0->y, bbox->sup.y, bbox->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
+    BBOXAXISOUTCODE(codeX, v0->x, bbox->sup.x, bbox->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
+    BBOXAXISOUTCODE(codeZ, v0->z, bbox->sup.z, bbox->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
     code0 = codeZ | (codeX | codeY);
     if (code0 == 0) {
         return TRUE;
     }
-    BBOXAXISOUTCODE(codeY, v1->y, box->sup.y, box->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
-    BBOXAXISOUTCODE(codeX, v1->x, box->sup.x, box->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
-    BBOXAXISOUTCODE(codeZ, v1->z, box->sup.z, box->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
+    BBOXAXISOUTCODE(codeY, v1->y, bbox->sup.y, bbox->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
+    BBOXAXISOUTCODE(codeX, v1->x, bbox->sup.x, bbox->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
+    BBOXAXISOUTCODE(codeZ, v1->z, bbox->sup.z, bbox->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
     code1 = codeZ | (codeX | codeY);
     if (code1 == 0) {
         return TRUE;
     }
-    BBOXAXISOUTCODE(codeY, v2->y, box->sup.y, box->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
-    BBOXAXISOUTCODE(codeX, v2->x, box->sup.x, box->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
-    BBOXAXISOUTCODE(codeZ, v2->z, box->sup.z, box->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
+    BBOXAXISOUTCODE(codeY, v2->y, bbox->sup.y, bbox->inf.y, BBOXOUTY_SUP, BBOXOUTY_INF);
+    BBOXAXISOUTCODE(codeX, v2->x, bbox->sup.x, bbox->inf.x, BBOXOUTX_SUP, BBOXOUTX_INF);
+    BBOXAXISOUTCODE(codeZ, v2->z, bbox->sup.z, bbox->inf.z, BBOXOUTZ_SUP, BBOXOUTZ_INF);
     code2 = codeZ | (codeX | codeY);
     if (code2 == 0) {
         return TRUE;
@@ -311,22 +311,22 @@ RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3
     normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
     normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
     normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
-    direction.x = box->sup.x - box->inf.x;
-    origin.x = box->inf.x - v0->x;
+    direction.x = bbox->sup.x - bbox->inf.x;
+    origin.x = bbox->inf.x - v0->x;
     normalXBits = REALBITS(normal.x);
     if ((normalXBits ^ REALBITS(normal.y)) < 0) {
-        direction.y = box->inf.y - box->sup.y;
-        origin.y = box->sup.y - v0->y;
+        direction.y = bbox->inf.y - bbox->sup.y;
+        origin.y = bbox->sup.y - v0->y;
     } else {
-        direction.y = box->sup.y - box->inf.y;
-        origin.y = box->inf.y - v0->y;
+        direction.y = bbox->sup.y - bbox->inf.y;
+        origin.y = bbox->inf.y - v0->y;
     }
     if ((normalXBits ^ REALBITS(normal.z)) < 0) {
-        direction.z = box->inf.z - box->sup.z;
-        origin.z = box->sup.z - v0->z;
+        direction.z = bbox->inf.z - bbox->sup.z;
+        origin.z = bbox->sup.z - v0->z;
     } else {
-        direction.z = box->sup.z - box->inf.z;
-        origin.z = box->inf.z - v0->z;
+        direction.z = bbox->sup.z - bbox->inf.z;
+        origin.z = bbox->inf.z - v0->z;
     }
     det = -V3DDOT(direction, normal);
     t = V3DDOT(origin, normal);

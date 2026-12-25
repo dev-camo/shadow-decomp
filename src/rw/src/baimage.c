@@ -128,10 +128,10 @@ void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size) {
     }
 
     while (RWIMAGEGLOBAL(imageFormats) != NULL) {
-        rwImageFormat *format = RWIMAGEGLOBAL(imageFormats);
+        rwImageFormat *formatToDestroy = RWIMAGEGLOBAL(imageFormats);
 
-        RWIMAGEGLOBAL(imageFormats) = format->nextFormat;
-        RwFreeListFree(RWIMAGEGLOBAL(imageFormatFreeList), format);
+        RWIMAGEGLOBAL(imageFormats) = formatToDestroy->nextFormat;
+        RwFreeListFree(RWIMAGEGLOBAL(imageFormatFreeList), formatToDestroy);
     }
 
     if (RWIMAGEGLOBAL(imageFormatFreeList) != NULL) {
@@ -178,29 +178,29 @@ RwBool RwImageDestroy(RwImage *image) {
  * 8-bit image */
 RwImage *RwImageAllocatePixels(RwImage *image) {
     /* The original compares the depth unsigned */
-    RwUInt32 depth = image->depth;
-    RwBool palettized = FALSE;
+    RwUInt32 imageDepth = image->depth;
+    RwBool imagePalette = FALSE;
     RwInt32 paletteSize;
-    RwInt32 pixelSize;
-    RwInt32 size;
+    RwInt32 pixelsSize;
+    RwInt32 totalSize;
 
-    if (depth == 4 || depth == 8) {
-        palettized = TRUE;
+    if (imageDepth == 4 || imageDepth == 8) {
+        imagePalette = TRUE;
     }
-    paletteSize = palettized ? (1 << image->depth) * (RwInt32)sizeof(RwRGBA) : 0;
+    paletteSize = imagePalette ? (1 << image->depth) * (RwInt32)sizeof(RwRGBA) : 0;
 
     image->stride = (image->depth + 7) >> 3;
     image->stride *= image->width;
     image->stride = (image->stride + 3) & ~3;
-    pixelSize = image->stride * image->height;
-    size = pixelSize + paletteSize;
+    pixelsSize = image->stride * image->height;
+    totalSize = pixelsSize + paletteSize;
 
-    image->cpPixels = (RwUInt8 *)RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_IMAGE);
+    image->cpPixels = (RwUInt8 *)RwMalloc(totalSize, rwMEMHINTDUR_EVENT | rwID_IMAGE);
     if (image->cpPixels == NULL) {
-        RWERRORCORE((E_RW_NOMEM, size));
+        RWERRORCORE((E_RW_NOMEM, totalSize));
         return NULL;
     }
-    image->palette = palettized ? (RwRGBA *)(image->cpPixels + pixelSize) : NULL;
+    image->palette = imagePalette ? (RwRGBA *)(image->cpPixels + pixelsSize) : NULL;
     image->flags |= rwIMAGEALLOCATED;
     return image;
 }
@@ -214,48 +214,48 @@ RwImage *RwImageFreePixels(RwImage *image) {
 }
 
 RwImage *RwImageMakeMask(RwImage *image) {
+    RwInt32 i;
+
     switch (image->depth) {
     case 4:
     case 8: {
-        RwInt32 numColors = 1 << image->depth;
-        RwRGBA *palette = image->palette;
-        RwInt32 i;
+        RwInt32 palSize = 1 << image->depth;
+        RwRGBA *rpPal = image->palette;
 
-        for (i = 0; i < numColors; i++) {
-            RwRGBA *color = &palette[i];
-            RwInt32 brightest = color->red;
+        for (i = 0; i < palSize; i++) {
+            RwRGBA *rpCur = &rpPal[i];
+            RwInt32 nOpacity = rpCur->red;
 
-            if (color->green > brightest) {
-                brightest = color->green;
+            if (rpCur->green > nOpacity) {
+                nOpacity = rpCur->green;
             }
-            if (color->blue > brightest) {
-                brightest = color->blue;
+            if (rpCur->blue > nOpacity) {
+                nOpacity = rpCur->blue;
             }
-            color->alpha = (RwUInt8)brightest;
+            rpCur->alpha = (RwUInt8)nOpacity;
         }
         break;
     }
     case 32: {
-        RwInt32 y;
-        RwUInt8 *row = image->cpPixels;
+        RwUInt8 *cpSpan = image->cpPixels;
 
-        for (y = 0; y < image->height; y++) {
-            RwRGBA *pixels = (RwRGBA *)row;
-            RwInt32 x;
+        for (i = 0; i < image->height; i++) {
+            RwRGBA *pixels = (RwRGBA *)cpSpan;
+            RwInt32 j;
 
-            for (x = 0; x < image->width; x++) {
-                RwRGBA *pixel = &pixels[x];
-                RwInt32 brightest = pixel->red;
+            for (j = 0; j < image->width; j++) {
+                RwRGBA *rpCur = &pixels[j];
+                RwInt32 nOpacity = rpCur->red;
 
-                if (pixel->green > brightest) {
-                    brightest = pixel->green;
+                if (rpCur->green > nOpacity) {
+                    nOpacity = rpCur->green;
                 }
-                if (pixel->blue > brightest) {
-                    brightest = pixel->blue;
+                if (rpCur->blue > nOpacity) {
+                    nOpacity = rpCur->blue;
                 }
-                pixel->alpha = (RwUInt8)brightest;
+                rpCur->alpha = (RwUInt8)nOpacity;
             }
-            row += image->stride;
+            cpSpan += image->stride;
         }
         break;
     }
@@ -273,64 +273,64 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask) {
     switch (image->depth) {
     case 4:
     case 8: {
-        /* Matching workaround: copy owns the same temporary image through destruction. With
-         * a mutable pointer the compiler swaps it with the width in r30/r31 (60 words).
-         * Revisit if the image allocation or pixel helpers change. */
-        RwImage *const copy = RwImageCreate(image->width, image->height, image->depth);
+        /* Matching workaround: tempImage is a const pointer. With a mutable one the compiler
+         * swaps it with the width in r30/r31 (60 words). Revisit if the image allocation or pixel
+         * helpers change. */
+        RwImage *const tempImage = RwImageCreate(image->width, image->height, image->depth);
 
-        if (copy == NULL) {
+        if (tempImage == NULL) {
             return NULL;
         }
-        if (RwImageAllocatePixels(copy) == NULL) {
-            RwImageDestroy(copy);
+        if (RwImageAllocatePixels(tempImage) == NULL) {
+            RwImageDestroy(tempImage);
             return NULL;
         }
-        RwImageCopy(copy, image);
+        RwImageCopy(tempImage, image);
         if (image->flags & rwIMAGEALLOCATED) {
             RwImageFreePixels(image);
         }
         image->depth = 32;
         RwImageAllocatePixels(image);
-        RwImageCopy(image, copy);
-        RwImageFreePixels(copy);
-        RwImageDestroy(copy);
+        RwImageCopy(image, tempImage);
+        RwImageFreePixels(tempImage);
+        RwImageDestroy(tempImage);
     }
         /* fall through: the image is now 32-bit */
     case 32: {
-        RwInt32 y;
-        RwInt32 x;
-        const RwUInt8 *maskRow = mask->cpPixels;
-        const RwRGBA *maskPalette = mask->palette;
-        RwUInt8 *row = image->cpPixels;
+        RwInt32 i;
+        RwInt32 j;
+        const RwUInt8 *cpSrc = mask->cpPixels;
+        const RwRGBA *rpPal = mask->palette;
+        RwUInt8 *cpDst = image->cpPixels;
 
-        for (y = 0; y < image->height; y++) {
-            RwRGBA *pixel = (RwRGBA *)row;
+        for (i = 0; i < image->height; i++) {
+            RwRGBA *dstRGB = (RwRGBA *)cpDst;
 
             switch (mask->depth) {
             case 4:
             case 8: {
-                const RwUInt8 *maskIndex = maskRow;
+                const RwUInt8 *srcInd = cpSrc;
 
-                for (x = 0; x < image->width; x++) {
-                    pixel->alpha = maskPalette[*maskIndex].alpha;
-                    maskIndex++;
-                    pixel++;
+                for (j = 0; j < image->width; j++) {
+                    dstRGB->alpha = rpPal[*srcInd].alpha;
+                    srcInd++;
+                    dstRGB++;
                 }
                 break;
             }
             case 32: {
-                const RwRGBA *maskPixel = (const RwRGBA *)maskRow;
+                const RwRGBA *srcRGB = (const RwRGBA *)cpSrc;
 
-                for (x = 0; x < image->width; x++) {
-                    pixel->alpha = maskPixel->alpha;
-                    maskPixel++;
-                    pixel++;
+                for (j = 0; j < image->width; j++) {
+                    dstRGB->alpha = srcRGB->alpha;
+                    srcRGB++;
+                    dstRGB++;
                 }
                 break;
             }
             }
-            maskRow += mask->stride;
-            row += image->stride;
+            cpSrc += mask->stride;
+            cpDst += image->stride;
         }
         break;
     }
@@ -396,93 +396,94 @@ const RwChar *RwImageSetPath(const RwChar *path) {
 
 /* Calls a function with the paths of a file name: the name itself when it is absolute or there is
  * no image path, else the name in each directory of the image path until the function returns
- * NULL. extraLength is room left after the name. Returns NULL when out of memory, else the name. */
-static const RwChar *ImagePathForAllFullNames(const RwChar *name, RwInt32 extraLength,
+ * NULL. extraBytes is room left after the name. Returns NULL when out of memory, else the name. */
+static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes,
                                               ImagePathCallBack callBack, void *data) {
-    RwInt32 scratchSize;
-    const RwChar *directory = RWIMAGEGLOBAL(imagePath);
+    RwInt32 pathsize;
+    const RwChar *pathElement = RWIMAGEGLOBAL(imagePath);
 
-    if (_rwpathisabsolute(name) || directory == NULL || directory[0] == '\0') {
-        RwChar *path;
+    if (_rwpathisabsolute(filename) || pathElement == NULL || pathElement[0] == '\0') {
+        RwChar *fullname;
 
-        IMAGESCRATCH(path, scratchSize, rwstrlen(name) + extraLength);
+        IMAGESCRATCH(fullname, pathsize, rwstrlen(filename) + extraBytes);
 
-        if (path == NULL) {
+        if (fullname == NULL) {
             return NULL;
         }
-        rwstrcpy(path, name);
-        callBack(path, data);
+        rwstrcpy(fullname, filename);
+        callBack(fullname, data);
     } else {
-        while (directory != NULL && directory[0] != '\0') {
-            const RwChar *next;
-            RwInt32 directoryLength;
-            RwChar *path;
+        while (pathElement != NULL && pathElement[0] != '\0') {
+            const RwChar *nextPathElement;
+            RwInt32 pathElementLength;
+            RwChar *fullname;
 
             /* The original looks for the separator twice */
-            rwstrchr(directory, ';');
-            next = rwstrchr(directory, ';');
-            if (next != NULL) {
-                directoryLength = next - directory;
-                next++;
+            rwstrchr(pathElement, ';');
+            nextPathElement = rwstrchr(pathElement, ';');
+            if (nextPathElement != NULL) {
+                pathElementLength = nextPathElement - pathElement;
+                nextPathElement++;
             } else {
-                directoryLength = rwstrlen(directory);
+                pathElementLength = rwstrlen(pathElement);
             }
 
-            IMAGESCRATCH(path, scratchSize, directoryLength + rwstrlen(name) + extraLength);
-            if (path == NULL) {
+            IMAGESCRATCH(fullname, pathsize, pathElementLength + rwstrlen(filename) + extraBytes);
+            if (fullname == NULL) {
                 return NULL;
             }
-            memcpy(path, directory, directoryLength);
-            rwstrcpy(path + directoryLength, name);
-            if (callBack(path, data) == NULL) {
-                return name;
+            memcpy(fullname, pathElement, pathElementLength);
+            rwstrcpy(fullname + pathElementLength, filename);
+            if (callBack(fullname, data) == NULL) {
+                return filename;
             }
-            directory = next;
+            pathElement = nextPathElement;
         }
     }
-    return name;
+    return filename;
 }
 
 /* Reads the image at a path that exists; stops when it is read */
-static RwChar *ImageAttempRead(RwChar *path, void *data) {
-    _imageReadData *readData = (_imageReadData *)data;
+static RwChar *ImageAttempRead(RwChar *pathname, void *data) {
+    _imageReadData *imageData = (_imageReadData *)data;
 
-    if (RwFexist(path)) {
-        readData->image = readData->readImage(path);
-        if (readData->image != NULL) {
+    if (RwFexist(pathname)) {
+        imageData->image = imageData->readImage(pathname);
+        if (imageData->image != NULL) {
             return NULL;
         }
     }
-    return path;
+    return pathname;
 }
 
 /* Looks for a file at a path with each registered extension; stops at the first that exists and
  * returns that extension through data */
-static RwChar *ImageDetermineExtender(RwChar *path, void *data) {
-    rwImageFormat *format;
-    const RwChar **extension = (const RwChar **)data;
-    RwChar *pathEnd = path + rwstrlen(path);
+static RwChar *ImageDetermineExtender(RwChar *pathname, void *data) {
+    rwImageFormat *imageFormat;
+    const RwChar **extender = (const RwChar **)data;
+    RwChar *extPos = pathname + rwstrlen(pathname);
 
-    for (format = RWIMAGEGLOBAL(imageFormats); format != NULL; format = format->nextFormat) {
-        rwstrcpy(pathEnd, format->lcExtension);
-        if (RwFexist(path)) {
-            *extension = format->lcExtension;
+    for (imageFormat = RWIMAGEGLOBAL(imageFormats); imageFormat != NULL;
+         imageFormat = imageFormat->nextFormat) {
+        rwstrcpy(extPos, imageFormat->lcExtension);
+        if (RwFexist(pathname)) {
+            *extender = imageFormat->lcExtension;
             return NULL;
         }
-        rwstrcpy(pathEnd, format->ucExtension);
-        if (RwFexist(path)) {
-            *extension = format->ucExtension;
+        rwstrcpy(extPos, imageFormat->ucExtension);
+        if (RwFexist(pathname)) {
+            *extender = imageFormat->ucExtension;
             return NULL;
         }
     }
-    return path;
+    return pathname;
 }
 
-const RwChar *RwImageFindFileType(const RwChar *name) {
-    const RwChar *extension = NULL;
+const RwChar *RwImageFindFileType(const RwChar *imageName) {
+    const RwChar *extender = NULL;
 
-    ImagePathForAllFullNames(name, rwIMAGEEXTENSIONLENGTH, ImageDetermineExtender, &extension);
-    return extension;
+    ImagePathForAllFullNames(imageName, rwIMAGEEXTENSIONLENGTH, ImageDetermineExtender, &extender);
+    return extender;
 }
 
 /* Registers the functions that read and write image files with an extension, adding the format
@@ -540,40 +541,40 @@ RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const 
 /* Reads an image with the format registered for its extension, along the image path. Only this file
  * calls it, and the compiler expanded both calls; the linker dropped the function itself. */
 RwImage *RwImageRead(const RwChar *imageName) {
-    const RwChar *searchStart;
-    const RwChar *separator;
-    const RwChar *extension;
+    const RwChar *lastSeparator;
+    const RwChar *testSeparator;
+    const RwChar *extender;
 
     /* The extension is looked for after the last drive or directory separator */
-    searchStart = imageName;
+    lastSeparator = imageName;
 
-    separator = rwstrrchr(searchStart, ':');
-    searchStart = (separator != NULL) ? separator : searchStart;
+    testSeparator = rwstrrchr(lastSeparator, ':');
+    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
 
-    separator = rwstrrchr(searchStart, '/');
-    searchStart = (separator != NULL) ? separator : searchStart;
+    testSeparator = rwstrrchr(lastSeparator, '/');
+    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
 
-    separator = rwstrrchr(searchStart, '\\');
-    searchStart = (separator != NULL) ? separator : searchStart;
+    testSeparator = rwstrrchr(lastSeparator, '\\');
+    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
 
-    extension = rwstrrchr(searchStart, '.');
-    if (extension != NULL) {
-        rwImageFormat *format = RWIMAGEGLOBAL(imageFormats);
+    extender = rwstrrchr(lastSeparator, '.');
+    if (extender != NULL) {
+        rwImageFormat *imageFormat = RWIMAGEGLOBAL(imageFormats);
 
-        while (format != NULL) {
-            if (rwstrcmp(format->lcExtension, extension) == 0 ||
-                rwstrcmp(format->ucExtension, extension) == 0) {
-                if (format->readImage != NULL) {
-                    _imageReadData readData;
+        while (imageFormat != NULL) {
+            if (rwstrcmp(imageFormat->lcExtension, extender) == 0 ||
+                rwstrcmp(imageFormat->ucExtension, extender) == 0) {
+                if (imageFormat->readImage != NULL) {
+                    _imageReadData imageData;
 
-                    readData.readImage = format->readImage;
-                    readData.image = NULL;
-                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &readData);
-                    return readData.image;
+                    imageData.readImage = imageFormat->readImage;
+                    imageData.image = NULL;
+                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
+                    return imageData.image;
                 }
                 return NULL;
             }
-            format = format->nextFormat;
+            imageFormat = imageFormat->nextFormat;
         }
         /* No format is registered for the extension */
         return NULL;
@@ -617,48 +618,48 @@ RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFo
 
 /* Copies an image's pixels to an image of another depth: 4-bit indices to 8-bit, or a 4 or 8-bit
  * image's colors to 32-bit */
-static RwBool ImageConvertDepth(RwImage *destImage, const RwImage *sourceImage) {
+static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource) {
     RwBool result;
-    RwInt32 y;
-    RwInt32 x;
+    RwInt32 i;
+    RwInt32 j;
     RwInt32 width;
     RwInt32 height;
-    const RwRGBA *palette;
-    RwUInt8 *destRow;
-    const RwUInt8 *sourceRow;
+    const RwRGBA *rpSrcPalette;
+    RwUInt8 *cpDst;
+    const RwUInt8 *cpSrc;
 
     result = FALSE;
-    width = destImage->width;
-    height = destImage->height;
-    palette = sourceImage->palette;
-    sourceRow = sourceImage->cpPixels;
-    destRow = destImage->cpPixels;
+    width = ipDestin->width;
+    height = ipDestin->height;
+    rpSrcPalette = ipSource->palette;
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
 
-    switch ((sourceImage->depth << 8) | destImage->depth) {
+    switch ((ipSource->depth << 8) | ipDestin->depth) {
     case (4 << 8) | 4:
     case (8 << 8) | 8:
     case (32 << 8) | 32:
         result = TRUE;
         break;
     case (4 << 8) | 8: {
-        for (y = 0; y < height; y++) {
-            memcpy(destRow, sourceRow, width);
-            sourceRow += sourceImage->stride;
-            destRow += destImage->stride;
+        for (i = 0; i < height; i++) {
+            memcpy(cpDst, cpSrc, width);
+            cpSrc += ipSource->stride;
+            cpDst += ipDestin->stride;
         }
         result = TRUE;
         break;
     }
     case (4 << 8) | 32:
     case (8 << 8) | 32: {
-        for (y = 0; y < height; y++) {
-            RwRGBA *destPixels = (RwRGBA *)destRow;
+        for (i = 0; i < height; i++) {
+            RwRGBA *rpDst = (RwRGBA *)cpDst;
 
-            for (x = 0; x < width; x++) {
-                destPixels[x] = palette[sourceRow[x]];
+            for (j = 0; j < width; j++) {
+                rpDst[j] = rpSrcPalette[cpSrc[j]];
             }
-            sourceRow += sourceImage->stride;
-            destRow += destImage->stride;
+            cpSrc += ipSource->stride;
+            cpDst += ipDestin->stride;
         }
         result = TRUE;
         break;
@@ -673,26 +674,24 @@ static RwBool ImageConvertDepth(RwImage *destImage, const RwImage *sourceImage) 
     return result;
 }
 
-/* Copies the palette and pixels between images of the same depth; it cannot fail
- * */
-static inline RwBool ImageStraightCopy(RwImage *destImage, const RwImage *sourceImage) {
-    RwInt32 y;
-    RwInt32 rowSize;
-    const RwUInt8 *sourceRow;
-    RwUInt8 *destRow;
+/* Copies the palette and pixels between images of the same depth; it cannot fail */
+static inline RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource) {
+    RwInt32 i;
+    RwInt32 nSpanLength;
+    const RwUInt8 *cpSrc;
+    RwUInt8 *cpDst;
 
-    if (destImage->palette != NULL && sourceImage->palette != NULL && sourceImage->depth <= 8) {
-        memcpy(destImage->palette, sourceImage->palette,
-               (1 << sourceImage->depth) * sizeof(RwRGBA));
+    if (ipDestin->palette != NULL && ipSource->palette != NULL && ipSource->depth <= 8) {
+        memcpy(ipDestin->palette, ipSource->palette, (1 << ipSource->depth) * sizeof(RwRGBA));
     }
 
-    rowSize = ((destImage->depth + 7) >> 3) * destImage->width;
-    sourceRow = sourceImage->cpPixels;
-    destRow = destImage->cpPixels;
-    for (y = 0; y < destImage->height; y++) {
-        memcpy(destRow, sourceRow, rowSize);
-        sourceRow += sourceImage->stride;
-        destRow += destImage->stride;
+    nSpanLength = ((ipDestin->depth + 7) >> 3) * ipDestin->width;
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
+    for (i = 0; i < ipDestin->height; i++) {
+        memcpy(cpDst, cpSrc, nSpanLength);
+        cpSrc += ipSource->stride;
+        cpDst += ipDestin->stride;
     }
     return TRUE;
 }
@@ -724,17 +723,17 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage) {
 }
 
 /* Gamma corrects colors through the gamma table; alpha is kept */
-static inline void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *dest, const RwRGBA *source,
-                                                   RwInt32 numColors) {
-    RwUInt8 *gammaTable = RWIMAGEGLOBAL(gammaTable);
+static inline void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, const RwRGBA *rgbaIn,
+                                                   RwInt32 numEls) {
+    RwUInt8 *gammaTab = RWIMAGEGLOBAL(gammaTable);
 
-    while (numColors--) {
-        dest->red = gammaTable[source->red];
-        dest->green = gammaTable[source->green];
-        dest->blue = gammaTable[source->blue];
-        dest->alpha = source->alpha;
-        dest++;
-        source++;
+    while (numEls--) {
+        rgbaOut->red = gammaTab[rgbaIn->red];
+        rgbaOut->green = gammaTab[rgbaIn->green];
+        rgbaOut->blue = gammaTab[rgbaIn->blue];
+        rgbaOut->alpha = rgbaIn->alpha;
+        rgbaOut++;
+        rgbaIn++;
     }
 }
 
@@ -742,29 +741,29 @@ RwImage *RwImageGammaCorrect(RwImage *image) {
     switch (image->depth) {
     case 4:
     case 8: {
-        RwInt32 numColors = 1 << image->depth;
-        RwRGBA *palette = image->palette;
+        RwInt32 palSize = 1 << image->depth;
+        RwRGBA *pal = image->palette;
 
-        if (palette == NULL) {
+        if (pal == NULL) {
             RWERRORCORE((E_RW_NULLP));
             return NULL;
         }
-        _rwImageGammaCorrectArrayOfRGBA(palette, palette, numColors);
+        _rwImageGammaCorrectArrayOfRGBA(pal, pal, palSize);
         break;
     }
     case 32: {
-        RwUInt8 *row = image->cpPixels;
+        RwUInt8 *curLine = image->cpPixels;
         RwInt32 width = image->width;
         RwInt32 height = image->height;
         RwInt32 y;
 
-        if (row == NULL) {
+        if (curLine == NULL) {
             RWERRORCORE((E_RW_NULLP));
             return NULL;
         }
         for (y = 0; y < height; y++) {
-            _rwImageGammaCorrectArrayOfRGBA((RwRGBA *)row, (RwRGBA *)row, width);
-            row += image->stride;
+            _rwImageGammaCorrectArrayOfRGBA((RwRGBA *)curLine, (RwRGBA *)curLine, width);
+            curLine += image->stride;
         }
         break;
     }
@@ -777,23 +776,23 @@ RwImage *RwImageGammaCorrect(RwImage *image) {
 }
 
 /* Sets the gamma, and the tables that apply it and its inverse to 8-bit components */
-RwBool RwImageSetGamma(RwReal gamma) {
-    RwReal invGamma = 1.0f / gamma;
+RwBool RwImageSetGamma(RwReal gammaValue) {
+    RwReal nGammaExp = gammaValue;
+    RwReal nGammaInv = 1.0f / gammaValue;
     RwInt32 i;
 
-    RWIMAGEGLOBAL(gammaVal) = gamma;
+    RWIMAGEGLOBAL(gammaVal) = gammaValue;
     RWIMAGEGLOBAL(gammaTable)[0] = 0;
     RWIMAGEGLOBAL(invGammaTable)[0] = 0;
     for (i = 1; i < 256; i++) {
-        RwReal value = (RwReal)i / 255.0f;
-        RwReal corrected;
-        RwReal inverse;
+        RwReal nT = (RwReal)i / 255.0f;
+        RwReal scaled;
 
         /* Each component is scaled back to 0..255 and rounded */
-        corrected = 255.0f * (RwReal)pow(value, invGamma);
-        RWIMAGEGLOBAL(gammaTable)[i] = (RwUInt8)(RwInt32)(0.5f + corrected);
-        inverse = 255.0f * (RwReal)pow(value, gamma);
-        RWIMAGEGLOBAL(invGammaTable)[i] = (RwUInt8)(RwInt32)(0.5f + inverse);
+        scaled = 255.0f * (RwReal)pow(nT, nGammaInv);
+        RWIMAGEGLOBAL(gammaTable)[i] = (RwUInt8)(RwInt32)(0.5f + scaled);
+        scaled = 255.0f * (RwReal)pow(nT, nGammaExp);
+        RWIMAGEGLOBAL(invGammaTable)[i] = (RwUInt8)(RwInt32)(0.5f + scaled);
     }
     return TRUE;
 }

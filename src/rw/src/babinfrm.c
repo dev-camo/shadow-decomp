@@ -57,42 +57,41 @@ rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList) {
         }
 
         for (i = 0; i < numFrames; i++) {
-            _rwStreamFrame frameData;
+            _rwStreamFrame f;
             RwFrame *frame;
-            RwMatrix *matrix;
+            RwMatrix *mat;
 
-            if (RwStreamRead(stream, &frameData, sizeof(frameData)) != sizeof(frameData)) {
+            if (RwStreamRead(stream, &f, sizeof(f)) != sizeof(f)) {
                 RwFree(frameList->frames);
                 return NULL;
             }
-            RwMemNative32(&frameData, sizeof(frameData));
+            RwMemNative32(&f, sizeof(f));
 
             frame = RwFrameCreate();
             if (frame == NULL) {
                 RwFree(frameList->frames);
                 return NULL;
             }
-            matrix = &frame->modelling;
-            matrix->right = frameData.right;
-            matrix->up = frameData.up;
-            matrix->at = frameData.at;
-            matrix->pos = frameData.pos;
+            mat = &frame->modelling;
+            mat->right = f.right;
+            mat->up = f.up;
+            mat->at = f.at;
+            mat->pos = f.pos;
 
             /* An orthonormal matrix keeps its orthonormal flags */
-            if (0.01f >= _rwMatrixNormalError(matrix) &&
-                0.01f >= _rwMatrixOrthogonalError(matrix) &&
-                0.99f <= _rwMatrixDeterminant(matrix)) {
-                matrix->flags &= ~rwMATRIXINTERNALIDENTITY;
+            if (0.01f >= _rwMatrixNormalError(mat) && 0.01f >= _rwMatrixOrthogonalError(mat) &&
+                0.99f <= _rwMatrixDeterminant(mat)) {
+                mat->flags &= ~rwMATRIXINTERNALIDENTITY;
             } else {
-                matrix->flags &= ~(rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL);
+                mat->flags &= ~(rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL);
             }
 
             frameList->frames[i] = frame;
-            if (frameData.parentIndex >= 0) {
+            if (f.parentIndex >= 0) {
                 if (_rwFrameListDirtyListUpdate) {
-                    RwFrameAddChild(frameList->frames[frameData.parentIndex], frame);
+                    RwFrameAddChild(frameList->frames[f.parentIndex], frame);
                 } else {
-                    RwFrameAddChildNoUpdate(frameList->frames[frameData.parentIndex], frame);
+                    RwFrameAddChildNoUpdate(frameList->frames[f.parentIndex], frame);
                 }
             }
         }

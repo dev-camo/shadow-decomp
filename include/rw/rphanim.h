@@ -97,16 +97,17 @@ RwInt32 RpHAnimFrameGetID(RwFrame *frame);
 RwBool RpHAnimPluginAttach(void);
 
 /* the keyframe scheme */
-void RpHAnimKeyFrameApply(RwMatrix *matrix, RpHAnimInterpFrame *frame);
-void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2,
-                                RwReal time, void *customData);
-void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *out, RpHAnimInterpFrame *in1, RpHAnimInterpFrame *in2,
-                          RwReal alpha);
-RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *animation);
-RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *animation, RwStream *stream);
+void RpHAnimKeyFrameApply(RwMatrix *pMatrix, RpHAnimInterpFrame *pVoidIFrame);
+void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *pVoidOut, RpHAnimKeyFrame *pVoidIn1,
+                                RpHAnimKeyFrame *pVoidIn2, RwReal time, void *customData);
+void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *pVoidOut, RpHAnimInterpFrame *pVoidIn1,
+                          RpHAnimInterpFrame *pVoidIn2, RwReal fAlpha);
+RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pAnimation);
+RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream);
 RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation);
-void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start);
-void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2);
+void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *pVoidFrame, RpHAnimKeyFrame *pVoidStart);
+void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *pVoidOut, RpHAnimKeyFrame *pVoidIn1,
+                        RpHAnimKeyFrame *pVoidIn2);
 
 #ifdef __cplusplus
 }

@@ -24,23 +24,23 @@ RwGlobals *RwEngineInstance;
 static RwUInt32 engineInstancesOpened; /* the number of engine instances */
 
 /* Allocates a free list entry with the memory functions, when free lists are disabled */
-static void *MallocWrapper(RwFreeList *freeList, RwUInt32 hint) {
-    return RwMalloc(freeList->entrySize, hint);
+static void *MallocWrapper(RwFreeList *fl, RwUInt32 hint) {
+    return RwMalloc(fl->entrySize, hint);
 }
 
 /* Frees a free list entry with the memory functions, when free lists are disabled */
-static RwFreeList *FreeWrapper(RwFreeList *freeList, void *mem) {
-    RwFree(mem);
-    return freeList;
+static RwFreeList *FreeWrapper(RwFreeList *fl, void *pData) {
+    RwFree(pData);
+    return fl;
 }
 
 /* Makes a device system request. When the device fails it, the engine answers the sub system
  * requests for its one rendering sub system and accepts the start and stop notifications. */
-RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *out, void *inOut,
+RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, void *pInOut,
                               RwInt32 numIn) {
     RwBool result;
 
-    result = device->fpSystem(requestID, out, inOut, numIn);
+    result = device->fpSystem(requestID, pOut, pInOut, numIn);
     if (!result) {
         switch (requestID) {
         case rwDEVICESYSTEMFINALIZESTART:
@@ -48,17 +48,17 @@ RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *out, vo
             result = TRUE;
             break;
         case rwDEVICESYSTEMGETNUMSUBSYSTEMS:
-            *(RwInt32 *)out = 1;
+            *(RwInt32 *)pOut = 1;
             result = TRUE;
             break;
         case rwDEVICESYSTEMGETSUBSYSTEMINFO:
             result = (numIn == 0);
             if (result) {
-                rwstrcpy(((RwSubSystemInfo *)out)->name, "Only rendering sub system");
+                rwstrcpy(((RwSubSystemInfo *)pOut)->name, "Only rendering sub system");
             }
             break;
         case rwDEVICESYSTEMGETCURRENTSUBSYSTEM:
-            *(RwInt32 *)out = 0;
+            *(RwInt32 *)pOut = 0;
             result = TRUE;
             break;
         case rwDEVICESYSTEMSETSUBSYSTEM:
@@ -81,10 +81,9 @@ RwInt32 RwEngineGetVersion(void) {
     return 0x37002;
 }
 
-RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
-                               RwPluginObjectConstructor constructor,
-                               RwPluginObjectDestructor destructor) {
-    return _rwPluginRegistryAddPlugin(&engineTKList, size, pluginID, constructor, destructor, NULL);
+RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor initCB,
+                               RwPluginObjectDestructor termCB) {
+    return _rwPluginRegistryAddPlugin(&engineTKList, size, pluginID, initCB, termCB, NULL);
 }
 
 RwInt32 RwEngineGetPluginOffset(RwUInt32 pluginID) {
@@ -101,11 +100,11 @@ RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex) 
 
 /* The current video mode, or -1 */
 RwInt32 RwEngineGetCurrentVideoMode(void) {
-    RwInt32 mode;
+    RwInt32 curMode;
 
-    if (_rwDeviceSystemRequest(&RwEngineInstance->dOpenDevice, rwDEVICESYSTEMGETMODE, &mode, NULL,
-                               0)) {
-        return mode;
+    if (_rwDeviceSystemRequest(&RwEngineInstance->dOpenDevice, rwDEVICESYSTEMGETMODE, &curMode,
+                               NULL, 0)) {
+        return curMode;
     }
     return -1;
 }
@@ -235,11 +234,11 @@ RwBool RwEngineTerm(void) {
 
 /* Initializes the engine: its free list functions, memory and string functions, plugin
  * registration and the core modules' plugins, then the device's plugins */
-RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUInt32 resArenaSize) {
+RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 openFlags, RwUInt32 resArenaSize) {
     RwBool result = FALSE;
 
     RwEngineInstance = &staticGlobals;
-    if (initFlags & rwENGINEINITNOFREELISTS) {
+    if (openFlags & rwENGINEINITNOFREELISTS) {
         RwEngineInstance->memoryAlloc = MallocWrapper;
         RwEngineInstance->memoryFree = FreeWrapper;
         _rwFreeListEnable(FALSE);

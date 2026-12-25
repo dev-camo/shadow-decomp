@@ -18,27 +18,27 @@
 /* Reports an error of the toolkit; args is the parenthesized error code */
 #define RWERROR(args)                                                                              \
     do {                                                                                           \
-        RwError error_;                                                                            \
+        RwError _rwErrorCode;                                                                      \
                                                                                                    \
-        error_.pluginID = rwID_RTANIM;                                                             \
-        error_.errorCode = _rwerror args;                                                          \
-        RwErrorSet(&error_);                                                                       \
+        _rwErrorCode.pluginID = rwID_RTANIM;                                                       \
+        _rwErrorCode.errorCode = _rwerror args;                                                    \
+        RwErrorSet(&_rwErrorCode);                                                                 \
     } while (0)
 
 RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[rtANIMMAXINTERPOLATORS];
 RwInt32 RtAnimInterpolatorInfoBlockNumEntries;
 
-RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpolatorInfo) {
+RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpInfo) {
     if (RtAnimInterpolatorInfoBlockNumEntries < rtANIMMAXINTERPOLATORS) {
         RwInt32 i;
 
         for (i = 0; i < RtAnimInterpolatorInfoBlockNumEntries; i++) {
-            if (interpolatorInfo->typeID == RtAnimInterpolatorInfoBlock[i].typeID) {
+            if (interpInfo->typeID == RtAnimInterpolatorInfoBlock[i].typeID) {
                 RWERROR((E_RT_ANIM_INTERP_IDINUSE));
                 return FALSE;
             }
         }
-        RtAnimInterpolatorInfoBlock[RtAnimInterpolatorInfoBlockNumEntries] = *interpolatorInfo;
+        RtAnimInterpolatorInfoBlock[RtAnimInterpolatorInfoBlockNumEntries] = *interpInfo;
         RtAnimInterpolatorInfoBlockNumEntries++;
         return TRUE;
     }

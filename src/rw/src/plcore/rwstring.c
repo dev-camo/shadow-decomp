@@ -11,14 +11,14 @@
 static const RwChar nullString[] = "";
 
 /* Compares strings ignoring the case of letters */
-static RwInt32 StrICmp(const RwChar *string1, const RwChar *string2) {
-    if (string1 != NULL && string2 != NULL) {
+static RwInt32 StrICmp(const RwChar *s1, const RwChar *s2) {
+    if (s1 != NULL && s2 != NULL) {
         RwChar c1;
         RwChar c2;
 
         do {
-            c1 = *string1;
-            c2 = *string2;
+            c1 = *s1;
+            c2 = *s2;
             if (c1 >= 'A' && c1 <= 'Z') {
                 c1 += 'a' - 'A';
             }
@@ -28,8 +28,8 @@ static RwInt32 StrICmp(const RwChar *string1, const RwChar *string2) {
             if (c1 != c2) {
                 return c1 - c2;
             }
-            string1++;
-            string2++;
+            s1++;
+            s2++;
         } while (c1 != '\0' && c2 != '\0');
 
         if (c1 != c2) {
@@ -40,66 +40,66 @@ static RwInt32 StrICmp(const RwChar *string1, const RwChar *string2) {
 }
 
 /* Converts a string's letters to upper case */
-static RwChar *StrUpr(RwChar *string) {
-    if (string != NULL) {
-        RwChar ch;
-        RwChar *c = string;
+static RwChar *StrUpr(RwChar *s) {
+    if (s != NULL) {
+        RwChar c;
+        RwChar *p = s;
 
-        while ((ch = *c) != '\0') {
-            if (ch >= 'a' && ch <= 'z') {
-                *c = ch - ('a' - 'A');
+        while ((c = *p) != '\0') {
+            if (c >= 'a' && c <= 'z') {
+                *p = c - ('a' - 'A');
             }
-            c++;
+            p++;
         }
     }
-    return string;
+    return s;
 }
 
 /* Converts a string's letters to lower case */
-static RwChar *StrLwr(RwChar *string) {
-    if (string != NULL) {
-        RwChar ch;
-        RwChar *c = string;
+static RwChar *StrLwr(RwChar *s) {
+    if (s != NULL) {
+        RwChar c;
+        RwChar *p = s;
 
-        while ((ch = *c) != '\0') {
-            if (ch >= 'A' && ch <= 'Z') {
-                *c = ch + ('a' - 'A');
+        while ((c = *p) != '\0') {
+            if (c >= 'A' && c <= 'Z') {
+                *p = c + ('a' - 'A');
             }
-            c++;
+            p++;
         }
     }
-    return string;
+    return s;
 }
 
 /* The first occurrence of a character in a string, or NULL */
-static RwChar *StrChr(const RwChar *string, RwInt32 findThis) {
+static RwChar *StrChr(const RwChar *s, RwInt32 c) {
     const RwChar *found = NULL;
-    RwChar c = (RwChar)findThis;
+    RwChar match = (RwChar)c;
     RwChar ch;
 
     do {
-        ch = *string;
-        if (ch == c) {
-            found = string;
+        ch = *s;
+        if (ch == match) {
+            found = s;
             break;
         }
-        string++;
+        s++;
     } while (ch != '\0');
     return (RwChar *)found;
 }
 
 /* The last occurrence of a character in a string, or NULL */
-static RwChar *StrRChr(const RwChar *string, RwInt32 findThis) {
+static RwChar *StrRChr(const RwChar *s, RwInt32 c) {
     const RwChar *found = NULL;
-    RwChar c = (RwChar)findThis;
+    RwChar match = (RwChar)c;
     RwChar ch;
 
     do {
-        ch = *string;
-        if (ch == c) {
-            found = string;
+        ch = *s;
+        if (ch == match) {
+            found = s;
         }
-        string++;
+        s++;
     } while (ch != '\0');
     return (RwChar *)found;
 }
@@ -139,86 +139,88 @@ RwUInt32 _rwStringStreamGetSize(const RwChar *string) {
 
 /* Writes a string chunk */
 const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream) {
-    RwUInt32 size;
+    RwUInt32 stringSize;
 
     if (string == NULL) {
         string = nullString;
     }
-    size = _rwStringStreamGetSize(string);
-    if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_STRING, size, RW_STREAM_VERSION,
+    stringSize = _rwStringStreamGetSize(string);
+    if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_STRING, stringSize, RW_STREAM_VERSION,
                                             RW_STREAM_BUILD)) {
         return NULL;
     }
-    if (RwStreamWrite(stream, string, size)) {
+    if (RwStreamWrite(stream, string, stringSize)) {
         return string;
     }
     return NULL;
 }
 
-/* Reads the characters of a string chunk into string, or into a new string when it is NULL */
-static inline RwChar *StringStreamRead(RwChar *string, RwStream *stream, RwUInt32 length) {
-    RwChar buffer[rwSTRINGREADCHUNK];
+/* Reads the characters of a string chunk into nativeString, or into a new string when it is NULL */
+static inline RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length) {
+    RwChar multiByteString[rwSTRINGREADCHUNK];
     RwChar *dst;
 
-    if (string == NULL) {
-        string = RwMalloc(length * sizeof(RwChar), rwMEMHINTDUR_EVENT | rwID_STRING);
-        if (string == NULL) {
+    if (nativeString == NULL) {
+        nativeString = RwMalloc(length * sizeof(RwChar), rwMEMHINTDUR_EVENT | rwID_STRING);
+        if (nativeString == NULL) {
             RWERRORCORE((E_RW_NOMEM, length * sizeof(RwChar)));
             return NULL;
         }
     }
-    dst = string;
+    dst = nativeString;
     while (length != 0) {
-        RwUInt32 chunk = (length > rwSTRINGREADCHUNK) ? rwSTRINGREADCHUNK : length;
+        RwUInt32 bytesToRead = (length > rwSTRINGREADCHUNK) ? rwSTRINGREADCHUNK : length;
         RwUInt32 i;
 
-        if (chunk != RwStreamRead(stream, buffer, chunk)) {
+        if (bytesToRead != RwStreamRead(stream, multiByteString, bytesToRead)) {
             return NULL;
         }
-        length -= chunk;
-        for (i = 0; i < chunk; i++) {
-            dst[i] = buffer[i];
+        length -= bytesToRead;
+        for (i = 0; i < bytesToRead; i++) {
+            dst[i] = multiByteString[i];
         }
-        dst += chunk;
+        dst += bytesToRead;
     }
-    return string;
+    return nativeString;
 }
 
-/* Reads a Unicode string chunk's characters into string, keeping the low byte of each, or into a
- * new string when it is NULL */
-static inline RwChar *UnicodeStringStreamRead(RwChar *string, RwStream *stream, RwUInt32 length) {
-    RwUInt16 buffer[rwUNICODESTRINGREADCHUNK / sizeof(RwUInt16)];
-    RwChar *dst;
-    RwBool allocated = FALSE;
+/* Reads a Unicode string chunk's characters into nativeString, keeping the low byte of each, or
+ * into a new string when it is NULL */
+static inline RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream,
+                                              RwUInt32 length) {
+    RwUInt16 uniCodeString[rwUNICODESTRINGREADCHUNK / sizeof(RwUInt16)];
+    RwChar *baseString;
+    RwBool mallocced = FALSE;
 
-    if (string == NULL) {
-        string = RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
-        if (string == NULL) {
+    if (nativeString == NULL) {
+        nativeString = RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
+        if (nativeString == NULL) {
             RWERRORCORE((E_RW_NOMEM, length));
             return NULL;
         }
-        allocated = TRUE;
+        mallocced = TRUE;
     }
-    dst = string;
+    baseString = nativeString;
     while (length != 0) {
-        RwUInt32 chunk = (length > rwUNICODESTRINGREADCHUNK) ? rwUNICODESTRINGREADCHUNK : length;
+        RwUInt32 bytesToRead =
+            (length > rwUNICODESTRINGREADCHUNK) ? rwUNICODESTRINGREADCHUNK : length;
         RwUInt32 i;
-        RwUInt32 numChars;
+        RwUInt32 CharCount;
 
-        if (chunk != RwStreamRead(stream, buffer, chunk)) {
-            if (allocated) {
-                RwFree(string);
+        if (bytesToRead != RwStreamRead(stream, uniCodeString, bytesToRead)) {
+            if (mallocced) {
+                RwFree(nativeString);
             }
             return NULL;
         }
-        length -= chunk;
-        numChars = chunk / sizeof(RwUInt16);
-        for (i = 0; i < numChars; i++) {
-            dst[i] = (RwChar)buffer[i];
+        length -= bytesToRead;
+        CharCount = bytesToRead / sizeof(RwUInt16);
+        for (i = 0; i < CharCount; i++) {
+            baseString[i] = (RwChar)uniCodeString[i];
         }
-        dst += numChars;
+        baseString += CharCount;
     }
-    return string;
+    return nativeString;
 }
 
 /* Finds the next string chunk and reads it into string, or into a new string when it is NULL;
@@ -229,9 +231,9 @@ RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream) {
     RwUInt32 version;
 
     while (_rwStreamReadChunkHeader(stream, &type, &length, &version, NULL)) {
-        const RwBool versionOK = version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION;
+        const RwBool valid = version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION;
 
-        if (!versionOK) {
+        if (!valid) {
             RWERRORCORE((E_RW_BADVERSION));
             return NULL;
         }

@@ -41,117 +41,117 @@ CHECK_SIZEOF(tagStackEntry, 0xC);
 /* Radix exchange sort of the records from first to last (inclusive) on the key bits from bit
  * down: records with the bit clear move before those with it set, then both halves are sorted
  * on the next bit. Ranges smaller than SORTMINRANGE records are left unsorted. */
-static void _repartition(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 keyOffset,
-                         RwUInt32 bit) {
-    RwUInt32 minRange = size * SORTMINRANGE;
+static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
+                         RwUInt32 partitioningBit) {
+    RwUInt32 minRange = elementSize * SORTMINRANGE;
     tagStackEntry stack[SORTMAXRANGES];
-    tagStackEntry *top;
+    tagStackEntry *stackptr;
 
-    stack[0].l = first;
-    stack[0].r = last;
-    stack[0].bit = bit;
-    top = &stack[1];
+    stack[0].l = l;
+    stack[0].r = r;
+    stack[0].bit = partitioningBit;
+    stackptr = &stack[1];
     do {
-        top--;
-        first = top->l;
-        last = top->r;
-        bit = top->bit;
+        stackptr--;
+        l = stackptr->l;
+        r = stackptr->r;
+        partitioningBit = stackptr->bit;
         for (;;) {
-            RwUInt8 *start = first;
-            RwUInt8 *end = last;
+            RwUInt8 *start = l;
+            RwUInt8 *end = r;
 
             /* move the records with the bit set to the end */
             for (;;) {
-                while (!(SORTKEY(first, keyOffset) & bit)) {
-                    first += size;
-                    if (first > last) {
+                while (!(SORTKEY(l, elementKeyOffset) & partitioningBit)) {
+                    l += elementSize;
+                    if (l > r) {
                         goto partitioned;
                     }
                 }
-                while (SORTKEY(last, keyOffset) & bit) {
-                    last -= size;
-                    if (first > last) {
+                while (SORTKEY(r, elementKeyOffset) & partitioningBit) {
+                    r -= elementSize;
+                    if (l > r) {
                         goto partitioned;
                     }
                 }
-                SORTSWAP(first, last, size);
-                first += size;
-                last -= size;
-                if (first > last) {
+                SORTSWAP(l, r, elementSize);
+                l += elementSize;
+                r -= elementSize;
+                if (l > r) {
                     break;
                 }
             }
         partitioned:
-            bit >>= 1;
-            if (bit == 0) {
+            partitioningBit >>= 1;
+            if (partitioningBit == 0) {
                 break;
             }
 
             /* keep the upper part for later and go on with the lower one */
-            if (end >= last + size + minRange) {
-                top->l = last + size;
-                top->r = end;
-                top->bit = bit;
-                top++;
+            if (end >= r + elementSize + minRange) {
+                stackptr->l = r + elementSize;
+                stackptr->r = end;
+                stackptr->bit = partitioningBit;
+                stackptr++;
             }
-            last = first - size;
-            first = start;
-            if (last < start + minRange) {
+            r = l - elementSize;
+            l = start;
+            if (r < start + minRange) {
                 break;
             }
         }
-    } while (top != stack);
+    } while (stackptr != stack);
 }
 
-/* Insertion sort of count records whose first record has the smallest key, which stops
+/* Insertion sort of numElements records whose first record has the smallest key, which stops
  * every search for a record's place */
-static inline void _insertionsort(RwUInt8 *record, RwUInt32 count, RwUInt32 size,
-                                  RwUInt32 keyOffset) {
+static inline void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 elementSize,
+                                  RwUInt32 elementKeyOffset) {
     /* Matching workaround: from the second record on, the loop advances and counts down in its
      * condition. Measured in _rx_rxRadixExchangeSort (190 words in every form): the closest
-     * alternative, for (record += size; --count != 0; record += size), differs in 4 words (a
-     * register copy becomes an add, one branch target moves and the count decrement is scheduled
-     * one slot later); a for (;;) loop that advances, counts down and breaks at its top differs in
-     * 64 words, and while (--count != 0) with the advance in the body in 63. Revisit with the for
-     * form when the original loop form is found. */
-    while (record += size, --count != 0) {
-        RwUInt32 key;
-        RwUInt8 *place;
+     * alternative, for (elements += elementSize; --numElements != 0; elements += elementSize),
+     * differs in 4 words (a register copy becomes an add, one branch target moves and the count
+     * decrement is scheduled one slot later); a for (;;) loop that advances, counts down and breaks
+     * at its top differs in 64 words, and while (--numElements != 0) with the advance in the body
+     * in 63. Revisit with the for form when the original loop form is found. */
+    while (elements += elementSize, --numElements != 0) {
+        RwUInt32 keyToPlace;
+        RwUInt8 *p;
 
         /* swap the record down past every record before it with a larger key */
-        key = SORTKEY(record, keyOffset);
-        place = record;
-        while (SORTKEY(place -= size, keyOffset) > key) {
-            SORTSWAP(place, place + size, size);
+        keyToPlace = SORTKEY(elements, elementKeyOffset);
+        p = elements;
+        while (SORTKEY(p -= elementSize, elementKeyOffset) > keyToPlace) {
+            SORTSWAP(p, p + elementSize, elementSize);
         }
     }
 }
 
 /* Sorts numElements records of elementSize bytes into ascending order of the key word at
- * keyOffset, whose values lie between minKey and maxKey: a radix sort brings the records close
+ * elementKeyOffset, whose values lie between keyLo and keyHi: a radix sort brings the records close
  * to their places, then an insertion sort finishes */
-void _rx_rxRadixExchangeSort(void *base, RwUInt32 numElements, RwUInt32 elementSize,
-                             RwUInt32 keyOffset, RwUInt32 minKey, RwUInt32 maxKey) {
-    if (base != NULL && keyOffset + sizeof(RwUInt32) <= elementSize && minKey < maxKey) {
+void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize,
+                             RwUInt32 elementKeyOffset, RwUInt32 keyLo, RwUInt32 keyHi) {
+    if (elements != NULL && elementKeyOffset + sizeof(RwUInt32) <= elementSize && keyLo < keyHi) {
         if (numElements > SORTMINRANGE) {
-            RwInt32 topBit; /* of maxKey; the radix sort starts at this bit */
+            RwInt32 topBit; /* of keyHi; the radix sort starts at this bit */
 
-            if (maxKey != 0) {
+            if (keyHi != 0) {
                 topBit = 0;
-                while ((maxKey >>= 1) != 0) {
+                while ((keyHi >>= 1) != 0) {
                     topBit++;
                 }
             } else {
                 topBit = -1;
             }
-            _repartition(base, (RwUInt8 *)base + (numElements - 1) * elementSize, elementSize,
-                         keyOffset, 1 << topBit);
+            _repartition(elements, (RwUInt8 *)elements + (numElements - 1) * elementSize,
+                         elementSize, elementKeyOffset, 1 << topBit);
         }
 
         if (numElements > 1) {
             RwUInt32 i;
-            RwUInt32 minValue;
-            RwUInt32 minIndex;
+            RwUInt32 minKey;
+            RwUInt32 minKeyIndex;
 
             /* the radix sort leaves the smallest key among the first records; move it to the
              * front so that the insertion sort below always stops */
@@ -159,22 +159,22 @@ void _rx_rxRadixExchangeSort(void *base, RwUInt32 numElements, RwUInt32 elementS
             if (numElements - 1 < i) {
                 i = numElements - 1;
             }
-            minIndex = i;
-            minValue = SORTKEY((RwUInt8 *)base + i * elementSize, keyOffset);
+            minKeyIndex = i;
+            minKey = SORTKEY((RwUInt8 *)elements + i * elementSize, elementKeyOffset);
             i--;
             do {
-                RwUInt32 value = SORTKEY((RwUInt8 *)base + i * elementSize, keyOffset);
+                RwUInt32 key = SORTKEY((RwUInt8 *)elements + i * elementSize, elementKeyOffset);
 
-                if (value < minValue) {
-                    minValue = value;
-                    minIndex = i;
+                if (key < minKey) {
+                    minKey = key;
+                    minKeyIndex = i;
                 }
             } while (i-- != 0);
-            if (minIndex != 0) {
-                SORTSWAP(base, (RwUInt8 *)base + minIndex * elementSize, elementSize);
+            if (minKeyIndex != 0) {
+                SORTSWAP(elements, (RwUInt8 *)elements + minKeyIndex * elementSize, elementSize);
             }
 
-            _insertionsort(base, numElements, elementSize, keyOffset);
+            _insertionsort(elements, numElements, elementSize, elementKeyOffset);
         }
     }
 }

@@ -940,36 +940,36 @@ CHECK_SIZEOF(RwPluginRegEntry, 0x3C);
 /* plugin registries */
 /* each returns the registry, or NULL on failure */
 /* constructs the plugins' data */
-RwPluginRegistry *_rwPluginRegistryInitObject(const RwPluginRegistry *registry, void *object);
+RwPluginRegistry *_rwPluginRegistryInitObject(const RwPluginRegistry *reg, void *object);
 /* reads an object's plugin data chunks */
-RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *registry, RwStream *stream,
+RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *reg, RwStream *stream,
                                                   void *object);
 /* calls the rights callback of the plugin with the ID */
-RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *registry, RwUInt32 pluginID,
-                                                void *object, RwUInt32 extraData);
+RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *reg, RwUInt32 id, void *obj,
+                                                RwUInt32 extraData);
 /* destructs and copies the plugins' data */
-RwPluginRegistry *_rwPluginRegistryDeInitObject(const RwPluginRegistry *registry, void *object);
-RwPluginRegistry *_rwPluginRegistryCopyObject(const RwPluginRegistry *registry, void *dst,
-                                              const void *src);
+RwPluginRegistry *_rwPluginRegistryDeInitObject(const RwPluginRegistry *reg, void *object);
+RwPluginRegistry *_rwPluginRegistryCopyObject(const RwPluginRegistry *reg, void *dstObject,
+                                              const void *srcObject);
 /* registering plugins: the plugin's offset in the object (or stream), or -1 */
-RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *registry, RwInt32 size, RwUInt32 pluginID,
-                                   RwPluginObjectConstructor constructor,
-                                   RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
-RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *registry, RwUInt32 pluginID,
-                                         RwPluginDataChunkReadCallBack read,
-                                         RwPluginDataChunkWriteCallBack write,
-                                         RwPluginDataChunkGetSizeCallBack getSize);
-RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *registry, RwUInt32 pluginID,
-                                           RwPluginDataChunkAlwaysCallBack callBack);
-RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *registry, RwUInt32 pluginID,
-                                             RwPluginDataChunkRightsCallBack callBack);
-RwInt32 _rwPluginRegistryGetPluginOffset(RwPluginRegistry *registry, RwUInt32 pluginID);
+RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32 pluginID,
+                                   RwPluginObjectConstructor constructCB,
+                                   RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *reg, RwUInt32 pluginID,
+                                         RwPluginDataChunkReadCallBack readCB,
+                                         RwPluginDataChunkWriteCallBack writeCB,
+                                         RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *reg, RwUInt32 pluginID,
+                                           RwPluginDataChunkAlwaysCallBack alwaysCB);
+RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *reg, RwUInt32 pluginID,
+                                             RwPluginDataChunkRightsCallBack rightsCB);
+RwInt32 _rwPluginRegistryGetPluginOffset(RwPluginRegistry *reg, RwUInt32 pluginID);
 /* the size of an object's plugin data chunks */
-RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *registry, const void *object);
+RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *reg, const void *object);
 /* writes and skips an object's plugin data chunks */
-const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry *registry,
+const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry *reg,
                                                          RwStream *stream, const void *object);
-const RwPluginRegistry *_rwPluginRegistrySkipDataChunks(const RwPluginRegistry *registry,
+const RwPluginRegistry *_rwPluginRegistrySkipDataChunks(const RwPluginRegistry *reg,
                                                         RwStream *stream);
 RwBool _rwPluginRegistryOpen(void);  /* opens plugin registration */
 RwBool _rwPluginRegistryClose(void); /* closes plugin registration */
@@ -1305,8 +1305,8 @@ extern RxExecutionContext _rxExecCtxGlobal;
 /* the pipeline heap */
 RxHeap *RxHeapCreate(RwUInt32 size); /* creates a heap of at least size bytes */
 void RxHeapDestroy(RxHeap *heap);
-RwBool _rxHeapReset(RxHeap *heap);        /* frees every block; FALSE on failure */
-void RxHeapFree(RxHeap *heap, void *ptr); /* frees a block */
+RwBool _rxHeapReset(RxHeap *heap);          /* frees every block; FALSE on failure */
+void RxHeapFree(RxHeap *heap, void *block); /* frees a block */
 
 /* Resets a heap if anything was allocated from it since its last reset; FALSE on failure */
 #define RxHeapReset(heap) ((heap)->dirty == FALSE ? TRUE : _rxHeapReset(heap))
@@ -1319,7 +1319,7 @@ RwBool _rxPipelineClose(void);
 
 /* creating, executing and destroying pipelines */
 RxPipeline *RxPipelineCreate(void);
-void _rxPipelineDestroy(RxPipeline *pipeline);
+void _rxPipelineDestroy(RxPipeline *Pipeline);
 /* destroys a node of a pipeline; in a locked pipeline the node is also removed from the node
  * array */
 RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);
@@ -1333,12 +1333,12 @@ RxPipeline *RxPipelineLock(RxPipeline *pipeline); /* locks a pipeline for editin
 RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline);
 /* adds a fragment of the NULL-terminated node definitions to a locked pipeline */
 RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
-                                    RxNodeDefinition *nodeDef, ...);
+                                    RxNodeDefinition *nodeDef0, ...);
 RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *name,
                                          RxPipelineNode *start, RwInt32 *nodeIndex);
 /* connects an unconnected output of a node of a locked pipeline to another of its nodes; NULL on
  * failure */
-RxPipeline *RxLockedPipeAddPath(RxPipeline *pipeline, RwUInt32 *output, RxPipelineNode *input);
+RxPipeline *RxLockedPipeAddPath(RxPipeline *pipeline, RwUInt32 *out, RxPipelineNode *in);
 
 /* the dependency pass of unlocking a pipeline: scratch space taken from the top and
  * the bottom of the free part of the superblock (NULL when it runs out), the number of distinct
@@ -1350,9 +1350,9 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline);
 RwUInt32 _rxChaseDependencies(RxPipeline *pipeline);
 
 /* sorts numElements records of elementSize bytes into ascending order of the unsigned key word at
- * keyOffset in each, whose values lie between minKey and maxKey */
-void _rx_rxRadixExchangeSort(void *base, RwUInt32 numElements, RwUInt32 elementSize,
-                             RwUInt32 keyOffset, RwUInt32 minKey, RwUInt32 maxKey);
+ * elementKeyOffset in each, whose values lie between keyLo and keyHi */
+void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elementSize,
+                             RwUInt32 elementKeyOffset, RwUInt32 keyLo, RwUInt32 keyHi);
 
 /* sets a render state vector to the default render states; NULL on failure */
 RxRenderStateVector *RxRenderStateVectorSetDefaultRenderStateVector(RxRenderStateVector *rsvp);
@@ -1410,10 +1410,10 @@ void _rwResourcesPurge(void);       /* starts a frame */
 RwBool RwResourcesEmptyArena(void); /* frees all entries */
 
 /* the resources heap */
-RwBool _rwResHeapInit(void *heap, RwUInt32 size); /* initializes a heap in size bytes at heap */
-RwBool _rwResHeapClose(void *heap);               /* destroys a heap */
-void _rwResHeapFree(void *mem);                   /* frees a heap block */
-void *_rwResHeapAlloc(void *heap, RwUInt32 size); /* allocates a heap block */
+RwBool _rwResHeapInit(void *resHeap, RwUInt32 size); /* initializes a heap of size bytes */
+RwBool _rwResHeapClose(void *heap);                  /* destroys a heap */
+void _rwResHeapFree(void *memory);                   /* frees a heap block */
+void *_rwResHeapAlloc(void *resHeap, RwUInt32 size); /* allocates a heap block */
 
 /* The characters of a texture name, with its terminator */
 #define rwTEXTUREBASENAMELENGTH 32
@@ -1512,13 +1512,13 @@ typedef enum RwOpCombineType {
 RwMatrix *RwMatrixCreate(void);
 RwBool RwMatrixDestroy(RwMatrix *matrix);
 RwMatrix *RwMatrixUpdate(RwMatrix *matrix); /* clears the identity and orthonormal flags */
-RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combine);
-RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combine);
-RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB);
-RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *matrix);
+RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combineOp);
+RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combineOp);
+RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *src1, const RwMatrix *src2);
+RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src);
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
-                         RwOpCombineType combine);
-RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combine);
+                         RwOpCombineType combineOp);
+RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combineOp);
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix);
 RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix);
 RwReal _rwMatrixNormalError(const RwMatrix *matrix);
@@ -1526,10 +1526,10 @@ void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size); /* closes th
 void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the module */
 /* sets the default tolerance */
 RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance);
-RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix);
+RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src);
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis,
                                            RwReal oneMinusCosine, RwReal sine,
-                                           RwOpCombineType combine);
+                                           RwOpCombineType combineOp);
 
 typedef struct RwSphere {
     /* 0x0 */ RwV3d center;
@@ -1551,7 +1551,7 @@ CHECK_SIZEOF(RwChunkHeaderInfo, 0x14);
 RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length,
                                 RwUInt32 *version, RwUInt32 *buildNum);
 RwStream *_rwStreamWriteVersionedChunkHeader(RwStream *stream, RwInt32 type, RwInt32 size,
-                                             RwUInt32 version, RwUInt32 build);
+                                             RwUInt32 version, RwUInt32 buildNum);
 RwInt32 RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut,
                           RwUInt32 *versionOut);
 void *RwMemLittleEndian32(void *mem, RwUInt32 size);
@@ -1560,12 +1560,12 @@ void *RwMemNative32(void *mem, RwUInt32 size);
 void *RwMemNative16(void *mem, RwUInt32 size);
 /* Converts reals read from a stream to the engine real type, which already is a 32-bit float */
 #define RwMemFloat32ToReal(mem, size) (mem)
-RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 size);
-RwStream *RwStreamWriteInt32(RwStream *stream, const RwInt32 *ints, RwUInt32 size);
-RwStream *RwStreamWriteInt16(RwStream *stream, const RwInt16 *ints, RwUInt32 size);
-RwStream *RwStreamReadInt16(RwStream *stream, RwInt16 *ints, RwUInt32 size);
-RwStream *RwStreamReadReal(RwStream *stream, RwReal *reals, RwUInt32 size);
-RwStream *RwStreamReadInt32(RwStream *stream, RwInt32 *ints, RwUInt32 size);
+RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 numBytes);
+RwStream *RwStreamWriteInt32(RwStream *stream, const RwInt32 *ints, RwUInt32 numBytes);
+RwStream *RwStreamWriteInt16(RwStream *stream, const RwInt16 *ints, RwUInt32 numBytes);
+RwStream *RwStreamReadInt16(RwStream *stream, RwInt16 *ints, RwUInt32 numBytes);
+RwStream *RwStreamReadReal(RwStream *stream, RwReal *reals, RwUInt32 numBytes);
+RwStream *RwStreamReadInt32(RwStream *stream, RwInt32 *ints, RwUInt32 numBytes);
 RwStream *RwStreamReadChunkHeaderInfo(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo);
 
 /* What a stream reads from or writes to */
@@ -1641,20 +1641,20 @@ RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length);
 RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length);
 RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset);
 /* close; data receives a written memory block */
-RwBool RwStreamClose(RwStream *stream, void *data);
-RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *data);
+RwBool RwStreamClose(RwStream *stream, void *pData);
+RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData);
 
 /* frames */
 RwMatrix *RwFrameGetLTM(RwFrame *frame); /* the local-to-world matrix */
 
 /* maths and intersection tests */
-RwReal _rwSqrt(RwReal x);                           /* sqrt(x) */
-RwReal _rwInvSqrt(RwReal x);                        /* 1 / sqrt(x) */
+RwReal _rwSqrt(RwReal num);                         /* sqrt(x) */
+RwReal _rwInvSqrt(RwReal num);                      /* 1 / sqrt(x) */
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in); /* normalizes, returning the length */
 RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
 
 /* whether a triangle meets a box */
-RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3d *v1,
+RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV3d *v1,
                                   const RwV3d *v2);
 
 /* whether a triangle meets a sphere, with the triangle's normal and the distance of the sphere's
@@ -1673,15 +1673,16 @@ typedef enum RwFrustumTestResult {
 RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere);
 
 /* free lists */
-void _rwFreeListEnable(RwBool preallocate); /* whether free lists may preallocate blocks */
+void _rwFreeListEnable(RwBool enabled); /* whether free lists may preallocate blocks */
 RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
                              RwUInt32 hint);
 RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock,
                                                 RwInt32 alignment, RwInt32 numBlocksToPreallocate,
-                                                RwFreeList *freeList, RwUInt32 hint);
+                                                RwFreeList *inPlaceSpaceForFreeListStruct,
+                                                RwUInt32 hint);
 RwBool RwFreeListDestroy(RwFreeList *freeList);
-void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint);  /* allocates an entry */
-RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *mem); /* frees an entry */
+void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint);    /* allocates an entry */
+RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry); /* frees an entry */
 
 /* The parameters an engine is opened with */
 typedef struct RwEngineOpenParams {
@@ -1718,7 +1719,7 @@ CHECK_SIZEOF(RwVideoMode, 0x18);
 RwDevice *_rwDeviceGetHandle(void);
 RwBool _rwDeviceRegisterPlugin(void);
 /* sets the gamma correction */
-RwBool RwImageSetGamma(RwReal gamma);
+RwBool RwImageSetGamma(RwReal gammaValue);
 /* the pipeline library's plugin attach step: it has nothing to attach and returns TRUE,
  * which the engine ORs into its plugin offsets */
 RwBool _rwPipeAttach(void);
@@ -1780,16 +1781,16 @@ RwFrame *RwFrameGetRoot(RwFrame *frame);
 RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child);
 RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child); /* adds a child and marks it dirty */
 RwBool RwFrameDestroy(RwFrame *frame);
-RwFrame *RwFrameRemoveChild(RwFrame *oldChild); /* removes a child from its parent */
+RwFrame *RwFrameRemoveChild(RwFrame *child); /* removes a child from its parent */
 RwFrame *
 RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack,
                       void *data); /* calls a function for each child, until it returns NULL */
-RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwOpCombineType combine);
+RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwOpCombineType combineOp);
 RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwOpCombineType combine);
-RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine);
-RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combine);
-RwFrame *RwFrameSetIdentity(RwFrame *frame);  /* sets the modelling matrix to the identity */
-void _rwFrameSyncHierarchyLTM(RwFrame *root); /* synchronizes a dirty hierarchy's LTMs */
+RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combineOp);
+RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combineOp);
+RwFrame *RwFrameSetIdentity(RwFrame *frame);   /* sets the modelling matrix to the identity */
+void _rwFrameSyncHierarchyLTM(RwFrame *frame); /* synchronizes a dirty hierarchy's LTMs */
 
 /* A frame's private flags: what of its hierarchy (on the root) or its subtree needs
  * synchronizing */
@@ -1834,8 +1835,8 @@ RwTexDictionary *RwTexDictionarySetCurrent(RwTexDictionary *dict);
 RwTexDictionary *RwTexDictionaryGetCurrent(void);
 const RwTexDictionary *
 RwTexDictionaryForAllTextures(const RwTexDictionary *dict,
-                              RwTexture *(*callBack)(RwTexture *texture, void *data),
-                              void *data); /* calls a function for each texture */
+                              RwTexture *(*fpCallBack)(RwTexture *texture, void *data),
+                              void *pData); /* calls a function for each texture */
 RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture);
 extern RwPluginRegistry textureTKList; /* the texture plugin registry */
 extern RwPluginRegistry texDictTKList; /* the texture dictionary plugin registry */
@@ -1859,7 +1860,7 @@ RwUInt32 RwTextureStreamGetSize(const RwTexture *texture);
 const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream);
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream); /* texture dictionary stream read */
 
-RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 request, void *out, void *inOut,
+RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 request, void *pOut, void *pInOut,
                               RwInt32 numIn);
 
 /* RwImage flags */
@@ -1887,7 +1888,7 @@ RwImage *RwImageFreePixels(RwImage *image);
 RwImage *RwImageMakeMask(RwImage *image); /* sets each pixel's alpha to its brightest component */
 RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask); /* applies a mask's alpha */
 /* the extension of the image file found for a name */
-const RwChar *RwImageFindFileType(const RwChar *name);
+const RwChar *RwImageFindFileType(const RwChar *imageName);
 /* registers an extension's read and write functions (name inferred; stripped from retail) */
 RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const RwChar *imageName),
                            RwImage *(*imageWrite)(RwImage *image, const RwChar *imageName));
@@ -1896,13 +1897,13 @@ RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat);
 RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage);
 RwImage *RwImageGammaCorrect(RwImage *image); /* gamma corrects the palette or pixels */
-RwImage *RwImageResample(RwImage *destImage,
-                         const RwImage *sourceImage); /* resamples a 32-bit image into another */
-RwImage *RwImageCreateResample(const RwImage *sourceImage, RwInt32 width,
+RwImage *RwImageResample(RwImage *dstImage,
+                         const RwImage *srcImage); /* resamples a 32-bit image into another */
+RwImage *RwImageCreateResample(const RwImage *srcImage, RwInt32 width,
                                RwInt32 height); /* a 32-bit copy resampled to a new size */
-RwImage *RwImageFindRasterFormat(RwImage *image, RwInt32 rasterType, RwInt32 *width,
-                                 RwInt32 *height, RwInt32 *depth,
-                                 RwInt32 *format); /* the raster format that suits an image */
+RwImage *RwImageFindRasterFormat(RwImage *ipImage, RwInt32 nRasterType, RwInt32 *npWidth,
+                                 RwInt32 *npHeight, RwInt32 *npDepth,
+                                 RwInt32 *npFormat); /* the raster format that suits an image */
 
 /* The color statistics of a palette quantizer leaf or box (0x1C bytes): the weight, the weighted
  * sums of red, green, blue and alpha (red and blue scaled for perceptual distance), the weighted
@@ -1948,13 +1949,12 @@ typedef struct RwPalQuant {
 CHECK_SIZEOF(RwPalQuant, 0x4008);
 
 /* palette quantization */
-RwBool RwPalQuantInit(RwPalQuant *palQuant);                                  /* initialize */
-void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight); /* adds the colors */
-RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant);
-void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
-                          RwPalQuant *palQuant,
-                          RwImage *image); /* matches an image to the palette */
-void RwPalQuantTerm(RwPalQuant *palQuant); /* terminate */
+RwBool RwPalQuantInit(RwPalQuant *pq);                                /* initialize */
+void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight); /* adds the colors */
+RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *pq);
+void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdepth, RwBool dstPacked,
+                          RwPalQuant *pq, RwImage *img); /* matches an image to the palette */
+void RwPalQuantTerm(RwPalQuant *pq);                     /* terminate */
 
 /* generates a raster's mip levels from an image, or from its first level */
 /* generates the mip levels */
@@ -1962,7 +1962,7 @@ RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image);
 
 /* rasters */
 /* copy the frame buffer into a camera texture */
-void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool halve);
+void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool boxFilter);
 RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags);
 RwBool RwRasterDestroy(RwRaster *raster);
 RwRaster *RwRasterGetOffset(RwRaster *raster, RwInt16 *xOffset, RwInt16 *yOffset);
@@ -1982,8 +1982,8 @@ const RwChar *RwImageSetPath(const RwChar *path);
 /* files (inferred) */
 void *RwFopen(const RwChar *name, const RwChar *access); /* open */
 RwInt32 RwFclose(void *fptr);
-RwUInt32 RwFread(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr);
-RwUInt32 RwFwrite(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr);
+RwUInt32 RwFread(void *addr, RwUInt32 size, RwUInt32 count, void *fptr);
+RwUInt32 RwFwrite(const void *addr, RwUInt32 size, RwUInt32 count, void *fptr);
 RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin);
 RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr); /* reads a line */
 RwBool RwFexist(const RwChar *name);
@@ -2106,57 +2106,57 @@ extern RwInt32 _RwGameCubeTextureExtOffset; /* the texture plugin's offset */
 void _rwDlTextureRasterFlush(void);         /* sets up the texture of textured 2D vertices */
 
 /* GameCube 2D immediate mode */
-RwBool _rwDlIm2DRenderLine(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
+RwBool _rwDlIm2DRenderLine(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 vert1,
                            RwInt32 vert2); /* draws a line */
-RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
+RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 vert1,
                                RwInt32 vert2, RwInt32 vert3); /* draws a triangle */
-RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                 RwInt32 numVertices); /* draws a primitive */
-RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                        RwInt32 numVertices, RwImVertexIndex *indices,
                                        RwInt32 numIndices); /* draws an indexed primitive */
 
 /* GameCube device standard functions */
-RwBool _rwDlCameraBeginUpdate(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn);
 RwBool _rwDlCameraEndUpdate(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlCameraClear(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags);
 RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRGBToPixel(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlPixelToRGB(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlImageGetFromRaster(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterSetFromImage(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlImageFindRasterFormat(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterDestroy(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterCreate(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlTextureSetRaster(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterLock(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterUnlock(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterLockPalette(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterUnlockPalette(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterClearRect(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterRender(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterRenderScaled(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterRenderFast(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlSetRasterContext(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterSubRaster(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlNativeTextureGetSize(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterGetNumMipLevels(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRGBToPixel(void *pixelOut, void *colIn, RwInt32 format);
+RwBool _rwDlPixelToRGB(void *rgbOut, void *inOut, RwInt32 format);
+RwBool _rwDlImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 numIn);
+RwBool _rwDlRasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 numIn);
+RwBool _rwDlImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags);
+RwBool _rwDlRasterDestroy(void *out, void *rasterIn, RwInt32 numIn);
+RwBool _rwDlRasterCreate(void *out, void *rasterIn, RwInt32 flags);
+RwBool _rwDlTextureSetRaster(void *textureIn, void *rasterIn, RwInt32 numIn);
+RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode);
+RwBool _rwDlRasterUnlock(void *out, void *rasterIn, RwInt32 numIn);
+RwBool _rwDlRasterLockPalette(void *palette, void *rasterIn, RwInt32 accessMode);
+RwBool _rwDlRasterUnlockPalette(void *out, void *rasterIn, RwInt32 numIn);
+RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 packedColor);
+RwBool _rwDlRasterClearRect(void *out, void *rectIn, RwInt32 packedColor);
+RwBool _rwDlRasterRender(void *rasterIn, void *rectIn, RwInt32 numIn);
+RwBool _rwDlRasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 numIn);
+RwBool _rwDlRasterRenderFast(void *rasterIn, void *rectIn, RwInt32 numIn);
+RwBool _rwDlSetRasterContext(void *out, void *rasIn, RwInt32 numIn);
+RwBool _rwDlRasterSubRaster(void *raster, void *pIn, RwInt32 numIn);
+RwBool _rwDlNativeTextureGetSize(void *sizeIn, void *textureIn, RwInt32 numIn);
+RwBool _rwDlRasterGetNumMipLevels(void *mipLevels, void *rasterIn, RwInt32 numIn);
 
 /* native texture write and read, whose out argument is the stream */
-RwBool _rwDlNativeTextureWrite(void *stream, void *inOut, RwInt32 numIn);
-RwBool _rwDlNativeTextureRead(void *stream, void *inOut, RwInt32 numIn);
+RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn);
+RwBool _rwDlNativeTextureRead(void *streamIn, void *textureIn, RwInt32 numIn);
 
 /* GameCube device driver functions in later units */
-RwBool _rwDlSetRenderState(RwRenderState state, void *value);
-RwBool _rwDlGetRenderState(RwRenderState state, void *value);
+RwBool _rwDlSetRenderState(RwRenderState state, void *param);
+RwBool _rwDlGetRenderState(RwRenderState state, void *param);
 RwInt32 _rwDlRasterPluginAttach(void);      /* registers the raster plugin; returns its offset */
 RwInt32 _rwDlTexturePluginAttach(void);     /* registers the texture plugin; returns its offset */
 RwBool _rwDlTokenQueryDone(RwUInt16 token); /* whether the GPU has passed a draw sync token */
 void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
-                                  RwInt32 clearMode); /* clears a raster rectangle */
-void _rwDlRenderStateOpen(void);                      /* finishes starting the device */
-void _rwDlRenderStateClose(void);                     /* starts stopping the device */
+                                  RwInt32 clearFlags); /* clears a raster rectangle */
+void _rwDlRenderStateOpen(void);                       /* finishes starting the device */
+void _rwDlRenderStateClose(void);                      /* starts stopping the device */
 
 /* immediate mode 3D vertex flags (RwIm3DTransformFlags) */
 #define rwIM3D_VERTEXUV 0x1
@@ -2261,7 +2261,7 @@ extern RwModuleInfo _rwIm3DModule; /* the immediate module */
 
 /* immediate mode 3D */
 /* transforms vertices for the render functions below; NULL on failure */
-void *RwIm3DTransform(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags);
+void *RwIm3DTransform(RwIm3DVertex *pVerts, RwUInt32 numVerts, RwMatrix *ltm, RwUInt32 flags);
 RwBool RwIm3DEnd(void); /* ends the transform */
 RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *indices,
                                     RwInt32 numIndices);
@@ -2274,10 +2274,10 @@ RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwPrimitiveType primTy
 
 /* the GameCube Im3D pipelines: create and destroy the transform pipeline and the
  * render pipelines; the creators return FALSE on failure */
-RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **transformPipeline);
-void _rwIm3DDestroyPlatformTransformPipeline(RxPipeline **transformPipeline);
-void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines);
-RwBool _rwIm3DCreatePlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines);
+RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **globalPipe);
+void _rwIm3DDestroyPlatformTransformPipeline(RxPipeline **globalPipe);
+void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *globalPipes);
+RwBool _rwIm3DCreatePlatformRenderPipelines(rwIm3DRenderPipelines *globalPipes);
 
 /* the node definitions of the GameCube Im3D pipelines */
 RxNodeDefinition *RxNodeDefinitionGetGameCubeImmInstance(void);   /* the transform node */
@@ -2289,16 +2289,16 @@ RwReal RwV2dLength(const RwV2d *v); /* the length of a vector */
 RwCamera *RwCameraEndUpdate(RwCamera *camera);
 RwCamera *RwCameraBeginUpdate(RwCamera *camera);
 RwCamera *RwCameraClear(RwCamera *camera, RwRGBA *color, RwInt32 clearMode);
-RwCamera *RwCameraShowRaster(RwCamera *camera, void *device, RwUInt32 flags);
+RwCamera *RwCameraShowRaster(RwCamera *camera, void *dev, RwUInt32 flags);
 RwBool _rwFrameSyncDirty(void);              /* synchronizes dirty frames; returns TRUE */
 void _rwPipeInitForCamera(RwCamera *camera); /* the pipeline library's camera hook; does nothing */
-RwRaster *RwRasterShowRaster(RwRaster *raster, void *device, RwUInt32 flags);
+RwRaster *RwRasterShowRaster(RwRaster *raster, void *dev, RwUInt32 flags);
 extern RwPluginRegistry cameraTKList; /* the camera plugin registry */
 RwCamera *RwCameraCreate(void);
 RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow);
 RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset);
-RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearPlane);
-RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farPlane);
+RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearClip);
+RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farClip);
 RwCamera *RwCameraSetProjection(RwCamera *camera, RwCameraProjection projection);
 RwInt32 RwCameraRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                      RwPluginDataChunkWriteCallBack writeCB,
@@ -2307,10 +2307,10 @@ RwCamera *RwCameraStreamRead(RwStream *stream);
 RwBool RwCameraDestroy(RwCamera *camera);
 
 /* transforms a point by a matrix and returns out */
-RwV3d *RwV3dTransformPoint(RwV3d *out, const RwV3d *point, const RwMatrix *matrix);
+RwV3d *RwV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
                             const RwMatrix *matrix);
-RwV3d *RwV3dTransformVector(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix);
+RwV3d *RwV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMatrix *matrix);
 
 /* The current camera's view transform: the inverse of the camera frame's LTM combined
  * with a transform from the camera's view offset, set when a camera begins its update
@@ -2318,8 +2318,8 @@ RwV3d *RwV3dTransformVector(RwV3d *out, const RwV3d *vector, const RwMatrix *mat
 extern RwMatrix _RwDlInvCamLTM;
 
 /* calls a function for each entry in use in a free list */
-RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*callBack)(void *mem, void *data),
-                                 void *data);
+RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*fpCallBack)(void *mem, void *data),
+                                 void *pData);
 
 /* plugin registration with cameras and textures (the user data plugin registers with
  * them in RenderWare's attach order, between frames and lights and after materials) */
@@ -2333,20 +2333,20 @@ RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
 /* errors */
 void *_rwColorOpen(void *instance, RwInt32 offset, RwInt32 size); /* opens a counted module */
 void *_rwColorClose(void *instance, RwInt32 offset, RwInt32 size);
-void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size); /* opens the error module */
-void *_rwErrorClose(void *instance, RwInt32 offset, RwInt32 size);
-RwError *RwErrorSet(const RwError *error);
-RwError *RwErrorGet(RwError *error); /* takes the pending error */
+void *_rwErrorOpen(void *object, RwInt32 offset, RwInt32 size); /* opens the error module */
+void *_rwErrorClose(void *object, RwInt32 offset, RwInt32 size);
+RwError *RwErrorSet(const RwError *code);
+RwError *RwErrorGet(RwError *code); /* takes the pending error */
 RwInt32 _rwerror(RwInt32 code, ...);
 
 /* Reports an error of a plugin; args is the parenthesized error code and its arguments */
 #define RWERRORPLUGIN(errorPluginID, args)                                                         \
     do {                                                                                           \
-        RwError error_;                                                                            \
+        RwError _rwErrorCode;                                                                      \
                                                                                                    \
-        error_.pluginID = (errorPluginID);                                                         \
-        error_.errorCode = _rwerror args;                                                          \
-        RwErrorSet(&error_);                                                                       \
+        _rwErrorCode.pluginID = (errorPluginID);                                                   \
+        _rwErrorCode.errorCode = _rwerror args;                                                    \
+        RwErrorSet(&_rwErrorCode);                                                                 \
     } while (0)
 
 /* Reports an error of the core */
@@ -2354,9 +2354,8 @@ RwInt32 _rwerror(RwInt32 code, ...);
 
 /* the engine and its plugins */
 RwInt32 RwEngineGetVersion(void);
-RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
-                               RwPluginObjectConstructor constructor,
-                               RwPluginObjectDestructor destructor);
+RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor initCB,
+                               RwPluginObjectDestructor termCB);
 /* the engine plugin offset of a plugin, or -1 */
 RwInt32 RwEngineGetPluginOffset(RwUInt32 pluginID);
 RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex);
@@ -2366,11 +2365,11 @@ RwBool RwEngineStart(void);
 RwBool RwEngineClose(void);
 RwBool RwEngineOpen(RwEngineOpenParams *initParams);
 RwBool RwEngineTerm(void); /* terminate */
-RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags,
+RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 openFlags,
                     RwUInt32 resArenaSize); /* initialize */
 /* Waits for the queued frames, then gives the shown external frame buffer and the one the next
  * frame is copied to (src/rw/driver/gcn/dldevice.c). */
-void RwGameCubeGetXFBs(void **shownFrameBuffer, void **nextFrameBuffer);
+void RwGameCubeGetXFBs(void **xfbDisp, void **xfbCopy);
 
 /* The records of the dependency pass of unlocking a pipeline (the unit p2dep.c); RxLockedPipeUnlock
  * reserves their scratch in the pipeline's superblock */
