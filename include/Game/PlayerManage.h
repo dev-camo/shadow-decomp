@@ -15,9 +15,9 @@ class Player;
 }
 
 /* A player id, initialised to 1 by PlayerManage.cpp. In USA (GUPE8P), fn_800AD298 stores here
- * (0x800AD334) the id that fn_800A8F08 gave the player it creates for index 1, as it stores the
- * id for index 0 in lbl_805EE588; fn_801D9964 passes it to fn_800A8B74, and fn_80176E84 also
- * reads it. */
+ * (0x800AD334) the id that fn_800A8F08 gave the player it creates for index 1, as it stores the id
+ * for index 0 in lbl_805EE588; GetDistanceFromOffsetVolume passes it to fn_800A8B74, and
+ * fn_80176E84 also reads it. */
 extern s32 lbl_805E4968;
 /* The id of the player created for index 0: fn_800AD298 stores fn_800A8F08's id for index 0 here
  * (USA 0x800AD31C-24). Callers pass it to fn_800A8B74; 43 functions read it. */

@@ -3480,13 +3480,13 @@ Game/TObjBGM.cpp:
 	.sbss       start:0x805EF978 end:0x805EF980
 	.sdata2     start:0x805F5DE8 end:0x805F5E00
 
-Game/fn_801D844C.cpp:
+Game/AudioTableUnit.cpp:
 	.text       start:0x801D844C end:0x801D88EC
 	.rodata     start:0x804D0550 end:0x804D0830
 	.data       start:0x8053CF20 end:0x8053D0E0
 	.sdata2     start:0x805F5E00 end:0x805F5E08
 
-Game/fn_801D88EC.cpp:
+Game/IsndCallSE.cpp:
 	.text       start:0x801D88EC end:0x801D9964
 	.sdata2     start:0x805F5E08 end:0x805F5E50
 

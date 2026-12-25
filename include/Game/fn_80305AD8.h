@@ -30,11 +30,11 @@ CHECK_SIZEOF(UnkRumbleOption_80305AD8, 0x3);
  * original type is unknown). */
 struct UnkSoundModeOption_80305B34 {
     /* Returns mode. Matching workaround: an inferred inline member (name inferred), of which no
-     * copy is known. The sound slot's fn_801D93FC (USA (GUPE8P) 0x801D93FC) reads it and stays a
-     * call in its own file (0x801D8A1C and 0x801D8BF4), which the compiler does only to a function
-     * that contains a call that could be expanded as well or that has more than 30 statements. This
-     * one has 30, so one more statement in the original would explain the calls too. Revisit when a
-     * release with a copy turns up. */
+     * copy is known. The sound slot's GetOffsetVolume (USA (GUPE8P) 0x801D93FC) reads it and stays
+     * a call in its own file (0x801D8A1C and 0x801D8BF4), which the compiler does only to a
+     * function that contains a call that could be expanded as well or that has more than 30
+     * statements. This one has 30, so one more statement in the original would explain the calls
+     * too. Revisit when a release with a copy turns up. */
     s32 GetMode() const {
         return mode;
     }
