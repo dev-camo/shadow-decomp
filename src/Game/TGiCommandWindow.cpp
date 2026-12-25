@@ -30,7 +30,7 @@ using Chao::CSD::RCPtr;
  *
  * How it must be used (from what the functions check and what they do not):
  * - The constructor requires live RenderLevelManager::Instance() and TCsdSystem::Instance()
- *   objects, a non-null draw layer from fn_8004E24C, and the projects' scenes "Window", "Weapon",
+ *   objects, a non-null draw layer from CreateRender, and the projects' scenes "Window", "Weapon",
  *   "Car_BCom" and "CarMeter": InitScenes uses each lookup without a null check, and the
  *   constructor uses the new projects and number displays without one (operator new is assumed to
  *   succeed). lbl_805EE68C (the "number.txd" dictionary that TGameInfomation loads) is passed to
@@ -115,7 +115,7 @@ class TGiCommandWindowImpl {
 CHECK_SIZEOF(TGiCommandWindowImpl, 0x50);
 
 TGiCommandWindowImpl::TGiCommandWindowImpl() {
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiCommandWindowImpl::OnDraw, this, _1));
 

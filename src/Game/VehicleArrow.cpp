@@ -68,7 +68,7 @@ VehicleArrowImpl::VehicleArrowImpl() {
     m_scaleDistance = s_scaleDistance;
     m_nearDistance = s_nearDistance;
     m_farDistance = s_farDistance;
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&VehicleArrowImpl::OnDraw, this, _1));
 
     if (s_project != 0) {

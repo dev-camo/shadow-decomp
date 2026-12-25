@@ -92,7 +92,7 @@ CsdOneShot::CsdOneShot(Task *parent, const char *fileName, const char *sceneName
                        const char *motionName)
     : Task(parent), m_stop(false) {
     m_name = "CsdOneShot";
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CsdOneShot::OnDraw, this, _1));
     strcpy(m_fileName, fileName);
     strcpy(m_sceneName, sceneName);

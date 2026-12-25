@@ -30,7 +30,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
         return;
     }
 
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&StageRouteDisplay::Draw, this, _1));
 
     m_project = new CProject();

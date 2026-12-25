@@ -84,7 +84,7 @@ void KageTask::Update(float) {
             int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(kModelEntry);
             m_clump = static_cast<RpClump *>(resources->GetData(key, 8));
             if (m_clump) {
-                m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
+                m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
                 m_layer->m_drawCallback =
                     RenderDrawCallback(boost::bind(&KageTask::Draw, this, _1));
                 m_state++;

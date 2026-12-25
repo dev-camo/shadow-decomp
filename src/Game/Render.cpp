@@ -28,9 +28,9 @@ class RenderUnit : public Task {
 };
 CHECK_SIZEOF(RenderUnit, 0x30);
 
-Render::Render(Task *owner, void (*callback)()) {
-    field_0x20 = owner;
-    field_0x10 = callback;
+Render::Render(Task *owner, void (*drawFunction)()) {
+    m_owner = owner;
+    m_drawFunction = drawFunction;
 }
 
 /* The game's linked copy of UnkSphere_80021C04::UnkSphere_80021C04() sits here at USA 0x8004E6CC
@@ -38,16 +38,16 @@ Render::Render(Task *owner, void (*callback)()) {
  * callers). */
 UnkSphere_80021C04::UnkSphere_80021C04() {}
 
-Render::Render(Task *parent, Task *owner, void (*callback)()) {
-    field_0x20 = owner;
-    field_0x10 = callback;
-    field_0x24 = new RenderUnit(parent, this);
+Render::Render(Task *parent, Task *owner, void (*drawFunction)()) {
+    m_owner = owner;
+    m_drawFunction = drawFunction;
+    m_task = new RenderUnit(parent, this);
 }
 
 Render::~Render() {
-    if (field_0x24 != 0) {
-        field_0x24->Finish();
-        field_0x24 = 0;
+    if (m_task != NULL) {
+        m_task->Finish();
+        m_task = NULL;
     }
 }
 
@@ -60,8 +60,8 @@ RenderUnit::RenderUnit(Task *parent, Render *render) : Task(parent) {
 RenderUnit::~RenderUnit() {}
 
 void RenderUnit::Update(float dt) {
-    if (m_render->field_0x10 != 0) {
-        m_render->field_0x10();
+    if (m_render->m_drawFunction != NULL) {
+        m_render->m_drawFunction();
     }
     if (!m_render->m_drawCallback.Empty()) {
         RednerDrawArgs args;
@@ -71,19 +71,19 @@ void RenderUnit::Update(float dt) {
     }
 }
 
-extern "C" Render *fn_8004E2D4(Task *parent, Task *owner, void (*callback)()) {
-    Render *render = new Render(owner, callback);
-    render->field_0x24 = new RenderUnit(parent, render);
+Render *CreateRenderWithFunction(Task *parent, Task *owner, void (*drawFunction)()) {
+    Render *render = new Render(owner, drawFunction);
+    render->m_task = new RenderUnit(parent, render);
     return render;
 }
 
-extern "C" boost::shared_ptr<Render> fn_8004E24C(Task *parent) {
-    boost::shared_ptr<Render> render = boost::shared_ptr<Render>(new Render(parent, 0, 0));
+boost::shared_ptr<Render> CreateRender(Task *parent) {
+    boost::shared_ptr<Render> render = boost::shared_ptr<Render>(new Render(parent, NULL, NULL));
     return render;
 }
 
-extern "C" boost::shared_ptr<Render> fn_8004DFB0(Task *parent, const char *name) {
-    boost::shared_ptr<Render> render = boost::shared_ptr<Render>(new Render(parent, 0, 0));
-    render->field_0x24->m_name = name;
+boost::shared_ptr<Render> CreateNamedRender(Task *parent, const char *name) {
+    boost::shared_ptr<Render> render = boost::shared_ptr<Render>(new Render(parent, NULL, NULL));
+    render->m_task->m_name = name;
     return render;
 }

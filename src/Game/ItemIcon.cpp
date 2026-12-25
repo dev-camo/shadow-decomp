@@ -99,7 +99,7 @@ static RwIm2DVertex s_vertices[4];
 /* Creates the icon's layer in RenderLevel_SpriteBack and binds Draw to it. The bound callback keeps
  * this icon's raw pointer, so the icon must stay alive while the layer can still draw. */
 Icon::Icon(ManagerUnit *unit, int type, int index) : m_unit(unit), m_type(type), m_index(index) {
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Icon::Draw, this, _1));
 }
 

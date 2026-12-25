@@ -204,7 +204,8 @@ ElecFanDraw::ElecFanDraw(Task *parent, Vector3 position, float angle, float radi
     m_name = s_name;
     m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403DENSIRYUU.DFF"));
-    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Glare), "ElecFan");
+    m_layer =
+        CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Glare), "ElecFan");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecFanDraw::OnDraw, this, _1));
     m_timer = 0.0f;
 
