@@ -98,12 +98,12 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     }
     m_setState = dynamic_cast<DefenseSystemSetState *>(owner->m_adapterState);
 
-    m_sound = fn_801D3E58(0x7730, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(0x7730, &m_charInfo->m_position, this);
     ChangeState(DefenseSystemSetState::STATE_NONE, m_setState->m_state);
 }
 
 DefenseSystem::~DefenseSystem() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_8022440C(void) {

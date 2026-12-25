@@ -7,7 +7,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -120,7 +120,7 @@ class ArkLaser : public Gadget {
     /* 0x60 */ float m_timer;
     /* Sound 0x7738: started for the new state 3 and stopped when state 3 is left and by the
      * destructor. */
-    /* 0x64 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x64 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(ArkLaser, 0x80);
 

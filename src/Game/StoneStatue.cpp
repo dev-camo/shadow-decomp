@@ -92,7 +92,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
 }
 
 StoneStatue::~StoneStatue() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 /* Whether two angles are equal within the zero tolerance of fn_8000B044 (name inferred). */
@@ -113,9 +113,9 @@ void StoneStatue::UpdateBody(float dt) {
             TurnToCharacter(dt);
 
             if (IsSameAngle(previousRotation.y, m_charInfo->m_rotation.y)) {
-                m_sound.fn_801D455C();
-            } else if (m_sound.field_0x0 == 0) {
-                m_sound = fn_801D3E58(0x7337, &m_charInfo->m_position, this);
+                m_sound.Stop();
+            } else if (m_sound.m_owner == 0) {
+                m_sound = PlayLoopAt(0x7337, &m_charInfo->m_position, this);
             }
         }
     }

@@ -65,7 +65,7 @@ void SpinDash::fn_802EB454(int) {
     m_player->field_0xA8.Reset(9);
     m_player->SetRadius(m_savedRadius);
     fn_8008ECDC();
-    m_sound.fn_801D455C();
+    m_sound.Stop();
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }
@@ -75,7 +75,7 @@ void SpinDash::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x107:
         m_released = true;
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         command->m_flags |= 0x2;
         break;
     case 0x104:

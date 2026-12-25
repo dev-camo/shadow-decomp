@@ -18,7 +18,7 @@ class Sound : public SoundBase {
     virtual ~Sound();
     virtual void fn_80305CE4(int index, int idOffset);
     virtual void fn_80305CA8(int index);
-    virtual UnkSoundHandle_801D3DC8 fn_80305C50(int index, void *owner);
+    virtual AudioLoopHandle fn_80305C50(int index, void *owner);
 
     /* Creates the sound task and returns it, or null when the allocation fails (the constructor
      * is skipped then). The name and the pointer type are inferred. */

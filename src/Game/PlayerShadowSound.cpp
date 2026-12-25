@@ -716,7 +716,7 @@ void Sound::fn_80305CA8(int index) {
     }
 }
 
-UnkSoundHandle_801D3DC8 Sound::fn_80305C50(int index, void *owner) {
+AudioLoopHandle Sound::fn_80305C50(int index, void *owner) {
     return fn_802DBC8C(&s_shadowSoundTable, index, owner);
 }
 

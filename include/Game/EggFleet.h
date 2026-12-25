@@ -5,7 +5,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <vector>
@@ -164,7 +164,7 @@ class EggFleet {
     /* Cannon indices (inferred). The game's code shows only that they are four-byte values in the
      * shared vector (see <vector>); that they are unsigned is inferred. */
     /* 0x54 */ std::vector<u32> field_0x54;
-    /* 0x60 */ UnkSoundHandle_801D3DC8 field_0x60;
+    /* 0x60 */ AudioLoopHandle field_0x60;
 };
 CHECK_SIZEOF(EggFleet, 0x7C);
 

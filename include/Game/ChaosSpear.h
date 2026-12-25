@@ -2,7 +2,7 @@
 #define GAME_CHAOSSPEAR_H
 
 #include "Game/PJSLauncher.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -38,7 +38,7 @@ class ChaosSpear : public WeaponGunBase {
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
     /* Fires the charged spear and ends the charge; returns 0. */
     virtual float fn_8005C0CC(const Vector3 &arg);
-    /* Starts the charge, requests the sound 0x812F (fn_801D3EF0) and, when the owner locks,
+    /* Starts the charge, requests the sound 0x812F (PlayLoop) and, when the owner locks,
      * requests the charge effect. */
     virtual void fn_8005C0D4();
     /* Ends the charge without firing and stops its sound and effect. */
@@ -59,7 +59,7 @@ class ChaosSpear : public WeaponGunBase {
     /* 0x80 */ bool
         m_chargeSound; /* set once the charge reached 2.4 (AudioManager::PlaySerif with 0xF) */
     /* 0x81 */ bool m_charging;
-    /* 0x84 */ UnkSoundHandle_801D3DC8 m_sound; /* the charge sound */
+    /* 0x84 */ AudioLoopHandle m_sound; /* the charge sound */
 };
 CHECK_SIZEOF(Weapon::ChaosSpear::ChaosSpear, 0xA0);
 

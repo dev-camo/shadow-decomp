@@ -6,7 +6,7 @@
 #include "Game/DiablonPartsModelBase.h"
 #include "Game/EffectElement.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -79,7 +79,7 @@ class Body : public ModelBase {
     /* One collider and attack per entry of the collider table, at frames 13 to 20. */
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colliders[8];
     /* 0x90 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attacks[8];
-    /* 0xD0 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0xD0 */ AudioLoopHandle m_sound;
     /* Bit 0 is set while Update steers the turn blend (kind 1 actions with a turn direction). */
     /* 0xEC */ UnkBitFlags_80014E04 m_flags;
     /* The blend ratio that Update passes to fn_802DA80C while bit 0 of m_flags is set. */

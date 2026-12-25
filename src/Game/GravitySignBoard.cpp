@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGravity_80293928.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -51,7 +51,7 @@ class GravitySignBoard : public Gadget {
     /* Bit 0 is set when the gravity direction differs from m_gravityIndex (inferred). */
     /* 0x44 */ UnkBitFlags_80014E04 m_flags;
     /* 0x48 */ s32 m_gravityIndex; /* the gravity direction that the model is turned to */
-    /* 0x4C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x4C */ AudioLoopHandle m_sound;
     /* 0x68 */ float m_timer;       /* seconds into the current turn */
     /* 0x6C */ Matrix34 m_turn;     /* the turn from lbl_80584360 that the model shows */
     /* 0x9C */ Matrix34 m_turnFrom; /* the turn when the current turn started */
@@ -85,11 +85,11 @@ GravitySignBoard::GravitySignBoard(Task *parent, SetAdapter *owner)
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     UpdateModelMatrix();
-    m_sound = fn_801D3E58(0x7747, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(0x7747, &m_charInfo->m_position, this);
 }
 
 GravitySignBoard::~GravitySignBoard() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_802590F0(void) {

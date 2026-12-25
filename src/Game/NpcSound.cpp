@@ -23,11 +23,11 @@ void Sound::fn_80305CA8(int index) {
     }
 }
 
-UnkSoundHandle_801D3DC8 Sound::fn_80305C50(int index, void *owner) {
+AudioLoopHandle Sound::fn_80305C50(int index, void *owner) {
     if (m_table->field_0x4[index].field_0x0 != 0) {
         return fn_802DBC8C(m_table, index, owner);
     }
-    return UnkSoundHandle_801D3DC8();
+    return AudioLoopHandle();
 }
 
 SoundBase *Sound::Create(Task *parent, const boost::shared_ptr<PlayerBase> &player,

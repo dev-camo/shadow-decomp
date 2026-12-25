@@ -7,7 +7,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkObject_8033377C.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/WeaponModel.h"
 #include "Game/VehicleAttack.h"
 #include "Game/fn_800979E8.h"
@@ -185,7 +185,7 @@ class AirSaucer : public TVehicleBase {
     /* 0x158 */ u8 field_0x158[0x15C - 0x158];
     /* Set to 2 by a hit that does damage; counts down in Update. */
     /* 0x15C */ float field_0x15C;
-    /* 0x160 */ UnkSoundHandle_801D3DC8 field_0x160;
+    /* 0x160 */ AudioLoopHandle field_0x160;
     /* 0x17C */ int m_state;
 
     static const char *s_name;

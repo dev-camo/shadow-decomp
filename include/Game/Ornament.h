@@ -2,7 +2,7 @@
 #define GAME_ORNAMENT_H
 
 #include "Game/Gadget.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -48,7 +48,7 @@ class Ornament : public Gadget {
     /* 0x54 */ OrnamentParams m_params;
     /* 0x64 */ UnkResource_80012700 *m_resource;
     /* 0x68 */ int m_state;
-    /* 0x6C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x6C */ AudioLoopHandle m_sound;
     /* 0x88 */ bool field_0x88;
     /* Unaccessed allocation extent; original members/alignment unknown. */
     /* 0x89 */ u8 unknown_0x89[7];

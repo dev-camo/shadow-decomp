@@ -172,11 +172,11 @@ GunBeetleBase::~GunBeetleBase() {
     if (effect) {
         effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
-    if (m_flySound.field_0x0 != 0) {
-        m_flySound.fn_801D455C();
+    if (m_flySound.m_owner != 0) {
+        m_flySound.Stop();
     }
-    if (m_sparkSound.field_0x0 != 0) {
-        m_sparkSound.fn_801D455C();
+    if (m_sparkSound.m_owner != 0) {
+        m_sparkSound.Stop();
     }
 }
 
@@ -248,7 +248,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
         m_weapon->SetAlpha(fn_80194484());
         m_weapon->Update(dt);
     }
-    if (m_flySound.field_0x0 == 0) {
+    if (m_flySound.m_owner == 0) {
         m_flySound = fn_8019A908(this, 0x6036, true);
     }
     if (m_setData.actionType != 1) {
@@ -269,7 +269,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
             }
-            if (m_sparkSound.field_0x0 == 0) {
+            if (m_sparkSound.m_owner == 0) {
                 m_sparkSound = fn_8019A908(this, 0x603A, true);
             }
         }
@@ -285,8 +285,8 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
                 effect->RequestStop();
             }
             m_effect.reset();
-            if (m_sparkSound.field_0x0 != 0) {
-                m_sparkSound.fn_801D455C();
+            if (m_sparkSound.m_owner != 0) {
+                m_sparkSound.Stop();
             }
         }
         break;

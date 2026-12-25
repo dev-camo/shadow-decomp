@@ -34,7 +34,7 @@ class Sound : public SoundBase {
      * stage 710 and 3 elsewhere. Any other index plays the entry of the table's second list. */
     virtual void fn_80305CA8(int index);
     /* Requests the looped sound of entry index of the table's second list (fn_802DBC8C). */
-    virtual UnkSoundHandle_801D3DC8 fn_80305C50(int index, void *owner);
+    virtual AudioLoopHandle fn_80305C50(int index, void *owner);
 
     /* Creates the sound task and returns it, or null when the allocation fails (the constructor
      * is skipped then). The name and the pointer type are inferred, as for

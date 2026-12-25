@@ -58,13 +58,13 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
                                     s_colorEffectIds[m_shownColor], 0);
     }
 
-    m_sound = fn_801D3DC8(0xE00D, &m_charInfo->m_position, this);
+    m_sound = PlayLoopFollowing(0xE00D, &m_charInfo->m_position, this);
     SetColorEffect(m_shownColor);
     UpdatePositions();
 }
 
 GoalRing::~GoalRing() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 
     if (!m_colorEffect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
@@ -141,8 +141,8 @@ void GoalRing::UpdatePositions() {
         }
     }
 
-    if (m_sound.field_0x0 != 0) {
-        m_sound.fn_800CCE14(&m_charInfo->m_position);
+    if (m_sound.m_owner != 0) {
+        m_sound.SetPosition(&m_charInfo->m_position);
     }
 }
 
@@ -156,7 +156,7 @@ void GoalRing::OnCollision(ColliDetectArgs &args) {
             m_model->fn_801612E0();
         }
 
-        m_sound.fn_801D455C();
+        m_sound.Stop();
 
         if (m_color != 7) {
             lbl_8057D6A0.field_0xA8.field_0x19 = 1;

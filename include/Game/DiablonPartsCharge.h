@@ -5,7 +5,7 @@
 #include "Game/DiablonPartsBase.h"
 #include "Game/EffectElement.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -52,7 +52,7 @@ class Charge : public PartsBase {
     /* The effect that shows the current level. */
     /* 0x38 */ boost::weak_ptr< ::Effect::System::EffectElement> m_levelEffect;
     /* The charging sound, played while charging. */
-    /* 0x40 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x40 */ AudioLoopHandle m_sound;
     /* Bit 0 is set by kind 14 actions: the next charging update sends m_params->field_0xB8. */
     /* 0x5C */ UnkBitFlags_80014E04 m_flags;
 };

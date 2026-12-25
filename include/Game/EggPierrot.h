@@ -6,7 +6,7 @@
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkEnemySetData.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -125,7 +125,7 @@ class PierrotBall {
     /* 0x30 */ bool field_0x30;
     /* 0x34 */ State m_state;
     /* 0x38 */ float field_0x38;
-    /* 0x3C */ UnkSoundHandle_801D3DC8 field_0x3C;
+    /* 0x3C */ AudioLoopHandle field_0x3C;
     /* 0x58 */ UnkBitFlagWord<unsigned long> field_0x58;
 };
 CHECK_SIZEOF(PierrotBall, 0x5C);
@@ -167,7 +167,7 @@ class BakudanManager {
     /* 0x00 */ EggPierrot *m_owner;
     /* 0x04 */ boost::weak_ptr<ThrowBomb> m_bombs[3];
     /* 0x1C */ State m_state;
-    /* 0x20 */ UnkSoundHandle_801D3DC8 field_0x20;
+    /* 0x20 */ AudioLoopHandle field_0x20;
 };
 CHECK_SIZEOF(BakudanManager, 0x3C);
 

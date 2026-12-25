@@ -3,7 +3,7 @@
 
 #include "Game/PlayerBehavior.h"
 #include "Game/UnkHandle_800ABCE8.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -83,7 +83,7 @@ class DarkSpin : public Behavior {
     /* Requests stop on m_effect and resets the weak pointer if not expired. */
     void fn_8007D080();
 
-    /* 0x1C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x1C */ AudioLoopHandle m_sound;
     /* 0x38 */ Vector3 m_up;
     /* 0x44 */ Vector3 m_forward;
     /* 0x50 */ UnkHandle_800ABCE8 m_handle;

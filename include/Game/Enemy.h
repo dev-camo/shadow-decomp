@@ -13,7 +13,7 @@
 #include "layout_check.h"
 
 class CharInfo;
-class UnkSoundHandle_801D3DC8;
+class AudioLoopHandle;
 class EnemyParaFunc;
 class EnemyStatFunc;
 class EnemyDispFunc;
@@ -204,7 +204,7 @@ Vector3 *fn_80198BD8(Enemy *enemy);
 void fn_8019A954(Enemy *enemy, int id, bool flag);
 /* Plays sound `id` as fn_8019A954 does and returns the handle of the playing sound (behaviour
  * inferred). */
-UnkSoundHandle_801D3DC8 fn_8019A908(Enemy *enemy, u16 id, bool flag);
+AudioLoopHandle fn_8019A908(Enemy *enemy, u16 id, bool flag);
 /* Defined in Game/Enemy.cpp: {0x202, 0}. EggPierrot's ball passes the first word to its probe
  * (fn_800C7EA8) as the flags (meaning unknown). */
 extern const u32 g_unk_805F56D0[2];

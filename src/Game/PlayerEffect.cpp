@@ -29,7 +29,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
@@ -204,7 +204,7 @@ class Grind : public Task {
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ Grind **m_slot;
     /* 0x34 */ bool m_playing;
-    /* 0x38 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x38 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(Grind, 0x58);
 
@@ -268,7 +268,7 @@ class Jet : public Task {
     /* 0x34 */ int m_state;
     /* 0x38 */ bool m_hidden;
     /* 0x39 */ bool m_type;
-    /* 0x3C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x3C */ AudioLoopHandle m_sound;
     /* 0x58 */ float m_level;
     /* 0x5C */ RpClump *m_clumps[4];
     /* 0x6C */ RwFrame *m_frames[4];
@@ -632,14 +632,14 @@ Jet::~Jet() {
             RpClumpDestroy(m_clumps[i]);
         }
     }
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void Jet::Update(float) {
     float speed = *m_player->field_0x60;
     switch (m_state) {
     case 0:
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         if (m_type) {
             m_sound = m_player->field_0x240->fn_80305C50(6, this);
         }
@@ -655,7 +655,7 @@ void Jet::Update(float) {
     case 100:
         break;
     case 500:
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_state++;
     case 501:
         m_level -= 4.0f * speed;
@@ -716,7 +716,7 @@ Grind::~Grind() {
         *m_slot = 0;
     }
     if (m_playing) {
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_playing = false;
     }
 }
@@ -725,7 +725,7 @@ void Grind::Update(float) {}
 
 void Grind::fn_800A519C() {
     if (m_playing) {
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_playing = false;
     }
     Finish();
@@ -735,7 +735,7 @@ void Grind::fn_800A5148(bool start) {
     if (start) {
         fn_800A5048();
     } else if (m_playing) {
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_playing = false;
     }
 }
@@ -749,7 +749,7 @@ void Grind::fn_800A5048() {
         case 0x12E:
         case 0x194:
             AudioManager::Instance()->Play(0x7502, 0, 0);
-            m_sound = fn_801D3EF0(0x7503, this);
+            m_sound = PlayLoop(0x7503, this);
             break;
         default:
             m_player->field_0x240->fn_80305CA8(0xA);

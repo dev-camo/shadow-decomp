@@ -5,7 +5,7 @@
 /* Matching workaround: include order and data-only headers are load-bearing for this object.
  * CharaColliBaseCharInfo.h and TNumEdit.h emit the RTTI records for CharaColliBase,
  * CharaColliBaseCharInfo, TNumEdit, TNumEditFloat, TNumEditInt and TNumEditHex;
- * UnkSoundList_801D3CC8.h and EffectManagerPJS.h emit the two Singleton::s_instance records in
+ * AudioLoopManager.h and EffectManagerPJS.h emit the two Singleton::s_instance records in
  * .sbss. Dropping any of them, moving BulletCannon.h first, or swapping the two singleton headers
  * changes the object. */
 #include "Game/CharaColliBaseCharInfo.h"
@@ -18,7 +18,7 @@
 #include "Game/HealingUnit.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
-#include "Game/UnkSoundList_801D3CC8.h"
+#include "Game/AudioLoopManager.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8005E418.h"

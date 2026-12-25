@@ -85,8 +85,8 @@ GunLift::~GunLift() {
     }
     fn_80009618(m_camera);
 
-    m_moveSound.fn_801D455C();
-    m_accelerateSound.fn_801D455C();
+    m_moveSound.Stop();
+    m_accelerateSound.Stop();
 }
 
 void GunLift::fn_801B634C() {
@@ -282,8 +282,8 @@ void GunLift::fn_801B6254() {
 
     m_liftFlags.Reset(0);
     m_liftFlags.Reset(3);
-    m_moveSound.fn_801D455C();
-    m_accelerateSound.fn_801D455C();
+    m_moveSound.Stop();
+    m_accelerateSound.Stop();
     fn_8034DB60(m_shotObject);
 }
 
@@ -307,20 +307,20 @@ void GunLift::Update(float dt) {
             if (m_liftFlags.Test(3)) {
                 AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                m_moveSound.fn_801D455C();
-                m_accelerateSound.fn_801D455C();
+                m_moveSound.Stop();
+                m_accelerateSound.Stop();
                 m_liftFlags.Reset(3);
             }
         } else {
             if (!m_liftFlags.Test(3)) {
-                m_moveSound = fn_801D3DC8(0x7635, &m_liftInfo->m_position, this);
+                m_moveSound = PlayLoopFollowing(0x7635, &m_liftInfo->m_position, this);
                 AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_liftFlags.Set(3);
             }
 
-            if (m_liftFlags.Test(2) && m_accelerateSound.field_0x0 == 0) {
-                m_accelerateSound = fn_801D3DC8(0x7647, &m_liftInfo->m_position, this);
+            if (m_liftFlags.Test(2) && m_accelerateSound.m_owner == 0) {
+                m_accelerateSound = PlayLoopFollowing(0x7647, &m_liftInfo->m_position, this);
             }
         }
 
@@ -507,7 +507,7 @@ void GunLift::OnCommand(CharCommand *command) {
             break;
         case 3:
             m_liftFlags.Reset(2);
-            m_accelerateSound.fn_801D455C();
+            m_accelerateSound.Stop();
             break;
         }
         break;

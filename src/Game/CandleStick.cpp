@@ -19,7 +19,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_8006_resource_list.h"
@@ -108,7 +108,7 @@ class CandleStick : public Gadget {
     /* 0x4C */ UnkBitFlags_80014E04 m_flags;
     /* 0x50 */ CandleStickSetState *m_data;
     /* 0x54 */ CandleStickParams m_params;
-    /* 0x58 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x58 */ AudioLoopHandle m_sound;
     /* 0x74 */ u32 field_0x74; /* not accessed here; the object is 0x78 bytes */
 };
 CHECK_SIZEOF(CandleStick, 0x78);
@@ -145,7 +145,7 @@ CandleStick::~CandleStick() {
         m_effect.reset();
     }
 
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_8012D678(void) {
@@ -190,7 +190,7 @@ void CandleStick::UpdateBody(float dt) {
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
         AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
         GadgetMultiTrigerManagerSingleton::Instance()->fn_801658AC(m_comId, 1);
         m_data->m_flags.Set(1);
         m_flags.Reset(1);
@@ -209,7 +209,7 @@ void CandleStick::ResetFromOwner(SetAdapter *owner) {
         m_data->Reset();
         m_model->fn_80162804();
         m_model->fn_80161880();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
 
         if (!m_effect.expired()) {
             boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
@@ -248,7 +248,7 @@ void CandleStick::ApplyState() {
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
-        m_sound = fn_801D3DC8(0x7430, &m_charInfo->m_position, this);
+        m_sound = PlayLoopFollowing(0x7430, &m_charInfo->m_position, this);
     }
 
     m_model->fn_80161FC8(0, m_charInfo);

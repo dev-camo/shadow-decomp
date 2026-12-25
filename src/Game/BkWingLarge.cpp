@@ -176,8 +176,8 @@ BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
 }
 
 BkWingLargeBase::~BkWingLargeBase() {
-    if (m_wingSound.field_0x0 != 0) {
-        m_wingSound.fn_801D455C();
+    if (m_wingSound.m_owner != 0) {
+        m_wingSound.Stop();
     }
 }
 
@@ -268,11 +268,11 @@ void BkWingLargeBase::fn_80183A58() {
 void BkWingLargeBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (field_0x30C != 0) {
-        if (m_wingSound.field_0x0 == 0) {
+        if (m_wingSound.m_owner == 0) {
             m_wingSound = fn_8019A908(this, 0x6043, true);
         }
     } else {
-        m_wingSound.fn_801D455C();
+        m_wingSound.Stop();
     }
 }
 

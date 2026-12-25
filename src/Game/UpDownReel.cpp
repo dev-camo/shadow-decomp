@@ -98,7 +98,7 @@ UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 }
 
 UpDownReel::~UpDownReel() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 
     for (int i = 0; i < 3; i++) {
         if (m_models[i] != 0) {
@@ -130,7 +130,7 @@ void UpDownReel::UpdateBody(float dt) {
         if (m_ropeLength <= m_params.pos) {
             m_ropeLength = m_params.pos;
             m_state = STATE_ARRIVED;
-            m_sound.fn_801D455C();
+            m_sound.Stop();
         }
         break;
     case STATE_LENGTHENING:
@@ -138,7 +138,7 @@ void UpDownReel::UpdateBody(float dt) {
         if (m_ropeLength > m_params.pos) {
             m_ropeLength = m_params.pos;
             m_state = STATE_ARRIVED;
-            m_sound.fn_801D455C();
+            m_sound.Stop();
         }
         break;
     case STATE_ARRIVED:
@@ -323,10 +323,10 @@ void UpDownReel::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING) {
             if (m_params.length - m_params.pos > 0.0f) {
                 m_state = STATE_SHORTENING;
-                m_sound = fn_801D3EF0(0x1000, this);
+                m_sound = PlayLoop(0x1000, this);
             } else if (m_params.length - m_params.pos < 0.0f) {
                 m_state = STATE_LENGTHENING;
-                m_sound = fn_801D3EF0(0x1000, this);
+                m_sound = PlayLoop(0x1000, this);
             }
 
             m_rideFlags.Set(RIDE_RIDDEN);
@@ -340,7 +340,7 @@ void UpDownReel::OnCommand(CharCommand &command) {
     case 12:
         m_rideFlags.Set(RIDE_RELEASED);
         m_state = STATE_WAITING;
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         break;
     case 15:
         m_rideFlags.Set(RIDE_NO_LAUNCH);

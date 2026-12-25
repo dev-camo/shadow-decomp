@@ -62,7 +62,7 @@ void DarkSpin::fn_802EB454(int) {
     float zeroRad = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zeroRad;
     m_player->m_rotation.z = zeroRad;
-    m_sound.fn_801D455C();
+    m_sound.Stop();
     fn_8007D080();
 }
 
@@ -87,7 +87,7 @@ void DarkSpin::Update(float dt) {
             up = m_player->fn_80079698();
         }
         m_player->field_0x240->fn_80305CA8(0x1F);
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         fn_8007D080();
         m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(up));
         return;

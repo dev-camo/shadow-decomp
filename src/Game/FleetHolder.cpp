@@ -539,7 +539,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
 }
 
 EggFleet::~EggFleet() {
-    field_0x60.fn_801D455C();
+    field_0x60.Stop();
 }
 
 void EggFleet::fn_800CCF30(float dt) {
@@ -553,7 +553,7 @@ void EggFleet::fn_800CCF30(float dt) {
     switch (field_0x34) {
     case 0:
         if (field_0x38.Test(0)) {
-            field_0x60 = fn_801D3EF0(field_0x0->m_soundId, this);
+            field_0x60 = PlayLoop(field_0x0->m_soundId, this);
             field_0x40 = field_0x4->m_params.fireTiming;
             field_0x34 = 1;
             field_0x38.Reset(0);
@@ -670,10 +670,6 @@ void fn_800CCE38(Target *object, const Vector3 &position) {
     object->m_position = position;
 }
 
-void UnkSoundHandle_801D3DC8::fn_800CCE14(const Vector3 *position) {
-    field_0xC = *position;
-}
-
 void EggFleet::fn_800CCCF8() {
     Vector3 position = field_0xC->m_position;
     position.z -= field_0x0->field_0x4;
@@ -694,8 +690,8 @@ void EggFleet::fn_800CCCF8() {
         const Vector3 &targetPosition = offset + field_0xC->m_position;
         fn_802B44C8(field_0x2C.get(), &targetPosition);
     }
-    if (field_0x60.field_0x0) {
-        field_0x60.fn_800CCE14(&position);
+    if (field_0x60.m_owner) {
+        field_0x60.SetPosition(&position);
     }
 }
 
@@ -746,7 +742,7 @@ void EggFleet::DamageCallback(float damage, const boost::shared_ptr<CharInfo> &a
 }
 
 void EggFleet::fn_800CC814() {
-    field_0x60.fn_801D455C();
+    field_0x60.Stop();
 
     Vector3 position = field_0xC->m_position;
     position.z -= field_0x0->field_0x4;

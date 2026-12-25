@@ -4,7 +4,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -84,7 +84,7 @@ class BreakableOrnament : public Gadget {
      * gives a null target when its allocation fails) and passes the target's weak pointer to
      * fn_8015FA78 with the part callback fn_80169D00, which uses the target only when locking the
      * weak pointer succeeds (the target's PlayRefExternal gets -1 only when the target is
-     * non-null); when the entry has a resource record, tries to start its sound (fn_801D3E58); and
+     * non-null); when the entry has a resource record, tries to start its sound (PlayLoopAt); and
      * returns true (name inferred). */
     bool ShowBrokenModel();
 
@@ -104,7 +104,7 @@ class BreakableOrnament : public Gadget {
      * only writes it. */
     /* 0x5C */ s32 m_loadedModelIndex;
     /* 0x60 */ float m_health;
-    /* 0x64 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x64 */ AudioLoopHandle m_sound;
     /* Bit 0 is set or cleared only by the constructor, from whether the model has a motion of the
      * entry's name (fn_80160BA0); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
      * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from bit

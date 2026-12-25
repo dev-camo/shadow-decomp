@@ -278,7 +278,7 @@ void Body::StartEffects() {
         Matrix34 *matrix = GetFrameMatrix(i + 9);
         m_effects[i] = m_diablon->m_effect->fn_802DC998(matrix, 0x10);
     }
-    m_sound = fn_801D3DC8(0x7E38, &m_diablon->m_position, this);
+    m_sound = PlayLoopFollowing(0x7E38, &m_diablon->m_position, this);
 }
 
 /* As in the destructor, a locked effect that has not expired is trusted to be non-null. */
@@ -289,7 +289,7 @@ void Body::StopEffects() {
             m_effects[i].reset();
         }
     }
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 /* Moves each existing collider to the matrix of its frame. */

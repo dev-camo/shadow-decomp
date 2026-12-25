@@ -4,7 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -95,8 +95,8 @@ class PowerDeviceCage : public Gadget {
     /* 0x54 */ UnkBitFlags_80014E04 m_flags;
     /* 0x58 */ PowerDeviceCageParams m_params;
     /* 0x5C */ u8 m_tag; /* copied from the owner; passed to fn_8016907C */
-    /* 0x60 */ UnkSoundHandle_801D3DC8 m_state0Sound;
-    /* 0x7C */ UnkSoundHandle_801D3DC8 m_state1Sound;
+    /* 0x60 */ AudioLoopHandle m_state0Sound;
+    /* 0x7C */ AudioLoopHandle m_state1Sound;
 };
 CHECK_SIZEOF(PowerDeviceCage, 0x98);
 

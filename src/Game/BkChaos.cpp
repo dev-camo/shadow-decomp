@@ -466,8 +466,8 @@ BkChaos::~BkChaos() {
         field_0x304.lock()->RequestStop();
         field_0x304.reset();
     }
-    field_0x30C.fn_801D455C();
-    field_0x328.fn_801D455C();
+    field_0x30C.Stop();
+    field_0x328.Stop();
     while (field_0x2C0.size() != 0) {
         delete field_0x2C0.front();
     }
@@ -570,12 +570,12 @@ void BkChaos::fn_801A86A8(float dt) {
         }
         break;
     case 1:
-        if (field_0x30C.field_0x0 != 0) {
-            field_0x30C.fn_801D455C();
+        if (field_0x30C.m_owner != 0) {
+            field_0x30C.Stop();
         }
         break;
     case 2:
-        if (field_0x30C.field_0x0 == 0) {
+        if (field_0x30C.m_owner == 0) {
             field_0x30C = fn_8019A908(this, 0x6070, true);
         }
         break;
@@ -605,11 +605,11 @@ void BkChaos::fn_8019B3A8(float dt) {
     }
     if (field_0x300) {
         field_0x300 = false;
-        if (field_0x328.field_0x0 == 0) {
+        if (field_0x328.m_owner == 0) {
             field_0x328 = fn_8019A908(this, 0x6073, true);
         }
     } else {
-        field_0x328.fn_801D455C();
+        field_0x328.Stop();
     }
     field_0x2A8.Update();
     std::list<BkChibiChaos *>::iterator it = field_0x2C0.begin();

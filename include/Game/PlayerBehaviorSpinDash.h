@@ -2,7 +2,7 @@
 #define GAME_PLAYERBEHAVIORSPINDASH_H
 
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -120,11 +120,11 @@ class SpinDash : public Behavior {
 #if !defined(VERSION_GUPE8P)
     /* 0x2C */ float m_stuckTimer;
     /* 0x30 */ bool m_released;
-    /* 0x34 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x34 */ AudioLoopHandle m_sound;
     /* 0x50 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 #else
     /* 0x2C */ bool m_released;
-    /* 0x30 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x30 */ AudioLoopHandle m_sound;
     /* 0x4C */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 #endif
 };

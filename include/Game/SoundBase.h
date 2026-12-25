@@ -2,7 +2,7 @@
 #define GAME_SOUNDBASE_H
 
 #include "Game/Task.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -67,18 +67,17 @@ class SoundBase : public Task {
      * second list and returns its handle when that entry is used, otherwise returns a
      * default-constructed handle (the index and owner types are inferred; callers pass
      * themselves as owner). */
-    virtual UnkSoundHandle_801D3DC8 fn_80305C50(int index, void *owner) = 0;
+    virtual AudioLoopHandle fn_80305C50(int index, void *owner) = 0;
 
   protected:
     /* When entry index of the table's second list is used and its sound id is not negative,
-     * requests a looped-sound handle for that id through fn_801D3EF0 with owner and returns it;
+     * requests a looped-sound handle for that id through PlayLoop with owner and returns it;
      * otherwise returns a default-constructed handle. The id, with the counter ANDed with
      * field_0xC added when that is positive, is truncated to 16 bits: a final id of 0xFFFF also
      * gives the default handle, and any other id adds the handle to the list that
-     * AudioLoopManagerTask processes each frame (see fn_801D3EF0). Behaviour inferred from its
+     * AudioLoopManagerTask processes each frame (see PlayLoop). Behaviour inferred from its
      * body. */
-    UnkSoundHandle_801D3DC8 fn_802DBC8C(const UnkSoundTable_805F8F90 *table, int index,
-                                        void *owner);
+    AudioLoopHandle fn_802DBC8C(const UnkSoundTable_805F8F90 *table, int index, void *owner);
     /* Play entry index of the table's second list, with the id offset 0, and of its first list,
      * with idOffset (behaviour inferred from their bodies, through 0x802DBBE0; the void returns
      * are inferred: no caller reads r3). */

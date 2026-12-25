@@ -147,9 +147,9 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
 
 /* Stops the movement sound if it still plays, releasing its place in the generator's count. */
 BkLarva::~BkLarva() {
-    if (field_0xA8.field_0x0 != 0) {
+    if (field_0xA8.m_owner != 0) {
         m_generator->m_soundCount--;
-        field_0xA8.fn_801D455C();
+        field_0xA8.Stop();
     }
 }
 
@@ -272,7 +272,7 @@ void BkLarva::Update(float dt) {
             }
             if (m_generator->m_soundCount < 3) {
                 m_generator->m_soundCount++;
-                field_0xA8 = fn_801D3C38(0x6024, &m_charInfo->m_position, this);
+                field_0xA8 = PlayLoopFollowingByTable(0x6024, &m_charInfo->m_position, this);
             }
             field_0xCC = STATE_MOVE;
         }
@@ -282,9 +282,9 @@ void BkLarva::Update(float dt) {
         if (m_timer < 0.0f) {
             m_timer = fn_8040EC80(0.5f, 1.0f);
             m_charInfo->field_0x18.Clear();
-            if (field_0xA8.field_0x0 != 0) {
+            if (field_0xA8.m_owner != 0) {
                 m_generator->m_soundCount--;
-                field_0xA8.fn_801D455C();
+                field_0xA8.Stop();
             }
             field_0xCC = STATE_WAIT;
         }

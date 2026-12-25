@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -113,7 +113,7 @@ class Stick : public Gadget {
     /* 0x58 */ UnkResource_80012700 *m_resource; /* the model file's resource */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x64 */ float m_timer; /* time until fn_8011E938 is called (in seconds, inferred) */
-    /* 0x68 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x68 */ AudioLoopHandle m_sound;
     /* Bit 0 is set when the constructor finds a motion for the intact entry (fn_80160BA0) and
      * cleared otherwise; STATE_INTACT plays that motion's sound events while it is set. A reset
      * does not touch it. */

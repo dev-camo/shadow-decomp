@@ -109,7 +109,7 @@ AirSaucer::~AirSaucer() {
     if (field_0x9C != 0) {
         delete field_0x9C;
     }
-    field_0x160.fn_801D455C();
+    field_0x160.Stop();
 }
 
 void AirSaucer::fn_801B634C() {
@@ -406,14 +406,14 @@ void AirSaucer::Update(float dt) {
 
 void AirSaucer::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
-    field_0x160.fn_801D455C();
-    field_0x160 = fn_801D3DC8(0x2043, &m_position, this);
+    field_0x160.Stop();
+    field_0x160 = PlayLoopFollowing(0x2043, &m_position, this);
     fn_801B115C();
 }
 
 void AirSaucer::fn_801B6254() {
     TVehicleBase::fn_801B6254();
-    field_0x160.fn_801D455C();
+    field_0x160.Stop();
     fn_801B12EC();
 }
 
