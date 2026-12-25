@@ -5635,12 +5635,72 @@ Game/DiablonPartsModelBase.cpp:
 	.sdata      start:0x805EC4D8 end:0x805EC4E8
 	.sdata2     start:0x805F8F88 end:0x805F8F90
 
+Game/VectorSound.cpp:
+	.text       start:0x802DB664 end:0x802DB688
+	.rodata     start:0x805020F8 end:0x80502500
+	.sdata2     start:0x805F8F90 end:0x805F8F98
+
+Game/AmySound.cpp:
+	.text       start:0x802DB688 end:0x802DB6AC
+	.rodata     start:0x80502500 end:0x80502908
+	.sdata2     start:0x805F8F98 end:0x805F8FA0
+
+Game/BeeSound.cpp:
+	.text       start:0x802DB6AC end:0x802DB6D0
+	.rodata     start:0x80502908 end:0x80502D10
+	.sdata2     start:0x805F8FA0 end:0x805F8FA8
+
+Game/DoomsEyeSound.cpp:
+	.text       start:0x802DB6D0 end:0x802DB6F4
+	.rodata     start:0x80502D10 end:0x80503118
+	.sdata2     start:0x805F8FA8 end:0x805F8FB0
+
+Game/EggMonitorSound.cpp:
+	.text       start:0x802DB6F4 end:0x802DB718
+	.rodata     start:0x80503118 end:0x80503520
+	.sdata2     start:0x805F8FB0 end:0x805F8FB8
+
+Game/EspioSound.cpp:
+	.text       start:0x802DB718 end:0x802DB73C
+	.rodata     start:0x80503520 end:0x80503928
+	.sdata2     start:0x805F8FB8 end:0x805F8FC0
+
+Game/KnucklesSound.cpp:
+	.text       start:0x802DB73C end:0x802DB760
+	.rodata     start:0x80503928 end:0x80503D30
+	.sdata2     start:0x805F8FC0 end:0x805F8FC8
+
+Game/MariaSound.cpp:
+	.text       start:0x802DB760 end:0x802DB784
+	.rodata     start:0x80503D30 end:0x80504138
+	.sdata2     start:0x805F8FC8 end:0x805F8FD0
+
+Game/OmegaSound.cpp:
+	.text       start:0x802DB784 end:0x802DB7A8
+	.rodata     start:0x80504138 end:0x80504540
+	.sdata2     start:0x805F8FD0 end:0x805F8FD8
+
+Game/RougeSound.cpp:
+	.text       start:0x802DB7A8 end:0x802DB7CC
+	.rodata     start:0x80504540 end:0x80504948
+	.sdata2     start:0x805F8FD8 end:0x805F8FE0
+
+Game/SonicSound.cpp:
+	.text       start:0x802DB7CC end:0x802DB7F0
+	.rodata     start:0x80504948 end:0x80504D50
+	.sdata2     start:0x805F8FE0 end:0x805F8FE8
+
+Game/TailsSound.cpp:
+	.text       start:0x802DB7F0 end:0x802DB814
+	.rodata     start:0x80504D50 end:0x80505158
+	.sdata2     start:0x805F8FE8 end:0x805F8FF0
+
 Game/PlayerShadowSound.cpp:
-	.text       start:0x802DB664 end:0x802DBBE0
-	.rodata     start:0x805020F8 end:0x80505590
+	.text       start:0x802DB814 end:0x802DBBE0
+	.rodata     start:0x80505158 end:0x80505590
 	.data       start:0x80558D20 end:0x80558D60
 	.sdata      start:0x805EC4E8 end:0x805EC500
-	.sdata2     start:0x805F8F90 end:0x805F9000
+	.sdata2     start:0x805F8FF0 end:0x805F9000
 
 Game/PlayerSoundBase.cpp:
 	.text       start:0x802DBBE0 end:0x802DBE54

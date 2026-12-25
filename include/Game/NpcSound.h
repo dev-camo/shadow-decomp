@@ -29,54 +29,55 @@ class Sound : public SoundBase {
 };
 CHECK_SIZEOF(Sound, 0x40);
 
-/* The creators below are defined in Game/PlayerShadowSound.cpp, together with the sound tables
- * they pass (s_knucklesSoundTable and the others; names inferred, matching CreateMotion). */
+/* Each creator below is defined in its own file (Game/VectorSound.cpp and Game/AmySound.cpp
+ * through Game/TailsSound.cpp) together with that character's sound table (names inferred,
+ * matching CreateMotion). */
 namespace Knuckles {
-/* Creates Knuckles's sound task: Sound::Create with s_knucklesSoundTable. */
+/* Creates Knuckles's sound task: Sound::Create with Knuckles's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Knuckles
 namespace Sonic {
-/* The same for Sonic, with s_sonicSoundTable. */
+/* The same for Sonic, with Sonic's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Sonic
 namespace EggMonitor {
-/* The same for EggMonitor, with s_eggMonitorSoundTable. */
+/* The same for EggMonitor, with EggMonitor's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace EggMonitor
 namespace DoomsEye {
-/* The same for DoomsEye, with s_doomsEyeSoundTable. */
+/* The same for DoomsEye, with DoomsEye's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace DoomsEye
 namespace Maria {
-/* The same for Maria, with s_mariaSoundTable. */
+/* The same for Maria, with Maria's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Maria
 namespace Tails {
-/* The same for Tails, with s_tailsSoundTable. */
+/* The same for Tails, with Tails's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Tails
 namespace Omega {
-/* The same for Omega, with s_omegaSoundTable. */
+/* The same for Omega, with Omega's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Omega
 namespace Espio {
-/* The same for Espio, with s_espioSoundTable. */
+/* The same for Espio, with Espio's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Espio
 namespace Vector {
-/* The same for Vector, with s_vectorSoundTable. */
+/* The same for Vector, with Vector's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Vector
 namespace Rouge {
-/* The same for Rouge, with s_rougeSoundTable. */
+/* The same for Rouge, with Rouge's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Rouge
 namespace Amy {
-/* The same for Amy, with s_amySoundTable. */
+/* The same for Amy, with Amy's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Amy
 namespace Bee {
-/* The same for Bee, with s_beeSoundTable. */
+/* The same for Bee, with Bee's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 } // namespace Bee
 
