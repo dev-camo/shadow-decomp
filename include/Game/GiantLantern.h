@@ -30,7 +30,10 @@ class GiantLantern : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
+     * gadget under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
@@ -43,11 +46,12 @@ class GiantLantern : public Gadget {
      * which fn_8015D4E4 is true and whose flag word has bit 0x400 lights the lantern while it is
      * unlit and is answered with 1; every other attack is answered with 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to fn_80054DD0: stores the normalised direction from the character
-     * info's position to param's field_0x18 in field_0x34, 10 in field_0x4C and 1 in m_damage. */
-    void fn_8023684C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback passed to fn_80054DD0; it does nothing. */
-    void fn_80236848(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The first callback passed to fn_80054DD0 (name inferred): stores the normalised direction
+     * from the character info's position to param's field_0x18 in field_0x34, 10 in field_0x4C
+     * and 1 in m_damage. */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The second callback passed to fn_80054DD0 (name inferred); it does nothing. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

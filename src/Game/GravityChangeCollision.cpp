@@ -43,7 +43,10 @@ class GravityChangeCollision : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Descriptor hooks (names inferred): Initialize and Finalize set up and tear down the gravity
+     * state (fn_80293B1C / fn_80293AE4); Create spawns the gadget under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */
@@ -75,11 +78,11 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
 
 GravityChangeCollision::~GravityChangeCollision() {}
 
-extern "C" void fn_80247914(void) {
+void GravityChangeCollision::Initialize() {
     fn_80293B1C();
 }
 
-extern "C" void fn_802478F4(void) {
+void GravityChangeCollision::Finalize() {
     fn_80293AE4();
 }
 
@@ -127,7 +130,7 @@ void GravityChangeCollision::CopyFromOwner(SetAdapter *owner) {
     m_params.sizeZ = 0.5f * MetersToUnits(m_params.sizeZ);
 }
 
-static GadgetParamInfo lbl_80548968[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {4, "SIZE X m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SIZE Y m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SIZE Z m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
@@ -137,8 +140,8 @@ static GadgetParamInfo lbl_80548968[] = {
 
 GadgetTypeInfo lbl_80548A30 = {
     "GravityChangeCollision",
-    fn_80247914,
-    fn_802478F4,
+    GravityChangeCollision::Initialize,
+    GravityChangeCollision::Finalize,
     GravityChangeCollision::Create,
     0,
     0,
@@ -146,5 +149,5 @@ GadgetTypeInfo lbl_80548A30 = {
     1,
     0,
     10,
-    lbl_80548968,
+    s_paramInfo,
 };

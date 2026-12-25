@@ -41,12 +41,12 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 class ElecCircuitEntrance;
 
 /* What the contact callback receives: the gadget's character info and the gadget itself
- * (placeholder name). */
-struct UnkHitContext_801F7E28 {
+ * (name inferred). */
+struct ElecCircuitEntranceHitContext {
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ ElecCircuitEntrance *m_owner;
 };
-CHECK_SIZEOF(UnkHitContext_801F7E28, 0xC);
+CHECK_SIZEOF(ElecCircuitEntranceHitContext, 0xC);
 
 class ElecCircuitEntrance : public Gadget {
   public:
@@ -56,19 +56,22 @@ class ElecCircuitEntrance : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the entrance gadget under task root 11 (name inferred). */
+    /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
+     * entrance gadget under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
 
-    /* The two collision callbacks, bound in the constructor. */
-    void fn_801F7E28(ColliDetectArgs &args);
-    void fn_801F7D80(ColliDetectArgs &args);
+    /* The two collision callbacks, bound in the constructor (names inferred). */
+    void OnCollision(ColliDetectArgs &args);
+    void OnCollisionEnd(ColliDetectArgs &args);
     /* Calls fn_8015BE64 on the handle target, then passes fn_802E0D6C the entrance's position
      * offset in x and z by -10 times the sine and cosine of its y rotation, a rotation of
-     * (0, y rotation, 0), 0, 10.0 and 3.75 (purpose unknown). */
-    void fn_801F7F9C();
+     * (0, y rotation, 0), 0, 10.0 and 3.75 (name inferred). */
+    void DrawDebug();
 
     static const char *s_name;
 
@@ -82,13 +85,14 @@ CHECK_SIZEOF(ElecCircuitEntrance, 0x50);
 
 const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
-/* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84. */
-static UnkRotation3 lbl_80583B78(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+/* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84 (name
+ * inferred). */
+static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
 /* The callback that fn_8015AA84 calls for each character info in the collision results (name
  * inferred). */
-static void fn_801F888C(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_801F7E28 *context = static_cast<UnkHitContext_801F7E28 *>(arg);
+static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0 && hit->field_0x50 == 1) {
         if (!context->m_owner->field_0x44.expired()) {
@@ -131,13 +135,13 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
     m_charInfo = fn_8015CB88(0x59, 4, "ElecCircuitEntrance");
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, lbl_805E07A0, lbl_80583B78, 0);
+        m_charInfo, 7.5f, 20.0f, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, 0);
     field_0x3C = fn_8015B8C4(probe);
 
     field_0x3C->field_0x0 =
-        GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::fn_801F7E28, this, _1));
+        GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::OnCollision, this, _1));
     field_0x3C->field_0x18 =
-        GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::fn_801F7D80, this, _1));
+        GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::OnCollisionEnd, this, _1));
 
     field_0x3C->ClearFlags(2);
     CopyFromOwner(m_owner);
@@ -154,10 +158,10 @@ void ElecCircuitEntrance::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecCircuitEntrance::fn_800CBC1C(float) {
-    fn_801F7F9C();
+    DrawDebug();
 }
 
-void ElecCircuitEntrance::fn_801F7F9C() {
+void ElecCircuitEntrance::DrawDebug() {
     if (field_0x3C.get() != 0) {
         fn_8015BE64(field_0x3C.get());
 
@@ -181,15 +185,15 @@ void ElecCircuitEntrance::CopyFromOwner(SetAdapter *owner) {
     owner->GetComId(&field_0x38);
 }
 
-void ElecCircuitEntrance::fn_801F7E28(ColliDetectArgs &args) {
-    UnkHitContext_801F7E28 context;
+void ElecCircuitEntrance::OnCollision(ColliDetectArgs &args) {
+    ElecCircuitEntranceHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_owner = this;
-    fn_8015AA84(&args, fn_801F888C, &context);
+    fn_8015AA84(&args, OnHitChar, &context);
 }
 
-void ElecCircuitEntrance::fn_801F7D80(ColliDetectArgs &args) {
+void ElecCircuitEntrance::OnCollisionEnd(ColliDetectArgs &args) {
     if (!field_0x44.expired()) {
         boost::shared_ptr<CharInfo> current(field_0x44);
 
@@ -199,9 +203,9 @@ void ElecCircuitEntrance::fn_801F7D80(ColliDetectArgs &args) {
     }
 }
 
-extern "C" void fn_801F7D7C(void) {}
+void ElecCircuitEntrance::Initialize() {}
 
-extern "C" void fn_801F7D78(void) {}
+void ElecCircuitEntrance::Finalize() {}
 
 void ElecCircuitEntrance::Create(SetAdapter *owner) {
     new ElecCircuitEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -209,8 +213,8 @@ void ElecCircuitEntrance::Create(SetAdapter *owner) {
 
 GadgetTypeInfo lbl_80542370 = {
     "ELEC_ENTRANCE",
-    fn_801F7D7C,
-    fn_801F7D78,
+    ElecCircuitEntrance::Initialize,
+    ElecCircuitEntrance::Finalize,
     ElecCircuitEntrance::Create,
     0,
     0,

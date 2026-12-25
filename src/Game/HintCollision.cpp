@@ -261,7 +261,7 @@ static const char *s_appearLabels[2] = {"Disappear", "Appear"};
  * entries: the labels of "X", "Y" and "Z" follow the form last shown (behaviour inferred). The
  * tables are indexed without checks: the values must stay in the descriptor's ranges, 0-2 for
  * "form" (so also the remembered form), 0-7 for "flag" and 0-1 for "appear". */
-static const char *fn_8020751C(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static s32 s_form = 0;
 
     if (cursor->m_index == 0) {
@@ -288,17 +288,17 @@ static const char *fn_8020751C(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8020751C, 0},
-    {4, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8020751C, 0},
-    {4, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8020751C, 0},
-    {4, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, fn_8020751C, 0},
+    {1, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {4, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
+    {4, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
+    {4, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
     {1, "Message Id", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {1, "Brunch", static_cast<u32>(-1), static_cast<u32>(-1), 0x10000, 0.0f, 0.0f, 0.0f,
-     fn_8020751C, 0},
+     GetParamLabel, 0},
     {4, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "flag", 7, 0, 7, 0.0f, 0.0f, 0.0f, fn_8020751C, 0},
-    {1, "appear", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8020751C, 0},
+    {1, "flag", 7, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "appear", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {0},
 };
 
