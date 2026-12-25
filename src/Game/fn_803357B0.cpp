@@ -67,18 +67,18 @@ void fn_80335844(_stMtnCallbackParam *param) {
 }
 
 void fn_80335808(u32 *value) {
-    *value = g_gameState.field_0x88.field_0x8;
-    if (g_gameState.field_0xA8.field_0x9) {
+    *value = g_gameState.clock.stageFrameCount;
+    if (g_gameState.currentStage.isBoss) {
         fn_8011BE14();
     }
 }
 
 void fn_803357F4(u32 *value) {
-    *value = g_gameState.field_0x88.field_0x8;
+    *value = g_gameState.clock.stageFrameCount;
 }
 
 u32 fn_803357B8(const u32 *value) {
-    if (g_gameState.field_0xA8.field_0x9) {
+    if (g_gameState.currentStage.isBoss) {
         return 0;
     }
     return fn_8011BE9C();

@@ -258,7 +258,7 @@ int TPauseManager::fn_801E3A28() {
             return 0;
         }
     }
-    if (g_gameState.field_0xA8.field_0xA) {
+    if (g_gameState.currentStage.isTwoPlayer) {
         pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
         if (field_0x4D) {
             if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
@@ -407,19 +407,20 @@ int TPauseManager::fn_801E3404() {
         }
     }
 
-    if (g_gameState.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY &&
-        g_gameState.field_0xA8.field_0x9 == 0 && g_gameState.field_0xCC.field_0x59 == 0 &&
+    if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY &&
+        !g_gameState.currentStage.isBoss && !g_gameState.sequence.isHardMode &&
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) == 0 &&
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4) == 0 &&
         HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
-        if (g_gameState.field_0x38.rom >= ROM_ALPHA || g_gameState.field_0x38.rom < ROM_E3_MEDIA) {
+        if (g_gameState.buildSettings.rom >= ROM_ALPHA ||
+            g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
             return 2;
         }
     } else if (fn_80356260(0, pad)) {
         return fn_801E333C();
     } else if (fn_80356260(1, pad)) {
         if (m_status.selections.field_0x0[1] == 0) {
-            if (g_gameState.field_0xA8.field_0x9 != 0 ||
+            if (g_gameState.currentStage.isBoss ||
                 (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
                 return fn_801E333C();
             }
@@ -453,7 +454,7 @@ int TPauseManager::fn_801E333C() const {
     case 2: {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
-        if (g_gameState.field_0xCC.field_0x59) {
+        if (g_gameState.sequence.isHardMode) {
             /* Entry 0 is used without a null test (0x801E33B8, USA). */
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
@@ -469,7 +470,7 @@ int TPauseManager::fn_801E333C() const {
 }
 
 void TPauseManager::fn_801E32C4() {
-    if (g_gameState.field_0xCC.field_0x59 == 0) {
+    if (!g_gameState.sequence.isHardMode) {
         /* The record is used without a null test (0x801E32FC, USA). */
         const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
         if (record->field_0x48 > 0) {
@@ -511,7 +512,7 @@ int TPauseManager::fn_801E3120() {
     case 2: {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
-        if (g_gameState.field_0xCC.field_0x59) {
+        if (g_gameState.sequence.isHardMode) {
             /* Entry 0 is used without a null test (0x801E3194, USA). */
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
@@ -543,7 +544,7 @@ void TPauseManager::fn_801E30C4() {
 void TPauseManager::fn_801E2F88() {
     /* Entry 0 is used without a null test: the address of its field_0x20 is formed at 0x801E2FBC
      * (USA) and fn_8016EF84 reads through it. */
-    if (g_gameState.field_0xA8.field_0xA == 0 &&
+    if (!g_gameState.currentStage.isTwoPlayer &&
         fn_8016EF84(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20) > 0) {
         field_0x3D = 1;
     } else {
@@ -572,7 +573,7 @@ void TPauseManager::fn_801E2F88() {
     }
 
     TaskManager::Instance()->Pause();
-    g_gameState.field_0x84 = 1;
+    g_gameState.isPaused = true;
     UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
     object->field_0x180A = 1;
     field_0x3E = 0;
@@ -580,7 +581,7 @@ void TPauseManager::fn_801E2F88() {
     AudioManager::Instance()->PauseADX();
     field_0x4C = 1;
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Pause, true);
-    g_gameState.field_0xA8.field_0xD = 1;
+    g_gameState.currentStage.isDeathDisabled = true;
 }
 
 void TPauseManager::fn_801E2F28() {
@@ -594,23 +595,23 @@ void TPauseManager::fn_801E2F28() {
 
 void TPauseManager::fn_801E2EDC() {
     m_request = REQUEST_RESUME;
-    g_gameState.field_0x84 = 0;
+    g_gameState.isPaused = false;
     AudioManager::Instance()->ReleaseADX();
-    g_gameState.field_0xA8.field_0xD = 0;
+    g_gameState.currentStage.isDeathDisabled = false;
 }
 
 void TPauseManager::fn_801E2E88() {
-    g_gameState.field_0x84 = 1;
+    g_gameState.isPaused = true;
     m_status.state = PAUSE_STATE_SUSPENDED;
     m_request = REQUEST_PAUSE;
-    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.currentStage.SetStopped(true);
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Pause, true);
 }
 
 void TPauseManager::fn_801E2E30() {
-    g_gameState.field_0x84 = 0;
+    g_gameState.isPaused = false;
     m_status.state = PAUSE_STATE_READY;
     m_request = REQUEST_RESUME;
-    g_gameState.field_0xA8.SetStopped(false);
+    g_gameState.currentStage.SetStopped(false);
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
 }

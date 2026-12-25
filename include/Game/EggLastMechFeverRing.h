@@ -30,8 +30,8 @@ struct FeverRingState {
     /* Counted down by dt in each update that gets past the hit check; the ring finishes when it
      * is below 0 (the generator stores 9). */
     /* 0x28 */ float time;
-    /* The height the ring bounces at (the generator stores 5, or 25 when g_gameState's word at
-     * 0xAC is 0x28). */
+    /* The height the ring bounces at (the generator stores 5, or 25 when
+     * g_gameState.currentStage.stageIndex is 0x28). */
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of resource 0x7C, drawn at the ring's position */
 };

@@ -636,7 +636,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     }
     g_unk805F0BB0 = FALSE;
     UpdateFrameTime();
-    if (g_gameState.field_0x84 == 0) {
+    if (!g_gameState.isPaused) {
         TPauseManager::Instance()->fn_801E3B40(0);
     }
     return 1;
@@ -717,7 +717,7 @@ void fn_8032BB78(bool deferReset) {
                     AudioManager::Instance()->StopAllSerif();
                 }
                 blackedOut = 1;
-                g_gameState.field_0xC.field_0x4 = 0;
+                g_gameState.frameTime.frameInterval = 0;
             }
             if (!deferReset && CARDGetResultCode(0) != CARD_RESULT_BUSY) {
                 if (AudioManager::Instance()->m_audio != 0) {

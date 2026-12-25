@@ -75,7 +75,7 @@ void UserInput::Update(float dt) {
         m_indicator->SetVisible(false);
     }
 
-    if (g_gameState.field_0xA8.IsStopped() ||
+    if (g_gameState.currentStage.IsStopped() ||
         m_player->field_0xA8.Test(PlayerStatus::IgnoreInput)) {
         if (m_player->field_0xA8.Test(0x19)) {
             m_player->ReceiveCommand(new EndUseWeaponCommand(2));
@@ -95,7 +95,7 @@ void UserInput::Update(float dt) {
         m_player->ReceiveCommand(new EndParallelMoveCommand(1));
     }
 
-    if (g_gameState.field_0xCC.field_0x59 == 0) {
+    if (!g_gameState.sequence.isHardMode) {
         MissionManager *mgr = MissionManager::Instance();
         MissionType cur = mgr->m_selected;
         MissionType next = cur;

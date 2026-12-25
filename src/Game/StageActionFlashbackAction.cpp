@@ -18,10 +18,10 @@ namespace StageAction {
 
 FlashbackAction::FlashbackAction() : m_state(0) {
     fn_800A8D48(UnkManager_80074194::Instance());
-    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.currentStage.SetStopped(true);
 
-    g_gameState.field_0xC.field_0x10 = 0.0f;
-    g_gameState.field_0x60.field_0x0 = 0;
+    g_gameState.frameTime.playTimeScale = 0.0f;
+    g_gameState.splitScreen.screenMode = 0;
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {
         pause->Disable();
@@ -39,7 +39,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 
 FlashbackAction::~FlashbackAction() {
     AudioManager::Instance()->ReleaseMute();
-    g_gameState.field_0xC.field_0x10 = 1.0f;
+    g_gameState.frameTime.playTimeScale = 1.0f;
     fn_800A8DFC(UnkManager_80074194::Instance());
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
@@ -54,7 +54,7 @@ void FlashbackAction::fn_8017458C() {
         }
         m_entry = lbl_80584720.m_flashbackQueue.Front();
         if (m_entry != 0 && m_entry->stageId != 0) {
-            if (m_entry->stageId == g_gameState.field_0xA8.field_0x0) {
+            if (m_entry->stageId == g_gameState.currentStage.stageId) {
                 m_state = 1;
             } else {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);

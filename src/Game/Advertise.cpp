@@ -21,12 +21,12 @@ Advertise::~Advertise() {}
 bool Advertise::UnkSlot1() {
     m_finished = 0;
     AudioManager::Instance()->SetStageSE(-1, 0, 0);
-    switch (g_gameState.field_0x38.rom) {
+    switch (g_gameState.buildSettings.rom) {
     case ROM_ALPHA:
     case ROM_BETA:
     case ROM_FINAL:
         m_task = new AdvReal::AdvFolder(UnkLayerManager_80046178::Instance()->GetLevel(14));
-        g_gameState.field_0xCC.Reset();
+        g_gameState.sequence.Reset();
         break;
     }
     fn_8025D6FC(UnkManager_801D3140::Instance());

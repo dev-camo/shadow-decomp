@@ -62,9 +62,9 @@ class ItemBox {
      * resets the timer to 0.5 and advances the item shown by one (from 8 back to 0) and loads its
      * icon, so the item advances at most once per update; states 3 and 4 set bit 1 of m_flags. */
     void Update(float dt);
-    /* Returns fn_80169BE4 of the character info's position (name inferred): false when the
-     * squared distance to the camera, or also to the second one while the byte at 0xB2 of
-     * g_gameState is set, is below squaredDistance. */
+    /* Returns fn_80169BE4 of the character info's position (name inferred): false when the squared
+     * distance to the camera, or also to the second one while g_gameState.currentStage.isTwoPlayer
+     * is set, is below squaredDistance. */
     bool IsFarFromCameras(float squaredDistance);
     /* Moves the character info and updates the model, the icon and the Target (name inferred).
      * rotation is not const (inferred from the load order): the original loads each of its

@@ -233,8 +233,8 @@ void folderStoryRoute::fn_800BB3B4() {
 }
 
 /* Places the three markers of the "SRIcons" scene. For each of the three entries of the record at
- * index g_gameState.field_0xA8.field_0x4 of the stage table: when
- * g_gameState.field_0xA8.field_0x0 is 600 or more it hides the entry's icon and shadow nodes.
+ * index g_gameState.currentStage.stageIndex of the stage table: when
+ * g_gameState.currentStage.stageId is 600 or more it hides the entry's icon and shadow nodes.
  * Otherwise it takes the record that the entry's first word numbers and, when bit 0x1 of that
  * record's field_0x8 is set, the record that the same entry of that record numbers; then it moves
  * the icon node to the node named by the record's field_0x0 as four digits, and the shadow node 2
@@ -247,7 +247,7 @@ void folderStoryRoute::fn_800BB3B4() {
  * lookups stay within the table's 0x3B records; for the records at indices 0 to 4 the first
  * lookup would take index -2. */
 void folderStoryRoute::fn_800BAF94() {
-    int current = g_gameState.field_0xA8.field_0x4;
+    int current = g_gameState.currentStage.stageIndex;
 
 #ifndef SHADOW_MATCHING
     const int tableSize = static_cast<int>(sizeof(UnkObject_800B74B4::s_records) /
@@ -269,7 +269,7 @@ void folderStoryRoute::fn_800BAF94() {
         const UnkRecord_80176C3C *target = UnkObject_800B74B4::Instance()->GetRecord(next);
 #endif
 
-        if (g_gameState.field_0xA8.field_0x0 >= 600) {
+        if (g_gameState.currentStage.stageId >= 600) {
             RCPtr<CNode> node;
 
             node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].node);

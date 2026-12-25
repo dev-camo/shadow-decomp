@@ -91,7 +91,7 @@ boost::shared_ptr<TMessageDisp> fn_80177C80(void);
  * the table pointer is null or has no such entry (behaviour from its body; the names are not
  * known). */
 UnkMessageEntry_80049BC0 *fn_80049E1C(TMessageDisp *data, int arg1, int arg2, int arg3);
-/* Returns null at once when byte 0xA of g_gameState is clear. Otherwise it passes data, arg1,
+/* Returns null at once when g_gameState.showsMessages is clear. Otherwise it passes data, arg1,
  * arg2, arg3, 0 and arg4 to fn_80049D38, and when that returns null and arg2 is not 0, calls it
  * again with 0 for arg2 and goes on with arg2 as 0. It returns null when the lookup found nothing;
  * otherwise it passes arg5 and arg6 to fn_8004A074 and returns the entry of the table at 0x5C of

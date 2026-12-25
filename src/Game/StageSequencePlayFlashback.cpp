@@ -34,12 +34,12 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayFlashback::Phase::Impl, 0x90);
 
 Phase::Impl::Impl() : m_isCancelling(false) {
-    g_gameState.field_0xCC.field_0x5A = 1;
+    g_gameState.sequence.isFlashback = true;
     BuildQueue();
 }
 
 Phase::Impl::~Impl() {
-    g_gameState.field_0xCC.field_0x5A = 0;
+    g_gameState.sequence.isFlashback = false;
 }
 
 bool Phase::Impl::UnkSlot1() {
@@ -63,7 +63,7 @@ bool Phase::Impl::UnkSlot1() {
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(filename));
                 lbl_80584720.m_flashbackQueue.Pop();
             } else {
-                Fill<u8>(g_gameState.field_0x148.field_0x0, 0, 3);
+                Fill<u8>(g_gameState.displayFlags.isShown, 0, 3);
                 m_stage =
                     boost::shared_ptr<StageBase::Base>(new StageManager(entry->stageId, false));
             }

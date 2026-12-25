@@ -69,14 +69,13 @@ void TGiPause::Update(float dt) {
     }
 }
 
-/* The project is "CsdFiles/pause/pauseBoss" when byte 0x9 of g_gameState.field_0xA8 or
- * g_gameState's byte at 0x125 is set, or when the stage record whose number is in
- * g_gameState.field_0xA8 has bit 0x10 or bit 0x4 set; otherwise it is
- * "CsdFiles/pause/pause". */
+/* The project is "CsdFiles/pause/pauseBoss" when g_gameState.currentStage.isBoss or
+ * g_gameState.sequence.isHardMode is set, or when field_0x8 of the current stage's record has bit
+ * 0x10 or bit 0x4 set; otherwise it is "CsdFiles/pause/pause". */
 const char *TGiPause::GetPauseProjectPath() {
     static char path[32];
 
-    if (g_gameState.field_0xA8.field_0x9 || g_gameState.field_0xCC.field_0x59 ||
+    if (g_gameState.currentStage.isBoss || g_gameState.sequence.isHardMode ||
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) ||
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4)) {
         sprintf(path, "CsdFiles/pause/pauseBoss");
@@ -88,9 +87,8 @@ const char *TGiPause::GetPauseProjectPath() {
 }
 
 /* The texture dictionary is "CsdFiles/pause/pauseBoss" under the same conditions as the project
- * (GetPauseProjectPath), otherwise "CsdFiles/pause/pause" followed by the number in
- * g_gameState.field_0xA8 in four digits, with the language suffix and ".txd" that fn_800C02CC
- * adds. */
+ * (GetPauseProjectPath), otherwise "CsdFiles/pause/pause" followed by the stage's number in four
+ * digits, with the language suffix and ".txd" that fn_800C02CC adds. */
 bool TGiPause::LoadProjects() {
     bool loaded = false;
 
@@ -105,13 +103,13 @@ bool TGiPause::LoadProjects() {
     if (m_projects.loaded) {
         char name[32];
 
-        if (g_gameState.field_0xA8.field_0x9 || g_gameState.field_0xCC.field_0x59 ||
+        if (g_gameState.currentStage.isBoss || g_gameState.sequence.isHardMode ||
             (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) ||
             (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4)) {
             sprintf(name, "CsdFiles/pause/pauseBoss");
         } else {
             sprintf(name, "CsdFiles/pause/pause%04d",
-                    static_cast<int>(g_gameState.field_0xA8.field_0x0));
+                    static_cast<int>(g_gameState.currentStage.stageId));
         }
 
         if (LoadTextures(fn_800C02CC(name))) {
@@ -159,7 +157,7 @@ bool TGiPause::LoadTextures(const char *path) {
 }
 
 void TGiPause::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.field_0x148.field_0x0[0]) {
+    if (g_gameState.displayFlags.isShown[0]) {
         m_projects.targetWindow.Draw();
         m_targetWindow->fn_800BBF9C();
         m_projects.pause.Draw();

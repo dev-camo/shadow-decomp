@@ -238,7 +238,7 @@ extern "C" void fn_8019A9DC(Enemy *enemy, int id, bool flag) {
 }
 
 extern "C" void fn_8019A954(Enemy *enemy, int id, bool flag) {
-    u32 frame = g_gameState.field_0x88.field_0x8;
+    u32 frame = g_gameState.clock.stageFrameCount;
     if (enemy->field_0xFC != frame - enemy->field_0x2C) {
         enemy->field_0xFC = frame - enemy->field_0x2C;
         if (flag) {

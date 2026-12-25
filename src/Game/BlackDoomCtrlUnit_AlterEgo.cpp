@@ -209,7 +209,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 effect = field_0x64[i].lock();
                 if (effect) {
                     effect->SetTranslationSource(&field_0x28[i]);
-                    effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                    effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                 }
             }
             field_0x24 = 0;
@@ -304,7 +304,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     effect = field_0x64[point].lock();
                     if (effect) {
                         effect->SetTranslationSource(&field_0x28[point]);
-                        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
                     m_charging = true;
                 } else if (event->field_0x0 == 2) {
@@ -357,7 +357,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
                 position.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
                 fn_80425E4C(effect.get(), position);
-                effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
             }
             AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
                                            0, SE_OPTION_POSITION);
@@ -439,8 +439,8 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
     rotation.y = m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
     rotation.z = 0.0f;
     fn_804173A8(field_0x1C, &position, &rotation, 0);
-    stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.field_0xC.field_0x18);
-    stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.field_0xC.field_0x18);
+    stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
+    stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
     fn_80415EA4(field_0x1C);
     if (field_0x20 != NULL) {
         field_0x20->fn_800159AC();

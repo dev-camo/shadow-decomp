@@ -77,7 +77,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_drive = TMemoryCardDrive::Create(0);
     CreateHeader("GAMENAME", "FILEINFO");
     if (m_drive != 0) {
-        switch (g_gameState.field_0x38.area) {
+        switch (g_gameState.buildSettings.area) {
         case AREA_US:
             m_drive->SetGameCode(s_makerCode, s_gameCodeE);
             break;
@@ -580,7 +580,7 @@ void TMemoryCardCtrl::CreateHeaderTitle() {
     if (m_header != 0) {
         delete m_header;
     }
-    if (g_gameState.field_0x38.area == AREA_JP) {
+    if (g_gameState.buildSettings.area == AREA_JP) {
         sprintf(title, "シャドウ・ザ・ヘッジホッグ");
         sprintf(comment, "ゲームデータ");
     } else {

@@ -90,7 +90,7 @@ void ElecRollHexa::fn_80267334() {
 }
 
 void ElecRollHexa::fn_80267278() {
-    m_timer += g_gameState.field_0xC.field_0x1C;
+    m_timer += g_gameState.frameTime.field_0x1C;
     m_charInfo->m_rotation.y = m_timer * (m_rotateSpeed * (lbl_805FAD38 / 180.0f));
     const float phase = (m_timer - static_cast<int>(m_timer / 5.0f) * 5.0f) / 5.0f;
     m_heightOffset = 2.5f * std::sin((2.0f * lbl_805FAD38) * phase);

@@ -30,8 +30,8 @@ class BossCtrlUnit {
      * virtual base instead of calling this destructor. The copy the linker keeps is 0x80231EF0. */
     virtual ~BossCtrlUnit() {}
     /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object calls it (0x80179C28) on the units of
-     * each of its update passes (see field_0x4), passing its update's argument, which
-     * BossCtrl::Update loads from 0x20 of g_gameState (meaning unknown), and tests the low byte
+     * each of its update passes (see field_0x4), passing its update's argument, for which
+     * BossCtrl::Update takes g_gameState.frameTime.characterFrameTime, and tests the low byte
      * of the result (name inferred). */
     virtual bool Update(float arg) = 0;
 

@@ -20,12 +20,12 @@ namespace StageAction {
 
 class Result2PAction : public IAction {
   public:
-    /* Freezes players via fn_800A8D48, locks stage action requests, saves g_gameState.field_0xD1,
-     * sets UnkManager_80074470::Instance()->field_0x14 = 1, registers OnDraw on layer level 21
-     * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), queues async
-     * loads of "csdFiles/2P_Result" texlist and GNCP data (requires
-     * UnkFileManager_800371D8::Instance() non-null), and resolves the 2P round outcome from player
-     * death states and ring counts (requires UnkManager_80074194::Instance() and
+    /* Freezes players via fn_800A8D48, locks stage action requests, saves
+     * g_gameState.sequence.canSkipEvent, sets UnkManager_80074470::Instance()->field_0x14 = 1,
+     * registers OnDraw on layer level 21 (requires UnkLayerManager_80046178::Instance() and its
+     * level-21 layer non-null), queues async loads of "csdFiles/2P_Result" texlist and GNCP data
+     * (requires UnkFileManager_800371D8::Instance() non-null), and resolves the 2P round outcome
+     * from player death states and ring counts (requires UnkManager_80074194::Instance() and
      * UnkManager_80079808::Instance() live, and entries 0 and 1 of fn_80178B5C non-null when
      * neither player is dead).
      *
@@ -33,27 +33,28 @@ class Result2PAction : public IAction {
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction
      * before the first fn_8017458C() update.
      *
-     * Async-load ordering and ownership: both LoadAsync requests carry raw `this` in userData,
-     * and the constructor clears each result slot (data, size, load-failed flag) immediately after
+     * Async-load ordering and ownership: both LoadAsync requests carry raw `this` in userData, and
+     * the constructor clears each result slot (data, size, load-failed flag) immediately after
      * queueing its request. Completions must therefore dispatch asynchronously after that
      * initialization, and must either finish while this action is live or be prevented from
      * dispatching after teardown begins. A rejected request leaves that buffer null with its
      * *LoadFailed flag false, while a null completion leaves that buffer null and sets its
-     * *LoadFailed flag; in either case fn_8017458C() keeps waiting for both buffers before
-     * creating m_project.
+     * *LoadFailed flag; in either case fn_8017458C() keeps waiting for both buffers before creating
+     * m_project.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
      * zeroed. The render layer must not dispatch OnDraw until construction completes
      * (single-threaded game loop: action creation runs before the frame's render pass). */
     Result2PAction();
-    /* Restores g_gameState.field_0xD1, resumes players via fn_800A8DFC, deletes m_project, and
-     * frees delivered non-null m_texListData and m_projectData buffers via fn_80049B34.
+    /* Restores g_gameState.sequence.canSkipEvent, resumes players via fn_800A8DFC, deletes
+     * m_project, and frees delivered non-null m_texListData and m_projectData buffers via
+     * fn_80049B34.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
      * is released when member destructors run afterward (removing the layer entry once its last
      * shared_ptr reference drops). Callers must not dispatch the render layer while
-     * ~Result2PAction() is running, and no external owner may retain m_layer past
-     * ~Result2PAction() with this callback installed. */
+     * ~Result2PAction() is running, and no external owner may retain m_layer past ~Result2PAction()
+     * with this callback installed. */
     ~Result2PAction();
 
     /* Drives the 12-state (0..11) 2P result sequence: creates m_project once both async loads
@@ -66,8 +67,8 @@ class Result2PAction : public IAction {
      * UnkObject_801723E0::Instance(), live lbl_8051CE88[0] in state 7, and valid "Result"/"TimeUp"
      * scenes in m_project. When both async buffers arrive, both `new CProject()` and
      * `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
-     * checks). State 5 indexes g_gameState.field_0x13C with winner index 0 or 1 (field_0x144).
-     * Every call subtracts g_gameState.field_0xC.field_0xC from m_timer before switching on
+     * checks). State 5 indexes g_gameState.sequence.characters with g_gameState.roundWinner (0 or
+     * 1). Every call subtracts g_gameState.frameTime.playFrameTime from m_timer before switching on
      * m_state, so the time-up (state 0) and double-death (state 2) paths read and decrement m_timer
      * before any assignment; only states 4 (initialized to 1.0f in Result2PAction() on
      * single-player death) and 9/10 (initialized to 3.8f in state 7) test m_timer < 0.0f to control
@@ -83,7 +84,7 @@ class Result2PAction : public IAction {
     static void OnProjectLoaded(UnkFileRequest_80045044 *request); /* 0x80350870 */
 
     /* 0x04 */ s32 m_waitFrames;                  /* name inferred */
-    /* 0x08 */ u8 m_savedField0xD1;               /* name inferred */
+    /* 0x08 */ bool m_savedCanSkipEvent;          /* name inferred */
     /* 0x0C */ Chao::CSD::CProject *m_project;    /* name inferred */
     /* 0x10 */ boost::shared_ptr<Render> m_layer; /* name inferred */
     /* 0x18 */ f32 m_timer;                       /* name inferred */

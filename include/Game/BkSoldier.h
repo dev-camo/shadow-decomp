@@ -82,7 +82,7 @@ class BkSoldierBase : public SoldierCommonBase {
     // Unclassified storage; no accesses are identified here.
     /* 0x2E8 */ UnkBkSoldierSetData_8018E264 m_setData;
     // The BkSoldierAI NearAttack and Attack states store bit 0 of
-    // g_gameState.field_0x88.field_0x0 here.
+    // g_gameState.clock.frameCount here.
     /* 0x348 */ int field_0x348;
     /* 0x34C */ boost::weak_ptr<EnemyShield> field_0x34C;
     // fn_8018D34C and fn_8018D3B0 pass it on; the motion-event handler resets it on event 0x5000.

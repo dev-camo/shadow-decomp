@@ -450,7 +450,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         matrix.Scale(scale, scale, scale);
         fn_80425E68(effect.get(), matrix);
         effect->SetTranslationSource(&m_position);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -556,7 +556,7 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
         float scale = m_maxRadius / 50.0f;
         matrix.Scale(scale, scale, scale);
         fn_80425E68(effect.get(), matrix);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
 
@@ -627,7 +627,7 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     m_scale = 0.0f;
     m_growth = m_blackBullParam->m_params.field_0x40 / 120.0f;
@@ -743,7 +743,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
         rotation.y = m_yaw = std::atan2(-velocity->x, -velocity->z);
         fn_80425D94(effect.get(), rotation);
         effect->SetTranslationSource(&m_position);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
 

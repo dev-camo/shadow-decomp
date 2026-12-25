@@ -76,11 +76,11 @@ static const Unk801A35ACEntry s_parts[2] = {{7, -1}, {8, 2000}};
 static const float s_radius = MetersToUnits(0.32f);
 static const float s_gravity = MetersToUnits(-32.0f);
 
-/* The group of the current stage (g_gameState.field_0xA8.field_0x0) for the effects above: 0 for
+/* The group of the current stage (g_gameState.currentStage.stageId) for the effects above: 0 for
  * stages 300 and 301, 1 for 501 and 602, 2 for 612, 614 and 615, and -1 for the others (the
  * meaning of the groups is unknown; name inferred). */
 static inline int GetStageGroup() {
-    switch (g_gameState.field_0xA8.field_0x0) {
+    switch (g_gameState.currentStage.stageId) {
     case 300:
     case 301:
         return 0;
@@ -356,7 +356,7 @@ void ThrowBombImpl::UpdateColor() {
     if (m_timer > 5.0f || m_state == STATE_IDLE) {
         m_model.fn_801A395C(1.0f, 1.0f, 1.0f, m_alpha);
     } else if (m_timer < 1.0f) {
-        if (g_gameState.field_0x88.field_0x8 & 1) {
+        if (g_gameState.clock.stageFrameCount & 1) {
             m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue,
                                 s_flashColor.alpha * m_alpha);
         } else {
@@ -702,7 +702,7 @@ void ThrowBombImpl::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args)
 }
 
 bool ThrowBombImpl::UpdateTimer(float dt) {
-    if (m_state >= STATE_FLYING && !g_gameState.field_0xA8.IsStopped()) {
+    if (m_state >= STATE_FLYING && !g_gameState.currentStage.IsStopped()) {
         if ((m_timer -= dt) < 0.0f) {
             return true;
         }

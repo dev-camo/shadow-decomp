@@ -513,7 +513,7 @@ extern "C" const u16 *fn_80049D38(TMessageDisp *self, int arg1, int arg2, int ar
 extern "C" UnkMessageEntry_80049BC0 *fn_80049BC0(TMessageDisp *data, int arg1, int arg2, int arg3,
                                                  s32 *arg4, float arg5, float arg6, int arg7) {
     (void)arg7;
-    if (g_gameState.field_0xA == 0) {
+    if (!g_gameState.showsMessages) {
         return NULL;
     }
     const u16 *text = fn_80049D38(data, arg1, arg2, arg3, NULL, arg4);

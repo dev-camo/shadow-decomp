@@ -101,7 +101,7 @@ int AttackObject::fn_80198DD8() {
 }
 
 void AttackObject::fn_80198D84() {
-    field_0x6C += g_gameState.field_0xC.field_0x14;
+    field_0x6C += g_gameState.frameTime.characterFrameTime;
     if (field_0x6C > m_params.field_0x0) {
         fn_80198D58();
     }

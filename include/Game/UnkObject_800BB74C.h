@@ -35,7 +35,7 @@ struct UnkRecord_801E5684 {
     /* 0x04 */ UnkPart_801E5684 field_0x4[3];
     /* UnkObject_800BB74C::fn_801E51E4 sets the five words to -1 in every record, and the
      * SECRETKEY gadget's file copies its key list to and from the record that
-     * g_gameState.field_0xA8.field_0x4 selects. */
+     * g_gameState.currentStage.stageIndex selects. */
     /* 0x4C */ s32 field_0x4C[5];
 };
 CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
@@ -73,18 +73,18 @@ struct UnkProgress_801E5040 {
      * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit
      * 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
     /* 0x64 */ s32 field_0x64;
-    /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when the
-     * byte at 0xB1 of g_gameState is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and 5
-     * as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for record
+    /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when
+     * g_gameState.currentStage.isBoss is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and
+     * 5 as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for record
      * number 0x27. The original has an enum here too (a byte at 0x2D1BA4 in the PS2 release); its
      * other values are unknown. */
     /* 0x68 */ s32 field_0x68;
-    /* fn_80204D00 adds 1 to it when the byte at 0x125 of g_gameState is set (0x80204E60; meaning
+    /* fn_80204D00 adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60; meaning
      * unknown). */
     /* 0x6C */ s32 field_0x6C;
     /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and
      * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of UnkManager_80079808
-     * here when the byte at 0x125 of g_gameState is set (meaning unknown). */
+     * here when g_gameState.sequence.isHardMode is set (meaning unknown). */
     /* 0x70 */ s32 field_0x70;
     /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
 };
@@ -120,8 +120,7 @@ CHECK_SIZEOF(UnkPair_801E52F0, 0x8);
 
 /* The 0x18 bytes at 0x18 of UnkObject_801E55E0, which its copy assignment copies as one block
  * (placeholder name). UnkObject_800BB74C::fn_801E51E4 fills the first 0xD bytes of an object that
- * it clears from g_gameState: the text and the voice language at 0x58, the sound mode word at
- * 0x78 and the byte at 0x7C. */
+ * it clears from g_gameState: the two languages, the sound mode and whether the rumble is on. */
 struct UnkRecord_801E51E4 {
     /* 0x00 */ Language language; /* name inferred */
     /* 0x04 */ s32 field_0x4;
@@ -130,7 +129,7 @@ struct UnkRecord_801E51E4 {
      * bool parameter without normalising it (USA 0x80359C04). */
     /* 0x0C */ bool field_0xC;
     /* 0x0D */ u8 field_0xD[0x10 - 0xD];
-    /* Updated from g_gameState.field_0x88.field_0x4 on stage goal (offset 0x28 of
+    /* Updated from g_gameState.clock.playFrameCount on stage goal (offset 0x28 of
      * UnkObject_800BB74C). */
     /* 0x10 */ u32 field_0x10;
     /* 0x14 */ u8 field_0x14[0x18 - 0x14];

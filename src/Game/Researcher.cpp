@@ -171,7 +171,7 @@ void Researcher::OnCommand(CharCommand &command) {
     case 16:
         if (m_state == 0) {
             MissionType type = MISSION_HERO;
-            if (g_gameState.field_0xCC.field_0x59 != 0) {
+            if (g_gameState.sequence.isHardMode) {
                 type = MISSION_NORMAL;
             }
 

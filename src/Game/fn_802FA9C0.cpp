@@ -58,10 +58,10 @@ static const UnkMessageChoice_802FAAB8 s_messages7[5] = {
 static const UnkMessageChoice_802FAAB8 s_messages8[5] = {
     {2, s_ids16}, {2, s_ids17}, {1, s_idsA}, {1, s_idsB}, {1, s_idsC}};
 
-/* The message choice of slot index for the current stage (the word at 0x4 of g_gameState's
- * record at 0xA8), or null for a stage without messages. */
+/* The message choice of slot index for the current stage (g_gameState.currentStage.stageIndex), or
+ * null for a stage without messages. */
 static const UnkMessageChoice_802FAAB8 *fn_802FAAB8(int index) {
-    switch (g_gameState.field_0xA8.GetStageIndex()) {
+    switch (g_gameState.currentStage.GetStageIndex()) {
     case 5:
         return &s_messages0[index];
     case 7:

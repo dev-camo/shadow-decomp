@@ -11,11 +11,11 @@
  * (fn_803055F8 stores it at 0x803056BC, USA), and the effect manager copies that float into the
  * effect's time scale when it updates the effect (0x80425360-0x80425370); the manager skips its
  * effect updates while its byte at 0x25 is set (0x80425328-0x8042534C). The pointer is 4 bytes into
- * the object that the word at 0x60 of the owner's character info points to, or 0x1C bytes into the
- * global g_gameState when the owner has expired. fn_8005E4B8 releases its lock on the character
- * info before it returns, so nothing here keeps that object alive: its float must stay valid for as
- * long as the effect is updated (behaviour inferred from the bodies; the GunBattery and BKBattery
- * descriptions call it). */
+ * the object that the word at 0x60 of the owner's character info points to, or that of
+ * g_gameState.frameTime.playTimeScale when the owner has expired. fn_8005E4B8 releases its lock on
+ * the character info before it returns, so nothing here keeps that object alive: its float must
+ * stay valid for as long as the effect is updated (behaviour inferred from the bodies; the
+ * GunBattery and BKBattery descriptions call it). */
 extern "C" {
 /* Resource setup/teardown hooks for WeaponDataStart/WeaponDataEnd (USA 0x8005E26C-0x8005E300). */
 void fn_8005E26C(void);
@@ -52,9 +52,9 @@ boost::weak_ptr<Effect::System::EffectElement> fn_8005E3D0(int id,
 /* The time-scale source of the effects created for owner (see above): when owner has not expired,
  * returns owner.lock()->field_0x60 + 1, requiring field_0x60 to be non-null and point to storage
  * with a readable float 4 bytes past the base (the ordinary CharInfo constructor points field_0x60
- * at g_gameState.field_0xC.field_0x14, so this resolves to g_gameState.field_0xC.field_0x18);
- * when owner has expired, returns &g_gameState.field_0xC.field_0x10 instead (behaviour from its
- * body). */
+ * at g_gameState.frameTime.characterFrameTime, so this resolves to
+ * g_gameState.frameTime.characterTimeScale); when owner has expired, returns
+ * &g_gameState.frameTime.playTimeScale instead (behaviour from its body). */
 const float *fn_8005E4B8(const boost::weak_ptr<CharInfo> &owner);
 }
 

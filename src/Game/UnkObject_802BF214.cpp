@@ -60,13 +60,13 @@ int UnkObject_802BF214::fn_802BEEC8(int id, int arg2, float x, float y, bool arg
         }
 #if defined(VERSION_GUPE8P)
         fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, x / 512.0f,
-                    1.0f - y / g_gameState.field_0x48, 0);
+                    1.0f - y / g_gameState.screenHeight, 0);
 #else
         /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
          * 528 lines. */
         if (fn_80305BE8() == 0) {
             fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, x / 512.0f,
-                        1.0f - y / g_gameState.field_0x48, 0);
+                        1.0f - y / g_gameState.screenHeight, 0);
         } else {
             fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, x / 512.0f, 1.0f - y / 528.0f, 0);
         }
@@ -91,13 +91,13 @@ int UnkObject_802BF214::fn_802BED7C(int id, int arg2, Chao::CSD::RCPtr<Chao::CSD
         }
 #if defined(VERSION_GUPE8P)
         fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, position.x / 512.0f,
-                    1.0f - position.y / g_gameState.field_0x48, 0);
+                    1.0f - position.y / g_gameState.screenHeight, 0);
 #else
         /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
          * 528 lines. */
         if (fn_80305BE8() == 0) {
             fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, position.x / 512.0f,
-                        1.0f - position.y / g_gameState.field_0x48, 0);
+                        1.0f - position.y / g_gameState.screenHeight, 0);
         } else {
             fn_80049BC0(field_0x0.get(), id, arg2, 0, NULL, position.x / 512.0f,
                         1.0f - position.y / 528.0f, 0);

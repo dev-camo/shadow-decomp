@@ -149,7 +149,7 @@ void RollCircleObj::Break() {
 
 void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
     param.field_0x34 = m_charInfo->field_0x18;
-    param.field_0x34 /= g_gameState.field_0xC.field_0xC;
+    param.field_0x34 /= g_gameState.frameTime.playFrameTime;
     param.field_0x4C = param.field_0x34.Length();
     param.field_0x34.Normalize();
     param.m_damage = 1.0f;

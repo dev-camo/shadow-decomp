@@ -26,7 +26,7 @@ class Dead : public Behavior {
     Dead(const boost::shared_ptr<PlayerBase> &player);
     /* Stops m_effect (via RequestStop) if not expired. */
     virtual ~Dead();
-    /* Returns false if previousId == 0x1F or g_gameState.field_0xA8.field_0xD is non-zero;
+    /* Returns false if previousId == 0x1F or g_gameState.currentStage.isDeathDisabled is non-zero;
      * otherwise returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Dead: notifies player/weapon/effect, sets flags 0 and 0x12, plays motion 0x2A and

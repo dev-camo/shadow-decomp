@@ -461,7 +461,7 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
 void EnemyAIState_GunSoldierAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_GunSoldierAI_NearAttack::Enter() {
-    m_ai->field_0x7C->field_0x344 = g_gameState.field_0x88.field_0x0 & 1;
+    m_ai->field_0x7C->field_0x344 = g_gameState.clock.frameCount & 1;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
 }
 
@@ -475,7 +475,7 @@ void EnemyAIState_GunSoldierAI_NearAttack::Update() {
         if (m_ai->field_0x38.fn_8019F710() > 20.0f) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
         } else {
-            m_ai->field_0x7C->field_0x344 = g_gameState.field_0x88.field_0x0 & 1;
+            m_ai->field_0x7C->field_0x344 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         }
     }
@@ -496,7 +496,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) || m_ai->IsTimeUp()) {
-            m_ai->field_0x7C->field_0x344 = g_gameState.field_0x88.field_0x0 & 1;
+            m_ai->field_0x7C->field_0x344 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->SetTimer(3.0f);

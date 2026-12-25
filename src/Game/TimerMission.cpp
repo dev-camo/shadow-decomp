@@ -14,7 +14,7 @@ TimerMission::TimerMission(int id, int index, float time)
 TimerMission::~TimerMission() {}
 
 void TimerMission::fn_8016AA98() {
-    float timer = g_gameState.field_0x88.field_0x18;
+    float timer = g_gameState.clock.remainingTime;
     field_0xC.fn_802EF224(timer);
     if (fn_8000A950(timer)) {
         fn_8016B270();

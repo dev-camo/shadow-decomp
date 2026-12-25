@@ -93,7 +93,7 @@ void BlackBull0210::Init() {
     new BossCtrl(this, &m_varParam);
 
     m_varParam.field_0x8 = 80.0f;
-    if (g_gameState.field_0x38.rom == ROM_TGS) {
+    if (g_gameState.buildSettings.rom == ROM_TGS) {
         m_varParam.field_0x8 = 40.0f;
     }
     m_varParam.m_params.field_0x64 = m_varParam.m_params.field_0x58;

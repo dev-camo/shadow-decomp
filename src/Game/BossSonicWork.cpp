@@ -46,7 +46,7 @@ UnkObject_8033A8B4::UnkObject_8033A8B4() {}
  * third, as DiablonSet::CreateDiablon does. */
 BossSonicWork::BossSonicWork(const boost::weak_ptr<Npc> &npc)
     : m_npc(npc), field_0x3C(new UnkObject_8033A8B4) {
-    switch (g_gameState.field_0xA8.field_0x0) {
+    switch (g_gameState.currentStage.stageId) {
     case 0x263:
         field_0x2C = &lbl_80558710;
         break;

@@ -159,7 +159,7 @@ void GoalRing::OnCollision(ColliDetectArgs &args) {
         m_sound.Stop();
 
         if (m_color != 7) {
-            g_gameState.field_0xA8.field_0x19 = 1;
+            g_gameState.currentStage.goalTouched = true;
         }
     }
 }

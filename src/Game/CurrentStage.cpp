@@ -6,80 +6,80 @@
 #include "Game/UnkObject_800B74B4.h"
 
 void FrameTime::Update(int count, float time) {
-    field_0x0 = count;
-    if (field_0x0 < 1) {
-        field_0x0 = 1;
+    frameCount = count;
+    if (frameCount < 1) {
+        frameCount = 1;
     }
-    field_0x1C = time * field_0x10;
-    field_0x20 = time * field_0x18;
-    field_0xC = time * field_0x10;
-    field_0x14 = time * field_0x18;
+    field_0x1C = time * playTimeScale;
+    field_0x20 = time * characterTimeScale;
+    playFrameTime = time * playTimeScale;
+    characterFrameTime = time * characterTimeScale;
 }
 
 bool CurrentStage::IsTimeSlowed() const {
-    return field_0x21 || field_0x23;
+    return isChaosControlActive || isSlowMotionActive;
 }
 
 void CurrentStage::SetChaosControlActive(bool value) {
-    field_0x21 = value;
+    isChaosControlActive = value;
 }
 
 bool CurrentStage::IsCameraDemoActive() const {
-    return field_0x22;
+    return isCameraDemoActive;
 }
 
 void CurrentStage::SetCameraDemoActive(bool value) {
-    field_0x22 = value;
+    isCameraDemoActive = value;
 }
 
 bool CurrentStage::IsSlowMotionActive() const {
-    return field_0x23;
+    return isSlowMotionActive;
 }
 
 void CurrentStage::SetSlowMotionActive(bool value) {
-    field_0x23 = value;
+    isSlowMotionActive = value;
 }
 
 bool CurrentStage::SetStopped(bool set) {
-    if (set && !field_0x20) {
-        field_0x20 = 1;
+    if (set && !isPlayStopped) {
+        isPlayStopped = true;
         return true;
     }
-    if (!set && field_0x20) {
-        field_0x20 = 0;
+    if (!set && isPlayStopped) {
+        isPlayStopped = false;
         return true;
     }
     return false;
 }
 
 bool CurrentStage::SetStage(int number) {
-    field_0x0 = number;
-    field_0x4 = UnkObject_800B74B4::Instance()->FindIndex(field_0x0);
+    stageId = number;
+    stageIndex = UnkObject_800B74B4::Instance()->FindIndex(stageId);
 
-    const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(field_0x4);
+    const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(stageIndex);
 
     if (stage == 0) {
         Reset();
         return false;
     }
 
-    field_0x9 = stage->field_0x8 & 0x1;
-    field_0xA = (stage->field_0x8 >> 2) & 0x1;
-    field_0xB = (stage->field_0x8 >> 3) & 0x1;
-    field_0xC = (stage->field_0x8 >> 5) & 0x1;
-    field_0x8 = field_0x9;
-    field_0x21 = false;
-    field_0x23 = false;
-    field_0xD = 0;
-    field_0x18 = 0;
-    field_0x19 = 0;
+    isBoss = (stage->field_0x8 & 0x1) != 0;
+    isTwoPlayer = (stage->field_0x8 & 0x4) != 0;
+    isLastBoss = (stage->field_0x8 & 0x8) != 0;
+    isEvent = (stage->field_0x8 & 0x20) != 0;
+    chaosControlSlowsTime = isBoss;
+    isChaosControlActive = false;
+    isSlowMotionActive = false;
+    isDeathDisabled = false;
+    isStartEventPending = false;
+    goalTouched = false;
     return true;
 }
 
 void CurrentStage::Reset() {
-    field_0x0 = -1;
-    field_0x4 = -1;
-    if (field_0x20) {
-        field_0x20 = 0;
+    stageId = -1;
+    stageIndex = -1;
+    if (isPlayStopped) {
+        isPlayStopped = false;
     }
 }

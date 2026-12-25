@@ -12,12 +12,12 @@
 #include "boost/shared_ptr.hpp"
 
 /* The boss's motion. The constructor creates it from the bone id that the boss resource gives for
- * the table's field_0x4, stores it in the variables' field_0x3C and stores in their field_0x44
- * the resource's value for the table's field_0x8 less the table's field_0xC. Update creates the
+ * the table's field_0x4, stores it in the variables' field_0x3C and stores in their field_0x44 the
+ * resource's value for the table's field_0x8 less the table's field_0xC. Update creates the
  * Unk80015A7C object once it has the motion and the variables have a clump, passes the character
  * info's position and rotation to the motion, sets the frame speed and the blend speed of each of
- * its players to the float at 0x24 of g_gameState, updates the motion (fn_80415EA4), copies its
- * position back to the character info and passes the variables' field_0x48 to the Unk80015A7C
+ * its players to g_gameState.frameTime.characterTimeScale, updates the motion (fn_80415EA4), copies
+ * its position back to the character info and passes the variables' field_0x48 to the Unk80015A7C
  * object (behaviour inferred). */
 class UnkBossMotionImpl_8017A66C {
   public:
@@ -80,8 +80,8 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     rotation.z = m_param->m_charInfo->m_rotation.z;
     fn_804173A8(m_motion, &position, &rotation, 0);
     for (int i = 0; i < fn_8041583C(m_motion); i++) {
-        stMtnRequestFrameSpeed(m_motion, i, g_gameState.field_0xC.field_0x18);
-        stMtnRequestBlendSpeed(m_motion, i, g_gameState.field_0xC.field_0x18);
+        stMtnRequestFrameSpeed(m_motion, i, g_gameState.frameTime.characterTimeScale);
+        stMtnRequestBlendSpeed(m_motion, i, g_gameState.frameTime.characterTimeScale);
     }
     fn_80415EA4(m_motion);
 
@@ -103,5 +103,5 @@ BossMotion::BossMotion(Task *parent, BossVarParam *param)
 BossMotion::~BossMotion() {}
 
 void BossMotion::Update(float dt) {
-    m_impl->Update(g_gameState.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.frameTime.characterFrameTime);
 }

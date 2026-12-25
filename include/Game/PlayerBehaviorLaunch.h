@@ -41,7 +41,7 @@ class Launch : public Behavior {
      * - when m_flags bit 0 is set: plays motion 0xC (blend 0.0f), sets field_0xA0 bits 2 and 6,
      *   sets player flag 0x35, and calls fn_80077950(m_player->field_0x234, 4);
      * - otherwise: sets field_0xA0 bit 7, plays motion 0x26 (blend 0.0f), and when
-     *   m_player->field_0x54 != -1 and !g_gameState.field_0xA8.field_0xA spawns effect 0x5C on
+     *   m_player->field_0x54 != -1 and !g_gameState.currentStage.isTwoPlayer spawns effect 0x5C on
      *   m_player->field_0x23C (kind 1).
      * m_player, m_player->field_0x230, m_player->field_0x234 (when m_flags bit 0 is set), and
      * m_player->field_0x23C (when spawning effect 0x5C) must be non-null (unchecked). */

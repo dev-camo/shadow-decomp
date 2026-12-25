@@ -6,11 +6,10 @@
 namespace {
 
 /* MaterialBlinkTask (class name from RTTI, in this file's unnamed namespace): a task that makes a
- * model part blink in a colour. On odd frames (bit 0 of the frame counter at 0x88 of
- * g_gameState) it writes the colour into the part's parameters and on even ones it restores
- * (-1, -1, -1), which leaves the material colour unchanged. While the task tree is paused it keeps
- * the colour restored and m_time does not run down; it finishes after m_time seconds (names
- * inferred from its bodies). */
+ * model part blink in a colour. On odd frames (g_gameState.clock.frameCount) it writes the colour
+ * into the part's parameters and on even ones it restores (-1, -1, -1), which leaves the material
+ * colour unchanged. While the task tree is paused it keeps the colour restored and m_time does not
+ * run down; it finishes after m_time seconds (names inferred from its bodies). */
 class MaterialBlinkTask : public Task {
   public:
     MaterialBlinkTask(Task *parent, Unk801A35ACParameters *parameters, float red, float green,
@@ -49,7 +48,7 @@ void MaterialBlinkTask::Update(float dt) {
     /* Apply the colour on odd frames and reset it on even ones. While the task tree is paused the
      * colour stays reset and the time does not run down. */
     bool blink = true;
-    if (lbl_805EE1DC || !(g_gameState.field_0x88.field_0x0 & 1)) {
+    if (lbl_805EE1DC || !(g_gameState.clock.frameCount & 1)) {
         blink = false;
     }
     if (blink) {

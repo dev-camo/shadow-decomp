@@ -231,7 +231,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     param.time = 9.0f;
     param.floor = lbl_805F3CB0;
 
-    if (g_gameState.field_0xA8.field_0x4 == 0x28) {
+    if (g_gameState.currentStage.stageIndex == 0x28) {
         param.floor += 20.0f;
     }
 

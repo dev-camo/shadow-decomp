@@ -145,5 +145,5 @@ BossCharaColli::BossCharaColli(Task *parent, BossVarParam *param)
 BossCharaColli::~BossCharaColli() {}
 
 void BossCharaColli::Update(float dt) {
-    m_impl->Update(g_gameState.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.frameTime.characterFrameTime);
 }

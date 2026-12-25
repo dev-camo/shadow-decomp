@@ -24,7 +24,7 @@ class PartsBase;
 
 /* One of the three parameter tables at USA (GUPE8P) 0x80558710, 0x805587F4 and 0x805588D8
  * (placeholder name). The code at 0x802D8F54 passes one of them to the Diablon factory (0x802D9B18)
- * for Diablon::m_params: the first when the word at 0xA8 of g_gameState is 0x263, the second when
+ * for Diablon::m_params: the first when g_gameState.currentStage.stageId is 0x263, the second when
  * it is 0x265 and the third for any other value. The tables are 0xE4 bytes apart. Behavior::Move
  * and Desire::Move read the floats at 0x20 through 0x40; Desire::Beam reads 0x44, 0x48, and 0x5C
  * through 0x68; Parts::Beam reads 0x4C through 0x58; Desire::Bomb reads 0x6C, 0x78, and 0x7C;

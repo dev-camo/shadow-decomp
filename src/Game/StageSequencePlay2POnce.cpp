@@ -22,12 +22,12 @@ CHECK_SIZEOF(StageSequence::Play2POnce::Phase::Impl, 0x8);
 
 Phase::Impl::Impl() {
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
-    g_gameState.field_0xCC.field_0x60 = 1;
-    g_gameState.field_0xCC.field_0x64 = 0;
-    g_gameState.field_0xCC.field_0x6C = 0;
-    g_gameState.field_0xCC.field_0x68 = 0;
-    g_gameState.field_0x144 = -2;
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
+    g_gameState.sequence.roundCount = 1;
+    g_gameState.sequence.playedRoundCount = 0;
+    g_gameState.sequence.secondPlayerWins = 0;
+    g_gameState.sequence.firstPlayerWins = 0;
+    g_gameState.roundWinner = -2;
 }
 
 Phase::Impl::~Impl() {}
@@ -43,11 +43,11 @@ bool Phase::Impl::UnkSlot1() {
         m_stage.reset();
         m_stage =
             boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x0C, false));
-        g_gameState.field_0xCC.field_0x60 = 1;
-        g_gameState.field_0xCC.field_0x64 = 0;
-        g_gameState.field_0xCC.field_0x6C = 0;
-        g_gameState.field_0xCC.field_0x68 = 0;
-        g_gameState.field_0x144 = -2;
+        g_gameState.sequence.roundCount = 1;
+        g_gameState.sequence.playedRoundCount = 0;
+        g_gameState.sequence.secondPlayerWins = 0;
+        g_gameState.sequence.firstPlayerWins = 0;
+        g_gameState.roundWinner = -2;
         return true;
     case 1:
         return true;

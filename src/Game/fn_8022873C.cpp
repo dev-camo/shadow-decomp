@@ -70,7 +70,7 @@ void UnkSnnLoader_8022873C::fn_802287C4() {
     if (field_0xC < 0.0f) {
         return;
     }
-    if (field_0x8->Update(1.0f / static_cast<float>(g_gameState.field_0x50)) != 0) {
+    if (field_0x8->Update(1.0f / static_cast<float>(g_gameState.refreshRate)) != 0) {
         field_0x10 = 1;
     }
 }

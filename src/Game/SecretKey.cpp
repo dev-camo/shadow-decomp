@@ -245,7 +245,7 @@ extern "C" void fn_8011BE14(void) {
 
     if (object != 0) {
         for (int i = 0; i < KEY_COUNT; i++) {
-            s_keys[i] = object->field_0x0.field_0x30.field_0x78[g_gameState.field_0xA8.field_0x4]
+            s_keys[i] = object->field_0x0.field_0x30.field_0x78[g_gameState.currentStage.stageIndex]
                             .field_0x4C[i];
         }
     }
@@ -257,7 +257,7 @@ extern "C" bool fn_8011BDA4(void) {
     if (object != 0) {
         /* The original reads it once before the loop: the stores below may alias this s32, so a
          * read inside the loop would be reloaded on every iteration. */
-        s32 index = g_gameState.field_0xA8.field_0x4;
+        s32 index = g_gameState.currentStage.stageIndex;
 
         for (int i = 0; i < KEY_COUNT; i++) {
             object->field_0x0.field_0x30.field_0x78[index].field_0x4C[i] = s_keys[i];

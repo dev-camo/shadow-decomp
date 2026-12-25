@@ -272,7 +272,7 @@ void UnkObject_8034808C::Update(float dt) {
 #endif
     if (m_flags.Test(3)) {
         /* Blinks: hidden on odd frames unless the game is paused. */
-        if (lbl_805EE1DC || !(g_gameState.field_0x88.field_0x0 & 1)) {
+        if (lbl_805EE1DC || !(g_gameState.clock.frameCount & 1)) {
             Show();
         } else {
             Hide();

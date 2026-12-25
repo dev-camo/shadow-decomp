@@ -37,8 +37,8 @@ void fn_80168E64(void) {
     char gadgetPath[0x20];
     char effectPath[0x20];
 
-    sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.field_0xA8.field_0x0,
-            g_gameState.field_0xA8.field_0x0);
+    sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.currentStage.stageId,
+            g_gameState.currentStage.stageId);
 
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(gadgetPath)) {
@@ -46,8 +46,8 @@ void fn_80168E64(void) {
             RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
     }
 
-    sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.field_0xA8.field_0x0,
-            g_gameState.field_0xA8.field_0x0);
+    sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.currentStage.stageId,
+            g_gameState.currentStage.stageId);
 
     files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(effectPath)) {

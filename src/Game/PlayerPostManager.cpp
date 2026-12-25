@@ -70,7 +70,7 @@ void fn_80297798() {
             info.field_0x24 = player->fn_800796DC();
             info.field_0x30 = player->field_0xE8;
             info.field_0x40 = player->field_0xA8;
-            if (!g_gameState.field_0xA8.IsStopped() &&
+            if (!g_gameState.currentStage.IsStopped() &&
                 !player->field_0xA8.Test(Player::PlayerStatus::IgnoreInput)) {
                 info.field_0x4C = player->GetInput()->field_0x8;
             }

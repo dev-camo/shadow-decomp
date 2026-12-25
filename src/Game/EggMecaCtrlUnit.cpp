@@ -250,23 +250,22 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
     field_0x18.z = m_eggMecaParam->m_params.cameraLookOffsetZ;
 }
 
-/* The override of BossCtrlUnit_FixLookCharCamera::fn_80291514, by stage (g_gameState's record
- * field_0x0; behaviour from the body, meanings inferred). d is the horizontal distance of
- * m_targetPosition from the origin.
- * Stages 310 and 511 change the camera only while the camera request is live and its mode is a
- * CameraModeFixLookChar.
+/* The override of BossCtrlUnit_FixLookCharCamera::fn_80291514, by stage
+ * (g_gameState.currentStage.stageId; behaviour from the body, meanings inferred). d is the
+ * horizontal distance of m_targetPosition from the origin. Stages 310 and 511 change the camera
+ * only while the camera request is live and its mode is a CameraModeFixLookChar.
  * - 310: while d is above 250, field_0x8 becomes m_params.cameraDistance plus 60 at d of 350 or
  *   more, and plus 60 * (d - 250) / 100 below, and is copied to the camera mode's m_behindOffset.
  * - 411: returns false when m_targetPosition.y is at least m_params.outOfReachHeight and
- *   m_targetPosition lies within the horizontal radius m_params.outOfReachRadius of the origin;
- *   the camera mode is looked up but not changed.
+ *   m_targetPosition lies within the horizontal radius m_params.outOfReachRadius of the origin; the
+ *   camera mode is looked up but not changed.
  * - 511: field_0xC becomes m_params.cameraHeight at d of 250 or more or while the health is below
  *   half. Otherwise (health at half or above) it is m_params.cameraHeight plus 12 at d of 225 or
  *   less, and plus 12 * (1 - (d - 225) / 25) in between. It is copied to the camera mode's
  *   m_headOffset.
  * Every other stage, and every other case, returns true. */
 bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
-    s32 stage = g_gameState.field_0xA8.field_0x0;
+    s32 stage = g_gameState.currentStage.stageId;
     if (stage == 310) {
         Vector3 horizontal(m_eggMecaParam->m_targetPosition);
         horizontal.y = 0.0f;
@@ -486,7 +485,7 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
             fn_80425E68(created.get(), matrix);
-            created->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+            created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
 }
@@ -529,7 +528,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
         }
     }
 
-    if (g_gameState.field_0xA8.field_0x0 == 411) {
+    if (g_gameState.currentStage.stageId == 411) {
         source = static_cast<RpClump *>(
             UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 15));
         UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("IronBall"), source);
@@ -637,13 +636,13 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                                       apex, m_eggMecaParam->m_params.gravity)) {
                     m_acceleration = Vector3(0.0f, -m_eggMecaParam->m_params.gravity, 0.0f);
                     fn_804103E8(&m_eggMecaParam->m_ironBallPosition, &m_velocity, &m_acceleration,
-                                0.0f, g_gameState.field_0xC.field_0x14);
+                                0.0f, g_gameState.frameTime.characterFrameTime);
                     m_effect0 = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x11);
                     boost::shared_ptr<EffectElement> effect = m_effect0.lock();
                     if (effect) {
                         fn_80425E4C(effect.get(), m_eggMecaParam->m_ironBallPosition);
-                        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
                     m_effect1 = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0xD);
@@ -654,7 +653,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                             fn_80415E70(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
                         fn_80016370(&matrix, &transform->matrix);
                         fn_80425E68(effect.get(), matrix);
-                        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
                 } else {
                     m_eggMecaParam->m_ironBallState = STATE_HOLD;
@@ -676,7 +675,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             SetClumpWorld(world, m_auraClump);
         }
         if (m_auraParameters != 0) {
-            m_auraParameters->field_0x28 = g_gameState.field_0xC.field_0x14;
+            m_auraParameters->field_0x28 = g_gameState.frameTime.characterFrameTime;
         }
     } else if (m_auraClumpVisible && m_auraClump != 0) {
         RpWorld *world = RpClumpGetWorld(m_auraClump);
@@ -700,7 +699,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         m_eggMecaParam->m_ironBallPosition = fn_800169F8(&matrix->pos);
 
         if (m_time < m_eggMecaParam->m_params.ironBallFadeTime) {
-            m_time += g_gameState.field_0xC.field_0x14;
+            m_time += g_gameState.frameTime.characterFrameTime;
             if (m_time >= m_eggMecaParam->m_params.ironBallFadeTime) {
                 m_time = m_eggMecaParam->m_params.ironBallFadeTime;
                 int index = fn_80169350(fn_80169364(m_clump));
@@ -722,7 +721,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     }
     case STATE_THROW:
         fn_804103E8(&m_eggMecaParam->m_ironBallPosition, &m_velocity, &m_acceleration, 0.0f,
-                    g_gameState.field_0xC.field_0x14);
+                    g_gameState.frameTime.characterFrameTime);
         if (m_eggMecaParam->m_ironBallPosition.y <= 0.0f) {
             m_eggMecaParam->m_ironBallPosition.y = 0.0f;
             m_eggMecaParam->m_ctrlUnits->PushBack(
@@ -760,7 +759,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         }
         break;
     case STATE_VANISH: {
-        m_time -= g_gameState.field_0xC.field_0x14;
+        m_time -= g_gameState.frameTime.characterFrameTime;
         if (m_time < 0.0f) {
             m_time = 0.0f;
             m_eggMecaParam->m_ironBallState = STATE_HOLD;
@@ -918,7 +917,7 @@ UnkRotation3 EggMecaCtrlUnit_Laser::GetBeamRotation() {
 void EggMecaCtrlUnit_Laser::UpdateHitEffect(boost::shared_ptr<EffectElement> effect, bool started) {
     if (effect) {
         fn_80425E4C(effect.get(), m_end);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
 
@@ -1007,7 +1006,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeamEffect() {
         matrix.RotateX(rotation.x);
         matrix.Scale(Vector3(m_width, m_width, m_length));
         fn_80425E68(effect.get(), matrix);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
 
@@ -1045,7 +1044,7 @@ bool EggMecaCtrlUnit_Laser::Update(float arg) {
 
     switch (m_eggMecaParam->m_laserStates[m_index]) {
     case STATE_CHARGE:
-        m_chargeTime += g_gameState.field_0xC.field_0x14;
+        m_chargeTime += g_gameState.frameTime.characterFrameTime;
         if (m_chargeTime >= m_eggMecaParam->m_params.laserChargeTime) {
             m_chargeTime = m_eggMecaParam->m_params.laserChargeTime;
             m_eggMecaParam->m_requestedLaserStates[m_index] = STATE_FIRE;
@@ -1059,7 +1058,7 @@ bool EggMecaCtrlUnit_Laser::Update(float arg) {
         UpdateBeamEffect();
         break;
     case STATE_FIRE:
-        m_fireTime += g_gameState.field_0xC.field_0x14;
+        m_fireTime += g_gameState.frameTime.characterFrameTime;
         if (m_fireTime >= m_eggMecaParam->m_params.laserFireTime) {
             m_fireTime = m_eggMecaParam->m_params.laserFireTime;
             m_eggMecaParam->m_requestedLaserStates[m_index] = STATE_OFF;
@@ -1099,7 +1098,7 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
     if (effect) {
         fn_80425E4C(effect.get(), m_position);
         fn_80425D94(effect.get(), Vector3(0.0f, m_angle, 0.0f));
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     m_time = 0.0f;
     m_velocity = m_eggMecaParam->m_params.bombSpeed;
@@ -1134,7 +1133,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
 
     switch (m_state) {
     case STATE_GROW: {
-        m_time += g_gameState.field_0xC.field_0x14;
+        m_time += g_gameState.frameTime.characterFrameTime;
         if (m_time >= m_eggMecaParam->m_params.bombGrowTime) {
             m_time = m_eggMecaParam->m_params.bombGrowTime;
             m_request = STATE_MOVE;
@@ -1151,11 +1150,12 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     }
     case STATE_MOVE: {
         IntegrateDistance(m_distance, m_velocity, m_eggMecaParam->m_params.bombAcceleration,
-                          m_eggMecaParam->m_params.bombDrag, g_gameState.field_0xC.field_0x14);
+                          m_eggMecaParam->m_params.bombDrag,
+                          g_gameState.frameTime.characterFrameTime);
         if (m_eggMecaParam->m_params.bombEndDistance < m_distance) {
             m_request = STATE_END;
         }
-        m_angle += m_angularSpeed * g_gameState.field_0xC.field_0x14;
+        m_angle += m_angularSpeed * g_gameState.frameTime.characterFrameTime;
         UpdatePosition();
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
         if (effect) {
@@ -1270,7 +1270,7 @@ void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
             fn_80425E68(created.get(), matrix);
-            created->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+            created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
 }
@@ -1330,7 +1330,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
         position = m_eggMecaParam->m_ironBallPosition;
         position.y = 0.0f;
         fn_80425E4C(effect.get(), position);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 
     UnkManager_80009548::Instance()->StartShake(m_eggMecaParam->m_params.shakeDuration,
@@ -1444,7 +1444,7 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
         }
         if (m_parameters != 0) {
             m_parameters->SetAlpha(m_eggMecaParam->field_0x38);
-            m_parameters->field_0x28 = g_gameState.field_0xC.field_0x14;
+            m_parameters->field_0x28 = g_gameState.frameTime.characterFrameTime;
         }
     } else if (m_visible && m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
@@ -1472,7 +1472,7 @@ EggMecaCtrlUnit_AdjustCircleArea::~EggMecaCtrlUnit_AdjustCircleArea() {}
 bool EggMecaCtrlUnit_AdjustCircleArea::Update(float arg) {
     Vector3 position(m_eggMecaParam->m_charInfo->m_position);
     position.y = 0.0f;
-    switch (g_gameState.field_0xA8.field_0x0) {
+    switch (g_gameState.currentStage.stageId) {
     case 310:
         if (position.x < -m_eggMecaParam->m_params.areaHalfWidth) {
             position.x = -m_eggMecaParam->m_params.areaHalfWidth;

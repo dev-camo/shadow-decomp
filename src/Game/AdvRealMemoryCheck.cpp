@@ -48,7 +48,7 @@ CHECK_SIZEOF(Phase::phaseImpl, 0xC);
 Phase::phaseImpl::phaseImpl() : m_state(0) {
     fn_80173834(0.0f, 0);
     m_check = new UnkObject_802E472C(3);
-    m_language = g_gameState.field_0x58.language;
+    m_language = g_gameState.languageSettings.language;
 }
 
 Phase::phaseImpl::~phaseImpl() {
@@ -68,15 +68,15 @@ bool Phase::phaseImpl::UnkSlot1() {
             m_check->fn_802E3E7C();
             if (m_check->fn_802E3E34()) {
                 if (fn_802E4784()) {
-                    g_gameState.field_0x7C.field_0x1 = 1;
+                    g_gameState.optionFlags.canSave = true;
                 } else {
-                    g_gameState.field_0x7C.field_0x1 = 0;
+                    g_gameState.optionFlags.canSave = false;
                 }
                 m_state = 1;
                 fn_80173878(1.0f, 1, 1);
             } else {
-                if (m_language != g_gameState.field_0x58.language) {
-                    m_language = g_gameState.field_0x58.language;
+                if (m_language != g_gameState.languageSettings.language) {
+                    m_language = g_gameState.languageSettings.language;
                     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
                         ->fn_802BEF78();
                     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()

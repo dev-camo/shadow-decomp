@@ -50,7 +50,7 @@ static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[4];
 
 void fn_801D2DE8(int index) {
     if (s_launcherEntries[index].stagePaths != 0) {
-        s32 stageId = g_gameState.field_0xA8.field_0x4;
+        s32 stageId = g_gameState.currentStage.stageIndex;
         if (s_launcherEntries[index].minStageId > stageId ||
             s_launcherEntries[index].maxStageId < stageId) {
             return;

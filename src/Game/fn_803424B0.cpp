@@ -129,7 +129,7 @@ void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, u8 c) {
  * restoring the texture render state afterwards; nothing when the dictionary does not hold it. */
 void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
     const char *name;
-    switch (g_gameState.field_0x38.area) {
+    switch (g_gameState.buildSettings.area) {
     case AREA_JP:
         name = "segalogo_j";
         break;

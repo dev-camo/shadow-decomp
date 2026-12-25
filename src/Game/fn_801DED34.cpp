@@ -150,8 +150,8 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
         break;
     case ROM_TGS:
         g_textLanguage = LANGUAGE_JAPANESE;
-        g_gameState.field_0x58.language = LANGUAGE_JAPANESE;
-        g_gameState.field_0x58.SetVoiceLanguage(0, false);
+        g_gameState.languageSettings.language = LANGUAGE_JAPANESE;
+        g_gameState.languageSettings.SetVoiceLanguage(0, false);
         break;
     }
 
@@ -403,9 +403,9 @@ void TGameDefaultParam::fn_801DF898(TGameDefaultParam *param) {
     }
 }
 
-/* LANGUAGE: the text language, stored in g_textLanguage and at 0x58 of g_gameState. The USA and
- * Japan releases (USA (GUPE8P) 0x801DF6F8, Japan (GUPJ8P) 0x801DFA5C) take it from the value:
- * JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN or ITALIAN. The PAL release (GUPP8P,
+/* LANGUAGE: the text language, stored in g_textLanguage and in g_gameState.languageSettings. The
+ * USA and Japan releases (USA (GUPE8P) 0x801DF6F8, Japan (GUPJ8P) 0x801DFA5C) take it from the
+ * value: JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN or ITALIAN. The PAL release (GUPP8P,
  * 0x801DFA98) reads the value but takes the language from OSGetLanguage instead (ENGLISH for a
  * language it does not list). */
 void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
@@ -417,48 +417,48 @@ void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
         switch (OSGetLanguage()) {
         case 0:
             g_textLanguage = LANGUAGE_ENGLISH;
-            g_gameState.field_0x58.language = LANGUAGE_ENGLISH;
+            g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
             break;
         case 3:
             g_textLanguage = LANGUAGE_SPANISH;
-            g_gameState.field_0x58.language = LANGUAGE_SPANISH;
+            g_gameState.languageSettings.language = LANGUAGE_SPANISH;
             break;
         case 2:
             g_textLanguage = LANGUAGE_FRENCH;
-            g_gameState.field_0x58.language = LANGUAGE_FRENCH;
+            g_gameState.languageSettings.language = LANGUAGE_FRENCH;
             break;
         case 1:
             g_textLanguage = LANGUAGE_GERMAN;
-            g_gameState.field_0x58.language = LANGUAGE_GERMAN;
+            g_gameState.languageSettings.language = LANGUAGE_GERMAN;
             break;
         case 4:
             g_textLanguage = LANGUAGE_ITALIAN;
-            g_gameState.field_0x58.language = LANGUAGE_ITALIAN;
+            g_gameState.languageSettings.language = LANGUAGE_ITALIAN;
             break;
         default:
             g_textLanguage = LANGUAGE_ENGLISH;
-            g_gameState.field_0x58.language = LANGUAGE_ENGLISH;
+            g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
             break;
         }
 #else
         if (strstr(text, "JAPANESE") != 0) {
             g_textLanguage = LANGUAGE_JAPANESE;
-            g_gameState.field_0x58.language = LANGUAGE_JAPANESE;
+            g_gameState.languageSettings.language = LANGUAGE_JAPANESE;
         } else if (strstr(text, "ENGLISH") != 0) {
             g_textLanguage = LANGUAGE_ENGLISH;
-            g_gameState.field_0x58.language = LANGUAGE_ENGLISH;
+            g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
         } else if (strstr(text, "SPANISH") != 0) {
             g_textLanguage = LANGUAGE_SPANISH;
-            g_gameState.field_0x58.language = LANGUAGE_SPANISH;
+            g_gameState.languageSettings.language = LANGUAGE_SPANISH;
         } else if (strstr(text, "FRENCH") != 0) {
             g_textLanguage = LANGUAGE_FRENCH;
-            g_gameState.field_0x58.language = LANGUAGE_FRENCH;
+            g_gameState.languageSettings.language = LANGUAGE_FRENCH;
         } else if (strstr(text, "GERMAN") != 0) {
             g_textLanguage = LANGUAGE_GERMAN;
-            g_gameState.field_0x58.language = LANGUAGE_GERMAN;
+            g_gameState.languageSettings.language = LANGUAGE_GERMAN;
         } else if (strstr(text, "ITALIAN") != 0) {
             g_textLanguage = LANGUAGE_ITALIAN;
-            g_gameState.field_0x58.language = LANGUAGE_ITALIAN;
+            g_gameState.languageSettings.language = LANGUAGE_ITALIAN;
         }
 #endif
     }
@@ -468,10 +468,10 @@ void LanguageSettings::SetVoiceLanguage(s32 voice, bool noReload) {
     if (!noReload) {
         AudioManager::Instance()->StopAll();
         AudioManager::Instance()->DestroyADXTask();
-        field_0x4 = voice;
+        voiceLanguage = voice;
         AudioManager::Instance()->CreateADXTask();
     } else {
-        field_0x4 = voice;
+        voiceLanguage = voice;
     }
 }
 
@@ -482,9 +482,9 @@ void TGameDefaultParam::fn_801DF5A8(TGameDefaultParam *param) {
 
     if (ReadValue(field_0x2E04, text)) {
         if (strstr(text, "JAPANESE") != 0) {
-            g_gameState.field_0x58.SetVoiceLanguage(0, true);
+            g_gameState.languageSettings.SetVoiceLanguage(0, true);
         } else if (strstr(text, "ENGLISH") != 0) {
-            g_gameState.field_0x58.SetVoiceLanguage(1, true);
+            g_gameState.languageSettings.SetVoiceLanguage(1, true);
         }
     }
 }

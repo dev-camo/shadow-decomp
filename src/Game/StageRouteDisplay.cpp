@@ -135,7 +135,7 @@ int StageRouteDisplay::UnkSlot1() {
         return 2;
     }
     m_project->Update();
-    m_elapsedTime += g_gameState.field_0xC.field_0xC;
+    m_elapsedTime += g_gameState.frameTime.playFrameTime;
     RCPtr<CScene> scene;
     switch (m_state) {
     case 0:

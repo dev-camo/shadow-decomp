@@ -201,7 +201,7 @@ float fn_8018346C(const Enemy *enemy);
 Vector3 *fn_80198BD8(Enemy *enemy);
 /* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
  * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
- * the word at USA 0x8057D730 less field_0x2C, and otherwise stores that value. */
+ * g_gameState.clock.stageFrameCount less field_0x2C, and otherwise stores that value. */
 void fn_8019A954(Enemy *enemy, int id, bool flag);
 /* Plays sound `id` as fn_8019A954 does and returns the handle of the playing sound (behaviour
  * inferred). */

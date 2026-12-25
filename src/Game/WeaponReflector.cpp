@@ -94,7 +94,7 @@ void Reflector::Update(float dt) {
  * storage (field_0x1C->GetFrameMatrix(0)), a live audio manager (AudioManager::Play), and valid
  * borrowed time-scale float storage from fn_8005E418(m_owner) for as long as the created effect
  * updates (a live m_owner requires readable storage at field_0x60 + 1; an expired m_owner falls
- * back to global storage at g_gameState.field_0xC.field_0x10). */
+ * back to global storage at g_gameState.frameTime.playTimeScale). */
 float Reflector::Shoot(const Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;

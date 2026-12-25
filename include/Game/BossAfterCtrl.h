@@ -12,7 +12,7 @@ class UnkBossAfterCtrlImpl_801F1E1C;
 /* BossAfterCtrl (class name from RTTI, with Task as its only base; task name "AfterCtrl"): a task
  * that BossCtrl's object creates for a boss (constructor call at 0x8017A1A8). Its constructor
  * (0x801F1CB0) stores a new object, constructed with the variables, in the scoped_ptr at 0x28, and
- * its Update passes the float at 0x20 of g_gameState to the object's update (all defined in
+ * its Update passes g_gameState.frameTime.characterFrameTime to the object's update (all defined in
  * BossAfterCtrl.cpp). */
 class BossAfterCtrl : public Task {
   public:

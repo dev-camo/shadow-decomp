@@ -46,8 +46,8 @@ class VehicleArrowImpl {
     /* As above for another screen, with the camera unit lbl_805F0170 and the screen's rectangle;
      * the translation is taken from the rectangle's corner. */
     bool PlaceScene(RCPtr<CScene> scene, int screen);
-    /* The draw layer's callback. Does nothing unless g_gameState's byte at 0x148 is set, the
-     * arrow is visible and there is a project with the scene "VHArrow". It places the scene for
+    /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
+     * the arrow is visible and there is a project with the scene "VHArrow". It places the scene for
      * the current screen and returns without drawing when that fails; otherwise it updates the
      * project by the frame's time, unless lbl_805EE1DC pauses the game, and draws it. */
     void OnDraw(RednerDrawArgs &args);
@@ -150,7 +150,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
 }
 
 void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.field_0x148.field_0x0[0] && m_visible && m_project != 0) {
+    if (g_gameState.displayFlags.isShown[0] && m_visible && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
         if (scene != NULL) {

@@ -373,9 +373,9 @@ void UnkObject_802E5B74::UpdateFade() {
         }
         if (m_fade < 1.0f) {
 #if defined(VERSION_GUPE8P)
-            float dt = g_gameState.field_0xC.field_0x14;
+            float dt = g_gameState.frameTime.characterFrameTime;
 #else
-            float dt = g_gameState.field_0xC.field_0xC;
+            float dt = g_gameState.frameTime.playFrameTime;
 #endif
             if (dt <= 0.0f) {
                 dt = 1.0f / 60.0f;
@@ -388,9 +388,9 @@ void UnkObject_802E5B74::UpdateFade() {
     } else if (m_closeDelay <= 0) {
         if (m_fade > 0.0f) {
 #if defined(VERSION_GUPE8P)
-            float dt = g_gameState.field_0xC.field_0x14;
+            float dt = g_gameState.frameTime.characterFrameTime;
 #else
-            float dt = g_gameState.field_0xC.field_0xC;
+            float dt = g_gameState.frameTime.playFrameTime;
 #endif
             if (dt <= 0.0f) {
                 dt = 1.0f / 60.0f;
@@ -409,12 +409,13 @@ void UnkObject_802E5B74::UpdateFade() {
 
 void UnkObject_802E5B74::fn_802E4F60() {
 #if defined(VERSION_GUPE8P)
-    float dt = (g_gameState.field_0xC.field_0x14 <= 1.0f / 60.0f)
+    float dt = (g_gameState.frameTime.characterFrameTime <= 1.0f / 60.0f)
                    ? (1.0f / 60.0f)
-                   : g_gameState.field_0xC.field_0x14;
+                   : g_gameState.frameTime.characterFrameTime;
 #else
-    float dt = (g_gameState.field_0xC.field_0xC <= 1.0f / 60.0f) ? (1.0f / 60.0f)
-                                                                 : g_gameState.field_0xC.field_0xC;
+    float dt = (g_gameState.frameTime.playFrameTime <= 1.0f / 60.0f)
+                   ? (1.0f / 60.0f)
+                   : g_gameState.frameTime.playFrameTime;
 #endif
     m_time += dt;
     if (m_fade < 1.0f || m_currentId < 0) {

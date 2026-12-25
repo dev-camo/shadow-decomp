@@ -442,7 +442,7 @@ void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
 }
 
 void ElecSearchLight::Sweep() {
-    m_timer += g_gameState.field_0xC.field_0x1C;
+    m_timer += g_gameState.frameTime.field_0x1C;
 
     m_yaw = std::sin(DegreesToRadians(m_params.rotateSpeed) * m_timer) *
             DegreesToRadians(m_params.rotateRange);

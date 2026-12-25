@@ -94,7 +94,7 @@ void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
 }
 
 void Walker::fn_801B634C() {
-    if (g_gameState.field_0xA8.field_0xA != 0) {
+    if (g_gameState.currentStage.isTwoPlayer) {
         fn_801B6570(40.0f);
         fn_801B6504(40.0f);
     } else {

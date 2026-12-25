@@ -24,9 +24,9 @@ CHECK_SIZEOF(UnkCounters_8016F5B8, 0x18);
 
 /* A count and the frame of its last nonzero adjustment (placeholder name). fn_8016EF8C returns
  * field_0x0 at once for an amount of 0; otherwise it adds the amount, keeps field_0x0 between 0
- * and 99 (a clamp can leave it unchanged), stores the word at 0x90 of the global at 0x8057D6A0
- * (the frame count) in field_0x4 and returns field_0x0. fn_8016EF84 returns field_0x0 and
- * fn_8016EF7C field_0x4 (behaviour from their bodies, which all take its address). */
+ * and 99 (a clamp can leave it unchanged), stores g_gameState.clock.stageFrameCount in field_0x4
+ * and returns field_0x0. fn_8016EF84 returns field_0x0 and fn_8016EF7C field_0x4 (behaviour from
+ * their bodies, which all take its address). */
 class UnkCount_8016EF8C {
   public:
     /* 0x0 */ s32 field_0x0;
@@ -172,8 +172,8 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts);
  * the first count if positive and resets both player entries. */
 void fn_80178B80(UnkManager_80079808 *manager);
 /* Adds to the selected gauge and clamps the result. A full gauge blocks gains for both gauges. A
- * positive count blocks all adjustments to its gauge. The byte at 0xC8 of g_gameState blocks
- * nonpositive adjustments when set. */
+ * positive count blocks all adjustments to its gauge. Adjustments of 0 or less do nothing while
+ * g_gameState.currentStage.isPlayStopped is set. */
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
 /* Sets a gauge directly, clamping the value between zero and its upper bound.
  * FeverShadow sets the second gauge to 30000. */
@@ -200,7 +200,7 @@ void fn_8016F2DC(s32 *word);
 void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 /* Resets count: its value from the save data (the member at 0x70 of the save's game record when
- * g_gameState.field_0xCC.field_0x59 is set, otherwise, in the stage sequence mode MODE_STORY, the
+ * g_gameState.sequence.isHardMode is set, otherwise, in the stage sequence mode MODE_STORY, the
  * global's member at 0x5C of field_0xCC for stage 0x2C6 and the record's member at 0x64 for other
  * stages, and 5 in other modes) and its frame from the global frame count (behaviour from its
  * body). */
@@ -243,22 +243,20 @@ s32 fn_8016EF84(const UnkCount_8016EF8C *count);
  * the three conditions that ask its paused Zanki scene to open. */
 u32 fn_8016EF7C(const UnkCount_8016EF8C *count);
 /* Returns at once when amount is 0. Otherwise adds amount to field_0x0[index] when index is 0 to
- * 2, then, for any index, copies the word at 0x90 of the global at 0x8057D6A0 into
- * field_0xC[index] (behaviour inferred from its body). The attack callback of FallBuildingHolder
- * passes 2 and 200. */
+ * 2, then, for any index, stores g_gameState.clock.stageFrameCount in field_0xC[index] (behaviour
+ * inferred from its body). The attack callback of FallBuildingHolder passes 2 and 200. */
 void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount);
-/* Stores the word at 0x90 of the global at 0x8057D6A0 in *value (behaviour inferred from its
- * body). */
+/* Stores g_gameState.clock.stageFrameCount in *value (behaviour inferred from its body). */
 void fn_803357F4(u32 *value);
 /* Returns *value (behaviour from its body). TGiRingChallenge passes the manager's field_0x724,
  * which fn_803357F4 stamped when a key was last added. */
 u32 fn_803357B0(const u32 *value);
-/* Returns 0 when the byte at 0xB1 of the global at 0x8057D6A0 is set, otherwise the count that
- * fn_8011BE9C returns: the number of keys held (behaviour from its body; the parameter is unused, and
- * TGiRingChallenge passes the manager's field_0x724). */
+/* Returns 0 in a stage with a boss (g_gameState.currentStage.isBoss), otherwise the count that
+ * fn_8011BE9C returns: the number of keys held (behaviour from its body; the parameter is unused,
+ * and TGiRingChallenge passes the manager's field_0x724). */
 u32 fn_803357B8(const u32 *value);
-/* Stores the word at 0x90 of the global at 0x8057D6A0 in *value, then calls fn_8011BE14 when the
- * byte at 0xB1 of that global is set. fn_80178C54 passes the manager's field_0x724. */
+/* Stores g_gameState.clock.stageFrameCount in *value, then calls fn_8011BE14 in a stage with a
+ * boss (g_gameState.currentStage.isBoss). fn_80178C54 passes the manager's field_0x724. */
 void fn_80335808(u32 *value);
 /* Returns the word that value points to (behaviour from its body). The SAVEPOINT gadget passes
  * the word at 0x28 of entry 0 of the table at 0x728. */

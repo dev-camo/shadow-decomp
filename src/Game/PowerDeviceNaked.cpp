@@ -237,7 +237,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             if (m_flashTimer < 0.0f) {
                 m_coreModel->fn_8016271C();
                 m_flags.Reset(1);
-            } else if (g_gameState.field_0x88.field_0x8 & 2) {
+            } else if (g_gameState.clock.stageFrameCount & 2) {
                 m_coreModel->fn_80162790();
             } else {
                 m_coreModel->fn_8016271C();

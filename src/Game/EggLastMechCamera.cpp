@@ -78,7 +78,7 @@ EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     }
     m_camera->Start(0);
 
-    if (g_gameState.field_0xA8.field_0x4 == 40) {
+    if (g_gameState.currentStage.stageIndex == 40) {
         m_stopDistanceSquared = 62500.0f;
     } else {
         m_stopDistanceSquared = 90000.0f;

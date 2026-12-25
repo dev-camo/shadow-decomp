@@ -421,7 +421,7 @@ const UnkRecord_80176C3C UnkObject_800B74B4::s_records[0x3B] = {
 
 const UnkRecord_80176C3C *UnkObject_800B74B4::FindRecord(int number) {
     if (number == -1) {
-        number = g_gameState.field_0xA8.field_0x0;
+        number = g_gameState.currentStage.stageId;
     }
     for (int i = 0; i < 0x3B; i++) {
         if (number == s_records[i].field_0x0) {

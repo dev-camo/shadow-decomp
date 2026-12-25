@@ -30,7 +30,7 @@ void fn_801D3888(int index) {
     }
 
     const char *file;
-    if (g_gameState.field_0x38.area == AREA_JP) {
+    if (g_gameState.buildSettings.area == AREA_JP) {
         file = s_jingleFiles[index][0];
     } else {
         file = s_jingleFiles[index][1];

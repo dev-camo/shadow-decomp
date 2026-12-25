@@ -23,8 +23,8 @@ class SetManager : public Sonicteam::System::Singleton<SetManager> {
     /* Unloads the stage's set data. */
     void Unload();
 
-    /* Creates the objects that are in range of the first camera, or of both cameras while the byte
-     * at 0xA of g_gameState.field_0xA8 is set. Does nothing while m_enabled is 0, fn_80177CF8
+    /* Creates the objects that are in range of the first camera, or of both cameras while
+     * g_gameState.currentStage.isTwoPlayer is set. Does nothing while m_enabled is 0, fn_80177CF8
      * returns 0 or a resource is loading. dt is not used. */
     void Update(float dt);
 

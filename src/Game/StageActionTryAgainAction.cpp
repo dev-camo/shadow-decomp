@@ -20,8 +20,8 @@ namespace StageAction {
 TryAgainAction::TryAgainAction() : m_state(0) {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
-    g_gameState.field_0xA8.SetStopped(true);
-    g_gameState.field_0xC.field_0x10 = 0.0f;
+    g_gameState.currentStage.SetStopped(true);
+    g_gameState.frameTime.playTimeScale = 0.0f;
     UnkManager_80109D64::Instance()->Disable();
     mgr = UnkManager_80074470::Instance();
     mgr->field_0x10 = 2;
@@ -29,7 +29,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
 }
 
 TryAgainAction::~TryAgainAction() {
-    g_gameState.field_0xC.field_0x10 = 1.0f;
+    g_gameState.frameTime.playTimeScale = 1.0f;
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
@@ -37,7 +37,7 @@ TryAgainAction::~TryAgainAction() {
 }
 
 void TryAgainAction::fn_8017458C() {
-    if (g_gameState.field_0xCC.field_0x59 != 0) {
+    if (g_gameState.sequence.isHardMode) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         save->field_0x0.field_0x30.progress.field_0x6C = 0;
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
@@ -47,7 +47,7 @@ void TryAgainAction::fn_8017458C() {
     }
 
     const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.field_0xA8.field_0x4);
+        UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex);
 
     switch (m_state) {
     case 0:

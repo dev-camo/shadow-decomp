@@ -27,8 +27,8 @@ class EnemyCharInfo : public CharInfo {
     /* Creates a CharCommandUnit in field_0x64 and assigns handler to its handler (0x8019FD64;
      * behaviour from its body, name a placeholder; the const reference is inferred). */
     void fn_8019FD64(const CharCommandHandler &handler);
-    /* Returns a float that depends on CurrentStage::IsCameraDemoActive for g_gameState's record at
-     * 0xA8 (0x8019FFE0); EggLastMech uses it as its update time (behaviour inferred). */
+    /* Returns a float that depends on CurrentStage::IsCameraDemoActive for g_gameState.currentStage
+     * (0x8019FFE0); EggLastMech uses it as its update time (behaviour inferred). */
     float fn_8019FFE0();
     /* Passes command to the handler of the command unit at 0x64 through fn_8019FEF8, which calls
      * the handler only when it is set (0x8019FED0; behaviour from its body, name a placeholder).

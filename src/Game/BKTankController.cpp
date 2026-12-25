@@ -190,7 +190,7 @@ void Controller::Update(float dt) {
         m_waitTime = 0.0f;
     }
 
-    if (g_gameState.field_0xA8.IsStopped()) {
+    if (g_gameState.currentStage.IsStopped()) {
         return;
     }
 

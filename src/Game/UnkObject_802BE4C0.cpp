@@ -19,7 +19,7 @@ bool UnkObject_802BE4C0::fn_802BE410() {
     }
 #endif
     char path[32];
-    const Language language = g_gameState.field_0x58.language;
+    const Language language = g_gameState.languageSettings.language;
     std::sprintf(path, "%s%s", "csdFiles/Loading", g_languageSuffixes[language]);
 #if defined(VERSION_GUPE8P)
     m_loaded = m_project.LoadFile(TCsdSystem::Instance()->fn_800423B8(path, 0)) != 0;
@@ -54,10 +54,10 @@ bool UnkObject_802BE4C0::fn_802BE374() {
     if (m_loaded) {
         float seconds = 0.000001f * static_cast<u64>(fn_80051A94());
 #if defined(VERSION_GUPE8P)
-        m_project.Update(1.0f / g_gameState.field_0x50);
+        m_project.Update(1.0f / g_gameState.refreshRate);
         m_project.Draw();
 #else
-        m_project->Update(1.0f / g_gameState.field_0x50);
+        m_project->Update(1.0f / g_gameState.refreshRate);
         m_project->Draw();
 #endif
         field_0x4 = seconds;

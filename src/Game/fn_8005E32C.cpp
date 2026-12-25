@@ -19,7 +19,7 @@ const float *fn_8005E4B8(const boost::weak_ptr<CharInfo> &owner) {
     if (!owner.expired()) {
         result = owner.lock()->field_0x60 + 1;
     } else {
-        result = &g_gameState.field_0xC.field_0x10;
+        result = &g_gameState.frameTime.playTimeScale;
     }
     return result;
 }

@@ -177,12 +177,12 @@ bool UnkObject_8035AE54::Update() {
         break;
     case 8:
         if (card->Req_Delete()) {
-            g_gameState.field_0x82 = 0;
+            g_gameState.canReset = false;
             SetState(9);
         }
         break;
     case 9:
-        g_gameState.field_0x82 = 0;
+        g_gameState.canReset = false;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x33, 0, 0);
         if (card->GetStatus() == 0) {
@@ -212,11 +212,11 @@ bool UnkObject_8035AE54::Update() {
     case 13:
         if (card->Req_Format()) {
             SetState(14);
-            g_gameState.field_0x82 = 0;
+            g_gameState.canReset = false;
         }
         break;
     case 14:
-        g_gameState.field_0x82 = 0;
+        g_gameState.canReset = false;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x17, 0, 0);
         if (card->GetStatus() == 0) {
@@ -244,7 +244,7 @@ bool UnkObject_8035AE54::Update() {
         fn_8035ADB8(0x12, 19, 0, 19);
         break;
     case 18:
-        g_gameState.field_0x7C.field_0x1 = 1;
+        g_gameState.optionFlags.canSave = true;
         fn_802E478C(true);
         return false;
     case 19:
@@ -270,18 +270,18 @@ void UnkObject_8035AE54::fn_8035A5CC() {
         }
 
         const UnkRecord_801E51E4 &options = saveData->field_0x0.field_0x18;
-        g_gameState.field_0x88.field_0x4 = options.field_0x10;
-        g_gameState.field_0x58.language = options.language;
+        g_gameState.clock.playFrameCount = options.field_0x10;
+        g_gameState.languageSettings.language = options.language;
         g_textLanguage = options.language;
-        g_gameState.field_0x7C.SetRumbleEnabled(options.field_0xC);
+        g_gameState.optionFlags.SetRumbleEnabled(options.field_0xC);
         if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
             if (options.field_0x8 == 2) {
-                g_gameState.field_0x78.SetMode(2);
+                g_gameState.soundMode.SetMode(2);
             } else {
-                g_gameState.field_0x78.SetMode(0);
+                g_gameState.soundMode.SetMode(0);
             }
         } else {
-            g_gameState.field_0x78.SetMode(1);
+            g_gameState.soundMode.SetMode(1);
         }
 
         if (bgmName[0] != '\0') {

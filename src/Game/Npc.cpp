@@ -130,7 +130,7 @@ void Npc::fn_80073AD0() {
             fn_80073730(true);
             fn_80073664(player);
             MissionManager::Instance()->fn_8016DE3C(fn_80073A08());
-            s32 &metFlag = g_gameState.field_0xCC.field_0x8[m_character];
+            s32 &metFlag = g_gameState.sequence.metCharacters[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
                     fn_800740E4(MissionManager::Instance(), fn_80073A08());
@@ -142,7 +142,7 @@ void Npc::fn_80073AD0() {
             CallMessageChangeNpc(field_0x260);
             if (metFlag == 0) {
                 metFlag = 1;
-                if (g_gameState.field_0xA8.field_0x9 == 0) {
+                if (!g_gameState.currentStage.isBoss) {
                     field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0x24));
                 }
             }

@@ -36,8 +36,8 @@ namespace PlayStory {
  * - UnkSlot2() dereferences m_impl and m_stage directly without null checks, even though
  *   construction and several transitions leave m_stage empty; callers may invoke UnkSlot2() only
  *   while m_stage holds a live stage, movie, route display, or staffroll.
- * - AdvanceStage requires g_gameState.field_0xA8.field_0x4 in 0..0x3A and any non-(-2) next stage
- *   index in 0..0x3A.
+ * - AdvanceStage requires g_gameState.currentStage.stageIndex in 0..0x3A and any non-(-2) next
+ *   stage index in 0..0x3A.
  * - SelectStaffroll requires UnkObject_800BB74C::Instance() non-null and routeId in 0..325 when
  *   field_0x04 != 2. For a normal route (field_0x04 != 2), SelectStaffroll calls
  *   Set(ending) on the save data's 16-bit ending-flags word BEFORE testing whether that

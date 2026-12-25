@@ -191,7 +191,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         if (m_enemy->m_status->fn_8017B728()) {
             hidden = true;
         } else if (m_enemy->m_status->fn_8017B750() && m_enemy->GetKind() != ENEMY_GUN_SOLDIER &&
-                   (g_gameState.field_0x88.field_0x8 & 1)) {
+                   (g_gameState.clock.stageFrameCount & 1)) {
             hidden = true;
         }
         if (hidden) {

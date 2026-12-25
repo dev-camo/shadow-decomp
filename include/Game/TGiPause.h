@@ -36,7 +36,7 @@ class TGiPause : public Task {
      * Returns true once it has found the chunk and called that reader, even when the reader
      * returned null; otherwise false. */
     bool LoadTextures(const char *path);
-    /* The draw layer's callback: when g_gameState's byte at 0x148 is set, draws the target
+    /* The draw layer's callback: when g_gameState.displayFlags.isShown[0] is set, draws the target
      * window project and calls the folderTargetWindow's fn_800BBF9C, then draws the pause project
      * and calls the folderPause's fn_800B9B2C. */
     void OnDraw(RednerDrawArgs &args);

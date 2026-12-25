@@ -348,7 +348,7 @@ void BreakableOrnament::OnAttack(AttackCallbackParam &param) {
 }
 
 void BreakableOrnament::StartCrashEffect() {
-    const CurrentStage *record = &g_gameState.field_0xA8;
+    const CurrentStage *record = &g_gameState.currentStage;
 
     if (record->IsTimeSlowed() && !record->IsSlowMotionActive()) {
         return;

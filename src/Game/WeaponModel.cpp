@@ -182,7 +182,7 @@ void UnkModel_8006465C::SetMatrix(const Matrix34 *matrix) {
 
 void UnkModel_8006465C::Update(float dt) {
     if (m_flags.Test(1)) {
-        if (lbl_805EE1DC != 0 || (g_gameState.field_0x88.field_0x0 & 1) == 0) {
+        if (lbl_805EE1DC != 0 || (g_gameState.clock.frameCount & 1) == 0) {
             Show();
         } else {
             Hide();
@@ -190,7 +190,7 @@ void UnkModel_8006465C::Update(float dt) {
     }
     float motionSpeed;
     if (m_owner.expired()) {
-        motionSpeed = g_gameState.field_0xC.field_0x18;
+        motionSpeed = g_gameState.frameTime.characterTimeScale;
     } else {
         motionSpeed = m_owner.lock()->field_0x60[1];
     }

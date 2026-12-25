@@ -89,7 +89,8 @@ class HeavyDog0410ModeCtrlUnit_GET_ATK : public HeavyDog0410CtrlUnit {
     virtual ~HeavyDog0410ModeCtrlUnit_GET_ATK();
     virtual bool Update(float arg);
 
-    /* Update adds g_gameState's float at 0x18 to it while the variables' field_0x18 is set. */
+    /* Update adds g_gameState.frameTime.playFrameTime to it while the variables' field_0x18 is
+     * set. */
     /* 0x10 */ float field_0x10;
 };
 CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit_GET_ATK, 0x24);

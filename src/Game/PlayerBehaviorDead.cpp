@@ -27,7 +27,7 @@ bool Dead::fn_802EB530(int previousId, const InitializeArgs &) {
     if (previousId == 0x1F) {
         return false;
     }
-    return !g_gameState.field_0xA8.field_0xD;
+    return !g_gameState.currentStage.isDeathDisabled;
 }
 
 void Dead::Initialize(int, const InitializeArgs &) {
@@ -51,7 +51,7 @@ void Dead::Initialize(int, const InitializeArgs &) {
     m_player->field_0x240->fn_80305CA8(sound);
     if (m_player->field_0xA8.Test(0x13)) {
         int effectId = -1;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 0x1F4:
             effectId = 0x272;
             break;

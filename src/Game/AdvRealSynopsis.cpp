@@ -46,7 +46,7 @@ struct StageLines {
 CHECK_SIZEOF(StageLines, 0x14);
 
 /* A line's voice (0 for none) and its duration in seconds, by speech language (0 Japanese,
- * 1 English; see LanguageSettings::field_0x4). */
+ * 1 English; see LanguageSettings::voiceLanguage). */
 struct LineVoice {
     /* 0x00 */ s16 voice;
     /* 0x04 */ float duration[2];
@@ -615,8 +615,8 @@ void Phase::phaseImpl::fn_803416C4() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 1;
-    g_gameState.field_0xCC.Reset();
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    g_gameState.sequence.Reset();
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
 /* When the line in view has another pattern, shows it on the other text scene: the scene in front
@@ -671,7 +671,7 @@ void Phase::phaseImpl::fn_803413D0() {
 void Phase::phaseImpl::fn_80340EFC() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int language = 0;
-    if (g_gameState.field_0x58.field_0x4 != 0) {
+    if (g_gameState.languageSettings.voiceLanguage != 0) {
         language = 1;
     }
 
@@ -752,7 +752,7 @@ void Phase::phaseImpl::fn_80340EFC() {
  * line below y 300 also selects its pattern) and out below; then, when the voice timer has run
  * out, plays the first unplayed voice and waits its duration plus 0.5 s. */
 void Phase::phaseImpl::fn_80340DA4() {
-    float frameTime = g_gameState.field_0xC.field_0xC;
+    float frameTime = g_gameState.frameTime.playFrameTime;
     Node *node = m_head;
     while (node != NULL) {
         Node *prev = node->prev;

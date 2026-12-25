@@ -111,7 +111,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
         m_model->fn_80162FB0(dt);
     }
 
-    if (g_gameState.field_0xA8.IsStopped()) {
+    if (g_gameState.currentStage.IsStopped()) {
         return true;
     }
 

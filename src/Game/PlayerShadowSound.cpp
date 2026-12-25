@@ -704,7 +704,7 @@ void Sound::fn_80305CA8(int index) {
         }
         break;
     case 17:
-        if (g_gameState.field_0xA8.field_0x0 == 710) {
+        if (g_gameState.currentStage.stageId == 710) {
             AudioManager::Instance()->PlaySerif(0x11, -1, -1);
         } else {
             AudioManager::Instance()->PlaySerif(3, -1, -1);

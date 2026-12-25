@@ -21,7 +21,8 @@ class Render;
  *
  * The scene "GameOver" plays these motions, one state each (m_state):
  * - 0: once "GameoverOpen" has stopped, plays "ContinueOpen". In two-player play
- *   (g_gameState.field_0xA8.field_0xA set) the constructor starts with "ContinueOpen" and state 1.
+ *   (g_gameState.currentStage.isTwoPlayer set) the constructor starts with "ContinueOpen" and state
+ *   1.
  * - 1: once that has stopped, plays "Select" (wrapping at its end) and clears m_busy.
  * - 2: once fn_802E3AEC has confirmed the choice, plays "On". For "yes" in one-player play it plays
  *   voice 0x2A (AudioManager::PlaySerif) and sets m_wait to 3.29 (LANGUAGE_JAPANESE) or 1.97 (any

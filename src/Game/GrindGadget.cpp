@@ -1,7 +1,7 @@
 /* GrindGadget (class name from RTTI): a gadget that shows the GRINDGADGET.BIN model and, from the
  * first update, sets up a PathCtrl for its character info with one of two PTB files that the gadget
- * type's initialize hook (fn_80228348) selects by the word at 0xAC of g_gameState, probably the
- * stage (behaviour inferred). File name inferred from the class. Method names marked "(name
+ * type's initialize hook (fn_80228348) selects by the stage (g_gameState.currentStage.stageIndex;
+ * behaviour inferred). File name inferred from the class. Method names marked "(name
  * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/CharInfo.h"
@@ -46,8 +46,8 @@ class GrindGadget : public Gadget {
 };
 CHECK_SIZEOF(GrindGadget, 0xA0);
 
-/* The PTB files that the initialize hook chooses between by the word at 0xAC of g_gameState (names
- * of the pointers inferred). */
+/* The PTB files that the initialize hook chooses between by g_gameState.currentStage.stageIndex
+ * (names of the pointers inferred). */
 static const char *const s_fileA = "A10000GRINDOBJ_GR.PTB";
 static const char *const s_fileB = "A20401GRINDOBJ_GR.PTB";
 static const char *const *s_file = &s_fileA;
@@ -73,7 +73,7 @@ GrindGadget::~GrindGadget() {
 }
 
 extern "C" void fn_80228348(void) {
-    const s32 stage = g_gameState.field_0xA8.field_0x4;
+    const s32 stage = g_gameState.currentStage.stageIndex;
     s_file = stage == 13 ? &s_fileB : &s_fileA;
 
     fn_8006B474("GRINDGADGET.BIN", 1);

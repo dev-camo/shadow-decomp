@@ -47,13 +47,13 @@ class BatteryBlackKiller : public TVehicleBase {
      * UpdateModel, passes the resources 0xE9 and 0xE8 to fn_801B641C and fn_801B64B8 and calls
      * SetUpAttack. */
     virtual void fn_801B634C();
-    /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times the float at 0x20 of
-     * g_gameState times its z in radians and m_angles.y by minus that factor times twice its x in
-     * radians, keeps m_angles.x between -20 and 60 degrees and passes sound 0x1016 to
-     * AudioManager::Play. A ControlVehicleCommand (id 0x15) with the value 6 sets bit 0 of m_flags
-     * (which the next state-1 update resets if m_shotTimer is still above 0, so no shot follows
-     * during reload), and 1 and 4 call SendStartJump. Bit 1 of the command's flags is set for id 1
-     * and for the values 1, 4, 6 and 7. */
+    /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times
+     * g_gameState.frameTime.characterFrameTime times its z in radians and m_angles.y by minus that
+     * factor times twice its x in radians, keeps m_angles.x between -20 and 60 degrees and passes
+     * sound 0x1016 to AudioManager::Play. A ControlVehicleCommand (id 0x15) with the value 6 sets
+     * bit 0 of m_flags (which the next state-1 update resets if m_shotTimer is still above 0, so no
+     * shot follows during reload), and 1 and 4 call SendStartJump. Bit 1 of the command's flags is
+     * set for id 1 and for the values 1, 4, 6 and 7. */
     virtual void OnCommand(CharCommand *command);
     /* Counts m_damageTimer down to 0 while it is above 0, advances the model by dt (when there is
      * one), runs the update of m_state and calls UpdateModel. */

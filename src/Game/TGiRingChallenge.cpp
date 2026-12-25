@@ -23,7 +23,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The ring display: in two-player play (g_gameState.field_0xA8.field_0xA set) the CSD project
+/* The ring display: in two-player play (g_gameState.currentStage.isTwoPlayer set) the CSD project
  * 2P_Ring with a ring count for each player, otherwise the project InfoWindow with player 0's
  * ring count and, in its "Zanki" scene, the lives and key counts. It draws through a draw layer
  * and updates the project in its draw callback. The lives count is the count in the entry's
@@ -45,11 +45,10 @@ using Chao::CSD::RCPtr;
  * - In one-player play, once the Zanki scene has stopped, the lives and key counts are drawn
  *   only while its speed is positive, before any change of direction. Each frame stamp
  *   (field_0x4 of the entry's count and the manager's field_0x724) gives its own unsigned test
- *   frame - stamp < 180 against the frame count at g_gameState.field_0x88.field_0x8, so the
- *   test holds across a wrap of the count, and a stamp later than the count fails that test only;
- *   the flag at 0x84 or the other stamp can still ask the scene to open. The stored words are
- *   tested as they are, so a stamp that holds zero before any adjustment passes while the frame
- *   count is below 180. */
+ *   frame - stamp < 180 against g_gameState.clock.stageFrameCount, so the test holds across a
+ *   wrap of the count, and a stamp later than the count fails that test only; the pause or the
+ *   other stamp can still ask the scene to open. The stored words are tested as they are, so a
+ *   stamp that holds zero before any adjustment passes while the frame count is below 180. */
 class TGiRingChallengeImpl {
   public:
     TGiRingChallengeImpl();
@@ -72,7 +71,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         RenderDrawCallback(boost::bind(&TGiRingChallengeImpl::OnDraw, this, _1));
 
     RCPtr<CScene> scene;
-    if (g_gameState.field_0xA8.field_0xA) {
+    if (g_gameState.currentStage.isTwoPlayer) {
         m_project = new CProject;
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Ring", 0));
         m_project->CreateScenes(0);
@@ -128,7 +127,7 @@ TGiRingChallengeImpl::~TGiRingChallengeImpl() {
 }
 
 void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
-    if (!g_gameState.field_0x148.field_0x0[0]) {
+    if (!g_gameState.displayFlags.isShown[0]) {
         return;
     }
 
@@ -141,7 +140,7 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
      * fn_8011BE9C counts at most five keys. */
     char text[8];
 
-    if (g_gameState.field_0xA8.field_0xA) {
+    if (g_gameState.currentStage.isTwoPlayer) {
         if (m_project == 0) {
             return;
         }
@@ -185,16 +184,16 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
 
             /* Once the Zanki scene has stopped, the numbers above are drawn first (while it stands
              * open), then its motion is changed. It is asked to open when any of three tests
-             * holds: the flag at 0x84 is set, a key was added less than 180 counts ago, or the
-             * lives count was adjusted less than 180 counts ago. An expired stamp only fails its
-             * own test. When none holds, it is asked to close. Each request plays the scene in its
+             * holds: the game is paused, a key was added less than 180 frames ago, or the lives
+             * count was adjusted less than 180 frames ago. An expired stamp only fails its own
+             * test. When none holds, it is asked to close. Each request plays the scene in its
              * direction and is made only while the scene points the other way. */
             bool show = false;
-            if (g_gameState.field_0x84 ||
-                g_gameState.field_0x88.field_0x8 -
+            if (g_gameState.isPaused ||
+                g_gameState.clock.stageFrameCount -
                         fn_803357B0(&UnkManager_80079808::Instance()->field_0x724) <
                     180 ||
-                g_gameState.field_0x88.field_0x8 - fn_8016EF7C(&entry->field_0x20) < 180) {
+                g_gameState.clock.stageFrameCount - fn_8016EF7C(&entry->field_0x20) < 180) {
                 show = true;
             }
 
