@@ -40,9 +40,8 @@ namespace Title {
 /* The indices of UnkTitleValues_802BE300::subMenu (names inferred). */
 enum { kOnePlayer, kHard };
 
-/* The menu selections (placeholder name after the settings' constructor at USA (GUPE8P)
- * 0x802BE300; member names inferred). */
-struct UnkTitleValues_802BE300 {
+/* The menu selections (struct and member names inferred). */
+struct TitleValues {
     /* 0x0 */ int field_0x0; /* never changed by this file */
     /* 0x4 */ int menu;      /* the selected item of the main menu (s_menuItems) */
     /* The selected items of the submenus: [kOnePlayer] of the one player menu (s_onePlayerItems)
@@ -50,52 +49,68 @@ struct UnkTitleValues_802BE300 {
      * words together (USA 0x802BD7F0). */
     /* 0x8 */ int subMenu[2];
 };
-CHECK_SIZEOF(UnkTitleValues_802BE300, 0x10);
+CHECK_SIZEOF(TitleValues, 0x10);
 
-static MenuSettings<UnkTitleValues_802BE300> s_settings;
-CHECK_SIZEOF(MenuSettings<UnkTitleValues_802BE300>, 0x28);
+static MenuSettings<TitleValues> s_settings;
+CHECK_SIZEOF(MenuSettings<TitleValues>, 0x28);
 
 class Phase::phaseImpl {
   public:
+    /* Menu state (names inferred from the per-state update functions; one byte in the PS2 release
+     * (SLUS-21261) at 0x59AC18, 0x59AC24 and 0x59AC5C). */
+    enum State {
+        STATE_WAIT = 0,
+        STATE_LOAD = 1,
+        STATE_TITLE = 2,
+        STATE_MAIN_MENU = 3,
+        STATE_ONE_PLAYER = 4,
+        STATE_HARD_MODE = 5,
+        STATE_LOGO = 6,
+        STATE_START_HARD = 7,
+        STATE_CHECK_BATTLE = 8,
+        STATE_RETURN_TITLE = 9,
+        STATE_FAILED = 10
+    };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
     bool Draw();
-    void fn_802BE0F4(int state, bool restart);
-    void fn_802BE0CC();
-    void fn_802BE08C();
-    void fn_802BE028();
-    void fn_802BDE90();
-    void fn_802BDE40();
-    void fn_802BDB18();
-    void fn_802BD808();
-    void fn_802BD510();
-    void fn_802BD4E8();
-    void fn_802BD464();
-    void fn_802BD2C4(bool resume);
-    bool fn_802BD0B4();
-    void fn_802BCF14();
-    void fn_802BCD00();
-    bool fn_802BCC8C();
+    void ChangeState(State state, bool restart);
+    void ApplyNextState();
+    void UpdateWait();
+    void UpdateLoad();
+    void UpdateTitle();
+    void UpdateStartHard();
+    void UpdateMainMenu();
+    void UpdateOnePlayer();
+    void UpdateHardMode();
+    void UpdateLogo();
+    void UpdateCheckBattle();
+    void StartHardMode(bool resume);
+    bool LoadProject();
+    void StartScenes();
+    void RefreshHardModeNodes();
+    bool HasTwoPads();
 
-    /* 0x00 */ int m_state;
-    /* 0x04 */ int m_nextState; /* the state fn_802BE0CC enters (name inferred) */
+    /* 0x00 */ State m_state;
+    /* 0x04 */ State m_nextState; /* the state ApplyNextState enters (name inferred) */
     /* 0x08 */ int m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
     /* 0x10 */ TPjsSceneTourList m_tours;
     /* 0x1C */ bool m_busy;       /* the last result of m_tours.fn_8003CDF4 (name inferred) */
-    /* 0x1D */ bool m_restart;    /* fn_802BE0CC's restart argument (name inferred) */
+    /* 0x1D */ bool m_restart;    /* ApplyNextState's restart argument (name inferred) */
     /* 0x1E */ bool m_hardMode;   /* the one player menu offers "1P_Hard" (name inferred) */
     /* 0x1F */ bool m_hardResume; /* the hard mode menu offers "Hard_Resume" (name inferred) */
-    /* Set by fn_802BD2C4; the destructor then stops the music (name inferred). */
+    /* Set by StartHardMode; the destructor then stops the music (name inferred). */
     /* 0x20 */ bool m_stageStarted;
     /* 0x24 */ boost::shared_ptr<AdvCsdEffect> m_effect;
-    /* 0x2C */ bool m_loaded; /* set once fn_802BE028 has loaded the project (name inferred) */
+    /* 0x2C */ bool m_loaded; /* set once UpdateLoad has loaded the project (name inferred) */
                               /* Only deleted here, by the destructor (never set by this file). */
     /* 0x30 */ SaveCycle::CycleController *field_0x30;
     /* The seconds until the first title after the start of the game takes a button (see
-     * GameState::isFirstTitle). */
-    /* 0x34 */ float field_0x34;
+     * GameState::isFirstTitle; name inferred). */
+    /* 0x34 */ float m_firstTitleDelay;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x38);
 
@@ -109,7 +124,8 @@ static const char *s_menuItems[3] = {"Menu_1P", "Menu_2P", "Menu_Options"};
 static const char *s_onePlayerItems[3] = {"1P_Story", "1P_Selct", "1P_Hard"};
 static const char *s_hardItems[2] = {"Hard_new", "Hard_Resume"};
 
-Phase::phaseImpl::phaseImpl() : m_state(0), m_loaded(false), field_0x30(NULL), field_0x34(4.2f) {
+Phase::phaseImpl::phaseImpl()
+    : m_state(STATE_WAIT), m_loaded(false), field_0x30(NULL), m_firstTitleDelay(4.2f) {
     Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
 }
 
@@ -124,42 +140,42 @@ Phase::phaseImpl::~phaseImpl() {
     }
 }
 
-/* Runs the step of the state, then updates the scenes and the effect; returns true. State 0
+/* Runs the step of the state, then updates the scenes and the effect; returns true. STATE_WAIT
  * returns before the update. Unchecked contract: m_effect must exist. When the project fails to
- * load, fn_802BE028 enters state 10 without creating m_effect (fn_802BD0B4 returns false first),
- * and the m_effect call at the end of that same step goes through an empty pointer. No state
- * handles 10 afterwards; this is the shipped control flow. */
+ * load, UpdateLoad enters STATE_FAILED without creating m_effect (LoadProject returns false
+ * first), and the m_effect call at the end of that same step goes through an empty pointer. No
+ * state handles STATE_FAILED afterwards; this is the shipped control flow. */
 bool Phase::phaseImpl::Update() {
     switch (m_state) {
-    case 0:
-        fn_802BE08C();
+    case STATE_WAIT:
+        UpdateWait();
         return true;
-    case 1:
-        fn_802BE028();
+    case STATE_LOAD:
+        UpdateLoad();
         break;
-    case 2:
-        fn_802BDE90();
+    case STATE_TITLE:
+        UpdateTitle();
         break;
-    case 3:
-        fn_802BDB18();
+    case STATE_MAIN_MENU:
+        UpdateMainMenu();
         break;
-    case 4:
-        fn_802BD808();
+    case STATE_ONE_PLAYER:
+        UpdateOnePlayer();
         break;
-    case 5:
-        fn_802BD510();
+    case STATE_HARD_MODE:
+        UpdateHardMode();
         break;
-    case 6:
-        fn_802BD4E8();
+    case STATE_LOGO:
+        UpdateLogo();
         break;
-    case 7:
-        fn_802BDE40();
+    case STATE_START_HARD:
+        UpdateStartHard();
         break;
-    case 8:
-        fn_802BD464();
+    case STATE_CHECK_BATTLE:
+        UpdateCheckBattle();
         break;
-    case 9:
-        fn_802BE0F4(2, true);
+    case STATE_RETURN_TITLE:
+        ChangeState(STATE_TITLE, true);
         break;
     }
     m_busy = m_tours.fn_8003CDF4();
@@ -167,8 +183,9 @@ bool Phase::phaseImpl::Update() {
     return true;
 }
 
-/* Enters state at step 0 when restart is true, otherwise at step 1, and asks for a redraw. */
-void Phase::phaseImpl::fn_802BE0F4(int state, bool restart) {
+/* Enters state at step 0 when restart is true, otherwise at step 1, and asks for a redraw (name
+ * inferred). */
+void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
         m_step = 0;
@@ -178,34 +195,34 @@ void Phase::phaseImpl::fn_802BE0F4(int state, bool restart) {
     s_settings.RequestRedraw();
 }
 
-/* Enters m_nextState (see fn_802BE0F4). */
-void Phase::phaseImpl::fn_802BE0CC() {
-    fn_802BE0F4(m_nextState, m_restart);
+/* Enters m_nextState (see ChangeState; name inferred). */
+void Phase::phaseImpl::ApplyNextState() {
+    ChangeState(m_nextState, m_restart);
 }
 
-/* Waits for SaveMessageManager::IsHidden before loading (state 1). */
-void Phase::phaseImpl::fn_802BE08C() {
+/* Waits for SaveMessageManager::IsHidden before loading (STATE_LOAD; name inferred). */
+void Phase::phaseImpl::UpdateWait() {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        m_state = 1;
+        m_state = STATE_LOAD;
     }
 }
 
-/* Loads the project and opens the menu it returns to, or fails (state 10). */
-void Phase::phaseImpl::fn_802BE028() {
-    if (fn_802BD0B4()) {
-        fn_802BCF14();
+/* Loads the project and opens the menu it returns to, or fails (STATE_FAILED; name inferred). */
+void Phase::phaseImpl::UpdateLoad() {
+    if (LoadProject()) {
+        StartScenes();
         fn_80173834(0.0f, 1);
         m_loaded = true;
     } else {
-        fn_802BE0F4(10, true);
+        ChangeState(STATE_FAILED, true);
     }
 }
 
-/* Runs the title (state 2): opens it (step 0). While the scenes play (m_busy), start closes the
- * title to the main menu (state 3), but while g_gameState.isFirstTitle is set only after field_0x34
- * seconds; once they have ended, goes to state 6 (step 1). Step 2 enters m_nextState once the
- * scenes have ended. */
-void Phase::phaseImpl::fn_802BDE90() {
+/* Runs the title (STATE_TITLE; name inferred): opens it (step 0). While the scenes play (m_busy),
+ * start closes the title to the main menu (STATE_MAIN_MENU), but while g_gameState.isFirstTitle is
+ * set only after m_firstTitleDelay seconds; once they have ended, goes to STATE_LOGO (step 1).
+ * Step 2 enters m_nextState once the scenes have ended. */
+void Phase::phaseImpl::UpdateTitle() {
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
@@ -219,8 +236,8 @@ void Phase::phaseImpl::fn_802BDE90() {
     case 1:
         if (m_busy) {
             if (g_gameState.isFirstTitle) {
-                field_0x34 -= g_gameState.frameTime.characterFrameTime;
-                if (field_0x34 > 0.0f) {
+                m_firstTitleDelay -= g_gameState.frameTime.characterFrameTime;
+                if (m_firstTitleDelay > 0.0f) {
                     break;
                 }
                 g_gameState.isFirstTitle = false;
@@ -228,27 +245,27 @@ void Phase::phaseImpl::fn_802BDE90() {
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
                 m_tours.GetTour(s_sceneNames[0])->fn_8003D870();
-                m_nextState = 3;
+                m_nextState = STATE_MAIN_MENU;
                 m_restart = true;
                 m_step = 2;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
             }
         } else {
-            m_nextState = 6;
+            m_nextState = STATE_LOGO;
             m_restart = true;
             m_step = 2;
         }
         break;
     case 2:
         if (!m_busy) {
-            fn_802BE0CC();
+            ApplyNextState();
         }
         break;
     }
 }
 
-/* Fades out, then stops the music and requests MODE_NONE (state 7). */
-void Phase::phaseImpl::fn_802BDE40() {
+/* Fades out, then stops the music and requests MODE_NONE (STATE_START_HARD; name inferred). */
+void Phase::phaseImpl::UpdateStartHard() {
     fn_80173878(1.0f, 0, 1);
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
@@ -258,13 +275,14 @@ void Phase::phaseImpl::fn_802BDE40() {
     }
 }
 
-/* Runs the main menu (state 3): opens it (step 0). Once SaveMessageManager::IsHidden allows it,
- * browses the items with up and down, chooses with decide and goes back to the title (state 2) with
- * cancel; choosing "Menu_2P" when fn_802BCC8C is false shows the message 0x4A instead (step 1).
- * Step 2 goes to the one player menu (state 4), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits
- * for the message to be answered with 2. */
-void Phase::phaseImpl::fn_802BDB18() {
-    UnkTitleValues_802BE300 &current = s_settings.Get();
+/* Runs the main menu (STATE_MAIN_MENU; name inferred): opens it (step 0). Once
+ * SaveMessageManager::IsHidden allows it, browses the items with up and down, chooses with decide
+ * and goes back to the title (STATE_TITLE) with cancel; choosing "Menu_2P" when HasTwoPads is
+ * false shows the message 0x4A instead (step 1). Step 2 goes to the one player menu
+ * (STATE_ONE_PLAYER), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message to be
+ * answered with 2. */
+void Phase::phaseImpl::UpdateMainMenu() {
+    TitleValues &current = s_settings.Get();
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
@@ -279,7 +297,7 @@ void Phase::phaseImpl::fn_802BDB18() {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
-                if (current.menu == 1 && !fn_802BCC8C()) {
+                if (current.menu == 1 && !HasTwoPads()) {
                     m_step = 3;
                     AudioManager::Instance()->Play(0xE004, 0, NULL);
                 } else {
@@ -287,7 +305,7 @@ void Phase::phaseImpl::fn_802BDB18() {
                     AudioManager::Instance()->Play(0xE003, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-                fn_802BE0F4(2, true);
+                ChangeState(STATE_TITLE, true);
                 AudioManager::Instance()->Play(0xE004, 0, NULL);
             } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
                 if (current.menu > 0) {
@@ -311,7 +329,7 @@ void Phase::phaseImpl::fn_802BDB18() {
     case 2:
         switch (current.menu) {
         case 0:
-            fn_802BE0F4(4, true);
+            ChangeState(STATE_ONE_PLAYER, true);
             break;
         case 1:
             s_settings.m_returnState = m_state;
@@ -334,12 +352,12 @@ void Phase::phaseImpl::fn_802BDB18() {
     }
 }
 
-/* Runs the one player menu (state 4): opens it (step 0); browses the items with up and down
- * ("1P_Hard" only when m_hardMode is set), chooses with decide and closes to the main menu with
- * cancel (step 1); step 4 goes to MODE_STORY_MODE or MODE_SELECT_MODE, or to the hard mode menu
- * (state 5); step 2 enters m_nextState once the scenes are idle. */
-void Phase::phaseImpl::fn_802BD808() {
-    UnkTitleValues_802BE300 &current = s_settings.Get();
+/* Runs the one player menu (STATE_ONE_PLAYER; name inferred): opens it (step 0); browses the items
+ * with up and down ("1P_Hard" only when m_hardMode is set), chooses with decide and closes to the
+ * main menu with cancel (step 1); step 4 goes to MODE_STORY_MODE or MODE_SELECT_MODE, or to the
+ * hard mode menu (STATE_HARD_MODE); step 2 enters m_nextState once the scenes are idle. */
+void Phase::phaseImpl::UpdateOnePlayer() {
+    TitleValues &current = s_settings.Get();
     int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
     switch (m_step) {
     case 0:
@@ -357,7 +375,7 @@ void Phase::phaseImpl::fn_802BD808() {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
-            m_nextState = 3;
+            m_nextState = STATE_MAIN_MENU;
             m_restart = false;
             m_step = 2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
@@ -393,7 +411,7 @@ void Phase::phaseImpl::fn_802BD808() {
             s_settings.m_returnState = m_state;
             break;
         case 2:
-            m_nextState = 5;
+            m_nextState = STATE_HARD_MODE;
             m_restart = true;
             break;
         }
@@ -401,18 +419,18 @@ void Phase::phaseImpl::fn_802BD808() {
         break;
     case 2:
         if (!m_busy) {
-            fn_802BE0CC();
+            ApplyNextState();
         }
         break;
     }
 }
 
-/* Runs the hard mode menu (state 5): opens it (step 0); browses "Hard_new" and "Hard_Resume"
- * (only when m_hardResume is set) with up and down, starts the hard mode stage sequence with
- * decide and closes to the one player menu with cancel (step 1); step 2 enters m_nextState once
- * the scenes are idle. */
-void Phase::phaseImpl::fn_802BD510() {
-    UnkTitleValues_802BE300 &current = s_settings.Get();
+/* Runs the hard mode menu (STATE_HARD_MODE; name inferred): opens it (step 0); browses "Hard_new"
+ * and "Hard_Resume" (only when m_hardResume is set) with up and down, starts the hard mode stage
+ * sequence with decide and closes to the one player menu with cancel (step 1); step 2 enters
+ * m_nextState once the scenes are idle. */
+void Phase::phaseImpl::UpdateHardMode() {
+    TitleValues &current = s_settings.Get();
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
@@ -427,15 +445,15 @@ void Phase::phaseImpl::fn_802BD510() {
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             s_settings.m_returnState = m_state;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-            fn_802BD2C4(current.subMenu[kHard] != 0);
-            m_nextState = 7;
+            StartHardMode(current.subMenu[kHard] != 0);
+            m_nextState = STATE_START_HARD;
             m_restart = false;
             m_step = 2;
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->SetCopiedState(GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
-            m_nextState = 4;
+            m_nextState = STATE_ONE_PLAYER;
             m_restart = false;
             m_step = 2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
@@ -459,26 +477,26 @@ void Phase::phaseImpl::fn_802BD510() {
         break;
     case 2:
         if (!m_busy) {
-            fn_802BE0CC();
+            ApplyNextState();
         }
         break;
     }
 }
 
-/* Requests MODE_LOGO (state 6). */
-void Phase::phaseImpl::fn_802BD4E8() {
+/* Requests MODE_LOGO (STATE_LOGO; name inferred). */
+void Phase::phaseImpl::UpdateLogo() {
     Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
         AdvModeManager::MODE_LOGO);
 }
 
-/* State 8: at steps 0 and 1, goes to step 2 when fn_802BCC8C allows it, otherwise shows the
- * message 0x4A; at step 2, requests MODE_BATTLE_MODE. */
-void Phase::phaseImpl::fn_802BD464() {
+/* STATE_CHECK_BATTLE (name inferred): at steps 0 and 1, goes to step 2 when HasTwoPads allows it,
+ * otherwise shows the message 0x4A; at step 2, requests MODE_BATTLE_MODE. */
+void Phase::phaseImpl::UpdateCheckBattle() {
     switch (m_step) {
     case 0:
     case 1:
         /* The original compares the result with 1 (USA 0x802BD49C). */
-        if (fn_802BCC8C() == true) {
+        if (HasTwoPads() == true) {
             m_step = 2;
         } else {
             Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
@@ -509,9 +527,9 @@ bool Phase::phaseImpl::Draw() {
     return true;
 }
 
-/* Starts the hard mode stage sequence (MODE_HARD): field_0x20 of lbl_80584720 gets 1 to resume and
- * 0 to start a new game. */
-void Phase::phaseImpl::fn_802BD2C4(bool resume) {
+/* Starts the hard mode stage sequence (MODE_HARD; name inferred): field_0x20 of lbl_80584720 gets
+ * 1 to resume and 0 to start a new game. */
+void Phase::phaseImpl::StartHardMode(bool resume) {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_HARD);
     if (resume) {
@@ -525,8 +543,8 @@ void Phase::phaseImpl::fn_802BD2C4(bool resume) {
 }
 
 /* Loads the project, registers its two scenes and creates the effect; false when the project is
- * not loaded. */
-bool Phase::phaseImpl::fn_802BD0B4() {
+ * not loaded (name inferred). */
+bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
@@ -539,16 +557,16 @@ bool Phase::phaseImpl::fn_802BD0B4() {
 }
 
 /* Opens the menu the title returns to (the return state, otherwise the title) and greys out the
- * select and back buttons when UsesJapaneseButtons says so. */
-void Phase::phaseImpl::fn_802BCF14() {
+ * select and back buttons when UsesJapaneseButtons says so (name inferred). */
+void Phase::phaseImpl::StartScenes() {
     m_tours.fn_8003CE5C();
     if (s_settings.m_returnState > 0) {
-        fn_802BE0F4(s_settings.m_returnState, true);
+        ChangeState(static_cast<State>(s_settings.m_returnState), true);
     } else {
-        fn_802BE0F4(2, true);
+        ChangeState(STATE_TITLE, true);
     }
     s_settings.m_returnState = -1;
-    fn_802BCD00();
+    RefreshHardModeNodes();
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_button");
@@ -558,12 +576,12 @@ void Phase::phaseImpl::fn_802BCF14() {
     }
 }
 
-/* Clears m_stageStarted. Shows "hardmode" in the one player menu when the save data's
- * field_0x1699 is set, otherwise hides it and moves a selection past "1P_Selct" back to the first
- * item. Shows "resume" in the hard mode menu and selects "Hard_Resume" when field_0x6C is non-zero,
- * otherwise hides it and selects "Hard_new" (the meanings of both fields are inferred: hard mode
- * unlocked, hard mode game saved). */
-void Phase::phaseImpl::fn_802BCD00() {
+/* Clears m_stageStarted (name inferred). Shows "hardmode" in the one player menu when the save
+ * data's field_0x1699 is set, otherwise hides it and moves a selection past "1P_Selct" back to the
+ * first item. Shows "resume" in the hard mode menu and selects "Hard_Resume" when field_0x6C is
+ * non-zero, otherwise hides it and selects "Hard_new" (the meanings of both fields are inferred:
+ * hard mode unlocked, hard mode game saved). */
+void Phase::phaseImpl::RefreshHardModeNodes() {
     m_stageStarted = false;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     RCPtr<CNode> hardMode = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("hardmode");
@@ -592,9 +610,9 @@ void Phase::phaseImpl::fn_802BCD00() {
     }
 }
 
-/* Returns whether both entries of field_0x20 of UnkObject_80051734 are set and their field_0x28
- * is not 1. */
-bool Phase::phaseImpl::fn_802BCC8C() {
+/* Returns whether both pad entries of field_0x20 of UnkObject_80051734 are set and their
+ * field_0x28 is not 1 (name inferred). */
+bool Phase::phaseImpl::HasTwoPads() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < 2; i++) {
         Fn8040DB6CEntry *entry =
