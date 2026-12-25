@@ -89,22 +89,10 @@ class StageStaffroll : public StageBase::Base {
   public:
     StageStaffroll(int arg0, int arg1);
     virtual ~StageStaffroll();
-    /* Polls fn_80342388(); once non-zero, starts fade-out via fn_80173878(1.0f, 0, 1) and returns
-     * 8 when fn_80044E10() returns STATE_COVERED, otherwise returns 1. */
+    /* Polls StaffRollTask::IsFinished(); once non-zero, starts fade-out via fn_80173878(1.0f, 0,
+     * 1) and returns 8 when fn_80044E10() returns STATE_COVERED, otherwise returns 1. */
     virtual int UnkSlot1();
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);
-
-extern "C" {
-/* Returns non-zero (1) when the staffroll singleton (StaffRollTask::s_instance) is null (USA
- * 0x80342388). */
-int fn_80342388(void);
-/* Allocates and constructs the staffroll singleton (StaffRollTask::s_instance) if null, forwarding
- * (arg0, arg1) to its constructor (USA 0x80342398). */
-void fn_80342398(int arg0, int arg1);
-/* Sets the word at 0x74 of the staffroll singleton (StaffRollTask::s_instance) to 1 when it exists
- * (USA 0x80342370; behaviour from its body). */
-void fn_80342370(void);
-}
 
 #endif

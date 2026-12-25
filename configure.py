@@ -1503,9 +1503,9 @@ config.libs = [
             # Only the images of Japan and PAL have a part of this file.
             Object(Matching, "Game/PadStatusChecker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealStaffRoll.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/fn_803424B0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80342E90.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80343908.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/StaffRollFont.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StaffRollMovies.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StaffRollText.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvRealLogo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),

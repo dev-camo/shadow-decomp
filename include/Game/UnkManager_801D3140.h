@@ -57,7 +57,7 @@ bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int 
 bool fn_8025DD20(void);
 /* Returns the bit that records event movie eventId in the save data's set of watched movies, or -1
  * when the movie has none (meaning inferred from its callers in Game/StageMovie.cpp and
- * Game/fn_80342E90.cpp). */
+ * Game/StaffRollMovies.cpp). */
 int fn_8025D280(s32 eventId);
 }
 

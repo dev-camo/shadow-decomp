@@ -1,8 +1,11 @@
-#include "Game/fn_80342E90.h"
+#include "Game/StaffRollMovies.h"
 #include "Game/TMovieManager.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "rw/rwcore.h"
+
+namespace AdvReal {
+namespace StaffRoll {
 
 /* The event number of each movie; the files are "E<number>.sfd", and the last one is the opening
  * movie. */
@@ -23,15 +26,15 @@ static s32 s_moviePositions[5][2] = {
 };
 
 /* Requires roll->data with at least one page. Starts the first movie without checking the result.
- * A failed first start is not retried: fn_80343568 starts a movie only once the roll passes the
+ * A failed first start is not retried: UpdatePlayback starts a movie only once the roll passes the
  * current movie's last page, and then starts the next one. */
-UnkStaffRollMovies_803437D8::UnkStaffRollMovies_803437D8(const UnkStaffRollState_80342244 *roll) {
+StaffRollMovies::StaffRollMovies(const StaffRollState *roll) {
     m_volume = -1.0f;
     m_head = NULL;
     m_current = NULL;
     m_alpha = 1.0f;
     if (roll->route != 4) {
-        fn_80342E90(roll);
+        BuildRouteList(roll);
     } else {
         BuildRoute4List(roll);
     }
@@ -39,13 +42,13 @@ UnkStaffRollMovies_803437D8::UnkStaffRollMovies_803437D8(const UnkStaffRollState
     m_volume = fn_80036464(0.0f);
 }
 
-UnkStaffRollMovies_803437D8::~UnkStaffRollMovies_803437D8() {
+StaffRollMovies::~StaffRollMovies() {
     TMovieManager *player;
-    UnkStaffRollMovie_80342E90 *movie = m_head;
+    StaffRollMovie *movie = m_head;
     player = lbl_805EE0B0;
     if (movie != NULL) {
         while (movie != NULL) {
-            UnkStaffRollMovie_80342E90 *dead = movie;
+            StaffRollMovie *dead = movie;
             movie = movie->next;
             delete dead;
         }
@@ -56,32 +59,32 @@ UnkStaffRollMovies_803437D8::~UnkStaffRollMovies_803437D8() {
     }
 }
 
-void UnkStaffRollMovies_803437D8::fn_80343730(const UnkStaffRollState_80342244 *roll) {
-    fn_80343568(roll);
+void StaffRollMovies::Update(const StaffRollState *roll) {
+    UpdatePlayback(roll);
 }
 
-void UnkStaffRollMovies_803437D8::fn_8034369C(const UnkStaffRollState_80342244 *roll) {
+void StaffRollMovies::Draw(const StaffRollState *roll) {
     const s32 *position = s_moviePositions[roll->layout];
     if (lbl_805EE0B0 != NULL) {
         fn_80036570(position[0], position[1], 0.425f, 0.425f);
     }
-    fn_80343228(position[0], position[1], 0.425f);
+    DrawBorder(position[0], position[1], 0.425f);
     if (m_alpha < 1.0f) {
-        fn_8034306C(position[0], position[1], 0.425f);
+        DrawFade(position[0], position[1], 0.425f);
     }
 }
 
 /* Starts the next movie once the roll passes the current movie's last page (first finishing the
  * one still playing; a failed start of the next movie is retried on the next update), wrapping to
- * the head. During a
- * movie's first page fade-in and its last page fade-out, m_alpha follows 1 - the text's alpha. */
-void UnkStaffRollMovies_803437D8::fn_80343568(const UnkStaffRollState_80342244 *roll) {
+ * the head. During a movie's first page fade-in and its last page fade-out, m_alpha follows
+ * 1 - the text's alpha. */
+void StaffRollMovies::UpdatePlayback(const StaffRollState *roll) {
     if (m_current != NULL) {
         if (roll->page > m_current->lastPage) {
             if (lbl_805EE0B0 != NULL) {
                 lbl_805EE0B0->Finish();
             } else {
-                UnkStaffRollMovie_80342E90 *next = m_current->next;
+                StaffRollMovie *next = m_current->next;
                 if (next == NULL) {
                     next = m_head;
                 }
@@ -106,9 +109,9 @@ void UnkStaffRollMovies_803437D8::fn_80343568(const UnkStaffRollState_80342244 *
     }
 }
 
-/* The outer and inner edges of the frame, for a 640x480 movie at a scale of 1; the frame fades
+/* The outer and inner edges of the border, for a 640x480 movie at a scale of 1; the border fades
  * from black at the outer edge to clear at the inner edge. */
-void UnkStaffRollMovies_803437D8::fn_80343228(int x, int y, float scale) {
+void StaffRollMovies::DrawBorder(int x, int y, float scale) {
     float xs[4] = {-1.0f, 641.0f, 8.0f, 632.0f};
     float ys[4] = {-1.0f, 481.0f, 8.0f, 472.0f};
     RwIm2DVertex vertices[4];
@@ -178,8 +181,8 @@ void UnkStaffRollMovies_803437D8::fn_80343228(int x, int y, float scale) {
 /* Darkens the movie by m_alpha (black with alpha 255 * m_alpha, converted through an unsigned
  * int, so m_alpha must be in [0, 1]).
  * //! @bug The width is 640 * scale + 8, but the bottom is top + 4.0f instead of a scaled height,
- * so only a 4-pixel strip along the top of the frame is darkened. */
-void UnkStaffRollMovies_803437D8::fn_8034306C(int x, int y, float scale) {
+ * so only a 4-pixel strip along the top of the border is darkened. */
+void StaffRollMovies::DrawFade(int x, int y, float scale) {
     float left = x - 4.0f;
     float right = left + (640.0f * scale + 8.0f);
     float top = y - 4.0f;
@@ -221,17 +224,17 @@ void UnkStaffRollMovies_803437D8::fn_8034306C(int x, int y, float scale) {
  * save data records as watched, then the opening movie (7) for the remaining pages. Each movie gets
  * pages in proportion to its length (at least one each), and the opening movie ends on the last
  * page. Requires live save data (UnkObject_800BB74C) and a non-zero page count. */
-void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *roll) {
-    UnkStaffRollMovie_80342E90 *movie = m_head;
+void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
+    StaffRollMovie *movie = m_head;
     if (movie != NULL) {
         while (movie != NULL) {
-            UnkStaffRollMovie_80342E90 *dead = movie;
+            StaffRollMovie *dead = movie;
             movie = movie->next;
             delete dead;
         }
         m_head = NULL;
     }
-    movie = new UnkStaffRollMovie_80342E90;
+    movie = new StaffRollMovie;
     movie->movie = 0;
     movie->firstPage = 0;
     movie->lastPage = 1000;
@@ -246,7 +249,7 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
         int bit = fn_8025D280(s_movieEvents[i]);
         if (bit != -1 &&
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1724.Test(bit)) {
-            UnkStaffRollMovie_80342E90 *watched = new UnkStaffRollMovie_80342E90;
+            StaffRollMovie *watched = new StaffRollMovie;
             watched->movie = i;
             watched->firstPage = 0;
             watched->lastPage = 0;
@@ -257,7 +260,7 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
         }
     }
 
-    movie->next = new UnkStaffRollMovie_80342E90;
+    movie->next = new StaffRollMovie;
     movie = movie->next;
     movie->movie = 7;
     movie->lastPage = roll->data->pageCount;
@@ -281,17 +284,17 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
 /* Route 4 plays movie 6 first, then movies 0 to 7 in order (7 repeating) each time the page
  * layout changes. The function has no copy in the GameCube releases, whose constructor expands it;
  * the PS2 release (SLUS-21261) has it at 0x64E470. */
-void UnkStaffRollMovies_803437D8::BuildRoute4List(const UnkStaffRollState_80342244 *roll) {
-    const UnkStaffRollData_80341CD4 *data = roll->data;
-    const UnkStaffRollPage_80341CD4 *page = data->pages;
+void StaffRollMovies::BuildRoute4List(const StaffRollState *roll) {
+    const StaffRollData *data = roll->data;
+    const StaffRollPage *page = data->pages;
     /* Matching workaround: movie is declared before next and assigned after it. When it is declared
      * with its value behind next, the two exchange r26 and r27 in the constructor (15 of 76 words
      * differ, the first at USA (GUPE8P) 0x803437F0); with next declared behind it, 62 words differ.
      * Revisit if a plain form gives these registers. */
-    UnkStaffRollMovie_80342E90 *movie;
+    StaffRollMovie *movie;
     u32 next = 0;
 
-    movie = new UnkStaffRollMovie_80342E90;
+    movie = new StaffRollMovie;
     movie->movie = 6;
     movie->firstPage = 0;
     movie->lastPage = 1000;
@@ -303,7 +306,7 @@ void UnkStaffRollMovies_803437D8::BuildRoute4List(const UnkStaffRollState_803422
     for (u32 i = 1; i < data->pageCount; i++, page++) {
         if (page->layout != layout) {
             movie->lastPage = i - 1;
-            movie->next = new UnkStaffRollMovie_80342E90;
+            movie->next = new StaffRollMovie;
             movie = movie->next;
             movie->movie = next;
             movie->firstPage = i;
@@ -316,3 +319,6 @@ void UnkStaffRollMovies_803437D8::BuildRoute4List(const UnkStaffRollState_803422
         }
     }
 }
+
+} // namespace StaffRoll
+} // namespace AdvReal
