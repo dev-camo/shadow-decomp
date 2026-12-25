@@ -100,7 +100,7 @@ inline float InterpolateByRatio(float from, float to, float a, float b) {
 float fn_8040E99C(float angle);
 /* Converts a rotation vector to a quaternion, and a quaternion to a rotation vector (behaviour
  * inferred; the second returns the zero vector for every order except 2). The by-value quaternion
- * result is inferred: fn_8040F16C, ThrowBombImpl::UpdateFlying, and PierrotBall::fn_8028B364 place
+ * result is inferred: fn_8040F16C, ThrowBombImpl::UpdateFlying, and PierrotBall::Update place
  * the result in a call temporary's stack slot below named locals and pass it straight to
  * Quat's copy constructor. */
 Quat fn_804102F4(const UnkRotation3 *rotation, int order);
