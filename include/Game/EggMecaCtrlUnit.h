@@ -32,10 +32,20 @@ class CharaColliBase;
 /* The control units of the Egg Mecha bosses (class names and bases from RTTI; see BossCtrlUnit.h).
  * The constructors pass their parameter to every base and keep it at 0x8 as well. EggMecaCtrlUnit
  * leaves BossCtrlUnit::Update pure; every unit below overrides it. The overrides of the units with
- * a second Boss base call that base's Update. Regions marked as unknown are set up by the
- * constructors and not mapped yet. */
+ * a second Boss base call that base's Update. Non-virtual helper, member and enum names are
+ * inferred from their bodies and callers. Regions marked as unknown are set up by the constructors
+ * and not mapped yet. */
 class EggMecaCtrlUnit : public virtual BossCtrlUnit {
   public:
+    /* Motion node indices on the Egg Mecha skeleton (names inferred from the units that follow or
+     * rotate each node). Defined as static const ints so ternary expressions (UpdateOrigin) keep
+     * branchless MWCC codegen. */
+    static const int NODE_UPPER_BODY = 10;
+    static const int NODE_IRON_BALL = 24;
+    static const int NODE_COCKPIT = 30;
+    static const int NODE_LASER1 = 31;
+    static const int NODE_LASER0 = 32;
+
     //! @bug The virtual base is given m_eggMecaParam before it is set. The read never happens:
     //! EggMecaCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
     EggMecaCtrlUnit(EggMecaVarParam *param) : BossCtrlUnit(m_eggMecaParam), m_eggMecaParam(param) {}
@@ -52,10 +62,10 @@ class EggMecaCtrlUnit_AttackCallback : public EggMecaCtrlUnit {
     EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param);
     virtual ~EggMecaCtrlUnit_AttackCallback();
     virtual bool Update(float arg);
-    /* The first probe's second callback: the boss takes a hit (name after its address). */
-    void fn_802A6388(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second probe's first callback (name after its address). */
-    void fn_802A634C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The first probe's second callback: the boss takes a hit (name inferred). */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The second probe's first callback: body-contact attack (name inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_AttackCallback, 0x1C);
 
@@ -73,6 +83,50 @@ CHECK_SIZEOF(EggMecaCtrlUnit_GetStatus, 0x1C);
  * empty hook. */
 class EggMecaModeCtrlUnit : public EggMecaCtrlUnit, public BossModeCtrlUnit {
   public:
+    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+     * EggMecaModeCtrlUnit_* RTTI class names). Mode 7 has no unit of its own. */
+    enum Mode {
+        MODE_NONE = 0,
+        MODE_EDIT = 1,
+        MODE_WAIT = 2,
+        MODE_GET_COMBO = 3,
+        MODE_GET_ATK = 4,
+        MODE_MOVE = 5,
+        MODE_DASH = 6,
+        MODE_ATK_HAMMER = 8,
+        MODE_ATK_SHOOT = 9,
+        MODE_ATK_MOVE = 10,
+        MODE_ATK_BOMB = 11,
+        MODE_ATK_LASER = 12,
+        MODE_ATK_JUMP = 13,
+        MODE_START = 14,
+        MODE_BELOW_HALF = 15,
+        MODE_DEATH = 16
+    };
+
+    /* Boss-relative motion offsets added to BossVarParam::field_0x44 (names inferred from the
+     * mode units that play each motion). */
+    enum Motion {
+        MOTION_HAMMER = 1,
+        MOTION_HAMMER_END = 2,
+        MOTION_LASER_START = 3,
+        MOTION_LASER = 4,
+        MOTION_DAMAGE = 5,
+        MOTION_DEATH = 6,
+        MOTION_JUMP_START = 7,
+        MOTION_JUMP = 8,
+        MOTION_LANDING = 9,
+        MOTION_SHOOT_START = 10,
+        MOTION_SHOOT = 11,
+        MOTION_SHOOT_END = 12,
+        MOTION_WAIT = 13,
+        MOTION_START = 14,
+        MOTION_MOVE = 15,
+        MOTION_ATK_MOVE = 18,
+        MOTION_DASH = 19,
+        MOTION_BELOW_HALF = 20
+    };
+
     EggMecaModeCtrlUnit(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param), BossModeCtrlUnit(param) {}
     virtual ~EggMecaModeCtrlUnit();
@@ -100,7 +154,7 @@ class EggMecaCtrlUnit_CheckMotionAttribute : public EggMecaCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
-    /* Stores the payload of event 0x5000 at EggMecaVarParam::field_0x21C. */
+    /* Stores the payload of event 0x5000 at EggMecaVarParam::m_motionAttribute. */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_CheckMotionAttribute, 0x24);
@@ -119,7 +173,7 @@ class EggMecaCtrlUnit_FixLookCharCamera : public EggMecaCtrlUnit,
 CHECK_SIZEOF(EggMecaCtrlUnit_FixLookCharCamera, 0x4C);
 
 /* The canopy and Eggman displays: a copy of the clump that the resource manager has under key
- * 0x16 and resourceIndex, kept at the matrix of motion node 30 of the boss (behaviour from the
+ * 0x16 and resourceIndex, kept at the matrix of NODE_COCKPIT (30) of the boss (behaviour from the
  * bodies; the parameter name is inferred). */
 class EggMecaCtrlUnit_DispCanopy : public EggMecaCtrlUnit {
   public:
@@ -143,15 +197,15 @@ class EggMecaCtrlUnit_DispEggman : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_DispEggman, 0x24);
 
-/* The eye effect (effect 0x1A), placed on each update of motion node 30 by fn_802A4D44, which the
- * constructor registers with the boss's motion through m_callback. */
+/* The eye effect (effect 0x1A), placed on each update of NODE_COCKPIT (30) by OnMotionNode, which
+ * the constructor registers with the boss's motion through m_callback. */
 class EggMecaCtrlUnit_DispEye : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_DispEye(EggMecaVarParam *param);
     virtual ~EggMecaCtrlUnit_DispEye();
     virtual bool Update(float arg);
-    /* The motion node callback (name after its address). */
-    void fn_802A4D44(_stMtnCallbackParam &param);
+    /* The motion node callback (name inferred). */
+    void OnMotionNode(_stMtnCallbackParam &param);
 
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* In USA (GUPE8P), the constructor (0x802A52F8, 0x802A5394) and destructor (0x802A4F38) call
@@ -161,27 +215,30 @@ class EggMecaCtrlUnit_DispEye : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_DispEye, 0x30);
 
-/* The iron ball (behaviour from the bodies; member names inferred). EggMecaVarParam::field_0x220
- * requests a state for EggMecaVarParam::field_0x224: 0 holds the ball at motion node 24 of the
- * boss and grows it over m_params.field_0x7C, 1 throws it (fn_802A3490 gives the launch velocity)
- * and 2 shrinks it after it lands. The ball's position is EggMecaVarParam::field_0x228; every
- * update sweeps a sphere from the previous position to it and attacks what it hits. */
+/* The iron ball (behaviour from the bodies; member, enum and helper names inferred).
+ * EggMecaVarParam::m_requestedIronBallState requests a state for m_ironBallState: STATE_HOLD keeps
+ * the ball at NODE_IRON_BALL (24) and fades it in over m_params.ironBallFadeTime, STATE_THROW
+ * throws it (CalcThrowVelocity gives the launch velocity) and STATE_VANISH fades it out after it
+ * lands. The ball's position is m_ironBallPosition; every update sweeps a sphere from the previous
+ * position to it and attacks what it hits. */
 class EggMecaCtrlUnit_IronBall : public EggMecaCtrlUnit {
   public:
+    enum State { STATE_NONE = -1, STATE_HOLD = 0, STATE_THROW = 1, STATE_VANISH = 2 };
+
     EggMecaCtrlUnit_IronBall(EggMecaVarParam *param);
     virtual ~EggMecaCtrlUnit_IronBall();
     virtual bool Update(float arg);
-    /* The two attack callbacks (names after their addresses). */
-    void fn_802A35DC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802A35D8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    bool fn_802A3490(const Vector3 *start, const Vector3 *target, Vector3 *velocity, float apex,
-                     float gravity);
+    /* The two attack callbacks (names inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    bool CalcThrowVelocity(const Vector3 *start, const Vector3 *target, Vector3 *velocity,
+                           float apex, float gravity);
 
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ RwFrame *m_frame;
-    /* A second ball model, only on stage 411. */
-    /* 0x14 */ RpClump *m_stageClump;
-    /* 0x18 */ RwFrame *m_stageFrame;
+    /* The iron ball's aura model (stage 411 only, shown while m_auraVisible is set). */
+    /* 0x14 */ RpClump *m_auraClump;
+    /* 0x18 */ RwFrame *m_auraFrame;
     /* 0x1C */ Vector3 m_previousPosition;
     /* 0x28 */ Vector3 m_velocity;
     /* 0x34 */ Vector3 m_acceleration;
@@ -189,35 +246,38 @@ class EggMecaCtrlUnit_IronBall : public EggMecaCtrlUnit {
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect0;
     /* 0x4C */ boost::weak_ptr<Effect::System::EffectElement> m_effect1;
     /* 0x54 */ Unk801A35ACParameters *m_parameters;
-    /* 0x58 */ Unk801A35ACParameters *m_stageParameters;
+    /* 0x58 */ Unk801A35ACParameters *m_auraParameters;
     /* 0x5C */ u8 field_0x5C[0x60 - 0x5C]; /* unknown */
     /* 0x60 */ u8 m_started;
-    /* 0x61 */ u8 field_0x61; /* the last EggMecaVarParam::field_0x24A */
+    /* 0x61 */ u8 m_auraClumpVisible; /* the last EggMecaVarParam::m_auraVisible */
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_IronBall, 0x74);
 
-/* One of the two eye lasers (behaviour from the bodies; member and helper names inferred).
- * EggMecaVarParam::field_0x234[m_index] requests a state for field_0x23C[m_index]: 1 charges for
- * m_params.field_0x84, 2 fires for m_params.field_0x88 while sweeping the beam over m_sweep, 0 is
- * off. The beam starts at motion node 32 (index 0) or 31 of the boss, is aimed 5 units below
- * EggMecaVarParam::field_0x1CC and is cut at the first wall it meets. */
+/* One of the two eye lasers (behaviour from the bodies; member, enum and helper names inferred).
+ * EggMecaVarParam::m_requestedLaserStates[m_index] requests a state for m_laserStates[m_index]:
+ * STATE_CHARGE charges for m_params.laserChargeTime, STATE_FIRE fires for m_params.laserFireTime
+ * while sweeping the beam over m_sweep, STATE_OFF is off. The beam starts at NODE_LASER0 (index 0)
+ * or NODE_LASER1 of the boss, is aimed 5 units below m_targetPosition and is cut at the first wall
+ * it meets. */
 class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
   public:
+    enum State { STATE_NONE = -1, STATE_OFF = 0, STATE_CHARGE = 1, STATE_FIRE = 2 };
+
     EggMecaCtrlUnit_Laser(EggMecaVarParam *param, int index);
     virtual ~EggMecaCtrlUnit_Laser();
     virtual bool Update(float arg);
-    /* The two attack callbacks (names after their addresses). */
-    void fn_802A2114(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802A2110(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802A2438();
-    void fn_802A2830(bool attack);
-    /* Moves the hit effect to the end of the beam (behaviour from its body). fn_802A2830 passes
+    /* The two attack callbacks (names inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void UpdateBeamEffect();
+    void UpdateBeam(bool attack);
+    /* Moves the hit effect to the end of the beam (behaviour from its body). UpdateBeam passes
      * whether the beam existed before this update; the function does not use it (type inferred). */
-    void fn_802A3018(boost::shared_ptr<Effect::System::EffectElement> effect, bool started);
-    UnkRotation3 fn_802A3070();
-    void fn_802A30B4();
-    void fn_802A31A4();
-    void fn_802A3210();
+    void UpdateHitEffect(boost::shared_ptr<Effect::System::EffectElement> effect, bool started);
+    UnkRotation3 GetBeamRotation();
+    void AimAtTarget();
+    void UpdateOrigin();
+    void StopEffects();
 
     /* 0x0C */ float m_pitch;
     /* 0x10 */ float m_yaw;
@@ -239,25 +299,27 @@ class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_Laser, 0x94);
 
-/* A bomb that circles center (behaviour from the bodies; member and helper names inferred). It
- * grows for m_params.field_0xC0 (state 0), then moves outwards from m_params.field_0xC4 under
- * the acceleration m_params.field_0xD4 and drag m_params.field_0xD8 while turning at m_speed
- * (state 1) until it is farther than m_params.field_0xC8 (state 2, which ends the unit). Every
- * update before that sweeps a sphere of radius m_params.field_0xE4 along its path and attacks
- * what it hits. */
+/* A bomb that circles center (behaviour from the bodies; member, enum and helper names inferred).
+ * It grows for m_params.bombGrowTime (STATE_GROW), then moves outwards from
+ * m_params.bombStartDistance under m_params.bombAcceleration and m_params.bombDrag while turning
+ * at m_angularSpeed (STATE_MOVE) until it is farther than m_params.bombEndDistance (STATE_END,
+ * which ends the unit). Every update before that sweeps a sphere of radius m_params.bombRadius
+ * along its path and attacks what it hits. */
 class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
   public:
+    enum State { STATE_NONE = -1, STATE_GROW = 0, STATE_MOVE = 1, STATE_END = 2 };
+
     /* center is passed by value: EggMecaModeCtrlUnit_ATK_BOMB's constructor copies the boss
      * position into a stack temporary (Vector3's copy constructor) and passes its address. */
-    EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 center, float angle, float speed);
+    EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 center, float angle, float angularSpeed);
     virtual ~EggMecaCtrlUnit_Bomb();
     virtual bool Update(float arg);
-    /* The two attack callbacks (names after their addresses). */
-    void fn_802A1380(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802A137C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802A13E4();
-    void fn_802A1288(float &position, float &velocity, const float &acceleration, float drag,
-                     float duration);
+    /* The two attack callbacks (names inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void UpdatePosition();
+    void IntegrateDistance(float &position, float &velocity, const float &acceleration, float drag,
+                           float duration);
 
     /* 0x0C */ Vector3 m_center;
     /* 0x18 */ Vector3 m_previousPosition;
@@ -265,7 +327,7 @@ class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
     /* 0x30 */ float m_distance;
     /* 0x34 */ float m_velocity;
     /* 0x38 */ float m_angle;
-    /* 0x3C */ float m_speed;
+    /* 0x3C */ float m_angularSpeed;
     /* 0x40 */ float m_time;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x4C */ s32 m_state;
@@ -273,19 +335,19 @@ class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_Bomb, 0x64);
 
-/* A shock wave on the ground below EggMecaVarParam::field_0x228 (behaviour from the bodies;
+/* A shock wave on the ground below EggMecaVarParam::m_ironBallPosition (behaviour from the bodies;
  * member and helper names inferred). The constructor starts effect effectIndex there, shakes the
- * camera, vibrates the pad and creates an attacking probe of radius m_params.field_0x5C. Update
- * grows the probe over m_params.field_0x6C to m_params.field_0x64 (half that for effect 7, the
- * one the iron ball starts when it lands), keeping it on a cone 0.45 pi below m_position, and
- * reports true once the time is up. */
+ * camera, vibrates the pad and creates an attacking probe of radius m_params.ironBallRadius.
+ * Update grows the probe over m_params.shockWaveTime to m_params.shockWaveRadius (half that for
+ * effect 7, the one the iron ball starts when it lands), keeping it on a cone 0.45 pi below
+ * m_position, and reports true once the time is up. */
 class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex);
     virtual ~EggMecaCtrlUnit_ShockWave();
     virtual bool Update(float arg);
-    /* The probe's attack callback; it does nothing. */
-    void fn_8029FDCC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The probe's attack callback; it does nothing (name inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x14 */ float m_time;
@@ -296,19 +358,19 @@ class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
 CHECK_SIZEOF(EggMecaCtrlUnit_ShockWave, 0x3C);
 
 /* Turns the upper body (behaviour from the bodies; member and helper names inferred). Update
- * only keeps the frame time; the motion callback of node 10 turns the node by m_angle, driven by
- * the acceleration m_params.field_0xB4 and drag m_params.field_0xB8 while
- * EggMecaVarParam::field_0x249 is set, then slowed by the drag alone while m_angularVelocity is
- * above m_params.field_0xBC, then stepped back to 0. Effect 0x1B follows the node. */
+ * only keeps the frame time; the motion callback of NODE_UPPER_BODY (10) turns the node by
+ * m_angle, driven by m_params.rollAcceleration and m_params.rollDrag while
+ * EggMecaVarParam::m_rollingUpper is set, then slowed by the drag alone while m_angularVelocity is
+ * above m_params.minRollSpeed, then stepped back to 0. Effect 0x1B follows the node. */
 class EggMecaCtrlUnit_RollUpper : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param);
     virtual ~EggMecaCtrlUnit_RollUpper();
     virtual bool Update(float arg);
-    void fn_802A09D0(_stMtnCallbackParam &param);
-    void fn_802A08A0(float &angle, float &velocity, const float &acceleration, float drag,
-                     float duration);
-    float fn_802A0828(float target, float current, float step);
+    void OnMotionNode(_stMtnCallbackParam &param);
+    void IntegrateAngle(float &angle, float &velocity, const float &acceleration, float drag,
+                        float duration);
+    float StepAngle(float target, float current, float step);
 
     /* 0x0C */ float m_duration;
     /* 0x10 */ float m_angle;
@@ -322,7 +384,7 @@ class EggMecaCtrlUnit_RollUpper : public EggMecaCtrlUnit {
 CHECK_SIZEOF(EggMecaCtrlUnit_RollUpper, 0x3C);
 
 /* The aura model (resource 7 of group 0x16, registered as "Aura"), shown while
- * EggMecaVarParam::field_0x24A is set (behaviour from the bodies; member names inferred). */
+ * EggMecaVarParam::m_auraVisible is set (behaviour from the bodies; member names inferred). */
 class EggMecaCtrlUnit_DispAura : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_DispAura(EggMecaVarParam *param);
@@ -332,7 +394,7 @@ class EggMecaCtrlUnit_DispAura : public EggMecaCtrlUnit {
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ Unk80015A7C *m_motion;
     /* 0x14 */ Unk801A35ACParameters *m_parameters;
-    /* 0x18 */ u8 m_visible; /* a copy of EggMecaVarParam::field_0x24A */
+    /* 0x18 */ u8 m_visible; /* a copy of EggMecaVarParam::m_auraVisible */
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_DispAura, 0x2C);
 
@@ -346,9 +408,9 @@ class EggMecaCtrlUnit_DispGuideCircle : public EggMecaCtrlUnit {
 CHECK_SIZEOF(EggMecaCtrlUnit_DispGuideCircle, 0x1C);
 
 /* Keeps the boss inside the stage's area (behaviour from the body): within the square of half
- * side m_params.field_0xE8 at stage 310, within the circle of radius m_params.field_0xEC at stage
- * 411, and at stage 511, while its health ratio is below one half and it is not in state 15,
- * between the radii m_params.field_0xF0 and m_params.field_0xF4. */
+ * side m_params.areaHalfWidth at stage 310, within the circle of radius m_params.areaRadius at
+ * stage 411, and at stage 511, while its health ratio is below one half and it is not in
+ * MODE_BELOW_HALF, between the radii m_params.areaInnerRadius and m_params.areaOuterRadius. */
 class EggMecaCtrlUnit_AdjustCircleArea : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_AdjustCircleArea(EggMecaVarParam *param);
