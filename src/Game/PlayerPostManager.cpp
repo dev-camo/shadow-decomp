@@ -1,6 +1,6 @@
 /* The file name and the task's class name come from the RTTI name
- * @unnamed@PlayerPostManager_cpp@::PostManageTask. Function names other than Update are
- * placeholders. Definitions are in reverse address order (deferred inlining emits functions
+ * @unnamed@PlayerPostManager_cpp@::PostManageTask. CreatePlayerPostManager and UpdateCameraTargets
+ * are inferred names. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/PlayerPostManager.h"
 #include "Game/CharInfo.h"
@@ -34,12 +34,12 @@ class PostManageTask : public Task {
 };
 CHECK_SIZEOF(PostManageTask, 0x28);
 
-void fn_80297798();
+void UpdateCameraTargets();
 
 PostManageTask::~PostManageTask() {}
 
 void PostManageTask::Update(float dt) {
-    fn_80297798();
+    UpdateCameraTargets();
 }
 
 /* For players 0 and 1 that are live, fills a camera target info from the player, or from the
@@ -47,7 +47,7 @@ void PostManageTask::Update(float dt) {
  * with the index in the player's word at 0x54. The two-component vector at 0x4C comes from the
  * player's input unless play is stopped or the player's PlayerStatus::IgnoreInput is set.
  * Unchecked contract: a live character info is a PlayerBase, and a driven vehicle is live. */
-void fn_80297798() {
+void UpdateCameraTargets() {
     UnkManager_80074194 *players = UnkManager_80074194::Instance();
     /* The original tests the player index with bne, as for i != 2 (i < 2 gives blt). */
     for (int i = 0; i != 2; i++) {
@@ -88,6 +88,6 @@ void fn_80297798() {
 
 } // namespace
 
-Task *fn_8029773C(Task *parent) {
+Task *CreatePlayerPostManager(Task *parent) {
     return new PostManageTask(parent);
 }

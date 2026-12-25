@@ -219,7 +219,7 @@ bool StageManager::stageInitialize() {
     fn_801E769C(stageParent);
     fn_80058A04(stageParent);
     MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStageIndex());
-    fn_8029773C(stageParent);
+    CreatePlayerPostManager(stageParent);
     TaskManager::Instance()->GetTaskRoot(3);
     field_0x14 = 0;
 
