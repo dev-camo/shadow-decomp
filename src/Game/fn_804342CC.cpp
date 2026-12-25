@@ -1,7 +1,7 @@
-/* RW3 Shimmer and parameter-state methods; original filename unknown. */
+/* RW3 FullScreenShimmer and EffectShimmerRW3 methods; original filename unknown. */
 /* Matching workaround: <cmath> stands before the headers as in fn_8042D204.cpp. */
 #include <cmath>
-#include "Game/fn_804342CC.h"
+#include "Game/EffectFullScreenShimmerRW3.h"
 #include "Game/EffectShimmerRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/UnkEffectFileData.h"
@@ -10,45 +10,45 @@
 namespace Effect {
 namespace RW3 {
 
-void EffectManagerRW3::fn_80437088(const UnkEffectRW3Param3 *parameters) {
-    field_0x48 = new UnkEffectManagerRW3Data48(this, parameters);
+void EffectManagerRW3::CreateFullScreenShimmer(const FullScreenShimmerParam *parameters) {
+    m_fullScreenShimmer = new FullScreenShimmer(this, parameters);
 }
 
-void EffectManagerRW3::fn_80437044() {
-    if (field_0x48 != 0) {
-        delete field_0x48;
-        field_0x48 = 0;
+void EffectManagerRW3::DestroyFullScreenShimmer() {
+    if (m_fullScreenShimmer != 0) {
+        delete m_fullScreenShimmer;
+        m_fullScreenShimmer = 0;
     }
 }
 
-void EffectManagerRW3::fn_80437018(float deltaTime) {
-    if (field_0x48 != 0) {
-        field_0x48->fn_80436128(deltaTime);
+void EffectManagerRW3::UpdateFullScreenShimmer(float deltaTime) {
+    if (m_fullScreenShimmer != 0) {
+        m_fullScreenShimmer->Update(deltaTime);
     }
 }
 
-void EffectManagerRW3::fn_80436FEC() {
-    if (field_0x48 != 0) {
-        field_0x48->fn_8043597C();
+void EffectManagerRW3::DrawFullScreenShimmer() {
+    if (m_fullScreenShimmer != 0) {
+        m_fullScreenShimmer->Draw();
     }
 }
 
-void EffectManagerRW3::fn_80436FC0(const UnkEffectRW3Param3 &parameters) {
-    if (field_0x48 != 0) {
-        field_0x48->fn_80436AFC(parameters);
+void EffectManagerRW3::SetFullScreenShimmerParam(const FullScreenShimmerParam &parameters) {
+    if (m_fullScreenShimmer != 0) {
+        m_fullScreenShimmer->SetParam(parameters);
     }
 }
 
-UnkEffectRW3Param3 EffectManagerRW3::fn_80436F2C() {
-    if (field_0x48 != 0) {
-        return field_0x48->fn_80436A28();
+FullScreenShimmerParam EffectManagerRW3::GetFullScreenShimmerParam() {
+    if (m_fullScreenShimmer != 0) {
+        return m_fullScreenShimmer->GetParam();
     }
-    UnkEffectRW3Param3 result;
+    FullScreenShimmerParam result;
     return result;
 }
 
-UnkEffectManagerRW3Data48::UnkEffectManagerRW3Data48(EffectManagerRW3 *manager,
-                                                     const UnkEffectRW3Param3 *parameters)
+FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
+                                     const FullScreenShimmerParam *parameters)
     : m_manager(manager) {
     // The original leaves the remaining storage untouched when no camera is available.
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -80,20 +80,20 @@ UnkEffectManagerRW3Data48::UnkEffectManagerRW3Data48(EffectManagerRW3 *manager,
         m_quad[i].b = 255;
         m_quad[i].a = 255;
     }
-    field_0xC4 = rect.w;
-    field_0xC8 = rect.h;
+    m_baseWidth = rect.w;
+    m_baseHeight = rect.h;
     m_grid = 0;
     m_dynamicVertices = 0;
     m_rowOffsets = 0;
     m_columnOffsets = 0;
     if (parameters != 0) {
-        fn_80436C48(parameters);
+        SetParam(parameters);
     } else {
-        m_parameters.field_0x0 = 0;
+        m_parameters.m_enable = false;
     }
 }
 
-UnkEffectManagerRW3Data48::~UnkEffectManagerRW3Data48() {
+FullScreenShimmer::~FullScreenShimmer() {
     ReleaseGrid();
     if (m_ownedRaster != 0) {
         if (m_ownedRaster->parent != m_ownedRaster) {
@@ -105,40 +105,40 @@ UnkEffectManagerRW3Data48::~UnkEffectManagerRW3Data48() {
     m_raster = 0;
 }
 
-void UnkEffectManagerRW3Data48::fn_80436C48(const UnkEffectRW3Param3 *parameters) {
+void FullScreenShimmer::SetParam(const FullScreenShimmerParam *parameters) {
     if (parameters != 0) {
-        fn_80436AFC(*parameters);
+        SetParam(*parameters);
     }
 }
 
-void UnkEffectManagerRW3Data48::fn_80436AFC(const UnkEffectRW3Param3 &parameters) {
-    UnkEffectRW3Param3 previous(m_parameters);
+void FullScreenShimmer::SetParam(const FullScreenShimmerParam &parameters) {
+    FullScreenShimmerParam previous(m_parameters);
     m_parameters = parameters;
-    if (m_parameters.field_0x20.field_0x0 < 1) {
-        m_parameters.field_0x20.field_0x0 = 1;
+    if (m_parameters.m_height.m_divisions < 1) {
+        m_parameters.m_height.m_divisions = 1;
     }
-    if (m_parameters.field_0x8.field_0x0 < 1) {
-        m_parameters.field_0x8.field_0x0 = 1;
+    if (m_parameters.m_width.m_divisions < 1) {
+        m_parameters.m_width.m_divisions = 1;
     }
-    if (m_parameters.field_0x0 != 0) {
-        if (previous.field_0x8.field_0x0 != m_parameters.field_0x8.field_0x0 ||
-            previous.field_0x20.field_0x0 != m_parameters.field_0x20.field_0x0) {
-            fn_804367E0();
-        } else if (previous.field_0x8.field_0x14 != m_parameters.field_0x8.field_0x14 ||
-                   previous.field_0x8.field_0x10 != m_parameters.field_0x8.field_0x10 ||
-                   previous.field_0x20.field_0x14 != m_parameters.field_0x20.field_0x14 ||
-                   previous.field_0x20.field_0x10 != m_parameters.field_0x20.field_0x10) {
-            field_0xD0 = 0;
-            field_0xCC = 0;
+    if (m_parameters.m_enable) {
+        if (previous.m_width.m_divisions != m_parameters.m_width.m_divisions ||
+            previous.m_height.m_divisions != m_parameters.m_height.m_divisions) {
+            AllocateGrid();
+        } else if (previous.m_width.m_rangeMax != m_parameters.m_width.m_rangeMax ||
+                   previous.m_width.m_rangeMin != m_parameters.m_width.m_rangeMin ||
+                   previous.m_height.m_rangeMax != m_parameters.m_height.m_rangeMax ||
+                   previous.m_height.m_rangeMin != m_parameters.m_height.m_rangeMin) {
+            m_gridHeight = 0;
+            m_gridWidth = 0;
         }
     }
 }
 
-UnkEffectRW3Param3 UnkEffectManagerRW3Data48::fn_80436A28() {
+FullScreenShimmerParam FullScreenShimmer::GetParam() {
     return m_parameters;
 }
 
-void UnkEffectManagerRW3Data48::ReleaseGrid() {
+void FullScreenShimmer::ReleaseGrid() {
     if (m_grid != NULL) {
         delete[] m_grid;
         m_grid = NULL;
@@ -157,15 +157,15 @@ void UnkEffectManagerRW3Data48::ReleaseGrid() {
     }
 }
 
-void UnkEffectManagerRW3Data48::fn_804367E0() {
+void FullScreenShimmer::AllocateGrid() {
     ReleaseGrid();
-    m_gridCount = (m_parameters.field_0x8.field_0x0 + 1) * (m_parameters.field_0x20.field_0x0 + 1);
-    m_grid = new UnkEffectManagerRW3GridPoint[m_gridCount];
+    m_gridCount = (m_parameters.m_width.m_divisions + 1) * (m_parameters.m_height.m_divisions + 1);
+    m_grid = new ShimmerGridPoint[m_gridCount];
     m_vertexCount =
-        m_parameters.field_0x20.field_0x0 * ((m_parameters.field_0x8.field_0x0 + 1) * 2);
+        m_parameters.m_height.m_divisions * ((m_parameters.m_width.m_divisions + 1) * 2);
     m_dynamicVertices = new RwIm2DVertex[m_vertexCount];
-    m_columnOffsets = new float[m_parameters.field_0x8.field_0x0 + 1];
-    m_rowOffsets = new float[m_parameters.field_0x20.field_0x0 + 1];
+    m_columnOffsets = new float[m_parameters.m_width.m_divisions + 1];
+    m_rowOffsets = new float[m_parameters.m_height.m_divisions + 1];
     if (m_grid == NULL || m_dynamicVertices == NULL || m_columnOffsets == NULL ||
         m_rowOffsets == NULL) {
         ReleaseGrid();
@@ -175,8 +175,8 @@ void UnkEffectManagerRW3Data48::fn_804367E0() {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     system->GetCamera();
     float nearZ = RwIm2DGetNearScreenZ();
-    for (int y = 0; y < m_parameters.field_0x20.field_0x0; ++y) {
-        for (int x = 0; x < m_parameters.field_0x8.field_0x0 + 1; ++x) {
+    for (int y = 0; y < m_parameters.m_height.m_divisions; ++y) {
+        for (int x = 0; x < m_parameters.m_width.m_divisions + 1; ++x) {
             for (int i = 0; i < 2; ++i) {
                 vertex->z = nearZ;
                 vertex->r = 0xFF;
@@ -187,45 +187,44 @@ void UnkEffectManagerRW3Data48::fn_804367E0() {
             }
         }
     }
-    field_0xD0 = 0;
-    field_0xCC = 0;
-    field_0xBC = 0.0f;
-    field_0xC0 = 0.0f;
+    m_gridHeight = 0;
+    m_gridWidth = 0;
+    m_phaseW = 0.0f;
+    m_phaseH = 0.0f;
 }
 
-void UnkEffectManagerRW3Data48::fn_804364A0() {
-    float xScale = static_cast<float>(field_0xC4) / field_0xCC;
+void FullScreenShimmer::LayoutGrid() {
+    float xScale = static_cast<float>(m_baseWidth) / m_gridWidth;
     float xRange[2] = {};
-    xRange[0] = (m_parameters.field_0x8.field_0x10 - 0.5f) * xScale + 0.5f;
-    xRange[1] = (m_parameters.field_0x8.field_0x14 - 0.5f) * xScale + 0.5f;
+    xRange[0] = (m_parameters.m_width.m_rangeMin - 0.5f) * xScale + 0.5f;
+    xRange[1] = (m_parameters.m_width.m_rangeMax - 0.5f) * xScale + 0.5f;
     for (int i = 0; i < 2; ++i) {
         if (xRange[i] > 1.0f)
             xRange[i] = 1.0f;
         if (xRange[i] < 0.0f)
             xRange[i] = 0.0f;
     }
-    float xStep = field_0xCC * (xRange[1] - xRange[0]) / m_parameters.field_0x8.field_0x0;
-    float xOrigin = xRange[0] * field_0xCC;
-    float yScale = static_cast<float>(field_0xC8) / field_0xD0;
+    float xStep = m_gridWidth * (xRange[1] - xRange[0]) / m_parameters.m_width.m_divisions;
+    float xOrigin = xRange[0] * m_gridWidth;
+    float yScale = static_cast<float>(m_baseHeight) / m_gridHeight;
     float yRange[2] = {};
-    yRange[0] = (m_parameters.field_0x20.field_0x10 - 0.5f) * yScale + 0.5f;
-    yRange[1] = (m_parameters.field_0x20.field_0x14 - 0.5f) * yScale + 0.5f;
+    yRange[0] = (m_parameters.m_height.m_rangeMin - 0.5f) * yScale + 0.5f;
+    yRange[1] = (m_parameters.m_height.m_rangeMax - 0.5f) * yScale + 0.5f;
     for (int i = 0; i < 2; ++i) {
         if (yRange[i] > 1.0f)
             yRange[i] = 1.0f;
         if (yRange[i] < 0.0f)
             yRange[i] = 0.0f;
     }
-    float yStep = field_0xD0 * (yRange[1] - yRange[0]) / m_parameters.field_0x20.field_0x0;
-    float yOrigin = yRange[0] * field_0xD0;
-    for (int y = 0; y < m_parameters.field_0x20.field_0x0 + 1; ++y) {
-        for (int x = 0; x < m_parameters.field_0x8.field_0x0 + 1; ++x) {
-            UnkEffectManagerRW3GridPoint *point =
-                &m_grid[x + y * (m_parameters.field_0x8.field_0x0 + 1)];
+    float yStep = m_gridHeight * (yRange[1] - yRange[0]) / m_parameters.m_height.m_divisions;
+    float yOrigin = yRange[0] * m_gridHeight;
+    for (int y = 0; y < m_parameters.m_height.m_divisions + 1; ++y) {
+        for (int x = 0; x < m_parameters.m_width.m_divisions + 1; ++x) {
+            ShimmerGridPoint *point = &m_grid[x + y * (m_parameters.m_width.m_divisions + 1)];
             point->x = xStep * x + xOrigin;
             point->y = yStep * y + yOrigin;
-            if (y == 0 || x == 0 || y == m_parameters.field_0x20.field_0x0 ||
-                x == m_parameters.field_0x8.field_0x0) {
+            if (y == 0 || x == 0 || y == m_parameters.m_height.m_divisions ||
+                x == m_parameters.m_width.m_divisions) {
                 point->weight = 0.0f;
             } else {
                 point->weight = 1.0f;
@@ -234,50 +233,50 @@ void UnkEffectManagerRW3Data48::fn_804364A0() {
     }
 }
 
-void UnkEffectManagerRW3Data48::fn_80436128(float deltaTime) {
-    if (m_parameters.field_0x0 == 0) {
+void FullScreenShimmer::Update(float deltaTime) {
+    if (!m_parameters.m_enable) {
         return;
     }
     if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
-        fn_804367E0();
+        AllocateGrid();
         if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
             return;
         }
     }
-    if (field_0xCC == 0 || field_0xD0 == 0) {
+    if (m_gridWidth == 0 || m_gridHeight == 0) {
         return;
     }
-    field_0xC0 += deltaTime;
-    field_0xBC += deltaTime;
+    m_phaseH += deltaTime;
+    m_phaseW += deltaTime;
     // The original does not reject zero or negative periods.
-    while (field_0xC0 > m_parameters.field_0x20.field_0x8) {
-        field_0xC0 -= m_parameters.field_0x20.field_0x8;
+    while (m_phaseH > m_parameters.m_height.m_cycle) {
+        m_phaseH -= m_parameters.m_height.m_cycle;
     }
-    while (field_0xBC > m_parameters.field_0x8.field_0x8) {
-        field_0xBC -= m_parameters.field_0x8.field_0x8;
+    while (m_phaseW > m_parameters.m_width.m_cycle) {
+        m_phaseW -= m_parameters.m_width.m_cycle;
     }
     float angleScale = 2.0f * lbl_805FAD38;
-    float phase = (angleScale * field_0xBC) / m_parameters.field_0x8.field_0x8;
-    float step = (angleScale * field_0xD0) /
-                 (m_parameters.field_0x20.field_0x0 * m_parameters.field_0x20.field_0xC);
-    for (int row = 0; row < m_parameters.field_0x20.field_0x0 + 1; ++row) {
-        m_rowOffsets[row] = m_parameters.field_0x20.field_0x4 * std::sin(row * step + phase);
+    float phase = (angleScale * m_phaseW) / m_parameters.m_width.m_cycle;
+    float step = (angleScale * m_gridHeight) /
+                 (m_parameters.m_height.m_divisions * m_parameters.m_height.m_waveLength);
+    for (int row = 0; row < m_parameters.m_height.m_divisions + 1; ++row) {
+        m_rowOffsets[row] = m_parameters.m_height.m_amplitude * std::sin(row * step + phase);
     }
-    float phaseX = (angleScale * field_0xC0) / m_parameters.field_0x20.field_0x8;
-    float stepX = (angleScale * field_0xCC) /
-                  (m_parameters.field_0x8.field_0x0 * m_parameters.field_0x8.field_0xC);
-    for (int column = 0; column < m_parameters.field_0x8.field_0x0 + 1; ++column) {
+    float phaseX = (angleScale * m_phaseH) / m_parameters.m_height.m_cycle;
+    float stepX = (angleScale * m_gridWidth) /
+                  (m_parameters.m_width.m_divisions * m_parameters.m_width.m_waveLength);
+    for (int column = 0; column < m_parameters.m_width.m_divisions + 1; ++column) {
         m_columnOffsets[column] =
-            m_parameters.field_0x8.field_0x4 * std::sin(column * stepX + phaseX);
+            m_parameters.m_width.m_amplitude * std::sin(column * stepX + phaseX);
     }
-    int columns = m_parameters.field_0x8.field_0x0 + 1;
+    int columns = m_parameters.m_width.m_divisions + 1;
     int row;
     RwIm2DVertex *vertex = m_dynamicVertices;
-    for (row = 0; row < m_parameters.field_0x20.field_0x0; ++row) {
+    for (row = 0; row < m_parameters.m_height.m_divisions; ++row) {
         for (int column = 0; column < columns; ++column) {
             int x;
             if (row % 2 != 0) {
-                x = m_parameters.field_0x8.field_0x0 - column;
+                x = m_parameters.m_width.m_divisions - column;
             } else {
                 x = column;
             }
@@ -285,7 +284,7 @@ void UnkEffectManagerRW3Data48::fn_80436128(float deltaTime) {
             float offsetY = m_columnOffsets[x];
             for (int i = 0; i < 2; ++i) {
                 int y = row + i;
-                UnkEffectManagerRW3GridPoint *point = &m_grid[x + columns * y];
+                ShimmerGridPoint *point = &m_grid[x + columns * y];
                 weight = point->weight;
                 vertex->x = weight * m_rowOffsets[y] + point->x;
                 vertex->y = offsetY * weight + point->y;
@@ -295,8 +294,8 @@ void UnkEffectManagerRW3Data48::fn_80436128(float deltaTime) {
     }
 }
 
-void UnkEffectManagerRW3Data48::fn_8043597C() {
-    if (m_parameters.field_0x0 == 0) {
+void FullScreenShimmer::Draw() {
+    if (!m_parameters.m_enable) {
         return;
     }
     if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
@@ -339,30 +338,30 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
         m_quad[i].u = u[i / 2];
         m_quad[i].v = v[i % 2];
     }
-    if (rect.w != field_0xCC || rect.h != field_0xD0) {
-        field_0xCC = rect.w;
-        field_0xD0 = rect.h;
-        fn_804364A0();
-        fn_80436128(0.0f);
+    if (rect.w != m_gridWidth || rect.h != m_gridHeight) {
+        m_gridWidth = rect.w;
+        m_gridHeight = rect.h;
+        LayoutGrid();
+        Update(0.0f);
     }
     RwIm2DVertex *vertex = m_dynamicVertices;
-    unsigned char alpha = m_parameters.field_0x1;
+    unsigned char alpha = m_parameters.m_alpha;
     int j;
     int x;
     int k;
-    UnkEffectManagerRW3GridPoint *point;
-    int columns = m_parameters.field_0x8.field_0x0 + 1;
-    for (i = 0; i < m_parameters.field_0x20.field_0x0; ++i) {
+    ShimmerGridPoint *point;
+    int columns = m_parameters.m_width.m_divisions + 1;
+    for (i = 0; i < m_parameters.m_height.m_divisions; ++i) {
         for (j = 0; j < columns; ++j) {
             if (i % 2 != 0) {
-                x = m_parameters.field_0x8.field_0x0 - j;
+                x = m_parameters.m_width.m_divisions - j;
             } else {
                 x = j;
             }
             for (k = 0; k < 2; ++k) {
                 point = &m_grid[(i + k) * columns + x];
-                vertex->u = (u[1] - u[0]) * (point->x / field_0xCC) + u[0];
-                vertex->v = (v[1] - v[0]) * (point->y / field_0xD0) + v[0];
+                vertex->u = (u[1] - u[0]) * (point->x / m_gridWidth) + u[0];
+                vertex->v = (v[1] - v[0]) * (point->y / m_gridHeight) + v[0];
                 vertex->r = 0xFF;
                 vertex->g = 0xFF;
                 vertex->b = 0xFF;

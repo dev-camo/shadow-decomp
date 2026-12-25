@@ -2,7 +2,7 @@
 #define GAME_EFFECTLENSFLARERW3_H
 
 #include "Game/EffectLensFlare.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 
 namespace Effect {
 namespace RW3 {
@@ -16,8 +16,8 @@ class EffectLensFlareRW3 : public System::EffectLensFlare {
     virtual void Update(float deltaTime);
     virtual void Render() {}
 
-    /* 0x108 */ UnkEffectRW3Param4 m_initial;
-    /* 0x118 */ UnkEffectRW3Param4 m_target;
+    /* 0x108 */ GlobalLensFlareParam m_initial;
+    /* 0x118 */ GlobalLensFlareParam m_target;
 };
 CHECK_SIZEOF(EffectLensFlareRW3, 0x128);
 

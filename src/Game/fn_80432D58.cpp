@@ -22,7 +22,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_atomic = static_cast<EffectManagerRW3 *>(m_manager)->fn_804324C4(m_maxCount);
+    m_atomic = static_cast<EffectManagerRW3 *>(m_manager)->AcquirePTank(m_maxCount);
     if (m_atomic == 0) {
         m_atomic = RpPTankAtomicCreate(m_maxCount,
                                        rpPTANKDFLAGPOSITION | rpPTANKDFLAGCOLOR | rpPTANKDFLAGSIZE |
@@ -111,7 +111,7 @@ EffectParticleRW3::~EffectParticleRW3() {
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;
         PTANKEXT(m_atomic)->actPCount = 0;
         RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], 0);
-        static_cast<EffectManagerRW3 *>(m_manager)->fn_804324A0(m_atomic, m_maxCount);
+        static_cast<EffectManagerRW3 *>(m_manager)->ReleasePTank(m_atomic, m_maxCount);
     }
     if (m_frame != 0) {
         RwFrameDestroy(m_frame);

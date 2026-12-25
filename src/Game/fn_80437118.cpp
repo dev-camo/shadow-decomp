@@ -1,7 +1,7 @@
-/* RW3 effect rendering routines; the original filename and state type name are unknown. */
+/* RW3 VolumeShadow rendering routines; original filename unknown. */
 /* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
 #include <cmath>
-#include "Game/fn_80437118.h"
+#include "Game/EffectVolumeShadowRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/fn_8042A444.h"
 #include <dolphin/gx/GXPixel.h>
@@ -9,18 +9,18 @@
 namespace Effect {
 namespace RW3 {
 
-void EffectManagerRW3::fn_80437C14(RpClump *clump, unsigned char flag, int count,
-                                   const RwRGBA &color) {
-    if (field_0x4C != 0) {
-        field_0x4C->fn_80437118(clump, flag, count, color);
+void EffectManagerRW3::DrawVolumeShadow(RpClump *clump, bool add, int overlapMax,
+                                        const RwRGBA &color) {
+    if (m_volumeShadow != 0) {
+        m_volumeShadow->Draw(clump, add, overlapMax, color);
     }
 }
 
-void UnkEffectManagerRW3Data4C::fn_804376EC() {
-    if (field_0x68 == 0) {
+void VolumeShadow::BeginFrontFacePass() {
+    if (m_shadowRaster == 0) {
         return;
     }
-    if (field_0x70 == 0) {
+    if (m_sceneRaster == 0) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -50,8 +50,8 @@ void UnkEffectManagerRW3Data4C::fn_804376EC() {
     rect.y = yOffset;
     rect.w = m_cameraRaster->width;
     rect.h = m_cameraRaster->height;
-    RwRasterSubRaster(field_0x68, field_0x68->parent, &rect);
-    RwRasterSubRaster(field_0x70, field_0x70->parent, &rect);
+    RwRasterSubRaster(m_shadowRaster, m_shadowRaster->parent, &rect);
+    RwRasterSubRaster(m_sceneRaster, m_sceneRaster->parent, &rect);
 
     RwRaster *parent = m_cameraRaster->parent;
     unsigned int parentWidth = parent->width;
@@ -80,7 +80,7 @@ void UnkEffectManagerRW3Data4C::fn_804376EC() {
     m_vertices[3].u = u[1];
     m_vertices[3].v = v[1];
 
-    RwGameCubeCameraTextureFlush(field_0x70, FALSE);
+    RwGameCubeCameraTextureFlush(m_sceneRaster, FALSE);
     RwRGBA clearColor = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
@@ -96,19 +96,19 @@ void UnkEffectManagerRW3Data4C::fn_804376EC() {
     }
 }
 
-void UnkEffectManagerRW3Data4C::BeginBackFacePass() {
+void VolumeShadow::BeginBackFacePass() {
     if (m_camera == 0) {
         return;
     }
-    if (field_0x68 == 0) {
+    if (m_shadowRaster == 0) {
         return;
     }
-    if (field_0x70 == 0) {
+    if (m_sceneRaster == 0) {
         return;
     }
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLFRONT);
-        if (field_0x78 != 0) {
+        if (m_debug) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         } else {
@@ -118,14 +118,14 @@ void UnkEffectManagerRW3Data4C::BeginBackFacePass() {
     }
 }
 
-void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const RwRGBA &color) {
+void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     if (m_camera == 0) {
         return;
     }
-    if (field_0x68 == 0) {
+    if (m_shadowRaster == 0) {
         return;
     }
-    if (field_0x70 == 0) {
+    if (m_sceneRaster == 0) {
         return;
     }
     for (int i = 0; i < 4; ++i) {
@@ -134,24 +134,24 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
         m_vertices[i].b = 255;
         m_vertices[i].a = 255;
     }
-    RwGameCubeCameraTextureFlush(field_0x68, FALSE);
+    RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, field_0x68->parent);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-        if (field_0x78 == 0) {
-            for (int i = count; i != 0; i /= 2) {
+        if (!m_debug) {
+            for (int i = overlapMax; i != 0; i /= 2) {
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
             }
         }
         RwCameraEndUpdate(m_camera);
     }
-    RwGameCubeCameraTextureFlush(field_0x68, FALSE);
+    RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, field_0x70->parent);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_sceneRaster->parent);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         RwCameraEndUpdate(m_camera);
     }
@@ -163,8 +163,8 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
         m_vertices[i].a = alpha;
     }
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, field_0x68->parent);
-        if (flag != 0 || field_0x78 != 0) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
+        if (add || m_debug) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         } else {
@@ -185,8 +185,7 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
     }
 }
 
-void UnkEffectManagerRW3Data4C::fn_80437118(RpClump *clump, unsigned char flag, int count,
-                                            const RwRGBA &color) {
+void VolumeShadow::Draw(RpClump *clump, bool add, int overlapMax, const RwRGBA &color) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     if (system == 0) {
         return;
@@ -195,7 +194,7 @@ void UnkEffectManagerRW3Data4C::fn_80437118(RpClump *clump, unsigned char flag, 
     if (camera == 0) {
         return;
     }
-    fn_804376EC();
+    BeginFrontFacePass();
     if (RwCameraBeginUpdate(camera) != 0) {
         RpClumpRender(clump);
         RwCameraEndUpdate(camera);
@@ -205,7 +204,7 @@ void UnkEffectManagerRW3Data4C::fn_80437118(RpClump *clump, unsigned char flag, 
         RpClumpRender(clump);
         RwCameraEndUpdate(camera);
     }
-    fn_804372A8(flag, count, color);
+    EndPass(add, overlapMax, color);
 }
 
 } // namespace RW3

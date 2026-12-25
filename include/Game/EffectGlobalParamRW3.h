@@ -2,7 +2,7 @@
 #define GAME_EFFECTGLOBALPARAMRW3_H
 
 #include "Game/EffectGlobalParam.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 
 namespace Effect {
 namespace RW3 {
@@ -15,14 +15,14 @@ class EffectGlobalParamRW3 : public System::EffectGlobalParam {
     virtual ~EffectGlobalParamRW3();
     virtual void Update(float deltaTime);
 
-    /* 0x10C */ UnkEffectRW3Param0 m_initial0;
-    /* 0x12C */ UnkEffectRW3Param0 m_target0;
-    /* 0x14C */ UnkEffectRW3Param1 m_initial1;
-    /* 0x15C */ UnkEffectRW3Param1 m_target1;
-    /* 0x16C */ UnkEffectRW3Param2 m_initial2;
-    /* 0x177 */ UnkEffectRW3Param2 m_target2;
-    /* 0x184 */ UnkEffectRW3Param3 m_initial3;
-    /* 0x1BC */ UnkEffectRW3Param3 m_target3;
+    /* 0x10C */ GlareParam m_initialGlare;
+    /* 0x12C */ GlareParam m_targetGlare;
+    /* 0x14C */ BlurParam m_initialBlur;
+    /* 0x15C */ BlurParam m_targetBlur;
+    /* 0x16C */ ScreenColorParam m_initialScreenColor;
+    /* 0x177 */ ScreenColorParam m_targetScreenColor;
+    /* 0x184 */ FullScreenShimmerParam m_initialShimmer;
+    /* 0x1BC */ FullScreenShimmerParam m_targetShimmer;
 };
 CHECK_SIZEOF(EffectGlobalParamRW3, 0x1F4);
 

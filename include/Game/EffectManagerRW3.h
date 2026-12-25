@@ -13,111 +13,114 @@ struct RwRGBA;
 namespace Effect {
 namespace RW3 {
 
-struct UnkEffectRW3Param0;
-struct UnkEffectRW3Param1;
-struct UnkEffectRW3Param2;
-struct UnkEffectRW3Param3;
-struct UnkEffectRW3Param4;
-struct UnkEffectManagerRW3Data50Item;
-/* Observed cache-node view; the complete allocation extent is unknown.
- * Names and field types are inferred from the list and particle-tank operations. */
-struct UnkEffectManagerRW3Data2C {
-    /* 0x00 */ UnkEffectManagerRW3Data2C *next;
-    /* 0x04 */ int field_0x4;
+struct GlareParam;
+struct BlurParam;
+struct ScreenColorParam;
+struct FullScreenShimmerParam;
+struct GlobalLensFlareParam;
+struct GlobalLensFlareItem;
+/* PTank cache list node (inferred name; original type name unknown). */
+struct PTankCacheNode {
+    /* 0x00 */ PTankCacheNode *next;
+    /* 0x04 */ int ttl;
     /* 0x08 */ RpAtomic *atomic;
     /* 0x0C */ int count;
 };
-CHECK_SIZEOF(UnkEffectManagerRW3Data2C, 0x10);
-struct UnkEffectManagerRW3Data3C;
-struct UnkEffectManagerRW3Data40;
-struct UnkEffectManagerRW3Data44;
-struct UnkEffectManagerRW3Data48;
-struct UnkEffectManagerRW3Data4C;
-struct UnkEffectManagerRW3Data50;
+CHECK_SIZEOF(PTankCacheNode, 0x10);
+struct Glare;
+struct Blur;
+struct ScreenColor;
+struct FullScreenShimmer;
+struct VolumeShadow;
+struct GlobalLensFlare;
 
-/* Class and base names come from RTTI. Parameter types and qualifiers are inferred from use. */
+/* Class and base names come from RTTI. Screen-effect group names (Glare, Blur, ScreenColor,
+ * FullScreenShimmer, VolumeShadow, GlobalLensFlare) come from the E3 2005 prototype (G9SJ8P)
+ * variable editor and EffectDraw*Task RTTI; method and member names below are inferred from use. */
 class EffectManagerRW3 : public System::EffectManager {
   public:
     EffectManagerRW3();
     virtual ~EffectManagerRW3();
     virtual System::EffectElement *CreateElement(System::UnkEffectElementData *definition,
                                                  System::EffectLaunchInfo *info);
-    virtual void fn_80437C14(RpClump *clump, unsigned char flag, int count, const RwRGBA &color);
+    virtual void DrawVolumeShadow(RpClump *clump, bool add, int overlapMax, const RwRGBA &color);
     /* The volume-shadow steps, called by the volume-shadow manager of EffectManagerUSA before its
-     * first pass, between its two passes and after them. Each forwards to the object at 0x4C when
-     * it exists: the first to fn_804376EC, which saves the render state and clears the shadow
+     * first pass, between its two passes and after them. Each forwards to m_volumeShadow when it
+     * exists: the first to BeginFrontFacePass, which saves the render state and clears the shadow
      * raster, the second to BeginBackFacePass, which switches to the back faces, the last to
-     * fn_804372A8, which composes the shadows with the colour. Only the RC1 prototype (disc ID
-     * GUPP8P) keeps them (its 0x80434560, 0x80434534 and 0x80434508); the retail builds strip them
-     * with their only caller, so they are declared and not defined here. Names inferred from that
-     * call order. */
+     * EndPass, which composes the shadows with the colour (adding when add is true and subtracting
+     * otherwise; parameter names add and overlapMax from E3 2005 prototype group
+     * "VolumeShadow(General)"). Only the RC1 prototype (disc ID GUPP8P) keeps them (its 0x80434560,
+     * 0x80434534 and 0x80434508); the retail builds strip them with their only caller, so they are
+     * declared and not defined here. Names inferred from that call order. */
     void BeginVolumeShadows();
     void SwitchVolumeShadowPass();
-    void EndVolumeShadows(unsigned char flag, int count, const RwRGBA &color);
+    void EndVolumeShadows(bool add, int overlapMax, const RwRGBA &color);
 
-    UnkEffectRW3Param0 fn_80430844();
-    void fn_804308C0(const UnkEffectRW3Param0 &parameters);
-    void fn_804308EC();
-    void fn_80430918();
-    void fn_80430944();
-    void fn_80430A08(const UnkEffectRW3Param0 *parameters);
-    UnkEffectRW3Param1 fn_8042E034();
-    void fn_8042E098(const UnkEffectRW3Param1 &parameters);
-    void fn_8042E0C4(const UnkEffectRW3Param1 *parameters);
-    void fn_8042E0F0();
-    void fn_8042E11C();
-    void fn_8042E148();
-    void fn_8042E1BC(const UnkEffectRW3Param1 *parameters);
-    UnkEffectRW3Param2 fn_804388A4();
-    void fn_8043891C(const UnkEffectRW3Param2 &parameters);
-    void fn_80438948();
-    void fn_80438974();
-    void fn_804389F0(const UnkEffectRW3Param2 *parameters);
-    UnkEffectRW3Param3 fn_80436F2C();
-    void fn_80436FC0(const UnkEffectRW3Param3 &parameters);
-    void fn_80436FEC();
-    void fn_80437018(float deltaTime);
-    void fn_80437044();
-    void fn_80437088(const UnkEffectRW3Param3 *parameters);
+    GlareParam GetGlareParam();
+    void SetGlareParam(const GlareParam &parameters);
+    void PostGlare();
+    void PreGlare();
+    void DestroyGlare();
+    void CreateGlare(const GlareParam *parameters);
+    BlurParam GetBlurParam();
+    void SetBlurParam(const BlurParam &parameters);
+    void SetBlurParam(const BlurParam *parameters);
+    void SaveScreen();
+    void DrawBlur();
+    void DestroyBlur();
+    void CreateBlur(const BlurParam *parameters);
+    ScreenColorParam GetScreenColorParam();
+    void SetScreenColorParam(const ScreenColorParam &parameters);
+    void DrawScreenColor();
+    void DestroyScreenColor();
+    void CreateScreenColor(const ScreenColorParam *parameters);
+    FullScreenShimmerParam GetFullScreenShimmerParam();
+    void SetFullScreenShimmerParam(const FullScreenShimmerParam &parameters);
+    void DrawFullScreenShimmer();
+    void UpdateFullScreenShimmer(float deltaTime);
+    void DestroyFullScreenShimmer();
+    void CreateFullScreenShimmer(const FullScreenShimmerParam *parameters);
 
     /* Inferred name. The RC1 prototype (disc ID GUPP8P) has this function at 0x8042B130 and calls
-     * it in UnkEffectManagerRW3Data40::fn_8042D7E8, in EffectShimmerRW3::Render and in the
-     * constructors of the objects at 0x3C, 0x44, 0x48 and 0x4C. */
+     * it in Blur::SaveScreen, in EffectShimmerRW3::Render and in the constructors of Glare,
+     * ScreenColor, FullScreenShimmer and VolumeShadow. */
     RwRaster *GetRaster() const {
-        return field_0x34;
+        return m_screenRaster;
     }
 
-    /* RC1 has this function at 0x8042CFD8 and calls it in the constructors of the objects at 0x3C
-     * and 0x4C. */
-    RwRaster *GetField0x38() const {
-        return field_0x38;
+    /* Inferred name. RC1 has this function at 0x8042CFD8 and calls it in the constructors of Glare
+     * and VolumeShadow. */
+    RwRaster *GetAuxRaster() const {
+        return m_auxRaster;
     }
 
-    void fn_80432148(RwTexDictionary *dictionary, UnkEffectManagerRW3Data50Item *items, int count);
-    UnkEffectRW3Param4 fn_80432174();
-    void fn_804321F4(const UnkEffectRW3Param4 &parameters);
-    void fn_80432220(unsigned char flag);
-    void fn_8043224C();
-    void fn_80432278();
-    void fn_804322E0(const UnkEffectRW3Param4 *parameters);
+    void SetGlobalLensFlareItems(RwTexDictionary *dictionary, GlobalLensFlareItem *items,
+                                 int count);
+    GlobalLensFlareParam GetGlobalLensFlareParam();
+    void SetGlobalLensFlareParam(const GlobalLensFlareParam &parameters);
+    void DrawGlobalLensFlare(bool glare);
+    void UpdateGlobalLensFlare();
+    void DestroyGlobalLensFlare();
+    void CreateGlobalLensFlare(const GlobalLensFlareParam *parameters);
 
-    void fn_8043237C();
-    void fn_804323F8();
-    void fn_804324A0(RpAtomic *atomic, int count);
-    RpAtomic *fn_804324C4(int count);
-    void fn_80432578();
-    void fn_804325E8();
+    void ClearPTankCache();
+    void UpdatePTankCache();
+    void ReleasePTank(RpAtomic *atomic, int count);
+    RpAtomic *AcquirePTank(int count);
+    void DestroyScreenRasters();
+    void CreateScreenRasters();
 
-    /* 0x2C */ UnkEffectManagerRW3Data2C *field_0x2C;
-    /* 0x30 */ int field_0x30;
-    /* 0x34 */ RwRaster *field_0x34;
-    /* 0x38 */ RwRaster *field_0x38;
-    /* 0x3C */ UnkEffectManagerRW3Data3C *field_0x3C;
-    /* 0x40 */ UnkEffectManagerRW3Data40 *field_0x40;
-    /* 0x44 */ UnkEffectManagerRW3Data44 *field_0x44;
-    /* 0x48 */ UnkEffectManagerRW3Data48 *field_0x48;
-    /* 0x4C */ UnkEffectManagerRW3Data4C *field_0x4C;
-    /* 0x50 */ UnkEffectManagerRW3Data50 *field_0x50;
+    /* 0x2C */ PTankCacheNode *m_ptankCache;
+    /* 0x30 */ int m_ptankCacheCount;
+    /* 0x34 */ RwRaster *m_screenRaster;
+    /* 0x38 */ RwRaster *m_auxRaster;
+    /* 0x3C */ Glare *m_glare;
+    /* 0x40 */ Blur *m_blur;
+    /* 0x44 */ ScreenColor *m_screenColor;
+    /* 0x48 */ FullScreenShimmer *m_fullScreenShimmer;
+    /* 0x4C */ VolumeShadow *m_volumeShadow;
+    /* 0x50 */ GlobalLensFlare *m_globalLensFlare;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is

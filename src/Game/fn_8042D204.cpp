@@ -1,20 +1,20 @@
-/* RW3 raster capture and compositing methods; original filename and class name unknown. */
+/* RW3 Blur screen-effect methods; original filename unknown. */
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp, and before the headers, because
- * UnkEffectRW3Param2's inline constructor also uses constants. The functions below address each of
+ * ScreenColorParam's inline constructor also uses constants. The functions below address each of
  * their .rodata constants separately. */
 #include <cmath>
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 
 namespace Effect {
 namespace RW3 {
 
-/* Record and method names are placeholders. Member names, types and qualifiers are inferred
- * from native allocation, callers and field operations; the record has no identified RTTI. */
-struct UnkEffectManagerRW3Data40 {
-    UnkEffectManagerRW3Data40(EffectManagerRW3 *manager, const UnkEffectRW3Param1 *parameters);
-    ~UnkEffectManagerRW3Data40() {
+/* Blur screen effect (E3 2005 prototype (G9SJ8P) variable-editor group "Blur"; C++ class, method
+ * and member names inferred from use and EffectDrawBlurTask / EffectSaveScreenTask). */
+struct Blur {
+    Blur(EffectManagerRW3 *manager, const BlurParam *parameters);
+    ~Blur() {
         if (m_raster != 0) {
             if (m_raster->parent != m_raster) {
                 RwRasterDestroy(m_raster->parent);
@@ -24,73 +24,71 @@ struct UnkEffectManagerRW3Data40 {
         }
     }
 
-    void fn_8042D204();
-    void fn_8042D7E8();
-    UnkEffectRW3Param1 fn_8042D974();
-    void fn_8042D9A0(const UnkEffectRW3Param1 &parameters);
-    void fn_8042D9CC(const UnkEffectRW3Param1 *parameters);
+    void Draw();
+    void SaveScreen();
+    BlurParam GetParam();
+    void SetParam(const BlurParam &parameters);
+    void SetParam(const BlurParam *parameters);
 
-    /* 0x000 */ UnkEffectRW3Param1 m_parameters;
+    /* 0x000 */ BlurParam m_parameters;
     /* 0x010 */ EffectManagerRW3 *m_manager;
     /* 0x014 */ RwIm2DVertex m_quad[4];
     /* 0x074 */ RwRaster *m_raster;
-    /* 0x078 */ unsigned char field_0x78;
+    /* 0x078 */ bool m_hasSavedScreen;
     /* 0x07C */ RwIm2DVertex m_halfQuad[4];
     /* 0x0DC */ RwIm2DVertex m_fullQuad[4];
 
   private:
     /* Copying the owned raster has not been recovered; this interface prevents shallow copies. */
-    UnkEffectManagerRW3Data40(const UnkEffectManagerRW3Data40 &);
-    UnkEffectManagerRW3Data40 &operator=(const UnkEffectManagerRW3Data40 &);
+    Blur(const Blur &);
+    Blur &operator=(const Blur &);
 };
-CHECK_SIZEOF(UnkEffectManagerRW3Data40, 0x13C);
+CHECK_SIZEOF(Blur, 0x13C);
 
-void EffectManagerRW3::fn_8042E1BC(const UnkEffectRW3Param1 *parameters) {
-    field_0x40 = new UnkEffectManagerRW3Data40(this, parameters);
+void EffectManagerRW3::CreateBlur(const BlurParam *parameters) {
+    m_blur = new Blur(this, parameters);
 }
 
-void EffectManagerRW3::fn_8042E148() {
-    if (field_0x40 != 0) {
-        delete field_0x40;
-        field_0x40 = 0;
+void EffectManagerRW3::DestroyBlur() {
+    if (m_blur != 0) {
+        delete m_blur;
+        m_blur = 0;
     }
 }
 
-void EffectManagerRW3::fn_8042E11C() {
-    if (field_0x40 != 0) {
-        field_0x40->fn_8042D204();
+void EffectManagerRW3::DrawBlur() {
+    if (m_blur != 0) {
+        m_blur->Draw();
     }
 }
 
-void EffectManagerRW3::fn_8042E0F0() {
-    if (field_0x40 != 0) {
-        field_0x40->fn_8042D7E8();
+void EffectManagerRW3::SaveScreen() {
+    if (m_blur != 0) {
+        m_blur->SaveScreen();
     }
 }
 
-void EffectManagerRW3::fn_8042E0C4(const UnkEffectRW3Param1 *parameters) {
-    if (field_0x40 != 0) {
-        field_0x40->fn_8042D9CC(parameters);
+void EffectManagerRW3::SetBlurParam(const BlurParam *parameters) {
+    if (m_blur != 0) {
+        m_blur->SetParam(parameters);
     }
 }
 
-void EffectManagerRW3::fn_8042E098(const UnkEffectRW3Param1 &parameters) {
-    if (field_0x40 != 0) {
-        field_0x40->fn_8042D9A0(parameters);
+void EffectManagerRW3::SetBlurParam(const BlurParam &parameters) {
+    if (m_blur != 0) {
+        m_blur->SetParam(parameters);
     }
 }
 
-UnkEffectRW3Param1 EffectManagerRW3::fn_8042E034() {
-    if (field_0x40 != 0) {
-        return field_0x40->fn_8042D974();
+BlurParam EffectManagerRW3::GetBlurParam() {
+    if (m_blur != 0) {
+        return m_blur->GetParam();
     }
-    UnkEffectRW3Param1 result;
+    BlurParam result;
     return result;
 }
 
-UnkEffectManagerRW3Data40::UnkEffectManagerRW3Data40(EffectManagerRW3 *manager,
-                                                     const UnkEffectRW3Param1 *parameters)
-    : m_manager(manager) {
+Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(manager) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
     if (system == 0) {
         return;
@@ -121,7 +119,7 @@ UnkEffectManagerRW3Data40::UnkEffectManagerRW3Data40(EffectManagerRW3 *manager,
     m_quad[3].b = 0xFF;
     m_quad[3].a = 0xFF;
     m_raster = 0;
-    field_0x78 = 0;
+    m_hasSavedScreen = false;
 
     RwRaster *parent = camera->frameBuffer->parent;
     unsigned int width = parent->width;
@@ -237,34 +235,34 @@ UnkEffectManagerRW3Data40::UnkEffectManagerRW3Data40(EffectManagerRW3 *manager,
         m_raster, RwRasterCreate(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
         &rect);
     if (parameters != 0) {
-        fn_8042D9CC(parameters);
+        SetParam(parameters);
     } else {
-        m_parameters.field_0x0 = 0;
-        m_parameters.field_0x1 = 0x80;
-        m_parameters.field_0x4 = 1.0f;
+        m_parameters.m_enable = false;
+        m_parameters.m_alpha = 0x80;
+        m_parameters.m_scale = 1.0f;
     }
 }
 
-void UnkEffectManagerRW3Data40::fn_8042D9CC(const UnkEffectRW3Param1 *parameters) {
+void Blur::SetParam(const BlurParam *parameters) {
     if (parameters != 0) {
         m_parameters = *parameters;
     }
 }
 
-void UnkEffectManagerRW3Data40::fn_8042D9A0(const UnkEffectRW3Param1 &parameters) {
+void Blur::SetParam(const BlurParam &parameters) {
     m_parameters = parameters;
 }
 
-UnkEffectRW3Param1 UnkEffectManagerRW3Data40::fn_8042D974() {
+BlurParam Blur::GetParam() {
     return m_parameters;
 }
 
-void UnkEffectManagerRW3Data40::fn_8042D7E8() {
-    field_0x78 = 0;
-    if (m_parameters.field_0x0 == 0) {
+void Blur::SaveScreen() {
+    m_hasSavedScreen = false;
+    if (!m_parameters.m_enable) {
         return;
     }
-    if (m_parameters.field_0x1 == 0) {
+    if (m_parameters.m_alpha == 0) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -290,14 +288,14 @@ void UnkEffectManagerRW3Data40::fn_8042D7E8() {
         RwCameraEndUpdate(camera);
     }
     // The original flag is set even when either camera update fails.
-    field_0x78 = 1;
+    m_hasSavedScreen = true;
 }
 
-void UnkEffectManagerRW3Data40::fn_8042D204() {
-    if (m_parameters.field_0x0 == 0) {
+void Blur::Draw() {
+    if (!m_parameters.m_enable) {
         return;
     }
-    if (m_parameters.field_0x1 == 0) {
+    if (m_parameters.m_alpha == 0) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -308,7 +306,7 @@ void UnkEffectManagerRW3Data40::fn_8042D204() {
     if (camera == 0) {
         return;
     }
-    if (field_0x78 == 0) {
+    if (!m_hasSavedScreen) {
         return;
     }
     RwInt32 srcBlend;
@@ -348,21 +346,21 @@ void UnkEffectManagerRW3Data40::fn_8042D204() {
     m_quad[0].r = 0xFF;
     m_quad[0].g = 0xFF;
     m_quad[0].b = 0xFF;
-    m_quad[0].a = m_parameters.field_0x1;
+    m_quad[0].a = m_parameters.m_alpha;
     m_quad[1].r = 0xFF;
     m_quad[1].g = 0xFF;
     m_quad[1].b = 0xFF;
-    m_quad[1].a = m_parameters.field_0x1;
+    m_quad[1].a = m_parameters.m_alpha;
     m_quad[2].r = 0xFF;
     m_quad[2].g = 0xFF;
     m_quad[2].b = 0xFF;
-    m_quad[2].a = m_parameters.field_0x1;
+    m_quad[2].a = m_parameters.m_alpha;
     m_quad[3].r = 0xFF;
     m_quad[3].g = 0xFF;
     m_quad[3].b = 0xFF;
-    m_quad[3].a = m_parameters.field_0x1;
-    float xExpansion = 0.5f * ((m_parameters.field_0x4 - 1.0f) * width);
-    float yExpansion = 0.5f * ((m_parameters.field_0x4 - 1.0f) * height);
+    m_quad[3].a = m_parameters.m_alpha;
+    float xExpansion = 0.5f * ((m_parameters.m_scale - 1.0f) * width);
+    float yExpansion = 0.5f * ((m_parameters.m_scale - 1.0f) * height);
     m_quad[0].x = -xExpansion;
     m_quad[0].y = -yExpansion;
     m_quad[1].x = -xExpansion;

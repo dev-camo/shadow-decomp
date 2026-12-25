@@ -1,45 +1,44 @@
-/* RW3 raster-state methods; original type and filename are unknown. */
+/* RW3 ScreenColor screen-effect methods; original filename unknown. */
 /* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
 #include <cmath>
-#include "Game/fn_80437118.h"
+#include "Game/EffectScreenColorRW3.h"
 #include "Game/EffectSystemRW3.h"
 
 namespace Effect {
 namespace RW3 {
 
-void EffectManagerRW3::fn_804389F0(const UnkEffectRW3Param2 *parameters) {
-    field_0x44 = new UnkEffectManagerRW3Data44(this, parameters);
+void EffectManagerRW3::CreateScreenColor(const ScreenColorParam *parameters) {
+    m_screenColor = new ScreenColor(this, parameters);
 }
 
-void EffectManagerRW3::fn_80438974() {
-    if (field_0x44 != 0) {
-        delete field_0x44;
-        field_0x44 = 0;
+void EffectManagerRW3::DestroyScreenColor() {
+    if (m_screenColor != 0) {
+        delete m_screenColor;
+        m_screenColor = 0;
     }
 }
 
-void EffectManagerRW3::fn_80438948() {
-    if (field_0x44 != 0) {
-        field_0x44->fn_80437C40();
+void EffectManagerRW3::DrawScreenColor() {
+    if (m_screenColor != 0) {
+        m_screenColor->Draw();
     }
 }
 
-void EffectManagerRW3::fn_8043891C(const UnkEffectRW3Param2 &parameters) {
-    if (field_0x44 != 0) {
-        field_0x44->fn_80438684(parameters);
+void EffectManagerRW3::SetScreenColorParam(const ScreenColorParam &parameters) {
+    if (m_screenColor != 0) {
+        m_screenColor->SetParam(parameters);
     }
 }
 
-UnkEffectRW3Param2 EffectManagerRW3::fn_804388A4() {
-    if (field_0x44 != 0) {
-        return field_0x44->fn_80438658();
+ScreenColorParam EffectManagerRW3::GetScreenColorParam() {
+    if (m_screenColor != 0) {
+        return m_screenColor->GetParam();
     }
-    UnkEffectRW3Param2 result;
+    ScreenColorParam result;
     return result;
 }
 
-UnkEffectManagerRW3Data44::UnkEffectManagerRW3Data44(EffectManagerRW3 *manager,
-                                                     const UnkEffectRW3Param2 *parameters)
+ScreenColor::ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *parameters)
     : m_manager(manager) {
     // The original leaves raster and vertex storage untouched when no camera is available.
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -83,26 +82,26 @@ UnkEffectManagerRW3Data44::UnkEffectManagerRW3Data44(EffectManagerRW3 *manager,
     m_vertices[3].b = 0xFF;
     m_vertices[3].a = 0xFF;
     if (parameters != 0) {
-        fn_804386B0(parameters);
+        SetParam(parameters);
     }
 }
 
-void UnkEffectManagerRW3Data44::fn_804386B0(const UnkEffectRW3Param2 *parameters) {
+void ScreenColor::SetParam(const ScreenColorParam *parameters) {
     if (parameters != 0) {
         m_parameters = *parameters;
     }
 }
 
-void UnkEffectManagerRW3Data44::fn_80438684(const UnkEffectRW3Param2 &parameters) {
+void ScreenColor::SetParam(const ScreenColorParam &parameters) {
     m_parameters = parameters;
 }
 
-UnkEffectRW3Param2 UnkEffectManagerRW3Data44::fn_80438658() {
+ScreenColorParam ScreenColor::GetParam() {
     return m_parameters;
 }
 
-void UnkEffectManagerRW3Data44::fn_80437C40() {
-    if ((m_parameters.field_0x0 != 0 || m_parameters.field_0x1 != 0) && m_raster != 0) {
+void ScreenColor::Draw() {
+    if ((m_parameters.m_enable || m_parameters.m_inverse) && m_raster != 0) {
         EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
         if (system != 0) {
             RwCamera *camera = system->GetCamera();
@@ -154,9 +153,10 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                 m_vertices[3].y = rect.h;
                 m_vertices[3].u = u[1];
                 m_vertices[3].v = v[1];
-                if (m_parameters.field_0x0 != 0 &&
-                    (m_parameters.field_0x3.red != 0xFF || m_parameters.field_0x3.green != 0xFF ||
-                     m_parameters.field_0x3.blue != 0xFF || m_parameters.field_0x7.alpha != 0)) {
+                if (m_parameters.m_enable && (m_parameters.m_vertexColor.red != 0xFF ||
+                                              m_parameters.m_vertexColor.green != 0xFF ||
+                                              m_parameters.m_vertexColor.blue != 0xFF ||
+                                              m_parameters.m_bgColor.alpha != 0)) {
                     if (RwCameraBeginUpdate(camera)) {
                         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
@@ -165,26 +165,26 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
                         RwCameraEndUpdate(camera);
                     }
-                    if (m_parameters.field_0x3.red != 0xFF ||
-                        m_parameters.field_0x3.green != 0xFF ||
-                        m_parameters.field_0x3.blue != 0xFF) {
+                    if (m_parameters.m_vertexColor.red != 0xFF ||
+                        m_parameters.m_vertexColor.green != 0xFF ||
+                        m_parameters.m_vertexColor.blue != 0xFF) {
                         RwGameCubeCameraTextureFlush(m_raster, FALSE);
-                        m_vertices[0].r = m_parameters.field_0x3.red;
-                        m_vertices[0].g = m_parameters.field_0x3.green;
-                        m_vertices[0].b = m_parameters.field_0x3.blue;
-                        m_vertices[0].a = m_parameters.field_0x3.alpha;
-                        m_vertices[1].r = m_parameters.field_0x3.red;
-                        m_vertices[1].g = m_parameters.field_0x3.green;
-                        m_vertices[1].b = m_parameters.field_0x3.blue;
-                        m_vertices[1].a = m_parameters.field_0x3.alpha;
-                        m_vertices[2].r = m_parameters.field_0x3.red;
-                        m_vertices[2].g = m_parameters.field_0x3.green;
-                        m_vertices[2].b = m_parameters.field_0x3.blue;
-                        m_vertices[2].a = m_parameters.field_0x3.alpha;
-                        m_vertices[3].r = m_parameters.field_0x3.red;
-                        m_vertices[3].g = m_parameters.field_0x3.green;
-                        m_vertices[3].b = m_parameters.field_0x3.blue;
-                        m_vertices[3].a = m_parameters.field_0x3.alpha;
+                        m_vertices[0].r = m_parameters.m_vertexColor.red;
+                        m_vertices[0].g = m_parameters.m_vertexColor.green;
+                        m_vertices[0].b = m_parameters.m_vertexColor.blue;
+                        m_vertices[0].a = m_parameters.m_vertexColor.alpha;
+                        m_vertices[1].r = m_parameters.m_vertexColor.red;
+                        m_vertices[1].g = m_parameters.m_vertexColor.green;
+                        m_vertices[1].b = m_parameters.m_vertexColor.blue;
+                        m_vertices[1].a = m_parameters.m_vertexColor.alpha;
+                        m_vertices[2].r = m_parameters.m_vertexColor.red;
+                        m_vertices[2].g = m_parameters.m_vertexColor.green;
+                        m_vertices[2].b = m_parameters.m_vertexColor.blue;
+                        m_vertices[2].a = m_parameters.m_vertexColor.alpha;
+                        m_vertices[3].r = m_parameters.m_vertexColor.red;
+                        m_vertices[3].g = m_parameters.m_vertexColor.green;
+                        m_vertices[3].b = m_parameters.m_vertexColor.blue;
+                        m_vertices[3].a = m_parameters.m_vertexColor.alpha;
                         if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
                             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
@@ -198,23 +198,23 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                             RwCameraEndUpdate(camera);
                         }
                     }
-                    if (m_parameters.field_0x7.alpha != 0) {
-                        m_vertices[0].r = m_parameters.field_0x7.red;
-                        m_vertices[0].g = m_parameters.field_0x7.green;
-                        m_vertices[0].b = m_parameters.field_0x7.blue;
-                        m_vertices[0].a = m_parameters.field_0x7.alpha;
-                        m_vertices[1].r = m_parameters.field_0x7.red;
-                        m_vertices[1].g = m_parameters.field_0x7.green;
-                        m_vertices[1].b = m_parameters.field_0x7.blue;
-                        m_vertices[1].a = m_parameters.field_0x7.alpha;
-                        m_vertices[2].r = m_parameters.field_0x7.red;
-                        m_vertices[2].g = m_parameters.field_0x7.green;
-                        m_vertices[2].b = m_parameters.field_0x7.blue;
-                        m_vertices[2].a = m_parameters.field_0x7.alpha;
-                        m_vertices[3].r = m_parameters.field_0x7.red;
-                        m_vertices[3].g = m_parameters.field_0x7.green;
-                        m_vertices[3].b = m_parameters.field_0x7.blue;
-                        m_vertices[3].a = m_parameters.field_0x7.alpha;
+                    if (m_parameters.m_bgColor.alpha != 0) {
+                        m_vertices[0].r = m_parameters.m_bgColor.red;
+                        m_vertices[0].g = m_parameters.m_bgColor.green;
+                        m_vertices[0].b = m_parameters.m_bgColor.blue;
+                        m_vertices[0].a = m_parameters.m_bgColor.alpha;
+                        m_vertices[1].r = m_parameters.m_bgColor.red;
+                        m_vertices[1].g = m_parameters.m_bgColor.green;
+                        m_vertices[1].b = m_parameters.m_bgColor.blue;
+                        m_vertices[1].a = m_parameters.m_bgColor.alpha;
+                        m_vertices[2].r = m_parameters.m_bgColor.red;
+                        m_vertices[2].g = m_parameters.m_bgColor.green;
+                        m_vertices[2].b = m_parameters.m_bgColor.blue;
+                        m_vertices[2].a = m_parameters.m_bgColor.alpha;
+                        m_vertices[3].r = m_parameters.m_bgColor.red;
+                        m_vertices[3].g = m_parameters.m_bgColor.green;
+                        m_vertices[3].b = m_parameters.m_bgColor.blue;
+                        m_vertices[3].a = m_parameters.m_bgColor.alpha;
                         if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
@@ -224,7 +224,7 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         }
                     }
                 }
-                if (m_parameters.field_0x1 != 0) {
+                if (m_parameters.m_inverse) {
                     m_vertices[0].r = 0xFF;
                     m_vertices[0].g = 0xFF;
                     m_vertices[0].b = 0xFF;

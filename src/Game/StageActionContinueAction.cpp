@@ -8,7 +8,7 @@
 #include "Game/TStageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkEffectRW3Parameters.h"
+#include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
@@ -52,16 +52,16 @@ void ContinueAction::fn_8017458C() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->Clear();
-            Effect::RW3::UnkEffectRW3Param1 param =
+            Effect::RW3::BlurParam param =
                 Sonicteam::System::Singleton<
                     Effect::PJS::EffectManagerPJS,
                     Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
-                    ->fn_8042E034();
-            param.field_0x0 = 0;
+                    ->GetBlurParam();
+            param.m_enable = false;
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
-                ->fn_8042E098(param);
+                ->SetBlurParam(param);
             SetManager::Instance()->FinishForContinue();
             fn_80074C10(UnkManager_8006F754::Instance());
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
