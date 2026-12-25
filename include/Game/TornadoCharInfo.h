@@ -16,9 +16,9 @@ class TornadoCharInfo : public GadgetCharInfo {
     TornadoCharInfo(Tornado *tornado) : GadgetCharInfo(0x2A), m_tornado(tornado) {}
     virtual ~TornadoCharInfo();
 
-    /* Hands victim to the tornado when tag equals the tornado's tag byte at 0x74, and reports
-     * whether it did (behaviour inferred; the original name is unknown). */
-    bool AttachTarget(int tag, boost::shared_ptr<CharInfo> victim);
+    /* Hands victim to the tornado when comId is the tornado's com id, and reports whether it did
+     * (behaviour inferred; the original name is unknown). */
+    bool AttachTarget(int comId, boost::shared_ptr<CharInfo> victim);
 
     /* 0x6C */ Tornado *m_tornado;
 };

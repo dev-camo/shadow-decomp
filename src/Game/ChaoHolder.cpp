@@ -135,9 +135,9 @@ class Chao {
     /* The state (names inferred from the code that sets them): 0 walking around, 1 touched, 2
      * attacked, 3 after the attack motion. */
     /* 0x4C */ s32 m_state;
-    /* 0x50 */ float m_timer;  /* seconds until the next idle sound while walking */
-    /* 0x54 */ bool m_touched; /* the probe reported a hit in the last update */
-    /* 0x55 */ u8 m_tag;       /* copied from the owner; passed to fn_8016907C (name inferred) */
+    /* 0x50 */ float m_timer;              /* seconds until the next idle sound while walking */
+    /* 0x54 */ bool m_touched;             /* the probe reported a hit in the last update */
+    /* 0x55 */ u8 m_comId;                 /* the owner's com id (SetAdapter::GetComId) */
     /* 0x58 */ const ChaoMotion *m_motion; /* the motion being shown */
 };
 CHECK_SIZEOF(Chao, 0x5C);
@@ -188,7 +188,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x3C, 4);
     owner->GetPosition(&m_center);
     owner->GetRotation(&m_rotation);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 
     if (owner->m_adapterState == 0) {
         m_data = new ChaoData;
@@ -269,7 +269,7 @@ void Chao::Update(float dt) {
                         }
 
                         m_object2.reset();
-                        SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
+                        SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
                         if (m_holder->m_owner != 0) {
                             m_holder->m_owner->KeepState();
@@ -322,7 +322,7 @@ void Chao::Update(float dt) {
 void Chao::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_center);
     owner->GetRotation(&m_rotation);
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
     ResetPosition();
     UpdateModelMatrix();
     m_model->fn_80162EF4();

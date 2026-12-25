@@ -70,7 +70,7 @@ class ElecPanel : public Gadget {
     /* Creates the panel gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, the rotation, the parameters and the tag from the owner, copies the
+    /* Reads the position, the rotation, the parameters and the com id from the owner, copies the
      * type and sets m_moveState to 1 (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position and rotation (name
@@ -99,7 +99,8 @@ class ElecPanel : public Gadget {
     /* 0x64 */ Vector3 m_velocity;
     /* 0x70 */ Vector3 m_acceleration; /* the move vector's direction times m_params.accel */
     /* 0x7C */ f32 m_moveDistance;     /* the move vector's length, squared */
-    /* 0x80 */ u8 m_tag;               /* copied from the owner */
+    /* The owner's com id (SetAdapter::GetComId), which is the panel's group in ElecPanelManager. */
+    /* 0x80 */ u8 m_comId;
     /* The panel's current colour; the manager compares it between the panels of a group. */
     /* 0x84 */ s32 m_colour;
     /* 0x88 */ f32 field_0x88;

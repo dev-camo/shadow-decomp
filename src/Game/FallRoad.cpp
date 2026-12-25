@@ -66,7 +66,7 @@ void FallRoad::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (SwitchManager::Instance()->GetState(m_tag) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->fn_80160B18(0);
             m_state = 1;
         }
@@ -143,7 +143,7 @@ void FallRoad::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     owner->GetParams(&m_height, sizeof(m_height));
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 }
 
 void FallRoad::UpdateModelMatrix() {

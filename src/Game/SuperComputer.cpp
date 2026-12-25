@@ -124,10 +124,10 @@ void SetSuperComputer::UpdateBody(float dt) {
             }
         }
 
-        s32 id;
+        s32 comId;
 
-        m_owner->GetComId(&id);
-        SwitchManager::Instance()->SetStateAndKeep(id, 1);
+        m_owner->GetComId(&comId);
+        SwitchManager::Instance()->SetStateAndKeep(comId, 1);
         DeactivateAndKeepState();
         m_state = 6;
         m_flags.Reset(1);

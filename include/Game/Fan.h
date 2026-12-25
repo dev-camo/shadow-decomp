@@ -31,7 +31,7 @@ struct FanParams {
     /* 0x18 */ float secActive;   /* "sec_active" */
     /* 0x1C */ float secNegative; /* "sec_negative" */
     /* 0x20 */ s32 disp;          /* 0: the model's fn_80162790 is called, otherwise fn_8016271C */
-    /* 0x24 */ s32 id;            /* "Id": the switch id, or a negative value for none */
+    /* 0x24 */ s32 id;            /* "Id": the com id of its switch, or a negative value for none */
 };
 CHECK_SIZEOF(FanParams, 0x28);
 

@@ -62,7 +62,7 @@ class ElecCircuitEntrance : public Gadget {
     static void Finalize();
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
+    /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
 
     /* The two collision callbacks, bound in the constructor (names inferred). */
@@ -76,7 +76,7 @@ class ElecCircuitEntrance : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ u8 field_0x38; /* copied from the owner; the id passed to fn_8016904C (inferred) */
+    /* 0x38 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x3C */ boost::shared_ptr<GadgetCharCollision> field_0x3C;
     /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
     /* 0x4C */ u32 field_0x4C;
@@ -123,8 +123,8 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
             hit->ReceiveCommand(command);
 
-            if (SwitchManager::Instance()->GetState(context->m_owner->field_0x38) != 1) {
-                SwitchManager::Instance()->SetState(context->m_owner->field_0x38, 1);
+            if (SwitchManager::Instance()->GetState(context->m_owner->m_comId) != 1) {
+                SwitchManager::Instance()->SetState(context->m_owner->m_comId, 1);
             }
         }
     }
@@ -182,7 +182,7 @@ void ElecCircuitEntrance::DrawDebug() {
 void ElecCircuitEntrance::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&field_0x38);
+    owner->GetComId(&m_comId);
 }
 
 void ElecCircuitEntrance::OnCollision(ColliDetectArgs &args) {

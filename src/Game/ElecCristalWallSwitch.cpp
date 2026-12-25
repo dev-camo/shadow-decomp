@@ -1,5 +1,5 @@
 /* ElecCristalWallSwitch (class name from RTTI; "Cristal" is the original spelling): a switch of the
- * electric circuit puzzle that sets its circuit's state to 1 once the nearest character comes
+ * electric circuit puzzle that turns the switch of its com id on once the nearest character comes
  * within its range. File name inferred from the class. Method names marked "(name inferred)" are
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
@@ -29,7 +29,7 @@ class ElecCristalWallSwitch : public Gadget {
     static void Finalize();
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, circuit id and range into the switch (name inferred). */
+    /* Copies the owner's position, com id and range into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Queues a debug sphere showing the range (name inferred). */
     void DrawDebugRange();
@@ -40,7 +40,7 @@ class ElecCristalWallSwitch : public Gadget {
 
     /* 0x30 */ float m_range; /* the "range" parameter */
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x3C */ u8 field_0x3C; /* copied from the owner; the circuit id it sets (inferred) */
+    /* 0x3C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(ElecCristalWallSwitch, 0x40);
 
@@ -57,8 +57,8 @@ ElecCristalWallSwitch::~ElecCristalWallSwitch() {}
 
 void ElecCristalWallSwitch::UpdateBody(float dt) {
     if (IsCharInfoInRange()) {
-        if (SwitchManager::Instance()->GetState(field_0x3C) != 1) {
-            SwitchManager::Instance()->SetState(field_0x3C, 1);
+        if (SwitchManager::Instance()->GetState(m_comId) != 1) {
+            SwitchManager::Instance()->SetState(m_comId, 1);
         }
     }
 }
@@ -77,7 +77,7 @@ void ElecCristalWallSwitch::DrawDebugRange() {
 
 void ElecCristalWallSwitch::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
-    owner->GetComId(&field_0x3C);
+    owner->GetComId(&m_comId);
     owner->GetParams(&m_range, sizeof(m_range));
 }
 

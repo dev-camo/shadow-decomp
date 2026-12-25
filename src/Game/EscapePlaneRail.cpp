@@ -1,9 +1,9 @@
-/* EscapePlaneRail::EscapePlaneRail (class name from RTTI; the gadget's descriptor is
- * "PLANE RAIL"): a gadget, in the namespace EscapePlaneRail, that shows the ESCAPEPLANERAIL.BIN
- * model. It waits until the stage switch that the owner names is set, then moves down at the
- * parameter "speed" until it has dropped by the parameter "dist" (behaviour inferred). File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+/* EscapePlaneRail::EscapePlaneRail (class name from RTTI; the gadget's descriptor is "PLANE RAIL"):
+ * a gadget, in the namespace EscapePlaneRail, that shows the ESCAPEPLANERAIL.BIN model. It waits
+ * until the switch of its com id is on, then moves down at the parameter "speed" until it has
+ * dropped by the parameter "dist" (behaviour inferred). File name inferred from the class. Method
+ * names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
@@ -47,7 +47,7 @@ class EscapePlaneRail : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation, parameters and switch id into the gadget (name
+    /* Copies the owner's position, rotation, parameters and com id into the gadget (name
      * inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's matrix (name inferred). */
@@ -61,8 +61,8 @@ class EscapePlaneRail : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ EscapePlaneRailParams m_params;
-    /* 0x48 */ s32 m_state;    /* State value (inferred) */
-    /* 0x4C */ s32 m_switchId; /* the id of the stage switch that starts the drop (inferred) */
+    /* 0x48 */ s32 m_state; /* State value (inferred) */
+    /* 0x4C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x50 */ Vector3 m_startPosition;
     /* 0x5C */ u32 field_0x5C; /* in the allocation size (0x60); no code here touches it */
 };
@@ -88,7 +88,7 @@ void EscapePlaneRail::UpdateBody(float dt) {
 
     switch (m_state) {
     case STATE_WAIT:
-        if (SwitchManager::Instance()->GetState(m_switchId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_DROP;
         }
         break;
@@ -122,7 +122,7 @@ void EscapePlaneRail::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    owner->GetComId(&m_switchId);
+    owner->GetComId(&m_comId);
     m_startPosition = m_charInfo->m_position;
     m_state = STATE_WAIT;
 }

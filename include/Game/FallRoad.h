@@ -23,7 +23,7 @@ class FallRoad : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (keeping only the rotation about the y axis), the
-     * height parameter and the owner's byte (name inferred). */
+     * height parameter and the com id (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the falling position, turned about the y axis and raised by the bounce
      * offset (name inferred). */
@@ -35,7 +35,7 @@ class FallRoad : public Gadget {
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ GadgetModelInfo *m_model;
     /* 0x40 */ s32 m_state;        /* 0 waiting, 1 motion, 2 falling, 3 landed (inferred) */
-    /* 0x44 */ u8 m_tag;           /* copied from the owner with SetAdapter::GetComId */
+    /* 0x44 */ u8 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x48 */ Vector3 m_position; /* the falling position */
     /* 0x54 */ Vector3 m_velocity;
     /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

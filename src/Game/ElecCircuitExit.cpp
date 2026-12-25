@@ -32,14 +32,14 @@ class ElecCircuitExit : public Gadget {
     /* Creates the exit gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
+    /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     void fn_802C8158();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ u8 field_0x38; /* copied from the owner */
+    /* 0x38 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x3C */ boost::shared_ptr<GadgetCharCollision> field_0x3C;
     /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
     /* 0x4C */ u32 field_0x4C;
@@ -78,7 +78,7 @@ void ElecCircuitExit::fn_802C8158() {
 void ElecCircuitExit::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&field_0x38);
+    owner->GetComId(&m_comId);
 }
 
 void ElecCircuitExit::Initialize() {}

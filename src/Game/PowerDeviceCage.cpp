@@ -122,7 +122,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
             /* As in the constructor, no dynamic_cast. */
             static_cast<PowerDeviceCageSetState *>(m_owner->m_adapterState)->m_triggered = true;
             m_owner->KeepState();
-            SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
@@ -228,7 +228,7 @@ void PowerDeviceCage::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    owner->GetComId(&m_tag);
+    owner->GetComId(&m_comId);
 }
 
 void PowerDeviceCage::UpdateModelMatrix() {

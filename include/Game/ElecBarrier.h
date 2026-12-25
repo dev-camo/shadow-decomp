@@ -32,7 +32,7 @@ class ElecBarrier : public Gadget {
     /* 0x30 */ s32 m_barrierType; /* the parameter "BarrierType" (0-2) */
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ GadgetModelInfo *m_model;
-    /* 0x40 */ u8 m_comId;      /* the id whose state opens the barrier (inferred) */
+    /* 0x40 */ u8 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
     /* 0x44 */ s32 m_modelType; /* the barrier type the model was set up for (inferred) */
     /* State 0 waits for the com id's state to become 1, state 1 fades the barrier out
      * (inferred). */

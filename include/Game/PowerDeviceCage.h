@@ -56,9 +56,9 @@ class PowerDeviceCage : public Gadget {
     /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, the rotation, the parameters and the tag from the owner (name
-     * inferred). The parameters are copied into m_params only when the owner's parameter block is
-     * 4 bytes (SetAdapter::GetParams compares the sizes and skips the copy otherwise). */
+    /* Reads the position, the rotation, the parameters and the com id from the owner (name
+     * inferred). The parameters are copied into m_params only when the owner's parameter block is 4
+     * bytes (SetAdapter::GetParams compares the sizes and skips the copy otherwise). */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position and y rotation (name
      * inferred). */
@@ -94,7 +94,7 @@ class PowerDeviceCage : public Gadget {
     /* Bit 0: set by the hit callback, cleared by the update that switches to state 1. */
     /* 0x54 */ UnkBitFlags_80014E04 m_flags;
     /* 0x58 */ PowerDeviceCageParams m_params;
-    /* 0x5C */ u8 m_tag; /* copied from the owner; passed to fn_8016907C */
+    /* 0x5C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x60 */ AudioLoopHandle m_state0Sound;
     /* 0x7C */ AudioLoopHandle m_state1Sound;
 };

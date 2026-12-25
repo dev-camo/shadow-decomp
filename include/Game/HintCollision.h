@@ -106,7 +106,7 @@ class SetHintCollision : public Gadget {
     /* 0x48 */ SetHintCollisionParams m_params;
     /* 0 after construction, 1 waiting for m_comId, 2 active, 3 finishing (inferred). */
     /* 0x70 */ s32 m_state;
-    /* 0x74 */ s32 m_comId; /* byte 0x22 of the owner's record (SetAdapter::GetComId) */
+    /* 0x74 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* Bit 0: the hit test is fn_8015B1C4 instead of fn_8015AC84; bit 1: the message played. */
     /* 0x78 */ UnkBitFlags_80014E04 m_hintFlags;
     /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */

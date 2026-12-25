@@ -21,7 +21,7 @@ class ElecCircuit : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
+    /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and rotation (name inferred). */
     void UpdateModelMatrix();
@@ -30,8 +30,8 @@ class ElecCircuit : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;
-    /* 0x3C */ u8 field_0x3C; /* copied from the owner; the circuit id it waits for (inferred) */
-    /* 0x40 */ s32 m_state;   /* 0 new, 1 after a reset from the owner, 3 switched (inferred) */
+    /* 0x3C */ u8 m_comId;  /* the owner's com id (SetAdapter::GetComId) */
+    /* 0x40 */ s32 m_state; /* 0 new, 1 after a reset from the owner, 3 switched (inferred) */
     /* 0x44 */ u32 field_0x44;
 };
 CHECK_SIZEOF(ElecCircuit, 0x48);
@@ -63,7 +63,7 @@ void ElecCircuit::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (SwitchManager::Instance()->GetState(field_0x3C) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_801604FC();
@@ -74,7 +74,7 @@ void ElecCircuit::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (SwitchManager::Instance()->GetState(field_0x3C) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_80162804();
@@ -104,7 +104,7 @@ void ElecCircuit::ResetFromOwner(SetAdapter *owner) {
 void ElecCircuit::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetComId(&field_0x3C);
+    owner->GetComId(&m_comId);
 }
 
 void ElecCircuit::UpdateModelMatrix() {
