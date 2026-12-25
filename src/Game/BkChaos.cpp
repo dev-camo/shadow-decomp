@@ -52,293 +52,296 @@
 
 namespace BkChaos {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F88C0[1] = {
+/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
+ * readers). */
+const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
     {3, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F88C8[1] = {
+const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
     {3, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F88D0[1] = {
+const UnkEnemyParaEntry_800C9178 s_attackRollingMotions[1] = {
     {2, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F88D8[1] = {
+const UnkEnemyParaEntry_800C9178 s_attackStrechMotions[1] = {
     {1, -1, -1, 10, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804FD558[4] = {
-    {lbl_805F88C0, 1, -3},
-    {lbl_805F88C8, 1, -3},
-    {lbl_805F88D0, 1, -3},
-    {lbl_805F88D8, 1, -3},
+const UnkEnemyParaGroup_800C961C s_motionGroups[4] = {
+    {s_waitMotions, 1, -3},
+    {s_damageMotions, 1, -3},
+    {s_attackRollingMotions, 1, -3},
+    {s_attackStrechMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F88E0 = {lbl_804FD558, 4};
+const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 4};
 
-/* Scales field_0x2A4 into the distance within which fn_802AFC0C picks AttackRolling (name
- * inferred). */
+/* Scales m_bodyScale into the distance within which IsTargetInRollingRange picks AttackRolling
+ * (name inferred). */
 static const float s_rollingRange = MetersToUnits(5.0f);
 
-/* The chibi's model parts: the part index and its parent frame id (-1 for none). */
-const Unk801A35ACEntry lbl_804FD578[3] = {
+/* The chibi's model parts: the part index and its parent frame id (-1 for none; name inferred). */
+const Unk801A35ACEntry s_chibiModelParts[3] = {
     {9, -1},
     {10, 2000},
     {6, 2000},
 };
 
-/* Creates the character info (type 0xA3) with fn_802B1178 as its command handler at the owner's
+/* Creates the character info (type 0xA3) with OnCommand as its command handler at the owner's
  * position, the model (resource key 0x11), and, with the collision data 0xD of that key, the
- * collision probe with fn_802B1418 and fn_802B2D3C as the attack callbacks and fn_802B1320 as
- * the hit callback, then the target, and adds itself to the owner's list. With the owner's
- * shape type CHIBI it starts in state 0 at a random point around the owner (fn_802B1C94); with
- * OYA it starts joined to the owner (state 3, hidden, collision and target off). */
-BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
-    field_0xC = fn_801A0030(0xA3);
-    field_0xC->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::fn_802B1178, this, _1)));
-    /* Matching workaround: using .get()-> loads m_owner before field_0xC for the
+ * collision probe with OnHitBefore and OnHitAfter as the attack callbacks and OnDamage as the hit
+ * callback, then the target, and adds itself to the owner's list. With the owner's shape type
+ * SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner (PlaceAtRandomPosition);
+ * with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden, collision and target off).
+ */
+BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
+    m_charInfo = fn_801A0030(0xA3);
+    m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
+    /* Matching workaround: using .get()-> loads m_owner before m_charInfo for the
      * Vector3::operator= call, matching the original order. Measured ordinary forms
-     * (field_0xC->m_position, const Vector3 &pos, const Vector3 *pos,
+     * (m_charInfo->m_position, const Vector3 &pos, const Vector3 *pos,
      * BkChaos *parent = m_owner, Vector3 pos, and owner->Enemy::field_0x48) all load
-     * field_0xC first or copy through a temporary. Revisit if boost::shared_ptr::operator-> or an
+     * m_charInfo first or copy through a temporary. Revisit if boost::shared_ptr::operator-> or an
      * original position accessor produces that load order directly. */
-    field_0xC.get()->m_position = m_owner->Enemy::field_0x48;
-    field_0x1C = fn_802CD8E4(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(lbl_804FD578, 3));
-    if (field_0x1C) {
-        field_0x1C->fn_802CD768(field_0xC->m_position, field_0xC->m_rotation);
-        field_0x1C->fn_802CD7E8();
+    m_charInfo.get()->m_position = m_owner->Enemy::field_0x48;
+    m_model = fn_802CD8E4(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(s_chibiModelParts, 3));
+    if (m_model) {
+        m_model->fn_802CD768(m_charInfo->m_position, m_charInfo->m_rotation);
+        m_model->fn_802CD7E8();
     }
     void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
-    if (field_0x1C && field_0xC && collision != 0) {
-        field_0x14 = WorldSingleton::Instance()->fn_800C81F4(field_0xC, collision, 5, 0);
-        field_0x14->SetField0x2C(1);
+    if (m_model && m_charInfo && collision != 0) {
+        m_colli = WorldSingleton::Instance()->fn_800C81F4(m_charInfo, collision, 5, 0);
+        m_colli->SetField0x2C(1);
 
         boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
-            WorldSingleton::Instance()->fn_800C4374(field_0x14);
+            WorldSingleton::Instance()->fn_800C4374(m_colli);
         if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
                 attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
-                                AttackCallback(boost::bind(&BkChibiChaos::fn_802B1418, this, _1)),
-                                AttackCallback(boost::bind(&BkChibiChaos::fn_802B2D3C, this, _1)));
-            attack->fn_80096B64(1,
-                                AttackCallback(boost::bind(&BkChibiChaos::fn_802B1320, this, _1)));
+                                AttackCallback(boost::bind(&BkChibiChaos::OnHitBefore, this, _1)),
+                                AttackCallback(boost::bind(&BkChibiChaos::OnHitAfter, this, _1)));
+            attack->fn_80096B64(1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
         }
     }
-    field_0x24 = fn_801E7128(boost::weak_ptr<CharInfo>(field_0xC), 0x20C80);
-    m_owner->field_0x2C0.push_back(this);
-    if (m_owner->m_setData.shapeType == 0) {
-        field_0x0 = 0;
-        fn_802B1C94();
-        field_0x30 = Vector3(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-        field_0x30 = RotateY(field_0x30, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
-        field_0x30.y = fn_8040EC80(m_owner->field_0x268, m_owner->field_0x26C);
-        field_0x14->UnkSlot1(-1);
-        field_0x24->SetFlags(1);
-        field_0x1C->fn_802CD5F0();
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
+    m_owner->m_chibis.push_back(this);
+    if (m_owner->m_setData.shapeType == BkChaos::SHAPE_CHIBI) {
+        m_state = STATE_FLOAT;
+        PlaceAtRandomPosition();
+        m_destination = Vector3(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
+        m_destination = RotateY(m_destination, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+        m_destination.y = fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
+        m_colli->UnkSlot1(-1);
+        m_target->SetFlags(1);
+        m_model->fn_802CD5F0();
     } else {
-        field_0x0 = 3;
-        field_0x14->UnkSlot2(-1);
-        field_0x24->ClearFlags(1);
-        field_0x1C->fn_802CD5CC();
-        m_owner->field_0x2CC++;
+        m_state = STATE_IN_BODY;
+        m_colli->UnkSlot2(-1);
+        m_target->ClearFlags(1);
+        m_model->fn_802CD5CC();
+        m_owner->m_combinedCount++;
     }
 }
 
 /* Removes the chibi from its owner's list. */
 BkChibiChaos::~BkChibiChaos() {
-    m_owner->field_0x2C0.remove(this);
+    m_owner->m_chibis.remove(this);
 }
 
-Vector3 BkChibiChaos::fn_802B1D20() {
+Vector3 BkChibiChaos::GetRandomPosition() {
     Vector3 position(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
     position = RotateY(position, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
     position.x += m_owner->Enemy::field_0x48.x;
-    position.y = fn_8040EC80(m_owner->field_0x268, m_owner->field_0x26C);
+    position.y = fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
     position.z += m_owner->Enemy::field_0x48.z;
     return position;
 }
 
-void BkChibiChaos::fn_802B1C94() {
-    field_0xC->m_position = fn_802B1D20();
-    Vector2 angles = fn_8040F760(field_0xC->m_position - *fn_80198BD8(m_owner));
-    field_0xC->m_rotation.x = angles.x;
-    field_0xC->m_rotation.y = angles.y;
+void BkChibiChaos::PlaceAtRandomPosition() {
+    m_charInfo->m_position = GetRandomPosition();
+    Vector2 angles = fn_8040F760(m_charInfo->m_position - *fn_80198BD8(m_owner));
+    m_charInfo->m_rotation.x = angles.x;
+    m_charInfo->m_rotation.y = angles.y;
 }
 
-/* The chibi's update (behaviour inferred). Bit 2 of field_0x2C (a vacuum took it) deletes it.
- * State 0 drifts around the owner near field_0x30, kept apart from the other chibis, within
- * fn_8018346C of the owner and between its two heights; bit 1 of field_0x2C (set by
- * BkChaos::fn_802AFA44) moves it to state 1. State 1 flies to the owner's frame 0x1773 within
- * the set data's CombineTime; on arrival the chibi is hidden, its collision and target are
- * turned off, the owner counts it in field_0x2CC and it waits in state 3. In state 3 bit 0
- * (BkChaos::fn_802AF8E0) releases it at frame 0x1773 towards a new point (state 2), from which
- * it slows into state 0 near that point. State 4 (hit) ends it with effect 0x2D0. */
-void BkChibiChaos::fn_802B14A4(float dt) {
-    if (field_0x2C & 4) {
+/* The chibi's update (behaviour inferred). FLAG_VACUUMED (a vacuum took it) deletes it.
+ * STATE_FLOAT drifts around the owner near m_destination, kept apart from the other chibis, within
+ * fn_8018346C of the owner and between its two heights; FLAG_COMBINE (set by
+ * BkChaos::StartCombine) moves it to STATE_COMBINE. STATE_COMBINE flies to the owner's frame
+ * 0x1773 within the set data's CombineTime; on arrival the chibi is hidden, its collision and
+ * target are turned off, the owner counts it in m_combinedCount and it waits in STATE_IN_BODY. In
+ * STATE_IN_BODY, FLAG_RELEASE (BkChaos::ReleaseChibis) releases it at frame 0x1773 towards a new
+ * point (STATE_RELEASE), from which it moves on to STATE_COMBINE once within 5 units of that
+ * point. STATE_DEAD (hit, or set by BkChaos::fn_801A8020 when the enemy dies) ends it with effect
+ * 0x2D0. */
+void BkChibiChaos::Update(float dt) {
+    if (m_flags & FLAG_VACUUMED) {
         delete this;
         return;
     }
-    switch (field_0x0) {
-    case 0: {
+    switch (m_state) {
+    case STATE_FLOAT: {
         float turn = dt * DegreesToRadians(0.5f);
-        field_0x30 = RotateY(field_0x30, fn_8040EC80(-turn, turn));
-        field_0x30.y =
-            0.8f * field_0x30.y + 0.2f * fn_8040EC80(m_owner->field_0x268, m_owner->field_0x26C);
+        m_destination = RotateY(m_destination, fn_8040EC80(-turn, turn));
+        m_destination.y = 0.8f * m_destination.y +
+                          0.2f * fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         Vector3 target(m_owner->Enemy::field_0x48);
-        target.x += field_0x30.x;
-        target.y = field_0x30.y;
-        target.z += field_0x30.z;
-        field_0xC->field_0x24 = target - field_0xC->m_position;
-        field_0xC->field_0x24 *= fn_8040EC80(0.0f, 1.0f);
-        for (std::list<BkChibiChaos *>::iterator it = m_owner->field_0x2C0.begin();
-             it != m_owner->field_0x2C0.end();) {
+        target.x += m_destination.x;
+        target.y = m_destination.y;
+        target.z += m_destination.z;
+        m_charInfo->field_0x24 = target - m_charInfo->m_position;
+        m_charInfo->field_0x24 *= fn_8040EC80(0.0f, 1.0f);
+        for (std::list<BkChibiChaos *>::iterator it = m_owner->m_chibis.begin();
+             it != m_owner->m_chibis.end();) {
             BkChibiChaos *other = *it++;
             if (other == this) {
                 continue;
             }
-            Vector3 offset(field_0xC->m_position - other->field_0xC->m_position);
+            Vector3 offset(m_charInfo->m_position - other->m_charInfo->m_position);
             float distance = offset.Length();
             if (distance > 0.1f && distance < 50.0f) {
-                field_0xC->field_0x24 += offset.Normalized() * 10.0f / distance;
+                m_charInfo->field_0x24 += offset.Normalized() * 10.0f / distance;
             }
         }
-        fn_804103E8(&field_0xC->m_position, &field_0xC->field_0x18, &field_0xC->field_0x24, 0.1f,
+        fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 0.1f,
                     dt);
-        Vector2 angles = fn_8040F760(field_0xC->field_0x18);
-        field_0xC->m_rotation.x = fn_8040F314(field_0xC->m_rotation.x, angles.x, 0.1f);
-        field_0xC->m_rotation.y = fn_8040F314(field_0xC->m_rotation.y, angles.y, 0.1f);
-        Vector3 fromOwner(field_0xC->m_position - m_owner->Enemy::field_0x48);
+        Vector2 angles = fn_8040F760(m_charInfo->field_0x18);
+        m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
+        m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
+        Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
         fromOwner.y = 0.0f;
         if (fromOwner.Length() > fn_8018346C(m_owner)) {
             Vector3 position(fromOwner.Normalized() * fn_8018346C(m_owner) +
                              m_owner->Enemy::field_0x48);
-            field_0xC->m_position.x = position.x;
-            field_0xC->m_position.z = position.z;
+            m_charInfo->m_position.x = position.x;
+            m_charInfo->m_position.z = position.z;
         }
-        if (field_0xC->m_position.y < m_owner->field_0x268) {
-            field_0xC->m_position.y = m_owner->field_0x268;
-            field_0xC->field_0x18.y = 0.0f;
+        if (m_charInfo->m_position.y < m_owner->m_moveHeightMin) {
+            m_charInfo->m_position.y = m_owner->m_moveHeightMin;
+            m_charInfo->field_0x18.y = 0.0f;
         }
-        if (m_owner->field_0x26C < field_0xC->m_position.y) {
-            field_0xC->m_position.y = m_owner->field_0x26C;
-            field_0xC->field_0x18.y = 0.0f;
+        if (m_owner->m_moveHeightMax < m_charInfo->m_position.y) {
+            m_charInfo->m_position.y = m_owner->m_moveHeightMax;
+            m_charInfo->field_0x18.y = 0.0f;
         }
-        if (field_0x2C & 2) {
-            field_0x0 = 1;
+        if (m_flags & FLAG_COMBINE) {
+            m_state = STATE_COMBINE;
         }
         break;
     }
-    case 1: {
-        Vector3 toOwner(m_owner->fn_802AF888() - field_0xC->m_position);
+    case STATE_COMBINE: {
+        Vector3 toOwner(m_owner->GetBodyPosition() - m_charInfo->m_position);
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
-        field_0xC->field_0x18 = velocity;
-        fn_804103E8(&field_0xC->m_position, &field_0xC->field_0x18, &lbl_805E07A0, 0.1f, dt);
-        Vector2 angles = fn_8040F760(field_0xC->field_0x18);
-        field_0xC->m_rotation.x = fn_8040F314(field_0xC->m_rotation.x, angles.x, 0.1f);
-        field_0xC->m_rotation.y = fn_8040F314(field_0xC->m_rotation.y, angles.y, 0.1f);
+        m_charInfo->field_0x18 = velocity;
+        fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &lbl_805E07A0, 0.1f, dt);
+        Vector2 angles = fn_8040F760(m_charInfo->field_0x18);
+        m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
+        m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
-            field_0x14->UnkSlot2(-1);
-            field_0x24->ClearFlags(1);
-            field_0x1C->fn_802CD5CC();
-            field_0x0 = 3;
-            m_owner->field_0x2CC++;
-            AudioManager::Instance()->Play(0x606E, &field_0xC->m_position, 0, SE_OPTION_POSITION);
+            m_colli->UnkSlot2(-1);
+            m_target->ClearFlags(1);
+            m_model->fn_802CD5CC();
+            m_state = STATE_IN_BODY;
+            m_owner->m_combinedCount++;
+            AudioManager::Instance()->Play(0x606E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
     }
-    case 2: {
-        Vector3 toPoint(field_0x30 - field_0xC->m_position);
+    case STATE_RELEASE: {
+        Vector3 toPoint(m_destination - m_charInfo->m_position);
         float distance = toPoint.Length();
         if (distance > 0.01f) {
             float speed = distance / 0.9f;
             speed = Min(speed, fn_8018346C(m_owner) / m_owner->GetCombineTime());
             Vector3 velocity(toPoint * speed / distance);
             if (!fn_8000B044(dt)) {
-                field_0xC->field_0x24 = (velocity - field_0xC->field_0x18) / dt;
+                m_charInfo->field_0x24 = (velocity - m_charInfo->field_0x18) / dt;
             } else {
-                field_0xC->field_0x24.Clear();
+                m_charInfo->field_0x24.Clear();
             }
         } else {
-            field_0xC->field_0x24.Clear();
+            m_charInfo->field_0x24.Clear();
         }
-        fn_804103E8(&field_0xC->m_position, &field_0xC->field_0x18, &field_0xC->field_0x24, 0.1f,
+        fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 0.1f,
                     dt);
-        Vector2 angles = fn_8040F760(field_0xC->field_0x18);
-        field_0xC->m_rotation.x = fn_8040F314(field_0xC->m_rotation.x, angles.x, 0.1f);
-        field_0xC->m_rotation.y = fn_8040F314(field_0xC->m_rotation.y, angles.y, 0.1f);
+        Vector2 angles = fn_8040F760(m_charInfo->field_0x18);
+        m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
+        m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (distance < 5.0f) {
-            field_0x0 = 1;
+            m_state = STATE_COMBINE;
         }
         break;
     }
-    case 3:
-        if (field_0x2C & 1) {
-            field_0x2C &= ~1;
-            field_0x14->UnkSlot1(-1);
-            field_0x24->SetFlags(1);
-            field_0x1C->fn_802CD5F0();
-            m_owner->field_0x2CC--;
-            field_0xC->m_position = m_owner->fn_802AF888();
-            field_0x30 = fn_802B1D20();
-            field_0x0 = 2;
+    case STATE_IN_BODY:
+        if (m_flags & FLAG_RELEASE) {
+            m_flags &= ~FLAG_RELEASE;
+            m_colli->UnkSlot1(-1);
+            m_target->SetFlags(1);
+            m_model->fn_802CD5F0();
+            m_owner->m_combinedCount--;
+            m_charInfo->m_position = m_owner->GetBodyPosition();
+            m_destination = GetRandomPosition();
+            m_state = STATE_RELEASE;
             break;
         }
         return;
-    case 4:
-        fn_801A1F1C(&field_0xC->m_position, 0x2D0);
+    case STATE_DEAD:
+        fn_801A1F1C(&m_charInfo->m_position, 0x2D0);
         delete this;
         return;
     }
-    field_0x1C->fn_802CD638(m_owner->field_0xEC);
-    field_0x1C->fn_802CD768(field_0xC->m_position, field_0xC->m_rotation);
-    field_0x1C->fn_802CD7E8();
-    fn_800CCE38(field_0x24.get(), field_0xC->m_position);
+    m_model->fn_802CD638(m_owner->field_0xEC);
+    m_model->fn_802CD768(m_charInfo->m_position, m_charInfo->m_rotation);
+    m_model->fn_802CD7E8();
+    fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
 /* Stores the hit position relative to the attacker's position in field_0x34. */
-void BkChibiChaos::fn_802B1418(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void BkChibiChaos::OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - attacker->m_position;
 }
 
-/* A hit with damage (m_damage above zero) counts the chibi as taken (the owner's field_0x2D0),
- * damages the owner through fn_802AFD80 and sets the chibi's state to 4; field_0x54 gets 1 for
+/* A hit with damage (m_damage above zero) counts the chibi as taken (m_killedChibiCount), damages
+ * the owner through OnChibiLost and sets the chibi's state to STATE_DEAD; field_0x54 gets 1 for
  * such a hit, 8 otherwise. */
-void BkChibiChaos::fn_802B1320(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (param.m_damage > 0.0f) {
         param.field_0x54 = 1;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.field_0x0.lock();
         if (attack.get() != 0) {
             boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
-            m_owner->field_0x2D0++;
-            m_owner->fn_802AFD80(attacker);
-            m_owner->fn_802AFA44();
+            m_owner->m_killedChibiCount++;
+            m_owner->OnChibiLost(attacker);
+            m_owner->StartCombine();
         }
-        field_0x0 = 4;
+        m_state = STATE_DEAD;
     } else {
         param.field_0x54 = 8;
     }
 }
 
 /* For a vacuum command (0x14) the model, when there is one, is pulled in by an
- * EnemyVacuumObject, the vacuum's owner damages the BkChaos through fn_802AFD80, and bit 2 of
- * field_0x2C is set. Other commands get a weak pointer to the chibi's character info (the
- * command's fn_801D9CFC); one still not received after that is marked received and reported. */
-void BkChibiChaos::fn_802B1178(CharCommand &command) {
+ * EnemyVacuumObject, the vacuum's owner damages the BkChaos through OnChibiLost, and FLAG_VACUUMED
+ * is set. Other commands get a weak pointer to the chibi's character info (the command's
+ * fn_801D9CFC); one still not received after that is marked received and reported. */
+void BkChibiChaos::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
-        if (field_0x1C.get() != 0) {
-            fn_8028CFC4(&vacuum, field_0x1C, &field_0xC->m_position, &field_0xC->m_rotation, true);
+        if (m_model.get() != 0) {
+            fn_8028CFC4(&vacuum, m_model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
             boost::shared_ptr<CharInfo> attacker = fn_801DADFC(&vacuum).lock();
-            m_owner->fn_802AFD80(attacker);
-            m_owner->fn_802AFA44();
-            field_0x2C |= 4;
+            m_owner->OnChibiLost(attacker);
+            m_owner->StartCombine();
+            m_flags |= FLAG_VACUUMED;
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(field_0xC));
+        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(m_charInfo));
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
@@ -346,18 +349,18 @@ void BkChibiChaos::fn_802B1178(CharCommand &command) {
     }
 }
 
-/* Motion callback of model frame 0x1773 (registered by fn_801919C0 with &field_0x2A4): scales
- * the current matrix by the size factor. */
-static void fn_802B112C(_stMtnCallbackParam *data) {
+/* Motion callback of model frame 0x1773 (registered by fn_801919C0 with &m_bodyScale; name
+ * inferred): scales the current matrix by the size factor. */
+static void ScaleChaosBody(_stMtnCallbackParam *data) {
     float size = *static_cast<float *>(data->argument);
     Vector3 scale(size, size, size);
     MatrixStack *stack = lbl_805F13A8;
     stack->matrices[stack->top].Scale(scale);
 }
 
-/* Motion callback of model frame 0xFA0 (registered with the motion control): moves the frame to
- * the translation of frame 0xBB8. */
-static void fn_802B10C4(_stMtnCallbackParam *data) {
+/* Motion callback of model frame 0xFA0 (registered with the motion control; name inferred): moves
+ * the frame to the translation of frame 0xBB8. */
+static void CopyNodePosition(_stMtnCallbackParam *data) {
     MotionTransform *transform = fn_80415E70(static_cast<_stMtnPlayWork *>(data->argument), 0xBB8);
     Vector3 translation;
     fn_804114D0(&translation, &transform->matrix);
@@ -366,12 +369,12 @@ static void fn_802B10C4(_stMtnCallbackParam *data) {
     data->matrix->values[2][3] = translation.z;
 }
 
-/* Motion callback of the two eye frames 0x1776 and 0x1774 (behaviour inferred; registered with
- * the enemy). While the display's state is 1 the eye turns towards field_0x6C, with the pitch held
- * between -80 and 40 degrees and the yaw to 60 degrees either way. The farther the target is
- * beyond 50 times field_0x2A4, the more the eye's scale along z grows (only while field_0x2FC
- * counts down). */
-static void fn_802B0DC8(_stMtnCallbackParam *data) {
+/* Motion callback of the two arm frames 0x1776 and 0x1774 (name and behaviour inferred; registered
+ * with the enemy). While the display's state is 1 the arm turns towards field_0x6C, with the pitch
+ * held between -80 and 40 degrees and the yaw to 60 degrees either way. The farther the target is
+ * beyond 50 times m_bodyScale, the more the arm's scale along z grows (only while
+ * m_armStretchCount counts down). */
+static void StretchChaosArm(_stMtnCallbackParam *data) {
     BkChaos *chaos = static_cast<BkChaos *>(data->argument);
     Matrix34 node;
     fn_80016370(&node, data->matrix);
@@ -379,17 +382,17 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
     Vector2 angles(0.0f, 0.0f);
     Vector3 offset(chaos->Enemy::field_0x6C - *fn_8017C690(chaos));
     float distance = offset.Length();
-    float range = 50.0f * chaos->field_0x2A4;
+    float range = 50.0f * chaos->m_bodyScale;
     float ratio = 1.0f;
     if (distance > range) {
         ratio = distance / range;
     }
-    u32 eyeIndex = data->nodeId != 0x1774 ? 1 : 0;
+    u32 armIndex = data->nodeId != 0x1774 ? 1 : 0;
     if (chaos->fn_8017CC74()->fn_801A4494() == 1) {
         Vector3 local(node.Inverse() * chaos->Enemy::field_0x6C);
         Vector3 direction(local.Normalized());
         angles = fn_8040F760(direction);
-        float tilt = (1.0f - ratio) * (eyeIndex ? 0.0012f : -0.0012f);
+        float tilt = (1.0f - ratio) * (armIndex ? 0.0012f : -0.0012f);
         angles.y += tilt;
         float limit = 60.0f * (lbl_805FAD38 / 180.0f);
         if (angles.y > limit) {
@@ -403,21 +406,22 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
             angles.x = -80.0f * (lbl_805FAD38 / 180.0f);
         }
 
-        if (chaos->GetField0x2FC() > 0) {
+        if (chaos->GetArmStretchCount() > 0) {
             targetScale = ratio;
-            chaos->field_0x2FC--;
+            chaos->m_armStretchCount--;
         }
     }
     float turnStep = 10.0f * fn_8017C3B0(chaos);
     /* Moves the scale towards the target at six times ratio per unit of frame time, so the
      * time taken depends on the starting scale and the target. */
     float scaleStep = ratio / (1.0f / 6.0f) * fn_8017C3B0(chaos);
-    chaos->field_0x2DC[eyeIndex].y =
-        fn_8012773C(angles.y, chaos->field_0x2DC[eyeIndex].y, turnStep);
-    chaos->field_0x2DC[eyeIndex].x =
-        fn_8012773C(angles.x, chaos->field_0x2DC[eyeIndex].x, turnStep);
-    chaos->field_0x2DC[eyeIndex].z = fn_8012773C(0.0f, chaos->field_0x2DC[eyeIndex].z, turnStep);
-    float scale = chaos->field_0x2F4[eyeIndex];
+    chaos->m_armRotations[armIndex].y =
+        fn_8012773C(angles.y, chaos->m_armRotations[armIndex].y, turnStep);
+    chaos->m_armRotations[armIndex].x =
+        fn_8012773C(angles.x, chaos->m_armRotations[armIndex].x, turnStep);
+    chaos->m_armRotations[armIndex].z =
+        fn_8012773C(0.0f, chaos->m_armRotations[armIndex].z, turnStep);
+    float scale = chaos->m_armScales[armIndex];
     if (targetScale > scale) {
         scale += scaleStep;
         if (scale > targetScale) {
@@ -431,45 +435,46 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
     } else {
         scale = targetScale;
     }
-    chaos->field_0x2F4[eyeIndex] = scale;
+    chaos->m_armScales[armIndex] = scale;
     Matrix34 turn;
     turn.SetIdentity();
-    fn_8001E070(&turn, &chaos->field_0x2DC[eyeIndex], 1);
-    turn.Scale(1.0f, 1.0f, chaos->field_0x2F4[eyeIndex]);
+    fn_8001E070(&turn, &chaos->m_armRotations[armIndex], 1);
+    turn.Scale(1.0f, 1.0f, chaos->m_armScales[armIndex]);
     node *= turn;
     fn_800163F4(data->matrix, &node);
 }
 
 /* Registers the body and chibi drop UV animations of the enemy's resources under their names. */
-BkChaos::BkChaos() : EnemyFlyerCommon(ENEMY_BK_CHAOS), field_0x268(0.0f), field_0x26C(0.0f) {
+BkChaos::BkChaos()
+    : EnemyFlyerCommon(ENEMY_BK_CHAOS), m_moveHeightMin(0.0f), m_moveHeightMax(0.0f) {
     m_enemy = this;
-    fn_8019B4BC(&lbl_805F88E0);
-    field_0x2CC = 0;
-    field_0x2D0 = 0;
-    field_0x2D4 = 0.0f;
+    fn_8019B4BC(&s_motionSequences);
+    m_combinedCount = 0;
+    m_killedChibiCount = 0;
+    m_combineStartTimer = 0.0f;
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     void *bodyAnimation = resources->GetData(m_resourceKey, 4);
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHAOSBODY_UVA"), bodyAnimation);
     void *dropAnimation = resources->GetData(m_resourceKey, 6);
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHIBIDROP_UVA"), dropAnimation);
-    fn_8040E970(&field_0x2DC[0]);
-    fn_8040E970(&field_0x2DC[1]);
-    field_0x2F4[0] = 1.0f;
-    field_0x2F4[1] = 1.0f;
-    field_0x2FC = 0;
-    field_0x300 = false;
+    fn_8040E970(&m_armRotations[0]);
+    fn_8040E970(&m_armRotations[1]);
+    m_armScales[0] = 1.0f;
+    m_armScales[1] = 1.0f;
+    m_armStretchCount = 0;
+    m_rolling = false;
 }
 
-/* Each chibi removes itself from field_0x2C0 when it is deleted. */
+/* Each chibi removes itself from m_chibis when it is deleted. */
 BkChaos::~BkChaos() {
-    if (!field_0x304.expired()) {
-        field_0x304.lock()->RequestStop();
-        field_0x304.reset();
+    if (!m_bodyEffect.expired()) {
+        m_bodyEffect.lock()->RequestStop();
+        m_bodyEffect.reset();
     }
-    field_0x30C.Stop();
-    field_0x328.Stop();
-    while (field_0x2C0.size() != 0) {
-        delete field_0x2C0.front();
+    m_bodySound.Stop();
+    m_rollingSound.Stop();
+    while (m_chibis.size() != 0) {
+        delete m_chibis.front();
     }
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
@@ -491,8 +496,9 @@ void BkChaos::fn_8019B35C(SetAdapter *owner) {
 }
 
 /* Reads the set data, keeps the movement band (MoveHeight either side of the set height, raised
- * by MoveHeightOffset) and picks the starting shape: 2 when not a chibi, otherwise 0 with a
- * countdown of CombineStartTime, or 1 when that is not positive. */
+ * by MoveHeightOffset) and picks the starting combine state: COMBINE_ON when not SHAPE_CHIBI,
+ * otherwise COMBINE_WAIT with a countdown of CombineStartTime, or COMBINE_OFF when that is not
+ * positive. */
 void BkChaos::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
@@ -509,20 +515,20 @@ void BkChaos::fn_8019B360(SetAdapter *owner) {
 
     float y = fn_8017C690(this)->y;
 
-    field_0x26C = offset + (y + height);
-    field_0x268 = offset + (y - height);
+    m_moveHeightMax = offset + (y + height);
+    m_moveHeightMin = offset + (y - height);
 
-    if (m_setData.shapeType == 0) {
+    if (m_setData.shapeType == SHAPE_CHIBI) {
         if (m_setData.combineStartTime > 0.0f) {
-            field_0x2D8 = 0;
-            field_0x2D4 = m_setData.combineStartTime;
+            m_combineState = COMBINE_WAIT;
+            m_combineStartTimer = m_setData.combineStartTime;
         } else {
-            field_0x2D8 = 1;
+            m_combineState = COMBINE_OFF;
         }
     } else {
-        field_0x2D8 = 2;
+        m_combineState = COMBINE_ON;
     }
-    field_0x2A4 = field_0x2CC / 5.0f;
+    m_bodyScale = m_combinedCount / 5.0f;
 }
 
 void BkChaos::fn_801A7FA0() {
@@ -530,59 +536,59 @@ void BkChaos::fn_801A7FA0() {
     m_status->fn_8017B710(1);
 }
 
-/* The model parts and the model resource indices. */
-const Unk801A35ACEntry lbl_804FD6FC[3] = {
+/* The model parts and the model resource indices (name inferred). */
+const Unk801A35ACEntry s_chaosModelParts[3] = {
     {8, -1},
     {4, -1},
     {7, 0x1388},
 };
 
-/* Creates the model and registers the motion callbacks: the size scale (0x1773), the frame that
- * follows frame 0xBB8 (0xFA0) and the two eyes (0x1776 and 0x1774). */
+/* Creates the model and registers the motion callbacks: the body scale (0x1773), the frame that
+ * follows frame 0xBB8 (0xFA0) and the two arms (0x1776 and 0x1774). */
 void BkChaos::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 11);
     u32 motionId = resources->GetMotionId(key, 14);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_804FD6FC, 3), boneId, motionId);
+        fn_802CDB08(key, Unk801A35ACDescriptor(s_chaosModelParts, 3), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
-        fn_80415808(motion, 0x1773, fn_802B112C, &field_0x2A4);
-        fn_80415808(motion, 0xFA0, fn_802B10C4, motion);
-        fn_80415808(motion, 0x1776, fn_802B0DC8, this);
-        fn_80415808(motion, 0x1774, fn_802B0DC8, this);
+        fn_80415808(motion, 0x1773, ScaleChaosBody, &m_bodyScale);
+        fn_80415808(motion, 0xFA0, CopyNodePosition, motion);
+        fn_80415808(motion, 0x1776, StretchChaosArm, this);
+        fn_80415808(motion, 0x1774, StretchChaosArm, this);
     }
 }
 
 void BkChaos::fn_801A86A8(float dt) {
     EnemyStatusCommon::fn_801A86A8(dt);
-    if (field_0x2A4 > 0.0f) {
+    if (m_bodyScale > 0.0f) {
         EnemyStatusCommon::field_0x8.fn_801A9540(0x1F40);
-        EnemyStatusCommon::field_0x8.fn_801A95B4(15.0f * field_0x2A4);
+        EnemyStatusCommon::field_0x8.fn_801A95B4(15.0f * m_bodyScale);
     } else {
         EnemyStatusCommon::field_0x8.fn_801A9508(0x1F40);
     }
-    switch (field_0x2D8) {
-    case 0:
-        if ((field_0x2D4 -= dt) < 0.0f) {
-            fn_802AFA44();
+    switch (m_combineState) {
+    case COMBINE_WAIT:
+        if ((m_combineStartTimer -= dt) < 0.0f) {
+            StartCombine();
         }
         break;
-    case 1:
-        if (field_0x30C.m_owner != 0) {
-            field_0x30C.Stop();
+    case COMBINE_OFF:
+        if (m_bodySound.m_owner != 0) {
+            m_bodySound.Stop();
         }
         break;
-    case 2:
-        if (field_0x30C.m_owner == 0) {
-            field_0x30C = fn_8019A908(this, 0x6070, true);
+    case COMBINE_ON:
+        if (m_bodySound.m_owner == 0) {
+            m_bodySound = fn_8019A908(this, 0x6070, true);
         }
         break;
     }
 }
 
-/* Creates ChibiNum chibis; each one adds itself to field_0x2C0. */
+/* Creates ChibiNum chibis; each one adds itself to m_chibis. */
 void BkChaos::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
     for (int i = 0; i < GetChibiNum(); i++) {
@@ -593,56 +599,56 @@ void BkChaos::fn_8019B3A0() {
 /* The chibis are updated through a copy of the iterator, so a chibi may leave the list during its
  * own update. */
 void BkChaos::fn_8019B3A8(float dt) {
-    fn_802AF7D4();
+    UpdateBodyScale();
     EnemyDispCommon::fn_8019B3A8(dt);
-    if (field_0x2A4 > 0.2f) {
-        if (field_0x304.expired()) {
-            field_0x304 = fn_801A1E48(fn_8019448C(0x1F40), 0x2AB);
+    if (m_bodyScale > 0.2f) {
+        if (m_bodyEffect.expired()) {
+            m_bodyEffect = fn_801A1E48(fn_8019448C(0x1F40), 0x2AB);
         }
-    } else if (!field_0x304.expired()) {
-        field_0x304.lock()->RequestStop();
-        field_0x304.reset();
+    } else if (!m_bodyEffect.expired()) {
+        m_bodyEffect.lock()->RequestStop();
+        m_bodyEffect.reset();
     }
-    if (field_0x300) {
-        field_0x300 = false;
-        if (field_0x328.m_owner == 0) {
-            field_0x328 = fn_8019A908(this, 0x6073, true);
+    if (m_rolling) {
+        m_rolling = false;
+        if (m_rollingSound.m_owner == 0) {
+            m_rollingSound = fn_8019A908(this, 0x6073, true);
         }
     } else {
-        field_0x328.Stop();
+        m_rollingSound.Stop();
     }
-    field_0x2A8.Update();
-    std::list<BkChibiChaos *>::iterator it = field_0x2C0.begin();
-    while (it != field_0x2C0.end()) {
-        (*it++)->fn_802B14A4(dt);
+    m_attack.Update();
+    std::list<BkChibiChaos *>::iterator it = m_chibis.begin();
+    while (it != m_chibis.end()) {
+        (*it++)->Update(dt);
     }
 }
 
-/* Motion event 0xD000 starts an attack while field_0x2A4 is positive, centred between model
- * frames 0x177A and 0x1784: payload word 1 selects a sphere (1, which also adds 2 to field_0x2FC)
- * or an upright cylinder (0), both sized by field_0x2A4. */
+/* Motion event 0xD000 starts an attack while m_bodyScale is positive, centred between model frames
+ * 0x177A and 0x1784: payload word 1 selects a sphere (1, which also adds 2 to m_armStretchCount)
+ * or an upright cylinder (0), both sized by m_bodyScale. */
 void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    if (field_0x2A4 > 0.0f && event.field_0x0 == 0xD000) {
+    if (m_bodyScale > 0.0f && event.field_0x0 == 0xD000) {
         const int *data = static_cast<const int *>(event.field_0x4);
         Vector3 first(fn_800496F8(*fn_8019448C(0x177A)));
         Vector3 second(fn_800496F8(*fn_8019448C(0x1784)));
         Vector3 center((first + second) * 0.5f);
         switch (data[1]) {
         case 1: {
-            field_0x2FC += 2;
-            UnkSphere_80035CEC sphere(lbl_805E07A0, MetersToUnits(0.5f * field_0x2A4));
-            field_0x2A8.Request(
+            m_armStretchCount += 2;
+            UnkSphere_80035CEC sphere(lbl_805E07A0, MetersToUnits(0.5f * m_bodyScale));
+            m_attack.Request(
                 EnemyAttackParams(data[1], 1, EnemyAttackShape(0, &sphere), fn_8017D014(this)),
                 &center);
             break;
         }
         case 0: {
-            field_0x300 = true;
+            m_rolling = true;
             UnkCylinder_80034854 cylinder(
                 lbl_805E07A0, UnkRotation3(DegreesToRadians(90.0f), 0.0f, 0.0f), 0,
-                field_0x2A4 * MetersToUnits(0.5f), field_0x2A4 * MetersToUnits(3.0f));
-            field_0x2A8.Request(
+                m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f));
+            m_attack.Request(
                 EnemyAttackParams(data[1], 1, EnemyAttackShape(3, &cylinder), fn_8017D014(this)),
                 &center);
             break;
@@ -675,8 +681,8 @@ void BkChaos::fn_801834D4() {
     fn_8019AA40(this, 0x6007, true);
 }
 
-void BkChaos::fn_802AFD80(boost::shared_ptr<CharInfo> attacker) {
-    field_0x7C -= fn_802AFD14();
+void BkChaos::OnChibiLost(boost::shared_ptr<CharInfo> attacker) {
+    field_0x7C -= GetDamagePerChibi();
     if (field_0x7C <= 0.0f) {
         field_0x76 = 1;
         if (attacker) {
@@ -688,8 +694,8 @@ void BkChaos::fn_802AFD80(boost::shared_ptr<CharInfo> attacker) {
     }
 }
 
-float BkChaos::fn_802AFD14() const {
-    int remaining = GetChibiNum() - field_0x2D0;
+float BkChaos::GetDamagePerChibi() const {
+    int remaining = GetChibiNum() - m_killedChibiCount;
     if (remaining > 0) {
         return fn_8017B844() / remaining;
     }
@@ -701,7 +707,7 @@ float BkChaos::fn_8019B4E8() const {
 }
 
 int BkChaos::fn_8017E14C() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int BkChaos::fn_8017EE98() {
@@ -713,16 +719,16 @@ int BkChaos::fn_8018019C() const {
 }
 
 int BkChaos::fn_8019B4D0() const {
-    return 1;
+    return MOTION_DAMAGE;
 }
 
-/* True when the target is within 20 of the enemy's height and, measured flat, closer than
- * s_rollingRange times field_0x2A4. */
-bool BkChaos::fn_802AFC0C() {
+/* True when the target's height has magnitude below 20 and, measured flat, it is closer than
+ * s_rollingRange times m_bodyScale. */
+bool BkChaos::IsTargetInRollingRange() {
     Vector3 target(*m_enemy->m_control->fn_8017C3C8());
     if (fn_8000A980(target.y) < 20.0f) {
         target.y = 0.0f;
-        if (fn_8019B298(this, &target) < s_rollingRange * field_0x2A4) {
+        if (fn_8019B298(this, &target) < s_rollingRange * m_bodyScale) {
             return true;
         }
     }
@@ -730,19 +736,19 @@ bool BkChaos::fn_802AFC0C() {
 }
 
 int BkChaos::fn_8017FA78() {
-    return fn_802AFC0C() ? 2 : 3;
+    return IsTargetInRollingRange() ? MOTION_ATTACK_ROLLING : MOTION_ATTACK_STRECH;
 }
 
 void BkChaos::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
     if (field_0x76) {
-        for (std::list<BkChibiChaos *>::iterator it = field_0x2C0.begin(); it != field_0x2C0.end();
+        for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end();
              ++it) {
-            (*it)->field_0x0 = 4;
+            (*it)->m_state = BkChibiChaos::STATE_DEAD;
         }
     } else {
-        fn_802AFA44();
-        fn_802AF8E0();
+        StartCombine();
+        ReleaseChibis();
     }
 }
 
@@ -759,26 +765,24 @@ void BkChaos::fn_801A85B4(boost::shared_ptr<CharInfo> &attacker) {
     }
 }
 
-void BkChaos::fn_802AFA44() {
-    field_0x2D8 = 2;
-    for (std::list<BkChibiChaos *>::iterator it = field_0x2C0.begin(); it != field_0x2C0.end();
-         ++it) {
-        (*it)->field_0x2C |= 2;
+void BkChaos::StartCombine() {
+    m_combineState = COMBINE_ON;
+    for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end(); ++it) {
+        (*it)->m_flags |= BkChibiChaos::FLAG_COMBINE;
     }
 }
 
-void BkChaos::fn_802AF8E0() {
-    for (std::list<BkChibiChaos *>::iterator it = field_0x2C0.begin(); it != field_0x2C0.end();
-         ++it) {
+void BkChaos::ReleaseChibis() {
+    for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end(); ++it) {
         BkChibiChaos *chibi = *it;
-        if (chibi->field_0x0 == 3) {
-            chibi->field_0x2C |= 1;
+        if (chibi->m_state == BkChibiChaos::STATE_IN_BODY) {
+            chibi->m_flags |= BkChibiChaos::FLAG_RELEASE;
         }
     }
     fn_8019AA40(this, 0x606D, true);
 }
 
-Vector3 BkChaos::fn_802AF888() {
+Vector3 BkChaos::GetBodyPosition() {
     Matrix34 *matrix = EnemyDispCommon::field_0x14->fn_802CD560(0x1773);
     if (matrix != 0) {
         return fn_800496F8(*matrix);
@@ -786,15 +790,15 @@ Vector3 BkChaos::fn_802AF888() {
     return lbl_805E07A0;
 }
 
-void BkChaos::fn_802AF7D4() {
-    float target = field_0x2CC / 5.0f;
-    if (target >= field_0x2A4) {
-        if ((field_0x2A4 += 3.0f * fn_8017C3B0(this)) > target) {
-            field_0x2A4 = target;
+void BkChaos::UpdateBodyScale() {
+    float target = m_combinedCount / 5.0f;
+    if (target >= m_bodyScale) {
+        if ((m_bodyScale += 3.0f * fn_8017C3B0(this)) > target) {
+            m_bodyScale = target;
         }
     } else {
-        if ((field_0x2A4 -= 4.0f * fn_8017C3B0(this)) < target) {
-            field_0x2A4 = target;
+        if ((m_bodyScale -= 4.0f * fn_8017C3B0(this)) < target) {
+            m_bodyScale = target;
         }
     }
 }
@@ -809,20 +813,20 @@ BkChaosTask::BkChaosTask(Task *parent, SetAdapter *owner)
 
 BkChaosTask::~BkChaosTask() {}
 
-/* The two shape type labels (the ShapeType entry's values 0 and 1). */
+/* The two shape type labels (the ShapeType entry's values SHAPE_CHIBI and SHAPE_OYA). */
 static const char *s_shapeTypeNames[2] = {"ShapeType : CHIBI", "ShapeType : OYA"};
 
-/* Label callback of the ShapeType and CombineStartTime entries. ShapeType shows its value's name
- * and remembers the value; CombineStartTime shows "Not Combine !" for a negative time while the
- * remembered shape type is CHIBI, and its own name otherwise. */
-extern "C" const char *fn_802AF3E0(UnkParamCursor_800CBC20 *cursor) {
+/* Label callback of the ShapeType and CombineStartTime entries (name inferred). ShapeType shows
+ * its value's name and remembers the value; CombineStartTime shows "Not Combine !" for a negative
+ * time while the remembered shape type is SHAPE_CHIBI, and its own name otherwise. */
+const char *GetBkChaosParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static int shapeType = 0;
     switch (cursor->m_index) {
     case 7:
         shapeType = cursor->m_value;
         return s_shapeTypeNames[cursor->m_value];
     case 11:
-        if (shapeType == 0) {
+        if (shapeType == BkChaos::SHAPE_CHIBI) {
             if (cursor->m_floatValue < 0.0f) {
                 return "Not Combine !";
             }
@@ -833,12 +837,12 @@ extern "C" const char *fn_802AF3E0(UnkParamCursor_800CBC20 *cursor) {
     }
 }
 
-extern "C" void fn_802AF380() {
+void BkChaosTask::Initialize() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     resources->Register(RESOURCE_BK_CHAOS, new ResourceOneFile("enemy/BkChaosData.one", false));
 }
 
-extern "C" void fn_802AF358() {
+void BkChaosTask::Finalize() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_CHAOS);
 }
 
@@ -854,17 +858,28 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MaxLife", 0, 0, 0, 20.0f, 1.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "ShapeType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802AF3E0, 0},
+    {1, "ShapeType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkChaosParamLabel, 0},
     {1, "ChibiNum", 2, 2, 65536, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {4, "MoveHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "CombineStartTime", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, fn_802AF3E0, 0},
+    {4, "CombineStartTime", 0, 0, 0, 1.0f, -65536.0f, 65536.0f, GetBkChaosParamLabel, 0},
     {4, "CombineTime", 0, 0, 0, 1.0f, 0.1f, 65536.0f, fn_800CBC20, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
 
-GadgetTypeInfo lbl_80555FA8 = {
-    "BK_CHAOS", fn_802AF380, fn_802AF358, BkChaosTask::Create, 0, 0, 0x92, 2, 0, 5, s_paramInfo,
+/* Descriptor for the "BK_CHAOS" gadget type (name inferred). */
+GadgetTypeInfo g_bkChaosGadgetTypeInfo = {
+    "BK_CHAOS",
+    BkChaosTask::Initialize,
+    BkChaosTask::Finalize,
+    BkChaosTask::Create,
+    0,
+    0,
+    0x92,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 } // namespace BkChaos
