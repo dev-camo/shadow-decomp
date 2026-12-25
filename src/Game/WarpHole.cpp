@@ -27,7 +27,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800B8000.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -91,8 +91,8 @@ static void FindPartner(boost::shared_ptr<CharInfo> user, UnkPartnerSearch_8012A
 
         search->m_owner->GetComId(&comId);
 
-        for (SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), comId);
-             owner != 0; owner = owner->m_next) {
+        for (SetAdapter *owner = SetManager::Instance()->GetAdapters(comId); owner != 0;
+             owner = owner->m_next) {
             if (owner != search->m_owner && owner->GetKind() == 0x1F) {
                 owner->GetPosition(&search->m_position);
                 search->m_user = user;

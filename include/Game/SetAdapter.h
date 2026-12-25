@@ -30,30 +30,31 @@ class SetAdapter {
         FLAG_HAS_TASK = 0x2,
         /* The object has to remove itself (MustFinish). A restart and a continue set it. */
         FLAG_FINISH = 0x4,
-        /* The record gets FLAG_SAVED when the player saves (0x800CA098). */
+        /* The record gets FLAG_SAVED when the player saves (SetDataControl::Save). */
         FLAG_KEEP_STATE = 0x8,
         /* The next update gives the record its initial flags and makes it active. */
         FLAG_REACTIVATE = 0x40,
         /* The record has changed since the object read it (IsChanged). */
         FLAG_CHANGED = 0x100,
-        /* A continue leaves the record and the adapter state as they are (0x800CA0CC). */
+        /* A continue leaves the record and the adapter state as they are
+         * (SetDataControl::Continue). */
         FLAG_SAVED = 0x200,
         /* A continue leaves the record inactive. */
         FLAG_INACTIVE_ON_CONTINUE = 0x400,
         /* The object is within range at any distance. */
         FLAG_ALWAYS_IN_RANGE = 0x800,
         /* The set file that the record comes from: the common one of the stage, the one of its
-         * normal or hard mode, or stgXXXX_ds1.dat. fn_800CB86C sets the last three; the records of
-         * the common files have the first themselves (all 10,238 of the North American Xbox
-         * release). A suspension finishes the objects that lack FLAG_DS1_SET. */
+         * normal or hard mode, or stgXXXX_ds1.dat. SetManager::Load sets the last three; the
+         * records of the common files have the first themselves (all 10,238 of the North American
+         * Xbox release). A suspension finishes the objects that lack FLAG_DS1_SET. */
         FLAG_COMMON_SET = 0x1000,
         FLAG_NORMAL_SET = 0x2000,
         FLAG_HARD_SET = 0x4000,
         FLAG_DS1_SET = 0x8000,
         /* The record gets FLAG_REACTIVATE once the camera has left the object's range. */
         FLAG_REACTIVATE_OUT_OF_RANGE = 0x10000,
-        /* The set data does not create the object until it is woken up (see
-         * SetControl::WakeupByRangeEventArgs) or generated. */
+        /* The set data does not create the object until it is woken up (SetControl::Wakeup) or
+         * generated. */
         FLAG_ASLEEP = 0x20000,
         /* A SetGenerator creates the object: it looks for the adapter with its com id and this
          * bit. */
@@ -61,7 +62,7 @@ class SetAdapter {
         /* The object is within range at any distance until it is created. No code sets it. */
         FLAG_IN_RANGE_ONCE = 0x80000,
         /* In initialFlags: the parameters belong to the record alone, so DetachTask frees them when
-         * it gives them up, and SetDataControl::fn_800CAB50 frees them with the set data. No code
+         * it gives them up, and SetDataControl::Unload frees them with the set data. No code
          * sets it. */
         FLAG_OWNS_PARAMETERS = 0x200000,
         /* A bit with a meaning of its own for each type: a set file asks a Coaster to fade in with
@@ -172,15 +173,15 @@ class SetAdapter {
 
     /* 0x00 */ SetAdapterRecord *m_record;
     /* Links in the per-id lists (SetDataControl::m_lists), indexed by the record's comId:
-     * fn_800CAA3C builds an id's list from the adapters whose record is active, and fn_800CA9C8
-     * unlinks an adapter. The first adapter's m_prev holds the last one, and m_prev is null while
-     * the adapter is in no list (names inferred). */
+     * SetDataControl::BuildAdapterList builds an id's list from the adapters whose record is
+     * active, and SetDataControl::RemoveAdapter unlinks an adapter. The first adapter's m_prev
+     * holds the last one, and m_prev is null while the adapter is in no list (names inferred). */
     /* 0x04 */ SetAdapter *m_prev;
     /* 0x08 */ SetAdapter *m_next;
     /* The task registered with AttachTask. */
     /* 0x0C */ Task *m_task;
-    /* The index of the object's type in lbl_8052B080, or -1 (0x800CA2CC stores it; name
-     * inferred). */
+    /* The index of the object's type in lbl_8052B080, or -1 (SetDataControl::SetUpSetAdapter
+     * stores it; name inferred). */
     /* 0x10 */ int m_typeIndex;
     /* The object that SetState stores here, a SetAdapterState or a class derived from it (the
      * Chao gadget reads it back with dynamic_cast, CityGadget without a check; name inferred). */
@@ -206,13 +207,15 @@ struct SetAdapterRecord {
     /* Zeroes every member (0x800CB1B0). */
     SetAdapterRecord();
 
-    /* Whether the record is active: fn_800CAA3C lists only the owners of active records.
+    /* Whether the record is active: SetDataControl::BuildAdapterList lists only the adapters of
+     * active records.
      *
      * Matching workaround: the function and its name are inferred, because no release has a copy.
-     * In USA (GUPE8P) fn_800CAA3C stays a call in fn_800CA644, fn_800CA820 and fn_800CAAC4
-     * (0x800CA73C, 0x800CA914 and 0x800CAAE4, for example), so it contains a call that could be
-     * expanded as well. An ordinary function is ruled out: the PS2 release (SLUS-21261) keeps the
-     * calls of those and has none there (0x2D9E40). Revisit when a release with a copy turns up. */
+     * In USA (GUPE8P) BuildAdapterList stays a call in both forms of SetDataControl::Update and in
+     * BuildAdapterLists (0x800CA73C, 0x800CA914 and 0x800CAAE4, for example), so it contains a call
+     * that could be expanded as well. An ordinary function is ruled out: the PS2 release
+     * (SLUS-21261) keeps the calls of those and has none there (0x2D9E40). Revisit when a release
+     * with a copy turns up. */
     bool IsActive() const {
         return flags & SetAdapter::FLAG_ACTIVE;
     }
@@ -223,7 +226,7 @@ struct SetAdapterRecord {
     /* Bits of SetAdapter::Flag. */
     /* 0x18 */ u32 flags;
     /* The flags at the start of the stage, as the set files give them: a restart and a continue
-     * copy them to flags (0x800CA1E0, 0x800CA0CC). */
+     * copy them to flags (SetDataControl::Restart and SetDataControl::Continue). */
     /* 0x1C */ u32 initialFlags;
     /* The number that setid.bin and the type table (GadgetTypeInfo::id) use for the object's
      * type. */
@@ -233,7 +236,7 @@ struct SetAdapterRecord {
      * SAME_COMID_SWITCH_NUM. */
     /* 0x22 */ u8 comId;
     /* Times 100.0f, the distance from the camera within which the set data creates the object
-     * (0x800CA588). */
+     * (SetDataControl::IsInRange). */
     /* 0x23 */ u8 range;
     /* 0x24 */ int parameterSize;
     /* 0x28 */ void *parameters;

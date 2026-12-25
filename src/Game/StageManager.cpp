@@ -74,7 +74,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80178678.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"
@@ -238,8 +238,8 @@ bool StageManager::stageInitialize() {
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                 boost::weak_ptr<TMessageDisp>(field_0x20));
 
-    fn_800CB86C(UnkOwnerManager_800C9B84::Instance(), lbl_8057D6A0.field_0xA8.GetStageId(),
-                lbl_8057D6A0.field_0xA8.GetStageIndex());
+    SetManager::Instance()->Load(lbl_8057D6A0.field_0xA8.GetStageId(),
+                                 lbl_8057D6A0.field_0xA8.GetStageIndex());
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2940();
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
@@ -314,7 +314,7 @@ bool StageManager::stageFinalize() {
     fn_801D2D14(0);
     fn_801D2D14(3);
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2540();
-    fn_800CB820(UnkOwnerManager_800C9B84::Instance());
+    SetManager::Instance()->Unload();
     Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance()->fn_800C8B80();
     fn_80177494();
     fn_801773AC();

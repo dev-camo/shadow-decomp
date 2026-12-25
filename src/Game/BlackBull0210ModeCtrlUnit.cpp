@@ -12,7 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
@@ -406,11 +406,11 @@ bool BlackBull0210ModeCtrlUnit_WAIT::Update(float arg) {
         event--;
     }
     if (m_blackBull0210Param->field_0x180 != -1 && m_blackBull0210Param->field_0x180 != event) {
-        fn_801ED410(m_blackBull0210Param->field_0x180);
+        SetControl::Sleep(m_blackBull0210Param->field_0x180);
         m_blackBull0210Param->field_0x180 = -1;
     }
     if (m_blackBull0210Param->field_0x180 == -1) {
-        fn_801ED5A8(event);
+        SetControl::Wakeup(event);
         m_blackBull0210Param->field_0x180 = event;
     }
 

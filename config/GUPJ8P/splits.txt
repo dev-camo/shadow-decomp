@@ -1459,11 +1459,11 @@ Game/SetDataControl.cpp:
 	.sbss       start:0x805EECE8 end:0x805EECF0
 	.sdata2     start:0x805F36E0 end:0x805F36F8
 
-Game/fn_800CB244.cpp:
+Game/SetFileName.cpp:
 	.text       start:0x800CB5F0 end:0x800CB6B0
 	.rodata     start:0x804B6D40 end:0x804B6DA0
 
-Game/fn_800CB304.cpp:
+Game/SetFileFormat.cpp:
 	.text       start:0x800CB6B0 end:0x800CB758
 	.sbss       start:0x805EECF0 end:0x805EECF8
 	.sdata2     start:0x805F36F8 end:0x805F3710
@@ -3760,7 +3760,7 @@ Game/DoomsEyeMotion.cpp:
 	.sdata      start:0x805E9410 end:0x805E9438
 	.sdata2     start:0x805F6758 end:0x805F6770
 
-Game/WakeupByRangeEventArgs.cpp:
+Game/SetControl.cpp:
 	.text       start:0x801ED72C end:0x801EDA9C
 	.rodata     start:0x804D3158 end:0x804D3190
 	.data       start:0x8053E478 end:0x8053E4A0

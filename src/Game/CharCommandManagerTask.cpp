@@ -7,7 +7,7 @@
 #include "Game/Singleton.h"
 #include "Game/CharCommandManager.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "boost/shared_ptr.hpp"
 
 using Sonicteam::System::CreateStatic;
@@ -47,8 +47,8 @@ void CharCommandManager::fn_801DA204(float) {
                         }
                     } else {
                         /* Original behaviour: the loop has no effect in this build. */
-                        for (SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(),
-                                                             command->field_0x6);
+                        for (SetAdapter *owner =
+                                 SetManager::Instance()->GetAdapters(command->field_0x6);
                              owner != 0; owner = owner->m_next) {
                         }
                     }

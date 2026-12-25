@@ -11,7 +11,7 @@
 #include "Game/MotionCallbackContainer.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"

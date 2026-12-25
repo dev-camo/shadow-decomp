@@ -17,7 +17,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"

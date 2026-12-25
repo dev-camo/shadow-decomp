@@ -16,7 +16,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
@@ -62,7 +62,7 @@ void ContinueAction::fn_8017458C() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->fn_8042E098(param);
-            fn_800CB758(UnkOwnerManager_800C9B84::Instance());
+            SetManager::Instance()->FinishForContinue();
             fn_80074C10(UnkManager_8006F754::Instance());
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             m_timer = 2;
@@ -72,7 +72,7 @@ void ContinueAction::fn_8017458C() {
     case 1:
         if (m_timer-- < 0) {
             if (fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0) {
-                fn_800CB654(UnkOwnerManager_800C9B84::Instance());
+                SetManager::Instance()->Continue();
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
             } else {
                 fn_80178B80(UnkManager_80079808::Instance());
@@ -95,7 +95,7 @@ void ContinueAction::fn_8017458C() {
         break;
     case 2:
         if (m_timer-- < 0) {
-            fn_800CB654(UnkOwnerManager_800C9B84::Instance());
+            SetManager::Instance()->Continue();
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
             Sonicteam::System::Singleton<Unk801A2AF4,

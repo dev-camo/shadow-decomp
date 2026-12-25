@@ -17,7 +17,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
@@ -51,7 +51,7 @@ void RestartAction::fn_8017458C() {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             UnkManager_80109D64::Instance()->fn_801FABE4();
-            fn_800CB7E0(UnkOwnerManager_800C9B84::Instance());
+            SetManager::Instance()->FinishForRestart();
             fn_80074CA8(UnkManager_8006F754::Instance());
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
@@ -90,7 +90,7 @@ void RestartAction::fn_8017458C() {
         if (m_timer-- < 0) {
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
-            fn_800CB798(UnkOwnerManager_800C9B84::Instance());
+            SetManager::Instance()->Restart();
             MissionManager::Instance()->fn_8016DEF4();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             Sonicteam::System::Singleton<Unk801A2AF4,

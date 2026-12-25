@@ -12,7 +12,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/UnkResource_80012700.h"
 #include <cstring>
 
@@ -83,7 +83,7 @@ static inline int GetKindCategory(int kind) {
 void Unk801A2AF4::fn_801A27E4() {
     fn_801A2A68();
     for (int id = 0; id < 256; ++id) {
-        SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
+        SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         int count = 0;
         while (owner != 0) {
             unsigned short kind = owner->GetKind();
@@ -118,7 +118,7 @@ void Unk801A2AF4::fn_801A27E4() {
 void Unk801A2AF4::fn_801A2674() {
     m_counts.clear();
     for (int id = 0; id < 256; ++id) {
-        SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
+        SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         int count = 0;
         while (owner != 0) {
             unsigned short kind = owner->GetKind();
@@ -195,7 +195,7 @@ void Unk801A2AF4::fn_801A23F4() {
         m_savedByPlayer[i] = m_byPlayer[i];
     }
     for (int id = 0; id < 256; ++id) {
-        SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
+        SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         while (owner != 0) {
             unsigned short kind = owner->GetKind();
             SetAdapterState *base = owner->m_adapterState;
@@ -224,7 +224,7 @@ void Unk801A2AF4::fn_801A22FC() {
         m_byPlayer[i] = m_savedByPlayer[i];
     }
     for (int id = 0; id < 256; ++id) {
-        SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
+        SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         while (owner != 0) {
             unsigned short kind = owner->GetKind();
             SetAdapterState *base = owner->m_adapterState;

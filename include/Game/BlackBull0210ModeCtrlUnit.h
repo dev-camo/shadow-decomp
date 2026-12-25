@@ -8,7 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -149,7 +149,7 @@ class BlackBull0210ModeCtrlUnit_CHASE : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0xFC.y = m_blackBull0210Param->field_0x108.y;
 
         if (m_blackBull0210Param->field_0x180 != -1) {
-            fn_801ED410(m_blackBull0210Param->field_0x180);
+            SetControl::Sleep(m_blackBull0210Param->field_0x180);
             m_blackBull0210Param->field_0x180 = -1;
         }
     }
@@ -212,7 +212,7 @@ class BlackBull0210ModeCtrlUnit_ESCAPE : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0xFC.y = m_blackBull0210Param->field_0x108.y;
 
         if (m_blackBull0210Param->field_0x180 != -1) {
-            fn_801ED410(m_blackBull0210Param->field_0x180);
+            SetControl::Sleep(m_blackBull0210Param->field_0x180);
             m_blackBull0210Param->field_0x180 = -1;
         }
     }

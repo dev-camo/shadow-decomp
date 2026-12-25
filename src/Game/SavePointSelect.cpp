@@ -22,10 +22,10 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_803560C8.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -473,8 +473,8 @@ extern "C" {
 
 void fn_80330CC4(void) {
     SavePointSelect::EventArgs args;
-    args.field_0x0 = 0;
-    fn_800CB47C(UnkOwnerManager_800C9B84::Instance(), fn_80330E54, &args);
+    args.m_comId = 0;
+    SetManager::Instance()->ForEachAdapter(fn_80330E54, &args);
 
     s_hasCheckpointFile = true;
     s_checkpointCount = args.m_count;

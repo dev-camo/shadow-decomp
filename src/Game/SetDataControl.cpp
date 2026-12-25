@@ -1,5 +1,5 @@
 /* The set objects of a stage: SetDataControl loads setid.bin and the stage's set files
- * (stg%04d/stg%04d_*.dat) and owns their records (SetAdapterRecord) and the gadget owners
+ * (stg%04d/stg%04d_*.dat) and owns their records (SetAdapterRecord) and the gadget adapters
  * (SetAdapter), one for each record. The file name is inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
@@ -8,18 +8,18 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/SetAdapter.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_80043C58.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include <cstring>
 
-inline void SetDataControl::ResetOwners() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
-        m_owners[i].Reset();
-        m_owners[i].m_record = &m_records[i];
+inline void SetDataControl::ResetAdapters() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
+        m_adapters[i].Reset();
+        m_adapters[i].m_record = &m_records[i];
     }
-    memset(m_records, 0, OWNER_COUNT * sizeof(SetAdapterRecord));
+    memset(m_records, 0, ADAPTER_COUNT * sizeof(SetAdapterRecord));
 }
 
 SetAdapter::SetAdapter()
@@ -40,14 +40,14 @@ SetDataControl::SetDataControl() {
     m_recordCount = 0;
     m_parameterSize = 0;
     m_skippedCount = 0;
-    m_owners = new SetAdapter[OWNER_COUNT];
-    m_records = new SetAdapterRecord[OWNER_COUNT];
+    m_adapters = new SetAdapter[ADAPTER_COUNT];
+    m_records = new SetAdapterRecord[ADAPTER_COUNT];
     m_parameters = static_cast<u32 *>(fn_80049B90(PARAMETER_BUFFER_SIZE, 2));
     m_flags.Clear();
     for (int i = 0; i < LIST_COUNT; i++) {
         m_lists[i] = 0;
     }
-    ResetOwners();
+    ResetAdapters();
 }
 
 SetAdapter::~SetAdapter() {}
@@ -61,9 +61,9 @@ SetDataControl::~SetDataControl() {
         delete[] m_records;
         m_records = 0;
     }
-    if (m_owners != 0) {
-        delete[] m_owners;
-        m_owners = 0;
+    if (m_adapters != 0) {
+        delete[] m_adapters;
+        m_adapters = 0;
     }
     m_types = 0;
     m_recordCount = 0;
@@ -71,10 +71,10 @@ SetDataControl::~SetDataControl() {
 }
 
 bool SetDataControl::Load(const char *path) {
-    UnkSetFileHeader_800CB368 *file = static_cast<UnkSetFileHeader_800CB368 *>(
-        UnkFileManager_800371D8::Instance()->Load(path, 0));
+    SetFileHeader *file =
+        static_cast<SetFileHeader *>(UnkFileManager_800371D8::Instance()->Load(path, 0));
     if (file != 0) {
-        fn_800CB368(file);
+        SwapSetFileHeader(file);
         if (strncmp(file->magic, g_setFileMagic, 4) != 0) {
             fn_80049B34(file);
             return false;
@@ -108,13 +108,13 @@ bool SetDataControl::Load(const char *path) {
             }
         }
         fn_80049B34(file);
-        fn_800CAAC4();
+        BuildAdapterLists();
         return true;
     }
     return false;
 }
 
-bool SetDataControl::fn_800CAD04(const char *path, u32 setBits, u32 clearBits) {
+bool SetDataControl::Load(const char *path, u32 setBits, u32 clearBits) {
     int first = m_recordCount;
     if (Load(path)) {
         for (int i = first; i < m_recordCount; i++) {
@@ -130,38 +130,38 @@ bool SetDataControl::fn_800CAD04(const char *path, u32 setBits, u32 clearBits) {
 
 bool SetDataControl::LoadBitTable(const char *path) {
     u32 size;
-    UnkSetIdHeader_800CB340 *file = static_cast<UnkSetIdHeader_800CB340 *>(
-        UnkFileManager_800371D8::Instance()->Load(path, &size));
-    fn_800CB340(file);
-    int bytes = file->count * sizeof(UnkSetIdEntry_800CB304);
+    SetIdHeader *file =
+        static_cast<SetIdHeader *>(UnkFileManager_800371D8::Instance()->Load(path, &size));
+    SwapSetIdHeader(file);
+    int bytes = file->count * sizeof(SetIdEntry);
     m_setIdCount = file->count;
-    m_setIds = static_cast<UnkSetIdEntry_800CB304 *>(fn_80049B90(bytes, 2));
+    m_setIds = static_cast<SetIdEntry *>(fn_80049B90(bytes, 2));
     memcpy(m_setIds, file + 1, bytes);
     for (int i = 0; i < m_setIdCount; i++) {
-        fn_800CB304(&m_setIds[i]);
+        SwapSetIdEntry(&m_setIds[i]);
     }
     fn_80049B34(file);
     return true;
 }
 
-void SetDataControl::fn_800CAB50() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
+void SetDataControl::Unload() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
         if (m_records[i].initialFlags & SetAdapter::FLAG_OWNS_PARAMETERS) {
             fn_80049B34(m_records[i].parameters);
             m_records[i].parameters = 0;
             m_records[i].parameterSize = 0;
         }
     }
-    memset(m_records, 0, OWNER_COUNT * sizeof(SetAdapterRecord));
-    for (int i = 0; i < OWNER_COUNT; i++) {
-        m_owners[i].Reset();
+    memset(m_records, 0, ADAPTER_COUNT * sizeof(SetAdapterRecord));
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
+        m_adapters[i].Reset();
     }
     m_recordCount = 0;
     m_parameterSize = 0;
-    ResetOwners();
+    ResetAdapters();
 }
 
-void SetDataControl::fn_800CAB08() {
+void SetDataControl::UnloadBitTable() {
     if (m_setIds != 0) {
         fn_80049B34(m_setIds);
         m_setIds = 0;
@@ -169,65 +169,66 @@ void SetDataControl::fn_800CAB08() {
     m_setIdCount = 0;
 }
 
-void SetDataControl::fn_800CAAC4() {
+void SetDataControl::BuildAdapterLists() {
     for (int id = 0; id < LIST_COUNT; id++) {
-        fn_800CAA3C(id);
+        BuildAdapterList(id);
     }
 }
 
-void SetDataControl::fn_800CAA3C(int id) {
+void SetDataControl::BuildAdapterList(int id) {
     m_lists[id] = 0;
-    for (int i = 0; i < OWNER_COUNT; i++) {
-        SetAdapter *owner = &m_owners[i];
-        if (owner->m_record->IsActive() && id == owner->m_record->comId) {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
+        SetAdapter *adapter = &m_adapters[i];
+        if (adapter->m_record->IsActive() && id == adapter->m_record->comId) {
             if (m_lists[id] == 0) {
-                m_lists[id] = owner;
-                owner->m_prev = owner;
-                owner->m_next = 0;
+                m_lists[id] = adapter;
+                adapter->m_prev = adapter;
+                adapter->m_next = 0;
             } else {
                 SetAdapter *last = m_lists[id]->m_prev;
-                last->m_next = owner;
-                owner->m_prev = last;
-                owner->m_next = 0;
-                m_lists[id]->m_prev = owner;
+                last->m_next = adapter;
+                adapter->m_prev = last;
+                adapter->m_next = 0;
+                m_lists[id]->m_prev = adapter;
             }
         }
     }
 }
 
-void SetDataControl::fn_800CA9C8(int id, SetAdapter *owner) {
-    if (owner == 0) {
+void SetDataControl::RemoveAdapter(int id, SetAdapter *adapter) {
+    if (adapter == 0) {
         return;
     }
-    if (owner->m_prev == 0) {
+    if (adapter->m_prev == 0) {
         return;
     }
-    if (m_lists[id] == owner) {
+    if (m_lists[id] == adapter) {
         SetAdapter *last = m_lists[id]->m_prev;
-        m_lists[id] = owner->m_next;
+        m_lists[id] = adapter->m_next;
         if (m_lists[id] != 0) {
             m_lists[id]->m_prev = last;
         }
     } else {
-        owner->m_prev->m_next = owner->m_next;
-        if (owner->m_next != 0) {
-            owner->m_next->m_prev = owner->m_prev;
+        adapter->m_prev->m_next = adapter->m_next;
+        if (adapter->m_next != 0) {
+            adapter->m_next->m_prev = adapter->m_prev;
         }
     }
-    owner->m_prev = 0;
-    owner->m_next = 0;
+    adapter->m_prev = 0;
+    adapter->m_next = 0;
 }
 
-void SetDataControl::fn_800CA820(const Vector3 *position) {
+void SetDataControl::Update(const Vector3 *position) {
     if (m_types == 0) {
         return;
     }
-    SetAdapter *owner = m_owners;
+    SetAdapter *adapter = m_adapters;
     SetAdapterRecord *record;
     m_skippedCount = 0;
-    for (int i = 0; i < OWNER_COUNT; i++, owner++) {
-        record = owner->m_record;
-        if (m_flags.Test(0) && record != 0 && !(record->flags & SetAdapter::FLAG_DS1_SET)) {
+    for (int i = 0; i < ADAPTER_COUNT; i++, adapter++) {
+        record = adapter->m_record;
+        if (m_flags.Test(FLAG_SUSPENDED) && record != 0 &&
+            !(record->flags & SetAdapter::FLAG_DS1_SET)) {
             continue;
         }
         if (record != 0 && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
@@ -249,33 +250,34 @@ void SetDataControl::fn_800CA820(const Vector3 *position) {
                     record->flags |= SetAdapter::FLAG_ACTIVE;
                     record->flags &= ~SetAdapter::FLAG_REACTIVATE;
                 }
-                fn_800CAA3C(record->comId);
+                BuildAdapterList(record->comId);
             } else if (record->flags & SetAdapter::FLAG_WAKE_UP) {
                 record->flags = record->initialFlags;
                 record->flags |= SetAdapter::FLAG_ACTIVE;
                 record->flags &= ~(SetAdapter::FLAG_REACTIVATE | SetAdapter::FLAG_ASLEEP);
-                fn_800CAA3C(record->comId);
+                BuildAdapterList(record->comId);
             } else if (record->flags & SetAdapter::FLAG_REACTIVATE_OUT_OF_RANGE) {
-                if (!fn_800CA588(owner, position)) {
+                if (!IsInRange(adapter, position)) {
                     record->flags |= SetAdapter::FLAG_REACTIVATE;
                 }
             }
-        } else if (owner->m_typeIndex >= 0) {
-            fn_800CA4F0(owner, position);
+        } else if (adapter->m_typeIndex >= 0) {
+            CreateInRange(adapter, position);
         }
     }
 }
 
-void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *position1) {
+void SetDataControl::Update(const Vector3 *position0, const Vector3 *position1) {
     if (m_types == 0) {
         return;
     }
-    SetAdapter *owner = m_owners;
+    SetAdapter *adapter = m_adapters;
     SetAdapterRecord *record;
     m_skippedCount = 0;
-    for (int i = 0; i < OWNER_COUNT; i++, owner++) {
-        record = owner->m_record;
-        if (m_flags.Test(0) && record != 0 && !(record->flags & SetAdapter::FLAG_DS1_SET)) {
+    for (int i = 0; i < ADAPTER_COUNT; i++, adapter++) {
+        record = adapter->m_record;
+        if (m_flags.Test(FLAG_SUSPENDED) && record != 0 &&
+            !(record->flags & SetAdapter::FLAG_DS1_SET)) {
             continue;
         }
         if (record != 0 && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
@@ -297,27 +299,27 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
                     record->flags |= SetAdapter::FLAG_ACTIVE;
                     record->flags &= ~SetAdapter::FLAG_REACTIVATE;
                 }
-                fn_800CAA3C(record->comId);
+                BuildAdapterList(record->comId);
             } else if (record->flags & SetAdapter::FLAG_WAKE_UP) {
                 record->flags = record->initialFlags;
                 record->flags |= SetAdapter::FLAG_ACTIVE;
                 record->flags &= ~(SetAdapter::FLAG_REACTIVATE | SetAdapter::FLAG_ASLEEP);
-                fn_800CAA3C(record->comId);
+                BuildAdapterList(record->comId);
             } else if (record->flags & SetAdapter::FLAG_REACTIVATE_OUT_OF_RANGE) {
-                if (!fn_800CA588(owner, position0) && !fn_800CA588(owner, position1)) {
+                if (!IsInRange(adapter, position0) && !IsInRange(adapter, position1)) {
                     record->flags |= SetAdapter::FLAG_REACTIVATE;
                 }
             }
-        } else if (owner->m_typeIndex >= 0) {
-            if (!fn_800CA4F0(owner, position0)) {
-                fn_800CA4F0(owner, position1);
+        } else if (adapter->m_typeIndex >= 0) {
+            if (!CreateInRange(adapter, position0)) {
+                CreateInRange(adapter, position1);
             }
         }
     }
 }
 
-bool SetDataControl::fn_800CA588(SetAdapter *owner, const Vector3 *position) {
-    SetAdapterRecord *record = owner->m_record;
+bool SetDataControl::IsInRange(SetAdapter *adapter, const Vector3 *position) {
+    SetAdapterRecord *record = adapter->m_record;
     if (record->flags & (SetAdapter::FLAG_ALWAYS_IN_RANGE | SetAdapter::FLAG_IN_RANGE_ONCE)) {
         return true;
     }
@@ -327,30 +329,30 @@ bool SetDataControl::fn_800CA588(SetAdapter *owner, const Vector3 *position) {
     return offset.LengthSquared() <= range;
 }
 
-bool SetDataControl::fn_800CA4F0(SetAdapter *owner, const Vector3 *position) {
-    SetAdapterRecord *record = owner->m_record;
+bool SetDataControl::CreateInRange(SetAdapter *adapter, const Vector3 *position) {
+    SetAdapterRecord *record = adapter->m_record;
     if ((record->flags & SetAdapter::FLAG_HAS_TASK) || (record->flags & SetAdapter::FLAG_ASLEEP)) {
         return false;
     }
-    if (fn_800CA588(owner, position)) {
+    if (IsInRange(adapter, position)) {
         record->flags &= ~(SetAdapter::FLAG_REACTIVATE | SetAdapter::FLAG_IN_RANGE_ONCE);
-        m_types[owner->m_typeIndex]->create(owner);
+        m_types[adapter->m_typeIndex]->create(adapter);
         return true;
     }
     return false;
 }
 
 /* Returns the first type in types whose id is kind, or null. Matching workaround: an inferred
- * inline function (name inferred). In fn_800CA408, where the entry is found, a conditional branch
- * only jumps over an unconditional one (USA (GUPE8P) 0x800CA4A4, 0x800CA4A8): this compiler does
- * that for a return in an expanded function, while a break gives a single conditional branch. And
- * the entry is tested for null once more behind the loop (0x800CA4C0; 0x2D97D8 in the PS2 release,
- * SLUS-21261, and 0x259736 in the North American Xbox release). With the search written out in
- * fn_800CA408 none of seven forms has the original's 58 words: the entry marked in the loop, which
- * a break then leaves, with or without a variable for the id (55); a pointer that starts as null
- * and is set in the loop (59); the entry tested behind the loop, after a break, after a while loop
- * with both conditions, with a pointer that walks the list, or with the entry in a variable (56
- * each). Revisit when a release with a copy turns up. */
+ * inline function (name inferred). In SelectGadgetTypes, where the entry is found, a conditional
+ * branch only jumps over an unconditional one (USA (GUPE8P) 0x800CA4A4, 0x800CA4A8): this compiler
+ * does that for a return in an expanded function, while a break gives a single conditional branch.
+ * And the entry is tested for null once more behind the loop (0x800CA4C0; 0x2D97D8 in the PS2
+ * release, SLUS-21261, and 0x259736 in the North American Xbox release). With the search written
+ * out in SelectGadgetTypes none of seven forms has the original's 58 words: the entry marked in the
+ * loop, which a break then leaves, with or without a variable for the id (55); a pointer that
+ * starts as null and is set in the loop (59); the entry tested behind the loop, after a break,
+ * after a while loop with both conditions, with a pointer that walks the list, or with the entry in
+ * a variable (56 each). Revisit when a release with a copy turns up. */
 static inline GadgetTypeInfo *FindType(GadgetTypeInfo **types, u32 kind) {
     for (int i = 0; types[i] != 0; i++) {
         if (kind == types[i]->id) {
@@ -377,7 +379,7 @@ static inline int FindTypeIndex(GadgetTypeInfo **types, u16 kind) {
     return -1;
 }
 
-bool SetDataControl::fn_800CA408(GadgetTypeInfo **types, int stage) {
+bool SetDataControl::SelectGadgetTypes(GadgetTypeInfo **types, int stage) {
     if (m_setIds == 0) {
         return false;
     }
@@ -396,7 +398,7 @@ bool SetDataControl::fn_800CA408(GadgetTypeInfo **types, int stage) {
     return true;
 }
 
-void SetDataControl::fn_800CA398(GadgetTypeInfo **types) {
+void SetDataControl::InitializeGadgetTypes(GadgetTypeInfo **types) {
     int count = 0;
     for (; types[count] != 0; count++) {
         if ((types[count]->field_0x1B & 1) && types[count]->initialize != 0) {
@@ -406,7 +408,7 @@ void SetDataControl::fn_800CA398(GadgetTypeInfo **types) {
     m_typeCount = count;
 }
 
-void SetDataControl::fn_800CA338(GadgetTypeInfo **types) {
+void SetDataControl::FinalizeGadgetTypes(GadgetTypeInfo **types) {
     for (int i = 0; types[i] != 0; i++) {
         if ((types[i]->field_0x1B & 1) && types[i]->finalize != 0) {
             types[i]->finalize();
@@ -415,47 +417,47 @@ void SetDataControl::fn_800CA338(GadgetTypeInfo **types) {
 }
 
 void SetDataControl::SetUpSetAdapter() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
-        SetAdapter *owner = &m_owners[i];
-        if (owner->m_record != 0) {
-            owner->m_typeIndex = FindTypeIndex(m_types, owner->m_record->kind);
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
+        SetAdapter *adapter = &m_adapters[i];
+        if (adapter->m_record != 0) {
+            adapter->m_typeIndex = FindTypeIndex(m_types, adapter->m_record->kind);
         }
     }
 }
 
-SetAdapter *SetDataControl::fn_800CA2A4(int id) {
+SetAdapter *SetDataControl::GetAdapters(int id) {
     if (id >= 0 && id < LIST_COUNT) {
         return m_lists[id];
     }
     return 0;
 }
 
-void SetDataControl::fn_800CA258() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
+void SetDataControl::FinishForRestart() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
         m_records[i].flags |= SetAdapter::FLAG_FINISH;
     }
     TaskManager::Instance()->fn_801EB2C4();
 }
 
-void SetDataControl::fn_800CA1E0() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
+void SetDataControl::Restart() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
         m_records[i].flags = m_records[i].initialFlags;
     }
-    for (int i = 0; i < OWNER_COUNT; i++) {
-        m_owners[i].DeleteState();
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
+        m_adapters[i].DeleteState();
     }
-    fn_800CAAC4();
+    BuildAdapterLists();
 }
 
-void SetDataControl::fn_800CA194() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
+void SetDataControl::FinishForContinue() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
         m_records[i].flags |= SetAdapter::FLAG_FINISH;
     }
     TaskManager::Instance()->fn_801EB2C4();
 }
 
-void SetDataControl::fn_800CA0CC() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
+void SetDataControl::Continue() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
         if (!(m_records[i].initialFlags & SetAdapter::FLAG_SAVED) &&
             !(m_records[i].flags & SetAdapter::FLAG_SAVED)) {
             if (m_records[i].initialFlags & SetAdapter::FLAG_INACTIVE_ON_CONTINUE) {
@@ -466,47 +468,46 @@ void SetDataControl::fn_800CA0CC() {
                 m_records[i].flags |= SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE;
             } else {
                 m_records[i].flags = m_records[i].initialFlags;
-                m_owners[i].DeleteState();
+                m_adapters[i].DeleteState();
             }
         }
     }
-    fn_800CAAC4();
+    BuildAdapterLists();
 }
 
-void SetDataControl::fn_800CA098() {
-    for (int i = 0; i < OWNER_COUNT; i++) {
+void SetDataControl::Save() {
+    for (int i = 0; i < ADAPTER_COUNT; i++) {
         if (m_records[i].flags & SetAdapter::FLAG_KEEP_STATE) {
             m_records[i].flags |= SetAdapter::FLAG_SAVED;
         }
     }
 }
 
-void SetDataControl::fn_800CA070() {
-    m_flags.Set(0);
+void SetDataControl::Suspend() {
+    m_flags.Set(FLAG_SUSPENDED);
 }
 
-void SetDataControl::fn_800CA048() {
-    m_flags.Reset(0);
+void SetDataControl::Resume() {
+    m_flags.Reset(FLAG_SUSPENDED);
 }
 
-void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
-                                 SetAdapterEventArgs *args) {
-    if (args->field_0x0 >= 0) {
-        u8 id = args->field_0x0;
-        for (int i = 0; i < OWNER_COUNT; i++) {
-            SetAdapter *owner = &m_owners[i];
-            if ((owner->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) &&
-                id == owner->m_record->comId) {
-                if (callback(owner, args) == 0) {
+void SetDataControl::ForEachAdapter(SetAdapterCallback callback, SetAdapterEventArgs *args) {
+    if (args->m_comId >= 0) {
+        u8 id = args->m_comId;
+        for (int i = 0; i < ADAPTER_COUNT; i++) {
+            SetAdapter *adapter = &m_adapters[i];
+            if ((adapter->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) &&
+                id == adapter->m_record->comId) {
+                if (callback(adapter, args) == 0) {
                     return;
                 }
             }
         }
     } else {
-        for (int i = 0; i < OWNER_COUNT; i++) {
-            SetAdapter *owner = &m_owners[i];
-            if (owner->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) {
-                if (callback(owner, args) == 0) {
+        for (int i = 0; i < ADAPTER_COUNT; i++) {
+            SetAdapter *adapter = &m_adapters[i];
+            if (adapter->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) {
+                if (callback(adapter, args) == 0) {
                     return;
                 }
             }
