@@ -6889,7 +6889,7 @@ Game/StageSequencePlayHard.cpp:
 	.sbss       start:0x805F1430 end:0x805F1440
 	.sdata2     start:0x805FAB88 end:0x805FAB90
 
-Game/UnkHitList_803555CC.cpp:
+Game/AttackHitList.cpp:
 	.text       start:0x803556F8 end:0x803562E8
 	.rodata     start:0x80513010 end:0x80513030
 	.sbss       start:0x805F1440 end:0x805F1448
