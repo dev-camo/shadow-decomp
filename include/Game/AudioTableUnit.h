@@ -1,0 +1,106 @@
+#ifndef GAME_AUDIOTABLEUNIT_H
+#define GAME_AUDIOTABLEUNIT_H
+
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+class UnkTable_8040E61C;
+
+/* The bits of SE_TABLE::flags (names inferred from the uses). */
+enum SETableFlag {
+    SE_TABLE_RENEW = 0x1,       /* adds SE_OPTION_RENEW to the options (with SE_OPTION_TABLE) */
+    SE_TABLE_SEQUENCE = 0x2,    /* a whole sequence; it gets one of the slots 38 to 42 */
+    SE_TABLE_POSITION = 0x4,    /* adds SE_OPTION_POSITION to the options (with SE_OPTION_TABLE) */
+    SE_TABLE_NO_PAN = 0x8,      /* the pan does not follow the position */
+    SE_TABLE_RANGE_LIMIT = 0x10 /* beyond the range the sound does not start and ends early */
+};
+
+/* A sound effect's record in the sound/AudioData*.bin files, which are read in place. The name is
+ * from an unstripped PS2 binary of Sonic Heroes, whose records are shorter (0xC bytes); the member
+ * names are inferred. */
+struct SE_TABLE {
+    /* 0x00 */ u8 field_0x0[0x4 - 0x0];
+    /* 0x04 */ s32 id;
+    /* 0x08 */ s8 bank;
+    /* 0x09 */ s8 number;  /* the sound's number in the bank; negative for a record without sound */
+    /* 0x0A */ s16 volume; /* a percentage of full volume that is added to the volume; 0 for none */
+    /* 0x0C */ u8 range;   /* in units of 100; 0 for 400 (GetRange in Game/IsndCallSE.h) */
+    /* 0x0D */ u8 count;   /* the sound's length in frames; 0 for 120 */
+    /* 0x0E */ u8 flags;   /* SETableFlag */
+    /* 0x0F */ u8 priority;  /* larger is more important, but 10 is the lowest (fn_801D5B74) */
+    /* 0x10 */ s32 useCount; /* how often GetDataFromID gave the record out this frame */
+    /* 0x14 */ s32 useLimit; /* the limit for useCount; 0 for none */
+};
+CHECK_SIZEOF(SE_TABLE, 0x18);
+
+/* The start of the first array of a sound file's table (name inferred, like the member names:
+ * LoadTable copies them into the group's m_entries and m_count). */
+struct AudioTableHeader {
+    /* 0x0 */ SE_TABLE *entries;
+    /* 0x4 */ s32 count;
+};
+CHECK_SIZEOF(AudioTableHeader, 0x8);
+
+/* One loaded sound file (name inferred, like the member names: LoadTable sets the members and
+ * ReleaseTable clears them). */
+struct AudioTableGroup {
+    AudioTableGroup();
+
+    /* 0x0 */ s32 m_count;
+    /* 0x4 */ SE_TABLE *m_entries;
+    /* 0x8 */ void *m_data; /* the file, from the file manager's Load; freed with fn_80049B34 */
+    /* 0xC */ UnkTable_8040E61C *m_table;
+};
+CHECK_SIZEOF(AudioTableGroup, 0x10);
+
+/* The records of the sound effects in eight groups, one loaded file each: seven fixed files and the
+ * stage's file. The audio manager creates it with new, loads groups 0 to 6 at once and group 7 for
+ * each stage (fn_801D6340), and unloads the groups before it deletes it.
+ *
+ * The class has no RTTI. Its name is from messages of the North American Xbox release, whose
+ * LoadTable (0x25D800) prints "AudioTableUnit : load %s" and "AudioTableUnit : not found %s". In
+ * Sonic Heroes LoadTable, ReleaseTable, GetDataFromID, GetTblFromID and GetTblNumFromID are
+ * functions of its class IsndSE, and their names are from an unstripped PS2 binary of that game.
+ * The other names are inferred. */
+class AudioTableUnit {
+  public:
+    AudioTableUnit();
+    ~AudioTableUnit();
+    /* Clears the use count of every loaded record (name inferred). The audio manager calls it each
+     * frame. */
+    void ClearUseCounts();
+    /* Returns the group of a sound id, or null when GetTblNumFromID finds none. */
+    AudioTableGroup *GetTblFromID(u16 id);
+    /* Returns the index of the group that bits 12 to 15 of a sound id select (0xE: group 0, 1 to
+     * 6: that group, 7 to 9: group 7), or -1 for the other values. The PS2 release (SLUS-21261) has
+     * this function at 0x306200 and calls it where it expands GetTblFromID in GetDataFromID. This
+     * DOL has no copy left: the only caller, GetTblFromID, expands it. */
+    int GetTblNumFromID(u16 id);
+    /* Returns the record of sound id from its group, or null when there is none, when its number is
+     * negative or when its use limit is reached. A record with a limit counts its uses here. */
+    SE_TABLE *GetDataFromID(u16 id);
+    /* Unloads group index (deletes the table and frees the file) when it is loaded. Returns
+     * false only for an index outside 0 to 7. A group must stay loaded while sound slots use its
+     * records (IsndCallSE::m_entry): the record list comes from the table built on the file that it
+     * frees (fn_80049B34 at USA (GUPE8P) 0x801D8654), and that table borrows the file (see
+     * UnkTable_8040E61C). */
+    bool ReleaseTable(int index);
+    /* Loads the file of group index: groups 0 to 6 are AudioDataSystem, Gadget, Weapon, Player,
+     * PlayerHero, PlayerDark and Enemy, and group 7 is the stage's file from the table in
+     * Game/AudioTableUnit.cpp. Returns LoadTable's result, or false for another index or a stage
+     * that is not in the table (name inferred). */
+    bool LoadGroup(int stage, int index);
+    /* Unloads group index, then loads path into it with the file manager's Load and builds its
+     * table and its record list. Returns false for an index outside 0 to 7 or when the file is not
+     * found. The unload frees the old file (fn_80049B34 at USA 0x801D87CC), with the same
+     * requirement as ReleaseTable. The file must be a valid sound file: the table that new returns
+     * is stored (0x801D8820) and read without a null test, and its field_0x14 and the record
+     * pointer and count at the start of its first array are read without checks (0x801D882C to
+     * 0x801D8838). */
+    bool LoadTable(const char *path, int index);
+
+    /* 0x00 */ AudioTableGroup m_groups[8]; /* name inferred: indexed by group number */
+};
+CHECK_SIZEOF(AudioTableUnit, 0x80);
+
+#endif

@@ -8,13 +8,13 @@
 #include "layout_check.h"
 
 class IAudio;
-class UnkSound_801D9888;
-class UnkSoundData_801D8890;
-struct UnkSoundEntry_801D852C;
+class IsndCallSE;
+class AudioTableUnit;
+struct SE_TABLE;
 
 /* The audio manager (placeholder name after its accessor, USA (GUPE8P) 0x80053164; the class has no
  * RTTI). Its functions are defined in Game/AudioManagerTask.cpp. Sound ids are grouped by their
- * bits 12 to 15 (see UnkSoundData_801D8890::fn_801D8498); group 0xE holds the system sounds. */
+ * bits 12 to 15 (see AudioTableUnit::GetTblFromID); group 0xE holds the system sounds. */
 class UnkSoundManager_80053164 : public Sonicteam::System::Singleton<UnkSoundManager_80053164> {
   public:
     /* Clears field_0x0, field_0xC and field_0xD; the other members are set by fn_801D6858,
@@ -32,10 +32,10 @@ class UnkSoundManager_80053164 : public Sonicteam::System::Singleton<UnkSoundMan
      * and fn_801D4EA0 (0x801D4EBC), the slot searches of fn_801D5678 (0x801D56BC, 0x801D57C4,
      * 0x801D58C0), fn_801D5A64 (0x801D5AF8) and fn_801D5B74 (0x801D5CCC), and the frame update of
      * fn_801D5ED0 (0x801D5F00). */
-    /* 0x04 */ UnkSound_801D9888 *field_0x4;
+    /* 0x04 */ IsndCallSE *field_0x4;
     /* The sound records: fn_801D6644 creates them with new, and fn_801D658C deletes them and
-     * clears the pointer. The slots borrow records from it (UnkSound_801D9888::m_entry). */
-    /* 0x08 */ UnkSoundData_801D8890 *field_0x8;
+     * clears the pointer. The slots borrow records from it (IsndCallSE::m_entry). */
+    /* 0x08 */ AudioTableUnit *field_0x8;
     /* 0x0C */ s8 field_0xC; /* the slot fn_801D5678 tries first among slots 0 to 31 */
     /* 0x0D */ s8 field_0xD; /* the slot fn_801D5678 tries first among slots 38 to 42 */
     /* The pause mode that fn_801D4FBC stores (0 when nothing is paused): in mode 1 only the
@@ -60,8 +60,8 @@ extern "C" {
  * the slots' word at 0x18 and sound id (0x801D5B10 to 0x801D5B24), and a new sound stores it there
  * (0x801D55F0). When owner is not null and fn_801D5A64 finds a slot that plays id for it, no sound
  * starts: fn_801D5288 may set bits 0 and 1 of the local copy of arg4 from the slot's record,
- * fn_801D956C copies position into a positioned slot, and unless fn_801D9608 reports the slot
- * beyond its record's distance, fn_801D95A4 renews the countdowns that bits 0x4 and 0x2 of that
+ * SetPosition copies position into a positioned slot, and unless IsOutOfRange reports the slot
+ * beyond its record's distance, RenewCount renews the countdowns that bits 0x4 and 0x2 of that
  * copy select. Both cases return true (0x801D5574, 0x801D558C), as a new sound does, so the result
  * does not tell the caller which happened. Two callers that pass the same key and id share one
  * slot: the second call renews the first's sound and starts none. While bit 1 of field_0x14 is set,
@@ -70,7 +70,7 @@ extern "C" {
 bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *position,
                  const void *owner, u16 arg4);
 /* Another way to play sound id: gets an object from fn_801D5B74 (with 0 for its last two
- * arguments), passes it to fn_801D9780 and stores arg2 as its byte at 0x6 and owner as its word at
+ * arguments), passes it to RequestStart and stores arg2 as its byte at 0x6 and owner as its word at
  * 0x18; returns false for id 0xFFFF or when there is no object (behaviour inferred; arg2 is not
  * understood). owner is a key as in fn_801D53C4; every caller passes 0. */
 bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void *owner);
@@ -78,11 +78,11 @@ bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void
  * gives no object. owner is a key identifying the caller, not a typed object: it is only compared
  * with a sound object's word at 0x18 and stored there, and callers pass themselves, other values
  * or 0. When owner is not null and fn_801D5A64 finds a sound for id and owner, it moves that sound
- * to position (fn_801D956C), stores arg5 as its byte at 0x6 and, unless fn_801D9608 returns 1,
- * passes arg4 and arg6 to fn_801D95A4; either way it returns true without starting another sound.
+ * to position (SetPosition), stores arg5 as its byte at 0x6 and, unless IsOutOfRange returns 1,
+ * passes arg4 and arg6 to RenewCount; either way it returns true without starting another sound.
  * Otherwise it starts a new sound with fn_801D5B74 (bit 1 of arg4 selects that call's flag),
- * passes it to fn_801D9780, passes arg4 with the position to fn_801D9688 and arg4 with arg6 to
- * fn_801D9714, and stores arg5 as its byte at 0x6 and owner as its word at 0x18. arg4 to arg6 are
+ * passes it to RequestStart, passes arg4 with the position to InitPosition and arg4 with arg6 to
+ * InitCount, and stores arg5 as its byte at 0x6 and owner as its word at 0x18. arg4 to arg6 are
  * not understood. arg5 is a signed byte: TVehicleCarMove and ElecFan sign-extend the low byte of a
  * computed int for it (USA (GUPE8P) 0x801BDB20, 0x802669F4), while fn_801D42B0 passes the byte of a
  * stored handle as it is (0x801D4304). The last three parameters are const here too, not only in
@@ -113,7 +113,7 @@ void fn_801D524C(UnkSoundManager_80053164 *manager, const char *name);
 /* Each of the following passes its arguments to one virtual function of the object at manager's
  * word 0 when that word is not null, and does nothing otherwise (behaviour from their bodies; the
  * purposes, the parameter types and the void returns are inferred from the callers in
- * Game/fn_801D88EC.cpp, which pass the two numbers of a sound slot's voice as high and low). The
+ * Game/IsndCallSE.cpp, which pass the two numbers of a sound slot's voice as high and low). The
  * slot in the vtable is given for each. */
 void fn_801D5D10(UnkSoundManager_80053164 *manager, s8 high, s8 low, s8 arg3, s8 arg4); /* 0x50 */
 void fn_801D5D48(UnkSoundManager_80053164 *manager, s8 high, s8 low);                   /* 0x48 */
@@ -143,7 +143,7 @@ void fn_801D522C(UnkSoundManager_80053164 *manager);
 void fn_801D654C(UnkSoundManager_80053164 *manager);
 void fn_801D656C(UnkSoundManager_80053164 *manager);
 /* For every slot: clears its halfword at 0xC and m_entry, sets bit 2 of its word at 0x14, sets
- * its byte at 0x6 to -128 when field_0x10 is not 0 and calls its fn_801D88EC; then sets field_0xC
+ * its byte at 0x6 to -128 when field_0x10 is not 0 and calls its SetStop; then sets field_0xC
  * to 0 and field_0xD to 38, calls fn_801F2594 of field_0x0 when that is not null and clears
  * field_0x10 (behaviour from its body). fn_801D4D0C, fn_801D615C and fn_801D6340 expand it in
  * place. */
@@ -169,10 +169,10 @@ void fn_801D4EA0(UnkSoundManager_80053164 *manager);
  * 0xE005 keep playing). field_0x0 is called without a null test, so it must be valid when such a
  * slot exists. */
 void fn_801D4FBC(UnkSoundManager_80053164 *manager, int mode);
-/* Sets bit 1 of *flags when the slot's record has bit 0 of its byte at 0xE set and bit 0 of
- * *flags when the record has bit 2 set, but only when bit 6 of *flags is set; manager is unused
- * (behaviour from its body). */
-void fn_801D5288(UnkSoundManager_80053164 *manager, UnkSound_801D9888 *sound, u16 *flags);
+/* With SE_OPTION_TABLE in *option, adds the options that the slot's record asks for:
+ * SE_OPTION_RENEW with SE_TABLE_RENEW and SE_OPTION_POSITION with SE_TABLE_POSITION. manager is
+ * unused (behaviour from its body). */
+void fn_801D5288(UnkSoundManager_80053164 *manager, IsndCallSE *sound, u16 *option);
 /* Chooses a slot for a sound of record entry with the given priority and returns its index, or -1
  * (behaviour from its body). With bit 1 of the record's byte at 0xE it searches slots 38 to 42
  * from field_0xD, otherwise slots 0 to 31 from field_0xC, preferring a free slot, then one of
@@ -180,21 +180,21 @@ void fn_801D5288(UnkSoundManager_80053164 *manager, UnkSound_801D9888 *sound, u1
  * the slot after the chosen one for the next search. When a slot among 0 to 31 is chosen, its
  * voice is passed to fn_801D5E60, and first to fn_801D5D48 when its bytes at 0x4 and 0x5 are not
  * both 0 (they are then cleared). */
-s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry, u8 priority);
+s8 fn_801D5678(UnkSoundManager_80053164 *manager, SE_TABLE *entry, u8 priority);
 /* Returns the slot playing id for owner (its word at 0x18), or null; while bit 1 of field_0x14 is
  * set, only ids 0xE000 to 0xE009 are looked for (behaviour from its body). */
-UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner);
-/* Starts sound id (behaviour from its body): finds its record (fn_801D852C of field_0x8), gets a
- * slot from fn_801D5678 and passes id, the record and the priority to the slot's fn_801D978C;
+IsndCallSE *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner);
+/* Starts sound id (behaviour from its body): finds its record (GetDataFromID of field_0x8), gets a
+ * slot from fn_801D5678 and passes id, the record and the priority to the slot's SetParameterForNew;
  * returns that slot, or null when the id is not allowed (bit 1 of field_0x14), when field_0x8 or
  * the record is missing, when fn_801D5678 finds no slot, or when bit 4 of the record's byte at 0xE
- * is set, position is not null and fn_801D9964(position) is greater than the record's
- * fn_801D9BCC. The priority becomes 0 when the record's byte at 0xF is 10, otherwise one more than
+ * is set, position is not null and GetDistanceFromOffsetVolume(position) is greater than the record's
+ * GetRange. The priority becomes 0 when the record's byte at 0xF is 10, otherwise one more than
  * the larger of that byte and the priority given. */
-UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
-                               const Vector3 *position);
-/* Updates the slots (behaviour from its body): calls fn_801D844C of field_0x8 (when not null)
- * and returns when field_0x10 is 2. Otherwise it calls fn_801D898C of each slot with a record,
+IsndCallSE *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
+                        const Vector3 *position);
+/* Updates the slots (behaviour from its body): calls ClearUseCounts of field_0x8 (when not null)
+ * and returns when field_0x10 is 2. Otherwise it calls Exec of each slot with a record,
  * skipping in mode 1 those whose id is not allowed; while bit 1 of field_0x14 is set, a slot whose
  * id is not allowed first gets its halfword at 0xC set to 10 when that is above 10 or negative.
  * Finally it calls fn_801D6090 of field_0x0 (when not null). */
@@ -203,31 +203,31 @@ void fn_801D5ED0(UnkSoundManager_80053164 *manager);
  * from its body; AudioManagerTask::Update calls it every frame). */
 void fn_801D6094(UnkSoundManager_80053164 *manager, float dt);
 /* Behaviour from its body: expands fn_801D4C5C, calls fn_801F1FF4 of field_0x0 (when not null),
- * passes every slot its index (fn_801D9888), clears field_0x14, field_0x10 and field_0x18, stops
+ * passes every slot its index (ResetParameter), clears field_0x14, field_0x10 and field_0x18, stops
  * BGM task 0 (fn_801D7EAC) unless keepBgm is set, passes 7, 1, 2, 6, 4, 5 and 3 to fn_801F271C of
- * field_0x0 (when not null) and 7 to fn_801D8600 of field_0x8 (when not null). */
+ * field_0x0 (when not null) and 7 to ReleaseTable of field_0x8 (when not null). */
 void fn_801D615C(UnkSoundManager_80053164 *manager, u8 keepBgm);
 /* Behaviour from its body: expands fn_801D4C5C, calls fn_801F1FF4 of field_0x0 (when not null),
- * passes every slot its index (fn_801D9888) and stops BGM task 0 (fn_801D7EAC) unless keepBgm is
+ * passes every slot its index (ResetParameter) and stops BGM task 0 (fn_801D7EAC) unless keepBgm is
  * set. When field_0x0 is not null and stage is not -1, it then passes 3, 5, 4, 6, 2, 1 and 7 with
- * arg2 to fn_801F2770 of field_0x0 and stage with 7 to fn_801D8680 of field_0x8 (not tested for
+ * arg2 to fn_801F2770 of field_0x0 and stage with 7 to LoadGroup of field_0x8 (not tested for
  * null). Finally it clears field_0x14, field_0x10 and field_0x18. */
 void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keepBgm);
 /* Passes 0 to fn_801F271C of field_0x0 (when not null) and, when field_0x8 is not null, passes
- * 5, 4, 6, 1, 3, 2 and 0 to its fn_801D8600 (USA 0x801D65D0 to 0x801D6618), deletes it and clears
+ * 5, 4, 6, 1, 3, 2 and 0 to its ReleaseTable (USA 0x801D65D0 to 0x801D6618), deletes it and clears
  * field_0x8 (behaviour from its body). It does not touch the slots: a slot keeps its record
- * pointer (UnkSound_801D9888::m_entry) after the record's file is freed, so every slot must stop
+ * pointer (IsndCallSE::m_entry) after the record's file is freed, so every slot must stop
  * using the records first (fn_801D4C5C clears every slot's record, and the slot resets of
- * fn_801D615C, fn_801D6340 and fn_801D6644 clear them with fn_801D9888), and no slot code may read
+ * fn_801D615C, fn_801D6340 and fn_801D6644 clear them with ResetParameter), and no slot code may read
  * them afterwards. Group 7 (the stage file) is not unloaded here and the destructor of
- * UnkSoundData_801D8890 is empty, so while a stage file is loaded, fn_801D615C, which unloads it
+ * AudioTableUnit is empty, so while a stage file is loaded, fn_801D615C, which unloads it
  * (0x801D6328), must run first or that file is never freed. */
 void fn_801D658C(UnkSoundManager_80053164 *manager);
 /* When field_0x0 is not null, passes 0 and 0 to its fn_801F2770, creates field_0x8 and passes -1
- * with 0, 2, 3, 1, 6, 4 and 5 to its fn_801D8680; then calls fn_801F1FF4 of field_0x0 (when not
- * null) and passes every slot its index (fn_801D9888) (behaviour from its body). The slots of
+ * with 0, 2, 3, 1, 6, 4 and 5 to its LoadGroup; then calls fn_801F1FF4 of field_0x0 (when not
+ * null) and passes every slot its index (ResetParameter) (behaviour from its body). The slots of
  * fn_801D6858 must exist: field_0x4 is indexed without a test (USA 0x801D672C). The new
- * UnkSoundData_801D8890 is stored (0x801D6694) and passed to fn_801D8680 without a null test
+ * AudioTableUnit is stored (0x801D6694) and passed to LoadGroup without a null test
  * (0x801D66A4), so that allocation must succeed, and an object already in field_0x8 is
  * overwritten without being deleted. */
 void fn_801D6644(UnkSoundManager_80053164 *manager);
@@ -237,7 +237,7 @@ void fn_801D6644(UnkSoundManager_80053164 *manager);
 void fn_801D6760(UnkSoundManager_80053164 *manager);
 /* Creates the back end (an AudioGCN) in field_0x0, calls fn_801D83AC, creates the 43 slots in
  * field_0x4, calls fn_801F1FF4 of field_0x0 (when not null) and passes every slot its index
- * (fn_801D9888) (behaviour from its body). The slot array's allocation is not tested: the result
+ * (ResetParameter) (behaviour from its body). The slot array's allocation is not tested: the result
  * of __construct_new_array is stored (USA 0x801D68B0) and indexed at once (0x801D68D8 to
  * 0x801D68E4), so that allocation must succeed. */
 void fn_801D6858(UnkSoundManager_80053164 *manager);

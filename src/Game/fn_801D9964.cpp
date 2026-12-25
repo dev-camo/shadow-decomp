@@ -4,21 +4,21 @@
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkSoundData_801D8890.h"
-#include "Game/UnkSound_801D9888.h"
+#include "Game/AudioTableUnit.h"
+#include "Game/IsndCallSE.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-float UnkSoundEntry_801D852C::fn_801D9BCC() const {
-    if (field_0xC == 0) {
+float GetRange(const SE_TABLE *entry) {
+    if (entry->range == 0) {
         return 400.0f;
     }
-    return 100.0f * field_0xC;
+    return 100.0f * entry->range;
 }
 
-extern "C" float fn_801D9964(const Vector3 *position) {
+float GetDistanceFromOffsetVolume(const Vector3 *position) {
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
         float distance0 = 9999999.0f;
         float distance1 = distance0;

@@ -1153,13 +1153,13 @@ config.libs = [
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
-            # Game/fn_801D844C.cpp, Game/fn_801D88EC.cpp and Game/fn_801D9964.cpp are three files,
+            # Game/AudioTableUnit.cpp, Game/IsndCallSE.cpp and Game/fn_801D9964.cpp are three files,
             # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at
             # 0x805F5E04), 60.0f at 0x805F5E48 by a zero word, and the pool from 0x805F5E50 repeats
             # 0.0f and 100.0f from the pool before it.
-            Object(Matching, "Game/fn_801D844C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801D88EC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AudioTableUnit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/IsndCallSE.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D9964.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GameSystem.cpp", cflags=cflags_game_cpp),
             # The constructor of UnkObject_801E29CC and its Singleton pointer; the original file

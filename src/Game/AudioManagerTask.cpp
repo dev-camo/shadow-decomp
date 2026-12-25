@@ -7,9 +7,9 @@
 #include "Game/IAudio.h"
 #include "Game/TObjBGM.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkSoundData_801D8890.h"
+#include "Game/AudioTableUnit.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkSound_801D9888.h"
+#include "Game/IsndCallSE.h"
 
 /* The system sounds that keep playing while the sounds are paused in mode 1 (bit 0 of the
  * manager's field_0x14). */
@@ -62,7 +62,7 @@ static s8 lbl_8053CE14[14] = {-64, 64, -64, -64, 64, 64, -64, -64, 64, 64, -64, 
  * slot offset in all four callers. Revisit when the original reset routine is known. */
 static inline void ResetSlots(UnkSoundManager_80053164 *manager) {
     for (int i = 0; i < 43; i++) {
-        manager->field_0x4[i].fn_801D9888(i);
+        manager->field_0x4[i].ResetParameter(i);
     }
 }
 
@@ -71,7 +71,7 @@ extern "C" {
 void fn_801D6858(UnkSoundManager_80053164 *manager) {
     manager->field_0x0 = new AudioGCN();
     fn_801D83AC();
-    manager->field_0x4 = new UnkSound_801D9888[43];
+    manager->field_0x4 = new IsndCallSE[43];
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
     }
@@ -91,14 +91,14 @@ void fn_801D6760(UnkSoundManager_80053164 *manager) {
 void fn_801D6644(UnkSoundManager_80053164 *manager) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F2770(0, 0);
-        manager->field_0x8 = new UnkSoundData_801D8890;
-        manager->field_0x8->fn_801D8680(-1, 0);
-        manager->field_0x8->fn_801D8680(-1, 2);
-        manager->field_0x8->fn_801D8680(-1, 3);
-        manager->field_0x8->fn_801D8680(-1, 1);
-        manager->field_0x8->fn_801D8680(-1, 6);
-        manager->field_0x8->fn_801D8680(-1, 4);
-        manager->field_0x8->fn_801D8680(-1, 5);
+        manager->field_0x8 = new AudioTableUnit;
+        manager->field_0x8->LoadGroup(-1, 0);
+        manager->field_0x8->LoadGroup(-1, 2);
+        manager->field_0x8->LoadGroup(-1, 3);
+        manager->field_0x8->LoadGroup(-1, 1);
+        manager->field_0x8->LoadGroup(-1, 6);
+        manager->field_0x8->LoadGroup(-1, 4);
+        manager->field_0x8->LoadGroup(-1, 5);
     }
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F1FF4();
@@ -111,13 +111,13 @@ void fn_801D658C(UnkSoundManager_80053164 *manager) {
         manager->field_0x0->fn_801F271C(0);
     }
     if (manager->field_0x8 != 0) {
-        manager->field_0x8->fn_801D8600(5);
-        manager->field_0x8->fn_801D8600(4);
-        manager->field_0x8->fn_801D8600(6);
-        manager->field_0x8->fn_801D8600(1);
-        manager->field_0x8->fn_801D8600(3);
-        manager->field_0x8->fn_801D8600(2);
-        manager->field_0x8->fn_801D8600(0);
+        manager->field_0x8->ReleaseTable(5);
+        manager->field_0x8->ReleaseTable(4);
+        manager->field_0x8->ReleaseTable(6);
+        manager->field_0x8->ReleaseTable(1);
+        manager->field_0x8->ReleaseTable(3);
+        manager->field_0x8->ReleaseTable(2);
+        manager->field_0x8->ReleaseTable(0);
         delete manager->field_0x8;
         manager->field_0x8 = 0;
     }
@@ -148,7 +148,7 @@ void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keep
         manager->field_0x0->fn_801F2770(2, arg2);
         manager->field_0x0->fn_801F2770(1, arg2);
         manager->field_0x0->fn_801F2770(7, arg2);
-        manager->field_0x8->fn_801D8680(stage, 7);
+        manager->field_0x8->LoadGroup(stage, 7);
     }
     manager->field_0x14.Clear();
     manager->field_0x10 = 0;
@@ -177,7 +177,7 @@ void fn_801D615C(UnkSoundManager_80053164 *manager, u8 keepBgm) {
         manager->field_0x0->fn_801F271C(3);
     }
     if (manager->field_0x8 != 0) {
-        manager->field_0x8->fn_801D8600(7);
+        manager->field_0x8->ReleaseTable(7);
     }
 }
 }
@@ -203,13 +203,13 @@ void fn_801D6094(UnkSoundManager_80053164 *manager, float dt) {
 
 void fn_801D5ED0(UnkSoundManager_80053164 *manager) {
     if (manager->field_0x8 != 0) {
-        manager->field_0x8->fn_801D844C();
+        manager->field_0x8->ClearUseCounts();
     }
     if (manager->field_0x10 == 2) {
         return;
     }
 
-    UnkSound_801D9888 *sound = manager->field_0x4;
+    IsndCallSE *sound = manager->field_0x4;
     for (int i = 0; i < 43; i++) {
         if (sound->m_entry == 0) {
             sound++;
@@ -217,7 +217,7 @@ void fn_801D5ED0(UnkSoundManager_80053164 *manager) {
         }
 
         if (manager->field_0x10 == 1) {
-            const u16 id = sound->field_0x12;
+            const u16 id = sound->m_id;
             if (!KeepsPlayingWhilePaused(manager, id)) {
                 sound++;
                 continue;
@@ -225,13 +225,13 @@ void fn_801D5ED0(UnkSoundManager_80053164 *manager) {
         }
 
         if (manager->field_0x14.Test(1)) {
-            const u16 id = sound->field_0x12;
-            if (!CanStart(manager, id) && (sound->field_0xC > 10 || sound->field_0xC < 0)) {
-                sound->field_0xC = 10;
+            const u16 id = sound->m_id;
+            if (!CanStart(manager, id) && (sound->m_count > 10 || sound->m_count < 0)) {
+                sound->m_count = 10;
             }
         }
 
-        sound->fn_801D898C();
+        sound->Exec();
         sound++;
     }
 
@@ -289,15 +289,15 @@ void fn_801D5D10(UnkSoundManager_80053164 *manager, s8 high, s8 low, s8 arg3, s8
     }
 }
 
-UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
-                               const Vector3 *position) {
-    UnkSound_801D9888 *sound;
+IsndCallSE *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
+                        const Vector3 *position) {
+    IsndCallSE *sound;
     if (!CanStart(manager, id)) {
         return 0;
     }
 
     if (manager->field_0x8 != 0) {
-        UnkSoundEntry_801D852C *entry = manager->field_0x8->fn_801D852C(id);
+        SE_TABLE *entry = manager->field_0x8->GetDataFromID(id);
         if (entry == 0) {
             return 0;
         }
@@ -305,14 +305,14 @@ UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 pri
         /* Original behaviour: entry is tested for null a second time. */
         if (entry == 0) {
             sound = 0;
-        } else if ((entry->field_0xE & 0x10) && position != 0 &&
-                   fn_801D9964(position) > entry->fn_801D9BCC()) {
+        } else if ((entry->flags & SE_TABLE_RANGE_LIMIT) && position != 0 &&
+                   GetDistanceFromOffsetVolume(position) > GetRange(entry)) {
             sound = 0;
         } else {
-            if (entry->field_0xF == 10) {
+            if (entry->priority == 10) {
                 priority = 0;
-            } else if (entry->field_0xF > priority) {
-                priority = entry->field_0xF + 1;
+            } else if (entry->priority > priority) {
+                priority = entry->priority + 1;
             } else {
                 priority = priority + 1;
             }
@@ -322,7 +322,7 @@ UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 pri
                 sound = 0;
             } else {
                 sound = &manager->field_0x4[slot];
-                sound->fn_801D978C(id, entry, priority);
+                sound->SetParameterForNew(id, entry, priority);
             }
         }
         return sound;
@@ -330,17 +330,17 @@ UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 pri
     return 0;
 }
 
-UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner) {
+IsndCallSE *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner) {
     if (!CanStart(manager, id)) {
         return 0;
     }
 
-    UnkSound_801D9888 *sounds = manager->field_0x4;
+    IsndCallSE *sounds = manager->field_0x4;
     s8 i;
     s8 found = -1;
-    UnkSound_801D9888 *sound = sounds;
+    IsndCallSE *sound = sounds;
     for (i = 0; i < 43; sound++, i++) {
-        if (sound->field_0x18 == owner && sound->field_0x12 == id) {
+        if (sound->m_owner == owner && sound->m_id == id) {
             found = i;
             break;
         }
@@ -359,17 +359,17 @@ UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const 
  * 251 words differ, with a statement of its own for updates 4, and with the count read twice 7. Two
  * const getters of the slot would give the same code, but the PS2 release (SLUS-21261) has no call
  * in this search (0x303054 to 0x3030DC), while it calls the flags' Test further on (0x3032BC). */
-s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry, u8 priority) {
+s8 fn_801D5678(UnkSoundManager_80053164 *manager, SE_TABLE *entry, u8 priority) {
     if (entry == 0) {
         return -1;
     }
 
     s8 slot = -1;
-    u16 id = entry->field_0x4;
-    if (entry->field_0xE & 0x2) {
+    u16 id = entry->id;
+    if (entry->flags & SE_TABLE_SEQUENCE) {
         s8 i = manager->field_0xD;
         s8 n;
-        const UnkSound_801D9888 *sound = &manager->field_0x4[i];
+        const IsndCallSE *sound = &manager->field_0x4[i];
         s8 equal = -1;
         s8 lower = -1;
         u16 count;
@@ -379,7 +379,7 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
                 slot = i;
                 break;
             }
-            u8 level = sound->field_0x3;
+            u8 level = sound->m_priority;
             if (level < priority) {
                 lower = i;
             } else if (priority == level) {
@@ -387,9 +387,9 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
                 if (equal < 0) {
                     /* Original behaviour: the first slot of equal priority is stored as lower,
                      * so equal stays -1. */
-                    count = sound->field_0x10;
+                    count = sound->m_playCount;
                     lower = i;
-                } else if (count < (updates = sound->field_0x10)) {
+                } else if (count < (updates = sound->m_playCount)) {
                     equal = i;
                     count = updates;
                 }
@@ -418,21 +418,21 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
         }
     } else {
         s8 i = manager->field_0xC;
-        UnkSound_801D9888 *sound = &manager->field_0x4[i];
+        IsndCallSE *sound = &manager->field_0x4[i];
         s8 n;
         s8 lower = -1;
         s8 equal = -1;
         u16 count = 0;
         n = 32;
         while (slot < 0 && n > 0) {
-            if (sound->field_0x12 == 0) {
+            if (sound->m_id == 0) {
                 slot = i;
-            } else if (sound->field_0x3 < priority) {
+            } else if (sound->m_priority < priority) {
                 lower = i;
-            } else if (lower < 0 && sound->field_0x3 == priority) {
-                if (equal < 0 || sound->field_0x10 > count) {
+            } else if (lower < 0 && sound->m_priority == priority) {
+                if (equal < 0 || sound->m_playCount > count) {
                     equal = i;
-                    count = sound->field_0x10;
+                    count = sound->m_playCount;
                 }
             }
             i++;
@@ -457,24 +457,24 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
         }
 
         if (slot >= 0) {
-            UnkSound_801D9888 *replaced = &manager->field_0x4[slot];
+            IsndCallSE *replaced = &manager->field_0x4[slot];
             if (manager->field_0x10 == 2) {
-                replaced->field_0x6 = -127;
+                replaced->m_currentVolume = -127;
             } else if (manager->field_0x10 == 1) {
-                const u16 replacedId = replaced->field_0x12;
+                const u16 replacedId = replaced->m_id;
                 if (!KeepsPlayingWhilePaused(manager, replacedId)) {
                     if (KeepsPlayingWhilePaused(manager, id) == true) {
-                        replaced->field_0x6 = -127;
+                        replaced->m_currentVolume = -127;
                     }
                 }
             }
 
             s8 low;
             s8 high;
-            replaced->fn_801D984C(&high, &low);
-            if (replaced->field_0x4 != 0 || replaced->field_0x5 != 0) {
-                replaced->field_0x4 = 0;
-                replaced->field_0x5 = 0;
+            replaced->GetMidiInfoFromHandle(&high, &low);
+            if (replaced->m_pan != 0 || replaced->m_rear != 0) {
+                replaced->m_pan = 0;
+                replaced->m_rear = 0;
                 fn_801D5D48(manager, high, low);
             }
             fn_801D5E60(manager, high, low);
@@ -487,13 +487,13 @@ bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void
     if (id == 0xFFFF) {
         return false;
     }
-    UnkSound_801D9888 *sound = fn_801D5B74(manager, id, 0, 0);
+    IsndCallSE *sound = fn_801D5B74(manager, id, 0, 0);
     if (sound == 0) {
         return false;
     }
-    sound->fn_801D9780();
-    sound->field_0x6 = arg2;
-    sound->field_0x18 = owner;
+    sound->RequestStart();
+    sound->m_currentVolume = arg2;
+    sound->m_owner = owner;
     return true;
 }
 
@@ -509,27 +509,27 @@ bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *posit
     }
 
     if (owner != 0) {
-        UnkSound_801D9888 *sound = fn_801D5A64(manager, lookupId, owner);
+        IsndCallSE *sound = fn_801D5A64(manager, lookupId, owner);
         if (sound != 0) {
             fn_801D5288(manager, sound, &arg4);
-            sound->fn_801D956C(position);
-            if (sound->fn_801D9608() == true) {
+            sound->SetPosition(position);
+            if (sound->IsOutOfRange() == true) {
                 return true;
             }
-            sound->fn_801D95A4(arg4, 0);
+            sound->RenewCount(arg4, 0);
             return true;
         }
     }
 
-    UnkSound_801D9888 *sound = fn_801D5B74(manager, id, 0, position);
+    IsndCallSE *sound = fn_801D5B74(manager, id, 0, position);
     if (sound == 0) {
         return false;
     }
     fn_801D5288(manager, sound, &arg4);
-    sound->fn_801D9780();
-    sound->fn_801D9688(arg4, position);
-    sound->fn_801D9714(arg4, 0);
-    sound->field_0x18 = owner;
+    sound->RequestStart();
+    sound->InitPosition(arg4, position);
+    sound->InitCount(arg4, 0);
+    sound->m_owner = owner;
     return true;
 }
 
@@ -542,20 +542,20 @@ bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *posit
     }
 
     if (owner != 0) {
-        UnkSound_801D9888 *sound = fn_801D5A64(manager, lookupId, owner);
+        IsndCallSE *sound = fn_801D5A64(manager, lookupId, owner);
         if (sound != 0) {
-            sound->fn_801D956C(position);
-            sound->field_0x6 = arg5;
-            if (sound->fn_801D9608() == true) {
+            sound->SetPosition(position);
+            sound->m_currentVolume = arg5;
+            if (sound->IsOutOfRange() == true) {
                 return true;
             }
-            sound->fn_801D95A4(arg4, arg6);
+            sound->RenewCount(arg4, arg6);
             return true;
         }
     }
 
-    UnkSound_801D9888 *sound;
-    if (arg4 & 2) {
+    IsndCallSE *sound;
+    if (arg4 & SE_OPTION_RENEW) {
         sound = fn_801D5B74(manager, id, 1, position);
     } else {
         sound = fn_801D5B74(manager, id, 0, position);
@@ -563,11 +563,11 @@ bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *posit
     if (sound == 0) {
         return false;
     }
-    sound->fn_801D9780();
-    sound->fn_801D9688(arg4, position);
-    sound->fn_801D9714(arg4, arg6);
-    sound->field_0x6 = arg5;
-    sound->field_0x18 = owner;
+    sound->RequestStart();
+    sound->InitPosition(arg4, position);
+    sound->InitCount(arg4, arg6);
+    sound->m_currentVolume = arg5;
+    sound->m_owner = owner;
     return true;
 }
 
@@ -577,29 +577,29 @@ bool fn_801D5300(UnkSoundManager_80053164 *manager) {
     if (manager->field_0x18 > 0.0f) {
         return false;
     }
-    UnkSound_801D9888 *sound = fn_801D5B74(manager, 0xE00B, 0, 0);
+    IsndCallSE *sound = fn_801D5B74(manager, 0xE00B, 0, 0);
     if (sound == 0) {
         return false;
     }
-    sound->field_0x14 = 0x85;
-    sound->field_0x8 = 0;
-    sound->field_0x7 = 0;
-    sound->field_0x4 = lbl_8053CE14[s_index];
+    sound->m_flags = SE_FLAG_START | SE_FLAG_STOP | SE_FLAG_CHANGE_PAN;
+    sound->m_maxVolume = 0;
+    sound->m_volume = 0;
+    sound->m_pan = lbl_8053CE14[s_index];
     s_index = s_index == 0 ? 1 : 0;
     manager->field_0x18 = 1.0f / 30.0f;
     return true;
 }
 
-void fn_801D5288(UnkSoundManager_80053164 *, UnkSound_801D9888 *sound, u16 *flags) {
-    if (!(*flags & 0x40)) {
+void fn_801D5288(UnkSoundManager_80053164 *, IsndCallSE *sound, u16 *option) {
+    if (!(*option & SE_OPTION_TABLE)) {
         return;
     }
 
-    if (sound->HasEntryFlag(0x1)) {
-        *flags |= 0x2;
+    if (sound->HasEntryFlag(SE_TABLE_RENEW)) {
+        *option |= SE_OPTION_RENEW;
     }
-    if (sound->HasEntryFlag(0x4)) {
-        *flags |= 0x1;
+    if (sound->HasEntryFlag(SE_TABLE_POSITION)) {
+        *option |= SE_OPTION_POSITION;
     }
 }
 
@@ -656,13 +656,13 @@ void fn_801D4FBC(UnkSoundManager_80053164 *manager, int mode) {
     manager->field_0x14.Set(0);
     manager->field_0x10 = mode;
     for (int i = 0; i < 43; i++) {
-        UnkSound_801D9888 *sound = &manager->field_0x4[i];
+        IsndCallSE *sound = &manager->field_0x4[i];
         if (sound->m_entry == 0) {
             continue;
         }
 
         if (manager->field_0x10 != 2) {
-            const u16 id = sound->field_0x12;
+            const u16 id = sound->m_id;
             if (KeepsPlayingWhilePaused(manager, id) == true) {
                 continue;
             }
@@ -670,20 +670,20 @@ void fn_801D4FBC(UnkSoundManager_80053164 *manager, int mode) {
 
         s8 high;
         s8 low;
-        sound->fn_801D984C(&high, &low);
+        sound->GetMidiInfoFromHandle(&high, &low);
         manager->field_0x0->fn_801F20F4(high, low);
     }
 }
 
 void fn_801D4EA0(UnkSoundManager_80053164 *manager) {
     for (int i = 0; i < 43; i++) {
-        UnkSound_801D9888 *sound = &manager->field_0x4[i];
+        IsndCallSE *sound = &manager->field_0x4[i];
         if (sound->m_entry == 0) {
             continue;
         }
 
         if (manager->field_0x10 != 2) {
-            const u16 id = sound->field_0x12;
+            const u16 id = sound->m_id;
             if (KeepsPlayingWhilePaused(manager, id) == true) {
                 continue;
             }
@@ -691,8 +691,8 @@ void fn_801D4EA0(UnkSoundManager_80053164 *manager) {
 
         s8 high;
         s8 low;
-        sound->fn_801D984C(&high, &low);
-        manager->field_0x0->fn_801F20A4(sound->field_0x6, high, low);
+        sound->GetMidiInfoFromHandle(&high, &low);
+        manager->field_0x0->fn_801F20A4(sound->m_currentVolume, high, low);
     }
     manager->field_0x14.Reset(0);
     manager->field_0x10 = 0;
@@ -729,15 +729,15 @@ void fn_801D4D0C(UnkSoundManager_80053164 *manager, int mono) {
 
 void fn_801D4C5C(UnkSoundManager_80053164 *manager) {
     s8 i = 0;
-    UnkSound_801D9888 *sound = manager->field_0x4;
+    IsndCallSE *sound = manager->field_0x4;
     for (; i < 43; sound++, i++) {
-        sound->field_0xC = 0;
+        sound->m_count = 0;
         sound->m_entry = 0;
-        sound->field_0x14 |= 0x4;
+        sound->m_flags |= SE_FLAG_STOP;
         if (manager->field_0x10 != 0) {
-            sound->field_0x6 = -128;
+            sound->m_currentVolume = -128;
         }
-        sound->fn_801D88EC();
+        sound->SetStop();
     }
     manager->field_0xC = 0;
     manager->field_0xD = 38;
