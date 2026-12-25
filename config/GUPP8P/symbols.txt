@@ -2693,9 +2693,9 @@ end__Q23std88__vector_obj_imp<Q215TDestroyManager5Entry,Q23std36allocator<Q215TD
 __dt__Q23std88__vector_obj_imp<Q215TDestroyManager5Entry,Q23std36allocator<Q215TDestroyManager5Entry>>Fv = .text:0x80043BAC; // type:function size:0x78 scope:weak
 __cap__Q23std88__vector_obj_imp<Q215TDestroyManager5Entry,Q23std36allocator<Q215TDestroyManager5Entry>>Fv = .text:0x80043C24; // type:function size:0x4 scope:weak
 clear__Q23std88__vector_obj_imp<Q215TDestroyManager5Entry,Q23std36allocator<Q215TDestroyManager5Entry>>Fv = .text:0x80043C28; // type:function size:0x58 scope:weak
-fn_80043C58 = .text:0x80043C80; // type:function size:0x8C
-fn_80043CE4 = .text:0x80043D0C; // type:function size:0x28
-fn_80043D0C = .text:0x80043D34; // type:function size:0x28
+SwapRecords__FPvPCci = .text:0x80043C80; // type:function size:0x8C
+SwapHalfwords__FPvi = .text:0x80043D0C; // type:function size:0x28
+SwapWords__FPvi = .text:0x80043D34; // type:function size:0x28
 Step__9TExpandBGFv = .text:0x80043D5C; // type:function size:0x54
 PostNotice__9TExpandBGFv = .text:0x80043DB0; // type:function size:0x60
 __dt__9TExpandBGFv = .text:0x80043E10; // type:function size:0x68

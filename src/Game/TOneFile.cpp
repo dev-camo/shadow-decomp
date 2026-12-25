@@ -10,7 +10,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include "layout_check.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpuvanim.h"
@@ -341,7 +341,7 @@ static void ConvertHeader(TOneFile *file) {
     float version;
     sscanf(file->m_header->version, "One Ver %f", &version);
 #ifdef SHADOW_MATCHING
-    fn_80043D0C(&file->m_header->entryCount, 4);
+    SwapWords(&file->m_header->entryCount, 4);
 #else
     file->m_header->entryCount = ReadArchiveWord(&file->m_header->entryCount);
 #endif
@@ -362,9 +362,9 @@ static void ConvertHeader(TOneFile *file) {
                 entry->size = old->size;
             }
 #ifdef SHADOW_MATCHING
-            fn_80043D0C(&entry->size, 4);
-            fn_80043D0C(&entry->offset, 4);
-            fn_80043D0C(&entry->flags, 4);
+            SwapWords(&entry->size, 4);
+            SwapWords(&entry->offset, 4);
+            SwapWords(&entry->flags, 4);
             entry->offset = reinterpret_cast<std::uintptr_t>(file->m_header) + entry->offset;
 #else
             entry->size = ReadArchiveWord(&entry->size);

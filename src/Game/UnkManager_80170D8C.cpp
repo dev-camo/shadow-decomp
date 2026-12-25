@@ -21,7 +21,7 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include <cstdio>
 
 UnkManager_80170D8C::UnkManager_80170D8C() {
@@ -74,21 +74,21 @@ extern "C" void fn_80173ED0(UnkPoints_80170D8C *script) {
     if (script == 0) {
         return;
     }
-    fn_80043D0C(&script->field_0x0, 4);
-    fn_80043D0C(&script->field_0x4, 4);
-    fn_80043D0C(script->field_0x8, sizeof(script->field_0x8));
+    SwapWords(&script->field_0x0, 4);
+    SwapWords(&script->field_0x4, 4);
+    SwapWords(script->field_0x8, sizeof(script->field_0x8));
     int i;
     UnkScriptEntry_80173ED0 *entry = script->field_0x188;
     for (i = 0; i < script->field_0x4; i++) {
-        fn_80043D0C(&entry->field_0x0, 4);
-        fn_80043D0C(&entry->field_0x4, 4);
-        fn_80043D0C(&entry->field_0x8, 4);
-        fn_80043D0C(&entry->field_0xC, 4);
-        fn_80043D0C(&entry->field_0x10, 4);
-        fn_80043D0C(&entry->field_0x34, 4);
-        fn_80043D0C(&entry->field_0x38, 4);
-        fn_80043D0C(&entry->field_0x3C, 4);
-        fn_80043D0C(&entry->field_0x40, 4);
+        SwapWords(&entry->field_0x0, 4);
+        SwapWords(&entry->field_0x4, 4);
+        SwapWords(&entry->field_0x8, 4);
+        SwapWords(&entry->field_0xC, 4);
+        SwapWords(&entry->field_0x10, 4);
+        SwapWords(&entry->field_0x34, 4);
+        SwapWords(&entry->field_0x38, 4);
+        SwapWords(&entry->field_0x3C, 4);
+        SwapWords(&entry->field_0x40, 4);
         //! @bug The far plane at 0x44 is not swapped: the 15000 of event 8004 is read as a negative
         //! number and ignored, and the 50000 of event 8001 as 1354956800.
         entry++;

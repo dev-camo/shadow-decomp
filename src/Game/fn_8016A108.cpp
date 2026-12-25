@@ -4,7 +4,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include <cstdio>
 
 UnkFogData_8016A4C8::UnkFogData_8016A4C8() {
@@ -64,12 +64,12 @@ static void fn_8016A108(FileRequest *request) {
     fogData->m_state = 2;
     fogData->m_data = static_cast<UnkFogRecord_8016A108 *>(request->data);
     for (int i = 0; i < kFogRecordCount; i++) {
-        fn_80043D0C(fogData->m_data[i].field_0x0, sizeof(fogData->m_data[i].field_0x0));
-        fn_80043D0C(&fogData->m_data[i].field_0x10, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x14, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x18, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x1C, 4);
-        fn_80043D0C(&fogData->m_data[i].field_0x20, 4);
+        SwapWords(fogData->m_data[i].field_0x0, sizeof(fogData->m_data[i].field_0x0));
+        SwapWords(&fogData->m_data[i].field_0x10, 4);
+        SwapWords(&fogData->m_data[i].field_0x14, 4);
+        SwapWords(&fogData->m_data[i].field_0x18, 4);
+        SwapWords(&fogData->m_data[i].field_0x1C, 4);
+        SwapWords(&fogData->m_data[i].field_0x20, 4);
     }
     for (int i = 0; i < kFogRecordCount; i++) {
         if (fogData->m_data[i].field_0x20 < 1.0f) {

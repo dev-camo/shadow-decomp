@@ -8,7 +8,7 @@
 #include "Game/FileManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8003A840.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -66,14 +66,14 @@ bool TBlockManage::fn_8003AB68(UnkBlockFile_8003AB68 *data) {
         return false;
     }
     m_data = data;
-    fn_80043D0C(&m_data->m_count, sizeof(m_data->m_count));
+    SwapWords(&m_data->m_count, sizeof(m_data->m_count));
     int i;
     UnkBlockRecord_8003AB68 *record = m_data->m_records;
     for (i = 0; i < m_data->m_count; i++) {
-        fn_80043D0C(&record->m_block, sizeof(record->m_block));
-        fn_80043D0C(&record->m_min, sizeof(record->m_min));
-        fn_80043D0C(&record->m_max, sizeof(record->m_max));
-        fn_80043D0C(&record->field_0x1C, sizeof(record->field_0x1C));
+        SwapWords(&record->m_block, sizeof(record->m_block));
+        SwapWords(&record->m_min, sizeof(record->m_min));
+        SwapWords(&record->m_max, sizeof(record->m_max));
+        SwapWords(&record->field_0x1C, sizeof(record->field_0x1C));
         record++;
     }
     if (m_data->m_count >= BLOCK_MAX) {
