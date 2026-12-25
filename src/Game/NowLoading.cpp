@@ -106,12 +106,7 @@ void NowLoading::Update(float dt) {
                 UnkObject_80208D4C::Instance()->Reset();
             }
             if (m_stage >= 0) {
-                /* Matching workaround: the stage title singleton is held in a local, so that
-                 * m_stage is read again after the Instance() call as in the original (USA
-                 * (GUPE8P) 0x802BEA2C); passed in the same expression, the compiler reuses the
-                 * value it compared. Revisit if the original accessor is identified. */
-                UnkObject_80208D4C *title = UnkObject_80208D4C::Instance();
-                title->Load(m_stage);
+                UnkObject_80208D4C::Instance()->Load(m_stage);
             }
             m_thread->m_stage = m_stage;
         }

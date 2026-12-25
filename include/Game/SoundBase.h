@@ -24,9 +24,11 @@ struct UnkSoundEntry_805020F8 {
      * 0x802DBC8C. */
     /* 0x0C */ int field_0xC;
     /* The sound id; no sound is started when it is negative. */
-    /* 0x10 */ int field_0x10;
-    /* Passed to fn_801D51A0 at 0x802DBBE0 when it is not negative. */
-    /* 0x14 */ int field_0x14;
+    /* 0x10 */ s32 field_0x10;
+    /* Passed to fn_801D51A0 at 0x802DBBE0 when it is not negative. The two ids are s32 and not int
+     * like the value above: this one is read again after its test (USA (GUPE8P) 0x802DBC68), while
+     * the compiler reuses an int that it has just tested. */
+    /* 0x14 */ s32 field_0x14;
 };
 CHECK_SIZEOF(UnkSoundEntry_805020F8, 0x18);
 
