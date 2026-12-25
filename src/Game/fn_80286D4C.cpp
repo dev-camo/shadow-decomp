@@ -6,74 +6,66 @@
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkObject_800B74B4.h"
 
-/* Declared with C++ linkage in UnkObject_800B74B4.h, unlike the other callbacks; the original
- * linkage is not known (the binary has no symbol names). Same body as fn_80286E08. Precondition:
- * UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
-bool fn_80286E90() {
+/* Circuit (stg0200), eWorld (stg0403) and BossLast (stg0710) stage callbacks (names inferred from
+ * the stage table and the Japanese step messages in the North American Xbox release at
+ * 0x2367C0-0x236A40). Precondition: UnkManager_80078C88Singleton::Instance() must return a
+ * non-null manager for the Initialize and Finish callbacks. */
+bool OnCircuitStageInitialize() {
     UnkManager_80078C88Singleton::Instance()->AddRef(13);
     fn_800A2730(0, -1, 0x1A6, -1, 0x7010);
     return true;
 }
 
-extern "C" {
-
-bool fn_80286E88(void) {
+bool OnCircuitStageResume() {
     return true;
 }
 
-bool fn_80286E80(void) {
+bool OnCircuitStageStartOver() {
     return true;
 }
 
-/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
-bool fn_80286E4C(void) {
+bool OnCircuitStageFinish() {
     UnkManager_80078C88Singleton::Instance()->Release(13);
     fn_800A26F0(0);
     return true;
 }
 
-/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
-bool fn_80286E08(void) {
+bool OnEWorldStageInitialize() {
     UnkManager_80078C88Singleton::Instance()->AddRef(13);
     fn_800A2730(0, -1, 0x1A6, -1, 0x7010);
     return true;
 }
 
-bool fn_80286E00(void) {
+bool OnEWorldStageResume() {
     return true;
 }
 
-bool fn_80286DF8(void) {
+bool OnEWorldStageStartOver() {
     return true;
 }
 
-/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
-bool fn_80286DC4(void) {
+bool OnEWorldStageFinish() {
     UnkManager_80078C88Singleton::Instance()->Release(13);
     fn_800A26F0(0);
     return true;
 }
 
-/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
-bool fn_80286D90(void) {
+bool OnBossLastStageInitialize() {
     UnkManager_80078C88Singleton::Instance()->AddRef(14);
     fn_801D2DE8(2);
     return true;
 }
 
-bool fn_80286D88(void) {
+bool OnBossLastStageResume() {
     return true;
 }
 
-bool fn_80286D80(void) {
+bool OnBossLastStageStartOver() {
     return true;
 }
 
-/* Precondition: UnkManager_80078C88Singleton::Instance() must return a non-null manager. */
-bool fn_80286D4C(void) {
+bool OnBossLastStageFinish() {
     UnkManager_80078C88Singleton::Instance()->Release(14);
     fn_801D2D14(2);
     return true;
 }
-
-} // extern "C"
