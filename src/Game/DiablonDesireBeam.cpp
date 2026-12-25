@@ -81,12 +81,10 @@ bool Beam::IsTargetInRange() {
     return true;
 }
 
+boost::shared_ptr<DiablonDesireBase> CreateBeam(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<DiablonDesireBase>(new Beam(diablon));
+}
+
 } // namespace Desire
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>
-fn_802E73BC(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Desire::DiablonDesireBase>(
-        new Boss::Diablon::Desire::Beam(diablon));
-}

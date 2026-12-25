@@ -3,7 +3,7 @@
 
 #include "Game/PlayerControl.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkDesireManager_80337510.h"
+#include "Game/BossDesireManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -127,7 +127,7 @@ struct BossSonicWork {
     /* The character that BossSonic's creator receives (Game/DiablonSetData.cpp passes its
      * Diablon). */
     /* 0x20 */ boost::weak_ptr<CharInfo> field_0x20;
-    /* 0x28 */ UnkDesireManager_80337510 field_0x28;
+    /* 0x28 */ Boss::Desire::DesireManager field_0x28;
     /* 0x2C */ const Boss::Diablon::UnkDiablonParams_80558710 *field_0x2C;
     /* Movement goal chosen by Move (role inferred). In state 2, fn_802949EC subtracts the
      * character's position from this point (USA 0x80294A18) and uses the horizontal direction

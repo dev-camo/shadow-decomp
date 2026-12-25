@@ -19,7 +19,7 @@ class Controller : public Task {
     class Impl;
 
     /* Preconditions: diablon must be non-null; parent may be null (forwarded to Task::Task);
-     * allocation of Impl (and its UnkDesireManager_80337510 state/slots) must succeed because
+     * allocation of Impl (and its DesireManager state/slots) must succeed because
      * m_impl is dereferenced immediately to store this in diablon->m_controller until
      * ~Controller() clears it. */
     Controller(Task *parent, const boost::shared_ptr<Diablon> &diablon);

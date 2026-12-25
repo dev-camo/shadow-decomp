@@ -6490,7 +6490,7 @@ Game/GameClock.cpp:
 	.text       start:0x80336F98 end:0x803370C8
 	.sdata2     start:0x805F9FA8 end:0x805F9FB0
 
-Game/fn_803370C8.cpp:
+Game/BossDesireManager.cpp:
 	.text       start:0x803370C8 end:0x80337620
 	.sdata2     start:0x805F9FB0 end:0x805F9FB8
 
