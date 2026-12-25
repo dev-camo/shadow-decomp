@@ -20,6 +20,10 @@ class ElecCoreWall : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads the six "DE0403COREWALL*" model and
+     * delta-morph files; Finalize does nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 

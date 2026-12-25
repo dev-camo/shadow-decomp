@@ -192,31 +192,31 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8055CF88,                                       /* 0x0A7 FALL_LARGE */
     &lbl_805422C0,                                       /* 0x0A8 ELEC_CIRCUIT */
     &lbl_80542370,                                       /* 0x0A9 ELEC_ENTRANCE */
-    &lbl_80557B00,                                       /* 0x0AA ELEC_EXIT */
+    &g_elecCircuitExitGadgetTypeInfo,                    /* 0x0AA ELEC_EXIT */
     &lbl_8052A8BC,                                       /* 0x0AB ELEC_LIGHT */
-    &lbl_8054A130,                                       /* 0x0AC ELEC_PANEL */
+    &g_elecPanelGadgetTypeInfo,                          /* 0x0AC ELEC_PANEL */
     &lbl_8052A6E8,                                       /* 0x0AD ELEC_BAR */
     &lbl_8052AAF0,                                       /* 0x0AE ELEC_SECURITY */
     &lbl_8052ACC0,                                       /* 0x0AF ELEC_BIGBLOCK */
     &lbl_805424C4,                                       /* 0x0B0 ELEC_WALL */
     &lbl_80542578,                                       /* 0x0B1 ELEC_WALLSWITCH */
-    &lbl_8054BF48,                                       /* 0x0B2 ELEC_BARRIER */
+    &g_elecBarrierGadgetTypeInfo,                        /* 0x0B2 ELEC_BARRIER */
     &lbl_80541F94,                                       /* 0x0B3 ELEC_CORE */
-    &lbl_8054BFBC,                                       /* 0x0B4 ELEC_BOMB */
+    &g_elecBombGadgetTypeInfo,                           /* 0x0B4 ELEC_BOMB */
     &lbl_80548B70,                                       /* 0x0B5 ELEC_ACCESS */
     &lbl_8054C1C0,                                       /* 0x0B6 ELEC_FAN */
     &lbl_8052ADE8,                                       /* 0x0B7 ELEC_SPRING */
     &lbl_80542218,                                       /* 0x0B8 ELEC_FIREWALL */
-    &lbl_80545940,                                       /* 0x0B9 ELEC_CUBE */
-    &lbl_8054588C,                                       /* 0x0BA ELEC_SMALLCUBE */
-    &lbl_805459A8,                                       /* 0x0BB ELEC_PILLAR */
-    &lbl_80546F98,                                       /* 0x0BC ELEC_SMALLPILLAR */
-    &lbl_80547000,                                       /* 0x0BD ELEC_WAKKA */
-    &lbl_80546F34,                                       /* 0x0BE ELEC_KYUU */
+    &g_elecCubeGadgetTypeInfo,                           /* 0x0B9 ELEC_CUBE */
+    &g_elecSmallCubeGadgetTypeInfo,                      /* 0x0BA ELEC_SMALLCUBE */
+    &g_elecPillarGadgetTypeInfo,                         /* 0x0BB ELEC_PILLAR */
+    &g_elecSmallPillarGadgetTypeInfo,                    /* 0x0BC ELEC_SMALLPILLAR */
+    &g_elecWakkaGadgetTypeInfo,                          /* 0x0BD ELEC_WAKKA */
+    &g_elecKyuuGadgetTypeInfo,                           /* 0x0BE ELEC_KYUU */
     &lbl_8054C2AC,                                       /* 0x0BF ELEC_ROLLHEXA */
-    &lbl_8054C084,                                       /* 0x0C0 ELEC_COREWALL */
-    &lbl_80558E60,                                       /* 0x0C1 ELEC_FOOTINGROTATE */
-    &lbl_8055D638,                                       /* 0x0C2 ELEC_CIRCUITCOLLI */
+    &g_elecCoreWallGadgetTypeInfo,                       /* 0x0C0 ELEC_COREWALL */
+    &g_elecFootingRotateGadgetTypeInfo,                  /* 0x0C1 ELEC_FOOTINGROTATE */
+    &g_elecCircuitColliGadgetTypeInfo,                   /* 0x0C2 ELEC_CIRCUITCOLLI */
     &lbl_8055BEF4,                                       /* 0x0C3 BombingWall */
     &lbl_8055C1F4,                                       /* 0x0C4 Researcher */
     &lbl_8055BFB4,                                       /* 0x0C5 BombServer */

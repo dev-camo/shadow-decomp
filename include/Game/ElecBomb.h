@@ -33,6 +33,10 @@ class ElecBomb : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads "ELECBOMB.BIN"; Finalize does
+     * nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 

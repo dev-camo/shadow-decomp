@@ -18,6 +18,10 @@ class ElecWakka : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads "WAKKA.BIN"; Finalize does
+     * nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -89,16 +93,26 @@ void ElecWakka::Rotate(float dt) {
     m_charInfo->m_rotation.y += dt * (2.0f * lbl_805FAD38 * turns);
 }
 
-extern "C" void fn_80231398(void) {
+void ElecWakka::Initialize() {
     fn_8006B474("WAKKA.BIN", 1);
 }
 
-extern "C" void fn_80231394(void) {}
+void ElecWakka::Finalize() {}
 
 void ElecWakka::Create(SetAdapter *owner) {
     new ElecWakka(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80547000 = {
-    "ELEC_WAKKA", fn_80231398, fn_80231394, ElecWakka::Create, 0, 0, 0x7E5, 1, 0, 10, 0,
+GadgetTypeInfo g_elecWakkaGadgetTypeInfo = {
+    "ELEC_WAKKA",
+    ElecWakka::Initialize,
+    ElecWakka::Finalize,
+    ElecWakka::Create,
+    0,
+    0,
+    0x7E5,
+    1,
+    0,
+    10,
+    0,
 };

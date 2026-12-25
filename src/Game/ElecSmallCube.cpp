@@ -62,7 +62,7 @@ void ElecSmallCube::UpdateBody(float dt) {
         UpdateRotation(dt);
         break;
     case 1:
-        fn_8021ADC0();
+        StartCrashEffect();
         Deactivate();
         Finish();
         return;
@@ -149,7 +149,7 @@ void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPar
     field_0x3C = 1;
 }
 
-void ElecSmallCube::fn_8021ADC0() {
+void ElecSmallCube::StartCrashEffect() {
     if (m_model != 0) {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
         if (entry != 0) {
@@ -165,16 +165,26 @@ void ElecSmallCube::fn_8021ADC0() {
     }
 }
 
-extern "C" void fn_8021AD94() {
+void ElecSmallCube::Initialize() {
     fn_8006B474("SMALLROLLCUBE.BIN", 1);
 }
 
-extern "C" void fn_8021AD90() {}
+void ElecSmallCube::Finalize() {}
 
 void ElecSmallCube::Create(SetAdapter *owner) {
     new ElecSmallCube(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8054588C = {
-    "ELEC_SMALLCUBE", fn_8021AD94, fn_8021AD90, ElecSmallCube::Create, 0, 0, 0x7E4, 1, 0, 10, 0,
+GadgetTypeInfo g_elecSmallCubeGadgetTypeInfo = {
+    "ELEC_SMALLCUBE",
+    ElecSmallCube::Initialize,
+    ElecSmallCube::Finalize,
+    ElecSmallCube::Create,
+    0,
+    0,
+    0x7E4,
+    1,
+    0,
+    10,
+    0,
 };

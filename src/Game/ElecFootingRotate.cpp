@@ -68,6 +68,10 @@ class ElecFootingRotate : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads "FOOTINGROTATE.BIN"; Finalize does
+     * nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -142,11 +146,11 @@ void ElecFootingRotateObj::UpdateModelMatrix() {
 
 const char *ElecFootingRotate::s_name = "ElecFootingRotate";
 
-extern "C" void fn_802DD28C(void) {
+void ElecFootingRotate::Initialize() {
     fn_8006B474("FOOTINGROTATE.BIN", 1);
 }
 
-extern "C" void fn_802DD288(void) {}
+void ElecFootingRotate::Finalize() {}
 
 void ElecFootingRotate::Create(SetAdapter *owner) {
     new ElecFootingRotate(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -214,10 +218,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80558E60 = {
+GadgetTypeInfo g_elecFootingRotateGadgetTypeInfo = {
     "ELEC_FOOTINGROTATE",
-    fn_802DD28C,
-    fn_802DD288,
+    ElecFootingRotate::Initialize,
+    ElecFootingRotate::Finalize,
     ElecFootingRotate::Create,
     0,
     0,

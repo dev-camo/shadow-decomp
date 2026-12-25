@@ -41,11 +41,11 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* What the hit callback receives (placeholder name). */
-struct UnkHitContext_80264838 {
+/* What the hit callback receives (name inferred). */
+struct ElecCoreWallHitContext {
     /* 0x0 */ ElecCoreWall *m_owner;
 };
-CHECK_SIZEOF(UnkHitContext_80264838, 0x4);
+CHECK_SIZEOF(ElecCoreWallHitContext, 0x4);
 
 const char *ElecCoreWall::s_name = "ElecCoreWall";
 
@@ -54,8 +54,8 @@ static float s_angleStep = 2.0f * lbl_805FAD38 / 32.0f;
 
 /* The callback that fn_8015AA84 calls for each character info in the collision results, with the
  * context of OnCollision: sets the gadget's state to STATE_FORWARD. */
-static void fn_80265CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80264838 *context = static_cast<UnkHitContext_80264838 *>(arg);
+static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    ElecCoreWallHitContext *context = static_cast<ElecCoreWallHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0) {
         context->m_owner->m_state = ElecCoreWall::STATE_FORWARD;
@@ -140,9 +140,9 @@ void ElecCoreWall::CopyFromOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
 }
 
-/* The atomic callback of OnDraw (placeholder name): sets every delta morph target weight of the
+/* The atomic callback of OnDraw (name inferred): sets every delta morph target weight of the
  * atomic to the time that data points to, and the radius of its bounding sphere to 1000. */
-static RpAtomic *fn_80264DF8(RpAtomic *atomic, void *data) {
+static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
     if (atomic->geometry != NULL) {
         RwInt32 numTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
 
@@ -218,28 +218,28 @@ void ElecCoreWall::OnDraw(RednerDrawArgs &args) {
                 float time = m_timer;
 
                 if (i == 0) {
-                    RpClumpForAllAtomics(m_clump11, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump11, SetAtomicMorphWeight, &time);
                     frame = static_cast<RwFrame *>(m_clump11->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f + i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
                     RpClumpRender(m_clump11);
                 } else {
-                    RpClumpForAllAtomics(m_clump11, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump11, SetAtomicMorphWeight, &time);
                     frame = static_cast<RwFrame *>(m_clump11->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f + i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
                     RpClumpRender(m_clump11);
-                    RpClumpForAllAtomics(m_clump11, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump11, SetAtomicMorphWeight, &time);
                     frame = static_cast<RwFrame *>(m_clump11->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f - i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
                     RpClumpRender(m_clump11);
-                    RpClumpForAllAtomics(m_clump21, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump21, SetAtomicMorphWeight, &time);
                     frame = static_cast<RwFrame *>(m_clump21->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, (i - 1) * s_angleStep);
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
                     RpClumpRender(m_clump21);
-                    RpClumpForAllAtomics(m_clump21, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump21, SetAtomicMorphWeight, &time);
                     frame = static_cast<RwFrame *>(m_clump21->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, -i * s_angleStep);
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
@@ -251,17 +251,17 @@ void ElecCoreWall::OnDraw(RednerDrawArgs &args) {
 }
 
 void ElecCoreWall::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_80264838 context;
+    ElecCoreWallHitContext context;
 
     context.m_owner = this;
-    fn_8015AA84(&args, fn_80265CBC, &context);
+    fn_8015AA84(&args, OnHitChar, &context);
 }
 
 void ElecCoreWall::OnCollisionEnd(ColliDetectArgs &args) {
     m_state = STATE_BACKWARD;
 }
 
-extern "C" void fn_802647B8(void) {
+void ElecCoreWall::Initialize() {
     fn_8006B474("DE0403COREWALL11.DFF", 0);
     fn_8006B474("DE0403COREWALL11.DMA", 0);
     fn_8006B474("DE0403COREWALL12.DFF", 0);
@@ -270,12 +270,22 @@ extern "C" void fn_802647B8(void) {
     fn_8006B474("DE0403COREWALL22.DFF", 0);
 }
 
-extern "C" void fn_802647B4(void) {}
+void ElecCoreWall::Finalize() {}
 
 void ElecCoreWall::Create(SetAdapter *owner) {
     new ElecCoreWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8054C084 = {
-    "ELEC_COREWALL", fn_802647B8, fn_802647B4, ElecCoreWall::Create, 0, 0, 0x7E9, 1, 0, 10, 0,
+GadgetTypeInfo g_elecCoreWallGadgetTypeInfo = {
+    "ELEC_COREWALL",
+    ElecCoreWall::Initialize,
+    ElecCoreWall::Finalize,
+    ElecCoreWall::Create,
+    0,
+    0,
+    0x7E9,
+    1,
+    0,
+    10,
+    0,
 };

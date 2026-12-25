@@ -114,7 +114,7 @@ ElecSearchLight::~ElecSearchLight() {
  * the shift constant 1 goes to r3 instead of r5 and the prologue and epilogue are scheduled
  * differently (9 of the 23 words differ); an early return when the bit is clear makes the function
  * 0x60 bytes instead of 0x5C. Revisit if the original form of this callback (ElecBomb's
- * fn_80263F38 has the same body) is found. */
+ * SetPartVisibility has the same body) is found. */
 static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *userData) {
     /* userData carries the bit mask, not a pointer. */
     u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));

@@ -12,46 +12,46 @@ class ElecPanel;
 class ElecPanelManagerTask;
 class SetAdapter;
 
-/* The data that the ELEC_PANEL gadgets share (placeholder name; the class has no RTTI record): the
- * gadget owners by com id, the existing panels by owner, and the com ids that the next update
- * checks. The constructor (0x8025BEEC) constructs the three containers and clears the word at
- * 0x2C. The third container is 0xC bytes (the word at 0x2C follows it), so it is a set, not a
+/* The data that the ELEC_PANEL gadgets share (class, method and member names inferred; the class
+ * has no RTTI record): the gadget owners by com id, the existing panels by owner, and the com ids
+ * that the next update checks. The constructor (0x8025BEEC) constructs the three containers and
+ * clears m_task. The third container is 0xC bytes (m_task follows it), so it is a set, not a
  * map. */
-class UnkObject_8025BEEC {
+class ElecPanelManager {
   public:
-    UnkObject_8025BEEC();
+    ElecPanelManager();
 
-    /* For each group in field_0x20: when every registered panel of the group has the same colour,
-     * sets the group's com id state to 1 and plays sound 0x7236. Then clears field_0x20
-     * (behaviour from the body). */
-    void fn_8025B4DC();
-    /* Registers every gadget owner of type 0x7D2 (ELEC_PANEL) of com ids 1 to 255 in field_0x0
-     * under its com id (behaviour from the body). */
-    void fn_8025BE54();
-    /* Registers panel in field_0x10 under its owner (behaviour from the body). */
-    void fn_8025BDE0(ElecPanel *panel);
-    /* Removes panel from field_0x10 (behaviour from the body). */
-    void fn_8025BD5C(ElecPanel *panel);
-    /* Registers owner in field_0x0 under its com id (stand-in, see the definition). */
+    /* For each group in m_pendingGroups: when every registered panel of the group has the same
+     * colour, sets the group's com id state to 1 and plays sound 0x7236. Then clears
+     * m_pendingGroups (behaviour from the body). */
+    void CheckGroups();
+    /* Registers every gadget owner of type 0x7D2 (ELEC_PANEL) of com ids 1 to 255 in
+     * m_ownersByGroup under its com id (behaviour from the body). */
+    void CollectOwners();
+    /* Registers panel in m_panelsByOwner under its owner (behaviour from the body). */
+    void RegisterPanel(ElecPanel *panel);
+    /* Removes panel from m_panelsByOwner (behaviour from the body). */
+    void UnregisterPanel(ElecPanel *panel);
+    /* Stand-in for a dead-stripped member (name unknown, see the definition). */
     void UnkDeadStripped_8025BD3C(SetAdapter *owner);
-    /* Removes owner from field_0x0 (behaviour from the body). */
-    void fn_8025BB94(SetAdapter *owner);
-    /* Adds group to field_0x20, the groups that the next update checks (behaviour from the
+    /* Removes owner from m_ownersByGroup (behaviour from the body). */
+    void RemoveOwner(SetAdapter *owner);
+    /* Adds group to m_pendingGroups, the groups that the next update checks (behaviour from the
      * body). */
-    void fn_8025BAA8(u8 group);
+    void QueueGroupCheck(u8 group);
 
     /* Empties the three containers (name inferred). */
     void Clear();
 
-    /* 0x00 */ std::multimap<u8, SetAdapter *> field_0x0;
-    /* 0x10 */ std::map<SetAdapter *, ElecPanel *> field_0x10;
-    /* 0x20 */ std::set<int> field_0x20;
-    /* 0x2C */ ElecPanelManagerTask *field_0x2C;
+    /* 0x00 */ std::multimap<u8, SetAdapter *> m_ownersByGroup;
+    /* 0x10 */ std::map<SetAdapter *, ElecPanel *> m_panelsByOwner;
+    /* 0x20 */ std::set<int> m_pendingGroups;
+    /* 0x2C */ ElecPanelManagerTask *m_task;
 };
-CHECK_SIZEOF(UnkObject_8025BEEC, 0x30);
+CHECK_SIZEOF(ElecPanelManager, 0x30);
 
 /* ElecPanelManagerTask (class name from RTTI): checks the panel groups every update.
- * The data's field_0x2C points to it while it exists. */
+ * ElecPanelManager::m_task points to it while it exists. */
 class ElecPanelManagerTask : public Task {
   public:
     ElecPanelManagerTask(Task *parent);
@@ -60,8 +60,8 @@ class ElecPanelManagerTask : public Task {
 };
 CHECK_SIZEOF(ElecPanelManagerTask, 0x28);
 
-typedef Sonicteam::System::Singleton<UnkObject_8025BEEC,
-                                     Sonicteam::System::CreateStatic<UnkObject_8025BEEC> >
-    UnkObjectSingleton_8025BEEC;
+typedef Sonicteam::System::Singleton<ElecPanelManager,
+                                     Sonicteam::System::CreateStatic<ElecPanelManager> >
+    ElecPanelManagerSingleton;
 
 #endif

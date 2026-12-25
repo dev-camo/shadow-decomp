@@ -17,6 +17,10 @@ class ElecPillar : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads "PILLAR.BIN"; Finalize does
+     * nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the pillar under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -83,16 +87,26 @@ void ElecPillar::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_8021C604(void) {
+void ElecPillar::Initialize() {
     fn_8006B474("PILLAR.BIN", 1);
 }
 
-extern "C" void fn_8021C600(void) {}
+void ElecPillar::Finalize() {}
 
 void ElecPillar::Create(SetAdapter *owner) {
     new ElecPillar(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_805459A8 = {
-    "ELEC_PILLAR", fn_8021C604, fn_8021C600, ElecPillar::Create, 0, 0, 0x7E3, 1, 0, 10, 0,
+GadgetTypeInfo g_elecPillarGadgetTypeInfo = {
+    "ELEC_PILLAR",
+    ElecPillar::Initialize,
+    ElecPillar::Finalize,
+    ElecPillar::Create,
+    0,
+    0,
+    0x7E3,
+    1,
+    0,
+    10,
+    0,
 };
