@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -86,7 +86,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_param->field_0x38);
-            fn_80038198(m_clump, m_materialParam);
+            SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
     m_param->field_0x2C = m_clump;

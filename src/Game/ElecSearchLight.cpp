@@ -27,7 +27,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8012773C.h"
 #include "Game/UnkManager_80074194.h"
@@ -62,10 +62,11 @@ static void fn_80156018(boost::shared_ptr<CharInfo> hit, void *context) {}
 
 const char *ElecSearchLight::s_name = "ElecSearchLight";
 
-/* The part callback (placeholder name; ElecBomb's has the same body): for a part whose bit (1 << its
- * word at 0x8) is set in the mask passed as the user data, calls fn_80038F94 on its clump when bit
- * 0x8000 of the mask is set and fn_80038FC0 otherwise. Those set and clear the render flag (0x4) of
- * the clump's atomics, so the comments at the calls say "shows" and "hides". */
+/* The part callback (placeholder name; ElecBomb's has the same body): for a part whose bit (1 <<
+ * its word at 0x8) is set in the mask passed as the user data, calls
+ * objRpClumpForAllAtomicsToRender on its clump when bit 0x8000 of the mask is set and
+ * objRpClumpForAllAtomicsToHide otherwise. Those set and clear the render flag (0x4) of the clump's
+ * atomics, so the comments at the calls say "shows" and "hides". */
 static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *userData);
 
 ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
@@ -121,9 +122,9 @@ static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *use
 
     if ((1 << part->field_0x8) & mask) {
         if (mask & 0x8000) {
-            fn_80038F94(part->clump);
+            objRpClumpForAllAtomicsToRender(part->clump);
         } else {
-            fn_80038FC0(part->clump);
+            objRpClumpForAllAtomicsToHide(part->clump);
         }
         return part;
     }

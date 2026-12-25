@@ -36,8 +36,8 @@ class NpcHand : public Task {
      * by the motion's UnkSlot13). Requires at least one loaded pair and a valid current index. */
     void fn_80070C64();
     /* Loads the models: for each of the count pairs of ids, looks both up with resourceKey through
-     * UnkResourceManager_800122D4::GetData and passes each result straight to fn_80038198 with
-     * parameters (0x80071260, 0x8007126C), which traverses it as a clump: every id must name a
+     * UnkResourceManager_800122D4::GetData and passes each result straight to SetClumpMaterialParam
+     * with parameters (0x80071260, 0x8007126C), which traverses it as a clump: every id must name a
      * loaded clump. Parameter names inferred from the body at 0x800711D4. */
     void fn_80070C88(int resourceKey, const int (*idPairs)[2], int count,
                      MaterialParam *parameters);

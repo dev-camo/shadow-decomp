@@ -60,10 +60,11 @@ class Switch : public Gadget {
      * state (no sound in any case); then ShowState runs and bit 0 of the flags is set. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the state of the com id is 1, calls fn_8016271C on m_onModel and fn_80162790 on
-     * m_offModel; otherwise the other way round (name inferred). Neither model pointer is
-     * checked. fn_8016271C passes each part that has an object at 0x8 to fn_80038F94 and clears
-     * bit 2 of the model's flag word at 0x3C; fn_80162790 does the same with fn_80038FC0 and
-     * sets that bit. Read as showing and hiding the model (inferred). */
+     * m_offModel; otherwise the other way round (name inferred). Neither model pointer is checked.
+     * fn_8016271C passes each part that has an object at 0x8 to objRpClumpForAllAtomicsToRender and
+     * clears bit 2 of the model's flag word at 0x3C; fn_80162790 does the same with
+     * objRpClumpForAllAtomicsToHide and sets that bit. Read as showing and hiding the model
+     * (inferred). */
     void ShowState();
 
     static const char *s_name;

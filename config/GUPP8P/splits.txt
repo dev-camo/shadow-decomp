@@ -338,7 +338,7 @@ Game/RpAtomicMCC.cpp:
 	.sdata2     start:0x805F2B20 end:0x805F2B28
 	.sbss2      start:0x805FC550 end:0x805FC558
 
-Game/fn_80038120.cpp:
+Game/ClumpUtility.cpp:
 	.text       start:0x80038148 end:0x80039550
 	.rodata     start:0x804AC280 end:0x804AC290
 	.bss        start:0x80572378 end:0x805723B8
@@ -357,7 +357,7 @@ Game/fn_800396D0.cpp:
 	.sdata2     start:0x805F2B58 end:0x805F2B68
 	.sbss2      start:0x805FC558 end:0x805FC560
 
-Game/fn_80039B94.cpp:
+Game/UpdateClumpUVAnim.cpp:
 	.text       start:0x80039BBC end:0x80039CC8
 	.sdata2     start:0x805F2B68 end:0x805F2B70
 

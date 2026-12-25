@@ -22,7 +22,7 @@
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
@@ -94,7 +94,7 @@ extern "C" UnkModelPart_8015FA78 *fn_80169F5C(UnkModelPart_8015FA78 *part, void 
         if (clump != 0) {
             RwFrame *rootFrame = reinterpret_cast<RwFrame *>(clump->object.parent);
             if (rootFrame != 0) {
-                RwFrame *frame = fn_80038E84(rootFrame, search->frameId);
+                RwFrame *frame = nRenderWare::SearchFrameFromFrameID(rootFrame, search->frameId);
                 if (frame != 0) {
                     RwMatrix *ltm = RwFrameGetLTM(frame);
                     if (ltm != 0) {
@@ -134,8 +134,8 @@ extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo>
 extern "C" UnkModelPart_8015FA78 *fn_80169E8C(UnkModelPart_8015FA78 *part, void *userData) {
     UnkFrameSearch_80169E8C *search = static_cast<UnkFrameSearch_80169E8C *>(userData);
     if (search != 0 && part->clump != 0) {
-        search->frame =
-            fn_80038E84(reinterpret_cast<RwFrame *>(part->clump->object.parent), search->id);
+        search->frame = nRenderWare::SearchFrameFromFrameID(
+            reinterpret_cast<RwFrame *>(part->clump->object.parent), search->id);
         if (search->frame != 0) {
             return 0;
         }

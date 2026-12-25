@@ -9,8 +9,9 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "Game/UpdateClumpUVAnim.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
@@ -255,7 +256,7 @@ void UnkModel_8006465C::Hide() {
     if (!m_flags.Test(0)) {
         for (int i = 0; i < m_partCount; ++i) {
             if (m_parts[i].m_clump != 0) {
-                fn_80038FC0(m_parts[i].m_clump);
+                objRpClumpForAllAtomicsToHide(m_parts[i].m_clump);
             }
         }
         m_flags.Set(0);
@@ -266,7 +267,7 @@ void UnkModel_8006465C::Show() {
     if (m_flags.Test(0)) {
         for (int i = 0; i < m_partCount; ++i) {
             if (m_parts[i].m_clump != 0) {
-                fn_80038F94(m_parts[i].m_clump);
+                objRpClumpForAllAtomicsToRender(m_parts[i].m_clump);
             }
         }
         m_flags.Reset(0);
@@ -276,8 +277,7 @@ void UnkModel_8006465C::Show() {
 void UnkModel_8006465C::SetMaterialParam(const MaterialParam *parameters) {
     for (int i = 0; i < m_partCount; ++i) {
         if (m_parts[i].m_clump != 0) {
-            /* fn_80038198 is still asm and declared with a non-const parameter pointer. */
-            fn_80038198(m_parts[i].m_clump, const_cast<MaterialParam *>(parameters));
+            SetClumpMaterialParam(m_parts[i].m_clump, parameters);
         }
     }
 }
@@ -309,7 +309,7 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
                 RwFrameUpdateObjects(part->m_clumpFrame);
             }
             if (dt != 0.0f) {
-                fn_80039B94(part->m_clump, dt, -1.0f);
+                UpdateClumpUVAnim(part->m_clump, dt, -1.0f);
             }
         }
     }
@@ -328,16 +328,17 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
         if (srcClump != 0) {
             part->m_clump = RpClumpClone(srcClump);
             int worldIndex = fn_80169350(fn_80169364(part->m_clump));
-            fn_80038C84(part->m_clump);
+            objClumpHierarchyAttach(part->m_clump);
             SetClumpWorld(worldMgr->GetWorld(worldIndex), part->m_clump);
             if (partDesc->field_0x0 >= 0) {
-                part->m_parentFrame = fn_80038D24(m_parts[0].m_clump, partDesc->field_0x0);
+                part->m_parentFrame =
+                    objClumpGetFrameFromNodeID(m_parts[0].m_clump, partDesc->field_0x0);
             }
             if (part->m_parentFrame == 0) {
                 part->m_parentFrame = m_rootFrame;
             }
             if (partDesc->field_0x4 >= 0) {
-                part->m_clumpFrame = fn_80038D24(part->m_clump, partDesc->field_0x4);
+                part->m_clumpFrame = objClumpGetFrameFromNodeID(part->m_clump, partDesc->field_0x4);
             }
             if (part->m_clumpFrame == 0) {
                 part->m_clumpFrame =
@@ -409,7 +410,7 @@ void UnkModel_8006465C::initialize_frame(const UnkWeaponModelDesc_8006465C *desc
     m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     for (int i = 0; i < m_frameCount; ++i) {
-        m_frames[i].m_frame = fn_80038D24(m_parts[0].m_clump, desc->nodeIds[i]);
+        m_frames[i].m_frame = objClumpGetFrameFromNodeID(m_parts[0].m_clump, desc->nodeIds[i]);
     }
 }
 

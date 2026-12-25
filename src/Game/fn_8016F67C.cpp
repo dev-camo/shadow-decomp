@@ -14,10 +14,10 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "rw/rpworld.h"
 #include "Game/EffectElement.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/fn_8003815C.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80079808.h"
 #include "rw/rpdmorph.h"
@@ -154,7 +154,7 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
         SetClumpRenderColor(clump, &color);
         break;
     }
-    fn_8003815C(clump);
+    ReduceClumpEnvMapCoefficients(clump);
 }
 
 int UnkActor_80170A9C::fn_8017061C(TOneFile *archive, int index) {
@@ -265,7 +265,7 @@ void UnkActor_80170A9C::fn_8017000C() {
         field_0x20.field_0x4 = new Unk80015A7C(m_clump, field_0x20.field_0x0);
     }
     if (!m_dmorph.field_0xC && m_clumpState == 2 && m_dmorph.state == 2) {
-        m_dmorph.field_0x8 = fn_80038FEC(m_clump, 0);
+        m_dmorph.field_0x8 = objRpClumpGetAtomic(m_clump, 0);
         StartMorph(m_clump, m_dmorph.animation);
         m_dmorph.field_0xC = true;
     }
@@ -524,7 +524,8 @@ UnkFrameRef_8016F67C UnkActor_80170A9C::fn_8016F67C(int id) {
     UnkFrameRef_8016F67C result;
     memset(&result, 0, sizeof(result));
     if (m_clump != 0) {
-        result.frame = fn_80038E84(static_cast<RwFrame *>(m_clump->object.parent), id);
+        result.frame =
+            nRenderWare::SearchFrameFromFrameID(static_cast<RwFrame *>(m_clump->object.parent), id);
     }
     return result;
 }

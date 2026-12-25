@@ -10,7 +10,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/MotionControl.h"
@@ -151,12 +151,12 @@ void NpcMotion::SyncAfterStep(const Vector3 &vec) {
 /* Loads the clump that UnkResourceManager_800122D4::GetData gives for resourceKey and index, clones
  * it, wraps the clone with work, puts it in its world and, when the owner has a motion task at
  * 0x230, passes the clone and that task's parameters (PlayerMotion::GetMaterialParam) to
- * fn_80038198. Returns the wrapper, or null when work or the resource is null. owner must be
- * non-null and UnkResourceManager_800122D4::Instance must return a live manager. On the attach path
- * the clone goes to the wrapper's constructor (which dereferences it), the world functions and
- * fn_80038198 without a check, although RpClumpClone can return null; and fn_80169350 must give a
- * world index of 0 to 14, because GetWorld indexes its 15-entry world table without a bounds check,
- * and the indexed world must be live when SetClumpWorld adds the clone to it. */
+ * SetClumpMaterialParam. Returns the wrapper, or null when work or the resource is null. owner must
+ * be non-null and UnkResourceManager_800122D4::Instance must return a live manager. On the attach
+ * path the clone goes to the wrapper's constructor (which dereferences it), the world functions and
+ * SetClumpMaterialParam without a check, although RpClumpClone can return null; and fn_80169350
+ * must give a world index of 0 to 14, because GetWorld indexes its 15-entry world table without a
+ * bounds check, and the indexed world must be live when SetClumpWorld adds the clone to it. */
 Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
     RpClump *clump = static_cast<RpClump *>(
@@ -169,7 +169,7 @@ Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnP
         int worldIndex = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), clump);
         if (owner->field_0x230 != 0) {
-            fn_80038198(clump, owner->field_0x230->GetMaterialParam());
+            SetClumpMaterialParam(clump, owner->field_0x230->GetMaterialParam());
         }
     }
     return model;

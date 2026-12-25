@@ -48,9 +48,9 @@ struct REGLIGHT_STRUCT {
 CHECK_SIZEOF(REGLIGHT_STRUCT, 0x34);
 
 /* The scene's lights, the table of their settings and the world that the scene's cameras are added
- * to; CLIGHT::Instance() returns the one object. Lights 0 and 1 are the regular lights,
- * the scene's ambient and directional light, which take their settings from an entry of the table;
- * the special lights 2 to 7 are created from an RP_LightInfo.
+ * to; CLIGHT::Instance() returns the one object. Lights 0 and 1 are the regular lights, the scene's
+ * ambient and directional light, which take their settings from an entry of the table; the special
+ * lights 2 to 7 are created from an RP_LightInfo.
  *
  * The class has no RTTI. Its name, its functions' names and those of RP_Light, RP_LightInfo and
  * REGLIGHT_STRUCT come from an unstripped PS2 binary of Sonic Heroes, which has the same functions
@@ -59,16 +59,17 @@ CHECK_SIZEOF(REGLIGHT_STRUCT, 0x34);
  *
  * The drawing code selects an entry with SetCurrentNum and applies it with SetLightCurrent, then
  * goes back to the default entry with SetLightDefault. SetLightCurrent is expanded there: the RING
- * gadget, ScatteringRing::OnDraw and eight functions (fn_800382DC, fn_800383B4, fn_800384F4,
- * fn_800386C4, fn_80038AB8, fn_801641EC, fn_80238A98 and fn_80357BF4) follow SetCurrentNum with the
- * same three instructions (call Instance(), load m_currentNum, call SetLightRegular).
- * Game/CLIGHT.cpp calls its out-of-line copy (USA (GUPE8P) 0x800477BC): there SetLightRegular is
- * defined in the same file, which keeps the compiler from expanding it.
+ * gadget, ScatteringRing::OnDraw and eight functions (RenderWithMaterialParamEnvMapUVAnim,
+ * RenderWithMaterialParamUVAnim, RenderWithMaterialParamEnvMap, RenderWithMaterialParam,
+ * objCallbackRpAtomicRenderToUseLight, fn_801641EC, fn_80238A98 and fn_80357BF4) follow
+ * SetCurrentNum with the same three instructions (call Instance(), load m_currentNum, call
+ * SetLightRegular). Game/CLIGHT.cpp calls its out-of-line copy (USA (GUPE8P) 0x800477BC): there
+ * SetLightRegular is defined in the same file, which keeps the compiler from expanding it.
  *
  * Instance and the function that creates the object are one out-of-line copy (USA (GUPE8P)
- * 0x800289B0), as for the other classes with out-of-line constructors in Game/Singleton.h; that
- * the class uses these templates is inferred from that code. It derives from Singleton because a
- * file that does not call Instance has the first copy of the instance pointer (0x805EE090, see
+ * 0x800289B0), as for the other classes with out-of-line constructors in Game/Singleton.h; that the
+ * class uses these templates is inferred from that code. It derives from Singleton because a file
+ * that does not call Instance has the first copy of the instance pointer (0x805EE090, see
  * Game/EffectSystemUSA.cpp). */
 class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
   public:

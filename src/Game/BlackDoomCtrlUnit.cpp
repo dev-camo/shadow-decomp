@@ -12,8 +12,8 @@
 #include "Game/EnemyDispCommon.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_80037A80.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
@@ -797,7 +797,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
-            fn_80038198(m_clump, m_materialParam);
+            SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
 }
@@ -861,7 +861,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
-            fn_80038198(m_clump, m_materialParam);
+            SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
 }

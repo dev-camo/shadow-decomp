@@ -10,6 +10,7 @@ Every reconstructed file is still verified against this game's own executable.
 - [RenderWare](#renderware)
 - [Boost](#boost)
 - [CSD interface library](#csd-interface-library)
+- [Game code](#game-code)
 - [Tools](#tools)
 
 ## Dolphin SDK
@@ -81,6 +82,14 @@ Every reconstructed file is still verified against this game's own executable.
 | Project | Used for |
 | --- | --- |
 | [BlueBlur](https://github.com/blueskythlikesclouds/BlueBlur) (Sonic Generations), [SWA](https://github.com/hedge-dev/SWA) (Sonic Unleashed), [Marathon Recompiled](https://github.com/sonicnext-dev/MarathonRecomp) and [Marathon Library](https://github.com/ReimousTH/Sonic-The-Hedgehog-2006-Marathon-Library) (Sonic the Hedgehog, 2006), [OpenLW](https://github.com/Radfordhound/OpenLW) (list of file names) | Names only: the classes `SubjectBase`, `CObserverBase`, `CSceneObserver`, `CNodeObserver`, `CSceneMotionRepeat`, `CMotionPattern`, `CMotionPalette` and `CFontCollection`, the data types `Scene`, `Node` and `MotionPattern`, and the original names of the library's files |
+
+## Game code
+
+`src/Game/` and `include/Game/` without the CSD library.
+
+| Project | Used for |
+| --- | --- |
+| An unstripped PS2 binary of Sonic Heroes | Names of classes, functions and variables that the two games share: the sound module (`AudioManager`, `AudioTableUnit`, `IsndADX`, `IsndCallSE`), the light manager (`CLIGHT`), the atomic plugin (`RpAtomicMCC`), the clump functions (`ClumpUtility`), and `TMemoryCardHeader`, `TDes` and `TMD5` of the memory card code |
 
 ## Tools
 

@@ -6,7 +6,7 @@
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #include <cstring>
@@ -57,7 +57,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
         m_materialParam.SetColor(color.red * scale, color.green * scale, color.blue * scale);
         m_materialParam.SetAlpha(color.alpha * scale);
         m_materialParam.uvAnimTime = 0.0f;
-        fn_80038198(m_clump, &m_materialParam);
+        SetClumpMaterialParam(m_clump, &m_materialParam);
     }
 }
 

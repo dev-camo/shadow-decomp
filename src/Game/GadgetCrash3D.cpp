@@ -9,7 +9,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_80037A80.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040CB58.h"
 #include "Game/fn_80169350.h"
@@ -79,7 +79,7 @@ UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC() {
     field_0x2C = 0;
     field_0x30 = 0;
     field_0x34 = 0;
-    field_0x36 = 0;
+    lightNum = 0;
     field_0x38 = 0;
 }
 
@@ -104,7 +104,7 @@ UnkEffectParams_8015F4AC::operator=(const UnkEffectParams_8015F4AC &other) {
     field_0x2C = other.field_0x2C;
     field_0x30 = other.field_0x30;
     field_0x34 = other.field_0x34;
-    field_0x36 = other.field_0x36;
+    lightNum = other.lightNum;
     field_0x38 = other.field_0x38;
     return *this;
 }
@@ -135,7 +135,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8() {
     field_0x3C = 0.0f;
     field_0x40 = 0.0f;
     field_0x44 = 0;
-    field_0x48 = 0;
+    lightNum = 0;
     field_0x4A = 0;
     field_0x4C = 300;
     field_0x50 = 0;
@@ -156,7 +156,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     field_0x3C = 0.0f;
     field_0x40 = charInfo->m_position.y;
     field_0x44 = 0;
-    field_0x48 = 0;
+    lightNum = 0;
     field_0x4A = 0;
     field_0x4C = 300;
     field_0x50 = 0;
@@ -217,8 +217,8 @@ TObjEffCrash3D::TObjEffCrash3D(UnkEffectParams_8015F4AC *params) : Task(params->
             for (int j = 0; j < params->field_0x30[i].count; j++) {
                 new TObjEffCrash3DChildObj(this, &m_position, &m_rotation, params->field_0x2C[i],
                                            params->field_0x1C, params->field_0x20,
-                                           params->field_0x24, params->field_0x28,
-                                           params->field_0x36, params->field_0x38);
+                                           params->field_0x24, params->field_0x28, params->lightNum,
+                                           params->field_0x38);
             }
         }
     }
@@ -238,10 +238,11 @@ void TObjEffCrash3D::Update(float) {
  * y and then about y and about x by random angles (the two kinds use different ranges); any other
  * kind keeps the rotation and stays at the origin. The velocity points away from the origin with
  * length speed (zero at the origin). Then it clones clump, puts the clone in its world and passes
- * arg5 to fn_800389F8 for it; without a clone the task finishes at once. */
+ * lightNum to objRpClumpForAllAtomicsToSetRenderCallbackToUseLight for it; without a clone the task
+ * finishes at once. */
 TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin,
                                                const Vector3 *rotation, RpClump *clump, float speed,
-                                               int kind, float height, float groundY, s16 arg5,
+                                               int kind, float height, float groundY, s16 lightNum,
                                                int rotationOrder)
     : Task(parent) {
     m_name = s_name;
@@ -315,7 +316,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     int index = fn_80169350(fn_80169364(m_clump));
     RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
-    fn_800389F8(m_clump, arg5);
+    objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, lightNum);
     fn_8015E734();
 }
 
@@ -463,7 +464,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     int index = fn_80169350(fn_80169364(m_clump));
     RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
-    fn_800389F8(m_clump, params->field_0x48);
+    objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, params->lightNum);
 
     m_hierarchy = GetClumpHierarchy(m_clump);
     if (m_hierarchy != 0) {

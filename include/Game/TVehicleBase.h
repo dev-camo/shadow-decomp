@@ -115,7 +115,8 @@ class TVehicleBase : public CharInfo {
     /* The base ignores parameters. Vehicle::AirSaucer's override passes it to
      * WeaponModel::SetMaterialParam with its model and Vehicle::BirdBase::BirdBase's to
      * BirdModelBase::SetMaterialParam of its model, both in r4 as they received it (USA (GUPE8P)
-     * 0x801B1364, 0x802CB578), which gives the parameter; it may be null (fn_800381C4 tests it). */
+     * 0x801B1364, 0x802CB578), which gives the parameter; it may be null (SetAtomicMaterialParam
+     * tests it). */
     virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* True unless one of the cameras (the first, and the second when

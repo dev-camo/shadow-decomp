@@ -3,7 +3,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkRegistry_8010A458.h"
-#include "Game/fn_80038E84.h"
+#include "Game/UpdateClumpUVAnim.h"
 
 UnkRegistry_8010A458::UnkRegistry_8010A458() {
     field_0x0.clear();
@@ -18,7 +18,7 @@ void UnkRegistry_8010A458::fn_801EB764(float dt) {
      * (0x801EB7F0) to store begin(). */
     EntryMap::iterator it;
     for (it = field_0x0.begin(); it != field_0x0.end(); ++it) {
-        fn_80039B94(static_cast<RpClump *>(it->second.m_resource), dt, -1.0f);
+        UpdateClumpUVAnim(static_cast<RpClump *>(it->second.m_resource), dt, -1.0f);
     }
 }
 

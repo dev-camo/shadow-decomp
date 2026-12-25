@@ -21,7 +21,7 @@
 #include "Game/UnkVertexFormats_800144C8.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_8003815C.h"
+#include "Game/ClumpUtility.h"
 #include "rw/rpuvanim.h"
 #include "rw/rpworld.h"
 #include "rw/rtdict.h"
@@ -270,7 +270,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
             field_0x14[i].size = entry->field_0x2C;
             UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
                 static_cast<RpClump *>(field_0x14[i].data), 0);
-            fn_8003815C(static_cast<RpClump *>(field_0x14[i].data));
+            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
         } else if (HasExtension(entry->name, ".BON")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_BON_BOP;

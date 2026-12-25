@@ -7,7 +7,7 @@
 /* Default colour {-1.0f, -1.0f, -1.0f, -1.0f} (name inferred): a material keeps the components of
  * its own colour that are negative here, so this colour changes none. Its read-only data
  * (USA (GUPE8P) 0x804AB220) lies between the data of Game/CharaColliBase.cpp and
- * Game/BitTable.cpp; Game/fn_80038120.cpp is taken to define it (inferred from the material
+ * Game/BitTable.cpp; Game/ClumpUtility.cpp is taken to define it (inferred from the material
  * callbacks there), and the constructor below reaches it by an external reference. */
 extern const RwRGBAReal g_defaultColor;
 
@@ -26,8 +26,8 @@ struct MaterialFactor {
 };
 CHECK_SIZEOF(MaterialFactor, 0x14);
 
-/* What fn_80038198 makes a clump draw its materials with (names inferred): a colour in place of the
- * material's, factors for the result, a light and the time of the UV animations.
+/* What SetClumpMaterialParam makes a clump draw its materials with (names inferred): a colour in
+ * place of the material's, factors for the result, a light and the time of the UV animations.
  *
  * The PS2 release (SLUS-21261) shows the parts of the class: the constructor of MaterialFactor
  * (0x30CBE0), SetAlphaFactor (0x595B30) and SetColorFactor (0x595B20) are functions of their own

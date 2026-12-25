@@ -11,7 +11,7 @@
 
 #include "Game/GadgetModelInfo.h"
 #include "Game/CharaColliBaseCharInfo.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_8003A840.h"
@@ -284,8 +284,8 @@ void GadgetModelInfo::AttachChild() {
             for (std::list<UnkModelPartData>::iterator parent = field_0x4C.begin();
                  parent != field_0x4C.end(); parent++) {
                 if (strcmp(parent->field_0x10->name, child->field_0x10->parentName) == 0) {
-                    RwFrame *frame =
-                        fn_80038E84(parent->field_0x4, child->field_0x10->parentFrameId);
+                    RwFrame *frame = nRenderWare::SearchFrameFromFrameID(
+                        parent->field_0x4, child->field_0x10->parentFrameId);
                     if (frame != 0) {
                         RwFrameAddChild(frame, child->field_0x4);
                         break;
@@ -603,7 +603,7 @@ void GadgetModelInfo::fn_80162790() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (it->field_0x0 != 0) {
-            fn_80038FC0(it->field_0x0);
+            objRpClumpForAllAtomicsToHide(it->field_0x0);
         }
     }
     field_0x3C.Set(2);
@@ -613,7 +613,7 @@ void GadgetModelInfo::fn_8016271C() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (it->field_0x0 != 0) {
-            fn_80038F94(it->field_0x0);
+            objRpClumpForAllAtomicsToRender(it->field_0x0);
         }
     }
     field_0x3C.Reset(2);
@@ -671,11 +671,11 @@ bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
                 color.red = entry->color.field_0x1 / 255.0f;
                 color.green = entry->color.field_0x2 / 255.0f;
                 color.blue = entry->color.field_0x3 / 255.0f;
-                fn_80039114(it->field_0x0, &color);
+                objRpClumpForAllMaterialsToChangeMaterialColor(it->field_0x0, &color);
                 return true;
             }
             if (entry->field_0x8 == 1) {
-                fn_800390E8(it->field_0x0);
+                objRpClumpForAllGeometrysToModulateMaterialColor(it->field_0x0);
                 RpClumpForAllAtomics(it->field_0x0, fn_801640A4,
                                      const_cast<UnkModelAtomicEntry *>(entry));
                 return true;

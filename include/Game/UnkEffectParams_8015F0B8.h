@@ -45,7 +45,7 @@ struct UnkEffectParams_8015F0B8 {
     /* 0x3C */ float field_0x3C;
     /* 0x40 */ float field_0x40;
     /* 0x44 */ RpClump *field_0x44;
-    /* 0x48 */ s16 field_0x48;
+    /* 0x48 */ s16 lightNum; /* the entry of the light table (CLIGHT) for the clump */
     /* 0x4A */ u8 field_0x4A;
     /* 0x4C */ u32 field_0x4C;
     /* 0x50 */ u32 field_0x50;

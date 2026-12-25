@@ -16,9 +16,7 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80037A80.h"
-#include "Game/fn_80038E84.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
@@ -886,7 +884,7 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        fn_800389F8(m_clump, 8);
+        objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, 8);
     }
 }
 
@@ -937,7 +935,7 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        fn_800389F8(m_clump, 8);
+        objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, 8);
     }
     m_level = 0;
 }
@@ -996,7 +994,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
                 level = 1;
             }
         }
-        fn_80039114(m_clump, &color);
+        objRpClumpForAllMaterialsToChangeMaterialColor(m_clump, &color);
     }
 
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);

@@ -26,7 +26,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80209B58.h"
@@ -60,15 +60,15 @@ struct UnkPartChildFrameSearch {
 };
 CHECK_SIZEOF(UnkPartChildFrameSearch, 0xC);
 
-/* The part callback (placeholder name): for the part whose word at 0x8 equals the searched part
- * id, looks up the searched frame id below the frame of its clump (fn_80038E84) and stops the walk
- * once a frame is found (behaviour inferred). */
+/* The part callback (placeholder name): for the part whose word at 0x8 equals the searched part id,
+ * looks up the searched frame id below the frame of its clump (nRenderWare::SearchFrameFromFrameID)
+ * and stops the walk once a frame is found (behaviour inferred). */
 static UnkModelPart_8015FA78 *fn_8014788C(UnkModelPart_8015FA78 *part, void *userData) {
     UnkPartChildFrameSearch *search = static_cast<UnkPartChildFrameSearch *>(userData);
 
     if (search != 0 && part->clump != 0 && part->field_0x8 == search->partId) {
-        search->frame =
-            fn_80038E84(static_cast<RwFrame *>(part->clump->object.parent), search->frameId);
+        search->frame = nRenderWare::SearchFrameFromFrameID(
+            static_cast<RwFrame *>(part->clump->object.parent), search->frameId);
         if (search->frame != 0) {
             return 0;
         }

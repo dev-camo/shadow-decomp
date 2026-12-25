@@ -17,7 +17,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/MotionControl.h"
 
 namespace Player {
@@ -334,13 +334,13 @@ void MotionImpl::PostUpdateDamage() {
 }
 
 /* UnkSlot13 and UnkSlot14 check the model but pass the model's clump straight to
- * fn_80038F94 or fn_80038FC0, whose traversal reads the clump's word at 0x8 (USA 0x80456C70): a
- * non-null model must hold a live clump. */
+ * objRpClumpForAllAtomicsToRender or objRpClumpForAllAtomicsToHide, whose traversal reads the
+ * clump's word at 0x8 (USA 0x80456C70): a non-null model must hold a live clump. */
 void MotionImpl::UnkSlot13() {
     if (field_0x60.Test(3)) {
         field_0x60.Reset(3);
         if (m_model != 0) {
-            fn_80038F94(m_model->field_0x0);
+            objRpClumpForAllAtomicsToRender(m_model->field_0x0);
         }
     }
 }
@@ -349,7 +349,7 @@ void MotionImpl::UnkSlot14() {
     if (!field_0x60.Test(3)) {
         field_0x60.Set(3);
         if (m_model != 0) {
-            fn_80038FC0(m_model->field_0x0);
+            objRpClumpForAllAtomicsToHide(m_model->field_0x0);
         }
     }
 }

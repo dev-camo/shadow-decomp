@@ -8,7 +8,8 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -129,8 +130,8 @@ void UnkNpcHandImpl_80071508::Load(int resourceKey, const int (*idPairs)[2], int
         HandPair pair;
         pair.clumps[0] = static_cast<RpClump *>(resMgr->GetData(resourceKey, idPairs[i][0]));
         pair.clumps[1] = static_cast<RpClump *>(resMgr->GetData(resourceKey, idPairs[i][1]));
-        fn_80038198(pair.clumps[0], parameters);
-        fn_80038198(pair.clumps[1], parameters);
+        SetClumpMaterialParam(pair.clumps[0], parameters);
+        SetClumpMaterialParam(pair.clumps[1], parameters);
         m_pairs.push_back(pair);
     }
 }

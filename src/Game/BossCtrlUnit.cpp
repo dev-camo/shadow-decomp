@@ -7,7 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/MotionControl.h"
@@ -351,7 +351,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clumps[0]);
         if (m_materialParam != 0) {
-            fn_80038198(m_clumps[0], m_materialParam);
+            SetClumpMaterialParam(m_clumps[0], m_materialParam);
         }
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[0]->object.parent);
         RwMatrix *modelling = &frame->modelling;
@@ -392,7 +392,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[1]);
             if (m_materialParam != 0) {
-                fn_80038198(m_clumps[1], m_materialParam);
+                SetClumpMaterialParam(m_clumps[1], m_materialParam);
             }
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[1]->object.parent);
             RwMatrix *modelling = &frame->modelling;

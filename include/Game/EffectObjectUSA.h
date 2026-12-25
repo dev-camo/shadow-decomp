@@ -19,7 +19,7 @@ class EffectObjectUSA : public ::Effect::RW3::EffectObjectRW3 {
     virtual ~EffectObjectUSA();
     virtual void Update(float deltaTime);
 
-    /* Material parameters applied to m_clump with fn_80038198. */
+    /* Material parameters applied to m_clump with SetClumpMaterialParam. */
     /* 0x134 */ MaterialParam m_materialParam;
 };
 CHECK_SIZEOF(EffectObjectUSA, 0x160);

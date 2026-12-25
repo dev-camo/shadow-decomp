@@ -15,7 +15,8 @@
 #include "Game/PlayerBase.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "Game/UpdateClumpUVAnim.h"
 #include "Game/MotionControl.h"
 
 namespace Player {
@@ -176,8 +177,8 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
  * without a null check; and when fn_80073A20() remains false at the end of the update,
  * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
  * immediately. */
-/* Update calls this only in state 1. Unless the owner's first fn_80073A20 check returns early,
- * it ends by calling fn_80039B94 with dt and -1.0f for every model whose clump is non-null. */
+/* Update calls this only in state 1. Unless the owner's first fn_80073A20 check returns early, it
+ * ends by calling UpdateClumpUVAnim with dt and -1.0f for every model whose clump is non-null. */
 void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
     UpdateVisibility();
@@ -222,7 +223,7 @@ void MotionImpl::UpdateMotion(float dt) {
 
     for (int i = 0; i < 5; i++) {
         if (m_models[i] != 0 && m_models[i]->field_0x0 != 0) {
-            fn_80039B94(m_models[i]->field_0x0, dt, -1.0f);
+            UpdateClumpUVAnim(m_models[i]->field_0x0, dt, -1.0f);
         }
     }
 }
@@ -256,15 +257,15 @@ void MotionImpl::PostUpdateDefault() {
     }
 }
 
-/* UnkSlot13 and UnkSlot14 check each model but pass its clump straight to fn_80038F94 or
- * fn_80038FC0, whose traversal reads the clump's word at 0x8 (USA 0x80456C70): every non-null
- * model must hold a live clump. */
+/* UnkSlot13 and UnkSlot14 check each model but pass its clump straight to
+ * objRpClumpForAllAtomicsToRender or objRpClumpForAllAtomicsToHide, whose traversal reads the
+ * clump's word at 0x8 (USA 0x80456C70): every non-null model must hold a live clump. */
 void MotionImpl::UnkSlot13() {
     if (field_0x60.Test(3)) {
         field_0x60.Reset(3);
         for (int i = 0; i < 5; i++) {
             if (m_models[i] != 0) {
-                fn_80038F94(m_models[i]->field_0x0);
+                objRpClumpForAllAtomicsToRender(m_models[i]->field_0x0);
             }
         }
     }
@@ -275,7 +276,7 @@ void MotionImpl::UnkSlot14() {
         field_0x60.Set(3);
         for (int i = 0; i < 5; i++) {
             if (m_models[i] != 0) {
-                fn_80038FC0(m_models[i]->field_0x0);
+                objRpClumpForAllAtomicsToHide(m_models[i]->field_0x0);
             }
         }
     }

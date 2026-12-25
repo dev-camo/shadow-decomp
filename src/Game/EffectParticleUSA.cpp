@@ -7,7 +7,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #include <cstring>
@@ -175,10 +175,10 @@ EffectParticle3DUSA::~EffectParticle3DUSA() {
 }
 
 /* After the base update: with a model (m_clump), copies each live particle's colour into its
- * material parameter record (channel bytes scaled to 0..1, lightNum = 4) and, the first time
- * for that particle, applies the record to the particle's clump with fn_80038198. Without a
- * model, handles m_commandFlags bits 1 and 2 like EffectParticleUSA::Update (saved value at
- * 0x17C). Walks at most m_maxCount particles of the exec-unit list. */
+ * material parameter record (channel bytes scaled to 0..1, lightNum = 4) and, the first time for
+ * that particle, applies the record to the particle's clump with SetClumpMaterialParam. Without a
+ * model, handles m_commandFlags bits 1 and 2 like EffectParticleUSA::Update (saved value at 0x17C).
+ * Walks at most m_maxCount particles of the exec-unit list. */
 void EffectParticle3DUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectParticle3DRW3::Update(deltaTime);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
@@ -205,7 +205,7 @@ void EffectParticle3DUSA::Update(float deltaTime) {
                     m_materialParams[i].SetAlpha(color.alpha * scale);
                     m_materialParams[i].lightNum = 4;
                     if (field_0x184[i] == 0) {
-                        fn_80038198(m_particles[i].clump, &m_materialParams[i]);
+                        SetClumpMaterialParam(m_particles[i].clump, &m_materialParams[i]);
                         field_0x184[i] = 1;
                     }
                 }

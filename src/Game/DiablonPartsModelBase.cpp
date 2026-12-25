@@ -10,8 +10,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8003A840.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/MotionControl.h"
@@ -190,21 +189,21 @@ void UnkDiablonModel_802DB4D0::Update() {
 }
 
 /* Clones the clump of desc->field_0x0 from the diablon's resources, puts the clone in the world
- * that its world attribute selects and gives it the diablon's parameters (fn_80038198), so the
- * diablon must outlive it. fn_80169364 reads the attribute (0 when the clump has none), and
+ * that its world attribute selects and gives it the diablon's parameters (SetClumpMaterialParam),
+ * so the diablon must outlive it. fn_80169364 reads the attribute (0 when the clump has none), and
  * fn_80169350 maps it through a 14-entry table without a check, so it must be in [0, 13]; no
- * attribute selects world 4. A missing resource leaves the model without a clump; the clone
- * itself is not checked. */
+ * attribute selects world 4. A missing resource leaves the model without a clump; the clone itself
+ * is not checked. */
 void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);
-        fn_80038C84(m_clump);
+        objClumpHierarchyAttach(m_clump);
         int worldIndex = fn_80169350(fn_80169364(m_clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), m_clump);
-        fn_80038198(m_clump, &m_diablon->m_materialParam);
+        SetClumpMaterialParam(m_clump, &m_diablon->m_materialParam);
     }
 }
 
@@ -293,7 +292,7 @@ void UnkDiablonModel_802DB4D0::initialize_frame(const UnkDiablonModelDesc_80501B
     m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     for (int i = 0; i < m_frameCount; i++) {
-        m_frames[i].frame = fn_80038D24(m_clump, desc->nodeIds[i]);
+        m_frames[i].frame = objClumpGetFrameFromNodeID(m_clump, desc->nodeIds[i]);
     }
 }
 

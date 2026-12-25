@@ -11,7 +11,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80410630_pack.h"
@@ -385,7 +385,7 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
             if (m_owner->field_0x230 != 0) {
-                fn_80038198(m_clumps[i], m_owner->field_0x230->GetMaterialParam());
+                SetClumpMaterialParam(m_clumps[i], m_owner->field_0x230->GetMaterialParam());
             }
             s32 bonIndex = s_handModelInfo[i].bonIndex;
             if (bonIndex >= 0) {

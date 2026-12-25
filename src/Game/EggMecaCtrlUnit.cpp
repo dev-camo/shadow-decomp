@@ -17,8 +17,7 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80037A80.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
@@ -375,7 +374,7 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        fn_800389F8(m_clump, 8);
+        objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, 8);
     }
 }
 
@@ -421,7 +420,7 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        fn_800389F8(m_clump, 8);
+        objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, 8);
     }
 }
 
@@ -524,7 +523,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
-            fn_80038198(m_clump, m_materialParam);
+            SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
 
@@ -543,7 +542,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
             m_auraMaterialParam = new MaterialParam;
             if (m_auraMaterialParam != 0) {
                 m_auraMaterialParam->lightNum = 8;
-                fn_80038198(m_auraClump, m_auraMaterialParam);
+                SetClumpMaterialParam(m_auraClump, m_auraMaterialParam);
             }
         }
     } else {
@@ -1407,7 +1406,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_eggMecaParam->field_0x38);
-            fn_80038198(m_clump, m_materialParam);
+            SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
     m_visible = 1;
