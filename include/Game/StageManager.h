@@ -42,6 +42,12 @@ class StageManager : public StageBase::Base {
      * (USA 0x80178784). The running step requests action 16 once the action allows it. */
     virtual void UnkSlot2();
 
+    /* The constructor expands allInitialize and the destructor allFinalize. Their names are in the
+     * messages that the North American Xbox release prints at the start and the end of each, in the
+     * functions at 0x16FEF0 and 0x16FCE0. */
+    void allInitialize();
+    void allFinalize();
+
     /* The steps and helpers of UnkSlot1. The North American Xbox release names stageInitialize and
      * stageFinalize in the messages of the functions at 0x170850 and 0x170F30; the others have
      * placeholder names. They are members because the original passes the manager in r3 to each,

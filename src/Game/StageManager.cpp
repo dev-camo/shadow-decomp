@@ -109,17 +109,26 @@ StageManager::StageManager(s32 stageId, bool arg1)
         fn_802BEBE0(lbl_8057D6A0.field_0xA8.GetStageId());
     }
     UnkManager_80074470::Instance()->fn_80175F18();
-    field_0x08 = 0;
-    fn_8003AE90();
+    allInitialize();
     Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
 }
 
 StageManager::~StageManager() {
+    allFinalize();
     fn_80203890(&lbl_8057D6A0.field_0xA8);
     s_currentStage = 0;
     fn_801D4C5C(
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance());
     fn_802BEBE0(-1);
+}
+
+void StageManager::allInitialize() {
+    field_0x08 = 0;
+    fn_8003AE90();
+}
+
+void StageManager::allFinalize() {
+    /* only the two messages in the North American Xbox release */
 }
 
 void StageManager::UnkSlot2() {
