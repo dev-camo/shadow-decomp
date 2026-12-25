@@ -61,13 +61,13 @@ class Stick : public WeaponStickBase {
 
     /* Sets the stick's line from model frames 0 and 1 (requires live field_0x1C with usable
      * frame-0 storage) and updates m_points[0..1] while m_trail is active. When
-     * fn_8004EAC0(m_trail) is false, forgets m_trail without calling fn_802DE9DC (the trail keeps
+     * fn_8004EAC0(m_trail) is false, forgets m_trail without calling DetachPoints (the trail keeps
      * borrowing m_points in that case). */
     void UpdateLine();
 
     void ReleaseTrail() {
         if (m_trail != 0) {
-            m_trail->fn_802DE9DC();
+            m_trail->DetachPoints();
             m_trail = 0;
         }
     }
@@ -99,7 +99,7 @@ void Stick::fn_8005CF64() {
         field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9BC();
+        m_trail->Show();
     }
     field_0x3C = false;
 }
@@ -109,7 +109,7 @@ void Stick::fn_8005CF38() {
         field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9CC();
+        m_trail->Hide();
     }
     field_0x3C = true;
 }

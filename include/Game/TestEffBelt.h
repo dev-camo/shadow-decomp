@@ -18,9 +18,9 @@ extern "C" void fn_802DE99C(UnkPlayerRecord_800A2FC8 *object, float value);
 
 namespace Test {
 
-/* The 0x24-byte object that holds an EffBelt's points and draws them (placeholder name; its class
- * is unknown). Defined in Game/TestEffBelt.cpp. */
-class UnkEffBeltObject_802DE6E8;
+/* The 0x24-byte implementation object that holds an EffBelt's points and draws them (class name
+ * inferred). Defined in Game/TestEffBelt.cpp. */
+class EffBeltImpl;
 
 /* Test::EffBelt (class name and base from RTTI; its task name is "Eff::Belt"): a task that draws a
  * tube through the last positions it was given, in the colour it was created with. A stopped belt
@@ -53,7 +53,7 @@ class EffBelt : public Task {
   private:
     /* Set by both constructors from a new expression whose result is not tested; every member
      * function uses it without a null test. */
-    /* 0x28 */ boost::scoped_ptr<UnkEffBeltObject_802DE6E8> m_impl;
+    /* 0x28 */ boost::scoped_ptr<EffBeltImpl> m_impl;
 };
 CHECK_SIZEOF(EffBelt, 0x30);
 

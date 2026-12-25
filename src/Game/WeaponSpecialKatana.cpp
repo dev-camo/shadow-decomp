@@ -77,8 +77,7 @@ class Katana : public Weapon::WeaponStickBase {
     /* Also passes dt to fn_800632A0 of the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Pass the model to fn_80063130 or fn_80063154 when it exists, as the base implementations do,
-     * call the trail's fn_802DE9BC or fn_802DE9CC when there is a trail, and clear or set
-     * field_0x3C. */
+     * call the trail's Show or Hide when there is a trail, and clear or set field_0x3C. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
     /* StartAttack first creates the trail when there is none and field_0x3C is clear, then calls
@@ -104,12 +103,12 @@ class Katana : public Weapon::WeaponStickBase {
      * tested for null. */
     void RequestBullet();
 
-    /* Calls the trail's fn_802DE9DC, which stops it reading m_points, and forgets it, if there is
+    /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
      * one. The destructor makes the same store of null after the call as EndAttack, although
      * nothing reads m_trail after it there; that both expand one inline is inferred from that. */
     void ReleaseTrail() {
         if (m_trail != 0) {
-            m_trail->fn_802DE9DC();
+            m_trail->DetachPoints();
             m_trail = 0;
         }
     }
@@ -141,7 +140,7 @@ void Katana::fn_8005CF64() {
         field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9BC();
+        m_trail->Show();
     }
     field_0x3C = false;
 }
@@ -151,7 +150,7 @@ void Katana::fn_8005CF38() {
         field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9CC();
+        m_trail->Hide();
     }
     field_0x3C = true;
 }

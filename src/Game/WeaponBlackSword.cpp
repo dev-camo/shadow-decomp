@@ -35,7 +35,7 @@ class BlackSword : public WeaponStickBase {
      * field_0x1C model with usable frame-0 storage (see UpdateLine). */
     virtual void Update(float dt);
     /* Forwards field_0x1C (if non-null) to fn_80063130/fn_80063154, notifies m_trail (if non-null)
-     * via fn_802DE9BC/fn_802DE9CC, and clears or sets field_0x3C. */
+     * via Show/Hide, and clears or sets field_0x3C. */
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
     /* Creates a 7-point trail borrowing m_points[0..6] when m_trail is null and field_0x3C is
@@ -61,11 +61,11 @@ class BlackSword : public WeaponStickBase {
      * m_points[0..6] until ReleaseTrail detaches them or the trail task can no longer update. */
     void UpdateLine();
 
-    /* Calls the trail's fn_802DE9DC, which stops it reading m_points, and forgets it, if there is
+    /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
      * one. */
     void ReleaseTrail() {
         if (m_trail != 0) {
-            m_trail->fn_802DE9DC();
+            m_trail->DetachPoints();
             m_trail = 0;
         }
     }
@@ -142,7 +142,7 @@ void BlackSword::fn_8005CF64() {
         field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9BC();
+        m_trail->Show();
     }
     field_0x3C = false;
 }
@@ -152,7 +152,7 @@ void BlackSword::fn_8005CF38() {
         field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
-        m_trail->fn_802DE9CC();
+        m_trail->Hide();
     }
     field_0x3C = true;
 }
