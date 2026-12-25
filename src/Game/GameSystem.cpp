@@ -188,7 +188,7 @@ bool fn_801E2234(void) {
 
     file_manager->m_exists = fn_801E2718;
     g_gameState.Init();
-    lbl_805EE190 = TaskManager::Instance()->GetTaskRoot(0);
+    g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(0);
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
     fn_803563C0();

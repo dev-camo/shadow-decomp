@@ -1,7 +1,8 @@
 /* Unrecovered .SNN archive resource loader helper (0x8022873C-0x802289D8, USA). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/UnkSnnLoader_8022873C.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
@@ -11,8 +12,9 @@
 #include "layout_check.h"
 
 /* Matching workaround: #pragma dont_inline on for the whole file, as in Game/fn_80171B38.cpp (see
- * there). fn_8022887C calls HasExtension, the destructor calls fn_8022890C, and fn_8022873C and
- * fn_80228844 call fn_802287C4, all of them in the PS2 release (SLUS-21261) as well. */
+ * there). fn_8022887C calls nFileName::CheckFileExt, the destructor calls fn_8022890C, and
+ * fn_8022873C and fn_80228844 call fn_802287C4, all of them in the PS2 release (SLUS-21261) as
+ * well. */
 #pragma dont_inline on
 
 extern "C" {
@@ -45,10 +47,10 @@ void fn_8022890C(UnkSnnLoader_8022873C *self) {
 }
 
 bool fn_8022887C(UnkSnnLoader_8022873C *self, TOneFile *archive, int index) {
-    if (HasExtension(fn_8004CA28(archive, index)->name, UnkSnnExtension_805F6F80)) {
+    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, UnkSnnExtension_805F6F80)) {
         self->field_0x11 = 1;
-        std::strcpy(self->field_0x12, fn_8004CA28(archive, index)->name);
-        fn_8004C358(archive, index, fn_8022873C, self);
+        std::strcpy(self->field_0x12, archive->GetEntry(index)->name);
+        archive->OneFileLoadData(index, fn_8022873C, self);
         return true;
     }
     return false;

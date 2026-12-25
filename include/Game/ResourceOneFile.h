@@ -52,7 +52,7 @@ struct UnkResourceOneFileRecord {
     /* 0x2C */ u32 type;
     /* 0x30 */ unsigned int boneId; /* BoneId in the message of GetBoneId */
     /* 0x34 */ unsigned int motionId;
-    /* 0x38 */ u32 size; /* the entry's word at 0x2C */
+    /* 0x38 */ u32 size; /* the size of the file's contents */
 };
 CHECK_SIZEOF(UnkResourceOneFileRecord, 0x3C);
 

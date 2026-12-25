@@ -1,76 +1,118 @@
 #ifndef GAME_TONEFILE_H
 #define GAME_TONEFILE_H
 
-#include <dolphin/types.h>
 #include <cstdint>
+#include <dolphin/types.h>
+#include "Game/TExpandBG.h"
 #include "layout_check.h"
+#include "rw/rwcore.h"
 
 class Task;
 struct RpClump;
 struct RpDMorphAnimation;
 struct RpWorld;
 struct RtDict;
-struct RwTexDictionary;
 namespace Sonicteam {
 namespace System {
 class IHeap;
 }
 } // namespace Sonicteam
 
-/* An entry of the archive (placeholder name). fn_8004CA28 steps over the entries in units of 0x38
- * bytes. Callers read a file name from the start of the entry, and TOneFileAsync<void>::Step sizes
- * the buffer it allocates for the entry from the word at 0x2C; the name's own length is not known,
- * 0x2C is only the room in front of that word. The three on-disc words are little-endian.
- * The game replaces the offset at 0x30 with an address. Portable builds keep the offset
- * because a pointer may be wider than the word. */
-struct UnkArchiveEntry_8004CA28 {
-    /* 0x00 */ char name[0x2C];
-    /* 0x2C */ std::uint32_t field_0x2C;
-    /* 0x30 */ std::uint32_t field_0x30;
-    /* 0x34 */ std::uint32_t field_0x34;
-};
-CHECK_SIZEOF(UnkArchiveEntry_8004CA28, 0x38);
+/* The game keeps most of its files in ".one" archives. An archive is a single chunk that holds a
+ * OneFileHeader with the entries and behind it the contents of the files. All its words are
+ * little-endian. The names of the two records and of their members are inferred. */
 
-/* The header of a loaded .one archive (placeholder name), followed by its entries. m_entryCount
- * does not count the first two, which fn_8004CA28 never returns. */
-struct UnkArchiveHeader_8004CFB0 {
-    /* 0x00 */ u8 field_0x0[0x10];
-    /* 0x10 */ int m_entryCount;
-    /* 0x14 */ u8 field_0x14[0x34 - 0x14];
-    /* 0x34 */ UnkArchiveEntry_8004CA28 m_entries[1];
+/* The entry of a file. */
+struct OneFileEntry {
+    /* 0x00 */ char name[0x2C];    /* in capital letters */
+    /* 0x2C */ std::uint32_t size; /* of the contents before they were compressed */
+    /* Where the contents start, counted from the OneFileHeader. The game replaces the offset with
+     * the address. Portable builds keep it, because an address can be wider than this word. */
+    /* 0x30 */ std::uint32_t offset;
+    /* 0x34 */ std::uint32_t flags; /* bit 0: the contents are compressed */
 };
-CHECK_OFFSETOF(UnkArchiveHeader_8004CFB0, m_entries, 0x34);
+CHECK_SIZEOF(OneFileEntry, 0x38);
 
-/* The pointer and the size of a buffer of a TOneFile (placeholder name). */
-struct UnkFileBuffer_8004CFB0 {
-    /* 0x0 */ void *ptr;
-    /* 0x4 */ u32 size;
+/* The start of an archive. The game never uses the first two entries, which are empty in its
+ * archives, and entryCount does not count them. */
+struct OneFileHeader {
+    /* 0x00 */ char version[0x10]; /* such as "One Ver 0.60" */
+    /* 0x10 */ int entryCount;
+    /* 0x14 */ u8 field_0x14[0x20]; /* nothing reads it */
+    /* 0x34 */ OneFileEntry entries[1];
 };
-CHECK_SIZEOF(UnkFileBuffer_8004CFB0, 0x8);
+CHECK_OFFSETOF(OneFileHeader, entries, 0x34);
 
-/* A 0x58-byte file object that holds a ".one" archive. The North American Xbox release names the
- * class in a message of ResourceOneFile::Read (0x4F100); it has no RTTI, and the member names are
- * inferred from use. fn_8004CA28 and fn_8004C358 (Game/UnkArchive_8004CA28.h) take the same object:
- * ResourceOneFile constructs one (USA (GUPE8P) 0x80014A60) and passes it to its loader, which calls
- * both. The word at 0x34 points to the archive's header (the loader reads the pointer at
- * 0x80013C4C), whose word at 0x10 is the number of entries (read at 0x80013C64). */
+/* Receives what one of TOneFile's OneFileLoad functions has loaded, or null when the file could not
+ * be read, and the user pointer that was passed to it (type name inferred). */
+typedef void (*OneFileCallback)(void *data, void *user);
+
+/* An archive in memory. The North American Xbox release names the class in a message of
+ * ResourceOneFile::Read (0x4F100); it has no RTTI. An unstripped PS2 binary of Sonic Heroes has a
+ * class ONEFILE for such archives, and the functions that do the same work there have their names
+ * from it: LoadOneFile, ReleaseOneFile, Exist, SetOneFile, CheckFileID, OpenData and those that
+ * begin with OneFileLoad, except OneFileLoadData. All other names are inferred. */
 class TOneFile {
   public:
-    /* Clears selected fields: the first byte of the name at 0x0, the eight bytes at 0x2C and the
-     * eight at 0x38, the words at 0x34 and 0x54 and the bytes at 0x44 and 0x50. It stores heap at
-     * 0x40 and, when name is not null, opens the file (fn_8004CDF4); with a null name, bytes 0x1 to
-     * 0x2B stay uninitialized (behaviour from its body, 0x8004CFB0 in USA). The parameter names
-     * are inferred; the known callers pass a null heap. */
+    /* Takes the memory for archives from heap, or from AllocateMemory when heap is null, and loads
+     * the archive called name when name is not null. */
     TOneFile(const char *name, Sonicteam::System::IHeap *heap);
-    /* Releases the file (fn_8004CB20). */
+    /* Releases the archive. */
     ~TOneFile();
-    /* Creates the clump stored in the entry called name and returns it, or returns null when there
-     * is no such entry.
+
+    /* Loads the archive called name, unless it is the one that is loaded, and returns whether it is
+     * loaded now. With a null name it only returns whether an archive is loaded. It returns false
+     * while LoadOneFileAsync reads a file. */
+    bool LoadOneFile(const char *name);
+    /* Releases the archive and queues a request to read the one called name, into buffer or, when
+     * buffer is null, into memory that the reader allocates. size is the size of buffer; nothing
+     * checks that the file fits. SetOneFile takes the file once it is read, and callback, when it
+     * is not null, is called with user. Returns whether the request was queued; while the read of
+     * another file is in progress it is not. */
+    bool LoadOneFileAsync(const char *name, void (*callback)(void *user), void *user, void *buffer,
+                          u32 size);
+    /* Frees the archive's memory. Returns false when no archive was loaded. */
+    bool ReleaseOneFile();
+    /* Whether an archive is loaded. */
+    bool Exist() const;
+    /* Releases the archive and takes the one of size bytes in buffer, which ReleaseOneFile will
+     * free. Returns true. */
+    bool SetOneFile(void *buffer, u32 size);
+
+    /* Returns the entry at index, or null when no archive is loaded or index is not that of a file
+     * (2 is the index of the first file). */
+    OneFileEntry *GetEntry(int index) const;
+    /* Returns the index of the file called name, whose letters can be small, or -1 when there is
+     * none. */
+    int CheckFileID(const char *name) const;
+    /* Returns the index of the first file from start on whose name contains substring, or -1 when
+     * there is none. start has to be the index of a file. */
+    int SearchFileID(const char *substring, int start) const;
+
+    /* Writes the contents of a file to buffer and returns their size, or 0 when there is no such
+     * file. When callback is not null, it is called with the size and user during a later update,
+     * and compressed contents are expanded by a thread; the function returns 0 for them. */
+    u32 OpenData(unsigned int index, void *buffer, ExpandCallback callback, void *user) const;
+
+    /* Load a file and return its contents, or what RenderWare reads from them. When callback is not
+     * null, a task loads the file and passes the result to callback; the functions return null
+     * then. The caller has to free the result. The missing "r" is in the original name. */
+    void *OneFileLoadData(unsigned int index, OneFileCallback callback, void *user);
+    RwTexDictionary *OneFileLoadTextureDictionay(unsigned int index, OneFileCallback callback,
+                                                 void *user);
+    RpClump *OneFileLoadClump(unsigned int index, OneFileCallback callback, void *user);
+    RtDict *OneFileLoadUVAnim(unsigned int index, OneFileCallback callback, void *user);
+    RpWorld *OneFileLoadWorld(unsigned int index, OneFileCallback callback, void *user);
+    RpDMorphAnimation *OneFileLoadDeltaMorph(unsigned int index, OneFileCallback callback,
+                                             void *user);
+
+    /* Loads the clump in the file called name and returns it, or returns null when there is no such
+     * file.
      * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
      * DebugDisp's LoadModels (USA (GUPE8P) 0x802E0F60) does this five times. It stays a call in the
      * constructor of its own file (0x802E1524), which the compiler does only to a function that
-     * contains a call that could be expanded as well. Revisit when a release with a
-     * copy turns up. */
+     * contains a call that could be expanded as well. Revisit when a release with a copy turns
+     * up. */
     RpClump *LoadClump(const char *name);
 
     /* The archive's header, for the readers outside this class's file.
@@ -78,94 +120,41 @@ class TOneFile {
      * manager's fn_801775B0 keeps the header in r27 (USA (GUPE8P) 0x801775E4), and with a direct
      * read of m_header the compiler keeps it in r26. Revisit if a copy is found or a direct read
      * gives r27. */
-    UnkArchiveHeader_8004CFB0 *GetHeader() const {
+    OneFileHeader *GetHeader() const {
         return m_header;
     }
 
-    /* The constructor clears the first byte; fn_8004C910 treats the file as loaded when this
-     * string is not empty or m_asyncBuf.ptr is not null (inferred). */
-    /* 0x00 */ char field_0x0[0x2C];
-    /* 0x2C */ UnkFileBuffer_8004CFB0 m_asyncBuf;
-    /* 0x34 */ UnkArchiveHeader_8004CFB0 *m_header;
-    /* 0x38 */ UnkFileBuffer_8004CFB0 m_data;
-    /* The heap the file's buffers go back to, or null for the default free (FreeMemory). The
-     * release function that the destructor calls (USA 0x8004CB20) passes each buffer to slot 0x18
-     * of its vtable, which is IHeap::Free (the type is inferred from that call). */
+    /* Returns size bytes for an archive from the heap, or null when there is no memory for them.
+     * LoadOneFile has it expanded in the GameCube releases; the North American Xbox release has it
+     * at 0x1EF10 (name inferred). */
+    void *AllocateBuffer(u32 size);
+
+    /* The name of the archive that LoadOneFile has loaded, otherwise empty. */
+    /* 0x00 */ char m_name[0x2C];
+    /* The file that SetOneFile has taken, with the chunk header, otherwise null. */
+    /* 0x2C */ RwMemory m_file;
+    /* 0x34 */ OneFileHeader *m_header;
+    /* The chunk's data, which is in m_file or in memory that LoadOneFile has allocated. */
+    /* 0x38 */ RwMemory m_data;
     /* 0x40 */ Sonicteam::System::IHeap *m_heap;
-    /* 0x44 */ bool m_loading;
-    /* 0x45 */ u8 field_0x45[3];
-    /* 0x48 */ void (*m_callback)(void *);
+    /* 0x44 */ bool m_loading; /* whether LoadOneFileAsync's request is still queued or read */
+    /* 0x48 */ void (*m_callback)(void *user);
     /* 0x4C */ void *m_user;
-    /* 0x50 */ u8 field_0x50;
-    /* 0x51 */ u8 field_0x51[3];
-    /* The number of reads in progress (incremented per request, decremented on completion;
-     * signed: the event scene code compares it with cmpwi). */
-    /* 0x54 */ s32 field_0x54;
+    /* 0x50 */ u8 field_0x50;   /* the constructor clears it and nothing reads it */
+    /* 0x54 */ int m_loadCount; /* the tasks that are loading files with a callback */
 };
 CHECK_SIZEOF(TOneFile, 0x58);
 
-/* The function that the loader tasks of fn_8004C358 (Game/UnkArchive_8004CA28.h), fn_8004BF40 and
- * fn_8004B2F0 call with their result pointer and the user pointer when they finish (name inferred;
- * the parameter types are inferred from the two words that the tasks pass). For fn_8004C358 the
- * result pointer is the loaded data, or null when the read failed: TOneFileAsync<void>::Step then
- * frees its buffer and still calls the function. */
-typedef void (*UnkArchiveCallback_8004C358)(void *data, void *user);
-
-extern "C" {
-/* Returns the index of the entry matching an upper-case copy of name (converting 'a'..'z' and
- * copying at most 0x2C characters), or -1 when the file is not loaded, name is null or no entry
- * matches (behaviour inferred from its body). */
-int fn_8004C910(const TOneFile *file, const char *name);
-/* Creates the clump stored in entry index of file and returns it (behaviour inferred). callback
- * and data go to the TOneFileAsync<RpClump> task it creates; with a callback it returns null
- * (behaviour from its body). */
-RpClump *fn_8004BB24(TOneFile *file, int index, UnkArchiveCallback_8004C358 callback, void *data);
-/* Return the texture dictionary (fn_8004BF40) or the RtDict (fn_8004B70C) stored in entry index of
- * file, like fn_8004BB24: with a callback they return null, otherwise they step the loader object
- * they create until it finishes (behaviour from their bodies). ResourceOneFile passes null for
- * both callback and data; the land manager passes a callback to fn_8004BF40. */
-RwTexDictionary *fn_8004BF40(TOneFile *file, int index, UnkArchiveCallback_8004C358 callback,
-                             void *data);
-RtDict *fn_8004B70C(TOneFile *file, int index, UnkArchiveCallback_8004C358 callback, void *data);
-/* Returns the world stored in entry index of file in the same way (behaviour from its body). */
-RpWorld *fn_8004B2F0(TOneFile *file, int index, UnkArchiveCallback_8004C358 callback, void *data);
-/* Returns the delta-morph animation stored in entry index of file in the same way (returns null
- * when callback is given; otherwise steps TOneFileAsync<RpDMorphAnimation>::Step until done;
- * behaviour from its body). */
-RpDMorphAnimation *fn_8004ADB0(TOneFile *file, int index, UnkArchiveCallback_8004C358 callback,
-                               void *data);
-/* Returns the index of the first entry of file, from entry start on, whose name contains
- * substring; -1 when the file is not loaded, substring is null or no such entry comes before an
- * entry that fn_8004CA28 does not return (behaviour from its body). */
-int fn_8004C850(const TOneFile *file, const char *substring, int start);
-/* Returns whether file is loaded: m_asyncBuf.ptr is not null or field_0x0 is not empty
- * (behaviour from its body). */
-bool fn_8004CAF8(const TOneFile *file);
-/* Synchronously opens and parses the archive called name into file. Returns true once the archive
- * is loaded (including when the same name is already loaded or name is null and a file is loaded),
- * or false while an asynchronous read is pending, when name is null and no file is loaded, when
- * the stream does not open, or when allocation fails (behaviour from its body). */
-bool fn_8004CDF4(TOneFile *file, const char *name);
-/* Starts reading the archive called name into file: stores callback in m_callback and user in
- * m_user and queues the read (FileManager::LoadAsync) with an optional caller-allocated buffer and
- * size (null lets the reader allocate; the size is not checked against the file). Returns true when
- * the read was queued, false when m_loading is already set or the queue refused it (behaviour from
- * its body). */
-bool fn_8004CC6C(TOneFile *file, const char *name, void (*callback)(void *), void *user,
-                 void *buffer, u32 size);
-}
-
 inline RpClump *TOneFile::LoadClump(const char *name) {
-    int index = fn_8004C910(this, name);
-    return index != -1 ? fn_8004BB24(this, index, 0, 0) : 0;
+    int index = CheckFileID(name);
+    return index != -1 ? OneFileLoadClump(index, 0, 0) : 0;
 }
 
-/* Task root 0, stored by GameSystem's fn_801E2234 and used as parent for TOneFileNotice
- * and TOneFileAsync<T> tasks (USA (GUPE8P) .sbss 0x805EE190; defined in TOneFile.cpp). */
-extern Task *lbl_805EE190;
-/* Count of asynchronous TOneFileAsync<T> loads in flight, checked by
- * StageAction::EndAction::fn_8017458C (USA (GUPE8P) .sbss 0x805EE194; defined in
- * TOneFile.cpp). */
-extern s32 lbl_805EE194;
+/* The parent of the tasks that load files, which GameSystem's fn_801E2234 sets (USA (GUPE8P)
+ * 0x805EE190; defined in Game/TOneFile.cpp). */
+extern Task *g_oneFileTaskParent;
+/* The number of tasks that are loading files with a callback, from all archives. The end of a stage
+ * waits until there are none (USA (GUPE8P) 0x805EE194; defined in Game/TOneFile.cpp). */
+extern int g_oneFileLoadCount;
 
 #endif

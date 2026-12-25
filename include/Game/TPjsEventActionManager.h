@@ -355,8 +355,8 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     virtual ~TPjsEventActionScene();
 
     static const char *s_name;
-    /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (HasExtension); they read
-     * nothing of the scene. */
+    /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (nFileName::CheckFileExt); they
+     * read nothing of the scene. */
     bool fn_80170DF8(const char *name);
     bool fn_80170E5C(const char *name);
     bool fn_80170EC4(const char *name);

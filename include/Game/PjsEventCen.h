@@ -52,12 +52,11 @@ class UnkCenFile_80329514 {
      *   s_basePosition keeps its value. */
     bool Update(float time);
     /* The archive's callback: it expects data to be the file's text and user the reader. The
-     * archive passes a null data pointer when its read failed (UnkArchiveCallback_8004C358),
-     * and Parse reads through data without testing it. It reads decimal integers up to the
-     * first 'E', four per key (time, x, y, z), frees data and sets the state to 2. A number
-     * counts only once a character that is neither a digit nor '-' follows it, so the last
-     * number needs such a character before the 'E': "1 2 3 4E" leaves the fourth value unstored
-     * and adds no key. */
+     * archive passes a null data pointer when its read failed (OneFileCallback), and Parse reads
+     * through data without testing it. It reads decimal integers up to the first 'E', four per key
+     * (time, x, y, z), frees data and sets the state to 2. A number counts only once a character
+     * that is neither a digit nor '-' follows it, so the last number needs such a character before
+     * the 'E': "1 2 3 4E" leaves the fourth value unstored and adds no key. */
     static void Parse(void *data, void *user);
 
     /* 0x00 */ char m_name[0x40];

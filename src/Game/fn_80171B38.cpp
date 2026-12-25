@@ -7,7 +7,8 @@
 #include "Game/GameState.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
@@ -16,11 +17,11 @@
 #include <cstring>
 
 /* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The
- * original calls every inline function used here, also the smallest ones, such as HasExtension
- * (USA 0x80171E74) and the vectors' constructors, which other files expand. Game/fn_8022873C.cpp
- * is compiled the same way. The PS2 release (SLUS-21261) has the same calls in the same two files,
- * so the setting probably stood in the source and not in one console's project. Revisit if the
- * original's form of the setting is found. */
+ * original calls every inline function used here, also the smallest ones, such as
+ * nFileName::CheckFileExt (USA 0x80171E74) and the vectors' constructors, which other files expand.
+ * Game/fn_8022873C.cpp is compiled the same way. The PS2 release (SLUS-21261) has the same calls in
+ * the same two files, so the setting probably stood in the source and not in one console's project.
+ * Revisit if the original's form of the setting is found. */
 #pragma dont_inline on
 
 const char lbl_805F4C60[] = ".SNB";
@@ -44,9 +45,9 @@ void UnkSceneTrack_80171B38::fn_80171ECC() {
 }
 
 bool UnkSceneTrack_80171B38::fn_80171DEC(TOneFile *archive, int index) {
-    if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F4C60)) {
-        strcpy(field_0xE, fn_8004CA28(archive, index)->name);
-        fn_8004C358(archive, index, fn_80171B54, this);
+    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, lbl_805F4C60)) {
+        strcpy(field_0xE, archive->GetEntry(index)->name);
+        archive->OneFileLoadData(index, fn_80171B54, this);
         return true;
     }
     return false;
