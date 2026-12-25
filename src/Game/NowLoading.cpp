@@ -122,7 +122,7 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
     m_camera = RwCameraCreate();
     _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
     m_camera->frameBuffer = raster;
-    m_lastDrawTime = fn_80051328();
+    m_lastDrawTime = psMicroTimer();
     if (stage >= 0) {
         UnkObject_80208D4C::Instance()->Open(m_stage);
     }
@@ -153,7 +153,7 @@ CNowLoadingThread::~CNowLoadingThread() {
 }
 
 bool CNowLoadingThread::fn_802BE528() {
-    u64 now = fn_80051328();
+    u64 now = psMicroTimer();
     /* 16683 microseconds: one frame at 59.94 Hz. */
     if (now - m_lastDrawTime >= 16683) {
         RwCameraClear(m_camera, &s_clearColour, rwCAMERACLEARIMAGE);

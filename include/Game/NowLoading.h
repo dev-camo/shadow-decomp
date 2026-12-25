@@ -39,7 +39,7 @@ class CNowLoadingThread : public Task {
     /* Set to 0 by the constructor; for a stage of 0 or more, the destructor closes the
      * UnkObject_80208D4C title when it is 0 and destroys it otherwise (meaning unknown). */
     /* 0x34 */ int field_0x34;
-    /* fn_80051328 at the last draw, in microseconds (name inferred). */
+    /* psMicroTimer at the last draw, in microseconds (name inferred). */
     /* 0x38 */ u64 m_lastDrawTime;
 };
 CHECK_SIZEOF(CNowLoadingThread, 0x40);

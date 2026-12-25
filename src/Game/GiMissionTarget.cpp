@@ -10,7 +10,7 @@
 #include "Game/Render.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkFilePath_80051810.h"
+#include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/MissionManager.h"
@@ -218,9 +218,9 @@ extern "C" void fn_802B4194(int mission) {
         return;
     }
 
-    char *path = fn_80051810(s_modelFiles[index]);
+    char *path = RsPathnameCreate(s_modelFiles[index]);
     RwStream *stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path);
-    fn_80051830(path);
+    RsPathnameDestroy(path);
 
     if (stream != 0) {
         if (RwStreamFindChunk(stream, rwID_CLUMP, 0, 0)) {

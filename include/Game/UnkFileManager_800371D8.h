@@ -31,8 +31,8 @@ class UnkFileManager_800371D8 : public Sonicteam::System::Singleton<UnkFileManag
      * *outEntries is null and the result is 0. The caller frees a non-null *outEntries with
      * fn_80049B34. At most s_maxDirEntries entries fit; the code does not check the count. */
     int ReadDirectory(UnkDirEntry_80044EAC **outEntries, const char *dirPath, const char *filter);
-    /* Opens a RenderWare stream that reads the file at path, after fn_80051810 has made the
-     * path's full form. */
+    /* Opens a RenderWare stream that reads the file at path, in the form that RsPathnameCreate
+     * gives it. */
     RwStream *OpenStream(const char *path);
     /* Queues request for the background reader in queue 0, 1 or 2 (0 is read first) when
      * m_exists accepts its path. Returns whether it was queued; the queue keeps its own copy of
@@ -94,8 +94,8 @@ CHECK_SIZEOF(UnkDirEntry_80044EAC, 0x108);
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
 extern "C" {
-/* Wrappers of the setters in Game/fn_80051AB4.c (fn_80049AF4 calls fn_80051AB4; fn_80049B14 passes
- * value to fn_80051AC0). */
+/* Wrappers of the functions of Game/HeapAlignment.c: fn_80049AF4 calls ResetHeapAlignment,
+ * fn_80049B14 passes value to SetHeapAlignment. */
 void fn_80049AF4(void);
 void fn_80049B14(s32 value);
 /* Calls the function pointer at 0x10C of the object that RwEngineInstance points to with data (the

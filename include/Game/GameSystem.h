@@ -28,7 +28,7 @@ CHECK_SIZEOF(GameSystem, 0x4);
 /* The current GameSystem (USA (GUPE8P) .sbss 0x805EF9A8; name unknown). */
 extern GameSystem *g_unk805EF9A8;
 
-/* Defined in Game/GameSystem.cpp (placeholder names except UpdateFrameTime); Game/fn_80048E90.cpp
+/* Defined in Game/GameSystem.cpp (placeholder names except UpdateFrameTime); Game/main.cpp
  * calls the other three. */
 extern "C" {
 /* Runs one frame; returns false only before the GameSystem has started, when UnkSlot1 fails. */

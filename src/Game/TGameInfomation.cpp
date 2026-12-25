@@ -14,7 +14,7 @@
 #include "Game/TGiScoreDisplay.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkFilePath_80051810.h"
+#include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/ItemIcon.h"
 #include "Game/MissionManager.h"
@@ -110,8 +110,8 @@ extern "C" bool fn_800C0358(void) {
 extern "C" const char *fn_800C02CC(const char *name) {
     std::sprintf(lbl_8057A810, "%s%s.txd", name,
                  g_languageSuffixes[g_gameState.languageSettings.language]);
-    char *copy = fn_80051810(lbl_8057A810);
+    char *copy = RsPathnameCreate(lbl_8057A810);
     std::strcpy(lbl_8057A810, copy);
-    fn_80051830(copy);
+    RsPathnameDestroy(copy);
     return lbl_8057A810;
 }

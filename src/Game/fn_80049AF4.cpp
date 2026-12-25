@@ -1,8 +1,8 @@
-/* RenderWare memory wrappers and two wrappers of the setters in Game/fn_80051AB4.c (USA .text
+/* RenderWare memory wrappers and two wrappers of the setters in Game/HeapAlignment.c (USA .text
  * 0x80049AF4..0x80049BC0). Definitions are in reverse address order because the C++ compiler emits
  * them in reverse definition order. */
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/fn_80051AB4.h"
+#include "Game/HeapAlignment.h"
 #include "rw/rwcore.h"
 
 extern "C" {
@@ -20,11 +20,11 @@ void fn_80049B34(void *data) {
 }
 
 void fn_80049B14(s32 value) {
-    fn_80051AC0(value);
+    SetHeapAlignment(value);
 }
 
 void fn_80049AF4(void) {
-    fn_80051AB4();
+    ResetHeapAlignment();
 }
 
 } /* extern "C" */

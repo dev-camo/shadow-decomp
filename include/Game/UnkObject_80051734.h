@@ -104,7 +104,7 @@ CHECK_OFFSETOF(UnkObject_80051734, field_0x11C, 0x11C);
 /* The 0x124 bytes of its .bss object (0x80575D34 in the USA release). */
 CHECK_SIZEOF(UnkObject_80051734, 0x124);
 
-/* Singleton accessor kept in Game/fn_80051528.cpp (USA (GUPE8P) 0x80051734; placeholder
+/* Singleton accessor kept in Game/RsFramework.cpp (USA (GUPE8P) 0x80051734; placeholder
  * typedef). */
 typedef Sonicteam::System::Singleton<UnkObject_80051734,
                                      Sonicteam::System::CreateStatic<UnkObject_80051734> >

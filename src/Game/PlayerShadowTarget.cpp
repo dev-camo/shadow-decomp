@@ -12,7 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/fn_80051A94.h"
+#include "Game/RsFramework.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 #include "layout_check.h"
@@ -90,9 +90,9 @@ void UnkPlayerShadowTargetImpl_800B7538::Update() {
         m_weaponAimTimer = Max(m_weaponAimTimer - dt, 0.0f);
     }
 
-    fn_80051A94();
+    RsMicroTimer();
     SearchTargets();
-    fn_80051A94();
+    RsMicroTimer();
 
     if (m_owner->field_0x230->fn_800AA640()) {
         m_weaponAimTimer = 1.0f;

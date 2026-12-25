@@ -89,7 +89,7 @@ Every reconstructed file is still verified against this game's own executable.
 
 | Project | Used for |
 | --- | --- |
-| An unstripped PS2 binary of Sonic Heroes | Names of classes, functions and variables that the two games share: the sound module (`AudioManager`, `AudioTableUnit`, `IsndADX`, `IsndCallSE`), the light manager (`CLIGHT`), the atomic plugin (`RpAtomicMCC`), the clump functions (`ClumpUtility`), and `TMemoryCardHeader`, `TDes` and `TMD5` of the memory card code |
+| An unstripped PS2 binary of Sonic Heroes | Names of classes, functions and variables that the two games share: the sound module (`AudioManager`, `AudioTableUnit`, `IsndADX`, `IsndCallSE`), the light manager (`CLIGHT`), the atomic plugin (`RpAtomicMCC`), the clump functions (`ClumpUtility`), the framework (`RsFramework`, `gcn.c`, `main` and `MemoryFunctions`), and the memory card code (`TMemoryCardCtrl`, `TMemoryCardDrive`, `TMemoryCardHeader`, `TDes` and `TMD5`) |
 
 ## Tools
 

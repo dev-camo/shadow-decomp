@@ -3,7 +3,7 @@
  * (RTTI). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkFilePath_80051810.h"
+#include "Game/RsFramework.h"
 #include "Game/NowLoading.h"
 #include "rw/rtfsyst.h"
 
@@ -294,7 +294,7 @@ void UnkManager_80044254::LoadLogo() {
     asyncMode = fn_804799C0(fileSystem);
 
     fn_804799B8(fileSystem, FALSE);
-    path = fn_80051810("FadeLogo.txd");
+    path = RsPathnameCreate("FadeLogo.txd");
     file = static_cast<RtFile *>(RwFopen(path, "r"));
     if (file != NULL) {
         size = static_cast<RwUInt32>(file->length.supportValue);
@@ -319,7 +319,7 @@ void UnkManager_80044254::LoadLogo() {
         }
         RwFree(buffer);
     }
-    fn_80051830(path);
+    RsPathnameDestroy(path);
     fn_804799B8(fileSystem, asyncMode);
 }
 

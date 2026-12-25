@@ -46,7 +46,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8003A840.h"
-#include "Game/fn_80051A94.h"
+#include "Game/RsFramework.h"
 #include "Game/Vibration.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_80305BE8.h"
@@ -353,12 +353,12 @@ void UpdateFrameTime(void) {
     float max_time = min_time * static_cast<float>(g_gameState.frameTime.maxFrameCount);
 
     if (first) {
-        last_time = fn_80051A94();
+        last_time = RsMicroTimer();
         first = false;
     }
 
     u64 start = RoundUpToPeriod(last_time, period);
-    now = fn_80051A94();
+    now = RsMicroTimer();
     u64 elapsed = RoundUpToPeriod(now, period) - start;
 
     if (lbl_805EE0B0 != 0) {
@@ -367,7 +367,7 @@ void UpdateFrameTime(void) {
 
     if (!g_gameState.frameTime.noFrameWait) {
         while (elapsed < g_gameState.frameTime.frameInterval * period) {
-            now = fn_80051A94();
+            now = RsMicroTimer();
             elapsed = RoundUpToPeriod(now, period) - start;
         }
     }

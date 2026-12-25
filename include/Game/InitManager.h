@@ -21,8 +21,8 @@ CHECK_SIZEOF(UnkManagerRecord_80014B90, 0x38);
  * Its accessor (USA 0x80014B90) is a Singleton<T, CreateStatic<T> >::Instance copy in
  * Game/ResourceOneFile.cpp. It holds 128 records, then the index of the record to try next. Its
  * constructor (0x8025D240) clears the records and that index and leaves the word at 0x1C04 as it
- * is. In Japan (GUPJ8P) and PAL (GUPP8P) fn_8025D1C4 and fn_8025D144 also call fn_80050C40 before
- * the search and fn_80050BF8 after it. */
+ * is. In Japan (GUPJ8P) and PAL (GUPP8P) fn_8025D1C4 and fn_8025D144 also call BeginCriticalRegion
+ * before the search and EndCriticalRegion after it. */
 class InitManager {
   public:
     InitManager();

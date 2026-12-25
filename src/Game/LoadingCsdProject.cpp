@@ -2,8 +2,8 @@
  * header). */
 #include "Game/LoadingCsdProject.h"
 #include "Game/GameState.h"
+#include "Game/RsFramework.h"
 #include "Game/TCsdSystem.h"
-#include "Game/fn_80051A94.h"
 #include <cstdio>
 
 LoadingCsdProject::LoadingCsdProject() {
@@ -53,7 +53,7 @@ void LoadingCsdProject::Unload() {
 
 bool LoadingCsdProject::UpdateAndDraw() {
     if (m_loaded) {
-        float seconds = 0.000001f * static_cast<u64>(fn_80051A94());
+        float seconds = 0.000001f * static_cast<u64>(RsMicroTimer());
 #if defined(VERSION_GUPE8P)
         m_project.Update(1.0f / g_gameState.refreshRate);
         m_project.Draw();

@@ -5,7 +5,7 @@
  * functions last-defined first). The texts are Shift-JIS byte escapes in the Japanese entries,
  * shown in UTF-8 comments. */
 #include "Game/UnkProgressiveSel_80332E7C.h"
-#include "Game/fn_80051850.h"
+#include "Game/RsFramework.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8040D8DC.h"
 #include <dolphin/gx.h>
@@ -219,7 +219,7 @@ void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
     } else {
         display->renderMode = &GXNtsc480IntDf;
     }
-    fn_80051850(9, NULL);
+    RsEventHandler(RS_EVENT_ATTACH_PLUGINS, NULL);
     RwEngineOpen(m_openParams);
     RwEngineStart();
     if (m_screenReady) {

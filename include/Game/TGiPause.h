@@ -30,7 +30,7 @@ class TGiPause : public Task {
     bool LoadProjects();
     /* Returns the project file name of the pause screen (through fn_800423B8). */
     const char *GetPauseProjectPath();
-    /* When the file manager's check accepts the copy of path that fn_80051810 makes, reads the
+    /* When the file manager's check accepts the copy of path that RsPathnameCreate makes, reads the
      * file at path, opens a memory stream on it and, when RwStreamFindChunk finds the texture
      * dictionary chunk, stores what RwTexDictionaryStreamRead reads from the stream in m_texDict.
      * Returns true once it has found the chunk and called that reader, even when the reader

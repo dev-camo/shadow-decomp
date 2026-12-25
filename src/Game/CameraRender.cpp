@@ -96,12 +96,12 @@ RenderStop::RenderStop(Task *parent) : Task(parent) {
 }
 
 /* Records in record 0 the time elapsed since RenderStart's update, then passes
- * UnkSingleton_8000DCC0's camera to fn_800519F0. */
+ * UnkSingleton_8000DCC0's camera to RsCameraShowRaster. */
 void RenderStop::Update(float dt) {
     RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
     fn_801CFEEC(0);
-    fn_800519F0(camera);
+    RsCameraShowRaster(camera);
 }
 
 CameraMatrixChangeFor2D::CameraMatrixChangeFor2D(Task *parent, bool set2D) : Task(parent) {

@@ -11,10 +11,9 @@ int fn_80305BE8(void) {
 #if defined(VERSION_GUPP8P)
 #include "Game/UnkPalSel_803070B4.h"
 #include "Game/fn_800396D0.h"
-#include "Game/fn_80051850.h"
+#include "Game/RsFramework.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8040D8DC.h"
-#include "Game/UnkFilePath_80051810.h"
 #include "rw/rtfsyst.h"
 #include <cstdint>
 #include <cstdio>
@@ -184,7 +183,7 @@ void UnkPalSel_803070B4::ReadTextureFile() {
 
     fn_804799B8(fileSystem, FALSE);
     sprintf(path, "palSel/PalSel%s.txd", suffixes[m_params.language]);
-    checkedPath = fn_80051810(path);
+    checkedPath = RsPathnameCreate(path);
     file = static_cast<RtFile *>(RwFopen(checkedPath, "r"));
     if (file != NULL) {
         /* Only the low word of the file's length is used. */
@@ -194,7 +193,7 @@ void UnkPalSel_803070B4::ReadTextureFile() {
         RwFread(m_txd.start, OSRoundUp32B(length), 1, file);
         RwFclose(file);
     }
-    fn_80051830(checkedPath);
+    RsPathnameDestroy(checkedPath);
     fn_804799B8(fileSystem, asyncMode);
 }
 
@@ -322,7 +321,7 @@ void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
     } else {
         display->renderMode = &GXEurgb60Hz480IntDf;
     }
-    fn_80051850(9, NULL);
+    RsEventHandler(RS_EVENT_ATTACH_PLUGINS, NULL);
     RwEngineOpen(m_params.openParams);
     RwEngineStart();
     RwEngineGetVideoModeInfo(&m_videoMode, RwEngineGetCurrentVideoMode());

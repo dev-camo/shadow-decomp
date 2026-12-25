@@ -1,7 +1,7 @@
 #ifndef GAME_TPERFOMANCE_H
 #define GAME_TPERFOMANCE_H
 
-#include "Game/fn_80051A94.h"
+#include "Game/RsFramework.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -17,10 +17,10 @@ struct UnkTiming_80573B78 {
     /* Start stores the time and Stop the time elapsed since then (names inferred). The PS2 release
      * (SLUS-21261) has a copy of each, at 0x301250 and 0x301280. */
     void Start() {
-        m_startTime = fn_80051A94();
+        m_startTime = RsMicroTimer();
     }
     void Stop() {
-        m_elapsedTime = fn_80051A94() - m_startTime;
+        m_elapsedTime = RsMicroTimer() - m_startTime;
     }
 
     /* Both in microseconds (names inferred). */
