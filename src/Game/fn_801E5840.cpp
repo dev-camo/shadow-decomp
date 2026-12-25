@@ -94,7 +94,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkSoundList_801D3CC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/UnkVertexFormats_800144C8.h"
@@ -203,7 +203,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance();
     Singleton<UnkObject_801E5C8C, CreateStatic<UnkObject_801E5C8C> >::Instance();
     Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance();
-    UnkSoundManagerSingleton_80053164::Instance();
+    AudioManager::Instance();
     UnkTaskGroup_801D0A78::Instance();
     UnkFollowerManagerSingleton_80099954::Instance();
     UnkObject_800C18AC::Instance();

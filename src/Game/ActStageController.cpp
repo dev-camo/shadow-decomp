@@ -8,7 +8,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80177CF8.h"
 #include "layout_check.h"
 #include <cstdio>
@@ -128,9 +128,9 @@ void ActStageController::Update(float) {
 
     /* Original behaviour: whether flag 0 is set or not, both branches make the same call. */
     if (s_flags.Test(0)) {
-        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), s_songFile);
+        AudioManager::Instance()->PlayBGM(s_songFile);
     } else {
-        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), s_songFile);
+        AudioManager::Instance()->PlayBGM(s_songFile);
     }
     s_songStarted = true;
     s_flags.Reset(0);

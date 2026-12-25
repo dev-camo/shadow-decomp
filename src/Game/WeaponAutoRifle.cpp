@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
@@ -43,7 +43,7 @@ class AutoRifle : public WeaponGunBase {
     static void Initialize();
 
     /* Plays sound 0x200A at frame 0 (requiring a live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()) and spawns effects 0x152 (at frame 0) and 0xD0
+     * AudioManager::Instance()) and spawns effects 0x152 (at frame 0) and 0xD0
      * (at frame 1, falling back to frame 0 when index 1 is out of range) through fn_8005E418.
      * Requires a live field_0x1C model with usable frame-0 storage (field_0x1C->GetFrameMatrix(0)
      * is dereferenced by fn_8040FB08, and field_0x1C->GetFrameMatrix(1) returns frame 0's matrix
@@ -116,7 +116,7 @@ void AutoRifle::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200A, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x200A, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x152, m_owner);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xD0, m_owner);
 }

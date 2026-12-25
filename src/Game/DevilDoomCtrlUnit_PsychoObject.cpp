@@ -21,7 +21,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80027D5C.h"
 #include "Game/fn_80038198.h"
@@ -152,7 +152,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         return true;
     }
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8136, 0, this, 2, 0, 3);
+    AudioManager::Instance()->Play(0x8136, 0, this, SE_OPTION_RENEW, 0, 3);
 
     if (!m_created) {
         UnkPsychoObjectLink_80323BDC *objects = 0;
@@ -573,8 +573,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             if (Dot(offset, m_velocity) < 0.0f) {
                 float distance = s_kinds[m_link.m_kind].m_category == 3 ? 250.0f : 100.0f;
                 if (offset.Length() < distance) {
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8137, &m_position,
-                                0, 1);
+                    AudioManager::Instance()->Play(0x8137, &m_position, 0, SE_OPTION_POSITION);
                 }
                 m_passChecked = 1;
             }
@@ -634,7 +633,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         if (s_kinds[m_link.m_kind].m_category == 0) {
             fn_801D2B38(0, &m_position, &m_rotation, 0xA9, &lbl_8057D6A0.field_0xC.field_0x18);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x813D, &m_position, 0, 1);
+            AudioManager::Instance()->Play(0x813D, &m_position, 0, SE_OPTION_POSITION);
         } else if (s_kinds[m_link.m_kind].m_breakEffect != -1) {
             boost::weak_ptr<EffectElement> effectWeak(
                 Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -646,8 +645,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                 effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
             }
             if (s_kinds[m_link.m_kind].m_breakSound != -1) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                            s_kinds[m_link.m_kind].m_breakSound, &m_position, 0, 1);
+                AudioManager::Instance()->Play(s_kinds[m_link.m_kind].m_breakSound, &m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
 

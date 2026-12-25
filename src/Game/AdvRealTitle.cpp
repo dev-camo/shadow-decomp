@@ -20,7 +20,7 @@
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802E472C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_802062FC.h"
 #include "Game/fn_802B7CC0.h"
@@ -232,9 +232,7 @@ void Phase::phaseImpl::fn_802BDE90() {
                 m_nextState = 3;
                 m_restart = true;
                 m_step = 2;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE003, 0, NULL);
+                AudioManager::Instance()->Play(0xE003, 0, NULL);
             }
         } else {
             m_nextState = 6;
@@ -284,33 +282,23 @@ void Phase::phaseImpl::fn_802BDB18() {
             if (fn_802B7D5C(1, 4)) {
                 if (current.menu == 1 && !fn_802BCC8C()) {
                     m_step = 3;
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE004, 0, NULL);
+                    AudioManager::Instance()->Play(0xE004, 0, NULL);
                 } else {
                     m_step = 2;
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE003, 0, NULL);
+                    AudioManager::Instance()->Play(0xE003, 0, NULL);
                 }
             } else if (fn_802B7D5C(2, 4)) {
                 fn_802BE0F4(2, true);
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE004, 0, NULL);
+                AudioManager::Instance()->Play(0xE004, 0, NULL);
             } else if (fn_802B7D5C(3, 4)) {
                 if (current.menu > 0) {
                     current.menu--;
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             } else if (fn_802B7D5C(4, 4)) {
                 if (current.menu < 2) {
                     current.menu++;
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
         }
@@ -368,30 +356,22 @@ void Phase::phaseImpl::fn_802BD808() {
     case 1:
         if (fn_802B7D5C(1, 4)) {
             m_step = 4;
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (fn_802B7D5C(2, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
             m_nextState = 3;
             m_restart = false;
             m_step = 2;
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE004, 0, NULL);
+            AudioManager::Instance()->Play(0xE004, 0, NULL);
         } else if (fn_802B7D5C(3, 4)) {
             if (current.subMenu[kOnePlayer] > 0) {
                 current.subMenu[kOnePlayer]--;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+                AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         } else if (fn_802B7D5C(4, 4)) {
             if (current.subMenu[kOnePlayer] < hardItems + 1) {
                 current.subMenu[kOnePlayer]++;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+                AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {
@@ -448,9 +428,7 @@ void Phase::phaseImpl::fn_802BD510() {
     case 1:
         if (fn_802B7D5C(1, 4)) {
             s_settings.m_returnState = m_state;
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
             fn_802BD2C4(current.subMenu[kHard] != 0);
             m_nextState = 7;
             m_restart = false;
@@ -462,22 +440,16 @@ void Phase::phaseImpl::fn_802BD510() {
             m_nextState = 4;
             m_restart = false;
             m_step = 2;
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE004, 0, NULL);
+            AudioManager::Instance()->Play(0xE004, 0, NULL);
         } else if (fn_802B7D5C(3, 4)) {
             if (current.subMenu[kHard] > 0) {
                 current.subMenu[kHard]--;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+                AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         } else if (fn_802B7D5C(4, 4) && m_hardResume) {
             if (current.subMenu[kHard] < 1) {
                 current.subMenu[kHard]++;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+                AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {

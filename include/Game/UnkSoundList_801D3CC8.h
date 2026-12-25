@@ -11,7 +11,7 @@
  * (placeholder name). Its one instance is constructed on first use by
  * Sonicteam::System::CreateStatic<UnkSoundList_801D3CC8>::Create (0x801D3CFC), which the accessor
  * Singleton<...>::Instance (USA (GUPE8P) 0x801D3CC8) calls (template use inferred from identical
- * code); AudioLoopManagerTask's Update passes every stored handle to fn_801D53C4 each frame.
+ * code); AudioLoopManagerTask's Update passes every stored handle to AudioManager::Play each frame.
  * Inheriting from Singleton<...> is inferred from BulletCannon.o's .sbss (USA 0x805EE23C, Japan
  * 0x805EE83C, Europe/Australia 0x805EF2DC), which emits s_instance right after EffectManagerPJS's
  * s_instance even though BulletCannon.cpp never calls Instance(). */
@@ -32,7 +32,7 @@ class UnkSoundList_801D3CC8
      * field_0x6, raises field_0x10 and returns the stored copy. If the list node cannot be
      * allocated, prints "Memory allocation failure" to stderr and calls abort. */
     UnkSoundHandle_801D3DC8 fn_801D41F8(const UnkSoundHandle_801D3DC8 &handle);
-    /* Passes every stored handle to fn_801D53C4; dt is not used. */
+    /* Passes every stored handle to AudioManager::Play; dt is not used. */
     void fn_801D42B0(float dt);
 
     /* 0x00 */ u16 field_0x0; /* the next serial number */

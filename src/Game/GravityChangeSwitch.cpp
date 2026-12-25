@@ -13,7 +13,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -81,8 +81,7 @@ void GravityChangeSwitch::UpdateBody(float dt) {
         }
 
         fn_80293928(m_params.gravity);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773B, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x773B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         fn_8034DF48(5, -2);
 
         if (m_comId != 0) {

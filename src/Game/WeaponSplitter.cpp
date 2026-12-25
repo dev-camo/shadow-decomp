@@ -4,7 +4,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
@@ -91,8 +91,7 @@ void Splitter::Update(float dt) {
 }
 
 /* Shoot, ShootAt, Fire, and PlayShotEffects require a non-null field_0x1C with usable frame 0
- * storage (field_0x1C->GetFrameMatrix(0)), a live sound manager from
- * UnkSoundManagerSingleton_80053164::Instance() (passed directly to fn_801D53C4), and valid
+ * storage (field_0x1C->GetFrameMatrix(0)), a live audio manager (AudioManager::Play), and valid
  * borrowed time-scale float storage from fn_8005E418(m_owner) for as long as the created effect
  * updates (a live m_owner requires readable storage at field_0x60 + 1; an expired m_owner falls
  * back to global storage at lbl_8057D6A0.field_0xC.field_0x10). */
@@ -121,7 +120,7 @@ void Splitter::PlayShotEffects() {
      * the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2029, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x2029, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1AD, m_owner);
 }
 

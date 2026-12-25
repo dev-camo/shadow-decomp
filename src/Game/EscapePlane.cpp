@@ -20,7 +20,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -182,8 +182,8 @@ void SetEscapePlane::Update(float dt) {
     }
 
     if (m_flags.Test(FLAG_STAGE_SOUND)) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7834, &m_charInfo->m_position,
-                    this, 3, 0, 2);
+        AudioManager::Instance()->Play(0x7834, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 }
 
@@ -267,8 +267,7 @@ void SetEscapePlane::OnAttack(AttackCallbackParam &param) {
 
         if (m_health > 0.0f) {
             param.field_0x54 = 1;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7830,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7830, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
             param.field_0x54 = 3;
         }
@@ -295,8 +294,7 @@ void SetEscapePlane::SetStage(int stage) {
         if (field_0x1C.get() != 0) {
             field_0x1C->PlayRefExternal(0x19);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 1:
@@ -304,8 +302,7 @@ void SetEscapePlane::SetStage(int stage) {
             field_0x1C->fn_80166E20(0x19);
             field_0x1C->PlayRefExternal(0x32);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 2:
@@ -313,8 +310,7 @@ void SetEscapePlane::SetStage(int stage) {
             field_0x1C->fn_80166E20(0x32);
             field_0x1C->PlayRefExternal(0x4B);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 3:
@@ -322,8 +318,7 @@ void SetEscapePlane::SetStage(int stage) {
             field_0x1C->fn_80166E20(0x4B);
             field_0x1C->Play(0x64);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7832, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     }
 

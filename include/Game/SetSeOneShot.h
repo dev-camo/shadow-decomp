@@ -14,7 +14,7 @@
  * by ResetFromOwner. */
 struct SetSeOneShotParams {
     /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
-     * fn_801D54F4 receives only the low 16 bits. */
+     * AudioManager::Play receives only the low 16 bits. */
     /* 0x00 */ u32 seId;
     /* "TYPE": 0 "Type:OnlyOnce", 1 "Type:CallAgain". */
     /* 0x04 */ s32 type;
@@ -35,19 +35,19 @@ CHECK_SIZEOF(SetSeOneShotParams, 0x18);
  * While the owner's com id is not 0 and its entry of UnkManager_800CB69C's table is in state 1, an
  * update only clears m_played. Otherwise the first character in the probe's hits whose weak
  * reference still locks and whose character info's fn_80078B4C reports true ends the update:
- * - "Type:OnlyOnce": passes "SEID" to fn_801D54F4 at the gadget's position, passes its owner to
- *   fn_800C9B34 and sets Task flag 0x01.
- * - "Type:CallAgain": passes "SEID" to fn_801D54F4 the same way only when m_played is clear, then
- *   sets m_played.
- * An update that finds no such character (or with another "TYPE") clears m_played. m_played is one
- * latch for the whole gadget, not one per character: the first qualifying update after it clears
- * makes a request, whichever character it finds. A character that enters while another is still
- * qualifying gets no request, and a character that stays in the range gets another one after an
- * update that clears the latch (one suppressed by the com id, or ResetFromOwner through
- * ReadOwner). Both modes ignore fn_801D54F4's result: when no sound starts (for example for an id
- * whose low 16 bits are 0xFFFF), "Type:CallAgain" still sets m_played and "Type:OnlyOnce" still
- * reports its owner and finishes. The request has no owner key (fn_801D54F4 receives 0). Behaviour
- * inferred; method names marked "(name inferred)" are not original. */
+ * - "Type:OnlyOnce": passes "SEID" to AudioManager::Play at the gadget's position, passes its owner
+ *   to fn_800C9B34 and sets Task flag 0x01.
+ * - "Type:CallAgain": passes "SEID" to AudioManager::Play the same way only when m_played is clear,
+ *   then sets m_played. An update that finds no such character (or with another "TYPE") clears
+ *   m_played. m_played is one latch for the whole gadget, not one per character: the first
+ *   qualifying update after it clears makes a request, whichever character it finds. A character
+ *   that enters while another is still qualifying gets no request, and a character that stays in
+ *   the range gets another one after an update that clears the latch (one suppressed by the com id,
+ *   or ResetFromOwner through ReadOwner). Both modes ignore AudioManager::Play's result: when no
+ *   sound starts (for example for an id whose low 16 bits are 0xFFFF), "Type:CallAgain" still sets
+ *   m_played and "Type:OnlyOnce" still reports its owner and finishes. The request has no owner key
+ *   (AudioManager::Play receives 0). Behaviour inferred; method names marked "(name inferred)" are
+ *   not original. */
 class SetSeOneShot : public Gadget {
   public:
     SetSeOneShot(Task *parent, SetAdapter *owner);

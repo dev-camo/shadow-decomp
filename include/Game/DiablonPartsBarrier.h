@@ -73,7 +73,7 @@ class Barrier : public PartsBase {
      * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->fn_802DC998
      * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
      * m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at m_diablon->m_position via
-     * fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), ...). Preconditions: this Barrier
+     * AudioManager::Instance()->Play(...). Preconditions: this Barrier
      * must still be alive when the callback runs, m_diablon and m_diablon->m_effect (when m_effect
      * has expired) must be non-null, the sound manager must be initialised, and the spawned effect
      * may only read m_matrix while this Barrier's storage remains valid (UpdateEffect's RequestStop

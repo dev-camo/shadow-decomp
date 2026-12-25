@@ -24,7 +24,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -107,10 +107,8 @@ void CityBombBig::UpdateBody(float dt) {
             m_target->fn_80166E84(1);
             m_sound.fn_801D455C();
             m_target->PlayExternal(2);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7131,
-                        &m_charInfo->m_position, 0, 1);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7132,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_state = STATE_COUNTDOWN;
             m_stateFlags.Reset(0);
         }
@@ -135,8 +133,7 @@ void CityBombBig::UpdateBody(float dt) {
             fn_8015D93C(&parameters);
 
             fn_801DD0BC(&m_charInfo->m_position, 2, 7, 25.0f);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x714B,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x714B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
             {
                 boost::shared_ptr<Mission::Mission> mission =

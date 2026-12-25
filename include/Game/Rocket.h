@@ -79,7 +79,7 @@ class Rocket {
      *   STATE_FLYING, creates the target object (fn_80166AF4), hands it to the model's parts
      *   (fn_80169D00) and calls its PlayRefExternal(-1), passes field_0x68 to fn_8034DB60 unless it
      *   has expired, stores fn_80169B4C(m_rider, 11) in field_0x68 and plays sound 0x100A
-     *   (fn_801D560C).
+     *   (AudioManager::Play).
      * - STATE_FLYING: when Move returns true, passes field_0x68 to fn_8034DB60, enters
      *   STATE_ARRIVED with the timer at 5, places the model, calls fn_80292A64 with the rider and
      *   the hang position and angles (it creates a Parachute task when its allocation succeeds)

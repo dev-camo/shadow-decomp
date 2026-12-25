@@ -21,7 +21,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8012773C.h"
@@ -177,12 +177,11 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             if (fn_8000A980(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(1);
                 m_targetYaw = rotation.y;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x782F,
-                            &info->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x782F, &info->m_position, 0, SE_OPTION_POSITION);
             } else {
                 info->m_rotation = rotation;
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x782E,
-                            &info->m_position, this, 3, 0, 2);
+                AudioManager::Instance()->Play(0x782E, &info->m_position, this,
+                                               SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
             return ended;
         }

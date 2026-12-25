@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -155,8 +155,7 @@ void Barrier::OnAttack(AttackCallbackParam &param) {
         m_effect = m_diablon->m_effect->fn_802DC998(&m_matrix, 10);
     }
     m_diablon->field_0x88.Set(5);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E40, &m_diablon->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7E40, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
 } // namespace Parts

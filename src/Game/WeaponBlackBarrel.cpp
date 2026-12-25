@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
@@ -27,7 +27,7 @@ class BlackBarrel : public WeaponCannonBase {
     BlackBarrel(const boost::weak_ptr<CharInfo> &owner);
     virtual ~BlackBarrel();
     /* Plays sound 0x2019 at frame 0 (requiring a live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()) and spawns effect 0x129 at frame 0 through
+     * AudioManager::Instance()) and spawns effect 0x129 at frame 0 through
      * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
      * (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08). When m_owner is live,
      * fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of the object at
@@ -83,7 +83,7 @@ void BlackBarrel::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2019, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x2019, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x129, m_owner);
 }
 

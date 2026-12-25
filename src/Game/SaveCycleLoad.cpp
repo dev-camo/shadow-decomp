@@ -10,7 +10,7 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_802E4908.h"
 #include "Game/UnkObject_8035AE54.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80305AD8.h"
 #include <dolphin/os.h>
 #include <cstring>
@@ -259,7 +259,7 @@ void UnkObject_8035AE54::fn_8035A5CC() {
     UnkObject_800BB74C *saveData = UnkObject_800BB74C::Instance();
     if (saveData != 0) {
         char bgmName[0x100];
-        const char *playing = fn_801D51CC(UnkSoundManagerSingleton_80053164::Instance());
+        const char *playing = AudioManager::Instance()->GetBGMFileName();
 #ifndef SHADOW_MATCHING
         /* The original leaves the buffer unset when no BGM is playing and then tests its first
          * byte. Portable builds start it empty. */
@@ -285,7 +285,7 @@ void UnkObject_8035AE54::fn_8035A5CC() {
         }
 
         if (bgmName[0] != '\0') {
-            fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), bgmName);
+            AudioManager::Instance()->PlayBGM(bgmName);
         }
     }
     /* Outside the null check in the original (USA 0x8035A6A0); UnkObject_800BB74C::Instance

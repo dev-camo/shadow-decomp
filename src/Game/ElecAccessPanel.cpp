@@ -1,9 +1,9 @@
 /* ElecAccessPanel (class name from RTTI; the gadget's descriptor is "ELEC_ACCESS"): a panel of the
  * electric circuit area that shows ACCESS.BIN with an object (fn_802B4254) above it. When a
- * character hits it while the state of its com id is not 1, it sets that state to 1, switches
- * the model's parts and fades the colour of the model's "mat" atomic state from 0 to FF over half
- * a second; it then calls AddCount(1, 0) on the mission that fn_800740E4 returns when it locks
- * to a non-null pointer, releases the object and keeps passing sound 0x7249 to fn_801D53C4. The
+ * character hits it while the state of its com id is not 1, it sets that state to 1, switches the
+ * model's parts and fades the colour of the model's "mat" atomic state from 0 to FF over half a
+ * second; it then calls AddCount(1, 0) on the mission that fn_800740E4 returns when it locks to a
+ * non-null pointer, releases the object and keeps passing sound 0x7249 to AudioManager::Play. The
  * owner's ElecAccessPanelData keeps the state between creations (behaviour inferred). File name
  * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first).
@@ -20,7 +20,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -145,8 +145,8 @@ void ElecAccessPanel::UpdateBody(float dt) {
                     s_fadeColorEnd);
         break;
     case 3:
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7249, &m_charInfo->m_position,
-                    this, 3, 0, 5);
+        AudioManager::Instance()->Play(0x7249, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         break;
     }
 

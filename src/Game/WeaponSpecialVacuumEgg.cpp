@@ -14,7 +14,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
@@ -249,7 +249,7 @@ void VacuumEgg::fn_80239CAC() {
 
 void VacuumEgg::fn_80239C8C(int count) {
     Weapon::WeaponVacuumBase::fn_80239C8C(count);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02B, &m_muzzlePos, 0, 1);
+    AudioManager::Instance()->Play(0xE02B, &m_muzzlePos, 0, SE_OPTION_POSITION);
 
     int capacity;
     int itemCount;
@@ -263,7 +263,7 @@ void VacuumEgg::fn_80239C8C(int count) {
             for (int i = 0; i < itemCount; ++i) {
                 owner->fn_801DC980(new Player::GetItemCommand(6, 1, 1, 4));
             }
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02C, &m_muzzlePos, 0, 1);
+            AudioManager::Instance()->Play(0xE02C, &m_muzzlePos, 0, SE_OPTION_POSITION);
             fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xB6, owner);
         }
     }

@@ -27,7 +27,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_80037A80.h"
@@ -225,7 +225,7 @@ void SetStretchGrass::UpdateBody(float dt) {
             m_state.m_mode = StretchGrassState::MODE_HOLDING;
             m_state.m_timer = m_params.charge;
         } else {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7531, 0, this, 2, 0, 2);
+            AudioManager::Instance()->Play(0x7531, 0, this, SE_OPTION_RENEW, 0, 2);
         }
         moved = true;
         break;
@@ -250,10 +250,10 @@ void SetStretchGrass::UpdateBody(float dt) {
         m_state.m_timer -= dt;
         /* The original keeps both arms, each with its own sound call and mode store. */
         if (m_state.field_0x28) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7532, 0, 0);
+            AudioManager::Instance()->Play(0x7532, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         } else if (m_state.m_timer <= 0.0f) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7532, 0, 0);
+            AudioManager::Instance()->Play(0x7532, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         }
         moved = true;

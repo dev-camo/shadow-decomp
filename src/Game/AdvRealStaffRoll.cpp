@@ -6,7 +6,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80342E90.h"
 #include "Game/fn_80343908.h"
 #include "Game/TaskManager.h"
@@ -142,9 +142,7 @@ void StaffRollTask::Update(float dt) {
                 m_drawTask->m_text = m_text;
                 m_state = 1;
                 fn_80173834(0.0f, 1);
-                fn_801D524C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            s_songs[m_route]);
+                AudioManager::Instance()->PlayBGM(s_songs[m_route]);
             }
         }
         break;
@@ -157,8 +155,7 @@ void StaffRollTask::Update(float dt) {
             m_drawTask->Finish();
             m_drawTask = NULL;
             Finish();
-            fn_801D522C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance());
+            AudioManager::Instance()->StopBGM();
         }
         break;
     case 2:

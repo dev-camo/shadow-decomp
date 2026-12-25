@@ -20,7 +20,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800EDA3C.h"
 #include "Game/fn_801BFC28.h"
@@ -358,7 +358,7 @@ void BombBlast::Update(float dt) {
         m_timer = 0.0f;
         m_state = STATE_WAITING;
         m_radius = 5.0f;
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1008, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x1008, &m_position, 0, SE_OPTION_POSITION);
         break;
     case STATE_WAITING:
         m_timer += dt;

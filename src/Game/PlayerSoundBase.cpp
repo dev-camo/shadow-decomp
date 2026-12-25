@@ -3,7 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/SoundBase.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 namespace Player {
 
@@ -61,10 +61,10 @@ void SoundBase::fn_802DBBE0(const UnkSoundEntry_805020F8 *entry, int idOffset) {
              * 0x802DBC48); passing id plainly gives mr there (measured), while fn_802DBC8C
              * passes its u16 id plainly (mr at 0x802DBCF0). A copy of id in an int variable gives
              * the same code. Revisit when another caller of this shape shows the original form. */
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), static_cast<u16>(id), 0, 0);
+            AudioManager::Instance()->Play(static_cast<u16>(id), 0, 0);
         }
         if (entry->field_0x14 >= 0) {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), entry->field_0x14, -1, -1);
+            AudioManager::Instance()->PlaySerif(entry->field_0x14, -1, -1);
         }
     }
 }

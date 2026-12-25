@@ -31,7 +31,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/Target.h"
 #include "Game/UnkCylinder_80034854.h"
 #include "Game/UnkSphere_80035CEC.h"
@@ -239,8 +239,7 @@ void BkChibiChaos::fn_802B14A4(float dt) {
             field_0x1C->fn_802CD5CC();
             field_0x0 = 3;
             m_owner->field_0x2CC++;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x606E,
-                        &field_0xC->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x606E, &field_0xC->m_position, 0, SE_OPTION_POSITION);
         }
         break;
     }

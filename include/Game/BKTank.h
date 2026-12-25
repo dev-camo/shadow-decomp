@@ -67,19 +67,19 @@ class SetBKTank : public PathObject {
 
     /* Computes m_speed, advances the model, field_0x14 and the timers, moves the effects 0, 9, 7,
      * 1, 2 and 6 to the GetNodeMatrix matrix (fn_80425E68) and runs the state (see State; leaving
-     * STATE_HEALTH_LOW also sets m_timer to 1.5). While field_0x28 is above 0 it subtracts dt
-     * from it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it set
-     * field_0x28 to 0, request the effects 1 and 2 to stop (RequestStop) and clear field_0xA8: a
-     * result of exactly 0 requests no stop and leaves field_0xA8 as it was. Then, whenever
-     * field_0x28 is 0 (in that same update too, and after a result of exactly 0), it sets bit 0 of
-     * m_target's flags and clears field_0x2C. A speed of 1800 or more resets m_speed to 0 and
-     * stops the effects 0 and 7; once it is lower again, effect 0 (fn_80168A50 id 0x11) is created
-     * if it has expired and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if
-     * it has expired and effect 0 stops; on starting to move, effect 0 (0x11) is created if it has
-     * expired and effect 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the
-     * character info's position: 0x714F (fn_801D53C4) while stationary, 0x714D (fn_801D53C4) while
-     * moving and 0x7160 (fn_801D54F4) on starting to move. Stopping an effect here clears its
-     * ELEMENT_ACTIVE, and only effects that still exist are changed. */
+     * STATE_HEALTH_LOW also sets m_timer to 1.5). While field_0x28 is above 0 it subtracts dt from
+     * it, and only when the result is below 0 (USA (GUPE8P) 0x8031FACC) does it set field_0x28 to
+     * 0, request the effects 1 and 2 to stop (RequestStop) and clear field_0xA8: a result of
+     * exactly 0 requests no stop and leaves field_0xA8 as it was. Then, whenever field_0x28 is 0
+     * (in that same update too, and after a result of exactly 0), it sets bit 0 of m_target's flags
+     * and clears field_0x2C. A speed of 1800 or more resets m_speed to 0 and stops the effects 0
+     * and 7; once it is lower again, effect 0 (fn_80168A50 id 0x11) is created if it has expired
+     * and effect 8 (0x70) is created. On stopping, effect 9 (0x6F) is created if it has expired and
+     * effect 0 stops; on starting to move, effect 0 (0x11) is created if it has expired and effect
+     * 9 stops. Effect 7 stops when m_speed falls below 180. Sounds at the character info's
+     * position: 0x714F (AudioManager::Play) while stationary, 0x714D (AudioManager::Play) while
+     * moving and 0x7160 (AudioManager::Play) on starting to move. Stopping an effect here clears
+     * its ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the shared table
      * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and

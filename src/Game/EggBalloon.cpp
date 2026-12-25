@@ -24,7 +24,7 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
@@ -322,12 +322,12 @@ void SetEggBalloon::OnAttack(AttackCallbackParam &param) {
             param.field_0x54 = 1;
 
             if (m_flags.Test(FLAG_HIT_SOUND)) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x754F,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x754F, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_flags.Reset(FLAG_HIT_SOUND);
             } else {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x754E,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x754E, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_flags.Set(FLAG_HIT_SOUND);
             }
         } else {
@@ -372,8 +372,7 @@ void SetEggBalloon::SetStage(int stage) {
         if (field_0x1C.get() != 0) {
             field_0x1C->PlayRefExternal(0x29A);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 1:
@@ -382,8 +381,7 @@ void SetEggBalloon::SetStage(int stage) {
             field_0x14->Play(0x32);
             field_0x14->PlayRefExternal(0x32);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 2:
@@ -393,16 +391,14 @@ void SetEggBalloon::SetStage(int stage) {
             field_0x14->Play(0x4B);
             field_0x14->PlayRefExternal(0x4B);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     case 3:
         if (field_0x14.get() != 0) {
             field_0x14->Play(0x64);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     }
 }

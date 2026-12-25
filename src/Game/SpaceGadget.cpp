@@ -10,7 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -52,8 +52,7 @@ void SpaceGadget::UpdateBody(float dt) {
     case 1: {
         m_model->fn_80162790();
         m_model->fn_80161880();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x774C, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x774C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(m_params.model + 1000);

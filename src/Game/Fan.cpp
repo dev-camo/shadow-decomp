@@ -26,7 +26,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
@@ -401,11 +401,10 @@ void Fan::UpdateRunning(float dt) {
             }
 
             if (m_state.Test(4)) {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x101A, 0, this, 2, 0,
-                            2);
+                AudioManager::Instance()->Play(0x101A, 0, this, SE_OPTION_RENEW, 0, 2);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x101A,
-                            &m_charInfo->m_position, this, 3, 0, 5);
+                AudioManager::Instance()->Play(0x101A, &m_charInfo->m_position, this,
+                                               SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
             }
         }
     } else {

@@ -42,7 +42,7 @@
 #include "Game/ItemIcon.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "layout_check.h"
 #include <cstdio>
@@ -385,14 +385,14 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             case 5:
                 if (!player->field_0x258.expired()) {
                     player->field_0x258.lock()->fn_801B64E8();
-                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE020, 0, 0);
+                    AudioManager::Instance()->Play(0xE020, 0, 0);
                 }
                 break;
             case 6:
                 fn_8016EF8C(&entry->field_0x20, 1);
                 break;
             case 9:
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01F, 0, 0);
+                AudioManager::Instance()->Play(0xE01F, 0, 0);
                 break;
             }
             if (field_0x1C != 0) {

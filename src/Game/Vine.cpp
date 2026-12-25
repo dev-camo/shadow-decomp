@@ -29,7 +29,7 @@
 #include "Game/MotionSequenceModule.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -287,7 +287,7 @@ void Vine::ShootFireBall() {
         param.m_velocity = (m_targetPosition - param.m_position).Normalized();
         param.m_velocity *= 3.0f;
         FireBall::Create(param);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7543, &param.m_position, 0, 1);
+        AudioManager::Instance()->Play(0x7543, &param.m_position, 0, SE_OPTION_POSITION);
     }
 }
 
@@ -450,8 +450,7 @@ void Vine::UpdateRevive(float dt) {
     case 0:
         m_step = 1;
         m_health = 3.0f;
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7530, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7530, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 1:
         if (IsSequenceFinished(0)) {
@@ -707,7 +706,7 @@ void FireBallBlast::Update(float dt) {
         m_timer = 0.0f;
         m_state = 1;
         m_radius = 5.0f;
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7544, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x7544, &m_position, 0, SE_OPTION_POSITION);
         break;
     case 1:
         m_timer += dt;

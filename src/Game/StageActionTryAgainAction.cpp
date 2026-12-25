@@ -10,7 +10,7 @@
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_803560C8.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
@@ -86,13 +86,13 @@ void TryAgainAction::fn_8017458C() {
             if (!m_selection && up) {
                 m_selection = true;
                 fn_802E3B0C(m_selection);
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+                AudioManager::Instance()->Play(0xE002, 0, 0);
             } else if (m_selection && down) {
                 m_selection = false;
                 fn_802E3B0C(m_selection);
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+                AudioManager::Instance()->Play(0xE002, 0, 0);
             } else if (confirm) {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
+                AudioManager::Instance()->Play(0xE003, 0, 0);
                 fn_802E3AEC();
                 m_state = 2;
             }

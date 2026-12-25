@@ -26,7 +26,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -274,7 +274,7 @@ void Walker::Update(float dt) {
     field_0x104.Reset(6);
 
     if (fn_801B64F8() <= 0.0f) {
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2053, 0, 0);
+        AudioManager::Instance()->Play(0x2053, 0, 0);
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
@@ -309,7 +309,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
         field_0xA4.fn_801B4D18(boost::bind(&Walker::fn_801AD61C, this, _1));
     }
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x204A, 0, 0);
+    AudioManager::Instance()->Play(0x204A, 0, 0);
     if (m_cannon != 0) {
         m_cannon->fn_803478B4();
     }
@@ -439,7 +439,7 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
             ChangeState(4);
             fn_801B6510(-damage);
             field_0x108 = 2.0f;
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2052, 0, 0);
+            AudioManager::Instance()->Play(0x2052, 0, 0);
             if (!fn_801B67C4().expired()) {
                 fn_8034DF48(4, fn_801B67C4().lock()->field_0x54);
             }

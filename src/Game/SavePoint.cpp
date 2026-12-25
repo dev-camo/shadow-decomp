@@ -32,7 +32,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WarpHole.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_801A1FA0.h"
@@ -94,7 +94,7 @@ void PauseWatch::Update(float dt) {
  * context's m_saved is set. While the gadget's character info is alive, it transforms the point (0,
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
  * gadget's rotation and the "priority" parameter to SaveCheckpoint, and passes sound 0xE013
- * to fn_801D560C even when SaveCheckpoint rejects the index. Whether or not that info is
+ * to AudioManager::Play even when SaveCheckpoint rejects the index. Whether or not that info is
  * alive, it then calls fn_80074AEC, fn_8016DFF8, fn_800CB508, the fn_801A23F4
  * method of the Unk801A2AF4 instance and fn_801690F8 for their managers, and passes the character
  * to fn_8015F6EC with 6, 1 and 1 when the word fn_8016F280 reads (at 0x28 of entry 0 of the table
@@ -117,7 +117,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             position = matrix * position;
             UnkManager_80079808::Instance()->SaveCheckpoint(position, info->m_rotation,
                                                             *context->m_priority);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE013, 0, 0);
+            AudioManager::Instance()->Play(0xE013, 0, 0);
         }
 
         fn_80074AEC(UnkManager_8006F754::Instance());

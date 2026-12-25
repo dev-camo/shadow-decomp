@@ -16,7 +16,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -174,8 +174,7 @@ void FruitTask::StartBreakEffect() {
             parameters.field_0x54 = 1;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1022,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x1022, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     }
 }

@@ -16,7 +16,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -157,8 +157,9 @@ void BreakableOrnament::UpdateBody(float dt) {
                     if (eventId == 0x5001) {
                         u32 *sound = static_cast<u32 *>(payload);
 
-                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                                    static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
+                        AudioManager::Instance()->Play(static_cast<u16>(*sound),
+                                                       &m_charInfo->m_position, 0,
+                                                       SE_OPTION_POSITION);
                     }
                     control = 0;
                 }
@@ -189,8 +190,8 @@ void BreakableOrnament::UpdateBody(float dt) {
                 if (eventId == 0x5001) {
                     u32 *sound = static_cast<u32 *>(payload);
 
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                                static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
+                    AudioManager::Instance()->Play(static_cast<u16>(*sound),
+                                                   &m_charInfo->m_position, 0, SE_OPTION_POSITION);
                 }
                 control = 0;
             }
@@ -384,8 +385,8 @@ void BreakableOrnament::StartCrashEffect() {
             position.x += soundRecord->field_0x10;
             position.y += soundRecord->field_0x14;
             position.z += soundRecord->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), soundRecord->field_0x8,
-                        &position, 0, 1);
+            AudioManager::Instance()->Play(soundRecord->field_0x8, &position, 0,
+                                           SE_OPTION_POSITION);
         }
     }
 }

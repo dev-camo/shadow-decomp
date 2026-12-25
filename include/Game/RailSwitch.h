@@ -82,12 +82,12 @@ class SetRailSwitch : public Gadget {
     /* 0x4C */ s32 m_on;
     /* 0x50 */ SetRailSwitchParams m_params;
     /* 0x54 */ UnkModelAtomicState *m_material; /* the model's "mat" (fn_801621F0) */
-    /* Bit 0: m_soundTime is counting down. Bit 1: set or cleared together with m_on at
-     * construction and when an attack toggles the switch; while it is set, each update passes
-     * sound 0x7837 to fn_801D53C4 with the gadget as its owner. ResetFromOwner clears m_on but
-     * keeps both bits, so after a reset of a switch that was on, bit 1 stays set (and the sound
-     * keeps being passed) while m_on is 0, and the next accepted attack sets m_on to 1 again
-     * (inferred). Hides Task::m_flags. */
+    /* Bit 0: m_soundTime is counting down. Bit 1: set or cleared together with m_on at construction
+     * and when an attack toggles the switch; while it is set, each update passes sound 0x7837 to
+     * AudioManager::Play with the gadget as its owner. ResetFromOwner clears m_on but keeps both
+     * bits, so after a reset of a switch that was on, bit 1 stays set (and the sound keeps being
+     * passed) while m_on is 0, and the next accepted attack sets m_on to 1 again (inferred). Hides
+     * Task::m_flags. */
     /* 0x58 */ UnkBitFlags_80014E04 m_flags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

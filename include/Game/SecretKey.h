@@ -18,14 +18,14 @@ namespace SecretKey {
 /* SecretKey::SecretKey (class name from RTTI; the gadget's descriptor is "SECRETKEY"): a key with
  * model 0xDE, effect 0x8D at its position and a Target. Construction and a reset set STATE_RESET.
  * UpdateBody first updates the model, which can run the collision callback, and then reads the
- * state. The callback sets STATE_TAKEN whenever fn_8015AC84 is true for the hit, whatever the
- * state was. In STATE_RESET the key finishes if its id is already in the file's key list and
- * otherwise moves to STATE_WAITING. In STATE_TAKEN it passes its id to fn_8011BED0 (stored only
- * when the list has a free entry), requests sound 0xE017 from fn_801D560C, whose result is not
- * checked, and finishes. A hit for which fn_8015AC84 returns true, reported by the model update of
- * the first update after construction or a reset, therefore takes the STATE_TAKEN path without the
- * list check; a rejected hit leaves STATE_RESET, and the list check runs (behaviour inferred).
- * Method and member names are inferred. */
+ * state. The callback sets STATE_TAKEN whenever fn_8015AC84 is true for the hit, whatever the state
+ * was. In STATE_RESET the key finishes if its id is already in the file's key list and otherwise
+ * moves to STATE_WAITING. In STATE_TAKEN it passes its id to fn_8011BED0 (stored only when the list
+ * has a free entry), requests sound 0xE017 from AudioManager::Play, whose result is not checked,
+ * and finishes. A hit for which fn_8015AC84 returns true, reported by the model update of the first
+ * update after construction or a reset, therefore takes the STATE_TAKEN path without the list
+ * check; a rejected hit leaves STATE_RESET, and the list check runs (behaviour inferred). Method
+ * and member names are inferred. */
 class SecretKey : public Gadget {
   public:
     /* The values of m_state (names inferred). An enumeration: the PS2 release (SLUS-21261) keeps

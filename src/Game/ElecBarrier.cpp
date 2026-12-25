@@ -10,7 +10,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -78,7 +78,7 @@ void ElecBarrier::UpdateBody(float dt) {
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 1;
             m_timer = 0.0f;
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7242, 0, 0);
+            AudioManager::Instance()->Play(0x7242, 0, 0);
         }
         break;
     case 1: {

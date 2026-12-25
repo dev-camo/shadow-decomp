@@ -26,7 +26,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8003A840.h"
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
@@ -61,7 +61,7 @@ GoalAction::GoalAction() {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
-    fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->StopBGM();
     fn_802050A0();
     m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
     lbl_8057D6A0.field_0xCC.field_0x5 = 0;
@@ -77,7 +77,7 @@ GoalAction::~GoalAction() {
     mgr->field_0x1810 = 1;
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
     UnkManager_80109D64::Instance()->fn_801FAAA4();
-    fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->StopAll();
 }
 
 void GoalAction::fn_8017458C() {
@@ -149,7 +149,7 @@ void GoalAction::fn_8017458C() {
             UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
             msgMgr->field_0x2C = 0;
             UnkObject_801723E0::Instance()->fn_8017430C(eventId);
-            fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
+            AudioManager::Instance()->SetMute();
             lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
             fn_800C0358();
         }
@@ -188,10 +188,10 @@ void GoalAction::fn_8017458C() {
     case 3:
         m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
         if (m_timer < 0x5A && m_prevTimer >= 0x5A && m_voiceId >= 0) {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), m_voiceId, -1, -1);
+            AudioManager::Instance()->PlaySerif(m_voiceId, -1, -1);
         }
         if (m_timer <= 0) {
-            fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), "sng_jin_roundclear.adx");
+            AudioManager::Instance()->PlayBGM("sng_jin_roundclear.adx");
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 m_state = 6;
                 m_timer = 0;

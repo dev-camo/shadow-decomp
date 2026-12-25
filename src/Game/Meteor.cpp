@@ -22,7 +22,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -158,8 +158,7 @@ void Meteor::UpdateBody(float dt) {
             m_target.reset();
         }
         m_model->fn_80162790();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x772F, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x772F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         for (u32 i = 0; i < 3; i++) {
             Matrix34 matrix;

@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
@@ -112,7 +112,7 @@ void EggGun::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200E, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x200E, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x147, m_owner);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xD1, m_owner);
 }

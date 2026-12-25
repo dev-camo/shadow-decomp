@@ -15,7 +15,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -197,8 +197,7 @@ void Researcher::OnCommand(CharCommand &command) {
 
             m_model->fn_80160A84(m_params.type, 2);
             m_target->Play(-1);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7634,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             fn_800C9B04(m_owner);
             m_timer = 0.5f;
             m_state = 1;

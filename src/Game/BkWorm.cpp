@@ -17,7 +17,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_random.h"
@@ -150,8 +150,7 @@ void BkWormBase::fn_801A84DC() {
 void BkWormBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (!fn_8017B750() && fn_8017B738() && !fn_8017B760()) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x602A, fn_8017C690(m_enemy), 0,
-                    1);
+        AudioManager::Instance()->Play(0x602A, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
     } else {
         if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
             if ((field_0x2B0 -= dt) < 0.0f) {
@@ -182,10 +181,8 @@ int BkWormBase::fn_8019B4D0() const {
 void BkWormBase::fn_801834D4() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6009, fn_8017C690(m_enemy), 0,
-                    1);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x602B, fn_8017C690(m_enemy), 0,
-                    1);
+        AudioManager::Instance()->Play(0x6009, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x602B, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         fn_801A1ED8(frame, 0x6E);
     }
 }
@@ -221,8 +218,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_80192744(1);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6023, &m_enemy->field_0x6C, 0,
-                    1);
+        AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);
         if (lbl_8057D6A0.field_0xA8.field_0x0 == 0x259) {
             fn_801A1F54(&m_enemy->field_0x6C, &s_effectAngles, 0x293);
         } else {

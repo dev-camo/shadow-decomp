@@ -14,7 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -164,11 +164,11 @@ void BreakObj::StartBreakEffect() {
             fn_8015D93C(&parameters);
 
             if (strcmp(entry->fileName, "BRKOBJGUNCRSH.DFF") == 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x101C,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x101C, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x101D,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x101D, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
 
                 Vector3 position = m_charInfo->m_position;
 

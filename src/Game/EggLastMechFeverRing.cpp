@@ -17,7 +17,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -92,7 +92,7 @@ void EggLastMechFeverRing::Update(float dt) {
             args.field_0x4 = 0;
 
             if (IsTouched(args)) {
-                fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
+                AudioManager::Instance()->PlayRing();
                 fn_8015D794(&m_param.position, 0x8A);
                 Finish();
                 return;
@@ -248,8 +248,7 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
 
     if (m_playSound) {
         m_playSound = false;
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE00C, &m_params.position, 0,
-                    1);
+        AudioManager::Instance()->Play(0xE00C, &m_params.position, 0, SE_OPTION_POSITION);
     }
 
     int count = 0;

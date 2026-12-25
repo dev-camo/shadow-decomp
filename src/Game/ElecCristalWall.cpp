@@ -13,7 +13,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -105,7 +105,7 @@ void ElecCristalWall::UpdateBody(float dt) {
 
             fn_800C9F14(m_owner, &m_position);
             m_position += m_appearOffset;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723F, &m_position, 0, 1);
+            AudioManager::Instance()->Play(0x723F, &m_position, 0, SE_OPTION_POSITION);
         }
         break;
 
@@ -253,12 +253,10 @@ void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
         if (m_health <= 0) {
             param.field_0x54 = 3;
             m_state = STATE_HEALTH_USED_UP;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7241,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
             param.field_0x54 = 1;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7240,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     } else {
         param.field_0x54 = 1;

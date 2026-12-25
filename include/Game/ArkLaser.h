@@ -78,7 +78,7 @@ class ArkLaser : public Gadget {
     /* Changes the state (name inferred). When the current state is 3, it first clears the byte at
      * 0x54 of the probe's attack object (fn_800C42D0), calls the probe's UnkSlot2(-1) and stops
      * m_sound. Then, for the new state 1, it clears the timer and requests sound 0x7737 at the
-     * character info's position (fn_801D54F4 returns without it when its sound setup returns
+     * character info's position (AudioManager::Play returns without it when its sound setup returns
      * null); for 5, it clears the timer; for 3, it sets the attack object's
      * byte at 0x54 to 1, calls the probe's UnkSlot1(-1) and starts sound 0x7738 at the character
      * info's position in m_sound. Last it calls OnStateChange and stores the state. Both locked

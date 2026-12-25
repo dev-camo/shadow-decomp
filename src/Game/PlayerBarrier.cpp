@@ -15,7 +15,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -47,7 +47,7 @@ static const BarrierEffectEntry s_barrierEntries[4] = {
  * weak pointers in field_0x230->field_0x28[1..2] must remain live until lock(). Any non-null
  * m_barrierTask must stay live until EndBarrier() clears it on clear or replacement (destruction
  * clears m_barrierTask first). Sound manager / jingle audio must stay live across barrier
- * activation (fn_801D560C) and invincibility jingle start/stop (fn_801D3888 / fn_801D3838,
+ * activation (AudioManager::Play) and invincibility jingle start/stop (fn_801D3888 / fn_801D3838,
  * including expiry in Update and teardown in ~UnkBarrierObject_8033E5F8). Heat/magnet task
  * creation inherits the preconditions of fn_8033FBA0 / fn_8034064C. */
 class UnkBarrierObject_8033E5F8 {
@@ -172,7 +172,7 @@ void UnkBarrierObject_8033E5F8::SetBarrierKind(Task *parent, int kind) {
         }
     }
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01E, 0, 0);
+    AudioManager::Instance()->Play(0xE01E, 0, 0);
 }
 
 void UnkBarrierObject_8033E5F8::EndBarrier() {

@@ -9,7 +9,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -41,7 +41,7 @@ void ChaosSpear::Update(float dt) {
 
         if (!m_chargeSound && m_charge >= 2.4f) {
             m_chargeSound = true;
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0xF, -1, -1);
+            AudioManager::Instance()->PlaySerif(0xF, -1, -1);
         }
     }
 
@@ -89,11 +89,11 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     fn_802F1BB0(UnkParams_80051D10(charInfo, arg2, position, direction, arg), m_launcher, charge);
     m_sound.fn_801D455C();
 
-    /* A full charge passes 0x10 to fn_801D51A0, requests sound 0x8130, passes 3 to fn_8034DF48
-     * and requests effect 0xF at the scale 1; a shorter one requests sound 0x812E, passes 0 and
-     * requests effect 0 at the scale 1 + charge. fn_8034DF48 is called only when the owner locks
-     * again; fn_801D560C plays the sound only when it obtains a sound object, and fn_803055F8
-     * applies the matrix only when the effect locks. */
+    /* A full charge passes 0x10 to AudioManager::PlaySerif, requests sound 0x8130, passes 3 to
+     * fn_8034DF48 and requests effect 0xF at the scale 1; a shorter one requests sound 0x812E,
+     * passes 0 and requests effect 0 at the scale 1 + charge. fn_8034DF48 is called only when the
+     * owner locks again; AudioManager::Play plays the sound only when it obtains a sound object,
+     * and fn_803055F8 applies the matrix only when the effect locks. */
     float scale;
     int object;
     int sound;
@@ -103,7 +103,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
         sound = 0x8130;
         effect = 0xF;
         object = 3;
-        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x10, -1, -1);
+        AudioManager::Instance()->PlaySerif(0x10, -1, -1);
     } else {
         scale = 1.0f + charge;
         sound = 0x812E;
@@ -118,7 +118,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
         }
     }
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), sound, 0, 0);
+    AudioManager::Instance()->Play(sound, 0, 0);
 
     Matrix34 matrix(Matrix34::Translation(position));
     matrix.RotateY(rotation.y);

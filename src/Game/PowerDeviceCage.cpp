@@ -25,7 +25,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -253,8 +253,7 @@ void PowerDeviceCage::OnAttack(AttackCallbackParam &param) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
 
         if (attack.get() != 0 && !(attack->field_0x40 & 2)) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x733C,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x733C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     }
 

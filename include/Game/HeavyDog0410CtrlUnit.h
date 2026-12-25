@@ -58,11 +58,11 @@ class HeavyDog0410CtrlUnit_Move : public HeavyDog0410CtrlUnit {
 };
 CHECK_SIZEOF(HeavyDog0410CtrlUnit_Move, 0x20);
 
-/* Holds effect 0x16 of the boss's effect launcher. The constructor creates it and, when it
- * exists, makes the position of the boss its translation source and the float at 0x24 of
- * lbl_8057D6A0 its time scale source. The destructor asks the effect to stop when it still exists,
- * and Update passes sound 0x7D3C to fn_801D53C4 at the position of the boss with this unit as its
- * owner and returns false. */
+/* Holds effect 0x16 of the boss's effect launcher. The constructor creates it and, when it exists,
+ * makes the position of the boss its translation source and the float at 0x24 of lbl_8057D6A0 its
+ * time scale source. The destructor asks the effect to stop when it still exists, and Update passes
+ * sound 0x7D3C to AudioManager::Play at the position of the boss with this unit as its owner and
+ * returns false. */
 class HeavyDog0410CtrlUnit_Dust : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param);

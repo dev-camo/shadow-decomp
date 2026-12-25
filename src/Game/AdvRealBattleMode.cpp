@@ -16,7 +16,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_802062FC.h"
 #include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
@@ -306,9 +306,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             }
         }
         if (fn_802B7D5C(1, 4) || fn_802B7D5C(0, 4)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
             lbl_8057D6A0.field_0xCC.characters[0] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
@@ -320,9 +318,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene->SetFrame(scene->GetMotionStart("On"));
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene->Resume();
-            fn_801D51A0(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0x18, -1, -1);
+            AudioManager::Instance()->PlaySerif(0x18, -1, -1);
             if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
                 m_wait = 2.39f;
             } else {
@@ -330,15 +326,11 @@ bool Phase::phaseImpl::fn_802C2238() {
             }
             m_step = 2;
         } else if (fn_802B7D5C(2, 4)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE004, 0, NULL);
+            AudioManager::Instance()->Play(0xE004, 0, NULL);
             field_0x34 = 1;
             fn_802C3F3C(3, true);
         } else if (fn_802C1A14(&m_settings.Get().cursor[0], 4)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE002, 0, NULL);
+            AudioManager::Instance()->Play(0xE002, 0, NULL);
         }
         break;
     case 2:
@@ -378,9 +370,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             }
         }
         if (fn_802B7D5C(1, 5) || fn_802B7D5C(0, 5)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
             lbl_8057D6A0.field_0xCC.characters[1] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
@@ -392,9 +382,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene->SetFrame(scene->GetMotionStart("On"));
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene->Resume();
-            fn_801D51A0(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0x1A, -1, -1);
+            AudioManager::Instance()->PlaySerif(0x1A, -1, -1);
             if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
                 m_wait = 2.1f;
             } else {
@@ -402,11 +390,8 @@ bool Phase::phaseImpl::fn_802C2238() {
             }
             m_step = 4;
         } else if (fn_802B7D5C(2, 4) || fn_802B7D5C(2, 5)) {
-            fn_801D515C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance());
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE004, 0, NULL);
+            AudioManager::Instance()->StopAllSerif();
+            AudioManager::Instance()->Play(0xE004, 0, NULL);
             scene = m_project->GetScene("Cursor2P");
             scene->SetMotion("Close");
             scene->SetFrame(scene->GetMotionStart("Close"));
@@ -425,9 +410,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             node->SetTint(s_p1Shadow2pTint);
             m_step = 1;
         } else if (fn_802C1A14(&m_settings.Get().cursor[1], 5)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE002, 0, NULL);
+            AudioManager::Instance()->Play(0xE002, 0, NULL);
         }
         break;
     case 4:
@@ -526,9 +509,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             }
         }
         if (fn_802B7D5C(1, 4) || fn_802B7D5C(1, 5)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
             if (m_settings.Get().field_0x8 == 0) {
                 fn_802C0F0C();
             } else {
@@ -538,9 +519,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             field_0x34 = 0;
             fn_802C3F3C(3, true);
         } else if (fn_802B7D5C(2, 4) || fn_802B7D5C(2, 5)) {
-            fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                  CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                        0xE004, 0, NULL);
+            AudioManager::Instance()->Play(0xE004, 0, NULL);
             scene = m_project->GetScene("Arena");
             scene->SetMotion("ArenaOpen");
             scene->SetFrame(scene->GetMotionEnd("ArenaOpen"));
@@ -554,16 +533,12 @@ bool Phase::phaseImpl::fn_802C1BA0() {
         } else if (fn_802B7D5C(3, 4) || fn_802B7D5C(3, 5)) {
             if (m_settings.Get().field_0x8 != 0) {
                 m_settings.Get().field_0x8--;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+                AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         } else if (fn_802B7D5C(4, 4) || fn_802B7D5C(4, 5)) {
             if (m_settings.Get().field_0x8 < 3) {
                 m_settings.Get().field_0x8++;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE002, 0, NULL);
+                AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         }
         break;

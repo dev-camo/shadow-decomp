@@ -8,13 +8,13 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 
 namespace StageAction {
 
 SaveAction::SaveAction() : m_state(0), m_started(false) {
-    fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->StopBGM();
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 0, 1);

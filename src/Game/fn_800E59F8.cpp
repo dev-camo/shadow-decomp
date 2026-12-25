@@ -5,7 +5,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -96,8 +96,9 @@ void ArtWork::Ornament::UpdateBody(float dt) {
                 while (fn_80415854(control, 0, &eventId, &payload, 0)) {
                     if (eventId == 0x5001) {
                         u32 *sound = static_cast<u32 *>(payload);
-                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                                    static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
+                        AudioManager::Instance()->Play(static_cast<u16>(*sound),
+                                                       &m_charInfo->m_position, 0,
+                                                       SE_OPTION_POSITION);
                     }
                     control = 0;
                 }

@@ -26,7 +26,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -195,8 +195,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     switch (m_state) {
     case 0:
         if (m_flags.Test(0)) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x733B,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x733B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 

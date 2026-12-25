@@ -14,7 +14,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
@@ -173,7 +173,7 @@ void Katana::EndAttack() {
 }
 
 void Katana::PlaySound(int index) {
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), index + 0xE024, &m_position, 0, 1);
+    AudioManager::Instance()->Play(index + 0xE024, &m_position, 0, SE_OPTION_POSITION);
 }
 
 void Katana::RequestBullet() {

@@ -5,7 +5,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/EggLastMech.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -120,11 +120,11 @@ void Unk80336F48::fn_80336B9C(int slot) {
 }
 
 void Unk80336F48::fn_80336B58(int id) {
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), id, &m_mech->m_position, NULL, 1);
+    AudioManager::Instance()->Play(id, &m_mech->m_position, NULL, SE_OPTION_POSITION);
 }
 
 void Unk80336F48::fn_80336B1C(int id) {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), id, 0, NULL);
+    AudioManager::Instance()->Play(id, 0, NULL);
 }
 
 UnkSoundHandle_801D3DC8 Unk80336F48::fn_80336AE4(u16 id) {

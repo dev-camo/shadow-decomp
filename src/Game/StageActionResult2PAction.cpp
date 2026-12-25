@@ -16,7 +16,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/TBlockManage.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -153,7 +153,7 @@ void Result2PAction::fn_8017458C() {
             if (m_result == 0) {
                 m_state = 2;
             } else {
-                fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
+                AudioManager::Instance()->StopBGM();
                 lbl_8057D6A0.field_0xCC.field_0x5 = 0;
                 s32 winsNeeded = lbl_8057D6A0.field_0xCC.field_0x60 / 2 + 1;
                 if (lbl_8057D6A0.field_0xCC.field_0x68 == winsNeeded ||
@@ -188,7 +188,7 @@ void Result2PAction::fn_8017458C() {
         break;
     case 4:
         if (m_timer < 0.0f) {
-            fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
+            AudioManager::Instance()->StopBGM();
             lbl_8057D6A0.field_0xCC.field_0x5 = 0;
             s32 winsNeeded = lbl_8057D6A0.field_0xCC.field_0x60 / 2 + 1;
             if (lbl_8057D6A0.field_0xCC.field_0x68 == winsNeeded ||
@@ -275,19 +275,19 @@ void Result2PAction::fn_8017458C() {
                 scene->SetSpeed(1.0f);
                 m_state = 10;
                 if (lbl_8057D6A0.field_0xCC.field_0x60 == 1) {
-                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x28, -1, -1);
+                    AudioManager::Instance()->PlaySerif(0x28, -1, -1);
                 } else if (lbl_8057D6A0.field_0xCC.field_0x60 ==
                            lbl_8057D6A0.field_0xCC.field_0x64) {
-                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x28, -1, -1);
+                    AudioManager::Instance()->PlaySerif(0x28, -1, -1);
                 } else {
-                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x24, -1, -1);
+                    AudioManager::Instance()->PlaySerif(0x24, -1, -1);
                 }
             } else {
                 m_state = 9;
                 if (lbl_8057D6A0.field_0xCC.field_0x64 == 1) {
-                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x22, -1, -1);
+                    AudioManager::Instance()->PlaySerif(0x22, -1, -1);
                 } else {
-                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x26, -1, -1);
+                    AudioManager::Instance()->PlaySerif(0x26, -1, -1);
                 }
             }
         }

@@ -26,7 +26,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -139,8 +139,8 @@ void ElecPanel::UpdateBody(float dt) {
             Vector3 start;
             fn_800C9F14(m_owner, &start);
             fn_804103E8(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7237,
-                        &m_charInfo->m_position, this, 3, 0, 5);
+            AudioManager::Instance()->Play(0x7237, &m_charInfo->m_position, this,
+                                           SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
             if ((m_charInfo->m_position - start).LengthSquared() >= m_moveDistance) {
                 Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
                 m_charInfo->m_position = start + move;
@@ -332,20 +332,16 @@ void ElecPanel::NextColour() {
 
     switch (m_colour) {
     case 0:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7232, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7232, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 1:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7233, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7233, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 2:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7234, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7234, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 3:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7235, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7235, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     }
 }

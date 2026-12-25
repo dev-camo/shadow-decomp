@@ -11,7 +11,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801BFC28.h"
@@ -84,7 +84,7 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const
     m_stateFlags.Clear();
     m_stateFlags.Set(FLAG_MOVING);
     m_sweepFlags.Set(1);
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x100C, 0, 0);
+    AudioManager::Instance()->Play(0x100C, 0, 0);
 }
 
 Parachute::~Parachute() {}
@@ -191,7 +191,7 @@ void Parachute::UpdateMotion(float dt) {
     m_charInfo->m_position.x = m_anchor.x + drift.x;
     m_charInfo->m_position.z = m_anchor.z + drift.z;
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x100D, 0, this, 2, 0, 2);
+    AudioManager::Instance()->Play(0x100D, 0, this, SE_OPTION_RENEW, 0, 2);
 }
 
 void Parachute::OnCommand(CharCommand &command) {

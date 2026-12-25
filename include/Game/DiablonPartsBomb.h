@@ -76,8 +76,8 @@ class Bomb : public PartsBase {
      * object and keeps it in m_attack; when that locks, passes 4, 1.0f, 0x100 and the callbacks
      * fn_8031DB90 and fn_8031DB8C to its fn_80054DD0 and stores the diablon in its m_owner. Then,
      * in either case, stops m_sound, requests sound 0x7E34 at the diablon's position
-     * (fn_801D54F4 plays nothing when its sound setup returns null) and asks fn_8034DE08 for an
-     * object of kind 7 there with -2, discarding the result. */
+     * (AudioManager::Play plays nothing when its sound setup returns null) and asks fn_8034DE08 for
+     * an object of kind 7 there with -2, discarding the result. */
     void Explode();
     /* Asks the diablon's Effect for effect 0x32 (fn_802DC95C) and, when it locks, passes a matrix
      * with the identity rotation and the translation (m_position.x, 0, m_position.z) to

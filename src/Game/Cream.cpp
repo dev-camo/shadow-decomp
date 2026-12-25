@@ -21,7 +21,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
@@ -262,8 +262,7 @@ void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
         param.field_0x54 = 1;
         m_state = 3;
         m_model->fn_80160A84(0, 4);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7446, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7446, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         if (!m_data->m_flags.Test(1)) {
             {

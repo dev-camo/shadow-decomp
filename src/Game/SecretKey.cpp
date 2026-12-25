@@ -13,7 +13,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -92,7 +92,7 @@ void SecretKey::UpdateBody(float dt) {
         break;
     case STATE_TAKEN:
         fn_8011BED0(m_keyId);
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
+        AudioManager::Instance()->Play(0xE017, 0, 0);
         Finish();
         break;
     case STATE_VACUUMED:
@@ -207,7 +207,7 @@ void VacuumSecretKey::fn_80238180() {
     /* Not used, but the prototype computes it (0x8011AF20). */
     Vector3 position = fn_802382B0();
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
+    AudioManager::Instance()->Play(0xE017, 0, 0);
 }
 
 } // namespace SecretKey

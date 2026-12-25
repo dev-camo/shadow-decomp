@@ -20,7 +20,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
@@ -116,8 +116,7 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= m_params.waitSec) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773E,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             SetState(3);
         }
         break;
@@ -134,8 +133,7 @@ void FootingBreak::UpdateBody(float dt) {
         }
         m_timer += dt;
         if (m_timer >= 2.0f) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773E,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             SetState(4);
             UpdateModel2Matrix();
             m_model2->fn_80162FB0(dt);
@@ -174,8 +172,7 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= 1.0f) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x773E,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             SetState(6);
         }
         UpdateModel2Matrix();

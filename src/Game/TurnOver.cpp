@@ -16,7 +16,7 @@
 #include "Game/Target.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
@@ -161,8 +161,8 @@ void TurnOverTask::UpdateBody(float dt) {
             u32 sound[2];
 
             if (fn_80415A18(motion.get(), 0, 0x5001, sound, 0) != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), sound[0],
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(sound[0], &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
 
             s32 selector[2];
@@ -409,7 +409,7 @@ void TurnOverTask::PlaySound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, 0, 0);
+            AudioManager::Instance()->Play(record->field_0x8, 0, 0);
         }
         break;
     }
@@ -421,7 +421,7 @@ void TurnOverTask::PlaySound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, 0, 0);
+            AudioManager::Instance()->Play(record->field_0x8, 0, 0);
         }
         break;
     }

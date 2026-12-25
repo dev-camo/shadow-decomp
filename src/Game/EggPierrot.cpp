@@ -28,7 +28,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A1FA0.h"
@@ -130,8 +130,7 @@ void BakudanManager::fn_8028C5D8() {
                                               false);
                     bomb->fn_8020BFBC(&params);
                     m_bombs[2].reset();
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037, &start, 0,
-                                true);
+                    AudioManager::Instance()->Play(0x6037, &start, 0, SE_OPTION_POSITION);
                 }
             }
         }

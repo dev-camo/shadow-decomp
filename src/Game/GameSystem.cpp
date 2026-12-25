@@ -43,7 +43,7 @@
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80051A94.h"
@@ -197,12 +197,12 @@ bool fn_801E2234(void) {
     fn_803563C0();
     Vibration::Manager::Instance()->fn_8034B4F4();
     fn_801D0AD8();
-    fn_801D6858(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->Initialize();
     new AudioManagerTask(TaskManager::Instance()->GetTaskRoot(1));
     new AudioLoopManagerTask(TaskManager::Instance()->GetTaskRoot(1));
     new TDestroyManager(TaskManager::Instance()->GetTaskRoot(0));
-    fn_801D6644(UnkSoundManagerSingleton_80053164::Instance());
-    fn_801D656C(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->LoadCommonSE();
+    AudioManager::Instance()->CreateADXTask();
 
     if (lbl_8057D6A0.field_0x50 == 50) {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 1);
@@ -255,9 +255,9 @@ bool fn_801E21E4(void) {
     Rt2dClose();
     fn_8003723C();
     fn_80044148();
-    fn_801D654C(UnkSoundManagerSingleton_80053164::Instance());
-    fn_801D658C(UnkSoundManagerSingleton_80053164::Instance());
-    fn_801D6760(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->DestroyADXTask();
+    AudioManager::Instance()->ReleaseCommonSE();
+    AudioManager::Instance()->Finalize();
     fn_80349F24(UnkObjectSingleton_80051734::Instance());
     fn_8004EA40();
     return true;

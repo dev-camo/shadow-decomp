@@ -38,7 +38,7 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8012773C.h"
@@ -339,11 +339,11 @@ void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) 
     case 0x5001:
         switch (*static_cast<s32 *>(payload)) {
         case 0x2E:
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C2E,
-                        &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7C2E, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             return;
         case 0x3E:
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3E, 0, 0);
+            AudioManager::Instance()->Play(0x7C3E, 0, 0);
             return;
         }
         break;
@@ -725,8 +725,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                 effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 effect.reset();
             }
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C35,
-                        &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7C35, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
             boost::shared_ptr<EffectElement> effect(m_effect0.lock());
             if (effect) {

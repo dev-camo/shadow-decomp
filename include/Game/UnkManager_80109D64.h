@@ -76,8 +76,8 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ s32 field_0x18;
     /* 0x1C */ s32 field_0x1C;
-    /* The id fn_801FABE4 and MessageTask pass to fn_801D517C, and MessageTask's last id for
-     * fn_801D51A0 (-1 after fn_801FB0BC). */
+    /* The id fn_801FABE4 and MessageTask pass to AudioManager::StopSerif, and MessageTask's last id
+     * for AudioManager::PlaySerif (-1 after fn_801FB0BC). */
     /* 0x20 */ s32 field_0x20;
     /* EntryMessageRandom and EntryMessage return -1 when this word is non-zero; fn_801FAAA4
      * decrements it and fn_801FAAB4 increments it. */

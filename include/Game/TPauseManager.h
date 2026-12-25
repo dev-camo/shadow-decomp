@@ -111,16 +111,16 @@ class TPauseManager : public Task, public HandleUser {
      * for the tasks to pause, passes the record at 0xA8 and true to fn_80203970 and requests action
      * 5. */
     void fn_801E2E88();
-    /* Asks for the tasks to resume, clears byte 0x84 of lbl_8057D6A0, calls fn_801D51EC with the
-     * sound manager and clears byte 0xB5 of lbl_8057D6A0. */
+    /* Asks for the tasks to resume, clears byte 0x84 of lbl_8057D6A0, lets the streams go on
+     * (AudioManager::ReleaseADX) and clears byte 0xB5 of lbl_8057D6A0. */
     void fn_801E2EDC();
     /* Clears byte 0x180A of UnkManager_8003A840 and, when field_0x4C is set, plays sound 0xE001
-     * through fn_801D560C and clears field_0x4C. */
+     * through AudioManager::Play and clears field_0x4C. */
     void fn_801E2F28();
     /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
      * sets the task system's flag, the bytes 0x84 and 0xB5 of lbl_8057D6A0 and 0x180A of
-     * UnkManager_8003A840, starts the sound timer, calls fn_801D520C with the sound manager, sets
-     * field_0x4C and requests action 5. */
+     * UnkManager_8003A840, starts the sound timer, pauses the streams (AudioManager::PauseADX),
+     * sets field_0x4C and requests action 5. */
     void fn_801E2F88();
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when fn_8040D4AC returns an object
      * for index 0 of fn_80177D1C's keyboard manager and that object's halfword at 0x2 is 0x47. */

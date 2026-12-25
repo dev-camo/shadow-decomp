@@ -13,7 +13,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -74,12 +74,12 @@ void SetSuperComputer::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(1)) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7845, &m_charInfo->m_position,
-                    this, 3, 0, 2);
+        AudioManager::Instance()->Play(0x7845, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
     if (!m_flags.Test(0)) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x785F, &m_charInfo->m_position,
-                    this, 3, 0, 2);
+        AudioManager::Instance()->Play(0x785F, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {
@@ -204,8 +204,7 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
             }
             param.field_0x54 = 3;
         } else {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7841,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7841, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             param.field_0x54 = 1;
         }
     }
@@ -226,24 +225,21 @@ void SetSuperComputer::EnterDamageStage(int stage) {
         if (m_target.get() != 0) {
             m_target->PlayExternal(25);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 1:
         if (m_target.get() != 0) {
             m_target->fn_80166E20(25);
             m_target->PlayExternal(50);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 2:
         if (m_target.get() != 0) {
             m_target->fn_80166E20(50);
             m_target->PlayExternal(75);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 3:
         StartCrashEffect();
@@ -262,8 +258,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
             m_target->PlayExternal(-1);
         }
         UpdateModelMatrix();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7843, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     }
 

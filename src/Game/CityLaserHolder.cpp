@@ -19,7 +19,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -312,10 +312,8 @@ void CityLaser::SetState(int state) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
             m_target->PlayRefExternal(-1);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7131, &m_charInfo->m_position,
-                    0, 1);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7132, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 3: {
         m_model->CreateModel(1, 0);
@@ -340,10 +338,8 @@ void CityLaser::SetState(int state) {
             m_target->PlayRefExternal(-1);
         }
         UnkManager_80009548::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7133, &m_charInfo->m_position,
-                    0, 1);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7134, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7133, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x7134, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     }
     }

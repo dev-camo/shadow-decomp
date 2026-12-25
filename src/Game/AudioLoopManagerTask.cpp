@@ -9,7 +9,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundList_801D3CC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
@@ -53,17 +53,17 @@ void UnkSoundList_801D3CC8::fn_801D42B0(float) {
 
         if (handle.field_0xB & 1) {
             if (handle.field_0xB & 4) {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), handle.field_0x4,
-                            handle.field_0x18, handle.field_0x0, handle.field_0x8, handle.field_0xA,
-                            2);
+                AudioManager::Instance()->Play(handle.field_0x4, handle.field_0x18,
+                                               handle.field_0x0, handle.field_0x8, handle.field_0xA,
+                                               2);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), handle.field_0x4,
-                            &handle.field_0xC, handle.field_0x0, handle.field_0x8, handle.field_0xA,
-                            2);
+                AudioManager::Instance()->Play(handle.field_0x4, &handle.field_0xC,
+                                               handle.field_0x0, handle.field_0x8, handle.field_0xA,
+                                               2);
             }
         } else {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), handle.field_0x4, 0,
-                        handle.field_0x0, handle.field_0x8, handle.field_0xA, 2);
+            AudioManager::Instance()->Play(handle.field_0x4, 0, handle.field_0x0, handle.field_0x8,
+                                           handle.field_0xA, 2);
         }
     }
 }

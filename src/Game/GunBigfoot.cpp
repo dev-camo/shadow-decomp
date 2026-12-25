@@ -19,7 +19,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
@@ -326,7 +326,7 @@ void GunBigfoot::fn_802879A0() {
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), 1, position,
                                   direction, lbl_805E07A0);
         fn_80051C34(s_weaponKinds[m_setData.weaponType], params);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x200C, &position, 0, 1);
+        AudioManager::Instance()->Play(0x200C, &position, 0, SE_OPTION_POSITION);
     }
 }
 
@@ -349,7 +349,7 @@ void GunBigfoot::fn_802875D8() {
                 if (player && player->field_0x24C != 0) {
                     target->fn_80061054(player->field_0x24C->fn_80206574());
                     target->fn_80060F70();
-                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201D, 0, NULL);
+                    AudioManager::Instance()->Play(0x201D, 0, NULL);
                 }
             }
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target, 1,

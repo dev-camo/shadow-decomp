@@ -197,8 +197,8 @@ extern "C" bool fn_8015A858(Gadget *gadget);
 extern "C" bool fn_8015A818(Gadget *gadget);
 /* Passes the gadget's owner (m_owner) to fn_800C9AD4 when there is one (behaviour inferred). */
 extern "C" void fn_8015A7C0(Gadget *gadget);
-/* The value 2 (fn_8015AA84.cpp; name and meaning unknown), which the ELEVATOR gadget passes as the
- * last argument of fn_801D53C4. */
+/* The value 2 (fn_8015AA84.cpp; name and meaning unknown), which the ELEVATOR gadget passes to
+ * AudioManager::Play as the count. */
 extern const s16 lbl_805F4A80;
 
 #endif

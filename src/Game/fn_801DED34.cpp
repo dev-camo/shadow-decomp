@@ -13,7 +13,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/bind.hpp"
 #include <dolphin/os.h>
 
@@ -466,10 +466,10 @@ void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
 
 void UnkLanguage_801DF6A0::fn_801DF6A0(s32 voice, bool noReload) {
     if (!noReload) {
-        fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance());
-        fn_801D654C(UnkSoundManagerSingleton_80053164::Instance());
+        AudioManager::Instance()->StopAll();
+        AudioManager::Instance()->DestroyADXTask();
         field_0x4 = voice;
-        fn_801D656C(UnkSoundManagerSingleton_80053164::Instance());
+        AudioManager::Instance()->CreateADXTask();
     } else {
         field_0x4 = voice;
     }

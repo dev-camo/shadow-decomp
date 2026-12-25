@@ -30,7 +30,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_802285A0.h"
@@ -748,7 +748,7 @@ void Grind::fn_800A5048() {
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 0x12E:
         case 0x194:
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7502, 0, 0);
+            AudioManager::Instance()->Play(0x7502, 0, 0);
             m_sound = fn_801D3EF0(0x7503, this);
             break;
         default:
@@ -1287,7 +1287,7 @@ void EffectImpl::fn_800A2FC8(int type) {
             break;
         }
         if (sound >= 0) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), sound, 0, 0);
+            AudioManager::Instance()->Play(sound, 0, 0);
         }
         if (s_effects[record->field_0x1C].field_0x0 >= 0) {
             fn_800A27D4(m_player->field_0x23C, &record->field_0x0, &record->field_0xC,

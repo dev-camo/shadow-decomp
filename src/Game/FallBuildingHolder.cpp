@@ -27,7 +27,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -284,8 +284,8 @@ void FallBuilding::Update(float dt) {
             }
 
             if (m_config->fallSound != -1) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->fallSound,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(m_config->fallSound, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
             UnkManager_80009548::Instance()->StartShake(m_config->field_0x24, m_config->field_0x28,
                                                         m_config->field_0x2C, 0);
@@ -333,8 +333,8 @@ void FallBuilding::Update(float dt) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_model->fn_80160480(m_config->field_0x8);
                 if (m_flags.Test(1) && m_config->endSound != -1) {
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->endSound,
-                                &m_charInfo->m_position, 0, 1);
+                    AudioManager::Instance()->Play(m_config->endSound, &m_charInfo->m_position, 0,
+                                                   SE_OPTION_POSITION);
                 }
                 m_state = 3;
             }

@@ -17,7 +17,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -120,8 +120,7 @@ void RainEffect::UpdateBody(float dt) {
             if (m_timer < 0.0f) {
                 /* The original uses the index unchecked. If the random float rounds to 1,
                  * fn_8040EA90(2) returns 2 and the read goes past the two sound IDs. */
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), s_sounds[fn_8040EA90(2)],
-                            0, 0);
+                AudioManager::Instance()->Play(s_sounds[fn_8040EA90(2)], 0, 0);
                 m_timer = fn_8040EC80(3.0f, 6.0f);
             }
         }

@@ -2,19 +2,19 @@
  * three debris clumps from model (modelIndex + 1000, +2000, +3000) via GadgetModelInfo::fn_8015F7BC
  * and UnkResourceManager_800122D4::GetData, launches GadgetCrash3D debris via fn_8015D97C when at
  * least one clump is found, plays any break sound record for modelIndex from model->field_0x30 via
- * fn_80208848 and fn_801D54F4, and spawns effect 0xB6 via fn_8015D794.
+ * fn_80208848 and AudioManager::Play, and spawns effect 0xB6 via fn_8015D794.
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->field_0x30 is read without a null check even though the
  * earlier clump lookup checks model.get() != 0); UnkResourceManager_800122D4::Instance() must be
- * live when any debris entry is present; UnkSoundManagerSingleton_80053164::Instance() must return
+ * live when any debris entry is present; AudioManager::Instance() must return
  * a live sound manager when a sound record is found. */
 #include "Game/fn_8033E644.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -76,8 +76,7 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
     if (model->field_0x30 != 0) {
         UnkResourceRecord_80208848 *record = fn_80208848(model->field_0x30, modelIndex);
         if (record != 0) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), (u16)record->field_0x8,
-                        position, 0, 1);
+            AudioManager::Instance()->Play((u16)record->field_0x8, position, 0, SE_OPTION_POSITION);
         }
     }
 

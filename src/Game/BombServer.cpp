@@ -7,7 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -83,8 +83,8 @@ void BombServer::UpdateBody(float dt) {
             if (m_timer < 0.0f) {
                 m_probe->UnkSlot20(0x10302, -1);
                 m_target->Play(1);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x764F,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x764F, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_timer = 1.0f;
                 m_state = 2;
             }
@@ -99,13 +99,13 @@ void BombServer::UpdateBody(float dt) {
             if (m_params.type == 0) {
                 fn_800EDA3C(&m_charInfo->m_position, &m_charInfo->m_rotation,
                             boost::weak_ptr<CharInfo>(m_charInfo), fn_800C9938(m_owner));
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7632,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7632, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
                 fn_801072C4(&m_charInfo->m_position, &m_charInfo->m_rotation,
                             boost::weak_ptr<CharInfo>(m_charInfo), fn_800C9938(m_owner));
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7633,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7633, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
             m_timer = 0.5f;
             m_state = 3;
@@ -115,8 +115,7 @@ void BombServer::UpdateBody(float dt) {
     case 3:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7634,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_state = 0;
         }
         break;

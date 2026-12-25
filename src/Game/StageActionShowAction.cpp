@@ -11,7 +11,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -23,7 +23,7 @@ namespace StageAction {
 
 ShowAction::ShowAction() : m_state(0) {
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    fn_801D4FBC(UnkSoundManagerSingleton_80053164::Instance(), 1);
+    AudioManager::Instance()->SetPause(AudioManager::PAUSE_GAME);
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     lbl_8057D6A0.field_0xCC.field_0x5 = 0;
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
@@ -35,17 +35,17 @@ ShowAction::ShowAction() : m_state(0) {
         m_project->CreateScenes(0);
     }
     lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
-    fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->StopBGM();
 }
 
 ShowAction::~ShowAction() {
-    fn_801D4EA0(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->ReleasePause();
     lbl_8057D6A0.field_0xCC.field_0x5 = 1;
     if (m_project != 0) {
         delete m_project;
     }
     lbl_8057D6A0.field_0x148.field_0x0[0] = 1;
-    fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), "sng_stg0800.adx");
+    AudioManager::Instance()->PlayBGM("sng_stg0800.adx");
 }
 
 void ShowAction::fn_8017458C() {
@@ -151,7 +151,7 @@ void ShowAction::fn_8017458C() {
             lbl_8057D6A0.field_0x60.field_0x4[1] = 1;
             m_state = 3;
             m_sceneStarted = false;
-            fn_801D4EA0(UnkSoundManagerSingleton_80053164::Instance());
+            AudioManager::Instance()->ReleasePause();
         }
         break;
     case 3:
@@ -192,16 +192,16 @@ void ShowAction::fn_8034888C(int player) {
     if (lbl_8057D6A0.field_0xCC.field_0x64 == 0) {
         switch (player) {
         case 0:
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1B, -1, -1);
+            AudioManager::Instance()->PlaySerif(0x1B, -1, -1);
             break;
         case 1:
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1D, -1, -1);
+            AudioManager::Instance()->PlaySerif(0x1D, -1, -1);
             break;
         }
     } else if (lbl_8057D6A0.field_0x144 == player) {
-        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1E, -1, -1);
+        AudioManager::Instance()->PlaySerif(0x1E, -1, -1);
     } else {
-        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x20, -1, -1);
+        AudioManager::Instance()->PlaySerif(0x20, -1, -1);
     }
 }
 

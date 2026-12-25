@@ -5,7 +5,7 @@
 #include "Game/DiablonEffect.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 namespace Boss {
 namespace Diablon {
@@ -60,8 +60,8 @@ void Charge::Update(float dt) {
             if (m_diablon->field_0xD0 >= 5) {
                 UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
                 manager->EntryMessage(m_diablon->m_params->field_0xBC, 0, 1, 0);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E2F,
-                            &m_diablon->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7E2F, &m_diablon->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
     } else if (m_sound.field_0x0 != 0) {

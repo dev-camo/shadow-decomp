@@ -72,14 +72,14 @@ class Elevator : public Gadget {
     /* Clears FLAG_TOUCHED, advances the model and the target object by dt (each when there is one)
      * and runs the state (see the class comment). When there is a model and no target object yet,
      * STATE_START also tries to create the target object (fn_80166AF4 gives a null pointer when its
-     * allocation fails) and passes fn_80169D00 and a weak pointer to it to the model's
-     * fn_8015FA78; then it calls the target's PlayRefExternal(-1) when there is a target object.
-     * STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it
-     * when "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y
-     * goes past the target y (strictly: < it while subtracting, > it while adding; the target is
-     * start y + "distance" or the start y; NaN never passes), it is set to it, the state
-     * becomes STATE_AT_DESTINATION or STATE_AT_START and m_endSound is passed to fn_801D54F4;
-     * otherwise m_loopSound is passed to fn_801D53C4. Both then call UpdateModelMatrix. */
+     * allocation fails) and passes fn_80169D00 and a weak pointer to it to the model's fn_8015FA78;
+     * then it calls the target's PlayRefExternal(-1) when there is a target object.
+     * STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it when
+     * "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y goes
+     * past the target y (strictly: < it while subtracting, > it while adding; the target is start y
+     * + "distance" or the start y; NaN never passes), it is set to it, the state becomes
+     * STATE_AT_DESTINATION or STATE_AT_START and m_endSound is passed to AudioManager::Play;
+     * otherwise m_loopSound is passed to AudioManager::Play. Both then call UpdateModelMatrix. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model; without a model it returns there. When
      * the "model" parameter has changed, it releases the target object and the model
@@ -109,16 +109,16 @@ class Elevator : public Gadget {
     /* The character info's command handler: command 11 enters STATE_TO_DESTINATION from
      * STATE_AT_START or STATE_TO_START. Other commands and states are ignored. */
     void OnCommand(CharCommand &command);
-    /* Gets the model's crash info for the "model" parameter (GadgetBuilder::fn_80208978) and
-     * passes its fn_802087D8 name to the model's CreateModel, which returns false for a null name
-     * or one that none of the model's entries has. When the crash info's fn_802087BC returns a
-     * node name, it passes the name and a weak pointer to the character info to the model's
-     * fn_80161F08 (false when the pointer has expired or no node has the name) and installs
-     * OnCollision as the model's collision callback; neither result is tested, so the callback is
-     * installed whatever fn_80161F08 returns. Sets m_endSound and m_loopSound to 0xFFFF and, when
-     * the crash info's fn_80208768 returns a name, to the low 16 bits of the word at 0x8 of the
-     * resource records "<name>_end" and "<name>_loop" (fn_80208888), each only when its record
-     * exists. fn_801D53C4 and fn_801D54F4 return without playing an id of 0xFFFF. */
+    /* Gets the model's crash info for the "model" parameter (GadgetBuilder::fn_80208978) and passes
+     * its fn_802087D8 name to the model's CreateModel, which returns false for a null name or one
+     * that none of the model's entries has. When the crash info's fn_802087BC returns a node name,
+     * it passes the name and a weak pointer to the character info to the model's fn_80161F08 (false
+     * when the pointer has expired or no node has the name) and installs OnCollision as the model's
+     * collision callback; neither result is tested, so the callback is installed whatever
+     * fn_80161F08 returns. Sets m_endSound and m_loopSound to 0xFFFF and, when the crash info's
+     * fn_80208768 returns a name, to the low 16 bits of the word at 0x8 of the resource records
+     * "<name>_end" and "<name>_loop" (fn_80208888), each only when its record exists.
+     * AudioManager::Play and AudioManager::Play return without playing an id of 0xFFFF. */
     void SetupModel();
     /* Calls the model's fn_80161880 and fn_80162804 without testing the model pointer and
      * releases the crash info. */
@@ -139,8 +139,8 @@ class Elevator : public Gadget {
     /* 0x68 */ s32 m_state;                     /* a State */
     /* 0x6C */ Vector3 m_start;                 /* the position ReadOwner read */
     /* 0x78 */ s32 m_comId;                     /* the owner's com id (fn_800C9E50) */
-    /* 0x7C */ u16 m_endSound;                  /* passed to fn_801D54F4 on arrival */
-    /* 0x7E */ u16 m_loopSound;                 /* passed to fn_801D53C4 while moving */
+    /* 0x7C */ u16 m_endSound;                  /* passed to AudioManager::Play on arrival */
+    /* 0x7E */ u16 m_loopSound;                 /* passed to AudioManager::Play while moving */
     /* 0x80 */ UnkBitFlags_80014E04 m_hitFlags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

@@ -23,7 +23,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -71,14 +71,14 @@ struct GiveItemContext {
 CHECK_SIZEOF(GiveItemContext, 0x14);
 
 /* Requests the item for a character info (placeholder name): the callback that fn_8015B004 calls
- * for each qualifying hit in the collision results (see ItemBox::OnCollision), also called
- * directly with a single character info. Unless context's done is set, it passes the item's
- * s_getItemIds entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to
- * fn_8015F6EC, the item's s_useIds entry to fn_8020642C, the context's position and 0xA9 to
- * fn_8015D794 (an effect) and the sound 0xE01C to fn_801D560C; then, when the character info's
- * fn_80078B44 is true and fn_800B7AD0 is false, it sends it a Player::HomingJumpCommand with a
- * zero vector; then it sets done, whether or not the command's allocation succeeded and whatever
- * the callees did with the request (behaviour inferred). */
+ * for each qualifying hit in the collision results (see ItemBox::OnCollision), also called directly
+ * with a single character info. Unless context's done is set, it passes the item's s_getItemIds
+ * entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to fn_8015F6EC, the item's
+ * s_useIds entry to fn_8020642C, the context's position and 0xA9 to fn_8015D794 (an effect) and the
+ * sound 0xE01C to AudioManager::Play; then, when the character info's fn_80078B44 is true and
+ * fn_800B7AD0 is false, it sends it a Player::HomingJumpCommand with a zero vector; then it sets
+ * done, whether or not the command's allocation succeeded and whatever the callees did with the
+ * request (behaviour inferred). */
 static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
     GiveItemContext *give = static_cast<GiveItemContext *>(context);
 
@@ -96,7 +96,7 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
         fn_8015F6EC(hit, s_getItemIds[give->item], count, 1);
         fn_8020642C(hit, s_useIds[give->item]);
         fn_8015D794(&give->position, 0xA9);
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01C, 0, 0);
+        AudioManager::Instance()->Play(0xE01C, 0, 0);
 
         if (hit->fn_80078B44() && !fn_800B7AD0(hit)) {
             Vector3 zero(0.0f, 0.0f, 0.0f);

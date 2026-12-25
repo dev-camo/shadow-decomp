@@ -71,7 +71,7 @@ class BreakableOrnament : public Gadget {
      * with that clump at the character info's position plus the entry's offset (with m_stateFlags
      * bit 1 set, the block also gets the character info's height at 0x40 and 1 at 0x4A); and when
      * it has a resource record, passes the record's sound and the character info's position plus
-     * the record's offset to fn_801D54F4 (name inferred). */
+     * the record's offset to AudioManager::Play (name inferred). */
     void StartCrashEffect();
     /* Returns false, without a change, when there is no crash information or it names no entry for
      * the broken ornament. Otherwise asks the model to switch to that entry (CreateModel); when the

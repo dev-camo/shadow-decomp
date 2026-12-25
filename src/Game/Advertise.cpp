@@ -7,7 +7,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_801D3140.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_802062FC.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -20,7 +20,7 @@ Advertise::~Advertise() {}
 
 bool Advertise::UnkSlot1() {
     m_finished = 0;
-    fn_801D6340(UnkSoundManagerSingleton_80053164::Instance(), -1, 0, 0);
+    AudioManager::Instance()->SetStageSE(-1, 0, 0);
     switch (lbl_8057D6A0.field_0x38.rom) {
     case ROM_ALPHA:
     case ROM_BETA:
@@ -46,7 +46,7 @@ bool Advertise::UnkSlot3() {
     if (m_task != 0) {
         m_task->Finish();
     }
-    fn_801D615C(UnkSoundManagerSingleton_80053164::Instance(), 0);
+    AudioManager::Instance()->EndStageSE(0);
     TaskManager::Instance()->ResetScene();
     return true;
 }

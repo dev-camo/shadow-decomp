@@ -4,19 +4,19 @@
 #include "Game/MetersToUnits.h"
 #include "Game/WeaponItem.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8005E418.h"
 #include "boost/weak_ptr.hpp"
 
 /* The description callbacks: each plays a sound and creates an effect at the matrix it is passed
  * (behaviour inferred). */
 extern "C" void fn_801F653C(const Matrix34 *matrix) {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, 0, 0);
+    AudioManager::Instance()->Play(0x200B, 0, 0);
     fn_8005E418(matrix, 0x18C, boost::weak_ptr<CharInfo>(lbl_805EF980));
 }
 
 extern "C" void fn_801F6488(const Matrix34 *matrix) {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201B, 0, 0);
+    AudioManager::Instance()->Play(0x201B, 0, 0);
     fn_8005E418(matrix, 0x192, boost::weak_ptr<CharInfo>(lbl_805EF980));
 }
 

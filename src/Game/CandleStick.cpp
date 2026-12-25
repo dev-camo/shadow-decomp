@@ -20,7 +20,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -189,8 +189,7 @@ void CandleStick::UpdateBody(float dt) {
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7431, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
         GadgetMultiTrigerManagerSingleton::Instance()->fn_801658AC(m_comId, 1);
         m_data->m_flags.Set(1);

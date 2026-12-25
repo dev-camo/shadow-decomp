@@ -10,7 +10,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponStickBase.h"
 
 /* Each table pairs a first list of 11 entries, which fn_80305CE4 plays with an id offset, with a
@@ -686,28 +686,28 @@ void Sound::fn_80305CA8(int index) {
     switch (index) {
     case 15:
         if (m_player->field_0xA8.Test(0x24)) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8131, 0, 0);
+            AudioManager::Instance()->Play(0x8131, 0, 0);
             if ((++field_0x38 & 1) == 0) {
-                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1150, -1, -1);
+                AudioManager::Instance()->PlaySerif(0x1150, -1, -1);
             }
         } else if ((++field_0x38 & 1) == 0) {
             fn_802DBD1C(&s_shadowSoundTable, index);
         } else {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1150, -1, -1);
+            AudioManager::Instance()->PlaySerif(0x1150, -1, -1);
         }
         break;
     case 16:
         if ((++field_0x3C & 1) == 0) {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 1, -1, -1);
+            AudioManager::Instance()->PlaySerif(1, -1, -1);
         } else {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 2, -1, -1);
+            AudioManager::Instance()->PlaySerif(2, -1, -1);
         }
         break;
     case 17:
         if (lbl_8057D6A0.field_0xA8.field_0x0 == 710) {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x11, -1, -1);
+            AudioManager::Instance()->PlaySerif(0x11, -1, -1);
         } else {
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 3, -1, -1);
+            AudioManager::Instance()->PlaySerif(3, -1, -1);
         }
         break;
     default:

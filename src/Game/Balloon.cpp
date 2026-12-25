@@ -24,7 +24,7 @@
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -77,8 +77,8 @@ CHECK_SIZEOF(UnkItemContext_800E67B0, 0x14);
  * s_getItemIds entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to
  * fn_8015F6EC, which sends the character info a Player::GetItemCommand (a null command when its
  * allocation fails), the context's position and 0xA9 to fn_8015D794 (an effect) and the sound
- * 0xE01D to fn_801D560C; then it sets done, whatever the callees did with the request (behaviour
- * inferred). */
+ * 0xE01D to AudioManager::Play; then it sets done, whatever the callees did with the request
+ * (behaviour inferred). */
 static void fn_800E8438(boost::shared_ptr<CharInfo> hit, void *context) {
     UnkItemContext_800E67B0 *give = static_cast<UnkItemContext_800E67B0 *>(context);
 
@@ -95,7 +95,7 @@ static void fn_800E8438(boost::shared_ptr<CharInfo> hit, void *context) {
 
         fn_8015F6EC(hit, s_getItemIds[give->item], count, 1);
         fn_8015D794(&give->position, 0xA9);
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01D, 0, 0);
+        AudioManager::Instance()->Play(0xE01D, 0, 0);
 
         give->done = true;
     }

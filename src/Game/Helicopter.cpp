@@ -26,7 +26,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -157,8 +157,7 @@ void Helicopter::UpdateBody(float dt) {
         UnkManager_80009548::Instance()->StartShake(0.7f, 1.6f, 8.0f, 0);
         ReleaseRider();
         m_sound.fn_801D455C();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x713C, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x713C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         fn_800C9AD4(m_owner);
         Finish();
     } else {

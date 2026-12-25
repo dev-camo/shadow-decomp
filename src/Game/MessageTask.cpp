@@ -8,7 +8,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8040_random.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -41,25 +41,25 @@ MessageTask::~MessageTask() {
  * stops there when the manager's weak pointer gives no message data.
  *
  * When the queue is empty and no record is shown (field_0x14 negative), it sets the manager's
- * field_0x28 to -1 and returns. Otherwise it looks up the first queued record with fn_80049E1C.
- * The record replaces the shown one when the lookup found an entry and no record is shown, this
- * task has no entry, the new entry's field_0x8 is greater than the shown entry's, or the first
- * words differ and the field_0x8 values are equal: the manager takes the record's three words,
- * field_0x2C records whether the first word changed and the elapsed time restarts at 0. The record
- * leaves the queue when it replaced the shown one, when the lookup found no entry, or when its
- * field_0x8 is less than the shown entry's; a record with the shown first word and an equal
- * field_0x8 stays queued. When no record is shown after that, the manager's field_0x28 becomes -1
- * and it returns.
+ * field_0x28 to -1 and returns. Otherwise it looks up the first queued record with fn_80049E1C. The
+ * record replaces the shown one when the lookup found an entry and no record is shown, this task
+ * has no entry, the new entry's field_0x8 is greater than the shown entry's, or the first words
+ * differ and the field_0x8 values are equal: the manager takes the record's three words, field_0x2C
+ * records whether the first word changed and the elapsed time restarts at 0. The record leaves the
+ * queue when it replaced the shown one, when the lookup found no entry, or when its field_0x8 is
+ * less than the shown entry's; a record with the shown first word and an equal field_0x8 stays
+ * queued. When no record is shown after that, the manager's field_0x28 becomes -1 and it returns.
  *
  * Otherwise it stores field_0x3C in the message data's field_0x64 and passes the shown record to
  * fn_80049BC0 while the manager's field_0x2C is set (which stores the entry's id in id when it
  * returns an entry), or looks it up with fn_80049E1C and reads the entry's field_0x10 as id without
  * checking the entry for null: with the manager's field_0x2C clear and a record shown, that record
- * must resolve to an entry. Without an entry the shown record ends (field_0x14 = -1). With one,
- * the manager's field_0x28 takes the entry's field_0x8, dt is added to the elapsed time and the
- * record ends once the elapsed time reaches the entry's field_0xC (180 when 0) divided by 60. When
- * the record replaced the shown one in this update and id is not negative, the manager's previous
- * id (field_0x20) goes to fn_801D517C and id becomes field_0x20 and goes to fn_801D51A0. */
+ * must resolve to an entry. Without an entry the shown record ends (field_0x14 = -1). With one, the
+ * manager's field_0x28 takes the entry's field_0x8, dt is added to the elapsed time and the record
+ * ends once the elapsed time reaches the entry's field_0xC (180 when 0) divided by 60. When the
+ * record replaced the shown one in this update and id is not negative, the manager's previous id
+ * (field_0x20) goes to AudioManager::StopSerif and id becomes field_0x20 and goes to
+ * AudioManager::PlaySerif. */
 void MessageTask::Update(float dt) {
     float *row;
 
@@ -158,9 +158,9 @@ void MessageTask::Update(float dt) {
             }
 
             if (started && id >= 0) {
-                fn_801D517C(UnkSoundManagerSingleton_80053164::Instance(), manager->field_0x20);
+                AudioManager::Instance()->StopSerif(manager->field_0x20);
                 manager->field_0x20 = id;
-                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), id, -1, -1);
+                AudioManager::Instance()->PlaySerif(id, -1, -1);
             }
         } else {
             manager->field_0x14 = -1;
@@ -264,7 +264,7 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
 
 void UnkManager_80109D64::fn_801FABE4() {
     field_0x0.clear();
-    fn_801D517C(UnkSoundManagerSingleton_80053164::Instance(), field_0x20);
+    AudioManager::Instance()->StopSerif(field_0x20);
     field_0x14 = -1;
 }
 

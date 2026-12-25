@@ -4,7 +4,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
@@ -102,7 +102,7 @@ float SatelliteLaser::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> 
 }
 
 void SatelliteLaser::fn_80276BB4() {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2020, 0, 0);
+    AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 
 } // namespace WeaponSpecialSatelliteLaser

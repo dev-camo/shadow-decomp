@@ -449,14 +449,14 @@ class Unk80336F48 {
     Unk80336F48(EggLastMech *mech);
     /* Stops every slot's effect. */
     ~Unk80336F48();
-    /* Plays sound id at the boss's position (fn_801D54F4, with id cut to 16 bits there). */
+    /* Plays sound id at the boss's position (AudioManager::Play, with id cut to 16 bits there). */
     void fn_80336B58(int id);
     /* Starts sound id at the boss's position with this as its owner and returns its handle
      * (behaviour from its body: it passes them to fn_801D3C38). */
     UnkSoundHandle_801D3DC8 fn_80336AE4(u16 id);
-    /* Plays sound id once through the sound manager (behaviour from its body: fn_801D560C, with id
-     * cut to 16 bits there). It does not read this; it is a member here only because the reaction
-     * code calls it with field_0xFC (inferred). */
+    /* Plays sound id once through the sound manager (behaviour from its body: AudioManager::Play,
+     * with id cut to 16 bits there). It does not read this; it is a member here only because the
+     * reaction code calls it with field_0xFC (inferred). */
     void fn_80336B1C(int id);
     /* Stops the effects of the slots that mode selects. mode must be 0 to 5 to do anything. */
     void fn_80336D38(int mode);

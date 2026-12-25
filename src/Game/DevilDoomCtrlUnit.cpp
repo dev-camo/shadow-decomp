@@ -19,7 +19,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/Player.h"
@@ -192,7 +192,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
     Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8142, &param.field_0x18, 0, 1);
+    AudioManager::Instance()->Play(0x8142, &param.field_0x18, 0, SE_OPTION_POSITION);
 
     float previousHealth = m_devilDoomParam->field_0x24;
     m_devilDoomParam->field_0x24 = previousHealth - param.field_0x50;
@@ -647,7 +647,8 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
             field_0x38 = point;
         }
     }
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x813E, &field_0x38, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x813E, &field_0x38, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
+                                   0, 3);
 
     if (m_matrix.Inverse().TransformPoint(m_devilDoomParam->field_0x1D4).z < 0.0f) {
         field_0x10 = 1;
@@ -775,8 +776,9 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
                 if (field_0x14[i] < 0.1f) {
                     field_0x14[i] = 0.1f;
                     if (ratio >= 0.1f) {
-                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8141,
-                                    &m_devilDoomParam->m_charInfo->m_position, 0, 1);
+                        AudioManager::Instance()->Play(0x8141,
+                                                       &m_devilDoomParam->m_charInfo->m_position, 0,
+                                                       SE_OPTION_POSITION);
                     }
                 }
             } else {
@@ -957,11 +959,9 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
             MotionRange range;
             fn_80415D40(m_motions[1 - side], 0, &range);
             stMtnRequestCurrentFrame(m_motions[side], 0, range.currentFrame);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8140, &param.field_0x18, 0,
-                        1);
+            AudioManager::Instance()->Play(0x8140, &param.field_0x18, 0, SE_OPTION_POSITION);
         } else {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x813F, &param.field_0x18, 0,
-                        1);
+            AudioManager::Instance()->Play(0x813F, &param.field_0x18, 0, SE_OPTION_POSITION);
         }
         m_gauges[side]->SetWidth(32.0f);
         m_gauges[side]->SetValue(field_0x1C[side] / m_devilDoomParam->m_params.field_0xFC);
@@ -1266,8 +1266,8 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
         if (range.currentFrame > m_startFrame) {
             stMtnRequestCurrentFrame(m_motion, 0, range.currentFrame);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8143,
-                    &m_devilDoomParam->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(0x8143, &m_devilDoomParam->m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     }
     stMtnRequestFrameSpeed(m_motion, 0, lbl_8057D6A0.field_0xC.field_0x18);
     stMtnRequestBlendSpeed(m_motion, 0, lbl_8057D6A0.field_0xC.field_0x18);

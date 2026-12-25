@@ -35,9 +35,9 @@ enum UnkRank { RANK_A, RANK_B, RANK_C, RANK_D, RANK_E };
  * 0x60; fn_801DF6A0 stores only to 0x4 of it, and the original type may be larger. Revisit when
  * the original type is identified. */
 struct UnkLanguage_801DF6A0 {
-    /* Stores voice in field_0x4. When noReload is false, it first calls fn_801D4C5C and fn_801D654C
-     * and afterwards fn_801D656C, each with UnkSoundManagerSingleton_80053164::Instance's manager
-     * (the parameter names are inferred). */
+    /* Stores voice in field_0x4. When noReload is false, it first stops the sounds and deletes the
+     * stream tasks (AudioManager::StopAll and DestroyADXTask) and afterwards creates the tasks
+     * again (CreateADXTask). The parameter names are inferred. */
     void fn_801DF6A0(s32 voice, bool noReload);
 
     /* The text language: TGameDefaultParam's LANGUAGE key and fn_801E0194 set it, and the file
@@ -294,8 +294,12 @@ struct UnkRecord_802062FC {
      * passed to UnkProgress_801E5040::field_0x74 (sixteen flag bits); bits 0..15 update the
      * stored u16, while indices 16..19 shift past bit 15 and narrow back to the same u16 value. */
     /* 0x08 */ s32 field_0x8[0x14];
-    /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */
-    /* 0x58 */ u8 field_0x58;
+    /* The music of the event that was just shown goes on into the stage: some events set it at
+     * their end (TPjsEventActionManager::Update), and SetStageSE and EndStageSE of the sound
+     * manager get it (name inferred). StageAction::PlayAction::PlayAction clears it, and so do
+     * event 8203 at its start (TPjsEventActionManager::fn_80172BA8) and the two functions that
+     * reset the record. */
+    /* 0x58 */ bool keepBgm;
     /* The Researcher and ElecAccessPanel gadgets pass MISSION_NORMAL to fn_800740E4 when it is set,
      * otherwise MISSION_HERO; CityBombBig passes MISSION_NORMAL when it is set, otherwise
      * MISSION_DARK (meaning unknown). */

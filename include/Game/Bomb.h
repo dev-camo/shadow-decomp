@@ -21,12 +21,12 @@ class SetAdapter;
 namespace Bomb {
 
 /* Bomb::BombBlast (class name from RTTI, with Task as its only base): the blast of a bomb, a probe
- * sphere at a fixed position. Its first update requests sound 0x1008 (fn_801D54F4 plays nothing
- * when its sound setup returns null); after 0.13 seconds, when it has a probe handle, it asks for
- * an attack object for the probe (fn_800C4374 gives one only for a probe that passes its dynamic
- * cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then finishes.
- * Created by fn_800ED9E8 when its allocation succeeds. Method and member names are inferred, and
- * so are the parameters' pointer and const spellings. */
+ * sphere at a fixed position. Its first update requests sound 0x1008 (AudioManager::Play plays
+ * nothing when its sound setup returns null); after 0.13 seconds, when it has a probe handle, it
+ * asks for an attack object for the probe (fn_800C4374 gives one only for a probe that passes its
+ * dynamic cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then
+ * finishes. Created by fn_800ED9E8 when its allocation succeeds. Method and member names are
+ * inferred, and so are the parameters' pointer and const spellings. */
 class BombBlast : public Task {
   public:
     /* The values of m_state (names inferred). */
@@ -41,7 +41,7 @@ class BombBlast : public Task {
     virtual ~BombBlast();
     /* First the state:
      * - STATE_START: sets the timer to 0 and the radius to 5, requests sound 0x1008 at m_position
-     *   from fn_801D54F4 (which plays nothing when its sound setup returns null) and enters
+     *   from AudioManager::Play (which plays nothing when its sound setup returns null) and enters
      *   STATE_WAITING.
      * - STATE_WAITING: adds dt to the timer; once it is >= 0.13 (a NaN timer never is), enters
      *   STATE_GROWING with the timer at 0 and, when the handle pointer is not null, asks

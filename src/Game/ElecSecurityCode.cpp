@@ -20,7 +20,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8026EE9C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -94,8 +94,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
 
     UpdateModelMatrix();
     m_generator = generator;
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723A, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x723A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
 ElecSecurityCode::~ElecSecurityCode() {
@@ -148,8 +147,8 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
 
     case 1:
         Chase(dt);
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x723B, &m_charInfo->m_position,
-                    this, 3, 0, 5);
+        AudioManager::Instance()->Play(0x723B, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         break;
 
     case 2:
@@ -161,8 +160,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
             }
         }
 
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7241, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         if (m_type == 0 || m_type == 1) {
             /* Creates two codes of the next type, 5 units from the code on either side along a

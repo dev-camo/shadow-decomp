@@ -14,7 +14,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 UnkObject_8025BEEC::UnkObject_8025BEEC() : field_0x2C(0) {}
 
@@ -97,7 +97,7 @@ void UnkObject_8025BEEC::fn_8025B4DC() {
         }
         if (owner == range.second) {
             fn_801690D0(UnkManager_800CB69C::Instance(), *group, 1);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7236, 0, 0);
+            AudioManager::Instance()->Play(0x7236, 0, 0);
         }
     }
     field_0x20.clear();

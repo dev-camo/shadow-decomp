@@ -12,7 +12,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -154,8 +154,8 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
     m_time -= arg;
     UpdatePoints();
     if (m_charging) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8031,
-                    &m_blackDoomParam->m_charInfo->m_position, this, 3, 0, 3);
+        AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }
     if (!m_dropping) {
         UnkMotionEventPayload_802A5A20 *event = m_blackDoomParam->field_0x284;
@@ -220,8 +220,8 @@ BlackDoomModeCtrlUnit_ATK_DISK::~BlackDoomModeCtrlUnit_ATK_DISK() {
  * restarts the throw motion. Requests mode 3 when the motion ends. */
 bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
     UpdateHands();
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8031,
-                &m_blackDoomParam->m_charInfo->m_position, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_charInfo->m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     if (m_blackDoomParam->field_0x284) {
         Vector3 velocity(m_blackDoomParam->field_0x124 - m_hands[m_hand]);
         velocity.y = 0.0f;
@@ -431,8 +431,8 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->field_0x154 > m_blackDoomParam->m_params.field_0x2C) {
         m_blackDoomParam->field_0x18 = 1;
         if (!m_blackDoomParam->field_0x1B) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x802E,
-                        &m_blackDoomParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 1;
         m_blackDoomParam->field_0x14 = 2;
@@ -441,8 +441,8 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->field_0x15C >= m_blackDoomParam->m_params.field_0x20) {
         m_blackDoomParam->field_0x18 = 1;
         if (!m_blackDoomParam->field_0x1B) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x802E,
-                        &m_blackDoomParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 1;
         m_blackDoomParam->field_0x14 = 2;
@@ -451,8 +451,8 @@ bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->field_0x158 > m_blackDoomParam->m_params.field_0x30) {
         m_blackDoomParam->field_0x18 = 1;
         if (!m_blackDoomParam->field_0x1B) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x802E,
-                        &m_blackDoomParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 1;
         m_blackDoomParam->field_0x14 = 2;

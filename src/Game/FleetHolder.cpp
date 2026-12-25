@@ -32,7 +32,7 @@
 #include "boost/weak_ptr.hpp"
 #include "boost/function.hpp"
 #include "boost/bind.hpp"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkActor_800740E4.h"
@@ -361,8 +361,8 @@ void EggCannon::fn_800CECCC(float dt) {
         Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance);
         new EggCannonBullet(TaskManager::Instance()->GetTaskRoot(11), start, direction,
                             player->m_position);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                    m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position,
+                                       0, SE_OPTION_POSITION);
         field_0x8.Reset(0);
     }
 }
@@ -750,8 +750,7 @@ void EggFleet::fn_800CC814() {
 
     Vector3 position = field_0xC->m_position;
     position.z -= field_0x0->field_0x4;
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), field_0x0->m_destroySoundId,
-                &position, 0, 1);
+    AudioManager::Instance()->Play(field_0x0->m_destroySoundId, &position, 0, SE_OPTION_POSITION);
 
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
          it != field_0x48.end(); ++it) {

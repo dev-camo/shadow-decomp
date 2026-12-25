@@ -83,13 +83,12 @@ class Mission {
      * its body). */
     void fn_8016B270();
     /* Returns at once when the word at 0x8 of UnkManager_80074470 is 9. Otherwise passes
-     * MissionManager and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one,
-     * clears the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the
-     * manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix
-     * that lbl_8051D528 holds for lbl_8057D6A0's word at 0x58, passes that name to fn_8035367C with
-     * "mf" and "Hero" for a hero mission or "mf" and "Dark" for a dark one, and passes
-     * UnkSoundManagerSingleton_80053164::Instance's object, 0x1028, 0 and 0 to fn_801D560C. Last it
-     * passes the manager to fn_8016D9D8. */
+     * MissionManager and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one, clears
+     * the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the manager's byte
+     * at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix that lbl_8051D528
+     * holds for lbl_8057D6A0's word at 0x58, passes that name to fn_8035367C with "mf" and "Hero"
+     * for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it passes
+     * the manager to fn_8016D9D8. */
     void fn_8016AF4C();
     /* Unless the word at 0x8 of UnkManager_80074470 is 9, passes 1 to the message manager's
      * fn_802EBE68, then 6 and false to fn_80175EEC of UnkManager_80074470. */

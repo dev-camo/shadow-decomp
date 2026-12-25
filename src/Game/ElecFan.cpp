@@ -19,7 +19,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_801F8040.h"
@@ -151,8 +151,7 @@ void ElecFan::BlowCharacter() {
 
                     m_target = target;
                     m_state.Set(0);
-                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7245, 0, this, 2,
-                                0, 5);
+                    AudioManager::Instance()->Play(0x7245, 0, this, SE_OPTION_RENEW, 0, 5);
                 }
             }
 
@@ -169,8 +168,7 @@ void ElecFan::BlowCharacter() {
                      * byte, 61 (USA (GUPE8P) 0x802669F4). */
                     const int soundValue =
                         static_cast<int>(-127.0f * ((distance - m_params.radius) / 10.0f));
-                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7245, 0, this, 2,
-                                soundValue, 5);
+                    AudioManager::Instance()->Play(0x7245, 0, this, SE_OPTION_RENEW, soundValue, 5);
                 }
             }
         }

@@ -28,7 +28,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -248,7 +248,7 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                 }
 
                 if (m_messageId != -1) {
-                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01B, 0, 0);
+                    AudioManager::Instance()->Play(0xE01B, 0, 0);
                     m_flags.Set(5);
                     m_state = 2;
                 }

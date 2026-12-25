@@ -22,7 +22,7 @@ class ShowAction : public IAction {
     /* Sets lbl_8057D6A0.field_0xA8 flag, pauses sound in mode 1 (requires live sound manager),
      * clears lbl_8057D6A0.field_0x60.field_0x0 and field_0xD1, registers OnDraw on layer level 21
      * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), loads
-     * "CsdFiles/2P_Start", clears field_0x148, and stops BGM via fn_801D522C.
+     * "CsdFiles/2P_Start", clears field_0x148, and stops BGM via AudioManager::StopBGM.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
      * assigned and leaves m_sceneStarted uninitialized until the state-0 fn_8017458C() update sets
@@ -31,7 +31,7 @@ class ShowAction : public IAction {
      * loop: action creation and update run before the frame's render pass). */
     ShowAction();
     /* Resumes sound (requires live sound manager), sets field_0xD1 = 1, deletes m_project, sets
-     * field_0x148 = 1, and starts "sng_stg0800.adx" via fn_801D524C.
+     * field_0x148 = 1, and starts "sng_stg0800.adx" via AudioManager::PlayBGM.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
      * is released when member destructors run afterward (removing the layer entry once its last

@@ -14,7 +14,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_803560C8.h"
 #include "Game/fn_8040D608.h"
@@ -107,7 +107,7 @@ void TPauseManager::Update(float dt) {
     if (field_0x3E == 0) {
         field_0x40 -= dt;
         if (field_0x40 <= 0.0f) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE000, 0, 0);
+            AudioManager::Instance()->Play(0xE000, 0, 0);
             field_0x3E = 1;
         }
     }
@@ -309,11 +309,11 @@ int TPauseManager::fn_801E3404() {
         m_status.selections.field_0x0[1]++;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 2;
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+            AudioManager::Instance()->Play(0xE002, 0, 0);
         } else if (m_status.selections.field_0x0[1] >= 3) {
             m_status.selections.field_0x0[1] = 2;
         } else {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+            AudioManager::Instance()->Play(0xE002, 0, 0);
         }
     } else {
         UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
@@ -331,11 +331,11 @@ int TPauseManager::fn_801E3404() {
             m_status.selections.field_0x0[1]--;
             if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
                 m_status.selections.field_0x0[1] = 0;
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+                AudioManager::Instance()->Play(0xE002, 0, 0);
             } else if (m_status.selections.field_0x0[1] < 0) {
                 m_status.selections.field_0x0[1] = 0;
             } else {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+                AudioManager::Instance()->Play(0xE002, 0, 0);
             }
         } else {
             UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
@@ -428,13 +428,13 @@ int TPauseManager::fn_801E3404() {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), selection).lock();
             if (selection == 1 && record->field_0x1C[selection][1] == -1) {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
+                AudioManager::Instance()->Play(0xE005, 0, 0);
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
+                AudioManager::Instance()->Play(0xE005, 0, 0);
             } else {
                 MissionManager::Instance()->fn_8016DE3C(
                     static_cast<UnkMissionType>(m_status.selections.field_0x0[0]));
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
+                AudioManager::Instance()->Play(0xE003, 0, 0);
                 return fn_801E333C();
             }
         } else {
@@ -577,7 +577,7 @@ void TPauseManager::fn_801E2F88() {
     object->field_0x180A = 1;
     field_0x3E = 0;
     field_0x40 = 0.2f;
-    fn_801D520C(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->PauseADX();
     field_0x4C = 1;
     UnkManager_80074470::Instance()->fn_80175EEC(5, true);
     lbl_8057D6A0.field_0xA8.field_0xD = 1;
@@ -587,7 +587,7 @@ void TPauseManager::fn_801E2F28() {
     UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
     object->field_0x180A = 0;
     if (field_0x4C) {
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE001, 0, 0);
+        AudioManager::Instance()->Play(0xE001, 0, 0);
         field_0x4C = 0;
     }
 }
@@ -595,7 +595,7 @@ void TPauseManager::fn_801E2F28() {
 void TPauseManager::fn_801E2EDC() {
     m_request = REQUEST_RESUME;
     lbl_8057D6A0.field_0x84 = 0;
-    fn_801D51EC(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->ReleaseADX();
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
 }
 

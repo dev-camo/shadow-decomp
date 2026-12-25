@@ -13,7 +13,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8020D1E8.h"
@@ -289,41 +289,33 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
     case 0:
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6000,
-                            fn_8017C690(m_enemy), 0, 1);
+                AudioManager::Instance()->Play(0x6000, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             } else {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6001,
-                            fn_8017C690(m_enemy), 0, 1);
+                AudioManager::Instance()->Play(0x6001, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             }
             fn_801A1F54(&position, &angles, 0x225);
         } else {
             if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6002,
-                            fn_8017C690(m_enemy), 0, 1);
+                AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             } else {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6003,
-                            fn_8017C690(m_enemy), 0, 1);
+                AudioManager::Instance()->Play(0x6003, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             }
             fn_801A1F54(&position, &angles, 0x6A);
         }
         break;
     case 2:
         if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6004, fn_8017C690(m_enemy),
-                        0, 1);
+            AudioManager::Instance()->Play(0x6004, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         } else {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6005, fn_8017C690(m_enemy),
-                        0, 1);
+            AudioManager::Instance()->Play(0x6005, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         }
         fn_801A1F54(&position, &angles, 0x69);
         break;
     case 1:
         if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6002, fn_8017C690(m_enemy),
-                        0, 1);
+            AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         } else {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6003, fn_8017C690(m_enemy),
-                        0, 1);
+            AudioManager::Instance()->Play(0x6003, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         }
         fn_801A1F54(&position, &angles, 0x6A);
         break;
@@ -341,22 +333,20 @@ void EnemyDispCommon::fn_801834D4() {
             if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
                 fn_801A1ED8(frame, 0x72);
                 if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6008,
-                                fn_8017C690(m_enemy), 0, 1);
+                    AudioManager::Instance()->Play(0x6008, fn_8017C690(m_enemy), 0,
+                                                   SE_OPTION_POSITION);
                 } else {
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6007,
-                                fn_8017C690(m_enemy), 0, 1);
+                    AudioManager::Instance()->Play(0x6007, fn_8017C690(m_enemy), 0,
+                                                   SE_OPTION_POSITION);
                 }
             }
             break;
         case 2:
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6009, fn_8017C690(m_enemy),
-                        0, 1);
+            AudioManager::Instance()->Play(0x6009, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             fn_801A1ED8(frame, 0x78);
             break;
         case 1:
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6007, fn_8017C690(m_enemy),
-                        0, 1);
+            AudioManager::Instance()->Play(0x6007, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             fn_801A1ED8(frame, 0x72);
             break;
         }

@@ -30,7 +30,7 @@ PlayAction::PlayAction() {
     if (pause != 0) {
         pause->Enable();
     }
-    lbl_8057D6A0.field_0xCC.field_0x58 = 0;
+    lbl_8057D6A0.field_0xCC.keepBgm = false;
 }
 
 PlayAction::~PlayAction() {

@@ -11,7 +11,7 @@
 #include "Game/Gadget.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
@@ -180,8 +180,7 @@ void BkWingLargeAI::fn_801811C4() {
         } else {
             task->fn_801B5D1C(500.0f);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6045, fn_8017C690(m_enemy), 0,
-                    1);
+        AudioManager::Instance()->Play(0x6045, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         m_enemy->m_display->fn_801812C8();
     }
 }

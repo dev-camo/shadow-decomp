@@ -13,7 +13,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MinMax.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -71,8 +71,8 @@ void SetSeLoop::UpdateBody(float dt) {
 
                     if (distance <= m_params.dampingRate ||
                         fn_801C455C(m_params.dampingRate, 1.0f)) {
-                        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId, 0,
-                                    this, 2, 0, 2);
+                        AudioManager::Instance()->Play(m_params.seId, 0, this, SE_OPTION_RENEW, 0,
+                                                       2);
                     } else {
                         /* From 0 at "DampingRate" down to -128 at the range's edge: truncated
                          * to an integer, clamped, then narrowed to a signed byte. The divisor is
@@ -87,12 +87,12 @@ void SetSeLoop::UpdateBody(float dt) {
                          * conversion follows the manager call). */
                         s8 level = volume;
 
-                        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId, 0,
-                                    this, 2, level, 2);
+                        AudioManager::Instance()->Play(m_params.seId, 0, this, SE_OPTION_RENEW,
+                                                       level, 2);
                     }
                 } else {
-                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId,
-                                &m_charInfo->m_position, this, 3, 0, 2);
+                    AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position, this,
+                                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
                 }
             }
         }

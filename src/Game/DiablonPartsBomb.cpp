@@ -11,7 +11,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -139,8 +139,7 @@ void Bomb::Explode() {
     }
 
     m_sound.fn_801D455C();
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E34, &m_diablon->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7E34, &m_diablon->m_position, 0, SE_OPTION_POSITION);
     fn_8034DE08(7, &m_diablon->m_position, -2);
 }
 

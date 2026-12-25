@@ -16,7 +16,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "boost/bind.hpp"
 #include "Game/PlayerOption.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponModel.h"
@@ -80,7 +80,7 @@ void ShadowWeapon::Update(float) {
 void ShadowWeapon::UnkSlot2(int type, int ammo) {
     const unsigned short sound = fn_8005B954(type);
     if (sound != 0xFFFF) {
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), sound, 0, 0);
+        AudioManager::Instance()->Play(sound, 0, 0);
     }
 
     if (m_weapon) {
@@ -216,7 +216,7 @@ void ShadowWeapon::DropWeapon() {
         fn_80221B08(origin, position, rotation, velocity, m_weapon->GetType(), GetAmmo());
 
         if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x3025, 0, 0);
+            AudioManager::Instance()->Play(0x3025, 0, 0);
         }
         m_owner->field_0x98 = 0.5f;
         ReleaseWeapon();

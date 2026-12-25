@@ -20,7 +20,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
@@ -255,8 +255,7 @@ void ElecBarSub::Update(float dt) {
 
     if (m_time < m_parent->m_fadeTime) {
         if (m_state == 2) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7239,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7239, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         m_state = 0;
 

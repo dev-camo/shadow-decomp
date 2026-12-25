@@ -10,11 +10,12 @@
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 namespace {
-/* Cached sound-restriction mode saved in EventAction::EventAction and passed to fn_801D4DF0 in
- * EventAction::~EventAction (USA .sbss 0x805EFC18; name inferred). */
+/* Cached sound-restriction mode saved in EventAction::EventAction and passed to
+ * AudioManager::ReleaseMuteForEvent in EventAction::~EventAction (USA (GUPE8P) .sbss 0x805EFC18;
+ * name inferred). */
 int s_soundMode;
 } // namespace
 
@@ -32,7 +33,7 @@ EventAction::EventAction() {
     }
 
     s_soundMode = (UnkObject_801723E0::Instance()->field_0x0 == 0) ? 1 : 0;
-    fn_801D4E20(UnkSoundManagerSingleton_80053164::Instance(), s_soundMode);
+    AudioManager::Instance()->SetMuteForEvent(s_soundMode);
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(UnkManager_80074194::Instance());
 
@@ -55,7 +56,7 @@ EventAction::~EventAction() {
     fn_8016F094(sub, 0);
     fn_8016F094(sub, 1);
 
-    fn_801D4DF0(UnkSoundManagerSingleton_80053164::Instance(), s_soundMode);
+    AudioManager::Instance()->ReleaseMuteForEvent(s_soundMode);
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(UnkManager_80074194::Instance());
     UnkManager_80109D64::Instance()->fn_801FAAA4();

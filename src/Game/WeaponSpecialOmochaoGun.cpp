@@ -5,7 +5,7 @@
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
@@ -165,7 +165,7 @@ void OmochaoGun::PlayShotSound() {
      * the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE029, &position, 0, 1);
+    AudioManager::Instance()->Play(0xE029, &position, 0, SE_OPTION_POSITION);
 }
 
 } // namespace

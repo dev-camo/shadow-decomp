@@ -8,7 +8,7 @@
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8003A840.h"
 #include <dolphin/types.h>
 
@@ -21,11 +21,11 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
     TPauseManager::Instance()->Disable();
     UnkManager_8003A840 *render = UnkManager_8003A840::Instance();
     render->field_0x1810 = 1;
-    fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->SetMute();
 }
 
 EndAction::~EndAction() {
-    fn_801D4E50(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->ReleaseMute();
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     fn_80178778(fn_80177D14());
 }

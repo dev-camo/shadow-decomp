@@ -55,8 +55,9 @@ class ChaosSpear : public WeaponGunBase {
     /* 0x3C */ boost::shared_ptr<Effect::PJS::Launcher> m_launcher; /* entry 2 of fn_801D2CA4 */
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x4C */ Matrix34 m_matrix;
-    /* 0x7C */ float m_charge;     /* seconds of charge, at most 3 */
-    /* 0x80 */ bool m_chargeSound; /* set once the charge reached 2.4 (fn_801D51A0 with 0xF) */
+    /* 0x7C */ float m_charge; /* seconds of charge, at most 3 */
+    /* 0x80 */ bool
+        m_chargeSound; /* set once the charge reached 2.4 (AudioManager::PlaySerif with 0xF) */
     /* 0x81 */ bool m_charging;
     /* 0x84 */ UnkSoundHandle_801D3DC8 m_sound; /* the charge sound */
 };

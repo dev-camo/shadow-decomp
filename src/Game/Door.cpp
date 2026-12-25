@@ -17,7 +17,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8006_resource_list.h"
@@ -270,8 +270,7 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
-                        0, 1);
+            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -289,8 +288,7 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
-                        0, 1);
+            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -308,8 +306,7 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
-                        0, 1);
+            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }
@@ -327,8 +324,7 @@ void SetDoor::PlayStateSound(int sound) {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
-                        0, 1);
+            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
         }
         break;
     }

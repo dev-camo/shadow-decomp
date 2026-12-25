@@ -19,7 +19,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -255,8 +255,7 @@ void BreakWall::StartCrashEffect() {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
-                        0, 1);
+            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
         }
     }
 }
@@ -306,8 +305,7 @@ bool BreakWall::ShowCrackedModel() {
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8, &position,
-                        0, 1);
+            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
         }
     }
     return cracked;

@@ -11,7 +11,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -77,7 +77,7 @@ void SecretDisk::UpdateBody(float dt) {
         Vector3 effectPosition = m_charInfo->m_position;
         effectPosition.y += -6.0f;
         fn_80168B38(&effectPosition, &m_charInfo->m_rotation, 0x33);
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
+        AudioManager::Instance()->Play(0xE017, 0, 0);
         fn_8015A768(this);
         Finish();
         break;

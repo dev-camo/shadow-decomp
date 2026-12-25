@@ -19,7 +19,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -234,8 +234,8 @@ void SetSecurityLaser::UpdateModelMatrices() {
             Vector3 position(0.0f, 0.0f, 0.0f);
 
             position = matrix * position;
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSoundId, &position,
-                        this, 3, 0, 2);
+            AudioManager::Instance()->Play(m_loopSoundId, &position, this,
+                                           SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
         }
     }
 }

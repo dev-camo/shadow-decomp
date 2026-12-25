@@ -16,7 +16,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
@@ -187,8 +187,7 @@ void ArkLaser::SetState(int state) {
     switch (state) {
     case 1:
         m_timer = 0.0f;
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7737, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7737, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     case 5:
         m_timer = 0.0f;

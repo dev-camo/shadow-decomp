@@ -6,7 +6,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioTableUnit.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/IsndCallSE.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -314,12 +314,12 @@ void IsndCallSE::SetPan() {
     if (lbl_8057D6A0.field_0x78.GetMode() == 2) {
         rear = m_rear;
         if (rear != 0) {
-            fn_801D5DF0(UnkSoundManagerSingleton_80053164::Instance(), rear, player, channel);
+            AudioManager::Instance()->SetVoiceRear(rear, player, channel);
         } else {
-            fn_801D5E28(UnkSoundManagerSingleton_80053164::Instance(), m_pan, player, channel);
+            AudioManager::Instance()->SetVoicePan(m_pan, player, channel);
         }
     } else {
-        fn_801D5E28(UnkSoundManagerSingleton_80053164::Instance(), m_pan, player, channel);
+        AudioManager::Instance()->SetVoicePan(m_pan, player, channel);
     }
 }
 
@@ -331,8 +331,7 @@ void IsndCallSE::Exec() {
     if (m_flags & SE_FLAG_START) {
         m_distance = 0.0f;
         if (m_handle < 0x26) {
-            fn_801D5D10(UnkSoundManagerSingleton_80053164::Instance(), player, channel, m_bank,
-                        m_number);
+            AudioManager::Instance()->SetVoiceTone(player, channel, m_bank, m_number);
         }
 
         if (m_flags & SE_FLAG_POSITION) {
@@ -348,8 +347,7 @@ void IsndCallSE::Exec() {
             m_currentVolume = m_volume;
         }
 
-        fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), GetRealVol(m_currentVolume),
-                    player, channel);
+        AudioManager::Instance()->SetVoiceVolume(GetRealVol(m_currentVolume), player, channel);
 
         if (m_flags & SE_FLAG_POSITION_PAN) {
             m_pan = GetOffsetPan(&m_rear);
@@ -365,9 +363,8 @@ void IsndCallSE::Exec() {
         if (m_flags & SE_FLAG_CHANGE_PITCH) {
             m_flags &= ~SE_FLAG_CHANGE_PITCH;
         }
-        fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), m_pitch, player, channel);
-        fn_801D5E98(UnkSoundManagerSingleton_80053164::Instance(), m_bank, m_number, m_priority,
-                    player, channel, m_range);
+        AudioManager::Instance()->SetVoicePitch(m_pitch, player, channel);
+        AudioManager::Instance()->PlayVoice(m_bank, m_number, m_priority, player, channel, m_range);
 
         m_flags &= ~SE_FLAG_START;
         m_state |= s_startedState;
@@ -379,8 +376,7 @@ void IsndCallSE::Exec() {
         if (m_flags & SE_FLAG_POSITION) {
             s8 volume = GetOffsetVolume();
             if (m_currentVolume != volume) {
-                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), GetRealVol(volume),
-                            player, channel);
+                AudioManager::Instance()->SetVoiceVolume(GetRealVol(volume), player, channel);
                 m_currentVolume = volume;
             }
 
@@ -392,8 +388,7 @@ void IsndCallSE::Exec() {
         if (m_flags & SE_FLAG_CHANGE_VOLUME) {
             s8 volume = m_volume;
             if (m_currentVolume != volume) {
-                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), GetRealVol(volume),
-                            player, channel);
+                AudioManager::Instance()->SetVoiceVolume(GetRealVol(volume), player, channel);
                 m_currentVolume = volume;
             }
             m_flags &= ~SE_FLAG_CHANGE_VOLUME;
@@ -410,7 +405,7 @@ void IsndCallSE::Exec() {
         }
 
         if (m_flags & SE_FLAG_CHANGE_PAN) {
-            fn_801D5E28(UnkSoundManagerSingleton_80053164::Instance(), m_pan, player, channel);
+            AudioManager::Instance()->SetVoicePan(m_pan, player, channel);
             m_flags &= ~SE_FLAG_CHANGE_PAN;
         }
 
@@ -419,14 +414,13 @@ void IsndCallSE::Exec() {
             s16 previous = m_pitch;
             if (previous != pitch) {
                 /* Original behaviour: the previous pitch is passed on, not the new one. */
-                fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), previous, player,
-                            channel);
+                AudioManager::Instance()->SetVoicePitch(previous, player, channel);
                 m_pitch = pitch;
             }
         }
 
         if (m_flags & SE_FLAG_CHANGE_PITCH) {
-            fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), m_pitch, player, channel);
+            AudioManager::Instance()->SetVoicePitch(m_pitch, player, channel);
             m_flags &= ~SE_FLAG_CHANGE_PITCH;
         }
 
@@ -443,15 +437,15 @@ void IsndCallSE::Exec() {
             m_flags |= SE_FLAG_STOP;
         } else if (m_flags & SE_FLAG_STOP) {
             if (m_pan != 0 || m_rear != 0) {
-                fn_801D5D48(UnkSoundManagerSingleton_80053164::Instance(), player, channel);
+                AudioManager::Instance()->ResetVoicePan(player, channel);
                 m_pan = 0;
                 m_rear = 0;
             }
             if (m_pitch != 0) {
-                fn_801D5D80(UnkSoundManagerSingleton_80053164::Instance(), 0, player, channel);
+                AudioManager::Instance()->SetVoicePitch(0, player, channel);
                 m_pitch = 0;
             }
-            fn_801D5E60(UnkSoundManagerSingleton_80053164::Instance(), player, channel);
+            AudioManager::Instance()->StopVoice(player, channel);
             m_owner = 0;
             m_id = 0;
             m_count = 0;
@@ -467,10 +461,10 @@ void IsndCallSE::SetStop() {
     s8 channel;
     GetMidiInfoFromHandle(&player, &channel);
 
-    fn_801D5D48(UnkSoundManagerSingleton_80053164::Instance(), player, channel);
+    AudioManager::Instance()->ResetVoicePan(player, channel);
     m_pan = 0;
     m_rear = 0;
-    fn_801D5E60(UnkSoundManagerSingleton_80053164::Instance(), player, channel);
+    AudioManager::Instance()->StopVoice(player, channel);
     m_owner = 0;
     m_id = 0;
     m_count = 0;

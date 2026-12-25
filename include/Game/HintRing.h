@@ -81,9 +81,9 @@ class SetHintRing : public Gadget {
      * "Message Id" through UnkManager_80109D64::EntryMessage with the branch "Brunch", or, when
      * that is negative, with the branch 0, 1 or 2 equal to the word at 0x20 of MissionManager (for
      * any other value of that word no request is made and the message id stays 0). Then, unless the
-     * message id is -1, it calls fn_801D560C for sound 0xE01B (which returns 0 and does nothing
-     * more when its lookup returns null), sets bit 5 and moves to state 2; this also happens when
-     * no request was made. */
+     * message id is -1, it calls AudioManager::Play for sound 0xE01B (which returns 0 and does
+     * nothing more when its lookup returns null), sets bit 5 and moves to state 2; this also
+     * happens when no request was made. */
     void OnCollision(ColliDetectArgs &args);
     /* The draw layer's callback (name inferred): see the class comment. */
     void OnDraw(RednerDrawArgs &args);

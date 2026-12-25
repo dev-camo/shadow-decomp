@@ -21,7 +21,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80238A78.h"
@@ -90,7 +90,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         new ScatteringRing(TaskManager::Instance()->GetTaskRoot(11), param);
     }
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00C, 0, 0);
+    AudioManager::Instance()->Play(0xE00C, 0, 0);
 }
 
 /* The callback that fn_8015B004 calls for each hit whose collision object and character info
@@ -151,7 +151,7 @@ void ScatteringRing::Update(float dt) {
             args.field_0x4 = 0;
 
             if (IsTouched(args)) {
-                fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
+                AudioManager::Instance()->PlayRing();
                 fn_8015D794(&m_param.position, 0x8A);
                 Finish();
                 return;

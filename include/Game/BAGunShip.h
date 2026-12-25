@@ -79,12 +79,12 @@ class BAGunShip : public Gadget {
     void UpdateModelMatrix();
     /* The callback of the attack object of the model's part with id 0 (name inferred). It sets the
      * result (param.field_0x54) to 5 and returns there when m_hitTimer > 0, when the state is
-     * neither 3 nor 4, when the attack object cannot be locked or when its word at 0x40 has none
-     * of the bits 0x3D0. Otherwise it subtracts param.field_0x50 from the health and sets
-     * m_hitTimer to 0.5. When the health is then > 0 the result is 1 and sound 0x7931 is passed to
-     * fn_801D54F4; otherwise (also for a NaN) it is 3, the state becomes 6, the attack object's
-     * owner, if it can be locked, is passed to fn_8020642C with 0x4E, and sound 0x7932 is passed
-     * to fn_801D54F4. */
+     * neither 3 nor 4, when the attack object cannot be locked or when its word at 0x40 has none of
+     * the bits 0x3D0. Otherwise it subtracts param.field_0x50 from the health and sets m_hitTimer
+     * to 0.5. When the health is then > 0 the result is 1 and sound 0x7931 is passed to
+     * AudioManager::Play; otherwise (also for a NaN) it is 3, the state becomes 6, the attack
+     * object's owner, if it can be locked, is passed to fn_8020642C with 0x4E, and sound 0x7932 is
+     * passed to AudioManager::Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callback of m_handle (name inferred): in state 2, a hit for which fn_8015AC84
      * is true sets m_timer to 1 and the state to 1 and starts the opening motion. */
@@ -96,10 +96,10 @@ class BAGunShip : public Gadget {
      * succeeds (name inferred). */
     void StartCrashEffect();
     /* With a muzzle frame, passes kind 0x1D and a parameter block to fn_80051C34: the frame's
-     * position and the vector from there to the character that fn_800A8B74 returns for
-     * lbl_805EE588 (to the origin when that character cannot be locked), with its y set to 0 when
-     * it is > 0 (a NaN y is left unchanged); then passes sound 0x7930 to fn_801D54F4. Without a
-     * muzzle frame nothing happens. Returns "interval" either way (a shot and its interval; name
+     * position and the vector from there to the character that fn_800A8B74 returns for lbl_805EE588
+     * (to the origin when that character cannot be locked), with its y set to 0 when it is > 0 (a
+     * NaN y is left unchanged); then passes sound 0x7930 to AudioManager::Play. Without a muzzle
+     * frame nothing happens. Returns "interval" either way (a shot and its interval; name
      * inferred). */
     float Shoot();
 
@@ -132,14 +132,14 @@ class BAGunShip : public Gadget {
     /* The model's frame with id 7, where shots start (name inferred). */
     /* 0xA4 */ RwFrame *m_muzzleFrame;
     /* Bit 0: set by ReadOwner when "attack" is nonzero, cleared otherwise. Bit 1: where the shot
-     * check runs (states 3 and 4 with bit 0 set), set when m_shotTimer <= 0 is false,
-     * m_shotTimer <= 1 and the bit is clear (then m_target, when there is one, gets
-     * PlayRef(1)); cleared after every Shoot call, also when Shoot finds no muzzle frame and
-     * does not shoot. Bit 2: set by ReadOwner when "second" <= 0, cleared otherwise (also for a
-     * NaN). Bit 3: set in state 1 on every update in which fn_801626F4 is true and m_timer <= 0
-     * after the subtraction (with sound 0x792E), cleared when the closing motion ends (state 7);
-     * while it is set, sound 0x792F is passed to fn_801D53C4 before the state switch of every
-     * update. ReadOwner, and so a reset, changes only bits 0 and 2. */
+     * check runs (states 3 and 4 with bit 0 set), set when m_shotTimer <= 0 is false, m_shotTimer
+     * <= 1 and the bit is clear (then m_target, when there is one, gets PlayRef(1)); cleared after
+     * every Shoot call, also when Shoot finds no muzzle frame and does not shoot. Bit 2: set by
+     * ReadOwner when "second" <= 0, cleared otherwise (also for a NaN). Bit 3: set in state 1 on
+     * every update in which fn_801626F4 is true and m_timer <= 0 after the subtraction (with sound
+     * 0x792E), cleared when the closing motion ends (state 7); while it is set, sound 0x792F is
+     * passed to AudioManager::Play before the state switch of every update. ReadOwner, and so a
+     * reset, changes only bits 0 and 2. */
     /* 0xA8 */ UnkBitFlags_80014E04 m_gunFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

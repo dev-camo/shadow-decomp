@@ -14,7 +14,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Player.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80136B5C.h"
 #include "Game/fn_8006_resource_list.h"
@@ -100,8 +100,8 @@ void FireRing::UpdateBody(float dt) {
 
     fn_8015BE9C(m_handleA.get(), dt);
     fn_8015BE9C(m_handleB.get(), dt);
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7444, &m_charInfo->m_position,
-                this, 3, 0, 2);
+    AudioManager::Instance()->Play(0x7444, &m_charInfo->m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
 
     switch (m_state) {
     case 0:

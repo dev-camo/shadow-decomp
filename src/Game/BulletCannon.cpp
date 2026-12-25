@@ -20,7 +20,7 @@
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/UnkSoundList_801D3CC8.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -169,11 +169,11 @@ void Cannon::OnHit(const UnkResult_80051B58 &hit) {
     }
     switch (m_kind) {
     case 7:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02E, &hit.field_0x0, 0, 1);
+        AudioManager::Instance()->Play(0xE02E, &hit.field_0x0, 0, SE_OPTION_POSITION);
         fn_80107060(m_owner, &hit.field_0x0, 0);
         break;
     case 8:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02E, &hit.field_0x0, 0, 1);
+        AudioManager::Instance()->Play(0xE02E, &hit.field_0x0, 0, SE_OPTION_POSITION);
         fn_80107060(m_owner, &hit.field_0x0, 1);
         break;
     default:

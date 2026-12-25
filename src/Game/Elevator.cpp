@@ -15,7 +15,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -116,11 +116,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y < destination) {
                 m_charInfo->m_position.y = destination;
                 m_state = STATE_AT_DESTINATION;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(m_endSound, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
-                            0, lbl_805F4A80);
+                AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
+                                               lbl_805F4A80);
             }
         } else {
             m_charInfo->m_position.y += dt * (30.0f * m_params.speed);
@@ -129,11 +129,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y > destination) {
                 m_charInfo->m_position.y = destination;
                 m_state = STATE_AT_DESTINATION;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(m_endSound, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
-                            0, lbl_805F4A80);
+                AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
+                                               lbl_805F4A80);
             }
         }
         UpdateModelMatrix();
@@ -147,11 +147,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y > m_start.y) {
                 m_charInfo->m_position.y = m_start.y;
                 m_state = STATE_AT_START;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(m_endSound, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
-                            0, lbl_805F4A80);
+                AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
+                                               lbl_805F4A80);
             }
         } else {
             m_charInfo->m_position.y -= dt * (30.0f * m_params.speed);
@@ -159,11 +159,11 @@ void Elevator::UpdateBody(float dt) {
             if (m_charInfo->m_position.y < m_start.y) {
                 m_charInfo->m_position.y = m_start.y;
                 m_state = STATE_AT_START;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_endSound,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(m_endSound, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSound, 0, this, 2,
-                            0, lbl_805F4A80);
+                AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
+                                               lbl_805F4A80);
             }
         }
         UpdateModelMatrix();
