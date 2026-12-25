@@ -34,6 +34,10 @@ static const char *const s_sceneNames[1] = {"GC"};
 
 class Phase::phaseImpl {
   public:
+    /* Logo state (names inferred from the update flow; one byte in the PS2 release (SLUS-21261) at
+     * 0x64FD50, 0x64FC44 and 0x64FC90). */
+    enum State { STATE_WAIT = 0, STATE_LOAD = 1, STATE_SHOW = 2, STATE_END = 3, STATE_FAILED = 4 };
+
     phaseImpl();
     /* Clears g_gameState.isFirstLogo (which Update tests before it lets a button skip the
      * logo). */
@@ -42,40 +46,38 @@ class Phase::phaseImpl {
     }
     bool Update();
     bool Draw();
-    void fn_80344140();
-    void fn_803440B0();
-    bool fn_80343FC4();
+    void UpdateWait();
+    void UpdateLoad();
+    bool LoadProject();
 
     /* 0x00 */ bool m_busy; /* the last result of m_tours.fn_8003CDF4 */
     /* 0x04 */ TPjsSceneTourList m_tours;
     /* 0x10 */ CProject m_project;
     /* 0x5C */ bool m_loaded;
-    /* 0x60 */ int m_frame; /* steps spent in state 2 */
-    /* 0 waits for SaveMessageManager::IsHidden, 1 loads, 2 shows the logo, 3 has ended, 4
-     * failed. */
-    /* 0x64 */ int m_state;
+    /* 0x60 */ int m_frame; /* steps spent in STATE_SHOW */
+    /* 0x64 */ State m_state;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x68);
 
-Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(1) {
+Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(STATE_LOAD) {
     fn_80173834(0.0f, 0);
 }
 
-/* State 2 shows the logo until its motion has stopped (then state 3 requests MODE_MOVIE through
- * AdvModeManager::RequestMode on every later step). After 60 steps it starts "Op.sfd" paused
- * when no movie plays. Unless g_gameState.isFirstLogo is set, start on pad 4 requests
+/* STATE_SHOW shows the logo until its motion has stopped (then STATE_END requests MODE_MOVIE
+ * through AdvModeManager::RequestMode on every later step). After 60 steps it starts "Op.sfd"
+ * paused when no movie plays. Unless g_gameState.isFirstLogo is set, start on pad 4 requests
  * MODE_TITLE and stops the movie. */
 bool Phase::phaseImpl::Update() {
     switch (m_state) {
-    case 0:
-        fn_80344140();
+    case STATE_WAIT:
+        UpdateWait();
         return true;
-    case 1:
-        fn_803440B0();
+    case STATE_LOAD:
+        UpdateLoad();
         break;
-    case 2:
+    case STATE_SHOW:
         if (!m_busy) {
-            m_state = 3;
+            m_state = STATE_END;
         }
         if (++m_frame > 60 && lbl_805EE0B0 == NULL && fn_80036E78(s_movieName, 0, 0, 0)) {
             fn_8003636C();
@@ -88,11 +90,11 @@ bool Phase::phaseImpl::Update() {
             }
         }
         break;
-    case 3:
+    case STATE_END:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_MOVIE);
         break;
-    case 4:
+    case STATE_FAILED:
         break;
     }
 
@@ -110,34 +112,35 @@ bool Phase::phaseImpl::Draw() {
     return true;
 }
 
-/* Waits for SaveMessageManager::IsHidden before loading. */
-void Phase::phaseImpl::fn_80344140() {
+/* Waits for SaveMessageManager::IsHidden before loading (name inferred). */
+void Phase::phaseImpl::UpdateWait() {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        m_state = 1;
+        m_state = STATE_LOAD;
     }
 }
 
 /* Loads the project, then starts the "Open" motion of its scene, enables the scene, selects BGM 0
- * and starts a fade (state 2); state 4 when the file load fails. Requires the "GC" scene: the
- * tour lookup returns null when the scene is missing, and its result is used without a check. */
-void Phase::phaseImpl::fn_803440B0() {
-    if (fn_80343FC4()) {
+ * and starts a fade (STATE_SHOW); STATE_FAILED when the file load fails (name inferred). Requires
+ * the "GC" scene: the tour lookup returns null when the scene is missing, and its result is used
+ * without a check. */
+void Phase::phaseImpl::UpdateLoad() {
+    if (LoadProject()) {
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
-        m_state = 2;
+        m_state = STATE_SHOW;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_NONE);
         fn_80173834(0.0f, 1);
         m_loaded = true;
     } else {
-        m_state = 4;
+        m_state = STATE_FAILED;
     }
 }
 
 /* Loads the logo project ("csdFiles/Logo", or "csdFiles/Logo_JP" in the JP area) and creates the
- * tour of its scene. Returns whether LoadFile succeeded; the result of the tour creation
- * (fn_8003CEF8) is ignored. */
-bool Phase::phaseImpl::fn_80343FC4() {
+ * tour of its scene (name inferred). Returns whether LoadFile succeeded; the result of the tour
+ * creation (fn_8003CEF8) is ignored. */
+bool Phase::phaseImpl::LoadProject() {
     const char *name;
     switch (g_gameState.buildSettings.area) {
     case AREA_JP:

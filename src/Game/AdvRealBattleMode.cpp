@@ -33,45 +33,56 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace BattleMode {
 
-/* The menu selections (placeholder name after the settings' Reset at USA (GUPE8P) 0x802C4154;
- * member names inferred). */
-struct UnkBattleValues_802C4154 {
-    /* The character box (0 to 5, s_boxNames) under each player's cursor (name inferred). */
+/* The menu selections (struct and member names inferred). */
+struct BattleValues {
+    /* The character box (0 to 5, s_boxNames) under each player's cursor. */
     /* 0x0 */ int cursor[2];
-    /* 0 for three matches, 1 to 3 for one match on that stage (meaning inferred). */
-    /* 0x8 */ int field_0x8;
+    /* 0 for three matches, 1 to 3 for one match on that stage (meaning inferred; 32-bit int in
+     * the PS2 release (SLUS-21261) at 0x5A90FC). */
+    /* 0x8 */ int matchOption;
 };
-CHECK_SIZEOF(UnkBattleValues_802C4154, 0xC);
-CHECK_SIZEOF(MenuSettings<UnkBattleValues_802C4154>, 0x20);
+CHECK_SIZEOF(BattleValues, 0xC);
+CHECK_SIZEOF(MenuSettings<BattleValues>, 0x20);
 
 class Phase::phaseImpl {
   public:
+    /* Menu state (names inferred from the per-state update functions; one byte in the PS2 release
+     * (SLUS-21261) at 0x5AC4C4 and 0x5AC57C). */
+    enum State {
+        STATE_LOAD = 0,
+        STATE_CHARACTER_SELECT = 1,
+        STATE_MATCH_SELECT = 2,
+        STATE_CLOSE = 3,
+        STATE_FAILED = 4
+    };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
     bool Draw();
-    void fn_802C3F3C(int state, bool restart);
-    bool fn_802C3EBC();
-    void fn_802C3754();
-    bool fn_802C36E4();
-    bool fn_802C2238();
-    bool fn_802C1BA0();
-    bool fn_802C1B24();
-    bool fn_802C1A14(int *cursor, u32 pad);
-    void fn_802C1028();
-    void fn_802C0F94();
-    void fn_802C0F0C();
+    void ChangeState(State state, bool restart);
+    bool LoadProject();
+    void StartScenes();
+    bool UpdateLoad();
+    bool UpdateCharacterSelect();
+    bool UpdateMatchSelect();
+    bool UpdateClose();
+    bool MoveCursor(int *cursor, u32 pad);
+    void UpdateDisplay();
+    void StartSingleMatch();
+    void StartThreeMatches();
 
-    /* 0x00 */ int m_state;
+    /* 0x00 */ State m_state;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int m_step;
-    /* 0x0C */ MenuSettings<UnkBattleValues_802C4154> m_settings;
+    /* 0x0C */ MenuSettings<BattleValues> m_settings;
     /* 0x2C */ Chao::CSD::CProject *m_project;
     /* 0x30 */ u8 field_0x30[0x34 - 0x30];
-    /* The advertise mode that AdvModeManager switches to when the menu is left. */
-    /* 0x34 */ int field_0x34;
-    /* The last player whose box is marked as taken (meaning inferred from fn_802C1028). */
-    /* 0x38 */ int field_0x38;
+    /* The advertise mode that AdvModeManager switches to when the menu is left (name inferred;
+     * 32-bit int in the PS2 release (SLUS-21261) at 0x5A9E14). */
+    /* 0x34 */ int m_nextMode;
+    /* The last player whose box is marked as taken (name inferred from UpdateDisplay). */
+    /* 0x38 */ int m_activePlayer;
     /* 0x3C */ bool m_selectShown; /* the arena's "Select" motion has started (name inferred) */
     /* 0x3D */ u8 field_0x3D[0x40 - 0x3D];
     /* Seconds left before the character select goes on (name inferred). */
@@ -83,11 +94,12 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x4C);
 
 static const char *s_projectName = "csdFiles/BattleMode";
 
-/* The values fn_802C0F0C writes to field_0x10 of lbl_80584720 and fn_802C0F94 picks one of for
- * field_0x0C (meaning unknown). */
-static const int s_values[3] = {800, 801, 802};
+/* The three 2P battle stage ids that StartThreeMatches writes to field_0x10 of lbl_80584720 and
+ * StartSingleMatch picks one of for field_0x0C (passed to StageManager in
+ * StageSequencePlay2POnce and StageSequencePlay2PThree; name inferred). */
+static const int s_stageIds[3] = {800, 801, 802};
 
-Phase::phaseImpl::phaseImpl() : m_state(0) {
+Phase::phaseImpl::phaseImpl() : m_state(STATE_LOAD) {
     m_project = NULL;
     fn_80173834(0.0f, 1);
     field_0x48 = 0;
@@ -108,17 +120,17 @@ Phase::phaseImpl::~phaseImpl() {
 bool Phase::phaseImpl::Update() {
     bool result = false;
     switch (m_state) {
-    case 0:
-        result = fn_802C36E4();
+    case STATE_LOAD:
+        result = UpdateLoad();
         break;
-    case 1:
-        result = fn_802C2238();
+    case STATE_CHARACTER_SELECT:
+        result = UpdateCharacterSelect();
         break;
-    case 2:
-        result = fn_802C1BA0();
+    case STATE_MATCH_SELECT:
+        result = UpdateMatchSelect();
         break;
-    case 3:
-        result = fn_802C1B24();
+    case STATE_CLOSE:
+        result = UpdateClose();
         break;
     }
     if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
@@ -137,8 +149,8 @@ bool Phase::phaseImpl::Draw() {
     return true;
 }
 
-/* Enters a state; the step starts at 0 when restarting, otherwise at 1. */
-void Phase::phaseImpl::fn_802C3F3C(int state, bool restart) {
+/* Enters a state; the step starts at 0 when restarting, otherwise at 1 (name inferred). */
+void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
         m_step = 0;
@@ -148,8 +160,9 @@ void Phase::phaseImpl::fn_802C3F3C(int state, bool restart) {
     m_settings.RequestRedraw();
 }
 
-/* Loads the project; false when it is not loaded. The scene list it fetches is released unused. */
-bool Phase::phaseImpl::fn_802C3EBC() {
+/* Loads the project; false when it is not loaded (name inferred). The scene list it fetches is
+ * released unused. */
+bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
@@ -160,15 +173,16 @@ bool Phase::phaseImpl::fn_802C3EBC() {
 }
 
 /* Opens the menu: takes the cursors from the two characters in g_gameState.sequence, plays the
- * opening motions and leaves the selection scenes at the end of their closing motions.
- * Unchecked contract: the project is loaded (fn_802C36E4 calls this only after fn_802C3EBC
- * succeeds), and both characters are in CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN (the 2P stage
- * starters store the first two), so that the cursors index s_boxNames in fn_802C1028. */
-void Phase::phaseImpl::fn_802C3754() {
+ * opening motions and leaves the selection scenes at the end of their closing motions (name
+ * inferred). Unchecked contract: the project is loaded (UpdateLoad calls this only after
+ * LoadProject succeeds), and both characters are in CHARACTER_SHADOW to
+ * CHARACTER_2P_CANNON_GREEN (the 2P stage starters store the first two), so that the cursors index
+ * s_boxNames in UpdateDisplay. */
+void Phase::phaseImpl::StartScenes() {
     m_settings.m_returnState = -1;
     m_settings.Get().cursor[0] = g_gameState.sequence.characters[0] - CHARACTER_SHADOW;
     m_settings.Get().cursor[1] = g_gameState.sequence.characters[1] - CHARACTER_SHADOW;
-    m_settings.Get().field_0x8 = 0;
+    m_settings.Get().matchOption = 0;
 
     RCPtr<CScene> scene = m_project->GetScene("Kazari");
     scene->SetMotion("CharaOpen");
@@ -228,16 +242,17 @@ void Phase::phaseImpl::fn_802C3754() {
     scene->Resume();
 }
 
-/* State 0: loads the project and opens the menu (state 1, battle music 5), otherwise enters
- * state 4, which Update does not handle (the menu then stays idle). */
-bool Phase::phaseImpl::fn_802C36E4() {
-    if (fn_802C3EBC()) {
-        fn_802C3754();
-        fn_802C3F3C(1, true);
+/* STATE_LOAD: loads the project and opens the menu (STATE_CHARACTER_SELECT, battle music 5),
+ * otherwise enters STATE_FAILED, which Update does not handle (the menu then stays idle; name
+ * inferred). */
+bool Phase::phaseImpl::UpdateLoad() {
+    if (LoadProject()) {
+        StartScenes();
+        ChangeState(STATE_CHARACTER_SELECT, true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_BATTLE);
     } else {
-        fn_802C3F3C(4, true);
+        ChangeState(STATE_FAILED, true);
     }
     return true;
 }
@@ -259,12 +274,13 @@ static u32 s_doneTx2pTint = 0xFFFFFFFF;
 static u32 s_doneShadow1pTint = 0xFFFFFFFF;
 static u32 s_doneShadow2pTint = 0xFFFFFFFF;
 
-/* State 1: the character select. Step 0 opens the scenes, steps 1 and 3 let player 1 (pad 4)
- * and player 2 (pad 5) move their cursor and confirm, steps 2 and 4 wait for the character's
- * voice (inferred; m_wait seconds, longer when the language is not Japanese) and step 5
- * closes the scenes and enters the match count menu (state 2). Set 2
- * leaves the menu from player 1's choice (state 3) or returns from player 2's to player 1's. */
-bool Phase::phaseImpl::fn_802C2238() {
+/* STATE_CHARACTER_SELECT: the character select (name inferred). Step 0 opens the scenes, steps 1
+ * and 3 let player 1 (pad 4) and player 2 (pad 5) move their cursor and confirm, steps 2 and 4
+ * wait for the character's voice (inferred; m_wait seconds, longer when the language is not
+ * Japanese) and step 5 closes the scenes and enters the match count menu (STATE_MATCH_SELECT).
+ * Cancel leaves the menu from player 1's choice (STATE_CLOSE) or returns from player 2's to
+ * player 1's. */
+bool Phase::phaseImpl::UpdateCharacterSelect() {
     RCPtr<CScene> scene;
     RCPtr<CNode> node;
     switch (m_step) {
@@ -286,7 +302,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene->Resume();
         node = scene->GetNode("shadow_2p");
         node->SetTint(s_waitShadow2pTint);
-        field_0x38 = 0;
+        m_activePlayer = 0;
         m_selectShown = false;
         m_step = 1;
         break;
@@ -327,9 +343,9 @@ bool Phase::phaseImpl::fn_802C2238() {
             m_step = 2;
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
-            field_0x34 = AdvModeManager::MODE_TITLE;
-            fn_802C3F3C(3, true);
-        } else if (fn_802C1A14(&m_settings.Get().cursor[0], 4)) {
+            m_nextMode = AdvModeManager::MODE_TITLE;
+            ChangeState(STATE_CLOSE, true);
+        } else if (MoveCursor(&m_settings.Get().cursor[0], 4)) {
             AudioManager::Instance()->Play(0xE002, 0, NULL);
         }
         break;
@@ -354,7 +370,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene = m_project->GetScene("2PCharaSelect");
         node = scene->GetNode("shadow_2p");
         node->SetTint(s_p2Shadow2pTint);
-        field_0x38 = 1;
+        m_activePlayer = 1;
         m_step = 3;
         m_selectShown = false;
         break;
@@ -411,7 +427,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             node = scene->GetNode("shadow_2p");
             node->SetTint(s_p1Shadow2pTint);
             m_step = 1;
-        } else if (fn_802C1A14(&m_settings.Get().cursor[1], 5)) {
+        } else if (MoveCursor(&m_settings.Get().cursor[1], 5)) {
             AudioManager::Instance()->Play(0xE002, 0, NULL);
         }
         break;
@@ -431,7 +447,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene = m_project->GetScene("2PCharaSelect");
         node = scene->GetNode("shadow_2p");
         node->SetTint(s_doneShadow2pTint);
-        field_0x38 = 0;
+        m_activePlayer = 0;
         m_selectShown = false;
         m_step = 5;
         break;
@@ -459,10 +475,10 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene->SetFrame(scene->GetMotionStart("Close"));
         scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene->Resume();
-        fn_802C3F3C(2, true);
+        ChangeState(STATE_MATCH_SELECT, true);
         break;
     }
-    fn_802C1028();
+    UpdateDisplay();
     return true;
 }
 
@@ -470,12 +486,12 @@ bool Phase::phaseImpl::fn_802C2238() {
 static u32 s_oneMatchTint = 0xFFFFFFFF;
 static u32 s_threeMatchTint = 0xFFFFFFFF;
 
-/* State 2: the match count menu. Opens the arena scene, waits for its "Select" motion, then
- * highlights the selected caption (field_0x8 of the values: 0 for three matches, 1 to 3 for one
- * match on that stage; meaning inferred from fn_802C0F0C and fn_802C0F94). Decide starts the
- * battle (state 3), cancel goes back to the character select (state 1), up and down move the
- * selection. */
-bool Phase::phaseImpl::fn_802C1BA0() {
+/* STATE_MATCH_SELECT: the match count menu (name inferred). Opens the arena scene, waits for its
+ * "Select" motion, then highlights the selected caption (matchOption: 0 for three matches, 1 to 3
+ * for one match on that stage; meaning inferred from StartThreeMatches and StartSingleMatch).
+ * Decide starts the battle (STATE_CLOSE), cancel goes back to the character select
+ * (STATE_CHARACTER_SELECT), up and down move the selection. */
+bool Phase::phaseImpl::UpdateMatchSelect() {
     RCPtr<CScene> scene;
     RCPtr<CNode> node; /* unused */
     switch (m_step) {
@@ -502,7 +518,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             m_selectShown = true;
         } else {
             scene = m_project->GetScene("Arena");
-            if (m_settings.Get().field_0x8 == 0) {
+            if (m_settings.Get().matchOption == 0) {
                 scene->GetNode("tx_3match")->ClearTint();
                 scene->GetNode("tx_1match")->SetTint(s_oneMatchTint);
             } else {
@@ -513,14 +529,14 @@ bool Phase::phaseImpl::fn_802C1BA0() {
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4) ||
             IsMenuButtonPressed(MENU_BUTTON_DECIDE, 5)) {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-            if (m_settings.Get().field_0x8 == 0) {
-                fn_802C0F0C();
+            if (m_settings.Get().matchOption == 0) {
+                StartThreeMatches();
             } else {
-                fn_802C0F94();
+                StartSingleMatch();
             }
             m_settings.m_returnState = m_state;
-            field_0x34 = AdvModeManager::MODE_NONE;
-            fn_802C3F3C(3, true);
+            m_nextMode = AdvModeManager::MODE_NONE;
+            ChangeState(STATE_CLOSE, true);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
@@ -533,28 +549,28 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             scene = m_project->GetScene("Kazari");
             scene->SetSpeed(-1.0f);
             scene->Resume();
-            fn_802C3F3C(1, true);
+            ChangeState(STATE_CHARACTER_SELECT, true);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_UP, 5)) {
-            if (m_settings.Get().field_0x8 != 0) {
-                m_settings.Get().field_0x8--;
+            if (m_settings.Get().matchOption != 0) {
+                m_settings.Get().matchOption--;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_DOWN, 5)) {
-            if (m_settings.Get().field_0x8 < 3) {
-                m_settings.Get().field_0x8++;
+            if (m_settings.Get().matchOption < 3) {
+                m_settings.Get().matchOption++;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
         }
         break;
     }
-    fn_802C1028();
+    UpdateDisplay();
     return true;
 }
 
-/* State 3: fades out, then switches to the advertise mode field_0x34. */
-bool Phase::phaseImpl::fn_802C1B24() {
+/* STATE_CLOSE: fades out, then switches to the advertise mode m_nextMode (name inferred). */
+bool Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case 0:
         fn_80173878(1.0f, 1, 1);
@@ -563,7 +579,7 @@ bool Phase::phaseImpl::fn_802C1B24() {
     case 1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
-                field_0x34);
+                m_nextMode);
         }
         break;
     }
@@ -571,8 +587,9 @@ bool Phase::phaseImpl::fn_802C1B24() {
 }
 
 /* Moves the cursor of a three row, two column grid with the pad's direction (up, down, left and
- * right via IsMenuButtonPressed) and clamps it to the grid; returns whether it moved. */
-bool Phase::phaseImpl::fn_802C1A14(int *cursor, u32 pad) {
+ * right via IsMenuButtonPressed) and clamps it to the grid; returns whether it moved (name
+ * inferred). */
+bool Phase::phaseImpl::MoveCursor(int *cursor, u32 pad) {
     int column = *cursor % 2;
     int row = *cursor / 2;
     bool moved = false;
@@ -623,10 +640,10 @@ static u32 s_threeMatchOffColor = 0x660000FF;
 static u32 s_oneMatchOnColor = 0xFFFFFFFF;
 
 /* Updates the menu: shows all character boxes, marks the boxes taken by the players up to
- * field_0x38, moves each such player's cursor onto its box (relative to "Null_box" and
+ * m_activePlayer, moves each such player's cursor onto its box (relative to "Null_box" and
  * "box_chara"; see the note in the loop for the other player), shows each player's character and
- * colours the match count captions and stage pictures. */
-void Phase::phaseImpl::fn_802C1028() {
+ * colours the match count captions and stage pictures (name inferred). */
+void Phase::phaseImpl::UpdateDisplay() {
     RCPtr<CScene> kazari;
     RCPtr<CScene> cursorScene;
     RCPtr<CScene> charaScene;
@@ -656,13 +673,13 @@ void Phase::phaseImpl::fn_802C1028() {
             charaScene = m_project->GetScene("2PCharaSelect");
         }
         box = m_settings.Get().cursor[player];
-        if (player <= field_0x38) {
+        if (player <= m_activePlayer) {
             node = kazari->GetNode(s_boxNames[box]);
             node->SetHidden(1);
         }
-        //! @bug field_0x38 is only ever set to 0 or 1, so player 0 always looks up its box. When it
-        //! is 0, player 1 skips the lookup and reads the node left by player 0's iteration, its
-        //! character node (s_charaNodes[0], "shadow_1p"), not its own box.
+        //! @bug m_activePlayer is only ever set to 0 or 1, so player 0 always looks up its box.
+        //! When it is 0, player 1 skips the lookup and reads the node left by player 0's
+        //! iteration, its character node (s_charaNodes[0], "shadow_1p"), not its own box.
         position = node->GetTranslation();
         position.x += origin.x;
         position.y += origin.y;
@@ -673,7 +690,7 @@ void Phase::phaseImpl::fn_802C1028() {
     }
 
     RCPtr<CScene> arena = m_project->GetScene("Arena");
-    if (m_settings.Get().field_0x8 == 0) {
+    if (m_settings.Get().matchOption == 0) {
         for (int corner = 0; corner < 4; corner++) {
             arena->GetNode("tx_3match")->SetColor(corner, s_threeMatchOnColor);
             arena->GetNode("tx_1match")->SetColor(corner, s_oneMatchOffColor);
@@ -692,27 +709,28 @@ void Phase::phaseImpl::fn_802C1028() {
         arena->GetNode("pic1")->SetPattern(0);
         arena->GetNode("pic2")->SetPattern(0);
         arena->GetNode("pic3")->SetPattern(0);
-        arena->GetNode("pic1_on")->SetHidden(m_settings.Get().field_0x8 != 1);
-        arena->GetNode("pic2_on")->SetHidden(m_settings.Get().field_0x8 != 2);
-        arena->GetNode("pic3_on")->SetHidden(m_settings.Get().field_0x8 != 3);
+        arena->GetNode("pic1_on")->SetHidden(m_settings.Get().matchOption != 1);
+        arena->GetNode("pic2_on")->SetHidden(m_settings.Get().matchOption != 2);
+        arena->GetNode("pic3_on")->SetHidden(m_settings.Get().matchOption != 3);
     }
 }
 
-/* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected value. */
-void Phase::phaseImpl::fn_802C0F94() {
+/* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected stage id (name
+ * inferred). */
+void Phase::phaseImpl::StartSingleMatch() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
-    lbl_80584720.SetField0x0C(s_values[m_settings.Get().field_0x8 - 1]);
+    lbl_80584720.SetField0x0C(s_stageIds[m_settings.Get().matchOption - 1]);
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
-/* Starts the battle sequence (MODE_2P_THREE) with all three values. */
-void Phase::phaseImpl::fn_802C0F0C() {
+/* Starts the battle sequence (MODE_2P_THREE) with all three stage ids (name inferred). */
+void Phase::phaseImpl::StartThreeMatches() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_THREE);
     for (int i = 0; i < 3; i++) {
-        lbl_80584720.field_0x10[i] = s_values[i];
+        lbl_80584720.field_0x10[i] = s_stageIds[i];
     }
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
