@@ -1152,7 +1152,7 @@ config.libs = [
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/IsndADX.cpp", cflags=cflags_game_cpp),
             # Game/AudioTableUnit.cpp, Game/IsndCallSE.cpp and Game/fn_801D9964.cpp are three files,
             # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at

@@ -178,9 +178,9 @@ CHECK_SIZEOF(UnkObject_800BB74C, 0x3EB8);
 
 extern "C" {
 /* For each of the 78 name and number pairs at USA 0x804D2470 whose name equals name, sets the bit
- * of the pair's number in field_0x0.field_0x30.field_0x16E4 of the object (the purpose and the
- * void return are inferred). The names in the table are BGM (.adx) and movie (.sfd) file names;
- * the audio manager's fn_801D524C passes it the BGM file name it also gives fn_801D7F2C. Requires
+ * of the pair's number in field_0x0.field_0x30.field_0x16E4 of the object (the purpose and the void
+ * return are inferred). The names in the table are BGM (.adx) and movie (.sfd) file names; the
+ * audio manager's fn_801D524C passes it the BGM file name it also gives IsndADX::BGM_Play. Requires
  * a live object and a NUL-terminated name (compared with strcmp). */
 void fn_801E4F70(UnkObject_800BB74C *object, const char *name);
 /* The BGM file name of number index, or null when index is 55 or more or fn_801E4F70 has not set

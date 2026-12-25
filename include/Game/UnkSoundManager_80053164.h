@@ -96,19 +96,19 @@ bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *posit
  * null; otherwise it sets that float to the float at 0x805F5DDC and gives the sound a byte from a
  * 14-byte table at 0x8053CE14, taking its first two entries in turn. */
 bool fn_801D5300(UnkSoundManager_80053164 *manager);
-/* Passes id, arg2 and arg3 to fn_801D7A50 and ignores manager (behaviour from its body; purpose
- * unknown, the return type is inferred). Weapon::ChaosSpear::ChaosSpear passes 0xF and 0x10 with -1
- * and -1. */
-void fn_801D51A0(UnkSoundManager_80053164 *manager, int id, s8 arg2, int arg3);
-/* Calls fn_801D7DA0 and ignores manager (behaviour from its body; the return type is inferred).
- * fn_801D3838 calls it for its indices other than 3 and 4. */
+/* Passes id, arg2 and arg3 to IsndADX::Serif_Play and ignores manager (behaviour from its body;
+ * purpose unknown, the return type is inferred). Weapon::ChaosSpear::ChaosSpear passes 0xF and 0x10
+ * with -1 and -1. */
+void fn_801D51A0(UnkSoundManager_80053164 *manager, int id, int arg2, int arg3);
+/* Calls IsndADX::Jingle_Stop and ignores manager (behaviour from its body; the return type is
+ * inferred). fn_801D3838 calls it for its indices other than 3 and 4. */
 void fn_801D5118(UnkSoundManager_80053164 *manager);
-/* Passes name to fn_801D7E10 and ignores manager (behaviour from its body; the return type is
- * inferred). fn_801D3888 passes it ADX file names. */
+/* Passes name to IsndADX::Jingle_Play and ignores manager (behaviour from its body; the return type
+ * is inferred). fn_801D3888 passes it ADX file names. */
 void fn_801D5138(UnkSoundManager_80053164 *manager, const char *name);
-/* Passes name to fn_801D7F2C and then, with UnkObject_800BB74C, to fn_801E4F70; it ignores manager
- * (behaviour from its body; the return type is inferred). ActStageController passes it ADX file
- * names, among them the stage's song. */
+/* Passes name to IsndADX::BGM_Play and then, with UnkObject_800BB74C, to fn_801E4F70; it ignores
+ * manager (behaviour from its body; the return type is inferred). ActStageController passes it ADX
+ * file names, among them the stage's song. */
 void fn_801D524C(UnkSoundManager_80053164 *manager, const char *name);
 /* Each of the following passes its arguments to one virtual function of the object at manager's
  * word 0 when that word is not null, and does nothing otherwise (behaviour from their bodies; the
@@ -124,12 +124,13 @@ void fn_801D5E28(UnkSoundManager_80053164 *manager, s8 pan, s8 high, s8 low);   
 void fn_801D5E60(UnkSoundManager_80053164 *manager, s8 high, s8 low);                   /* 0x30 */
 void fn_801D5E98(UnkSoundManager_80053164 *manager, s8 arg1, s8 arg2, u8 arg3, s8 high, s8 low,
                  float arg6); /* 0x24 */
-/* Each of the following ignores manager and calls the Game/TObjBGM.cpp function named after it
- * (behaviour from their bodies; the return types are inferred): fn_801D4C18 fn_801D7500,
- * fn_801D4C38 fn_801D7544, fn_801D50D4 fn_801D756C, fn_801D50F4 fn_801D75B0, fn_801D515C
- * fn_801D77AC, fn_801D517C fn_801D7830, fn_801D51CC fn_801D7ED8 (returning its result),
- * fn_801D51EC fn_801D7BE0, fn_801D520C fn_801D7CB8, fn_801D522C fn_801D7EAC, fn_801D654C
- * fn_801D7FF0 and fn_801D656C IsndADX::CreateTask. */
+/* Each of the following ignores manager and calls the Game/IsndADX.cpp function named after it
+ * (behaviour from their bodies; the return types are inferred): fn_801D4C18
+ * IsndADX::BGM_ResetVolume, fn_801D4C38 IsndADX::BGM_SetVolume, fn_801D50D4 IsndADX::SubBGM_Stop,
+ * fn_801D50F4 IsndADX::SubBGM_Play, fn_801D515C IsndADX::Serif_AllStop, fn_801D517C
+ * IsndADX::Serif_StopFile, fn_801D51CC IsndADX::BGM_GetFileName (returning its result), fn_801D51EC
+ * IsndADX::ALL_Release, fn_801D520C IsndADX::ALL_Pause, fn_801D522C IsndADX::BGM_Stop, fn_801D654C
+ * IsndADX::DestroyTask and fn_801D656C IsndADX::CreateTask. */
 void fn_801D4C18(UnkSoundManager_80053164 *manager);
 void fn_801D4C38(UnkSoundManager_80053164 *manager, int volume);
 void fn_801D50D4(UnkSoundManager_80053164 *manager);
@@ -149,7 +150,7 @@ void fn_801D656C(UnkSoundManager_80053164 *manager);
  * place. */
 void fn_801D4C5C(UnkSoundManager_80053164 *manager);
 /* Calls fn_801D4C5C, passes mono to fn_801F1E9C of field_0x0 (when not null) and to
- * fn_801D763C, then calls fn_801D7F74 (behaviour from its body). */
+ * IsndADX::ChangeSoundMode, then calls IsndADX::Reset (behaviour from its body). */
 void fn_801D4D0C(UnkSoundManager_80053164 *manager, int mono);
 /* Clear (fn_801D4DF0) or set (fn_801D4E20) bit 1 of field_0x14 when arg1 is 0; fn_801D4E50 and
  * fn_801D4E78 clear and set it unconditionally (behaviour from their bodies). */
@@ -185,12 +186,12 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, SE_TABLE *entry, u8 priority);
  * set, only ids 0xE000 to 0xE009 are looked for (behaviour from its body). */
 IsndCallSE *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const void *owner);
 /* Starts sound id (behaviour from its body): finds its record (GetDataFromID of field_0x8), gets a
- * slot from fn_801D5678 and passes id, the record and the priority to the slot's SetParameterForNew;
- * returns that slot, or null when the id is not allowed (bit 1 of field_0x14), when field_0x8 or
- * the record is missing, when fn_801D5678 finds no slot, or when bit 4 of the record's byte at 0xE
- * is set, position is not null and GetDistanceFromOffsetVolume(position) is greater than the record's
- * GetRange. The priority becomes 0 when the record's byte at 0xF is 10, otherwise one more than
- * the larger of that byte and the priority given. */
+ * slot from fn_801D5678 and passes id, the record and the priority to the slot's
+ * SetParameterForNew; returns that slot, or null when the id is not allowed (bit 1 of field_0x14),
+ * when field_0x8 or the record is missing, when fn_801D5678 finds no slot, or when bit 4 of the
+ * record's byte at 0xE is set, position is not null and GetDistanceFromOffsetVolume(position) is
+ * greater than the record's GetRange. The priority becomes 0 when the record's byte at 0xF is 10,
+ * otherwise one more than the larger of that byte and the priority given. */
 IsndCallSE *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
                         const Vector3 *position);
 /* Updates the slots (behaviour from its body): calls ClearUseCounts of field_0x8 (when not null)
@@ -199,29 +200,29 @@ IsndCallSE *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
  * id is not allowed first gets its halfword at 0xC set to 10 when that is above 10 or negative.
  * Finally it calls fn_801D6090 of field_0x0 (when not null). */
 void fn_801D5ED0(UnkSoundManager_80053164 *manager);
-/* Counts field_0x18 down by dt (not below 0), then calls fn_801D5ED0 and fn_801D82EC (behaviour
- * from its body; AudioManagerTask::Update calls it every frame). */
+/* Counts field_0x18 down by dt (not below 0), then calls fn_801D5ED0 and IsndADX::ExecMain
+ * (behaviour from its body; AudioManagerTask::Update calls it every frame). */
 void fn_801D6094(UnkSoundManager_80053164 *manager, float dt);
 /* Behaviour from its body: expands fn_801D4C5C, calls fn_801F1FF4 of field_0x0 (when not null),
  * passes every slot its index (ResetParameter), clears field_0x14, field_0x10 and field_0x18, stops
- * BGM task 0 (fn_801D7EAC) unless keepBgm is set, passes 7, 1, 2, 6, 4, 5 and 3 to fn_801F271C of
- * field_0x0 (when not null) and 7 to ReleaseTable of field_0x8 (when not null). */
+ * BGM task 0 (IsndADX::BGM_Stop) unless keepBgm is set, passes 7, 1, 2, 6, 4, 5 and 3 to
+ * fn_801F271C of field_0x0 (when not null) and 7 to ReleaseTable of field_0x8 (when not null). */
 void fn_801D615C(UnkSoundManager_80053164 *manager, u8 keepBgm);
 /* Behaviour from its body: expands fn_801D4C5C, calls fn_801F1FF4 of field_0x0 (when not null),
- * passes every slot its index (ResetParameter) and stops BGM task 0 (fn_801D7EAC) unless keepBgm is
- * set. When field_0x0 is not null and stage is not -1, it then passes 3, 5, 4, 6, 2, 1 and 7 with
- * arg2 to fn_801F2770 of field_0x0 and stage with 7 to LoadGroup of field_0x8 (not tested for
- * null). Finally it clears field_0x14, field_0x10 and field_0x18. */
+ * passes every slot its index (ResetParameter) and stops BGM task 0 (IsndADX::BGM_Stop) unless
+ * keepBgm is set. When field_0x0 is not null and stage is not -1, it then passes 3, 5, 4, 6, 2, 1
+ * and 7 with arg2 to fn_801F2770 of field_0x0 and stage with 7 to LoadGroup of field_0x8 (not
+ * tested for null). Finally it clears field_0x14, field_0x10 and field_0x18. */
 void fn_801D6340(UnkSoundManager_80053164 *manager, int stage, int arg2, u8 keepBgm);
-/* Passes 0 to fn_801F271C of field_0x0 (when not null) and, when field_0x8 is not null, passes
- * 5, 4, 6, 1, 3, 2 and 0 to its ReleaseTable (USA 0x801D65D0 to 0x801D6618), deletes it and clears
- * field_0x8 (behaviour from its body). It does not touch the slots: a slot keeps its record
- * pointer (IsndCallSE::m_entry) after the record's file is freed, so every slot must stop
- * using the records first (fn_801D4C5C clears every slot's record, and the slot resets of
- * fn_801D615C, fn_801D6340 and fn_801D6644 clear them with ResetParameter), and no slot code may read
- * them afterwards. Group 7 (the stage file) is not unloaded here and the destructor of
- * AudioTableUnit is empty, so while a stage file is loaded, fn_801D615C, which unloads it
- * (0x801D6328), must run first or that file is never freed. */
+/* Passes 0 to fn_801F271C of field_0x0 (when not null) and, when field_0x8 is not null, passes 5,
+ * 4, 6, 1, 3, 2 and 0 to its ReleaseTable (USA 0x801D65D0 to 0x801D6618), deletes it and clears
+ * field_0x8 (behaviour from its body). It does not touch the slots: a slot keeps its record pointer
+ * (IsndCallSE::m_entry) after the record's file is freed, so every slot must stop using the records
+ * first (fn_801D4C5C clears every slot's record, and the slot resets of fn_801D615C, fn_801D6340
+ * and fn_801D6644 clear them with ResetParameter), and no slot code may read them afterwards. Group
+ * 7 (the stage file) is not unloaded here and the destructor of AudioTableUnit is empty, so while a
+ * stage file is loaded, fn_801D615C, which unloads it (0x801D6328), must run first or that file is
+ * never freed. */
 void fn_801D658C(UnkSoundManager_80053164 *manager);
 /* When field_0x0 is not null, passes 0 and 0 to its fn_801F2770, creates field_0x8 and passes -1
  * with 0, 2, 3, 1, 6, 4 and 5 to its LoadGroup; then calls fn_801F1FF4 of field_0x0 (when not
@@ -231,12 +232,12 @@ void fn_801D658C(UnkSoundManager_80053164 *manager);
  * (0x801D66A4), so that allocation must succeed, and an object already in field_0x8 is
  * overwritten without being deleted. */
 void fn_801D6644(UnkSoundManager_80053164 *manager);
-/* Deletes the slots (delete[]) and clears field_0x4, calls fn_801D830C, then deletes field_0x0
- * and clears it (behaviour from its body). It leaves field_0x8 (fn_801D658C frees it); after it,
- * none of the slot functions listed at field_0x4 may run. */
+/* Deletes the slots (delete[]) and clears field_0x4, calls IsndADX::Finalize, then deletes
+ * field_0x0 and clears it (behaviour from its body). It leaves field_0x8 (fn_801D658C frees it);
+ * after it, none of the slot functions listed at field_0x4 may run. */
 void fn_801D6760(UnkSoundManager_80053164 *manager);
-/* Creates the back end (an AudioGCN) in field_0x0, calls fn_801D83AC, creates the 43 slots in
- * field_0x4, calls fn_801F1FF4 of field_0x0 (when not null) and passes every slot its index
+/* Creates the back end (an AudioGCN) in field_0x0, calls IsndADX::Initialize, creates the 43 slots
+ * in field_0x4, calls fn_801F1FF4 of field_0x0 (when not null) and passes every slot its index
  * (ResetParameter) (behaviour from its body). The slot array's allocation is not tested: the result
  * of __construct_new_array is stored (USA 0x801D68B0) and indexed at once (0x801D68D8 to
  * 0x801D68E4), so that allocation must succeed. */

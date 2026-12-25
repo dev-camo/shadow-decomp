@@ -3527,7 +3527,7 @@ Game/AudioManagerTask.cpp:
 	.sbss       start:0x805EFF78 end:0x805EFF80
 	.sdata2     start:0x805F63F8 end:0x805F6410
 
-Game/TObjBGM.cpp:
+Game/IsndADX.cpp:
 	.text       start:0x801D6C78 end:0x801D87B0
 	.rodata     start:0x804D0B78 end:0x804D0BC8
 	.data       start:0x8053D538 end:0x8053D5A8
