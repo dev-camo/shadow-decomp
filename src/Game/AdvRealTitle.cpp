@@ -13,12 +13,12 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkMenuSettings_802B9EBC.h"
+#include "Game/MenuSettings.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802E472C.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
@@ -53,8 +53,8 @@ struct UnkTitleValues_802BE300 {
 };
 CHECK_SIZEOF(UnkTitleValues_802BE300, 0x10);
 
-static UnkMenuSettings_802B9EBC<UnkTitleValues_802BE300> s_settings;
-CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkTitleValues_802BE300>, 0x28);
+static MenuSettings<UnkTitleValues_802BE300> s_settings;
+CHECK_SIZEOF(MenuSettings<UnkTitleValues_802BE300>, 0x28);
 
 class Phase::phaseImpl {
   public:
@@ -254,8 +254,8 @@ void Phase::phaseImpl::fn_802BDE40() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_NONE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_NONE);
     }
 }
 
@@ -316,13 +316,13 @@ void Phase::phaseImpl::fn_802BDB18() {
             break;
         case 1:
             s_settings.m_returnState = m_state;
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_BATTLE_MODE);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_BATTLE_MODE);
             break;
         case 2:
             s_settings.m_returnState = m_state;
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_OPTION);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_OPTION);
             break;
         }
         break;
@@ -385,13 +385,13 @@ void Phase::phaseImpl::fn_802BD808() {
     case 4:
         switch (current.subMenu[kOnePlayer]) {
         case 0:
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_STORY_MODE);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_STORY_MODE);
             s_settings.m_returnState = m_state;
             break;
         case 1:
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_SELECT_MODE);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_SELECT_MODE);
             s_settings.m_returnState = m_state;
             break;
         case 2:
@@ -469,8 +469,8 @@ void Phase::phaseImpl::fn_802BD510() {
 
 /* Requests MODE_LOGO (state 6). */
 void Phase::phaseImpl::fn_802BD4E8() {
-    Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-        UnkObject_802B7534::MODE_LOGO);
+    Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+        AdvModeManager::MODE_LOGO);
 }
 
 /* State 8: at steps 0 and 1, goes to step 2 when fn_802BCC8C allows it, otherwise shows the
@@ -489,8 +489,8 @@ void Phase::phaseImpl::fn_802BD464() {
         }
         break;
     case 2:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_BATTLE_MODE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_BATTLE_MODE);
         break;
     }
 }
@@ -499,8 +499,8 @@ void Phase::phaseImpl::fn_802BD464() {
  * false until then. */
 bool Phase::phaseImpl::UnkSlot2() {
     if (m_loaded) {
-        if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()
-                 ->fn_802B5434(m_project)) {
+        if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
+                m_project)) {
             return false;
         }
         if (m_project->GetTexList() == lbl_805EE110) {
@@ -531,8 +531,7 @@ void Phase::phaseImpl::fn_802BD2C4(bool resume) {
  * not loaded. */
 bool Phase::phaseImpl::fn_802BD0B4() {
     m_project =
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
-            s_projectName);
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 2);

@@ -16,8 +16,8 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
@@ -400,8 +400,8 @@ void Phase::phaseImpl::UpdateStart() {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(0);
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_NONE);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_NONE);
         }
         break;
     }
@@ -419,8 +419,8 @@ void Phase::phaseImpl::UpdateClose() {
         break;
     case 2:
         if (!m_busy) {
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_TITLE);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_TITLE);
         }
         break;
     }
@@ -435,10 +435,9 @@ void Phase::phaseImpl::UpdateContinue() {
         break;
     case 2:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()
-                ->fn_802B57FC();
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_SYNOPSIS);
+            Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_SYNOPSIS);
         }
         break;
     }
@@ -446,9 +445,9 @@ void Phase::phaseImpl::UpdateContinue() {
 
 /* Draws the effect and the scenes once the project is loaded and has a texture list, and the
  * entry list in STATE_LIBRARY at step 2; returns false until then. Requires the first UnkSlot1
- * step to have written m_project, which is passed to fn_802B5434 before anything checks it. */
+ * step to have written m_project, which is passed to Contains before anything checks it. */
 bool Phase::phaseImpl::UnkSlot2() {
-    if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
     }
@@ -473,8 +472,7 @@ bool Phase::phaseImpl::UnkSlot2() {
  * not loaded. */
 bool Phase::phaseImpl::LoadProject() {
     m_project =
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
-            s_projectName);
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 7);

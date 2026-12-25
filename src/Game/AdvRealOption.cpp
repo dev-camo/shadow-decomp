@@ -14,10 +14,10 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkMenuSettings_802B9EBC.h"
+#include "Game/MenuSettings.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/AudioManager.h"
@@ -179,8 +179,8 @@ inline void OptionValues::LoadFromGameState(bool languageOffset) {
     }
 }
 
-static UnkMenuSettings_802B9EBC<OptionValues> s_settings;
-CHECK_SIZEOF(UnkMenuSettings_802B9EBC<OptionValues>, 0x78);
+static MenuSettings<OptionValues> s_settings;
+CHECK_SIZEOF(MenuSettings<OptionValues>, 0x78);
 
 class Phase::phaseImpl {
   public:
@@ -547,17 +547,17 @@ void Phase::phaseImpl::UpdateClose() {
         }
         break;
     case 3:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_TITLE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_TITLE);
         break;
     }
 }
 
 /* Draws the title of the selected row at its box and the row's choices. Returns false while the
  * project is not registered or has no texture list. Requires the first UnkSlot1 step to have
- * written m_project, which is passed to fn_802B5434 before anything checks it. */
+ * written m_project, which is passed to Contains before anything checks it. */
 bool Phase::phaseImpl::UnkSlot2() {
-    if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
     }
@@ -637,8 +637,7 @@ void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
  * returns whether the project loaded (the tour creation's result is not checked). */
 bool Phase::phaseImpl::LoadProject() {
     m_project =
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
-            s_projectName);
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 3);
@@ -698,7 +697,7 @@ void Phase::phaseImpl::ApplySettings() {
             lbl_8057D6A0.field_0x58.language =
                 static_cast<UnkLanguage>(current.value[kRowSubtitle]);
         }
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5760(
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReloadTexList(
             m_project, s_projectName);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEF78();
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEFB4();

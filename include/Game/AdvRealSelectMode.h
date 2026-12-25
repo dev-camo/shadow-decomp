@@ -10,7 +10,7 @@ namespace SelectMode {
 
 /* AdvReal::SelectMode::Phase (class name from RTTI, base AdvReal::AdvBase, vtable at USA
  * 0x80557AC4): 0x8-byte advertise-mode phase holding a boost::scoped_ptr<phaseImpl> Pimpl. Only
- * the constructor and destructor, which the phase holder UnkObject_802B7534 uses, are declared
+ * the constructor and destructor, which the phase holder AdvModeManager uses, are declared
  * here. */
 class Phase : public AdvBase {
   public:

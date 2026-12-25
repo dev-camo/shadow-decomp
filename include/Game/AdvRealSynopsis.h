@@ -21,7 +21,7 @@ class Phase : public AdvBase {
     virtual ~Phase();
     /* Runs one step of the phase (requires m_impl non-null). Returns 0 only after a failed load: it
      * then ends the phase (requesting the story stage sequence) and requests MODE_NONE through
-     * UnkObject_802B7534::fn_802B7528. When the fade-out that a button press or the last line
+     * AdvModeManager::RequestMode. When the fade-out that a button press or the last line
      * starts has finished, the step itself ends the phase and requests MODE_NONE, and this still
      * returns true (both repeat on later calls while the fade reports finished). Otherwise returns
      * true. */

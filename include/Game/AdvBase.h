@@ -12,9 +12,10 @@ class AdvBase {
     AdvBase();
     virtual ~AdvBase();
     /* Both return true here (the Logo, MemoryCheck, Movie and Synopsis phases override both). The
-     * bool return types are inferred. UnkObject_802B7534::fn_802B74D8 forwards UnkSlot1's result
-     * unchanged and AdvFolder::Update tests only its low byte. Nothing tests UnkSlot2's result
-     * (fn_802B7498 forwards it and Update ignores it); every phase returns only 0 or 1 from it. */
+     * bool return types are inferred. AdvModeManager::Update forwards UnkSlot1's result unchanged
+     * and AdvFolder::Update tests only its low byte. Nothing tests UnkSlot2's result
+     * (AdvModeManager::Draw forwards it and AdvFolder::Update ignores it); every phase returns
+     * only 0 or 1 from it. */
     virtual bool UnkSlot1();
     virtual bool UnkSlot2();
 };

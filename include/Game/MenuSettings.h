@@ -1,5 +1,5 @@
-#ifndef GAME_UNKMENUSETTINGS_802B9EBC_H
-#define GAME_UNKMENUSETTINGS_802B9EBC_H
+#ifndef GAME_MENUSETTINGS_H
+#define GAME_MENUSETTINGS_H
 
 #include <cstring>
 
@@ -11,10 +11,10 @@ namespace AdvReal {
  * functions for records of different sizes: the option menu those of the constructor, Reset,
  * Commit, Cancel and Get (USA (GUPE8P) 0x802B9EBC, 0x802B9EEC, 0x802B8F14, 0x802B95D4 and
  * 0x802B9D1C). The North American Xbox release also has a copy of the title menu's IsChanged
- * (0x292AE0). RequestRedraw and all names are inferred. */
-template <class T> class UnkMenuSettings_802B9EBC {
+ * (0x292AE0). MenuSettings, RequestRedraw and all other names are inferred. */
+template <class T> class MenuSettings {
   public:
-    UnkMenuSettings_802B9EBC() {
+    MenuSettings() {
         Reset();
     }
 
@@ -42,10 +42,10 @@ template <class T> class UnkMenuSettings_802B9EBC {
     }
 
     /* Has the menu drawn anew. Matching workaround: an inferred inline member (name inferred). The
-     * function that starts a state in each menu uses it (fn_802B9BB4, fn_802BE0F4, fn_802C3F3C and
-     * fn_802C7AAC) and stays a call at all 28 places (USA 0x802B8EFC, for example), although the
-     * compiler expands functions of that size unless they contain a call that could be expanded as
-     * well. Revisit when a release with a copy turns up. */
+     * function that starts a state in each menu uses it (ChangeState in AdvRealOption.cpp and
+     * fn_802BE0F4, fn_802C3F3C and fn_802C7AAC) and stays a call at all 28 places (USA 0x802B8EFC,
+     * for example), although the compiler expands functions of that size unless they contain a
+     * call that could be expanded as well. Revisit when a release with a copy turns up. */
     void RequestRedraw() {
         m_redraw = true;
     }

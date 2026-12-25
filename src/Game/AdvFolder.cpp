@@ -7,8 +7,8 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/fn_802C8308.h"
 #include "Game/fn_80353808.h"
@@ -30,16 +30,15 @@ AdvFolder::~AdvFolder() {
 }
 
 void AdvFolder::Update(float dt) {
-    if (Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-            ->fn_802B74D8()) {
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7498();
+    if (Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->Update()) {
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->Draw();
     } else {
         fn_801D2FD4();
     }
 }
 
 void AdvFolder::Initialize() {
-    Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5858();
+    Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Initialize();
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BF1BC();
     Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance()->fn_802C8338();
     Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
@@ -47,35 +46,35 @@ void AdvFolder::Initialize() {
 
     switch (StageSequence::Manager::GetCurrentMode()) {
     case StageSequence::Manager::MODE_NONE:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_MEMORY_CHECK);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_MEMORY_CHECK);
         break;
     case StageSequence::Manager::MODE_2P_ONCE:
     case StageSequence::Manager::MODE_2P_THREE:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_BATTLE_MODE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_BATTLE_MODE);
         break;
     case StageSequence::Manager::MODE_STORY:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_STORY_MODE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_STORY_MODE);
         break;
     case StageSequence::Manager::MODE_ONCE:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_SELECT_MODE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_SELECT_MODE);
         break;
     case StageSequence::Manager::MODE_FLASHBACK:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_LIBRARY);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_LIBRARY);
         break;
     default:
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_TITLE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_TITLE);
         break;
     }
 }
 
 void AdvFolder::Finalize() {
-    Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5838();
+    Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Finalize();
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BF184();
     Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance()->fn_802C8308();
     Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()

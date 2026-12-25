@@ -387,7 +387,7 @@ basic_string<charT, traits, Allocator>::append(const charT *s, size_type n) {
 /* Matching workaround: declare operator==, operator!=, operator< and operator+ without inline
  * before the inline definitions below (as std::swap in <utility>). This compiler takes a template's
  * linkage from its first declaration: inline-first makes local copies (preventing linker
- * deduplication of operator== in UnkObject_802B585C.o and breaking shared operator+ calls from
+ * deduplication of operator== in CsdProjectCache.o and breaking shared operator+ calls from
  * PlayerCommand.o), while non-inline out-of-line templates emit after Create instead of in the
  * original's inline-after-caller order. operator< only follows the others: the original calls its
  * one copy (USA 0x801AC340) from the copy of std::less alone, which does not show its linkage.
