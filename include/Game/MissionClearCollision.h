@@ -26,7 +26,10 @@ class MissionClearCollision : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
+     * gadget under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */

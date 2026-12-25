@@ -23,7 +23,10 @@ class ElecCristalWallSwitch : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the switch under task root 11 (name inferred). */
+    /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
+     * switch under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, circuit id and range into the switch (name inferred). */
@@ -92,23 +95,23 @@ bool ElecCristalWallSwitch::IsCharInfoInRange() {
     return false;
 }
 
-extern "C" void fn_801F9FF4(void) {}
+void ElecCristalWallSwitch::Initialize() {}
 
-extern "C" void fn_801F9FF0(void) {}
+void ElecCristalWallSwitch::Finalize() {}
 
 void ElecCristalWallSwitch::Create(SetAdapter *owner) {
     new ElecCristalWallSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-static GadgetParamInfo lbl_80542528[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {4, "range", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {0},
 };
 
 GadgetTypeInfo lbl_80542578 = {
     "ELEC_WALLSWITCH",
-    fn_801F9FF4,
-    fn_801F9FF0,
+    ElecCristalWallSwitch::Initialize,
+    ElecCristalWallSwitch::Finalize,
     ElecCristalWallSwitch::Create,
     0,
     0,
@@ -116,5 +119,5 @@ GadgetTypeInfo lbl_80542578 = {
     1,
     0,
     10,
-    lbl_80542528,
+    s_paramInfo,
 };

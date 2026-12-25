@@ -130,6 +130,10 @@ class LightColli : public Gadget {
      * shape leaves m_handle as it is. */
     void CreateCollision();
 
+    /* Descriptor hooks (names inferred): Initialize creates LightColliMasterTask when absent,
+     * Finalize finishes it, and Create spawns the gadget under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     static const char *s_name;

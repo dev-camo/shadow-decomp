@@ -69,9 +69,9 @@ DebugMissionClearCollision::DebugMissionClearCollision(Task *parent, SetAdapter 
 
 DebugMissionClearCollision::~DebugMissionClearCollision() {}
 
-extern "C" void fn_802C8820(void) {}
+void DebugMissionClearCollision::Initialize() {}
 
-extern "C" void fn_802C881C(void) {}
+void DebugMissionClearCollision::Finalize() {}
 
 void DebugMissionClearCollision::Create(SetAdapter *owner) {
     new DebugMissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -84,8 +84,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_80557C54 = {
     "DebugDebugMissionClearCollision",
-    fn_802C8820,
-    fn_802C881C,
+    DebugMissionClearCollision::Initialize,
+    DebugMissionClearCollision::Finalize,
     DebugMissionClearCollision::Create,
     0,
     0,

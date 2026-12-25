@@ -169,16 +169,16 @@ bool LightColli::IsFinished() {
 
 void LightColli::OnCommand(CharCommand &command) {}
 
-/* The LIGHT_COLI type's first hook: creates the master task when there is none. */
-extern "C" void fn_801EF034(void) {
+/* The LIGHT_COLI type's first hook: creates the master task when there is none (name inferred). */
+void LightColli::Initialize() {
     if (UnkLightColliManager_801EEA70::Instance()->m_masterTask == 0) {
         UnkLightColliManager_801EEA70::Instance()->m_masterTask =
             new LightColliMasterTask(TaskManager::Instance()->GetTaskRoot(15));
     }
 }
 
-/* The type's second hook: marks the master task finished when there is one. */
-extern "C" void fn_801EEFF4(void) {
+/* The type's second hook: marks the master task finished when there is one (name inferred). */
+void LightColli::Finalize() {
     if (UnkLightColliManager_801EEA70::Instance()->m_masterTask != 0) {
         UnkLightColliManager_801EEA70::Instance()->m_masterTask->Finish();
     }
@@ -246,7 +246,7 @@ static s32 s_type = 0;
 static s32 s_lightFlag = 0;
 static s32 s_effectFlag = 0;
 
-static const char *fn_801EEB2C(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     if (s_shape < 0 || 2 < s_shape) {
         s_shape = 0;
     }
@@ -295,20 +295,30 @@ static const char *fn_801EEB2C(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
-    {1, "Shape", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
-    {1, "LightFlag", 1, 0, 1, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
-    {1, "LightNumber", 0, 0, 15, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
-    {1, "EffectFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
-    {1, "EffectNumber", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_801EEB2C, 0},
-    {4, "ScaleX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_801EEB2C, 0},
-    {4, "ScaleY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_801EEB2C, 0},
-    {4, "ScaleZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, fn_801EEB2C, 0},
+    {1, "Type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "Shape", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "LightFlag", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "LightNumber", 0, 0, 15, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "EffectFlag", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "EffectNumber", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {4, "ScaleX", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {4, "ScaleY", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
+    {4, "ScaleZ", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {0},
 };
 
 GadgetTypeInfo lbl_8053E060 = {
-    "LIGHT_COLI", fn_801EF034, fn_801EEFF4, LightColli::Create, 0, 0, 0x62, 1, 0, 10, s_paramInfo,
+    "LIGHT_COLI",
+    LightColli::Initialize,
+    LightColli::Finalize,
+    LightColli::Create,
+    0,
+    0,
+    0x62,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
 const char *LightColliMasterTask::s_name = "LightColliMasterTask";

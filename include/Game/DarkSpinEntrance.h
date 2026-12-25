@@ -18,7 +18,10 @@ class DarkSpinEntrance : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under task root 11 (name inferred). */
+    /* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns the
+     * gadget under task root 11. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and reads the radius
@@ -28,8 +31,8 @@ class DarkSpinEntrance : public Gadget {
     void UpdateProbe();
     /* Calls fn_8015BE64 on the handle target, then passes fn_802E0D6C the character info's
      * position plus the vector (0, 0, -radius / 2) turned by the character info's rotation, that
-     * rotation, 2, half the radius and 1.25 (purpose unknown). */
-    void fn_80258910();
+     * rotation, 2, half the radius and 1.25 (name inferred). */
+    void DrawDebug();
 
     static const char *s_name;
 

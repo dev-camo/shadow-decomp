@@ -76,8 +76,8 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
             attack->fn_80054DD0(1, 1.0f, 0x401,
-                                AttackCallback(boost::bind(&GiantLantern::fn_8023684C, this, _1)),
-                                AttackCallback(boost::bind(&GiantLantern::fn_80236848, this, _1)));
+                                AttackCallback(boost::bind(&GiantLantern::OnHitBefore, this, _1)),
+                                AttackCallback(boost::bind(&GiantLantern::OnHitAfter, this, _1)));
         }
     }
 
@@ -124,9 +124,9 @@ GiantLantern::~GiantLantern() {
     m_sound.Stop();
 }
 
-extern "C" void fn_80236D10(void) {}
+void GiantLantern::Initialize() {}
 
-extern "C" void fn_80236D0C(void) {}
+void GiantLantern::Finalize() {}
 
 void GiantLantern::Create(SetAdapter *owner) {
     new GiantLantern(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -215,15 +215,25 @@ void GiantLantern::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 5;
 }
 
-void GiantLantern::fn_8023684C(AttackCallbackParam &param) {
+void GiantLantern::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x18 - m_charInfo->m_position;
     param.field_0x34.Normalize();
     param.field_0x4C = 10.0f;
     param.m_damage = 1.0f;
 }
 
-void GiantLantern::fn_80236848(AttackCallbackParam &param) {}
+void GiantLantern::OnHitAfter(AttackCallbackParam &param) {}
 
 GadgetTypeInfo lbl_80547948 = {
-    "GiantLantern", fn_80236D10, fn_80236D0C, GiantLantern::Create, 0, 0, 0xBC9, 1, 0, 10, 0,
+    "GiantLantern",
+    GiantLantern::Initialize,
+    GiantLantern::Finalize,
+    GiantLantern::Create,
+    0,
+    0,
+    0xBC9,
+    1,
+    0,
+    10,
+    0,
 };

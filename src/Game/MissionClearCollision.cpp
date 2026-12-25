@@ -46,9 +46,9 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
 
 MissionClearCollision::~MissionClearCollision() {}
 
-extern "C" void fn_8023192C(void) {}
+void MissionClearCollision::Initialize() {}
 
-extern "C" void fn_80231928(void) {}
+void MissionClearCollision::Finalize() {}
 
 void MissionClearCollision::Create(SetAdapter *owner) {
     new MissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -62,8 +62,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_805470EC = {
     "MissionClearCollision",
-    fn_8023192C,
-    fn_80231928,
+    MissionClearCollision::Initialize,
+    MissionClearCollision::Finalize,
     MissionClearCollision::Create,
     0,
     0,

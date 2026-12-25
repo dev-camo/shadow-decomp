@@ -15,8 +15,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 
-/* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84. */
-static UnkRotation3 lbl_80584068(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+/* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84 (name
+ * inferred). */
+static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
 DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -29,7 +30,7 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
     m_charInfo->m_rotateOrder = 2;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
-        m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, lbl_805E07A0, lbl_80584068, 0);
+        m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, lbl_805E07A0, s_probeRotation, 0);
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);
     ReadOwner(m_owner);
@@ -47,14 +48,14 @@ void DarkSpinEntrance::ResetFromOwner(SetAdapter *owner) {
 }
 
 void DarkSpinEntrance::fn_800CBC1C(float) {
-    fn_80258910();
+    DrawDebug();
 }
 
 void DarkSpinEntrance::UpdateProbe() {
     m_handle->m_probe->SetSize(m_radius, -2, 0.0f, 2.5f);
 }
 
-void DarkSpinEntrance::fn_80258910() {
+void DarkSpinEntrance::DrawDebug() {
     if (m_handle.get() != 0) {
         fn_8015BE64(m_handle.get());
 
@@ -74,9 +75,9 @@ void DarkSpinEntrance::ReadOwner(SetAdapter *owner) {
     owner->GetParams(&m_radius, sizeof(m_radius));
 }
 
-extern "C" void fn_802588B4(void) {}
+void DarkSpinEntrance::Initialize() {}
 
-extern "C" void fn_802588B0(void) {}
+void DarkSpinEntrance::Finalize() {}
 
 void DarkSpinEntrance::Create(SetAdapter *owner) {
     new DarkSpinEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -88,6 +89,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80549ED8 = {
-    "DARKSPINENTRANCE", fn_802588B4, fn_802588B0, DarkSpinEntrance::Create, 0, 0, 0x61, 1, 0, 10,
+    "DARKSPINENTRANCE",
+    DarkSpinEntrance::Initialize,
+    DarkSpinEntrance::Finalize,
+    DarkSpinEntrance::Create,
+    0,
+    0,
+    0x61,
+    1,
+    0,
+    10,
     s_paramInfo,
 };
