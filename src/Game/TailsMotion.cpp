@@ -453,8 +453,8 @@ void MotionImpl::Setup() {
     m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
     SetNodes(s_nodeIds);
     m_hand = new NpcHand(this, m_npcOwner);
-    m_hand->fn_80070C88(key, s_handIds, 2, fn_800AA584());
-    m_tail = new Tail(this, m_npcOwner, fn_800AA584());
+    m_hand->fn_80070C88(key, s_handIds, 2, GetMaterialParam());
+    m_tail = new Tail(this, m_npcOwner, GetMaterialParam());
 }
 
 MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner) {

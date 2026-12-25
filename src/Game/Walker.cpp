@@ -369,10 +369,10 @@ void Walker::fn_801B620C() {
     }
 }
 
-void Walker::fn_801B6208(const Unk801A35ACParameters *parameters) {
-    m_model->fn_8020E068(parameters);
+void Walker::SetMaterialParam(const MaterialParam *parameters) {
+    m_model->SetMaterialParam(parameters);
     if (m_cannon != 0) {
-        m_cannon->fn_80347770(parameters);
+        m_cannon->SetMaterialParam(parameters);
     }
 }
 

@@ -34,8 +34,8 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
                     field_0x14 = selector;
                 }
                 SetClumpWorld(world, m_clump);
-                m_parameters.field_0x24 = 8;
-                fn_80038198(m_clump, &m_parameters);
+                m_materialParam.lightNum = 8;
+                fn_80038198(m_clump, &m_materialParam);
             }
         }
     }
@@ -67,7 +67,7 @@ void Unk801A35ACItem::fn_801A4144() {
 void Unk801A35ACItem::fn_801A3FB0(float value) {
     if (m_clump != 0) {
         field_0xC = value;
-        m_parameters.SetAlpha(field_0xC);
+        m_materialParam.SetAlpha(field_0xC);
         if (field_0xC < 1.0f) {
             if (field_0x14 == WORLD_OL) {
                 field_0x14 = WORLD_AL;
@@ -96,10 +96,10 @@ void Unk801A35ACItem::fn_801A3F90(float red, float green, float blue, float alph
     if (m_clump == 0) {
         return;
     }
-    m_parameters.SetAlpha(alpha);
-    m_parameters.field_0x0.red = red;
-    m_parameters.field_0x0.green = green;
-    m_parameters.field_0x0.blue = blue;
+    m_materialParam.SetAlpha(alpha);
+    m_materialParam.color.red = red;
+    m_materialParam.color.green = green;
+    m_materialParam.color.blue = blue;
 }
 
 void Unk801A35ACItem::fn_801A3F0C(_stMtnPlayWork *control) {
@@ -111,8 +111,8 @@ void Unk801A35ACItem::fn_801A3F0C(_stMtnPlayWork *control) {
     }
 }
 
-void Unk801A35ACItem::fn_801A3EAC(const Unk801A35ACParameters &parameters) {
-    m_parameters = parameters;
+void Unk801A35ACItem::fn_801A3EAC(const MaterialParam &parameters) {
+    m_materialParam = parameters;
 }
 
 Unk801A35AC::Unk801A35AC() : m_items(), m_count(0) {}
@@ -253,14 +253,14 @@ void Unk801A35AC::fn_801A367C(const Vector3 &position, const UnkRotation3 &rotat
     }
 }
 
-Unk801A35ACParameters *Unk801A35AC::fn_801A3634(int index) {
+MaterialParam *Unk801A35AC::fn_801A3634(int index) {
     if (index < m_count) {
         return m_items[index].GetParameters();
     }
     return 0;
 }
 
-void Unk801A35AC::fn_801A35AC(const Unk801A35ACParameters &parameters, int index) {
+void Unk801A35AC::fn_801A35AC(const MaterialParam &parameters, int index) {
     /* -1 stands for all items. The original compares it as unsigned (USA (GUPE8P) 0x801A35B8) and
      * the index with the count as signed, so the constant is an unsigned one. */
     if (index == 0xFFFFFFFF) {

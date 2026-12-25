@@ -261,7 +261,7 @@ float BirdBase::fn_801B6224() {
     return m_model->GetMotionFrame();
 }
 
-void BirdBase::fn_801B6208(const Unk801A35ACParameters *parameters) {
+void BirdBase::SetMaterialParam(const MaterialParam *parameters) {
     m_model->SetMaterialParam(parameters);
 }
 

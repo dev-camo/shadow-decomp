@@ -6,7 +6,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-struct Unk801A35ACParameters;
+struct MaterialParam;
 
 /* The 0x1C4-byte cannon model that UnkObject_80347A18 owns (placeholder name after its
  * constructor, USA (GUPE8P) 0x8034808C, which receives the vehicle and a frame matrix). Defined in
@@ -30,8 +30,8 @@ class UnkObject_80347A18 {
 
     /* 0x80347770: stores parameters at 0x194 of the owned object and, when it is null, sets its
      * floats at 0x1A8 and 0x1AC to the float at USA (GUPE8P) 0x805FA310. Walker passes the
-     * parameters it gives its model (fn_801B6208). */
-    void fn_80347770(const Unk801A35ACParameters *parameters);
+     * parameters it gives its model (TVehicleBase::SetMaterialParam). */
+    void SetMaterialParam(const MaterialParam *parameters);
     /* 0x803477D4 and 0x803477F8: show and hide the cannon's clump. */
     void fn_803477D4();
     void fn_803477F8();

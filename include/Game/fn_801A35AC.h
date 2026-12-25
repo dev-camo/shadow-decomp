@@ -3,7 +3,7 @@
 
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_80169350.h"
 #include "boost/scoped_array.hpp"
@@ -35,8 +35,8 @@ class Unk801A35ACItem {
         return m_frame;
     }
 
-    Unk801A35ACParameters *GetParameters() {
-        return &m_parameters;
+    MaterialParam *GetParameters() {
+        return &m_materialParam;
     }
 
     /* Makes the item's frame a child of parent (either may be null). */
@@ -103,7 +103,7 @@ class Unk801A35ACItem {
     void fn_801A3FB0(float value);
     void fn_801A4144();
     void fn_801A4298(int resourceKey, int index);
-    void fn_801A3EAC(const Unk801A35ACParameters &parameters);
+    void fn_801A3EAC(const MaterialParam &parameters);
     void fn_801A41D8(const Matrix34 &matrix);
 
     /* 0x00 */ RpClump *m_clump;
@@ -112,7 +112,7 @@ class Unk801A35ACItem {
     /* 0x0C */ float field_0xC;
     /* 0x10 */ WorldIndex field_0x10;
     /* 0x14 */ WorldIndex field_0x14;
-    /* 0x18 */ Unk801A35ACParameters m_parameters;
+    /* 0x18 */ MaterialParam m_materialParam;
 };
 CHECK_SIZEOF(Unk801A35ACItem, 0x44);
 
@@ -157,8 +157,8 @@ class Unk801A35AC {
     void fn_801A3CA4(int resourceKey, short index, _stMtnPlayWork *control);
     void fn_801A3CE4(int resourceKey, const Unk801A35ACDescriptor &descriptor,
                      _stMtnPlayWork *control);
-    void fn_801A35AC(const Unk801A35ACParameters &parameters, int index);
-    Unk801A35ACParameters *fn_801A3634(int index);
+    void fn_801A35AC(const MaterialParam &parameters, int index);
+    MaterialParam *fn_801A3634(int index);
     void fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation);
     RwFrame *fn_801A3704(int id);
     RwFrame *fn_801A3750();

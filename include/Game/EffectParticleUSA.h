@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct Unk801A35ACParameters;
+struct MaterialParam;
 
 namespace SonicteamUSA {
 namespace System {
@@ -28,7 +28,7 @@ CHECK_SIZEOF(EffectParticleUSA, 0x14C);
 
 /* SonicteamUSA::System::Effect::EffectParticle3DUSA (class name and base from RTTI). Its
  * constructor (USA (GUPE8P) 0x80028034) subtracts the base contribution of 0x17C from m_size and
- * adds 0x188, and zeroes field_0x180 and field_0x184; its destructor (0x80027FA0) deletes both
+ * adds 0x188, and zeroes m_materialParams and field_0x184; its destructor (0x80027FA0) deletes both
  * arrays with operator delete[]. */
 class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
   public:
@@ -40,9 +40,9 @@ class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
 
     /* Saves and restores EffectElement::field_0x30 in Update (0x80027F5C, 0x80027F78). */
     /* 0x17C */ int field_0x17C;
-    /* Per-particle parameter array constructed with Unk801A35ACParameters (0x80028230-0x80028254)
+    /* Per-particle parameter array constructed with MaterialParam (0x80028230-0x80028254)
      * and passed to fn_80038198 in Update (0x80027F0C). */
-    /* 0x180 */ Unk801A35ACParameters *field_0x180;
+    /* 0x180 */ MaterialParam *m_materialParams;
     /* Per-particle byte array read with sign extension in Update (0x80027EF0-0x80027EF4). */
     /* 0x184 */ s8 *field_0x184;
 };

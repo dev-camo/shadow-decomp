@@ -23,7 +23,7 @@ class Unk80015A7C;
 class GiHPGaugeEnemy;
 class CharCommand;
 struct RwFrame;
-struct Unk801A35ACParameters;
+struct MaterialParam;
 
 /* The control units of the DEVIL_DOOM boss (class names and bases from RTTI; see BossCtrlUnit.h).
  * Most are defined at 0x803060C4-0x8030BCD4 (USA); DevilDoomCtrlUnit_PsychoObjectControl,
@@ -367,7 +367,7 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     /* 0x98 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0xA0 */ float m_alpha;
     /* 0xA4 */ float m_alphaSpeed;
-    /* 0xA8 */ Unk801A35ACParameters *m_parameters;
+    /* 0xA8 */ MaterialParam *m_materialParam;
     /* 0xAC */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0xB4 */ boost::shared_ptr<Target> m_target;
 };

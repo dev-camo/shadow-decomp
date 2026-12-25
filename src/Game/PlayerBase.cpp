@@ -17,26 +17,11 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
-
-namespace {
-
-/* Sets one or both motion alpha factors on params (name inferred). */
-inline void SetMotionAlphaFactor(Unk801A35ACParameters *params, int index, float value) {
-    if (index != -2) {
-        params->field_0x10[index] = value;
-    } else {
-        for (int i = 0; i < 2; ++i) {
-            params->field_0x10[i] = value;
-        }
-    }
-}
-
-} // namespace
 
 namespace Player {
 
@@ -328,13 +313,13 @@ void PlayerBase::fn_80078F1C(int index, float value) {
 
 void PlayerBase::fn_80078E84() {
     if (field_0x230 != NULL) {
-        Unk801A35ACParameters *params = field_0x230->fn_800AA584();
+        MaterialParam *params = field_0x230->GetMaterialParam();
         for (int i = 0; i < 2; ++i) {
             float value = field_0x288[i];
             if (field_0x280[i] > 0) {
                 value = 1.0f;
             }
-            SetMotionAlphaFactor(params, i, value);
+            params->SetAlphaFactor(value, i);
         }
     }
 }

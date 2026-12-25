@@ -781,7 +781,7 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
 }
 
 BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
-    : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_frame(0), m_parameters(0) {
+    : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_frame(0), m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 6));
@@ -793,11 +793,11 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        m_parameters = new Unk801A35ACParameters;
-        if (m_parameters != 0) {
-            m_parameters->field_0x24 = 8;
-            m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
-            fn_80038198(m_clump, m_parameters);
+        m_materialParam = new MaterialParam;
+        if (m_materialParam != 0) {
+            m_materialParam->lightNum = 8;
+            m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
+            fn_80038198(m_clump, m_materialParam);
         }
     }
 }
@@ -812,9 +812,9 @@ BlackDoomCtrlUnit_DispEye::~BlackDoomCtrlUnit_DispEye() {
         m_clump = 0;
         m_frame = 0;
     }
-    if (m_parameters != 0) {
-        delete m_parameters;
-        m_parameters = 0;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
+        m_materialParam = 0;
     }
 }
 
@@ -831,8 +831,8 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     matrix->pos.y += m_blackDoomParam->field_0x48.y;
     matrix->pos.z += m_blackDoomParam->field_0x48.z;
     RwFrameUpdateObjects(m_frame);
-    if (m_parameters != 0) {
-        m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
+    if (m_materialParam != 0) {
+        m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
     }
     return false;
 }
@@ -843,7 +843,7 @@ BlackDoomCtrlUnit::BlackDoomCtrlUnit(BlackDoomVarParam *param)
     : BossCtrlUnit(m_blackDoomParam), m_blackDoomParam(param) {}
 
 BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
-    : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motion(0), m_parameters(0) {
+    : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motion(0), m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
@@ -857,11 +857,11 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
         if (m_blackDoomParam->field_0x3C != 0) {
             m_motion = new Unk80015A7C(m_clump, m_blackDoomParam->field_0x3C);
         }
-        m_parameters = new Unk801A35ACParameters;
-        if (m_parameters != 0) {
-            m_parameters->field_0x24 = 8;
-            m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
-            fn_80038198(m_clump, m_parameters);
+        m_materialParam = new MaterialParam;
+        if (m_materialParam != 0) {
+            m_materialParam->lightNum = 8;
+            m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
+            fn_80038198(m_clump, m_materialParam);
         }
     }
 }
@@ -881,9 +881,9 @@ BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
         RpClumpDestroy(m_clump);
         m_clump = 0;
     }
-    if (m_parameters != 0) {
-        delete m_parameters;
-        m_parameters = 0;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
+        m_materialParam = 0;
     }
 }
 
@@ -893,8 +893,8 @@ bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
     if (m_motion != 0) {
         m_motion->fn_80015980(&m_blackDoomParam->field_0x48);
     }
-    if (m_parameters != 0) {
-        m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
+    if (m_materialParam != 0) {
+        m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
     }
     if (m_blackDoomParam->field_0x38 > 0.0f) {
         AudioManager::Instance()->Play(0x8030, &m_blackDoomParam->m_charInfo->m_position, this,

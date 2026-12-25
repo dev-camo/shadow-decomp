@@ -84,10 +84,10 @@ class BirdModelBase {
     BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
-    /* Forwards parameters to Impl's inner model wrapper (VehicleModel::fn_8022EC24, which
+    /* Forwards parameters to Impl's inner model wrapper (VehicleModel::SetMaterialParam, which
      * keeps the pointer; requires m_impl, the wrapper, and its underlying 0x6C-byte state to be
      * non-null). */
-    void SetMaterialParam(const Unk801A35ACParameters *parameters);
+    void SetMaterialParam(const MaterialParam *parameters);
     /* Stops blinking (clears Impl::FLAG_BLINKING) and shows the model if hidden (requires m_impl
      * to be non-null, and both the wrapper and its underlying 0x6C-byte state to be non-null when
      * Impl::FLAG_HIDDEN is set). */
@@ -161,7 +161,7 @@ class BirdBase : public TVehicleBase {
     virtual bool fn_801B6244();
     virtual bool fn_801B622C();
     virtual float fn_801B6224();
-    virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
+    virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* Empty hook called at the start of the AirWing and AirBolt destructors. */
     void Cleanup();

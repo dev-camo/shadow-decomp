@@ -16,7 +16,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_80038E84.h"
@@ -130,7 +130,7 @@ class VehicleModel::Impl {
     Impl(Vehicle::TVehicleBase *owner, int resourceKey, const UnkModelDesc_804CD5E4 *desc);
     ~Impl();
 
-    void SetParameters(const Unk801A35ACParameters *parameters);
+    void SetMaterialParam(const MaterialParam *parameters);
     bool IsMotionFinished();
     void fn_8022FBA4();
     void fn_8022FC24();
@@ -158,10 +158,10 @@ class VehicleModel::Impl {
     /* 0x20 */ s32 m_commandMotion; /* the motion last sent in a command, or -1 */
     /* 0x24 */ s32 m_resourceOffset;
     /* 0x28 */ UnkMotionEventCallback_8022F96C m_callback;
-    /* 0x34 */ RwFrame *m_frame;                                /* the root frame, owned */
-    /* 0x38 */ Vehicle::TVehicleBase *m_owner;                  /* borrowed */
-    /* 0x3C */ const Unk801A35ACParameters *m_sourceParameters; /* borrowed, may be null */
-    /* 0x40 */ Unk801A35ACParameters m_parameters;
+    /* 0x34 */ RwFrame *m_frame;                           /* the root frame, owned */
+    /* 0x38 */ Vehicle::TVehicleBase *m_owner;             /* borrowed */
+    /* 0x3C */ const MaterialParam *m_sourceMaterialParam; /* borrowed, may be null */
+    /* 0x40 */ MaterialParam m_materialParam;
 };
 CHECK_SIZEOF(VehicleModel::Impl::Motion, 0x8);
 CHECK_SIZEOF(VehicleModel::Impl::Part, 0x20);
@@ -169,7 +169,7 @@ CHECK_SIZEOF(VehicleModel::Impl::Frame, 0x34);
 CHECK_SIZEOF(VehicleModel::Impl, 0x6C);
 
 /* The resource offset is computed only when the descriptor has commands, and m_blend only by the
- * first SetMotion; the clumps get the address of m_parameters (fn_80038198), so it must live as
+ * first SetMotion; the clumps get the address of m_materialParam (fn_80038198), so it must live as
  * long as they do. */
 VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
                          const UnkModelDesc_804CD5E4 *desc)
@@ -180,10 +180,10 @@ VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     m_frame = RwFrameCreate();
     CreateParts(resourceKey, desc);
     CreateFrames(desc);
-    m_sourceParameters = 0;
+    m_sourceMaterialParam = 0;
     for (int i = 0; i < m_partCount; i++) {
         if (m_parts[i].clump != 0) {
-            fn_80038198(m_parts[i].clump, &m_parameters);
+            fn_80038198(m_parts[i].clump, &m_materialParam);
         }
     }
     m_commands = desc->field_0x10;
@@ -258,8 +258,8 @@ void VehicleModel::Impl::Update(float dt) {
     }
     UpdateFrames();
     SendMotionCommand();
-    if (m_sourceParameters != 0) {
-        m_parameters = *m_sourceParameters;
+    if (m_sourceMaterialParam != 0) {
+        m_materialParam = *m_sourceMaterialParam;
     }
 }
 
@@ -341,10 +341,10 @@ bool VehicleModel::Impl::IsMotionFinished() {
     return false;
 }
 
-void VehicleModel::Impl::SetParameters(const Unk801A35ACParameters *parameters) {
-    m_sourceParameters = parameters;
-    if (m_sourceParameters == 0) {
-        m_parameters.ResetAlphaFactors();
+void VehicleModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
+    m_sourceMaterialParam = parameters;
+    if (m_sourceMaterialParam == 0) {
+        m_materialParam.SetAlphaFactor(1.0f);
     }
 }
 
@@ -578,6 +578,6 @@ bool VehicleModel::fn_8022EC48() {
     return m_impl->IsMotionFinished();
 }
 
-void VehicleModel::fn_8022EC24(const Unk801A35ACParameters *parameters) {
-    m_impl->SetParameters(parameters);
+void VehicleModel::SetMaterialParam(const MaterialParam *parameters) {
+    m_impl->SetMaterialParam(parameters);
 }

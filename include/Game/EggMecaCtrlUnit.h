@@ -12,7 +12,7 @@
 struct RpClump;
 struct RwFrame;
 class Unk80015A7C;
-struct Unk801A35ACParameters;
+struct MaterialParam;
 struct _stMtnCallbackParam;
 
 namespace Effect {
@@ -245,8 +245,8 @@ class EggMecaCtrlUnit_IronBall : public EggMecaCtrlUnit {
     /* 0x40 */ float m_time;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect0;
     /* 0x4C */ boost::weak_ptr<Effect::System::EffectElement> m_effect1;
-    /* 0x54 */ Unk801A35ACParameters *m_parameters;
-    /* 0x58 */ Unk801A35ACParameters *m_auraParameters;
+    /* 0x54 */ MaterialParam *m_materialParam;
+    /* 0x58 */ MaterialParam *m_auraMaterialParam;
     /* 0x5C */ u8 field_0x5C[0x60 - 0x5C]; /* unknown */
     /* 0x60 */ u8 m_started;
     /* 0x61 */ u8 m_auraClumpVisible; /* the last EggMecaVarParam::m_auraVisible */
@@ -393,7 +393,7 @@ class EggMecaCtrlUnit_DispAura : public EggMecaCtrlUnit {
 
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ Unk80015A7C *m_motion;
-    /* 0x14 */ Unk801A35ACParameters *m_parameters;
+    /* 0x14 */ MaterialParam *m_materialParam;
     /* 0x18 */ u8 m_visible; /* a copy of EggMecaVarParam::m_auraVisible */
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_DispAura, 0x2C);

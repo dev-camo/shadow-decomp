@@ -15,7 +15,7 @@
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8003A840.h"
@@ -86,7 +86,7 @@ class UnkSuperObject_8027EFC4 {
     /* 0x20 */ RpClump *m_models[2];
     /* 0x28 */ int m_switchIndex;
     /* 0x2C */ RpClump *m_switchModels[5];
-    /* 0x40 */ Unk801A35ACParameters m_parameters;
+    /* 0x40 */ MaterialParam m_materialParam;
     /* 0x6C */ float m_fade;
     /* 0x70 */ bool m_hidden;
     /* 0x74 */ int m_state;
@@ -109,7 +109,7 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
         m_switchModels[i] = 0;
     }
     m_fade = 1.0f;
-    m_parameters.SetAlpha(m_fade);
+    m_materialParam.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(0.0f);
     }
@@ -173,7 +173,7 @@ void UnkSuperObject_8027EFC4::WaitForResources() {
 
 void UnkSuperObject_8027EFC4::ResetFade() {
     m_fade = 1.0f;
-    m_parameters.SetAlpha(m_fade);
+    m_materialParam.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(0.0f);
     }
@@ -182,7 +182,7 @@ void UnkSuperObject_8027EFC4::ResetFade() {
 void UnkSuperObject_8027EFC4::FadeOut(float dt) {
     m_fade -= dt / 0.3f;
     m_fade = Max(m_fade, 0.0f);
-    m_parameters.SetAlpha(m_fade);
+    m_materialParam.SetAlpha(m_fade);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(1.0f - m_fade);
     }
@@ -202,7 +202,7 @@ void UnkSuperObject_8027EFC4::Load() {
             if (clump != 0 && controls[i] != 0) {
                 clump = RpClumpClone(clump);
                 m_motionModels[i] = new Unk80015A7C(clump, controls[i]);
-                fn_80038198(clump, &m_parameters);
+                fn_80038198(clump, &m_materialParam);
             }
         }
         m_record = m_player->field_0x230->fn_800AA760(2);
@@ -211,7 +211,7 @@ void UnkSuperObject_8027EFC4::Load() {
         for (int i = 0; i < 2; i++) {
             if (m_models[i] != 0) {
                 m_models[i] = RpClumpClone(m_models[i]);
-                fn_80038198(m_models[i], &m_parameters);
+                fn_80038198(m_models[i], &m_materialParam);
             }
         }
         for (int i = 0; i < 5; i++) {
@@ -220,7 +220,7 @@ void UnkSuperObject_8027EFC4::Load() {
                     static_cast<RpClump *>(manager->GetData(key, s_switchModelIds[i]));
                 if (m_switchModels[i] != 0) {
                     m_switchModels[i] = RpClumpClone(m_switchModels[i]);
-                    fn_80038198(m_switchModels[i], &m_parameters);
+                    fn_80038198(m_switchModels[i], &m_materialParam);
                     fn_80038FC0(m_switchModels[i]);
                 }
             }

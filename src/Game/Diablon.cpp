@@ -48,7 +48,7 @@ void Diablon::CreateTasks(Task *parent) {
     new Executer(parent, self);
     new Effect(field_0x68, self);
 
-    field_0x98.field_0x24 = 8;
+    m_materialParam.lightNum = 8;
     field_0x68->fn_802DA06C();
 }
 

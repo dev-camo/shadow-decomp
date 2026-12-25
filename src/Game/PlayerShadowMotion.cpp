@@ -436,7 +436,7 @@ void ShadowMotion::fn_800B44B4() {
         UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
         int index = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
-        fn_80038198(clump, fn_800AA584());
+        fn_80038198(clump, GetMaterialParam());
     }
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     if (field_0x3E8 != 0) {

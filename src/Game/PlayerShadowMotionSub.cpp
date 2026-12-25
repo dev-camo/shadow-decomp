@@ -71,7 +71,7 @@ UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<Pla
         }
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
-            fn_80038198(m_clumps[i], m_owner->field_0x230->fn_800AA584());
+            fn_80038198(m_clumps[i], m_owner->field_0x230->GetMaterialParam());
         }
     }
     AddToWorlds();

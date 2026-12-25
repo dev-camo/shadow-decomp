@@ -7,7 +7,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-struct Unk801A35ACParameters;
+struct MaterialParam;
 struct UnkRotation3;
 
 namespace Vehicle {
@@ -44,8 +44,8 @@ class WalkerModel {
     UnkBitFlags_80014E04 *fn_8020E034();
     /* 0x8020E040: the model's fn_8022EC48 (whether its motion has ended). */
     bool fn_8020E040();
-    /* 0x8020E068: passes parameters to the model's fn_8022EC24. */
-    void fn_8020E068(const Unk801A35ACParameters *parameters);
+    /* 0x8020E068: passes parameters to the model's SetMaterialParam. */
+    void SetMaterialParam(const MaterialParam *parameters);
     /* 0x8020E090: shows the model. Flag 0 records that it is hidden; when the flag is set, the
      * model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that does
      * not have bit 0x8 set, and the flag is cleared. */

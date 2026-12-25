@@ -19,7 +19,7 @@ EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponType)
     : field_0x0(0), m_owner(owner), field_0x30(0), field_0x34(0.0f) {
     fn_801AB754(weaponType);
     field_0x2C = 0;
-    m_parameters.field_0x24 = 8;
+    m_materialParam.lightNum = 8;
 }
 
 EnemyWeapon::~EnemyWeapon() {
@@ -34,7 +34,7 @@ void EnemyWeapon::fn_801AB754(int weaponKind) {
     }
     m_weapon = fn_8005BBF4(m_owner, weaponKind);
     if (m_weapon && m_weapon->field_0x1C != 0) {
-        m_weapon->field_0x1C->fn_8006310C(&m_parameters);
+        m_weapon->field_0x1C->SetMaterialParam(&m_materialParam);
     }
 }
 
@@ -251,7 +251,7 @@ void EnemyWeapon::fn_801AA8EC() {
 }
 
 void EnemyWeapon::fn_801AA8E4(float value) {
-    m_parameters.SetAlpha(value);
+    m_materialParam.SetAlpha(value);
 }
 
 void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {

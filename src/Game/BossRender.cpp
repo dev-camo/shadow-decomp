@@ -8,7 +8,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
@@ -22,14 +22,15 @@
  * clump in the world that fn_80169350 selects, take the clump's frame, allocate the material
  * parameters and set the variables' field_0x38 to 1 (configuring the parameters only when that
  * allocation succeeded). It then always stores the clump and the parameters, null when their step
- * failed, in the variables' field_0x2C and field_0x30. Update sets the frame's matrix from the
+ * failed, in the variables' field_0x2C and m_materialParam. Update sets the frame's matrix from the
  * character info only while the variables have no motion (field_0x3C) and the clump has a frame,
  * and fades only while it has its parameters, through the variables' field_0x38: it takes the clump
  * out of its world when fading out takes the value below 0 (which it then sets to 0), and while
  * fading in it puts the clump back in the world that fn_80169350 selects when it is in none
- * (behaviour inferred). The variables' field_0x30 only borrows the parameters: the destructor
+ * (behaviour inferred). The variables' m_materialParam only borrows the parameters: the destructor
  * clears field_0x2C when it destroys the clump (USA (GUPE8P) 0x8017A850) but deletes the parameters
- * (0x8017A860) without clearing field_0x30, which then still holds the freed pointer. */
+ * (0x8017A860) without clearing the variables' pointer, which then still holds the freed
+ * pointer. */
 class UnkBossRenderImpl_8017AB18 {
   public:
     UnkBossRenderImpl_8017AB18(BossVarParam *param);
@@ -45,15 +46,15 @@ class UnkBossRenderImpl_8017AB18 {
             m_frame = 0;
             m_param->field_0x2C = 0;
         }
-        if (m_parameters != 0) {
-            delete m_parameters;
+        if (m_materialParam != 0) {
+            delete m_materialParam;
         }
     }
     void Update(float arg);
 
     /* 0x0 */ RpClump *m_clump;
     /* 0x4 */ RwFrame *m_frame; /* the clump's frame */
-    /* 0x8 */ Unk801A35ACParameters *m_parameters;
+    /* 0x8 */ MaterialParam *m_materialParam;
     /* 0xC */ BossVarParam *m_param;
 
   private:
@@ -68,7 +69,7 @@ CHECK_SIZEOF(UnkBossRenderImpl_8017AB18, 0x10);
 /* The boss's resource is registered under key 0x16 (for example by HeavyDog0410's descriptor
  * hook). */
 UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
-    : m_clump(0), m_frame(0), m_parameters(0), m_param(param) {
+    : m_clump(0), m_frame(0), m_materialParam(0), m_param(param) {
     RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_BOSS, m_param->field_0x4->field_0x0));
     if (source != 0) {
@@ -80,16 +81,16 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
         SetClumpWorld(world, m_clump);
 
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        m_parameters = new Unk801A35ACParameters;
+        m_materialParam = new MaterialParam;
         m_param->field_0x38 = 1.0f;
-        if (m_parameters != 0) {
-            m_parameters->field_0x24 = 8;
-            m_parameters->SetAlpha(m_param->field_0x38);
-            fn_80038198(m_clump, m_parameters);
+        if (m_materialParam != 0) {
+            m_materialParam->lightNum = 8;
+            m_materialParam->SetAlpha(m_param->field_0x38);
+            fn_80038198(m_clump, m_materialParam);
         }
     }
     m_param->field_0x2C = m_clump;
-    m_param->field_0x30 = m_parameters;
+    m_param->m_materialParam = m_materialParam;
 }
 
 void UnkBossRenderImpl_8017AB18::Update(float arg) {
@@ -107,7 +108,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
         RwMatrixUpdate(modelling);
         RwFrameUpdateObjects(m_frame);
     }
-    if (m_parameters != 0) {
+    if (m_materialParam != 0) {
         if (m_param->field_0x1B != 0) {
             m_param->field_0x38 -= arg;
             if (m_param->field_0x38 < 0.0f) {
@@ -128,7 +129,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
                 SetClumpWorld(world, m_clump);
             }
         }
-        m_parameters->SetAlpha(m_param->field_0x38);
+        m_materialParam->SetAlpha(m_param->field_0x38);
     }
 }
 

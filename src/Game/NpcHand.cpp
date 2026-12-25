@@ -60,8 +60,7 @@ class UnkNpcHandImpl_80071508 {
     void Update();
     void AppendCurrentClumps(std::vector<void *> &objects);
     void SetCurrent(int pairIndex);
-    void Load(int resourceKey, const int (*idPairs)[2], int count,
-              Unk801A35ACParameters *parameters);
+    void Load(int resourceKey, const int (*idPairs)[2], int count, MaterialParam *parameters);
     void Show();
     void Hide();
     void UpdateTransform();
@@ -122,7 +121,7 @@ void UnkNpcHandImpl_80071508::SetCurrent(int pairIndex) {
 }
 
 void UnkNpcHandImpl_80071508::Load(int resourceKey, const int (*idPairs)[2], int count,
-                                   Unk801A35ACParameters *parameters) {
+                                   MaterialParam *parameters) {
     Clear();
     m_pairs.reserve(count);
     UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
@@ -205,7 +204,7 @@ void NpcHand::fn_80070CAC(int pairIndex) {
 }
 
 void NpcHand::fn_80070C88(int resourceKey, const int (*idPairs)[2], int count,
-                          Unk801A35ACParameters *parameters) {
+                          MaterialParam *parameters) {
     m_impl->Load(resourceKey, idPairs, count, parameters);
 }
 

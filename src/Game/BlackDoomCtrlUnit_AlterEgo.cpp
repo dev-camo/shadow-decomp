@@ -65,10 +65,10 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     }
     field_0x1C = 0;
     if (m_clump != 0) {
-        field_0x18 = new Unk801A35ACParameters;
-        if (field_0x18 != 0) {
-            field_0x18->field_0x24 = 12;
-            fn_80038198(m_clump, field_0x18);
+        m_materialParam = new MaterialParam;
+        if (m_materialParam != 0) {
+            m_materialParam->lightNum = 12;
+            fn_80038198(m_clump, m_materialParam);
         }
         unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
@@ -97,9 +97,9 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
         stMtnDestroyPlayWork(field_0x1C);
         field_0x1C = 0;
     }
-    if (field_0x18 != 0) {
-        delete field_0x18;
-        field_0x18 = 0;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
+        m_materialParam = 0;
     }
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
@@ -174,8 +174,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 4;
             m_blackDoomParam->field_0x188++;
         }
-        if (field_0x18 != 0) {
-            field_0x18->SetAlpha(m_fade);
+        if (m_materialParam != 0) {
+            m_materialParam->SetAlpha(m_fade);
         }
     case 4: {
         if (m_slot == 0) {
@@ -396,8 +396,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             }
             m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 9;
         }
-        if (field_0x18 != 0) {
-            field_0x18->SetAlpha(m_fade);
+        if (m_materialParam != 0) {
+            m_materialParam->SetAlpha(m_fade);
         }
         break;
     case 9:

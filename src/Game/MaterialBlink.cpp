@@ -1,7 +1,7 @@
 #include "Game/MaterialBlink.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 
 namespace {
 
@@ -12,8 +12,8 @@ namespace {
  * run down; it finishes after m_time seconds (names inferred from its bodies). */
 class MaterialBlinkTask : public Task {
   public:
-    MaterialBlinkTask(Task *parent, Unk801A35ACParameters *parameters, float red, float green,
-                      float blue, float time);
+    MaterialBlinkTask(Task *parent, MaterialParam *parameters, float red, float green, float blue,
+                      float time);
     virtual ~MaterialBlinkTask();
     virtual void Update(float dt);
 
@@ -21,7 +21,7 @@ class MaterialBlinkTask : public Task {
     void ApplyColor();
     void ResetColor();
 
-    /* 0x28 */ Unk801A35ACParameters *m_parameters;
+    /* 0x28 */ MaterialParam *m_materialParam;
     /* 0x2C */ float m_red;
     /* 0x30 */ float m_green;
     /* 0x34 */ float m_blue;
@@ -29,9 +29,9 @@ class MaterialBlinkTask : public Task {
 };
 CHECK_SIZEOF(MaterialBlinkTask, 0x40);
 
-MaterialBlinkTask::MaterialBlinkTask(Task *parent, Unk801A35ACParameters *parameters, float red,
+MaterialBlinkTask::MaterialBlinkTask(Task *parent, MaterialParam *parameters, float red,
                                      float green, float blue, float time)
-    : Task(parent), m_parameters(parameters) {
+    : Task(parent), m_materialParam(parameters) {
     m_name = "MaterialBlink";
     m_red = red;
     m_green = green;
@@ -66,16 +66,16 @@ void MaterialBlinkTask::Update(float dt) {
 }
 
 void MaterialBlinkTask::ResetColor() {
-    m_parameters->SetColor(-1.0f, -1.0f, -1.0f);
+    m_materialParam->SetColor(-1.0f, -1.0f, -1.0f);
 }
 
 void MaterialBlinkTask::ApplyColor() {
-    m_parameters->SetColor(m_red, m_green, m_blue);
+    m_materialParam->SetColor(m_red, m_green, m_blue);
 }
 
 } // namespace
 
-Task *fn_80336888(Task *parent, Unk801A35ACParameters *parameters, float red, float green,
-                  float blue, float time) {
+Task *fn_80336888(Task *parent, MaterialParam *parameters, float red, float green, float blue,
+                  float time) {
     return new MaterialBlinkTask(parent, parameters, red, green, blue, time);
 }
