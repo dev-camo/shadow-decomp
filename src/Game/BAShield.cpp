@@ -47,7 +47,7 @@ void BAShield::UpdateBody(float dt) {
     case 1:
         /* The original has its own copy of the flag and sound blocks in each branch. */
         if (m_type == 0) {
-            if (fn_80301F4C(m_comId)) {
+            if (BASwitch::IsSwitchOn(m_comId)) {
                 if (!m_flags.Test(0)) {
                     TurnOff();
                     m_flags.Set(0);
@@ -61,7 +61,7 @@ void BAShield::UpdateBody(float dt) {
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
         } else {
-            if (fn_80301F4C(m_comId)) {
+            if (BASwitch::IsSwitchOn(m_comId)) {
                 if (m_flags.Test(0)) {
                     TurnOn();
                     m_flags.Reset(0);
@@ -160,26 +160,36 @@ void BAShield::CreateTarget() {
     }
 }
 
-} // namespace BAShield
-
-extern "C" void fn_80301504(void) {
+void BAShield::Initialize() {
     fn_8006B474(s_modelFile, 1);
 }
 
-extern "C" void fn_80301500(void) {}
+void BAShield::Finalize() {}
 
-void BAShield::BAShield::Create(SetAdapter *owner) {
+void BAShield::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BAShield(parent, owner);
 }
+
+} // namespace BAShield
 
 static GadgetParamInfo s_paramInfo[] = {
     {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {0},
 };
 
-GadgetTypeInfo lbl_8055ACF8 = {
-    "BA Shield", fn_80301504, fn_80301500, BAShield::BAShield::Create, 0, 0, 0x1901, 1,
-    0,           10,          s_paramInfo,
+/* Descriptor for the "BA Shield" gadget type (name inferred). */
+GadgetTypeInfo g_baShieldGadgetTypeInfo = {
+    "BA Shield",
+    BAShield::BAShield::Initialize,
+    BAShield::BAShield::Finalize,
+    BAShield::BAShield::Create,
+    0,
+    0,
+    0x1901,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

@@ -98,8 +98,8 @@ void PauseWatch::Update(float dt) {
  * alive, it then calls fn_80074AEC, fn_8016DFF8, SetManager::Save, the fn_801A23F4 method of the
  * Unk801A2AF4 instance and fn_801690F8 for their managers, and passes the character to fn_8015F6EC
  * with 6, 1 and 1 when player 0 has 100 rings or more, with 0, 20 and 1 for 50 or more and with 0,
- * 10 and 1 for 0 or more (nothing for a negative count). Last it calls fn_80301F2C and sets m_saved
- * (behaviour inferred). */
+ * 10 and 1 for 0 or more (nothing for a negative count). Last it calls BASwitch::SaveSwitches and
+ * sets m_saved (behaviour inferred). */
 static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkSaveContext_80118F68 *context = static_cast<UnkSaveContext_80118F68 *>(arg);
 
@@ -135,7 +135,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             fn_8015F6EC(hit, 0, 10, 1);
         }
 
-        fn_80301F2C();
+        BASwitch::SaveSwitches();
         context->m_saved = true;
     }
 }

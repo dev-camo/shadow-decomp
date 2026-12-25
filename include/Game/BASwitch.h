@@ -13,22 +13,25 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
+namespace BASwitch {
+
 /* The id of a free switch record (name inferred). */
 enum { SWITCH_RECORD_FREE = -1 };
 
-/* A record of the table of four that the BASwitch gadget keeps of the switches it has set
- * (placeholder name; the constructor is at 0x80301F10). The second id and flag are a saved copy
- * of the first ones, which fn_80301CD0 takes and fn_80301E60 puts back (behaviour inferred). */
-struct UnkSwitchRecord_80301F10 {
+/* A record of the table of four that the BASwitch gadget keeps of the switches it has set (class
+ * name inferred; the constructor is at USA (GUPE8P) 0x80301F10). The second id and flag are a
+ * saved copy of the first ones, which SaveSwitchRecords takes and RestoreSwitchRecords puts back
+ * (behaviour inferred). */
+struct SwitchRecord {
     /* Makes the record free and clears both flags. */
-    UnkSwitchRecord_80301F10();
+    SwitchRecord();
 
     /* Matching workaround: the four members below are inferred inline members (names inferred). The
      * table's functions, which work on one record at a time, stay calls in their own file, as the
      * compiler leaves functions of their size only if they contain a call that could be expanded as
-     * well: fn_80301ED4, which uses Clear (USA (GUPE8P) 0x80301CB8, 0x80301EA0 and 0x80301EC0),
-     * fn_80301CD0 with Save (0x80301F38) and fn_80301E60 with Restore (0x80301C94). Revisit when a
-     * release with copies turns up. */
+     * well: ClearSwitchRecords, which uses Clear (USA (GUPE8P) 0x80301CB8, 0x80301EA0 and
+     * 0x80301EC0), SaveSwitchRecords with Save (0x80301F38) and RestoreSwitchRecords with Restore
+     * (0x80301C94). Revisit when a release with copies turns up. */
     void Clear() {
         id = savedId = SWITCH_RECORD_FREE;
         on = savedOn = false;
@@ -58,9 +61,7 @@ struct UnkSwitchRecord_80301F10 {
     /* 0x8 */ bool on;
     /* 0x9 */ bool savedOn;
 };
-CHECK_SIZEOF(UnkSwitchRecord_80301F10, 0xC);
-
-namespace BASwitch {
+CHECK_SIZEOF(SwitchRecord, 0xC);
 
 /* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch"): a switch that
  * shows three models of BASWITCH.BIN: the base (entry 0), the entry "blue" and the entry "red". An
@@ -78,6 +79,9 @@ class BASwitch : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Gadget type hooks (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -99,7 +103,7 @@ class BASwitch : public Gadget {
      * to 1: motion 2, ShowState(2), the mission gets 1, bit 1 of the flags is set and the switch is
      * marked on. The mission is called only when the weak pointer that fn_800740E4 returns can be
      * locked, and the table is written only when the id has a record or a free record is left
-     * (fn_80301D04, fn_80301D90). Both play sound 0x7939. */
+     * (SetSwitchRecordOff, SetSwitchRecordOn). Both play sound 0x7939. */
     void Toggle();
     /* Loads the three models, gives the base model's attack object the callback OnAttack when
      * its weak pointer can be locked, creates a target object for each model that exists and
@@ -135,38 +139,36 @@ class BASwitch : public Gadget {
 };
 CHECK_SIZEOF(BASwitch, 0x88);
 
-} // namespace BASwitch
-
-/* The table of switch records (0x80584CE0, built by the static initialiser at 0x80303704). The
- * original names of these functions are unknown; their behaviour is inferred from their bodies. */
-extern "C" {
-/* Listed in the order 0x80301CAC, 0x80301C88, 0x80301C64, 0x80301C40 at 0x804C5244, in a record
- * of the table at 0x804C4A18 whose other records also hold four such functions (the meaning of
- * each slot is unknown). Each calls one function below and returns 1 (return type inferred). */
-bool fn_80301C40(void);
-bool fn_80301C64(void);
-bool fn_80301C88(void);
-bool fn_80301CAC(void);
+/* The table of switch records (USA (GUPE8P) 0x80584CE0, built by the static initialiser at
+ * 0x80303704). Function names are inferred from their bodies and callers. */
+/* Stage 604 ("DoomsBase2") callbacks in UnkObject_800B74B4::s_records (m_initialize, m_resume,
+ * m_startOver, m_finish at USA (GUPE8P) 0x804C5244); each updates the switch table and returns
+ * true. */
+bool OnStageInitialize();
+bool OnStageResume();
+bool OnStageStartOver();
+bool OnStageFinish();
 /* Copies each record's id and flag into its saved copy. */
-void fn_80301CD0(void);
-/* Marks the switch of id off in its record, or in the first free record when id has none;
- * does nothing when every record is taken by other ids. */
-void fn_80301D04(s32 id);
-/* As fn_80301D04, but marks the switch on. */
-void fn_80301D90(s32 id);
+void SaveSwitchRecords();
+/* Marks the switch of id off in its record, or in the first free record when id has none; does
+ * nothing when every record is taken by other ids. */
+void SetSwitchRecordOff(s32 id);
+/* As SetSwitchRecordOff, but marks the switch on. */
+void SetSwitchRecordOn(s32 id);
 /* Returns the flag of the record of id, or false when id has no record. */
-bool fn_80301E1C(s32 id);
+bool IsSwitchRecordOn(s32 id);
 /* Puts each record's saved id and flag back. */
-void fn_80301E60(void);
-/* Each calls fn_80301ED4. */
-void fn_80301E94(void);
-void fn_80301EB4(void);
+void RestoreSwitchRecords();
+/* Each calls ClearSwitchRecords. */
+void ResetSwitchRecordsOnStartOver();
+void ResetSwitchRecordsOnFinish();
 /* Frees every record and clears both of its flags, as the record constructor does. */
-void fn_80301ED4(void);
-/* Calls fn_80301CD0; the code at 0x80119158 calls it. */
-void fn_80301F2C(void);
-/* Calls fn_80301E1C; the BAShield gadget reads its switch through it. */
-bool fn_80301F4C(s32 id);
-}
+void ClearSwitchRecords();
+/* Calls SaveSwitchRecords; SavePoint calls it when a save point is activated. */
+void SaveSwitches();
+/* Calls IsSwitchRecordOn; the BAShield gadget reads its switch through it. */
+bool IsSwitchOn(s32 id);
+
+} // namespace BASwitch
 
 #endif

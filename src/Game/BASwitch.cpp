@@ -33,7 +33,7 @@ static const float s_objectHeight = MetersToUnits(1.0f);
 static const float s_object2Height = MetersToUnits(5.0f);
 
 /* The table of switch records (name inferred). */
-static UnkSwitchRecord_80301F10 s_switchRecords[4];
+static BASwitch::SwitchRecord s_switchRecords[4];
 
 namespace BASwitch {
 
@@ -52,7 +52,7 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     fn_802B4510(m_object2.get(), 1);
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
-    if (fn_80301E1C(m_comId)) {
+    if (IsSwitchRecordOn(m_comId)) {
         fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_models[0]->fn_801608AC(0, 2);
         ShowState(2);
@@ -178,7 +178,7 @@ void BASwitch::Toggle() {
         if (mission.get() != 0) {
             mission->AddCount(-1, 0);
         }
-        fn_80301D04(m_comId);
+        SetSwitchRecordOff(m_comId);
     } else {
         fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_models[0]->fn_80160A84(0, 2);
@@ -191,7 +191,7 @@ void BASwitch::Toggle() {
             mission->AddCount(1, 0);
         }
         m_flags.Set(1);
-        fn_80301D90(m_comId);
+        SetSwitchRecordOn(m_comId);
     }
 
     AudioManager::Instance()->Play(0x7939, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -275,53 +275,51 @@ void BASwitch::OnCommand(CharCommand &command) {
     command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
-} // namespace BASwitch
-
-extern "C" void fn_80301FC8(void) {
+void BASwitch::Initialize() {
     fn_8006B474(s_modelFile, 1);
 }
 
-extern "C" void fn_80301FC4(void) {}
+void BASwitch::Finalize() {}
 
-void BASwitch::BASwitch::Create(SetAdapter *owner) {
+void BASwitch::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BASwitch(parent, owner);
 }
 
-bool fn_80301F4C(s32 id) {
-    return fn_80301E1C(id);
+bool IsSwitchOn(s32 id) {
+    return IsSwitchRecordOn(id);
 }
 
-void fn_80301F2C(void) {
-    fn_80301CD0();
+void SaveSwitches() {
+    SaveSwitchRecords();
 }
 
-UnkSwitchRecord_80301F10::UnkSwitchRecord_80301F10() {
+SwitchRecord::SwitchRecord() {
     Clear();
 }
 
-void fn_80301ED4(void) {
+void ClearSwitchRecords() {
     for (int i = 0; i < 4; i++) {
         s_switchRecords[i].Clear();
     }
 }
 
-void fn_80301EB4(void) {
-    fn_80301ED4();
+void ResetSwitchRecordsOnFinish() {
+    ClearSwitchRecords();
 }
 
-void fn_80301E94(void) {
-    fn_80301ED4();
+void ResetSwitchRecordsOnStartOver() {
+    ClearSwitchRecords();
 }
 
-void fn_80301E60(void) {
+void RestoreSwitchRecords() {
     for (int i = 0; i < 4; i++) {
         s_switchRecords[i].Restore();
     }
 }
 
-bool fn_80301E1C(s32 id) {
+bool IsSwitchRecordOn(s32 id) {
     for (int i = 0; i < 4; i++) {
         if (s_switchRecords[i].HasId(id)) {
             return s_switchRecords[i].on;
@@ -330,7 +328,7 @@ bool fn_80301E1C(s32 id) {
     return false;
 }
 
-void fn_80301D90(s32 id) {
+void SetSwitchRecordOn(s32 id) {
     for (int i = 0; i < 4; i++) {
         if (s_switchRecords[i].HasId(id)) {
             s_switchRecords[i].id = id;
@@ -347,7 +345,7 @@ void fn_80301D90(s32 id) {
     }
 }
 
-void fn_80301D04(s32 id) {
+void SetSwitchRecordOff(s32 id) {
     for (int i = 0; i < 4; i++) {
         if (s_switchRecords[i].HasId(id)) {
             s_switchRecords[i].id = id;
@@ -364,32 +362,45 @@ void fn_80301D04(s32 id) {
     }
 }
 
-void fn_80301CD0(void) {
+void SaveSwitchRecords() {
     for (int i = 0; i < 4; i++) {
         s_switchRecords[i].Save();
     }
 }
 
-bool fn_80301CAC(void) {
-    fn_80301ED4();
+bool OnStageInitialize() {
+    ClearSwitchRecords();
     return true;
 }
 
-bool fn_80301C88(void) {
-    fn_80301E60();
+bool OnStageResume() {
+    RestoreSwitchRecords();
     return true;
 }
 
-bool fn_80301C64(void) {
-    fn_80301E94();
+bool OnStageStartOver() {
+    ResetSwitchRecordsOnStartOver();
     return true;
 }
 
-bool fn_80301C40(void) {
-    fn_80301EB4();
+bool OnStageFinish() {
+    ResetSwitchRecordsOnFinish();
     return true;
 }
 
-GadgetTypeInfo lbl_8055AD78 = {
-    "BA Switch", fn_80301FC8, fn_80301FC4, BASwitch::BASwitch::Create, 0, 0, 0x1900, 1, 0, 10, 0,
+} // namespace BASwitch
+
+/* Descriptor for the "BA Switch" gadget type (name inferred). */
+GadgetTypeInfo g_baSwitchGadgetTypeInfo = {
+    "BA Switch",
+    BASwitch::BASwitch::Initialize,
+    BASwitch::BASwitch::Finalize,
+    BASwitch::BASwitch::Create,
+    0,
+    0,
+    0x1900,
+    1,
+    0,
+    10,
+    0,
 };

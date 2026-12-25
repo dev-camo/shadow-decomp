@@ -249,9 +249,9 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_escapePlaneRailGadgetTypeInfo,                    /* 0x0E0 PLANE RAIL */
     &lbl_8054C5A8,                                       /* 0x0E1 WATCH CAMERA */
     &lbl_8054DC60,                                       /* 0x0E2 MAGMA */
-    &lbl_8055ACF8,                                       /* 0x0E3 BA Shield */
+    &g_baShieldGadgetTypeInfo,                           /* 0x0E3 BA Shield */
     &lbl_8055AE58,                                       /* 0x0E4 BD Hologram */
-    &lbl_8055AD78,                                       /* 0x0E5 BA Switch */
+    &g_baSwitchGadgetTypeInfo,                           /* 0x0E5 BA Switch */
     &lbl_8055ABFC,                                       /* 0x0E6 BA Mine */
     &lbl_8055AF34,                                       /* 0x0E7 SUCTION PILLAR */
     &lbl_8055AA18,                                       /* 0x0E8 BA GUNSHIP */
