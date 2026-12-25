@@ -463,8 +463,8 @@ void Phase::phaseImpl::UpdateEdit() {
 void Phase::phaseImpl::UpdateLoadSave() {
     switch (m_step) {
     case STEP_0:
-        m_saveTask = new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15),
-                                              SaveCycle::MODE_LOAD);
+        m_saveTask = new SaveCycle::CycleTask(
+            RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade), SaveCycle::MODE_LOAD);
         m_step = STEP_1;
         break;
     case STEP_1:
@@ -532,7 +532,8 @@ void Phase::phaseImpl::UpdateClose() {
         if (!m_busy) {
             if (g_gameState.optionFlags.canSave) {
                 m_saveTask = new SaveCycle::CycleTask(
-                    UnkLayerManager_80046178::Instance()->GetLevel(15), SaveCycle::MODE_SAVE);
+                    RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade),
+                    SaveCycle::MODE_SAVE);
                 m_step = STEP_2;
             } else {
                 m_step = STEP_3;

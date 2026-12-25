@@ -190,7 +190,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();
     UnkManager_80109D64::Instance();
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();
-    UnkLayerManager_80046178::Instance();
+    RenderLevelManager::Instance();
     UnkObject_800BB74C::Instance();
     UnkObject_801E59B8::Instance();
     UnkTargetManager_80060058::Instance();

@@ -48,9 +48,9 @@ class Render;
 class GiGameOver : public Task {
   public:
     /* Records this task as the single instance, loads the project and starts the scenes "GameOver"
-     * and "Loop" (when they exist), and draws through a new layer of render level 15. It requires a
-     * live UnkLayerManager_80046178::Instance() object and a non-null layer from fn_8004E24C. When
-     * the project cannot be allocated, Update marks the task finished. */
+     * and "Loop" (when they exist), and draws through a new layer in RenderLevel_OnFade. It
+     * requires a live RenderLevelManager::Instance() object and a non-null layer from fn_8004E24C.
+     * When the project cannot be allocated, Update marks the task finished. */
     explicit GiGameOver(Task *parent);
     /* Deletes the project and clears the single instance. */
     virtual ~GiGameOver();

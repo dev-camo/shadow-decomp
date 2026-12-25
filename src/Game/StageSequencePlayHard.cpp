@@ -122,8 +122,8 @@ void Phase::Impl::UpdateStaffroll() {
         Sonicteam::System::Singleton<
             SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
             ->SetMessageDisp(m_saveMessage);
-        m_saveTask = new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16),
-                                              SaveCycle::MODE_SAVE);
+        m_saveTask = new SaveCycle::CycleTask(
+            RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows), SaveCycle::MODE_SAVE);
         m_state = 2;
     }
 }

@@ -27,7 +27,8 @@ void SaveAction::fn_8017458C() {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             fn_8017792C("Save");
             m_saveTask = new SaveCycle::CycleTask(
-                UnkLayerManager_80046178::Instance()->GetLevel(16), SaveCycle::MODE_SAVE);
+                RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows),
+                SaveCycle::MODE_SAVE);
             m_started = true;
         }
         return;

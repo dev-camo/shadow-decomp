@@ -2,6 +2,7 @@
 #define GAME_LANDMANAGER_H
 
 #include "Game/HandleUser.h"
+#include "Game/RenderLevel.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/WorldIndex.h"
@@ -76,8 +77,8 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     struct WorldEntry {
         /* 0x00 */ const char *tag;      /* part of the names of the entry's files: "_N_", ... */
         /* 0x04 */ const char *taskName; /* the name of the entry's LandDispManager */
-        /* 0x08 */ u32 renderFlags;      /* what Render passes to SetRenderState */
-        /* 0x0C */ s32 layer; /* the level of UnkLayerManager_80046178 that has the entry's task */
+        /* 0x08 */ u32 renderFlags;      /* RenderStateFlag */
+        /* 0x0C */ RenderLevel level;    /* the level in which the entry's task draws */
         /* 0x10 */ RpWorld *world; /* a world without land, for the clumps that are added to it */
         /* 0x14 */ LandDispManager *disp;
     };
@@ -103,8 +104,8 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     bool LoadBlockTextures(const char *path, const char *dictName);
     /* Creates an empty world for each world table entry. */
     void CreateWorlds();
-    /* Sets the world's lighting and the render states for the flags of a world table entry
-     * (Game/CameraRender.cpp passes its own flags and no world). */
+    /* Sets the world's lighting and the render states for flags (RenderStateFlag). Without a world
+     * it sets only the states. */
     void SetRenderState(u32 flags, RpWorld *world);
     /* Draws the models of world table entry index of all loaded blocks that contain the position
      * in the block manager's current row, then the entry's own world when it has clumps. While

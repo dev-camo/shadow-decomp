@@ -24,7 +24,8 @@ bool Advertise::UnkSlot1() {
     case ROM_ALPHA:
     case ROM_BETA:
     case ROM_FINAL:
-        m_task = new AdvReal::AdvFolder(UnkLayerManager_80046178::Instance()->GetLevel(14));
+        m_task =
+            new AdvReal::AdvFolder(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
         g_gameState.sequence.Reset();
         break;
     }

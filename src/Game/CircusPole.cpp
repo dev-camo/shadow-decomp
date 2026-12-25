@@ -80,7 +80,7 @@ CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DFF"));
     SetClumpDMorphAnimation(m_clump, animation);
     fn_801DE0EC(UnkRegistry_801DE414Singleton::Instance(), std::string("CircusPole"), m_clump);
-    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "CircusPole");
+    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "CircusPole");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CircusPole::OnDraw, this, _1));
     UpdateModelMatrix();
 }

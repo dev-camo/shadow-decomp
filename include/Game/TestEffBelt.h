@@ -24,13 +24,13 @@ class EffBeltImpl;
 
 /* Test::EffBelt (class name and base from RTTI; its task name is "Eff::Belt"): a task that draws a
  * tube through the last positions it was given, in the colour it was created with. A stopped belt
- * fades out and then marks itself finished. The parent is the task that UnkLayerManager_80046178
- * holds at m_levels[8]. The meanings of the constructor arguments are inferred from the object at
- * 0x28: pointCount is the capacity of the ring of points, which keeps at most pointCount - 1 of
- * them, and width is the tube's radius (the length of each cross section's offset, unless the
- * section collapses: see AddPoint in Game/TestEffBelt.cpp). Adding points needs a positive
- * pointCount and a successful allocation; neither is checked. The belt of Game/PlayerEffect.cpp
- * passes 0x3C, a colour from the player's character table and its own float. */
+ * fades out and then marks itself finished. It draws in RenderLevel_Add. The meanings of the
+ * constructor arguments are inferred from the object at 0x28: pointCount is the capacity of the
+ * ring of points, which keeps at most pointCount - 1 of them, and width is the tube's radius (the
+ * length of each cross section's offset, unless the section collapses: see AddPoint in
+ * Game/TestEffBelt.cpp). Adding points needs a positive pointCount and a successful allocation;
+ * neither is checked. The belt of Game/PlayerEffect.cpp passes 0x3C, a colour from the player's
+ * character table and its own float. */
 class EffBelt : public Task {
   public:
     /* A belt without a player (signature inferred: the code at USA (GUPE8P) 0x8029DA08 passes an

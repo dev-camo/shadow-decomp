@@ -53,14 +53,15 @@ class CameraRender : public Task, public HandleUser {
   public:
     CameraRender(Task *parent, u32 flags);
     virtual void Update(float dt);
-    /* Passes field_0x30 and a null world to LandManager::SetRenderState (placeholder name;
-     * declared as a member because it reads field_0x30 through its argument, inferred). */
-    void fn_801D01B4();
+    /* Sets the render states of the task's level (name inferred; a member because it reads
+     * m_renderFlags through its argument). */
+    void SetRenderState();
 
     static const char *s_name;
 
-    /* The flags passed to the constructor, which come from the creating function's table. */
-    /* 0x30 */ u32 field_0x30;
+    /* What LandManager::SetRenderState gets (RenderStateFlag), from the table of the levels in
+     * Game/RenderStatic.cpp. */
+    /* 0x30 */ u32 m_renderFlags;
     /* Not touched by this file; the creating function allocates 0x98 bytes. */
     /* 0x34 */ u8 field_0x34[0x98 - 0x34];
 };

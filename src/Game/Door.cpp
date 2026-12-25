@@ -423,7 +423,7 @@ void SetMorphDoor::Init() {
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, m_dmaFile));
 
     SetClumpDMorphAnimation(m_clump, animation);
-    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "MorphDoor");
+    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "MorphDoor");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN");

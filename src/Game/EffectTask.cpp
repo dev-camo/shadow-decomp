@@ -128,7 +128,7 @@ CHECK_SIZEOF(EffectDrawGlobalLensFlareTask, 0x38);
 class EffectDrawGlobalLensFlareAnotherTask : public Task {
   public:
     EffectDrawGlobalLensFlareAnotherTask()
-        : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
+        : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
         m_name = "DrawGlobalLensFlare(another)";
         SetUpdateWhilePaused();
     }
@@ -287,38 +287,39 @@ extern "C" EffectDrawFullScreenShimmerTask *fn_801D1E64(Task *parent) {
     return new EffectDrawFullScreenShimmerTask(parent);
 }
 
-EffectPreGlareTask::EffectPreGlareTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
+EffectPreGlareTask::EffectPreGlareTask()
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
     m_name = "PreGlare";
     SetUpdateWhilePaused();
 }
 
 EffectPostGlareTask::EffectPostGlareTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(11)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
     m_name = "PostGlare";
     SetUpdateWhilePaused();
 }
 
 EffectSaveScreenTask::EffectSaveScreenTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(22)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostEffect)) {
     m_name = "SaveScreen";
     SetUpdateWhilePaused();
 }
 
 EffectDrawBlurTask::EffectDrawBlurTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(11)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
     m_name = "DrawBlur";
     SetUpdateWhilePaused();
     m_saveScreenTask = new EffectSaveScreenTask();
 }
 
 EffectDrawScreenColorTask::EffectDrawScreenColorTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(22)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostEffect)) {
     m_name = "DrawScreenColor";
     SetUpdateWhilePaused();
 }
 
 EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
     m_name = "DrawGlobalLensFlare";
     SetUpdateWhilePaused();
     m_txd = 0;
@@ -326,47 +327,50 @@ EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask()
     m_resourceKey = ResourceManager::Instance()->Register(m_resource);
 }
 
-EffectDrawOpaqTask::EffectDrawOpaqTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(2)) {
+EffectDrawOpaqTask::EffectDrawOpaqTask()
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq)) {
     m_name = "EffectDrawOpaq";
     SetUpdateWhilePaused();
 }
 
 EffectDrawPunchTask::EffectDrawPunchTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(4)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Punch)) {
     m_name = "EffectDrawPunch";
     SetUpdateWhilePaused();
 }
 
 EffectDrawTransTask::EffectDrawTransTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(6)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans)) {
     m_name = "EffectDrawTrans";
     SetUpdateWhilePaused();
 }
 
-EffectDrawAddTask::EffectDrawAddTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)) {
+EffectDrawAddTask::EffectDrawAddTask()
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)) {
     m_name = "EffectDrawAdd";
     SetUpdateWhilePaused();
 }
 
-EffectDrawSubTask::EffectDrawSubTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)) {
+EffectDrawSubTask::EffectDrawSubTask()
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)) {
     m_name = "EffectDrawSub";
     SetUpdateWhilePaused();
 }
 
 EffectDrawGlareTask::EffectDrawGlareTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
     m_name = "EffectDrawGlare";
     SetUpdateWhilePaused();
 }
 
 EffectDrawShimmerTask::EffectDrawShimmerTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(11)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
     m_name = "EffectDrawShimmer";
     SetUpdateWhilePaused();
 }
 
 EffectDeleteResourceTask::EffectDeleteResourceTask()
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(0)) {
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PreRender)) {
     m_name = "EffectDeleteResourceTask";
     SetUpdateWhilePaused();
 }

@@ -228,7 +228,7 @@ void EffLocusMultiVtxImpl::Draw() {
 
 EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points,
                                    const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color)
-    : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
+    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)),
       m_impl(new EffLocusMultiVtxImpl(capacity, pointCount, points, matrix, color)) {
     m_name = "Eff::LocusMultiVtx";
     SetUpdateWhilePaused();

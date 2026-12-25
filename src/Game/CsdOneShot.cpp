@@ -24,10 +24,10 @@
 class CsdOneShot : public Task {
   public:
     /* Constructs the task under parent, creates a draw layer on
-     * UnkLayerManager_80046178::Instance()->GetLevel(14) (requires
-     * UnkLayerManager_80046178::Instance() and the returned layer non-null), binds a raw `this`
-     * draw callback into m_layer->m_drawCallback, copies fileName, sceneName, and motionName into
-     * the 0x20-byte member buffers (each must be a non-null NUL-terminated string shorter than 0x20
+     * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite) (requires
+     * RenderLevelManager::Instance() and the returned layer non-null), binds a raw `this` draw
+     * callback into m_layer->m_drawCallback, copies fileName, sceneName, and motionName into the
+     * 0x20-byte member buffers (each must be a non-null NUL-terminated string shorter than 0x20
      * bytes), and queues the async load via StartLoad().
      *
      * Draw-callback lifetime: m_layer->m_drawCallback is bound before StartLoad() initializes
@@ -92,7 +92,7 @@ CsdOneShot::CsdOneShot(Task *parent, const char *fileName, const char *sceneName
                        const char *motionName)
     : Task(parent), m_stop(false) {
     m_name = "CsdOneShot";
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CsdOneShot::OnDraw, this, _1));
     strcpy(m_fileName, fileName);
     strcpy(m_sceneName, sceneName);

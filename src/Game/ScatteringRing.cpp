@@ -124,7 +124,8 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ScatteringRing::OnCommand, this, _1));
-    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "ScatteringRing");
+    m_layer =
+        fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, 5.0f, 0x40000, 0xA, 0,
                                                       lbl_805EE698, lbl_805E07A0);

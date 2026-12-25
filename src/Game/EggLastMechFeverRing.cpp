@@ -67,8 +67,8 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
     m_name = s_name;
     m_param = param;
     m_charInfo = fn_8015CD90(0x26, 4);
-    m_layer =
-        fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "EggLastMechFeverRing");
+    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
+                          "EggLastMechFeverRing");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, lbl_805F3CB0, 0x40000, 0xA,

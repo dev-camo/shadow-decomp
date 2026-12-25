@@ -52,7 +52,7 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
         fn_80173878(1.0f, 0, 1);
         break;
     case 3:
-        m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(6));
+        m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
         m_layer->m_drawCallback =
             RenderDrawCallback(boost::bind(&TPjsEventActionFade::OnDraw, this, _1));
         m_rect.x = 0;

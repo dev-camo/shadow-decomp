@@ -217,8 +217,8 @@ SaveMessageManager::~SaveMessageManager() {
 
 void SaveMessageManager::CreateDrawTask() {
     if (m_state->m_drawTask == NULL) {
-        m_state->m_drawTask =
-            new SaveCycle::MessageDrawTask(UnkLayerManager_80046178::Instance()->GetLevel(16));
+        m_state->m_drawTask = new SaveCycle::MessageDrawTask(
+            RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows));
     }
 }
 

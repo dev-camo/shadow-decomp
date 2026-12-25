@@ -186,8 +186,8 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
     }
 
     /* The layer name is spelt this way in the original. */
-    m_layer =
-        fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(14), "SavePointSelectImpll");
+    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite),
+                          "SavePointSelectImpll");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&SavePointSelectImpl::OnDraw, this, _1));
 

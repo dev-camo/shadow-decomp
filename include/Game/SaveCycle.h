@@ -94,11 +94,12 @@ class Phase : public CycleBase {
 CHECK_SIZEOF(Phase, 0xC);
 } // namespace CheckModule
 
-/* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle,
- * starting in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory
- * create it with MODE_SAVE under UnkLayerManager_80046178::Instance()->GetLevel(16),
- * AdvReal::Option creates it with MODE_LOAD to load and MODE_SAVE to save under GetLevel(15), and
- * IsCycleFinished asks it whether the cycle has ended. Member and helper names are inferred. */
+/* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle, starting
+ * in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory create it
+ * with MODE_SAVE under RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows),
+ * AdvReal::Option creates it with MODE_LOAD to load and MODE_SAVE to save under
+ * GetLevel(RenderLevel_OnFade), and IsCycleFinished asks it whether the cycle has ended. Member and
+ * helper names are inferred. */
 class CycleTask : public Task {
   public:
     /* Creates the cycle in mode, names the task "CycleTask" and sets bit 0x100 of the task

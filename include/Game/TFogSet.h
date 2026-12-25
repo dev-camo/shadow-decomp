@@ -77,8 +77,8 @@ CHECK_SIZEOF(UnkFogData_8016A4C8, 0x30);
 class TFogSet : public Task {
   public:
     /* Requests the fog file, stores index, sets the camera's near and far planes to 1 and 30000 and
-     * clears the LandManager's m_fogEnabled (0x8016A958). The one call (0x801783F8, in
-     * 0x80178020) passes the word at 0x8 of UnkLayerManager_80046178 as parent and 0 as index. */
+     * clears the LandManager's m_fogEnabled (0x8016A958). The one call (0x801783F8, in 0x80178020)
+     * passes the task of RenderLevel_Opeq as parent and 0 as index. */
     TFogSet(Task *parent, int index);
     /* Unloads the fog file and calls fn_8016A35C (0x8016A8EC). */
     virtual ~TFogSet();

@@ -78,7 +78,7 @@ inline bool IsPadDown(u32 bits) {
 
 phaseImpl::phaseImpl() : m_isFinished(false), m_state(0) {
     CollectMovieFiles();
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(16));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows));
     m_layer->m_drawCallback =
         boost::function1<void, RednerDrawArgs &>(boost::bind(&phaseImpl::Draw, this, _1));
 }
