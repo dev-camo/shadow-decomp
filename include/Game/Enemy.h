@@ -107,12 +107,13 @@ class Enemy : public EnemyParamObjBase,
      * describe.
      *
      * Matching workaround: an inferred inline member (name inferred); no release keeps a copy of
-     * it. fn_8018D120, fn_8019531C and fn_802AC26C are as small as the functions that the compiler
-     * expands automatically but stay calls in their own files (USA (GUPE8P) 0x8018F6B8, 0x8019644C
-     * and 0x802ADB6C), so each of them contains a call that could be expanded as well. In
-     * fn_8019AF04 the smart pointer's operator-> stays a call (0x8019AF80): when a whole statement
-     * or condition, such as one side of an &&, is one call of an inline function, the calls in its
-     * arguments stay calls. Revisit when a release with a copy turns up. */
+     * it. fn_8018D120, fn_8019531C and BkNinja::BkNinja::IsAttackingTarget are as small as the
+     * functions that the compiler expands automatically but stay calls in their own files (USA
+     * (GUPE8P) 0x8018F6B8, 0x8019644C and 0x802ADB6C), so each of them contains a call that could
+     * be expanded as well. In fn_8019AF04 the smart pointer's operator-> stays a call
+     * (0x8019AF80): when a whole statement or condition, such as one side of an &&, is one call of
+     * an inline function, the calls in its arguments stay calls. Revisit when a release with a
+     * copy turns up. */
     bool IsInBoundary(const Vector3 &position) {
         return m_boundary.fn_801A68C0(position);
     }

@@ -269,7 +269,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80534AE4,                      /* 0x0F4 BK_WORM */
     &lbl_8053081C,                      /* 0x0F5 BK_LARVA */
     &BkChaos::lbl_80555FA8,             /* 0x0F6 BK_CHAOS */
-    &BkNinja::lbl_80554B40,             /* 0x0F7 BK_NINJA */
+    &BkNinja::g_bkNinjaGadgetTypeInfo,  /* 0x0F7 BK_NINJA */
     &lbl_8052C3BC,                      /* 0x0F8 EGG_PAWN */
     &EggPierrot::lbl_80550810,          /* 0x0F9 EGG_PIERROT */
     &EggShadowAndroid::lbl_80552BB0,    /* 0x0FA EGG_SHADOWANDROID */

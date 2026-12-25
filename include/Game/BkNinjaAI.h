@@ -23,11 +23,11 @@ class BkNinjaAI : public EnemyBaseAI {
     BkNinjaAI();
 
   public:
-    // The constructor stores a dynamic_cast to BkNinja here.
-    /* 0x74 */ BkNinja *field_0x74;
+    // The constructor stores a dynamic_cast to BkNinja here (name inferred).
+    /* 0x74 */ BkNinja *m_ninja;
     // The shots fired in the current GunAttack: its Enter clears it, its Update counts each shot
-    // and moves on to MoveDisappear when it reaches the set data's shoot count.
-    /* 0x78 */ int field_0x78;
+    // and moves on to MoveDisappear when it reaches the set data's shoot count (name inferred).
+    /* 0x78 */ int m_shotCount;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI

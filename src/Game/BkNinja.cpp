@@ -31,78 +31,84 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace BkNinja {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F87B8[1] = {
+/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred). */
+const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
     {1, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F87C0[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitType0Motions[1] = {
     {1, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F87C8[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitType1Motions[1] = {
     {2, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F87D0[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitType2Motions[1] = {
     {3, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F87D8[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitType3Motions[1] = {
     {4, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F87E0[1] = {
+const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
     {12, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FCE58[2] = {
+const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
     {8, -1, -1, 30, 2},
     {9, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FCE68[3] = {
+const UnkEnemyParaEntry_800C9178 s_attackMotions[3] = {
     {14, 10, -1, 20, 0},
     {14, 10, -1, 30, 0},
     {13, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FCE80[4] = {
+const UnkEnemyParaEntry_800C9178 s_damageFrontMotions[4] = {
     {6, -1, 14, 0, 0},
     {6, 14, 15, 0, 2},
     {6, 15, -1, 0, 0},
     {10, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FCEA0[4] = {
+const UnkEnemyParaEntry_800C9178 s_damageBackMotions[4] = {
     {7, -1, 14, 0, 0},
     {7, 14, 15, 0, 2},
     {7, 15, -1, 0, 0},
     {11, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FCEC0[3] = {
+const UnkEnemyParaEntry_800C9178 s_deadFrontMotions[3] = {
     {6, -1, 14, 0, 0},
     {6, 14, 15, 0, 2},
     {6, 15, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FCED8[3] = {
+const UnkEnemyParaEntry_800C9178 s_deadBackMotions[3] = {
     {7, -1, 14, 0, 0},
     {7, 14, 15, 0, 2},
     {7, 15, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804FCEF0[12] = {
-    {lbl_805F87B8, 1, -3}, {lbl_805F87C0, 1, -3}, {lbl_805F87C8, 1, -3}, {lbl_805F87D0, 1, -3},
-    {lbl_805F87D8, 1, -3}, {lbl_805F87E0, 1, -3}, {lbl_804FCE58, 2, -3}, {lbl_804FCE68, 3, -3},
-    {lbl_804FCE80, 4, -3}, {lbl_804FCEA0, 4, -3}, {lbl_804FCEC0, 3, -3}, {lbl_804FCED8, 3, -3},
+const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
+    {s_waitMotions, 1, -3},       {s_waitType0Motions, 1, -3}, {s_waitType1Motions, 1, -3},
+    {s_waitType2Motions, 1, -3},  {s_waitType3Motions, 1, -3}, {s_moveMotions, 1, -3},
+    {s_fallMotions, 2, -3},       {s_attackMotions, 3, -3},    {s_damageFrontMotions, 4, -3},
+    {s_damageBackMotions, 4, -3}, {s_deadFrontMotions, 3, -3}, {s_deadBackMotions, 3, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F87E8 = {lbl_804FCEF0, 12};
+const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
 
-/* The model part and the model resource index. */
-const Unk801A35ACEntry lbl_805F87F0[1] = {
+/* The model part and the model resource index (name inferred). */
+const Unk801A35ACEntry s_ninjaModelParts[1] = {
     {3, -1},
 };
 
-/* The values fn_802AC9A4 returns for wait types 0 to 3. */
-const int lbl_804FCF50[4] = {1, 2, 3, 4};
+/* The values GetWarpWaitMotion returns for wait types 0 to 3 (name inferred). */
+const int s_waitTypeMotions[4] = {
+    BkNinja::MOTION_WAIT_TYPE0,
+    BkNinja::MOTION_WAIT_TYPE1,
+    BkNinja::MOTION_WAIT_TYPE2,
+    BkNinja::MOTION_WAIT_TYPE3,
+};
 
-/* Motion node callback for node 21 (the head, name inferred): while fn_802AC26C holds, turns the
- * node towards the position that the AI's fn_80196628(-1.0f) (slot 0x1C) returns, by at most 30
- * degrees about x and 10 degrees about y, easing the stored angles with 0.2 of the frame time.
- * That position is the targeted player's, moved 30 or 50 units sideways when the enemy is off
- * screen in the player's view, or the enemy's own position when there is no player or view
- * (a negative radius adds no random offset). */
-static void fn_802ADAF0(_stMtnCallbackParam *data) {
+/* Motion node callback for node 21 (the weapon arm, whose hand at node 24 holds m_weapon; name
+ * inferred): while IsAttackingTarget holds, turns the node towards the position that the AI's
+ * fn_80196628(-1.0f) (slot 0x1C) returns, by at most 30 degrees about x and 10 degrees about y,
+ * easing the stored angles with 0.2 of the frame time. That position is the targeted player's,
+ * moved 30 or 50 units sideways when the enemy is off screen in the player's view, or the enemy's
+ * own position when there is no player or view (a negative radius adds no random offset). */
+static void AimNinjaArm(_stMtnCallbackParam *data) {
     /* fn_801919C0 registers this callback with the ninja as its argument. */
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
     Matrix34 node;
@@ -111,7 +117,7 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(ninja), 0);
-    if (ninja->fn_802AC26C()) {
+    if (ninja->IsAttackingTarget()) {
         Vector3 target(ninja->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * target);
@@ -129,96 +135,96 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
             angles.y = -(10.0f * toRadians);
         }
     }
-    ninja->field_0x31C.x = fn_8040F314(ninja->field_0x31C.x, angles.x, 0.2f * fn_8018F860(ninja));
-    ninja->field_0x31C.y = fn_8040F314(ninja->field_0x31C.y, angles.y, 0.2f * fn_8018F860(ninja));
+    ninja->m_armAngles.x = fn_8040F314(ninja->m_armAngles.x, angles.x, 0.2f * fn_8018F860(ninja));
+    ninja->m_armAngles.y = fn_8040F314(ninja->m_armAngles.y, angles.y, 0.2f * fn_8018F860(ninja));
     Matrix34 turn;
     turn.SetIdentity();
-    turn.RotateY(ninja->field_0x31C.y + fn_8017C684(ninja)->y);
-    turn.RotateX(ninja->field_0x31C.x);
+    turn.RotateY(ninja->m_armAngles.y + fn_8017C684(ninja)->y);
+    turn.RotateX(ninja->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
     fn_8040FA20(&node, position);
     fn_800163F4(data->matrix, &node);
 }
 
-BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), field_0x2CC(0), field_0x31C(0.0f, 0.0f) {
-    field_0x2D0 = POS_0;
-    field_0x2D4 = false;
+BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0), m_armAngles(0.0f, 0.0f) {
+    m_warpPos = POS_0;
+    m_warping = false;
     m_enemy = this;
-    fn_8019B4BC(&lbl_805F87E8);
-    field_0x2E0 = false;
-    field_0x2E4.SetIdentity();
-    field_0x314 = 0.0f;
-    field_0x318 = fn_8040EC80(8.0f, 12.0f);
-    fn_8040E988(&field_0x31C);
+    fn_8019B4BC(&s_motionSequences);
+    m_disappearing = false;
+    m_disappearMatrix.SetIdentity();
+    m_disappearRatio = 0.0f;
+    m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
+    fn_8040E988(&m_armAngles);
 }
 
 BkNinja::~BkNinja() {
     if (!m_enemy->m_set->fn_8018EBA0()) {
-        fn_802AC828();
+        DestroyVehicle();
     }
-    if (field_0x2CC != 0) {
-        delete field_0x2CC;
-        field_0x2CC = 0;
+    if (m_weapon != 0) {
+        delete m_weapon;
+        m_weapon = 0;
     }
 }
 
-Vector3 BkNinja::fn_802AD840(UnkPos_802AD778 pos) const {
+Vector3 BkNinja::GetWarpPosition(WarpPos pos) const {
     if (pos == POS_0) {
         return Vector3(m_setData.pos0X, m_setData.pos0Y, m_setData.pos0Z);
     }
     return Vector3(m_setData.pos1X, m_setData.pos1Y, m_setData.pos1Z);
 }
 
-Vector3 BkNinja::fn_802AD810() const {
-    return fn_802AD840(field_0x2D0);
+Vector3 BkNinja::GetWarpPosition() const {
+    return GetWarpPosition(m_warpPos);
 }
 
-float BkNinja::fn_802AD7D8(UnkPos_802AD778 pos) const {
+float BkNinja::GetWarpRotationY(WarpPos pos) const {
     if (pos == POS_0) {
         return DegreesToRadians(m_setData.pos0AngY);
     }
     return DegreesToRadians(m_setData.pos1AngY);
 }
 
-float BkNinja::fn_802AD7B4() const {
-    return fn_802AD7D8(field_0x2D0);
+float BkNinja::GetWarpRotationY() const {
+    return GetWarpRotationY(m_warpPos);
 }
 
-float BkNinja::fn_802AD798() {
-    if (field_0x2D0 == POS_0) {
+float BkNinja::GetWarpDisappearTime() {
+    if (m_warpPos == POS_0) {
         return m_setData.pos0DisappearTime;
     }
     return m_setData.pos1DisappearTime;
 }
 
-void BkNinja::fn_802AD778() {
+void BkNinja::SwitchWarpPos() {
     /* Matching workaround: one variable that each step changes. The original keeps the value in r5
-     * from the load to the store; with field_0x2D0 + 1 or the remainder in one expression, in a
+     * from the load to the store; with m_warpPos + 1 or the remainder in one expression, in a
      * local or in the assignment itself, 6 of 8 words differ, and a choice between POS_0 and POS_1
      * has five instructions. Revisit if a plain form gives this register. */
-    int next = field_0x2D0;
+    int next = m_warpPos;
     next++;
     next %= 2;
-    field_0x2D0 = static_cast<UnkPos_802AD778>(next);
+    m_warpPos = static_cast<WarpPos>(next);
 }
 
 unsigned char BkNinja::fn_8017B748() {
-    if (field_0x2D4) {
+    if (m_warping) {
         return 0;
     }
     return EnemyStatusCommon::fn_8017B748();
 }
 
 float BkNinja::fn_8019B4E0() const {
-    if (field_0x2D4) {
+    if (m_warping) {
         return 0.0f;
     }
     return EnemyParamCommon::fn_8019B4E0();
 }
 
 unsigned char BkNinja::fn_8017B770() {
-    if (field_0x2D4) {
+    if (m_warping) {
         return 0;
     }
     return EnemyStatusCommon::fn_8017B770();
@@ -230,13 +236,12 @@ void BkNinja::fn_8019B35C(SetAdapter *owner) {
     m_control->fn_8017C680();
 }
 
-/* The ground probe's predicate: accepts the records with flag bit 0 or bit 6 set (behaviour from
- * its body). */
-static bool fn_802AD62C(const UnkProbeFilterRecord *record) {
+/* The ground probe's predicate: accepts records with flag bit 0 or bit 6 set (name inferred). */
+static bool IsNinjaGroundProbeTarget(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x41) != 0;
 }
 
-Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
+Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
     //! @bug This is set only once. From the second round on, the previous round's point, which is
     //! already a world position, is turned about the world's origin and moved by center again.
     Vector3 point(0.0f, 0.0f, -radius);
@@ -254,8 +259,8 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
         }
         Line segment(point + Vector3(0.0f, MetersToUnits(10.0f), 0.0f),
                      point + Vector3(0.0f, MetersToUnits(-100.0f), 0.0f));
-        CollisionResultList *hits =
-            ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 4, fn_802AD62C, 0);
+        CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
+            &segment, 1, 4, IsNinjaGroundProbeTarget, 0);
         if (hits != 0) {
             /* An empty list begins with its end marker, which has no hit. */
             CollisionResult *result = hits->Begin();
@@ -273,7 +278,7 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
 void BkNinja::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
-    if (m_setData.appearType != 0) {
+    if (m_setData.appearType != APPEAR_STAND) {
         fn_8017C690(this)->x += m_setData.pos0X;
         fn_8017C690(this)->y += m_setData.pos0Y;
         fn_8017C690(this)->z += m_setData.pos0Z;
@@ -287,17 +292,17 @@ void BkNinja::fn_8019B360(SetAdapter *owner) {
 }
 
 void BkNinja::fn_801A7FA0() {
-    if (m_setData.appearType == 1 && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(*m_control->fn_8017C3C8())) {
         fn_8017B718(1);
         fn_8017B710(0);
-        if (field_0x2CC != 0) {
-            field_0x2CC->fn_801AA830();
+        if (m_weapon != 0) {
+            m_weapon->fn_801AA830();
         }
     } else {
         fn_8017B718(0);
         fn_8017B710(1);
-        if (field_0x2CC != 0) {
-            field_0x2CC->fn_801AA868();
+        if (m_weapon != 0) {
+            m_weapon->fn_801AA868();
         }
     }
 }
@@ -308,27 +313,27 @@ void BkNinja::fn_801919C0() {
     unsigned int resourceId = resources->GetPackId(key, 4);
     u32 resourceValue = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F87F0, 1), resourceId, resourceValue);
+        fn_802CDB08(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), resourceId, resourceValue);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
-        fn_80415808(motion, 21, fn_802ADAF0, this);
+        fn_80415808(motion, 21, AimNinjaArm, this);
     }
 }
 
 void BkNinja::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
-    if (field_0x2CC != 0) {
-        delete field_0x2CC;
-        field_0x2CC = 0;
+    if (m_weapon != 0) {
+        delete m_weapon;
+        m_weapon = 0;
     }
-    field_0x2CC = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), 27);
-    if (field_0x2D8.expired() && m_setData.appearType == 3 && fn_801B4B5C(7)) {
+    m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), 27);
+    if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER && fn_801B4B5C(7)) {
         Vehicle::VehicleTask *task = fn_801B48D4(7);
         if (task != 0) {
             task->fn_801B5D1C(fn_800C9938(m_set->fn_8017D788()));
             task->fn_801B5D24(fn_8017C690(this), fn_8017C684(this));
-            field_0x2D8 = task->fn_8018DF2C();
-            boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock();
+            m_vehicle = task->fn_8018DF2C();
+            boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
             if (vehicle) {
                 vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
             }
@@ -363,57 +368,58 @@ static inline float Approach(float current, float target, float step) {
 }
 
 const Matrix34 *BkNinja::fn_8019B3AC() {
-    if (field_0x314 <= 0.0f) {
+    if (m_disappearRatio <= 0.0f) {
         return 0;
     }
-    return &field_0x2E4;
+    return &m_disappearMatrix;
 }
 
 void BkNinja::fn_8019B3A8(float dt) {
-    if (field_0x2E0) {
-        field_0x314 = Approach(field_0x314, 1.0f, dt / 0.1f);
-        if (field_0x314 >= 1.0f && !fn_8017B728()) {
+    if (m_disappearing) {
+        m_disappearRatio = Approach(m_disappearRatio, 1.0f, dt / 0.1f);
+        if (m_disappearRatio >= 1.0f && !fn_8017B728()) {
             fn_8017B718(1);
-            if (field_0x2CC != 0) {
-                field_0x2CC->fn_801AA830();
+            if (m_weapon != 0) {
+                m_weapon->fn_801AA830();
             }
-            if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
+            if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
                 vehicle->fn_801B6210();
             }
         }
     } else {
-        field_0x314 = Approach(field_0x314, 0.0f, dt / 0.1f);
+        m_disappearRatio = Approach(m_disappearRatio, 0.0f, dt / 0.1f);
     }
-    if (field_0x314 < 1.0f) {
+    if (m_disappearRatio < 1.0f) {
         Matrix34 *frame = fn_8019448C(fn_80192B58());
         Vector3 position(fn_8040FB08(frame));
-        field_0x2E4 = Matrix34::Translation(position);
-        field_0x2E4.Scale(1.5f * field_0x314 + 1.0f, 1.0f - std::pow(field_0x314, 0.4f),
-                          1.5f * field_0x314 + 1.0f);
-        field_0x2E4.Translate(-position);
+        m_disappearMatrix = Matrix34::Translation(position);
+        m_disappearMatrix.Scale(1.5f * m_disappearRatio + 1.0f,
+                                1.0f - std::pow(m_disappearRatio, 0.4f),
+                                1.5f * m_disappearRatio + 1.0f);
+        m_disappearMatrix.Translate(-position);
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (fn_8017B738() && !fn_8017B760()) {
         fn_8019A954(this, 0x606B, true);
     }
     if (IsInBoundary(*m_control->fn_8017C3C8())) {
-        float timer = field_0x318 - dt;
-        field_0x318 = timer;
+        float timer = m_voiceTimer - dt;
+        m_voiceTimer = timer;
         if (timer < 0.0f) {
-            field_0x318 = fn_8040EC80(8.0f, 12.0f);
+            m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
             fn_8019A954(this, 0x6069, true);
         }
     }
-    if (field_0x2CC != 0) {
+    if (m_weapon != 0) {
         Matrix34 *matrix = fn_8017CC74()->fn_801A46E4(0x18);
-        field_0x2CC->fn_801AB650(matrix);
-        field_0x2CC->fn_801AA8E4((1.0f - field_0x314) * field_0xEC);
-        field_0x2CC->fn_801AB4F4(dt);
+        m_weapon->fn_801AB650(matrix);
+        m_weapon->fn_801AA8E4((1.0f - m_disappearRatio) * field_0xEC);
+        m_weapon->fn_801AB4F4(dt);
     }
 }
 
 float BkNinja::fn_8017B8D4() {
-    if (m_setData.appearType == 3) {
+    if (m_setData.appearType == APPEAR_AIR_SAUCER) {
         return -1.0f;
     }
     return EnemyStatusCommon::fn_8017B8D4();
@@ -421,7 +427,7 @@ float BkNinja::fn_8017B8D4() {
 
 void BkNinja::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    EnemyWeapon *weapon = field_0x2CC;
+    EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.field_0x0 == 0x5000 &&
         static_cast<const int *>(event.field_0x4)[0] == 2) {
         weapon->field_0x0 = 0;
@@ -450,15 +456,15 @@ float BkNinja::fn_8019B4E8() const {
 }
 
 int BkNinja::fn_8017E14C() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int BkNinja::fn_8017EE98() {
-    return field_0x2D8.expired() ? 5 : 0;
+    return m_vehicle.expired() ? MOTION_MOVE : MOTION_WAIT;
 }
 
 int BkNinja::fn_8019B4C8() {
-    return 6;
+    return MOTION_FALL;
 }
 
 int BkNinja::fn_8018019C() const {
@@ -466,25 +472,25 @@ int BkNinja::fn_8018019C() const {
 }
 
 int BkNinja::fn_8017FA78() {
-    return 7;
+    return MOTION_ATTACK;
 }
 
 int BkNinja::fn_8019B4D0() const {
-    return fn_8017B780() == 0 ? 8 : 9;
+    return fn_8017B780() == 0 ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
 int BkNinja::fn_80180C58() const {
-    return fn_8017B780() == 0 ? 10 : 11;
+    return fn_8017B780() == 0 ? MOTION_DEAD_FRONT : MOTION_DEAD_BACK;
 }
 
-int BkNinja::fn_802AC9A4() {
+int BkNinja::GetWarpWaitMotion() {
     int waitType;
-    if (field_0x2D0 == POS_0) {
+    if (m_warpPos == POS_0) {
         waitType = m_setData.pos0WaitType;
     } else {
         waitType = m_setData.pos1WaitType;
     }
-    return lbl_804FCF50[waitType];
+    return s_waitTypeMotions[waitType];
 }
 
 void BkNinja::fn_801A8020(AttackCallbackParam *param) {
@@ -495,7 +501,7 @@ void BkNinja::fn_801812C8() {
     const Matrix34 *matrix = fn_8019448C(fn_80192B58());
     if (matrix != 0) {
         Matrix34 raised;
-        if (!field_0x2D8.expired()) {
+        if (!m_vehicle.expired()) {
             raised = Matrix34::Translation(Vector3(0.0f, 7.02f, 0.0f));
             raised *= *matrix;
             matrix = &raised;
@@ -509,18 +515,18 @@ int BkNinja::fn_80191A58() {
     return 0x60;
 }
 
-void BkNinja::fn_802AC828() {
-    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
+void BkNinja::DestroyVehicle() {
+    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->fn_801B6944();
-        field_0x2D8.reset();
+        m_vehicle.reset();
     }
 }
 
-void BkNinja::fn_802AC6D8() {
-    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
+void BkNinja::LeaveVehicle() {
+    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->fn_801B6254();
         vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
-        field_0x2D8.reset();
+        m_vehicle.reset();
         fn_8017C684(this)->x = 0.0f;
         fn_8017C684(this)->z = 0.0f;
     }
@@ -529,27 +535,27 @@ void BkNinja::fn_802AC6D8() {
 void BkNinja::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     fn_8019A954(this, 0x606C, true);
-    if (field_0x2CC != 0) {
+    if (m_weapon != 0) {
         float yaw = fn_8017C684(this)->y;
         if (fn_8017B780() == 1) {
             yaw = -yaw;
         }
         Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
-        field_0x2CC->fn_801AA8A0(offset);
-        delete field_0x2CC;
-        field_0x2CC = 0;
+        m_weapon->fn_801AA8A0(offset);
+        delete m_weapon;
+        m_weapon = 0;
     }
 }
 
 void BkNinja::fn_801A84D4() {
-    if (!field_0x2D8.expired()) {
-        fn_802AC6D8();
+    if (!m_vehicle.expired()) {
+        LeaveVehicle();
     }
 }
 
 void BkNinja::fn_8019B43C(float deltaTime) {
-    if (!field_0x2D8.expired()) {
-        if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
+    if (!m_vehicle.expired()) {
+        if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
             Vector3 position;
             UnkRotation3 rotation;
             vehicle->fn_801B65DC(&position, &rotation);
@@ -562,29 +568,29 @@ void BkNinja::fn_8019B43C(float deltaTime) {
     EnemyMoveCommon::fn_8019B43C(deltaTime);
 }
 
-void BkNinja::fn_802AC368() {
-    field_0x2E0 = false;
+void BkNinja::StartAppear() {
+    m_disappearing = false;
     fn_8017B718(0);
     fn_8019AAD4(this, 1.0f);
     fn_8017B7FC(true);
     fn_801A7F64(true);
-    if (field_0x2CC != 0) {
-        field_0x2CC->fn_801AA868();
+    if (m_weapon != 0) {
+        m_weapon->fn_801AA868();
     }
-    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
+    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->fn_801B620C();
     }
     fn_8019AA40(this, 0x6063, true);
 }
 
-void BkNinja::fn_802AC2F8() {
-    field_0x2E0 = true;
+void BkNinja::StartDisappear() {
+    m_disappearing = true;
     fn_8017B7FC(false);
     fn_801A7F64(false);
     fn_8019AA40(this, 0x6068, true);
 }
 
-bool BkNinja::fn_802AC26C() {
+bool BkNinja::IsAttackingTarget() {
     if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(*m_control->fn_8017C3C8())) {
         return true;
     }
@@ -599,17 +605,18 @@ BkNinjaTask::BkNinjaTask(Task *parent, SetAdapter *owner)
 
 BkNinjaTask::~BkNinjaTask() {}
 
-/* Label callback of the AppearType and later entries: always an empty string. */
-extern "C" const char *fn_802ABF6C(UnkParamCursor_800CBC20 *cursor) {
+/* Label callback of AppearType, WaitInterval and the Pos0/Pos1 entries: always an empty string
+ * (name inferred). */
+const char *GetBkNinjaParamLabel(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-extern "C" void fn_802ABF0C() {
+void BkNinjaTask::Initialize() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     resources->Register(RESOURCE_BK_NINJA, new ResourceOneFile("enemy/BkNinjaData.one", false));
 }
 
-extern "C" void fn_802ABEE4() {
+void BkNinjaTask::Finalize() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_NINJA);
 }
 
@@ -627,27 +634,38 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_802ABF6C, 0},
+    {1, "AppearType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
     {1, "ShootCount", 1, 1, 65536, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {4, "AttackInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "WaitInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos0_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos0_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos0_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos0_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, fn_802ABF6C, 0},
-    {1, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_802ABF6C, 0},
-    {4, "Pos0_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos1_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_802ABF6C, 0},
-    {4, "Pos1_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, fn_802ABF6C, 0},
-    {1, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_802ABF6C, 0},
-    {4, "Pos1_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_802ABF6C, 0},
+    {4, "WaitInterval", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos0_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos0_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos0_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos0_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetBkNinjaParamLabel, 0},
+    {1, "Pos0_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos0_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos1_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos1_AngY", 0, 0, 0, 0.0f, -180.0f, 180.0f, GetBkNinjaParamLabel, 0},
+    {1, "Pos1_WaitType", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetBkNinjaParamLabel, 0},
+    {4, "Pos1_DisappearTime", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkNinjaParamLabel, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
 
-GadgetTypeInfo lbl_80554B40 = {
-    "BK_NINJA", fn_802ABF0C, fn_802ABEE4, BkNinjaTask::Create, 0, 0, 0x93, 2, 0, 5, s_paramInfo,
+/* Descriptor for the "BK_NINJA" gadget type (name inferred). */
+GadgetTypeInfo g_bkNinjaGadgetTypeInfo = {
+    "BK_NINJA",
+    BkNinjaTask::Initialize,
+    BkNinjaTask::Finalize,
+    BkNinjaTask::Create,
+    0,
+    0,
+    0x93,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 } // namespace BkNinja

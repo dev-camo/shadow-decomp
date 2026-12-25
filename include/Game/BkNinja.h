@@ -20,13 +20,13 @@ class TVehicleBase;
 
 namespace BkNinja {
 
-/* BkNinja's placement parameters (placeholder type name): the common enemy entries, then the
- * BK_NINJA table's MoveSpeedRatio to Pos1_DisappearTime entries, named after the table. The
- * constructor stores the table's defaults. */
-struct UnkBkNinjaSetData_802AD968 : public UnkEnemySetDataCommon {
+/* BkNinja's placement parameters (name inferred): the common enemy entries, then the BK_NINJA
+ * table's MoveSpeedRatio to Pos1_DisappearTime entries, named after the table. The constructor
+ * stores the table's defaults. */
+struct BkNinjaSetData : public UnkEnemySetDataCommon {
     /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in BkNinja's (see UnkEnemySetData). */
-    UnkBkNinjaSetData_802AD968() {
+    BkNinjaSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -70,12 +70,12 @@ struct UnkBkNinjaSetData_802AD968 : public UnkEnemySetDataCommon {
     /* 0x54 */ int pos1WaitType; /* 0 to 3 */
     /* 0x58 */ float pos1DisappearTime;
 };
-CHECK_SIZEOF(UnkBkNinjaSetData_802AD968, 0x5C);
+CHECK_SIZEOF(BkNinjaSetData, 0x5C);
 
 /* The placement point that the ninja stands at or warps to (names inferred from the parameters'
  * names Pos0_* and Pos1_*). It is an enum because the PS2 release stores it in one byte
  * (SLUS-21261 0x593550), where the GameCube uses four. */
-enum UnkPos_802AD778 { POS_0, POS_1 };
+enum WarpPos { POS_0, POS_1 };
 
 /* BkNinja::BkNinja (class name from RTTI, with EnemyWalkerCommon as its only base). It declares
  * no virtual functions of its own: the overrides reached through secondary bases are declared in
@@ -83,6 +83,30 @@ enum UnkPos_802AD778 { POS_0, POS_1 };
  * vtable 0x8055566C). Method names are the slot placeholders of the classes that introduce them. */
 class BkNinja : public EnemyWalkerCommon {
   public:
+    /* Appear modes of BkNinjaSetData::appearType (names inferred). */
+    enum AppearType {
+        APPEAR_STAND = 0,
+        APPEAR_OFFSET = 1,
+        APPEAR_WARP = 2,
+        APPEAR_AIR_SAUCER = 3,
+    };
+
+    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
+     * (names inferred; int constants rather than an enum so the ternary returns in BkNinja stay
+     * branchless). */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_WAIT_TYPE0 = 1;
+    static const int MOTION_WAIT_TYPE1 = 2;
+    static const int MOTION_WAIT_TYPE2 = 3;
+    static const int MOTION_WAIT_TYPE3 = 4;
+    static const int MOTION_MOVE = 5;
+    static const int MOTION_FALL = 6;
+    static const int MOTION_ATTACK = 7;
+    static const int MOTION_DAMAGE_FRONT = 8;
+    static const int MOTION_DAMAGE_BACK = 9;
+    static const int MOTION_DEAD_FRONT = 10;
+    static const int MOTION_DEAD_BACK = 11;
+
     BkNinja();
     virtual ~BkNinja();
     virtual void fn_8019B3A8(float dt);
@@ -113,46 +137,59 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void fn_801A84DC();
     virtual void fn_8019B43C(float deltaTime);
 
-    /* True when fn_8017FA78's state is the status state and the control's target position
-     * (fn_8017C3C8) lies inside m_boundary (behaviour from its body). */
-    bool fn_802AC26C();
-    void fn_802AC2F8();
-    void fn_802AC368();
+    /* Non-virtual methods and members below have behaviour-inferred names. */
+    /* True when the attack motion plays and the control's target position (fn_8017C3C8) lies
+     * inside m_boundary (name inferred). */
+    bool IsAttackingTarget();
+    /* Starts squeezing the ninja out of sight, disables collision and targets (fn_801A7F64), and
+     * plays sound 0x6068 (name inferred). */
+    void StartDisappear();
+    /* Shows the ninja with its weapon and vehicle, enables collision and targets (fn_801A7F64),
+     * and plays sound 0x6063 (name inferred). */
+    void StartAppear();
     /* Leaves the vehicle: tells it the rider is gone (fn_801B6718), forgets it and clears the
-     * rotation's x and z (behaviour from its body). */
-    void fn_802AC6D8();
-    void fn_802AC828();
-    /* The wait type (0 to 3) of the current point mapped through lbl_804FCF50. */
-    int fn_802AC9A4();
-    /* A random point on the ground within the move range around center (fn_802AD404, behaviour
-     * inferred); the enemy's home after ten misses. */
-    Vector3 fn_802AD404(const Vector3 &center, float radius);
-    /* Switches to the other placement point. */
-    void fn_802AD778();
-    float fn_802AD798();
-    float fn_802AD7B4() const;
-    float fn_802AD7D8(UnkPos_802AD778 pos) const;
-    Vector3 fn_802AD810() const;
-    Vector3 fn_802AD840(UnkPos_802AD778 pos) const;
-    /* Returns the set data's waitInterval (behaviour from its body). Defined in BkNinjaAI's file,
-     * where WaitWarp's Update calls it (0x802AEB94 in USA (GUPE8P)). */
-    float fn_802AEB94();
+     * rotation's x and z (name inferred). */
+    void LeaveVehicle();
+    /* Finishes the vehicle task and forgets the vehicle (name inferred). */
+    void DestroyVehicle();
+    /* Returns the wait motion for the current warp point's wait type via s_waitTypeMotions (name
+     * inferred). */
+    int GetWarpWaitMotion();
+    /* Picks a random point on the ground at distance radius around center, pulled inside the move
+     * boundary if needed (name inferred); returns the enemy's home after ten misses. */
+    Vector3 FindPositionAround(const Vector3 &center, float radius);
+    /* Switches to the other placement point (name inferred). */
+    void SwitchWarpPos();
+    /* Returns the current warp point's disappear time (name inferred). */
+    float GetWarpDisappearTime();
+    /* Returns the current warp point's Y rotation in radians (name inferred). */
+    float GetWarpRotationY() const;
+    /* Returns the given warp point's Y rotation in radians (name inferred). */
+    float GetWarpRotationY(WarpPos pos) const;
+    /* Returns the current warp point's position (name inferred). */
+    Vector3 GetWarpPosition() const;
+    /* Returns the given warp point's position (name inferred). */
+    Vector3 GetWarpPosition(WarpPos pos) const;
+    /* Returns the set data's waitInterval (name inferred). Defined in BkNinjaAI's file, where
+     * WaitWarp's Update calls it (0x802AEB94 in USA (GUPE8P)). */
+    float GetWaitInterval();
 
-    /* 0x270 */ UnkBkNinjaSetData_802AD968 m_setData;
-    /* 0x2CC */ EnemyWeapon *field_0x2CC;
-    /* 0x2D0 */ UnkPos_802AD778 field_0x2D0;
-    /* fn_8017B748 and fn_8017B770 return 0 while it is set. */
-    /* 0x2D4 */ bool field_0x2D4;
-    /* The vehicle the enemy rides (set by fn_8019B3A0 for appear type 3). */
-    /* 0x2D8 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x2D8;
-    /* 0x2E0 */ bool field_0x2E0;
-    /* 0x2E4 */ Matrix34 field_0x2E4;
-    /* 0x314 */ float field_0x314;
-    /* Starts at a random 8-12. */
-    /* 0x318 */ float field_0x318;
-    /* The head's two turn angles, eased towards their targets (clamped to 30 and 10 degrees) by
-     * the motion callback fn_802ADAF0. */
-    /* 0x31C */ Vector2 field_0x31C;
+    /* 0x270 */ BkNinjaSetData m_setData;
+    /* 0x2CC */ EnemyWeapon *m_weapon;
+    /* 0x2D0 */ WarpPos m_warpPos;
+    /* Set during WaitWarp and MoveDisappear; fn_8017B748, fn_8017B770 and fn_8019B4E0 return 0
+     * while it is set. */
+    /* 0x2D4 */ bool m_warping;
+    /* The vehicle the enemy rides (set by fn_8019B3A0 for APPEAR_AIR_SAUCER). */
+    /* 0x2D8 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
+    /* 0x2E0 */ bool m_disappearing;
+    /* 0x2E4 */ Matrix34 m_disappearMatrix;
+    /* 0x314 */ float m_disappearRatio;
+    /* Countdown to the next voice sound (0x6069), reset to a random 8-12 seconds. */
+    /* 0x318 */ float m_voiceTimer;
+    /* Turn angles of motion node 21 (the weapon arm, whose hand at node 24 holds m_weapon), eased
+     * towards the target (clamped to 30 and 10 degrees) by AimNinjaArm. */
+    /* 0x31C */ Vector2 m_armAngles;
 };
 CHECK_SIZEOF(BkNinja, 0x328);
 
@@ -161,6 +198,9 @@ class BkNinjaTask : public EnemyTemplate<BkNinja, BkNinjaAI> {
   public:
     BkNinjaTask(Task *parent, SetAdapter *owner);
     virtual ~BkNinjaTask();
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
