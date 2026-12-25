@@ -30,9 +30,9 @@ class EnemyCharInfo : public CharInfo {
     /* Returns a float that depends on CurrentStage::IsCameraDemoActive for g_gameState.currentStage
      * (0x8019FFE0); EggLastMech uses it as its update time (behaviour inferred). */
     float fn_8019FFE0();
-    /* Passes command to the handler of the command unit at 0x64 through fn_8019FEF8, which calls
-     * the handler only when it is set (0x8019FED0; behaviour from its body, name a placeholder).
-     * ReceiveCommand calls it for a command of type 0x1A. */
+    /* Passes command to the handler of the command unit at 0x64, which does nothing when no
+     * function is set (0x8019FED0; behaviour from its body, name a placeholder). ReceiveCommand
+     * calls it for a command of type 0x1A. */
     void fn_8019FED0(CharCommand *command);
 
     /* The two functions below turn the character towards the position target, by at most turnSpeed

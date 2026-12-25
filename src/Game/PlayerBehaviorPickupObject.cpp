@@ -47,8 +47,7 @@ void PickupObject::Initialize(int, const InitializeArgs &args) {
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     m_player->fn_8007922C();
     m_player->field_0x230->fn_8006CB7C(0x19, 5.0f);
-    fn_8007B470(&m_player->field_0x74,
-                MotionEventCallback(boost::bind(&PickupObject::fn_8008BEE4, this, _1)));
+    m_player->field_0x74 = boost::bind(&PickupObject::fn_8008BEE4, this, _1);
     boost::shared_ptr<Target> target = pickupArgs.m_target.lock();
     boost::shared_ptr<CharInfo> owner = target->m_info.lock();
     m_target = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
@@ -59,7 +58,7 @@ void PickupObject::Initialize(int, const InitializeArgs &args) {
 
 void PickupObject::fn_802EB454(int) {
     m_player->fn_800791BC();
-    fn_8007AFE8(&m_player->field_0x74);
+    m_player->field_0x74.Clear();
     m_target.reset();
     if (!m_flags.Test(1)) {
         m_player->fn_800735FC();

@@ -35,19 +35,19 @@ extern "C" void fn_8015BE9C(GadgetCharCollision *target, float dt) {
                 if ((target->m_flags & 4) == 0) {
                     if (!target->field_0xC.IsEmpty()) {
                         args.m_hits = hits;
-                        target->field_0xC.Call(args);
+                        target->field_0xC(args);
                     }
                     target->m_flags |= 4;
                 }
                 if (!target->field_0x0.IsEmpty()) {
                     args.m_hits = hits;
-                    target->field_0x0.Call(args);
+                    target->field_0x0(args);
                 }
             }
         } else if ((target->m_flags & 4) != 0) {
             if (!target->field_0x18.IsEmpty()) {
                 args.m_hits = 0;
-                target->field_0x18.Call(args);
+                target->field_0x18(args);
             }
             target->m_flags &= ~4;
         }

@@ -135,7 +135,7 @@ extern "C" void fn_80320EE4(SetAdapter *owner) {
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, 7);
 
-    collision->m_callback.fn_8025E1BC(CommandCollision::Callback(boost::bind(fn_803210B8, _1)));
+    collision->m_callback = boost::bind(fn_803210B8, _1);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

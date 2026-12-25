@@ -445,13 +445,13 @@ void SavePointSelectTask::Update(float dt) {
     if (m_impl->IsSelected()) {
         if (!m_onSelect.IsEmpty()) {
             Args args(m_impl->GetSelectedId());
-            m_onSelect.Invoke(args);
+            m_onSelect(args);
         }
         Finish();
     } else if (m_impl->IsCancelled()) {
         if (!m_onCancel.IsEmpty()) {
             Args args(-1);
-            m_onCancel.Invoke(args);
+            m_onCancel(args);
         }
         Finish();
     }

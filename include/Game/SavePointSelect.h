@@ -1,6 +1,7 @@
 #ifndef GAME_SAVEPOINTSELECT_H
 #define GAME_SAVEPOINTSELECT_H
 
+#include "Game/Callback.h"
 #include "Game/Task.h"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"
@@ -29,38 +30,6 @@ CHECK_SIZEOF(Args, 0x4);
 /* The type of the task's callbacks. */
 typedef boost::function1<void, Args &> SelectCallback;
 
-/* Wrapper around a SelectCallback (placeholder name after its constructor at USA (GUPE8P)
- * 0x80331190). It has the shape of UnkCameraCallback_80009D58 in CameraModeUser.h and
- * UnkRenderDrawCallback_80062CD0 in Render.h: its destructor passes -1 to boost::function1's
- * destructor, so the function is a member, not a base. */
-class UnkSelectCallback_80331190 {
-  public:
-    UnkSelectCallback_80331190() {}
-    ~UnkSelectCallback_80331190() {}
-
-    /* Assigns callback to the member and returns the slot (out-of-line copy in Game/SavePoint.cpp:
-     * USA (GUPE8P) 0x8011806C, Japan (GUPJ8P) 0x80118418, PAL (GUPP8P) 0x80118454, 0x30 bytes;
-     * same pattern as UnkCallbackSlot_800D0B64::operator= in GadgetCharCollision.h). */
-    UnkSelectCallback_80331190 &operator=(const SelectCallback &callback) {
-        m_callback = callback;
-        return *this;
-    }
-
-    /* Check and dispatch helpers (names inferred). */
-    bool IsEmpty() const {
-        return m_callback.empty();
-    }
-
-    void Invoke(Args &args) {
-        if (!m_callback.empty()) {
-            m_callback(args);
-        }
-    }
-
-    /* 0x0 */ SelectCallback m_callback;
-};
-CHECK_SIZEOF(UnkSelectCallback_80331190, 0xC);
-
 /* SavePointSelect::SavePointSelectTask (class name from RTTI): a 0x48-byte task that shows the save
  * point selection screen. Its constructor (0x80331114) runs Task's, creates the screen and stores
  * the name "SavePointSelectTask". Each update draws the screen; once the player has chosen a save
@@ -76,8 +45,8 @@ class SavePointSelectTask : public Task {
     /* 0x80330EAC */
     virtual void Update(float dt);
 
-    /* 0x28 */ UnkSelectCallback_80331190 m_onSelect; /* name inferred */
-    /* 0x34 */ UnkSelectCallback_80331190 m_onCancel; /* name inferred */
+    /* 0x28 */ CallbackSlot<void, Args &> m_onSelect; /* name inferred */
+    /* 0x34 */ CallbackSlot<void, Args &> m_onCancel; /* name inferred */
     /* 0x40 */ boost::scoped_ptr<SavePointSelectImpl> m_impl;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

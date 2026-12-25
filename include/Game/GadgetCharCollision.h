@@ -8,6 +8,7 @@
  * original include order of these headers is found. */
 #include <utility>
 #include <vector>
+#include "Game/Callback.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -54,43 +55,6 @@ CHECK_SIZEOF(ColliDetectArgs, 0xC);
 typedef boost::function1<void, ColliDetectArgs &> ColliDetectCallback;
 CHECK_SIZEOF(ColliDetectCallback, 0xC);
 
-/* The class of GadgetModelInfo's three collision callback members (placeholder name after its
- * assignment, 0x800D0B64, USA (GUPE8P): the binary does not name it). The same pattern as
- * UnkCallbackSlot_800F5980 below: its constructor (0x80163F38) only runs function1's default
- * constructor, and its destructor (0x80163A28) only destroys the function1 at offset 0, passing -1
- * as for a member, so the function1 is its one member. Game/GadgetModelInfo.cpp keeps those two
- * copies right after the GadgetModelInfo destructor and constructors, their first users, and the
- * two calls below after its update, their only user. */
-class UnkCallbackSlot_800D0B64 {
-  public:
-    UnkCallbackSlot_800D0B64() {}
-    ~UnkCallbackSlot_800D0B64() {}
-
-    /* Assigns callback to the member and returns the slot (0x800D0B64, which calls function1's own
-     * assignment at 0x800D0B94 with the slot as this; behaviour inferred). The gadgets assign a
-     * temporary function1 they build from a boost::bind expression. Out of line in the original:
-     * Game/FleetHolder.cpp keeps the copy, followed by function1's assignment. */
-    UnkCallbackSlot_800D0B64 &operator=(const ColliDetectCallback &callback) {
-        m_callback = callback;
-        return *this;
-    }
-
-    /* True when no callback is set (0x801633CC; name inferred). */
-    bool IsEmpty() const {
-        return m_callback.empty();
-    }
-    /* Calls the callback with args when one is set (0x801633A0; name inferred). The update tests
-     * IsEmpty first, so the test here is repeated there. */
-    void Call(ColliDetectArgs &args) {
-        if (!m_callback.empty()) {
-            m_callback(args);
-        }
-    }
-
-    /* 0x00 */ ColliDetectCallback m_callback;
-};
-CHECK_SIZEOF(UnkCallbackSlot_800D0B64, 0xC);
-
 /* What the handle target passes to its callbacks (class name from RTTI, whose base list names
  * ColliDetectArgs at offset 0). fn_8015BE9C builds one on its stack: the constructor (0x8015C0A4)
  * stores the base's vtable, clears both members and stores the class's own vtable (0x8052AF0C),
@@ -110,39 +74,6 @@ CHECK_SIZEOF(GadgetColliDetectArgs, 0xC);
  * fn_8015BE9C, which calls the handle target's callbacks, passes them a GadgetColliDetectArgs. */
 typedef boost::function1<void, GadgetColliDetectArgs &> GadgetColliDetectCallback;
 CHECK_SIZEOF(GadgetColliDetectCallback, 0xC);
-
-/* The class of GadgetCharCollision's callback members (placeholder name: the binary does not name
- * it). Its constructor (0x8015C378) only runs function1's default constructor, and its destructor
- * (0x8015C16C) only destroys the function1 at offset 0, passing -1 as for a member: the function1
- * is its one member. Both are inline: Game/GadgetCharCollision.cpp keeps their copies right after
- * the GadgetCharCollision constructor and destructor, their first users. */
-class UnkCallbackSlot_800F5980 {
-  public:
-    UnkCallbackSlot_800F5980() {}
-    ~UnkCallbackSlot_800F5980() {}
-
-    /* True when no callback is set (0x8015C030; name inferred). */
-    bool IsEmpty() const {
-        return m_callback.empty();
-    }
-    /* Calls the callback with args when one is set (0x8015C004; name inferred). fn_8015BE9C tests
-     * IsEmpty first, so the test here is repeated there. */
-    void Call(GadgetColliDetectArgs &args) {
-        if (!m_callback.empty()) {
-            m_callback(args);
-        }
-    }
-
-    /* Assigns callback to the member and returns the slot (0x800F5980; behaviour inferred).
-     * Game/CatchStick.cpp keeps the copy after its constructor, the first caller. */
-    UnkCallbackSlot_800F5980 &operator=(const GadgetColliDetectCallback &callback) {
-        m_callback = callback;
-        return *this;
-    }
-
-    /* 0x00 */ GadgetColliDetectCallback m_callback;
-};
-CHECK_SIZEOF(UnkCallbackSlot_800F5980, 0xC);
 
 /* The 0x40-byte object that fn_8015B8C4 creates and returns in a shared pointer; many gadgets call
  * fn_8015B8C4, the entrance among them. The class name comes from the RTTI of that pointer's
@@ -184,9 +115,9 @@ class GadgetCharCollision {
         field_0x30 = time;
     }
 
-    /* 0x00 */ UnkCallbackSlot_800F5980 field_0x0;
-    /* 0x0C */ UnkCallbackSlot_800F5980 field_0xC;
-    /* 0x18 */ UnkCallbackSlot_800F5980 field_0x18;
+    /* 0x00 */ CallbackSlot<void, GadgetColliDetectArgs &> field_0x0;
+    /* 0x0C */ CallbackSlot<void, GadgetColliDetectArgs &> field_0xC;
+    /* 0x18 */ CallbackSlot<void, GadgetColliDetectArgs &> field_0x18;
     /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x2C */ u32 m_flags;
     /* 0x30 */ float field_0x30; /* the time left of the suspension (inferred) */

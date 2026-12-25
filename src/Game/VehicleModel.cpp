@@ -4,6 +4,7 @@
  * functions last-defined first). Member names are inferred from behaviour. */
 #include "Game/VehicleModel.h"
 
+#include "Game/Callback.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SetClumpWorld.h"
@@ -51,41 +52,6 @@ CHECK_SIZEOF(UnkModelEventEffect, 0x8);
 static const UnkModelEventEffect lbl_804F2458[6] = {
     {0x204F, -1}, {0x2050, 1}, {0x204C, -1}, {0x2051, -1}, {0x2056, -1}, {0x2057, -1},
 };
-
-/* A 12-byte holder of the model's motion event callback (placeholder names; the original type is
- * unknown). That the function is a member and not a base follows from the holder's destructor
- * (USA (GUPE8P) 0x80230330), which destroys it with the member flag -1. The special members are
- * implicit; their copies are at 0x80230484 (default constructor) and 0x80230330 (destructor). */
-struct UnkMotionEventCallback_8022F96C {
-    /* Copies callback (0x8022ED3C, which only forwards to boost::function1's assignment). */
-    UnkMotionEventCallback_8022F96C &operator=(const Vehicle::MotionEventCallback &callback) {
-        function = callback;
-        return *this;
-    }
-    /* Empties the function (0x8022ECE4). */
-    UnkMotionEventCallback_8022F96C &Clear() {
-        function.clear();
-        return *this;
-    }
-    /* Whether the function is set. The original has two levels here: the event loop calls the
-     * copy at 0x8022F998, which only calls the one at 0x8022F9B8, which tests the function's
-     * manager. */
-    bool IsSet() const {
-        return HasFunction();
-    }
-    bool HasFunction() const {
-        return !function.empty();
-    }
-    /* Calls the function with event when it is set (0x8022F96C). */
-    void Call(Vehicle::MotionEventArgs &event) const {
-        if (!function.empty()) {
-            function(event);
-        }
-    }
-
-    /* 0x0 */ Vehicle::MotionEventCallback function;
-};
-CHECK_SIZEOF(UnkMotionEventCallback_8022F96C, 0xC);
 
 /* The model's state (0x6C bytes; constructor USA (GUPE8P) 0x8023037C, destructor 0x802302BC). */
 class VehicleModel::Impl {
@@ -157,7 +123,7 @@ class VehicleModel::Impl {
     /* 0x1C */ const UnkModelCommand_804CD558 *m_commands; /* borrowed from the descriptor */
     /* 0x20 */ s32 m_commandMotion; /* the motion last sent in a command, or -1 */
     /* 0x24 */ s32 m_resourceOffset;
-    /* 0x28 */ UnkMotionEventCallback_8022F96C m_callback;
+    /* 0x28 */ CallbackHolder<void, Vehicle::MotionEventArgs &> m_callback;
     /* 0x34 */ RwFrame *m_frame;                           /* the root frame, owned */
     /* 0x38 */ Vehicle::TVehicleBase *m_owner;             /* borrowed */
     /* 0x3C */ const MaterialParam *m_sourceMaterialParam; /* borrowed, may be null */
@@ -414,9 +380,9 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
             break;
         }
         }
-        if (m_callback.IsSet()) {
+        if (m_callback) {
             Vehicle::MotionEventArgs event(eventId, payload);
-            m_callback.Call(event);
+            m_callback(event);
         }
     }
 }

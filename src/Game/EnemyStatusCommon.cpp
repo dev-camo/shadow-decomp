@@ -107,7 +107,7 @@ void EnemyCharaColliModule::fn_801A9910() {
             EnemyColliDetectArgs args;
             args.m_hits = hits;
             args.m_collision = collision;
-            m_detectCallback.Call(args);
+            m_detectCallback(args);
         }
     }
 }

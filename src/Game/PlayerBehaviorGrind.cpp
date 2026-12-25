@@ -90,8 +90,7 @@ void Grind::Initialize(int, const InitializeArgs &args) {
     m_player->field_0xA8.Set(0x42);
     m_player->field_0x230->fn_8006CB7C(0x15, 10.0f);
     m_player->field_0x230->fn_800AA7B8(1.0f);
-    fn_8007B470(&m_player->field_0x74,
-                MotionEventCallback(boost::bind(&Grind::fn_800816F0, this, _1)));
+    m_player->field_0x74 = boost::bind(&Grind::fn_800816F0, this, _1);
     m_state = 0;
     m_player->field_0x230->fn_800AA700(true);
     fn_800A2C70(m_player->field_0x23C);
@@ -111,7 +110,7 @@ void Grind::fn_802EB454(int) {
     float zero = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zero;
     m_player->m_rotation.z = zero;
-    fn_8007AFE8(&m_player->field_0x74);
+    m_player->field_0x74.Clear();
     m_player->field_0x230->fn_800AA700(false);
     fn_800A2C4C(m_player->field_0x23C);
 }

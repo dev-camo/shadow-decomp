@@ -9,6 +9,7 @@
 #include "Game/PlayerCharaColliMove.h"
 // clang-format on
 
+#include "Game/Callback.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerBase.h"
@@ -56,7 +57,7 @@ class CharaColliMove::Impl {
     void Update();
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
-    /* 0x08 */ UnkMoveCallback_80094F64<CharaColliMoveArgs &> m_callback;
+    /* 0x08 */ CallbackHolder<void, CharaColliMoveArgs &> m_callback;
     /* 0x14 */ UnkPose_80094F50 m_prevPose;
     /* 0x30 */ CharaColliMoveArgs m_args;
     /* 0x74 */ Vehicle::UnkCharaColliMoveRecord_803334A4 m_record;

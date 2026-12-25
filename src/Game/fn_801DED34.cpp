@@ -51,50 +51,39 @@ inline bool ReadValue(const char *text, char *buffer) {
 }
 
 TGameDefaultParam::TGameDefaultParam() {
-    typedef UnkHandler_801E19E0::Function Function;
-
-    fn_801E02BC(0, "ROM ", Function(boost::bind(&TGameDefaultParam::fn_801DFC2C, this, _1)));
-    fn_801E02BC(1, "DEBUGWHO ", Function(boost::bind(&TGameDefaultParam::fn_801DFC28, this, _1)));
-    fn_801E02BC(2, "PLAYER ", Function(boost::bind(&TGameDefaultParam::fn_801DFB0C, this, _1)));
-    fn_801E02BC(3, "PREDVDLIST ", Function(boost::bind(&TGameDefaultParam::fn_801DFAA8, this, _1)));
-    fn_801E02BC(4, "HEAPINFO ", Function(boost::bind(&TGameDefaultParam::fn_801DFA44, this, _1)));
-    fn_801E02BC(5, "LOGFILE ", Function(boost::bind(&TGameDefaultParam::fn_801DF9E0, this, _1)));
-    fn_801E02BC(6, "LOGREPORT ", Function(boost::bind(&TGameDefaultParam::fn_801DF9DC, this, _1)));
-    fn_801E02BC(7, "STARTSPD ", Function(boost::bind(&TGameDefaultParam::fn_801DF914, this, _1)));
-    fn_801E02BC(8, "STARTDEMO ", Function(boost::bind(&TGameDefaultParam::fn_801DF898, this, _1)));
-    fn_801E02BC(9, "LANGUAGE ", Function(boost::bind(&TGameDefaultParam::fn_801DF6F8, this, _1)));
-    fn_801E02BC(10, "SPEECH ", Function(boost::bind(&TGameDefaultParam::fn_801DF5A8, this, _1)));
-    fn_801E02BC(11, "RANK_H ", Function(boost::bind(&TGameDefaultParam::fn_801DF4F0, this, _1)));
-    fn_801E02BC(12, "RANK_N ", Function(boost::bind(&TGameDefaultParam::fn_801DF4C8, this, _1)));
-    fn_801E02BC(13, "RANK_D ", Function(boost::bind(&TGameDefaultParam::fn_801DF4A0, this, _1)));
-    fn_801E02BC(14, "GOALEVENTPOS_H ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF3B0, this, _1)));
-    fn_801E02BC(15, "GOALEVENTPOS_N ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF388, this, _1)));
-    fn_801E02BC(16, "GOALEVENTPOS_D ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF360, this, _1)));
-    fn_801E02BC(17, "GOALEVENTPOS_X ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF2A4, this, _1)));
-    fn_801E02BC(18, "START2P ", Function(boost::bind(&TGameDefaultParam::fn_801DF1E8, this, _1)));
-    fn_801E02BC(19, "MISSIONCOUNT_H ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF0A8, this, _1)));
-    fn_801E02BC(20, "MISSIONCOUNT_N ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF080, this, _1)));
-    fn_801E02BC(21, "MISSIONCOUNT_D ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF058, this, _1)));
-    fn_801E02BC(22, "CHECKSIZE ", Function(boost::bind(&TGameDefaultParam::fn_801DEFC0, this, _1)));
-    fn_801E02BC(23, "MIPMAPK ", Function(boost::bind(&TGameDefaultParam::fn_801DEF34, this, _1)));
-    fn_801E02BC(24, "REGION ", Function(boost::bind(&TGameDefaultParam::fn_801DEE34, this, _1)));
-    fn_801E02BC(25, "AREA ", Function(boost::bind(&TGameDefaultParam::fn_801DED34, this, _1)));
-    fn_801E02BC(26, "MISSIONCOUNT_HARD ",
-                Function(boost::bind(&TGameDefaultParam::fn_801DF030, this, _1)));
+    fn_801E02BC(0, "ROM ", boost::bind(&TGameDefaultParam::fn_801DFC2C, this, _1));
+    fn_801E02BC(1, "DEBUGWHO ", boost::bind(&TGameDefaultParam::fn_801DFC28, this, _1));
+    fn_801E02BC(2, "PLAYER ", boost::bind(&TGameDefaultParam::fn_801DFB0C, this, _1));
+    fn_801E02BC(3, "PREDVDLIST ", boost::bind(&TGameDefaultParam::fn_801DFAA8, this, _1));
+    fn_801E02BC(4, "HEAPINFO ", boost::bind(&TGameDefaultParam::fn_801DFA44, this, _1));
+    fn_801E02BC(5, "LOGFILE ", boost::bind(&TGameDefaultParam::fn_801DF9E0, this, _1));
+    fn_801E02BC(6, "LOGREPORT ", boost::bind(&TGameDefaultParam::fn_801DF9DC, this, _1));
+    fn_801E02BC(7, "STARTSPD ", boost::bind(&TGameDefaultParam::fn_801DF914, this, _1));
+    fn_801E02BC(8, "STARTDEMO ", boost::bind(&TGameDefaultParam::fn_801DF898, this, _1));
+    fn_801E02BC(9, "LANGUAGE ", boost::bind(&TGameDefaultParam::fn_801DF6F8, this, _1));
+    fn_801E02BC(10, "SPEECH ", boost::bind(&TGameDefaultParam::fn_801DF5A8, this, _1));
+    fn_801E02BC(11, "RANK_H ", boost::bind(&TGameDefaultParam::fn_801DF4F0, this, _1));
+    fn_801E02BC(12, "RANK_N ", boost::bind(&TGameDefaultParam::fn_801DF4C8, this, _1));
+    fn_801E02BC(13, "RANK_D ", boost::bind(&TGameDefaultParam::fn_801DF4A0, this, _1));
+    fn_801E02BC(14, "GOALEVENTPOS_H ", boost::bind(&TGameDefaultParam::fn_801DF3B0, this, _1));
+    fn_801E02BC(15, "GOALEVENTPOS_N ", boost::bind(&TGameDefaultParam::fn_801DF388, this, _1));
+    fn_801E02BC(16, "GOALEVENTPOS_D ", boost::bind(&TGameDefaultParam::fn_801DF360, this, _1));
+    fn_801E02BC(17, "GOALEVENTPOS_X ", boost::bind(&TGameDefaultParam::fn_801DF2A4, this, _1));
+    fn_801E02BC(18, "START2P ", boost::bind(&TGameDefaultParam::fn_801DF1E8, this, _1));
+    fn_801E02BC(19, "MISSIONCOUNT_H ", boost::bind(&TGameDefaultParam::fn_801DF0A8, this, _1));
+    fn_801E02BC(20, "MISSIONCOUNT_N ", boost::bind(&TGameDefaultParam::fn_801DF080, this, _1));
+    fn_801E02BC(21, "MISSIONCOUNT_D ", boost::bind(&TGameDefaultParam::fn_801DF058, this, _1));
+    fn_801E02BC(22, "CHECKSIZE ", boost::bind(&TGameDefaultParam::fn_801DEFC0, this, _1));
+    fn_801E02BC(23, "MIPMAPK ", boost::bind(&TGameDefaultParam::fn_801DEF34, this, _1));
+    fn_801E02BC(24, "REGION ", boost::bind(&TGameDefaultParam::fn_801DEE34, this, _1));
+    fn_801E02BC(25, "AREA ", boost::bind(&TGameDefaultParam::fn_801DED34, this, _1));
+    fn_801E02BC(26, "MISSIONCOUNT_HARD ", boost::bind(&TGameDefaultParam::fn_801DF030, this, _1));
 }
 
 TGameDefaultParam::~TGameDefaultParam() {}
 
 /* Gives key index the name and the handler (index is not checked: 0 to 26). */
-void TGameDefaultParam::fn_801E02BC(int index, const char *name,
-                                    const UnkHandler_801E19E0::Function &function) {
+void TGameDefaultParam::fn_801E02BC(int index, const char *name, const GameParamHandler &function) {
     field_0x2C54[index].m_name = name;
     field_0x2C54[index].m_handler = function;
 }

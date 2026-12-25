@@ -89,8 +89,7 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
     m_player->fn_8007939C(true);
     g_gameState.currentStage.SetChaosControlActive(true);
     m_player->field_0x230->fn_8006CB7C(0x25, 0.0f);
-    fn_8007B470(&m_player->field_0x74,
-                MotionEventCallback(boost::bind(&ChaosControl::fn_8007BA24, this, _1)));
+    m_player->field_0x74 = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
     m_player->field_0x18.Clear();
     m_speed = 0.0f;
     m_timer = 0.0f;
@@ -111,7 +110,7 @@ void ChaosControl::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x14);
     m_player->fn_8007939C(false);
     g_gameState.currentStage.SetChaosControlActive(false);
-    fn_8007AFE8(&m_player->field_0x74);
+    m_player->field_0x74.Clear();
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
     fn_8034DB60(m_effect);

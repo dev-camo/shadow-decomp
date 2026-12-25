@@ -50,14 +50,13 @@ void PickupWeapon::Initialize(int, const InitializeArgs &args) {
         }
         m_target = pickupArgs->m_target;
     }
-    fn_8007B470(&m_player->field_0x74,
-                MotionEventCallback(boost::bind(&PickupWeapon::fn_8008CCF4, this, _1)));
+    m_player->field_0x74 = boost::bind(&PickupWeapon::fn_8008CCF4, this, _1);
     m_eventFired = false;
     m_player->field_0x18.Clear();
 }
 
 void PickupWeapon::fn_802EB454(int) {
-    fn_8007AFE8(&m_player->field_0x74);
+    m_player->field_0x74.Clear();
 }
 
 void PickupWeapon::Update(float) {

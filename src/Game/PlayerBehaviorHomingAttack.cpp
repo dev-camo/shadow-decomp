@@ -42,8 +42,7 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
     m_player->field_0xA8.Set(6);
     m_player->field_0xA8.Set(0x38);
     m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
-    fn_80086228(&m_player->field_0x68,
-                CollisionEventCallback(boost::bind(&HomingAttack::fn_80084E5C, this, _1)));
+    m_player->field_0x68 = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
     m_player->field_0x240->fn_80305CA8(5);
     fn_800A2D54(m_player->field_0x23C, 5.0f);
     m_player->field_0xA8.Set(0x31);
@@ -58,7 +57,7 @@ void HomingAttack::fn_802EB454(int nextId) {
     m_player->field_0xA8.Reset(6);
     m_player->field_0xA8.Reset(0x31);
     m_player->field_0xA8.Reset(0x38);
-    fn_800858B0(&m_player->field_0x68);
+    m_player->field_0x68.Clear();
     fn_800A2D30(m_player->field_0x23C);
     if (nextId != 9) {
         m_player->field_0xA8.Reset(0x35);

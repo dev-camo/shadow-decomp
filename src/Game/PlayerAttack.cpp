@@ -1,7 +1,8 @@
 /* Player::Attack and Player::AttackImpl (USA (GUPE8P) 0x800778B8..0x80078B2C). Class names from
  * RTTI (Player::Attack at 0x804AF648; Player::AttackImpl from the bound callback RTTI at
- * 0x804AF57C). Method names and AttackParam / AttackCallbackHolder field names are inferred. */
+ * 0x804AF57C). Method names and the field names of AttackParam are inferred. */
 #include "Game/PlayerAttack.h"
+#include "Game/Callback.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
@@ -50,49 +51,13 @@ static AttackParam s_attackParams[12] = {
     {11, MetersToUnits(0.8f), 16, 12.0f, 1}, {11, MetersToUnits(10.0f), 512, 2.0f, 1},
 };
 
-/* Wrapper around AttackCallback at AttackImpl +0x24 (name and method names inferred). Its
- * constructor, destructor, assignment, Clear, IsSet and Invoke copies are emitted in this TU
- * (distinct from UnkAttackCallback_8005A98C whose copies live in earlier TUs). */
-class AttackCallbackHolder {
-  public:
-    AttackCallbackHolder() {}
-    ~AttackCallbackHolder() {}
-
-    AttackCallbackHolder &operator=(const AttackCallback &callback) {
-        m_callback = callback;
-        return *this;
-    }
-
-    AttackCallbackHolder &Clear() {
-        m_callback.clear();
-        return *this;
-    }
-
-    bool HasCallback() const {
-        return !m_callback.empty();
-    }
-
-    bool IsSet() const {
-        return HasCallback();
-    }
-
-    void Invoke(AttackCallbackParam &param) {
-        if (!m_callback.empty()) {
-            m_callback(param);
-        }
-    }
-
-    /* 0x0 */ AttackCallback m_callback;
-};
-CHECK_SIZEOF(AttackCallbackHolder, 0xC);
-
 } // namespace
 
 namespace Player {
 
 /* Player::AttackImpl (class name from bound callback RTTI): owns the active attack probe, weak
- * references to its CharaColliAttack and optional EffectElement, the current attack kind, the
- * hit callback wrapper, and the active power value. */
+ * references to its CharaColliAttack and optional EffectElement, the current attack kind, the hit
+ * callback, and the active power value. */
 class AttackImpl {
   public:
     explicit AttackImpl(const boost::shared_ptr<PlayerBase> &player);
@@ -122,7 +87,7 @@ class AttackImpl {
     /* 0x10 */ boost::weak_ptr<CharaColliAttack> m_attack;
     /* 0x18 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
     /* 0x20 */ int m_kind;
-    /* 0x24 */ AttackCallbackHolder m_callback;
+    /* 0x24 */ CallbackHolder<void, AttackCallbackParam &> m_callback;
     /* 0x30 */ float m_power;
 };
 CHECK_SIZEOF(AttackImpl, 0x34);
@@ -179,8 +144,8 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
             fn_8034DF48(1, m_player->field_0x54);
         }
     }
-    if (m_callback.IsSet()) {
-        m_callback.Invoke(param);
+    if (m_callback) {
+        m_callback(param);
     }
 }
 

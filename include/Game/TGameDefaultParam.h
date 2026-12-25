@@ -4,6 +4,7 @@
 #include <cstring>
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
+#include "Game/Callback.h"
 #include "Game/Singleton.h"
 #include "Game/BuildSettings.h"
 #include "Game/MissionType.h"
@@ -53,40 +54,13 @@ struct UnkRecord_801E1A24 {
 };
 CHECK_SIZEOF(UnkRecord_801E1A24, 0xC0);
 
-/* The handler of a parameter key (placeholder name, after its constructor's out-of-line copy at
- * USA (GUPE8P) 0x801E19E0; its destructor's copy is at 0x801E05D8).
- *
- * Matching workaround: the class is inferred from those copies and from the two below, which
- * differ from the function1's own assignment (0x801E0328) and call operator (0x801E1B60). Its
- * name, any other member functions and whether its constructor and destructor are written or
- * implicit are unknown. Revisit when the original class is identified. */
-class UnkHandler_801E19E0 {
-  public:
-    typedef boost::function1<void, TGameDefaultParam *const &> Function;
-
-    /* Inferred from its out-of-line copy (USA 0x801E02F8), which passes its argument on to the
-     * function's own assignment and returns this object. */
-    UnkHandler_801E19E0 &operator=(const Function &function) {
-        m_function = function;
-        return *this;
-    }
-
-    /* Calls the function with param when it is set (inferred from its out-of-line copy, USA
-     * 0x801E0168). */
-    void operator()(TGameDefaultParam *const &param) const {
-        if (!m_function.empty()) {
-            m_function(param);
-        }
-    }
-
-    /* 0x0 */ Function m_function;
-};
-CHECK_SIZEOF(UnkHandler_801E19E0, 0xC);
+/* The handler of a parameter key (typedef name inferred). */
+typedef boost::function1<void, TGameDefaultParam *const &> GameParamHandler;
 
 /* A parameter key and its handler (placeholder name, after its constructor). */
 struct UnkKey_801E19AC {
     /* 0x0 */ const char *m_name;
-    /* 0x4 */ UnkHandler_801E19E0 m_handler;
+    /* 0x4 */ CallbackSlot<void, TGameDefaultParam *const &> m_handler;
 };
 CHECK_SIZEOF(UnkKey_801E19AC, 0x10);
 
@@ -106,7 +80,7 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
 
     bool fn_801E0194(const char *path);
     void fn_801E0258();
-    void fn_801E02BC(int index, const char *name, const UnkHandler_801E19E0::Function &function);
+    void fn_801E02BC(int index, const char *name, const GameParamHandler &function);
     char *fn_801DFFB4();
     /* Returns the first ':' of the current line, or null. Matching workaround: an inferred inline
      * member (name inferred). fn_801DFDEC stays a call in all 13 functions of its file that use it

@@ -69,10 +69,10 @@ class CharCommand {
     /* 0x08 */ int m_priority;
     /* The command unit that receives the command (name inferred). SendCommand assigns it from the
      * shared pointer that it is given with the command (Player::PlayerBase's ReceiveCommand passes
-     * the unit at its 0x21C through SendCommand). For a command with bit 2 of m_flags set and
-     * bit 0 clear, fn_801DA204 locks it and, if the unit still exists, passes the command to the
-     * unit's handler wrapper, which calls the callback only when one is set (0x8019FF04-0x8019FF14;
-     * a new unit's handler is empty). */
+     * the unit at its 0x21C through SendCommand). For a command with bit 2 of m_flags set and bit 0
+     * clear, fn_801DA204 locks it and, if the unit still exists, passes the command to the unit's
+     * handler, which does nothing when no function is set (0x8019FF04-0x8019FF14; a new unit's
+     * handler is empty). */
     /* 0x0C */ boost::weak_ptr<CharCommandUnit> m_unit;
 };
 CHECK_SIZEOF(CharCommand, 0x14);

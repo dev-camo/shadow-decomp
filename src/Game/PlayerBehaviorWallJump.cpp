@@ -31,7 +31,7 @@ bool WallJump::fn_802EB530(int, const InitializeArgs &) {
 
 void WallJump::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsWallJump *wjArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
-    fn_80086228(&m_player->field_0x68, boost::bind(&WallJump::fn_80092500, this, _1));
+    m_player->field_0x68 = boost::bind(&WallJump::fn_80092500, this, _1);
     m_player->field_0x230->fn_8006CB7C(0x10, 10.0f);
     m_jumpDir = wjArgs->field_0x14;
     field_0x34 = 0;
@@ -50,7 +50,7 @@ void WallJump::Initialize(int, const InitializeArgs &args) {
 void WallJump::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(5);
-    fn_800858B0(&m_player->field_0x68);
+    m_player->field_0x68.Clear();
     fn_800A2D30(m_player->field_0x23C);
 }
 

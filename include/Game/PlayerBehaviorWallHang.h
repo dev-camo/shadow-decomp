@@ -65,8 +65,7 @@ class WallHang : public Behavior {
      * the returned weak_ptr. m_player and m_player->field_0x240 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears player flags 0, 0xD, 0xE, 0x36, 0x39 and 0x37, resets field_0xA0 bit 1, clears the
-     * callback at field_0x68 via fn_800858B0, and calls fn_80078DD4. m_player must be non-null
-     * (unchecked). */
+     * callback at field_0x68 and calls fn_80078DD4. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles command 0x104 (when m_lockTimer <= 0.0f: computes a vector via fn_80091228, sends
      * WallJumpCommand to the locked CharInfo if fn_80078DA0 returns a live record, and requests

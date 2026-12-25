@@ -112,7 +112,7 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* 0x48 */ boost::shared_ptr<CharaColliAttack> m_attack;
     /* 0x50 */ boost::weak_ptr<EffectElement> m_effect;
     /* A copy of the parameters' field_0x38. */
-    /* 0x58 */ UnkMotionCallback_80051EB4 m_callback;
+    /* 0x58 */ LaserReflectCallbackHolder m_callback;
 };
 CHECK_SIZEOF(Laser, 0x64);
 
@@ -163,18 +163,6 @@ Laser::~Laser() {
     StopEffect();
 }
 
-} // namespace
-
-inline Weapon::Bullet::BulletPosition
-UnkMotionCallback_80051EB4::Call(Weapon::Bullet::LaserReflectEventArgs &hit) {
-    if (function.empty()) {
-        return Weapon::Bullet::BulletPosition();
-    }
-    return function(hit);
-}
-
-namespace {
-
 void Laser::Update(float dt) {
     Weapon::Bullet::BulletPosition next = AdvanceMotion(m_motion, dt);
 
@@ -197,9 +185,9 @@ void Laser::Update(float dt) {
                 }
             }
 
-            if (m_callback.IsSet()) {
+            if (m_callback) {
                 Weapon::Bullet::LaserReflectEventArgs args(hit, m_motion, next);
-                next = m_callback.Call(args);
+                next = m_callback(args);
             } else {
                 /* The reflection is exact only for a unit normal; nothing normalises the hit's
                  * normal here. */

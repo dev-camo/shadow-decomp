@@ -15,27 +15,6 @@ static const Vector3 s_defaultBoxSize(30.0f, 15.0f, 20.0f);
 
 namespace CommandCollision {
 
-/* Matching workaround: defined inline here rather than in include/Game/CommandCollision.h so
- * CommandCollision.cpp emits the recovered weak/inline bodies without shifting anonymous @NNN
- * numbering in other translation units that include CommandCollision.h (such as BKTankColi.cpp).
- * Only CommandCollision.cpp calls these five methods; revisit if another TU calls them directly. */
-inline Params::Params()
-    : m_x(1.0f), m_y(1.0f), m_z(1.0f), m_type(0), field_0x10(1.0f), field_0x14(0.0f) {}
-
-inline UnkCallbackSlot_8025E1BC::UnkCallbackSlot_8025E1BC() {}
-
-inline UnkCallbackSlot_8025E1BC::~UnkCallbackSlot_8025E1BC() {}
-
-inline bool UnkCallbackSlot_8025E1BC::IsEmpty() const {
-    return m_callback.empty();
-}
-
-inline void UnkCallbackSlot_8025E1BC::Invoke(Args &args) {
-    if (!m_callback.empty()) {
-        m_callback(args);
-    }
-}
-
 const char *CommandCollision::s_name = "CommandCollision";
 
 CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
@@ -114,7 +93,7 @@ void CommandCollision::OnColliDetect(ColliDetectArgs &args) {
         callbackArgs.m_detectArgs = &args;
         callbackArgs.m_params = &m_params;
         callbackArgs.m_flags = &m_flags;
-        m_callback.Invoke(callbackArgs);
+        m_callback(callbackArgs);
     }
 }
 

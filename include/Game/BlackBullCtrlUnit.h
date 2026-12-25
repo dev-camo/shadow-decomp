@@ -3,8 +3,8 @@
 
 #include "Game/BlackBull0412CtrlUnit.h"
 #include "Game/AttackCallbackContainer.h"
+#include "Game/Callback.h"
 #include "Game/MotionCallbackContainer.h"
-#include "Game/UnkMotionCallback_802414D4.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "Game/fn_8040_vector_types.h"
@@ -216,7 +216,7 @@ class BlackBullCtrlUnit_AdjustNeck : public BlackBullCtrlUnit, public MotionCall
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* 0x1C */ float m_weight;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_AdjustNeck, 0x30);
@@ -232,7 +232,7 @@ class BlackBullCtrlUnit_AdjustEye : public BlackBullCtrlUnit, public MotionCallb
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* 0x1C */ float m_weight;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_AdjustEye, 0x30);

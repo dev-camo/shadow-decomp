@@ -41,8 +41,7 @@ void JumpDash::Initialize(int, const InitializeArgs &) {
     } else {
         m_player->field_0xA8.Set(0);
         m_player->field_0x230->fn_8006CB7C(6, 5.0f);
-        fn_80086228(&m_player->field_0x68,
-                    CollisionEventCallback(boost::bind(&JumpDash::fn_800880F8, this, _1)));
+        m_player->field_0x68 = boost::bind(&JumpDash::fn_800880F8, this, _1);
     }
     m_state = 0;
     m_player->field_0x240->fn_80305CA8(4);
@@ -55,7 +54,7 @@ void JumpDash::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(5);
     m_player->field_0xA0.Reset(7);
-    fn_800858B0(&m_player->field_0x68);
+    m_player->field_0x68.Clear();
     fn_800A2D30(m_player->field_0x23C);
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);

@@ -42,35 +42,6 @@ CHECK_SIZEOF(CharaColliMoveArgs, 0x44);
 typedef boost::function1<void, CharaColliMoveArgs &> CharaColliMoveCallback;
 CHECK_SIZEOF(CharaColliMoveCallback, 0xC);
 
-/* Thin wrapper around boost::function1<void, Arg> shared by Player::CharaColliMove and
- * Vehicle::CharaColliMove (placeholder name after its constructor at USA (GUPE8P) 0x80094F64;
- * IsValid is behavior-inferred). */
-template <class Arg> struct UnkMoveCallback_80094F64 {
-    UnkMoveCallback_80094F64() {}
-    ~UnkMoveCallback_80094F64() {}
-
-    UnkMoveCallback_80094F64 &operator=(const boost::function1<void, Arg> &callback) {
-        m_func = callback;
-        return *this;
-    }
-
-    bool IsValid() const {
-        return !m_func.empty();
-    }
-
-    operator bool() const {
-        return IsValid();
-    }
-
-    void operator()(Arg args) {
-        if (!m_func.empty()) {
-            m_func(args);
-        }
-    }
-
-    boost::function1<void, Arg> m_func;
-};
-
 extern "C" {
 /* Samples the current pose of the collision-move record into out (USA (GUPE8P) 0x80333098). */
 void fn_80333098(UnkPose_80094F50 *out, const Vehicle::UnkCharaColliMoveRecord_803334A4 *record);

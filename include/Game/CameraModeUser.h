@@ -1,6 +1,7 @@
 #ifndef GAME_CAMERAMODEUSER_H
 #define GAME_CAMERAMODEUSER_H
 
+#include "Game/Callback.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkViewAngles_80171D6C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -463,36 +464,9 @@ class CameraMode {
 };
 CHECK_SIZEOF(CameraMode, 0xAC);
 
-/* Callback wrapper used by CameraModeUser's switch and update events (placeholder name; same 0xC
- * wrapper pattern as UnkAttackCallback_8005A98C in CharaColliAttack.h: its destructor passes -1
- * to boost::function1's destructor, proving function1 is a member rather than a base). */
-template <class T> class UnkCameraCallback_80009D58 {
-  public:
-    UnkCameraCallback_80009D58() {}
-    ~UnkCameraCallback_80009D58() {}
-
-    /* Check and dispatch helpers (names inferred). */
-    bool IsEmpty() const {
-        return field_0x0.empty();
-    }
-
-    void Invoke(T &args) {
-        if (!field_0x0.empty()) {
-            field_0x0(args);
-        }
-    }
-
-    UnkCameraCallback_80009D58 &operator=(const boost::function1<void, T &> &callback) {
-        field_0x0 = callback;
-        return *this;
-    }
-
-    /* 0x0 */ boost::function1<void, T &> field_0x0;
-};
-
 /* SonicteamUSA::System::Camera::CameraModeUser (class name from RTTI): the camera mode that
  * fn_80009704 creates. Its create function allocates 0xD0 bytes (0x800098AC), and its constructor
- * sets the class's vtable and constructs the three callback wrappers at 0xAC, 0xB8, and 0xC4. */
+ * sets the class's vtable and constructs the three callbacks at 0xAC, 0xB8 and 0xC4. */
 class CameraModeUser : public CameraMode {
   public:
     /* The arguments of the camera's update event (class name from RTTI; member names inferred:
@@ -530,13 +504,12 @@ class CameraModeUser : public CameraMode {
      * delete a mode. */
     virtual ~CameraModeUser();
 
-    /* The switch callbacks that UnkSlot2 (field_0xAC) and UnkSlot3 (field_0xB8) call when they
-     * are not empty, constructed by 0x80009D58. LamborghiniImpl's constructor assigns them through
-     * the wrapper's assignment operator (0x800A6A24). */
-    /* 0xAC */ UnkCameraCallback_80009D58<SwitchEventArgs> field_0xAC;
-    /* 0xB8 */ UnkCameraCallback_80009D58<SwitchEventArgs> field_0xB8;
+    /* The switch callbacks that UnkSlot2 (field_0xAC) and UnkSlot3 (field_0xB8) call when they are
+     * not empty (constructor 0x80009D58). LamborghiniImpl's constructor sets them (0x800A6A24). */
+    /* 0xAC */ CallbackSlot<void, SwitchEventArgs &> field_0xAC;
+    /* 0xB8 */ CallbackSlot<void, SwitchEventArgs &> field_0xB8;
     /* Called with the update event arguments. */
-    /* 0xC4 */ UnkCameraCallback_80009D58<UpdateEventArgs> m_callback;
+    /* 0xC4 */ CallbackSlot<void, UpdateEventArgs &> m_callback;
 };
 CHECK_SIZEOF(CameraModeUser::UpdateEventArgs, 0x8);
 CHECK_SIZEOF(CameraModeUser::SwitchEventArgs, 0x4);

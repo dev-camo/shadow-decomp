@@ -1,38 +1,12 @@
 #ifndef GAME_FN_801A4430_H
 #define GAME_FN_801A4430_H
 
+#include "Game/Callback.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
-#include "boost/function.hpp"
 #include <map>
 #include "Game/EnemyMotionEventArg.h"
 #include "layout_check.h"
-
-/* Original name unknown; the wrapper invokes its callback only when nonempty. */
-class Unk801A4430Callback {
-  public:
-    /* Clears m_function (name inferred; out-of-line copy in Game/EnemyRender.cpp at USA
-     * 0x802CD250). */
-    void Clear() {
-        m_function.clear();
-    }
-    /* Replaces m_function (out-of-line copy in Game/EnemyRender.cpp at USA 0x802CD298). */
-    Unk801A4430Callback &operator=(const boost::function1<void, EnemyMotionEventArg &> &fn) {
-        m_function = fn;
-        return *this;
-    }
-    bool fn_801A4A74() const {
-        return m_function.empty();
-    }
-    void fn_801A4A48(EnemyMotionEventArg &event) {
-        if (!m_function.empty()) {
-            m_function(event);
-        }
-    }
-
-    /* 0x00 */ boost::function1<void, EnemyMotionEventArg &> m_function;
-};
-CHECK_SIZEOF(Unk801A4430Callback, 0xC);
 
 /* Original type name unknown; member meanings are inferred from the motion API. */
 class Unk801A4430 {
@@ -71,7 +45,7 @@ class Unk801A4430 {
     /* 0x08 */ unsigned int m_firstMotionId;
     /* 0x0C */ bool m_enabled;
     /* 0x10 */ MatrixMap m_matrices;
-    /* 0x20 */ Unk801A4430Callback m_callback;
+    /* 0x20 */ CallbackSlot<void, EnemyMotionEventArg &> m_callback;
 };
 CHECK_SIZEOF(Unk801A4430, 0x2C);
 

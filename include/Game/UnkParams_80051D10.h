@@ -1,6 +1,7 @@
 #ifndef GAME_UNKPARAMS_80051D10_H
 #define GAME_UNKPARAMS_80051D10_H
 
+#include "Game/Callback.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -19,48 +20,16 @@ class LockonTarget;
 class WeaponBase;
 } // namespace Weapon
 
-/* A 12-byte holder of one boost::function1 (placeholder names; the original type is unknown). The
- * function maps a laser hit to the bullet's next motion: the laser bullet's code at USA (GUPE8P)
- * 0x80220E88 calls it with the record that 0x80220F14 builds when it is set, and takes the
- * default Weapon::Bullet::BulletPosition when it is empty. That the function is a member and not
- * a base follows from the holder's destructor (0x80051DBC), which destroys it with the member flag
- * -1, and from its assignment (0x80221160), which only forwards to boost::function1's. The
- * function type, a non-const reference argument included, is the one in the RTTI string of the
- * bound function that Game/PlayerShadowWeaponGun.cpp stores in it.
- * The record lives only for the call: the caller builds it in its stack frame (0x80220D24),
- * passes its address to 0x80220E88 (0x80220D34) and destroys it once the returned motion is
- * assigned (0x80220D4C), so the function may read it during the call, and anything it keeps must
- * be copied.
- * The special members are implicit; their copies are at 0x80051EB4 (default constructor),
- * 0x80051DBC (destructor), 0x80221160 (assignment) and 0x80221808 (copy constructor). */
-struct UnkMotionCallback_80051EB4 {
-    /* Whether the function is set (names inferred). The original has two levels here: the laser
-     * bullet calls the copy at USA (GUPE8P) 0x80220F64, which only calls the one at 0x80220F84,
-     * which tests the function's manager. */
-    bool IsSet() const {
-        return HasFunction();
-    }
-    bool HasFunction() const {
-        return !function.empty();
-    }
-    /* Returns the function's result for hit, or a default-constructed motion when the function is
-     * empty (name inferred; USA (GUPE8P) 0x80220E88). Defined in BulletLaser.cpp, its only user,
-     * because Weapon::Bullet::BulletPosition is not complete here. The non-const receiver is
-     * inferred from the result pointer copy preceding the function manager load. */
-    Weapon::Bullet::BulletPosition Call(Weapon::Bullet::LaserReflectEventArgs &hit);
-    /* Sets the function (inferred; the out-of-line copy at USA (GUPE8P) 0x8023CE0C only calls
-     * boost::function1's assignment and returns the holder). */
-    UnkMotionCallback_80051EB4 &
-    operator=(const boost::function1<Weapon::Bullet::BulletPosition,
-                                     Weapon::Bullet::LaserReflectEventArgs &> &f) {
-        function = f;
-        return *this;
-    }
-
-    boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
-        function;
-};
-CHECK_SIZEOF(UnkMotionCallback_80051EB4, 0xC);
+/* The function that gives a laser bullet its next motion after a hit, and the holder of one (names
+ * inferred). The function type, a non-const reference argument included, is the one in the RTTI
+ * string of the bound function that Game/PlayerShadowWeaponGun.cpp stores. The record lives only
+ * for the call: the caller builds it in its stack frame (USA (GUPE8P) 0x80220D24), passes its
+ * address to the call (0x80220D34) and destroys it once the returned motion is assigned
+ * (0x80220D4C), so the function may read it during the call and must copy anything it keeps. */
+typedef boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
+    LaserReflectCallback;
+typedef CallbackHolder<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
+    LaserReflectCallbackHolder;
 
 /* The 0x44-byte block that the constructors at 0x80051D10 and 0x800693AC build (placeholder name;
  * the original class is unknown). The first copies the owner and the lock-on target, stores the
@@ -100,7 +69,7 @@ class UnkParams_80051D10 {
     /* 0x34 */ int field_0x34;
     /* BkWormBase's stack frame at 0x80192608 leaves 0x44 bytes for the block (the other users'
      * code is the same with 0x44 and 0x48). */
-    /* 0x38 */ UnkMotionCallback_80051EB4 field_0x38;
+    /* 0x38 */ LaserReflectCallbackHolder field_0x38;
 };
 CHECK_SIZEOF(UnkParams_80051D10, 0x44);
 

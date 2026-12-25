@@ -4,7 +4,6 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/CharaColliAttackInline.h"
 #include "Game/CharaColliBody.h"
 #include "Game/CharaColliGeneral.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -485,12 +484,12 @@ void UnkWorld_80021B08::fn_800C6664(CharaColliBase *probe, CharaColliBase *targe
             param.field_0x24 = fn_800C6B84(node);
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            attacker->field_0x10.Invoke(param);
+            attacker->field_0x10(param);
             if (!param.field_0x30) {
-                defender->field_0x1C.Invoke(param);
+                defender->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                attacker->field_0x28.Invoke(param);
+                attacker->field_0x28(param);
             }
         }
         /* The target's attack object hits the probe's, seen from the target's result. */
@@ -510,12 +509,12 @@ void UnkWorld_80021B08::fn_800C6664(CharaColliBase *probe, CharaColliBase *targe
             param.field_0x24 = fn_800C6B84(reverse);
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            defender->field_0x10.Invoke(param);
+            defender->field_0x10(param);
             if (!param.field_0x30) {
-                attacker->field_0x1C.Invoke(param);
+                attacker->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                defender->field_0x28.Invoke(param);
+                defender->field_0x28(param);
             }
         }
     }
@@ -555,12 +554,12 @@ void UnkWorld_80021B08::fn_800C6220(boost::weak_ptr<CharaColliAttack> attack,
             param.field_0x24 = fn_800C6B84(node);
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            attacker->field_0x10.Invoke(param);
+            attacker->field_0x10(param);
             if (!param.field_0x30) {
-                defender->field_0x1C.Invoke(param);
+                defender->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                attacker->field_0x28.Invoke(param);
+                attacker->field_0x28(param);
             }
         }
         /* The target's attack object hits the attacker. The point and normal are not refreshed. */
@@ -573,12 +572,12 @@ void UnkWorld_80021B08::fn_800C6220(boost::weak_ptr<CharaColliAttack> attack,
             param.field_0x10 = node->field_0xC;
             param.field_0x30 = 0;
             param.field_0x58 = payload;
-            defender->field_0x10.Invoke(param);
+            defender->field_0x10(param);
             if (!param.field_0x30) {
-                attacker->field_0x1C.Invoke(param);
+                attacker->field_0x1C(param);
             }
             if (!param.field_0x30) {
-                defender->field_0x28.Invoke(param);
+                defender->field_0x28(param);
             }
         }
     }

@@ -206,11 +206,11 @@ boost::weak_ptr<PathData> PathCtrl::fn_80017B88(u8 *flag) {
         }
     }
     if (field_0x14.m_data.expired()) {
-        if (m_branchCallback.fn_80017988()) {
+        if (m_branchCallback) {
             BranchCallBackParam param;
             param.joints = &field_0x10->field_0x34;
             param.field_0x4 = field_0x50;
-            JointPathData *joint = m_branchCallback.fn_80017954(param);
+            JointPathData *joint = m_branchCallback(param);
             if (joint != 0) {
                 field_0x14 = *joint;
             }
@@ -263,11 +263,11 @@ boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
         }
     }
     if (field_0x2C.m_data.expired()) {
-        if (m_branchCallback.fn_80017988()) {
+        if (m_branchCallback) {
             BranchCallBackParam param;
             param.joints = &field_0x10->field_0x40;
             param.field_0x4 = field_0x50;
-            JointPathData *joint = m_branchCallback.fn_80017954(param);
+            JointPathData *joint = m_branchCallback(param);
             if (joint != 0) {
                 field_0x2C = *joint;
             }
