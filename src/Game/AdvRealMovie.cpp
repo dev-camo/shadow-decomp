@@ -20,18 +20,22 @@ namespace Movie {
 
 class Phase::phaseImpl {
   public:
+    /* Movie playback state (names inferred; one byte in the PS2 release (SLUS-21261) at 0x5C247C,
+     * 0x5C2300, 0x5C2340 and 0x5C23AC). */
+    enum State { STATE_START = 0, STATE_PLAYING = 1, STATE_FINISHED = 2 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
     bool Draw();
 
-    /* 0x00 */ s32 m_state; /* name inferred; 0 = start, 1 = playing, 2 = finished */
+    /* 0x00 */ State m_state; /* name inferred */
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x4);
 
 Phase::phaseImpl::~phaseImpl() {}
 
-Phase::phaseImpl::phaseImpl() : m_state(0) {
+Phase::phaseImpl::phaseImpl() : m_state(STATE_START) {
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
     fn_80173834(0.0f, 0);
     Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
@@ -39,7 +43,7 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
 }
 
 bool Phase::phaseImpl::Update() {
-    if (m_state == 2) {
+    if (m_state == STATE_FINISHED) {
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_TITLE);
     }
@@ -48,34 +52,34 @@ bool Phase::phaseImpl::Update() {
 
 bool Phase::phaseImpl::Draw() {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (lbl_805EE0B0 != 0) {
-            m_state = 1;
+            m_state = STATE_PLAYING;
             fn_801E4F70(UnkObject_800BB74C::Instance(), "Op.sfd");
             fn_80036244();
         } else if (fn_80036E78("Op.sfd", 0, 0, 0)) {
-            m_state = 1;
+            m_state = STATE_PLAYING;
             fn_801E4F70(UnkObject_800BB74C::Instance(), "Op.sfd");
         } else {
-            m_state = 2;
+            m_state = STATE_FINISHED;
         }
         break;
 
-    case 1: {
+    case STATE_PLAYING: {
         TMovieManager *mgr = lbl_805EE0B0;
         if (mgr != 0) {
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 mgr->Finish();
-                m_state = 2;
+                m_state = STATE_FINISHED;
             } else {
                 fn_80036570(0, 0, 1.0f, 1.0f);
             }
         } else {
-            m_state = 2;
+            m_state = STATE_FINISHED;
         }
         break;
     }
-    case 2:
+    case STATE_FINISHED:
         break;
     }
     return true;

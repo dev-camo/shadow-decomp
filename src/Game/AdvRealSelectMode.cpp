@@ -89,6 +89,10 @@ class Phase::phaseImpl {
         PANEL_PROGRESS_COUNT = 3
     };
 
+    /* Sub-step within the current state (names inferred; one byte at offset 2 in the PS2 release
+     * (SLUS-21261) at 0x5A8734 and 0x5A873C). */
+    enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3, STEP_4 = 4 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
@@ -113,7 +117,7 @@ class Phase::phaseImpl {
 
     /* 0x00 */ State m_state;
     /* 0x04 */ State m_nextState; /* the state ApplyNextState enters (name inferred) */
-    /* 0x08 */ int m_step;
+    /* 0x08 */ Step m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
     /* 0x10 */ TPjsSceneTourList m_tours;
     /* 0x1C */ bool m_busy;    /* a tour is still running (name inferred) */
@@ -169,9 +173,9 @@ bool Phase::phaseImpl::Update() {
 void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
-        m_step = 0;
+        m_step = STEP_0;
     } else {
-        m_step = 1;
+        m_step = STEP_1;
     }
     s_settings.RequestRedraw();
     if (m_state == STATE_START_STAGE) {
@@ -207,7 +211,7 @@ void Phase::phaseImpl::UpdateLoad() {
  * return -1 when the selection is confirmed (unchecked). */
 void Phase::phaseImpl::UpdateSelect() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.fn_8003C8D8(s_tourNames[0], true);
         m_tours.fn_8003C8D8(s_tourNames[1], true);
         m_tours.fn_8003C8D8(s_tourNames[2], true);
@@ -215,9 +219,9 @@ void Phase::phaseImpl::UpdateSelect() {
         m_tours.GetTour(s_tourNames[1])->fn_8003DA58("HiLiteOpen", 1);
         m_tours.GetTour(s_tourNames[2])->fn_8003DA58("HiLiteOpen", 1);
         TintIconsAndLines(true, true);
-        m_step = 3;
+        m_step = STEP_3;
         break;
-    case 3:
+    case STEP_3:
         if (!m_busy) {
             int column = s_settings.Get().column;
             int row = s_settings.Get().row;
@@ -289,7 +293,7 @@ void Phase::phaseImpl::UpdateSelect() {
                     m_tours.GetTour(s_tourNames[1])->fn_8003DA58("SelectOpen", 1);
                     m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectOpen", 1);
                     TintIconsAndLines(true, false);
-                    m_step = 4;
+                    m_step = STEP_4;
                     AudioManager::Instance()->Play(0xE003, 0, NULL);
                 } else {
                     AudioManager::Instance()->Play(0xE005, 0, NULL);
@@ -297,7 +301,7 @@ void Phase::phaseImpl::UpdateSelect() {
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_nextState = STATE_EXIT;
                 m_restart = true;
-                m_step = 2;
+                m_step = STEP_2;
                 AudioManager::Instance()->Play(0xE004, 0, NULL);
             }
 
@@ -334,7 +338,7 @@ void Phase::phaseImpl::UpdateSelect() {
         }
         UpdateGrid(false);
         break;
-    case 4:
+    case STEP_4:
         if (!m_busy) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
@@ -343,7 +347,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                     ->SetCopiedState(GetLastDecidePad());
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-                m_step = 3;
+                m_step = STEP_3;
                 m_tours.GetTour(s_tourNames[0])->fn_8003DA58("SelectClose", 1);
                 m_tours.GetTour(s_tourNames[1])->fn_8003DA58("SelectClose", 1);
                 m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectClose", 1);
@@ -354,7 +358,7 @@ void Phase::phaseImpl::UpdateSelect() {
         }
         UpdateGrid(true);
         break;
-    case 2:
+    case STEP_2:
         m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetEnabled(0);
         m_tours.GetTour(s_tourNames[0])->fn_8003DA58("HiLiteClose", 1);
         m_tours.GetTour(s_tourNames[1])->fn_8003DA58("HiLiteClose", 1);

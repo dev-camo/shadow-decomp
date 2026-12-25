@@ -119,10 +119,10 @@ void Phase::phaseImpl::UpdateWait() {
     }
 }
 
-/* Loads the project, then starts the "Open" motion of its scene, enables the scene, selects BGM 0
- * and starts a fade (STATE_SHOW); STATE_FAILED when the file load fails (name inferred). Requires
- * the "GC" scene: the tour lookup returns null when the scene is missing, and its result is used
- * without a check. */
+/* Loads the project, then starts the "Open" motion of its scene, enables the scene, selects
+ * AdvBgmSelector::BGM_NONE and starts a fade (STATE_SHOW); STATE_FAILED when the file load fails
+ * (name inferred). Requires the "GC" scene: the tour lookup returns null when the scene is
+ * missing, and its result is used without a check. */
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);

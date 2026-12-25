@@ -51,6 +51,10 @@ class Phase::phaseImpl {
         STATE_FAILED
     };
 
+    /* Sub-step within the current state (names inferred; one byte at offset 2 in the PS2 release
+     * (SLUS-21261) at 0x5A0FE4 and 0x5A1010). */
+    enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3 };
+
     phaseImpl(int openLibrary);
     ~phaseImpl();
     bool Update();
@@ -79,7 +83,7 @@ class Phase::phaseImpl {
 
     /* 0x000 */ State m_state;
     /* 0x004 */ u8 field_0x4[0x8 - 0x4];
-    /* 0x008 */ int m_step;
+    /* 0x008 */ Step m_step;
     /* 0x00C */ Chao::CSD::CProject *m_project;
     /* 0x010 */ TPjsSceneTourList m_tours;
     /* 0x01C */ bool m_busy;      /* the last result of m_tours.fn_8003CDF4 */
@@ -140,22 +144,22 @@ bool Phase::phaseImpl::Update() {
 }
 
 /* Loads the project and opens the library (STATE_LIBRARY) when m_openLibrary is set, otherwise
- * the story menu (STATE_MENU, with BGM 3); fails to STATE_FAILED. */
+ * the story menu (STATE_MENU, with AdvBgmSelector::BGM_MENU); fails to STATE_FAILED. */
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         StartScenes();
         if (m_openLibrary) {
             m_state = STATE_LIBRARY;
-            m_step = 0;
+            m_step = STEP_0;
         } else {
             m_state = STATE_MENU;
-            m_step = 0;
+            m_step = STEP_0;
             Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
                 AdvBgmSelector::BGM_MENU);
         }
     } else {
         m_state = STATE_FAILED;
-        m_step = 0;
+        m_step = STEP_0;
     }
 }
 
@@ -165,7 +169,7 @@ void Phase::phaseImpl::UpdateLoad() {
  * STATE_CLOSE. */
 void Phase::phaseImpl::UpdateMenu() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[3], true);
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("StoryOpen", 1);
@@ -177,15 +181,15 @@ void Phase::phaseImpl::UpdateMenu() {
         if (HasStoryInProgress()) {
             m_item = 1;
         }
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (m_tours.GetTour(s_sceneNames[3])->fn_8003DBB0()) {
             m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Select", 2);
-            m_step = 2;
+            m_step = STEP_2;
         }
         break;
-    case 2:
+    case STEP_2:
         if (IsMenuButtonPressed(MENU_BUTTON_UP, 4) || IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
             int previous = m_item;
             int direction = 1;
@@ -231,14 +235,14 @@ void Phase::phaseImpl::UpdateMenu() {
             case 0:
                 SetupNewStory();
                 m_state = STATE_START;
-                m_step = 0;
+                m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                     ->SetCopiedState(GetLastDecidePad());
                 break;
             case 1:
                 m_state = STATE_CONTINUE;
-                m_step = 0;
+                m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                     ->SetCopiedState(GetLastDecidePad());
@@ -246,26 +250,26 @@ void Phase::phaseImpl::UpdateMenu() {
             case 2:
                 SetupLibraryStory();
                 m_state = STATE_LIBRARY;
-                m_step = 0;
+                m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 break;
             case 3:
                 SetupLastStory();
                 m_state = STATE_START;
-                m_step = 0;
+                m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                     ->SetCopiedState(GetLastDecidePad());
                 break;
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            m_step = 3;
+            m_step = STEP_3;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }
         break;
-    case 3:
+    case STEP_3:
         m_state = STATE_CLOSE;
-        m_step = 0;
+        m_step = STEP_0;
         break;
     }
     UpdateMenuItems();
@@ -273,15 +277,15 @@ void Phase::phaseImpl::UpdateMenu() {
 }
 
 /* Runs the library (STATE_LIBRARY). Step 0 opens the library (from the story menu, or directly
- * when the constructor's flag is set, with BGM 4), step 1 waits for the window, step 2 browses
- * the entries: decide starts the selected one, up and down move by one entry and L and R by one
- * page (with a two-frame delay after each move), cancel goes back to the story menu; step 3 waits
- * for the scenes and returns to STATE_MENU. The page display and the route are redrawn every
- * frame. */
+ * when the constructor's flag is set, with AdvBgmSelector::BGM_LIBRARY), step 1 waits for the
+ * window, step 2 browses the entries: decide starts the selected one, up and down move by one
+ * entry and L and R by one page (with a two-frame delay after each move), cancel goes back to the
+ * story menu; step 3 waits for the scenes and returns to STATE_MENU. The page display and the
+ * route are redrawn every frame. */
 void Phase::phaseImpl::UpdateLibrary() {
     UpdatePageCount();
     switch (m_step) {
-    case 0:
+    case STEP_0:
         if (m_openLibrary) {
             m_item = 2;
             UpdateMenuItems();
@@ -307,20 +311,20 @@ void Phase::phaseImpl::UpdateLibrary() {
         m_tours.fn_8003C8D8(s_sceneNames[2], true);
         m_openLibrary = 0;
         m_moveDelay = 0;
-        m_step = 1;
+        m_step = STEP_1;
         break;
-    case 1:
+    case STEP_1:
         if (m_tours.GetTour(s_sceneNames[5])->fn_8003DBB0()) {
-            m_step = 2;
+            m_step = STEP_2;
         }
         break;
-    case 2:
+    case STEP_2:
         if (m_moveDelay != 0) {
             m_moveDelay--;
         } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             SetupLibraryStory();
             m_state = STATE_START;
-            m_step = 0;
+            m_step = STEP_0;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->SetCopiedState(GetLastDecidePad());
@@ -367,11 +371,11 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("StoryOpen", 1);
             m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[3], true);
-            m_step = 3;
+            m_step = STEP_3;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }
         break;
-    case 3:
+    case STEP_3:
         if (!m_busy) {
             m_tours.fn_8003C8D8(s_sceneNames[5], false);
             m_tours.fn_8003C8D8(s_sceneNames[4], false);
@@ -381,7 +385,7 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("StoryOpen", 1);
             m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Select", 2);
             m_state = STATE_MENU;
-            m_step = 2;
+            m_step = STEP_2;
         }
         break;
     }
@@ -392,11 +396,11 @@ void Phase::phaseImpl::UpdateLibrary() {
 /* Fades out, then stops the music and requests MODE_NONE (STATE_START). */
 void Phase::phaseImpl::UpdateStart() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         fn_80173878(1.0f, 1, 1);
-        m_step = 2;
+        m_step = STEP_2;
         break;
-    case 2:
+    case STEP_2:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
                 AdvBgmSelector::BGM_NONE);
@@ -410,14 +414,14 @@ void Phase::phaseImpl::UpdateStart() {
 /* Closes the window and the story route, then requests MODE_TITLE (STATE_CLOSE). */
 void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Close", 1);
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("StoryClose", 1);
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("StoryClose", 1);
         m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("StoryClose", 1);
-        m_step = 2;
+        m_step = STEP_2;
         break;
-    case 2:
+    case STEP_2:
         if (!m_busy) {
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_TITLE);
@@ -429,11 +433,11 @@ void Phase::phaseImpl::UpdateClose() {
 /* Fades out, then releases the cached projects and requests MODE_SYNOPSIS (STATE_CONTINUE). */
 void Phase::phaseImpl::UpdateContinue() {
     switch (m_step) {
-    case 0:
+    case STEP_0:
         fn_80173878(1.0f, 1, 1);
-        m_step = 2;
+        m_step = STEP_2;
         break;
-    case 2:
+    case STEP_2:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
@@ -459,7 +463,7 @@ bool Phase::phaseImpl::Draw() {
     switch (m_state) {
     case STATE_LIBRARY:
         switch (m_step) {
-        case 2:
+        case STEP_2:
             DrawEntries();
             break;
         }
@@ -617,7 +621,7 @@ void Phase::phaseImpl::UpdateMenuItems() {
                 node->ClearColor(corner);
             }
         }
-        if (item != m_item && m_step == 2) {
+        if (item != m_item && m_step == STEP_2) {
             node->SetTint(s_tint);
         } else {
             node->ClearTint();
