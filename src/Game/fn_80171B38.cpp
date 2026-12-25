@@ -19,9 +19,9 @@
 /* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The
  * original calls every inline function used here, also the smallest ones, such as
  * nFileName::CheckFileExt (USA 0x80171E74) and the vectors' constructors, which other files expand.
- * Game/fn_8022873C.cpp is compiled the same way. The PS2 release (SLUS-21261) has the same calls in
- * the same two files, so the setting probably stood in the source and not in one console's project.
- * Revisit if the original's form of the setting is found. */
+ * Game/EventLightLoader.cpp is compiled the same way. The PS2 release (SLUS-21261) has the same
+ * calls in the same two files, so the setting probably stood in the source and not in one console's
+ * project. Revisit if the original's form of the setting is found. */
 #pragma dont_inline on
 
 const char lbl_805F4C60[] = ".SNB";
