@@ -19,7 +19,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -191,16 +191,16 @@ void SpringPanel::fn_800CBC1C(float) {
 }
 
 void SpringPanel::UpdateColor() {
-    UnkModelAtomicState *state = m_model->GetMaterialState("mat");
+    MaterialState *material = m_model->GetMaterialState("mat");
     float time = g_gameState.clock.stageTime;
     float t = time - (int)time;
 
     if (t < 0.5f) {
-        fn_80154C6C(state, t, 0.0f, 0.5f, s_cycleColor0, s_cycleColor1);
+        InterpolateMaterialColor(material, t, 0.0f, 0.5f, s_cycleColor0, s_cycleColor1);
     } else if (t < 0.8333333f) {
-        fn_80154C6C(state, t, 0.5f, 0.8333333f, s_cycleColor1, s_cycleColor2);
+        InterpolateMaterialColor(material, t, 0.5f, 0.8333333f, s_cycleColor1, s_cycleColor2);
     } else if (t < 1.0f) {
-        fn_80154C6C(state, t, 0.8333333f, 1.0f, s_cycleColor2, s_cycleColor0);
+        InterpolateMaterialColor(material, t, 0.8333333f, 1.0f, s_cycleColor2, s_cycleColor0);
     }
 }
 

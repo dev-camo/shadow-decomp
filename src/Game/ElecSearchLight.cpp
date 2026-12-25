@@ -23,7 +23,7 @@
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -133,10 +133,10 @@ static GadgetModelPart *fn_80154DA0(GadgetModelPart *part, void *userData) {
 }
 
 void ElecSearchLight::FadeIn(float dt) {
-    UnkModelAtomicState *material1 = m_model->GetMaterialState("mat1");
-    UnkModelAtomicState *material2 = m_model->GetMaterialState("mat2");
-    UnkModelAtomicState *material3 = m_model->GetMaterialState("mat3");
-    UnkModelAtomicState *material4 = m_model->GetMaterialState("mat4");
+    MaterialState *material1 = m_model->GetMaterialState("mat1");
+    MaterialState *material2 = m_model->GetMaterialState("mat2");
+    MaterialState *material3 = m_model->GetMaterialState("mat3");
+    MaterialState *material4 = m_model->GetMaterialState("mat4");
     float previous = m_timer;
 
     m_timer = previous + dt;
@@ -150,13 +150,13 @@ void ElecSearchLight::FadeIn(float dt) {
     }
 
     if (m_timer < 0.666667f) {
-        fn_80154C6C(material4, m_timer, 0.0f, 0.666667f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(material4, m_timer, 0.0f, 0.666667f, s_fadeColor0, s_fadeColor1);
     } else if (m_timer < 1.0f) {
-        fn_80154C6C(material4, m_timer, 0.666667f, 1.0f, s_fadeColor1, s_fadeColor0);
-        fn_80154C6C(material1, m_timer, 0.666667f, 1.0f, s_fadeColor0, s_fadeColor2);
+        InterpolateMaterialColor(material4, m_timer, 0.666667f, 1.0f, s_fadeColor1, s_fadeColor0);
+        InterpolateMaterialColor(material1, m_timer, 0.666667f, 1.0f, s_fadeColor0, s_fadeColor2);
     } else if (m_timer < 1.5f) {
-        fn_80154C6C(material2, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
-        fn_80154C6C(material3, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
+        InterpolateMaterialColor(material2, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
+        InterpolateMaterialColor(material3, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
         m_brightness = 1.0f - (1.5f - m_timer) / 0.5f;
     } else {
         m_state = 0;

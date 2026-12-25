@@ -20,7 +20,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
@@ -152,45 +152,45 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
     static ColorARGB s_mat5Color0(0xFE, 0x00, 0x00, 0x00);
     static ColorARGB s_mat5Color1(0xFE, 0x7F, 0x7F, 0x7F);
 
-    UnkModelAtomicState *mat1 = m_model->GetMaterialState("mat1");
-    UnkModelAtomicState *mat2 = m_model->GetMaterialState("mat2");
-    UnkModelAtomicState *mat3 = m_model->GetMaterialState("mat3");
-    UnkModelAtomicState *mat4_1 = m_model->GetMaterialState("mat4_1");
-    UnkModelAtomicState *mat4_2 = m_model->GetMaterialState("mat4_2");
-    UnkModelAtomicState *mat4_3 = m_model->GetMaterialState("mat4_3");
-    UnkModelAtomicState *mat4_4 = m_model->GetMaterialState("mat4_4");
-    UnkModelAtomicState *mat4_5 = m_model->GetMaterialState("mat4_5");
-    UnkModelAtomicState *mat5 = m_model->GetMaterialState("mat5");
+    MaterialState *mat1 = m_model->GetMaterialState("mat1");
+    MaterialState *mat2 = m_model->GetMaterialState("mat2");
+    MaterialState *mat3 = m_model->GetMaterialState("mat3");
+    MaterialState *mat4_1 = m_model->GetMaterialState("mat4_1");
+    MaterialState *mat4_2 = m_model->GetMaterialState("mat4_2");
+    MaterialState *mat4_3 = m_model->GetMaterialState("mat4_3");
+    MaterialState *mat4_4 = m_model->GetMaterialState("mat4_4");
+    MaterialState *mat4_5 = m_model->GetMaterialState("mat4_5");
+    MaterialState *mat5 = m_model->GetMaterialState("mat5");
 
     m_time += dt;
     float time = m_time;
 
     if (mat1 != 0) {
         if (0.0f <= time && time < 0.2f) {
-            fn_80154C6C(mat1, time, 0.0f, 0.2f, s_mat1Color0, s_mat1Color1);
+            InterpolateMaterialColor(mat1, time, 0.0f, 0.2f, s_mat1Color0, s_mat1Color1);
         } else if (0.2f <= time && time < 0.8f) {
-            fn_80154C6C(mat1, time, 0.2f, 0.8f, s_mat1Color1, s_mat1Color2);
+            InterpolateMaterialColor(mat1, time, 0.2f, 0.8f, s_mat1Color1, s_mat1Color2);
         } else {
-            fn_80154C6C(mat1, time, 0.8f, 1.0f, s_mat1Color2, s_mat1Color3);
+            InterpolateMaterialColor(mat1, time, 0.8f, 1.0f, s_mat1Color2, s_mat1Color3);
         }
     }
 
     if (mat2 != 0 && mat3 != 0 && mat4_1 != 0 && mat4_2 != 0 && mat4_3 != 0 && mat4_4 != 0 &&
         mat4_5 != 0 && 0.8f <= time) {
-        fn_80154C6C(mat2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
-        fn_80154C6C(mat3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
-        fn_80154C6C(mat4_1, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
-        fn_80154C6C(mat4_2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
-        fn_80154C6C(mat4_3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
-        fn_80154C6C(mat4_4, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
-        fn_80154C6C(mat4_5, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat4_1, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat4_2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat4_3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat4_4, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        InterpolateMaterialColor(mat4_5, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
     }
 
     if (mat5 != 0) {
         if (0.0f <= time && time < 0.1f) {
-            fn_80154C6C(mat5, time, 0.0f, 0.1f, s_mat5Color0, s_mat5Color1);
+            InterpolateMaterialColor(mat5, time, 0.0f, 0.1f, s_mat5Color0, s_mat5Color1);
         } else if (0.8f <= time) {
-            fn_80154C6C(mat5, time, 0.8f, 1.0f, s_mat5Color1, s_mat5Color0);
+            InterpolateMaterialColor(mat5, time, 0.8f, 1.0f, s_mat5Color1, s_mat5Color0);
         }
     }
 }
@@ -207,12 +207,12 @@ void ElecCoreProgram::UpdateIdle(float dt) {
     float period = 1.0f / 3.0f;
     float phase = TimeInCycle(m_time, period);
 
-    UnkModelAtomicState *mat1 = m_model->GetMaterialState("mat1");
+    MaterialState *mat1 = m_model->GetMaterialState("mat1");
     if (mat1 != 0) {
         if (0.0f <= phase && phase < 0.25f) {
-            fn_80154C6C(mat1, phase, 0.0f, 0.25f, s_pulseColor0, s_pulseColor1);
+            InterpolateMaterialColor(mat1, phase, 0.0f, 0.25f, s_pulseColor0, s_pulseColor1);
         } else {
-            fn_80154C6C(mat1, phase, 0.25f, period, s_pulseColor1, s_pulseColor0);
+            InterpolateMaterialColor(mat1, phase, 0.25f, period, s_pulseColor1, s_pulseColor0);
         }
     }
 
@@ -222,7 +222,7 @@ void ElecCoreProgram::UpdateIdle(float dt) {
             m_hitTime = 0.0f;
         }
     } else {
-        UnkModelAtomicState *mat2 = m_model->GetMaterialState("mat2");
+        MaterialState *mat2 = m_model->GetMaterialState("mat2");
         if (mat2 != 0) {
             if (m_hitsLeft <= 1) {
                 mat2->SetColor(0x40, 0x00, 0x00, 0x4C);
@@ -375,7 +375,7 @@ void ElecCoreProgram::UpdateBreakScale() {
 
 void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
     if (m_hitTime == 0.0f && m_state == 0) {
-        UnkModelAtomicState *mat2 = m_model->GetMaterialState("mat2");
+        MaterialState *mat2 = m_model->GetMaterialState("mat2");
         if (mat2 != 0) {
             mat2->SetColor(0x60, 0xC0, 0x40, 0x40);
         }

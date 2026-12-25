@@ -24,7 +24,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
@@ -176,11 +176,11 @@ void ElecPanel::UpdateBody(float dt) {
             if (field_0x8C > 1.0f) {
                 field_0x8C = 1.0f;
             }
-            UnkModelAtomicState *state = m_model->GetMaterialState("mat");
-            state->SetColor0(255.0f * field_0x8C);
-            state->SetColor1(255.0f * field_0x8C);
-            state->SetColor2(255.0f * field_0x8C);
-            state->SetColor3(255.0f * field_0x8C);
+            MaterialState *material = m_model->GetMaterialState("mat");
+            material->SetColorAlpha(255.0f * field_0x8C);
+            material->SetColorRed(255.0f * field_0x8C);
+            material->SetColorGreen(255.0f * field_0x8C);
+            material->SetColorBlue(255.0f * field_0x8C);
         }
     }
 

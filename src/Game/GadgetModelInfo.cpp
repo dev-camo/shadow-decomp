@@ -20,7 +20,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
@@ -57,25 +57,24 @@ static const WorldIndex s_partWorlds[] = {WORLD_OL, WORLD_O,  WORLD_OS, WORLD_OW
                                           WORLD_A,  WORLD_AF, WORLD_O,  WORLD_K,  WORLD_K,
                                           WORLD_G,  WORLD_GL, WORLD_M,  WORLD_N};
 
-/* The three words a model part keeps in the game data of each of its atomics (placeholder name):
- * the entry of the light table that the part's render callback selects (-1 for none), the part's
- * resource entry and its colour state. The plugin keeps three 32-bit words (RpAtomicMCCSetUsrData
- * copies them, the stream callbacks save them); this view names them. Two of them are pointers, so
- * the view only fits targets with 32-bit pointers: a 64-bit port needs the plugin to keep these
- * members itself. */
-struct UnkModelAtomicParams {
-    UnkModelAtomicParams() : lightEntry(-1), entry(0), state(0) {}
+/* What a model part keeps in the game data of each of its atomics (all names inferred): the entry
+ * of the light table that RenderPart selects (-1 for none), the part's data and its material
+ * state. The plugin keeps three 32-bit words (RpAtomicMCCSetUsrData copies them, the stream
+ * callbacks save them); this view names them. Two of them are pointers, so the view only fits
+ * targets with 32-bit pointers: a 64-bit port needs the plugin to keep these members itself. */
+struct PartRenderData {
+    PartRenderData() : lightEntry(-1), partInfo(0), materialState(0) {}
 
     /* 0x0 */ int lightEntry;
-    /* 0x4 */ const ModelPartInfo *entry;
-    /* 0x8 */ UnkModelAtomicState *state;
+    /* 0x4 */ const ModelPartInfo *partInfo;
+    /* 0x8 */ MaterialState *materialState;
 };
-CHECK_SIZEOF(UnkModelAtomicParams, 0xC);
+CHECK_SIZEOF(PartRenderData, 0xC);
 
-/* Sets the material's colour to the part's colour state (an RpMaterialCallBack; behaviour from
- * its body). The state keeps the alpha first. */
-static RpMaterial *fn_801643C8(RpMaterial *material, void *data) {
-    UnkModelAtomicState *state = static_cast<UnkModelAtomicState *>(data);
+/* Gives the material the colour of the MaterialState that data points to (an RpMaterialCallBack;
+ * name inferred). */
+static RpMaterial *ApplyMaterialColor(RpMaterial *material, void *data) {
+    MaterialState *state = static_cast<MaterialState *>(data);
     if (state != 0) {
         RwRGBA color;
         color.alpha = state->color[0];
@@ -87,11 +86,11 @@ static RpMaterial *fn_801643C8(RpMaterial *material, void *data) {
     return material;
 }
 
-/* Sets the material's alpha to the byte data points to and keeps its other channels (an
- * RpMaterialCallBack; behaviour from its body). The compiler drops the three channels that are
- * written back unchanged, but only after it has chosen the registers: the alpha is in r6 (USA
- * (GUPE8P) 0x801643BC), not in r0. */
-static RpMaterial *fn_801643B4(RpMaterial *material, void *data) {
+/* Gives the material the alpha that data points to and keeps its other channels (an
+ * RpMaterialCallBack; name inferred). The compiler drops the three channels that are written back
+ * unchanged, but only after it has chosen the registers: the alpha is in r6 (USA (GUPE8P)
+ * 0x801643BC), not in r0. */
+static RpMaterial *ApplyMaterialAlpha(RpMaterial *material, void *data) {
     const u8 *alpha = static_cast<const u8 *>(data);
     if (alpha != 0) {
         const RwRGBA *oldColor = &material->color;
@@ -105,113 +104,113 @@ static RpMaterial *fn_801643B4(RpMaterial *material, void *data) {
     return material;
 }
 
-/* The render callback of a model part: selects the part's entry of the light table and, by bits 0
- * to 2 of the part's colour state, applies its colour or its alpha to the materials before calling
- * the atomic's own render callback (behaviour from its body). */
-static RpAtomic *fn_801641EC(RpAtomic *atomic) {
-    UnkModelAtomicParams *params =
-        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
-    if (params != 0) {
-        if (params->lightEntry != -1) {
+/* The render callback of a model part (name inferred): selects the part's entry of the light table,
+ * gives the materials the colour or the alpha of the part's material state, whichever its flags
+ * turn on, and calls the atomic's own render callback. */
+static RpAtomic *RenderPart(RpAtomic *atomic) {
+    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    if (renderData != 0) {
+        if (renderData->lightEntry != -1) {
             CLIGHT *light = CLIGHT::Instance();
-            light->SetCurrentNum(params->lightEntry);
+            light->SetCurrentNum(renderData->lightEntry);
             CLIGHT::Instance()->SetLightCurrent();
         }
-        if (params->state != 0) {
-            if (params->state->flags.Test(2)) {
-                if (params->state->flags.Test(0)) {
+        if (renderData->materialState != 0) {
+            if (renderData->materialState->flags.Test(MaterialState::FLAG_CAN_FADE)) {
+                if (renderData->materialState->flags.Test(MaterialState::FLAG_COLOR)) {
                     if (atomic->geometry != 0) {
-                        RpGeometryForAllMaterials(atomic->geometry, fn_801643C8, params->state);
+                        RpGeometryForAllMaterials(atomic->geometry, ApplyMaterialColor,
+                                                  renderData->materialState);
                     }
-                } else if (params->state->flags.Test(1)) {
-                    u8 alpha = params->state->field_0xC[0];
+                } else if (renderData->materialState->flags.Test(MaterialState::FLAG_ALPHA)) {
+                    u8 alpha = renderData->materialState->fadeColor[0];
                     RpGeometry *geometry = atomic->geometry;
                     if (geometry != 0) {
                         geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
-                        RpGeometryForAllMaterials(geometry, fn_801643B4, &alpha);
+                        RpGeometryForAllMaterials(geometry, ApplyMaterialAlpha, &alpha);
                     }
                 } else if (atomic->geometry != 0) {
                     atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
                 }
-            } else if (params->state->flags.Test(0)) {
+            } else if (renderData->materialState->flags.Test(MaterialState::FLAG_COLOR)) {
                 if (atomic->geometry != 0) {
-                    RpGeometryForAllMaterials(atomic->geometry, fn_801643C8, params->state);
+                    RpGeometryForAllMaterials(atomic->geometry, ApplyMaterialColor,
+                                              renderData->materialState);
                 }
             }
         }
     }
     RpAtomicMCCGetCustomRenderCallBack(atomic)->renderCallBack(atomic);
-    if (params != 0 && params->state != 0 && params->state->flags.Test(2) &&
-        !params->state->flags.Test(0) && atomic->geometry != 0) {
+    if (renderData != 0 && renderData->materialState != 0 &&
+        renderData->materialState->flags.Test(MaterialState::FLAG_CAN_FADE) &&
+        !renderData->materialState->flags.Test(MaterialState::FLAG_COLOR) &&
+        atomic->geometry != 0) {
         atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
     }
     return atomic;
 }
 
-/* Copies the part's three words into the atomic's game data and puts the part's render callback
- * in front of the atomic's own, unless it is already there (an RpAtomicCallBack for
- * RpClumpForAllAtomics; behaviour from its body). */
-static RpAtomic *fn_80164168(RpAtomic *atomic, void *data) {
-    RpAtomicMCCSetUsrData(atomic, data, sizeof(UnkModelAtomicParams));
+/* Copies the PartRenderData that data points to into the atomic's game data and puts RenderPart in
+ * front of the atomic's own render callback, unless it is there already (an RpAtomicCallBack; name
+ * inferred). */
+static RpAtomic *SetAtomicRenderData(RpAtomic *atomic, void *data) {
+    RpAtomicMCCSetUsrData(atomic, data, sizeof(PartRenderData));
     OBJ_CUSTOMRENDER customRender;
-    //! @bug customRender.data is left unset and its stack word is copied as it is; fn_801641EC
-    //! never reads it. Builds without SHADOW_MATCHING clear it.
+    //! @bug customRender.data is left unset and its stack word is copied as it is; RenderPart never
+    //! reads it. Builds without SHADOW_MATCHING clear it.
 #ifndef SHADOW_MATCHING
     customRender.data = 0;
 #endif
     customRender.renderCallBack = atomic->renderCallBack;
-    if (customRender.renderCallBack == fn_801641EC) {
+    if (customRender.renderCallBack == RenderPart) {
         return atomic;
     }
     RpAtomicMCCSetCustomRenderCallBack(atomic, &customRender);
-    RpAtomicSetRenderCallBack(atomic, fn_801641EC);
+    RpAtomicSetRenderCallBack(atomic, RenderPart);
     return atomic;
 }
 
-/* Stores the part's colour state in the atomic's game data (an RpAtomicCallBack for
- * RpClumpForAllAtomics; behaviour from its body). */
-static RpAtomic *fn_80164128(RpAtomic *atomic, void *data) {
-    UnkModelAtomicParams *params =
-        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
-    if (params != 0) {
-        params->state = static_cast<UnkModelAtomicState *>(data);
+/* Makes the MaterialState that data points to the atomic's (an RpAtomicCallBack; name inferred). */
+static RpAtomic *SetAtomicMaterialState(RpAtomic *atomic, void *data) {
+    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    if (renderData != 0) {
+        renderData->materialState = static_cast<MaterialState *>(data);
     }
     return atomic;
 }
 
-/* Points the atomic's colour state at the atomic entry data and copies the entry's colour, then
- * sets bit 0 of the state's flags (an RpAtomicCallBack; behaviour from its body). */
-static RpAtomic *fn_801640A4(RpAtomic *atomic, void *data) {
-    const MaterialSetting *entry = static_cast<const MaterialSetting *>(data);
-    UnkModelAtomicParams *params =
-        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
-    if (params != 0 && params->state != 0) {
-        if (entry != 0) {
-            UnkModelAtomicState *state = params->state;
-            state->entry = entry;
-            state->SetColor(entry->color);
+/* Stores the MaterialSetting that data points to and its colour in the atomic's material state and
+ * turns the use of the colour on (an RpAtomicCallBack; name inferred). */
+static RpAtomic *EnableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
+    const MaterialSetting *setting = static_cast<const MaterialSetting *>(data);
+    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    if (renderData != 0 && renderData->materialState != 0) {
+        if (setting != 0) {
+            MaterialState *state = renderData->materialState;
+            state->setting = setting;
+            state->SetColor(setting->color);
         }
-        params->state->flags.Set(0);
+        renderData->materialState->flags.Set(MaterialState::FLAG_COLOR);
     }
     return atomic;
 }
 
-/* Detaches the atomic's colour state (an RpAtomicCallBack; behaviour from its body). */
-static RpAtomic *fn_80164064(RpAtomic *atomic, void *data) {
-    UnkModelAtomicParams *params =
-        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
-    if (params != 0) {
-        params->state = 0;
+/* Takes the atomic's material state away, before the part deletes it (an RpAtomicCallBack; name
+ * inferred). */
+static RpAtomic *ClearAtomicMaterialState(RpAtomic *atomic, void *data) {
+    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    if (renderData != 0) {
+        renderData->materialState = 0;
     }
     return atomic;
 }
 
-/* Clears bit 0 of the part's colour state flags (an RpAtomicCallBack; behaviour from its body). */
-static RpAtomic *fn_80164014(RpAtomic *atomic, void *data) {
-    UnkModelAtomicParams *params =
-        reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
-    if (params != 0 && params->state != 0) {
-        params->state->flags.Reset(0);
+/* Turns the use of the colour of the atomic's material state off (an RpAtomicCallBack; name
+ * inferred). */
+static RpAtomic *DisableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
+    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    if (renderData != 0 && renderData->materialState != 0) {
+        renderData->materialState->flags.Reset(MaterialState::FLAG_COLOR);
     }
     return atomic;
 }
@@ -493,17 +492,17 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
         part.frame = static_cast<RwFrame *>(part.clump->object.parent);
         part.flags = 0;
         part.baseMatrix = new RwMatrix;
-        part.materialState = new UnkModelAtomicState;
+        part.materialState = new MaterialState;
         if (canFade) {
-            part.materialState->flags.Set(2);
+            part.materialState->flags.Set(MaterialState::FLAG_CAN_FADE);
         }
         ApplyClumpObjParm(part.clump);
 
-        UnkModelAtomicParams params;
-        params.entry = part.partInfo;
-        params.lightEntry = s_partLightEntries[part.partInfo->lightType];
-        RpClumpForAllAtomics(part.clump, fn_80164168, &params);
-        RpClumpForAllAtomics(part.clump, fn_80164128, part.materialState);
+        PartRenderData renderData;
+        renderData.partInfo = part.partInfo;
+        renderData.lightEntry = s_partLightEntries[part.partInfo->lightType];
+        RpClumpForAllAtomics(part.clump, SetAtomicRenderData, &renderData);
+        RpClumpForAllAtomics(part.clump, SetAtomicMaterialState, part.materialState);
 
         const ModelPartInfo *partInfo = part.partInfo;
         RwMatrixRotate(part.baseMatrix, &s_zAxis, partInfo->angleZ, rwCOMBINEREPLACE);
@@ -570,7 +569,7 @@ void GadgetModelInfo::DeleteAllModels() {
             UnkRegistry_8010A458::Instance()->fn_801EB550(std::string(it->uvAnimFile));
         }
         if (it->clump != 0) {
-            RpClumpForAllAtomics(it->clump, fn_80164064, 0);
+            RpClumpForAllAtomics(it->clump, ClearAtomicMaterialState, 0);
             RpWorld *world = RpClumpGetWorld(it->clump);
             if (world != 0) {
                 RpWorldRemoveClump(world, it->clump);
@@ -658,7 +657,7 @@ bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
             }
             if (setting->mode == MaterialSetting::MODE_RENDER) {
                 objRpClumpForAllGeometrysToModulateMaterialColor(it->clump);
-                RpClumpForAllAtomics(it->clump, fn_801640A4,
+                RpClumpForAllAtomics(it->clump, EnableAtomicMaterialSetting,
                                      const_cast<MaterialSetting *>(setting));
                 return true;
             }
@@ -690,28 +689,28 @@ bool GadgetModelInfo::EnableMaterialSetting(const char *name) {
 
 void GadgetModelInfo::DisableAllMaterialSettings() {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-        RpClumpForAllAtomics(it->clump, fn_80164014, 0);
+        RpClumpForAllAtomics(it->clump, DisableAtomicMaterialSetting, 0);
     }
 }
 
-UnkModelAtomicState *GadgetModelInfo::GetMaterialState(int id) {
+MaterialState *GadgetModelInfo::GetMaterialState(int id) {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-        UnkModelAtomicState *state = it->materialState;
-        bool found = state->entry != 0 ? id == state->entry->id : false;
+        const MaterialSetting *setting = it->materialState->setting;
+        bool found = setting != 0 ? id == setting->id : false;
         if (found) {
-            return state;
+            return it->materialState;
         }
     }
     return 0;
 }
 
-UnkModelAtomicState *GadgetModelInfo::GetMaterialState(const char *name) {
+MaterialState *GadgetModelInfo::GetMaterialState(const char *name) {
     if (name == 0) {
         return 0;
     }
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-        UnkModelAtomicState *state = it->materialState;
-        bool found = state->entry != 0 ? strcmp(state->entry->name, name) == 0 : false;
+        const MaterialSetting *setting = it->materialState->setting;
+        bool found = setting != 0 ? strcmp(setting->name, name) == 0 : false;
         if (found) {
             return it->materialState;
         }

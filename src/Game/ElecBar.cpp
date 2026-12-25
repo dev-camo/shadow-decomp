@@ -18,7 +18,7 @@
 #include "Game/Task.h"
 #include "Game/Player.h"
 #include "Game/GameState.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -259,27 +259,27 @@ void ElecBarSub::Update(float dt) {
         }
         m_state = 0;
 
-        UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
-        UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
+        MaterialState *material1 = m_model->GetMaterialState("mat1");
+        MaterialState *material2 = m_model->GetMaterialState("mat2");
 
         m_offset = m_parent->m_speed * m_time;
 
         u8 value =
             255.0f * (m_offset / (m_parent->m_params.offset * m_parent->m_params.appearingRatio));
 
-        first->SetColor(value, value, value, value);
-        second->SetColor(value, value, value, value);
+        material1->SetColor(value, value, value, value);
+        material2->SetColor(value, value, value, value);
     } else if (m_time < m_parent->m_params.movingSecond) {
         if (m_state != 1) {
             m_handle->ClearFlags(2);
             m_handle->field_0x0 =
                 GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
-            UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
-            UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
+            MaterialState *material1 = m_model->GetMaterialState("mat1");
+            MaterialState *material2 = m_model->GetMaterialState("mat2");
 
-            first->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
-            second->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            material1->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            material2->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
         m_state = 1;
 
@@ -289,13 +289,13 @@ void ElecBarSub::Update(float dt) {
         float remaining = fn_8000A980(m_parent->m_params.offset - m_offset);
 
         if (remaining < fadeLength) {
-            UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
-            UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
+            MaterialState *material1 = m_model->GetMaterialState("mat1");
+            MaterialState *material2 = m_model->GetMaterialState("mat2");
 
             u8 value = 255.0f * (remaining / fadeLength);
 
-            first->SetColor(value, value, value, value);
-            second->SetColor(value, value, value, value);
+            material1->SetColor(value, value, value, value);
+            material2->SetColor(value, value, value, value);
         }
     } else {
         if (m_state != 2) {
@@ -307,11 +307,11 @@ void ElecBarSub::Update(float dt) {
                 rider->ReceiveCommand(new Player::StartActionCommand(4));
             }
 
-            UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
-            UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
+            MaterialState *material1 = m_model->GetMaterialState("mat1");
+            MaterialState *material2 = m_model->GetMaterialState("mat2");
 
-            first->SetColor(0, 0, 0, 0);
-            second->SetColor(0, 0, 0, 0);
+            material1->SetColor(0, 0, 0, 0);
+            material2->SetColor(0, 0, 0, 0);
         }
         m_state = 2;
     }

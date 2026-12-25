@@ -156,7 +156,7 @@ void Score::UpdateBody(float dt) {
 
             if (m_count < 0) {
                 for (int i = 0; i < kScorePartCount; i++) {
-                    m_scoreParts[i]->SetColor(g_colorRed);
+                    m_scoreMaterials[i]->SetColor(g_colorRed);
                 }
             } else {
                 int lit = m_count;
@@ -165,10 +165,10 @@ void Score::UpdateBody(float dt) {
                 }
 
                 for (int i = 0; i < lit; i++) {
-                    m_scoreParts[i]->SetColor(g_colorGreen);
+                    m_scoreMaterials[i]->SetColor(g_colorGreen);
                 }
                 for (int i = lit; i < kScorePartCount; i++) {
-                    m_scoreParts[i]->SetColor(g_colorBlack);
+                    m_scoreMaterials[i]->SetColor(g_colorBlack);
                 }
             }
         }
@@ -209,7 +209,7 @@ void Score::CopyFromOwner(SetAdapter *owner) {
     m_timer = 0.0f;
     m_count = -1;
     for (int i = 0; i < kScorePartCount; i++) {
-        m_scoreParts[i] = 0;
+        m_scoreMaterials[i] = 0;
     }
 }
 
@@ -282,7 +282,7 @@ void Score::SetupModel(int index) {
     if (index == 2) {
         for (int i = 0; i < kScorePartCount; i++) {
             m_model->EnableMaterialSetting(i);
-            m_scoreParts[i] = m_model->GetMaterialState(i);
+            m_scoreMaterials[i] = m_model->GetMaterialState(i);
         }
     }
 }
