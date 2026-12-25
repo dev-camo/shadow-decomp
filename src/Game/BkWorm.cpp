@@ -286,7 +286,8 @@ void BkWormBase::fn_80192268() {
 }
 
 bool BkWorm::fn_80187CBC() {
-    if (TEnemySetTask::field_0x2C != 0 && TEnemySetTask::field_0x2C->TestFlags(0x400000)) {
+    if (TEnemySetTask::field_0x2C != 0 &&
+        TEnemySetTask::field_0x2C->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
         return false;
     }
     return field_0x5F;

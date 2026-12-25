@@ -146,7 +146,7 @@ bool SetDataControl::LoadBitTable(const char *path) {
 
 void SetDataControl::fn_800CAB50() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        if (m_records[i].initialFlags & 0x200000) {
+        if (m_records[i].initialFlags & SetAdapter::FLAG_OWNS_PARAMETERS) {
             fn_80049B34(m_records[i].parameters);
             m_records[i].parameters = 0;
             m_records[i].parameterSize = 0;
@@ -227,37 +227,37 @@ void SetDataControl::fn_800CA820(const Vector3 *position) {
     m_skippedCount = 0;
     for (int i = 0; i < OWNER_COUNT; i++, owner++) {
         record = owner->m_record;
-        if (m_flags.Test(0) && record != 0 && !(record->flags & 0x8000)) {
+        if (m_flags.Test(0) && record != 0 && !(record->flags & SetAdapter::FLAG_DS1_SET)) {
             continue;
         }
-        if (record != 0 && (record->flags & 2)) {
+        if (record != 0 && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
             m_skippedCount++;
             continue;
         }
         if (!record->IsActive()) {
-            if (!(record->initialFlags & 1)) {
+            if (!(record->initialFlags & SetAdapter::FLAG_ACTIVE)) {
                 continue;
             }
-            if (record->flags & 0x40) {
-                u32 kept = record->flags & 0x208;
+            if (record->flags & SetAdapter::FLAG_REACTIVATE) {
+                u32 kept = record->flags & (SetAdapter::FLAG_KEEP_STATE | SetAdapter::FLAG_SAVED);
                 if (kept != 0) {
                     record->flags = record->initialFlags;
-                    record->flags |= kept | 1;
-                    record->flags &= ~0x40;
+                    record->flags |= kept | SetAdapter::FLAG_ACTIVE;
+                    record->flags &= ~SetAdapter::FLAG_REACTIVATE;
                 } else {
                     record->flags = record->initialFlags;
-                    record->flags |= 1;
-                    record->flags &= ~0x40;
+                    record->flags |= SetAdapter::FLAG_ACTIVE;
+                    record->flags &= ~SetAdapter::FLAG_REACTIVATE;
                 }
                 fn_800CAA3C(record->comId);
-            } else if (record->flags & 0x800000) {
+            } else if (record->flags & SetAdapter::FLAG_WAKE_UP) {
                 record->flags = record->initialFlags;
-                record->flags |= 1;
-                record->flags &= ~0x20040;
+                record->flags |= SetAdapter::FLAG_ACTIVE;
+                record->flags &= ~(SetAdapter::FLAG_REACTIVATE | SetAdapter::FLAG_ASLEEP);
                 fn_800CAA3C(record->comId);
-            } else if (record->flags & 0x10000) {
+            } else if (record->flags & SetAdapter::FLAG_REACTIVATE_OUT_OF_RANGE) {
                 if (!fn_800CA588(owner, position)) {
-                    record->flags |= 0x40;
+                    record->flags |= SetAdapter::FLAG_REACTIVATE;
                 }
             }
         } else if (owner->m_typeIndex >= 0) {
@@ -275,37 +275,37 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
     m_skippedCount = 0;
     for (int i = 0; i < OWNER_COUNT; i++, owner++) {
         record = owner->m_record;
-        if (m_flags.Test(0) && record != 0 && !(record->flags & 0x8000)) {
+        if (m_flags.Test(0) && record != 0 && !(record->flags & SetAdapter::FLAG_DS1_SET)) {
             continue;
         }
-        if (record != 0 && (record->flags & 2)) {
+        if (record != 0 && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
             m_skippedCount++;
             continue;
         }
         if (!record->IsActive()) {
-            if (!(record->initialFlags & 1)) {
+            if (!(record->initialFlags & SetAdapter::FLAG_ACTIVE)) {
                 continue;
             }
-            if (record->flags & 0x40) {
-                u32 kept = record->flags & 0x208;
+            if (record->flags & SetAdapter::FLAG_REACTIVATE) {
+                u32 kept = record->flags & (SetAdapter::FLAG_KEEP_STATE | SetAdapter::FLAG_SAVED);
                 if (kept != 0) {
                     record->flags = record->initialFlags;
-                    record->flags |= kept | 1;
-                    record->flags &= ~0x40;
+                    record->flags |= kept | SetAdapter::FLAG_ACTIVE;
+                    record->flags &= ~SetAdapter::FLAG_REACTIVATE;
                 } else {
                     record->flags = record->initialFlags;
-                    record->flags |= 1;
-                    record->flags &= ~0x40;
+                    record->flags |= SetAdapter::FLAG_ACTIVE;
+                    record->flags &= ~SetAdapter::FLAG_REACTIVATE;
                 }
                 fn_800CAA3C(record->comId);
-            } else if (record->flags & 0x800000) {
+            } else if (record->flags & SetAdapter::FLAG_WAKE_UP) {
                 record->flags = record->initialFlags;
-                record->flags |= 1;
-                record->flags &= ~0x20040;
+                record->flags |= SetAdapter::FLAG_ACTIVE;
+                record->flags &= ~(SetAdapter::FLAG_REACTIVATE | SetAdapter::FLAG_ASLEEP);
                 fn_800CAA3C(record->comId);
-            } else if (record->flags & 0x10000) {
+            } else if (record->flags & SetAdapter::FLAG_REACTIVATE_OUT_OF_RANGE) {
                 if (!fn_800CA588(owner, position0) && !fn_800CA588(owner, position1)) {
-                    record->flags |= 0x40;
+                    record->flags |= SetAdapter::FLAG_REACTIVATE;
                 }
             }
         } else if (owner->m_typeIndex >= 0) {
@@ -318,7 +318,7 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
 
 bool SetDataControl::fn_800CA588(SetAdapter *owner, const Vector3 *position) {
     SetAdapterRecord *record = owner->m_record;
-    if (record->flags & 0x80800) {
+    if (record->flags & (SetAdapter::FLAG_ALWAYS_IN_RANGE | SetAdapter::FLAG_IN_RANGE_ONCE)) {
         return true;
     }
     Vector3 offset(record->position.x, record->position.y, record->position.z);
@@ -329,11 +329,11 @@ bool SetDataControl::fn_800CA588(SetAdapter *owner, const Vector3 *position) {
 
 bool SetDataControl::fn_800CA4F0(SetAdapter *owner, const Vector3 *position) {
     SetAdapterRecord *record = owner->m_record;
-    if ((record->flags & 2) || (record->flags & 0x20000)) {
+    if ((record->flags & SetAdapter::FLAG_HAS_TASK) || (record->flags & SetAdapter::FLAG_ASLEEP)) {
         return false;
     }
     if (fn_800CA588(owner, position)) {
-        record->flags &= ~0x80040;
+        record->flags &= ~(SetAdapter::FLAG_REACTIVATE | SetAdapter::FLAG_IN_RANGE_ONCE);
         m_types[owner->m_typeIndex]->create(owner);
         return true;
     }
@@ -432,7 +432,7 @@ SetAdapter *SetDataControl::fn_800CA2A4(int id) {
 
 void SetDataControl::fn_800CA258() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        m_records[i].flags |= 4;
+        m_records[i].flags |= SetAdapter::FLAG_FINISH;
     }
     TaskManager::Instance()->fn_801EB2C4();
 }
@@ -449,20 +449,21 @@ void SetDataControl::fn_800CA1E0() {
 
 void SetDataControl::fn_800CA194() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        m_records[i].flags |= 4;
+        m_records[i].flags |= SetAdapter::FLAG_FINISH;
     }
     TaskManager::Instance()->fn_801EB2C4();
 }
 
 void SetDataControl::fn_800CA0CC() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        if (!(m_records[i].initialFlags & 0x200) && !(m_records[i].flags & 0x200)) {
-            if (m_records[i].initialFlags & 0x400) {
+        if (!(m_records[i].initialFlags & SetAdapter::FLAG_SAVED) &&
+            !(m_records[i].flags & SetAdapter::FLAG_SAVED)) {
+            if (m_records[i].initialFlags & SetAdapter::FLAG_INACTIVE_ON_CONTINUE) {
                 m_records[i].flags = m_records[i].initialFlags;
-                m_records[i].flags &= ~1;
-            } else if (m_records[i].flags & 0x2000000) {
+                m_records[i].flags &= ~SetAdapter::FLAG_ACTIVE;
+            } else if (m_records[i].flags & SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE) {
                 m_records[i].flags = m_records[i].initialFlags;
-                m_records[i].flags |= 0x2000000;
+                m_records[i].flags |= SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE;
             } else {
                 m_records[i].flags = m_records[i].initialFlags;
                 m_owners[i].DeleteState();
@@ -474,8 +475,8 @@ void SetDataControl::fn_800CA0CC() {
 
 void SetDataControl::fn_800CA098() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        if (m_records[i].flags & 8) {
-            m_records[i].flags |= 0x200;
+        if (m_records[i].flags & SetAdapter::FLAG_KEEP_STATE) {
+            m_records[i].flags |= SetAdapter::FLAG_SAVED;
         }
     }
 }
@@ -494,7 +495,8 @@ void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
         u8 id = args->field_0x0;
         for (int i = 0; i < OWNER_COUNT; i++) {
             SetAdapter *owner = &m_owners[i];
-            if ((owner->m_record->initialFlags & 1) && id == owner->m_record->comId) {
+            if ((owner->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) &&
+                id == owner->m_record->comId) {
                 if (callback(owner, args) == 0) {
                     return;
                 }
@@ -503,7 +505,7 @@ void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
     } else {
         for (int i = 0; i < OWNER_COUNT; i++) {
             SetAdapter *owner = &m_owners[i];
-            if (owner->m_record->initialFlags & 1) {
+            if (owner->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) {
                 if (callback(owner, args) == 0) {
                     return;
                 }

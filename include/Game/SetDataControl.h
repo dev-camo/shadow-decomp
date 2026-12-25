@@ -26,26 +26,27 @@ class SetDataControl {
     SetDataControl();
     ~SetDataControl();
 
-    /* Calls callback with each owner whose record has bit 0 of initialFlags set, and when
+    /* Calls callback with each owner whose record is active in its initial flags, and when
      * args->field_0x0 is not negative only those whose record's comId is its low byte; stops
      * when callback returns null. */
     void fn_800C9F68(UnkSetAdapterCallback_800CB47C callback, SetAdapterEventArgs *args);
     /* Clear and set bit 0 of m_flags. */
     void fn_800CA048();
     void fn_800CA070();
-    /* Sets flag 0x200 of every record whose flag 0x8 is set (the SAVEPOINT gadget calls it through
-     * fn_800CB508 when it saves). */
+    /* Sets FLAG_SAVED of every record that has FLAG_KEEP_STATE (the SAVEPOINT gadget calls it
+     * through fn_800CB508 when it saves). */
     void fn_800CA098();
-    /* For each record where neither initialFlags nor flags has bit 0x200: copies initialFlags to
-     * flags, then clears bit 0x1 when initialFlags has bit 0x400, or else keeps bit 0x2000000 when
-     * flags had it, or else detaches the owner (SetAdapter::DeleteState). Then rebuilds the
-     * lists. */
+    /* For each record where neither initialFlags nor flags has FLAG_SAVED: copies initialFlags to
+     * flags, then clears FLAG_ACTIVE when initialFlags has FLAG_INACTIVE_ON_CONTINUE, or else keeps
+     * FLAG_KEEP_STATE_ON_CONTINUE when flags had it, or else deletes the owner's adapter state
+     * (SetAdapter::DeleteState). Then rebuilds the lists. */
     void fn_800CA0CC();
-    /* Set flag 0x4 of every record and finish the gadget, vehicle and enemy tasks (fn_801EB2C4).
+    /* Set FLAG_FINISH of every record and finish the gadget, vehicle and enemy tasks (fn_801EB2C4).
      * The two functions have the same body. */
     void fn_800CA194();
     void fn_800CA258();
-    /* Copies initialFlags to flags in every record, detaches every owner and rebuilds the lists. */
+    /* Copies initialFlags to flags in every record, deletes every owner's adapter state and
+     * rebuilds the lists. */
     void fn_800CA1E0();
     /* Returns the first owner of id's list, or null when id is outside [0, LIST_COUNT). */
     SetAdapter *fn_800CA2A4(int id);
@@ -62,31 +63,31 @@ class SetDataControl {
      * type, sets it in the types that setid.bin lists for stage, and returns true. Unchecked: stage
      * must be in [0, 64) (two mask words). */
     bool fn_800CA408(GadgetTypeInfo **types, int stage);
-    /* Creates the owner's gadget with its type's create function when its record has neither flag
-     * 0x2 nor 0x20000 and fn_800CA588 accepts position; clears flags 0x40 and 0x80000 then. Returns
-     * whether it created it. owner->m_typeIndex must index m_types. */
+    /* Creates the owner's gadget with its type's create function when its record has neither
+     * FLAG_HAS_TASK nor FLAG_ASLEEP and fn_800CA588 accepts position; clears FLAG_REACTIVATE and
+     * FLAG_IN_RANGE_ONCE then. Returns whether it created it. owner->m_typeIndex must index
+     * m_types. */
     bool fn_800CA4F0(SetAdapter *owner, const Vector3 *position);
-    /* Returns true when the record has flag 0x800 or 0x80000, or when position is within
-     * 100 times the range of the record's position (squared lengths compared). */
+    /* Returns true when the record has FLAG_ALWAYS_IN_RANGE or FLAG_IN_RANGE_ONCE, or when position
+     * is within 100 times the range of the record's position (squared lengths compared). */
     bool fn_800CA588(SetAdapter *owner, const Vector3 *position);
     /* The per-frame update for one or two players' positions: creates the gadgets of the active
-     * records (flag 0x1) that are in range and have none yet (fn_800CA4F0), and makes inactive
-     * records active again according to their flags (see the bodies). Does nothing while m_types is
-     * null. */
+     * records that are in range and have none yet (fn_800CA4F0), and makes inactive records active
+     * again according to their flags (see the bodies). Does nothing while m_types is null. */
     void fn_800CA644(const Vector3 *position0, const Vector3 *position1);
     void fn_800CA820(const Vector3 *position);
     /* Unlinks owner from id's list; does nothing when owner is null or in no list. Unchecked: id
      * must be the list the owner is in, in [0, LIST_COUNT). */
     void fn_800CA9C8(int id, SetAdapter *owner);
-    /* Rebuilds id's list from the owners whose record has flag 0x1 and comId equal to id
+    /* Rebuilds id's list from the owners whose record is active and has id as its comId
      * (SetAdapter::m_prev describes the links); fn_800CAAC4 rebuilds every list. */
     void fn_800CAA3C(int id);
     void fn_800CAAC4();
     /* Frees the entries of setid.bin. */
     void fn_800CAB08();
-    /* Frees the parameters of the records with bit 0x200000 of initialFlags, clears the records and
-     * detaches every owner, then empties the object (m_recordCount and m_parameterSize to 0) and
-     * links the owners to the records again. */
+    /* Frees the parameters of the records whose initialFlags have FLAG_OWNS_PARAMETERS, clears the
+     * records and resets every owner, then empties the object (m_recordCount and m_parameterSize to
+     * 0) and links the owners to the records again. */
     void fn_800CAB50();
     /* Loads setid.bin from path into m_setIds and returns true. Unchecked: the load must succeed
      * (the North American Xbox release has a check here with the text "not found file"). */
@@ -105,7 +106,7 @@ class SetDataControl {
     /* 0x000 */ s32 m_recordCount;
     /* The number of gadget types in the table fn_800CA398 was given. */
     /* 0x004 */ s32 m_typeCount;
-    /* The number of owners whose record has flag 0x2, counted by fn_800CA644 and fn_800CA820
+    /* The number of owners whose record has FLAG_HAS_TASK, counted by fn_800CA644 and fn_800CA820
      * without the owners that bit 0 of m_flags makes them skip. */
     /* 0x008 */ s32 m_skippedCount;
     /* 0x00C */ s32 m_setIdCount;
@@ -124,11 +125,11 @@ class SetDataControl {
     /* 0x420 */ u32 *m_parameters;
     /* The bytes of m_parameters in use. */
     /* 0x424 */ s32 m_parameterSize;
-    /* Bit 0: fn_800CA644 and fn_800CA820 skip the owners whose record lacks flag 0x8000. */
+    /* Bit 0: fn_800CA644 and fn_800CA820 skip the owners whose record lacks FLAG_DS1_SET. */
     /* 0x428 */ UnkBitFlagWord<unsigned long> m_flags;
 
   private:
-    /* Detaches every owner and links owner i to record i, then clears the records (name inferred).
+    /* Resets every owner and links owner i to record i, then clears the records (name inferred).
      * The constructor and fn_800CAB50 expand it. In the North American Xbox release it is a
      * function of its own (0x259120), and both call it. */
     void ResetOwners();

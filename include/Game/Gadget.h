@@ -29,8 +29,8 @@ void fn_800CB4D8(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt);
 /* fn_800CB654 (fn_800CA0CC) and fn_800CB798 (fn_800CA1E0) restore the records' flags and set
  * field_0x4, then pass the gadget state table (UnkManager_800CB69C) to fn_80169174 or fn_801691F4.
- * fn_800CB758 (fn_800CA194) and fn_800CB7E0 (fn_800CA258) set flag 0x4 of every record, finish the
- * gadget, vehicle and enemy tasks and clear field_0x4. */
+ * fn_800CB758 (fn_800CA194) and fn_800CB7E0 (fn_800CA258) set SetAdapter::FLAG_FINISH of every
+ * record, finish the gadget, vehicle and enemy tasks and clear field_0x4. */
 void fn_800CB654(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB758(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB798(UnkOwnerManager_800C9B84 *manager);

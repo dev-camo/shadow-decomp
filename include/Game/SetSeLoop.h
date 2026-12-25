@@ -10,7 +10,7 @@
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings and
  * value labels). SetAdapter::GetParams copies them from the owner's record only when its parameter
- * size is 0x1C; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing
+ * size is 0x1C; for another size it sets FLAG_ERROR of the record and copies nothing. Nothing
  * else initialises them, so such an owner leaves them indeterminate after construction and
  * unchanged by ResetFromOwner. */
 struct SetSeLoopParams {
@@ -78,8 +78,8 @@ class SetSeLoop : public Gadget {
     /* Calls the probe's UnkSlot26 and, for "Type:FlatDamping", draws the range scaled by
      * "DampingRate" (the sphere's radius, the box's z half length or the cylinder's half length)
      * with fn_802E0E84, fn_802E0D94 or fn_802E0B7C in the colour lbl_805F1378 with 0x80 as its
-     * first byte (name inferred). This is the nominal shape only; the degenerate cases in the
-     * class comment are not drawn differently. The probe is not checked: CreateCollision leaves it empty
+     * first byte (name inferred). This is the nominal shape only; the degenerate cases in the class
+     * comment are not drawn differently. The probe is not checked: CreateCollision leaves it empty
      * for a "RangeType" other than 0, 1 and 3. */
     void DrawRange();
 

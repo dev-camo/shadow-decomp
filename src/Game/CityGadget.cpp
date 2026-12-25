@@ -126,7 +126,7 @@ void CityGadget::ReadOwner(SetAdapter *owner) {
     u32 ownerFlags;
 
     owner->GetInitialFlags(&ownerFlags);
-    m_ownerFlag = (ownerFlags & 0x400000) != 0;
+    m_ownerFlag = (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) != 0;
     m_type = &s_types[m_params.type];
     m_health = m_type->health;
 }

@@ -90,8 +90,8 @@ class CityGadget : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation and, when the owner's parameter size is 0x10
-     * (SetAdapter::GetParams), its parameters; stores whether 0x400000 is set in the owner's flag
-     * word (SetAdapter::GetInitialFlags) in m_ownerFlag, selects the type entry for the "Type"
+     * (SetAdapter::GetParams), its parameters; stores whether the owner's initial flags have
+     * SetAdapter::FLAG_TYPE_SPECIFIC in m_ownerFlag, selects the type entry for the "Type"
      * parameter (the index is not checked) and restores the health from that entry. */
     void ReadOwner(SetAdapter *owner);
     /* STATE_INTACT: shows the type's model (CreateModel with 0), attaches the character info to it
@@ -124,7 +124,7 @@ class CityGadget : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x58 */ float m_health;
     /* 0x5C */
-    u8 m_ownerFlag; /* whether 0x400000 is set in the owner's flags (SetAdapter::GetInitialFlags) */
+    u8 m_ownerFlag; /* whether the owner's initial flags have FLAG_TYPE_SPECIFIC */
 };
 CHECK_SIZEOF(CityGadget, 0x60);
 

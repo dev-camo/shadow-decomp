@@ -83,7 +83,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         u32 ownerFlags;
 
         m_owner->GetFlags(&ownerFlags);
-        if (ownerFlags & 0x400000) {
+        if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
             fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
             m_model->fn_80160A84(0, 1);
@@ -115,7 +115,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         }
 
         m_model->fn_80160A84(0, 1);
-        m_owner->SetFlags(0x400000);
+        m_owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
         m_state = 3;
         m_owner->KeepState();
         break;

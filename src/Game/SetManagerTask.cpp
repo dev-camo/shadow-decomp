@@ -47,13 +47,19 @@ void fn_800CB86C(UnkOwnerManager_800C9B84 *manager, int stageNumber, int stageIn
     manager->field_0x0->Load(commonPath);
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         fn_800CB274(difficultyPath, sizeof(difficultyPath), stageNumber);
-        manager->field_0x0->fn_800CAD04(difficultyPath, 0x4000, 0xB000);
+        manager->field_0x0->fn_800CAD04(difficultyPath, SetAdapter::FLAG_HARD_SET,
+                                        SetAdapter::FLAG_COMMON_SET | SetAdapter::FLAG_NORMAL_SET |
+                                            SetAdapter::FLAG_DS1_SET);
     } else {
         fn_800CB2A4(normalPath, sizeof(normalPath), stageNumber);
-        manager->field_0x0->fn_800CAD04(normalPath, 0x2000, 0xD000);
+        manager->field_0x0->fn_800CAD04(normalPath, SetAdapter::FLAG_NORMAL_SET,
+                                        SetAdapter::FLAG_COMMON_SET | SetAdapter::FLAG_HARD_SET |
+                                            SetAdapter::FLAG_DS1_SET);
     }
     fn_800CB244(path, sizeof(path), stageNumber);
-    manager->field_0x0->fn_800CAD04(path, 0x8000, 0x7000);
+    manager->field_0x0->fn_800CAD04(path, SetAdapter::FLAG_DS1_SET,
+                                    SetAdapter::FLAG_COMMON_SET | SetAdapter::FLAG_NORMAL_SET |
+                                        SetAdapter::FLAG_HARD_SET);
     manager->field_0x0->fn_800CA398(lbl_8052B080);
     manager->field_0x0->m_types = lbl_8052B080;
     manager->field_0x0->SetUpSetAdapter();

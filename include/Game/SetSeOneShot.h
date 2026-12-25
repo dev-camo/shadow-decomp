@@ -9,7 +9,7 @@
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings and
  * value labels). SetAdapter::GetParams copies them from the owner's record only when its parameter
- * size is 0x18; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing
+ * size is 0x18; for another size it sets FLAG_ERROR of the record and copies nothing. Nothing
  * else initialises them, so such an owner leaves them indeterminate after construction and
  * unchanged by ResetFromOwner. */
 struct SetSeOneShotParams {

@@ -181,7 +181,7 @@ void SavePoint::UpdateBody(float dt) {
 
         m_owner->GetFlags(&ownerFlags);
 
-        if (ownerFlags & 0x400000) {
+        if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             if (m_secondModel.get() == 0) {
                 m_secondModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
                 m_secondModel->CreateModel(1, 0);
@@ -248,7 +248,7 @@ void SavePoint::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_priority, sizeof(m_priority));
     m_state = 0;
-    owner->SetFlags(0x200);
+    owner->SetFlags(SetAdapter::FLAG_SAVED);
 }
 
 void SavePoint::UpdateModelMatrix() {
@@ -284,7 +284,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
                 UpdateModelMatrix();
             }
 
-            m_owner->SetFlags(0x400000);
+            m_owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
             m_state = 2;
         }
     }

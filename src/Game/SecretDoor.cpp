@@ -126,10 +126,10 @@ void SecretDoor::UpdateBody(float dt) {
         m_state = STATE_WAIT_KEYS;
         m_character = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
-        /* When the owner has all of the bits 0x400000 (SetAdapter::TestFlags), the door removes up
+        /* When the owner has FLAG_TYPE_SPECIFIC, the door removes up
          * to KEY_COUNT lock parts without effects and opens at once, without setting the owner
          * bits. */
-        if (m_owner != 0 && m_owner->TestFlags(0x400000)) {
+        if (m_owner != 0 && m_owner->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
             RemoveLocks(KEY_COUNT, false);
             m_model->fn_80161A24(1);
             m_state = STATE_OPENING;
@@ -168,8 +168,8 @@ void SecretDoor::UpdateBody(float dt) {
                 SetAdapter *owner = m_owner;
 
                 if (owner != 0) {
-                    owner->SetFlags(0x400000);
-                    owner->SetFlags(0x200);
+                    owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
+                    owner->SetFlags(SetAdapter::FLAG_SAVED);
                 }
             }
         }

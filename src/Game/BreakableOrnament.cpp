@@ -287,7 +287,7 @@ void BreakableOrnament::ReadOwner(SetAdapter *owner) {
     u32 ownerFlags;
 
     owner->GetInitialFlags(&ownerFlags);
-    if (ownerFlags & 0x400000) {
+    if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
         m_stateFlags.Set(1);
     } else {
         m_stateFlags.Reset(1);

@@ -19,8 +19,8 @@ namespace SecretDoor {
 enum { STATE_START = 0, STATE_WAIT_KEYS = 1, STATE_UNLOCK = 2, STATE_OPENING = 3, STATE_OPEN = 4 };
 
 /* The number of keys (name inferred): the size of fn_8011BE9C's table, the most lock parts that
- * STATE_START removes when the owner has the bits 0x400000, and the handled count at which the door
- * opens. */
+ * STATE_START removes when the owner has SetAdapter::FLAG_TYPE_SPECIFIC, and the handled count at
+ * which the door opens. */
 static const int KEY_COUNT = 5;
 
 /* SecretDoor::SecretDoor (class name from RTTI; the gadget's descriptor is "SECRETDOOR"): the

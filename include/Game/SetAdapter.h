@@ -11,58 +11,75 @@ class CharInfo;
 class SetAdapterState;
 class Task;
 
-/* The adapter's record in the set data (class and member names inferred from the accessors).
- * SetDataControl's constructor (USA (GUPE8P) 0x800CB08C) allocates 0x800 of these 0x2C-byte records
- * and constructs them with 0x800CB1B0. */
-struct SetAdapterRecord {
-    /* Zeroes every member (0x800CB1B0). */
-    SetAdapterRecord();
-
-    /* Whether the record is active: fn_800CAA3C lists only the owners of active records.
-     *
-     * Matching workaround: the function and its name are inferred, because no release has a copy.
-     * In USA (GUPE8P) fn_800CAA3C stays a call in fn_800CA644, fn_800CA820 and fn_800CAAC4
-     * (0x800CA73C, 0x800CA914 and 0x800CAAE4, for example), so it contains a call that could be
-     * expanded as well. An ordinary function is ruled out: the PS2 release (SLUS-21261) keeps the
-     * calls of those and has none there (0x2D9E40). Revisit when a release with a copy turns up. */
-    bool IsActive() const {
-        return flags & 1;
-    }
-
-    /* 0x00 */ Vector3 position;
-    /* 0x0C */ UnkRotation3 rotation; /* degrees; GetRotation converts them to radians */
-    /* Bit 0x1: the set data creates the object; bit 0x2: the object exists; bit 0x4: it has to
-     * remove itself; bit 0x20000000: the error mark, which GetParams and SetParams set when the
-     * size of the parameters is wrong and clear otherwise. */
-    /* 0x18 */ u32 flags;
-    /* The flags at the start of the stage, as the set files give them: a restart and a continue
-     * copy them to flags (0x800CA1E0, 0x800CA0CC). Bit 0x200000 says that DetachTask has to free
-     * the parameters; it clears the bit then. */
-    /* 0x1C */ u32 initialFlags;
-    /* The number that setid.bin and the type table (GadgetTypeInfo::id) use for the object's
-     * type. */
-    /* 0x20 */ u16 kind;
-    /* The number that switches and the objects they work on share. The game's own word for it is
-     * ComId: SetGenerator and BAGunShip have a parameter of this name, and CandleStick has
-     * SAME_COMID_SWITCH_NUM. */
-    /* 0x22 */ u8 comId;
-    /* Times 100.0f, the distance from the camera within which the set data creates the object
-     * (0x800CA588). */
-    /* 0x23 */ u8 range;
-    /* 0x24 */ int parameterSize;
-    /* 0x28 */ void *parameters;
-};
-CHECK_SIZEOF(SetAdapterRecord, 0x2C);
+struct SetAdapterRecord;
 
 /* The object that connects a record of the set data with its gadget: the gadget registers with it
  * and keeps it as its owner. The North American Xbox release names the class in messages of the
  * functions at 0x2589E0 and 0x258D70, the counterparts of MarkError and SendCommand; MarkError is
  * the name that the first of these messages gives, all other function names are inferred.
- * SetDataControl's constructor (0x800CB08C) allocates 0x800 of these 0x20-byte adapters,
- * constructed by 0x800CB1F0 and destroyed by 0x800CB03C, and gives each one of its records. Every
- * function that uses the record needs m_record to be set and does not test it. */
+ * SetDataControl's constructor (USA (GUPE8P) 0x800CB08C) allocates 0x800 of these 0x20-byte
+ * adapters, constructed by 0x800CB1F0 and destroyed by 0x800CB03C, and gives each one of its
+ * records. Every function that uses the record needs m_record to be set and does not test it. */
 class SetAdapter {
   public:
+    /* The bits of a record's flags (names inferred from the code that sets and tests them). */
+    enum Flag {
+        /* The set data creates the object once the camera is within its range. */
+        FLAG_ACTIVE = 0x1,
+        /* The object exists: its task is attached, and the set data creates no other one. */
+        FLAG_HAS_TASK = 0x2,
+        /* The object has to remove itself (MustFinish). A restart and a continue set it. */
+        FLAG_FINISH = 0x4,
+        /* The record gets FLAG_SAVED when the player saves (0x800CA098). */
+        FLAG_KEEP_STATE = 0x8,
+        /* The next update gives the record its initial flags and makes it active. */
+        FLAG_REACTIVATE = 0x40,
+        /* The record has changed since the object read it (IsChanged). */
+        FLAG_CHANGED = 0x100,
+        /* A continue leaves the record and the adapter state as they are (0x800CA0CC). */
+        FLAG_SAVED = 0x200,
+        /* A continue leaves the record inactive. */
+        FLAG_INACTIVE_ON_CONTINUE = 0x400,
+        /* The object is within range at any distance. */
+        FLAG_ALWAYS_IN_RANGE = 0x800,
+        /* The set file that the record comes from: the common one of the stage, the one of its
+         * normal or hard mode, or stgXXXX_ds1.dat. fn_800CB86C sets the last three; the records of
+         * the common files have the first themselves (all 10,238 of the North American Xbox
+         * release). A suspension finishes the objects that lack FLAG_DS1_SET. */
+        FLAG_COMMON_SET = 0x1000,
+        FLAG_NORMAL_SET = 0x2000,
+        FLAG_HARD_SET = 0x4000,
+        FLAG_DS1_SET = 0x8000,
+        /* The record gets FLAG_REACTIVATE once the camera has left the object's range. */
+        FLAG_REACTIVATE_OUT_OF_RANGE = 0x10000,
+        /* The set data does not create the object until it is woken up (see
+         * SetControl::WakeupByRangeEventArgs) or generated. */
+        FLAG_ASLEEP = 0x20000,
+        /* A SetGenerator creates the object: it looks for the adapter with its com id and this
+         * bit. */
+        FLAG_GENERATOR_TARGET = 0x40000,
+        /* The object is within range at any distance until it is created. No code sets it. */
+        FLAG_IN_RANGE_ONCE = 0x80000,
+        /* In initialFlags: the parameters belong to the record alone, so DetachTask frees them when
+         * it gives them up, and SetDataControl::fn_800CAB50 frees them with the set data. No code
+         * sets it. */
+        FLAG_OWNS_PARAMETERS = 0x200000,
+        /* A bit with a meaning of its own for each type: a set file asks a Coaster to fade in with
+         * it, for example, and a SavePoint sets it when it has been used. */
+        FLAG_TYPE_SPECIFIC = 0x400000,
+        /* The next update gives the record its initial flags and makes it active, no longer
+         * asleep. */
+        FLAG_WAKE_UP = 0x800000,
+        /* The score for healing the enemy has been given. */
+        FLAG_RECOVERY_SCORED = 0x1000000,
+        /* A continue gives the record its initial flags but leaves the adapter state. */
+        FLAG_KEEP_STATE_ON_CONTINUE = 0x2000000,
+        /* GetParams or SetParams was called with a wrong size, or MarkError was called. */
+        FLAG_ERROR = 0x20000000,
+        /* DetachTask deletes the adapter state and gives up the parameters. No code sets it. */
+        FLAG_RELEASE_ON_DETACH = 0x40000000
+    };
+
     /* Sets m_record, m_prev, m_next, m_task and m_adapterState to null and m_typeIndex to -1
      * (0x800CB1F0). */
     SetAdapter();
@@ -82,11 +99,11 @@ class SetAdapter {
      * away from their place remove themselves (Coaster, Monster, vehicles and bombs). */
     float GetRangeWithMargin();
 
-    /* Copies the record's parameters to params when their size equals size; otherwise sets the
-     * error mark (see SetAdapterRecord::flags). */
+    /* Copies the record's parameters to params and clears FLAG_ERROR when their size equals size;
+     * otherwise only sets FLAG_ERROR. */
     void GetParams(void *params, int size);
-    /* The writing counterpart: copies size bytes of params over the record's parameters when their
-     * size equals size, and otherwise sets the error mark. */
+    /* The writing counterpart: copies params over the record's parameters when their size equals
+     * size, with the same effect on FLAG_ERROR. */
     void SetParams(const void *params, int size);
     /* Returns the record's parameters themselves, or null when the object's type has no parameter
      * table or the record no parameters. Unchecked: m_typeIndex must index lbl_8052B080, and the
@@ -94,54 +111,48 @@ class SetAdapter {
     void *GetParamBlock();
 
     /* Copy the record's flags, set or clear the bits given in them, and test whether they have all
-     * of the bits given. */
+     * of the bits given (see Flag). */
     void GetFlags(u32 *flags);
     void SetFlags(u32 bits);
     void ClearFlags(u32 bits);
     bool TestFlags(u32 bits);
     /* Copies the record's initialFlags. */
     void GetInitialFlags(u32 *flags);
-    /* Sets the error mark, bit 0x20000000 of the record's flags. */
+    /* Sets FLAG_ERROR. */
     void MarkError();
 
-    /* Register the object's task when it is constructed, and release it when it is destroyed. While
-     * the record's flags have bit 0x2, which AttachTask sets and DetachTask clears, the set data
-     * creates no other object. DetachTask also clears m_charInfo and, when the flags have bit
-     * 0x40000000, deletes m_adapterState and gives up the parameters. */
+    /* Register the object's task when it is constructed, and release it when it is destroyed.
+     * AttachTask sets FLAG_HAS_TASK, and both clear FLAG_FINISH. DetachTask also clears m_charInfo
+     * and, when the record has FLAG_RELEASE_ON_DETACH, deletes m_adapterState and gives up the
+     * parameters. */
     void AttachTask(Task *task);
     void DetachTask();
 
-    /* Clears bit 0x1 of the record's flags, without which the set data creates no object, detaches
-     * the task and takes the adapter out of the list of its com id. Gadgets call it when their
-     * object is gone, before they finish. */
+    /* Clears FLAG_ACTIVE, detaches the task and takes the adapter out of the list of its com id.
+     * Gadgets call it when their object is gone, before they finish. */
     void Deactivate();
     /* Deactivate, after KeepState. */
     void DeactivateAndKeepState();
-    /* Deactivate, after setting bit 0x10000 of the record's flags: the set data activates the
-     * adapter again once the camera has left its range (0x800CA820). */
+    /* Deactivate, after setting FLAG_REACTIVATE_OUT_OF_RANGE. */
     void DeactivateUntilOutOfRange();
-    /* Sets bit 0x8 of the record's flags. When the player saves, the set data turns it into bit
-     * 0x200 (0x800CA098), and a continue leaves the flags and the state of such an adapter as they
-     * are (0x800CA0CC). */
+    /* Sets FLAG_KEEP_STATE. */
     void KeepState();
-    /* Returns whether the adapter is not active and does not wait for the camera to leave its
-     * range: neither bit 0x1 nor bit 0x10000 of the record's flags. */
+    /* Returns whether the record has neither FLAG_ACTIVE nor FLAG_REACTIVATE_OUT_OF_RANGE. */
     bool IsDeactivated();
 
-    /* Returns whether the object has to remove itself: bit 0x4 of the record's flags, which a
-     * restart and a continue set, or a suspension (SuspendSetAdapters) when the record lacks bit
-     * 0x8000. */
+    /* Returns whether the object has to remove itself: when the record has FLAG_FINISH, or during a
+     * suspension (SuspendSetAdapters) when it lacks FLAG_DS1_SET. */
     bool MustFinish();
     /* Returns whether no camera is closer than 100 times the record's range plus 50 (fn_80169BE4,
-     * which also tests the second camera while the screen is split); false when the record's flags
-     * have bit 0x800. */
+     * which also tests the second camera while the screen is split); false when the record has
+     * FLAG_ALWAYS_IN_RANGE. */
     bool IsOutOfRange();
 
     /* Always false in this build. Objects read their record again when it and IsChanged are true,
      * and a boss stands still while it is true, so it seems to ask for an editor at work. */
     bool IsEditing();
-    /* Bit 0x100 of the record's flags: the record has changed since the object read it. The object
-     * clears it with ClearChanged after reading the record. */
+    /* Returns whether the record has FLAG_CHANGED; the object clears it with ClearChanged after
+     * reading the record. */
     bool IsChanged();
     void ClearChanged();
 
@@ -161,9 +172,9 @@ class SetAdapter {
 
     /* 0x00 */ SetAdapterRecord *m_record;
     /* Links in the per-id lists (SetDataControl::m_lists), indexed by the record's comId:
-     * fn_800CAA3C builds an id's list from the adapters whose record has bit 0x1 of its flags set,
-     * and fn_800CA9C8 unlinks an adapter. The first adapter's m_prev holds the last one, and m_prev
-     * is null while the adapter is in no list (names inferred). */
+     * fn_800CAA3C builds an id's list from the adapters whose record is active, and fn_800CA9C8
+     * unlinks an adapter. The first adapter's m_prev holds the last one, and m_prev is null while
+     * the adapter is in no list (names inferred). */
     /* 0x04 */ SetAdapter *m_prev;
     /* 0x08 */ SetAdapter *m_next;
     /* The task registered with AttachTask. */
@@ -187,5 +198,46 @@ class SetAdapter {
 CHECK_OFFSETOF(SetAdapter, m_adapterState, 0x14);
 CHECK_OFFSETOF(SetAdapter, m_next, 0x8);
 CHECK_SIZEOF(SetAdapter, 0x20);
+
+/* The adapter's record in the set data (class and member names inferred from the accessors).
+ * SetDataControl's constructor (USA (GUPE8P) 0x800CB08C) allocates 0x800 of these 0x2C-byte records
+ * and constructs them with 0x800CB1B0. */
+struct SetAdapterRecord {
+    /* Zeroes every member (0x800CB1B0). */
+    SetAdapterRecord();
+
+    /* Whether the record is active: fn_800CAA3C lists only the owners of active records.
+     *
+     * Matching workaround: the function and its name are inferred, because no release has a copy.
+     * In USA (GUPE8P) fn_800CAA3C stays a call in fn_800CA644, fn_800CA820 and fn_800CAAC4
+     * (0x800CA73C, 0x800CA914 and 0x800CAAE4, for example), so it contains a call that could be
+     * expanded as well. An ordinary function is ruled out: the PS2 release (SLUS-21261) keeps the
+     * calls of those and has none there (0x2D9E40). Revisit when a release with a copy turns up. */
+    bool IsActive() const {
+        return flags & SetAdapter::FLAG_ACTIVE;
+    }
+
+    /* 0x00 */ Vector3 position;
+    /* In degrees; GetRotation converts them to radians. */
+    /* 0x0C */ UnkRotation3 rotation;
+    /* Bits of SetAdapter::Flag. */
+    /* 0x18 */ u32 flags;
+    /* The flags at the start of the stage, as the set files give them: a restart and a continue
+     * copy them to flags (0x800CA1E0, 0x800CA0CC). */
+    /* 0x1C */ u32 initialFlags;
+    /* The number that setid.bin and the type table (GadgetTypeInfo::id) use for the object's
+     * type. */
+    /* 0x20 */ u16 kind;
+    /* The number that switches and the objects they work on share. The game's own word for it is
+     * ComId: SetGenerator and BAGunShip have a parameter of this name, and CandleStick has
+     * SAME_COMID_SWITCH_NUM. */
+    /* 0x22 */ u8 comId;
+    /* Times 100.0f, the distance from the camera within which the set data creates the object
+     * (0x800CA588). */
+    /* 0x23 */ u8 range;
+    /* 0x24 */ int parameterSize;
+    /* 0x28 */ void *parameters;
+};
+CHECK_SIZEOF(SetAdapterRecord, 0x2C);
 
 #endif
