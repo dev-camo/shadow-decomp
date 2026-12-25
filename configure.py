@@ -307,11 +307,10 @@ cflags_game_cpp = [
     "-inline auto,level=1,deferred",
 ]
 
-# Matching workaround: game files where automatic inlining expands a call that the original keeps.
-# Matched functions would be lost or, in a few files, a function that does not match yet would get
-# further from the original. Known reasons: the called function or its caller uses an inline
-# function that this source writes out, or the two functions were in different files. Revisit each
-# file when its reason is found.
+# Matching workaround: UnkMessageData_80049E1C.cpp, in which not every function matches yet.
+# Automatic inlining expands calls there that the original keeps. In the other files that needed
+# this, the called function or its caller used an inline function that the source wrote out, or the
+# two functions were in different files. Revisit when the reason is found.
 cflags_game_noauto = [*cflags_game_cpp, "-inline noauto"]
 
 # The code between the CRI middleware and the effect system in the link order (USA
@@ -1800,7 +1799,7 @@ config.libs = [
             Object(Matching, "Game/TGiRingChallenge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiScoreDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ResultTask.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CurrentStage.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/CurrentStage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FrameTime.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcNameDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),

@@ -66,7 +66,5 @@ bool CurrentStage::SetStage(int number) {
 void CurrentStage::Reset() {
     stageId = -1;
     stageIndex = -1;
-    if (isPlayStopped) {
-        isPlayStopped = false;
-    }
+    SetStopped(false);
 }
