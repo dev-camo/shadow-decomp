@@ -5,7 +5,7 @@
 #include "layout_check.h"
 #include <dolphin/types.h>
 
-class UnkCardImage_8029C00C;
+class TMemoryCardHeader;
 class UnkMemoryCard_8029BCC8;
 struct UnkObject_801E55E0;
 
@@ -21,13 +21,13 @@ class TMemoryCardCtrl : public Task {
      * one step of the current operation. */
     virtual void Update(float dt);
 
-    /* Creates the image object with the banner, the first icon and the two texts.
+    /* Creates the header object with the banner, the first icon and the two texts.
      * Matching workaround: an inferred inline member of the source file (name inferred).
      * fn_80298D88 stays a call there (USA (GUPE8P) 0x802992A8 and 0x802998B8), as the compiler
      * leaves a function of this size only if it contains a call that could be expanded as well.
      * Revisit when a release with a copy turns up. */
     void CreateImage(const char *title, const char *comment);
-    /* Replaces the image object with one for the current language's title and comment. */
+    /* Replaces the header object with one for the current language's title and comment. */
     void fn_80298D88();
     /* Returns fn_8029BC20 of the object at 0x28. */
     int fn_80298E5C() const;
@@ -78,10 +78,10 @@ class TMemoryCardCtrl : public Task {
     void fn_8029986C(int step);
 
     /* 0x28 */ UnkMemoryCard_8029BCC8 *field_0x28;
-    /* 0x2C */ UnkCardImage_8029C00C *field_0x2C;
+    /* 0x2C */ TMemoryCardHeader *field_0x2C;
     /* The file name of the operations, printed from field_0x26C. */
     /* 0x30 */ char field_0x30[0x80];
-    /* The file buffer: the image block, then the save data (field_0xB8), field_0xD4 bytes. */
+    /* The file buffer: the header block, then the save data (field_0xB8), field_0xD4 bytes. */
     /* 0x0B0 */ u8 *field_0xB0;
     /* Slot buffers that operation 6 reads into when non-null (never set in this file). */
     /* 0x0B4 */ u8 *field_0xB4;
@@ -97,9 +97,9 @@ class TMemoryCardCtrl : public Task {
     /* The result of the last operation: the card object's result, 8 when the stored digest does
      * not match, 11 when the save counter differs, 0 on success. */
     /* 0x0CC */ int field_0xCC;
-    /* The image block's size rounded up to 32 bytes. */
+    /* The header block's size rounded up to 32 bytes. */
     /* 0x0D0 */ u32 field_0xD0;
-    /* The file size: the image block and the save data rounded up to 0x2000 bytes. */
+    /* The file size: the header block and the save data rounded up to 0x2000 bytes. */
     /* 0x0D4 */ u32 field_0xD4;
     /* Slot states: 2 when unknown, 0, 1 or 3 after operation 6 (0 when the card result is 9, 1
      * when the data is intact, 3 otherwise). */

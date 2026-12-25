@@ -757,7 +757,7 @@ config.libs = [
             # following the task's "%s" string.
             Object(Matching, "Game/fn_8029A078.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8029A228.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/UnkCardImage_8029C00C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TMemoryCardHeader.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029C1F4-0x8029DBAC
             # (86 functions: the gadget hooks, the gadget task, the enemy, its belt task, the static
             # initialiser and 34 adjustment thunks) with its .ctors, .rodata, .data, .sdata, .sbss
