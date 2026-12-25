@@ -59,7 +59,7 @@ class AdvMessageManager {
      * behaviour from its body). */
     void Initialize();
     /* Stores the text scale. Matching workaround: an inferred inline member (name inferred),
-     * through which the select menu's fn_802C485C stores m_scale. The PS2 release (SLUS-21261)
+     * through which the select menu's DrawInfoPanel stores m_scale. The PS2 release (SLUS-21261)
      * expands this class's singleton getter in that function except in these two statements
      * (0x5A4708 and 0x5A4D24): its compiler leaves the calls inside a statement that is itself one
      * inline call. Revisit when a release with a copy turns up. */

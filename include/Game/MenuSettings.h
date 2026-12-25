@@ -42,11 +42,11 @@ template <class T> class MenuSettings {
     }
 
     /* Has the menu drawn anew. Matching workaround: an inferred inline member (name inferred). The
-     * function that starts a state in each menu uses it (ChangeState in AdvRealOption.cpp and
-     * AdvRealBattleMode.cpp, and fn_802BE0F4 and fn_802C7AAC) and stays a call at all 28 places
-     * (USA 0x802B8EFC, for example), although the compiler expands functions of that size unless
-     * they contain a call that could be expanded as well. Revisit when a release with a copy turns
-     * up. */
+     * function that starts a state in each menu uses it (ChangeState in AdvRealOption.cpp,
+     * AdvRealBattleMode.cpp, AdvRealTitle.cpp and AdvRealSelectMode.cpp) and stays a call at all
+     * 28 places (USA 0x802B8EFC, for example), although the compiler expands functions of that size
+     * unless they contain a call that could be expanded as well. Revisit when a release with a copy
+     * turns up. */
     void RequestRedraw() {
         m_redraw = true;
     }
