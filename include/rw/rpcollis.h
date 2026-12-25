@@ -244,6 +244,8 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
     } while (0)
 
 /* collision trees (defined in rw/plugin/collis/ctdata.c) */
+RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSplits, RwBBox *bbox,
+                              RwUInt32 flags);
 void _rpCollTreeDestroy(RpCollTree *tree); /* frees a tree */
 /* its stream size, without its own chunk header */
 RwUInt32 _rpCollTreeStreamGetSize(const RpCollTree *tree);

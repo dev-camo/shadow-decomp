@@ -147,7 +147,7 @@ void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* Gamma corrects colors through the gamma table; alpha is kept */
-static void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, const RwRGBA *rgbaIn, RwInt32 numEls) {
+void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, RwRGBA *rgbaIn, RwInt32 numEls) {
     RwUInt8 *gammaTab = RWIMAGEGLOBAL(gammaTable);
 
     while (numEls--) {

@@ -168,6 +168,8 @@ CHECK_SIZEOF(SkinVertexBuffer, 0x2);
     (*RWPLUGINOFFSET(RpSkin *, geometry, _rpSkinGlobals.geometryOffset))
 
 /* skins */
+RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
+                               RwUInt32 numMeshes, RwUInt32 numRLE);
 RwBool _rpSkinSplitDataDestroy(RpSkin *skin);
 RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin);
 RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin);

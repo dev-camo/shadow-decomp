@@ -154,6 +154,9 @@ RwBool fn_80445C38(RwInt32 pluginData); /* inferred: creates the plugin's pipeli
 RwBool fn_80445C9C(void);               /* inferred: destroys them */
 
 /* animations */
+RpDMorphAnimation *RpDMorphAnimationCreate(RwInt32 numDMorphTargets);
+RpDMorphAnimation *RpDMorphAnimationCreateFrames(RpDMorphAnimation *animation, RwUInt32 index,
+                                                 RwUInt32 numFrames);
 RpDMorphAnimation *RpDMorphAnimationDestroy(RpDMorphAnimation *animation);
 RpDMorphAnimation *RpDMorphAnimationStreamRead(RwStream *stream);
 

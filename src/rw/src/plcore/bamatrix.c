@@ -231,7 +231,7 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
 
 /* The deviation of a matrix from the identity: the squared deviations of each axis and
  * of the position, summed */
-static RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
+RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
     const RwV3d *mx = &matrix->right;
     const RwV3d *my = &matrix->up;
     const RwV3d *mz = &matrix->at;

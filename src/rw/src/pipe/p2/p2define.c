@@ -422,7 +422,7 @@ static RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
 }
 
 /* A node's output by index, or NULL if it has no such output */
-static RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node, RwUInt32 outputindex) {
+RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node, RwUInt32 outputindex) {
     if (node != NULL && node->nodeDef != NULL && outputindex < node->numOutputs) {
         return &node->outputs[outputindex];
     }
@@ -430,7 +430,7 @@ static RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node, RwUInt32 
 }
 
 /* A node that can be connected to, or NULL */
-static RxPipelineNode *RxPipelineNodeFindInput(RxPipelineNode *node) {
+RxPipelineNode *RxPipelineNodeFindInput(RxPipelineNode *node) {
     if (node != NULL && node->nodeDef != NULL) {
         return node;
     }
