@@ -37,25 +37,27 @@
 
 namespace {
 
-/* The sound and the effect of an event parameter value (placeholder names). */
-struct UnkModelEventEffect {
-    /* 0x0 */ s32 soundId;    /* negative: no sound */
-    /* 0x4 */ s32 effectKind; /* -1: no effect */
+/* The sound and vibration preset of an event parameter value (names inferred). */
+struct EventFeedback {
+    /* 0x0 */ s32 soundId;       /* negative: no sound */
+    /* 0x4 */ s32 vibrationKind; /* -1: no vibration */
 };
-CHECK_SIZEOF(UnkModelEventEffect, 0x8);
+CHECK_SIZEOF(EventFeedback, 0x8);
 
 } // namespace
 
-/* The sounds and effects of the motion events 0x5003 and 0xD004, indexed by the int that the
- * event's payload points to (placeholder name). Neither event checks the index, so a motion must
- * only pass 0 to 5. */
-static const UnkModelEventEffect lbl_804F2458[6] = {
+/* The sounds and vibration presets of the motion events 0x5003 and 0xD004, indexed by the int
+ * that the event's payload points to (name inferred). Neither event checks the index, so a motion
+ * must only pass 0 to 5. */
+static const EventFeedback s_eventFeedback[6] = {
     {0x204F, -1}, {0x2050, 1}, {0x204C, -1}, {0x2051, -1}, {0x2056, -1}, {0x2057, -1},
 };
 
 /* The model's state (0x6C bytes; constructor USA (GUPE8P) 0x8023037C, destructor 0x802302BC). */
 class VehicleModel::Impl {
   public:
+    enum Flag { FLAG_HIDDEN = 0 };
+
     /* One motion of a clump: its motion id (0xFFFF for none) and the index of the motion that
      * follows it. */
     struct Motion {
@@ -93,23 +95,23 @@ class VehicleModel::Impl {
         /* 0x04 */ Matrix34 matrix;
     };
 
-    Impl(Vehicle::TVehicleBase *owner, int resourceKey, const UnkModelDesc_804CD5E4 *desc);
+    Impl(Vehicle::TVehicleBase *owner, int resourceKey, const VehicleModelDesc *desc);
     ~Impl();
 
     void SetMaterialParam(const MaterialParam *parameters);
     bool IsMotionFinished();
-    void fn_8022FBA4();
-    void fn_8022FC24();
+    void Show();
+    void Hide();
     float GetFrame() const;
     Matrix34 *GetFrameMatrix(int index);
     void SetMotion(int motion, float blend);
     void Update(float dt);
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     void UpdateFrames();
-    void CreateFrames(const UnkModelDesc_804CD5E4 *desc);
-    void CreateMotions(int resourceKey, Part *part, const UnkModelGroup_804CD5D0 *group);
+    void CreateFrames(const VehicleModelDesc *desc);
+    void CreateMotions(int resourceKey, Part *part, const VehicleModelPartDesc *partDesc);
     void DestroyParts();
-    void CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc);
+    void CreateParts(int resourceKey, const VehicleModelDesc *desc);
     void HandleEvents(_stMtnPlayWork *control);
     void SendMotionCommand();
 
@@ -138,7 +140,7 @@ CHECK_SIZEOF(VehicleModel::Impl, 0x6C);
  * first SetMotion; the clumps get the address of m_materialParam (SetClumpMaterialParam), so it
  * must live as long as they do. */
 VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
-                         const UnkModelDesc_804CD5E4 *desc)
+                         const VehicleModelDesc *desc)
     : m_parts(), m_frames(), m_owner(owner) {
     m_flags.Clear();
     m_motion = -1;
@@ -152,10 +154,11 @@ VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
             SetClumpMaterialParam(m_parts[i].clump, &m_materialParam);
         }
     }
-    m_commands = desc->field_0x10;
+    m_commands = desc->commands;
     if (m_commands != 0) {
-        m_resourceOffset = ResourceManager::Instance()->GetMotionId(resourceKey, desc->field_0x14) -
-                           desc->field_0x18;
+        m_resourceOffset =
+            ResourceManager::Instance()->GetMotionId(resourceKey, desc->commandResourceIndex) -
+            desc->commandBaseId;
     }
 }
 
@@ -265,7 +268,7 @@ Matrix34 *VehicleModel::Impl::GetFrameMatrix(int index) {
     return &m_frames[index].matrix;
 }
 
-/* Reads part 0 unchecked: the descriptor must have at least one group. */
+/* Reads part 0 unchecked: the descriptor must have at least one part. */
 float VehicleModel::Impl::GetFrame() const {
     if (m_parts[0].control != 0) {
         MotionRange range;
@@ -275,29 +278,29 @@ float VehicleModel::Impl::GetFrame() const {
     return 0.0f;
 }
 
-void VehicleModel::Impl::fn_8022FC24() {
-    if (!m_flags.Test(0)) {
+void VehicleModel::Impl::Hide() {
+    if (!m_flags.Test(FLAG_HIDDEN)) {
         for (int i = 0; i < m_partCount; i++) {
             if (m_parts[i].clump != 0) {
                 objRpClumpForAllAtomicsToHide(m_parts[i].clump);
             }
         }
-        m_flags.Set(0);
+        m_flags.Set(FLAG_HIDDEN);
     }
 }
 
-void VehicleModel::Impl::fn_8022FBA4() {
-    if (m_flags.Test(0)) {
+void VehicleModel::Impl::Show() {
+    if (m_flags.Test(FLAG_HIDDEN)) {
         for (int i = 0; i < m_partCount; i++) {
             if (m_parts[i].clump != 0) {
                 objRpClumpForAllAtomicsToRender(m_parts[i].clump);
             }
         }
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_HIDDEN);
     }
 }
 
-/* Reads part 0 unchecked: the descriptor must have at least one group. */
+/* Reads part 0 unchecked: the descriptor must have at least one part. */
 bool VehicleModel::Impl::IsMotionFinished() {
     if (m_parts[0].control != 0 &&
         stMtnControlWorkFlag(m_parts[0].control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -343,9 +346,9 @@ void VehicleModel::Impl::SendMotionCommand() {
 
 /* Handles the events of control's motion: events 0x5003 and 0xD004 request the sound (0x5003 at
  * the owner's position, 0xD004 without a position) of the table entry that the payload selects,
- * and 0x5003 also requests its effect when the entry has one and the owner's character is still
- * alive; every event is then passed to the callback when it is set. For those two events the
- * payload must point at a readable int from 0 to 5 (the table has six entries; unchecked). The
+ * and 0x5003 also requests its vibration preset when the entry has one and the owner's character
+ * is still alive; every event is then passed to the callback when it is set. For those two events
+ * the payload must point at a readable int from 0 to 5 (the table has six entries; unchecked). The
  * callback gets the event on this function's stack and the payload as the motion data lends it,
  * both valid only during the call. */
 void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
@@ -361,20 +364,20 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
         switch (eventId) {
         case 0x5003: {
             const int *index = static_cast<const int *>(payload);
-            if (lbl_804F2458[*index].soundId >= 0) {
-                AudioManager::Instance()->Play(lbl_804F2458[*index].soundId, &m_owner->m_position,
-                                               0, SE_OPTION_POSITION);
+            if (s_eventFeedback[*index].soundId >= 0) {
+                AudioManager::Instance()->Play(s_eventFeedback[*index].soundId,
+                                               &m_owner->m_position, 0, SE_OPTION_POSITION);
             }
-            if (lbl_804F2458[*index].effectKind != -1 && !m_owner->fn_801B67C4().expired()) {
-                fn_8034DF48(lbl_804F2458[*index].effectKind,
+            if (s_eventFeedback[*index].vibrationKind != -1 && !m_owner->fn_801B67C4().expired()) {
+                fn_8034DF48(s_eventFeedback[*index].vibrationKind,
                             m_owner->fn_801B67C4().lock()->field_0x54);
             }
             break;
         }
         case 0xD004: {
             const int *index = static_cast<const int *>(payload);
-            if (lbl_804F2458[*index].soundId >= 0) {
-                AudioManager::Instance()->Play(lbl_804F2458[*index].soundId, 0, soundOwner,
+            if (s_eventFeedback[*index].soundId >= 0) {
+                AudioManager::Instance()->Play(s_eventFeedback[*index].soundId, 0, soundOwner,
                                                SE_OPTION_RENEW, 0, 5);
             }
             break;
@@ -387,34 +390,35 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
     }
 }
 
-/* Clones the clump of each group into the stage's world and attaches it to the frame of the
- * first clump with the group's frame id (the root frame when there is none), then creates its
- * motions. A group whose clump resource is missing keeps a null clump and frame. Unchecked: the
+/* Clones the clump of each part into the stage's world and attaches it to the frame of the
+ * first clump with the part's frame id (the root frame when there is none), then creates its
+ * motions. A part whose clump resource is missing keeps a null clump and frame. Unchecked: the
  * part array allocation, the resource and world managers, the world index of each clone (it
- * must name an existing world), and the first clump, which must exist when a group has a
+ * must name an existing world), and the first clump, which must exist when a part has a
  * nonnegative frame id. */
-void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc) {
-    m_partCount = desc->field_0x04;
+void VehicleModel::Impl::CreateParts(int resourceKey, const VehicleModelDesc *desc) {
+    m_partCount = desc->partCount;
     m_parts.reset(new Part[m_partCount]);
     ResourceManager *resources = ResourceManager::Instance();
     LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < m_partCount; i++) {
-        const UnkModelGroup_804CD5D0 &group = desc->field_0x00[i];
+        const VehicleModelPartDesc &partDesc = desc->parts[i];
         Part &part = m_parts[i];
-        RpClump *source = static_cast<RpClump *>(resources->GetData(resourceKey, group.field_0x04));
+        RpClump *source =
+            static_cast<RpClump *>(resources->GetData(resourceKey, partDesc.clumpResourceIndex));
         if (source != 0) {
             part.clump = RpClumpClone(source);
             objClumpHierarchyAttach(part.clump);
             WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(part.clump));
             SetClumpWorld(worlds->GetWorld(worldIndex), part.clump);
-            if (group.field_0x00 >= 0) {
-                part.frame = objClumpGetFrameFromNodeID(m_parts[0].clump, group.field_0x00);
+            if (partDesc.parentNodeId >= 0) {
+                part.frame = objClumpGetFrameFromNodeID(m_parts[0].clump, partDesc.parentNodeId);
             }
             if (part.frame == 0) {
                 part.frame = m_frame;
             }
         }
-        CreateMotions(resourceKey, &part, &group);
+        CreateMotions(resourceKey, &part, &partDesc);
     }
 }
 
@@ -440,28 +444,28 @@ void VehicleModel::Impl::DestroyParts() {
     }
 }
 
-/* Resolves the group's motion ids and, when the group has a motion set, creates the motion control
- * and its motion binding for part's clump (which must then be set) and starts motion 0. The motion
- * set resource must exist and the allocations must succeed (unchecked). */
+/* Resolves the part's motion ids and, when the part has bones, creates the motion control and
+ * its motion binding for part's clump (which must then be set) and starts motion 0. The bone
+ * resource must exist and the allocations must succeed (unchecked). */
 void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
-                                       const UnkModelGroup_804CD5D0 *group) {
-    part->motionCount = group->field_0x10;
+                                       const VehicleModelPartDesc *partDesc) {
+    part->motionCount = partDesc->motionCount;
     part->motions.reset(new Motion[part->motionCount]);
     if (part->motionCount > 0) {
         ResourceManager *resources = ResourceManager::Instance();
         for (int i = 0; i < part->motionCount; i++) {
-            const UnkModelPart_804CD594 &entry = group->field_0x0C[i];
-            if (entry.field_0x0 < 0) {
+            const VehicleModelMotionDesc &entry = partDesc->motions[i];
+            if (entry.resourceIndex < 0) {
                 part->motions[i].id = 0xFFFF;
             } else {
                 part->motions[i].id =
-                    entry.field_0x4 + resources->GetMotionId(resourceKey, entry.field_0x0);
+                    entry.motionOffset + resources->GetMotionId(resourceKey, entry.resourceIndex);
             }
-            part->motions[i].next = entry.field_0x8;
+            part->motions[i].next = entry.nextMotion;
         }
-        if (group->field_0x08 >= 0) {
-            part->control =
-                stMtnCreatePlayWork(resources->GetBoneId(resourceKey, group->field_0x08), 1);
+        if (partDesc->boneResourceIndex >= 0) {
+            part->control = stMtnCreatePlayWork(
+                resources->GetBoneId(resourceKey, partDesc->boneResourceIndex), 1);
             part->motionBinding = new MotionBinding(part->clump, part->control);
         }
         m_motion = -1;
@@ -471,7 +475,7 @@ void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
 
 /* Looks up the descriptor's node ids in the first clump, which must exist when there are
  * any. */
-void VehicleModel::Impl::CreateFrames(const UnkModelDesc_804CD5E4 *desc) {
+void VehicleModel::Impl::CreateFrames(const VehicleModelDesc *desc) {
     m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     if (m_frameCount > 0) {
@@ -490,56 +494,56 @@ void VehicleModel::Impl::UpdateFrames() {
 }
 
 VehicleModel::VehicleModel(Vehicle::TVehicleBase *owner, int resourceKey,
-                           const UnkModelDesc_804CD5E4 *desc)
+                           const VehicleModelDesc *desc)
     : m_impl(new Impl(owner, resourceKey, desc)) {}
 
 VehicleModel::~VehicleModel() {}
 
-void VehicleModel::fn_8022EF78(const Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleModel::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 
-void VehicleModel::fn_8022EF54(float dt) {
+void VehicleModel::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void VehicleModel::fn_8022EF30(int motion, float blend) {
+void VehicleModel::SetMotion(int motion, float blend) {
     m_impl->SetMotion(motion, blend);
 }
 
-int VehicleModel::fn_8022EF0C() {
-    return fn_8022ECB4()->m_motion;
+int VehicleModel::GetMotion() {
+    return GetImpl()->m_motion;
 }
 
 Matrix34 *VehicleModel::GetFrameMatrix(int index) {
     return m_impl->GetFrameMatrix(index);
 }
 
-float VehicleModel::fn_8022EEC4() const {
+float VehicleModel::GetFrame() const {
     return m_impl->GetFrame();
 }
 
-void VehicleModel::fn_8022ED14(const Vehicle::MotionEventCallback &callback) {
+void VehicleModel::SetMotionEventCallback(const Vehicle::MotionEventCallback &callback) {
     m_impl->m_callback = callback;
 }
 
-void VehicleModel::fn_8022ECBC() {
+void VehicleModel::ClearMotionEventCallback() {
     m_impl->m_callback.Clear();
 }
 
-VehicleModel::Impl *VehicleModel::fn_8022ECB4() const {
+VehicleModel::Impl *VehicleModel::GetImpl() const {
     return m_impl.get();
 }
 
-void VehicleModel::fn_8022EC90() {
-    m_impl->fn_8022FC24();
+void VehicleModel::Hide() {
+    m_impl->Hide();
 }
 
-void VehicleModel::fn_8022EC6C() {
-    m_impl->fn_8022FBA4();
+void VehicleModel::Show() {
+    m_impl->Show();
 }
 
-bool VehicleModel::fn_8022EC48() {
+bool VehicleModel::IsMotionFinished() {
     return m_impl->IsMotionFinished();
 }
 

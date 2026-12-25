@@ -15,7 +15,7 @@ namespace BirdBase {
 /* Method, flag and member names are inferred from this file and VehicleModel. */
 struct BirdModelBase::Impl {
     enum Flag {
-        FLAG_HIDDEN = 0,  /* clumps currently hidden via VehicleModel::fn_8022EC90 */
+        FLAG_HIDDEN = 0,  /* clumps currently hidden via VehicleModel::Hide */
         FLAG_BLINKING = 1 /* toggle visibility every Update */
     };
 
@@ -25,7 +25,7 @@ struct BirdModelBase::Impl {
     /* 0x0C */ UnkBitFlags_80014E04 m_flags;
     /* 0x10 */ BirdBase *m_owner; /* borrowed */
 
-    Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
+    Impl(BirdBase *owner, const VehicleModelDesc *desc);
     ~Impl();
 
     void Update(float dt);
@@ -36,7 +36,7 @@ struct BirdModelBase::Impl {
     void UpdateFly(float dt);
     void UpdateClimb(float dt);
     void UpdateDamage(float dt);
-    void CreateModel(const UnkModelDesc_804CD5E4 *desc);
+    void CreateModel(const VehicleModelDesc *desc);
 
     /* SetState stores a state and restarts its steps, NextStep goes on to the next step.
      * Matching workaround: both are inferred inline members (names inferred). The original calls
@@ -62,14 +62,14 @@ struct BirdModelBase::Impl {
 
     void Hide() {
         if (!m_flags.Test(FLAG_HIDDEN)) {
-            m_model->fn_8022EC90();
+            m_model->Hide();
             m_flags.Set(FLAG_HIDDEN);
         }
     }
 
     void Show() {
         if (m_flags.Test(FLAG_HIDDEN)) {
-            m_model->fn_8022EC6C();
+            m_model->Show();
             m_flags.Reset(FLAG_HIDDEN);
         }
     }
@@ -79,7 +79,7 @@ struct BirdModelBase::Impl {
     }
 
     float GetMotionFrame() {
-        return m_model->fn_8022EEC4();
+        return m_model->GetFrame();
     }
 
     Matrix34 *GetFrameMatrix(int index) {
@@ -87,12 +87,12 @@ struct BirdModelBase::Impl {
     }
 
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
-        m_model->fn_8022EF78(position, rotation);
+        m_model->SetTransform(position, rotation);
     }
 };
 CHECK_SIZEOF(Vehicle::BirdBase::BirdModelBase::Impl, 0x14);
 
-BirdModelBase::Impl::Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
+BirdModelBase::Impl::Impl(BirdBase *owner, const VehicleModelDesc *desc)
     : m_model(0), m_flags(), m_owner(owner) {
     m_flags.Clear();
     CreateModel(desc);
@@ -112,7 +112,7 @@ void BirdModelBase::Impl::Update(float dt) {
         }
     }
     UpdateState(dt);
-    m_model->fn_8022EF54(dt);
+    m_model->Update(dt);
 }
 
 void BirdModelBase::Impl::ChangeState(State state) {
@@ -145,7 +145,7 @@ void BirdModelBase::Impl::UpdateIdle(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->fn_8022EF30(0, 0.0f);
+        m_model->SetMotion(0, 0.0f);
         NextStep();
         break;
     }
@@ -177,7 +177,7 @@ void BirdModelBase::Impl::UpdateFly(float dt) {
             anim = 3;
             break;
         }
-        m_model->fn_8022EF30(anim, 30.0f);
+        m_model->SetMotion(anim, 30.0f);
     }
 }
 
@@ -185,7 +185,7 @@ void BirdModelBase::Impl::UpdateClimb(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->fn_8022EF30(2, 30.0f);
+        m_model->SetMotion(2, 30.0f);
         NextStep();
         break;
     }
@@ -195,25 +195,25 @@ void BirdModelBase::Impl::UpdateDamage(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->fn_8022EF30(4, 0.0f);
+        m_model->SetMotion(4, 0.0f);
         NextStep();
         break;
     case 1:
-        if (m_model->fn_8022EC48()) {
+        if (m_model->IsMotionFinished()) {
             SetState(STATE_FLY);
         }
         break;
     }
 }
 
-void BirdModelBase::Impl::CreateModel(const UnkModelDesc_804CD5E4 *desc) {
+void BirdModelBase::Impl::CreateModel(const VehicleModelDesc *desc) {
     if (m_model != 0) {
         DestroyModel();
     }
     m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, desc);
 }
 
-BirdModelBase::BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
+BirdModelBase::BirdModelBase(BirdBase *owner, const VehicleModelDesc *desc)
     : m_impl(new Impl(owner, desc)) {}
 
 BirdModelBase::~BirdModelBase() {}
