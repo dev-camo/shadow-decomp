@@ -76,19 +76,19 @@ UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *en
 /* Like fn_8005B1F8, without an attack object: calls fn_8005B2F0 with the locked owner's field_0x54
  * (USA (GUPE8P) 0x8005B490; behaviour from its body). */
 UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0);
-/* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose
- * field_0x2C is nonzero without bit 0x20000: the id is the entry of lbl_804FDD38 at index
- * field_0x30 for kind 1, and 0x199, 0x257, 0x25B and 0x25C for kinds 2 to 5; other kinds request
- * nothing. The effect is placed at field_0x0 along field_0xC, with a weak pointer made from the
- * shared pointer at lbl_805EF980 as its owner, and is not kept
- * (USA (GUPE8P) 0x802B3FE8; behaviour from its body, the void return and the reference are
- * inferred). */
-void fn_802B3FE8(int kind, const UnkResult_80051B58 &hit);
 /* Returns the result of the function at 0xC of the record that fn_80051C34 uses for kind, called
  * with params and arg2, when the pointer and that function are set, and otherwise a result built
  * by the constructor at 0x80051B58 with 0 (behaviour from its body). The GunLift vehicle passes
  * 0x1C and 5.0f. */
 UnkResult_80051B58 fn_80051AF0(int kind, const UnkParams_80051D10 &params, float arg2);
 }
+
+/* Requests a hit effect for a result whose field_0x34 and field_0x35 are set and whose
+ * field_0x2C is nonzero without bit 0x20000: the id is the entry of s_hitEffects at index
+ * field_0x30 for kind 1, and 0x199, 0x257, 0x25B and 0x25C for kinds 2 to 5; other kinds request
+ * nothing. The effect is placed at field_0x0 along field_0xC, with a weak pointer made from the
+ * shared pointer at lbl_805EF980 as its owner, and is not kept (name inferred; USA (GUPE8P)
+ * 0x802B3FE8; behaviour from its body, the void return and the reference are inferred). */
+void PlayBulletHitEffect(int kind, const UnkResult_80051B58 &hit);
 
 #endif
