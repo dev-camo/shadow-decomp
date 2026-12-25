@@ -262,7 +262,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80536050,                                       /* 0x0ED GUN_BEETLE */
     &GunBigfoot::g_gunBigfootGadgetTypeInfo,             /* 0x0EE GUN_BIGFOOT */
     &lbl_805373A4,                                       /* 0x0EF GUN_ROBOT */
-    &BkGiant::lbl_8054F7E4,                              /* 0x0F0 BK_GIANT */
+    &BkGiant::g_bkGiantGadgetTypeInfo,                   /* 0x0F0 BK_GIANT */
     &lbl_80530D68,                                       /* 0x0F1 BK_SOLDIER */
     &lbl_805326C0,                                       /* 0x0F2 BK_WINGLARGE */
     &lbl_80533A98,                                       /* 0x0F3 BK_WINGSMALL */

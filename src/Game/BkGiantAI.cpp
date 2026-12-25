@@ -118,16 +118,16 @@ void EnemyAIState_BkGiantAI_RejectAttack::SetOwner(EnemyBaseAI *ai) {
 }
 
 BkGiantAI::BkGiantAI() {
-    field_0x74 = dynamic_cast<BkGiant *>(m_enemy->m_display);
+    m_giant = dynamic_cast<BkGiant *>(m_enemy->m_display);
 }
 
 BkGiantAI::~BkGiantAI() {}
 
-/* After EnemyBaseAI's version: three counted hits (field_0x2A0) start the RejectAttack state. */
+/* After EnemyBaseAI's version: three counted hits (m_hitCount) start the RejectAttack state. */
 void BkGiantAI::fn_8019E798() {
     EnemyBaseAI::fn_8019E798();
-    if (field_0x74->field_0x2A0 >= 3) {
-        field_0x74->field_0x2A0 = 0;
+    if (m_giant->m_hitCount >= 3) {
+        m_giant->m_hitCount = 0;
         field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_RejectAttack::Instance());
     }
 }
@@ -140,9 +140,9 @@ void BkGiantAI::fn_8019D428() {
     field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
-/* The BIG_BARREL weapon (2) shoots; the others close in first. */
+/* The BIG_BARREL weapon shoots; the others close in first. */
 void BkGiantAI::fn_8019D1C8() {
-    if (field_0x74->m_setData.weaponType == 2) {
+    if (m_giant->m_setData.weaponType == BkGiant::WEAPON_BIG_BARREL) {
         field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_GunAttack::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
@@ -178,8 +178,8 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_BkGiantAI_StickAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
-    if (m_ai->field_0x74->m_weapon != 0) {
-        m_ai->field_0x74->m_weapon->fn_801AABD4();
+    if (m_ai->m_giant->m_weapon != 0) {
+        m_ai->m_giant->m_weapon->fn_801AABD4();
     }
 }
 
@@ -196,8 +196,8 @@ void EnemyAIState_BkGiantAI_StickAttack::Update() {
 }
 
 void EnemyAIState_BkGiantAI_StickAttack::Exit() {
-    if (m_ai->field_0x74->m_weapon != 0) {
-        m_ai->field_0x74->m_weapon->fn_801AAB68();
+    if (m_ai->m_giant->m_weapon != 0) {
+        m_ai->m_giant->m_weapon->fn_801AAB68();
     }
 }
 
@@ -243,10 +243,10 @@ void EnemyAIState_BkGiantAI_GunAttack::Exit() {
 }
 
 void EnemyAIState_BkGiantAI_RejectAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(7, true);
+    m_ai->m_enemy->m_status->fn_8017B61C(BkGiant::MOTION_REJECT_ATTACK, true);
     m_ai->field_0x24 = 0;
-    if (m_ai->field_0x74->m_weapon != 0) {
-        m_ai->field_0x74->m_weapon->fn_801AABD4();
+    if (m_ai->m_giant->m_weapon != 0) {
+        m_ai->m_giant->m_weapon->fn_801AABD4();
     }
 }
 
@@ -268,8 +268,8 @@ void EnemyAIState_BkGiantAI_RejectAttack::Update() {
 }
 
 void EnemyAIState_BkGiantAI_RejectAttack::Exit() {
-    if (m_ai->field_0x74->m_weapon != 0) {
-        m_ai->field_0x74->m_weapon->fn_801AAB68();
+    if (m_ai->m_giant->m_weapon != 0) {
+        m_ai->m_giant->m_weapon->fn_801AAB68();
     }
 }
 

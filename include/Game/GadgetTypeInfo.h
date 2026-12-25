@@ -302,7 +302,7 @@ extern GadgetTypeInfo g_gunBigfootGadgetTypeInfo;
 }
 extern GadgetTypeInfo lbl_805373A4;
 namespace BkGiant {
-extern GadgetTypeInfo lbl_8054F7E4;
+extern GadgetTypeInfo g_bkGiantGadgetTypeInfo;
 }
 extern GadgetTypeInfo lbl_80530D68;
 extern GadgetTypeInfo lbl_805326C0;

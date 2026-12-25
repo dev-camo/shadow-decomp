@@ -27,54 +27,52 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-extern "C" {
-const char *fn_80288618(UnkParamCursor_800CBC20 *cursor);
-void fn_802885B8();
-void fn_80288590();
-}
-
 namespace BkGiant {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F8358[1] = {
+const char *GetBkGiantParamLabel(UnkParamCursor_800CBC20 *cursor);
+
+/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
+ * readers). */
+const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
     {7, -1, -1, 20, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8360[1] = {
+const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
     {1, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804F89E0[2] = {
+const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
     {5, -1, -1, 30, 2},
     {6, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804F89F0[2] = {
+const UnkEnemyParaEntry_800C9178 s_guardMotions[2] = {
     {10, -1, -1, 10, 0},
     {10, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8368[1] = {
+const UnkEnemyParaEntry_800C9178 s_swordAttackMotions[1] = {
     {3, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8370[1] = {
+const UnkEnemyParaEntry_800C9178 s_hammerAttackMotions[1] = {
     {2, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804F8A00[2] = {
+const UnkEnemyParaEntry_800C9178 s_barrelAttackMotions[2] = {
     {12, -1, -1, 20, 0},
     {11, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8378[1] = {
+const UnkEnemyParaEntry_800C9178 s_rejectAttackMotions[1] = {
     {4, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8380[1] = {
+const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
     {8, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8388[1] = {
+const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
     {9, -1, -1, 30, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804F8A10[10] = {
-    {lbl_805F8358, 1, -3}, {lbl_805F8360, 1, -3}, {lbl_804F89E0, 2, -3}, {lbl_804F89F0, 2, -3},
-    {lbl_805F8368, 1, -3}, {lbl_805F8370, 1, -3}, {lbl_804F8A00, 2, -3}, {lbl_805F8378, 1, -3},
-    {lbl_805F8380, 1, -3}, {lbl_805F8388, 1, -3},
+const UnkEnemyParaGroup_800C961C s_motionGroups[10] = {
+    {s_waitMotions, 1, -3},         {s_moveMotions, 1, -3},         {s_fallMotions, 2, -3},
+    {s_guardMotions, 2, -3},        {s_swordAttackMotions, 1, -3},  {s_hammerAttackMotions, 1, -3},
+    {s_barrelAttackMotions, 2, -3}, {s_rejectAttackMotions, 1, -3}, {s_damageMotions, 1, -3},
+    {s_deadMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F8390 = {lbl_804F8A10, 10};
+const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 10};
 
 /* The weapon kind of each weapon type (BLACK_SWORD, DARK_HAMMER, BIG_BARREL), passed to
  * EnemyWeapon's constructor. */
@@ -106,24 +104,35 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80288618, 0},
-    {1, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_80288618, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80288618, 0},
+    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
+    {1, "WeaponType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
+    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetBkGiantParamLabel, 0},
     // The original spells this entry's name "Gurad"; its label callback shows it for 1.
-    {1, "Gurad : ON", 1, 0, 1, 0.0f, 0.0f, 0.0f, fn_80288618, 0},
+    {1, "Gurad : ON", 1, 0, 1, 0.0f, 0.0f, 0.0f, GetBkGiantParamLabel, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
 
-GadgetTypeInfo lbl_8054F7E4 = {
-    "BK_GIANT", fn_802885B8, fn_80288590, BkGiantTask::Create, 0, 0, 0x8C, 2, 0, 5, s_paramInfo,
+/* Descriptor for the "BK_GIANT" gadget type (name inferred). */
+GadgetTypeInfo g_bkGiantGadgetTypeInfo = {
+    "BK_GIANT",
+    BkGiantTask::Initialize,
+    BkGiantTask::Finalize,
+    BkGiantTask::Create,
+    0,
+    0,
+    0x8C,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 BkGiant::BkGiant()
-    : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), field_0x2A8(fn_8040EC80(8.0f, 12.0f)) {
+    : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), m_voiceTimer(fn_8040EC80(8.0f, 12.0f)) {
     m_enemy = this;
-    fn_8019B4BC(&lbl_805F8390);
-    field_0x2A0 = 0;
-    field_0x2A4 = 0.0f;
+    fn_8019B4BC(&s_motionSequences);
+    m_hitCount = 0;
+    m_hitTimer = 0.0f;
 }
 
 BkGiant::~BkGiant() {
@@ -142,13 +151,13 @@ void BkGiant::fn_8019B35C(SetAdapter *owner) {
 void BkGiant::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    if (m_setData.appearType == 1) {
+    if (m_setData.appearType == APPEAR_DROP) {
         fn_8017C690(this)->y += m_setData.offsetY;
     }
 }
 
 void BkGiant::fn_801A7FA0() {
-    if (m_setData.appearType == 1 && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_DROP && !IsInBoundary(*m_control->fn_8017C3C8())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
         if (m_weapon != NULL) {
@@ -197,18 +206,18 @@ void BkGiant::fn_801A84DC() {
 
 void BkGiant::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    float sinceHit = field_0x2A4 + dt;
-    field_0x2A4 = sinceHit;
+    float sinceHit = m_hitTimer + dt;
+    m_hitTimer = sinceHit;
     if (sinceHit > 10.0f) {
-        field_0x2A0 = 0;
+        m_hitCount = 0;
     }
     if (fn_8017B738() && !fn_8017B760()) {
         fn_8019A954(this, 0x6034, true);
     }
-    float timer = field_0x2A8 - dt;
-    field_0x2A8 = timer;
+    float timer = m_voiceTimer - dt;
+    m_voiceTimer = timer;
     if (timer < 0.0f) {
-        field_0x2A8 = fn_8040EC80(8.0f, 12.0f);
+        m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
         if (IsInBoundary(*m_control->fn_8017C3C8())) {
             fn_8019AA40(this, 0x6033, true);
         } else {
@@ -259,7 +268,7 @@ bool BkGiant::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 }
 
 float BkGiant::fn_8019B4E8() const {
-    return GetWeaponType() >= 1 ? 32.0f : 24.0f;
+    return GetWeaponType() >= WEAPON_DARK_HAMMER ? 32.0f : 24.0f;
 }
 
 int BkGiant::fn_8017E14C() const {
@@ -267,39 +276,39 @@ int BkGiant::fn_8017E14C() const {
 }
 
 int BkGiant::fn_8017EE98() {
-    return 1;
+    return MOTION_MOVE;
 }
 
 int BkGiant::fn_8019B4C8() {
-    return 2;
+    return MOTION_FALL;
 }
 
 int BkGiant::fn_8018019C() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int BkGiant::fn_8017FA78() {
     switch (GetWeaponType()) {
-    case 0:
-        return 4;
-    case 1:
-        return 5;
-    case 2:
-        return 6;
+    case WEAPON_BLACK_SWORD:
+        return MOTION_SWORD_ATTACK;
+    case WEAPON_DARK_HAMMER:
+        return MOTION_HAMMER_ATTACK;
+    case WEAPON_BIG_BARREL:
+        return MOTION_BARREL_ATTACK;
     }
     return fn_8017E14C();
 }
 
 int BkGiant::fn_8019B4D0() const {
-    return 8;
+    return MOTION_DAMAGE;
 }
 
 int BkGiant::fn_80180C58() const {
-    return 9;
+    return MOTION_DEAD;
 }
 
 int BkGiant::fn_8019B4D8() {
-    return 3;
+    return MOTION_GUARD;
 }
 
 /* With the guard set, an attack with bit 6 of its flags that comes from within 135 degrees of
@@ -317,15 +326,15 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
             return;
         }
         if (attack->field_0x40 & 0x8) {
-            field_0x2A4 = 0.0f;
-            field_0x2A0++;
+            m_hitTimer = 0.0f;
+            m_hitCount++;
         }
     }
     EnemyStatusCommon::fn_801A8020(param);
 }
 
 ScoreId BkGiant::GetScoreId() {
-    return GetWeaponType() >= 1 ? SCORE_BK_GIANT_HAMMER : SCORE_BK_GIANT;
+    return GetWeaponType() >= WEAPON_DARK_HAMMER ? SCORE_BK_GIANT_HAMMER : SCORE_BK_GIANT;
 }
 
 void BkGiant::fn_801834D4() {
@@ -349,22 +358,20 @@ BkGiantTask::BkGiantTask(Task *parent, SetAdapter *owner)
 
 BkGiantTask::~BkGiantTask() {}
 
-} // namespace BkGiant
-
-/* Label callback of the AppearType, WeaponType, OffsetPos_Y and guard entries: the labels of
- * the two types (recording the appear type), the entry's own name for OffsetPos_Y with the DROP
- * appear type, and "Guard : OFF" or the entry's own name for the guard. */
-extern "C" const char *fn_80288618(UnkParamCursor_800CBC20 *cursor) {
+/* Label callback of the AppearType, WeaponType, OffsetPos_Y and guard entries: the labels of the
+ * two types (recording the appear type), the entry's own name for OffsetPos_Y with APPEAR_DROP,
+ * and "Guard : OFF" or the entry's own name for the guard (name inferred). */
+const char *GetBkGiantParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:
         // m_value indexes the labels unchecked: it assumes the editor keeps the value in range.
         s_appearType = cursor->m_value;
-        return BkGiant::s_appearTypeLabels[cursor->m_value];
+        return s_appearTypeLabels[cursor->m_value];
     case 8:
-        return BkGiant::s_weaponTypeLabels[cursor->m_value];
+        return s_weaponTypeLabels[cursor->m_value];
     case 9:
-        if (s_appearType == 1) {
+        if (s_appearType == BkGiant::APPEAR_DROP) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
@@ -377,19 +384,21 @@ extern "C" const char *fn_80288618(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-extern "C" void fn_802885B8() {
+void BkGiantTask::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_GIANT, new ResourceOneFile("enemy/BkGiantData.one", false));
 }
 
-extern "C" void fn_80288590() {
+void BkGiantTask::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BK_GIANT);
 }
 
-void BkGiant::BkGiantTask::Create(SetAdapter *owner) {
+void BkGiantTask::Create(SetAdapter *owner) {
     new BkGiantTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
-bool BkGiant::BkGiant::fn_801A84AC() {
+bool BkGiant::fn_801A84AC() {
     return false;
 }
+
+} // namespace BkGiant
