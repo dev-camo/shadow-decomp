@@ -19,7 +19,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -32,7 +32,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 static const char *s_modelFile = "BREAKWALL.BIN";
-/* Appended to the crash information's model entry name to name the cracked entry. */
+/* Behind the name of the intact model: the name of the cracked one and of its sound. */
 static const char *s_crackSuffix = "_crack";
 
 namespace BreakWall {
@@ -61,23 +61,23 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
-    if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
+    if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
         Deactivate();
         Finish();
         return;
     } else {
         /* The original destroys weakAttack and attack before it calls ReadOwner: they live in
          * this block. */
-        m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_modelIndex);
-        m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
+        m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_modelIndex);
+        m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
-        const char *nodeName = m_crashInfo->fn_802087BC();
+        const char *collisionName = m_crashInfo->GetCollisionName();
 
-        m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
 
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(nodeName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
@@ -138,19 +138,19 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_80161880();
         m_model->fn_80162804();
         m_crashInfo.reset();
-        if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
+        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
             return;
         }
 
-        m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_modelIndex);
+        m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_modelIndex);
         m_loadedModelIndex = m_modelIndex;
-        m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
+        m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
-        const char *nodeName = m_crashInfo->fn_802087BC();
+        const char *collisionName = m_crashInfo->GetCollisionName();
 
-        m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
 
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(nodeName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
@@ -229,18 +229,18 @@ void BreakWall::OnAttack(AttackCallbackParam &param) {
 
 void BreakWall::StartCrashEffect() {
     if (m_crashInfo.get() != 0) {
-        const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
+        const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
-        if (entry != 0) {
+        if (partInfo != 0) {
             RpClump *clump = static_cast<RpClump *>(
-                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
-                parameters.field_0x4.x += entry->field_0x18.x;
-                parameters.field_0x4.y += entry->field_0x18.y;
-                parameters.field_0x4.z += entry->field_0x18.z;
+                parameters.field_0x4.x += partInfo->position.x;
+                parameters.field_0x4.y += partInfo->position.y;
+                parameters.field_0x4.z += partInfo->position.z;
                 parameters.field_0x34 = 1.3f;
                 parameters.field_0x44 = clump;
                 parameters.field_0x54 = 1;
@@ -249,27 +249,27 @@ void BreakWall::StartCrashEffect() {
             }
         }
 
-        const UnkResourceRecord_80208848 *record = m_crashInfo->fn_80208618();
+        const GadgetBuilder::SoundInfo *soundInfo = m_crashInfo->GetCrashSound();
 
-        if (record != 0) {
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
     }
 }
 
 bool BreakWall::ShowBrokenModel() {
-    if (m_crashInfo.get() != 0 && m_crashInfo->fn_802087A0() != 0) {
+    if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
         m_target.reset();
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
+        m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
         UpdateModelMatrix();
-        if (m_crashInfo->fn_80208784() != 0) {
-            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+        if (m_crashInfo->GetWreckCollisionName() != 0) {
+            m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo));
         }
         m_state = 4;
@@ -288,26 +288,26 @@ bool BreakWall::ShowCrackedModel() {
     bool cracked = false;
     char name[64];
 
-    sprintf(name, "%s%s", m_crashInfo->fn_802087D8(), s_crackSuffix);
+    sprintf(name, "%s%s", m_crashInfo->GetModelName(), s_crackSuffix);
 
-    UnkResourceEntry_80208900 *entry = fn_80208900(m_resource, name);
-    if (entry != 0) {
+    GadgetBuilder::ModelInfo *modelInfo = GadgetBuilder::FindModelInfo(m_gadgetData, name);
+    if (modelInfo != 0) {
         m_model->fn_80162804();
-        m_model->CreateModel(entry->field_0x8, 0);
+        m_model->CreateModel(modelInfo->id, 0);
         UpdateModelMatrix();
         m_model->fn_8015FA78(CrackedPartCallback, 0);
         cracked = true;
     }
 
     if (cracked) {
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
 
-        if (record != 0) {
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
     }
     return cracked;

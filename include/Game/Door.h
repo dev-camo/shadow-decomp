@@ -11,7 +11,6 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkResource_80012700;
 struct RpClump;
 
 namespace Door {
@@ -38,12 +37,12 @@ struct SetDoorParams {
 CHECK_SIZEOF(SetDoorParams, 0x20);
 
 /* Door::SetDoor (class name from RTTI; the gadget's descriptor is "DOOR"): a door that shows the
- * DOOR.BIN model entry its "model" parameter selects and keeps a box probe. A key door (type 1)
+ * model of DOOR.BIN that its "model" parameter selects and keeps a box probe. A key door (type 1)
  * waits until the switch of its com id is on (SwitchManager) and then opens for good; a normal door
  * opens while the probe has hits and closes again once they are gone. Opening and closing play the
- * model's motions and the sounds of the resource records named after the model with "_open",
- * "_openend", "_close" and "_closestart" appended (behaviour inferred). Member names and the names
- * of the methods are inferred from the code. */
+ * model's motions and the sounds with the name of the model and "_open", "_openend", "_close" and
+ * "_closestart" behind it (behaviour inferred). Member names and the names of the methods are
+ * inferred from the code. */
 class SetDoor : public Gadget {
   public:
     SetDoor(Task *parent, SetAdapter *owner);
@@ -60,9 +59,9 @@ class SetDoor : public Gadget {
     /* Switches the model to the entry index and attaches the character info to it (name
      * inferred). */
     virtual void ChangeModel(int index);
-    /* Plays the sound of the resource record named after the model entry with the suffix selected
-     * by sound: "_open" (1), "_close" (2), "_openend" (3) or "_closestart" (4), at the character
-     * info's position plus the record's offset (name inferred). */
+    /* Plays the sound with the name of the model and the suffix that sound selects: "_open" (1),
+     * "_close" (2), "_openend" (3) or "_closestart" (4), at the door's position plus the sound's
+     * offset (name inferred). */
     virtual void PlayStateSound(int sound);
 
     /* Creates the gadget under task root 11 and initialises it (name inferred). */
@@ -97,7 +96,7 @@ class SetDoor : public Gadget {
     /* 0 after reading the owner, 1 locked, 2 closed, 5 opening, 3 open, 6 closing, 4 unlocked
      * (the key door has opened and stays open; inferred). */
     /* 0x6C */ s32 m_state;
-    /* 0x70 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x70 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x74 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x7C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };

@@ -5,7 +5,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
@@ -105,13 +105,13 @@ void ElecRollHexa::fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackP
 void ElecRollHexa::fn_80267164() {
     AudioManager::Instance()->Play(0x7241, 0, 0);
     if (m_model != 0) {
-        UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
-        if (entry != 0) {
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
             parameters.field_0x34 = 1.5f;
-            parameters.field_0x44 =
-                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+            parameters.field_0x44 = static_cast<RpClump *>(
+                resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
             parameters.field_0x54 = 1;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);

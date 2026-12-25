@@ -13,7 +13,7 @@
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -42,14 +42,15 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
     m_charInfo = fn_8015CD90(0x79, 4);
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
-    m_crashInfo = GadgetBuilder::fn_80208978(m_resource, 0);
-    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
-    m_model->EnableCollisionSetting(m_crashInfo->fn_802087BC(),
+    m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, 0);
+    m_model->CreateModel(m_crashInfo->GetModelName(), 0);
+    m_model->EnableCollisionSetting(m_crashInfo->GetCollisionName(),
                                     boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(m_crashInfo->fn_802087BC());
+    boost::weak_ptr<CharaColliAttack> weakAttack =
+        m_model->fn_80161334(m_crashInfo->GetCollisionName());
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -249,7 +250,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
         m_target.reset();
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
+        m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
         if (m_model.get() != 0) {
             m_target = fn_80166AF4();
 
@@ -270,18 +271,18 @@ void SetSuperComputer::EnterDamageStage(int stage) {
 
 void SetSuperComputer::StartCrashEffect() {
     if (m_crashInfo.get() != 0) {
-        const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
+        const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
-        if (entry != 0) {
+        if (partInfo != 0) {
             RpClump *clump = static_cast<RpClump *>(
-                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
-                parameters.field_0x4.x += entry->field_0x18.x;
-                parameters.field_0x4.y += entry->field_0x18.y;
-                parameters.field_0x4.z += entry->field_0x18.z;
+                parameters.field_0x4.x += partInfo->position.x;
+                parameters.field_0x4.y += partInfo->position.y;
+                parameters.field_0x4.z += partInfo->position.z;
                 parameters.field_0x34 = 1.3f;
                 parameters.field_0x44 = clump;
                 parameters.field_0x54 = 1;

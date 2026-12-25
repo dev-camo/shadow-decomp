@@ -26,12 +26,18 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include "rw/rpworld.h"
 #include <cstring>
+
+using GadgetBuilder::CollisionSetting;
+using GadgetBuilder::GadgetData;
+using GadgetBuilder::MaterialSetting;
+using GadgetBuilder::ModelPartInfo;
+using GadgetBuilder::MotionInfo;
 
 /* Flags that only fn_8015FA48 touches (clears, then sets bit 3); nothing in this file reads them
  * (purpose unknown, placeholder name). */
@@ -65,7 +71,7 @@ struct UnkModelAtomicParams {
     UnkModelAtomicParams() : lightEntry(-1), entry(0), state(0) {}
 
     /* 0x0 */ int lightEntry;
-    /* 0x4 */ const UnkCrashEntry_802086C0 *entry;
+    /* 0x4 */ const ModelPartInfo *entry;
     /* 0x8 */ UnkModelAtomicState *state;
 };
 CHECK_SIZEOF(UnkModelAtomicParams, 0xC);
@@ -180,7 +186,7 @@ static RpAtomic *fn_80164128(RpAtomic *atomic, void *data) {
 /* Points the atomic's colour state at the atomic entry data and copies the entry's colour, then
  * sets bit 0 of the state's flags (an RpAtomicCallBack; behaviour from its body). */
 static RpAtomic *fn_801640A4(RpAtomic *atomic, void *data) {
-    const UnkModelAtomicEntry *entry = static_cast<const UnkModelAtomicEntry *>(data);
+    const MaterialSetting *entry = static_cast<const MaterialSetting *>(data);
     UnkModelAtomicParams *params =
         reinterpret_cast<UnkModelAtomicParams *>(RpAtomicMCCGetUsrData(atomic));
     if (params != 0 && params->state != 0) {
@@ -216,15 +222,14 @@ static RpAtomic *fn_80164014(RpAtomic *atomic, void *data) {
 
 GadgetModelInfo::GadgetModelInfo(ResourceKey key, int id) {
     field_0x70 = key;
-    field_0x30 =
-        static_cast<UnkResource_80012700 *>(ResourceManager::Instance()->GetData(field_0x70, id));
+    field_0x30 = static_cast<GadgetData *>(ResourceManager::Instance()->GetData(field_0x70, id));
     fn_80163D8C();
 }
 
 GadgetModelInfo::GadgetModelInfo(ResourceKey key, const char *fileName) {
     field_0x70 = key;
-    field_0x30 = static_cast<UnkResource_80012700 *>(
-        ResourceManager::Instance()->GetData(field_0x70, fileName));
+    field_0x30 =
+        static_cast<GadgetData *>(ResourceManager::Instance()->GetData(field_0x70, fileName));
     fn_80163D8C();
 }
 
@@ -237,7 +242,7 @@ void GadgetModelInfo::fn_80163D8C() {
     field_0x40 = 0.0f;
     field_0x44 = 1.0f;
     field_0x48 = 0.15f;
-    field_0x2C = field_0x30->m_crashEntryCount;
+    field_0x2C = field_0x30->partCount;
     field_0x4C.clear();
     field_0x58.clear();
     field_0x64.clear();
@@ -258,13 +263,13 @@ GadgetModelInfo::~GadgetModelInfo() {
 void GadgetModelInfo::Attach() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
-        if (it->field_0x10->field_0x38 & 2) {
+        if (it->field_0x10->flags & ModelPartInfo::CLUMP_HAS_WORLD) {
             RpWorld *world =
                 LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(it->field_0x0)));
             SetClumpWorld(world, (*it).field_0x0);
         } else {
             RpWorld *world =
-                LandManager::Instance()->GetWorld(s_groupWorlds[it->field_0x10->field_0x30]);
+                LandManager::Instance()->GetWorld(s_groupWorlds[it->field_0x10->worldType]);
             SetClumpWorld(world, (*it).field_0x0);
         }
     }
@@ -284,7 +289,7 @@ void GadgetModelInfo::AttachToWorld(WorldIndex index) {
 void GadgetModelInfo::AttachChild() {
     for (std::list<UnkModelPartData>::iterator child = field_0x4C.begin();
          child != field_0x4C.end(); child++) {
-        if (child->field_0x10->field_0x38 & 1) {
+        if (child->field_0x10->flags & ModelPartInfo::HAS_PARENT) {
             for (std::list<UnkModelPartData>::iterator parent = field_0x4C.begin();
                  parent != field_0x4C.end(); parent++) {
                 if (strcmp(parent->field_0x10->name, child->field_0x10->parentName) == 0) {
@@ -315,7 +320,8 @@ void GadgetModelInfo::fn_801635D8() {
 void GadgetModelInfo::fn_80163534() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
-        if ((it->field_0x10->field_0x38 & 1) && it->field_0x4->object.parent != 0) {
+        if ((it->field_0x10->flags & ModelPartInfo::HAS_PARENT) &&
+            it->field_0x4->object.parent != 0) {
             RwFrameRemoveChild(it->field_0x4);
         }
     }
@@ -330,7 +336,7 @@ void GadgetModelInfo::fn_801633DC(const Matrix34 *matrix) {
      * base matrix, then the model matrix after it. */
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
-        if (!(it->field_0x10->field_0x38 & 1) && !(it->field_0x18 & 1)) {
+        if (!(it->field_0x10->flags & ModelPartInfo::HAS_PARENT) && !(it->field_0x18 & 1)) {
             RwFrameTransform(it->field_0x4, it->field_0x14, rwCOMBINEREPLACE);
             RwFrameTransform(it->field_0x4, &transform, rwCOMBINEPOSTCONCAT);
         }
@@ -389,7 +395,7 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
     }
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
-        if (it->field_0x10->field_0x38 & 1) {
+        if (it->field_0x10->flags & ModelPartInfo::HAS_PARENT) {
             RwFrameUpdateObjects(it->field_0x4);
         }
     }
@@ -457,17 +463,17 @@ void GadgetModelInfo::fn_80162EF4() {
     }
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
-        if (it->field_0x10->field_0x38 & 1) {
+        if (it->field_0x10->flags & ModelPartInfo::HAS_PARENT) {
             RwFrameUpdateObjects(it->field_0x4);
         }
     }
 }
 
 bool GadgetModelInfo::fn_80162EA8(int arg0) {
-    UnkResource_80012700 *resource = field_0x30;
+    GadgetData *resource = field_0x30;
     if (resource != 0) {
-        for (int i = 0; i < resource->m_entryCount; i++) {
-            if (arg0 == resource->m_entries[i].field_0x8) {
+        for (int i = 0; i < resource->modelCount; i++) {
+            if (arg0 == resource->models[i].id) {
                 return true;
             }
         }
@@ -480,35 +486,35 @@ UnkModelPartData::UnkModelPartData()
       field_0x1C(0), field_0x20(0) {}
 
 bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
-    if (index > field_0x30->m_entryCount - 1) {
+    if (index > field_0x30->modelCount - 1) {
         return false;
     }
     field_0x28 = index;
-    field_0x34 = &field_0x30->m_entries[field_0x28];
+    field_0x34 = &field_0x30->models[field_0x28];
 
     UnkModelPartData part;
     ResourceManager *resources = ResourceManager::Instance();
     for (int i = 0; i < field_0x34->partCount; i++) {
-        part.field_0x10 = &field_0x30->m_crashEntries[field_0x34->parts[i].index];
+        part.field_0x10 = &field_0x30->parts[field_0x34->parts[i].index];
         part.field_0x0 =
-            static_cast<RpClump *>(resources->GetData(field_0x70, part.field_0x10->fileName));
-        if (part.field_0x10->registryName != 0) {
-            part.field_0x8 = part.field_0x10->registryName;
-            UnkRegistry_8010A458::Instance()->fn_801EB660(
-                std::string(part.field_0x10->registryName), part.field_0x0);
+            static_cast<RpClump *>(resources->GetData(field_0x70, part.field_0x10->clumpFile));
+        if (part.field_0x10->uvAnimFile != 0) {
+            part.field_0x8 = part.field_0x10->uvAnimFile;
+            UnkRegistry_8010A458::Instance()->fn_801EB660(std::string(part.field_0x10->uvAnimFile),
+                                                          part.field_0x0);
         } else {
             part.field_0x8 = 0;
         }
         part.field_0xC.Reset();
         RwTexDictionary *textures;
-        if (part.field_0x10->motionName != 0 &&
+        if (part.field_0x10->textureAnimFile != 0 &&
             (textures = static_cast<RwTexDictionary *>(
                  resources->GetData(field_0x70, s_textureDictionary))) != 0) {
             RwTexDictionarySetCurrent(textures);
             UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
-                resources->GetData(field_0x70, part.field_0x10->motionName));
+                resources->GetData(field_0x70, part.field_0x10->textureAnimFile));
             part.field_0xC = TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(
-                part.field_0x0, node, part.field_0x10->motionName, true, 0);
+                part.field_0x0, node, part.field_0x10->textureAnimFile, true, 0);
         }
         part.field_0x0 = RpClumpClone(part.field_0x0);
         part.field_0x4 = static_cast<RwFrame *>(part.field_0x0->object.parent);
@@ -522,15 +528,15 @@ bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
 
         UnkModelAtomicParams params;
         params.entry = part.field_0x10;
-        params.lightEntry = s_partLightEntries[part.field_0x10->kind];
+        params.lightEntry = s_partLightEntries[part.field_0x10->lightType];
         RpClumpForAllAtomics(part.field_0x0, fn_80164168, &params);
         RpClumpForAllAtomics(part.field_0x0, fn_80164128, part.field_0x1C);
 
-        const UnkCrashEntry_802086C0 *entry = part.field_0x10;
+        const ModelPartInfo *entry = part.field_0x10;
         RwMatrixRotate(part.field_0x14, &s_zAxis, entry->angleZ, rwCOMBINEREPLACE);
         RwMatrixRotate(part.field_0x14, &s_xAxis, entry->angleX, rwCOMBINEPOSTCONCAT);
         RwMatrixRotate(part.field_0x14, &s_yAxis, entry->angleY, rwCOMBINEPOSTCONCAT);
-        RwMatrixTranslate(part.field_0x14, &entry->field_0x18, rwCOMBINEPOSTCONCAT);
+        RwMatrixTranslate(part.field_0x14, &entry->position, rwCOMBINEPOSTCONCAT);
         field_0x4C.push_back(part);
     }
     Attach();
@@ -539,8 +545,8 @@ bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
 }
 
 bool GadgetModelInfo::CreateModel(int arg0, bool arg1) {
-    for (int i = 0; i < field_0x30->m_entryCount; i++) {
-        if (arg0 == field_0x30->m_entries[i].field_0x8) {
+    for (int i = 0; i < field_0x30->modelCount; i++) {
+        if (arg0 == field_0x30->models[i].id) {
             return CreateModelSub(i, arg1);
         }
     }
@@ -551,8 +557,8 @@ bool GadgetModelInfo::CreateModel(const char *name, bool arg1) {
     if (name == 0) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_entryCount; i++) {
-        if (strcmp(field_0x30->m_entries[i].name, name) == 0) {
+    for (int i = 0; i < field_0x30->modelCount; i++) {
+        if (strcmp(field_0x30->models[i].name, name) == 0) {
             return CreateModelSub(i, arg1);
         }
     }
@@ -664,11 +670,11 @@ int GadgetModelInfo::fn_801625D8(int arg0, bool arg1) {
 }
 
 bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
-    const UnkModelAtomicEntry *entry = &field_0x30->m_atomicEntries[index];
+    const MaterialSetting *entry = &field_0x30->materialSettings[index];
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
-        if (strcmp(entry->name, it->field_0x10->name) == 0) {
-            if (entry->field_0x8 == 0) {
+        if (strcmp(entry->partName, it->field_0x10->name) == 0) {
+            if (entry->mode == MaterialSetting::MODE_MATERIAL) {
                 /* The entry's colour bytes (alpha first) as fractions of 255. */
                 RwRGBAReal color;
                 color.alpha = entry->color.alpha / 255.0f;
@@ -678,10 +684,10 @@ bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
                 objRpClumpForAllMaterialsToChangeMaterialColor(it->field_0x0, &color);
                 return true;
             }
-            if (entry->field_0x8 == 1) {
+            if (entry->mode == MaterialSetting::MODE_RENDER) {
                 objRpClumpForAllGeometrysToModulateMaterialColor(it->field_0x0);
                 RpClumpForAllAtomics(it->field_0x0, fn_801640A4,
-                                     const_cast<UnkModelAtomicEntry *>(entry));
+                                     const_cast<MaterialSetting *>(entry));
                 return true;
             }
         }
@@ -690,8 +696,8 @@ bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
 }
 
 bool GadgetModelInfo::EnableMaterialSetting(int arg0) {
-    for (int i = 0; i < field_0x30->m_atomicEntryCount; i++) {
-        if (arg0 == field_0x30->m_atomicEntries[i].id) {
+    for (int i = 0; i < field_0x30->materialSettingCount; i++) {
+        if (arg0 == field_0x30->materialSettings[i].id) {
             return EnableMaterialSettingSub(i);
         }
     }
@@ -702,8 +708,8 @@ bool GadgetModelInfo::EnableMaterialSetting(const char *name) {
     if (name == 0) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_atomicEntryCount; i++) {
-        if (strcmp(field_0x30->m_atomicEntries[i].field_0x0, name) == 0) {
+    for (int i = 0; i < field_0x30->materialSettingCount; i++) {
+        if (strcmp(field_0x30->materialSettings[i].name, name) == 0) {
             return EnableMaterialSettingSub(i);
         }
     }
@@ -736,7 +742,7 @@ UnkModelAtomicState *GadgetModelInfo::fn_801621F0(const char *name) {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         UnkModelAtomicState *state = it->field_0x1C;
-        bool found = state->entry != 0 ? strcmp(state->entry->field_0x0, name) == 0 : false;
+        bool found = state->entry != 0 ? strcmp(state->entry->name, name) == 0 : false;
         if (found) {
             return it->field_0x1C;
         }
@@ -745,14 +751,14 @@ UnkModelAtomicState *GadgetModelInfo::fn_801621F0(const char *name) {
 }
 
 bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info) {
-    if (field_0x30->m_probeCount <= 0) {
+    if (field_0x30->collisionSettingCount <= 0) {
         return false;
     }
-    if (index < 0 || index >= field_0x30->m_probeCount) {
+    if (index < 0 || index >= field_0x30->collisionSettingCount) {
         return false;
     }
 
-    const UnkModelProbeResource *entry = &field_0x30->m_probes[index];
+    const CollisionSetting *entry = &field_0x30->collisionSettings[index];
     void *collision = ResourceManager::Instance()->GetData(field_0x70, entry->fileName);
     if (collision != 0) {
         UnkModelProbeData probe;
@@ -775,8 +781,8 @@ bool GadgetModelInfo::EnableCollisionSetting(int arg0, const boost::weak_ptr<Cha
     if (info.expired()) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_probeCount; i++) {
-        if (arg0 == field_0x30->m_probes[i].id) {
+    for (int i = 0; i < field_0x30->collisionSettingCount; i++) {
+        if (arg0 == field_0x30->collisionSettings[i].id) {
             return EnableCollisionSettingSub(i, info);
         }
     }
@@ -788,8 +794,8 @@ bool GadgetModelInfo::EnableCollisionSetting(const char *nodeName,
     if (nodeName == 0 || info.expired()) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_probeCount; i++) {
-        if (strcmp(field_0x30->m_probes[i].name, nodeName) == 0) {
+    for (int i = 0; i < field_0x30->collisionSettingCount; i++) {
+        if (strcmp(field_0x30->collisionSettings[i].name, nodeName) == 0) {
             return EnableCollisionSettingSub(i, info);
         }
     }
@@ -798,7 +804,7 @@ bool GadgetModelInfo::EnableCollisionSetting(const char *nodeName,
 
 bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo> info,
                                              _stMtnPlayWork *motion) {
-    const UnkModelProbeResource *entry = &field_0x30->m_probes[index];
+    const CollisionSetting *entry = &field_0x30->collisionSettings[index];
     void *collision = ResourceManager::Instance()->GetData(field_0x70, entry->fileName);
     if (collision != 0) {
         UnkModelProbeData probe;
@@ -822,15 +828,15 @@ bool GadgetModelInfo::EnableCollisionSetting(int arg0, const boost::weak_ptr<Cha
     _stMtnPlayWork *motion = 0;
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        if (arg2 == it->field_0x18->field_0x18) {
+        if (arg2 == it->field_0x18->id) {
             motion = it->field_0x4.get();
         }
     }
     if (motion == 0) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_probeCount; i++) {
-        if (arg0 == field_0x30->m_probes[i].id) {
+    for (int i = 0; i < field_0x30->collisionSettingCount; i++) {
+        if (arg0 == field_0x30->collisionSettings[i].id) {
             return EnableCollisionSetting(i, info, motion);
         }
     }
@@ -853,8 +859,8 @@ bool GadgetModelInfo::EnableCollisionSetting(const char *name,
     if (motion == 0) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_probeCount; i++) {
-        if (strcmp(field_0x30->m_probes[i].name, name) == 0) {
+    for (int i = 0; i < field_0x30->collisionSettingCount; i++) {
+        if (strcmp(field_0x30->collisionSettings[i].name, name) == 0) {
             return EnableCollisionSetting(i, info, motion);
         }
     }
@@ -922,8 +928,8 @@ void GadgetModelInfo::fn_80161740(int arg0, const Vector3 *vector, int selector)
 }
 
 void *fn_801616CC(GadgetModelInfo *model, int id) {
-    for (int i = 0; i < model->field_0x30->m_probeCount; i++) {
-        const UnkModelProbeResource *entry = &model->field_0x30->m_probes[i];
+    for (int i = 0; i < model->field_0x30->collisionSettingCount; i++) {
+        const CollisionSetting *entry = &model->field_0x30->collisionSettings[i];
         if (id == entry->id) {
             return ResourceManager::Instance()->GetData(model->field_0x70, entry->fileName);
         }
@@ -1038,7 +1044,7 @@ UnkModelMotionData::UnkModelMotionData()
     : field_0x0(0), motionBinding(0), field_0x10(0), motionId(0), field_0x18(0), field_0x1C(0) {}
 
 bool GadgetModelInfo::SetupMotionSub(int index) {
-    const UnkModelMotionResource *resource = &field_0x30->m_motions[index];
+    const MotionInfo *resource = &field_0x30->motions[index];
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (strcmp(resource->partName, it->field_0x10->name) == 0) {
@@ -1047,8 +1053,8 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
                 return false;
             }
 
-            unsigned int id = fn_804106C0(resource->field_0xC);
-            const char *extension = strchr(resource->fileName, '.');
+            unsigned int id = fn_804106C0(resource->boneName);
+            const char *extension = strchr(resource->motionFile, '.');
             bool isMotionPack;
             if (extension != 0 && strncmp(extension, ".MTP", 4) == 0) {
                 isMotionPack = true;
@@ -1057,9 +1063,10 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
             }
             unsigned int motionId;
             if (isMotionPack) {
-                motionId = ResourceManager::Instance()->GetMotionId(field_0x70, resource->fileName);
+                motionId =
+                    ResourceManager::Instance()->GetMotionId(field_0x70, resource->motionFile);
             } else {
-                motionId = fn_80412738(resource->field_0x14);
+                motionId = fn_80412738(resource->motionName);
             }
 
             _stMtnPlayWork *control = stMtnCreatePlayWork(id, 1);
@@ -1081,8 +1088,8 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
 }
 
 bool GadgetModelInfo::SetupMotion(int arg0) {
-    for (int i = 0; i < field_0x30->m_motionCount; i++) {
-        if (arg0 == field_0x30->m_motions[i].field_0x18) {
+    for (int i = 0; i < field_0x30->motionCount; i++) {
+        if (arg0 == field_0x30->motions[i].id) {
             return SetupMotionSub(i);
         }
     }
@@ -1093,8 +1100,8 @@ bool GadgetModelInfo::SetupMotion(const char *name) {
     if (name == 0) {
         return false;
     }
-    for (int i = 0; i < field_0x30->m_motionCount; i++) {
-        if (strcmp(field_0x30->m_motions[i].name, name) == 0) {
+    for (int i = 0; i < field_0x30->motionCount; i++) {
+        if (strcmp(field_0x30->motions[i].name, name) == 0) {
             return SetupMotionSub(i);
         }
     }
@@ -1106,7 +1113,7 @@ bool GadgetModelInfo::fn_80160B18(int arg0) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         UnkModelMotionData &entry = *it;
-        if (arg0 == entry.field_0x18->field_0x18) {
+        if (arg0 == entry.field_0x18->id) {
             stMtnRequestSingleMotion(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
             return true;
         }
@@ -1118,7 +1125,7 @@ bool GadgetModelInfo::fn_80160A84(int arg0, int arg1) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         UnkModelMotionData &entry = *it;
-        if (arg0 == entry.field_0x18->field_0x18) {
+        if (arg0 == entry.field_0x18->id) {
             stMtnRequestSingleMotion(entry.field_0x4.get(),
                                      static_cast<u16>(arg1 + entry.motionId - 1));
             return true;
@@ -1156,7 +1163,7 @@ bool GadgetModelInfo::fn_801608AC(int arg0, int arg1) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         UnkModelMotionData &entry = *it;
-        if (arg0 == entry.field_0x18->field_0x18) {
+        if (arg0 == entry.field_0x18->id) {
             u16 motion = arg1 + entry.motionId - 1;
             stMtnRequestSingleMotion(entry.field_0x4.get(), motion);
             MotionRange range;
@@ -1171,7 +1178,7 @@ bool GadgetModelInfo::fn_801608AC(int arg0, int arg1) {
 void GadgetModelInfo::fn_8016082C(int arg0) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        if (arg0 == it->field_0x18->field_0x18) {
+        if (arg0 == it->field_0x18->id) {
             stMtnControlWorkFlag(it->field_0x4.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         }
     }
@@ -1208,7 +1215,7 @@ static inline void releaseMotion(UnkModelMotionData &motion) {
 void GadgetModelInfo::fn_80160670(int arg0) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        if (arg0 == it->field_0x18->field_0x18) {
+        if (arg0 == it->field_0x18->id) {
             for (std::list<UnkModelPartData>::iterator part = field_0x4C.begin();
                  part != field_0x4C.end(); ++part) {
                 if (strcmp(it->field_0x18->partName, part->field_0x10->name) == 0) {
@@ -1243,7 +1250,7 @@ void GadgetModelInfo::fn_801604FC() {
 void GadgetModelInfo::fn_80160480(int arg0) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        if (arg0 == it->field_0x18->field_0x18) {
+        if (arg0 == it->field_0x18->id) {
             it->field_0x1C |= 1;
             return;
         }
@@ -1263,7 +1270,7 @@ void GadgetModelInfo::fn_80160400(const char *name) {
 void GadgetModelInfo::fn_80160384(int arg0) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        if (arg0 == it->field_0x18->field_0x18) {
+        if (arg0 == it->field_0x18->id) {
             it->field_0x1C &= ~1;
             return;
         }
@@ -1274,7 +1281,7 @@ boost::weak_ptr<_stMtnPlayWork> GadgetModelInfo::fn_801602B4(int arg0) {
     boost::weak_ptr<_stMtnPlayWork> control;
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        if (arg0 == it->field_0x18->field_0x18) {
+        if (arg0 == it->field_0x18->id) {
             control = boost::weak_ptr<_stMtnPlayWork>(it->field_0x4);
             return control;
         }
@@ -1324,7 +1331,7 @@ void GadgetModelInfo::fn_8015FF60() {
 
 int fn_8015FF44(GadgetModelInfo *model) {
     if (model->field_0x30 != 0) {
-        return model->field_0x30->m_entryCount;
+        return model->field_0x30->modelCount;
     }
     return 0;
 }
@@ -1441,12 +1448,12 @@ boost::shared_ptr<GadgetModelInfo> fn_8015F800(ResourceKey key, const char *file
     return model;
 }
 
-UnkCrashEntry_802086C0 *GadgetModelInfo::fn_8015F7BC(int arg0) {
-    UnkResource_80012700 *resource = field_0x30;
+ModelPartInfo *GadgetModelInfo::fn_8015F7BC(int arg0) {
+    GadgetData *resource = field_0x30;
     if (resource != 0) {
-        for (int i = 0; i < resource->m_crashEntryCount; i++) {
-            if (arg0 == resource->m_crashEntries[i].id) {
-                return &resource->m_crashEntries[i];
+        for (int i = 0; i < resource->partCount; i++) {
+            if (arg0 == resource->parts[i].id) {
+                return &resource->parts[i];
             }
         }
     }

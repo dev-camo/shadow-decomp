@@ -13,7 +13,6 @@
 #include "layout_check.h"
 
 class ColliDetectArgs;
-class UnkResource_80012700;
 
 namespace Elevator {
 
@@ -23,7 +22,7 @@ namespace Elevator {
 struct ElevatorParams {
     ElevatorParams() : model(0), distance(0.0f), speed(0.0f), range(0.0f) {}
 
-    /* 0x0 */ s32 model;      /* the id of the model in the model file's resource */
+    /* 0x0 */ s32 model;      /* the id of the crash info in the model's file */
     /* 0x4 */ float distance; /* the signed y offset of the destination from the start */
     /* 0x8 */ float speed;    /* 30 * speed is the movement per second */
     /* 0xC */ float range;    /* the distance at which the nearest character counts as away */
@@ -64,9 +63,9 @@ class Elevator : public Gadget {
     };
 
     /* Builds the character info with its command unit and handler (OnCommand), reads the owner
-     * (ReadOwner), loads the model and the model file's resource; when GadgetBuilder::fn_80208BB8
-     * rejects the model id it calls Gadget::Deactivate and sets Task flag 0x01, otherwise
-     * it sets up the model (SetupModel) and calls UpdateModelMatrix. */
+     * (ReadOwner) and loads the model's file. Without a crash info for the "model" parameter it
+     * calls Gadget::Deactivate and sets Task flag 0x01, otherwise it sets up the model (SetupModel)
+     * and calls UpdateModelMatrix. */
     Elevator(Task *parent, SetAdapter *owner);
     virtual ~Elevator();
     /* Clears FLAG_TOUCHED, advances the model and the target object by dt (each when there is one)
@@ -83,11 +82,11 @@ class Elevator : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model; without a model it returns there. When
      * the "model" parameter has changed, it releases the target object and the model (ReleaseModel)
-     * and returns when GadgetBuilder::fn_80208BB8 rejects the new id; otherwise it sets the model
-     * up again. Then it draws a debug line from the character info's position to that position with
-     * "distance" added to y, and a debug cylinder at the position with half length 10, radius
-     * "range" and the character info's rotation with 90 degrees added to its x component, and calls
-     * the model's fn_8016108C. */
+     * and sets the model up again, or returns when there is no crash info for the new value. Then
+     * it draws a debug line from the character info's position to that position with "distance"
+     * added to y, and a debug cylinder at the position with half length 10, radius "range" and the
+     * character info's rotation with 90 degrees added to its x component, and calls the model's
+     * fn_8016108C. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
@@ -108,17 +107,11 @@ class Elevator : public Gadget {
     /* The character info's command handler: command 11 enters STATE_TO_DESTINATION from
      * STATE_AT_START or STATE_TO_START. Other commands and states are ignored. */
     void OnCommand(CharCommand &command);
-    /* Gets the model's crash info for the "model" parameter (GadgetBuilder::fn_80208978) and passes
-     * its fn_802087D8 name to the model's CreateModel, which returns false for a null name or one
-     * that none of the model's entries has. When the crash info's fn_802087BC returns a node name,
-     * it passes the name and a weak pointer to the character info to the model's
-     * EnableCollisionSetting (false when the pointer has expired or no node has the name) and
-     * installs OnCollision as the model's collision callback; neither result is tested, so the
-     * callback is installed whatever EnableCollisionSetting returns. Sets m_endSound and
-     * m_loopSound to 0xFFFF and, when the crash info's fn_80208768 returns a name, to the low 16
-     * bits of the word at 0x8 of the resource records "<name>_end" and "<name>_loop" (fn_80208888),
-     * each only when its record exists. AudioManager::Play and AudioManager::Play return without
-     * playing an id of 0xFFFF. */
+    /* Creates the crash info for the "model" parameter and the model that it names. When it names a
+     * collision too, sets that up and installs OnCollision as the model's collision callback. The
+     * results of CreateModel and EnableCollisionSetting are not tested. m_endSound and m_loopSound
+     * become the sounds with the name of the crash sound and "_end" or "_loop" behind it, or
+     * 0xFFFF, which AudioManager does not play, when there is none. */
     void SetupModel();
     /* Calls the model's fn_80161880 and fn_80162804 without testing the model pointer and
      * releases the crash info. */
@@ -132,7 +125,7 @@ class Elevator : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x50 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* The "model" parameter at construction or at the last accepted reload (never read here). */
     /* 0x54 */ s32 m_loadedModelIndex;
     /* 0x58 */ ElevatorParams m_params;

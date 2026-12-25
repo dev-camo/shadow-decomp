@@ -13,7 +13,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponItem.h"
 #include "Game/ResourceRequest.h"
@@ -43,38 +43,38 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_loadedModel = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STICK.BIN");
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
-    if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
+    if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
         Deactivate();
         Finish();
         return;
     }
 
-    m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
-    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
+    m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
+    m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
-    const char *entryName = m_crashInfo->fn_802087D8();
-    const char *nodeName = m_crashInfo->fn_802087BC();
+    const char *modelName = m_crashInfo->GetModelName();
+    const char *collisionName = m_crashInfo->GetCollisionName();
     bool attached = false;
 
-    if (m_model->SetupMotion(entryName)) {
+    if (m_model->SetupMotion(modelName)) {
         m_model->fn_8015FF60();
-        m_model->fn_80160960(entryName, 1);
+        m_model->fn_80160960(modelName, 1);
         m_motionFlags.Set(0);
-        if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo),
-                                            entryName)) {
+        if (m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
+                                            modelName)) {
             attached = true;
         }
     } else {
         m_motionFlags.Reset(0);
-        if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo))) {
+        if (m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo))) {
             attached = true;
         }
     }
 
     if (attached) {
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(nodeName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
@@ -111,19 +111,20 @@ void Stick::UpdateBody(float dt) {
             m_target->PlayExternal(-1);
         }
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087D8());
-        if (record != 0) {
-            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+        GadgetBuilder::SoundInfo *soundInfo =
+            GadgetBuilder::FindSoundInfo(m_gadgetData, m_crashInfo->GetModelName());
+        if (soundInfo != 0) {
+            Vector3 position(soundInfo->offset.x, soundInfo->offset.y, soundInfo->offset.z);
 
             position += m_charInfo->m_position;
-            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(soundInfo->soundId), &position, this);
         }
         break;
     }
     case STATE_INTACT:
         if (m_motionFlags.Test(0)) {
             boost::shared_ptr<_stMtnPlayWork> motion =
-                m_model->fn_801601A0(m_crashInfo->fn_802087D8()).lock();
+                m_model->fn_801601A0(m_crashInfo->GetModelName()).lock();
 
             if (motion.get() != 0) {
                 _stMtnPlayWork *control = motion.get();
@@ -167,12 +168,12 @@ void Stick::UpdateBody(float dt) {
         break;
     case STATE_BREAK_MOTION: {
         boost::shared_ptr<_stMtnPlayWork> motion =
-            m_model->fn_801601A0(m_crashInfo->fn_802087A0()).lock();
+            m_model->fn_801601A0(m_crashInfo->GetWreckModelName()).lock();
 
         if (motion.get() != 0 &&
             stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) == 0 &&
             stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_model->fn_80160400(m_crashInfo->fn_802087A0());
+            m_model->fn_80160400(m_crashInfo->GetWreckModelName());
             m_state = STATE_DROP_WAIT;
         }
         break;
@@ -218,15 +219,15 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_80162804();
         m_crashInfo.reset();
         m_sound.Stop();
-        if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
+        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
             return;
         }
 
-        m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
+        m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
         m_loadedModel = m_params.model;
-        m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
+        m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
-        if (m_model->EnableCollisionSetting(m_crashInfo->fn_802087BC(),
+        if (m_model->EnableCollisionSetting(m_crashInfo->GetCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo))) {
             boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(m_loadedModel);
 
@@ -287,18 +288,18 @@ void Stick::OnAttack(AttackCallbackParam &param) {
 
 void Stick::StartCrashEffect() {
     if (m_crashInfo.get() != 0) {
-        const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
+        const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
-        if (entry != 0) {
+        if (partInfo != 0) {
             RpClump *clump = static_cast<RpClump *>(
-                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
-                parameters.field_0x4.x += entry->field_0x18.x;
-                parameters.field_0x4.y += entry->field_0x18.y;
-                parameters.field_0x4.z += entry->field_0x18.z;
+                parameters.field_0x4.x += partInfo->position.x;
+                parameters.field_0x4.y += partInfo->position.y;
+                parameters.field_0x4.z += partInfo->position.z;
                 parameters.field_0x34 = 1.3f;
                 parameters.field_0x44 = clump;
                 parameters.field_0x54 = 1;
@@ -307,35 +308,35 @@ void Stick::StartCrashEffect() {
             }
         }
 
-        const UnkResourceRecord_80208848 *record = m_crashInfo->fn_80208618();
+        const GadgetBuilder::SoundInfo *soundInfo = m_crashInfo->GetCrashSound();
 
-        if (record != 0) {
+        if (soundInfo != 0) {
             Vector3 position = m_charInfo->m_position;
-            position.x += record->field_0x10;
-            position.y += record->field_0x14;
-            position.z += record->field_0x18;
-            AudioManager::Instance()->Play(record->field_0x8, &position, 0, SE_OPTION_POSITION);
+            position.x += soundInfo->offset.x;
+            position.y += soundInfo->offset.y;
+            position.z += soundInfo->offset.z;
+            AudioManager::Instance()->Play(soundInfo->soundId, &position, 0, SE_OPTION_POSITION);
         }
     }
 }
 
 bool Stick::ShowBrokenModel() {
-    if (m_crashInfo.get() != 0 && m_crashInfo->fn_802087A0() != 0) {
+    if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
+        m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
         UpdateModelMatrix();
 
-        if (m_model->SetupMotion(m_crashInfo->fn_802087A0())) {
+        if (m_model->SetupMotion(m_crashInfo->GetWreckModelName())) {
             m_model->fn_8015FF60();
-            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+            m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo),
-                                            m_crashInfo->fn_802087A0());
-            m_model->fn_801609F8(m_crashInfo->fn_802087A0());
+                                            m_crashInfo->GetWreckModelName());
+            m_model->fn_801609F8(m_crashInfo->GetWreckModelName());
             UpdateModelMatrix();
             m_state = STATE_BREAK_MOTION;
-        } else if (m_crashInfo->fn_80208784() != 0) {
-            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+        } else if (m_crashInfo->GetWreckCollisionName() != 0) {
+            m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo));
             m_state = STATE_DROP_WAIT;
         } else {
@@ -347,12 +348,13 @@ bool Stick::ShowBrokenModel() {
             m_state = STATE_DROP_WAIT;
         }
 
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087A0());
-        if (record != 0) {
-            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+        GadgetBuilder::SoundInfo *soundInfo =
+            GadgetBuilder::FindSoundInfo(m_gadgetData, m_crashInfo->GetWreckModelName());
+        if (soundInfo != 0) {
+            Vector3 position(soundInfo->offset.x, soundInfo->offset.y, soundInfo->offset.z);
 
             position += m_charInfo->m_position;
-            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(soundInfo->soundId), &position, this);
         }
         return true;
     }

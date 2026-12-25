@@ -14,8 +14,6 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-class UnkResource_80012700;
-
 namespace SecurityLaser {
 
 /* SecurityLaser::SetSecurityLaser (class name from RTTI; the gadget's descriptor is "SECURITY
@@ -53,8 +51,7 @@ class SetSecurityLaser : public Gadget {
      * it at the object that fn_80021E24 finds while flag bit 0 is set, passes it to the
      * attack object (fn_8005AFE4) and moves the effect to the beam's end (name inferred). */
     void UpdateBeam();
-    /* Looks up the record named "<base model name>_lp" in the model file's resource and keeps its
-     * sound id (name inferred). */
+    /* Keeps the sound with the name of the base model and "_lp" behind it (name inferred). */
     void FindLoopSound();
     /* The two callbacks the attack object is created with, in the order of fn_8005A300's
      * callback0 and callback1. Both are empty (names inferred). */
@@ -67,7 +64,7 @@ class SetSecurityLaser : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_beamModel;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_endModel;
-    /* 0x50 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* The parameter block, which SetAdapter::GetParams reads from the owner: the entries of the
      * descriptor's table in order (names from the table's strings; the effects are inferred from
      * the code). */

@@ -18,7 +18,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -70,7 +70,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(m_loadedModelIndex, 0);
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_beamModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_beamModel->CreateModel(2, 0);
@@ -350,10 +350,11 @@ void SetSecurityLaser::FindLoopSound() {
 
             sprintf(soundName, "%s_lp", modelName);
 
-            UnkResourceRecord_80208848 *record = fn_80208888(m_resource, soundName);
+            GadgetBuilder::SoundInfo *soundInfo =
+                GadgetBuilder::FindSoundInfo(m_gadgetData, soundName);
 
-            if (record != 0) {
-                m_loopSoundId = record->field_0x8;
+            if (soundInfo != 0) {
+                m_loopSoundId = soundInfo->soundId;
             }
         }
     }

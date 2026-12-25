@@ -5,6 +5,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/Singleton.h"
 #include "Game/FileName.h"
+#include "Game/GadgetData.h"
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 #include "Game/TTextureChangeManager.h"
@@ -35,57 +36,6 @@ struct TextureNode {
     /* 0x8 */ TextureNode *next;
 };
 CHECK_SIZEOF(TextureNode, 0xC);
-
-struct UnkBinEntry0_80069C7C {
-    /* 0x00 */ const char *field_0x0;
-    /* 0x04 */ const char *field_0x4;
-    /* 0x08 */ const char *field_0x8;
-    /* 0x0C */ const char *field_0xC;
-    /* 0x10 */ u8 field_0x10[0x30];
-};
-CHECK_SIZEOF(UnkBinEntry0_80069C7C, 0x40);
-
-struct UnkBinSubRef_80069C7C {
-    /* 0x0 */ const char *name;
-    /* 0x4 */ int index;
-};
-CHECK_SIZEOF(UnkBinSubRef_80069C7C, 0x8);
-
-struct UnkBinEntry8_80069C7C {
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ UnkBinSubRef_80069C7C *refs;
-    /* 0x8 */ u32 field_0x8;
-    /* 0xC */ int count;
-};
-CHECK_SIZEOF(UnkBinEntry8_80069C7C, 0x10);
-
-struct UnkBinEntry10_80069C7C {
-    /* 0x00 */ u8 field_0x0[0x8];
-    /* 0x08 */ const char *field_0x8;
-    /* 0x0C */ u32 field_0xC;
-    /* 0x10 */ const char *field_0x10;
-    /* 0x14 */ u8 field_0x14[0x8];
-};
-CHECK_SIZEOF(UnkBinEntry10_80069C7C, 0x1C);
-
-struct UnkBinEntry18_80069C7C {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ const char *field_0x4;
-    /* 0x08 */ u8 field_0x8[0x10];
-};
-CHECK_SIZEOF(UnkBinEntry18_80069C7C, 0x18);
-
-struct UnkBinTable_80069C7C {
-    /* 0x00 */ UnkBinEntry0_80069C7C *field_0x0;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ UnkBinEntry8_80069C7C *field_0x8;
-    /* 0x0C */ int field_0xC;
-    /* 0x10 */ UnkBinEntry10_80069C7C *field_0x10;
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ UnkBinEntry18_80069C7C *field_0x18;
-    /* 0x1C */ int field_0x1C;
-};
-CHECK_SIZEOF(UnkBinTable_80069C7C, 0x20);
 
 /* The callbacks' names are inferred. */
 
@@ -528,7 +478,7 @@ bool ResourceOneFileReq::LoadBinRequests(TOneFile *file) {
             m_records[i].type = Record::TYPE_BIN;
             UnkTable_8040E61C *table = new UnkTable_8040E61C(buf);
             m_records[i].table = table;
-            AddBinDependencies(static_cast<UnkBinTable_80069C7C *>(table->field_0x14), file);
+            AddBinDependencies(static_cast<GadgetBuilder::GadgetData *>(table->field_0x14), file);
             m_records[i].size = entry->size;
         }
     }
@@ -611,64 +561,64 @@ bool ResourceOneFileReq::UnloadFiles() {
     return true;
 }
 
-void ResourceOneFileReq::AddBinDependencies(UnkBinTable_80069C7C *table, TOneFile *file) {
-    if (table == NULL || file == NULL) {
+void ResourceOneFileReq::AddBinDependencies(GadgetBuilder::GadgetData *gadgetData, TOneFile *file) {
+    if (gadgetData == NULL || file == NULL) {
         return;
     }
-    UnkBinEntry0_80069C7C *e0;
-    for (int i = 0; i < table->field_0x4; i++) {
-        e0 = &table->field_0x0[i];
-        if (e0->field_0x8 != NULL) {
-            int idx = file->CheckFileID(e0->field_0x8);
+    GadgetBuilder::ModelPartInfo *partInfo;
+    for (int i = 0; i < gadgetData->partCount; i++) {
+        partInfo = &gadgetData->parts[i];
+        if (partInfo->uvAnimFile != NULL) {
+            int idx = file->CheckFileID(partInfo->uvAnimFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
-        if (e0->field_0xC != NULL) {
-            int idx = file->CheckFileID(e0->field_0xC);
+        if (partInfo->textureAnimFile != NULL) {
+            int idx = file->CheckFileID(partInfo->textureAnimFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
-        if (e0->field_0x4 != NULL) {
-            int idx = file->CheckFileID(e0->field_0x4);
-            if (idx != -1) {
-                AddIndexRequest(idx);
-            }
-        }
-    }
-    for (int i = 0; i < table->field_0x1C; i++) {
-        if (table->field_0x18[i].field_0x4 != NULL) {
-            int idx = file->CheckFileID(table->field_0x18[i].field_0x4);
+        if (partInfo->clumpFile != NULL) {
+            int idx = file->CheckFileID(partInfo->clumpFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
     }
-    UnkBinEntry10_80069C7C *e10;
-    for (int i = 0; i < table->field_0x14; i++) {
-        e10 = &table->field_0x10[i];
-        if (e10->field_0x8 != NULL) {
-            int idx = file->CheckFileID(e10->field_0x8);
-            if (idx != -1) {
-                AddIndexRequest(idx);
-            }
-        }
-        if (e10->field_0x10 != NULL) {
-            int idx = file->CheckFileID(e10->field_0x10);
+    for (int i = 0; i < gadgetData->collisionSettingCount; i++) {
+        if (gadgetData->collisionSettings[i].fileName != NULL) {
+            int idx = file->CheckFileID(gadgetData->collisionSettings[i].fileName);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
     }
-    UnkBinEntry8_80069C7C *e8;
-    for (int i = 0; i < table->field_0xC; i++) {
-        e8 = &table->field_0x8[i];
-        for (int j = 0; j < e8->count; j++) {
-            e8->refs[j].index = -1;
-            for (int k = 0; k < table->field_0x4; k++) {
-                if (strcmp(e8->refs[j].name, table->field_0x0[k].field_0x0) == 0) {
-                    e8->refs[j].index = k;
+    GadgetBuilder::MotionInfo *motionInfo;
+    for (int i = 0; i < gadgetData->motionCount; i++) {
+        motionInfo = &gadgetData->motions[i];
+        if (motionInfo->boneFile != NULL) {
+            int idx = file->CheckFileID(motionInfo->boneFile);
+            if (idx != -1) {
+                AddIndexRequest(idx);
+            }
+        }
+        if (motionInfo->motionFile != NULL) {
+            int idx = file->CheckFileID(motionInfo->motionFile);
+            if (idx != -1) {
+                AddIndexRequest(idx);
+            }
+        }
+    }
+    GadgetBuilder::ModelInfo *modelInfo;
+    for (int i = 0; i < gadgetData->modelCount; i++) {
+        modelInfo = &gadgetData->models[i];
+        for (int j = 0; j < modelInfo->partCount; j++) {
+            modelInfo->parts[j].index = -1;
+            for (int k = 0; k < gadgetData->partCount; k++) {
+                if (strcmp(modelInfo->parts[j].name, gadgetData->parts[k].name) == 0) {
+                    modelInfo->parts[j].index = k;
                     break;
                 }
             }

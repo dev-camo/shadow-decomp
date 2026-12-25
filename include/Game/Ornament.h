@@ -11,10 +11,10 @@ class GadgetModelInfo;
 namespace GadgetParticle {
 class GadgetParticleCtrl;
 }
-class UnkResource_80012700;
 namespace GadgetBuilder {
 class CrashInfoCtrl;
-}
+struct GadgetData;
+} // namespace GadgetBuilder
 
 namespace ArtWork {
 /* Grouping and type name inferred from the 16-byte owner copy; field names follow its labels. */
@@ -46,7 +46,7 @@ class Ornament : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x50 */ int field_0x50;
     /* 0x54 */ OrnamentParams m_params;
-    /* 0x64 */ UnkResource_80012700 *m_resource;
+    /* 0x64 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x68 */ int m_state;
     /* 0x6C */ AudioLoopHandle m_sound;
     /* 0x88 */ bool field_0x88;

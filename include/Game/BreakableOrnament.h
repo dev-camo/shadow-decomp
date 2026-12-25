@@ -10,33 +10,32 @@
 
 class GadgetCharInfo;
 class GadgetModelInfo;
-class UnkResource_80012700;
-namespace GadgetParticle {
-class GadgetParticleCtrl;
-}
 namespace GadgetBuilder {
 class CrashInfoCtrl;
+struct GadgetData;
+} // namespace GadgetBuilder
+namespace GadgetParticle {
+class GadgetParticleCtrl;
 }
 
 namespace ArtWork {
 
 /* ArtWork::BreakableOrnament (class name from RTTI; the "ART GADGET" and "ART GADGET ZONE" gadgets,
- * with the model files ARTISTGADGET.BIN and ARTGADGETZONE.BIN): an ornament that asks its model to
- * show the entry that the crash information of its "model" parameter names (CreateModel, which
- * returns false when the model has no entry of that name; the result is ignored) and starts with
- * the health that the crash information gives. When the model file has no crash information for
- * that parameter, the constructor calls Gadget::MarkError and Gadget::Deactivate, sets Task flag
- * 0x01 and returns before it selects a model entry or installs the callback. The constructor
- * installs the attack callback only when attaching the character info (EnableCollisionSetting)
- * returns true and the attack object still exists. While it is intact (state 1), an attack whose
- * attack object has expired or has bit 1 of its word at 0x40 set is rejected; any other attack
- * subtracts its damage from the health. When the health is then <= 0 (a NaN health is not), the
- * attack switches to state 2 and passes the attack object's owner (its character info) to AddScore
- * with SCORE_STAGE_BREAK_OBJ when that owner still exists. The next UpdateBody then attempts the
- * crash effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to
- * the broken model entry (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when
- * there is no crash information or it names no broken entry (behaviour inferred). Method and member
- * names and the parameters' pointer and reference spellings are inferred. */
+ * with the model files ARTISTGADGET.BIN and ARTGADGETZONE.BIN): an ornament that shows the model
+ * named by the crash info with the id of its "model" parameter (the result of CreateModel is
+ * ignored) and starts with the health that the crash info gives. When the file has no crash info
+ * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate, sets Task flag 0x01
+ * and returns before it creates the model or installs the callback. The constructor installs the
+ * attack callback only when attaching the character info (EnableCollisionSetting) returns true and
+ * the attack object still exists. While it is intact (state 1), an attack whose attack object has
+ * expired or has bit 1 of its word at 0x40 set is rejected; any other attack subtracts its damage
+ * from the health. When the health is then <= 0 (a NaN health is not), the attack switches to state
+ * 2 and passes the attack object's owner (its character info) to AddScore with
+ * SCORE_STAGE_BREAK_OBJ when that owner still exists. The next UpdateBody then attempts the crash
+ * effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to the
+ * wreck model (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when there is
+ * none (behaviour inferred). Method and member names and the parameters' pointer and reference
+ * spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
     BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);
@@ -65,26 +64,18 @@ class BreakableOrnament : public Gadget {
      * and for a rejected attack, it reports 5 and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
-     * false, and does nothing without crash information.
-     * Otherwise, when the crash information has a table entry whose file gives a clump, passes
-     * fn_8015D93C a parameter block with that clump at the character info's position plus the
-     * entry's offset (with m_stateFlags bit 1 set, the block also gets the character info's height
-     * at 0x40 and 1 at 0x4A); and when it has a resource record, passes the record's sound and the
-     * character info's position plus the record's offset to AudioManager::Play (name inferred). */
+     * false. Otherwise starts the crash effect (fn_8015D93C) with the clump of the crash part (with
+     * m_stateFlags bit 1 set, its parameters also get the character info's height at 0x40 and 1 at
+     * 0x4A) and plays the crash sound, both at the ornament's position plus the offset in their
+     * record (name inferred). */
     void StartCrashEffect();
-    /* Returns false, without a change, when there is no crash information or it names no entry for
-     * the broken ornament. Otherwise asks the model to switch to that entry (CreateModel); when the
-     * model has a motion of that name, attempts to attach the character info through
-     * EnableCollisionSetting at the node the crash information names, passes the entry name to
-     * fn_801609F8 and enters state 3; otherwise enters state 4, attempting the attachment through
-     * EnableCollisionSetting only when the crash information names a node. The results of
-     * CreateModel, EnableCollisionSetting and fn_801609F8 are ignored: a failed selection or
-     * attachment still enters state 3 or 4. Then, when the model pointer is non-null, attempts to
-     * create a part target (fn_80166AF4, which gives a null target when its allocation fails) and
-     * passes the target's weak pointer to fn_8015FA78 with the part callback fn_80169D00, which
-     * uses the target only when locking the weak pointer succeeds (the target's PlayRefExternal
-     * gets -1 only when the target is non-null); when the entry has a resource record, tries to
-     * start its sound (PlayLoopAt); and returns true (name inferred). */
+    /* Returns false, without a change, when there is no wreck model. Otherwise switches to it. When
+     * the data has a motion with its name, starts it (fn_801609F8), with the wreck's collision
+     * following it, and enters state 3; otherwise enters state 4, with the collision when the crash
+     * info names one. The results of CreateModel, EnableCollisionSetting and fn_801609F8 are
+     * ignored. Then creates a new part target for the parts of the model (fn_80166AF4,
+     * fn_80169D00), starts the loop of the sound with the wreck model's name when there is one and
+     * returns true (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;
@@ -92,7 +83,7 @@ class BreakableOrnament : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x48 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x48 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x4C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x54 */ s32 m_modelIndex; /* the "model" parameter */
     /* 0 after ReadOwner, 1 intact, 2 to break at the next update, 3 playing the broken entry's

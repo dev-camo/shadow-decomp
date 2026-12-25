@@ -36,7 +36,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -322,13 +322,13 @@ void Coaster::UpdateBody(float dt) {
                 m_target->fn_80166F88();
             }
 
-            UnkResourceRecord_80208848 *record = fn_80208848(
-                static_cast<UnkResource_80012700 *>(
+            GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
+                static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
                 1);
 
-            if (record != 0) {
-                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+            if (soundInfo != 0) {
+                AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
             m_sound.Stop();
@@ -382,13 +382,13 @@ void Coaster::UpdateBody(float dt) {
                 m_target->fn_80166F88();
             }
 
-            UnkResourceRecord_80208848 *record = fn_80208848(
-                static_cast<UnkResource_80012700 *>(
+            GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
+                static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
                 1);
 
-            if (record != 0) {
-                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+            if (soundInfo != 0) {
+                AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
             m_sound.Stop();
@@ -666,18 +666,18 @@ void Coaster::OnCommand(CharCommand &command) {
                                                                               &params, 0, 1);
             }
 
-            UnkResource_80012700 *resource = static_cast<UnkResource_80012700 *>(
+            GadgetBuilder::GadgetData *gadgetData = static_cast<GadgetBuilder::GadgetData *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN"));
-            UnkResourceRecord_80208848 *record = fn_80208848(resource, 0);
+            GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(gadgetData, 0);
 
-            if (record != 0) {
-                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+            if (soundInfo != 0) {
+                AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 
-            record = fn_80208848(resource, 2);
-            if (record != 0) {
-                m_sound = PlayLoopFollowing(record->field_0x8, &m_charInfo->m_position, this);
+            soundInfo = GadgetBuilder::FindSoundInfo(gadgetData, 2);
+            if (soundInfo != 0) {
+                m_sound = PlayLoopFollowing(soundInfo->soundId, &m_charInfo->m_position, this);
             }
             m_state = 1;
         }

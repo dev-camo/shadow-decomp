@@ -1,90 +1,88 @@
 /* GadgetBuilder::CrashInfoCtrl (file name inferred from the class name in RTTI). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/CrashInfoCtrl.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include <cstring>
 
 namespace GadgetBuilder {
 
-/* Selects the last crash record of resource whose id equals id (none when resource is null or
- * no record has that id). */
-CrashInfoCtrl::CrashInfoCtrl(UnkResource_80012700 *resource, int id)
-    : field_0x0(resource), field_0x4(0) {
-    if (field_0x0 != 0) {
-        for (int i = 0; i < field_0x0->m_crashRecordCount; i++) {
-            if (id == field_0x0->m_crashRecords[i].id) {
-                field_0x4 = &field_0x0->m_crashRecords[i];
+CrashInfoCtrl::CrashInfoCtrl(GadgetData *gadgetData, int id)
+    : m_gadgetData(gadgetData), m_crashInfo(0) {
+    if (m_gadgetData != 0) {
+        for (int i = 0; i < m_gadgetData->crashInfoCount; i++) {
+            if (id == m_gadgetData->crashInfos[i].id) {
+                m_crashInfo = &m_gadgetData->crashInfos[i];
             }
         }
     }
 }
 
-const char *CrashInfoCtrl::fn_802087D8() const {
-    if (field_0x4 != 0) {
-        return field_0x4->field_0x8;
+const char *CrashInfoCtrl::GetModelName() const {
+    if (m_crashInfo != 0) {
+        return m_crashInfo->modelName;
     }
     return 0;
 }
 
-const char *CrashInfoCtrl::fn_802087BC() const {
-    if (field_0x4 != 0) {
-        return field_0x4->field_0xC;
+const char *CrashInfoCtrl::GetCollisionName() const {
+    if (m_crashInfo != 0) {
+        return m_crashInfo->collisionName;
     }
     return 0;
 }
 
-const char *CrashInfoCtrl::fn_802087A0() const {
-    if (field_0x4 != 0) {
-        return field_0x4->field_0x10;
+const char *CrashInfoCtrl::GetWreckModelName() const {
+    if (m_crashInfo != 0) {
+        return m_crashInfo->wreckModelName;
     }
     return 0;
 }
 
-const char *CrashInfoCtrl::fn_80208784() const {
-    if (field_0x4 != 0) {
-        return field_0x4->field_0x14;
+const char *CrashInfoCtrl::GetWreckCollisionName() const {
+    if (m_crashInfo != 0) {
+        return m_crashInfo->wreckCollisionName;
     }
     return 0;
 }
 
-const char *CrashInfoCtrl::fn_80208768() const {
-    if (field_0x4 != 0) {
-        return field_0x4->recordName;
+const char *CrashInfoCtrl::GetCrashSoundName() const {
+    if (m_crashInfo != 0) {
+        return m_crashInfo->crashSoundName;
     }
     return 0;
 }
 
-const UnkCrashEntry_802086C0 *CrashInfoCtrl::fn_802086C0() {
-    if (field_0x0 == 0) {
+const ModelPartInfo *CrashInfoCtrl::GetCrashPart() {
+    if (m_gadgetData == 0) {
         return 0;
     }
-    if (field_0x4 != 0 && field_0x4->crashEntryName != 0) {
-        for (int i = 0; i < field_0x0->m_crashEntryCount; i++) {
-            if (strcmp(field_0x0->m_crashEntries[i].name, field_0x4->crashEntryName) == 0) {
-                return &field_0x0->m_crashEntries[i];
+    if (m_crashInfo != 0 && m_crashInfo->crashPartName != 0) {
+        for (int i = 0; i < m_gadgetData->partCount; i++) {
+            if (strcmp(m_gadgetData->parts[i].name, m_crashInfo->crashPartName) == 0) {
+                return &m_gadgetData->parts[i];
             }
         }
     }
     return 0;
 }
 
-const UnkResourceRecord_80208848 *CrashInfoCtrl::fn_80208618() {
-    if (field_0x0 == 0) {
+const SoundInfo *CrashInfoCtrl::GetCrashSound() {
+    if (m_gadgetData == 0) {
         return 0;
     }
-    if (field_0x4 != 0 && field_0x4->recordName != 0) {
-        for (int i = 0; i < field_0x0->m_recordCount; i++) {
-            if (strcmp(field_0x0->m_records[i].name, field_0x4->recordName) == 0) {
-                return &field_0x0->m_records[i];
+    if (m_crashInfo != 0 && m_crashInfo->crashSoundName != 0) {
+        for (int i = 0; i < m_gadgetData->soundCount; i++) {
+            if (strcmp(m_gadgetData->sounds[i].name, m_crashInfo->crashSoundName) == 0) {
+                return &m_gadgetData->sounds[i];
             }
         }
     }
     return 0;
 }
 
-float CrashInfoCtrl::fn_802085FC() const {
-    if (field_0x4 != 0) {
-        return field_0x4->field_0x20;
+float CrashInfoCtrl::GetHealth() const {
+    if (m_crashInfo != 0) {
+        return m_crashInfo->health;
     }
     return 1.0f;
 }

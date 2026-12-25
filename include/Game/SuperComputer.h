@@ -13,19 +13,17 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkResource_80012700;
-
 namespace SuperComputer {
 
 /* SuperComputer::SetSuperComputer (class name from RTTI): a gadget, in the namespace SuperComputer,
  * that shows the SUPERCOMPUTER.BIN model with a second object (fn_802B4254) and a Target above it.
  * An attack subtracts its damage from a health of 50. Below 37.5, 25 and 12.5 the gadget enters
- * damage stages 0 to 2; at 0 or below it enters stage 3, which passes fn_8015D93C a parameter block
- * built from the crash information's table entry and selects the model entry that the crash
- * information names. On the next update it calls AddCount(1, 0) on the mission that fn_800740E4
- * returns for 0 when it locks to a non-null pointer, turns the switch of the owner's com id on
- * (SwitchManager::SetStateAndKeep), passes its owner on through Gadget::DeactivateAndKeepState and
- * hands the Target to fn_801E7108 (behaviour inferred). Method and member names are inferred. */
+ * damage stages 0 to 2; at 0 or below it enters stage 3, which starts the crash effect
+ * (StartCrashEffect) and switches to the wreck model. On the next update it calls AddCount(1, 0) on
+ * the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer, turns the switch
+ * of the owner's com id on (SwitchManager::SetStateAndKeep), passes its owner on through
+ * Gadget::DeactivateAndKeepState and hands the Target to fn_801E7108 (behaviour inferred). Method
+ * and member names are inferred. */
 class SetSuperComputer : public Gadget {
   public:
     SetSuperComputer(Task *parent, SetAdapter *owner);
@@ -49,14 +47,14 @@ class SetSuperComputer : public Gadget {
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* True in states 1 to 4, the states in which attacks can damage the gadget (name inferred). */
     bool IsDamageable() const;
-    /* Stage 0 creates the part target (m_target) for the model; stages 1 and 2 pass it the
-     * previous stage's value (25, 50) through fn_80166E20 and every stage passes the next one
-     * (25, 50, 75, -1 for stage 3) through PlayExternal. Stage 3 first calls StartCrashEffect,
-     * selects the model entry named by the crash information and creates a new part target.
-     * Every stage plays sound 0x7843 and sets flag bit 1 (name inferred). */
+    /* Stage 0 creates the part target (m_target) for the model; stages 1 and 2 pass it the previous
+     * stage's value (25, 50) through fn_80166E20 and every stage passes the next one (25, 50, 75,
+     * -1 for stage 3) through PlayExternal. Stage 3 first calls StartCrashEffect, switches to the
+     * wreck model and creates a new part target. Every stage plays sound 0x7843 and sets flag bit 1
+     * (name inferred). */
     void EnterDamageStage(int stage);
-    /* Passes fn_8015D93C a parameter block with the clump that the crash information's table
-     * entry names, at the character info's position plus the entry's offset (name inferred). */
+    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part, at the gadget's
+     * position plus the part's (name inferred). */
     void StartCrashEffect();
 
     static const char *s_name;
@@ -66,7 +64,7 @@ class SetSuperComputer : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
-    /* 0x58 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x58 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0 after construction or a reset, 1 to 4 while attacks can damage the gadget (one more for
      * each damage stage entered), 5 once the health is used up, 6 when finished (inferred). */

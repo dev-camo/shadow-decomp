@@ -9720,7 +9720,7 @@ Game/CrashInfoCtrl.cpp:
 	.text       start:0x802085FC end:0x80208848
 	.sdata2     start:0x805F6A18 end:0x805F6A20
 
-Game/fn_80208848.cpp:
+Game/GadgetData.cpp:
 	.text       start:0x80208848 end:0x80208CD0
 	.rodata     start:0x804EDA40 end:0x804EDB18
 	.data       start:0x80544148 end:0x80544170

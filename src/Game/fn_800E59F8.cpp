@@ -5,7 +5,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceRequest.h"
@@ -22,31 +22,31 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     m_charInfo = fn_8015CD90(0x77, 4);
     field_0x50 = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
-    if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
+    if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
         MarkError();
         Deactivate();
         Finish();
         return;
     }
 
-    m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
-    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
-    const char *recordName = m_crashInfo->fn_802087D8();
-    const char *secondaryName = m_crashInfo->fn_802087BC();
-    if (m_model->SetupMotion(recordName)) {
+    m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
+    m_model->CreateModel(m_crashInfo->GetModelName(), 0);
+    const char *modelName = m_crashInfo->GetModelName();
+    const char *collisionName = m_crashInfo->GetCollisionName();
+    if (m_model->SetupMotion(modelName)) {
         m_model->fn_8015FF60();
-        m_model->fn_80160960(recordName, 1);
+        m_model->fn_80160960(modelName, 1);
         field_0x88 = true;
-        if (secondaryName != 0) {
-            m_model->EnableCollisionSetting(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo),
-                                            recordName);
+        if (collisionName != 0) {
+            m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
+                                            modelName);
         }
     } else {
         field_0x88 = false;
-        if (secondaryName != 0) {
-            m_model->EnableCollisionSetting(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo));
+        if (collisionName != 0) {
+            m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
         }
     }
     fn_800E5BB8(m_owner);
@@ -78,19 +78,19 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
         }
-        const char *recordName = m_crashInfo->fn_802087D8();
-        UnkResourceRecord_80208848 *record = fn_80208888(m_resource, recordName);
-        if (record != 0) {
-            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+        const char *modelName = m_crashInfo->GetModelName();
+        GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, modelName);
+        if (soundInfo != 0) {
+            Vector3 position(soundInfo->offset.x, soundInfo->offset.y, soundInfo->offset.z);
             position += m_charInfo->m_position;
-            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(soundInfo->soundId), &position, this);
         }
         break;
     }
     case 1:
         if (field_0x88) {
             boost::shared_ptr<_stMtnPlayWork> motion =
-                m_model->fn_801601A0(m_crashInfo->fn_802087D8()).lock();
+                m_model->fn_801601A0(m_crashInfo->GetModelName()).lock();
             if (motion.get() != 0) {
                 _stMtnPlayWork *control = motion.get();
                 unsigned short eventId;
@@ -126,23 +126,23 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_801604FC();
             m_model->fn_80162804();
             m_crashInfo.reset();
-            if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
+            if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
                 return;
             }
-            m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
+            m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
             field_0x50 = m_params.model;
-            m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
-            const char *recordName = m_crashInfo->fn_802087D8();
-            const char *secondaryName = m_crashInfo->fn_802087BC();
-            if (m_model->SetupMotion(recordName)) {
+            m_model->CreateModel(m_crashInfo->GetModelName(), 0);
+            const char *modelName = m_crashInfo->GetModelName();
+            const char *collisionName = m_crashInfo->GetCollisionName();
+            if (m_model->SetupMotion(modelName)) {
                 m_model->fn_8015FF60();
-                m_model->fn_80160960(recordName, 1);
-                if (secondaryName != 0) {
+                m_model->fn_80160960(modelName, 1);
+                if (collisionName != 0) {
                     m_model->EnableCollisionSetting(
-                        secondaryName, boost::weak_ptr<CharInfo>(m_charInfo), recordName);
+                        collisionName, boost::weak_ptr<CharInfo>(m_charInfo), modelName);
                 }
-            } else if (secondaryName != 0) {
-                m_model->EnableCollisionSetting(secondaryName,
+            } else if (collisionName != 0) {
+                m_model->EnableCollisionSetting(collisionName,
                                                 boost::weak_ptr<CharInfo>(m_charInfo));
             }
         }

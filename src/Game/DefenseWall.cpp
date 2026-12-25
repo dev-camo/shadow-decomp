@@ -13,7 +13,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
@@ -193,24 +193,24 @@ void SetDefenseWall::SetupProbe() {
 
 void SetDefenseWall::StartCrashEffect() {
     ResourceManager *manager = ResourceManager::Instance();
-    UnkResource_80012700 *resource = static_cast<UnkResource_80012700 *>(
+    GadgetBuilder::GadgetData *gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         manager->GetData(RESOURCE_STAGE_GADGET, "CONCRETEDOOR.BIN"));
     boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> crashInfo =
-        GadgetBuilder::fn_80208978(resource, 0);
+        GadgetBuilder::CreateCrashInfoCtrl(gadgetData, 0);
 
     if (crashInfo.get() != 0) {
-        const UnkCrashEntry_802086C0 *entry = crashInfo->fn_802086C0();
+        const GadgetBuilder::ModelPartInfo *partInfo = crashInfo->GetCrashPart();
 
-        if (entry != 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(manager->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+        if (partInfo != 0) {
+            RpClump *clump = static_cast<RpClump *>(
+                manager->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
-                parameters.field_0x4.x += entry->field_0x18.x;
-                parameters.field_0x4.y += entry->field_0x18.y;
-                parameters.field_0x4.z += entry->field_0x18.z;
+                parameters.field_0x4.x += partInfo->position.x;
+                parameters.field_0x4.y += partInfo->position.y;
+                parameters.field_0x4.z += partInfo->position.z;
                 parameters.field_0x34 = 1.3f;
                 parameters.field_0x44 = clump;
                 parameters.field_0x54 = 1;

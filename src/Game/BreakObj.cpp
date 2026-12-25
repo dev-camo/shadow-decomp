@@ -14,7 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -154,17 +154,17 @@ void BreakObj::OnAttack(AttackCallbackParam &param) {
 
 void BreakObj::StartBreakEffect() {
     if (m_model != 0) {
-        UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(m_kind + 1000);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(m_kind + 1000);
 
-        if (entry != 0) {
+        if (partInfo != 0) {
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
             parameters.field_0x44 = static_cast<RpClump *>(
-                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, entry->fileName));
+                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
             fn_8015D93C(&parameters);
 
-            if (strcmp(entry->fileName, "BRKOBJGUNCRSH.DFF") == 0) {
+            if (strcmp(partInfo->clumpFile, "BRKOBJGUNCRSH.DFF") == 0) {
                 AudioManager::Instance()->Play(0x101C, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {

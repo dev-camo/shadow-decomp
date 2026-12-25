@@ -10,7 +10,9 @@
 #include "layout_check.h"
 
 class TOneFile;
-struct UnkBinTable_80069C7C;
+namespace GadgetBuilder {
+struct GadgetData;
+} // namespace GadgetBuilder
 
 /* One request for a file of an archive (0x2C bytes; names inferred). */
 struct ResourceRequest {
@@ -104,7 +106,8 @@ class ResourceOneFileReq : public Resource {
     /* Loads the requested .BIN files and requests the files that they name. */
     bool LoadBinRequests(TOneFile *file);
     bool UnloadFiles();
-    void AddBinDependencies(UnkBinTable_80069C7C *table, TOneFile *file);
+    /* Requests the files that gadgetData names and finds the parts of its models. */
+    void AddBinDependencies(GadgetBuilder::GadgetData *gadgetData, TOneFile *file);
     void AddIndexRequest(int index);
 
     /* 0x04 */ LoadState m_state;

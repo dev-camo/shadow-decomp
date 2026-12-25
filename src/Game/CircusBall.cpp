@@ -20,7 +20,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -146,7 +146,7 @@ class CircusBall : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x48 */ boost::shared_ptr<Target> m_object;
-    /* 0x50 */ UnkResource_80012700 *m_resource;
+    /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x54 */ CircusBallParams m_params;
     /* 0x64 */ Vector3 m_position;
     /* 0x70 */ s32 m_state; /* 0 not started, 1 waiting for the switch, 2 active (inferred) */
@@ -160,7 +160,7 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x41, 4, "CircusBall");
     ReadOwner(m_owner);
-    m_resource = static_cast<UnkResource_80012700 *>(
+    m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN");
     m_model->CreateModel(0, 0);
@@ -211,11 +211,11 @@ void CircusBall::UpdateBody(float dt) {
             m_state = 2;
             StartCollision();
 
-            UnkResourceRecord_80208848 *record =
-                fn_80208888(m_resource, fn_801626D8(m_model.get()));
+            GadgetBuilder::SoundInfo *soundInfo =
+                GadgetBuilder::FindSoundInfo(m_gadgetData, fn_801626D8(m_model.get()));
 
-            if (record != 0) {
-                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+            if (soundInfo != 0) {
+                AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         }

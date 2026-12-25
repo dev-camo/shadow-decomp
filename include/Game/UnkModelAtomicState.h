@@ -2,24 +2,10 @@
 #define GAME_UNKMODELATOMICSTATE_H
 
 #include "Game/ColorARGB.h"
+#include "Game/GadgetData.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* An entry of the 0x14-byte array at 0x20 of the object at 0x30 of a GadgetModelInfo (placeholder
- * name). EnableMaterialSettingSub finds the model part whose name equals the name at 0x4 and either
- * converts the colour to floats or hands the entry to fn_801640A4, depending on the word at 0x8.
- * EnableMaterialSetting looks an entry up by the id at 0x10 or by the string at 0x0, and
- * GadgetModelInfo::fn_80162298 and fn_801621F0 find a part by the same two members of its state's
- * entry. The role of the string at 0x0 relative to the name at 0x4 is unknown. */
-struct UnkModelAtomicEntry {
-    /* 0x00 */ const char *field_0x0; /* the name that EnableMaterialSetting looks up */
-    /* 0x04 */ const char *name;
-    /* 0x08 */ int field_0x8; /* 0 or 1 selects how EnableMaterialSettingSub applies the entry */
-    /* 0x0C */ ColorARGB color;
-    /* 0x10 */ int id;
-};
-CHECK_SIZEOF(UnkModelAtomicEntry, 0x14);
 
 /* The 0x10-byte object that a model part keeps at 0x1C of its data (placeholder name, as in
  * GadgetModelInfoStorage.h). The model setup allocates it (0x80162C8C), constructs the flags and
@@ -103,7 +89,7 @@ struct UnkModelAtomicState {
         flags.Reset(1);
     }
 
-    /* 0x0 */ const UnkModelAtomicEntry *entry;
+    /* 0x0 */ const GadgetBuilder::MaterialSetting *entry;
     /* 0x4 */ UnkBitFlags_80014E04 flags; /* bit 0: the colour is used; bit 1: the alpha is */
     /* 0x8 */ u8 color[4]; /* alpha, red, green, blue (fn_801643C8 hands them to a material) */
     /* 0xC */ u8 field_0xC[0x10 - 0xC]; /* the first is an alpha; the setup zeroes all four */

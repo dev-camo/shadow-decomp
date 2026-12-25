@@ -20,7 +20,7 @@
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
@@ -168,9 +168,9 @@ void CityBombSmall::UpdateBody(float dt) {
             m_target->fn_80166F88();
 
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-            UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1000);
+            GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1000);
             parameters.field_0x44 = static_cast<RpClump *>(
-                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
             parameters.field_0x40 = m_charInfo->m_position.y;
             parameters.field_0x34 = 1.0f;
             parameters.field_0x4A = 0;

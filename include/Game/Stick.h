@@ -12,8 +12,6 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkResource_80012700;
-
 namespace Stick {
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings).
@@ -22,27 +20,26 @@ namespace Stick {
 struct StickParams {
     StickParams() : model(0), weapon(0) {}
 
-    /* 0x0 */ s32 model;  /* selects the crash information of STICK.BIN */
+    /* 0x0 */ s32 model;  /* the id of the crash info in STICK.BIN */
     /* 0x4 */ s32 weapon; /* the weapon kind passed to fn_8011E938 */
 };
 CHECK_SIZEOF(StickParams, 0x8);
 
 /* Stick::Stick (class name from RTTI; the gadget's descriptor is "STICK"): an object of STICK.BIN
- * that shows the model entry its crash information names; without crash information for its "model"
- * parameter the constructor calls Gadget::Deactivate and sets Task flag 0x01 instead. An attack
- * that OnAttack accepts in STATE_INTACT breaks it: at the next update it starts the crash effect
- * and switches to the broken entry when the crash information names one; otherwise it releases the
- * model, calls Gadget::Deactivate and enters STATE_NO_MODEL. Either way m_timer becomes 0.5.
- * m_timer counts down only in STATE_DROP_WAIT and in STATE_NO_MODEL. STATE_DROP_WAIT follows
- * directly when the broken entry has no motion; with a motion, STATE_BREAK_MOTION enters it (after
- * fn_80160400 on the broken entry) once the motion is found and has ended (the two
- * stMtnControlWorkFlag tests, inferred), and stays as it is while fn_801601A0 finds no motion. In
- * both counting states, each update first subtracts dt and then, when m_timer <= 0 (never while it
- * is NaN), calls fn_8011E938 with the "weapon" parameter and the character info's position raised
- * by 20 units, which is the helper's input position: the helper probes downward from it and can
- * replace it with a hit, and it skips the item setup when its item lookup returns null (behaviour
- * inferred). Method and member names are inferred, as are the parameters' pointer, reference and
- * const spellings. */
+ * that shows the model its crash info names; without a crash info for its "model" parameter the
+ * constructor calls Gadget::Deactivate and sets Task flag 0x01 instead. An attack that OnAttack
+ * accepts in STATE_INTACT breaks it: at the next update it starts the crash effect and switches to
+ * the wreck model when the crash info names one; otherwise it releases the model, calls
+ * Gadget::Deactivate and enters STATE_NO_MODEL. Either way m_timer becomes 0.5. m_timer counts down
+ * only in STATE_DROP_WAIT and in STATE_NO_MODEL. STATE_DROP_WAIT follows directly when the wreck
+ * model has no motion; with a motion, STATE_BREAK_MOTION enters it (after fn_80160400 for that
+ * motion) once the motion is found and has ended (the two stMtnControlWorkFlag tests, inferred),
+ * and stays as it is while fn_801601A0 finds no motion. In both counting states, each update first
+ * subtracts dt and then, when m_timer <= 0 (never while it is NaN), calls fn_8011E938 with the
+ * "weapon" parameter and the character info's position raised by 20 units, which is the helper's
+ * input position: the helper probes downward from it and can replace it with a hit, and it skips
+ * the item setup when its item lookup returns null (behaviour inferred). Method and member names
+ * are inferred, as are the parameters' pointer, reference and const spellings. */
 class Stick : public Gadget {
   public:
     Stick(Task *parent, SetAdapter *owner);
@@ -66,23 +63,15 @@ class Stick : public Gadget {
      * object and that owner still exist, is passed to AddScore with SCORE_STAGE_BREAK_OBJ, the
      * callback reports 3 and the state becomes STATE_HIT. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When there is crash information: passes fn_8015D93C a parameter block with the clump that
-     * the crash information's table entry names (when there is an entry and its clump loads), at
-     * the character info's position plus the entry's offset, then plays the sound of the crash
-     * information's resource record (when there is one) at the character info's position plus
-     * the record's offset (name inferred). */
+    /* Starts the crash effect (fn_8015D93C) with the clump of the crash part and plays the crash
+     * sound, both at the stick's position plus the offset in their record (name inferred). */
     void StartCrashEffect();
-    /* Returns false, changing nothing, when there is no crash information or its fn_802087A0
-     * name (the broken entry, inferred) is null. Otherwise calls the model's fn_80161880 and
-     * fn_80162804, switches the model to that entry and places it. When SetupMotion finds a
-     * motion of that name, it calls the model's fn_8015FF60, passes the fn_80208784 name, the
-     * character info and the entry's name to EnableCollisionSetting, passes the entry's name to
-     * fn_801609F8, places the model again and enters STATE_BREAK_MOTION; otherwise it attaches
-     * the character info to the node of the fn_80208784 name when that name is not null, and
-     * enters STATE_DROP_WAIT. Then, when the resource has a record of the entry's name, it starts
-     * that record's sound at the character info's position plus the record's offset and keeps it
-     * in m_sound; without a record m_sound is left as it is. Returns true. The model pointer is
-     * not checked here (name inferred). */
+    /* Returns false, changing nothing, when there is no wreck model. Otherwise switches to it. When
+     * the data has a motion with its name, starts it (fn_801609F8), with the wreck's collision
+     * following it, and enters STATE_BREAK_MOTION; otherwise enters STATE_DROP_WAIT, with the
+     * collision when the crash info names one. Then starts the loop of the sound with the wreck
+     * model's name in m_sound; without such a sound m_sound is left as it is. Returns true. The
+     * model pointer is not checked here (name inferred). */
     bool ShowBrokenModel();
 
     /* The values of m_state (names inferred). */
@@ -104,13 +93,13 @@ class Stick : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* m_params.model as of the constructor, or of the last ResetFromOwner reload whose crash
-     * information exists. */
+    /* m_params.model as of the constructor, or of the last ResetFromOwner reload whose crash info
+     * exists. */
     /* 0x40 */ s32 m_loadedModel;
     /* 0x44 */ StickParams m_params;
     /* 0x4C */ s32 m_state; /* a State value */
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x58 */ UnkResource_80012700 *m_resource; /* the model file's resource */
+    /* 0x58 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x64 */ float m_timer; /* time until fn_8011E938 is called (in seconds, inferred) */
     /* 0x68 */ AudioLoopHandle m_sound;
