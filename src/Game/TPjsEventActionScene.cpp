@@ -16,7 +16,8 @@
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/TTextureChange.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
 #include "Game/fn_8004E85C.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/EffectLauncher.h"
@@ -115,7 +116,7 @@ bool TPjsEventActionScene::fn_801717BC() {
         }
     }
     field_0x64 = new TOneFile(0, 0);
-    fn_8004CC6C(field_0x64, field_0x40, fn_801716E0, this, buffer, field_0x6C);
+    field_0x64->LoadOneFileAsync(field_0x40, fn_801716E0, this, buffer, field_0x6C);
     m_loadState = LOAD_STATE_LOADING_ONE;
     return true;
 }
@@ -142,19 +143,19 @@ void fn_801716E0(void *user) {
 }
 
 bool TPjsEventActionScene::fn_801715C8() {
-    if (m_loadState != LOAD_STATE_LOAD_ONE_FINISH || !fn_8004CAF8(field_0x64)) {
+    if (m_loadState != LOAD_STATE_LOAD_ONE_FINISH || !field_0x64->Exist()) {
         m_loadState = LOAD_STATE_ERROR;
         return false;
     }
     int i;
     bool hasTextures = false;
-    int entryCount = field_0x64->GetHeader()->m_entryCount;
+    int entryCount = field_0x64->GetHeader()->entryCount;
     for (i = 2; i < entryCount + 2; i++) {
-        if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
-            fn_8004BF40(field_0x64, i, fn_80171580, this);
+        if (fn_80170F94(field_0x64->GetEntry(i)->name)) {
+            field_0x64->OneFileLoadTextureDictionay(i, fn_80171580, this);
             hasTextures = true;
-        } else if (fn_80170DF8(fn_8004CA28(field_0x64, i)->name)) {
-            fn_8004C358(field_0x64, i, fn_80171544, this);
+        } else if (fn_80170DF8(field_0x64->GetEntry(i)->name)) {
+            field_0x64->OneFileLoadData(i, fn_80171544, this);
         }
     }
     if (!hasTextures) {
@@ -182,29 +183,29 @@ void fn_80171544(void *data, void *user) {
 }
 
 bool TPjsEventActionScene::fn_80171378() {
-    if (m_loadState != LOAD_STATE_LOAD_TXD_FINISH || !fn_8004CAF8(field_0x64)) {
+    if (m_loadState != LOAD_STATE_LOAD_TXD_FINISH || !field_0x64->Exist()) {
         m_loadState = LOAD_STATE_ERROR;
         return false;
     }
     int i;
-    int entryCount = field_0x64->GetHeader()->m_entryCount;
+    int entryCount = field_0x64->GetHeader()->entryCount;
     if (field_0x74 != 0) {
         RwTexDictionarySetCurrent(field_0x74);
     }
     for (i = 2; i < entryCount + 2; i++) {
-        if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
+        if (fn_80170F94(field_0x64->GetEntry(i)->name)) {
             continue;
         }
-        if (fn_80170F2C(fn_8004CA28(field_0x64, i)->name)) {
+        if (fn_80170F2C(field_0x64->GetEntry(i)->name)) {
             m_camera.fn_80171DEC(field_0x64, i);
-        } else if (fn_80170E5C(fn_8004CA28(field_0x64, i)->name)) {
+        } else if (fn_80170E5C(field_0x64->GetEntry(i)->name)) {
             m_center.Load(field_0x64, i);
-        } else if (fn_80170EC4(fn_8004CA28(field_0x64, i)->name)) {
+        } else if (fn_80170EC4(field_0x64->GetEntry(i)->name)) {
             fn_8022887C(&m_light, field_0x64, i);
-        } else if (fn_80172EB8(fn_8004CA28(field_0x64, i)->name)) {
+        } else if (fn_80172EB8(field_0x64->GetEntry(i)->name)) {
             m_player.fn_801729F0(field_0x64, i);
         } else {
-            bool asobi = strstr(fn_8004CA28(field_0x64, i)->name, s_asobiTag) != 0;
+            bool asobi = strstr(field_0x64->GetEntry(i)->name, s_asobiTag) != 0;
             if (asobi) {
                 m_asobi.fn_80172248(field_0x64, i);
             } else {
@@ -308,7 +309,7 @@ void TPjsEventActionScene::fn_80170FF8() {
             break;
         }
         if (field_0x64 != 0) {
-            if (field_0x64->field_0x54 != 0) {
+            if (field_0x64->m_loadCount != 0) {
                 break;
             }
             delete field_0x64;
@@ -327,35 +328,35 @@ void TPjsEventActionScene::fn_80170FF8() {
 }
 
 bool TPjsEventActionScene::fn_80170F94(const char *name) {
-    if (HasExtension(name, s_txdExtension)) {
+    if (nFileName::CheckFileExt(name, s_txdExtension)) {
         return true;
     }
     return false;
 }
 
 bool TPjsEventActionScene::fn_80170F2C(const char *name) {
-    if (HasExtension(name, lbl_805F4C60)) {
+    if (nFileName::CheckFileExt(name, lbl_805F4C60)) {
         return true;
     }
     return false;
 }
 
 bool TPjsEventActionScene::fn_80170EC4(const char *name) {
-    if (HasExtension(name, UnkSnnExtension_805F6F80)) {
+    if (nFileName::CheckFileExt(name, UnkSnnExtension_805F6F80)) {
         return true;
     }
     return false;
 }
 
 bool TPjsEventActionScene::fn_80170E5C(const char *name) {
-    if (HasExtension(name, lbl_805F9CA8)) {
+    if (nFileName::CheckFileExt(name, lbl_805F9CA8)) {
         return true;
     }
     return false;
 }
 
 bool TPjsEventActionScene::fn_80170DF8(const char *name) {
-    if (HasExtension(name, s_adbExtension)) {
+    if (nFileName::CheckFileExt(name, s_adbExtension)) {
         return true;
     }
     return false;

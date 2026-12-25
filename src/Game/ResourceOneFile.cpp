@@ -7,7 +7,7 @@
 #include "Game/ResourceOneFile.h"
 #include <cstring>
 #include "Game/Singleton.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
@@ -78,7 +78,7 @@ void ResourceOneFile::Read() {
                 field_0x20.file = file;
                 field_0x20.state = &field_0x4;
                 const char *name = field_0x8.c_str();
-                if (fn_8004CC6C(file, name, fn_80014DAC, &field_0x20, 0, 0)) {
+                if (file->LoadOneFileAsync(name, fn_80014DAC, &field_0x20, 0, 0)) {
                     field_0x4 = 1;
                     fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "ResourceOneFile");
                 } else {
@@ -227,13 +227,13 @@ u32 ResourceOneFile::UnkSlot14(const char *name) {
  * entries and the other .TXD entries keep only their name. Returns false, before allocating,
  * when file is not loaded or has no entries. file must not be null. */
 bool ResourceOneFile::LoadFiles(TOneFile *file) {
-    UnkArchiveHeader_8004CFB0 *header = file->GetHeader();
+    OneFileHeader *header = file->GetHeader();
     int index;
-    UnkArchiveEntry_8004CA28 *entry;
-    if (!fn_8004CAF8(file)) {
+    OneFileEntry *entry;
+    if (!file->Exist()) {
         return false;
     }
-    field_0x18 = header->m_entryCount;
+    field_0x18 = header->entryCount;
     if (field_0x18 <= 0) {
         return false;
     }
@@ -241,15 +241,15 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
 
     for (int i = 0; i < field_0x18; i++) {
         index = i + 2;
-        entry = fn_8004CA28(file, index);
-        if (entry != NULL && HasExtension(entry->name, ".TXD")) {
-            RwTexDictionary *textures = fn_8004BF40(file, index, NULL, NULL);
+        entry = file->GetEntry(index);
+        if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
+            RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
             if (textures != NULL) {
                 RwTexDictionarySetCurrent(textures);
                 fn_80039618(UnkObjectSingleton_80014534::Instance(), textures, 6);
                 field_0x14[i].data = textures;
                 field_0x14[i].type = UnkResourceOneFileRecord::TYPE_TXD;
-                field_0x14[i].size = entry->field_0x2C;
+                field_0x14[i].size = entry->size;
                 break;
             }
         }
@@ -257,70 +257,72 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
 
     for (int i = 0; i < field_0x18; i++) {
         index = i + 2;
-        entry = fn_8004CA28(file, index);
+        entry = file->GetEntry(index);
         if (entry == NULL) {
             continue;
         }
         memset(field_0x14[i].name, 0, sizeof(field_0x14[i].name));
         strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
 
-        if (HasExtension(entry->name, ".DFF")) {
-            field_0x14[i].data = fn_8004BB24(file, index, NULL, NULL);
+        if (nFileName::CheckFileExt(entry->name, ".DFF")) {
+            field_0x14[i].data = file->OneFileLoadClump(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_DFF;
-            field_0x14[i].size = entry->field_0x2C;
+            field_0x14[i].size = entry->size;
             UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
                 static_cast<RpClump *>(field_0x14[i].data), 0);
             ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
-        } else if (HasExtension(entry->name, ".BON")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+        } else if (nFileName::CheckFileExt(entry->name, ".BON")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_BON_BOP;
             field_0x14[i].boneId =
                 fn_804109C4(static_cast<PackEntry *>(field_0x14[i].data), fn_80014DE4);
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".BOP")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".BOP")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_BON_BOP;
             field_0x14[i].boneId = fn_804108F0(field_0x14[i].data, fn_80014DE4);
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".MTN")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".MTN")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_MTN_MTP;
             field_0x14[i].motionId =
                 fn_80412BFC(field_0x14[i].data, field_0x14[i].name, fn_80014DC4, 1);
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".MTP")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".MTP")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_MTN_MTP;
             field_0x14[i].motionId = fn_80412B74(field_0x14[i].data, fn_80014DC4, 1);
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".SPL") || HasExtension(entry->name, ".TXD")) {
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".SPL") ||
+                   nFileName::CheckFileExt(entry->name, ".TXD")) {
             /* Only the name is kept; the first .TXD was loaded above. */
-        } else if (HasExtension(entry->name, ".PTB") || HasExtension(entry->name, ".CCL")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+        } else if (nFileName::CheckFileExt(entry->name, ".PTB") ||
+                   nFileName::CheckFileExt(entry->name, ".CCL")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_PTB_CCL;
             field_0x14[i].table = new UnkTable_8040E61C(field_0x14[i].data);
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".UVA")) {
-            RtDict *uvAnimations = fn_8004B70C(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".UVA")) {
+            RtDict *uvAnimations = file->OneFileLoadUVAnim(index, NULL, NULL);
             RtDictSchemaSetCurrentDict(&lbl_8056D748, uvAnimations);
             field_0x14[i].data = uvAnimations;
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_UVA;
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".SNB")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".SNB")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_SNB;
             fn_80010648(field_0x14[i].data);
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".EFD")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".EFD")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_EFD;
-            field_0x14[i].size = entry->field_0x2C;
-        } else if (HasExtension(entry->name, ".ADB")) {
-            field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
+            field_0x14[i].size = entry->size;
+        } else if (nFileName::CheckFileExt(entry->name, ".ADB")) {
+            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
             field_0x14[i].node =
                 TTextureChangeManagerSingleton::Instance()->EntryAdsFile(field_0x14[i].data);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_ADB;
-            field_0x14[i].size = entry->field_0x2C;
+            field_0x14[i].size = entry->size;
         }
     }
     return true;

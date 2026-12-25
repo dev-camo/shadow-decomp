@@ -28,8 +28,7 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
     s_busy = true;
 #endif
 
-    for (std::vector<UnkListEntry_8004D3FC>::iterator it = m_list.begin(); it != m_list.end();
-         ++it) {
+    for (std::vector<ActiveLoad>::iterator it = m_list.begin(); it != m_list.end(); ++it) {
         if (it->m_task == item) {
             s_busy = false;
 #ifndef VERSION_GUPE8P
@@ -53,8 +52,7 @@ bool TOneFileAsyncManager::Remove(Task *item) {
 #endif
     s_busy = true;
 
-    for (std::vector<UnkListEntry_8004D3FC>::iterator it = m_list.begin(); it != m_list.end();
-         ++it) {
+    for (std::vector<ActiveLoad>::iterator it = m_list.begin(); it != m_list.end(); ++it) {
         if (it->m_task == item) {
             m_list.erase(it);
 #ifndef VERSION_GUPE8P

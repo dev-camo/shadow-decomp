@@ -12,16 +12,16 @@ typedef void (*ExpandCallback)(int size, void *arg);
 
 /* A thread that expands compressed data in the background (class name from RTTI; it registers as
  * "Expanding"). Its single step waits on fn_8032BAE0's queue when there is one, expands m_source
- * into m_destination with fn_80043FB8 and posts a TExpandNotice that calls the callback on the
+ * into m_destination with Expand2 and posts a TExpandNotice that calls the callback on the
  * game's task thread. Defined in Game/TExpandBG.cpp. */
 class TExpandBG : public SonicteamUSA::System::Thread {
   public:
-    TExpandBG(const u8 *source, u8 *destination, ExpandCallback callback, void *arg);
+    TExpandBG(u8 *source, u8 *destination, ExpandCallback callback, void *arg);
     virtual ~TExpandBG();
     virtual bool Step();
     void PostNotice(); // name inferred
 
-    /* 0x330 */ const u8 *m_source;
+    /* 0x330 */ u8 *m_source;
     /* 0x334 */ u8 *m_destination;
     /* 0x338 */ ExpandCallback m_callback;
     /* 0x33C */ int m_size; /* the expanded size, set by Step */
@@ -45,11 +45,11 @@ class TExpandNotice : public Task {
 };
 CHECK_SIZEOF(TExpandNotice, 0x38);
 
-extern "C" {
-/* Expands the compressed data at source into destination and returns the expanded size
- * (behaviour from its body: an LZ format with eight flag bits per byte, read from the lowest bit;
- * a 0 flag bit followed by a 1 bit gives a two-byte match whose zero value ends the data). */
-int fn_80043FB8(const void *source, void *destination);
-}
+/* Expands the compressed data at source into destination and returns the expanded size (an LZ
+ * format with eight flag bits per byte, read from the lowest bit; a 0 flag bit followed by a 1 bit
+ * gives a two-byte match whose zero value ends the data). An unstripped PS2 binary of Sonic Heroes
+ * has the function under this name, with the same two pointers as parameters; it expands the files
+ * of the ".one" archives there too. */
+int Expand2(void *source, void *destination);
 
 #endif

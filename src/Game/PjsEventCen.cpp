@@ -6,7 +6,8 @@
 #include "Game/PjsEventCen.h"
 #include <cstring>
 #include "Game/DebugMissionClearCollision.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
@@ -24,9 +25,9 @@ UnkCenFile_80329514::UnkCenFile_80329514() {
 UnkCenFile_80329514::~UnkCenFile_80329514() {}
 
 bool UnkCenFile_80329514::Load(TOneFile *archive, int index) {
-    if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F9CA8)) {
-        strcpy(m_name, fn_8004CA28(archive, index)->name);
-        fn_8004C358(archive, index, Parse, this);
+    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, lbl_805F9CA8)) {
+        strcpy(m_name, archive->GetEntry(index)->name);
+        archive->OneFileLoadData(index, Parse, this);
         m_state = 1;
         return true;
     }

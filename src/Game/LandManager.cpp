@@ -11,7 +11,6 @@
 #include "Game/Render.h"
 #include "Game/TBlockManage.h"
 #include "Game/TDestroyManager.h"
-#include "Game/UnkArchive_8004CA28.h"
 #include "Game/TOneFile.h"
 #include "Game/GameState.h"
 #include "Game/TTextureChangeManager.h"
@@ -276,15 +275,15 @@ RwTexDictionary *UnkManager_8003A840::LoadTexDict(const char *path, const char *
     }
     RwTexDictionary *dict = NULL;
     if (dictName != NULL) {
-        dict = fn_8004BF40(file, fn_8004C910(file, dictName), NULL, NULL);
+        dict = file->OneFileLoadTextureDictionay(file->CheckFileID(dictName), NULL, NULL);
     } else {
         for (int i = 2; i < 15; i++) {
-            UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(file, i);
+            OneFileEntry *entry = file->GetEntry(i);
             if (entry == NULL) {
                 break;
             }
             if (strstr(entry->name, ".TXD") != NULL) {
-                dict = fn_8004BF40(file, i, NULL, NULL);
+                dict = file->OneFileLoadTextureDictionay(i, NULL, NULL);
                 break;
             }
         }
@@ -378,7 +377,7 @@ void LandALoadMananger::Update(float dt) {
         m_part->m_state = BLOCK_PART_LOADING_MODELS;
         m_file = new TOneFile(NULL, NULL);
         if (m_file != NULL) {
-            if (fn_8004CC6C(m_file, m_path, NULL, NULL, 0, 0)) {
+            if (m_file->LoadOneFileAsync(m_path, NULL, NULL, 0, 0)) {
                 m_state = STATE_READING_ARCHIVE;
             } else {
                 m_part->m_state = BLOCK_PART_LOADED;
@@ -389,15 +388,15 @@ void LandALoadMananger::Update(float dt) {
         }
         break;
     case STATE_READING_ARCHIVE:
-        if (fn_8004CAF8(m_file)) {
+        if (m_file->Exist()) {
             m_state = STATE_CHECK_TEXTURES;
         }
         break;
     case STATE_CHECK_TEXTURES: {
-        UnkArchiveHeader_8004CFB0 *header = m_file->GetHeader();
-        while (m_entry < header->m_entryCount + 2) {
+        OneFileHeader *header = m_file->GetHeader();
+        while (m_entry < header->entryCount + 2) {
             m_texIndex =
-                UnkManager_8003A840::Instance()->GetTexIndex(fn_8004CA28(m_file, m_entry)->name);
+                UnkManager_8003A840::Instance()->GetTexIndex(m_file->GetEntry(m_entry)->name);
             m_entry++;
             if (m_texIndex != 0) {
                 if (UnkManager_8003A840::Instance()->GetTexRefCount(m_texIndex) == 0) {
@@ -408,7 +407,7 @@ void LandALoadMananger::Update(float dt) {
                         //! passed: the index fills the second %s and %02d reads a missing
                         //! argument.
                         sprintf(path, "%s/%s_TEX%02d.one", m_blockName, m_texIndex);
-                        if (fn_8004CC6C(m_texFile, path, NULL, NULL, 0, 0)) {
+                        if (m_texFile->LoadOneFileAsync(path, NULL, NULL, 0, 0)) {
                             m_state = STATE_READING_TEXTURES;
                             return;
                         }
@@ -424,9 +423,9 @@ void LandALoadMananger::Update(float dt) {
         break;
     }
     case STATE_READING_TEXTURES:
-        if (fn_8004CAF8(m_texFile)) {
+        if (m_texFile->Exist()) {
             if (UnkManager_8003A840::Instance()->GetTexDict(m_texIndex) == NULL) {
-                fn_8004BF40(m_texFile, 2, OnTexDictLoaded, this);
+                m_texFile->OneFileLoadTextureDictionay(2, OnTexDictLoaded, this);
             }
             m_state = STATE_LOADING_TEXTURES;
         }
@@ -461,11 +460,11 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, 
     bool started = false;
     memset(m_pending, 0, sizeof(m_pending));
     for (int i = 0; i < 15; i++) {
-        int index = fn_8004C850(file, UnkManager_8003A840::s_worldTable[i].tag, 2);
+        int index = file->SearchFileID(UnkManager_8003A840::s_worldTable[i].tag, 2);
         if (index > 0) {
             UnkBlockModel_800476D4 *model = &part->m_models[i];
             model->texIndex =
-                UnkManager_8003A840::Instance()->GetTexIndex(fn_8004CA28(file, index)->name);
+                UnkManager_8003A840::Instance()->GetTexIndex(file->GetEntry(index)->name);
             int texIndex = model->texIndex;
             if (texIndex != 0) {
                 RwTexDictionarySetCurrent(UnkManager_8003A840::Instance()->GetTexDict(texIndex));
@@ -477,7 +476,7 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, 
             request->part = part;
             request->index = i;
             m_pending[request->index] = true;
-            fn_8004B2F0(file, index, OnModelLoaded, request);
+            file->OneFileLoadWorld(index, OnModelLoaded, request);
             started = true;
         }
     }
@@ -490,9 +489,9 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, 
  * function that uses it, last function of the file first, and of the functions the game kept,
  * LoadModels uses "_TEX" before Update uses "_COLI". */
 bool LandALoadMananger::LoadCollision(TOneFile *file) {
-    int index = fn_8004C850(file, "_COLI", 2);
+    int index = file->SearchFileID("_COLI", 2);
     if (index > 0) {
-        fn_8004B2F0(file, index, OnCollisionLoaded, this);
+        file->OneFileLoadWorld(index, OnCollisionLoaded, this);
         return true;
     }
     m_part->m_state = BLOCK_PART_LOADED;

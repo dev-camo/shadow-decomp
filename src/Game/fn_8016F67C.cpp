@@ -9,7 +9,7 @@
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80015B60.h"
@@ -128,9 +128,9 @@ void UnkActor_80170A9C::ReleaseMotion() {
 }
 
 int UnkActor_80170A9C::fn_80170730(TOneFile *archive, int index) {
-    fn_8004BB24(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_8017066C), this);
+    archive->OneFileLoadClump(index, reinterpret_cast<OneFileCallback>(fn_8017066C), this);
     m_clumpState = 1;
-    fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
+    fn_8016F9E0(&field_0x0, archive->GetEntry(index)->name);
     return 1;
 }
 
@@ -158,7 +158,7 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
 }
 
 int UnkActor_80170A9C::fn_8017061C(TOneFile *archive, int index) {
-    fn_8004ADB0(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_801705EC), this);
+    archive->OneFileLoadDeltaMorph(index, reinterpret_cast<OneFileCallback>(fn_801705EC), this);
     m_dmorph.state = 1;
     return 1;
 }
@@ -176,10 +176,10 @@ int UnkActor_80170A9C::fn_80170540(TOneFile *archive, int index, int clone, int 
     request->field_0x4 = cut;
     m_clones[clone].field_0x0 = this;
     m_clones[clone].field_0x4 = clone;
-    fn_8004C358(archive, index, fn_80170440, request);
+    archive->OneFileLoadData(index, fn_80170440, request);
     m_clones[clone].field_0xC = 1;
     m_clones[clone].field_0x74[cut] = 1;
-    strcpy(m_clones[clone].field_0x10, fn_8004CA28(archive, index)->name);
+    strcpy(m_clones[clone].field_0x10, archive->GetEntry(index)->name);
     return 1;
 }
 
@@ -215,7 +215,7 @@ void fn_80170440(void *data, void *user) {
 }
 
 int UnkActor_80170A9C::fn_801703EC(TOneFile *archive, int index) {
-    fn_8004C358(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_80170298), this);
+    archive->OneFileLoadData(index, reinterpret_cast<OneFileCallback>(fn_80170298), this);
     field_0x20.field_0x8 = 1;
     field_0x20.field_0x18 = 1;
     return 1;

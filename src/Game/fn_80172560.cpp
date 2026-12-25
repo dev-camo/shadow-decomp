@@ -7,7 +7,8 @@
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/PjsEventCt.h"
 #include "Game/EffectElement.h"
@@ -113,18 +114,18 @@ bool UnkSceneTableA_80170C58::fn_80172C30() {
 }
 
 bool UnkSceneTableA_80170C58::fn_801729F0(TOneFile *archive, int index) {
-    const char *name = fn_8004CA28(archive, index)->name;
-    if (HasExtension(name, ".DFF")) {
+    const char *name = archive->GetEntry(index)->name;
+    if (nFileName::CheckFileExt(name, ".DFF")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);
         record->field_0x34->fn_80170730(archive, index);
         record->field_0x34->field_0x0 = lbl_804C39E0[fn_80172E24(name)].worldIndex;
         record->field_0x34->field_0xE30 = lbl_804C39E0[fn_80172E24(name)].opacity;
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
+    } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);
         record->field_0x34->fn_80170540(archive, index, fn_80172868(name), fn_80329524(name));
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
+    } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
         fn_801726A0(name)->field_0x34->fn_801703EC(archive, index);
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".DMA")) {
+    } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".DMA")) {
         fn_801726A0(name)->field_0x34->fn_8017061C(archive, index);
     } else {
         return false;

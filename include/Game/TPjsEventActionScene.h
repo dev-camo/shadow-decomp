@@ -255,8 +255,8 @@ struct UnkCloneLoad_80170540 {
 };
 CHECK_SIZEOF(UnkCloneLoad_80170540, 0x8);
 
-/* The fn_8004C358 callback of fn_80170540: stores a clone's loaded motion (data) for the cut that
- * user (an UnkCloneLoad_80170540) names. */
+/* The TOneFile::OneFileLoadData callback of fn_80170540: stores a clone's loaded motion (data) for
+ * the cut that user (an UnkCloneLoad_80170540) names. */
 void fn_80170440(void *data, void *user);
 
 /* The callbacks of fn_8017061C, fn_80170730 and fn_801703EC, which cast them to the archive's type.
@@ -270,8 +270,8 @@ void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor);
 void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor);
 void fn_80170298(PackEntry *motions, UnkActor_80170A9C *actor);
 
-/* ".SNB" (placeholder name; defined in the camera track's file, which passes it to HasExtension
- * in fn_80171DEC; the scene tests names against it in fn_80170F2C). */
+/* ".SNB" (placeholder name; defined in the camera track's file, which passes it to
+ * nFileName::CheckFileExt in fn_80171DEC; the scene tests names against it in fn_80170F2C). */
 extern const char lbl_805F4C60[];
 /* Two angles in degrees (58 and 44) that the camera track converts and passes to its camera mode
  * (fn_80171BA0); defined in Game/fn_80172560.cpp, the file of its .sdata position. */

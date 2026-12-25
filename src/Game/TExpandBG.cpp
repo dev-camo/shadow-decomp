@@ -22,7 +22,7 @@ TExpandNotice::~TExpandNotice() {}
  * Matching workaround: count holds the word's low byte before it holds the length, and the
  * variables are declared together in front of the code, because the original's registers need both.
  * Revisit if a form with one meaning for each variable gives them. */
-int fn_80043FB8(const void *source, void *destination) {
+int Expand2(void *source, void *destination) {
     u32 count;
     std::uintptr_t match;
     u8 *start;
@@ -32,7 +32,7 @@ int fn_80043FB8(const void *source, void *destination) {
     u32 bit;
     u8 *out;
 
-    in = static_cast<const u8 *>(source);
+    in = static_cast<u8 *>(source);
     out = static_cast<u8 *>(destination);
     flags = *in++;
     bitsLeft = 9;
@@ -120,8 +120,7 @@ void TExpandNotice::Update(float dt) {
     }
 }
 
-TExpandBG::TExpandBG(const u8 *source, u8 *destination, ExpandCallback callback, void *arg)
-    : Thread(0) {
+TExpandBG::TExpandBG(u8 *source, u8 *destination, ExpandCallback callback, void *arg) : Thread(0) {
     m_source = source;
     m_destination = destination;
     m_callback = callback;
@@ -143,7 +142,7 @@ bool TExpandBG::Step() {
     if (queue != NULL) {
         OSSleepThread(queue);
     }
-    m_size = fn_80043FB8(m_source, m_destination);
+    m_size = Expand2(m_source, m_destination);
     PostNotice();
     return false;
 }

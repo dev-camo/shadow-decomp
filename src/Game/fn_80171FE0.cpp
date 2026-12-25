@@ -6,7 +6,8 @@
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
-#include "Game/UnkArchive_8004CA28.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/PjsEventCt.h"
 #include "Game/EffectElement.h"
@@ -43,13 +44,13 @@ bool UnkSceneTableB_80170C58::fn_80172400() {
 }
 
 bool UnkSceneTableB_80170C58::fn_80172248(TOneFile *archive, int index) {
-    const char *name = fn_8004CA28(archive, index)->name;
-    if (HasExtension(name, ".DFF")) {
+    const char *name = archive->GetEntry(index)->name;
+    if (nFileName::CheckFileExt(name, ".DFF")) {
         fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".MTN")) {
+    } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorB_80170C58 *record = fn_801720D8(name);
         record->field_0x2C->fn_80170540(archive, index, 0, fn_80329524(name));
-    } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
+    } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
         fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
     } else {
         UnkObject_801723E0::Instance()->fn_80174250(

@@ -33,7 +33,7 @@ EndAction::~EndAction() {
 void EndAction::fn_8017458C() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         if (fn_8025D104(InitManagerSingleton::Instance(), 2) ||
-            !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || lbl_805EE194 != 0) {
+            !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || g_oneFileLoadCount != 0) {
             if (!m_flag) {
                 m_flag = 1;
             }

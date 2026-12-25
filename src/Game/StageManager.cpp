@@ -14,7 +14,6 @@
 #include "Game/PathCtrl.h"
 #include "Game/TBlockManage.h"
 #include "Game/Task.h"
-#include "Game/UnkArchive_8004CA28.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/BulletManagerTask.h"
@@ -375,7 +374,7 @@ extern "C" u8 fn_80177CF8(void) {
  * its body). */
 extern "C" bool fn_80177CB8(void) {
     if (s_currentStage != 0 && s_stageArchive != 0) {
-        return fn_8004CAF8(s_stageArchive);
+        return s_stageArchive->Exist();
     }
     return false;
 }
@@ -456,39 +455,40 @@ extern "C" void fn_8017777C(int size, void *arg) {
  * registers each .ADB entry (texture change data) with TTextureChangeManager (behaviour from its
  * body). */
 extern "C" void fn_801775B0(void *manager) {
-    UnkArchiveHeader_8004CFB0 *header;
+    OneFileHeader *header;
 
     printf("ステージデータコールバック\n");
     header = s_stageArchive->GetHeader();
-    for (int index = 2; index < header->m_entryCount + 2; index++) {
+    for (int index = 2; index < header->entryCount + 2; index++) {
         /* Matching workaround: a pointer to the entries for the next line alone. The original adds
-         * the offset of m_entries last (USA (GUPE8P) 0x801775F4), as for an index into a pointer.
-         * For &header->m_entries[index] and header->m_entries + index the compiler adds it to the
-         * index's offset first, as in fn_8004CA28 (0x8004CA8C), and 2 of 115 words differ; with the
-         * pointer set in front of the loop 43 differ. Revisit if a plain form gives this order. */
-        UnkArchiveEntry_8004CA28 *entries = header->m_entries;
-        UnkArchiveEntry_8004CA28 *entry = &entries[index];
+         * the offset of entries last (USA (GUPE8P) 0x801775F4), as for an index into a pointer.
+         * For &header->entries[index] and header->entries + index the compiler adds it to the
+         * index's offset first, as in TOneFile::GetEntry (0x8004CA8C), and 2 of 115 words differ;
+         * with the pointer set in front of the loop 43 differ. Revisit if a plain form gives this
+         * order. */
+        OneFileEntry *entries = header->entries;
+        OneFileEntry *entry = &entries[index];
 
         if (strcmp(entry->name, "PATH.PTP") == 0) {
             if (static_cast<StageManager *>(manager)->field_0x28) {
                 printf("パスPATH.PTPの読み込み\n");
-                s_pathData = AllocateMemory(entry->field_0x2C, HEAP_ETC);
+                s_pathData = AllocateMemory(entry->size, HEAP_ETC);
                 if (s_pathData != 0) {
-                    fn_8004C748(s_stageArchive, index, s_pathData, fn_8017777C, 0);
+                    s_stageArchive->OpenData(index, s_pathData, fn_8017777C, 0);
                 }
                 printf("パスPATH.PTPの読み込み完了\n");
             }
         } else if (strstr(entry->name, "BDT") != 0) {
             printf("ブロックデータ%sの読み込み\n", entry->name);
             UnkBlockFile_8003AB68 *data =
-                static_cast<UnkBlockFile_8003AB68 *>(fn_8004C358(s_stageArchive, index, 0, 0));
+                static_cast<UnkBlockFile_8003AB68 *>(s_stageArchive->OneFileLoadData(index, 0, 0));
             TBlockManage *blocks =
                 new TBlockManage(TaskManager::Instance()->GetTaskRoot(10), 0, 0, 0);
             blocks->fn_8003AB68(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
         } else if (strstr(entry->name, "ADB") != 0) {
             printf("テクスチャデータチェンジデータ%sの読み込み\n", entry->name);
-            void *data = fn_8004C358(s_stageArchive, index, 0, 0);
+            void *data = s_stageArchive->OneFileLoadData(index, 0, 0);
             TTextureChangeManagerSingleton::Instance()->EntryAdsFile(data);
             printf("テクスチャデータチェンジデータ%sの読み込み完了\n", entry->name);
         }
@@ -513,10 +513,10 @@ bool StageManager::fn_801774B4(bool background) {
     }
     if (background) {
         printf("%s を裏読み開始\n", path);
-        return fn_8004CC6C(s_stageArchive, path, fn_801775B0, this, 0, 0);
+        return s_stageArchive->LoadOneFileAsync(path, fn_801775B0, this, 0, 0);
     }
     printf("%s を完了読み開始\n", path);
-    fn_8004CDF4(s_stageArchive, path);
+    s_stageArchive->LoadOneFile(path);
     fn_801775B0(this);
     return true;
 }
