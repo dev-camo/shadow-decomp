@@ -151,12 +151,12 @@ void BAGunShip::UpdateBody(float dt) {
 
         /* The original rebuilds the object on every update in this state. */
         {
-            UnkObjectParams_8027C3C4 params;
+            SetGenerator::ManagerParams params;
 
             params.comId = m_params.comId;
             params.num = m_params.num;
             params.delay = m_params.delay;
-            m_object8027C3C4 = fn_8027C3C4(params);
+            m_generatorManager = SetGenerator::CreateManager(params);
         }
         break;
     case 1:
@@ -192,8 +192,8 @@ void BAGunShip::UpdateBody(float dt) {
 
                     m_model->fn_80160A84(0, 2);
 
-                    if (m_object8027C3C4.get() != 0) {
-                        m_object8027C3C4->fn_8027C67C();
+                    if (m_generatorManager.get() != 0) {
+                        m_generatorManager->Enable();
                     }
 
                     m_timer = m_params.second;
@@ -210,8 +210,8 @@ void BAGunShip::UpdateBody(float dt) {
             m_model->fn_80160A84(0, 3);
             m_state = 5;
 
-            if (m_object8027C3C4.get() != 0) {
-                m_object8027C3C4->fn_8027C650();
+            if (m_generatorManager.get() != 0) {
+                m_generatorManager->Disable();
             }
         } else if (m_gunFlags.Test(0)) {
             if (m_shotTimer <= 0.0f) {
@@ -268,8 +268,8 @@ void BAGunShip::UpdateBody(float dt) {
         Vector3 up(0.0f, 1.0f, 0.0f);
         fn_80221BA8(position, rotation, up, 0x10, -1);
 
-        if (m_object8027C3C4.get() != 0) {
-            m_object8027C3C4->fn_8027C650();
+        if (m_generatorManager.get() != 0) {
+            m_generatorManager->Disable();
         }
 
         fn_80169B80(3, &m_charInfo->m_position);
@@ -283,8 +283,8 @@ void BAGunShip::UpdateBody(float dt) {
         break;
     }
 
-    if (m_object8027C3C4.get() != 0) {
-        m_object8027C3C4->fn_8027C6A8(dt);
+    if (m_generatorManager.get() != 0) {
+        m_generatorManager->Update(dt);
     }
 
     UpdateModelMatrix();

@@ -110,7 +110,7 @@ extern GadgetTypeInfo lbl_8053E060;
 extern GadgetTypeInfo lbl_805440AC;
 extern GadgetTypeInfo lbl_80557C54;
 extern GadgetTypeInfo lbl_80549ED8;
-extern GadgetTypeInfo lbl_8054DDB8;
+extern GadgetTypeInfo g_setGeneratorGadgetTypeInfo;
 extern GadgetTypeInfo lbl_805470EC;
 extern GadgetTypeInfo lbl_80559FC0;
 extern GadgetTypeInfo lbl_80527E30;

@@ -12,7 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkObject_8027C3C4.h"
+#include "Game/SetGeneratorManager.h"
 #include "Game/SetManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
@@ -41,7 +41,8 @@ class SetGeneratorState : public SetAdapterState {
 };
 CHECK_SIZEOF(SetGeneratorState, 0x8);
 
-static SetAdapter *fn_8027CBC4(SetAdapter *owner, SetAdapterEventArgs *args) {
+/* SetManager::ForEachAdapter callback that records the first generator target (name inferred). */
+static SetAdapter *FindGeneratorTarget(SetAdapter *owner, SetAdapterEventArgs *args) {
     if (owner->TestFlags(SetAdapter::FLAG_GENERATOR_TARGET) && args != 0) {
         static_cast<FindArgs *>(args)->m_found = owner;
         return 0;
@@ -49,83 +50,97 @@ static SetAdapter *fn_8027CBC4(SetAdapter *owner, SetAdapterEventArgs *args) {
     return owner;
 }
 
-} // namespace SetGenerator
-
-class UnkObjectInner_8027CB14 {
+/* Implementation object owned by SetGenerator::Manager (class, enum and member names inferred). */
+class ManagerImpl {
   public:
-    explicit UnkObjectInner_8027CB14(UnkObjectParams_8027C3C4 &params);
-    ~UnkObjectInner_8027CB14() {}
+    /* One byte in the PS2 release (SLUS-21261), so an enumeration in the original (0x548B04,
+     * 0x548E9C; range 0..6). */
+    enum State {
+        STATE_FIND_TARGET = 0,
+        STATE_WAIT_ENABLE = 1,
+        STATE_WAKE_TARGET = 2,
+        STATE_SEND_GENERATE = 3,
+        STATE_WAIT_TARGET_INACTIVE = 4,
+        STATE_WAIT_DELAY = 5,
+        STATE_FINISHED = 6
+    };
+
+    enum FlagBit { FLAG_ENABLED = 0, FLAG_FIRST_SPAWN = 1, FLAG_UNLIMITED = 2, FLAG_FINISHED = 3 };
+
+    explicit ManagerImpl(ManagerParams &params);
+    ~ManagerImpl() {}
     void Update(float dt);
 
-    /* 0x00 */ s32 m_state;
+    /* 0x00 */ State m_state;
     /* 0x04 */ float m_timer;
-    /* 0x08 */ UnkObjectParams_8027C3C4 m_params;
+    /* 0x08 */ ManagerParams m_params;
     /* 0x14 */ SetAdapter *m_targetOwner;
     /* 0x18 */ UnkBitFlags_80014E04 m_flags;
 };
-CHECK_SIZEOF(UnkObjectInner_8027CB14, 0x1C);
+CHECK_SIZEOF(ManagerImpl, 0x1C);
 
-UnkObjectInner_8027CB14::UnkObjectInner_8027CB14(UnkObjectParams_8027C3C4 &params) {
-    m_state = 0;
+ManagerImpl::ManagerImpl(ManagerParams &params) {
+    m_state = STATE_FIND_TARGET;
     m_timer = 0.0f;
     m_targetOwner = 0;
     m_params.comId = params.comId;
     m_params.num = params.num;
     m_params.delay = params.delay;
     m_flags.Clear();
-    m_flags.Set(1);
-    m_flags.Reset(0);
+    m_flags.Set(FLAG_FIRST_SPAWN);
+    m_flags.Reset(FLAG_ENABLED);
     if (m_params.num <= 0) {
-        m_flags.Set(2);
+        m_flags.Set(FLAG_UNLIMITED);
     }
 }
 
-/* Preconditions: state 0 stores a borrowed owner pointer in m_targetOwner and uses it on later
- * frames after the delay timer expires; the found owner must remain live while the generator uses
- * it. State 1 assumes m_targetOwner is non-null (unchecked), and states 2-4 only check for null. */
-void UnkObjectInner_8027CB14::Update(float dt) {
+/* Preconditions: STATE_FIND_TARGET stores a borrowed owner pointer in m_targetOwner and uses it on
+ * later frames after the delay timer expires; the found owner must remain live while the generator
+ * uses it. STATE_WAIT_ENABLE assumes m_targetOwner is non-null (unchecked), and STATE_WAKE_TARGET,
+ * STATE_SEND_GENERATE and STATE_WAIT_TARGET_INACTIVE only check for null. */
+void ManagerImpl::Update(float dt) {
     switch (m_state) {
-    case 0: {
-        SetGenerator::FindArgs args;
+    case STATE_FIND_TARGET: {
+        FindArgs args;
         args.m_comId = m_params.comId;
-        SetManager::Instance()->ForEachAdapter(SetGenerator::fn_8027CBC4, &args);
+        SetManager::Instance()->ForEachAdapter(FindGeneratorTarget, &args);
         m_targetOwner = args.m_found;
         if (m_targetOwner == 0) {
-            m_state = 6;
+            m_state = STATE_FINISHED;
         } else {
             m_timer = m_params.delay;
-            m_state = 5;
+            m_state = STATE_WAIT_DELAY;
         }
         break;
     }
-    case 1:
-        if (m_flags.Test(0)) {
-            if (m_flags.Test(1)) {
+    case STATE_WAIT_ENABLE:
+        if (m_flags.Test(FLAG_ENABLED)) {
+            if (m_flags.Test(FLAG_FIRST_SPAWN)) {
                 if (m_targetOwner->TestFlags(SetAdapter::FLAG_ASLEEP)) {
-                    m_state = 2;
+                    m_state = STATE_WAKE_TARGET;
                 } else {
-                    m_state = 4;
+                    m_state = STATE_WAIT_TARGET_INACTIVE;
                 }
-                m_flags.Reset(1);
+                m_flags.Reset(FLAG_FIRST_SPAWN);
             } else {
                 if (!m_targetOwner->TestFlags(SetAdapter::FLAG_HAS_TASK)) {
                     m_targetOwner->SetFlags(SetAdapter::FLAG_REACTIVATE);
-                    m_state = 2;
+                    m_state = STATE_WAKE_TARGET;
                 } else {
-                    m_state = 4;
+                    m_state = STATE_WAIT_TARGET_INACTIVE;
                 }
             }
         }
         break;
-    case 2:
+    case STATE_WAKE_TARGET:
         if (m_targetOwner != 0) {
             m_targetOwner->ClearFlags(SetAdapter::FLAG_ASLEEP);
-            m_state = 3;
+            m_state = STATE_SEND_GENERATE;
         } else {
-            m_state = 6;
+            m_state = STATE_FINISHED;
         }
         break;
-    case 3:
+    case STATE_SEND_GENERATE:
         if (m_targetOwner != 0) {
             Vector3 pos;
             UnkRotation3 rot;
@@ -133,80 +148,72 @@ void UnkObjectInner_8027CB14::Update(float dt) {
             m_targetOwner->GetRotation(&rot);
             m_targetOwner->SendCommand(new GenerateCommand(pos, rot));
         }
-        m_state = 4;
+        m_state = STATE_WAIT_TARGET_INACTIVE;
         break;
-    case 4:
+    case STATE_WAIT_TARGET_INACTIVE:
         if (m_targetOwner != 0) {
             if (!m_targetOwner->TestFlags(SetAdapter::FLAG_ACTIVE)) {
                 m_timer = m_params.delay;
-                m_state = 5;
-                if (!m_flags.Test(2)) {
+                m_state = STATE_WAIT_DELAY;
+                if (!m_flags.Test(FLAG_UNLIMITED)) {
                     m_params.num--;
                     if (m_params.num <= 0) {
-                        m_flags.Set(3);
-                        m_state = 6;
+                        m_flags.Set(FLAG_FINISHED);
+                        m_state = STATE_FINISHED;
                     }
                 }
             }
         } else {
-            m_state = 6;
+            m_state = STATE_FINISHED;
         }
         break;
-    case 5:
+    case STATE_WAIT_DELAY:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_state = 1;
+            m_state = STATE_WAIT_ENABLE;
         }
-        if (!m_flags.Test(2) && m_params.num <= 0) {
-            m_state = 6;
+        if (!m_flags.Test(FLAG_UNLIMITED) && m_params.num <= 0) {
+            m_state = STATE_FINISHED;
         }
         break;
-    case 6:
-        m_flags.Set(3);
+    case STATE_FINISHED:
+        m_flags.Set(FLAG_FINISHED);
         break;
     }
 }
 
-namespace SetGenerator {
-
-Manager::Manager(UnkObjectParams_8027C3C4 &params)
-    : field_0x0(new UnkObjectInner_8027CB14(params)) {}
+Manager::Manager(ManagerParams &params) : m_impl(new ManagerImpl(params)) {}
 
 Manager::~Manager() {}
 
-void Manager::fn_8027C6A8(float dt) {
-    field_0x0->Update(dt);
+void Manager::Update(float dt) {
+    m_impl->Update(dt);
 }
 
-void Manager::fn_8027C67C() {
-    GetImpl()->m_flags.Set(0);
+void Manager::Enable() {
+    GetImpl()->m_flags.Set(ManagerImpl::FLAG_ENABLED);
 }
 
-void Manager::fn_8027C650() {
-    GetImpl()->m_flags.Reset(0);
+void Manager::Disable() {
+    GetImpl()->m_flags.Reset(ManagerImpl::FLAG_ENABLED);
 }
 
-bool Manager::fn_8027C624() const {
-    return GetImpl()->m_flags.Test(3);
+bool Manager::IsFinished() const {
+    return GetImpl()->m_flags.Test(ManagerImpl::FLAG_FINISHED);
 }
 
-UnkObjectInner_8027CB14 *Manager::GetImpl() const {
-    return field_0x0.get();
+ManagerImpl *Manager::GetImpl() const {
+    return m_impl.get();
 }
 
-s32 Manager::fn_8027C5F8() const {
+s32 Manager::GetRemainingCount() const {
     return GetImpl()->m_params.num;
 }
 
-} // namespace SetGenerator
-
-extern "C" boost::shared_ptr<SetGenerator::Manager> fn_8027C3C4(UnkObjectParams_8027C3C4 &params) {
-    boost::shared_ptr<SetGenerator::Manager> ptr =
-        boost::shared_ptr<SetGenerator::Manager>(new SetGenerator::Manager(params));
+boost::shared_ptr<Manager> CreateManager(ManagerParams &params) {
+    boost::shared_ptr<Manager> ptr = boost::shared_ptr<Manager>(new Manager(params));
     return ptr;
 }
-
-namespace SetGenerator {
 
 struct Params {
     Params() : comId(0), id(0), num(0), delay(0.0f), scoreId(0) {}
@@ -221,6 +228,10 @@ CHECK_SIZEOF(Params, 0x14);
 
 class SetGenerator : public Gadget {
   public:
+    /* One byte in the PS2 release (SLUS-21261), so an enumeration in the original (0x548394,
+     * 0x548414, 0x5484B0; enumerator names inferred). */
+    enum State { STATE_INIT = 0, STATE_RUNNING = 1, STATE_DONE = 6 };
+
     SetGenerator(Task *parent, SetAdapter *owner);
     virtual ~SetGenerator();
     virtual void UpdateBody(float dt);
@@ -228,13 +239,16 @@ class SetGenerator : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
 
     void ReadOwner(SetAdapter *owner);
+    /* Gadget type hooks (names inferred). */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ Params m_params;
-    /* 0x4C */ s32 m_state;
+    /* 0x4C */ State m_state;
     /* 0x50 */ float m_timer;
     /* 0x54 */ s32 m_unused54;
     /* 0x58 */ boost::shared_ptr<Manager> m_manager;
@@ -250,26 +264,26 @@ SetGenerator::SetGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, own
 }
 
 /* Preconditions: when m_manager is non-null, m_owner must be non-null; if m_owner->m_adapterState
- * is non-null, it must be a SetGeneratorState and m_manager must hold a live inner implementation
- * (field_0x0 non-null) to save the remaining count. */
+ * is non-null, it must be a SetGeneratorState and m_manager must hold a live implementation object
+ * (m_impl non-null) to save the remaining count. */
 SetGenerator::~SetGenerator() {
     if (m_manager) {
         SetGeneratorState *state = static_cast<SetGeneratorState *>(m_owner->m_adapterState);
         if (state != 0) {
-            state->m_num = m_manager->fn_8027C5F8();
+            state->m_num = m_manager->GetRemainingCount();
         }
     }
 }
 
-/* Preconditions: state 0 assumes non-null m_owner; if m_owner->m_adapterState is non-null it is
+/* Preconditions: STATE_INIT assumes non-null m_owner; if m_owner->m_adapterState is non-null it is
  * cast to SetGeneratorState and read, otherwise a newly allocated SetGeneratorState is
- * dereferenced without a null check. State 0 advances to state 1 after fn_8027C3C4 regardless of
- * whether the outer Manager or its inner UnkObjectInner_8027CB14 allocation succeeded. State 1
- * requires both m_manager and its inner implementation (field_0x0) to be non-null. */
+ * dereferenced without a null check. STATE_INIT advances to STATE_RUNNING after CreateManager
+ * regardless of whether the outer Manager or its ManagerImpl allocation succeeded. STATE_RUNNING
+ * requires both m_manager and its implementation object (m_impl) to be non-null. */
 void SetGenerator::UpdateBody(float dt) {
     switch (m_state) {
-    case 0: {
-        UnkObjectParams_8027C3C4 params;
+    case STATE_INIT: {
+        ManagerParams params;
         params.comId = m_params.comId;
         params.num = m_params.num;
         params.delay = m_params.delay;
@@ -284,18 +298,18 @@ void SetGenerator::UpdateBody(float dt) {
             owner->SetState(state);
         }
 
-        m_manager = fn_8027C3C4(params);
-        m_state = 1;
+        m_manager = CreateManager(params);
+        m_state = STATE_RUNNING;
         break;
     }
-    case 1:
+    case STATE_RUNNING:
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
-            m_manager->fn_8027C67C();
+            m_manager->Enable();
         } else {
-            m_manager->fn_8027C650();
+            m_manager->Disable();
         }
-        m_manager->fn_8027C6A8(dt);
-        if (m_manager->fn_8027C624()) {
+        m_manager->Update(dt);
+        if (m_manager->IsFinished()) {
             if (m_owner != 0) {
                 s32 comId;
                 m_owner->GetComId(&comId);
@@ -307,7 +321,7 @@ void SetGenerator::UpdateBody(float dt) {
             Finish();
         }
         break;
-    case 6:
+    case STATE_DONE:
         break;
     }
 }
@@ -326,20 +340,21 @@ void SetGenerator::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_INIT;
     m_unused54 = 0;
     m_timer = 0.0f;
 }
 
-} // namespace SetGenerator
+void SetGenerator::Initialize() {}
 
-extern "C" void fn_8027BF70(void) {}
-extern "C" void fn_8027BF6C(void) {}
+void SetGenerator::Finalize() {}
 
-void SetGenerator::SetGenerator::Create(SetAdapter *owner) {
+void SetGenerator::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new SetGenerator(parent, owner);
 }
+
+} // namespace SetGenerator
 
 static GadgetParamInfo s_paramInfo[] = {
     {1, "ComId", 0, 0, 0xFF, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
@@ -350,10 +365,11 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054DDB8 = {
+/* Descriptor for the "SET GENERATOR" gadget type (name inferred). */
+GadgetTypeInfo g_setGeneratorGadgetTypeInfo = {
     "SET GENERATOR",
-    fn_8027BF70,
-    fn_8027BF6C,
+    SetGenerator::SetGenerator::Initialize,
+    SetGenerator::SetGenerator::Finalize,
     SetGenerator::SetGenerator::Create,
     0,
     0,

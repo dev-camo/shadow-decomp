@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkObject_8027C3C4.h"
+#include "Game/SetGeneratorManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -28,7 +28,7 @@ struct BAGunShipParams {
     /* 0x08 */ float second;
     /* 0x0C */ s32 attack;       /* "attack OFF" when 0, "attack ON" otherwise */
     /* 0x10 */ float field_0x10; /* labelled "N/A"; nothing here reads it */
-    /* For the UnkObject_8027C3C4, not the switch the gadget waits for (m_comId). */
+    /* For the SetGenerator::Manager, not the switch the gadget waits for (m_comId). */
     /* 0x14 */ s32 comId;
     /* 0x18 */ s32 num;
     /* 0x1C */ float delay;
@@ -51,7 +51,7 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * clears bit 3 of m_gunFlags; the next UpdateBody calls Gadget::Deactivate and sets the finished
  * flag (bit 0 of m_flags). After OnAttack has set state 6, the state switch of UpdateBody calls
  * StartCrashEffect, passes weapon kind 0x10 to fn_80221BA8 and kind 3 to fn_80169B80, calls
- * Gadget::Deactivate and sets the finished flag. It also drives an UnkObject_8027C3C4 built from
+ * Gadget::Deactivate and sets the finished flag. It also drives a SetGenerator::Manager built from
  * "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped while
  * its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
  * parameters' pointer and reference spellings are not original. */
@@ -127,7 +127,7 @@ class BAGunShip : public Gadget {
      * subtracts the time from it and sets it to 0 only when the result is < 0 (a NaN stays). */
     /* 0x90 */ float m_hitTimer;
     /* 0x94 */ float m_health;
-    /* 0x98 */ boost::shared_ptr<SetGenerator::Manager> m_object8027C3C4;
+    /* 0x98 */ boost::shared_ptr<SetGenerator::Manager> m_generatorManager;
     /* 0xA0 */ float m_shotTimer;
     /* The model's frame with id 7, where shots start (name inferred). */
     /* 0xA4 */ RwFrame *m_muzzleFrame;
