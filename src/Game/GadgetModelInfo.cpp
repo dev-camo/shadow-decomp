@@ -14,7 +14,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/fn_80169350.h"
@@ -257,18 +257,18 @@ void GadgetModelInfo::Attach() {
          it++) {
         if (it->field_0x10->field_0x38 & 2) {
             RpWorld *world =
-                UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(it->field_0x0)));
+                LandManager::Instance()->GetWorld(fn_80169350(fn_80169364(it->field_0x0)));
             SetClumpWorld(world, (*it).field_0x0);
         } else {
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(
-                s_groupWorlds[it->field_0x10->field_0x30]);
+            RpWorld *world =
+                LandManager::Instance()->GetWorld(s_groupWorlds[it->field_0x10->field_0x30]);
             SetClumpWorld(world, (*it).field_0x0);
         }
     }
 }
 
 void GadgetModelInfo::fn_80163770(int worldIndex) {
-    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
+    RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         SetClumpWorld(world, (*it).field_0x0);

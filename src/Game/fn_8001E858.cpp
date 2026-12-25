@@ -12,7 +12,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/ToRwV3d.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpcollis.h"
 #include "rw/rpusrdat.h"
@@ -59,16 +59,16 @@ CollisionResultList *UnkWorld_80020D40::fn_80021FE4(const Line *segment, int fla
                                                     std::intptr_t context) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = fn_80021C80(0);
-        TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
-        if (block != 0) {
-            const s16 *entry = block->field_0x828;
+        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        if (blockManager != 0) {
+            const s16 *entry = blockManager->m_loadedBlocks;
             int index;
             while ((index = *entry++) != -1) {
-                UnkBlockPart_8003A540 *part = block->fn_8003A540(index);
-                if (part != 0 && part->world != 0) {
+                BlockPart *part = blockManager->GetPart(index);
+                if (part != 0 && part->collisionWorld != 0) {
                     CollisionResult *hit =
-                        fn_80021678(part->world, segment, predicate, context, 0, 0.0f);
+                        fn_80021678(part->collisionWorld, segment, predicate, context, 0, 0.0f);
                     if (hit != 0) {
                         if (hits == 0) {
                             hits = new CollisionResultList;
@@ -94,17 +94,17 @@ CollisionResult *UnkWorld_80020D40::fn_80021E24(const Line *segment, int flags, 
     Line line(*segment);
     CollisionResult *nearest = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = fn_80021C80(0);
-        TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
-        if (block != 0) {
-            const s16 *entry = block->field_0x828;
+        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        if (blockManager != 0) {
+            const s16 *entry = blockManager->m_loadedBlocks;
             int index;
             while ((index = *entry++) != -1) {
-                UnkBlockPart_8003A540 *part = block->fn_8003A540(index);
-                if (part != 0 && part->world != 0) {
+                BlockPart *part = blockManager->GetPart(index);
+                if (part != 0 && part->collisionWorld != 0) {
                     float distance;
-                    CollisionResult *hit =
-                        fn_80021678(part->world, &line, predicate, context, &distance, 0.0f);
+                    CollisionResult *hit = fn_80021678(part->collisionWorld, &line, predicate,
+                                                       context, &distance, 0.0f);
                     if (hit != 0) {
                         if (nearest != 0) {
                             delete nearest;
@@ -137,14 +137,14 @@ CollisionResultList *UnkWorld_80020D40::fn_80021CA4(const UnkSphere_80021C04 *sp
                                                     CollisionResultList *negativeHits) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = fn_80021C80(0);
-        TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
-        if (block != 0) {
-            for (int i = 0; i < 0xA8; i++) {
-                if (block->fn_8003AA30(i, TBlockManage::INSIDE_ANY_ROW)) {
-                    UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
-                    if (part != 0 && part->world != 0) {
-                        hits = fn_800215C0(part->world, sphere, predicate, context, hits,
+        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        if (blockManager != 0) {
+            for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
+                if (blockManager->IsInside(i, TBlockManage::INSIDE_ANY_ROW)) {
+                    BlockPart *part = blockManager->GetPart(i);
+                    if (part != 0 && part->collisionWorld != 0) {
+                        hits = fn_800215C0(part->collisionWorld, sphere, predicate, context, hits,
                                            negativeHits);
                     }
                 }
@@ -158,10 +158,6 @@ CollisionResultList *UnkWorld_80020D40::fn_80021CA4(const UnkSphere_80021C04 *sp
     return hits;
 }
 
-UnkHandle_80039ED4 fn_80021C80(int index) {
-    return lbl_80571484[index];
-}
-
 CollisionResultList *UnkWorld_80020D40::fn_80021934(const UnkSphere_80021C04 *sphere,
                                                     Vector3 *motion, int flags, int group,
                                                     CollisionResultList *previous,
@@ -169,15 +165,15 @@ CollisionResultList *UnkWorld_80020D40::fn_80021934(const UnkSphere_80021C04 *sp
                                                     std::intptr_t context, bool arg8) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = fn_80021C80(0);
-        TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
-        if (block != 0) {
-            for (int i = 0; i < 0xA8; i++) {
-                if (block->fn_8003AA30(i, TBlockManage::INSIDE_ANY_ROW)) {
-                    UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
-                    if (part != 0 && part->world != 0) {
-                        hits = fn_80021480(part->world, sphere, motion, previous, predicate,
-                                           context, hits, !arg8);
+        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        if (blockManager != 0) {
+            for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
+                if (blockManager->IsInside(i, TBlockManage::INSIDE_ANY_ROW)) {
+                    BlockPart *part = blockManager->GetPart(i);
+                    if (part != 0 && part->collisionWorld != 0) {
+                        hits = fn_80021480(part->collisionWorld, sphere, motion, previous,
+                                           predicate, context, hits, !arg8);
                     }
                 }
             }

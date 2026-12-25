@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8003A840_H
-#define GAME_FN_8003A840_H
+#ifndef GAME_LANDMANAGER_H
+#define GAME_LANDMANAGER_H
 
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"
@@ -11,95 +11,90 @@
 struct RpWorld;
 struct RwCamera;
 struct RwTexDictionary;
-struct UnkBlockFile_8003AB68;
+struct BlockFile;
 class TOneFile;
 class LandDispManager;
 
-/* One model of a block part (placeholder name; its implicit constructor, at USA (GUPE8P)
- * 0x800476D4, only constructs the handle). Model i holds the world of the archive entry whose name
- * contains the tag of world table entry i. Member names are inferred. */
-struct UnkBlockModel_800476D4 {
+/* One of the 15 worlds that draw a block; the i-th one belongs to the i-th entry of the world
+ * table. The names of this record and its members and of those that follow are inferred. */
+struct BlockModel {
     /* 0x0 */ RpWorld *world;
-    /* The cached texture dictionary the world uses: the two digits after "_TEX" in the entry's
-     * name, or 0 for the block textures (UnkManager_8003A840::m_blockDict). */
+    /* The cached texture dictionary that the world uses, or 0 when it uses the textures that all
+     * blocks share. It is the number behind "_TEX" in the name of the world's file. */
     /* 0x4 */ s32 texIndex;
-    /* What fn_8004FB78 returned for the world. */
+    /* What TTextureChangeManager's fn_8004FB78 returned for the world. */
     /* 0x8 */ UnkHandle_80039ED4 handle;
 };
-CHECK_SIZEOF(UnkBlockModel_800476D4, 0xC);
+CHECK_SIZEOF(BlockModel, 0xC);
 
-/* The state of a block's part (names inferred). An enumeration: the PS2 release (SLUS-21261) keeps
- * it in one byte (0x45DA04). LandALoadMananger moves it on while it loads the part. */
-enum UnkBlockPartState_8003A540 {
+/* How far a block is loaded; LandALoadMananger moves it on. An enumeration: the PS2 release
+ * (SLUS-21261) keeps it in one byte (0x45DA04). */
+enum BlockPartState {
     BLOCK_PART_FREE,
     /* The loading task exists. */
     BLOCK_PART_CREATED,
     /* The archive and the models are loading. */
     BLOCK_PART_LOADING_MODELS,
-    /* No recovered function stores it; TBlockManage::fn_8003A4C0 counts it as loading. */
+    /* Nothing stores it, but TBlockManage::IsLoading counts it as loading. */
     BLOCK_PART_STATE_3,
     /* The last model is loaded, the collision world is not. */
     BLOCK_PART_LOADING_COLLISION,
     BLOCK_PART_LOADED
 };
 
-/* A block's part as UnkManager_8003A840::CreatePart creates it (placeholder name). */
-struct UnkBlockPart_8003A540 {
-    /* 0x00 */ UnkBlockPartState_8003A540 m_state;
-    /* By world table entry (member name inferred). */
-    /* 0x04 */ UnkBlockModel_800476D4 m_models[15];
-    /* The world of the archive entry whose name contains "_COLI" (the collision queries of
-     * Game/fn_8001E858.cpp use it). */
-    /* 0xB8 */ RpWorld *world;
-    /* The block whose part this is (member name inferred). */
-    /* 0xBC */ s32 m_block;
+/* The worlds of a loaded block. The LandManager has room for 32 blocks. */
+struct BlockPart {
+    /* 0x00 */ BlockPartState state;
+    /* By world table entry. */
+    /* 0x04 */ BlockModel models[WORLD_COUNT];
+    /* What the collision queries of Game/fn_8001E858.cpp use, from the file whose name contains
+     * "_COLI". */
+    /* 0xB8 */ RpWorld *collisionWorld;
+    /* The number of the block. */
+    /* 0xBC */ s32 block;
 };
-CHECK_SIZEOF(UnkBlockPart_8003A540, 0xC0);
+CHECK_SIZEOF(BlockPart, 0xC0);
 
-/* A texture dictionary that the land manager caches by index (placeholder name): the number of
- * models that use it and the dictionary. Member names are inferred. */
-struct UnkTexDictRef_80573220 {
-    /* 0x0 */ s32 count;
-    /* 0x4 */ RwTexDictionary *dict;
-};
-CHECK_SIZEOF(UnkTexDictRef_80573220, 0x8);
-
-/* An entry of the world table (member names inferred). The original table has fifteen records
- * with a 0x18 stride. */
-struct UnkWorldEntry_8051D208 {
-    /* The tag that the names of the archive entries of the entry's models contain ("_N_", ...). */
-    /* 0x00 */ const char *tag;
-    /* The name of the entry's LandDispManager. */
-    /* 0x04 */ const char *taskName;
-    /* The flags that Render passes to SetRenderState. */
-    /* 0x08 */ u32 renderFlags;
-    /* The level of UnkLayerManager_80046178 that the LandDispManager is created under. */
-    /* 0x0C */ s32 layer;
-    /* 0x10 */ RpWorld *world;
-    /* 0x14 */ LandDispManager *disp;
-};
-CHECK_SIZEOF(UnkWorldEntry_8051D208, 0x18);
-
-/* The land manager (placeholder name after its accessor, USA (GUPE8P) 0x8003A840; it has no RTTI,
- * and its methods are in the file that the original's diagnostics call LandManager.cpp). It loads
- * the parts of a stage's blocks and renders their worlds and the fifteen worlds of s_worldTable.
- * Method names are inferred. */
-class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A840> {
+/* The land manager loads the blocks of a stage's land for TBlockManage and draws them. The class
+ * has no RTTI. Its name is inferred from the name of its source file, which the original passes to
+ * the destroy functions; the names of its functions and members are inferred too. */
+class LandManager : public Sonicteam::System::Singleton<LandManager> {
   public:
-    /* Out of line (USA (GUPE8P) 0x800475F0 and 0x800474B4). */
-    UnkManager_8003A840();
-    ~UnkManager_8003A840();
+    /* The number of blocks that can be loaded at once. */
+    enum { PART_MAX = 32 };
+    /* The number of cached texture dictionaries with number 0, which stands for none. */
+    enum { TEX_DICT_MAX = 10 };
 
-    /* Returns null when field_0x1810 is set or no part is free. Otherwise clears the first free
-     * part and creates a LandALoadMananger that loads block's archive, named after data, into it,
-     * then returns the part. block is not checked. It is s32: TBlockManage::fn_8003A6B4 passes
-     * the value that it has converted for the array index (USA (GUPE8P) 0x8003A744); for an int
-     * the compiler would convert the index again. */
-    UnkBlockPart_8003A540 *CreatePart(UnkBlockFile_8003AB68 *data, s32 block);
+    /* A texture dictionary that the worlds of several blocks use, and the number of those
+     * worlds. */
+    struct CachedTexDict {
+        /* 0x0 */ s32 count;
+        /* 0x4 */ RwTexDictionary *dict;
+    };
+
+    /* The worlds are sorted by how they are drawn: an entry stands for one way of drawing. */
+    struct WorldEntry {
+        /* 0x00 */ const char *tag;      /* part of the names of the entry's files: "_N_", ... */
+        /* 0x04 */ const char *taskName; /* the name of the entry's LandDispManager */
+        /* 0x08 */ u32 renderFlags;      /* what Render passes to SetRenderState */
+        /* 0x0C */ s32 layer; /* the level of UnkLayerManager_80046178 that has the entry's task */
+        /* 0x10 */ RpWorld *world; /* a world without land, for the clumps that are added to it */
+        /* 0x14 */ LandDispManager *disp;
+    };
+
+    LandManager();
+    ~LandManager();
+
+    /* Returns null when m_loadingStopped is set or no part is free. Otherwise clears the first free
+     * part and creates a LandALoadMananger that loads the archive of file's block into it, then
+     * returns the part. block is not checked. It is s32: TBlockManage::UpdateParts passes the
+     * value that it has converted for the array index (USA (GUPE8P) 0x8003A744); for an int the
+     * compiler would convert the index again. */
+    BlockPart *CreatePart(BlockFile *file, s32 block);
     /* Frees a loaded part (BLOCK_PART_LOADED): finishes the objects of its models' handles,
      * destroys their worlds and the collision world, releases their texture dictionaries and frees
      * the part. Parts in other states are left as they are. */
-    void FreePart(UnkBlockPart_8003A540 *part);
+    void FreePart(BlockPart *part);
     /* Frees every part, then the block textures. */
     void FreeAll();
     /* Replaces the block textures with the dictionary of the archive at path: the entry called
@@ -111,14 +106,13 @@ class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A
     /* Sets the world's lighting and the render states for the flags of a world table entry
      * (Game/CameraRender.cpp passes its own flags and no world). */
     void SetRenderState(u32 flags, RpWorld *world);
-    /* Renders world table entry index into camera: model index of each loaded part whose block
-     * TBlockManage counts as inside (the collision worlds instead when m_showCollision is set),
-     * then the entry's own world when it has clumps. Requires lbl_8051CE88[0]; does nothing when
-     * index has bit 0x200 set. */
+    /* Draws the models of world table entry index of all loaded blocks that contain the position
+     * in the block manager's current row, then the entry's own world when it has clumps. While
+     * m_showCollision is set, it draws the collision worlds of these blocks and nothing else. Does
+     * nothing when there is no block manager or when index has bit 0x200 set. */
     void Render(RwCamera *camera, int index);
 
-    /* The world of world table entry index, which is not checked (USA (GUPE8P) 0x800593D0; name
-     * inferred). */
+    /* The world of world table entry index, which is not checked (USA (GUPE8P) 0x800593D0). */
     RpWorld *GetWorld(int index) {
         return s_worldTable[index].world;
     }
@@ -146,53 +140,50 @@ class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A
     /* Counts one more model that uses cached dictionary index (index is not checked). */
     void AddTexRef(int index);
     /* The first free part, or null. */
-    UnkBlockPart_8003A540 *FindFreePart();
+    BlockPart *FindFreePart();
 
-    /* 0x0000 */ UnkBlockPart_8003A540 m_parts[32];
+    /* 0x0000 */ BlockPart m_parts[PART_MAX];
     /* Not accessed by any recovered function. */
     /* 0x1800 */ u8 field_0x1800[0x1804 - 0x1800];
-    /* The dictionary that LoadBlockTextures loads, which models without a cached dictionary use
-     * (member name inferred). */
+    /* The textures that all blocks share, from LoadBlockTextures. */
     /* 0x1804 */ RwTexDictionary *m_blockDict;
-    /* Render draws the parts' collision worlds instead of their models, and not the table's
-     * worlds, while it is set. Only the constructor and LandDispManager::CreateAll write it
-     * (member name inferred). */
+    /* See Render. The constructor and LandDispManager::CreateAll clear it, and nothing sets it. */
     /* 0x1808 */ bool m_showCollision;
-    /* TFogSet sets it to 1 when it applies a fog colour and clears it when no fog applies and
-     * when it is constructed or destroyed; SetRenderState passes it as the fog enable state for
-     * flag 0x4. */
-    /* 0x1809 */ u8 field_0x1809;
-    /* TPauseManager sets it when the pause opens and clears it when the pause ends; the
-     * constructor sets it (meaning unknown). */
-    /* 0x180A */ u8 field_0x180A;
+    /* TFogSet sets it when it applies a fog colour and clears it when no fog applies and when it
+     * is constructed or destroyed. SetRenderState passes it as the fog enable state. */
+    /* 0x1809 */ bool m_fogEnabled;
+    /* The constructor sets it, TPauseManager sets it when the pause opens and clears it when the
+     * pause ends. Nothing reads it, in the PS2 release either (meaning unknown). */
+    /* 0x180A */ bool field_0x180A;
     /* 0x180B */ u8 field_0x180B;
-    /* The constructor sets -7.0f and the stage initialization stores a value; no recovered
-     * function reads it. */
-    /* 0x180C */ f32 field_0x180C;
-    /* Set to 1 by StageAction::EndAction::EndAction and StageAction::GoalAction; CreatePart
-     * creates no part while it is set, and LandDispManager::CreateAll clears it. */
-    /* 0x1810 */ u8 field_0x1810;
+    /* The K value of the block textures' mipmaps, from the stage's settings. Only the PS2 release
+     * uses it: it passes the value with the block textures to its texture manager (0x469160). */
+    /* 0x180C */ f32 m_mipmapK;
+    /* While it is set, CreatePart creates no part. StageAction::EndAction and
+     * StageAction::GoalAction set it, and LandDispManager::CreateAll clears it. */
+    /* 0x1810 */ bool m_loadingStopped;
     /* 0x1811 */ u8 field_0x1811[0x1818 - 0x1811];
 
     /* The world table, at 0x8051D208 in the USA release (name inferred). It is a static member by
      * inference: CreateAll, fn_8016F9E0 and the StageManager's start step call Instance, do not
      * use the pointer and read an entry, which is what reading a static member through the
      * instance compiles to. */
-    static UnkWorldEntry_8051D208 s_worldTable[15];
-    /* Ten cached texture dictionaries; GetTexDict accepts indices 1 to 9 (member name
-     * inferred). */
-    static UnkTexDictRef_80573220 s_texDicts[10];
+    static WorldEntry s_worldTable[WORLD_COUNT];
+    /* The cached texture dictionaries; index 0 stands for none. */
+    static CachedTexDict s_texDicts[TEX_DICT_MAX];
 
   private:
     /* Reconstruction safeguard: copying is not recovered. */
-    UnkManager_8003A840(const UnkManager_8003A840 &);
-    UnkManager_8003A840 &operator=(const UnkManager_8003A840 &);
+    LandManager(const LandManager &);
+    LandManager &operator=(const LandManager &);
 };
 /* The size of the instance in Game/TBlockManage.cpp's .bss. */
-CHECK_SIZEOF(UnkManager_8003A840, 0x1818);
-CHECK_OFFSETOF(UnkManager_8003A840, m_blockDict, 0x1804);
-CHECK_OFFSETOF(UnkManager_8003A840, field_0x180C, 0x180C);
-CHECK_OFFSETOF(UnkManager_8003A840, field_0x1810, 0x1810);
+CHECK_SIZEOF(LandManager, 0x1818);
+CHECK_OFFSETOF(LandManager, m_blockDict, 0x1804);
+CHECK_OFFSETOF(LandManager, m_mipmapK, 0x180C);
+CHECK_OFFSETOF(LandManager, m_loadingStopped, 0x1810);
+CHECK_SIZEOF(LandManager::CachedTexDict, 0x8);
+CHECK_SIZEOF(LandManager::WorldEntry, 0x18);
 
 /* LandDispManager (class name from RTTI): the task of world table entry m_index, which renders
  * that entry every frame. */
@@ -203,7 +194,7 @@ class LandDispManager : public Task, public HandleUser {
     virtual ~LandDispManager();
     virtual void Update(float dt);
 
-    /* Clears the land manager's field_0x1810, m_showCollision and field_0x1809 and creates the
+    /* Clears the land manager's m_loadingStopped, m_showCollision and m_fogEnabled and creates the
      * task of each world table entry, keeping their handles (name inferred). */
     static void CreateAll();
     /* Finishes the tasks of those handles that still exist (name inferred). */
@@ -244,14 +235,14 @@ class LandALoadMananger : public Task {
     };
 
     /* Registers the task with InitManager under the name "LandALoadManager". */
-    LandALoadMananger(Task *parent, const char *name, int block, UnkBlockPart_8003A540 *part);
+    LandALoadMananger(Task *parent, const char *name, int block, BlockPart *part);
     virtual ~LandALoadMananger();
     virtual void Update(float dt);
 
     /* Starts loading model i of part from the first entry of file, from entry 2 on, whose name
      * contains the tag of world table entry i, and returns whether it started any. Stores block in
      * the part. */
-    bool LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, int block);
+    bool LoadModels(BlockPart *part, TOneFile *file, int block);
     /* Starts loading the collision world of the first entry of file, from entry 2 on, whose name
      * contains "_COLI" and returns true; without one, marks the part loaded and returns false.
      * The compiler expands it in Update. */
@@ -261,7 +252,7 @@ class LandALoadMananger : public Task {
     /* 0x28 */ char m_blockName[0x40];
     /* The block's archive: "<name>/<name>_<block>.one". */
     /* 0x68 */ char m_path[0x40];
-    /* 0xA8 */ UnkBlockPart_8003A540 *m_part;
+    /* 0xA8 */ BlockPart *m_part;
     /* 0xAC */ TOneFile *m_file;
     /* The archive of the cached dictionary being loaded. */
     /* 0xB0 */ TOneFile *m_texFile;
@@ -271,7 +262,7 @@ class LandALoadMananger : public Task {
     /* 0xBC */ s32 m_texIndex;
     /* 0xC0 */ s32 m_block;
     /* Set for each model whose world is still loading. */
-    /* 0xC4 */ bool m_pending[15];
+    /* 0xC4 */ bool m_pending[WORLD_COUNT];
 };
 CHECK_OFFSETOF(LandALoadMananger, m_part, 0xA8);
 CHECK_OFFSETOF(LandALoadMananger, m_pending, 0xC4);

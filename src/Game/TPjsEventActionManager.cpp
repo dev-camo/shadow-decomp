@@ -101,8 +101,8 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     AudioManager::Instance()->ResetBGMVolume();
     lbl_805EF948 = 0;
     fn_80015344(false);
-    if (lbl_8051CE88[0] != 0) {
-        lbl_8051CE88[0]->field_0x40 = 2;
+    if (TBlockManage::s_instances[0] != 0) {
+        TBlockManage::s_instances[0]->m_waitFrames = 2;
     }
 }
 
@@ -203,10 +203,10 @@ void TPjsEventActionManager::Update(float) {
         break;
     }
     case STATE_START_SONG: {
-        TBlockManage *blocks = lbl_8051CE88[0];
+        TBlockManage *blockManager = TBlockManage::s_instances[0];
         s_scenes[m_slot]->field_0x68 = true;
         if (field_0x40 == 0) {
-            if (!(blocks->field_0x978 | (blocks->field_0x40 != 0))) {
+            if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
                 field_0x30 += s_scenes[m_slot]->field_0x30;
                 s_sceneId = s_scenes[m_slot]->field_0x28;
                 m_state = STATE_WAIT_FOR_SONG;

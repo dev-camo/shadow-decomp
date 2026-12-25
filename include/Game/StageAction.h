@@ -142,15 +142,14 @@ class GoalAction : public IAction {
      * fn_801D3928(). */
     GoalAction();
     /* Unfreezes players, restores g_gameState.sequence.canSkipEvent, calls
-     * UnkManager_8003A840::Instance()->FreeAll(), sets
-     * UnkManager_8003A840::Instance()->field_0x1810 = 1, clears
+     * LandManager::Instance()->FreeAll(), sets LandManager::Instance()->m_loadingStopped, clears
      * g_gameState.currentStage.isDeathDisabled, resumes message manager, and stops all sounds via
      * AudioManager::Instance()->StopAll() (requires live sound manager). */
     ~GoalAction();
 
     /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
      * screen, optional post-stage event, save-data update (fn_80204D00), and next action request
-     * (10 or 16). Requires live sound manager, live lbl_8051CE88[0], and a matching stage record
+     * (10 or 16). Requires live sound manager, a live block manager, and a matching stage record
      * from UnkObject_800B74B4::Instance()->FindRecord(-1). */
     virtual void fn_8017458C(); /* 0x8020523C */
 
@@ -385,7 +384,7 @@ class EndAction : public IAction {
   public:
     /* Starts fade-out (fn_80173878(1.0f, 0, 1)), locks stage action requests, disables the pause
      * menu (requires non-null TPauseManager), sets
-     * UnkManager_8003A840::Instance()->field_0x1810 = 1, and restricts sound via
+     * LandManager::Instance()->m_loadingStopped, and restricts sound via
      * AudioManager::Instance()->SetMute() (requires live sound manager). */
     EndAction();
     /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()

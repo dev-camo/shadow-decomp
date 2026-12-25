@@ -8,7 +8,7 @@
 #include "Game/GameState.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <dolphin/os.h>
@@ -28,7 +28,7 @@ CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
 }
 
 void CameraRender::fn_801D01B4() {
-    UnkManager_8003A840::Instance()->SetRenderState(field_0x30, 0);
+    LandManager::Instance()->SetRenderState(field_0x30, 0);
 }
 
 /* Requires UnkSingleton_8000DCC0 to hold a live camera: the camera is used without a null check.

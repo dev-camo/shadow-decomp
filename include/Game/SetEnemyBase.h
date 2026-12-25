@@ -27,10 +27,11 @@ class SetEnemyBase : public Task {
     virtual void ResetFromOwner(SetAdapter *owner) = 0;
 
     /* 0x28 */ SetAdapter *m_owner;
-    /* Not set by the constructor (unclassified). */
-    /* 0x2C */ u32 field_0x2C;
-    /* Freed with FreeMemory by the destructor when set (contents unknown). */
-    /* 0x30 */ void *m_buffer;
+    /* The blocks of the land that contain the owner's position, from TBlockManage::FindBlocks, and
+     * their number, which the constructor does not set. BkLarvaGenerator waits until one of them is
+     * loaded. The destructor frees the list (names inferred). */
+    /* 0x2C */ s32 m_blockCount;
+    /* 0x30 */ s16 *m_blocks;
     /* Not set by the constructor (unclassified). */
     /* 0x34 */ u32 field_0x34;
 };

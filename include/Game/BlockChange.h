@@ -29,9 +29,10 @@ CHECK_SIZEOF(BlockChangeParams, 0x1C);
  * parameter at the owner's position. For each hit of the probe whose collision object and owning
  * character info (fn_800C4568) both still exist, when that character info's word at 0x5C is 1, it
  * is a Player::Player and its word at 0x54 is 0 or more (no upper bound is checked), and
- * lbl_8051CE88 holds an object at that index, each "BLOCK" value that is not negative is passed
- * to fn_8003AAB0 for that object, with 1 when "On/Off" is not 0 and 2 when it is 0 (behaviour
- * inferred). Method names marked "(name inferred)" and the member names are not original. */
+ * TBlockManage has a manager in that slot, each "BLOCK" value that is not negative is passed to the
+ * manager's RequestBlock, with REQUEST_INSIDE when "On/Off" is not 0 and REQUEST_OUTSIDE when it is
+ * 0 (behaviour inferred). Method names marked "(name inferred)" and the member names are not
+ * original. */
 class BlockChange : public Task {
   public:
     BlockChange(Task *parent, SetAdapter *owner);

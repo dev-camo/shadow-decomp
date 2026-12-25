@@ -55,7 +55,7 @@ void Fall::Initialize(int previousId, const InitializeArgs &) {
         fn_800806D0();
         break;
     case 0x1D:
-        m_idList = fn_8003A154(&m_player->m_position);
+        m_blockCheck = TBlockManage::CreateBlockCheck(&m_player->m_position);
         break;
     }
     if (previousId != 9) {
@@ -76,8 +76,8 @@ void Fall::fn_80072420(CharCommand *) {}
 
 void Fall::Update(float dt) {
     m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
-    if (m_idList.get() == 0 || !fn_80039EDC(m_idList)) {
-        m_idList.reset();
+    if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
+        m_blockCheck.reset();
         m_player->fn_80079720();
         if (m_player->field_0xA8.Test(0x1B) && !m_player->field_0xA8.Test(0x3C)) {
             fn_80093AF8(m_player, 15.0f * dt);

@@ -277,8 +277,9 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
 
     if (m_bodies[0].field_0x0 == 1 && field_0x2A8.field_0xE == 0 &&
         m_bodies[0].m_wheels[1].field_0x30 >= 0.1f) {
-        boost::shared_ptr<TBlockManage::forBlockCheck> list(fn_8003A154(&field_0x2A8.field_0x10));
-        if (fn_80039EDC(list)) {
+        boost::shared_ptr<TBlockManage::forBlockCheck> blockCheck(
+            TBlockManage::CreateBlockCheck(&field_0x2A8.field_0x10));
+        if (TBlockManage::IsCheckLoading(blockCheck)) {
             return;
         }
     }

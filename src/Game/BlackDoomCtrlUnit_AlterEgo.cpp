@@ -7,7 +7,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
@@ -161,7 +161,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         }
         m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 3;
         if (RpClumpGetWorld(m_clump) == 0) {
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(14);
+            RpWorld *world = LandManager::Instance()->GetWorld(14);
             SetClumpWorld(world, m_clump);
         }
         stMtnRequestSingleMotion(field_0x1C, m_blackDoomParam->field_0x44 + 7);

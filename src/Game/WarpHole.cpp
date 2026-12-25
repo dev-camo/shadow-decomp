@@ -286,8 +286,8 @@ void ManagerTask::Update(float dt) {
             if (user.get() != 0) {
                 fn_800B8000(m_user, m_position, user->m_rotation);
 
-                if (lbl_8051CE88[0] != 0) {
-                    lbl_8051CE88[0]->field_0x40 = 2;
+                if (TBlockManage::s_instances[0] != 0) {
+                    TBlockManage::s_instances[0]->m_waitFrames = 2;
                 }
             }
 
@@ -297,11 +297,11 @@ void ManagerTask::Update(float dt) {
         break;
     case 2:
         if (m_counter == 1) {
-            TBlockManage *object = lbl_8051CE88[0];
+            TBlockManage *blockManager = TBlockManage::s_instances[0];
 
-            if (object != 0) {
-                object->fn_8003A52C();
-                object->field_0x40 = 2;
+            if (blockManager != 0) {
+                blockManager->ForceUpdate();
+                blockManager->m_waitFrames = 2;
             }
 
             m_state = 3;
@@ -310,13 +310,9 @@ void ManagerTask::Update(float dt) {
         break;
     case 3: {
         boost::shared_ptr<Player::Player> user = m_user.lock();
-        TBlockManage *object = lbl_8051CE88[0];
+        TBlockManage *blockManager = TBlockManage::s_instances[0];
 
-        /* Matching workaround: the original evaluates both tests and combines them with a bitwise
-         * or (0x80129810); the logical || form branches between them instead (9 of 214 instructions
-         * differ). Revisit when the original conditions or the expression behind the or. are
-         * recovered. */
-        if (object != 0 && !(object->field_0x978 | (object->field_0x40 != 0))) {
+        if (blockManager != 0 && !(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
             if (user.get() != 0) {
                 user->ReceiveCommand(new Player::EndExternalControlCommand(4));
             }

@@ -14,7 +14,7 @@
 #include "Game/fn_80015B60.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -790,7 +790,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+        RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_materialParam = new MaterialParam;
@@ -852,7 +852,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+        RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         if (m_blackDoomParam->field_0x3C != 0) {
             m_motion = new Unk80015A7C(m_clump, m_blackDoomParam->field_0x3C);

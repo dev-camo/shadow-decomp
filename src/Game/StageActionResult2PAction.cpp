@@ -255,8 +255,8 @@ void Result2PAction::fn_8017458C() {
     case 7:
         m_waitFrames++;
         if (m_waitFrames > 2) {
-            TBlockManage *obj = lbl_8051CE88[0];
-            if ((obj->field_0x978 | (obj->field_0x40 != 0)) == 0) {
+            TBlockManage *blockManager = TBlockManage::s_instances[0];
+            if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
                 TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
                     ev->fn_80172F48(false);

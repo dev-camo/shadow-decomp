@@ -17,7 +17,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_80169350.h"
@@ -431,7 +431,7 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E
     m_partCount = desc->field_0x04;
     m_parts.reset(new Part[m_partCount]);
     ResourceManager *resources = ResourceManager::Instance();
-    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+    LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < m_partCount; i++) {
         const UnkModelGroup_804CD5D0 &group = desc->field_0x00[i];
         Part &part = m_parts[i];

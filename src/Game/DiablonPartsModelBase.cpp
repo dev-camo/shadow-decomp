@@ -9,7 +9,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
@@ -196,7 +196,7 @@ void UnkDiablonModel_802DB4D0::Update() {
  * is not checked. */
 void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
     ResourceManager *resources = ResourceManager::Instance();
-    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+    LandManager *worlds = LandManager::Instance();
     m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);

@@ -11,7 +11,8 @@ static const int kFogRecordCount = 24;
 /* One of the 24 0x28-byte records of a stage's fog file (placeholder name). The loader reverses
  * the byte order of every word except the four bytes at 0x24. */
 struct UnkFogRecord_8016A108 {
-    /* Bits that TFogSet::fn_8016A3A4 tests against the indices for which fn_8003AA30 is true. */
+    /* Bits that TFogSet::fn_8016A3A4 tests against the indices for which TBlockManage::IsInside is
+     * true. */
     /* 0x00 */ u32 field_0x0[4];
     /* TFogSet averages these two into the camera's near and far planes. */
     /* 0x10 */ float field_0x10;
@@ -76,7 +77,7 @@ CHECK_SIZEOF(UnkFogData_8016A4C8, 0x30);
 class TFogSet : public Task {
   public:
     /* Requests the fog file, stores index, sets the camera's near and far planes to 1 and 30000 and
-     * clears field_0x1809 of UnkManager_8003A840 (0x8016A958). The one call (0x801783F8, in
+     * clears the LandManager's m_fogEnabled (0x8016A958). The one call (0x801783F8, in
      * 0x80178020) passes the word at 0x8 of UnkLayerManager_80046178 as parent and 0 as index. */
     TFogSet(Task *parent, int index);
     /* Unloads the fog file and calls fn_8016A35C (0x8016A8EC). */
@@ -86,25 +87,26 @@ class TFogSet : public Task {
      * with the records' field_0x10 and field_0x14 and moves the planes 2% of the way towards the
      * averages (a near plane below 1 becomes 1); when some of them are of type 1, also moves the
      * camera's fog distance and the fog colour 2% of the way towards their averages with those
-     * records' field_0x1C and colours, sets the fog type to linear, sets field_0x1809 of
-     * UnkManager_8003A840 and stores the colour in g_gameState.backgroundColor, and otherwise
-     * clears field_0x1809 (0x8016A520). The planes are left alone when no record is marked. dt is
+     * records' field_0x1C and colours, sets the fog type to linear, sets the LandManager's
+     * m_fogEnabled and stores the colour in g_gameState.backgroundColor, and otherwise clears
+     * m_fogEnabled (0x8016A520). The planes are left alone when no record is marked. dt is
      * not used. */
     virtual void Update(float dt);
 
     /* Sets active[i] to 1 for each fog record i whose field_0x0 has a bit set for the index of a
-     * block that is inside in the current row of lbl_8051CE88[field_0x28] (fn_8003AA30), and to 0
-     * for the others. Only indices below 0x80 can mark a record. With a null block manager the
-     * original leaves active unset (USA (GUPE8P) 0x8016A3D0). Portable builds clear it.
-     * active must point to 24 writable bytes (USA function start 0x8016A3A4). */
+     * block that is inside in the current row of the block manager in slot field_0x28
+     * (TBlockManage::IsInside), and to 0 for the others. Only indices below 0x80 can mark a record.
+     * With a null block manager the original leaves active unset (USA (GUPE8P) 0x8016A3D0).
+     * Portable builds clear it. active must point to 24 writable bytes (USA function start
+     * 0x8016A3A4). */
     void fn_8016A3A4(u8 *active);
-    /* Clears field_0x1809 of UnkManager_8003A840 and stores 0 in the blue, green and red of
+    /* Clears the LandManager's m_fogEnabled and stores 0 in the blue, green and red of
      * g_gameState.backgroundColor (0x8016A35C). */
     void fn_8016A35C();
 
     static const char *s_name;
 
-    /* Selects which of the four entries of lbl_8051CE88 fn_8016A3A4 queries. */
+    /* The slot of the block manager that fn_8016A3A4 queries. */
     /* 0x28 */ int field_0x28;
     /* The constructor sets it; the next Update that gets past its two early returns clears it
      * and starts from a near plane and a fog distance of 1 and a far plane of 30000 instead of

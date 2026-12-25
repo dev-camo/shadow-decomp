@@ -3,7 +3,7 @@
 
 struct RpClump;
 
-/* The entries of the land manager's world table (UnkManager_8003A840::s_worldTable), named after
+/* The entries of the land manager's world table (LandManager::s_worldTable), named after
  * their tags ("_N_", "_D_", ...). That the original had an enumeration for them, and its name, are
  * inferred: the PS2 release (SLUS-21261) keeps such values in single bytes, as it does with
  * enumerations (fn_80169350's table at 0x789718 and two fields of Unk801A35ACItem, for example),
@@ -24,7 +24,8 @@ enum WorldIndex {
     WORLD_K,
     WORLD_M,
     WORLD_G,
-    WORLD_GL
+    WORLD_GL,
+    WORLD_COUNT
 };
 
 extern "C" {

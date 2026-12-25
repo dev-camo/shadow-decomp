@@ -63,7 +63,7 @@ class Result2PAction : public IAction {
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
      * UnkManager_80074194::Instance(), UnkManager_80074470::Instance(),
-     * UnkObject_801723E0::Instance(), live lbl_8051CE88[0] in state 7, and valid "Result"/"TimeUp"
+     * UnkObject_801723E0::Instance(), a live block manager in state 7, and valid "Result"/"TimeUp"
      * scenes in m_project. When both async buffers arrive, both `new CProject()` and
      * `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
      * checks). State 5 indexes g_gameState.sequence.characters with g_gameState.roundWinner (0 or

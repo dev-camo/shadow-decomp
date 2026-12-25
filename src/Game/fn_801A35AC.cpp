@@ -3,7 +3,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/ResourceManager.h"
@@ -28,7 +28,7 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
                 if (selector == WORLD_A) {
                     selector = WORLD_AL;
                 }
-                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(selector);
+                RpWorld *world = LandManager::Instance()->GetWorld(selector);
                 if (world != 0) {
                     field_0x10 = selector;
                     field_0x14 = selector;
@@ -75,7 +75,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
                 if (current != 0) {
                     RpWorldRemoveClump(current, m_clump);
                 }
-                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(field_0x14);
+                RpWorld *world = LandManager::Instance()->GetWorld(field_0x14);
                 SetClumpWorld(world, m_clump);
                 UpdateFrames();
             }
@@ -85,7 +85,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
             if (current != 0) {
                 RpWorldRemoveClump(current, m_clump);
             }
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(field_0x14);
+            RpWorld *world = LandManager::Instance()->GetWorld(field_0x14);
             SetClumpWorld(world, m_clump);
             UpdateFrames();
         }

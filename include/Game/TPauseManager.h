@@ -114,12 +114,12 @@ class TPauseManager : public Task, public HandleUser {
     /* Asks for the tasks to resume, clears g_gameState.isPaused, lets the streams go on
      * (AudioManager::ReleaseADX) and clears g_gameState.currentStage.isDeathDisabled. */
     void fn_801E2EDC();
-    /* Clears byte 0x180A of UnkManager_8003A840 and, when field_0x4C is set, plays sound 0xE001
-     * through AudioManager::Play and clears field_0x4C. */
+    /* Clears the LandManager's field_0x180A and, when field_0x4C is set, plays sound 0xE001 through
+     * AudioManager::Play and clears field_0x4C. */
     void fn_801E2F28();
     /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
      * sets the task system's flag, g_gameState.isPaused, g_gameState.currentStage.isDeathDisabled
-     * and byte 0x180A of UnkManager_8003A840, starts the sound timer, pauses the streams
+     * and the LandManager's field_0x180A, starts the sound timer, pauses the streams
      * (AudioManager::PauseADX), sets field_0x4C and requests StageAction::Pause. */
     void fn_801E2F88();
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when fn_8040D4AC returns an object

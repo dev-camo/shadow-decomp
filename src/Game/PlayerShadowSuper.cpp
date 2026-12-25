@@ -18,7 +18,7 @@
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpworld.h"
@@ -368,7 +368,7 @@ void UnkSuperObject_8027EFC4::RemoveAll() {
 void UnkSuperObject_8027EFC4::AddToWorld(RpClump *clump) {
     if (clump != 0) {
         int index = fn_80169350(fn_80169364(clump));
-        UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+        LandManager *worlds = LandManager::Instance();
         RpWorld *world = worlds->GetWorld(index);
         if (world != 0) {
             SetClumpWorld(world, clump);

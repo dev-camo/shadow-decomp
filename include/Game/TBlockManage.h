@@ -9,173 +9,161 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct RpWorld;
-/* Defined in Game/fn_8003A840.h. */
-struct UnkBlockPart_8003A540;
+/* Defined in Game/LandManager.h. */
+struct BlockPart;
 
-/* One record of a block table (placeholder name; the original type name is unknown): the block
- * and the box it covers. fn_8003AB68 swaps each word of the record; the member names are
- * inferred from the bodies. */
-struct UnkBlockRecord_8003AB68 {
-    /* 0x00 */ s32 m_block;
-    /* 0x04 */ Vector3 m_min;
-    /* 0x10 */ Vector3 m_max;
-    /* Swapped with the record but not read by any recovered function. */
-    /* 0x1C */ u32 field_0x1C;
+/* A block of a stage's land and the box in which it is loaded (the names of the record and its
+ * members are inferred). */
+struct BlockRecord {
+    /* 0x00 */ s32 block;
+    /* 0x04 */ Vector3 min;
+    /* 0x10 */ Vector3 max;
+    /* 0x1C */ u32 field_0x1C; /* nothing reads it */
 };
-CHECK_SIZEOF(UnkBlockRecord_8003AB68, 0x20);
+CHECK_SIZEOF(BlockRecord, 0x20);
 
-/* A stage's block table file as the file manager's Load reads it (placeholder name). Its first
- * bytes are the name that fn_8003AB68 builds the texture file name from; m_count records follow the
- * header. */
-struct UnkBlockFile_8003AB68 {
-    /* 0x00 */ char m_name[0x40];
-    /* 0x40 */ s32 m_count;
-    /* 0x44 */ UnkBlockRecord_8003AB68 m_records[1];
+/* The table of a stage's blocks, the .BDT file in the stage's data archive (the names of the record
+ * and its members are inferred). */
+struct BlockFile {
+    /* 0x00 */ char
+        name[0x40]; /* such as "stg8900"; the names of the blocks' files begin with it */
+    /* 0x40 */ s32 count;
+    /* 0x44 */ BlockRecord records[1];
 };
-CHECK_OFFSETOF(UnkBlockFile_8003AB68, m_records, 0x44);
+CHECK_OFFSETOF(BlockFile, records, 0x44);
 
-/* TBlockManage (class name from RTTI; derives from Task at 0x0 and HandleUser at 0x28). The objects
- * whose addresses lbl_8051CE88 holds are of this class: in Japan (GUPJ8P) and PAL (GUPP8P),
- * TStageInitalizeTask::fn_80176FE8 reads the word at 0x40 and the bytes at 0x978 and 0x979 of
- * lbl_8051CE88[0], where USA (GUPE8P) reads the same members of the TBlockManage that it gets by
- * casting the HandleUser of handle slot 0 (fn_80021C80, fn_80045A98). The only creator seen
- * allocates 0x980 bytes. Method names other than Update are placeholders, and the member names
- * are inferred from the bodies. */
+/* TBlockManage (class name from RTTI) keeps the blocks loaded whose boxes contain a position. The
+ * position is the camera's, or one that SetPosition has set. The names of its functions, except
+ * Update, and of its members are inferred. */
 class TBlockManage : public Task, public HandleUser {
   public:
-    /* The number of blocks a table can have: fn_8003AB68 limits m_count to it. */
+    /* The number of blocks that the manager has room for. SetBlockFile limits the number of records
+     * to it; nothing checks the numbers of the blocks. */
     enum { BLOCK_MAX = 0xA8 };
     /* The number of blocks that a forBlockCheck has room for. The North American Xbox release says
      * that this number has to be made bigger when a position is in too many blocks (0x12CD0). */
     enum { MAX_COLLISIONCHECK_BLOCK = 24 };
 
-    /* What fn_8003AA30 asks about a block (names inferred). An enumeration: the PS2 release
-     * (SLUS-21261) reads the argument as one byte (0x45E070). */
-    enum InsideQuery {
-        /* Whether either of the two rows of field_0x48 marks the block as inside. */
-        INSIDE_ANY_ROW,
-        /* Whether the current row does. */
-        INSIDE_CURRENT_ROW
+    /* A request for a block (names inferred). It is an enumeration: the PS2 release (SLUS-21261)
+     * stores it in one byte (0x45E120). */
+    enum Request {
+        REQUEST_NONE,   /* the block's box decides */
+        REQUEST_INSIDE, /* the block counts as one that contains the position */
+        REQUEST_OUTSIDE /* it does not */
     };
 
-    /* The list that fn_8003A154 builds for a position (class name from the type names in this
-     * unit's boost::checked_deleter and sp_counted_base_impl data): the indices of the blocks
-     * whose bounds contain the position. fn_8003A154 allocates 0x34 bytes for it; the member
-     * names are inferred from the bodies. */
+    /* What IsInside looks at (names inferred). An enumeration: the PS2 release reads the argument
+     * as one byte (0x45E070). */
+    enum InsideQuery {
+        INSIDE_ANY_ROW,    /* both rows of m_inside */
+        INSIDE_CURRENT_ROW /* the current one */
+    };
+
+    /* The blocks whose boxes contain a position (class name from the type names of its
+     * boost::shared_ptr; member names inferred). */
     class forBlockCheck {
       public:
         /* 0x00 */ s32 m_count;
         /* 0x04 */ s16 m_blocks[MAX_COLLISIONCHECK_BLOCK];
     };
 
+    /* Stores the manager in slot, which has to be 0 to 3, and loads the table at path. */
     TBlockManage(Task *parent, int slot, const char *path, const Vector3 *position);
     virtual ~TBlockManage();
     virtual void Update(float dt);
 
-    /* Unloads the table (fn_8003AB08), then loads path with the file manager's Load and passes the
-     * file to fn_8003AB68; returns true without loading when path is null. */
-    bool fn_8003AC4C(const char *path);
-    /* Takes data as the table: swaps its words to the CPU's byte order, limits m_count to BLOCK_MAX
-     * and has UnkManager_8003A840 load "<name>/<name>_texCM.one". Returns false when data is
-     * null. */
-    bool fn_8003AB68(UnkBlockFile_8003AB68 *data);
-    /* Frees the table, has UnkManager_8003A840 free what it loaded (FreeAll) and clears the members
-     * from m_current up to, but not including, field_0x978, then field_0x979. */
-    void fn_8003AB08();
-    /* Requests a block for the next fn_8003A8AC: 1 counts it as inside, 2 as outside, anything
-     * else leaves it to the box test. BlockChange passes its "BLOCK" values. */
-    void fn_8003AAB0(int block, int request);
-    /* Answers query for block; false for a value that is not an InsideQuery. block is s32, unlike
-     * the int of the functions around it: for an int fn_8003A6B4, which expands this function,
-     * would convert the index once more than the original does. */
-    bool fn_8003AA30(s32 block, InsideQuery query);
-    /* Rebuilds the inside flags from the requests and the box test against m_position; when they
-     * differ from the current row (or field_0x38 is set) writes them to the other row and makes
-     * it current. Clears the requests. Does nothing without a table. */
-    void fn_8003A8AC();
-    /* Creates the part of each block inside in either row, frees the loaded parts of the others,
-     * lists the loaded parts in field_0x828 and sets field_0x978 while a block of the current
-     * row is still loading, or field_0x979 once all of them are loaded. */
-    void fn_8003A6B4();
-    /* Whether position, or the camera (the start point of unit 0's view) when position is null, is
-     * inside the box from min (included) to max (excluded). */
-    bool fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position) const;
-    UnkBlockPart_8003A540 *fn_8003A540(int block);
-    /* Sets the position that fn_8003A8AC tests; null makes it use the camera's. */
-    void fn_8003ACA8(const Vector3 *position);
-    /* Forces the next fn_8003A8AC to switch rows and clears field_0x979. */
-    void fn_8003A52C();
-    /* Whether the block's part exists and is loaded. */
-    bool fn_8003A4FC(int block);
-    /* Whether the block's part exists and is still loading. */
-    bool fn_8003A4C0(int block);
-    /* Stores in *blocks a new array (AllocateMemory) of the indices of the blocks whose boxes
-     * contain position, in increasing order, and returns their number; stores null and returns 0
-     * when there are none. Requires a table. Const, and with it fn_8003A550: the original reads
-     * m_data once in front of the loop that calls fn_8003A550 (USA (GUPE8P) 0x8003A3B8), which the
-     * compiler does only when it reads the member through a pointer to const. */
-    s32 fn_8003A380(s16 **blocks, const Vector3 *position) const;
+    /* Unloads the table, then loads the one at path and returns whether that worked. With a null
+     * path it returns true without loading one. */
+    bool Load(const char *path);
+    /* Takes file, whose memory Unload frees, as the table: swaps its words to the CPU's byte order
+     * and loads the textures that the blocks share, "<name>/<name>_texCM.one". Returns false when
+     * file is null. */
+    bool SetBlockFile(BlockFile *file);
+    /* Frees the table and everything that the LandManager has loaded and clears the members from
+     * m_currentRow on, except m_loading. */
+    void Unload();
+    /* Sets the request for block, which counts for the next update. */
+    void RequestBlock(int block, Request request);
+    /* Whether block contains the position, in the current row or in either of the two. block is
+     * s32, unlike the int of the functions around it: for an int UpdateParts, which expands this
+     * function, would convert the index once more than the original does. */
+    bool IsInside(s32 block, InsideQuery query);
+    /* Finds the blocks that contain the position. When they are others than before, or after
+     * ForceUpdate, they go into the other row, which is the current one then. */
+    void UpdateInside();
+    /* Has the LandManager load the blocks of both rows and free those that are in neither. A block
+     * that the position has left therefore stays loaded until the blocks change once more. */
+    void UpdateParts();
+    /* Whether position, or the camera when position is null, is in the box from min (included) to
+     * max (excluded). */
+    bool IsInsideBox(const Vector3 *min, const Vector3 *max, const Vector3 *position) const;
+    /* Returns the loaded or loading part of block, or null. */
+    BlockPart *GetPart(int block);
+    /* Sets the position that decides which blocks are loaded. The manager keeps the pointer; null
+     * stands for the camera. */
+    void SetPosition(const Vector3 *position);
+    /* Makes the next update switch the rows even when the blocks stay the same. */
+    void ForceUpdate();
+    /* Whether the part of block is loaded, or still loading. */
+    bool IsLoaded(int block);
+    bool IsLoading(int block);
+    /* Stores in *blocks a new array (AllocateMemory) of the blocks whose boxes contain position, in
+     * increasing order, and returns their number; stores null and returns 0 when there are none.
+     * Requires a table. Const, and with it IsInsideBox: the original reads m_file once in front of
+     * the loop that calls IsInsideBox (USA (GUPE8P) 0x8003A3B8), which the compiler does only when
+     * it reads the member through a pointer to const. */
+    s32 FindBlocks(s16 **blocks, const Vector3 *position) const;
+
+    /* The four functions that follow use the managers in the slots. That they are static members is
+     * inferred. */
+    /* Returns the blocks of slot 0's manager that contain position, or an empty pointer when there
+     * is no manager or no block. */
+    static boost::shared_ptr<forBlockCheck> CreateBlockCheck(const Vector3 *position);
+    /* Whether one of check's blocks is still loading; false when check has expired or slot 0 has no
+     * manager. That check is passed by value is inferred; a const reference gives the same code. */
+    static bool IsCheckLoading(boost::weak_ptr<forBlockCheck> check);
+    /* Sets the handles of all slots to zero. */
+    static void ClearHandles();
+    /* The handle of the manager in slot. The function is inline: its only copy (USA (GUPE8P)
+     * 0x80021C80) stands in Game/fn_8001E858.cpp among those of other inline functions. */
+    static UnkHandle_80039ED4 GetHandle(int slot) {
+        return s_handles[slot];
+    }
 
     static const char *s_name;
+    /* The managers by slot, or null, and their handles. The game creates one only for slot 0. */
+    static TBlockManage *s_instances[4];
+    static UnkHandle_80039ED4 s_handles[4];
 
-    /* The index of this manager in lbl_8051CE88 and lbl_80571484. */
     /* 0x030 */ s32 m_slot;
-    /* 0x034 */ UnkBlockFile_8003AB68 *m_data;
-    /* Set by fn_8003A52C to make the next fn_8003A8AC switch rows (meaning inferred). */
-    /* 0x038 */ bool field_0x38;
-    /* The position that fn_8003A8AC tests; null means the camera's. */
+    /* 0x034 */ BlockFile *m_file;
+    /* 0x038 */ bool m_forceUpdate; /* set by ForceUpdate for one update */
     /* 0x03C */ const Vector3 *m_position;
-    /* WarpHole's ManagerTask stores 2 here and waits for it to be 0; Update counts it down. */
-    /* 0x040 */ s32 field_0x40;
-    /* The row of field_0x48 that holds the current flags (0 or 1). */
-    /* 0x044 */ s32 m_current;
-    /* Two rows of inside flags by block; fn_8003A8AC writes the row that is not current. */
-    /* 0x048 */ s16 field_0x48[2][BLOCK_MAX];
-    /* The requests that fn_8003AAB0 stores, by block; cleared after each fn_8003A8AC. */
-    /* 0x2E8 */ s32 field_0x2E8[BLOCK_MAX];
-    /* 0x588 */ UnkBlockPart_8003A540 *field_0x588[BLOCK_MAX];
-    /* The indices of the loaded parts, ended by -1 (read by the queries in
-     * Game/fn_8001E858.cpp). */
-    /* 0x828 */ s16 field_0x828[BLOCK_MAX];
-    /* Set while a block of the current row is still loading; WarpHole's ManagerTask waits for it
-     * to be 0. */
-    /* 0x978 */ u8 field_0x978;
-    /* Set once every block of the current row is loaded; cleared by fn_8003A52C and
-     * fn_8003AB08. TStageInitalizeTask waits for it to be non-zero. */
-    /* 0x979 */ u8 field_0x979;
-    /* Not accessed by any recovered function. */
-    /* 0x97A */ u8 field_0x97A[0x980 - 0x97A];
+    /* The number of updates for which the manager still counts as loading. A warp hole and the end
+     * of an event store 2 here. What waits for the blocks tests this and m_loading together, with a
+     * bitwise or: the PS2 and the North American Xbox release have it as well (0x2F9728 and
+     * 0x16F80A in TStageInitalizeTask's test, for example). */
+    /* 0x040 */ s32 m_waitFrames;
+    /* The row of m_inside that UpdateInside wrote last. */
+    /* 0x044 */ s32 m_currentRow;
+    /* Two rows with a flag for each block that contains the position. */
+    /* 0x048 */ s16 m_inside[2][BLOCK_MAX];
+    /* 0x2E8 */ Request m_requests[BLOCK_MAX]; /* by block; cleared after each update */
+    /* 0x588 */ BlockPart *m_parts[BLOCK_MAX]; /* by block */
+    /* The blocks that are loaded, ended by -1; the collision queries go through them. */
+    /* 0x828 */ s16 m_loadedBlocks[BLOCK_MAX];
+    /* 0x978 */ bool m_loading; /* whether a block of the current row is still loading */
+    /* Set once every block of the current row was loaded; ForceUpdate and Unload clear it. */
+    /* 0x979 */ bool m_loaded;
+    /* 0x97A */ u8 field_0x97A[0x980 - 0x97A]; /* nothing uses it */
 };
 CHECK_OFFSETOF(TBlockManage, m_slot, 0x30);
-CHECK_OFFSETOF(TBlockManage, field_0x40, 0x40);
-CHECK_OFFSETOF(TBlockManage, field_0x2E8, 0x2E8);
-CHECK_OFFSETOF(TBlockManage, field_0x828, 0x828);
-CHECK_OFFSETOF(TBlockManage, field_0x978, 0x978);
-CHECK_OFFSETOF(TBlockManage, field_0x979, 0x979);
+CHECK_OFFSETOF(TBlockManage, m_waitFrames, 0x40);
+CHECK_OFFSETOF(TBlockManage, m_requests, 0x2E8);
+CHECK_OFFSETOF(TBlockManage, m_loadedBlocks, 0x828);
+CHECK_OFFSETOF(TBlockManage, m_loading, 0x978);
+CHECK_OFFSETOF(TBlockManage, m_loaded, 0x979);
 CHECK_SIZEOF(TBlockManage, 0x980);
 CHECK_SIZEOF(TBlockManage::forBlockCheck, 0x34);
-
-/* Four block managers in .data (placeholder name): each constructor stores itself at its slot
- * and the destructor clears it. Other functions use only the first. */
-extern TBlockManage *lbl_8051CE88[4];
-/* The handles of the managers in lbl_8051CE88, by slot (placeholder name). */
-extern UnkHandle_80039ED4 lbl_80571484[4];
-
-extern "C" {
-/* Returns a new list of the blocks whose bounds contain position, or an empty pointer when the
- * manager does not exist or no block contains it. */
-boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Vector3 *position);
-/* Returns true when fn_8003A4C0 is true for one of the list's blocks, and false when the manager
- * does not exist or the list has expired. Whether the original takes the weak pointer by
- * value or by const reference is not known; the code is the same. */
-bool fn_80039EDC(boost::weak_ptr<TBlockManage::forBlockCheck> list);
-/* Clears lbl_80571484. */
-void fn_8003AE90(void);
-
-/* The handle of slot index in the table at lbl_80571484 (behaviour from its body: it copies the
- * slot's two halfwords). */
-UnkHandle_80039ED4 fn_80021C80(int index);
-}
 
 #endif

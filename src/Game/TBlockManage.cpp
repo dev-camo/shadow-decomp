@@ -1,13 +1,12 @@
-/* TBlockManage (class name from RTTI): loads a stage's block table, decides each frame which blocks
- * the position is inside, and has UnkManager_8003A840 load and free their parts. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+/* TBlockManage: loads and frees the blocks of a stage's land. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include "Game/TBlockManage.h"
 #include "Game/HandleUser.h"
 #include "Game/Task.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/ByteOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -17,109 +16,107 @@
 #include <cstring>
 #include <dolphin/types.h>
 
-TBlockManage *lbl_8051CE88[4] = {NULL, NULL, NULL, NULL};
-
-/* The handles of the managers in lbl_8051CE88, by slot. */
-UnkHandle_80039ED4 lbl_80571484[4];
+TBlockManage *TBlockManage::s_instances[4] = {NULL, NULL, NULL, NULL};
+UnkHandle_80039ED4 TBlockManage::s_handles[4];
 
 const char *TBlockManage::s_name = "TBlockManage";
 
-void fn_8003AE90(void) {
-    memset(lbl_80571484, 0, sizeof(lbl_80571484));
+void TBlockManage::ClearHandles() {
+    memset(s_handles, 0, sizeof(s_handles));
 }
 
 TBlockManage::TBlockManage(Task *parent, int slot, const char *path, const Vector3 *position)
-    : Task(parent), field_0x40(0) {
+    : Task(parent), m_waitFrames(0) {
     m_name = s_name;
     fn_80045A64(*this);
-    m_data = NULL;
+    m_file = NULL;
     m_slot = slot;
     m_position = position;
-    fn_8003AC4C(path);
-    lbl_80571484[slot] = *fn_80039ED4();
-    lbl_8051CE88[slot] = this;
-    memset(field_0x2E8, 0, sizeof(field_0x2E8));
-    field_0x38 = 0;
+    Load(path);
+    s_handles[slot] = *fn_80039ED4();
+    s_instances[slot] = this;
+    memset(m_requests, 0, sizeof(m_requests));
+    m_forceUpdate = false;
 }
 
 TBlockManage::~TBlockManage() {
-    fn_8003AB08();
+    Unload();
     fn_800459CC(*this);
-    lbl_8051CE88[m_slot] = NULL;
+    s_instances[m_slot] = NULL;
 }
 
-void TBlockManage::fn_8003ACA8(const Vector3 *position) {
+void TBlockManage::SetPosition(const Vector3 *position) {
     m_position = position;
 }
 
-bool TBlockManage::fn_8003AC4C(const char *path) {
-    fn_8003AB08();
+bool TBlockManage::Load(const char *path) {
+    Unload();
     if (path != NULL) {
-        return fn_8003AB68(
-            static_cast<UnkBlockFile_8003AB68 *>(FileManager::Instance()->Load(path, NULL)));
+        return SetBlockFile(static_cast<BlockFile *>(FileManager::Instance()->Load(path, NULL)));
     }
     return true;
 }
 
-bool TBlockManage::fn_8003AB68(UnkBlockFile_8003AB68 *data) {
-    if (data == NULL) {
+bool TBlockManage::SetBlockFile(BlockFile *file) {
+    if (file == NULL) {
         return false;
     }
-    m_data = data;
-    SwapWords(&m_data->m_count, sizeof(m_data->m_count));
+    m_file = file;
+    SwapWords(&m_file->count, sizeof(m_file->count));
     int i;
-    UnkBlockRecord_8003AB68 *record = m_data->m_records;
-    for (i = 0; i < m_data->m_count; i++) {
-        SwapWords(&record->m_block, sizeof(record->m_block));
-        SwapWords(&record->m_min, sizeof(record->m_min));
-        SwapWords(&record->m_max, sizeof(record->m_max));
+    BlockRecord *record = m_file->records;
+    for (i = 0; i < m_file->count; i++) {
+        SwapWords(&record->block, sizeof(record->block));
+        SwapWords(&record->min, sizeof(record->min));
+        SwapWords(&record->max, sizeof(record->max));
         SwapWords(&record->field_0x1C, sizeof(record->field_0x1C));
         record++;
     }
-    if (m_data->m_count >= BLOCK_MAX) {
-        m_data->m_count = BLOCK_MAX;
+    if (m_file->count >= BLOCK_MAX) {
+        m_file->count = BLOCK_MAX;
     }
     /* Any size from 0x40 to 0x48 gives the original frame; 0x40 is assumed. sprintf does not
      * check it: the name must leave room for itself twice plus 12 characters (unchecked). */
     char path[0x40];
-    sprintf(path, "%s/%s_texCM.one", m_data->m_name, m_data->m_name);
-    UnkManager_8003A840::Instance()->LoadBlockTextures(path, NULL);
+    sprintf(path, "%s/%s_texCM.one", m_file->name, m_file->name);
+    LandManager::Instance()->LoadBlockTextures(path, NULL);
     return true;
 }
 
-void TBlockManage::fn_8003AB08() {
-    if (m_data != NULL) {
-        FreeMemory(m_data);
-        m_data = NULL;
+void TBlockManage::Unload() {
+    if (m_file != NULL) {
+        FreeMemory(m_file);
+        m_file = NULL;
     }
-    UnkManager_8003A840::Instance()->FreeAll();
-    memset(&m_current, 0, offsetof(TBlockManage, field_0x978) - offsetof(TBlockManage, m_current));
-    field_0x979 = 0;
+    LandManager::Instance()->FreeAll();
+    memset(&m_currentRow, 0,
+           offsetof(TBlockManage, m_loading) - offsetof(TBlockManage, m_currentRow));
+    m_loaded = false;
 }
 
 void TBlockManage::Update(float) {
-    fn_8003A8AC();
-    fn_8003A6B4();
-    if (field_0x40 != 0) {
-        field_0x40--;
+    UpdateInside();
+    UpdateParts();
+    if (m_waitFrames != 0) {
+        m_waitFrames--;
     }
 }
 
-void TBlockManage::fn_8003AAB0(int block, int request) {
-    field_0x2E8[block] = request;
+void TBlockManage::RequestBlock(int block, Request request) {
+    m_requests[block] = request;
 }
 
-bool TBlockManage::fn_8003AA30(s32 block, InsideQuery query) {
+bool TBlockManage::IsInside(s32 block, InsideQuery query) {
     switch (query) {
     case INSIDE_ANY_ROW:
         for (int row = 0; row < 2; row++) {
-            if (field_0x48[row][block] != 0) {
+            if (m_inside[row][block] != 0) {
                 return true;
             }
         }
         break;
     case INSIDE_CURRENT_ROW:
-        if (field_0x48[m_current][block] != 0) {
+        if (m_inside[m_currentRow][block] != 0) {
             return true;
         }
         break;
@@ -127,83 +124,80 @@ bool TBlockManage::fn_8003AA30(s32 block, InsideQuery query) {
     return false;
 }
 
-void TBlockManage::fn_8003A8AC() {
-    if (m_data != NULL) {
+void TBlockManage::UpdateInside() {
+    if (m_file != NULL) {
         s16 inside[BLOCK_MAX];
         memset(inside, 0, sizeof(inside));
         int i;
-        UnkBlockRecord_8003AB68 *records = m_data->m_records;
-        int current = m_current;
-        for (i = 0; i < m_data->m_count; i++) {
-            UnkBlockRecord_8003AB68 &record = records[i];
-            int block = record.m_block;
-            switch (field_0x2E8[block]) {
-            case 1:
+        BlockRecord *records = m_file->records;
+        int current = m_currentRow;
+        for (i = 0; i < m_file->count; i++) {
+            BlockRecord &record = records[i];
+            int block = record.block;
+            switch (m_requests[block]) {
+            case REQUEST_INSIDE:
                 inside[block] = 1;
                 break;
-            case 2:
+            case REQUEST_OUTSIDE:
                 inside[block] = 0;
                 break;
             default:
-                if (fn_8003A550(&record.m_min, &record.m_max, m_position)) {
+                if (IsInsideBox(&record.min, &record.max, m_position)) {
                     inside[block] = 1;
                 }
                 break;
             }
         }
-        bool changed = field_0x38;
-        field_0x38 = 0;
+        bool changed = m_forceUpdate;
+        m_forceUpdate = false;
         for (int i = 0; i < BLOCK_MAX; i++) {
-            if (field_0x48[current][i] != inside[i]) {
+            if (m_inside[current][i] != inside[i]) {
                 changed = true;
                 break;
             }
         }
         if (changed) {
-            int next = m_current + 1;
+            int next = m_currentRow + 1;
             if (next >= 2) {
                 next = 0;
             }
-            memcpy(field_0x48[next], inside, sizeof(inside));
-            m_current = next;
+            memcpy(m_inside[next], inside, sizeof(inside));
+            m_currentRow = next;
         }
-        memset(field_0x2E8, 0, sizeof(field_0x2E8));
+        memset(m_requests, 0, sizeof(m_requests));
     }
 }
 
-/* Requests the parts of the blocks the position is inside in either row and frees the loaded
- * parts of the others; field_0x828 lists the loaded blocks (ended by -1), field_0x978 says a
- * current block is still loading and field_0x979 that all current blocks are loaded. */
-void TBlockManage::fn_8003A6B4() {
+void TBlockManage::UpdateParts() {
     s16 i;
     bool any = false;
     int count = 0;
-    field_0x978 = 0;
+    m_loading = false;
     for (i = 0; i < BLOCK_MAX; i++) {
-        if (fn_8003AA30(i, INSIDE_ANY_ROW)) {
-            if (field_0x588[i] == NULL) {
-                field_0x588[i] = UnkManager_8003A840::Instance()->CreatePart(m_data, i);
-            } else if (field_0x588[i]->m_state == BLOCK_PART_LOADED) {
-                field_0x828[count++] = i;
+        if (IsInside(i, INSIDE_ANY_ROW)) {
+            if (m_parts[i] == NULL) {
+                m_parts[i] = LandManager::Instance()->CreatePart(m_file, i);
+            } else if (m_parts[i]->state == BLOCK_PART_LOADED) {
+                m_loadedBlocks[count++] = i;
             }
-        } else if (field_0x588[i] != NULL && field_0x588[i]->m_state == BLOCK_PART_LOADED) {
-            UnkManager_8003A840::Instance()->FreePart(field_0x588[i]);
-            field_0x588[i] = NULL;
+        } else if (m_parts[i] != NULL && m_parts[i]->state == BLOCK_PART_LOADED) {
+            LandManager::Instance()->FreePart(m_parts[i]);
+            m_parts[i] = NULL;
         }
-        if (fn_8003AA30(i, INSIDE_CURRENT_ROW)) {
+        if (IsInside(i, INSIDE_CURRENT_ROW)) {
             any = true;
-            if (field_0x588[i] != NULL && field_0x588[i]->m_state != BLOCK_PART_LOADED) {
-                field_0x978 = 1;
+            if (m_parts[i] != NULL && m_parts[i]->state != BLOCK_PART_LOADED) {
+                m_loading = true;
             }
         }
     }
-    field_0x828[count] = -1;
-    if (any && field_0x978 == 0) {
-        field_0x979 = 1;
+    m_loadedBlocks[count] = -1;
+    if (any && !m_loading) {
+        m_loaded = true;
     }
 }
 
-bool TBlockManage::fn_8003A550(const Vector3 *min, const Vector3 *max,
+bool TBlockManage::IsInsideBox(const Vector3 *min, const Vector3 *max,
                                const Vector3 *position) const {
     if (position == NULL) {
         const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
@@ -248,27 +242,27 @@ bool TBlockManage::fn_8003A550(const Vector3 *min, const Vector3 *max,
     return true;
 }
 
-UnkBlockPart_8003A540 *TBlockManage::fn_8003A540(int block) {
-    return field_0x588[block];
+BlockPart *TBlockManage::GetPart(int block) {
+    return m_parts[block];
 }
 
-void TBlockManage::fn_8003A52C() {
-    field_0x38 = 1;
-    field_0x979 = 0;
+void TBlockManage::ForceUpdate() {
+    m_forceUpdate = true;
+    m_loaded = false;
 }
 
-bool TBlockManage::fn_8003A4FC(int block) {
-    UnkBlockPart_8003A540 *part = fn_8003A540(block);
-    if (part != NULL && part->m_state == BLOCK_PART_LOADED) {
+bool TBlockManage::IsLoaded(int block) {
+    BlockPart *part = GetPart(block);
+    if (part != NULL && part->state == BLOCK_PART_LOADED) {
         return true;
     }
     return false;
 }
 
-bool TBlockManage::fn_8003A4C0(int block) {
-    UnkBlockPart_8003A540 *part = fn_8003A540(block);
+bool TBlockManage::IsLoading(int block) {
+    BlockPart *part = GetPart(block);
     if (part != NULL) {
-        switch (part->m_state) {
+        switch (part->state) {
         case BLOCK_PART_CREATED:
         case BLOCK_PART_LOADING_MODELS:
         case BLOCK_PART_STATE_3:
@@ -279,19 +273,16 @@ bool TBlockManage::fn_8003A4C0(int block) {
     return false;
 }
 
-/* Allocates (AllocateMemory) the list of the distinct blocks whose bounds contain the position and
- * returns how many there are; with none, *blocks is NULL and it returns 0. The caller frees the
- * list (FreeMemory). */
-s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) const {
+s32 TBlockManage::FindBlocks(s16 **blocks, const Vector3 *position) const {
     s16 i;
-    UnkBlockRecord_8003AB68 *records = m_data->m_records;
+    BlockRecord *records = m_file->records;
     s16 count = 0;
     u8 inside[BLOCK_MAX];
     memset(inside, 0, sizeof(inside));
-    for (i = 0; i < m_data->m_count; i++) {
-        UnkBlockRecord_8003AB68 &record = records[i];
-        int block = record.m_block;
-        if (fn_8003A550(&record.m_min, &record.m_max, position) && !inside[block]) {
+    for (i = 0; i < m_file->count; i++) {
+        BlockRecord &record = records[i];
+        int block = record.block;
+        if (IsInsideBox(&record.min, &record.max, position) && !inside[block]) {
             inside[block] = 1;
             count++;
         }
@@ -314,36 +305,35 @@ s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) const {
     return count;
 }
 
-/* Returns the blocks the position is inside (all stages' slot 0 manager), or an empty pointer
- * when there is no manager or no block. Unchecked: m_blocks holds MAX_COLLISIONCHECK_BLOCK ids, but
- * fn_8003A380 can return up to BLOCK_MAX, and memcpy copies all of them. When no block is found the
- * new forBlockCheck is not deleted (it leaks). */
-boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Vector3 *position) {
-    TBlockManage *manager = lbl_8051CE88[0];
-    boost::shared_ptr<TBlockManage::forBlockCheck> empty;
+boost::shared_ptr<TBlockManage::forBlockCheck>
+TBlockManage::CreateBlockCheck(const Vector3 *position) {
+    TBlockManage *manager = s_instances[0];
+    boost::shared_ptr<forBlockCheck> empty;
     if (manager == NULL) {
         return empty;
     }
-    TBlockManage::forBlockCheck *check = new TBlockManage::forBlockCheck;
+    forBlockCheck *check = new forBlockCheck;
     s16 *blocks;
-    check->m_count = manager->fn_8003A380(&blocks, position);
+    check->m_count = manager->FindBlocks(&blocks, position);
     if (blocks == NULL) {
+        //! @bug check is not deleted.
         return empty;
     }
+    //! @bug Nothing checks that check has room for all blocks.
     memcpy(check->m_blocks, blocks, check->m_count * sizeof(s16));
     FreeMemory(blocks);
-    return boost::shared_ptr<TBlockManage::forBlockCheck>(check);
+    return boost::shared_ptr<forBlockCheck>(check);
 }
 
-bool fn_80039EDC(boost::weak_ptr<TBlockManage::forBlockCheck> list) {
-    TBlockManage *const manager = lbl_8051CE88[0];
+bool TBlockManage::IsCheckLoading(boost::weak_ptr<forBlockCheck> check) {
+    TBlockManage *const manager = s_instances[0];
     if (manager == NULL) {
         return false;
     }
-    boost::shared_ptr<TBlockManage::forBlockCheck> check = list.lock();
-    if (check.get() != NULL) {
-        for (int i = 0; i < check->m_count; i++) {
-            if (manager->fn_8003A4C0(check->m_blocks[i])) {
+    boost::shared_ptr<forBlockCheck> blocks = check.lock();
+    if (blocks.get() != NULL) {
+        for (int i = 0; i < blocks->m_count; i++) {
+            if (manager->IsLoading(blocks->m_blocks[i])) {
                 return true;
             }
         }

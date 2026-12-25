@@ -9,7 +9,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
@@ -276,7 +276,7 @@ void TVehicleCar::fn_801B8F04(int index) {
             if (clump != 0) {
                 m_models.m_body[index].m_clump = RpClumpClone(clump);
                 m_models.m_body[index].m_world =
-                    UnkManager_8003A840::Instance()->GetWorld(data.m_body[index].m_world);
+                    LandManager::Instance()->GetWorld(data.m_body[index].m_world);
                 SetClumpWorld(m_models.m_body[index].m_world, m_models.m_body[index].m_clump);
 
                 if (data.m_body[index].m_motion >= 0) {
@@ -318,7 +318,7 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
             if (clump != 0) {
                 m_models.m_parts[row][index].m_clump = RpClumpClone(clump);
                 m_models.m_parts[row][index].m_world =
-                    UnkManager_8003A840::Instance()->GetWorld(data.m_parts[row][index].m_world);
+                    LandManager::Instance()->GetWorld(data.m_parts[row][index].m_world);
                 SetClumpWorld(m_models.m_parts[row][index].m_world,
                               m_models.m_parts[row][index].m_clump);
 

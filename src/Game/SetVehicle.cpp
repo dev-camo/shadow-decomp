@@ -20,7 +20,7 @@ SetVehicleTask::SetVehicleTask(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_vehicle(0), m_vehicleCreated(0) {
     m_name = "SetVehicle";
     ReadOwner(owner);
-    m_idList = fn_8003A154(&m_position);
+    m_blockCheck = TBlockManage::CreateBlockCheck(&m_position);
 
     if (!CheckComId()) {
         m_vehicleCreated = 1;
@@ -33,7 +33,7 @@ SetVehicleTask::~SetVehicleTask() {
 
 void SetVehicleTask::UpdateBody(float dt) {
     if (m_vehicleCreated == 0) {
-        if (m_idList.get() == 0 || !fn_80039EDC(m_idList)) {
+        if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
             CreateVehicle();
             if (m_vehicle != 0) {
                 m_vehicle->fn_801B5D24(&m_position, &m_rotation);

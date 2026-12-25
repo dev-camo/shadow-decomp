@@ -11,7 +11,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/MotionControl.h"
 
@@ -165,7 +165,7 @@ Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnP
     if (work != 0 && clump != 0) {
         clump = RpClumpClone(clump);
         model = new Unk80015A7C(clump, work);
-        UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+        LandManager *worlds = LandManager::Instance();
         int worldIndex = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), clump);
         if (owner->field_0x230 != 0) {

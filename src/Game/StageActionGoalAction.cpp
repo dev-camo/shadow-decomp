@@ -28,7 +28,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80178678.h"
@@ -73,9 +73,9 @@ GoalAction::GoalAction() {
 GoalAction::~GoalAction() {
     fn_800A8DFC(UnkManager_80074194::Instance());
     g_gameState.sequence.canSkipEvent = m_savedCanSkipEvent;
-    UnkManager_8003A840::Instance()->FreeAll();
-    UnkManager_8003A840 *mgr = UnkManager_8003A840::Instance();
-    mgr->field_0x1810 = 1;
+    LandManager::Instance()->FreeAll();
+    LandManager *landManager = LandManager::Instance();
+    landManager->m_loadingStopped = true;
     g_gameState.currentStage.isDeathDisabled = false;
     UnkManager_80109D64::Instance()->Enable();
     AudioManager::Instance()->StopAll();
@@ -171,9 +171,8 @@ void GoalAction::fn_8017458C() {
     case 2:
         m_waitFrames++;
         if (m_waitFrames > 2) {
-            TBlockManage *obj = lbl_8051CE88[0];
-            /* Evaluates both flags eagerly to match the original or. at USA 0x80205568. */
-            if (!(obj->field_0x978 | (obj->field_0x40 != 0))) {
+            TBlockManage *blockManager = TBlockManage::s_instances[0];
+            if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
                 TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
                     ev->fn_80172F48(false);

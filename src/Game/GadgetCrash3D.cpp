@@ -10,7 +10,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_8040CB58.h"
 #include "Game/fn_80169350.h"
 #include "Game/TaskManager.h"
@@ -314,7 +314,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         return;
     }
     int index = fn_80169350(fn_80169364(m_clump));
-    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+    RpWorld *world = LandManager::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
     objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, lightNum);
     fn_8015E734();
@@ -462,7 +462,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     RwFrame *clumpFrame = static_cast<RwFrame *>(m_clump->object.parent);
     RwMatrixSetIdentity(&clumpFrame->modelling);
     int index = fn_80169350(fn_80169364(m_clump));
-    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+    RpWorld *world = LandManager::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
     objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, params->lightNum);
 

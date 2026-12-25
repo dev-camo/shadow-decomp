@@ -1,12 +1,12 @@
-/* The land manager (UnkManager_8003A840) and its tasks: LandALoadMananger loads a block's archive
- * into a part, and LandDispManager renders a world table entry every frame. The file name comes
- * from the __FILE__ string that the destroy calls pass. Functions are defined in reverse address
- * order because the compiler emits them in reverse definition order.
+/* The land manager and its tasks: LandALoadMananger loads a block's archive into a part, and
+ * LandDispManager renders a world table entry every frame. The file name comes from the __FILE__
+ * string that the destroy calls pass. Functions are defined in reverse address order because the
+ * compiler emits them in reverse definition order.
  *
  * The object also holds weak copies that the link takes from other files (HandleUser's vtable, and
  * the instances and guards of other files' singletons), and the destructor records that those
  * singletons' Instance copies use. */
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/CreateEmptyWorld.h"
 #include "Game/Render.h"
 #include "Game/TBlockManage.h"
@@ -26,7 +26,7 @@
 #include <dolphin/gx/GXEnum.h>
 #include <cstring>
 
-UnkWorldEntry_8051D208 UnkManager_8003A840::s_worldTable[15] = {
+LandManager::WorldEntry LandManager::s_worldTable[WORLD_COUNT] = {
     {"_N_", "LandDispManager_N", 0x28, 1, NULL, NULL},
     {"_D_", "LandDispManager_D", 0x28, 1, NULL, NULL},
     {"_OS_", "LandDispManager_OS", 0x2C, 1, NULL, NULL},
@@ -45,42 +45,42 @@ UnkWorldEntry_8051D208 UnkManager_8003A840::s_worldTable[15] = {
 };
 
 /* Defined in this file: it lies in the file's .sdata2, after the world table's tags. That the
- * constructor initialises field_0x180C from it is inferred from the value; the compiler gives the
+ * constructor initialises m_mipmapK from it is inferred from the value; the compiler gives the
  * constructor its own copy of the literal either way. */
 const float g_defaultMipmapK = -7.0f;
 
 /* The name LandALoadMananger gives its tasks (variable name inferred). */
 static const char *s_loadName = "LandALoadMananger";
 
-UnkTexDictRef_80573220 UnkManager_8003A840::s_texDicts[10];
+LandManager::CachedTexDict LandManager::s_texDicts[TEX_DICT_MAX];
 
 /* The handles of the LandDispManager tasks, by world table entry (variable name inferred). */
-static UnkHandle_80039ED4 s_dispHandles[15];
+static UnkHandle_80039ED4 s_dispHandles[WORLD_COUNT];
 
-/* What LoadModels passes to OnModelLoaded for each model it starts loading (placeholder name;
- * member names inferred). */
-struct UnkModelRequest_80046504 {
+/* What LoadModels passes to OnModelLoaded for each model it starts loading (name and member
+ * names inferred). */
+struct ModelRequest {
     /* 0x0 */ LandALoadMananger *task;
-    /* 0x4 */ UnkBlockPart_8003A540 *part;
+    /* 0x4 */ BlockPart *part;
     /* 0x8 */ s32 index;
 };
-CHECK_SIZEOF(UnkModelRequest_80046504, 0xC);
+CHECK_SIZEOF(ModelRequest, 0xC);
 
 /* The loader callbacks of LandALoadMananger (names inferred). */
 static void OnTexDictLoaded(void *result, void *user);
 static void OnCollisionLoaded(void *result, void *user);
 static void OnModelLoaded(void *result, void *user);
 
-UnkManager_8003A840::UnkManager_8003A840()
-    : m_blockDict(NULL), field_0x180C(g_defaultMipmapK), field_0x1810(0) {
+LandManager::LandManager()
+    : m_blockDict(NULL), m_mipmapK(g_defaultMipmapK), m_loadingStopped(false) {
     memset(m_parts, 0, sizeof(m_parts));
     memset(s_texDicts, 0, sizeof(s_texDicts));
     CreateWorlds();
     m_showCollision = false;
-    field_0x180A = 1;
+    field_0x180A = true;
 }
 
-UnkManager_8003A840::~UnkManager_8003A840() {
+LandManager::~LandManager() {
     DestroyWorlds();
     FreeAll();
 }
@@ -89,10 +89,10 @@ UnkManager_8003A840::~UnkManager_8003A840() {
  * passed below are the ones the original's __LINE__ gave (USA (GUPE8P) 0x800473EC, 0x80047484,
  * 0x80047450 and 0x80047358), which also show that FreeBlockDict and ReleaseTexDict stood far
  * behind this function; this file's layout does not reproduce the original's. */
-void UnkManager_8003A840::FreePart(UnkBlockPart_8003A540 *part) {
-    if (part->m_state == BLOCK_PART_LOADED) {
-        for (int i = 0; i < 15; i++) {
-            UnkBlockModel_800476D4 *model = &part->m_models[i];
+void LandManager::FreePart(BlockPart *part) {
+    if (part->state == BLOCK_PART_LOADED) {
+        for (int i = 0; i < WORLD_COUNT; i++) {
+            BlockModel *model = &part->models[i];
             if (fn_80045A98(model->handle) != NULL) {
                 TTextureChangeManagerSingleton::Instance()->fn_8004F99C(model->handle);
             }
@@ -104,42 +104,42 @@ void UnkManager_8003A840::FreePart(UnkBlockPart_8003A540 *part) {
                 ReleaseTexDict(model->texIndex);
             }
         }
-        if (part->world != NULL) {
-            fn_80043A64(part->world, __FILE__, 313);
-            part->world = NULL;
+        if (part->collisionWorld != NULL) {
+            fn_80043A64(part->collisionWorld, __FILE__, 313);
+            part->collisionWorld = NULL;
         }
-        part->m_state = BLOCK_PART_FREE;
+        part->state = BLOCK_PART_FREE;
     }
 }
 
-void UnkManager_8003A840::FreeAll() {
-    for (int i = 0; i < 32; i++) {
+void LandManager::FreeAll() {
+    for (int i = 0; i < PART_MAX; i++) {
         FreePart(&m_parts[i]);
     }
     FreeBlockDict();
 }
 
-void UnkManager_8003A840::Render(RwCamera *camera, int index) {
+void LandManager::Render(RwCamera *camera, int index) {
     if (index & 0x200) {
         return;
     }
-    TBlockManage *const blocks = lbl_8051CE88[0];
-    if (blocks == NULL) {
+    TBlockManage *const blockManager = TBlockManage::s_instances[0];
+    if (blockManager == NULL) {
         return;
     }
-    for (int i = 0; i < 32; i++) {
-        UnkBlockPart_8003A540 *part = &m_parts[i];
+    for (int i = 0; i < PART_MAX; i++) {
+        BlockPart *part = &m_parts[i];
         RpWorld *world;
         /* Matching workaround: compared with false because MWCC swaps the arms of an if/else
          * whose condition is a logical not, which would put the collision world first; the
          * original tests the flag (USA (GUPE8P) 0x800471E4) and falls through to the model's. */
         if (m_showCollision == false) {
-            world = part->m_models[index].world;
+            world = part->models[index].world;
         } else {
-            world = part->world;
+            world = part->collisionWorld;
         }
-        if (part->m_state == BLOCK_PART_LOADED && world != NULL &&
-            blocks->fn_8003AA30(part->m_block, TBlockManage::INSIDE_CURRENT_ROW)) {
+        if (part->state == BLOCK_PART_LOADED && world != NULL &&
+            blockManager->IsInside(part->block, TBlockManage::INSIDE_CURRENT_ROW)) {
             RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
@@ -165,8 +165,8 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
  * CLIGHT::ChangeWorld (without it the two flags are cleared and no world is passed). The first of
  * 0x40, 0x80, 0x100, 0x800 and 0x400 that is set selects the blending, depth and alpha test
  * states, and otherwise opaque states apply. Flag 0x8 selects linear texture filtering, 0x10
- * turns culling off and 0x4 enables fog when field_0x1809 is set. */
-void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
+ * turns culling off and 0x4 enables fog when m_fogEnabled is set. */
+void LandManager::SetRenderState(u32 flags, RpWorld *world) {
     if (world != NULL) {
         RwUInt32 worldFlags = world->flags;
         if (flags & 0x1) {
@@ -229,14 +229,14 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
     }
     if (flags & 0x4) {
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)field_0x1809);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)m_fogEnabled);
     } else {
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
     }
 }
 
-void UnkManager_8003A840::CreateWorlds() {
-    for (int i = 0; i < 15; i++) {
+void LandManager::CreateWorlds() {
+    for (int i = 0; i < WORLD_COUNT; i++) {
         s_worldTable[i].world = CreateEmptyWorld();
     }
 }
@@ -250,8 +250,8 @@ void UnkManager_8003A840::CreateWorlds() {
  * with a reference or a pointer to the world; 33 with a reference or a pointer to the entry; and 40
  * with a pointer that walks through the table. The function reads the table directly: with GetWorld
  * it would stay a call in the destructor. Revisit when a release with a copy turns up. */
-void UnkManager_8003A840::DestroyWorlds() {
-    for (int i = 0; i < 15; i++) {
+void LandManager::DestroyWorlds() {
+    for (int i = 0; i < WORLD_COUNT; i++) {
         if (s_worldTable[i].world != NULL) {
             RpWorldDestroy(s_worldTable[i].world);
             s_worldTable[i].world = NULL;
@@ -259,7 +259,7 @@ void UnkManager_8003A840::DestroyWorlds() {
     }
 }
 
-bool UnkManager_8003A840::LoadBlockTextures(const char *path, const char *dictName) {
+bool LandManager::LoadBlockTextures(const char *path, const char *dictName) {
     if (m_blockDict != NULL) {
         FreeBlockDict();
     }
@@ -268,7 +268,7 @@ bool UnkManager_8003A840::LoadBlockTextures(const char *path, const char *dictNa
     return m_blockDict != NULL;
 }
 
-RwTexDictionary *UnkManager_8003A840::LoadTexDict(const char *path, const char *dictName) {
+RwTexDictionary *LandManager::LoadTexDict(const char *path, const char *dictName) {
     TOneFile *file = new TOneFile(path, NULL);
     if (file == NULL) {
         return NULL;
@@ -292,14 +292,14 @@ RwTexDictionary *UnkManager_8003A840::LoadTexDict(const char *path, const char *
     return dict;
 }
 
-void UnkManager_8003A840::FreeBlockDict() {
+void LandManager::FreeBlockDict() {
     if (m_blockDict != NULL) {
         fn_80043A40(m_blockDict, __FILE__, 785);
         m_blockDict = NULL;
     }
 }
 
-void UnkManager_8003A840::ReleaseTexDict(int index) {
+void LandManager::ReleaseTexDict(int index) {
     if (s_texDicts[index].count != 0) {
         s_texDicts[index].count--;
         if (s_texDicts[index].count == 0) {
@@ -311,7 +311,7 @@ void UnkManager_8003A840::ReleaseTexDict(int index) {
     }
 }
 
-int UnkManager_8003A840::GetTexIndex(const char *name) {
+int LandManager::GetTexIndex(const char *name) {
     const char *digits = strstr(name, "_TEX");
     if (digits != NULL) {
         digits += strlen("_TEX");
@@ -320,34 +320,33 @@ int UnkManager_8003A840::GetTexIndex(const char *name) {
     return 0;
 }
 
-RwTexDictionary *UnkManager_8003A840::GetTexDict(int index) {
-    if (index > 0 && index < 10) {
+RwTexDictionary *LandManager::GetTexDict(int index) {
+    if (index > 0 && index < TEX_DICT_MAX) {
         return s_texDicts[index].dict;
     }
     return NULL;
 }
 
-s32 UnkManager_8003A840::GetTexRefCount(int index) {
+s32 LandManager::GetTexRefCount(int index) {
     return s_texDicts[index].count;
 }
 
-void UnkManager_8003A840::SetTexDict(int index, RwTexDictionary *dict) {
+void LandManager::SetTexDict(int index, RwTexDictionary *dict) {
     s_texDicts[index].dict = dict;
 }
 
-void UnkManager_8003A840::AddTexRef(int index) {
+void LandManager::AddTexRef(int index) {
     s_texDicts[index].count++;
 }
 
-LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block,
-                                     UnkBlockPart_8003A540 *part)
+LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block, BlockPart *part)
     : Task(parent) {
     m_name = s_loadName;
     sprintf(m_path, "%s/%s_%02d.one", name, name, block);
     strcpy(m_blockName, name);
     m_part = part;
     m_state = STATE_START;
-    m_part->m_state = BLOCK_PART_CREATED;
+    m_part->state = BLOCK_PART_CREATED;
     m_file = NULL;
     m_texFile = NULL;
     m_entry = 2;
@@ -374,13 +373,13 @@ void LandALoadMananger::Update(float dt) {
     case STATE_START:
         m_state = STATE_READ_ARCHIVE;
     case STATE_READ_ARCHIVE:
-        m_part->m_state = BLOCK_PART_LOADING_MODELS;
+        m_part->state = BLOCK_PART_LOADING_MODELS;
         m_file = new TOneFile(NULL, NULL);
         if (m_file != NULL) {
             if (m_file->LoadOneFileAsync(m_path, NULL, NULL, 0, 0)) {
                 m_state = STATE_READING_ARCHIVE;
             } else {
-                m_part->m_state = BLOCK_PART_LOADED;
+                m_part->state = BLOCK_PART_LOADED;
                 m_state = STATE_DONE;
             }
         } else {
@@ -395,11 +394,10 @@ void LandALoadMananger::Update(float dt) {
     case STATE_CHECK_TEXTURES: {
         OneFileHeader *header = m_file->GetHeader();
         while (m_entry < header->entryCount + 2) {
-            m_texIndex =
-                UnkManager_8003A840::Instance()->GetTexIndex(m_file->GetEntry(m_entry)->name);
+            m_texIndex = LandManager::Instance()->GetTexIndex(m_file->GetEntry(m_entry)->name);
             m_entry++;
             if (m_texIndex != 0) {
-                if (UnkManager_8003A840::Instance()->GetTexRefCount(m_texIndex) == 0) {
+                if (LandManager::Instance()->GetTexRefCount(m_texIndex) == 0) {
                     m_texFile = new TOneFile(NULL, NULL);
                     if (m_texFile != NULL) {
                         char path[0x40];
@@ -415,7 +413,7 @@ void LandALoadMananger::Update(float dt) {
                         m_texFile = NULL;
                     }
                 } else {
-                    UnkManager_8003A840::Instance()->AddTexRef(m_texIndex);
+                    LandManager::Instance()->AddTexRef(m_texIndex);
                 }
             }
         }
@@ -424,7 +422,7 @@ void LandALoadMananger::Update(float dt) {
     }
     case STATE_READING_TEXTURES:
         if (m_texFile->Exist()) {
-            if (UnkManager_8003A840::Instance()->GetTexDict(m_texIndex) == NULL) {
+            if (LandManager::Instance()->GetTexDict(m_texIndex) == NULL) {
                 m_texFile->OneFileLoadTextureDictionay(2, OnTexDictLoaded, this);
             }
             m_state = STATE_LOADING_TEXTURES;
@@ -456,22 +454,21 @@ void LandALoadMananger::Update(float dt) {
     }
 }
 
-bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, int block) {
+bool LandALoadMananger::LoadModels(BlockPart *part, TOneFile *file, int block) {
     bool started = false;
     memset(m_pending, 0, sizeof(m_pending));
-    for (int i = 0; i < 15; i++) {
-        int index = file->SearchFileID(UnkManager_8003A840::s_worldTable[i].tag, 2);
+    for (int i = 0; i < WORLD_COUNT; i++) {
+        int index = file->SearchFileID(LandManager::s_worldTable[i].tag, 2);
         if (index > 0) {
-            UnkBlockModel_800476D4 *model = &part->m_models[i];
-            model->texIndex =
-                UnkManager_8003A840::Instance()->GetTexIndex(file->GetEntry(index)->name);
+            BlockModel *model = &part->models[i];
+            model->texIndex = LandManager::Instance()->GetTexIndex(file->GetEntry(index)->name);
             int texIndex = model->texIndex;
             if (texIndex != 0) {
-                RwTexDictionarySetCurrent(UnkManager_8003A840::Instance()->GetTexDict(texIndex));
+                RwTexDictionarySetCurrent(LandManager::Instance()->GetTexDict(texIndex));
             } else {
-                RwTexDictionarySetCurrent(UnkManager_8003A840::Instance()->m_blockDict);
+                RwTexDictionarySetCurrent(LandManager::Instance()->m_blockDict);
             }
-            UnkModelRequest_80046504 *request = new UnkModelRequest_80046504;
+            ModelRequest *request = new ModelRequest;
             request->task = this;
             request->part = part;
             request->index = i;
@@ -480,7 +477,7 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, 
             started = true;
         }
     }
-    part->m_block = block;
+    part->block = block;
     return started;
 }
 
@@ -494,13 +491,13 @@ bool LandALoadMananger::LoadCollision(TOneFile *file) {
         file->OneFileLoadWorld(index, OnCollisionLoaded, this);
         return true;
     }
-    m_part->m_state = BLOCK_PART_LOADED;
+    m_part->state = BLOCK_PART_LOADED;
     return false;
 }
 
 static void OnModelLoaded(void *result, void *user) {
-    UnkModelRequest_80046504 *request = static_cast<UnkModelRequest_80046504 *>(user);
-    UnkBlockModel_800476D4 *model = &request->part->m_models[request->index];
+    ModelRequest *request = static_cast<ModelRequest *>(user);
+    BlockModel *model = &request->part->models[request->index];
     model->world = static_cast<RpWorld *>(result);
     if (model->world != NULL) {
         model->handle = TTextureChangeManagerSingleton::Instance()->fn_8004FB78(
@@ -508,57 +505,56 @@ static void OnModelLoaded(void *result, void *user) {
         ReduceWorldEnvMapCoefficients(model->world);
     }
     request->task->m_pending[request->index] = false;
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < WORLD_COUNT; i++) {
         if (request->task->m_pending[i]) {
             delete request;
             return;
         }
     }
-    request->part->m_state = BLOCK_PART_LOADING_COLLISION;
+    request->part->state = BLOCK_PART_LOADING_COLLISION;
     request->task->m_state = LandALoadMananger::STATE_START_COLLISION;
     delete request;
 }
 
 static void OnCollisionLoaded(void *result, void *user) {
     LandALoadMananger *task = static_cast<LandALoadMananger *>(user);
-    task->m_part->world = static_cast<RpWorld *>(result);
-    task->m_part->m_state = BLOCK_PART_LOADED;
+    task->m_part->collisionWorld = static_cast<RpWorld *>(result);
+    task->m_part->state = BLOCK_PART_LOADED;
     task->m_state = LandALoadMananger::STATE_DONE;
 }
 
 static void OnTexDictLoaded(void *result, void *user) {
     LandALoadMananger *task = static_cast<LandALoadMananger *>(user);
-    UnkManager_8003A840::Instance()->SetTexDict(task->m_texIndex,
-                                                static_cast<RwTexDictionary *>(result));
-    UnkManager_8003A840::Instance()->AddTexRef(task->m_texIndex);
+    LandManager::Instance()->SetTexDict(task->m_texIndex, static_cast<RwTexDictionary *>(result));
+    LandManager::Instance()->AddTexRef(task->m_texIndex);
     task->m_state = LandALoadMananger::STATE_FREE_TEXTURE_FILE;
 }
 
-UnkBlockPart_8003A540 *UnkManager_8003A840::FindFreePart() {
-    for (int i = 0; i < 32; i++) {
-        if (m_parts[i].m_state == BLOCK_PART_FREE) {
+BlockPart *LandManager::FindFreePart() {
+    for (int i = 0; i < PART_MAX; i++) {
+        if (m_parts[i].state == BLOCK_PART_FREE) {
             return &m_parts[i];
         }
     }
     return NULL;
 }
 
-UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *data, s32 block) {
-    if (field_0x1810) {
+BlockPart *LandManager::CreatePart(BlockFile *file, s32 block) {
+    if (m_loadingStopped) {
         return NULL;
     }
-    UnkBlockPart_8003A540 *part = FindFreePart();
+    BlockPart *part = FindFreePart();
     if (part != NULL) {
         memset(part, 0, sizeof(*part));
-        new LandALoadMananger(TaskManager::Instance()->GetTaskRoot(10), data->m_name, block, part);
+        new LandALoadMananger(TaskManager::Instance()->GetTaskRoot(10), file->name, block, part);
     }
     return part;
 }
 
 LandDispManager::LandDispManager(Task *parent, WorldIndex index) : Task(parent) {
-    m_name = UnkManager_8003A840::s_worldTable[index].taskName;
+    m_name = LandManager::s_worldTable[index].taskName;
     fn_80045A64(*this);
-    UnkManager_8003A840::s_worldTable[index].disp = this;
+    LandManager::s_worldTable[index].disp = this;
     SetUpdateWhilePaused();
     m_index = index;
 }
@@ -566,35 +562,36 @@ LandDispManager::LandDispManager(Task *parent, WorldIndex index) : Task(parent) 
 /* The first task also calls the land manager's accessor and discards the result. */
 void LandDispManager::Update(float dt) {
     if (m_index == 0) {
-        UnkManager_8003A840::Instance();
+        LandManager::Instance();
     }
-    UnkManager_8003A840::Instance()->Render(UnkSingleton_8000DCC0::Instance()->field_0x0, m_index);
+    LandManager::Instance()->Render(UnkSingleton_8000DCC0::Instance()->field_0x0, m_index);
 }
 
 void LandDispManager::CreateAll() {
     /* Matching workaround: the original fetches the land manager again for each of the three stores
      * (calls at USA (GUPE8P) 0x800460A8, 0x800460B4 and 0x8004614C) and loads each stored 0 after
-     * the call; a store written through the call (UnkManager_8003A840::Instance()->field_0x1810 =
-     * 0) loads the constant before it. Revisit if the manager's setters are recovered. */
-    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
-    manager->field_0x1810 = 0;
-    manager = UnkManager_8003A840::Instance();
+     * the call; a store that is written through the call, as in
+     * LandManager::Instance()->m_loadingStopped = false, loads the constant before it. Revisit if
+     * the manager's setters are recovered. */
+    LandManager *manager = LandManager::Instance();
+    manager->m_loadingStopped = false;
+    manager = LandManager::Instance();
     manager->m_showCollision = false;
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < WORLD_COUNT; i++) {
         /* One expression, because the original calls GetLevel here (0x800460F8): with the new task
          * in a local, the compiler expands it. */
         s_dispHandles[i] =
             *(new LandDispManager(UnkLayerManager_80046178::Instance()->GetLevel(
-                                      UnkManager_8003A840::Instance()->s_worldTable[i].layer),
+                                      LandManager::Instance()->s_worldTable[i].layer),
                                   static_cast<WorldIndex>(i)))
                  ->fn_80039ED4();
     }
-    manager = UnkManager_8003A840::Instance();
-    manager->field_0x1809 = 0;
+    manager = LandManager::Instance();
+    manager->m_fogEnabled = false;
 }
 
 void LandDispManager::FinishAll() {
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < WORLD_COUNT; i++) {
         LandDispManager *disp = dynamic_cast<LandDispManager *>(fn_80045A98(s_dispHandles[i]));
         if (disp != NULL) {
             disp->Finish();

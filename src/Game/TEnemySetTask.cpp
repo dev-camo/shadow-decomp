@@ -74,18 +74,18 @@ void TEnemySetBase::fn_8019B364(float dt) {
         }
         Vector3 pos;
         fn_8017D788()->GetPosition(&pos);
-        field_0xC = fn_8003A154(&pos);
+        m_blockCheck = TBlockManage::CreateBlockCheck(&pos);
         field_0x8 = 2;
     }
     case 2: {
         bool ready = false;
-        if (field_0xC && !fn_80039EDC(field_0xC)) {
+        if (m_blockCheck && !TBlockManage::IsCheckLoading(m_blockCheck)) {
             ready = true;
         }
         if (!ready) {
             break;
         }
-        field_0xC.reset();
+        m_blockCheck.reset();
         m_enemy->m_set->fn_8019B360(fn_8017D788());
         m_enemy->m_display->fn_8019B3A0();
         m_enemy->m_status->fn_801A9138();

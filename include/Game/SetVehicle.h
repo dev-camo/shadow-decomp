@@ -59,8 +59,8 @@ class SetVehicleTask : public Gadget {
     /* 0x34 */ s32 m_vehicleKind; /* the "Vehicle" parameter */
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ UnkRotation3 m_rotation;
-    /* Built for m_position; the vehicle is not created while fn_80039EDC is true for it. */
-    /* 0x50 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_idList;
+    /* The blocks at m_position; the vehicle is not created while one of them is still loading. */
+    /* 0x50 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
     /* Set once a vehicle of an available kind has been created, or when the constructor's com id
      * check fails; from then on UpdateBody only watches the vehicle (inferred). */
     /* 0x58 */ u8 m_vehicleCreated;

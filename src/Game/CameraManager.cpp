@@ -16,7 +16,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/FileManager.h"
 #include "Game/Render.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 
 using SonicteamUSA::System::Camera::CameraManagerUnit;
 

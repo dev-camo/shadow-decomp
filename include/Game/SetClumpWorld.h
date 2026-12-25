@@ -7,7 +7,7 @@
  * and adds it to world (behaviour from the code at its uses).
  * Matching workaround: an inline function whose name, header and form as a free function are
  * inferred; the original has no out-of-line copy of it. Its boundary shows in the land manager's
- * GetWorld (Game/fn_8003A840.h): the original calls the getter's out-of-line copy at eleven
+ * GetWorld (Game/LandManager.h): the original calls the getter's out-of-line copy at eleven
  * places, each directly followed by this code with the result as the world, and expands the
  * getter everywhere else. The game is compiled with an inline depth of one, where a call in the
  * argument of an inline function's call stays a call. Written as
