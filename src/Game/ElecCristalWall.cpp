@@ -40,7 +40,7 @@ const char *ElecCristalWall::s_name = "ElecCristalWall";
 
 ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCristalWall");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "WALL.BIN");
     m_model->CreateModel(0, 0);
@@ -103,7 +103,7 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_appearOffset = RotateX(m_appearOffset, DegreesToRadians(m_params.appearAngleX));
             m_appearOffset = RotateY(m_appearOffset, DegreesToRadians(m_params.appearAngleY));
 
-            fn_800C9F14(m_owner, &m_position);
+            m_owner->GetPosition(&m_position);
             m_position += m_appearOffset;
             AudioManager::Instance()->Play(0x723F, &m_position, 0, SE_OPTION_POSITION);
         }
@@ -134,7 +134,7 @@ void ElecCristalWall::UpdateBody(float dt) {
         float cosine = std::cos(m_appearTime * lbl_805FAD38 * 0.5f);
         float remaining = cosine * cosine * cosine;
 
-        fn_800C9F14(m_owner, &m_position);
+        m_owner->GetPosition(&m_position);
         m_position += m_appearOffset * remaining;
         m_rotation.x = m_appearRotation.x * remaining;
         m_rotation.y = m_appearRotation.y * remaining;
@@ -145,7 +145,7 @@ void ElecCristalWall::UpdateBody(float dt) {
     case STATE_HEALTH_USED_UP:
         if (m_health <= 0) {
             ShowBreakEffect();
-            fn_8015A794(this);
+            Deactivate();
             Finish();
             return;
         }
@@ -198,7 +198,7 @@ void ElecCristalWall::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecCristalWall::fn_800CBC1C(float) {
-    fn_800C9F14(m_owner, &m_position);
+    m_owner->GetPosition(&m_position);
     m_rotation.x = m_rotation.y = m_rotation.z = 0.0f;
 
     Vector3 direction(0.0f, 0.0f, -30.0f);
@@ -214,8 +214,8 @@ void ElecCristalWall::fn_800CBC1C(float) {
 }
 
 void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     if (m_params.type == 1) {
         Matrix34 matrix;
 
@@ -223,8 +223,8 @@ void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
         matrix.RotateX(0.5f * lbl_805FAD38);
         fn_800494F8(&m_charInfo->m_rotation, &matrix);
     }
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_comId);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
 }
 
 void ElecCristalWall::UpdateModelMatrix() {

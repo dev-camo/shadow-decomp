@@ -44,14 +44,15 @@ class ElecAccessPanel : public Gadget {
     void OnCollision(ColliDetectArgs &args);
     /* Moves the panel to state 1 with m_timer 0: calls the part callback with 1 for the model's
      * parts, sets the colour of the "mat" atomic state to 0, stores 3 in the owner's
-     * ElecAccessPanelData and passes the owner to fn_800C985C (name and behaviour inferred). */
+     * ElecAccessPanelData and calls SetAdapter::KeepState on the owner (name and behaviour
+     * inferred). */
     void Activate();
 
     static const char *s_name;
 
     /* 0x30 */ GadgetModelInfo *m_model;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x3C */ u8 m_comId;         /* the owner's com id (fn_800C9E60) */
+    /* 0x3C */ u8 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x3D */ u8 field_0x3D[0x4]; /* in the allocation size (0x58); no code here touches it */
     /* State 0 waits for a hit, state 1 calls the model's fn_80161880 and moves to state 2, state
      * 2 fades the "mat" colour over half a second of m_timer and state 3 passes sound 0x7249 to

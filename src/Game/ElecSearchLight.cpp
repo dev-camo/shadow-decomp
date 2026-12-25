@@ -70,7 +70,7 @@ static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *use
 
 ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_charInfo = fn_8015CB88(5, 4, "ElecSearchLight");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
@@ -300,10 +300,10 @@ void ElecSearchLight::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecSearchLight::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
 }
 
 void ElecSearchLight::UpdateModelMatrix() {

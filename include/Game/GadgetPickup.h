@@ -96,12 +96,12 @@ class SetPickupBaseTask : public Gadget {
      * (0x8016867C). */
     virtual ~SetPickupBaseTask();
     /* Does nothing when m_task is null. Otherwise calls m_task's Update with dt and, when its
-     * fn_801687A4 is true, moves it under task root 11, clears m_task, calls fn_8015A794 and sets
-     * the gadget's Task flag 0x01 (0x801685F0). */
+     * fn_801687A4 is true, moves it under task root 11, clears m_task, calls Gadget::Deactivate and
+     * sets the gadget's Task flag 0x01 (0x801685F0). */
     virtual void UpdateBody(float dt);
     /* Does nothing when m_task is null. Otherwise passes owner to m_task's ResetFromOwner, then
-     * stores in its m_radiusSq the square of the sum of fn_800C9E18's value for owner and 50
-     * (0x80168584). */
+     * stores in its m_radiusSq the square of the sum of SetAdapter::GetRange's value for owner and
+     * 50 (0x80168584). */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* The class name the constructor stores in m_name (name inferred). */

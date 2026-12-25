@@ -61,12 +61,12 @@ void MonsterControl::ResetFromOwner(SetAdapter *owner) {
 }
 
 void MonsterControl::ReadOwner(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.xLength = MetersToUnits(m_params.xLength);
     m_params.yLength = MetersToUnits(m_params.yLength);
     m_params.zLength = MetersToUnits(m_params.zLength);
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_rotation);
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_rotation);
 }
 
 void MonsterControl::UpdateProbe() {

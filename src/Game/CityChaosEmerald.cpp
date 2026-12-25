@@ -63,9 +63,9 @@ void CityChaosEmerald::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CityChaosEmerald::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
 }
 
 void CityChaosEmerald::UpdateModelMatrix() {
@@ -85,7 +85,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         AudioManager::Instance()->Play(0xE017, 0, 0);
         lbl_8057D6A0.field_0xA8.field_0x19 = 1;
         fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
-        fn_800C9B04(m_owner);
+        m_owner->DeactivateAndKeepState();
         Finish();
     }
 }

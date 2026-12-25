@@ -143,8 +143,8 @@ class SetWatchCamera : public Gadget {
     /* Creates the gadget under task root 14. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation, and its parameters only when the owner's
-     * parameter size equals sizeof(SetWatchCameraParams), 0x3C (fn_800C9DBC; otherwise they keep
+    /* Copies the owner's position and rotation, and its parameters only when the owner's parameter
+     * size equals sizeof(SetWatchCameraParams), 0x3C (SetAdapter::GetParams; otherwise they keep
      * their values). Then sets the state, the timers, the sight's speed and the sight's state to 0,
      * clears all flags (also bit 2 and bit 4, see m_flags) and zeroes the sight's velocity. */
     void ReadOwner(SetAdapter *owner);

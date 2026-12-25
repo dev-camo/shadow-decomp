@@ -50,9 +50,9 @@ class SetEnergyCoreTask : public Gadget {
      * inferred). */
     void CopyFromOwner(SetAdapter *owner) {
         if (owner != 0) {
-            fn_800C9F14(owner, &m_position);
-            fn_800C9ED4(owner, &m_rotation);
-            fn_800C9DBC(owner, &m_type, sizeof(m_type));
+            owner->GetPosition(&m_position);
+            owner->GetRotation(&m_rotation);
+            owner->GetParams(&m_type, sizeof(m_type));
         }
     }
     /* Passes the position and rotation to the core (name inferred). */

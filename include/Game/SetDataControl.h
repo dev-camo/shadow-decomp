@@ -26,8 +26,8 @@ class SetDataControl {
     SetDataControl();
     ~SetDataControl();
 
-    /* Calls callback with each owner whose record has bit 0 of field_0x1C set, and when
-     * args->field_0x0 is not negative only those whose record's field_0x22 is its low byte; stops
+    /* Calls callback with each owner whose record has bit 0 of initialFlags set, and when
+     * args->field_0x0 is not negative only those whose record's comId is its low byte; stops
      * when callback returns null. */
     void fn_800C9F68(UnkSetAdapterCallback_800CB47C callback, SetAdapterEventArgs *args);
     /* Clear and set bit 0 of m_flags. */
@@ -36,15 +36,16 @@ class SetDataControl {
     /* Sets flag 0x200 of every record whose flag 0x8 is set (the SAVEPOINT gadget calls it through
      * fn_800CB508 when it saves). */
     void fn_800CA098();
-    /* For each record where neither field_0x1C nor flags has bit 0x200: copies field_0x1C to flags,
-     * then clears bit 0x1 when field_0x1C has bit 0x400, or else keeps bit 0x2000000 when flags had
-     * it, or else detaches the owner (fn_800C9894). Then rebuilds the lists. */
+    /* For each record where neither initialFlags nor flags has bit 0x200: copies initialFlags to
+     * flags, then clears bit 0x1 when initialFlags has bit 0x400, or else keeps bit 0x2000000 when
+     * flags had it, or else detaches the owner (SetAdapter::DeleteState). Then rebuilds the
+     * lists. */
     void fn_800CA0CC();
     /* Set flag 0x4 of every record and finish the gadget, vehicle and enemy tasks (fn_801EB2C4).
      * The two functions have the same body. */
     void fn_800CA194();
     void fn_800CA258();
-    /* Copies field_0x1C to flags in every record, detaches every owner and rebuilds the lists. */
+    /* Copies initialFlags to flags in every record, detaches every owner and rebuilds the lists. */
     void fn_800CA1E0();
     /* Returns the first owner of id's list, or null when id is outside [0, LIST_COUNT). */
     SetAdapter *fn_800CA2A4(int id);
@@ -63,10 +64,10 @@ class SetDataControl {
     bool fn_800CA408(GadgetTypeInfo **types, int stage);
     /* Creates the owner's gadget with its type's create function when its record has neither flag
      * 0x2 nor 0x20000 and fn_800CA588 accepts position; clears flags 0x40 and 0x80000 then. Returns
-     * whether it created it. owner->field_0x10 must index m_types. */
+     * whether it created it. owner->m_typeIndex must index m_types. */
     bool fn_800CA4F0(SetAdapter *owner, const Vector3 *position);
     /* Returns true when the record has flag 0x800 or 0x80000, or when position is within
-     * 100 * field_0x23 of the record's position (squared lengths compared). */
+     * 100 times the range of the record's position (squared lengths compared). */
     bool fn_800CA588(SetAdapter *owner, const Vector3 *position);
     /* The per-frame update for one or two players' positions: creates the gadgets of the active
      * records (flag 0x1) that are in range and have none yet (fn_800CA4F0), and makes inactive
@@ -77,13 +78,13 @@ class SetDataControl {
     /* Unlinks owner from id's list; does nothing when owner is null or in no list. Unchecked: id
      * must be the list the owner is in, in [0, LIST_COUNT). */
     void fn_800CA9C8(int id, SetAdapter *owner);
-    /* Rebuilds id's list from the owners whose record has flag 0x1 and field_0x22 equal to id
+    /* Rebuilds id's list from the owners whose record has flag 0x1 and comId equal to id
      * (SetAdapter::m_prev describes the links); fn_800CAAC4 rebuilds every list. */
     void fn_800CAA3C(int id);
     void fn_800CAAC4();
     /* Frees the entries of setid.bin. */
     void fn_800CAB08();
-    /* Frees the parameters of the records with bit 0x200000 of field_0x1C, clears the records and
+    /* Frees the parameters of the records with bit 0x200000 of initialFlags, clears the records and
      * detaches every owner, then empties the object (m_recordCount and m_parameterSize to 0) and
      * links the owners to the records again. */
     void fn_800CAB50();
@@ -91,9 +92,9 @@ class SetDataControl {
      * (the North American Xbox release has a check here with the text "not found file"). */
     bool LoadBitTable(const char *path);
     /* Loads the set file at path (Load) and, when it loads, sets setBits and clears clearBits in
-     * flags and field_0x1C of each new record. Returns whether it loaded. */
+     * flags and initialFlags of each new record. Returns whether it loaded. */
     bool fn_800CAD04(const char *path, u32 setBits, u32 clearBits);
-    /* Loads the set file at path: appends its records (field_0x1C copied to flags) and its
+    /* Loads the set file at path: appends its records (initialFlags copied to flags) and its
      * parameter words, points each new record at its parameters, rebuilds the lists and returns
      * true. Returns false when the file does not load or does not start with "sky2". Unchecked: the
      * records and parameters must fit (OWNER_COUNT records, PARAMETER_BUFFER_SIZE bytes) and each
@@ -118,7 +119,7 @@ class SetDataControl {
     /* The first owner of each id's list (see SetAdapter::m_prev). */
     /* 0x01C */ SetAdapter *m_lists[LIST_COUNT];
     /* OWNER_COUNT records. */
-    /* 0x41C */ UnkOwnerRecord_800C9D24 *m_records;
+    /* 0x41C */ SetAdapterRecord *m_records;
     /* PARAMETER_BUFFER_SIZE bytes for the records' parameter words. */
     /* 0x420 */ u32 *m_parameters;
     /* The bytes of m_parameters in use. */

@@ -172,7 +172,7 @@ int EggPawnBase::fn_80191A58() {
 
 void EggPawnBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
         fn_8017C690(this)->x += m_setData.offsetPosX;
         fn_8017C690(this)->y += m_setData.offsetPosY;

@@ -81,10 +81,10 @@ void Switch::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Switch::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
-    fn_800C9DBC(owner, &m_type, sizeof(m_type));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_type, sizeof(m_type));
     m_flags.Clear();
 }
 

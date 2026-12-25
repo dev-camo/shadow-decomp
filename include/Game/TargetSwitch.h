@@ -49,10 +49,11 @@ class TargetSwitch : public Gadget {
      * computed before that test places the gadget in the same update (UpdatePosition). 3 counts the
      * wait timer down and, when it is <= 0, enters 2 if the timer is > 0 and 1 otherwise (a NaN
      * timer gives 1). 4, only when m_owner is set, sets the state of the owner's com id
-     * (fn_800C9E60) to 1 in UnkManager_800CB69C (fn_801690D0) and passes the owner to fn_800C9B34;
-     * then, in any case, it passes the character info's position and 0xA9 to fn_8015D794 (an
-     * effect, inferred), discards the returned weak pointer and sets Task flag 0x01. Unless "sec" >
-     * 0 the angle speed is 0, so state 1 lasts until an attack sets 4. */
+     * (SetAdapter::GetComId) to 1 in UnkManager_800CB69C (fn_801690D0) and calls
+     * SetAdapter::Deactivate on the owner; then, in any case, it passes the character info's
+     * position and 0xA9 to fn_8015D794 (an effect, inferred), discards the returned weak pointer
+     * and sets Task flag 0x01. Unless "sec" > 0 the angle speed is 0, so state 1 lasts until an
+     * attack sets 4. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (CopyFromOwner) and places the model (UpdateModelMatrix). When the model
      * pointer is non-null it also calls the model's fn_80162EF4 and fn_8016108C and queues a debug
@@ -64,9 +65,9 @@ class TargetSwitch : public Gadget {
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(TargetSwitchParams), 0x18
-     * (fn_800C9DBC); otherwise m_params keeps its previous values. Then restarts the timer, sets
-     * the angle speed to 360 / "sec" when "sec" > 0 and to 0 otherwise (a NaN included), and sets
-     * the hit points to "hitpoint". It does not change the state. */
+     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. Then restarts the
+     * timer, sets the angle speed to 360 / "sec" when "sec" > 0 and to 0 otherwise (a NaN
+     * included), and sets the hit points to "hitpoint". It does not change the state. */
     void CopyFromOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned about the y, x and z axes by the character info's rotation. When the target pointer

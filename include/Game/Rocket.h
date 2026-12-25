@@ -217,10 +217,10 @@ class RocketBase : public Gadget {
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and its rotation (converted to radians) into the character
-     * info. Copies the owner's parameters only when the owner's parameter size equals
-     * sizeof(RocketParams), 0x8 (fn_800C9DBC); otherwise m_params keeps its previous values.
-     * Then enters STATE_EMPTY (without releasing a held rocket) and zeroes field_0x9C. */
+    /* Copies the owner's position and its rotation (converted to radians) into the character info.
+     * Copies the owner's parameters only when the owner's parameter size equals
+     * sizeof(RocketParams), 0x8 (SetAdapter::GetParams); otherwise m_params keeps its previous
+     * values. Then enters STATE_EMPTY (without releasing a held rocket) and zeroes field_0x9C. */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned about y by its rotation. When m_baseFrame is non-null, replaces its modelling matrix

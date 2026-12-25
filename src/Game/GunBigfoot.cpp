@@ -232,7 +232,7 @@ float GunBigfoot::fn_8019B4E0() const {
 
 void GunBigfoot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
     switch (m_setData.appearType) {
     case 2:
         fn_8017C690(this)->y += m_setData.offsetY;

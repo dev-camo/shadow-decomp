@@ -87,19 +87,20 @@ class Helicopter : public Gadget {
     Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
-    /* When STATE_DESTROYED is set: releases the GadgetParticle::GadgetParticleCtrl (when there is one), calls the
-     * model's fn_80162790 and fn_80161880, passes an effect parameter block for the character
-     * info (with the resource that UnkResourceManager_800122D4::GetData looks up for key 1 under
-     * the name of the model's entry 1000, which fn_8015F7BC finds and the code reads without a
-     * test; the lookup result is null when the resource is absent and is not tested; and the y
-     * coordinate of the position) to fn_8015D93C, shakes the camera (duration 0.7, amplitude 1.6,
-     * frequency 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the
-     * position, calls fn_800C9AD4 with the owner and sets Task flag 0x01. Otherwise moves
-     * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement
-     * divided by dt in the character info's field_0x18 (the zero vector when fn_8000A950 reports dt
-     * as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the rider a TouchHangCommand
-     * while it still exists and ends the ride otherwise; places everything and updates the model,
-     * both handle targets and the GadgetParticle::GadgetParticleCtrl (when there is one). */
+    /* When STATE_DESTROYED is set: releases the GadgetParticle::GadgetParticleCtrl (when there is
+     * one), calls the model's fn_80162790 and fn_80161880, passes an effect parameter block for the
+     * character info (with the resource that UnkResourceManager_800122D4::GetData looks up for key
+     * 1 under the name of the model's entry 1000, which fn_8015F7BC finds and the code reads
+     * without a test; the lookup result is null when the resource is absent and is not tested; and
+     * the y coordinate of the position) to fn_8015D93C, shakes the camera (duration 0.7, amplitude
+     * 1.6, frequency 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the
+     * position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and sets Task flag 0x01.
+     * Otherwise moves (MoveStraight or MoveCircle by the move type; other values do not move),
+     * stores the movement divided by dt in the character info's field_0x18 (the zero vector when
+     * fn_8000A950 reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the
+     * rider a TouchHangCommand while it still exists and ends the ride otherwise; places everything
+     * and updates the model, both handle targets and the GadgetParticle::GadgetParticleCtrl (when
+     * there is one). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner and places everything, calls the model's fn_80162EF4 and fn_8016108C and
      * queues a debug shape: for "Straight" a line from the position along the "MoveLength"
@@ -110,11 +111,11 @@ class Helicopter : public Gadget {
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and its rotation (converted to radians) into the character
-     * info, with the x and z angles set to 0, resets field_0x18 (Vector3::Clear) and copies the
-     * owner's parameters when the owner's parameter size equals sizeof(HelicopterParams), 0x18
-     * (fn_800C9DBC); otherwise m_params keeps its previous values. For "Circle" it then moves the
-     * position by (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless
+    /* Copies the owner's position and its rotation (converted to radians) into the character info,
+     * with the x and z angles set to 0, resets field_0x18 (Vector3::Clear) and copies the owner's
+     * parameters when the owner's parameter size equals sizeof(HelicopterParams), 0x18
+     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. For "Circle" it then
+     * moves the position by (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless
      * fn_8000A950 reports the radius or the speed as 0, turns the yaw along the circle (the other
      * way for a negative speed). Last it clears the states, starts moving forward from the
      * beginning, and sets the health to 10 and the turn speed to 0. */

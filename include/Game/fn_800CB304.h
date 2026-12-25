@@ -8,7 +8,7 @@
  * setid.bin. Both are little-endian. The functions below swap their headers and the entries of
  * setid.bin; SetDataControl::Load swaps a set file's records and parameter words itself. */
 
-/* The header of a set file (placeholder name). recordCount records (UnkOwnerRecord_800C9D24)
+/* The header of a set file (placeholder name). recordCount records (SetAdapterRecord)
  * follow it directly, then parameterSize bytes of parameter words; SetDataControl::Load copies both
  * into the object's arrays, which hold at most OWNER_COUNT records. fn_800CB368 swaps the header
  * with the format "ccccii". The records are copied as raw bytes, so their layout (including the

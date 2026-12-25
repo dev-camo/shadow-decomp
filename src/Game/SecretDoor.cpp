@@ -126,10 +126,10 @@ void SecretDoor::UpdateBody(float dt) {
         m_state = STATE_WAIT_KEYS;
         m_character = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
-        /* When the owner has all of the bits 0x400000 (fn_800C9E80), the door removes up to
-         * KEY_COUNT lock parts without effects and opens at once, without setting the owner
+        /* When the owner has all of the bits 0x400000 (SetAdapter::TestFlags), the door removes up
+         * to KEY_COUNT lock parts without effects and opens at once, without setting the owner
          * bits. */
-        if (m_owner != 0 && fn_800C9E80(m_owner, 0x400000)) {
+        if (m_owner != 0 && m_owner->TestFlags(0x400000)) {
             RemoveLocks(KEY_COUNT, false);
             m_model->fn_80161A24(1);
             m_state = STATE_OPENING;
@@ -168,8 +168,8 @@ void SecretDoor::UpdateBody(float dt) {
                 SetAdapter *owner = m_owner;
 
                 if (owner != 0) {
-                    fn_800C9EB0(owner, 0x400000);
-                    fn_800C9EB0(owner, 0x200);
+                    owner->SetFlags(0x400000);
+                    owner->SetFlags(0x200);
                 }
             }
         }
@@ -234,9 +234,9 @@ void SecretDoor::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SecretDoor::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
     m_keyCount = 0;
     m_timer = 0.0f;
     m_state = STATE_START;

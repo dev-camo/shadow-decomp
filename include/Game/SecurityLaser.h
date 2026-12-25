@@ -68,8 +68,9 @@ class SetSecurityLaser : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_beamModel;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_endModel;
     /* 0x50 */ UnkResource_80012700 *m_resource; /* the model file's resource */
-    /* The parameter block, which fn_800C9DBC reads from the owner: the entries of the descriptor's
-     * table in order (names from the table's strings; the effects are inferred from the code). */
+    /* The parameter block, which SetAdapter::GetParams reads from the owner: the entries of the
+     * descriptor's table in order (names from the table's strings; the effects are inferred from
+     * the code). */
     /* 0x54 */ s32 m_modelIndex; /* "model": the model entry of the base */
     /* 0x58 */ float m_length;   /* "length": the length of the beam */
     /* 0x5C */ float m_rotTime;  /* "rot time(sec)": the period of the swing */

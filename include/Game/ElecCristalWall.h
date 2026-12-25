@@ -9,7 +9,7 @@
 #include "layout_check.h"
 
 /* The gadget parameters in the order of the ELEC_WALL descriptor's table, whose entry names give
- * the member names. fn_800C9DBC reads them from the owner. */
+ * the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecCristalWallParams {
     /* The entry without a name; its labels are "type< Horizontal >" for 0 and
      * "type< Vertical   >" for 1. */

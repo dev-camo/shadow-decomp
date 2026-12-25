@@ -93,10 +93,10 @@ class Weight : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and com id from the owner, and the parameters when the owner's
-     * block is 0x24 bytes (fn_800C9DBC); raises the character info by "height" above the position,
-     * which it keeps as m_baseY; sets the timer to 0, the health to 10 and clears the flags; then
-     * sets m_state and m_resumeState to STATE_INACTIVE when "height" <= 0, and to STATE_START
-     * otherwise (also for a NaN). */
+     * block is 0x24 bytes (SetAdapter::GetParams); raises the character info by "height" above the
+     * position, which it keeps as m_baseY; sets the timer to 0, the health to 10 and clears the
+     * flags; then sets m_state and m_resumeState to STATE_INACTIVE when "height" <= 0, and to
+     * STATE_START otherwise (also for a NaN). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info, turned about y by its rotation
      * and scaled by the scale parameters. When there is a trigger probe, moves it to the owner's
@@ -135,7 +135,7 @@ class Weight : public Gadget {
     /* 0x7C */ boost::shared_ptr<GadgetCharCollision> m_triggerHandle;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_target; /* the last character caught */
     /* 0x8C */ float m_health;
-    /* 0x90 */ u8 m_comId; /* the owner's com id (fn_800C9E60) */
+    /* 0x90 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* Bit 0 is set by OnPressCollision when it catches a character and cleared when the weight is
      * back at the top (after the EndExternalControlCommand attempt); the constructor and ReadOwner
      * clear all bits. m_target itself is not cleared. */

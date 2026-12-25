@@ -69,7 +69,7 @@ SetEnemyBase::SetEnemyBase(Task *parent, SetAdapter *owner) : Task(parent) {
     m_buffer = 0;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
+        m_owner->AttachTask(this);
     }
 }
 
@@ -78,18 +78,18 @@ SetEnemyBase::~SetEnemyBase() {
         fn_80049B34(m_buffer);
     }
     if (m_owner != 0) {
-        fn_800C9BE8(m_owner);
+        m_owner->DetachTask();
         m_owner = 0;
     }
 }
 
 void SetEnemyBase::Update(float dt) {
     if (m_owner != 0) {
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
             return;
         }
-        if (fn_800C996C(m_owner)) {
+        if (m_owner->IsOutOfRange()) {
             Finish();
             return;
         }
@@ -483,8 +483,8 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     : SetEnemyBase(parent, owner), field_0x13C(20.0f), field_0x140(0), m_soundCount(0) {
     m_name = s_name;
     m_charInfo = fn_801A0030(0xA2);
-    fn_800C97F8(m_owner, m_charInfo);
-    fn_800C985C(m_owner);
+    m_owner->SetCharInfo(m_charInfo);
+    m_owner->KeepState();
     m_charInfo->fn_8019FD64(
         CharCommandHandler(boost::bind(&BkLarvaGenerator::fn_80189610, this, _1)));
     field_0x84 = 0;
@@ -510,9 +510,9 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
 BkLarvaGenerator::~BkLarvaGenerator() {
     fn_80189A4C();
     if (m_owner != 0 && field_0x148 <= 0) {
-        fn_800C9E9C(m_owner, 0x200);
-        fn_800C9EB0(m_owner, 0x2000000);
-        fn_800C9B04(m_owner);
+        m_owner->ClearFlags(0x200);
+        m_owner->SetFlags(0x2000000);
+        m_owner->DeactivateAndKeepState();
     }
     fn_8004EE88(this);
     if (--s_count == 0) {
@@ -531,7 +531,7 @@ void BkLarvaGenerator::fn_80189A4C() {
     if (m_owner->m_adapterState == 0) {
         SBkLarvaStateData *state = new SBkLarvaStateData(field_0x148);
         if (state != 0) {
-            fn_800C9930(m_owner, state);
+            m_owner->SetState(state);
         }
     } else {
         SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(m_owner->m_adapterState);
@@ -550,7 +550,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BK_LARVA) == 3 &&
             fn_80177CF8()) {
             Vector3 position;
-            fn_800C9F14(m_owner, &position);
+            m_owner->GetPosition(&position);
             field_0x2C =
                 lbl_8051CE88[0]->fn_8003A380(reinterpret_cast<s16 **>(&m_buffer), &position);
             field_0x84 = STATE_WAIT_BLOCKS;
@@ -616,9 +616,9 @@ void BkLarvaGenerator::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_rotation);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_rotation);
+    owner->GetParams(&m_setData, sizeof(m_setData));
     m_boundary.fn_801A69FC(m_position, m_rotation, m_setData);
     m_charInfo->m_position = m_position;
     m_charInfo->m_rotation = m_rotation;

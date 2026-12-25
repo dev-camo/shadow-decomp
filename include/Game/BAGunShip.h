@@ -48,12 +48,12 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * (see Shoot). ReadOwner sets the shot timer to "interval"; in every state the update subtracts the
  * time from it and sets it to 0 only when the result is < 0 (a NaN stays). Some attacks take health
  * from it in states 3 and 4 (see OnAttack). When the closing motion ends it only sets state 7 and
- * clears bit 3 of m_gunFlags; the next UpdateBody passes the gadget to fn_8015A794 and sets the
- * finished flag (bit 0 of m_flags). After OnAttack has set state 6, the state switch of UpdateBody
- * calls StartCrashEffect, passes weapon kind 0x10 to fn_80221BA8 and kind 3 to fn_80169B80, passes
- * the gadget to fn_8015A794 and sets the finished flag. It also drives an UnkObject_8027C3C4 built
- * from "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped
- * while its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
+ * clears bit 3 of m_gunFlags; the next UpdateBody calls Gadget::Deactivate and sets the finished
+ * flag (bit 0 of m_flags). After OnAttack has set state 6, the state switch of UpdateBody calls
+ * StartCrashEffect, passes weapon kind 0x10 to fn_80221BA8 and kind 3 to fn_80169B80, calls
+ * Gadget::Deactivate and sets the finished flag. It also drives an UnkObject_8027C3C4 built from
+ * "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped while
+ * its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
  * parameters' pointer and reference spellings are not original. */
 class BAGunShip : public Gadget {
   public:
@@ -66,12 +66,12 @@ class BAGunShip : public Gadget {
      * inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and its rotation (converted to radians) into the character
-     * info, the owner's parameters into m_params only when the owner's parameter size is 0x24
-     * (fn_800C9DBC; otherwise m_params keeps its values) and the owner's com id; then clears the
-     * state and the timers, sets the health to 40 and the shot timer to "interval", sets bit 0 of
-     * m_gunFlags when "attack" is nonzero (clears it otherwise) and bit 2 when "second" <= 0
-     * (clears it otherwise, also for a NaN); bits 1 and 3 keep their values (name inferred). */
+    /* Copies the owner's position and its rotation (converted to radians) into the character info,
+     * the owner's parameters into m_params only when the owner's parameter size is 0x24
+     * (SetAdapter::GetParams; otherwise m_params keeps its values) and the owner's com id; then
+     * clears the state and the timers, sets the health to 40 and the shot timer to "interval", sets
+     * bit 0 of m_gunFlags when "attack" is nonzero (clears it otherwise) and bit 2 when "second" <=
+     * 0 (clears it otherwise, also for a NaN); bits 1 and 3 keep their values (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned about the y axis by its rotation; when the m_object pointer is non-null, moves
@@ -110,12 +110,12 @@ class BAGunShip : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x50 */ boost::shared_ptr<Target> m_object;
-    /* The state (names inferred from the code that sets them): 0 after construction or a reset,
-     * 1 opening (set by OnHit), 2 waiting for a hit on the probe, 3 open with the time limit
+    /* The state (names inferred from the code that sets them): 0 after construction or a reset, 1
+     * opening (set by OnHit), 2 waiting for a hit on the probe, 3 open with the time limit
      * "second", 4 open without a time limit (bit 2 of m_gunFlags set), 5 closing, 6 broken (set by
      * OnAttack; the next pass through UpdateBody's state switch runs the break), 7 closed, set when
-     * the closing motion ends and awaiting the next UpdateBody, which passes the gadget to
-     * fn_8015A794 and sets the finished flag (bit 0 of m_flags). */
+     * the closing motion ends and awaiting the next UpdateBody, which calls Gadget::Deactivate and
+     * sets the finished flag (bit 0 of m_flags). */
     /* 0x58 */ s32 m_state;
     /* 0x5C */ BAGunShipParams m_params;
     /* 0x80 */ s32 m_comId;

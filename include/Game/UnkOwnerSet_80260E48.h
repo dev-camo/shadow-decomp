@@ -9,9 +9,9 @@ class SetAdapter;
 
 /* The 0x10-byte object that the ELEC_SECURITY gadget type creates when it is loaded (placeholder
  * name; the class has no RTTI record). Its constructor (0x80260E48) walks the owner lists 1-255 and
- * adds every owner whose kind (fn_800C9D24) equals kind, paired with the id of its list; its
- * destructor (0x80260DF4) clears the map without owning the borrowed SetAdapter pointers. Method
- * and member names are inferred. */
+ * adds every owner whose kind (SetAdapter::GetKind) equals kind, paired with the id of its list;
+ * its destructor (0x80260DF4) clears the map without owning the borrowed SetAdapter pointers.
+ * Method and member names are inferred. */
 class UnkOwnerSet_80260E48 {
   public:
     typedef std::multimap<u8, SetAdapter *> OwnerMap;
@@ -27,8 +27,8 @@ class UnkOwnerSet_80260E48 {
     /* Removes the first entry matching owner; returns true when an entry was removed and m_owners
      * is empty afterwards, false otherwise (behaviour inferred from 0x80260C18). */
     bool RemoveOwner(SetAdapter *owner);
-    /* Inserts owner paired with its com id (fn_800C9E60) without deduplicating (behaviour inferred
-     * from 0x80260CE8). Requires non-null owner with a valid record. */
+    /* Inserts owner paired with its com id (SetAdapter::GetComId) without deduplicating (behaviour
+     * inferred from 0x80260CE8). Requires non-null owner with a valid record. */
     void AddOwner(SetAdapter *owner);
 
     /* 0x00 */ OwnerMap m_owners;

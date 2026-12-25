@@ -24,7 +24,7 @@ const char *ContainerUnbreak::s_name = "ContainerUnbreak";
 ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_kind(0) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
+    owner->GetParams(&m_kind, sizeof(m_kind));
     m_charInfo = fn_8015CD90(4, 4);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
@@ -67,7 +67,7 @@ void ContainerUnbreak::UpdateBody(float dt) {
         break;
 
     case STATE_FINISHED:
-        fn_800C9B34(m_owner);
+        m_owner->Deactivate();
         Finish();
         break;
     }
@@ -82,7 +82,7 @@ void ContainerUnbreak::ResetFromOwner(SetAdapter *owner) {
         if (m_kind != m_modelKind) {
             m_modelKind = m_model->fn_801625D8(m_kind, 0);
             m_kind = m_modelKind;
-            fn_800C9D68(owner, &m_kind, sizeof(m_kind));
+            owner->SetParams(&m_kind, sizeof(m_kind));
         }
         UpdateModelMatrix();
         m_model->fn_8016108C();
@@ -90,9 +90,9 @@ void ContainerUnbreak::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ContainerUnbreak::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_kind, sizeof(m_kind));
     m_charInfo->m_position.y += 10.0f;
     m_state = STATE_START;
 }

@@ -120,7 +120,7 @@ CandleStick::CandleStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_flags.Clear();
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new CandleStickSetState);
+        owner->SetState(new CandleStickSetState);
     }
 
     m_data = dynamic_cast<CandleStickSetState *>(owner->m_adapterState);
@@ -230,10 +230,10 @@ void CandleStick::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CandleStick::ReadOwner(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_comId);
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void CandleStick::ApplyState() {

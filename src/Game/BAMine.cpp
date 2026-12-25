@@ -83,14 +83,14 @@ void BAMine::UpdateBody(float dt) {
         break;
 
     case STATE_FINISH:
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
 
     case STATE_EXPLODE:
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 1.0f);
         AudioManager::Instance()->Play(0x7934, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -108,9 +108,9 @@ void BAMine::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BAMine::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = STATE_START;
     m_startPosition = m_charInfo->m_position;
 

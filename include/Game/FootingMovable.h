@@ -118,27 +118,27 @@ class FootingMovable : public Gadget {
     /* Advances the model and the target object by dt when they exist, runs the state, then the
      * sound update (UpdateSound). */
     virtual void UpdateBody(float dt);
-    /* Rereads the owner; without a model it returns there. When the "model" parameter differs
-     * from m_modelIndex, it clamps the parameter to the model's entry count (first to at least 0,
-     * then to at most fn_8015FF44 - 1, so -1 when there are none) as the new m_modelIndex,
-     * releases the target object, calls the model's fn_80161880 and fn_80162804,
-     * selects the entry and attaches the character info to its part as the constructor does,
-     * binds OnAttack to the part's attack object (fn_80161428) only when that still exists, and
-     * writes the clamped value back to the owner (fn_800C9D68). Then it places the model, queues a
-     * debug line from the character info's position to that position plus (param0, param1,
-     * param2) and calls the model's fn_8016108C. */
+    /* Rereads the owner; without a model it returns there. When the "model" parameter differs from
+     * m_modelIndex, it clamps the parameter to the model's entry count (first to at least 0, then
+     * to at most fn_8015FF44 - 1, so -1 when there are none) as the new m_modelIndex, releases the
+     * target object, calls the model's fn_80161880 and fn_80162804, selects the entry and attaches
+     * the character info to its part as the constructor does, binds OnAttack to the part's attack
+     * object (fn_80161428) only when that still exists, and writes the clamped value back to the
+     * owner (SetAdapter::SetParams). Then it places the model, queues a debug line from the
+     * character info's position to that position plus (param0, param1, param2) and calls the
+     * model's fn_8016108C. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation (converted to radians) into the character info,
-     * its parameters into m_params only when their size is sizeof(FootingMovableParams), 0x28
-     * (fn_800C9DBC), and its com id into m_comId (fn_800C9E50). Clears m_angle, all flags and the
-     * target object, sets FLAG_DAMAGE_PAUSE by "pause damage" and picks the first state by
-     * "type" (STATE_WAIT_SWITCH for type 3 and values outside 0 to 6, and for types 0 and 6 when
-     * the com id is > 0). Keeps the position in m_start, sets m_angleOffset to 180 - 180 * "pos"
-     * and m_syncTime to 0. */
+    /* Copies the owner's position and rotation (converted to radians) into the character info, its
+     * parameters into m_params only when their size is sizeof(FootingMovableParams), 0x28
+     * (SetAdapter::GetParams), and its com id into m_comId (SetAdapter::GetComId). Clears m_angle,
+     * all flags and the target object, sets FLAG_DAMAGE_PAUSE by "pause damage" and picks the first
+     * state by "type" (STATE_WAIT_SWITCH for type 3 and values outside 0 to 6, and for types 0 and
+     * 6 when the com id is > 0). Keeps the position in m_start, sets m_angleOffset to 180 - 180 *
+     * "pos" and m_syncTime to 0. */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned by its
      * rotation. */
@@ -211,7 +211,7 @@ class FootingMovable : public Gadget {
     /* 0x84 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0xDC */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0xE4 */ Vector3 m_start;      /* the position ReadOwner read */
-    /* 0xF0 */ s32 m_comId;          /* the owner's com id (fn_800C9E50) */
+    /* 0xF0 */ s32 m_comId;          /* the owner's com id (SetAdapter::GetComId) */
     /* 0xF4 */ int m_probeFlags[16]; /* the probe words that OnCommand keeps */
     /* 0x134 */ u16 m_moveSound;     /* the sound id that UpdateSound requests */
     /* 0x138 */ AudioLoopHandle m_sound;

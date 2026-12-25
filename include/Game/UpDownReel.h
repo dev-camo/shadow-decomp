@@ -64,9 +64,9 @@ class UpDownReel : public Gadget {
 
     /* Copies the owner's position and rotation into the character info. Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(UpDownReelParams), 0x10
-     * (fn_800C9DBC); otherwise m_params keeps its previous values. Then sets the rope length to
-     * "length", the state to STATE_WAITING, clears the ride flags and zeroes the handle's rotation
-     * (name inferred). */
+     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. Then sets the rope
+     * length to "length", the state to STATE_WAITING, clears the ride flags and zeroes the handle's
+     * rotation (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places each model that exists; when part 1 exists, also the probe (when there is a handle),
      * the line and the hang position (name inferred). */

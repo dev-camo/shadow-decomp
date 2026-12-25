@@ -63,7 +63,7 @@ void ElecSmallCube::UpdateBody(float dt) {
         break;
     case 1:
         fn_8021ADC0();
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         return;
     }
@@ -80,8 +80,8 @@ void ElecSmallCube::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecSmallCube::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void ElecSmallCube::UpdateModelMatrix() {

@@ -127,9 +127,9 @@ Ring::Ring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 Ring::~Ring() {
-    if (!fn_800C9870(m_owner)) {
-        fn_800C9894(m_owner);
-        fn_800C9930(m_owner, new RingState(m_rings, m_count));
+    if (!m_owner->IsDeactivated()) {
+        m_owner->DeleteState();
+        m_owner->SetState(new RingState(m_rings, m_count));
     }
 
     DestroyRings();
@@ -171,9 +171,9 @@ void Ring::UpdateBody(float dt) {
 
             if (!anyThere) {
                 if (m_params.ghost == 1) {
-                    fn_8015A7C0(this);
+                    DeactivateUntilOutOfRange();
                 } else {
-                    fn_8015A794(this);
+                    Deactivate();
                 }
 
                 Finish();
@@ -208,10 +208,10 @@ void Ring::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Ring::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
     m_state = 0;
     m_flags.Clear();
 }

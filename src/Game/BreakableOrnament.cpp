@@ -36,15 +36,15 @@ const char *BreakableOrnament::s_name = "BreakableOrnament";
 BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName)
     : Gadget(parent, owner), m_modelIndex(0) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
+    owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
     m_charInfo = fn_8015CD90(0x76, 4);
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
-        fn_8015A7EC(this);
-        fn_8015A794(this);
+        MarkError();
+        Deactivate();
         Finish();
         return;
     }
@@ -104,7 +104,7 @@ void BreakableOrnament::UpdateBody(float dt) {
     if (m_stateFlags.Test(2)) {
         s32 comId;
 
-        fn_800C9E50(m_owner, &comId);
+        m_owner->GetComId(&comId);
         if (fn_8016904C(UnkManager_800CB69C::Instance(), comId) == 1) {
             if (!m_model->fn_801626F4()) {
                 m_model->fn_80162790();
@@ -173,7 +173,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         m_target.reset();
         m_sound.Stop();
         if (!ShowBrokenModel()) {
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         }
         break;
@@ -279,14 +279,14 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BreakableOrnament::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
     m_state = 0;
 
     u32 ownerFlags;
 
-    fn_800C9E70(owner, &ownerFlags);
+    owner->GetInitialFlags(&ownerFlags);
     if (ownerFlags & 0x400000) {
         m_stateFlags.Set(1);
     } else {
@@ -295,7 +295,7 @@ void BreakableOrnament::ReadOwner(SetAdapter *owner) {
 
     s32 comId;
 
-    fn_800C9E50(owner, &comId);
+    owner->GetComId(&comId);
     if (comId > 0) {
         m_stateFlags.Set(2);
     } else {
@@ -445,13 +445,13 @@ bool BreakableOrnament::ShowBrokenModel() {
 }
 
 bool BreakableOrnament::IsFinished() {
-    if (fn_8015A858(this)) {
+    if (MustFinish()) {
         Finish();
         return true;
     }
 
     if (!m_stateFlags.Test(3)) {
-        if (fn_8015A818(this)) {
+        if (IsOutOfRange()) {
             m_stateFlags.Set(3);
             if (m_model.get() != 0) {
                 m_model->fn_8015FC94(-1.0f);

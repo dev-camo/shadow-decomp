@@ -185,15 +185,15 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]), m_touched(false),
       m_motion(0) {
     m_charInfo = fn_8015CD90(0x3C, 4);
-    fn_800C9F14(owner, &m_center);
-    fn_800C9ED4(owner, &m_rotation);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_center);
+    owner->GetRotation(&m_rotation);
+    owner->GetComId(&m_tag);
 
     if (owner->m_adapterState == 0) {
         m_data = new ChaoData;
         m_data->m_flags.Clear();
         ResetPosition();
-        fn_800C9930(owner, m_data);
+        owner->SetState(m_data);
     } else {
         m_data = dynamic_cast<ChaoData *>(owner->m_adapterState);
     }
@@ -271,7 +271,7 @@ void Chao::Update(float dt) {
                         fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
 
                         if (m_holder->m_owner != 0) {
-                            fn_800C985C(m_holder->m_owner);
+                            m_holder->m_owner->KeepState();
                         }
                     }
                 }
@@ -319,9 +319,9 @@ void Chao::Update(float dt) {
 }
 
 void Chao::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_center);
-    fn_800C9ED4(owner, &m_rotation);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_center);
+    owner->GetRotation(&m_rotation);
+    owner->GetComId(&m_tag);
     ResetPosition();
     UpdateModelMatrix();
     m_model->fn_80162EF4();
@@ -517,7 +517,7 @@ void ChaoHolder::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ChaoHolder::ReadParams(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.moveRadius = MetersToUnits(m_params.moveRadius);
     m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
 }

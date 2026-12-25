@@ -2,9 +2,9 @@
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
  * parts of the model; on the next frame it explodes: it passes -1 to its target's Play, calls
  * AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer,
- * releases its object, stores state 2 in the owner's ElecBombData, calls fn_800C985C, shakes the
- * camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class. Method
- * names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * releases its object, stores state 2 in the owner's ElecBombData, calls SetAdapter::KeepState,
+ * shakes the camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class.
+ * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
@@ -38,7 +38,7 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (owner->m_adapterState == 0) {
         ElecBombData *data = new ElecBombData;
 
-        fn_800C9930(owner, data);
+        owner->SetState(data);
         data->m_state = 0;
         m_state = 0;
     } else {
@@ -107,7 +107,7 @@ void ElecBomb::UpdateBody(float dt) {
         ElecBombData *data = dynamic_cast<ElecBombData *>(m_owner->m_adapterState);
 
         data->m_state = 2;
-        fn_800C985C(m_owner);
+        m_owner->KeepState();
         UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
         fn_8034DE74(8, -2, 2.0f);
         break;
@@ -150,8 +150,8 @@ bool ElecBomb::IsCharacterNear() {
 }
 
 void ElecBomb::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void ElecBomb::UpdateModelMatrix() {

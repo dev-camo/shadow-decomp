@@ -154,7 +154,7 @@ void FireRing::UpdateBody(float dt) {
         m_timer -= dt;
 
         if (m_timer <= 0.0f) {
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         }
         break;
@@ -173,8 +173,8 @@ void FireRing::ResetFromOwner(SetAdapter *owner) {
 }
 
 void FireRing::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
     m_timer = 0.0f;
     m_passFlags.Clear();

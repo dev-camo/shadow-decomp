@@ -371,7 +371,7 @@ void SetItemBoxTask::UpdateBody(float dt) {
     if (m_box.get() != 0) {
         if (m_box->IsTaken()) {
             if (m_owner != 0) {
-                fn_800C9B34(m_owner);
+                m_owner->Deactivate();
             }
             Finish();
         } else {
@@ -393,9 +393,9 @@ void SetItemBoxTask::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetItemBoxTask::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_itemParam, sizeof(m_itemParam));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_itemParam, sizeof(m_itemParam));
     m_item = m_itemParam;
 }
 

@@ -65,7 +65,7 @@ class Elevator : public Gadget {
 
     /* Builds the character info with its command unit and handler (OnCommand), reads the owner
      * (ReadOwner), loads the model and the model file's resource; when GadgetBuilder::fn_80208BB8
-     * rejects the model id it passes the gadget to fn_8015A794 and sets Task flag 0x01, otherwise
+     * rejects the model id it calls Gadget::Deactivate and sets Task flag 0x01, otherwise
      * it sets up the model (SetupModel) and calls UpdateModelMatrix. */
     Elevator(Task *parent, SetAdapter *owner);
     virtual ~Elevator();
@@ -94,10 +94,10 @@ class Elevator : public Gadget {
     /* Creates the gadget under task root 11 when its allocation succeeds. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation (converted to radians) into the character info,
-     * the owner's parameters into m_params only when their size is sizeof(ElevatorParams), 0x10
-     * (fn_800C9DBC), and its com id into m_comId (fn_800C9E50); enters STATE_START and keeps the
-     * position in m_start. */
+    /* Copies the owner's position and rotation (converted to radians) into the character info, the
+     * owner's parameters into m_params only when their size is sizeof(ElevatorParams), 0x10
+     * (SetAdapter::GetParams), and its com id into m_comId (SetAdapter::GetComId); enters
+     * STATE_START and keeps the position in m_start. */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned about y by its
      * rotation. */
@@ -139,7 +139,7 @@ class Elevator : public Gadget {
     /* 0x58 */ ElevatorParams m_params;
     /* 0x68 */ s32 m_state;                     /* a State */
     /* 0x6C */ Vector3 m_start;                 /* the position ReadOwner read */
-    /* 0x78 */ s32 m_comId;                     /* the owner's com id (fn_800C9E50) */
+    /* 0x78 */ s32 m_comId;                     /* the owner's com id (SetAdapter::GetComId) */
     /* 0x7C */ u16 m_endSound;                  /* passed to AudioManager::Play on arrival */
     /* 0x7E */ u16 m_loopSound;                 /* passed to AudioManager::Play while moving */
     /* 0x80 */ UnkBitFlags_80014E04 m_hitFlags; /* Flag bits */

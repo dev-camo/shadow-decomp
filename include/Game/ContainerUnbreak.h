@@ -27,44 +27,46 @@ class ContainerUnbreak : public Gadget {
         STATE_START = 0,
         /* Entered by the update in STATE_START. */
         STATE_WAITING = 1,
-        /* The update passes m_owner to fn_800C9B34 and sets Task flag 0x01 (the finished flag,
-         * inferred). */
+        /* The update calls SetAdapter::Deactivate on m_owner and sets Task flag 0x01 (the finished
+         * flag, inferred). */
         STATE_FINISHED = 3
     };
 
-    /* Zeroes m_kind and copies the owner's parameter block into it (fn_800C9DBC with 4 bytes, which
-     * copies only when the block has that size); builds m_charInfo (fn_8015CD90 with 4 and 4) and
-     * its command unit, installs OnCommand as the command unit's handler, loads the model from the
-     * resource 0xCD (fn_8015F9D8 with RESOURCE_COMMON_GADGET), copies m_kind to m_modelKind and
-     * passes it with 1 to the model's CreateModel, tries to attach m_charInfo to the model's "col"
-     * node (EnableCollisionSetting; its result, false for example when the weak pointer has expired
-     * or no node has that name, is ignored), enters STATE_START and calls ReadOwner with m_owner
-     * and UpdateModelMatrix. */
+    /* Zeroes m_kind and copies the owner's parameter block into it (SetAdapter::GetParams with 4
+     * bytes, which copies only when the block has that size); builds m_charInfo (fn_8015CD90 with 4
+     * and 4) and its command unit, installs OnCommand as the command unit's handler, loads the
+     * model from the resource 0xCD (fn_8015F9D8 with RESOURCE_COMMON_GADGET), copies m_kind to
+     * m_modelKind and passes it with 1 to the model's CreateModel, tries to attach m_charInfo to
+     * the model's "col" node (EnableCollisionSetting; its result, false for example when the weak
+     * pointer has expired or no node has that name, is ignored), enters STATE_START and calls
+     * ReadOwner with m_owner and UpdateModelMatrix. */
     ContainerUnbreak(Task *parent, SetAdapter *owner);
     virtual ~ContainerUnbreak();
     /* Advances the model when there is one, then by state: STATE_START, when m_behavior is null,
      * allocates a ContainerBehavior and constructs it at m_charInfo's position (with a copy of the
      * model pointer) only when the allocation succeeds, storing the result (null on failure) in
      * m_behavior; when m_behavior exists it resets it to m_charInfo's position and rotation. Either
-     * way STATE_START then enters STATE_WAITING unconditionally. STATE_WAITING, while there
-     * is a behaviour, lowers m_charInfo's position y by 10, passes the position and rotation to the
+     * way STATE_START then enters STATE_WAITING unconditionally. STATE_WAITING, while there is a
+     * behaviour, lowers m_charInfo's position y by 10, passes the position and rotation to the
      * behaviour, updates it, copies its position back and raises y by 10 again; STATE_FINISHED
-     * passes m_owner to fn_800C9B34 and sets Task flag 0x01. Last it calls UpdateModelMatrix. */
+     * calls SetAdapter::Deactivate on m_owner and sets Task flag 0x01. Last it calls
+     * UpdateModelMatrix. */
     virtual void UpdateBody(float dt);
     /* Calls ReadOwner. When there is a model: if m_kind differs from m_modelKind, stores the
-     * model's fn_801625D8(m_kind, 0) in m_modelKind and in m_kind and passes m_kind to fn_800C9D68
-     * with 4 bytes, which writes it to the owner's parameter block only when the block has that
-     * size (and otherwise flags the owner); the two fields are updated either way. Then it calls
-     * UpdateModelMatrix and the model's fn_8016108C. */
+     * model's fn_801625D8(m_kind, 0) in m_modelKind and in m_kind and passes m_kind to
+     * SetAdapter::SetParams with 4 bytes, which writes it to the owner's parameter block only when
+     * the block has that size (and otherwise flags the owner); the two fields are updated either
+     * way. Then it calls UpdateModelMatrix and the model's fn_8016108C. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* The descriptor's factory: creates the gadget under task root 11 (only when the allocation
      * succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation (fn_800C9F14, fn_800C9ED4) to m_charInfo and its
-     * parameter block into m_kind (fn_800C9DBC with 4 bytes, as in the constructor), raises the
-     * position y by 10 and enters STATE_START. It does not test m_charInfo for null. */
+    /* Copies the owner's position and rotation (SetAdapter::GetPosition, SetAdapter::GetRotation)
+     * to m_charInfo and its parameter block into m_kind (SetAdapter::GetParams with 4 bytes, as in
+     * the constructor), raises the position y by 10 and enters STATE_START. It does not test
+     * m_charInfo for null. */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at m_charInfo's position, turned about the y axis by the
      * rotation's y (x and z are not used). */

@@ -186,7 +186,7 @@ void Score::UpdateBody(float dt) {
         if (m_hitFlags.Test(0) && ManagerTask::s_table != 0) {
             ManagerTask::s_table->Finish(m_id, m_attacker);
         }
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -202,9 +202,9 @@ void Score::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Score::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_id, sizeof(m_id));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_id, sizeof(m_id));
     m_state = 0;
     m_timer = 0.0f;
     m_count = -1;
@@ -296,19 +296,19 @@ void Score::ClearModel() {
 
 bool Score::IsFinished() {
     if (m_owner != 0) {
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
             return true;
         }
 
-        /* A panel whose attack put the entry into state 1 skips the second owner query while the
-         * entry stays in that state. */
+        /* A panel whose attack put the entry into state 1 does not test the range while the entry
+         * stays in that state. */
         if (m_hitFlags.Test(0) && ManagerTask::s_table != 0 &&
             ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
             return false;
         }
 
-        if (fn_800C996C(m_owner)) {
+        if (m_owner->IsOutOfRange()) {
             Finish();
             return true;
         }

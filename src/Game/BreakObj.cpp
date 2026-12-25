@@ -30,7 +30,7 @@ const char *BreakObj::s_name = "BreakObj";
 
 BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
+    owner->GetParams(&m_kind, sizeof(m_kind));
     m_charInfo = fn_8015CD90(0x11, 4);
     m_model = new GadgetModelInfo(RESOURCE_COMMON_GADGET, "BREAKOBJ.BIN");
     m_loadedKind = m_kind;
@@ -69,7 +69,7 @@ void BreakObj::UpdateBody(float dt) {
         break;
     case STATE_HIT:
         StartBreakEffect();
-        fn_800C9B34(m_owner);
+        m_owner->Deactivate();
         Finish();
         break;
     }
@@ -106,9 +106,9 @@ void BreakObj::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BreakObj::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_kind, sizeof(m_kind));
 }
 
 void BreakObj::UpdateModelMatrix() {

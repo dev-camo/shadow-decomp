@@ -45,7 +45,7 @@ CHECK_SIZEOF(SetCharacterParams, 0x8);
 class SetCharacterTask : public Gadget {
   public:
     SetCharacterTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {}
-    /* Passes the owner to fn_800C9AD4 when there is one. */
+    /* Calls SetAdapter::DeactivateUntilOutOfRange on the owner when there is one. */
     virtual ~SetCharacterTask();
     /* When the running stage action is StageAction::Play, runs SetCharacter with the owner and sets
      * Task flag 0x01; otherwise it does nothing. */
@@ -56,8 +56,8 @@ class SetCharacterTask : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the character from the owner's parameters (fn_800C9DBC copies them only when the
-     * owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
+    /* Reads the character from the owner's parameters (SetAdapter::GetParams copies them only when
+     * the owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
      * gives for the id that fn_802285A0 returns for the character has not expired and its mission's
      * word at 0xC is 2. Otherwise it takes the weak pointer that fn_8007488C returns for the
      * character, replaces it with fn_80076218's result when it has expired, and passes it to
@@ -76,7 +76,7 @@ CHECK_SIZEOF(SetCharacterTask, 0x30);
 
 SetCharacterTask::~SetCharacterTask() {
     if (m_owner != 0) {
-        fn_800C9AD4(m_owner);
+        m_owner->DeactivateUntilOutOfRange();
     }
 }
 
@@ -92,7 +92,7 @@ void SetCharacterTask::ResetFromOwner(SetAdapter *owner) {}
 void SetCharacterTask::SetCharacter(SetAdapter *owner) {
     SetCharacterParams params;
 
-    fn_800C9DBC(owner, &params, sizeof(params));
+    owner->GetParams(&params, sizeof(params));
 
     int character = params.character;
 
@@ -129,13 +129,13 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
     if (!npc->fn_80073708()) {
         SetCharacterParams params;
 
-        fn_800C9DBC(owner, &params, sizeof(params));
+        owner->GetParams(&params, sizeof(params));
 
         Vector3 position;
         UnkRotation3 rotation;
 
-        fn_800C9F14(owner, &position);
-        fn_800C9ED4(owner, &rotation);
+        owner->GetPosition(&position);
+        owner->GetRotation(&rotation);
         fn_800B8000(charInfo, position, rotation);
         npc->fn_80073770(MetersToUnits(params.contactRange));
 

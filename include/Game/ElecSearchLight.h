@@ -15,7 +15,7 @@
 class ColliDetectArgs;
 
 /* The gadget parameters in the order of the ELEC_LIGHT descriptor's table, whose entry names give
- * the member names. fn_800C9DBC reads them from the owner. */
+ * the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecSearchLightParams {
     /* 0x00 */ s32 type;          /* 0 "NORMAL" or 1 "ENEMY_ID" (the table's value labels) */
     /* 0x04 */ float rotateRange; /* degrees */
@@ -98,7 +98,7 @@ class ElecSearchLight : public Gadget {
     /* 0x030 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x038 */ GadgetModelInfo *m_model;
     /* 0x03C */ ElecSearchLightParams m_params;
-    /* 0x04C */ u8 m_comId; /* the owner's com id (fn_800C9E60) */
+    /* 0x04C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* The com id's switch state from fn_8016904C at the previous update; an "ENEMY_ID" light
      * searches when it changes to 1. */
     /* 0x050 */ s32 m_switchState;

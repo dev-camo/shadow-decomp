@@ -63,7 +63,7 @@ class GravityChangeZone : public Gadget {
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x5C */ s32 m_state; /* 0 after CopyFromOwner, then 1 or 2 (see SetState) */
     /* 0x60 */ UnkBitFlags_80014E04 m_hitFlags; /* bit 0 holds a pending hit */
-    /* 0x64 */ u8 m_comId;                      /* the owner's com id (fn_800C9E60) */
+    /* 0x64 */ u8 m_comId;                      /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(GravityChangeZone, 0x68);
 

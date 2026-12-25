@@ -7,11 +7,11 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-/* The gadget parameters in the order of the descriptor's table (names from the table's strings
- * and value labels). fn_800C9DBC copies them from the owner's record only when its parameter size
- * is 0x18; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing else
- * initialises them, so such an owner leaves them indeterminate after construction and unchanged
- * by ResetFromOwner. */
+/* The gadget parameters in the order of the descriptor's table (names from the table's strings and
+ * value labels). SetAdapter::GetParams copies them from the owner's record only when its parameter
+ * size is 0x18; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing
+ * else initialises them, so such an owner leaves them indeterminate after construction and
+ * unchanged by ResetFromOwner. */
 struct SetSeOneShotParams {
     /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
      * AudioManager::Play receives only the low 16 bits. */
@@ -35,8 +35,8 @@ CHECK_SIZEOF(SetSeOneShotParams, 0x18);
  * While the owner's com id is not 0 and its entry of UnkManager_800CB69C's table is in state 1, an
  * update only clears m_played. Otherwise the first character in the probe's hits whose weak
  * reference still locks and whose character info's fn_80078B4C reports true ends the update:
- * - "Type:OnlyOnce": passes "SEID" to AudioManager::Play at the gadget's position, passes its owner
- *   to fn_800C9B34 and sets Task flag 0x01.
+ * - "Type:OnlyOnce": passes "SEID" to AudioManager::Play at the gadget's position, calls
+ *   SetAdapter::Deactivate on its owner and sets Task flag 0x01.
  * - "Type:CallAgain": passes "SEID" to AudioManager::Play the same way only when m_played is clear,
  *   then sets m_played. An update that finds no such character (or with another "TYPE") clears
  *   m_played. m_played is one latch for the whole gadget, not one per character: the first
@@ -62,7 +62,7 @@ class SetSeOneShot : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, its com id into m_comId
-     * (fn_800C9E50) and its parameter block into m_params (only when the sizes match, see
+     * (SetAdapter::GetComId) and its parameter block into m_params (only when the sizes match, see
      * SetSeOneShotParams), and clears m_played (name inferred). Requires a character info and an
      * owner with a record; on the copy path the record's 0x18 parameter bytes must be readable. */
     void ReadOwner(SetAdapter *owner);
@@ -76,7 +76,7 @@ class SetSeOneShot : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x40 */ SetSeOneShotParams m_params;
-    /* 0x58 */ s32 m_comId; /* the owner's com id (fn_800C9E50) */
+    /* 0x58 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* Set by "Type:CallAgain" after its request, whether or not a sound started; the gadget-wide
      * latch described above (name inferred). */
     /* 0x5C */ bool m_played;

@@ -10,10 +10,10 @@
 #include "layout_check.h"
 
 /* CityChaosEmerald (class name from RTTI): a gadget that shows the model CITYCHAOSEMERALD.BIN and
- * plays a sound at its position. When one of the model's collision hits passes fn_8015D2EC's
- * test, it starts effect 0xC at its position, plays sound 0xE017, sets the byte at 0xC1 of
- * lbl_8057D6A0 to 1 and the state of its com id to 1, passes its owner to fn_800C9B04 and marks
- * itself finished (behaviour inferred). Method and member names are inferred. */
+ * plays a sound at its position. When one of the model's collision hits passes fn_8015D2EC's test,
+ * it starts effect 0xC at its position, plays sound 0xE017, sets the byte at 0xC1 of lbl_8057D6A0
+ * to 1 and the state of its com id to 1, calls SetAdapter::DeactivateAndKeepState on its owner and
+ * marks itself finished (behaviour inferred). Method and member names are inferred. */
 class CityChaosEmerald : public Gadget {
   public:
     CityChaosEmerald(Task *parent, SetAdapter *owner);
@@ -36,7 +36,7 @@ class CityChaosEmerald : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model; /* CITYCHAOSEMERALD.BIN */
-    /* 0x40 */ s32 m_comId;                                /* the owner's com id (fn_800C9E50) */
+    /* 0x40 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x44 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(CityChaosEmerald, 0x60);

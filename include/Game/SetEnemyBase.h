@@ -20,8 +20,8 @@ class SetEnemyBase : public Task {
     SetEnemyBase(Task *parent, SetAdapter *owner);
     virtual ~SetEnemyBase();
 
-    /* Marks the task finished (flag 0x01) when either owner query is true; otherwise runs
-     * UpdateBody (as Gadget::Update does). */
+    /* Finishes the task when there is an owner and its MustFinish or IsOutOfRange returns true;
+     * otherwise runs UpdateBody (as Gadget::Update does). */
     virtual void Update(float dt);
     virtual void UpdateBody(float dt) = 0;
     virtual void ResetFromOwner(SetAdapter *owner) = 0;

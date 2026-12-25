@@ -177,10 +177,10 @@ class Bomb : public GadgetPickup::PickupBase {
      * - STATE_VACUUMED: the same without the BombBlast.
      * Last, in every state, passes m_charInfo's position to its fn_801E413C. */
     virtual void Update(float dt);
-    /* When m_charInfo is not null, copies the owner's position (fn_800C9F14) and its rotation
-     * converted to radians (fn_800C9ED4) to it, the owner's com id to m_comId (fn_800C9E50) and
-     * raises m_charInfo's position by 10. Then enters STATE_START and calls SetTransform with
-     * m_charInfo's position and rotation. */
+    /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
+     * rotation converted to radians (SetAdapter::GetRotation) to it, the owner's com id to m_comId
+     * (SetAdapter::GetComId) and raises m_charInfo's position by 10. Then enters STATE_START and
+     * calls SetTransform with m_charInfo's position and rotation. */
     virtual void ResetFromOwner(SetAdapter *owner);
     /* When m_charInfo is not null, copies *position and *rotation to it and raises its position by
      * 10. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's position
@@ -236,7 +236,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0x78 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x80 */ boost::shared_ptr<ContainerBehavior> m_behavior;
     /* 0x88 */ s32 m_state;                         /* a State */
-    /* 0x8C */ s32 m_comId;                         /* the owner's com id (fn_800C9E50) */
+    /* 0x8C */ s32 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x90 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
     /* 0xA0 */ float field_0xA0;   /* -320 after a throw or cast; scales field_0xA4 */

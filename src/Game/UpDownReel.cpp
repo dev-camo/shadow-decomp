@@ -266,9 +266,9 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
 }
 
 void UpDownReel::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_ropeLength = m_params.length;
     m_state = STATE_WAITING;
     m_rideFlags.Clear();

@@ -29,9 +29,9 @@ namespace Door {
  * the RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
-    /* Reads the owner's parameters (fn_800C9DBC copies them only when the owner's block is 0x20
-     * bytes), creates the character info, loads the models and shows m_model, creates the box
-     * probe and its handle target, whose collision callback is OnCollision, and then reads the
+    /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
+     * is 0x20 bytes), creates the character info, loads the models and shows m_model, creates the
+     * box probe and its handle target, whose collision callback is OnCollision, and then reads the
      * owner and places the models. */
     SetBaseDoor(Task *parent, SetAdapter *owner);
     virtual ~SetBaseDoor();
@@ -115,7 +115,7 @@ class SetBaseDoor : public Gadget {
      * (the key door has opened and stays open; inferred). */
     /* 0x80 */ s32 m_state;
     /* 0x84 */ s32 m_modelIndex; /* the entry of m_model; m_motionModel uses m_modelIndex + 1000 */
-    /* 0x88 */ s32 m_comId;      /* the owner's byte that fn_800C9E50 widens */
+    /* 0x88 */ s32 m_comId;      /* the owner's byte that SetAdapter::GetComId widens */
     /* 0x8C */ boost::weak_ptr<_stMtnPlayWork> m_motion; /* m_motionModel's motion control */
     /* Bit 0: set by OnCollision, cleared at the start of each UpdateBody; bit 1: set while the
      * door opens or closes (the moving sound plays). ReadOwner clears both. */

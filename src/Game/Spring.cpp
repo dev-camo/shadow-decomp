@@ -132,7 +132,7 @@ const char *Spring::s_name = "Spring";
 
 Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_charInfo = fn_8015CB88(5, 4, "Spring");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
@@ -196,9 +196,9 @@ void Spring::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Spring::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_flags.Clear();
     m_flags.Set(0);
 }

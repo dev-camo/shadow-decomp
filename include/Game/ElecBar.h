@@ -94,9 +94,9 @@ class ElecBar : public Gadget {
     /* Copies the owner's position, rotation and parameters and derives the bar timing from the
      * parameters (name inferred). */
     void ReadOwner(SetAdapter *owner) {
-        fn_800C9F14(owner, &m_position);
-        fn_800C9ED4(owner, &m_rotation);
-        fn_800C9DBC(owner, &m_params, sizeof(m_params));
+        owner->GetPosition(&m_position);
+        owner->GetRotation(&m_rotation);
+        owner->GetParams(&m_params, sizeof(m_params));
         if (m_params.movingSecond != 0.0f) {
             m_speed = m_params.offset / m_params.movingSecond;
         } else {

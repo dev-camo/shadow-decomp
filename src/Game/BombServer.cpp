@@ -98,12 +98,12 @@ void BombServer::UpdateBody(float dt) {
             m_probe->UnkSlot2(-1);
             if (m_params.type == 0) {
                 fn_800EDA3C(&m_charInfo->m_position, &m_charInfo->m_rotation,
-                            boost::weak_ptr<CharInfo>(m_charInfo), fn_800C9938(m_owner));
+                            boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
                 AudioManager::Instance()->Play(0x7632, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
                 fn_801072C4(&m_charInfo->m_position, &m_charInfo->m_rotation,
-                            boost::weak_ptr<CharInfo>(m_charInfo), fn_800C9938(m_owner));
+                            boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
                 AudioManager::Instance()->Play(0x7633, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -145,9 +145,9 @@ void BombServer::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BombServer::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_timer = 0.0f;
 }
 

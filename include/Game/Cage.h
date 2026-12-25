@@ -54,8 +54,9 @@ class Cage : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation, parameters (fn_800C9DBC, only when the owner's
-     * parameter block has their size) and com id, and sets the state to 0 (name inferred). */
+    /* Copies the owner's position, rotation, parameters (SetAdapter::GetParams, only when the
+     * owner's parameter block has their size) and com id, and sets the state to 0 (name
+     * inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info's position, turned by its y, x
      * and z rotations in that order and scaled by the scale parameters (name inferred). */
@@ -76,7 +77,7 @@ class Cage : public Gadget {
      * is stored. */
     /* 0x50 */ s32 m_state;
     /* 0x54 */ s32 m_loadedModel; /* the model entry the model was set up with */
-    /* 0x58 */ u8 m_comId;        /* the owner's com id (fn_800C9E60) */
+    /* 0x58 */ u8 m_comId;        /* the owner's com id (SetAdapter::GetComId) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Cage, 0x60);

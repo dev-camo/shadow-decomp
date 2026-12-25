@@ -56,7 +56,7 @@ class SetPopFooting : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model2;
     /* The parameter block (the "model", "sec_begin" and "sec_wait" entries of the descriptor's
-     * table), which fn_800C9DBC reads from the owner. */
+     * table), which SetAdapter::GetParams reads from the owner. */
     /* 0x50 */ s32 m_modelIndex;
     /* 0x54 */ float m_secBegin; /* seconds hidden before moving out (inferred) */
     /* 0x58 */ float m_secWait;  /* seconds waiting out before moving back (inferred) */
@@ -184,9 +184,9 @@ void SetPopFooting::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetPopFooting::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_modelIndex, 0xC);
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_modelIndex, 0xC);
 
     m_charInfo->m_position = m_position;
     m_charInfo2->m_position = m_charInfo->m_position;

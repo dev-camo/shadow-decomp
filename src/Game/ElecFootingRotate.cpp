@@ -71,12 +71,12 @@ class ElecFootingRotate : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, the rotation and the parameters from the owner. Only the rotation's y
-     * is kept, as the circle's starting angle; the radius is converted to game units and the speed
-     * to radians per second (name inferred). The owner must be live and its record must hold a
-     * 0xC-byte parameter block: on a size mismatch fn_800C9DBC only sets flag 0x20000000 and
-     * copies nothing, and the conversions then run on uninitialised parameters (construction) or
-     * on the already converted ones again (reset), as in the original. */
+    /* Reads the position, the rotation and the parameters from the owner. Only the rotation's y is
+     * kept, as the circle's starting angle; the radius is converted to game units and the speed to
+     * radians per second (name inferred). The owner must be live and its record must hold a
+     * 0xC-byte parameter block: on a size mismatch SetAdapter::GetParams only sets flag 0x20000000
+     * and copies nothing, and the conversions then run on uninitialised parameters (construction)
+     * or on the already converted ones again (reset), as in the original. */
     void ReadOwner(SetAdapter *owner);
     /* Replaces the footings with OBJ_NUM new ones (name inferred). */
     void CreateObjs();
@@ -187,11 +187,11 @@ void ElecFootingRotate::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecFootingRotate::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
+    owner->GetPosition(&m_position);
     UnkRotation3 rotation;
-    fn_800C9ED4(owner, &rotation);
+    owner->GetRotation(&rotation);
     m_angle = rotation.y;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.radius = MetersToUnits(m_params.radius);
     m_params.circleSpeed = DegreesToRadians(m_params.circleSpeed);
 }

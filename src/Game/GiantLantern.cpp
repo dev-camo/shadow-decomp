@@ -60,7 +60,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_effect.reset();
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new GiantLanternSetState);
+        owner->SetState(new GiantLanternSetState);
     }
 
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
@@ -163,7 +163,7 @@ void GiantLantern::UpdateBody(float dt) {
             }
         }
 
-        fn_800C985C(m_owner);
+        m_owner->KeepState();
         m_object.reset();
         m_flags.Reset(0);
     }
@@ -179,9 +179,9 @@ void GiantLantern::ResetFromOwner(SetAdapter *owner) {
 }
 
 void GiantLantern::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
 }
 
 void GiantLantern::UpdatePositions() {

@@ -35,7 +35,7 @@ const char *ElecFan::s_name = "ElecFan";
 
 ElecFan::ElecFan(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0x10, 4);
     CopyFromOwner(m_owner);
 }
@@ -114,9 +114,9 @@ void ElecFan::fn_800CBC1C(float) {
 }
 
 void ElecFan::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9E60(owner, &m_comId);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 void ElecFan::BlowCharacter() {

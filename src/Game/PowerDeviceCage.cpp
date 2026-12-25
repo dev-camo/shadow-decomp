@@ -92,7 +92,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
     UpdateModelMatrix();
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new PowerDeviceCageSetState);
+        owner->SetState(new PowerDeviceCageSetState);
     }
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
@@ -121,7 +121,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
             UnkManager_80009548::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
             /* As in the constructor, no dynamic_cast. */
             static_cast<PowerDeviceCageSetState *>(m_owner->m_adapterState)->m_triggered = true;
-            fn_800C985C(m_owner);
+            m_owner->KeepState();
             fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
 
             {
@@ -225,10 +225,10 @@ void PowerDeviceCage::EnterState(int state) {
 }
 
 void PowerDeviceCage::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_tag);
 }
 
 void PowerDeviceCage::UpdateModelMatrix() {

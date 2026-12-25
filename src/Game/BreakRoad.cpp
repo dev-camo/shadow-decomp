@@ -27,9 +27,9 @@ const char *BreakRoad::s_name = "BreakRoad";
 
 BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    /* Assumes the owner holds a valid 4-byte parameter block; otherwise fn_800C9DBC flags the
-     * owner, skips the copy and m_roadType stays unset. */
-    fn_800C9DBC(owner, &m_roadType, sizeof(m_roadType));
+    /* Assumes the owner holds a valid 4-byte parameter block; otherwise SetAdapter::GetParams flags
+     * the owner, skips the copy and m_roadType stays unset. */
+    owner->GetParams(&m_roadType, sizeof(m_roadType));
     m_charInfo = fn_8015CB88(0x94, 4, "BreakRoad");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BREAKROAD.BIN");
 
@@ -97,7 +97,7 @@ void BreakRoad::UpdateBody(float dt) {
             _stMtnPlayWork *work = motion.lock().get();
 
             if (stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                fn_8015A794(this);
+                Deactivate();
                 Finish();
                 return;
             }
@@ -131,7 +131,7 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
             }
 
             m_roadType = m_modelType;
-            fn_800C9D68(owner, &m_roadType, sizeof(m_roadType));
+            owner->SetParams(&m_roadType, sizeof(m_roadType));
         }
 
         m_model->fn_8016108C();
@@ -139,11 +139,11 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BreakRoad::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
-    fn_800C9DBC(owner, &m_roadType, sizeof(m_roadType));
-    fn_800C9E60(owner, &m_tag);
+    owner->GetParams(&m_roadType, sizeof(m_roadType));
+    owner->GetComId(&m_tag);
 }
 
 void BreakRoad::UpdateModelMatrix() {

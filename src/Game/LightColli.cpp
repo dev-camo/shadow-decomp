@@ -41,7 +41,7 @@ const char *LightColli::s_name = "LightColli";
 
 LightColli::LightColli(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_charInfo = fn_8015CB88(5, 4, "LightColli");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
@@ -136,9 +136,9 @@ void LightColli::fn_800CBC1C(float) {
 }
 
 void LightColli::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_matrix.SetIdentity();
     m_matrix.Translate(m_charInfo->m_position);
@@ -149,7 +149,7 @@ void LightColli::CopyFromOwner(SetAdapter *owner) {
 
 bool LightColli::IsFinished() {
     if (m_owner != 0) {
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
             return true;
         }
@@ -158,7 +158,7 @@ bool LightColli::IsFinished() {
             return false;
         }
 
-        if (fn_800C996C(m_owner)) {
+        if (m_owner->IsOutOfRange()) {
             Finish();
             return true;
         }

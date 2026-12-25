@@ -12,7 +12,7 @@
 #include "layout_check.h"
 
 /* The gadget parameters in the order of the ELEC_FIREWALL descriptor's table, whose entry names
- * give the member names. fn_800C9DBC reads them from the owner. */
+ * give the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecFireWallParams {
     /* 0x00 */ float scaleX;
     /* 0x04 */ float scaleY;

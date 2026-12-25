@@ -68,7 +68,7 @@ void HintController::UpdateBody(float dt) {
         break;
 
     case 2:
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -79,8 +79,8 @@ void HintController::fn_800CBC1C(float dt) {}
 void HintController::ResetFromOwner(SetAdapter *owner) {}
 
 void HintController::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
     m_timer = 0.0f;
     m_entry = 0;

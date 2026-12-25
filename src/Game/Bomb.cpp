@@ -170,9 +170,9 @@ bool Bomb::TestFlags(const UnkBitFlags_80014E04 &flags) {
 
 void Bomb::ResetFromOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
-        fn_800C9F14(owner, &m_charInfo->m_position);
-        fn_800C9ED4(owner, &m_charInfo->m_rotation);
-        fn_800C9E50(owner, &m_comId);
+        owner->GetPosition(&m_charInfo->m_position);
+        owner->GetRotation(&m_charInfo->m_rotation);
+        owner->GetComId(&m_comId);
         m_charInfo->m_position.y += MetersToUnits(1.0f);
     }
     m_state = STATE_START;

@@ -11,7 +11,7 @@
 /* The gadget parameters in the order of the BlockChange descriptor's table, whose entry names give
  * the member names. ReadOwner (called by the constructor, and by Update in a branch that never
  * runs in this build) writes them, and only when the owner's parameter block is 0x1C bytes
- * (fn_800C9DBC compares the size at 0x800C9DD4). */
+ * (SetAdapter::GetParams compares the size at 0x800C9DD4). */
 struct BlockChangeParams {
     /* "Type"; this file does not read it */
     /* 0x00 */ s32 type;
@@ -38,12 +38,13 @@ class BlockChange : public Task {
     /* When there is a probe, passes it to fn_800C78B0 with the world object of WorldSingleton; then
      * releases the owner as m_owner describes. */
     virtual ~BlockChange();
-    /* With an owner: when fn_800C9D0C and fn_800C9D14 are both true, re-reads the position and
-     * the parameters, moves the probe to the position and sets its radius (the probe pointer is
-     * not checked) and calls fn_800C9CF8 (fn_800C9D0C is always false in this build, see
-     * Gadget.h, so this step never runs); then, when fn_800C9A64 or else fn_800C996C is true for
-     * the owner, sets Task flag 0x01 and returns without calling ProcessHits. Otherwise, and
-     * always without an owner, it calls ProcessHits in the same update. */
+    /* With an owner: when SetAdapter::IsEditing and SetAdapter::IsChanged are both true, re-reads
+     * the position and the parameters, moves the probe to the position and sets its radius (the
+     * probe pointer is not checked) and calls SetAdapter::ClearChanged (SetAdapter::IsEditing is
+     * always false in this build, see Gadget.h, so this step never runs); then, when
+     * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true for the owner, sets Task flag
+     * 0x01 and returns without calling ProcessHits. Otherwise, and always without an owner, it
+     * calls ProcessHits in the same update. */
     virtual void Update(float dt);
 
     /* Creates the task under task root 11 when its allocation succeeds (name inferred). */
@@ -52,8 +53,8 @@ class BlockChange : public Task {
     /* Copies the owner's position into m_position and its parameter block into m_params (see
      * BlockChangeParams) (name inferred). */
     void ReadOwner(SetAdapter *owner) {
-        fn_800C9F14(owner, &m_position);
-        fn_800C9DBC(owner, &m_params, sizeof(m_params));
+        owner->GetPosition(&m_position);
+        owner->GetParams(&m_params, sizeof(m_params));
     }
     /* Walks the probe's hits (the probe pointer is not checked) and acts on the qualifying
      * character infos as the class comment describes (name inferred). The float is the time step
@@ -63,9 +64,9 @@ class BlockChange : public Task {
     static const char *s_name;
 
     /* 0x28 */ Vector3 m_position;
-    /* Set by the constructor only when its owner argument is not null; the constructor passes it
-     * to ReadOwner either way. The destructor releases it (fn_800C9BE8) and clears it when it is
-     * set. */
+    /* Set by the constructor only when its owner argument is not null; the constructor passes it to
+     * ReadOwner either way. The destructor releases it (SetAdapter::DetachTask) and clears it when
+     * it is set. */
     /* 0x34 */ SetAdapter *m_owner;
     /* 0x38 */ BlockChangeParams m_params;
     /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

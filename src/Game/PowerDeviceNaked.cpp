@@ -166,7 +166,7 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     m_charInfo->m_rotateOrder = 1;
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(m_owner, new PowerDeviceNakedSetState);
+        m_owner->SetState(new PowerDeviceNakedSetState);
     }
 
     ReadOwner(owner);
@@ -216,7 +216,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
                 dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
 
             state->m_broken = true;
-            fn_800C985C(m_owner);
+            m_owner->KeepState();
             fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
 
             {
@@ -339,10 +339,10 @@ void PowerDeviceNaked::EnterState(int state) {
 }
 
 void PowerDeviceNaked::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_tag);
 }
 
 void PowerDeviceNaked::UpdateModelMatrix() {

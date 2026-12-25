@@ -69,7 +69,7 @@ void BackDrop::UpdateBody(float dt) {
     Vector3 ownerPosition;
 
     m_charInfo->m_position.y += s_riseSpeed * dt;
-    fn_800C9F14(m_owner, &ownerPosition);
+    m_owner->GetPosition(&ownerPosition);
     if (m_charInfo->m_position.y - ownerPosition.y > s_riseLimit) {
         m_charInfo->m_position.y = ownerPosition.y;
     }
@@ -84,8 +84,8 @@ void BackDrop::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BackDrop::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void BackDrop::UpdateModelMatrix() {

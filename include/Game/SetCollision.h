@@ -31,26 +31,26 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
 
 /* SetCollision::SetCollision (class name from RTTI; the gadget's descriptor is "SETCOLLISION"): a
  * probe without a model, a sphere, box or cylinder by the parameter "form", sized by "X", "Y" and
- * "Z". The constructor copies the owner's parameter block (fn_800C9DBC, only when its size is that
- * of SetCollisionParams) before it creates the probe. "kind" selects the flags word and the integer
- * after it in the probe factory's arguments (0x102 and 7 for kind 0, 0x104 and 7 for 3, 0x120 and 7
- * for 4, 0x40100 and 10 for 1, 2 and 5-12, 0 and 7 for any other value), the value stored at 0x50
- * of the character info (0x6F-0x74 for kinds 5-10, 0 otherwise) and, for kinds 1, 2, 11 and 12,
- * the collision callback bound to the handle target; the other kinds bind none. For a "form"
- * outside 0-2 no probe is created, and the handle target is given an empty probe pointer, which
- * CreateCollision's SetSize call still uses.
+ * "Z". The constructor copies the owner's parameter block (SetAdapter::GetParams, only when its
+ * size is that of SetCollisionParams) before it creates the probe. "kind" selects the flags word
+ * and the integer after it in the probe factory's arguments (0x102 and 7 for kind 0, 0x104 and 7
+ * for 3, 0x120 and 7 for 4, 0x40100 and 10 for 1, 2 and 5-12, 0 and 7 for any other value), the
+ * value stored at 0x50 of the character info (0x6F-0x74 for kinds 5-10, 0 otherwise) and, for kinds
+ * 1, 2, 11 and 12, the collision callback bound to the handle target; the other kinds bind none.
+ * For a "form" outside 0-2 no probe is created, and the handle target is given an empty probe
+ * pointer, which CreateCollision's SetSize call still uses.
  *
  * Each update first runs the handle target (fn_8015BE9C), when there is one, whose callback can
  * move the gadget from state 2 to state 3 before the state is read; then: state 0 becomes state 2
- * for "appear" 0 and state 1 otherwise; in state 1, once fn_8016904C reports 1 for "Id", it
- * becomes state 2 and, when there is a handle target, calls the probe's UnkSlot1(-1); in state 2
- * with "appear" 0 it becomes state 3 once fn_8016904C reports 1 for "Id"; in state 3 it passes
- * itself to fn_8015A794 and sets Task flag 0x01. With "appear" 1 the constructor calls the probe's
+ * for "appear" 0 and state 1 otherwise; in state 1, once fn_8016904C reports 1 for "Id", it becomes
+ * state 2 and, when there is a handle target, calls the probe's UnkSlot1(-1); in state 2 with
+ * "appear" 0 it becomes state 3 once fn_8016904C reports 1 for "Id"; in state 3 it calls
+ * Gadget::Deactivate and sets Task flag 0x01. With "appear" 1 the constructor calls the probe's
  * UnkSlot2(-1) when there is a handle target. The "Start", "Goal" and "Off" callbacks act only in
  * state 2 and only when fn_8015D3E8 reports true for the hits (one of them has a character info
- * that still exists and whose fn_80078B2C reports true), then move the gadget to state 3; the
- * "Not Available" callback does nothing. Behaviour inferred; method names marked "(name
- * inferred)" are not original. */
+ * that still exists and whose fn_80078B2C reports true), then move the gadget to state 3; the "Not
+ * Available" callback does nothing. Behaviour inferred; method names marked "(name inferred)" are
+ * not original. */
 class SetCollision : public Gadget {
   public:
     SetCollision(Task *parent, SetAdapter *owner);
@@ -67,7 +67,7 @@ class SetCollision : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, when there is one, and
-     * the parameters when the owner's parameter block has their size (fn_800C9DBC) (name
+     * the parameters when the owner's parameter block has their size (SetAdapter::GetParams) (name
      * inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" with the flags of "kind", stores a value selected

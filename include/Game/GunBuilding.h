@@ -42,7 +42,7 @@ class GunBuilding : public Gadget {
     /* 0x38 */ GadgetModelInfo *m_model;
     /* 0 standing, 1 broken by an attack, 2 broken (inferred) */
     /* 0x3C */ s32 m_state;
-    /* 0x40 */ u8 m_tag; /* copied from the owner with fn_800C9E60 */
+    /* 0x40 */ u8 m_tag; /* copied from the owner with SetAdapter::GetComId */
     /* 0x44 */ float m_health;
     /* 0x48 */ float m_hitDelay; /* the time left before the next hit counts */
     /* 0x4C */ boost::shared_ptr<Target> m_target;

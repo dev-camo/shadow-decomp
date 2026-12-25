@@ -50,7 +50,7 @@ static UnkModelPart_8015FA78 *CrackedPartCallback(UnkModelPart_8015FA78 *part, v
 
 BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_modelIndex(0) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
+    owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
 
     m_charInfo = fn_8015CD90(0x23, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
@@ -62,7 +62,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         return;
     } else {
@@ -118,7 +118,7 @@ void BreakWall::UpdateBody(float dt) {
             fn_8020642C(breaker, 0x23);
         }
         if (!ShowBrokenModel()) {
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         }
         break;
@@ -161,9 +161,9 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BreakWall::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
     m_state = 0;
     m_health = 3.0f;
 }

@@ -326,7 +326,7 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
 
 StonePole::~StonePole() {
     if (m_state > 0) {
-        fn_800C9B34(m_owner);
+        m_owner->Deactivate();
     }
 }
 
@@ -458,8 +458,8 @@ void StonePole::ResetFromOwner(SetAdapter *owner) {
 }
 
 void StonePole::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void StonePole::Reset() {
@@ -734,7 +734,7 @@ void PoleHolder::ResetFromOwner(SetAdapter *owner) {
 }
 
 void PoleHolder::ReadParams(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_params.rangeRadius = MetersToUnits(m_params.rangeRadius);
     m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);

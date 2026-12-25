@@ -24,7 +24,7 @@ static UnkOwnerSet_80260E48 *s_ownerSet;
 ElecSecurityCodeGenerator::ElecSecurityCodeGenerator(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x57, 4, "ElecSecurityCodeGenerator");
     m_loadedType = m_params.type;
     m_model = 0;
@@ -76,7 +76,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
                 }
             }
 
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         } else {
             std::list<ElecSecurityCode *>::iterator it;
@@ -116,7 +116,7 @@ void ElecSecurityCodeGenerator::ResetFromOwner(SetAdapter *owner) {
             m_loadedType = m_params.type;
             m_model->CreateModel(m_loadedType, 0);
             m_params.type = m_loadedType;
-            fn_800C9D68(owner, &m_params, sizeof(m_params));
+            owner->SetParams(&m_params, sizeof(m_params));
         }
     }
 }
@@ -134,10 +134,10 @@ void ElecSecurityCodeGenerator::fn_800CBC1C(float) {
 }
 
 void ElecSecurityCodeGenerator::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
 }
 
 void ElecSecurityCodeGenerator::UpdateModelMatrix() {

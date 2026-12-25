@@ -336,9 +336,9 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetStretchGrass::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_state.m_position);
-    fn_800C9ED4(owner, &m_state.m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_state.m_position);
+    owner->GetRotation(&m_state.m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = m_state.m_position;

@@ -318,7 +318,7 @@ void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
 
 void GunBeetleBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
     fn_80193790(&m_setData);
 }
 

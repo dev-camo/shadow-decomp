@@ -53,8 +53,8 @@ struct GadgetTypeInfo {
 };
 CHECK_SIZEOF(GadgetTypeInfo, 0x24);
 
-/* The central table of descriptors (Game/fn_8015F5D8.cpp), ended by a null entry. fn_800C9D30
- * indexes it with the owner's field_0x10. */
+/* The central table of descriptors (Game/fn_8015F5D8.cpp), ended by a null entry.
+ * SetAdapter::GetParamBlock indexes it with the owner's m_typeIndex. */
 extern GadgetTypeInfo *lbl_8052B080[];
 
 /* The table's descriptors in its order, each defined in the file of its gadget. The names are

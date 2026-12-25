@@ -73,8 +73,8 @@ class TurnOverTask : public Gadget {
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it
      *   is <= 0, sets it to 1.5, passes -1.0 to the model's fn_8016268C and enters
      *   STATE_FINISHING.
-     * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls fn_8015A794 and sets Task
-     *   flag 0x01, at every such update. */
+     * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and sets
+     *   Task flag 0x01, at every such update. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner). When the parameter "model" has changed, releases the target
      * and the handle target and calls the model's fn_80161880, fn_801604FC and fn_80162804; it
@@ -92,8 +92,8 @@ class TurnOverTask : public Gadget {
     static void CreateTurnOver(SetAdapter *owner);
 
     /* Reads the position and rotation from the owner, copies the owner's parameter block into
-     * m_params only when its size is 8 (fn_800C9DBC flags the owner otherwise) and returns
-     * to STATE_RESET (name inferred). */
+     * m_params only when its size is 8 (SetAdapter::GetParams flags the owner otherwise) and
+     * returns to STATE_RESET (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation, then gives the line target the segment from frame 1000 to frame 1001 of the

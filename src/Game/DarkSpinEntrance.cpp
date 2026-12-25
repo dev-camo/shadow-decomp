@@ -20,7 +20,7 @@ static UnkRotation3 lbl_80584068(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
 DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_radius, sizeof(m_radius));
+    owner->GetParams(&m_radius, sizeof(m_radius));
 
     /* The original calls fn_8015CB88 twice with the same arguments. It keeps the first result in
      * this local until the constructor returns, and nothing reads it. */
@@ -69,9 +69,9 @@ void DarkSpinEntrance::fn_80258910() {
 }
 
 void DarkSpinEntrance::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_radius, sizeof(m_radius));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_radius, sizeof(m_radius));
 }
 
 extern "C" void fn_802588B4(void) {}

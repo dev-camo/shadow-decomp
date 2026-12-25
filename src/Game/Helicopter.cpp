@@ -158,7 +158,7 @@ void Helicopter::UpdateBody(float dt) {
         ReleaseRider();
         m_sound.Stop();
         AudioManager::Instance()->Play(0x713C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        fn_800C9AD4(m_owner);
+        m_owner->DeactivateUntilOutOfRange();
         Finish();
     } else {
         Vector3 movement = m_charInfo->m_position;
@@ -218,7 +218,7 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
     case MOVE_CIRCLE: {
         Vector3 center;
 
-        fn_800C9F14(owner, &center);
+        owner->GetPosition(&center);
 
         fn_802E0C60(center, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0, 2.5f,
                     m_params.moveParam0);
@@ -228,12 +228,12 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Helicopter::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     m_charInfo->field_0x18.Clear();
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     if (m_params.moveType == MOVE_CIRCLE) {
         Vector3 offset = Vector3(0.0f, 0.0f, -m_params.moveParam0);
@@ -298,7 +298,7 @@ void Helicopter::MoveStraight(float dt) {
             float progress = 0.5f * (1.0f - wave);
             Vector3 move(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2);
 
-            fn_800C9F14(m_owner, &m_charInfo->m_position);
+            m_owner->GetPosition(&m_charInfo->m_position);
             if (m_moveBack == 0) {
                 m_charInfo->m_position += move * progress;
             } else {
@@ -328,7 +328,7 @@ void Helicopter::MoveCircle(float dt) {
     if (!fn_8000A950(m_params.moveParam1)) {
         Vector3 center;
 
-        fn_800C9F14(m_owner, &center);
+        m_owner->GetPosition(&center);
 
         float angle = m_params.moveParam1 * dt / m_params.moveParam0;
         Vector3 offset = m_charInfo->m_position - center;

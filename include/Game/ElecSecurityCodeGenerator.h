@@ -12,7 +12,7 @@
 class ElecSecurityCode;
 
 /* The gadget parameters in the order of the ELEC_SECURITY descriptor's table, whose entry names
- * give the member names. fn_800C9DBC reads them from the owner. */
+ * give the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecSecurityCodeGeneratorParams {
     /* 0x00 */ s32 type; /* 0 to 2; the model entry id and the first code's type */
     /* 0x04 */ float range;
@@ -56,7 +56,7 @@ class ElecSecurityCodeGenerator : public Gadget {
     /* 0x44 */ ElecSecurityCodeGeneratorParams m_params;
     /* 0x4C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x54 */ GadgetModelInfo *m_model; /* created by the debug display only */
-    /* 0x58 */ u8 m_comId;               /* the owner's com id (fn_800C9E60) */
+    /* 0x58 */ u8 m_comId;               /* the owner's com id (SetAdapter::GetComId) */
     /* 0x5C */ s32 m_loadedType;         /* the type the model was set up with */
     /* The state (inferred from the update): 0 waiting for a character info in range, 1 updating
      * the codes. */

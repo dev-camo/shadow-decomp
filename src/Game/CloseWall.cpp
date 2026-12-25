@@ -114,9 +114,9 @@ void SetCloseWall::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetCloseWall::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_state = 0;
     m_offset = 0.5f * m_params.width;

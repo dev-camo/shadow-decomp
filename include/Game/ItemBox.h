@@ -184,7 +184,7 @@ class SetItemBoxTask : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Reads the position and rotation from the owner into the character info, copies the
-     * owner's parameter block into m_itemParam when its size is 4 (fn_800C9DBC; otherwise
+     * owner's parameter block into m_itemParam when its size is 4 (SetAdapter::GetParams; otherwise
      * m_itemParam keeps its value) and copies m_itemParam to m_item (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Moves the box to the character info's position and rotation (name inferred). */

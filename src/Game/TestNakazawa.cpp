@@ -40,7 +40,7 @@ const char *TestNakazawa::s_name = "TestNakazawa";
 TestNakazawa::TestNakazawa(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = owner;
-    fn_800C9CD0(m_owner, this);
+    m_owner->AttachTask(this);
     m_charInfo = new CharInfo(5);
     m_charInfo->SetField0x5C(4);
 }
@@ -50,23 +50,22 @@ TestNakazawa::~TestNakazawa() {
         delete m_charInfo;
         m_charInfo = 0;
     }
-    fn_800C9BE8(m_owner);
+    m_owner->DetachTask();
 }
 
 void TestNakazawa::Update(float dt) {
-    /* Copies the owner's position and rotation when both queries are true (fn_800C9D0C always
-     * returns false in this build, so this never runs). */
-    if (fn_800C9D0C(m_owner) && fn_800C9D14(m_owner)) {
-        fn_800C9F14(m_owner, &m_charInfo->m_position);
-        fn_800C9ED4(m_owner, &m_charInfo->m_rotation);
-        fn_800C9CF8(m_owner);
+    /* Copies the owner's position and rotation again when its record has changed.
+     * SetAdapter::IsEditing always returns false in this build, so this never runs. */
+    if (m_owner->IsEditing() && m_owner->IsChanged()) {
+        m_owner->GetPosition(&m_charInfo->m_position);
+        m_owner->GetRotation(&m_charInfo->m_rotation);
+        m_owner->ClearChanged();
     }
 
-    /* Flag 0x01 marks the task finished (inferred), as Gadget::IsFinished does for these two owner
-     * queries. */
-    if (fn_800C9A64(m_owner)) {
+    /* The same two tests as in Gadget::IsFinished. */
+    if (m_owner->MustFinish()) {
         Finish();
-    } else if (fn_800C996C(m_owner)) {
+    } else if (m_owner->IsOutOfRange()) {
         Finish();
     } else {
         /* Probes 1000 units straight down from the character info for objects whose weak pointer

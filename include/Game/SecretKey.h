@@ -53,7 +53,7 @@ class SecretKey : public Gadget {
      * any state (name inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* Passes m_keyId and 1 to fn_801690D0 for UnkManager_800CB69C's table (which ignores ids
-     * outside 0-255 and a missing table), passes the gadget to fn_8015A794 and sets Task flag 0x01
+     * outside 0-255 and a missing table), calls Gadget::Deactivate and sets Task flag 0x01
      * (name inferred). */
     void Finish();
 
@@ -63,8 +63,8 @@ class SecretKey : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ State m_state;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0x8D */
-    /* The owner's byte that fn_800C9E50 widens (the value sibling gadgets store as m_comId); the
-     * id the key list stores (name inferred). */
+    /* The owner's byte that SetAdapter::GetComId widens (the value sibling gadgets store as
+     * m_comId); the id the key list stores (name inferred). */
     /* 0x4C */ s32 m_keyId;
     /* 0x50 */ boost::shared_ptr<Target> m_target;
 };

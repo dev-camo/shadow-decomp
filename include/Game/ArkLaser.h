@@ -98,9 +98,9 @@ class ArkLaser : public Gadget {
     /* Passes the beam's matrix (see MakeBeamMatrix in ArkLaser.cpp) to the model's fn_801633DC
      * (name inferred). */
     void UpdateModelMatrix();
-    /* Copies the owner's position and rotation to the character info (fn_800C9F14, fn_800C9ED4)
-     * and its parameter block to m_params (fn_800C9DBC with size 0xC, which copies only when the
-     * owner's block has that size) (name inferred). */
+    /* Copies the owner's position and rotation to the character info (SetAdapter::GetPosition,
+     * SetAdapter::GetRotation) and its parameter block to m_params (SetAdapter::GetParams with size
+     * 0xC, which copies only when the owner's block has that size) (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
 
     /* The class name the constructor stores in m_name (name inferred). */

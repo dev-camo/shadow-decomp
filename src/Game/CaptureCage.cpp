@@ -141,7 +141,7 @@ void CaptureCage::UpdateBody(float dt) {
         break;
 
     case STATE_DONE:
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -157,9 +157,9 @@ void CaptureCage::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CaptureCage::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = STATE_START;
     m_health = 5.0f;
     m_timer = 0.0f;

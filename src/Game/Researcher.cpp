@@ -135,9 +135,9 @@ void Researcher::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Researcher::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_timer = 0.0f;
 }
 
@@ -198,7 +198,7 @@ void Researcher::OnCommand(CharCommand &command) {
             m_model->fn_80160A84(m_params.type, 2);
             m_target->Play(-1);
             AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            fn_800C9B04(m_owner);
+            m_owner->DeactivateAndKeepState();
             m_timer = 0.5f;
             m_state = 1;
         }

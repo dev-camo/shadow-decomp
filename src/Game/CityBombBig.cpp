@@ -149,7 +149,7 @@ void CityBombBig::UpdateBody(float dt) {
             fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
             UnkManager_80009548::Instance()->StartShake(2.2f, 3.0f, 15.0f, 0);
             m_object2.reset();
-            fn_800C9B04(m_owner);
+            m_owner->DeactivateAndKeepState();
             Finish();
         }
         break;
@@ -169,9 +169,9 @@ void CityBombBig::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CityBombBig::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
     m_health = 10.0f;
     m_countdown = 1.0f;
     m_state = STATE_ARMED;

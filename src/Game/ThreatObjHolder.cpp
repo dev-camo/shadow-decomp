@@ -254,8 +254,8 @@ void ThreatObj::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ThreatObj::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void ThreatObj::UpdateModelMatrix() {
@@ -359,7 +359,7 @@ void ThreatObjHolder::UpdateBody(float dt) {
     if (m_threatObj.get() != 0) {
         if (m_threatObj->m_state == 2) {
             m_threatObj.reset();
-            fn_800C9B34(m_owner);
+            m_owner->Deactivate();
             Finish();
         } else {
             m_threatObj->Update(dt);
@@ -380,11 +380,11 @@ void ThreatObjHolder::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ThreatObjHolder::ReadParams(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     if (s_modelTable != 0 && m_params.modelType >= s_modelTable->count) {
         m_params.modelType = s_modelTable->count - 1;
-        fn_800C9D68(owner, &m_params, sizeof(m_params));
+        owner->SetParams(&m_params, sizeof(m_params));
     }
 
     m_params.radius = MetersToUnits(m_params.radius);

@@ -128,7 +128,7 @@ extern Vector3 lbl_805E07A0; /* zero */
 
 /* Three components about the x, y and z axes (placeholder name; the original type name is
  * unknown). Their unit depends on the use: radians in CharInfo::m_rotation, degrees in
- * UnkOwnerRecord_800C9D24::rotation (fn_800C9ED4 converts them), angular rates in
+ * SetAdapterRecord::rotation (SetAdapter::GetRotation converts them), angular rates in
  * UnkMeteorsParams_8021FCE4::m_rotateSpeed. It is a type of its own because the original copies
  * these values inline, member by member, in places where it copies positions and directions
  * through the out-of-line copy members of Vector3: for example by value to fn_8001DB08,

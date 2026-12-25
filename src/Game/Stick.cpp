@@ -44,7 +44,7 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         return;
     }
@@ -152,13 +152,13 @@ void Stick::UpdateBody(float dt) {
 
         /* Matching workaround: m_timer is set in both branches because the original has a
          * separate lfs/stfs pair in each (USA (GUPE8P) 0x801227C4 and 0x801227E0, the second
-         * after the fn_8015A794 call); a single store after the if/else makes UpdateBody 258
+         * after the Gadget::Deactivate call); a single store after the if/else makes UpdateBody 258
          * words instead of 261. Revisit if the original form of this case is found. */
         if (ShowBrokenModel()) {
             m_timer = 0.5f;
         } else {
             m_model.reset();
-            fn_8015A794(this);
+            Deactivate();
             m_timer = 0.5f;
             m_state = STATE_NO_MODEL;
         }
@@ -240,9 +240,9 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Stick::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = STATE_RESET;
     m_timer = 0.0f;
 }

@@ -179,7 +179,7 @@ void SavePoint::UpdateBody(float dt) {
     case 0: {
         u32 ownerFlags;
 
-        fn_800C9EC4(m_owner, &ownerFlags);
+        m_owner->GetFlags(&ownerFlags);
 
         if (ownerFlags & 0x400000) {
             if (m_secondModel.get() == 0) {
@@ -244,11 +244,11 @@ void SavePoint::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SavePoint::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_priority, sizeof(m_priority));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_priority, sizeof(m_priority));
     m_state = 0;
-    fn_800C9EB0(owner, 0x200);
+    owner->SetFlags(0x200);
 }
 
 void SavePoint::UpdateModelMatrix() {
@@ -284,7 +284,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
                 UpdateModelMatrix();
             }
 
-            fn_800C9EB0(m_owner, 0x400000);
+            m_owner->SetFlags(0x400000);
             m_state = 2;
         }
     }

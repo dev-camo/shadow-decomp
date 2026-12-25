@@ -100,7 +100,7 @@ void ArkCannon::UpdateBody(float dt) {
         }
         m_state = 4;
         m_attackFlags.Reset(1);
-        fn_800C9B04(m_owner);
+        m_owner->DeactivateAndKeepState();
         Finish();
         return;
     }
@@ -180,9 +180,9 @@ void ArkCannon::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ArkCannon::InitFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.range = MetersToUnits(m_params.range);
     m_health = 16.0f;
     m_reloadTimer = 0.0f;
@@ -250,7 +250,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
 
     /* The owner's rotation turns the up direction. */
     UnkRotation3 ownerRotation;
-    fn_800C9ED4(m_owner, &ownerRotation);
+    m_owner->GetRotation(&ownerRotation);
     Matrix34 ownerMatrix = lbl_805E0720;
     ownerMatrix.RotateY(ownerRotation.y);
     ownerMatrix.RotateX(ownerRotation.x);

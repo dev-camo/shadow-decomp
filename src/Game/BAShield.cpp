@@ -107,10 +107,10 @@ void BAShield::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BAShield::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_type, sizeof(m_type));
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_type, sizeof(m_type));
+    owner->GetComId(&m_comId);
     m_state = 0;
     m_flags.Clear();
 }

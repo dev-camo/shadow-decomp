@@ -20,7 +20,7 @@ void UnkOwnerSet_80260E48::CollectOwners(u16 kind) {
     for (int i = 1; i < 256; ++i) {
         SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), i);
         while (owner != 0) {
-            if (kind == fn_800C9D24(owner)) {
+            if (kind == owner->GetKind()) {
                 m_owners.insert(std::make_pair(static_cast<u8>(i), owner));
             }
             owner = owner->m_next;
@@ -30,7 +30,7 @@ void UnkOwnerSet_80260E48::CollectOwners(u16 kind) {
 
 void UnkOwnerSet_80260E48::AddOwner(SetAdapter *owner) {
     u8 comId;
-    fn_800C9E60(owner, &comId);
+    owner->GetComId(&comId);
     m_owners.insert(std::make_pair(comId, owner));
 }
 

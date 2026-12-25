@@ -17,15 +17,15 @@ const char *ArtWork::Ornament::s_name = "Ornament";
 ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileName)
     : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0x77, 4);
     field_0x50 = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
-        fn_8015A7EC(this);
-        fn_8015A794(this);
+        MarkError();
+        Deactivate();
         Finish();
         return;
     }
@@ -151,9 +151,9 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ArtWork::Ornament::fn_800E5BB8(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = 0;
 }
 

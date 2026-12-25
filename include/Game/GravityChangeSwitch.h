@@ -41,8 +41,8 @@ class GravityChangeSwitch : public Gadget {
 
     /* Copies the owner's position, rotation and com id into the gadget and clears m_state. The
      * parameters are copied only when the owner's parameter size equals
-     * sizeof(GravityChangeSwitchParams), 4 (fn_800C9DBC); otherwise they keep their values (name
-     * inferred). */
+     * sizeof(GravityChangeSwitchParams), 4 (SetAdapter::GetParams); otherwise they keep their
+     * values (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position with its rotation and moves the target
      * object to that position (name inferred). */
@@ -70,7 +70,7 @@ class GravityChangeSwitch : public Gadget {
      * touched the model). The constructor initialises the flags to 0. */
     /* 0x50 */ UnkBitFlags_80014E04 m_hitFlags;
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x5C */ u8 m_comId; /* the owner's com id (fn_800C9E60) */
+    /* 0x5C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(GravityChangeSwitch, 0x60);
 

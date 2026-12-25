@@ -277,7 +277,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
 
 void BkNinja::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != APPEAR_STAND) {
         fn_8017C690(this)->x += m_setData.pos0X;
         fn_8017C690(this)->y += m_setData.pos0Y;
@@ -330,7 +330,7 @@ void BkNinja::fn_8019B3A0() {
     if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER && fn_801B4B5C(7)) {
         Vehicle::VehicleTask *task = fn_801B48D4(7);
         if (task != 0) {
-            task->fn_801B5D1C(fn_800C9938(m_set->fn_8017D788()));
+            task->fn_801B5D1C(m_set->fn_8017D788()->GetRangeWithMargin());
             task->fn_801B5D24(fn_8017C690(this), fn_8017C684(this));
             m_vehicle = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();

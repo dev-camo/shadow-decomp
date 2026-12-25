@@ -14,11 +14,12 @@ class Sample : public Task {
      * left uninitialized, and Update and the destructor still read it: callers must pass an owner
      * (Create passes the one it is given, unchecked). */
     Sample(Task *parent, SetAdapter *owner);
-    /* Releases the task from m_owner (fn_800C9BE8) and clears it when it is not null. */
+    /* Releases the task from m_owner (SetAdapter::DetachTask) and clears it when it is not null. */
     virtual ~Sample();
-    /* With an owner: copies the owner's position to m_position when fn_800C9D0C and fn_800C9D14
-     * are both true (fn_800C9D0C always returns false in this build, so this never runs), then
-     * marks the task finished (flag 0x01, inferred) when fn_800C9A64 or else fn_800C996C is true. */
+    /* With an owner: copies the owner's position to m_position when SetAdapter::IsEditing and
+     * SetAdapter::IsChanged are both true (SetAdapter::IsEditing always returns false in this
+     * build, so this never runs), then marks the task finished (flag 0x01, inferred) when
+     * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true. */
     virtual void Update(float dt);
 
     /* Creates the task under task root 11 (name inferred). */
@@ -45,26 +46,26 @@ Sample::Sample(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
+        m_owner->AttachTask(this);
     }
 }
 
 Sample::~Sample() {
     if (m_owner != 0) {
-        fn_800C9BE8(m_owner);
+        m_owner->DetachTask();
         m_owner = 0;
     }
 }
 
 void Sample::Update(float dt) {
     if (m_owner != 0) {
-        if (fn_800C9D0C(m_owner) && fn_800C9D14(m_owner)) {
-            fn_800C9F14(m_owner, &m_position);
-            fn_800C9CF8(m_owner);
+        if (m_owner->IsEditing() && m_owner->IsChanged()) {
+            m_owner->GetPosition(&m_position);
+            m_owner->ClearChanged();
         }
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
-        } else if (fn_800C996C(m_owner)) {
+        } else if (m_owner->IsOutOfRange()) {
             Finish();
         }
     }

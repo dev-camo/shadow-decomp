@@ -63,7 +63,7 @@ void SetSeOneShot::UpdateBody(float dt) {
                     } else if (m_params.type == 0) {
                         AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position, 0,
                                                        SE_OPTION_POSITION);
-                        fn_800C9B34(m_owner);
+                        m_owner->Deactivate();
                         Finish();
                         return;
                     }
@@ -88,10 +88,10 @@ void SetSeOneShot::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetSeOneShot::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E50(owner, &m_comId);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_played = false;
 }
 

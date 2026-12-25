@@ -244,9 +244,9 @@ void RollCircle::ResetFromOwner(SetAdapter *owner) {
 }
 
 void RollCircle::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.radius = MetersToUnits(m_params.radius);
     m_params.circleSpeed = DegreesToRadians(m_params.circleSpeed);
     m_params.objAngSpdX = DegreesToRadians(m_params.objAngSpdX);
@@ -263,14 +263,14 @@ void RollCircle::ReadOwner(SetAdapter *owner) {
 void RollCircle::CreateState() {
     if (m_params.objNum != 0) {
         if (m_owner->m_adapterState != 0) {
-            fn_800C9894(m_owner);
+            m_owner->DeleteState();
         }
 
         RollCircleSetState *state = new RollCircleSetState(m_params.objNum);
         /* The original reads the array before the owner takes the state. */
         float *healths = state->m_healths;
 
-        fn_800C9930(m_owner, state);
+        m_owner->SetState(state);
 
         for (u32 i = 0; i < m_params.objNum; i++) {
             healths[i] = s_startHealths[m_params.model];
@@ -317,7 +317,7 @@ void RollCircle::BreakQueued() {
         m_queued.clear();
 
         if (m_objs.empty()) {
-            fn_800C9B34(m_owner);
+            m_owner->Deactivate();
             Finish();
         }
     }

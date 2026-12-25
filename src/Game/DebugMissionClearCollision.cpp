@@ -107,7 +107,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
 
             if (type == 3) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
-                fn_800C9B34(m_owner);
+                m_owner->Deactivate();
                 Finish();
                 return;
             }
@@ -118,7 +118,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);
                 mission->fn_8016B2A4();
-                fn_800C9B34(m_owner);
+                m_owner->Deactivate();
                 Finish();
                 return;
             }
@@ -135,9 +135,9 @@ void DebugMissionClearCollision::ResetFromOwner(SetAdapter *owner) {
 }
 
 void DebugMissionClearCollision::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 void DebugMissionClearCollision::DrawDebugMarker() {

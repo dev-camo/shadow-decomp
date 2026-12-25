@@ -8,11 +8,11 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-/* The gadget parameters in the order of the descriptor's table (names from the table's strings
- * and value labels). fn_800C9DBC copies them from the owner's record only when its parameter size
- * is 0x1C; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing else
- * initialises them, so such an owner leaves them indeterminate after construction and unchanged
- * by ResetFromOwner. */
+/* The gadget parameters in the order of the descriptor's table (names from the table's strings and
+ * value labels). SetAdapter::GetParams copies them from the owner's record only when its parameter
+ * size is 0x1C; for another size it sets flag 0x20000000 of the record and copies nothing. Nothing
+ * else initialises them, so such an owner leaves them indeterminate after construction and
+ * unchanged by ResetFromOwner. */
 struct SetSeLoopParams {
     /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
      * AudioManager::Play receives only the low 16 bits. */

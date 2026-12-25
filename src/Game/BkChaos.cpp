@@ -501,7 +501,7 @@ void BkChaos::fn_8019B35C(SetAdapter *owner) {
  * positive. */
 void BkChaos::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
 
     /* Matching workaround: height is declared before offset and assigned after it. The original
      * reads the offset first (USA (GUPE8P) 0x802B07C4 and 0x802B07CC), and when height is declared

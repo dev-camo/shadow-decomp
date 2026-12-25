@@ -64,7 +64,7 @@ void FootingRoll::UpdateBody(float dt) {
                 float fraction = 0.5f * (1.0f - wave);
                 Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
-                fn_800C9F14(m_owner, &m_charInfo->m_position);
+                m_owner->GetPosition(&m_charInfo->m_position);
                 /* As the argument of operator+=, operator* stays a call in the forward leg. In the
                  * return leg it is inlined, as in the original. */
                 if (m_moveBack == 0) {
@@ -180,10 +180,10 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
 }
 
 void FootingRoll::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
     m_params.rotSpd *= lbl_805FAD38 / 180.0f;
     m_params.rotMax *= lbl_805FAD38 / 180.0f;
 
@@ -199,7 +199,7 @@ void FootingRoll::UpdateModelMatrix() {
     Matrix34 rotation;
 
     rotation = lbl_805E0720;
-    fn_800C9ED4(m_owner, &m_charInfo->m_rotation);
+    m_owner->GetRotation(&m_charInfo->m_rotation);
     rotation.RotateY(m_charInfo->m_rotation.y);
     rotation.RotateX(m_charInfo->m_rotation.x);
     rotation.RotateZ(m_charInfo->m_rotation.z);

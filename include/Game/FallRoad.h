@@ -35,7 +35,7 @@ class FallRoad : public Gadget {
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ GadgetModelInfo *m_model;
     /* 0x40 */ s32 m_state;        /* 0 waiting, 1 motion, 2 falling, 3 landed (inferred) */
-    /* 0x44 */ u8 m_tag;           /* copied from the owner with fn_800C9E60 */
+    /* 0x44 */ u8 m_tag;           /* copied from the owner with SetAdapter::GetComId */
     /* 0x48 */ Vector3 m_position; /* the falling position */
     /* 0x54 */ Vector3 m_velocity;
     /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

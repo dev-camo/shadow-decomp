@@ -124,9 +124,9 @@ void SetSuperComputer::UpdateBody(float dt) {
 
         s32 id;
 
-        fn_800C9E50(m_owner, &id);
+        m_owner->GetComId(&id);
         fn_8016907C(UnkManager_800CB69C::Instance(), id, 1);
-        fn_8015A768(this);
+        DeactivateAndKeepState();
         m_state = 6;
         m_flags.Reset(1);
         m_flags.Set(0);
@@ -146,8 +146,8 @@ void SetSuperComputer::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetSuperComputer::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
     m_health = 50.0f;
     m_recoveryTime = 0.0f;

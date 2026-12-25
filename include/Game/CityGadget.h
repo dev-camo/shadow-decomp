@@ -62,10 +62,10 @@ CHECK_SIZEOF(CityGadgetParams, 0x10);
  * read the table in place, which does not establish either. */
 class CityGadget : public Gadget {
   public:
-    /* Creates the owner's CityGadgetState when the owner has none (fn_800C9930) and keeps the
-     * owner's state object in m_data without a type check, then builds the character info
-     * (fn_8015CD90 with 0x52 and 4), reads the owner, loads CITYGADGET.BIN and sets up, places
-     * and scales the model. */
+    /* Creates the owner's CityGadgetState when the owner has none (SetAdapter::SetState) and keeps
+     * the owner's state object in m_data without a type check, then builds the character info
+     * (fn_8015CD90 with 0x52 and 4), reads the owner, loads CITYGADGET.BIN and sets up, places and
+     * scales the model. */
     CityGadget(Task *parent, SetAdapter *owner);
     virtual ~CityGadget();
     /* STATE_BREAKING: passes an effect parameter block for the character info (with the resource
@@ -73,11 +73,12 @@ class CityGadget : public Gadget {
      * entry effectEntry, which fn_8015F7BC finds and the code reads without a test; the lookup
      * result is null when the resource is absent and is not tested; the y coordinate of the
      * position; and m_ownerFlag) to fn_8015D93C and plays the type's sound at the position. Without
-     * a broken model (-1) it then calls the model's fn_80162790 and fn_80161880, passes its owner
-     * to fn_800C9B04 and sets Task flag 0x01, staying in STATE_BREAKING. Otherwise it calls the
-     * model's fn_80162804 and fn_80161880, shows the broken model with the character info attached
-     * (as SetupModel does in STATE_BROKEN), enters STATE_BROKEN, places the model and applies the
-     * scale. In every state it then advances the model by dt. */
+     * a broken model (-1) it then calls the model's fn_80162790 and fn_80161880, calls
+     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01, staying in
+     * STATE_BREAKING. Otherwise it calls the model's fn_80162804 and fn_80161880, shows the broken
+     * model with the character info attached (as SetupModel does in STATE_BROKEN), enters
+     * STATE_BROKEN, places the model and applies the scale. In every state it then advances the
+     * model by dt. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner). When the "Type" parameter changed, calls the model's
      * fn_80162804 and fn_80161880, enters STATE_INTACT and sets the model up again
@@ -89,9 +90,9 @@ class CityGadget : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation and, when the owner's parameter size is 0x10
-     * (fn_800C9DBC), its parameters; stores whether 0x400000 is set in the owner's flag word
-     * (fn_800C9E70) in m_ownerFlag, selects the type entry for the "Type" parameter (the index
-     * is not checked) and restores the health from that entry. */
+     * (SetAdapter::GetParams), its parameters; stores whether 0x400000 is set in the owner's flag
+     * word (SetAdapter::GetInitialFlags) in m_ownerFlag, selects the type entry for the "Type"
+     * parameter (the index is not checked) and restores the health from that entry. */
     void ReadOwner(SetAdapter *owner);
     /* STATE_INTACT: shows the type's model (CreateModel with 0), attaches the character info to it
      * (EnableCollisionSetting) and, when the model's attack object for that id (fn_80161428) can be
@@ -122,7 +123,8 @@ class CityGadget : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x58 */ float m_health;
-    /* 0x5C */ u8 m_ownerFlag; /* whether 0x400000 is set in the owner's flags (fn_800C9E70) */
+    /* 0x5C */
+    u8 m_ownerFlag; /* whether 0x400000 is set in the owner's flags (SetAdapter::GetInitialFlags) */
 };
 CHECK_SIZEOF(CityGadget, 0x60);
 

@@ -40,7 +40,7 @@ CityGadget::CityGadget(Task *parent, SetAdapter *owner)
     m_name = s_name;
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new CityGadgetState);
+        owner->SetState(new CityGadgetState);
     }
 
     m_data = static_cast<CityGadgetState *>(owner->m_adapterState);
@@ -84,7 +84,7 @@ void CityGadget::UpdateBody(float dt) {
         if (m_type->brokenModelId == -1) {
             m_model->fn_80162790();
             m_model->fn_80161880();
-            fn_800C9B04(m_owner);
+            m_owner->DeactivateAndKeepState();
             Finish();
         } else {
             m_model->fn_80162804();
@@ -119,13 +119,13 @@ void CityGadget::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CityGadget::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 
     u32 ownerFlags;
 
-    fn_800C9E70(owner, &ownerFlags);
+    owner->GetInitialFlags(&ownerFlags);
     m_ownerFlag = (ownerFlags & 0x400000) != 0;
     m_type = &s_types[m_params.type];
     m_health = m_type->health;

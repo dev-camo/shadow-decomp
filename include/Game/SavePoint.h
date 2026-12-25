@@ -42,9 +42,9 @@ class SavePoint : public Gadget {
      * (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info, copies its parameter
-     * block into m_priority only when the owner's parameter size is 4 (fn_800C9DBC compares it at
-     * 0x800C9DD4), returns to state 0 and sets bit 0x200 of the owner's flag word (name
+    /* Copies the owner's position and rotation into the character info, copies its parameter block
+     * into m_priority only when the owner's parameter size is 4 (SetAdapter::GetParams compares it
+     * at 0x800C9DD4), returns to state 0 and sets bit 0x200 of the owner's flag word (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Starts from the matrix at lbl_805E0720. When the first model pointer is not null, applies

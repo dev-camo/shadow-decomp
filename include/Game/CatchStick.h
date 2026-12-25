@@ -32,8 +32,9 @@ class CatchStick : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation, converted from degrees to radians
-     * (fn_800C9ED4), into the character info, and the owner's parameters into m_length when the
-     * owner's parameter size is 4 (fn_800C9DBC; otherwise m_length keeps its value). */
+     * (SetAdapter::GetRotation), into the character info, and the owner's parameters into m_length
+     * when the owner's parameter size is 4 (SetAdapter::GetParams; otherwise m_length keeps its
+     * value). */
     void ReadOwner(SetAdapter *owner);
     /* Sets the line's ends to the points (0, 0, 1) and (0, 0, -1) transformed by the matrix of
      * the character info's position, its y, x and z rotations and the scales 0, 0 and half of

@@ -66,10 +66,10 @@ class BAMine : public Gadget {
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(BAMineParams), 0x10
-     * (fn_800C9DBC); otherwise m_params keeps its previous values. Then enters state 0, keeps the
-     * position as the start of the movement, sets the angle speed to 360 / "second" (0 when
-     * "second" is 0), restarts the timer, and sets MOVE_STILL in m_moveFlags when "second" is not
-     * positive and clears it otherwise. */
+     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. Then enters state 0,
+     * keeps the position as the start of the movement, sets the angle speed to 360 / "second" (0
+     * when "second" is 0), restarts the timer, and sets MOVE_STILL in m_moveFlags when "second" is
+     * not positive and clears it otherwise. */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null (OnCommand releases the model), places the model at the
      * character info's position, turned about the y axis by the character info's rotation. When
