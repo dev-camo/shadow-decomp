@@ -30,7 +30,7 @@ struct _stMtnPlayWork;
 struct RpClump;
 struct RwFrame;
 typedef struct RwMatrixTag RwMatrix;
-struct UnkModelAtomicState;
+struct MaterialState;
 
 /* A part of a model as GadgetModelInfo::ForAllParts passes it on (all names inferred). */
 struct GadgetModelPart {
@@ -136,8 +136,8 @@ class GadgetModelInfo {
     void DisableAllMaterialSettings();
     /* The state of the first part whose last setting with MODE_RENDER is the one with the id or the
      * name, or null. */
-    UnkModelAtomicState *GetMaterialState(int id);
-    UnkModelAtomicState *GetMaterialState(const char *name);
+    MaterialState *GetMaterialState(int id);
+    MaterialState *GetMaterialState(const char *name);
 
     /* Set the motion up on the part that it belongs to. They return false when there is no such
      * motion or part, or when the part has a motion already. */
@@ -255,7 +255,7 @@ class GadgetModelInfo {
         /* 0x10 */ const GadgetBuilder::ModelPartInfo *partInfo;
         /* 0x14 */ RwMatrix *baseMatrix; /* the place of the part in the model */
         /* 0x18 */ u32 flags;
-        /* 0x1C */ UnkModelAtomicState *materialState;
+        /* 0x1C */ MaterialState *materialState;
         /* 0x20 */ UnkModelOwnedAllocation *field_0x20;
     };
 

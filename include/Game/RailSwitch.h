@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -80,8 +80,7 @@ class SetRailSwitch : public Gadget {
      * ReadOwner, which ResetFromOwner also calls, clears it (name inferred). */
     /* 0x4C */ s32 m_on;
     /* 0x50 */ SetRailSwitchParams m_params;
-    /* 0x54 */ UnkModelAtomicState
-        *m_material; /* the model's "mat" (GadgetModelInfo::GetMaterialState) */
+    /* 0x54 */ MaterialState *m_material; /* of the model's material setting "mat" */
     /* Bit 0: m_soundTime is counting down. Bit 1: set or cleared together with m_on at construction
      * and when an attack toggles the switch; while it is set, each update passes sound 0x7837 to
      * AudioManager::Play with the gadget as its owner. ResetFromOwner clears m_on but keeps both

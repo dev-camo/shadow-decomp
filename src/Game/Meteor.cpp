@@ -20,7 +20,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -61,8 +61,8 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEOR.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting(0);
-    UnkModelAtomicState *state = m_model->GetMaterialState(0);
-    state->SetColor(s_startColor);
+    MaterialState *material = m_model->GetMaterialState(0);
+    material->SetColor(s_startColor);
     UpdateModelMatrix();
 
     m_target = fn_80166AF4();
@@ -148,8 +148,8 @@ void Meteor::UpdateBody(float dt) {
             blue += s_startColor.blue;
             blue = Clamp(blue, 0.0f, 255.0f);
 
-            UnkModelAtomicState *state = m_model->GetMaterialState(0);
-            state->SetColor(0xFF, red, green, blue);
+            MaterialState *material = m_model->GetMaterialState(0);
+            material->SetColor(0xFF, red, green, blue);
         }
         break;
     }

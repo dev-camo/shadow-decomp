@@ -8,7 +8,7 @@
 #include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -89,13 +89,15 @@ void ElecBarrier::UpdateBody(float dt) {
             return;
         }
 
-        UnkModelAtomicState *state = m_model->GetMaterialState(m_modelType);
+        MaterialState *material = m_model->GetMaterialState(m_modelType);
 
-        if (state != 0) {
+        if (material != 0) {
             if (m_timer < 0.1f) {
-                fn_80154C6C(state, m_timer, 0.0f, 0.1f, s_fadeColorStart, s_fadeColorMiddle);
+                InterpolateMaterialColor(material, m_timer, 0.0f, 0.1f, s_fadeColorStart,
+                                         s_fadeColorMiddle);
             } else {
-                fn_80154C6C(state, m_timer, 0.1f, 1.0f, s_fadeColorMiddle, s_fadeColorEnd);
+                InterpolateMaterialColor(material, m_timer, 0.1f, 1.0f, s_fadeColorMiddle,
+                                         s_fadeColorEnd);
             }
         }
         break;

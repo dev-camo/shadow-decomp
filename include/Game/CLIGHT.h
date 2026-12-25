@@ -61,7 +61,7 @@ CHECK_SIZEOF(REGLIGHT_STRUCT, 0x34);
  * goes back to the default entry with SetLightDefault. SetLightCurrent is expanded there: the RING
  * gadget, ScatteringRing::OnDraw and eight functions (RenderWithMaterialParamEnvMapUVAnim,
  * RenderWithMaterialParamUVAnim, RenderWithMaterialParamEnvMap, RenderWithMaterialParam,
- * objCallbackRpAtomicRenderToUseLight, fn_801641EC, fn_80238A98 and fn_80357BF4) follow
+ * objCallbackRpAtomicRenderToUseLight, RenderPart, fn_80238A98 and fn_80357BF4) follow
  * SetCurrentNum with the same three instructions (call Instance(), load m_currentNum, call
  * SetLightRegular). Game/CLIGHT.cpp calls its out-of-line copy (USA (GUPE8P) 0x800477BC): there
  * SetLightRegular is defined in the same file, which keeps the compiler from expanding it.

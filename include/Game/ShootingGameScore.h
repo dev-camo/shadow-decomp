@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -36,8 +36,8 @@ class Score : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and "Id" parameter and resets the state, the timer,
-     * the shown count and the score parts (name inferred). */
+    /* Copies the owner's position, rotation and "Id" parameter, resets the state, the timer and the
+     * shown count and clears m_scoreMaterials (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
@@ -45,7 +45,7 @@ class Score : public Gadget {
      * DisableAllCollisionSettings, ReleaseAllMotions and DeleteAllModels (name inferred). */
     void ClearModel();
     /* Selects model index, attaches the character info and registers OnAttack with the attack
-     * object of part 0; model 2 also looks up its score parts (name inferred). */
+     * object of part 0; for model 2 it also fills m_scoreMaterials (name inferred). */
     void SetupModel(int index);
     /* The attack object's callback (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -66,7 +66,8 @@ class Score : public Gadget {
     /* 0x50 */ float m_timer;
     /* The entry's word at 0x10 that the score parts show, -1 after a reset. */
     /* 0x54 */ int m_count;
-    /* 0x58 */ UnkModelAtomicState *m_scoreParts[kScorePartCount];
+    /* The material states of the score parts; null after a reset, until model 2 is set up. */
+    /* 0x58 */ MaterialState *m_scoreMaterials[kScorePartCount];
     /* Bit 0: this panel's attack put the entry into state 1 (inferred). */
     /* 0x98 */ UnkBitFlags_80014E04 m_hitFlags;
 };

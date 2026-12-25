@@ -22,7 +22,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
@@ -372,16 +372,16 @@ void PowerDeviceNaked::ApplyDamageLevel() {
     PowerDeviceNakedSetState *state =
         dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
     u32 level = GetDamageLevel(state->m_health);
-    UnkModelAtomicState *part = m_coreModel->GetMaterialState(0);
+    MaterialState *material = m_coreModel->GetMaterialState(0);
 
-    if (part != 0) {
-        part->SetColor(s_part0Colors[level]);
+    if (material != 0) {
+        material->SetColor(s_part0Colors[level]);
     }
 
-    part = m_coreModel->GetMaterialState(1);
+    material = m_coreModel->GetMaterialState(1);
 
-    if (part != 0) {
-        part->SetColor(s_part1Colors[level]);
+    if (material != 0) {
+        material->SetColor(s_part1Colors[level]);
     }
 
     if (m_target.get() != 0) {

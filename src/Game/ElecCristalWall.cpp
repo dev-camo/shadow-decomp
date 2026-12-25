@@ -10,7 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -116,18 +116,19 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_appearTime = 1.0f;
             m_state = STATE_APPEARED;
 
-            UnkModelAtomicState *flash = m_model->GetMaterialState("mat");
-            if (flash != 0) {
-                flash->SetColor1(0xC8);
-                flash->SetColor2(0xFF);
-                flash->SetColor3(0xFF);
+            MaterialState *material = m_model->GetMaterialState("mat");
+            if (material != 0) {
+                material->SetColorRed(0xC8);
+                material->SetColorGreen(0xFF);
+                material->SetColorBlue(0xFF);
             }
             m_flashTime = 0.25f;
         }
 
-        UnkModelAtomicState *state = m_model->GetMaterialState("mat");
-        if (state != 0) {
-            fn_80154C6C(state, m_appearTime, 0.0f, 1.0f, s_appearColorStart, s_appearColorEnd);
+        MaterialState *material = m_model->GetMaterialState("mat");
+        if (material != 0) {
+            InterpolateMaterialColor(material, m_appearTime, 0.0f, 1.0f, s_appearColorStart,
+                                     s_appearColorEnd);
         }
 
         /* The remaining part of the offset and of the spin: cos^3 of a quarter turn times the
@@ -161,25 +162,29 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_flashTime = 0.0f;
         }
     } else {
-        UnkModelAtomicState *state = m_model->GetMaterialState("mat");
-        if (state != 0) {
+        MaterialState *material = m_model->GetMaterialState("mat");
+        if (material != 0) {
             /* The original divides by the health in the lower half, so t passes 1 below 2 health
              * and the blend extrapolates: at 1 health, byte 2 is 0 * 2 + 0x26 * -1 = -38, which the
              * original converts and stores as its low byte, 0xDA (USA 0x801F94B0-0x801F94BC). */
             if (m_health <= 3) {
                 float t = (float)(3 - m_health) / m_health;
 
-                state->SetColor1(s_damageColorEnd.red * t + s_damageColorMiddle.red * (1.0f - t));
-                state->SetColor2(s_damageColorEnd.green * t +
-                                 s_damageColorMiddle.green * (1.0f - t));
-                state->SetColor3(s_damageColorEnd.blue * t + s_damageColorMiddle.blue * (1.0f - t));
+                material->SetColorRed(s_damageColorEnd.red * t +
+                                      s_damageColorMiddle.red * (1.0f - t));
+                material->SetColorGreen(s_damageColorEnd.green * t +
+                                        s_damageColorMiddle.green * (1.0f - t));
+                material->SetColorBlue(s_damageColorEnd.blue * t +
+                                       s_damageColorMiddle.blue * (1.0f - t));
             } else {
                 float t = (float)(6 - m_health) / 3.0f;
 
-                state->SetColor1(s_damageColorMiddle.red * t + s_appearColorEnd.red * (1.0f - t));
-                state->SetColor2(s_damageColorMiddle.green * t +
-                                 s_appearColorEnd.green * (1.0f - t));
-                state->SetColor3(s_damageColorMiddle.blue * t + s_appearColorEnd.blue * (1.0f - t));
+                material->SetColorRed(s_damageColorMiddle.red * t +
+                                      s_appearColorEnd.red * (1.0f - t));
+                material->SetColorGreen(s_damageColorMiddle.green * t +
+                                        s_appearColorEnd.green * (1.0f - t));
+                material->SetColorBlue(s_damageColorMiddle.blue * t +
+                                       s_appearColorEnd.blue * (1.0f - t));
             }
         }
     }
@@ -238,11 +243,11 @@ void ElecCristalWall::UpdateModelMatrix() {
 
 void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
     if (m_flashTime == 0.0f && m_state == STATE_APPEARED) {
-        UnkModelAtomicState *flash = m_model->GetMaterialState("mat");
-        if (flash != 0) {
-            flash->SetColor1(0xC8);
-            flash->SetColor2(0xC8);
-            flash->SetColor3(0);
+        MaterialState *material = m_model->GetMaterialState("mat");
+        if (material != 0) {
+            material->SetColorRed(0xC8);
+            material->SetColorGreen(0xC8);
+            material->SetColorBlue(0);
         }
         m_flashTime = 0.125f;
 

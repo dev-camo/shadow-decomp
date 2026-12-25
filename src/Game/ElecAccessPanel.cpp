@@ -1,7 +1,7 @@
 /* ElecAccessPanel (class name from RTTI; the gadget's descriptor is "ELEC_ACCESS"): a panel of the
  * electric circuit area that shows ACCESS.BIN with an object (fn_802B4254) above it. When a
  * character hits it while the state of its com id is not 1, it sets that state to 1, switches the
- * model's parts and fades the colour of the model's "mat" atomic state from 0 to FF over half a
+ * model's parts and fades the colour of the model's material setting "mat" from 0 to FF over half a
  * second; it then calls AddCount(1, 0) on the mission that fn_800740E4 returns when it locks to a
  * non-null pointer, releases the object and keeps passing sound 0x7249 to AudioManager::Play. The
  * owner's ElecAccessPanelData keeps the state between creations (behaviour inferred). File name
@@ -19,7 +19,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkModelAtomicState.h"
+#include "Game/MaterialState.h"
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
@@ -91,9 +91,9 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
         m_state = 3;
         data->m_state = 3;
 
-        UnkModelAtomicState *state = m_model->GetMaterialState("mat");
+        MaterialState *material = m_model->GetMaterialState("mat");
 
-        state->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
+        material->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
         m_model->ForAllParts(fn_80248AE0, reinterpret_cast<void *>(1));
     }
 }
@@ -141,8 +141,8 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_object.reset();
             m_state = 3;
         }
-        fn_80154C6C(m_model->GetMaterialState("mat"), m_timer, 0.0f, 0.5f, s_fadeColorStart,
-                    s_fadeColorEnd);
+        InterpolateMaterialColor(m_model->GetMaterialState("mat"), m_timer, 0.0f, 0.5f,
+                                 s_fadeColorStart, s_fadeColorEnd);
         break;
     case 3:
         AudioManager::Instance()->Play(0x7249, &m_charInfo->m_position, this,
@@ -200,9 +200,9 @@ void ElecAccessPanel::Activate() {
     m_timer = 0.0f;
     m_model->ForAllParts(fn_80248AE0, reinterpret_cast<void *>(1));
 
-    UnkModelAtomicState *state = m_model->GetMaterialState("mat");
+    MaterialState *material = m_model->GetMaterialState("mat");
 
-    state->SetColor(0, 0, 0, 0);
+    material->SetColor(0, 0, 0, 0);
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 

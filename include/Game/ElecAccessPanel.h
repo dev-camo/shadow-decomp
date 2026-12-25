@@ -43,7 +43,7 @@ class ElecAccessPanel : public Gadget {
      * the address of a pointer to the panel (name inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* Moves the panel to state 1 with m_timer 0: calls the part callback with 1 for the model's
-     * parts, sets the colour of the "mat" atomic state to 0, stores 3 in the owner's
+     * parts, sets the colour of the material setting "mat" to 0, stores 3 in the owner's
      * ElecAccessPanelData and calls SetAdapter::KeepState on the owner (name and behaviour
      * inferred). */
     void Activate();
