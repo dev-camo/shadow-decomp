@@ -4665,7 +4665,7 @@ Game/StageTriggerEventTask.cpp:
 	.sdata      start:0x805EABB8 end:0x805EABC8
 	.sdata2     start:0x805F80D0 end:0x805F80E0
 
-Game/fn_8025DED4.cpp:
+Game/EscapePlaneColi.cpp:
 	.text       start:0x8025E2D4 end:0x8025EDC0
 	.rodata     start:0x804F5850 end:0x804F59F8
 	.data       start:0x8054BD28 end:0x8054BF68

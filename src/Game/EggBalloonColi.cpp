@@ -34,12 +34,12 @@ static const char *s_typeLabels[9] = {
 static const char *s_timeLabels[3] = {"no timer", "sec", "route"};
 static const char *s_valueLabels[3] = {"attack timer", "speed", "rate(0.0 - 1.0)"};
 
-/* The label callback of the descriptor's last three parameters: the labels of the two floats
- * follow the value of the last "type" label request (behaviour inferred). The fifth is "route"
- * for "SetPos" and otherwise "sec" when its value is above 0 and "no timer" when it is not; the
- * sixth is "speed" for "Accelerate", "rate(0.0 - 1.0)" for "SetPos" and otherwise
+/* The label callback of the descriptor's last three parameters (name inferred): the labels of the
+ * two floats follow the value of the last "type" label request (behaviour inferred). The fifth is
+ * "route" for "SetPos" and otherwise "sec" when its value is above 0 and "no timer" when it is
+ * not; the sixth is "speed" for "Accelerate", "rate(0.0 - 1.0)" for "SetPos" and otherwise
  * "attack timer". */
-static const char *fn_80273A0C(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static s32 s_type = 0;
 
     if (cursor->m_index == 3) {
@@ -66,18 +66,23 @@ static const char *fn_80273A0C(UnkParamCursor_800CBC20 *cursor) {
     return 0;
 }
 
-extern "C" void fn_80273A08(void) {}
+/* Descriptor hooks (names inferred): Initialize and Finalize are empty; Create spawns a
+ * CommandCollision under task root 11 and installs OnCollision. */
+namespace EggBalloonColi {
 
-extern "C" void fn_80273A04(void) {}
+void Initialize() {}
 
-/* The callback of the gadget's CommandCollision (name of the function unknown), as in
- * BKTankColi.cpp. It acts on a hit that fn_8015AC84 accepts, or one of a character info whose
- * word at 0x5C is 4 and whose word at 0x50 is 0x3D (fn_8015B544). Every such hit sets bit 0 of
- * the CommandCollision's flags. When the shared table also has a character info whose word at
- * 0x50 is 0x3F (the EggBalloonController::Controller's) and its weak pointer is still live, that
- * character info is sent a command chosen by the parameter "type" (0 to 8; other types send
- * nothing). */
-static void fn_80273628(CommandCollision::Args &args) {
+void Finalize() {}
+
+} // namespace EggBalloonColi
+
+/* The callback of the gadget's CommandCollision (name inferred), as in BKTankColi.cpp. It acts on
+ * a hit that fn_8015AC84 accepts, or one of a character info whose word at 0x5C is 4 and whose
+ * word at 0x50 is 0x3D (fn_8015B544). Every such hit sets bit 0 of the CommandCollision's flags.
+ * When the shared table also has a character info whose word at 0x50 is 0x3F (the
+ * EggBalloonController::Controller's) and its weak pointer is still live, that character info is
+ * sent a command chosen by the parameter "type" (0 to 8; other types send nothing). */
+static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
     UnkBitFlags_80014E04 *flags = args.m_flags;
@@ -150,28 +155,40 @@ static void fn_80273628(CommandCollision::Args &args) {
     }
 }
 
-/* The descriptor's create function: creates a CommandCollision under task root 11 and installs
- * the callback above. */
-extern "C" void fn_80273454(SetAdapter *owner) {
+namespace EggBalloonColi {
+
+void Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, 7);
 
-    collision->m_callback.fn_8025E1BC(CommandCollision::Callback(boost::bind(fn_80273628, _1)));
+    collision->m_callback.fn_8025E1BC(CommandCollision::Callback(boost::bind(OnCollision, _1)));
 }
+
+} // namespace EggBalloonColi
 
 static GadgetParamInfo s_paramInfo[] = {
     {4, "X", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
     {4, "Y", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
     {4, "Z", 0, 0, 0, 100.0f, 1.0f, 10000.0f, fn_800CBC20, 0},
-    {1, "type", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80273A0C, 0},
-    {4, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, fn_80273A0C, 0},
-    {4, "N/A", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80273A0C, 0},
+    {1, "type", 0, 0, 8, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {4, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, GetParamLabel, 0},
+    {4, "N/A", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
     {0},
 };
 
 GadgetTypeInfo lbl_8054CE54 = {
-    "E_B_COLI", fn_80273A08, fn_80273A04, fn_80273454, 0, 0x800, 0x1451, 1, 0, 10, s_paramInfo,
+    "E_B_COLI",
+    EggBalloonColi::Initialize,
+    EggBalloonColi::Finalize,
+    EggBalloonColi::Create,
+    0,
+    0x800,
+    0x1451,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
 bool fn_80273430(void) {
