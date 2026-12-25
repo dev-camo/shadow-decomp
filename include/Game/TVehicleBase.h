@@ -113,8 +113,8 @@ class TVehicleBase : public CharInfo {
     virtual void fn_801B6210();
     virtual void fn_801B620C();
     /* The base ignores parameters. Vehicle::AirSaucer's override passes it to fn_8006310C with
-     * its model and Vehicle::BirdBase::BirdBase's to fn_802C8F14 of its model, both in r4 as they
-     * received it (USA (GUPE8P) 0x801B1364, 0x802CB578), which gives the parameter; it may be
+     * its model and Vehicle::BirdBase::BirdBase's to SetMaterialParam of its model, both in r4 as
+     * they received it (USA (GUPE8P) 0x801B1364, 0x802CB578), which gives the parameter; it may be
      * null (fn_800381C4 tests it). */
     virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 

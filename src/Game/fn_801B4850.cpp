@@ -31,7 +31,7 @@ static VehicleKindEntry s_vehicleKinds[] = {
     {&lbl_805E83E4, false},
     {&lbl_805E8440, false},
     {&lbl_805E8464, false},
-    {&lbl_805EC0E4, false},
+    {&g_airBoltKindInfo, false},
     {&lbl_805E52AC, false},
     {&lbl_805E52E4, false},
     {&lbl_805ED118, false},

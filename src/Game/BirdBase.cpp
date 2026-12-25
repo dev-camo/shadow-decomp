@@ -35,25 +35,24 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 namespace Vehicle {
 namespace BirdBase {
 
-BirdBase::BirdBase(int kind, const UnkBirdBaseParams_8053B5E8 *params)
-    : TVehicleBase(kind), m_params(params) {
+BirdBase::BirdBase(int kind, const BirdBaseParams *params) : TVehicleBase(kind), m_params(params) {
     m_model = 0;
-    field_0x100 = 0;
-    field_0x108.fn_801B4DD0(this);
-    fn_8040E970(&field_0xB0);
-    field_0xBC.Clear();
-    field_0xC8.Clear();
-    field_0xD4.Clear();
-    field_0x11C = 0.0f;
-    field_0x118 = 0.0f;
-    field_0xFC = STATE_IDLE;
-    field_0xF8 = 0;
+    m_camera = 0;
+    m_vehicleAttack.fn_801B4DD0(this);
+    fn_8040E970(&m_pathRotation);
+    m_pathOffset.Clear();
+    m_pathVelocity.Clear();
+    m_pathAccel.Clear();
+    m_pathReturnTimer = 0.0f;
+    m_damageCooldown = 0.0f;
+    m_state = STATE_IDLE;
+    m_substate = 0;
 }
 
 BirdBase::~BirdBase() {
-    if (field_0x100 != 0) {
-        delete field_0x100;
-        field_0x100 = 0;
+    if (m_camera != 0) {
+        delete m_camera;
+        m_camera = 0;
     }
 }
 
@@ -61,25 +60,26 @@ void BirdBase::OnCommand(CharCommand *command) {
     if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
         switch (command->m_type) {
         case 1: /* AccelerateInputCommand */
-            if (field_0x9C.Test(3) && !field_0x9C.Test(9)) {
-                field_0xE0 += static_cast<AccelerateInputCommand *>(command)->m_vector;
-                field_0x9C.Set(1);
-                field_0x9C.Reset(7);
+            if (m_flags.Test(FLAG_CAN_STEER) && !m_flags.Test(FLAG_NO_INPUT)) {
+                m_steerInput += static_cast<AccelerateInputCommand *>(command)->m_vector;
+                m_flags.Set(FLAG_HAS_STEER_INPUT);
+                m_flags.Reset(FLAG_AUTO_LEVEL);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
             }
             break;
         case 4: /* ClrVelocityCommand */
-            field_0xC8.Clear();
+            m_pathVelocity.Clear();
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 5: /* SetVelocityCommand: the velocity is given in the path's frame */
-            field_0xC8 = fn_802CA4C0() * static_cast<SetVelocityCommand *>(command)->m_velocity;
+            m_pathVelocity =
+                GetInversePathFrame() * static_cast<SetVelocityCommand *>(command)->m_velocity;
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7: /* DamageCommand */ {
             DamageCommand *damage = static_cast<DamageCommand *>(command);
 
-            fn_802CAC14(damage->field_0x14, &m_position, &damage->field_0x18);
+            ApplyDamage(damage->field_0x14, &m_position, &damage->field_0x18);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
@@ -90,11 +90,11 @@ void BirdBase::OnCommand(CharCommand *command) {
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case 2:
-                field_0x9C.Set(2);
+                m_flags.Set(FLAG_BOOST);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case 3:
-                field_0x9C.Reset(2);
+                m_flags.Reset(FLAG_BOOST);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case 4:
@@ -117,54 +117,54 @@ void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (field_0x10C.get() != 0 && world->fn_800C3ED4(args.m_result)) {
-        /* The payload is the hit's normal, which fn_802CAB54 and fn_802CAAF8 read from
+    if (m_attackColli.get() != 0 && world->fn_800C3ED4(args.m_result)) {
+        /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
          * AttackCallbackParam::field_0x58 while this call runs. */
-        world->fn_800C40C4(field_0x10C, args.m_result, &normal);
+        world->fn_800C40C4(m_attackColli, args.m_result, &normal);
     } else {
-        fn_802CA9F8(m_params->field_0x50, &point, &normal);
+        ApplyImpactDamage(m_params->impactDamageScale, &point, &normal);
     }
 }
 
 void BirdBase::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
-    m_model->fn_802C9000(position, rotation);
-    field_0xA4 = m_position;
+    m_model->SetTransform(position, rotation);
+    m_prevPosition = m_position;
 }
 
 void BirdBase::Update(float dt) {
-    if (field_0x118 > 0.0f) {
-        m_model->fn_802C8F60();
-        field_0x118 -= dt;
-        if (field_0x118 <= 0.0f) {
-            field_0x118 = 0.0f;
-            m_model->fn_802C8F3C();
+    if (m_damageCooldown > 0.0f) {
+        m_model->StartBlink();
+        m_damageCooldown -= dt;
+        if (m_damageCooldown <= 0.0f) {
+            m_damageCooldown = 0.0f;
+            m_model->StopBlink();
         }
     }
 
-    switch (field_0xFC) {
+    switch (m_state) {
     case STATE_IDLE:
-        field_0x9C.Reset(7);
+        m_flags.Reset(FLAG_AUTO_LEVEL);
         break;
     case STATE_JOIN_PATH:
-        fn_802CB3F4(dt);
+        UpdateJoinPath(dt);
         break;
     case STATE_FLY:
-        fn_802CB210(dt);
+        UpdateFly(dt);
         break;
     case STATE_STOP:
-        fn_802CB190(dt);
+        UpdateStop(dt);
         break;
     case STATE_DESTROYED:
-        switch (field_0xF8) {
+        switch (m_substate) {
         case 0:
             if (field_0x74 != 0) {
                 /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
                  * TVehicleBase). */
-                static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->fn_802C8FC4(0));
+                static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->GetFrameMatrix(0));
             }
-            field_0x9C.Reset(0);
-            field_0x9C.Reset(5);
+            m_flags.Reset(FLAG_WORLD_COLLISION);
+            m_flags.Reset(FLAG_PULL_TO_PATH);
             NextStep();
             break;
         case 1:
@@ -174,77 +174,78 @@ void BirdBase::Update(float dt) {
         break;
     }
 
-    fn_802C977C();
-    if (field_0x9C.Test(5)) {
-        fn_802CA11C(dt);
+    CheckNoInput();
+    if (m_flags.Test(FLAG_PULL_TO_PATH)) {
+        ApplyPathPull(dt);
     }
-    fn_802C98F4(dt);
-    if (field_0x9C.Test(0xA)) {
-        fn_802CA594(dt);
+    UpdateRotation(dt);
+    if (m_flags.Test(FLAG_ON_PATH)) {
+        UpdatePathFlight(dt);
     } else {
-        fn_802CA898(dt);
+        UpdateFreeFlight(dt);
     }
 
-    if (field_0x9C.Test(0)) {
-        Vector3 position(field_0xA4);
-        Vector3 movement(m_position - field_0xA4);
-        if (fn_801BFC28(this, &position, &movement, &field_0x114, 0, m_params->field_0x00)) {
+    if (m_flags.Test(FLAG_WORLD_COLLISION)) {
+        Vector3 position(m_prevPosition);
+        Vector3 movement(m_position - m_prevPosition);
+        if (fn_801BFC28(this, &position, &movement, &m_sweepFlags, 0,
+                        m_params->worldCollisionRadius)) {
             m_position = position;
             if (!fn_8000A950(dt)) {
                 field_0x18 = movement * (1.0f / dt);
             }
-            if (field_0x9C.Test(0xA)) {
-                fn_802CA378();
+            if (m_flags.Test(FLAG_ON_PATH)) {
+                EnterPathFlight();
             }
-            if (field_0x9C.Test(8)) {
-                field_0xFC = STATE_DESTROYED;
-                field_0xF8 = 0;
+            if (m_flags.Test(FLAG_DESTROY_ON_HIT)) {
+                m_state = STATE_DESTROYED;
+                m_substate = 0;
             }
         } else {
             m_position = position;
         }
     }
 
-    m_model->fn_802C9000(&m_position, &m_rotation);
-    m_model->fn_802C9068(dt);
-    fn_801C067C(this, field_0x108.fn_801B4D84());
-    field_0xD4.Clear();
+    m_model->SetTransform(&m_position, &m_rotation);
+    m_model->Update(dt);
+    fn_801C067C(this, m_vehicleAttack.fn_801B4D84());
+    m_pathAccel.Clear();
     field_0x24.Clear();
-    field_0xE0.Clear();
-    field_0xA4 = m_position;
-    field_0x9C.Reset(1);
-    field_0x9C.Set(7);
+    m_steerInput.Clear();
+    m_prevPosition = m_position;
+    m_flags.Reset(FLAG_HAS_STEER_INPUT);
+    m_flags.Set(FLAG_AUTO_LEVEL);
 }
 
 void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
-    field_0xFC = STATE_JOIN_PATH;
-    field_0xF8 = 0;
-    field_0x9C.Set(6);
-    field_0x9C.Set(0);
+    m_state = STATE_JOIN_PATH;
+    m_substate = 0;
+    m_flags.Set(FLAG_LIMIT_ANGLES);
+    m_flags.Set(FLAG_WORLD_COLLISION);
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = world->fn_800C7DEC(GetSelf(), m_params->field_0x04, 0, 1, 0, lbl_805E07A0);
-    field_0x108.fn_801B4DAC(probe);
-    field_0x108.fn_801B4D18(boost::bind(&BirdBase::fn_802CA990, this, _1));
+    probe = world->fn_800C7DEC(GetSelf(), m_params->bodyRadius, 0, 1, 0, lbl_805E07A0);
+    m_vehicleAttack.fn_801B4DAC(probe);
+    m_vehicleAttack.fn_801B4D18(boost::bind(&BirdBase::OnDamage, this, _1));
 }
 
 void BirdBase::fn_801B6254() {
     TVehicleBase::fn_801B6254();
-    field_0x108.fn_801B4CF4();
-    field_0x108.fn_801B4D60();
-    field_0x9C.Reset(0xA);
-    field_0x9C.Reset(3);
-    field_0x9C.Reset(4);
-    field_0x9C.Reset(6);
-    if (field_0xFC == STATE_JOIN_PATH || field_0xFC == STATE_FLY) {
-        field_0xFC = STATE_STOP;
-        field_0xF8 = 0;
+    m_vehicleAttack.fn_801B4CF4();
+    m_vehicleAttack.fn_801B4D60();
+    m_flags.Reset(FLAG_ON_PATH);
+    m_flags.Reset(FLAG_CAN_STEER);
+    m_flags.Reset(FLAG_CLAMP_TO_PATH);
+    m_flags.Reset(FLAG_LIMIT_ANGLES);
+    if (m_state == STATE_JOIN_PATH || m_state == STATE_FLY) {
+        m_state = STATE_STOP;
+        m_substate = 0;
     }
-    if (field_0x100 != 0) {
-        delete field_0x100;
-        field_0x100 = 0;
+    if (m_camera != 0) {
+        delete m_camera;
+        m_camera = 0;
     }
 }
 
@@ -257,71 +258,73 @@ bool BirdBase::fn_801B622C() {
 }
 
 float BirdBase::fn_801B6224() {
-    return m_model->fn_802C8F98();
+    return m_model->GetMotionFrame();
 }
 
 void BirdBase::fn_801B6208(const Unk801A35ACParameters *parameters) {
-    m_model->fn_802C8F14(parameters);
+    m_model->SetMaterialParam(parameters);
 }
 
-void BirdBase::fn_802CB3F4(float dt) {
-    field_0x9C.Set(7);
-    if (field_0x104.IsAttached() && field_0x100 == 0) {
-        field_0x100 = new AirWingCamera(&m_position, &field_0x104);
+void BirdBase::UpdateJoinPath(float dt) {
+    m_flags.Set(FLAG_AUTO_LEVEL);
+    if (m_pathFollower.IsAttached() && m_camera == 0) {
+        m_camera = new AirWingCamera(&m_position, &m_pathFollower);
     }
 
-    switch (field_0xF8) {
+    switch (m_substate) {
     case 0:
-        field_0x9C.Reset(8);
-        field_0xF0 = m_params->field_0x0C;
-        if (field_0x104.AttachNearest(m_position)) {
-            m_model->fn_802C9044(BirdModelBase::STATE_FLY);
-            field_0x9C.Set(5);
+        m_flags.Reset(FLAG_DESTROY_ON_HIT);
+        m_pathPullAccel = m_params->baseAccel;
+        if (m_pathFollower.AttachNearest(m_position)) {
+            m_model->ChangeState(BirdModelBase::STATE_FLY);
+            m_flags.Set(FLAG_PULL_TO_PATH);
             NextStep();
         }
         break;
     case 1: {
-        field_0x104.AttachAtPosition(&m_position);
+        m_pathFollower.AttachAtPosition(&m_position);
         Vector3 point;
-        field_0x104.GetPose(&point, 0, 0);
-        if (Distance(m_position, point) < m_params->field_0x34 && field_0x100 != 0) {
+        m_pathFollower.GetPose(&point, 0, 0);
+        if (Distance(m_position, point) < m_params->pathArriveDist && m_camera != 0) {
             NextStep();
         }
         break;
     }
     case 2:
-        fn_802CA378();
-        field_0x9C.Set(3);
-        field_0x9C.Set(4);
-        field_0x9C.Reset(5);
-        field_0xFC = STATE_FLY;
-        field_0xF8 = 0;
+        EnterPathFlight();
+        m_flags.Set(FLAG_CAN_STEER);
+        m_flags.Set(FLAG_CLAMP_TO_PATH);
+        m_flags.Reset(FLAG_PULL_TO_PATH);
+        m_state = STATE_FLY;
+        m_substate = 0;
         break;
     }
 }
 
-void BirdBase::fn_802CB210(float dt) {
-    if (field_0x9C.Test(2)) {
-        field_0xEC += dt * (m_params->field_0x10 - m_params->field_0x0C) / m_params->field_0x14;
+void BirdBase::UpdateFly(float dt) {
+    if (m_flags.Test(FLAG_BOOST)) {
+        m_forwardAccel +=
+            dt * (m_params->boostAccel - m_params->baseAccel) / m_params->boostRampUpTime;
     } else {
-        field_0xEC += dt * (m_params->field_0x0C - m_params->field_0x10) / m_params->field_0x18;
+        m_forwardAccel +=
+            dt * (m_params->baseAccel - m_params->boostAccel) / m_params->boostRampDownTime;
     }
-    field_0xEC = Clamp(field_0xEC, m_params->field_0x0C, m_params->field_0x10);
-    field_0xF0 = m_params->field_0x1C;
+    m_forwardAccel = Clamp(m_forwardAccel, m_params->baseAccel, m_params->boostAccel);
+    m_pathPullAccel = m_params->flyPathPullAccel;
 
-    if (field_0x9C.Test(1) || field_0x9C.Test(2)) {
-        field_0x9C.Reset(5);
-        field_0x11C = 0.0f;
-    } else if (m_params->field_0x58 >= 0.0f) {
+    if (m_flags.Test(FLAG_HAS_STEER_INPUT) || m_flags.Test(FLAG_BOOST)) {
+        m_flags.Reset(FLAG_PULL_TO_PATH);
+        m_pathReturnTimer = 0.0f;
+    } else if (m_params->pathReturnDelay >= 0.0f) {
         Vector3 point;
-        field_0x104.GetPose(&point, 0, 0);
-        if (Distance(m_position, point) < m_params->field_0x34) {
-            field_0x9C.Reset(5);
+        m_pathFollower.GetPose(&point, 0, 0);
+        if (Distance(m_position, point) < m_params->pathArriveDist) {
+            m_flags.Reset(FLAG_PULL_TO_PATH);
         } else {
-            field_0x11C += dt;
-            if (field_0x11C >= m_params->field_0x58) {
-                field_0x11C = m_params->field_0x58;
-                field_0x9C.Set(5);
+            m_pathReturnTimer += dt;
+            if (m_pathReturnTimer >= m_params->pathReturnDelay) {
+                m_pathReturnTimer = m_params->pathReturnDelay;
+                m_flags.Set(FLAG_PULL_TO_PATH);
             }
         }
     }
@@ -329,43 +332,43 @@ void BirdBase::fn_802CB210(float dt) {
     if (fn_801B64F8() <= 0.0f) {
         AudioManager::Instance()->Play(0x205B, &m_position, 0, SE_OPTION_POSITION);
         fn_801B6030(0);
-        field_0xFC = STATE_DESTROYED;
-        field_0xF8 = 0;
+        m_state = STATE_DESTROYED;
+        m_substate = 0;
     }
 }
 
-void BirdBase::fn_802CB190(float dt) {
-    switch (field_0xF8) {
+void BirdBase::UpdateStop(float dt) {
+    switch (m_substate) {
     case 0:
-        field_0x9C.Reset(0xA);
-        field_0x9C.Set(8);
-        field_0x9C.Reset(5);
+        m_flags.Reset(FLAG_ON_PATH);
+        m_flags.Set(FLAG_DESTROY_ON_HIT);
+        m_flags.Reset(FLAG_PULL_TO_PATH);
         NextStep();
         break;
     case 1:
         break;
     }
-    field_0xEC = m_params->field_0x0C;
+    m_forwardAccel = m_params->baseAccel;
 }
 
-void BirdBase::fn_802CAD60() {
-    field_0x10C = fn_801C08F0(GetSelf(), boost::bind(&BirdBase::fn_802CAB54, this, _1),
-                              boost::bind(&BirdBase::fn_802CAAF8, this, _1));
+void BirdBase::SetupAttack() {
+    m_attackColli = fn_801C08F0(GetSelf(), boost::bind(&BirdBase::OnHitBefore, this, _1),
+                                boost::bind(&BirdBase::OnHitAfter, this, _1));
 }
 
-void BirdBase::fn_802CAD5C() {}
+void BirdBase::Cleanup() {}
 
-void BirdBase::fn_802CAC14(float damage, const Vector3 *position, const Vector3 *direction) {
+void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction) {
     int vibration = -1;
 
     if (damage >= 1.0f) {
         /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
          * reference. */
         fn_801D2AFC(0, *position, direction, 0x17, 0);
-        if (field_0x118 <= 0.0f) {
-            m_model->fn_802C9044(BirdModelBase::STATE_DAMAGE);
+        if (m_damageCooldown <= 0.0f) {
+            m_model->ChangeState(BirdModelBase::STATE_DAMAGE);
             fn_801B6510(-std::floor(damage));
-            field_0x118 = m_params->field_0x54;
+            m_damageCooldown = m_params->damageCooldown;
             AudioManager::Instance()->Play(0x205A, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
         }
@@ -378,11 +381,11 @@ void BirdBase::fn_802CAC14(float damage, const Vector3 *position, const Vector3 
     }
 }
 
-void BirdBase::fn_802CAB54(AttackCallbackParam &param) {
+void BirdBase::OnHitBefore(AttackCallbackParam &param) {
     float speed = field_0x18.Length();
     float damage = 0.0f;
-    damage = speed / m_params->field_0x40;
-    damage = Min(damage, m_params->field_0x44);
+    damage = speed / m_params->attackSpeedDivisor;
+    damage = Min(damage, m_params->maxAttackDamage);
     param.m_damage = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
@@ -398,16 +401,16 @@ void BirdBase::fn_802CAB54(AttackCallbackParam &param) {
     param.m_damage = std::floor(param.m_damage);
 }
 
-/* Case 3, which fn_802CA990 stores when fn_801B64F8 returns 0 or less, changes nothing. The
- * compiler tests the value between the two cases first (USA (GUPE8P) 0x802CAB0C) and leaves a jump
- * for the values from 3 upwards that nothing reaches (0x802CAB24). The PS2 release (SLUS-21261)
- * compares with 3 and with 1 (0x5B1884, 0x5B1890). */
-void BirdBase::fn_802CAAF8(AttackCallbackParam &param) {
-    float damage = 1.0f;
+/* Case 3, which OnDamage stores when fn_801B64F8 returns 0 or less, changes nothing. The compiler
+ * tests the value between the two cases first (USA (GUPE8P) 0x802CAB0C) and leaves a jump for the
+ * values from 3 upwards that nothing reaches (0x802CAB24). The PS2 release (SLUS-21261) compares
+ * with 3 and with 1 (0x5B1884, 0x5B1890). */
+void BirdBase::OnHitAfter(AttackCallbackParam &param) {
+    float scale = 1.0f;
 
     switch (param.field_0x54) {
     case 1:
-        damage = m_params->field_0x50;
+        scale = m_params->impactDamageScale;
         break;
     case 3:
         break;
@@ -415,11 +418,11 @@ void BirdBase::fn_802CAAF8(AttackCallbackParam &param) {
     /* The payload is the hit normal that fn_801B6348 passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
-        fn_802CA9F8(damage, &param.field_0x18, normal);
+        ApplyImpactDamage(scale, &param.field_0x18, normal);
     }
 }
 
-void BirdBase::fn_802CA9F8(float damage, const Vector3 *position, const Vector3 *normal) {
+void BirdBase::ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal) {
     /* The part of the flight direction along the hit normal. */
     Vector3 intoSurface;
     fn_8040F990(&intoSurface, 0, field_0x18.Normalized(), *normal);
@@ -429,22 +432,22 @@ void BirdBase::fn_802CA9F8(float damage, const Vector3 *position, const Vector3 
 
     float speed = field_0x18.Length();
     float ratio = 0.0f;
-    ratio = speed / m_params->field_0x48;
-    ratio = Min(ratio, m_params->field_0x4C);
+    ratio = speed / m_params->impactSpeedDivisor;
+    ratio = Min(ratio, m_params->maxImpactDamage);
     float scaled = ratio;
 
     float facing = -Dot(intoSurface, *normal);
-    scaled *= damage;
+    scaled *= scale;
     if (facing <= 0.0f) {
         scaled = 0.0f;
     } else {
         scaled *= facing;
     }
-    fn_802CAC14(scaled, position, normal);
+    ApplyDamage(scaled, position, normal);
 }
 
-void BirdBase::fn_802CA990(AttackCallbackParam &param) {
-    fn_802CAC14(param.m_damage, &param.field_0x18, &param.field_0x24);
+void BirdBase::OnDamage(AttackCallbackParam &param) {
+    ApplyDamage(param.m_damage, &param.field_0x18, &param.field_0x24);
     if (fn_801B64F8() <= 0.0f) {
         param.field_0x54 = 3;
     } else {
@@ -452,76 +455,76 @@ void BirdBase::fn_802CA990(AttackCallbackParam &param) {
     }
 }
 
-void BirdBase::fn_802CA898(float dt) {
+void BirdBase::UpdateFreeFlight(float dt) {
     Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = RotateZ(forward, m_rotation.z);
     forward = RotateX(forward, m_rotation.x);
     forward = RotateY(forward, m_rotation.y);
-    field_0x24 += forward * field_0xEC;
-    fn_804103E8(&m_position, &field_0x18, &field_0x24, m_params->field_0x08, dt);
-    if (field_0x9C.Test(4)) {
-        fn_802CA2C0();
+    field_0x24 += forward * m_forwardAccel;
+    fn_804103E8(&m_position, &field_0x18, &field_0x24, m_params->drag, dt);
+    if (m_flags.Test(FLAG_CLAMP_TO_PATH)) {
+        ClampToPath();
     }
 }
 
-void BirdBase::fn_802CA594(float dt) {
+void BirdBase::UpdatePathFlight(float dt) {
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = RotateZ(forward, field_0xB0.z);
-    forward = RotateX(forward, field_0xB0.x);
-    forward = RotateY(forward, field_0xB0.y);
-    field_0xD4 += forward * field_0xEC;
+    forward = RotateZ(forward, m_pathRotation.z);
+    forward = RotateX(forward, m_pathRotation.x);
+    forward = RotateY(forward, m_pathRotation.y);
+    m_pathAccel += forward * m_forwardAccel;
 
-    if (field_0x104.IsAttached()) {
+    if (m_pathFollower.IsAttached()) {
         float speed = -1.0f;
         if (fn_801B6684()) {
-            speed = field_0xC8.Length();
+            speed = m_pathVelocity.Length();
         }
-        fn_804103E8(&field_0xBC, &field_0xC8, &field_0xD4, m_params->field_0x08, dt);
+        fn_804103E8(&m_pathOffset, &m_pathVelocity, &m_pathAccel, m_params->drag, dt);
         if (speed >= 0.0f) {
-            field_0xC8 = field_0xC8.Normalized() * speed;
+            m_pathVelocity = m_pathVelocity.Normalized() * speed;
         }
 
-        if (field_0x9C.Test(4)) {
-            if (field_0xBC.x < -m_params->field_0x38) {
-                field_0xBC.x = -m_params->field_0x38;
-            } else if (field_0xBC.x > m_params->field_0x38) {
-                field_0xBC.x = m_params->field_0x38;
+        if (m_flags.Test(FLAG_CLAMP_TO_PATH)) {
+            if (m_pathOffset.x < -m_params->maxPathOffset) {
+                m_pathOffset.x = -m_params->maxPathOffset;
+            } else if (m_pathOffset.x > m_params->maxPathOffset) {
+                m_pathOffset.x = m_params->maxPathOffset;
             }
-            if (field_0xBC.y < -m_params->field_0x38) {
-                field_0xBC.y = -m_params->field_0x38;
-            } else if (field_0xBC.y > m_params->field_0x38) {
-                field_0xBC.y = m_params->field_0x38;
+            if (m_pathOffset.y < -m_params->maxPathOffset) {
+                m_pathOffset.y = -m_params->maxPathOffset;
+            } else if (m_pathOffset.y > m_params->maxPathOffset) {
+                m_pathOffset.y = m_params->maxPathOffset;
             }
         }
 
-        bool attached = field_0x104.Advance(-field_0xBC.z * m_params->field_0x3C);
+        bool attached = m_pathFollower.Advance(-m_pathOffset.z * m_params->pathAdvanceScale);
         Vector3 point;
         Vector3 pathForward;
         Vector3 pathUp;
-        field_0x104.GetPose(&point, &pathForward, &pathUp);
+        m_pathFollower.GetPose(&point, &pathForward, &pathUp);
         UnkRotation3 pathRotation = fn_8040F364(pathForward, pathUp);
-        Vector3 offset(field_0xBC.x, field_0xBC.y, 0.0f);
+        Vector3 offset(m_pathOffset.x, m_pathOffset.y, 0.0f);
         offset = RotateZ(offset, pathRotation.z);
         offset = RotateX(offset, pathRotation.x);
         offset = RotateY(offset, pathRotation.y);
-        field_0xBC.z = 0.0f;
+        m_pathOffset.z = 0.0f;
         m_position = point + offset;
         if (!attached) {
             fn_801B6030(0);
             return;
         }
         if (!fn_8000A950(dt)) {
-            field_0x18 = (m_position - field_0xA4) * (1.0f / dt);
+            field_0x18 = (m_position - m_prevPosition) * (1.0f / dt);
         }
     }
 }
 
-Matrix34 BirdBase::fn_802CA4C0() {
-    field_0x104.AttachAtPosition(&m_position);
+Matrix34 BirdBase::GetInversePathFrame() {
+    m_pathFollower.AttachAtPosition(&m_position);
     Vector3 point;
     Vector3 forward;
     Vector3 up;
-    field_0x104.GetPose(&point, &forward, &up);
+    m_pathFollower.GetPose(&point, &forward, &up);
     UnkRotation3 rotation = fn_8040F364(forward, up);
     Matrix34 frame = lbl_805E0720;
     frame.RotateY(rotation.y);
@@ -530,113 +533,113 @@ Matrix34 BirdBase::fn_802CA4C0() {
     return frame.Inverse();
 }
 
-void BirdBase::fn_802CA378() {
-    field_0x9C.Set(0xA);
-    Matrix34 toPath(fn_802CA4C0());
+void BirdBase::EnterPathFlight() {
+    m_flags.Set(FLAG_ON_PATH);
+    Matrix34 toPath(GetInversePathFrame());
     Vector3 point;
-    field_0x104.GetPose(&point, 0, 0);
-    field_0xBC = m_position - point;
-    field_0xBC = toPath * field_0xBC;
-    field_0xC8 = toPath * field_0x18;
+    m_pathFollower.GetPose(&point, 0, 0);
+    m_pathOffset = m_position - point;
+    m_pathOffset = toPath * m_pathOffset;
+    m_pathVelocity = toPath * field_0x18;
     toPath.RotateY(m_rotation.y);
     toPath.RotateX(m_rotation.x);
     toPath.RotateZ(m_rotation.z);
-    field_0xB0 =
+    m_pathRotation =
         fn_8040F364(toPath * Vector3(0.0f, 0.0f, -1.0f), toPath * Vector3(0.0f, 1.0f, 0.0f));
 }
 
-void BirdBase::fn_802CA2C0() {
+void BirdBase::ClampToPath() {
     Vector3 point;
-    field_0x104.GetPose(&point, 0, 0);
+    m_pathFollower.GetPose(&point, 0, 0);
     Vector3 offset;
     offset = m_position - point;
-    if (offset.Length() > m_params->field_0x38) {
-        m_position = offset.Normalized() * m_params->field_0x38 + point;
+    if (offset.Length() > m_params->maxPathOffset) {
+        m_position = offset.Normalized() * m_params->maxPathOffset + point;
     }
 }
 
-void BirdBase::fn_802CA11C(float dt) {
-    if (field_0x9C.Test(0xA)) {
-        Vector3 toward(-field_0xBC.x, -field_0xBC.y, 0.0f);
-        toward = toward.Normalized() * field_0xF0;
-        field_0xD4 += toward;
-        if (field_0xD4.LengthSquared() > m_params->field_0x0C * m_params->field_0x0C) {
-            field_0xD4 = field_0xD4.Normalized() * m_params->field_0x0C;
+void BirdBase::ApplyPathPull(float dt) {
+    if (m_flags.Test(FLAG_ON_PATH)) {
+        Vector3 toward(-m_pathOffset.x, -m_pathOffset.y, 0.0f);
+        toward = toward.Normalized() * m_pathPullAccel;
+        m_pathAccel += toward;
+        if (m_pathAccel.LengthSquared() > m_params->baseAccel * m_params->baseAccel) {
+            m_pathAccel = m_pathAccel.Normalized() * m_params->baseAccel;
         }
     } else {
-        field_0x104.AttachAtPosition(&m_position);
+        m_pathFollower.AttachAtPosition(&m_position);
         Vector3 point;
-        field_0x104.GetPose(&point, 0, 0);
+        m_pathFollower.GetPose(&point, 0, 0);
         Vector3 toward;
         toward = point - m_position;
-        toward = toward.Normalized() * field_0xF0;
+        toward = toward.Normalized() * m_pathPullAccel;
         field_0x24 += toward;
-        if (field_0x24.LengthSquared() > m_params->field_0x0C * m_params->field_0x0C) {
-            field_0x24 = field_0x24.Normalized() * m_params->field_0x0C;
+        if (field_0x24.LengthSquared() > m_params->baseAccel * m_params->baseAccel) {
+            field_0x24 = field_0x24.Normalized() * m_params->baseAccel;
         }
     }
 }
 
-void BirdBase::fn_802C98F4(float dt) {
-    if (field_0x9C.Test(0xA)) {
+void BirdBase::UpdateRotation(float dt) {
+    if (m_flags.Test(FLAG_ON_PATH)) {
         Vector3 forward;
         Vector3 up;
-        field_0x104.GetPose(0, &forward, &up);
+        m_pathFollower.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = fn_8040F364(forward, up);
         Matrix34 frame = lbl_805E0720;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
         frame.RotateZ(pathRotation.z);
 
-        if (field_0x9C.Test(1)) {
-            if (!fn_8000A950(field_0xE0.x)) {
-                field_0xB0.y += dt * (-field_0xE0.x * m_params->field_0x24);
+        if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
+            if (!fn_8000A950(m_steerInput.x)) {
+                m_pathRotation.y += dt * (-m_steerInput.x * m_params->yawRate);
             }
-            if (!fn_8000A950(field_0xE0.z)) {
-                field_0xB0.x += dt * (field_0xE0.z * m_params->field_0x20);
+            if (!fn_8000A950(m_steerInput.z)) {
+                m_pathRotation.x += dt * (m_steerInput.z * m_params->pitchRate);
             }
         }
 
-        if (field_0x9C.Test(7)) {
+        if (m_flags.Test(FLAG_AUTO_LEVEL)) {
             UnkRotation3 level;
             fn_8040E970(&level);
             Vector3 heading(0.0f, 0.0f, -1.0f);
-            heading = RotateX(heading, field_0xB0.x);
-            heading = RotateY(heading, field_0xB0.y);
+            heading = RotateX(heading, m_pathRotation.x);
+            heading = RotateY(heading, m_pathRotation.y);
             float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
-            float t = DegreesToRadians(m_params->field_0x30) / angle;
+            float t = DegreesToRadians(m_params->autoLevelDeg) / angle;
             if (t > 0.5f) {
                 t = 0.5f;
             }
-            field_0xB0 = fn_8040F16C(&field_0xB0, &level, 2, t);
+            m_pathRotation = fn_8040F16C(&m_pathRotation, &level, 2, t);
         }
 
-        if (field_0x9C.Test(6)) {
-            float yLimit = fn_8000AB90(m_params->field_0x2C);
-            float xLimit = fn_8000AB90(m_params->field_0x28);
+        if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
+            float yLimit = fn_8000AB90(m_params->maxYawDeg);
+            float xLimit = fn_8000AB90(m_params->maxPitchDeg);
             Vector2 unused(0.0f, 0.0f);
             fn_8040E988(&unused);
-            if (field_0xB0.x > xLimit) {
-                field_0xB0.x = xLimit;
-            } else if (field_0xB0.x < -xLimit) {
-                field_0xB0.x = -xLimit;
+            if (m_pathRotation.x > xLimit) {
+                m_pathRotation.x = xLimit;
+            } else if (m_pathRotation.x < -xLimit) {
+                m_pathRotation.x = -xLimit;
             }
-            if (field_0xB0.y > yLimit) {
-                field_0xB0.y = yLimit;
-            } else if (field_0xB0.y < -yLimit) {
-                field_0xB0.y = -yLimit;
+            if (m_pathRotation.y > yLimit) {
+                m_pathRotation.y = yLimit;
+            } else if (m_pathRotation.y < -yLimit) {
+                m_pathRotation.y = -yLimit;
             }
         }
 
-        frame.RotateY(field_0xB0.y);
-        frame.RotateX(field_0xB0.x);
-        frame.RotateZ(field_0xB0.z);
+        frame.RotateY(m_pathRotation.y);
+        frame.RotateX(m_pathRotation.x);
+        frame.RotateZ(m_pathRotation.z);
         m_rotation =
             fn_8040F364(frame * Vector3(0.0f, 0.0f, -1.0f), frame * Vector3(0.0f, 1.0f, 0.0f));
-    } else if (field_0x104.IsAttached()) {
+    } else if (m_pathFollower.IsAttached()) {
         Vector3 forward;
         Vector3 up;
-        field_0x104.GetPose(0, &forward, &up);
+        m_pathFollower.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = fn_8040F364(forward, up);
         Matrix34 frame = lbl_805E0720;
         frame.RotateY(pathRotation.y);
@@ -651,14 +654,14 @@ void BirdBase::fn_802C98F4(float dt) {
         rotation =
             fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
 
-        if (field_0x9C.Test(1)) {
+        if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
             Vector2 turn(0.0f, 0.0f);
             fn_8040E988(&turn);
-            if (!fn_8000A950(field_0xE0.x)) {
-                turn.y = dt * (-field_0xE0.x * m_params->field_0x24);
+            if (!fn_8000A950(m_steerInput.x)) {
+                turn.y = dt * (-m_steerInput.x * m_params->yawRate);
             }
-            if (!fn_8000A950(field_0xE0.z)) {
-                turn.x = dt * (field_0xE0.z * m_params->field_0x20);
+            if (!fn_8000A950(m_steerInput.z)) {
+                turn.x = dt * (m_steerInput.z * m_params->pitchRate);
             }
             if (0.0f != turn.x) {
                 local.RotateX(turn.x);
@@ -670,12 +673,12 @@ void BirdBase::fn_802C98F4(float dt) {
                 fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
         }
 
-        if (field_0x9C.Test(7)) {
+        if (m_flags.Test(FLAG_AUTO_LEVEL)) {
             UnkRotation3 level;
             fn_8040E970(&level);
             Vector3 heading(local * Vector3(0.0f, 0.0f, -1.0f));
             float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
-            float t = DegreesToRadians(m_params->field_0x30) / angle;
+            float t = DegreesToRadians(m_params->autoLevelDeg) / angle;
             if (t > 0.5f) {
                 t = 0.5f;
             }
@@ -686,9 +689,9 @@ void BirdBase::fn_802C98F4(float dt) {
             local.RotateZ(rotation.z);
         }
 
-        if (field_0x9C.Test(6)) {
-            float yLimit = fn_8000AB90(m_params->field_0x2C);
-            float xLimit = fn_8000AB90(m_params->field_0x28);
+        if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
+            float yLimit = fn_8000AB90(m_params->maxYawDeg);
+            float xLimit = fn_8000AB90(m_params->maxPitchDeg);
             Vector2 correction(0.0f, 0.0f);
             fn_8040E988(&correction);
             if (rotation.x > xLimit) {
@@ -715,11 +718,11 @@ void BirdBase::fn_802C98F4(float dt) {
     }
 }
 
-void BirdBase::fn_802C977C() {
+void BirdBase::CheckNoInput() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe = field_0x108.fn_801B4D84();
+    boost::shared_ptr<CharaColliBase> probe = m_vehicleAttack.fn_801B4D84();
 
-    field_0x9C.Reset(9);
+    m_flags.Reset(FLAG_NO_INPUT);
     if (probe) {
         CollisionResultList *hits = probe->GetHits();
         if (hits != 0) {
@@ -728,10 +731,11 @@ void BirdBase::fn_802C977C() {
                 boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
                 boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
                 if (charInfo) {
-                    /* Character type 0x74 (meaning unknown) blocks the steering input. */
+                    /* SetCollision kind 10 ("NoInput", character type 0x74) blocks steering
+                     * input. */
                     switch (charInfo->GetField0x50()) {
                     case 0x74:
-                        field_0x9C.Set(9);
+                        m_flags.Set(FLAG_NO_INPUT);
                         break;
                     }
                 }

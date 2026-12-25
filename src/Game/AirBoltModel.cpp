@@ -32,10 +32,10 @@ AirBoltModel::AirBoltModel(BirdBase::BirdBase *owner) : BirdModelBase(owner, &lb
 
 AirBoltModel::~AirBoltModel() {}
 
-} // namespace Vehicle
-
-extern "C" void fn_802C96A0(void) {
+void AirBoltModel::LoadResources() {
     fn_8006B50C(0x5B, 0);
     fn_8006B50C(0x4, 0);
     fn_8006B50C(0x5D, 0);
 }
+
+} // namespace Vehicle

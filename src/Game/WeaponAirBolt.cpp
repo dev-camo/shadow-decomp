@@ -48,7 +48,7 @@ float AirBolt::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int fr
         const UnkParams_80051D10 &params = fn_800690E4(this, matrix, target);
         lbl_8051DD8C.create(&params);
     }
-    fn_802CCDDC(matrix);
+    PlayShotSound(matrix);
     fn_8005F878(1);
     return 0.25f;
 }
@@ -57,7 +57,7 @@ void AirBolt::fn_80276BB4() {
     AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 
-void AirBolt::fn_802CCDDC(Matrix34 *matrix) {
+void AirBolt::PlayShotSound(Matrix34 *matrix) {
     Vector3 pos(fn_8040FB08(matrix));
     AudioManager::Instance()->Play(0x201E, &pos, 0, SE_OPTION_POSITION, 0, 0);
 }
