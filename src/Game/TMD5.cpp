@@ -1,8 +1,8 @@
-/* An MD5 digest calculation (class placeholder name UnkDigest_80298D84; the file name is a
- * placeholder after its first function). The memory-card save code checks the save data with
- * it. Local names are inferred from the MD5 algorithm. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
-#include "Game/UnkDigest_80298D84.h"
+/* TMD5: an MD5 digest calculation used by the memory-card save code to verify save data. The class
+ * name and the method names Begin, Update, End and Transform come from an unstripped PS2 binary of
+ * Sonic Heroes; local names are inferred from the MD5 algorithm. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
+#include "Game/TMD5.h"
 #include <cstring>
 
 /* The four MD5 round functions. */
@@ -21,15 +21,15 @@
         (a) += (b);                                                                                \
     }
 
-UnkDigest_80298D84::UnkDigest_80298D84() {}
+TMD5::TMD5() {}
 
-UnkDigest_80298D84::~UnkDigest_80298D84() {
+TMD5::~TMD5() {
     memset(m_bitCount, 0, sizeof(m_bitCount));
     memset(m_state, 0, sizeof(m_state));
     memset(m_buffer, 0, sizeof(m_buffer));
 }
 
-void UnkDigest_80298D84::fn_802982F8(std::uint32_t *state, const std::uint32_t *block) {
+void TMD5::Transform(std::uint32_t *state, std::uint32_t *block) {
     std::uint32_t a = state[0];
     std::uint32_t b = state[1];
     std::uint32_t c = state[2];
@@ -109,7 +109,7 @@ void UnkDigest_80298D84::fn_802982F8(std::uint32_t *state, const std::uint32_t *
     state[3] += d;
 }
 
-void UnkDigest_80298D84::fn_802982B8() {
+void TMD5::Begin() {
     m_bitCount[0] = 0;
     m_bitCount[1] = 0;
     m_state[0] = 0x67452301;
@@ -118,7 +118,7 @@ void UnkDigest_80298D84::fn_802982B8() {
     m_state[3] = 0x10325476;
 }
 
-void UnkDigest_80298D84::fn_802981C0(const void *data, std::uint32_t size) {
+void TMD5::Update(const void *data, std::uint32_t size) {
     const u8 *bytes = static_cast<const u8 *>(data);
     std::uint32_t block[16];
     int index = (m_bitCount[0] >> 3) & 0x3F;
@@ -139,13 +139,14 @@ void UnkDigest_80298D84::fn_802981C0(const void *data, std::uint32_t size) {
                            ((std::uint32_t)m_buffer[j + 2] << 16) |
                            ((std::uint32_t)m_buffer[j + 1] << 8) | (std::uint32_t)m_buffer[j];
             }
-            fn_802982F8(m_state, block);
+            Transform(m_state, block);
             index = 0;
         }
     }
 }
 
-void UnkDigest_80298D84::fn_80297FF4(u8 *digest) {
+void TMD5::End(void *digest) {
+    u8 *out = static_cast<u8 *>(digest);
     u8 padding[64];
     std::uint32_t block[16];
     int index;
@@ -161,19 +162,19 @@ void UnkDigest_80298D84::fn_80297FF4(u8 *digest) {
     /* Pad to 56 bytes past a block boundary. */
     index = (m_bitCount[0] >> 3) & 0x3F;
     paddingSize = index < 56 ? 56 - index : 120 - index;
-    fn_802981C0(padding, paddingSize);
+    Update(padding, paddingSize);
 
     for (int i = 0, j = 0; i < 14; i++, j += 4) {
         block[i] = ((std::uint32_t)m_buffer[j + 3] << 24) | ((std::uint32_t)m_buffer[j + 2] << 16) |
                    ((std::uint32_t)m_buffer[j + 1] << 8) | (std::uint32_t)m_buffer[j];
     }
-    fn_802982F8(m_state, block);
+    Transform(m_state, block);
 
     /* The digest bytes are little-endian too. */
     for (int i = 0, j = 0; i < 4; i++, j += 4) {
-        digest[j] = m_state[i] & 0xFF;
-        digest[j + 1] = (m_state[i] >> 8) & 0xFF;
-        digest[j + 2] = (m_state[i] >> 16) & 0xFF;
-        digest[j + 3] = (m_state[i] >> 24) & 0xFF;
+        out[j] = m_state[i] & 0xFF;
+        out[j + 1] = (m_state[i] >> 8) & 0xFF;
+        out[j + 2] = (m_state[i] >> 16) & 0xFF;
+        out[j + 3] = (m_state[i] >> 24) & 0xFF;
     }
 }

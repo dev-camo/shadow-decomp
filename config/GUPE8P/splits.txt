@@ -5144,11 +5144,11 @@ Game/PlayerPostManager.cpp:
 	.sdata      start:0x805EB560 end:0x805EB570
 	.sdata2     start:0x805F85D0 end:0x805F85D8
 
-Game/fn_80297AB0.cpp:
+Game/TDes.cpp:
 	.text       start:0x80297AB0 end:0x80297FF4
 	.rodata     start:0x804FAB98 end:0x804FB8B8
 
-Game/fn_80297FF4.cpp:
+Game/TMD5.cpp:
 	.text       start:0x80297FF4 end:0x80298D88
 
 Game/TMemoryCardCtrl.cpp:

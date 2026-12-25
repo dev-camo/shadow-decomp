@@ -749,8 +749,8 @@ config.libs = [
             Object(Matching, "Game/fn_80296A90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802970D8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerPostManager.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80297AB0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80297FF4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TDes.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TMD5.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
             # Inferred boundary. The three save-data helpers use no task statics. In all regions
             # the key starts an eight-byte aligned .sdata2 block after the five padding bytes
