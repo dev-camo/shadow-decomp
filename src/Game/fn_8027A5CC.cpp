@@ -4,7 +4,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -59,22 +59,22 @@ UnkManagerEntry_8027AE84::UnkManagerEntry_8027AE84()
 UnkManagerEntry_8027AE84::~UnkManagerEntry_8027AE84() {}
 
 /* Preconditions: m_id must be in 0..19 when m_resourceKey == -1;
- * UnkResourceManager_800122D4::Instance() must be non-null. On allocation failure, null is passed
- * to UnkResourceManager_800122D4::Register without a null check. */
+ * ResourceManager::Instance() must be non-null. On allocation failure, null is passed
+ * to ResourceManager::Register without a null check. */
 void UnkManagerEntry_8027AE84::AddRef() {
     if (m_resourceKey == -1) {
-        UnkResourceManager_800122D4 *mgr = UnkResourceManager_800122D4::Instance();
+        ResourceManager *mgr = ResourceManager::Instance();
         m_resourceKey = mgr->Register(new ResourceOneFile(s_oneFiles[m_id], false));
     }
     ++m_refCount;
 }
 
-/* Precondition: UnkResourceManager_800122D4::Instance() must be non-null when m_refCount drops to
+/* Precondition: ResourceManager::Instance() must be non-null when m_refCount drops to
  * <= 0. */
 void UnkManagerEntry_8027AE84::Release() {
     --m_refCount;
     if (m_refCount <= 0) {
-        UnkResourceManager_800122D4::Instance()->Remove(m_resourceKey);
+        ResourceManager::Instance()->Remove(m_resourceKey);
         m_resourceKey = -1;
     }
 }
@@ -110,12 +110,12 @@ int UnkManager_80078C88::GetResourceKey(int kind) {
 
 /* Preconditions: m_impl must be non-null and kind must be in 0..19. */
 bool UnkManager_80078C88::IsLoaded(int kind) {
-    UnkResourceManager_800122D4 *mgr = UnkResourceManager_800122D4::Instance();
+    ResourceManager *mgr = ResourceManager::Instance();
     int key = GetResourceKey(kind);
     switch (mgr->GetLoadState(key)) {
-    case 3:
+    case Resource::LOAD_FINISHED:
         return true;
-    case 4:
+    case Resource::LOAD_FAILED:
         break;
     }
     return false;

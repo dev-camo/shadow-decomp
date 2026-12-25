@@ -10,7 +10,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/TaskManager.h"
@@ -283,9 +283,8 @@ void Manager::CreateIconForItem(int playerIdx, int item, int count) {
 void Manager::CreateIcon(int player, int type) {
     if (player >= 0 && player < 2 && type > -1 && type < 10) {
         if (s_dictionary == NULL) {
-            s_dictionary =
-                static_cast<RwTexDictionary *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_COMMON_GADGET, s_dictionaryName));
+            s_dictionary = static_cast<RwTexDictionary *>(
+                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, s_dictionaryName));
             if (s_dictionary != NULL) {
                 for (int i = 0; i < 10; i++) {
                     RwTexture *texture =

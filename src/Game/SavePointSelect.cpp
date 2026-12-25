@@ -20,10 +20,10 @@
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SetControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_803560C8.h"
 #include "Game/SetManager.h"
 #include "boost/bind.hpp"
@@ -164,7 +164,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
     m_shadow = 0;
 #endif
 
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     const CProject *resource = 0;
     switch (m_count) {
     case 5:
@@ -480,16 +480,16 @@ void fn_80330CC4(void) {
     s_savePointCount = args.m_count;
     switch (args.m_count) {
     case 5:
-        fn_8006B474(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1), 0);
+        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1), REQUEST_FILE);
         break;
     case 6:
-        fn_8006B474(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT6", 1), 0);
+        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT6", 1), REQUEST_FILE);
         break;
     case 7:
-        fn_8006B474(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT7", 1), 0);
+        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT7", 1), REQUEST_FILE);
         break;
     case 8:
-        fn_8006B474(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT8", 1), 0);
+        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT8", 1), REQUEST_FILE);
         break;
     default:
         s_hasCheckpointFile = false;

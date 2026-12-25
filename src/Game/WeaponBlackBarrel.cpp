@@ -11,7 +11,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -89,12 +89,12 @@ void BlackBarrel::PlayShotEffects() {
 
 void BlackBarrel::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x57, 0);
-    fn_8006B50C(0x66, 0);
-    fn_8006B50C(0x3, 0);
-    fn_8006B50C(0x6, 0);
-    fn_8006B50C(0x4, 0);
-    fn_8006B50C(0x5, 0);
+    RequestResourceByIndex(0x57, REQUEST_FILE);
+    RequestResourceByIndex(0x66, REQUEST_FILE);
+    RequestResourceByIndex(0x3, REQUEST_FILE);
+    RequestResourceByIndex(0x6, REQUEST_FILE);
+    RequestResourceByIndex(0x4, REQUEST_FILE);
+    RequestResourceByIndex(0x5, REQUEST_FILE);
     fn_80051CC8(kBlackBarrelBulletKind);
     fn_8005B760(kBlackBarrelKind);
 }

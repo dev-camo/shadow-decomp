@@ -12,7 +12,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -170,7 +170,7 @@ void BreakRoad::OnAttack(AttackCallbackParam &param) {
 }
 
 extern "C" void fn_80329F2C(void) {
-    fn_8006B474("BREAKROAD.BIN", 1);
+    RequestResource("BREAKROAD.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80329F28(void) {}

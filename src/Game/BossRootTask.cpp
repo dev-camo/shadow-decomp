@@ -7,7 +7,7 @@
 #include "Game/Gadget.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
 
 const char *BossRootTask::s_name = "BossRootTask";
@@ -35,7 +35,7 @@ BossRootTask::~BossRootTask() {
 
 void BossRootTask::Update(float dt) {
     if (!m_initialized) {
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BOSS) == 3 &&
+        if (ResourceManager::Instance()->GetLoadState(RESOURCE_BOSS) == Resource::LOAD_FINISHED &&
             UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
             Init();
             m_initialized = true;

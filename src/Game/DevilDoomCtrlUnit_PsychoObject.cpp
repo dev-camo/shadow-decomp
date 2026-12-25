@@ -20,7 +20,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MaterialParam.h"
@@ -43,7 +43,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* A kind of psycho object (placeholder name; the member names are inferred from their uses). The
  * category selects the size in s_categoryAngles and how the object breaks; the resource numbers
- * are those of resource key 0x16, and -1 means none. */
+ * are those of resource key RESOURCE_BOSS, and -1 means none. */
 struct UnkPsychoObjectKind_8055C9C0 {
     /* 0x00 */ s32 m_category;
     /* The models, cloned and drawn together; the first -1 ends the list. */
@@ -411,7 +411,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
             break;
         }
 
-        RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_BOSS, s_kinds[m_link.m_kind].m_models[i]));
         if (source != 0) {
             m_clumps[i] = RpClumpClone(source);
@@ -498,8 +498,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
                 fn_8040EE90() +
             m_devilDoomParam->m_params.field_0x40;
 
-        void *collision = UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
+        void *collision =
+            ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             m_probe = world->fn_800C86A8(collision, m_position, m_rotation, 0, 4, 0, lbl_805EE698);
@@ -614,9 +614,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         break;
     case 6: {
         if (s_kinds[m_link.m_kind].m_crashModel != -1) {
-            RpClump *clump =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_BOSS, s_kinds[m_link.m_kind].m_crashModel));
+            RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                RESOURCE_BOSS, s_kinds[m_link.m_kind].m_crashModel));
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 effect(
                     boost::shared_ptr<CharInfo>(m_devilDoomParam->m_charInfo), 0);

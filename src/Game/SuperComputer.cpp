@@ -12,9 +12,10 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_800CB69C.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -42,7 +43,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, 0);
     m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
     m_model->EnableCollisionSetting(m_crashInfo->fn_802087BC(),
@@ -272,9 +273,8 @@ void SetSuperComputer::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, entry->fileName));
+            RpClump *clump = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
@@ -296,7 +296,7 @@ void SetSuperComputer::StartCrashEffect() {
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
 extern "C" void fn_8022D9F4(void) {
-    fn_8006B474("SUPERCOMPUTER.BIN", 1);
+    RequestResource("SUPERCOMPUTER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8022D9F0(void) {}

@@ -19,7 +19,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -100,7 +100,7 @@ ArkLaser::~ArkLaser() {
 /* The descriptor's load hook: adds the model file to the list of resources to load (behaviour
  * inferred). */
 extern "C" void fn_8026E404(void) {
-    fn_8006B474("ARKLASER.BIN", 1);
+    RequestResource("ARKLASER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8026E400(void) {}

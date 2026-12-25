@@ -13,7 +13,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -43,7 +43,7 @@ CityChaosEmerald::~CityChaosEmerald() {
 }
 
 extern "C" void fn_800DFDD0(void) {
-    fn_8006B474("CITYCHAOSEMERALD.BIN", 1);
+    RequestResource("CITYCHAOSEMERALD.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800DFDCC(void) {}

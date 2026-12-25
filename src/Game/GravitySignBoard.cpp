@@ -13,7 +13,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/fn_8000AD08_near_equal.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -94,7 +94,7 @@ GravitySignBoard::~GravitySignBoard() {
 
 extern "C" void fn_802590F0(void) {
     fn_80293B1C();
-    fn_8006B474("GRAVITYSIGNBOARD.BIN", 1);
+    RequestResource("GRAVITYSIGNBOARD.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_802590D0(void) {

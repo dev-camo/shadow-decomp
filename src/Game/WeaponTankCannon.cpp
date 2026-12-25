@@ -11,7 +11,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -87,9 +87,9 @@ void TankCannon::PlayShotEffects() {
 
 void TankCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x38, 0);
-    fn_8006B50C(0x62, 0);
-    fn_8006B50C(0x73, 0);
+    RequestResourceByIndex(0x38, REQUEST_FILE);
+    RequestResourceByIndex(0x62, REQUEST_FILE);
+    RequestResourceByIndex(0x73, REQUEST_FILE);
     fn_80051CC8(kTankCannonBulletKind);
     fn_8005B760(kTankCannonKind);
 }

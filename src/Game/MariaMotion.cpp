@@ -16,7 +16,7 @@
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MotionControl.h"
@@ -377,14 +377,14 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and UnkResourceManager_800122D4::Instance() must
+/* Preconditions: m_npcOwner must be non-null and ResourceManager::Instance() must
  * return a valid resource manager. The hand allocation is unchecked: the set-up call reads through
  * it. Setup invariant: whenever field_0x3E8 is created non-null, m_model must also be created
  * non-null before reaching UpdateMotion and UnkSlot3, because UpdateMotion sets bit 2 of field_0x60
  * solely on field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set.
  */
 void MotionImpl::Setup() {
-    UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
+    ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->fn_80078C4C();
     unsigned int boneId = res->GetBoneId(key, 8);
     field_0x3E0 = res->GetMotionId(key, 9);

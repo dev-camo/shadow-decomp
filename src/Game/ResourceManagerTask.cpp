@@ -3,35 +3,35 @@
  * functions last-defined first). */
 #include "Game/ResourceManagerTask.h"
 #include "Game/Resource.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 
 typedef std::map<int, Resource *> ResourceMap;
 
-UnkResourceManager_800122D4::UnkResourceManager_800122D4() {
+ResourceManager::ResourceManager() {
     m_resources.clear();
     m_loadingCount = 0;
-    field_0x14 = 0;
+    m_firstFreeKey = 0;
 }
 
-UnkResourceManager_800122D4::~UnkResourceManager_800122D4() {
+ResourceManager::~ResourceManager() {
     m_resources.clear();
     m_loadingCount = 0;
-    field_0x14 = 0;
+    m_firstFreeKey = 0;
 }
 
-void UnkResourceManager_800122D4::Update(float dt) {
+void ResourceManager::Update(float dt) {
     ResourceMap::iterator it;
 
     m_loadingCount = 0;
     for (it = m_resources.begin(); it != m_resources.end(); ++it) {
-        if (it->second->UnkSlot3() != 3) {
+        if (it->second->GetLoadState() != Resource::LOAD_FINISHED) {
             it->second->Read();
             m_loadingCount++;
         }
     }
 }
 
-bool UnkResourceManager_800122D4::Register(int key, Resource *resource) {
+bool ResourceManager::Register(int key, Resource *resource) {
     if (m_resources.find(key) != m_resources.end()) {
         return false;
     }
@@ -40,8 +40,8 @@ bool UnkResourceManager_800122D4::Register(int key, Resource *resource) {
     return true;
 }
 
-int UnkResourceManager_800122D4::Register(Resource *resource) {
-    int first = field_0x14;
+int ResourceManager::Register(Resource *resource) {
+    int first = m_firstFreeKey;
 
     for (int i = 0; i < 100; i++) {
         if (m_resources.find(first + i) == m_resources.end()) {
@@ -53,16 +53,16 @@ int UnkResourceManager_800122D4::Register(Resource *resource) {
     return -1;
 }
 
-void UnkResourceManager_800122D4::Remove(int key) {
+void ResourceManager::Remove(int key) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        it->second->UnkSlot2();
+        it->second->Release();
         delete it->second;
         m_resources.erase(key);
     }
 }
 
-void *UnkResourceManager_800122D4::GetData(int key, int index) {
+void *ResourceManager::GetData(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetData(index);
@@ -70,7 +70,7 @@ void *UnkResourceManager_800122D4::GetData(int key, int index) {
     return 0;
 }
 
-void *UnkResourceManager_800122D4::GetData(int key, const char *name) {
+void *ResourceManager::GetData(int key, const char *name) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetData(name);
@@ -78,7 +78,7 @@ void *UnkResourceManager_800122D4::GetData(int key, const char *name) {
     return 0;
 }
 
-unsigned int UnkResourceManager_800122D4::GetBoneId(int key, int index) {
+unsigned int ResourceManager::GetBoneId(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetBoneId(index);
@@ -86,7 +86,7 @@ unsigned int UnkResourceManager_800122D4::GetBoneId(int key, int index) {
     return 0;
 }
 
-unsigned int UnkResourceManager_800122D4::GetMotionId(int key, int index) {
+unsigned int ResourceManager::GetMotionId(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetMotionId(index);
@@ -94,7 +94,7 @@ unsigned int UnkResourceManager_800122D4::GetMotionId(int key, int index) {
     return 0;
 }
 
-unsigned int UnkResourceManager_800122D4::GetMotionId(int key, const char *name) {
+unsigned int ResourceManager::GetMotionId(int key, const char *name) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetMotionId(name);
@@ -102,7 +102,7 @@ unsigned int UnkResourceManager_800122D4::GetMotionId(int key, const char *name)
     return 0;
 }
 
-void *UnkResourceManager_800122D4::GetCameraMotion(int key, int index) {
+void *ResourceManager::GetCameraMotion(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetCameraMotion(index);
@@ -110,12 +110,12 @@ void *UnkResourceManager_800122D4::GetCameraMotion(int key, int index) {
     return 0;
 }
 
-int UnkResourceManager_800122D4::GetLoadState(int key) {
+Resource::LoadState ResourceManager::GetLoadState(int key) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot3();
+        return it->second->GetLoadState();
     }
-    return 4;
+    return Resource::LOAD_FAILED;
 }
 
 const char *ResourceManagerTask::s_name = "ResourceManagerTask";
@@ -128,5 +128,5 @@ ResourceManagerTask::ResourceManagerTask(Task *parent) : Task(parent) {
 ResourceManagerTask::~ResourceManagerTask() {}
 
 void ResourceManagerTask::Update(float dt) {
-    UnkResourceManager_800122D4::Instance()->Update(dt);
+    ResourceManager::Instance()->Update(dt);
 }

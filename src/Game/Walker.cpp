@@ -25,7 +25,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -35,7 +35,7 @@
 #include "Game/VehicleTask.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -377,7 +377,7 @@ void Walker::SetMaterialParam(const MaterialParam *parameters) {
 }
 
 void Walker::fn_801ADCA8() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x2E);
 
@@ -709,8 +709,8 @@ void Walker::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(5);
     WalkerModel::fn_8020DFD0();
-    fn_8006B50C(0x2E, 0);
-    fn_8006B50C(0x2F, 0);
+    RequestResourceByIndex(0x2E, REQUEST_FILE);
+    RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
 
 void Walker::Finalize() {
@@ -725,8 +725,8 @@ void WalkerCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(6);
     WalkerModel::fn_8020DF48();
-    fn_8006B50C(0x2E, 0);
-    fn_8006B50C(0x2F, 0);
+    RequestResourceByIndex(0x2E, REQUEST_FILE);
+    RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
 
 void WalkerCannon::Finalize() {

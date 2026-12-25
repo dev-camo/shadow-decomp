@@ -89,7 +89,7 @@ class Helicopter : public Gadget {
     virtual ~Helicopter();
     /* When STATE_DESTROYED is set: releases the GadgetParticle::GadgetParticleCtrl (when there is
      * one), calls the model's fn_80162790 and fn_80161880, passes an effect parameter block for the
-     * character info (with the resource that UnkResourceManager_800122D4::GetData looks up for key
+     * character info (with the resource that ResourceManager::GetData looks up for key
      * 1 under the name of the model's entry 1000, which fn_8015F7BC finds and the code reads
      * without a test; the lookup result is null when the resource is absent and is not tested; and
      * the y coordinate of the position) to fn_8015D93C, shakes the camera (duration 0.7, amplitude

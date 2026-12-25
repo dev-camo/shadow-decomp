@@ -12,7 +12,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -236,7 +236,7 @@ void LongSpring::OnCollision(ColliDetectArgs &args) {
 
 /* Lists the spring's model resource, the number the constructor loads the model from. */
 extern "C" void fn_8010F560(void) {
-    fn_8006B50C(0xD9, 1);
+    RequestResourceByIndex(0xD9, REQUEST_BIN);
 }
 
 extern "C" void fn_8010F55C(void) {}

@@ -24,7 +24,7 @@
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
@@ -397,7 +397,7 @@ void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
 }
 
 extern "C" void fn_801F44F0(void) {
-    fn_8006B474("CORE.BIN", 1);
+    RequestResource("CORE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801F44EC(void) {}

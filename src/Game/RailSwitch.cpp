@@ -14,7 +14,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -173,7 +173,7 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
 } // namespace RailSwitch
 
 extern "C" void fn_80257A0C(void) {
-    fn_8006B474("RAILSWITCH.BIN", 1);
+    RequestResource("RAILSWITCH.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80257A08(void) {}

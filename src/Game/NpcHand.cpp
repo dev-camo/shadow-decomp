@@ -7,7 +7,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
@@ -125,7 +125,7 @@ void UnkNpcHandImpl_80071508::Load(int resourceKey, const int (*idPairs)[2], int
                                    MaterialParam *parameters) {
     Clear();
     m_pairs.reserve(count);
-    UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resMgr = ResourceManager::Instance();
     for (int i = 0; i < count; i++) {
         HandPair pair;
         pair.clumps[0] = static_cast<RpClump *>(resMgr->GetData(resourceKey, idPairs[i][0]));

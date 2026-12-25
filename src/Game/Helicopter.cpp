@@ -25,12 +25,12 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -127,7 +127,7 @@ Helicopter::~Helicopter() {
 }
 
 extern "C" void fn_802F8594(void) {
-    fn_8006B474("HELICOPTER.BIN", 1);
+    RequestResource("HELICOPTER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_802F8590(void) {}
@@ -147,7 +147,7 @@ void Helicopter::UpdateBody(float dt) {
 
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_STAGE_GADGET, m_model->fn_8015F7BC(1000)->fileName));
         effect.field_0x40 = m_charInfo->m_position.y;
         effect.field_0x34 = 1.0f;

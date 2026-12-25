@@ -4,9 +4,9 @@
 #include "Game/AirWing.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 
 /* The parameters of this bird type (layout in BirdBase.h). */
 static Vehicle::BirdBase::BirdBaseParams lbl_8053B5E8 = {
@@ -69,7 +69,7 @@ void AirWing::fn_801B634C() {
     m_flags.Clear();
     m_forwardAccel = 0.0f;
 
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
 
     fn_801B641C(collision);
@@ -95,8 +95,8 @@ void AirWing::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(8);
     fn_801B4204();
-    fn_8006B50C(0x53, 0);
-    fn_8006B50C(0x54, 0);
+    RequestResourceByIndex(0x53, REQUEST_FILE);
+    RequestResourceByIndex(0x54, REQUEST_FILE);
 }
 
 void AirWing::Finalize() {

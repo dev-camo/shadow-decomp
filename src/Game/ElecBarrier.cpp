@@ -11,7 +11,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 
@@ -147,7 +147,7 @@ void ElecBarrier::UpdateModelMatrix() {
 }
 
 void ElecBarrier::Initialize() {
-    fn_8006B474("BARRIER.BIN", 1);
+    RequestResource("BARRIER.BIN", REQUEST_BIN);
 }
 
 void ElecBarrier::Finalize() {}

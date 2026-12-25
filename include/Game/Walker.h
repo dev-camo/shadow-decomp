@@ -76,7 +76,7 @@ class Walker : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
      * Initialize also sets the flag byte of vehicle kind 5 and adds the model's resources
-     * (WalkerModel::fn_8020DFD0) and the resources 0x2E and 0x2F to the resource list. */
+     * (WalkerModel::fn_8020DFD0) and the resources 0x2E and 0x2F to the resource requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
@@ -114,7 +114,7 @@ class Walker : public TVehicleBase {
      * and stores it at 0x18 of the object at 0x98 (fn_801B6470), and clears the probe at 0x10 of
      * that object. */
     void fn_801ADB50();
-    /* Passes the resources 0x2E and 0x2F (UnkResourceManager_800122D4::GetData with 3) to
+    /* Passes the resources 0x2E and 0x2F (ResourceManager::GetData with RESOURCE_VEHICLE) to
      * fn_801B641C and fn_801B64B8. */
     void fn_801ADCA8();
     /* The steps of the states 0 to 5 (Update calls them). */
@@ -183,7 +183,7 @@ CHECK_SIZEOF(Vehicle::Walker, 0x118);
 struct WalkerCannon {
     /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also sets the
      * flag byte of vehicle kind 6 and adds the model's resources (WalkerModel::fn_8020DF48) and
-     * the resources 0x2E and 0x2F to the resource list. */
+     * the resources 0x2E and 0x2F to the resource requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds

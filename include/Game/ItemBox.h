@@ -27,7 +27,7 @@ struct ItemBoxIcon {
 
     /* The model of the item shown, or null for none (ItemBox::LoadIcon). */
     /* 0x00 */ RpClump *m_clump;
-    /* The resource 0x68 (UnkResourceManager_800122D4::GetData), loaded along with m_clump;
+    /* The resource 0x68 (ResourceManager::GetData), loaded along with m_clump;
      * ItemBox::OnDraw draws only when both are loaded and does not use this one otherwise (type
      * unknown). */
     /* 0x04 */ void *field_0x4;

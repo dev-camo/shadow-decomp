@@ -20,14 +20,14 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_80221BA8.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -84,7 +84,7 @@ void BatteryBlackKiller::fn_801B634C() {
     m_model->fn_8015FF60();
     UpdateModel();
 
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     void *collision = resources->GetData(RESOURCE_COMMON_GADGET, 0xE9);
 
     fn_801B641C(collision);
@@ -368,8 +368,8 @@ void BatteryBlackKiller::SendStartJump() {
 }
 
 void BatteryBlackKiller::StartCrashEffect() {
-    RpClump *clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x8));
+    RpClump *clump =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x8));
 
     if (clump != 0) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();
@@ -437,8 +437,8 @@ void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
 void BatteryBlackKiller::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(11);
-    fn_8006B50C(0xC4, 1);
-    fn_8006B50C(0x8, 0);
+    RequestResourceByIndex(0xC4, REQUEST_BIN);
+    RequestResourceByIndex(0x8, REQUEST_FILE);
 }
 
 void BatteryBlackKiller::Finalize() {

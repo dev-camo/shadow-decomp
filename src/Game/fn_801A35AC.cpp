@@ -6,7 +6,7 @@
 #include "Game/fn_8003A840.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 
 Unk801A35ACItem::Unk801A35ACItem()
     : m_clump(0), m_frame(0), field_0x8(0), field_0xC(0.0f), field_0x10(WORLD_OL),
@@ -18,8 +18,8 @@ Unk801A35ACItem::~Unk801A35ACItem() {
 
 void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
     if (m_clump == 0) {
-        RpClump *source = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(resourceKey, index));
+        RpClump *source =
+            static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, index));
         if (source != 0) {
             m_clump = RpClumpClone(source);
             if (m_clump != 0) {

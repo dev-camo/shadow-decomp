@@ -15,9 +15,10 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -166,7 +167,7 @@ void FruitTask::StartBreakEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1000);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
@@ -206,7 +207,7 @@ bool FruitTask::SetupPart2000() {
 } // namespace Fruit
 
 extern "C" void fn_80105368(void) {
-    fn_8006B50C(0xD3, 1);
+    RequestResourceByIndex(0xD3, REQUEST_BIN);
 }
 
 extern "C" void fn_80105364(void) {}

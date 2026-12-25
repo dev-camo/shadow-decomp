@@ -19,7 +19,8 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceManager.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -35,7 +36,7 @@ static const float s_lineTargetRange = MetersToUnits(2.0f);
 
 namespace TurnOver {
 
-TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey modelKey,
+TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey,
                            const char *fileName)
     : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x25, 4, "TurnOver");
@@ -45,7 +46,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey model
     ReadOwner(owner);
 
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(modelKey, fileName));
+        ResourceManager::Instance()->GetData(modelKey, fileName));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(modelKey, fileName);
     m_model->CreateModel(m_modelIndex, 0);
@@ -434,7 +435,7 @@ void TurnOverTask::PlaySound(int sound) {
 } // namespace TurnOver
 
 extern "C" void fn_80125620(void) {
-    fn_8006B474("TURNOVER.BIN", 1);
+    RequestResource("TURNOVER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8012561C(void) {}
@@ -446,7 +447,7 @@ void TurnOver::TurnOverTask::CreateTurnOver(SetAdapter *owner) {
 }
 
 extern "C" void fn_8012558C(void) {
-    fn_8006B474("TANK.BIN", 1);
+    RequestResource("TANK.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80125588(void) {}

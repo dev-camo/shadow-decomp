@@ -11,7 +11,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -188,7 +188,7 @@ void DashRing::OnCollision(ColliDetectArgs &args) {
 } // namespace DashRing
 
 extern "C" void fn_801001F4(void) {
-    fn_8006B50C(0xD1, 1);
+    RequestResourceByIndex(0xD1, REQUEST_BIN);
 }
 
 extern "C" void fn_801001F0(void) {}

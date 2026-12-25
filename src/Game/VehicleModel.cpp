@@ -12,7 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
@@ -188,9 +188,8 @@ VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     }
     m_commands = desc->field_0x10;
     if (m_commands != 0) {
-        m_resourceOffset =
-            UnkResourceManager_800122D4::Instance()->GetMotionId(resourceKey, desc->field_0x14) -
-            desc->field_0x18;
+        m_resourceOffset = ResourceManager::Instance()->GetMotionId(resourceKey, desc->field_0x14) -
+                           desc->field_0x18;
     }
 }
 
@@ -431,7 +430,7 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
 void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc) {
     m_partCount = desc->field_0x04;
     m_parts.reset(new Part[m_partCount]);
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     for (int i = 0; i < m_partCount; i++) {
         const UnkModelGroup_804CD5D0 &group = desc->field_0x00[i];
@@ -483,7 +482,7 @@ void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
     part->motionCount = group->field_0x10;
     part->motions.reset(new Motion[part->motionCount]);
     if (part->motionCount > 0) {
-        UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+        ResourceManager *resources = ResourceManager::Instance();
         for (int i = 0; i < part->motionCount; i++) {
             const UnkModelPart_804CD594 &entry = group->field_0x0C[i];
             if (entry.field_0x0 < 0) {

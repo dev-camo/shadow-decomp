@@ -16,7 +16,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -174,10 +174,10 @@ void DarkHammer::UpdateLine() {
 
 void DarkHammer::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x1C, 0);
-    fn_8006B50C(0x1D, 0);
-    fn_8006B50C(0x5E, 0);
-    fn_8006B50C(0x6D, 0);
+    RequestResourceByIndex(0x1C, REQUEST_FILE);
+    RequestResourceByIndex(0x1D, REQUEST_FILE);
+    RequestResourceByIndex(0x5E, REQUEST_FILE);
+    RequestResourceByIndex(0x6D, REQUEST_FILE);
     fn_8005B760(kDarkHammerKind);
 }
 

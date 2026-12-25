@@ -16,7 +16,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
 #include "Game/UnkManager_80074194.h"
@@ -511,7 +511,7 @@ void Sight::SetEffect(int id) {
 } // namespace WatchCamera
 
 extern "C" void fn_80267D90(void) {
-    fn_8006B474("WATCHCAMERA.BIN", 1);
+    RequestResource("WATCHCAMERA.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80267D8C(void) {}

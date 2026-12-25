@@ -22,7 +22,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -411,7 +411,7 @@ extern "C" void fn_80254FB4(void) {
 /* The descriptor's load hook: adds the model file to the list of resources to load (name
  * inferred). */
 extern "C" void fn_80254F88(void) {
-    fn_8006B474("ESCAPEPLANE.BIN", 1);
+    RequestResource("ESCAPEPLANE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80254F84(void) {}

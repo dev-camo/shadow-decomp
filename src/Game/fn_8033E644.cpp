@@ -1,18 +1,19 @@
 /* Container break-effect helper fn_8033E644 (USA (GUPE8P) 0x8033E644..0x8033E828): looks up up to
  * three debris clumps from model (modelIndex + 1000, +2000, +3000) via GadgetModelInfo::fn_8015F7BC
- * and UnkResourceManager_800122D4::GetData, launches GadgetCrash3D debris via fn_8015D97C when at
+ * and ResourceManager::GetData, launches GadgetCrash3D debris via fn_8015D97C when at
  * least one clump is found, plays any break sound record for modelIndex from model->field_0x30 via
  * fn_80208848 and AudioManager::Play, and spawns effect 0xB6 via fn_8015D794.
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->field_0x30 is read without a null check even though the
- * earlier clump lookup checks model.get() != 0); UnkResourceManager_800122D4::Instance() must be
- * live when any debris entry is present; AudioManager::Instance() must return
- * a live sound manager when a sound record is found. */
+ * earlier clump lookup checks model.get() != 0); ResourceManager::Instance() must be live when any
+ * debris entry is present; AudioManager::Instance() must return a live sound manager when a sound
+ * record is found. */
 #include "Game/fn_8033E644.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8040_vector_types.h"
@@ -34,18 +35,18 @@ extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelI
     if (model.get() != 0) {
         UnkCrashEntry_802086C0 *entry = model->fn_8015F7BC(modelIndex + 1000);
         if (entry != 0) {
-            clumps[0] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(
-                RESOURCE_COMMON_GADGET, entry->fileName);
+            clumps[0] = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET,
+                                                                        entry->fileName);
         }
         entry = model->fn_8015F7BC(modelIndex + 2000);
         if (entry != 0) {
-            clumps[1] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(
-                RESOURCE_COMMON_GADGET, entry->fileName);
+            clumps[1] = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET,
+                                                                        entry->fileName);
         }
         entry = model->fn_8015F7BC(modelIndex + 3000);
         if (entry != 0) {
-            clumps[2] = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(
-                RESOURCE_COMMON_GADGET, entry->fileName);
+            clumps[2] = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET,
+                                                                        entry->fileName);
         }
     }
 

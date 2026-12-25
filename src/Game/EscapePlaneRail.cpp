@@ -11,7 +11,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -151,7 +151,7 @@ bool EscapePlaneRail::StepDown(float dt) {
 } // namespace EscapePlaneRail
 
 void EscapePlaneRail::EscapePlaneRail::Initialize() {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 void EscapePlaneRail::EscapePlaneRail::Finalize() {}

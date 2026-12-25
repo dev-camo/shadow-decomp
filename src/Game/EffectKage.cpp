@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -80,7 +80,7 @@ void KageTask::Update(float) {
     switch (m_state) {
     case 0:
         if (UnkManager_80078C88Singleton::Instance()->IsLoaded(kModelEntry)) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(kModelEntry);
             m_clump = static_cast<RpClump *>(resources->GetData(key, 8));
             if (m_clump) {

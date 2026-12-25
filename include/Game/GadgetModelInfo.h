@@ -5,7 +5,7 @@
 #include "Game/GadgetModelInfoStorage.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkResourceKey.h"
+#include "Game/ResourceKey.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/MotionRange.h"
 #include "boost/shared_ptr.hpp"
@@ -56,10 +56,10 @@ CHECK_SIZEOF(UnkModelPart_8015FA78, 0xC);
  * - Probe and callback members may be empty; the per-frame update checks them before use. */
 class GadgetModelInfo {
   public:
-    GadgetModelInfo(UnkResourceKey key, const char *fileName);
+    GadgetModelInfo(ResourceKey key, const char *fileName);
     /* The constructor that takes the model from the resource with the number id (USA (GUPE8P)
      * 0x80163F7C; behaviour and parameter types inferred, see fn_8015F9D8 below). */
-    GadgetModelInfo(UnkResourceKey key, int id);
+    GadgetModelInfo(ResourceKey key, int id);
     virtual ~GadgetModelInfo();
 
     /* Finds a model entry by name and forwards its index and arg1 to CreateModelSub
@@ -311,8 +311,8 @@ class GadgetModelInfo {
     /* 0x58 */ std::list<UnkModelMotionData> field_0x58;
     /* 0x64 */ std::list<UnkModelProbeData> field_0x64;
     /* The resource file that the model's data is taken from (both constructors pass it to
-     * UnkResourceManager_800122D4::GetData). */
-    /* 0x70 */ UnkResourceKey field_0x70;
+     * ResourceManager::GetData). */
+    /* 0x70 */ ResourceKey field_0x70;
 };
 CHECK_SIZEOF(GadgetModelInfo, 0x74);
 
@@ -320,12 +320,12 @@ CHECK_SIZEOF(GadgetModelInfo, 0x74);
  * inferred). key is the resource file that has it: the stage's own gadget file for most callers,
  * the common one for GoalRing and others, and either for Fan and TurnOver, depending on their
  * form. */
-extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(UnkResourceKey key, const char *fileName);
+extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(ResourceKey key, const char *fileName);
 /* As fn_8015F800, but the model comes from the resource with the number id (behaviour inferred: a
  * second GadgetModelInfo constructor at 0x80163F7C builds the model and passes key and id to
- * UnkResourceManager_800122D4::GetData where the file-name constructor passes key and the name).
+ * ResourceManager::GetData where the file-name constructor passes key and the name).
  * The callers pass RESOURCE_COMMON_GADGET and a model number (0xDF for the SET_WEAPON gadget). */
-extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, int id);
+extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(ResourceKey key, int id);
 
 /* Returns the word at 0x0 of the object at 0x34 of the model, or null when there is none: a name
  * (behaviour inferred from the ball, which looks it up with fn_80208888). */
@@ -336,7 +336,7 @@ extern "C" const char *fn_801626D8(GadgetModelInfo *model);
 extern "C" void fn_80169448(RpClump *clump);
 
 /* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18
- * bytes apart) whose word at 0x14 equals id, and returns what UnkResourceManager_800122D4::GetData
+ * bytes apart) whose word at 0x14 equals id, and returns what ResourceManager::GetData
  * gives for the model's word at 0x70 and the entry's name at 0x4; null when there is no such entry
  * (behaviour from its body). The TurnOver gadget passes the result to fn_800C7F7C as the probe's
  * collision data. */

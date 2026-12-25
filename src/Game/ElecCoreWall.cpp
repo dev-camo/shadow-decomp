@@ -26,10 +26,10 @@
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "rw/rpdmorph.h"
@@ -68,23 +68,21 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     /* SetClumpDMorphAnimation hands each .DMA resource to the atomics of the clump of the .DFF file
      * with the same number. */
-    RpDMorphAnimation *animation11 =
-        static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "DE0403COREWALL11.DMA"));
+    RpDMorphAnimation *animation11 = static_cast<RpDMorphAnimation *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403COREWALL11.DMA"));
 
-    m_clump11 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "DE0403COREWALL11.DFF"));
-    m_clump12 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "DE0403COREWALL12.DFF"));
+    m_clump11 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403COREWALL11.DFF"));
+    m_clump12 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403COREWALL12.DFF"));
 
-    RpDMorphAnimation *animation21 =
-        static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "DE0403COREWALL21.DMA"));
+    RpDMorphAnimation *animation21 = static_cast<RpDMorphAnimation *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403COREWALL21.DMA"));
 
-    m_clump21 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "DE0403COREWALL21.DFF"));
-    m_clump22 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "DE0403COREWALL22.DFF"));
+    m_clump21 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403COREWALL21.DFF"));
+    m_clump22 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403COREWALL22.DFF"));
     SetClumpDMorphAnimation(m_clump11, animation11);
     SetClumpDMorphAnimation(m_clump21, animation21);
 
@@ -264,12 +262,12 @@ void ElecCoreWall::OnCollisionEnd(ColliDetectArgs &args) {
 }
 
 void ElecCoreWall::Initialize() {
-    fn_8006B474("DE0403COREWALL11.DFF", 0);
-    fn_8006B474("DE0403COREWALL11.DMA", 0);
-    fn_8006B474("DE0403COREWALL12.DFF", 0);
-    fn_8006B474("DE0403COREWALL21.DFF", 0);
-    fn_8006B474("DE0403COREWALL21.DMA", 0);
-    fn_8006B474("DE0403COREWALL22.DFF", 0);
+    RequestResource("DE0403COREWALL11.DFF", REQUEST_FILE);
+    RequestResource("DE0403COREWALL11.DMA", REQUEST_FILE);
+    RequestResource("DE0403COREWALL12.DFF", REQUEST_FILE);
+    RequestResource("DE0403COREWALL21.DFF", REQUEST_FILE);
+    RequestResource("DE0403COREWALL21.DMA", REQUEST_FILE);
+    RequestResource("DE0403COREWALL22.DFF", REQUEST_FILE);
 }
 
 void ElecCoreWall::Finalize() {}

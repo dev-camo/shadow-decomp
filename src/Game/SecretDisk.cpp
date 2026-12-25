@@ -12,7 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -124,7 +124,7 @@ void SecretDisk::OnCollision(ColliDetectArgs &args) {
 } // namespace SecretDisk
 
 extern "C" void fn_802F9E44(void) {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 extern "C" void fn_802F9E40(void) {}

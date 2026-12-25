@@ -9,9 +9,10 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -33,7 +34,7 @@ SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 SpaceGadget::~SpaceGadget() {}
 
 extern "C" void fn_8026B164(void) {
-    fn_8006B474("SPACEGADGET.BIN", 1);
+    RequestResource("SPACEGADGET.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8026B160(void) {}
@@ -57,7 +58,7 @@ void SpaceGadget::UpdateBody(float dt) {
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(m_params.model + 1000);
-        UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+        ResourceManager *resources = ResourceManager::Instance();
         parameters.field_0x44 =
             static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
         parameters.field_0x40 = m_charInfo->m_position.y;

@@ -28,7 +28,7 @@
 #include "Game/UnkManager_80078C88.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
@@ -428,7 +428,7 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
     : Task(parent), m_player(player), m_type(type) {
     m_name = "CameraDemo";
     m_motion = 0;
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
         resources->GetCameraMotion(UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC),
                                    s_cameraDemoMotions[m_type]));
@@ -598,7 +598,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     m_hidden = false;
     m_level = 0.0f;
 
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
     m_clumps[0] = static_cast<RpClump *>(resources->GetData(key, "SHADOW_FOOTEFF_R.DFF"));
@@ -783,7 +783,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     }
 
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
     RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->field_0x1C));
     if (clump != 0 && motionWork != 0) {

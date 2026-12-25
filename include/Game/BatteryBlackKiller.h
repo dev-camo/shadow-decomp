@@ -72,7 +72,7 @@ class BatteryBlackKiller : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "BatteryBlackKiller::Initialize" and
      * "BatteryBlackKiller::Finalize"; Initialize also sets the flag byte of vehicle kind 11 and
-     * adds the resources 0xC4 and 0x8 to the resource list (fn_8006B50C). */
+     * adds the resources 0xC4 and 0x8 to the resource requests (RequestResourceByIndex). */
     static void Initialize();
     static void Finalize();
     /* Allocates a battery for the vehicle kind and constructs it when the allocation succeeds

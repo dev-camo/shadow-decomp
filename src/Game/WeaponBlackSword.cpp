@@ -13,7 +13,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -102,9 +102,9 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 void BlackSword::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x1A, 0);
-    fn_8006B50C(0x2, 0);
-    fn_8006B50C(0x1B, 0);
+    RequestResourceByIndex(0x1A, REQUEST_FILE);
+    RequestResourceByIndex(0x2, REQUEST_FILE);
+    RequestResourceByIndex(0x1B, REQUEST_FILE);
     fn_8005B760(kBlackSwordKind);
 }
 

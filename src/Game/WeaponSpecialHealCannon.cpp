@@ -10,7 +10,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80275AC4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -98,14 +98,14 @@ void HealCannon::PlayShotEffects() {
 } // namespace
 
 /* Passes the three numbers of the model descriptions' parts (field_0x8 of each part) to
- * fn_8006B50C and the two weapon kinds to fn_8005B760. Apart from the name it prints first and its
- * fn_80051CC8 call, Weapon::HeavyShot::Initialize makes the same calls for its numbers and kind;
- * that this is the heal cannon's load hook is inferred from that. fn_80275AF8 calls it after
- * four other functions. */
+ * RequestResourceByIndex and the two weapon kinds to fn_8005B760. Apart from the name it prints
+ * first and its fn_80051CC8 call, Weapon::HeavyShot::Initialize makes the same calls for its
+ * numbers and kind; that this is the heal cannon's load hook is inferred from that. fn_80275AF8
+ * calls it after four other functions. */
 extern "C" void fn_80275988(void) {
-    fn_8006B50C(0x48, 0);
-    fn_8006B50C(0x49, 0);
-    fn_8006B50C(0x4A, 0);
+    RequestResourceByIndex(0x48, REQUEST_FILE);
+    RequestResourceByIndex(0x49, REQUEST_FILE);
+    RequestResourceByIndex(0x4A, REQUEST_FILE);
     fn_8005B760(kHealCannon01Kind);
     fn_8005B760(kHealCannon02Kind);
 }

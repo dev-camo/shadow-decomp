@@ -21,7 +21,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8012773C.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -387,7 +387,7 @@ void UpDownReel::Launch() {
 } // namespace UpDownReel
 
 extern "C" void fn_801273F8(void) {
-    fn_8006B50C(s_resourceId, 1);
+    RequestResourceByIndex(s_resourceId, REQUEST_BIN);
 }
 
 extern "C" void fn_801273F4(void) {}

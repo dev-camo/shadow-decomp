@@ -125,7 +125,7 @@ void TPjsEventActionScene::fn_801716EC() {
     fn_801712F4(false);
     UnkManagerNode_80013BC4 *node = field_0x1C58;
     if (node != 0) {
-        TTextureChangeManagerSingleton::Instance()->fn_8004FE00(node);
+        TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(node);
         field_0x1C58 = 0;
     }
     if (field_0x74 != 0) {

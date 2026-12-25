@@ -3,7 +3,7 @@
 #include "Game/BulletBase.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -11,8 +11,8 @@
 #include "rw/rwcore.h"
 
 UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIndex) : m_frame(0) {
-    m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(resourceKey, resourceIndex));
+    m_clump =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, resourceIndex));
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);
         m_frame = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));

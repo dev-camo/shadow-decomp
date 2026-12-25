@@ -7,7 +7,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
@@ -18,7 +18,7 @@
 #include "rw/rwcore.h"
 
 /* The boss's clump. The constructor clones it from the boss resource when
- * UnkResourceManager_800122D4::GetData finds one; only when the clone succeeds does it put the
+ * ResourceManager::GetData finds one; only when the clone succeeds does it put the
  * clump in the world that fn_80169350 selects, take the clump's frame, allocate the material
  * parameters and set the variables' field_0x38 to 1 (configuring the parameters only when that
  * allocation succeeded). It then always stores the clump and the parameters, null when their step
@@ -66,12 +66,12 @@ class UnkBossRenderImpl_8017AB18 {
 };
 CHECK_SIZEOF(UnkBossRenderImpl_8017AB18, 0x10);
 
-/* The boss's resource is registered under key 0x16 (for example by HeavyDog0410's descriptor
- * hook). */
+/* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
+ * descriptor hook). */
 UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
     : m_clump(0), m_frame(0), m_materialParam(0), m_param(param) {
-    RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_BOSS, m_param->field_0x4->field_0x0));
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, m_param->field_0x4->field_0x0));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }

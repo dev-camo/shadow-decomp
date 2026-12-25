@@ -29,7 +29,7 @@
 #include "Game/MinMax.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
@@ -309,7 +309,7 @@ void Body::UpdateColliders() {
 /* m_diablon must be live: it becomes each collider's owner. */
 void Body::CreateColliders() {
     /* The original fetches the resource manager here without using it. */
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         m_colliders[i] = world->fn_800C7EA8(lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,

@@ -14,12 +14,12 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkResourceKey.h"
+#include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -363,7 +363,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 
 
 void Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x26, 0);
+    RequestResourceByIndex(0x26, REQUEST_FILE);
     fn_8005B760(kTorchKind);
 }
 

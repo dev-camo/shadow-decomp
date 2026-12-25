@@ -17,7 +17,7 @@
 #include "Game/fn_801072C4.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8033F0F8.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -360,9 +360,10 @@ void HealingBlast::OnCollision(ColliDetectArgs &args) {
 
 } // namespace HealingUnit
 
-/* The descriptor's first hook: adds HEALINGUNIT.BIN to the resource list (fn_8006B474 with 1). */
+/* The descriptor's first hook: adds HEALINGUNIT.BIN to the resource requests (RequestResource with
+ * REQUEST_BIN). */
 extern "C" void fn_801074E0(void) {
-    fn_8006B474("HEALINGUNIT.BIN", 1);
+    RequestResource("HEALINGUNIT.BIN", REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

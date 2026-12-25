@@ -16,11 +16,12 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
@@ -53,7 +54,7 @@ void SetDoor::Init() {
     ReadOwner(m_owner);
 
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DOOR.BIN");
     m_model->CreateModel(m_modelIndex, 1);
@@ -357,7 +358,7 @@ void SetDoor::ChangeModel(int index) {
 } // namespace Door
 
 extern "C" void fn_80143FE0(void) {
-    fn_8006B474("DOOR.BIN", 1);
+    RequestResource("DOOR.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80143FDC(void) {}
@@ -409,17 +410,17 @@ void SetMorphDoor::Init() {
     ReadOwner(m_owner);
 
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN"));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN"));
     m_modelIndex = m_params.model;
 
     /* SetClumpDMorphAnimation hands the .DMA resource to each atomic of the clump. The resource
      * loader returns the clump of the .DFF file as an opaque pointer (type inferred from its
      * uses). */
     m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_clumpFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, m_clumpFile));
 
     RpDMorphAnimation *animation = static_cast<RpDMorphAnimation *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_dmaFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, m_dmaFile));
 
     SetClumpDMorphAnimation(m_clump, animation);
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "MorphDoor");
@@ -508,8 +509,8 @@ static const char *s_clumpFile = "PR0302DRAPE.DFF";
 static const char *s_dmaFile = "PR0302DRAPE.DMA";
 
 extern "C" void fn_80143504(void) {
-    fn_8006B474("MORPHDOOR.BIN", 1);
-    fn_8006B474(s_dmaFile, 0);
+    RequestResource("MORPHDOOR.BIN", REQUEST_BIN);
+    RequestResource(s_dmaFile, REQUEST_FILE);
 }
 
 extern "C" void fn_80143500(void) {}

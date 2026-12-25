@@ -14,7 +14,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/SetManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/SetFileName.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -103,7 +103,7 @@ void SetManager::Continue() {
 
 void SetManager::Update(float dt) {
     if (m_enabled != 0 && m_dataControl != 0 && fn_80177CF8() &&
-        UnkResourceManager_800122D4::Instance()->m_loadingCount == 0) {
+        ResourceManager::Instance()->m_loadingCount == 0) {
         if (g_gameState.currentStage.isTwoPlayer) {
             const Vector3 &position0 = UnkManager_80009548::Instance()->GetStart(0);
             const Vector3 &position1 = UnkManager_80009548::Instance()->GetStart(1);

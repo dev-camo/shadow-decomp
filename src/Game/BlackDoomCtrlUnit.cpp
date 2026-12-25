@@ -28,7 +28,7 @@
 #include "Game/UnkManager_80074194.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/shared_ptr.hpp"
@@ -784,7 +784,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_frame(0), m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 6));
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 6));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -846,7 +846,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motion(0), m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }

@@ -1,7 +1,7 @@
 /* Vehicle::AirWingModel (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/AirWing.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -36,7 +36,7 @@ AirWingModel::~AirWingModel() {}
 } // namespace Vehicle
 
 extern "C" void fn_801B4204(void) {
-    fn_8006B50C(0x17, 0);
-    fn_8006B50C(0x4, 0);
-    fn_8006B50C(0x5D, 0);
+    RequestResourceByIndex(0x17, REQUEST_FILE);
+    RequestResourceByIndex(0x4, REQUEST_FILE);
+    RequestResourceByIndex(0x5D, REQUEST_FILE);
 }

@@ -10,7 +10,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80275AC4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -171,7 +171,7 @@ void OmochaoGun::PlayShotSound() {
 } // namespace
 
 extern "C" void fn_802763B0(void) {
-    fn_8006B50C(0x4F, 0);
+    RequestResourceByIndex(0x4F, REQUEST_FILE);
     fn_80051CC8(kOmochaoGun01Kind);
     fn_80051CC8(kOmochaoGun02Kind);
     fn_8005B760(kOmochaoGun01Kind);

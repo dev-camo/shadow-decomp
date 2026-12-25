@@ -8,7 +8,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 
@@ -88,7 +88,7 @@ void FirstMeet::fn_801FCAFC() {
 }
 
 void FirstMeet::fn_801FC614() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_npc->fn_80078C4C();
     int motion = s_firstMeetMotions[m_npc->GetCharacter()];
     if (motion < 0) {

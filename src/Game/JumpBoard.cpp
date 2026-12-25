@@ -13,7 +13,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -209,7 +209,7 @@ void JumpBoard::OnCollision(ColliDetectArgs &args) {
 
 /* Lists the board's model resource, the number the constructor loads the model from. */
 extern "C" void fn_8010E570(void) {
-    fn_8006B50C(0xD8, 1);
+    RequestResourceByIndex(0xD8, REQUEST_BIN);
 }
 
 extern "C" void fn_8010E56C(void) {}

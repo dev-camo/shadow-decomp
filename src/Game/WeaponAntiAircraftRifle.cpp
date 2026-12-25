@@ -12,7 +12,7 @@
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -132,7 +132,7 @@ void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
 
 void AntiAircraftRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x3C, 0);
+    RequestResourceByIndex(0x3C, REQUEST_FILE);
     fn_80051CC8(kAntiAircraftRifleBulletKind);
     fn_8005B760(kAntiAircraftRifleKind);
 }

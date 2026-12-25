@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 
@@ -94,7 +94,7 @@ void ElecWakka::Rotate(float dt) {
 }
 
 void ElecWakka::Initialize() {
-    fn_8006B474("WAKKA.BIN", 1);
+    RequestResource("WAKKA.BIN", REQUEST_BIN);
 }
 
 void ElecWakka::Finalize() {}

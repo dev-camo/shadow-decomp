@@ -11,7 +11,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -205,7 +205,7 @@ void DashPanel::OnCollision(ColliDetectArgs &args) {
 } // namespace DashPanel
 
 extern "C" void fn_800FF04C(void) {
-    fn_8006B50C(0xD0, 1);
+    RequestResourceByIndex(0xD0, REQUEST_BIN);
 }
 
 extern "C" void fn_800FF048(void) {}

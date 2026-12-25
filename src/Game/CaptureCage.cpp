@@ -16,8 +16,8 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkResource_80012700.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceManager.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -214,7 +214,7 @@ void CaptureCage::OnAttack(AttackCallbackParam &param) {
 
 void CaptureCage::StartCrashEffect() {
     RpClump *clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, s_crashFile));
+        ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, s_crashFile));
 
     if (clump != 0) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
@@ -257,7 +257,7 @@ void CaptureCage::OnCollision(ColliDetectArgs &args) {
 
 /* The descriptor's initialize hook: lists the model file that the constructor loads. */
 extern "C" void fn_800F34E0(void) {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 /* The descriptor's finalize hook; empty. */

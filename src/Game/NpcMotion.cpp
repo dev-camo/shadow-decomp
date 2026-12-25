@@ -8,7 +8,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
@@ -46,16 +46,16 @@ bool NpcMotion::UpdateVisibility() {
     return slot13;
 }
 
-/* Once UnkResourceManager_800122D4::GetLoadState gives 3 for the owner's resource key (loaded,
- * inferred), sets up the derived motion (Setup), sets bits 0x47 and 0x46 of the owner's
- * status bits, enters state 0x30 and returns true; returns false until then. m_npcOwner must be
- * non-null and UnkResourceManager_800122D4::Instance must return a live manager. Only when the
- * previous state is not 0x30 does it store 0x30 in field_0x42C and then call the virtual
- * fn_8006CB7C with the previous state; the DoomsEye and EggMonitor overrides then record 0x30 as
- * the previous state (field_0x428) and store the old state back into field_0x42C. */
+/* Once ResourceManager::GetLoadState gives LOAD_FINISHED for the owner's resource key, sets up the
+ * derived motion (Setup), sets bits 0x47 and 0x46 of the owner's status bits, enters state 0x30 and
+ * returns true; returns false until then. m_npcOwner must be non-null and ResourceManager::Instance
+ * must return a live manager. Only when the previous state is not 0x30 does it store 0x30 in
+ * field_0x42C and then call the virtual fn_8006CB7C with the previous state; the DoomsEye and
+ * EggMonitor overrides then record 0x30 as the previous state (field_0x428) and store the old state
+ * back into field_0x42C. */
 bool NpcMotion::TrySetup() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
-    if (manager->GetLoadState(m_npcOwner->fn_80078C4C()) == 3) {
+    ResourceManager *manager = ResourceManager::Instance();
+    if (manager->GetLoadState(m_npcOwner->fn_80078C4C()) == Resource::LOAD_FINISHED) {
         Setup();
         m_npcOwner->field_0xA8.Set(0x47);
         m_npcOwner->field_0xA8.Set(0x46);
@@ -148,19 +148,19 @@ void NpcMotion::SyncAfterStep(const Vector3 &vec) {
     fn_800AA0D4();
 }
 
-/* Loads the clump that UnkResourceManager_800122D4::GetData gives for resourceKey and index, clones
+/* Loads the clump that ResourceManager::GetData gives for resourceKey and index, clones
  * it, wraps the clone with work, puts it in its world and, when the owner has a motion task at
  * 0x230, passes the clone and that task's parameters (PlayerMotion::GetMaterialParam) to
  * SetClumpMaterialParam. Returns the wrapper, or null when work or the resource is null. owner must
- * be non-null and UnkResourceManager_800122D4::Instance must return a live manager. On the attach
+ * be non-null and ResourceManager::Instance must return a live manager. On the attach
  * path the clone goes to the wrapper's constructor (which dereferences it), the world functions and
  * SetClumpMaterialParam without a check, although RpClumpClone can return null; and fn_80169350
  * must give a world index of 0 to 14, because GetWorld indexes its 15-entry world table without a
  * bounds check, and the indexed world must be live when SetClumpWorld adds the clone to it. */
 Unk80015A7C *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
-    RpClump *clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(resourceKey, index));
+    RpClump *clump =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, index));
     Unk80015A7C *model = 0;
     if (work != 0 && clump != 0) {
         clump = RpClumpClone(clump);

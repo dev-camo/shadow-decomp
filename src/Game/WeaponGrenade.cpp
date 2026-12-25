@@ -11,7 +11,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -79,7 +79,7 @@ void Grenade::PlayShotEffects() {
 
 void Grenade::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x35, 0);
+    RequestResourceByIndex(0x35, REQUEST_FILE);
     fn_80051CC8(kGrenadeBulletKind);
     fn_8005B760(kGrenadeKind);
 }

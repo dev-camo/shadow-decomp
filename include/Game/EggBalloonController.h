@@ -27,10 +27,10 @@ class Controller : public Task {
     virtual ~Controller();
     /* When fn_80169CD0 returns false, counts the wait time down by dt; when it falls below 0 it
      * becomes 0 and flag 0 is cleared. Then, by state:
-     * - loading: once UnkResourceManager_800122D4::GetLoadState returns 3 for key 1 and fn_80177CF8
-     *   returns 1, initialises the object, goes on to moving, creates the path control, updates it
-     *   once with the object's character info, turns the character info by s_turnStep (with its
-     *   other two rotation angles cleared) and places the model;
+     * - loading: once ResourceManager::GetLoadState returns LOAD_FINISHED for RESOURCE_STAGE_GADGET
+     *   and fn_80177CF8 returns 1, initialises the object, goes on to moving, creates the path
+     *   control, updates it once with the object's character info, turns the character info by
+     *   s_turnStep (with its other two rotation angles cleared) and places the model;
      * - moving, while the object pointer is not null: unless flag 0 or 1 is set, updates the path
      *   control, turns the character info as above and plays the sound 0x754C on it. Then places
      *   the model and updates the object. When the path control reported the end of its path and

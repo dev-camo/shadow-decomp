@@ -24,11 +24,12 @@
 #include "Game/MinMax.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkModelAtomicState.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -228,9 +229,8 @@ void Meteors::Update(float dt) {
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
-        parameters.field_0x44 =
-            static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                RESOURCE_STAGE_GADGET, entry->fileName));
+        parameters.field_0x44 = static_cast<RpClump *>(
+            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
         parameters.field_0x40 = m_charInfo->m_position.y;
         parameters.field_0x34 = 1.0f;
         parameters.field_0x4A = 0;
@@ -346,7 +346,7 @@ MeteorsHolder::MeteorsHolder(Task *parent, SetAdapter *owner) : Gadget(parent, o
 MeteorsHolder::~MeteorsHolder() {}
 
 extern "C" void fn_8021E19C(void) {
-    fn_8006B474("METEORS.BIN", 1);
+    RequestResource("METEORS.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8021E198(void) {}

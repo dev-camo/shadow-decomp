@@ -20,7 +20,7 @@
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
@@ -271,7 +271,8 @@ void Controller::Update(float dt) {
 
     switch (m_state) {
     case STATE_LOADING:
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_STAGE_GADGET) == 3 &&
+        if (ResourceManager::Instance()->GetLoadState(RESOURCE_STAGE_GADGET) ==
+                Resource::LOAD_FINISHED &&
             fn_80177CF8() == 1) {
             m_object->Initialize();
             m_state = STATE_MOVING;

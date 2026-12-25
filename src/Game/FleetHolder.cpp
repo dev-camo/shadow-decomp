@@ -46,11 +46,11 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
@@ -453,8 +453,8 @@ void EggCannon::fn_800CE6BC() {
     }
 
     UnkEffectParams_8015F0B8 baseEffect(m_baseInfo, 0);
-    baseEffect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "CN0402EGGCANONBASEBRK.DFF"));
+    baseEffect.field_0x44 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0402EGGCANONBASEBRK.DFF"));
     baseEffect.field_0x40 = m_baseInfo->m_position.y;
     baseEffect.field_0x34 = 1.0f;
     baseEffect.field_0x4A = 0;
@@ -462,9 +462,8 @@ void EggCannon::fn_800CE6BC() {
     fn_8015D93C(&baseEffect);
 
     UnkEffectParams_8015F0B8 barrelEffect(m_barrelInfo, 0);
-    barrelEffect.field_0x44 =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "CN0402EGGCANONBRLBRK.DFF"));
+    barrelEffect.field_0x44 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0402EGGCANONBRLBRK.DFF"));
     /* The barrel's effect also starts at the base's height. */
     barrelEffect.field_0x40 = m_baseInfo->m_position.y;
     barrelEffect.field_0x34 = 1.0f;
@@ -851,7 +850,7 @@ FleetHolder::FleetHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 FleetHolder::~FleetHolder() {}
 
 extern "C" void fn_800CC030(void) {
-    fn_8006B474("EGGFLEET.BIN", 1);
+    RequestResource("EGGFLEET.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800CC02C(void) {}

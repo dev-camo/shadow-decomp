@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 
@@ -91,7 +91,7 @@ void ElecSmallPillar::UpdateModelMatrix() {
 }
 
 void ElecSmallPillar::Initialize() {
-    fn_8006B474("SMALLPILLAR.BIN", 1);
+    RequestResource("SMALLPILLAR.BIN", REQUEST_BIN);
 }
 
 void ElecSmallPillar::Finalize() {}

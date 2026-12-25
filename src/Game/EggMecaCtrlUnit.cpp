@@ -36,7 +36,7 @@
 #include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -364,8 +364,8 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
     m_frame = 0;
 #endif
 
-    RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
+    RpClump *source =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -410,8 +410,8 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
     m_frame = 0;
 #endif
 
-    RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
+    RpClump *source =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -511,7 +511,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 #endif
 
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 9));
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 9));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -528,8 +528,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     }
 
     if (g_gameState.currentStage.stageId == 411) {
-        source = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 15));
+        source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 15));
         UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("IronBall"), source);
         if (source != 0) {
             m_auraClump = RpClumpClone(source);
@@ -1390,7 +1389,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motion(0), m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("Aura"), source);
     if (source != 0) {
         m_clump = RpClumpClone(source);

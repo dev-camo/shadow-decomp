@@ -9,7 +9,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -126,11 +126,11 @@ void Splitter::PlayShotEffects() {
 
 void Splitter::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x5D, 0);
-    fn_8006B50C(0x17, 0);
-    fn_8006B50C(0x18, 0);
-    fn_8006B50C(0x19, 0);
-    fn_8006B50C(0x6C, 0);
+    RequestResourceByIndex(0x5D, REQUEST_FILE);
+    RequestResourceByIndex(0x17, REQUEST_FILE);
+    RequestResourceByIndex(0x18, REQUEST_FILE);
+    RequestResourceByIndex(0x19, REQUEST_FILE);
+    RequestResourceByIndex(0x6C, REQUEST_FILE);
     fn_80051CC8(kSplitterKind);
     fn_8005B760(kSplitterKind);
 }

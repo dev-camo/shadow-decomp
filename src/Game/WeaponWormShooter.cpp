@@ -19,7 +19,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"
 #include "boost/weak_ptr.hpp"
@@ -278,10 +278,10 @@ void WormShooterBase::PlayShotSound(int kind, const Matrix34 *matrix,
 
 void WormShooterBase::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x23, 0);
-    fn_8006B50C(0x24, 0);
-    fn_8006B50C(0x29, 0);
-    fn_8006B50C(0x2D, 0);
+    RequestResourceByIndex(0x23, REQUEST_FILE);
+    RequestResourceByIndex(0x24, REQUEST_FILE);
+    RequestResourceByIndex(0x29, REQUEST_FILE);
+    RequestResourceByIndex(0x2D, REQUEST_FILE);
     fn_80051CC8(kWormShooterKind);
     fn_8005B760(kWormShooterKind);
 }
@@ -306,10 +306,10 @@ void WormShooterBase::PlayShotSoundAt(const Matrix34 *matrix) {
 
 void WormShooterBase::InitializeWide() {
     printf("%s::Initialize\n", s_nameWide);
-    fn_8006B50C(0x25, 0);
-    fn_8006B50C(0x26, 0);
-    fn_8006B50C(0x2A, 0);
-    fn_8006B50C(0x2D, 0);
+    RequestResourceByIndex(0x25, REQUEST_FILE);
+    RequestResourceByIndex(0x26, REQUEST_FILE);
+    RequestResourceByIndex(0x2A, REQUEST_FILE);
+    RequestResourceByIndex(0x2D, REQUEST_FILE);
     fn_80051CC8(kWideWormShooterKind);
     fn_8005B760(kWideWormShooterKind);
 }
@@ -334,10 +334,10 @@ void WormShooterBase::PlayShotSoundAtWide(const Matrix34 *matrix) {
 
 void WormShooterBase::InitializeBig() {
     printf("%s::Initialize\n", s_nameBig);
-    fn_8006B50C(0x27, 0);
-    fn_8006B50C(0x28, 0);
-    fn_8006B50C(0x2B, 0);
-    fn_8006B50C(0x2C, 0);
+    RequestResourceByIndex(0x27, REQUEST_FILE);
+    RequestResourceByIndex(0x28, REQUEST_FILE);
+    RequestResourceByIndex(0x2B, REQUEST_FILE);
+    RequestResourceByIndex(0x2C, REQUEST_FILE);
     fn_80051CC8(kBigWormShooterKind);
     fn_8005B760(kBigWormShooterKind);
 }

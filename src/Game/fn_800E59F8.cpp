@@ -4,10 +4,11 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -22,7 +23,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     field_0x50 = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         MarkError();
         Deactivate();
@@ -171,7 +172,7 @@ void ArtWork::Ornament::fn_800E5B18() {
 }
 
 extern "C" void fn_800E5AEC() {
-    fn_8006B474("ARTISTWORK.BIN", 1);
+    RequestResource("ARTISTWORK.BIN", REQUEST_BIN);
 }
 extern "C" void fn_800E5AE8() {}
 extern "C" void fn_800E5A88(SetAdapter *owner) {
@@ -179,7 +180,7 @@ extern "C" void fn_800E5A88(SetAdapter *owner) {
     new ArtWork::Ornament(parent, owner, "ARTISTWORK.BIN");
 }
 extern "C" void fn_800E5A5C() {
-    fn_8006B474("ARTWORKZONE.BIN", 1);
+    RequestResource("ARTWORKZONE.BIN", REQUEST_BIN);
 }
 extern "C" void fn_800E5A58() {}
 extern "C" void fn_800E59F8(SetAdapter *owner) {

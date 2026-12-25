@@ -18,9 +18,10 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -61,7 +62,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
         Deactivate();
         Finish();
@@ -231,9 +232,8 @@ void BreakWall::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, entry->fileName));
+            RpClump *clump = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
@@ -317,7 +317,7 @@ bool BreakWall::ShowCrackedModel() {
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
 extern "C" void fn_801402D4(void) {
-    fn_8006B474("BREAKWALL.BIN", 1);
+    RequestResource("BREAKWALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801402D0(void) {}

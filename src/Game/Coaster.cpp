@@ -35,12 +35,13 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -225,7 +226,7 @@ Coaster::~Coaster() {
 
 /* Loads the model and selects the matching stage row. With no match the selection is unchanged. */
 void Coaster::Initialize() {
-    fn_8006B474("COASTER.BIN", 1);
+    RequestResource("COASTER.BIN", REQUEST_BIN);
 
     s32 stage = g_gameState.currentStage.stageIndex;
 
@@ -321,11 +322,10 @@ void Coaster::UpdateBody(float dt) {
                 m_target->fn_80166F88();
             }
 
-            UnkResourceRecord_80208848 *record =
-                fn_80208848(static_cast<UnkResource_80012700 *>(
-                                UnkResourceManager_800122D4::Instance()->GetData(
-                                    RESOURCE_STAGE_GADGET, "COASTER.BIN")),
-                            1);
+            UnkResourceRecord_80208848 *record = fn_80208848(
+                static_cast<UnkResource_80012700 *>(
+                    ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
+                1);
 
             if (record != 0) {
                 AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
@@ -350,9 +350,8 @@ void Coaster::UpdateBody(float dt) {
                 if (s_stage->effectFile != 0) {
                     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                    effect.field_0x44 =
-                        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                            RESOURCE_STAGE_GADGET, s_stage->effectFile));
+                    effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                        RESOURCE_STAGE_GADGET, s_stage->effectFile));
                     effect.field_0x40 = m_charInfo->m_position.y;
                     effect.field_0x34 = 1.0f;
                     effect.field_0x4A = 0;
@@ -383,11 +382,10 @@ void Coaster::UpdateBody(float dt) {
                 m_target->fn_80166F88();
             }
 
-            UnkResourceRecord_80208848 *record =
-                fn_80208848(static_cast<UnkResource_80012700 *>(
-                                UnkResourceManager_800122D4::Instance()->GetData(
-                                    RESOURCE_STAGE_GADGET, "COASTER.BIN")),
-                            1);
+            UnkResourceRecord_80208848 *record = fn_80208848(
+                static_cast<UnkResource_80012700 *>(
+                    ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
+                1);
 
             if (record != 0) {
                 AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
@@ -411,9 +409,8 @@ void Coaster::UpdateBody(float dt) {
                 if (s_stage->effectFile != 0) {
                     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                    effect.field_0x44 =
-                        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                            RESOURCE_STAGE_GADGET, s_stage->effectFile));
+                    effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                        RESOURCE_STAGE_GADGET, s_stage->effectFile));
                     effect.field_0x40 = m_charInfo->m_position.y;
                     effect.field_0x34 = 1.0f;
                     effect.field_0x4A = 0;
@@ -670,8 +667,7 @@ void Coaster::OnCommand(CharCommand &command) {
             }
 
             UnkResource_80012700 *resource = static_cast<UnkResource_80012700 *>(
-                UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
-                                                                 "COASTER.BIN"));
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN"));
             UnkResourceRecord_80208848 *record = fn_80208848(resource, 0);
 
             if (record != 0) {

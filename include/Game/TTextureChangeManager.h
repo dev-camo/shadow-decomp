@@ -14,7 +14,8 @@ struct RpWorld;
 struct UnkTextureAnimData_8004F0A4;
 
 /* A node of the list that TTextureChangeManager keeps (the node's name is a placeholder; layout
- * from EntryAdsFile, which allocates the 8 bytes, and fn_8004FE00, which unlinks and frees it). */
+ * from EntryAdsFile, which allocates the 8 bytes, and ReleaseAdsFile, which unlinks and frees
+ * it). */
 struct UnkManagerNode_80013BC4 {
     /* 0x0 */ UnkManagerNode_80013BC4 *next;
     /* 0x4 */ UnkTextureAnimData_8004F0A4 *data;
@@ -52,8 +53,8 @@ class TTextureChangeManager {
      * body). */
     UnkManagerNode_80013BC4 *EntryAdsFile(void *data);
     /* Unlinks node from the list and frees its data (FreeMemory) and the node itself; returns true,
-     * or false when node is not in the list (behaviour from its body). */
-    bool fn_8004FE00(UnkManagerNode_80013BC4 *node);
+     * or false when node is not in the list (name inferred from EntryAdsFile, its counterpart). */
+    bool ReleaseAdsFile(UnkManagerNode_80013BC4 *node);
     /* Remembers a material and the node whose animation changes its texture for the task that
      * fn_8004F930 creates, at most 31 of them (behaviour from its body). Both material callbacks
      * expand it. In the North American Xbox release it is a function of its own (0x229F0), which

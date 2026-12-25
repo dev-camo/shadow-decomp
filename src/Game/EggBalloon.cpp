@@ -27,7 +27,7 @@
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
@@ -734,7 +734,7 @@ extern "C" void fn_8014559C(void) {
 /* The descriptor's load hook: adds the model file to the list of resources to load (name
  * inferred). */
 extern "C" void fn_80145570(void) {
-    fn_8006B474("EGGBALLOON.BIN", 1);
+    RequestResource("EGGBALLOON.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8014556C(void) {}

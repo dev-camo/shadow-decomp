@@ -13,7 +13,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -211,7 +211,7 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
 } // namespace MagmaGuard
 
 extern "C" void fn_8022AD78(void) {
-    fn_8006B474("MAGMAGUARD.BIN", 1);
+    RequestResource("MAGMAGUARD.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8022AD74(void) {}

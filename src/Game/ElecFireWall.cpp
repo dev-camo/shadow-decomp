@@ -13,9 +13,10 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkPartFrameSearch.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -268,7 +269,7 @@ void ElecFireWall::ShowBreakEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(3);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
@@ -284,7 +285,7 @@ void ElecFireWall::ShowBreakEffect() {
 }
 
 extern "C" void fn_801F6634(void) {
-    fn_8006B474("FIREWALL.BIN", 1);
+    RequestResource("FIREWALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801F6630(void) {}

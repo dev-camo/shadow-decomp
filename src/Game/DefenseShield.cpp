@@ -11,7 +11,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -53,7 +53,7 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
 DefenseShield::~DefenseShield() {}
 
 extern "C" void fn_80223000(void) {
-    fn_8006B474("DEFENSESHIELD.BIN", 1);
+    RequestResource("DEFENSESHIELD.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80222FFC(void) {}

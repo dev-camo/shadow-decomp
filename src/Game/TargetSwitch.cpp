@@ -13,7 +13,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -222,7 +222,7 @@ void TargetSwitch::SetColor(float hitpoints) {
 }
 
 extern "C" void fn_801245F4(void) {
-    fn_8006B474("TARGETSWITCH.BIN", 1);
+    RequestResource("TARGETSWITCH.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801245F0(void) {}

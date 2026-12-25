@@ -4,7 +4,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/Singleton.h"
 #include "Game/UnkEnemyKind.h"
-#include "Game/UnkResourceKey.h"
+#include "Game/ResourceKey.h"
 #include "Game/Unk8018A374.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -99,7 +99,7 @@ class Enemy : public EnemyParamObjBase,
      * reads are the result of a function that returns the enum. The PS2 release (SLUS-21261,
      * 0x3C3510) and the North American Xbox release (0xCC46D) read the member in fn_801A7D90
      * themselves. Revisit when a release with a copy turns up. */
-    UnkResourceKey GetResourceKey() const {
+    ResourceKey GetResourceKey() const {
         return m_resourceKey;
     }
 
@@ -118,10 +118,10 @@ class Enemy : public EnemyParamObjBase,
         return m_boundary.fn_801A68C0(position);
     }
 
-    /* 0x1C */ int field_0x1C;               /* the kind's CharInfo type: 0x99 plus the kind */
-    /* 0x20 */ UnkEnemyKind m_kind;          /* name inferred */
-    /* 0x24 */ UnkResourceKey m_resourceKey; /* the kind's data file (name inferred) */
-    /* 0x28 */ int field_0x28;               // Registration id returned by fn_801A29B0.
+    /* 0x1C */ int field_0x1C;            /* the kind's CharInfo type: 0x99 plus the kind */
+    /* 0x20 */ UnkEnemyKind m_kind;       /* name inferred */
+    /* 0x24 */ ResourceKey m_resourceKey; /* the kind's data file (name inferred) */
+    /* 0x28 */ int field_0x28;            // Registration id returned by fn_801A29B0.
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> field_0x38;
@@ -209,7 +209,7 @@ AudioLoopHandle fn_8019A908(Enemy *enemy, u16 id, bool flag);
 /* Defined in Game/Enemy.cpp: {0x202, 0}. EggPierrot's ball passes the first word to its probe
  * (fn_800C7EA8) as the flags (meaning unknown). */
 extern const u32 g_unk_805F56D0[2];
-/* Returns the resource that UnkResourceManager_800122D4::GetData gives for key and index, or null,
+/* Returns the resource that ResourceManager::GetData gives for key and index, or null,
  * after storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to the one whose word
  * at 0x4 is 0 (behaviour from its body). EggLastMech and BkChaos's chibis pass it to the probe
  * factories as the collision data. */

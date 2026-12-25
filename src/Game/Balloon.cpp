@@ -25,7 +25,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -38,7 +38,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The number of the balloon's model: the constructor loads it and the descriptor's load hook
- * (fn_800E6AC8) adds it to the resource list (name inferred). */
+ * (fn_800E6AC8) adds it to the resource requests (name inferred). */
 static const int kBalloonModelId = 0xC2;
 
 /* The give-item callback's first argument to fn_8015F6EC for each item 0-7 (Ring5, Ring10 and
@@ -365,7 +365,7 @@ void Balloon::OnCommand(CharCommand &command) {
 } // namespace Balloon
 
 extern "C" void fn_800E6AC8(void) {
-    fn_8006B50C(kBalloonModelId, 1);
+    RequestResourceByIndex(kBalloonModelId, REQUEST_BIN);
 }
 
 extern "C" void fn_800E6AC4(void) {}

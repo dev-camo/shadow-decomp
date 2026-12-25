@@ -10,7 +10,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_800EDA3C.h"
 #include "Game/fn_801072C4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -40,7 +40,7 @@ BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 BombServer::~BombServer() {}
 
 extern "C" void fn_803158AC(void) {
-    fn_8006B474("BOMBSERVER.BIN", 1);
+    RequestResource("BOMBSERVER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_803158A8(void) {}

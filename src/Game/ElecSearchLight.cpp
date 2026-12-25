@@ -25,10 +25,11 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8012773C.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -454,7 +455,7 @@ void ElecSearchLight::StartBreakEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(4);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
@@ -573,7 +574,7 @@ void ElecSearchLight::OnDraw(RednerDrawArgs &args) {
 }
 
 extern "C" void fn_801534FC(void) {
-    fn_8006B474("LIGHT.BIN", 1);
+    RequestResource("LIGHT.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801534F8(void) {}

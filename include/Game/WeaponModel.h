@@ -13,8 +13,8 @@ struct MaterialParam;
  * fn_80063828 reads the words at 0x0, 0x4 and 0x8 of each record and steps 0xC bytes from one to
  * the next (0x80063890-0x800638F4, USA). A negative word at 0x0 is a sentinel: fn_80063828 then
  * stores 0xFFFF in the record's output entry instead of looking the number up and adding the word
- * at 0x4 (0x80063898-0x800638B0). In the weapon files' descriptions a non-negative word at 0x0 is
- * a number that the weapon's load hook passes to fn_8006B50C; some descriptions use -1. */
+ * at 0x4 (0x80063898-0x800638B0). In the weapon files' descriptions a non-negative word at 0x0 is a
+ * number that the weapon's load hook passes to RequestResourceByIndex; some descriptions use -1. */
 struct UnkWeaponModelSubPart_80063828 {
     /* 0x0 */ int field_0x0;
     /* 0x4 */ int field_0x4;
@@ -24,9 +24,9 @@ CHECK_SIZEOF(UnkWeaponModelSubPart_80063828, 0xC);
 
 /* One entry of a weapon model description's table of parts (placeholder; the code behind
  * fn_8006465C reads it, and the meanings of the words are unknown). In the weapon files'
- * descriptions, field_0x8, field_0xC (unless it is -1) and the first word of each of the
- * field_0x14 records that field_0x10 points to (unless it is negative, see
- * UnkWeaponModelSubPart_80063828) are numbers that the weapon's load hook passes to fn_8006B50C. */
+ * descriptions, field_0x8, field_0xC (unless it is -1) and the first word of each of the field_0x14
+ * records that field_0x10 points to (unless it is negative, see UnkWeaponModelSubPart_80063828) are
+ * numbers that the weapon's load hook passes to RequestResourceByIndex. */
 struct UnkWeaponModelPart_8006465C {
     /* 0x00 */ int field_0x0;
     /* 0x04 */ int field_0x4;

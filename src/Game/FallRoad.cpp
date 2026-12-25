@@ -12,7 +12,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -158,7 +158,7 @@ void FallRoad::UpdateModelMatrix() {
 }
 
 extern "C" void fn_80329730(void) {
-    fn_8006B474("FALLROAD.BIN", 1);
+    RequestResource("FALLROAD.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8032972C(void) {}

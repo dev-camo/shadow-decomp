@@ -27,7 +27,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80169BB0.h"
@@ -483,7 +483,7 @@ void EggPierrot::fn_801A7FA0() {
 }
 
 void EggPierrot::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 7);
     unsigned int motionId = resources->GetMotionId(key, 8);
@@ -683,7 +683,7 @@ extern "C" const char *fn_80289928(UnkParamCursor_800CBC20 *cursor) {
  * build against +0x4F8, +0x518 and +0x538 in the original, so three addi offsets differ (see the
  * comment on the includes). */
 extern "C" void fn_80289818() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     switch (g_gameState.currentStage.stageId) {
     case 300:
     case 301:
@@ -707,7 +707,7 @@ extern "C" void fn_80289818() {
 
 extern "C" void fn_802897E8() {
     EggPierrot::s_variant = -1;
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_PIERROT);
+    ResourceManager::Instance()->Remove(RESOURCE_EGG_PIERROT);
 }
 
 void EggPierrot::EggPierrotTask::Create(SetAdapter *owner) {

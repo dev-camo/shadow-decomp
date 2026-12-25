@@ -15,7 +15,7 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -164,7 +164,7 @@ void BkGiant::fn_801A7FA0() {
 }
 
 void BkGiant::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     unsigned int motionId = resources->GetMotionId(key, 6);
@@ -378,12 +378,12 @@ extern "C" const char *fn_80288618(UnkParamCursor_800CBC20 *cursor) {
 }
 
 extern "C" void fn_802885B8() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_GIANT, new ResourceOneFile("enemy/BkGiantData.one", false));
 }
 
 extern "C" void fn_80288590() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_GIANT);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_GIANT);
 }
 
 void BkGiant::BkGiantTask::Create(SetAdapter *owner) {

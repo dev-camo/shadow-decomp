@@ -17,7 +17,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -192,8 +192,8 @@ void RocketLauncher::PlayBackblastEffects() {
 
 void RocketLauncher::Initialize4() {
     printf("%s::Initialize\n", s_name4);
-    fn_8006B50C(0x43, 0);
-    fn_8006B50C(0x44, 0);
+    RequestResourceByIndex(0x43, REQUEST_FILE);
+    RequestResourceByIndex(0x44, REQUEST_FILE);
     fn_80051CC8(kRocketLauncher4BulletKind);
     fn_8005B760(kRocketLauncher4Kind);
 }
@@ -218,8 +218,8 @@ void RocketLauncher::PlayShotEffectsAt(const Matrix34 *matrix) {
 
 void RocketLauncher::Initialize8() {
     printf("%s::Initialize\n", s_name8);
-    fn_8006B50C(0x45, 0);
-    fn_8006B50C(0x46, 0);
+    RequestResourceByIndex(0x45, REQUEST_FILE);
+    RequestResourceByIndex(0x46, REQUEST_FILE);
     fn_80051CC8(kRocketLauncher8BulletKind);
     fn_8005B760(kRocketLauncher8Kind);
 }

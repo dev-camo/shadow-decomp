@@ -38,7 +38,7 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801A35AC.h"
@@ -330,8 +330,8 @@ static const Unk801A35ACEntry s_parts[8] = {
  * at the position and rotation, passes motion 12 to its Unk801A4430's fn_801A4898, calls its
  * update with 0 and installs OnMotionEvent as its motion event callback. */
 void EggLastMech::InitModel() {
-    unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
-    u32 motionId = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
+    unsigned int boneId = ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
+    u32 motionId = ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
     m_model = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), boneId, motionId);
     if (m_model) {
         m_model->fn_802CD638(1.0f);

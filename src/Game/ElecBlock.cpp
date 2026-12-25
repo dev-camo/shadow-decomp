@@ -9,7 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -196,7 +196,7 @@ void ElecBlock::UpdateModelMatrix() {
 }
 
 extern "C" void fn_80158684(void) {
-    fn_8006B474("BIGBLOCK.BIN", 1);
+    RequestResource("BIGBLOCK.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80158680(void) {}

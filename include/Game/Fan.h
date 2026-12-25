@@ -45,7 +45,7 @@ class Fan : public Gadget {
   public:
     /* modelKey is passed to fn_8015F800 with the model's file name: the stage's gadget file for
      * "FAN STAGE", the common one for "FAN". */
-    Fan(Task *parent, SetAdapter *owner, UnkResourceKey modelKey);
+    Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey);
     virtual ~Fan();
     virtual void UpdateBody(float dt);
     /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */

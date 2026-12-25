@@ -25,6 +25,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/CLIGHT.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80411714_resource_groups.h"
@@ -210,17 +211,17 @@ static RpAtomic *fn_80164014(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-GadgetModelInfo::GadgetModelInfo(UnkResourceKey key, int id) {
+GadgetModelInfo::GadgetModelInfo(ResourceKey key, int id) {
     field_0x70 = key;
-    field_0x30 = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(field_0x70, id));
+    field_0x30 =
+        static_cast<UnkResource_80012700 *>(ResourceManager::Instance()->GetData(field_0x70, id));
     fn_80163D8C();
 }
 
-GadgetModelInfo::GadgetModelInfo(UnkResourceKey key, const char *fileName) {
+GadgetModelInfo::GadgetModelInfo(ResourceKey key, const char *fileName) {
     field_0x70 = key;
     field_0x30 = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(field_0x70, fileName));
+        ResourceManager::Instance()->GetData(field_0x70, fileName));
     fn_80163D8C();
 }
 
@@ -483,7 +484,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
     field_0x34 = &field_0x30->m_entries[field_0x28];
 
     UnkModelPartData part;
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     for (int i = 0; i < field_0x34->partCount; i++) {
         part.field_0x10 = &field_0x30->m_crashEntries[field_0x34->parts[i].index];
         part.field_0x0 =
@@ -749,7 +750,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
     }
 
     const UnkModelProbeResource *entry = &field_0x30->m_probes[index];
-    void *collision = UnkResourceManager_800122D4::Instance()->GetData(field_0x70, entry->fileName);
+    void *collision = ResourceManager::Instance()->GetData(field_0x70, entry->fileName);
     if (collision != 0) {
         UnkModelProbeData probe;
         probe.name = entry->name;
@@ -795,7 +796,7 @@ bool GadgetModelInfo::EnableCollisionSetting(const char *nodeName,
 bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo> info,
                                              _stMtnPlayWork *motion) {
     const UnkModelProbeResource *entry = &field_0x30->m_probes[index];
-    void *collision = UnkResourceManager_800122D4::Instance()->GetData(field_0x70, entry->fileName);
+    void *collision = ResourceManager::Instance()->GetData(field_0x70, entry->fileName);
     if (collision != 0) {
         UnkModelProbeData probe;
         probe.name = entry->name;
@@ -921,8 +922,7 @@ void *fn_801616CC(GadgetModelInfo *model, int id) {
     for (int i = 0; i < model->field_0x30->m_probeCount; i++) {
         const UnkModelProbeResource *entry = &model->field_0x30->m_probes[i];
         if (id == entry->id) {
-            return UnkResourceManager_800122D4::Instance()->GetData(model->field_0x70,
-                                                                    entry->fileName);
+            return ResourceManager::Instance()->GetData(model->field_0x70, entry->fileName);
         }
     }
     return 0;
@@ -1054,8 +1054,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
             }
             unsigned int motionId;
             if (isMotionPack) {
-                motionId = UnkResourceManager_800122D4::Instance()->GetMotionId(field_0x70,
-                                                                                resource->fileName);
+                motionId = ResourceManager::Instance()->GetMotionId(field_0x70, resource->fileName);
             } else {
                 motionId = fn_80412738(resource->field_0x14);
             }
@@ -1429,12 +1428,12 @@ void fn_8015FA48(void) {
     lbl_805EF210.Set(3);
 }
 
-boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, int id) {
+boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(ResourceKey key, int id) {
     boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, id));
     return model;
 }
 
-boost::shared_ptr<GadgetModelInfo> fn_8015F800(UnkResourceKey key, const char *fileName) {
+boost::shared_ptr<GadgetModelInfo> fn_8015F800(ResourceKey key, const char *fileName) {
     boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, fileName));
     return model;
 }

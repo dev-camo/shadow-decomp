@@ -10,7 +10,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -129,9 +129,10 @@ void ContainerUnbreak::OnCommand(CharCommand &command) {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds the resource 0xCD to the resource list (fn_8006B50C with 1). */
+/* The descriptor's first hook: adds the resource 0xCD to the resource requests
+ * (RequestResourceByIndex with REQUEST_BIN). */
 extern "C" void fn_800FBDEC(void) {
-    fn_8006B50C(0xCD, 1);
+    RequestResourceByIndex(0xCD, REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

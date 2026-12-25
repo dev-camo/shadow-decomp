@@ -12,10 +12,11 @@
 #include "Game/SetWeapon.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
@@ -43,7 +44,7 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_loadedModel = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STICK.BIN");
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         Deactivate();
         Finish();
@@ -289,9 +290,8 @@ void Stick::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, entry->fileName));
+            RpClump *clump = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
@@ -363,7 +363,7 @@ bool Stick::ShowBrokenModel() {
 } // namespace Stick
 
 extern "C" void fn_80121B04(void) {
-    fn_8006B474("STICK.BIN", 1);
+    RequestResource("STICK.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80121B00(void) {}

@@ -16,7 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -67,7 +67,7 @@ Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 Researcher::~Researcher() {}
 
 extern "C" void fn_80318DB4(void) {
-    fn_8006B474("RESEARCHER.BIN", 1);
+    RequestResource("RESEARCHER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80318DB0(void) {}

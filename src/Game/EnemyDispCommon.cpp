@@ -12,7 +12,7 @@
 #include "Game/GiHPGaugeEnemy.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_801A4430.h"
@@ -53,7 +53,7 @@ void EnemyDispCommon::fn_8019B404(const Vector3 &position, UnkRotation3 rotation
  * the body). */
 void EnemyDispCommon::fn_8019B3A0() {
     // The original gets the resource manager and does not use it (USA 0x801A1720).
-    UnkResourceManager_800122D4::Instance();
+    ResourceManager::Instance();
     fn_801919C0();
     if (field_0x14) {
         field_0x14->fn_802CD728(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));

@@ -8,7 +8,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80275AC4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -108,8 +108,8 @@ void SatelliteLaser::fn_80276BB4() {
 } // namespace WeaponSpecialSatelliteLaser
 
 extern "C" void fn_80276B60(void) {
-    fn_8006B50C(0x4D, 0);
-    fn_8006B50C(0x4E, 0);
+    RequestResourceByIndex(0x4D, REQUEST_FILE);
+    RequestResourceByIndex(0x4E, REQUEST_FILE);
     fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
     fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
     fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);

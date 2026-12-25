@@ -4,7 +4,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/VehicleModel.h"
-#include "Game/UnkResourceKey.h"
+#include "Game/ResourceKey.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

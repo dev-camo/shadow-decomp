@@ -15,6 +15,9 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Gong.h"
+/* Before the CSD headers: std::map has to be known first for the original order of the functions
+ * that the two kinds of maps bring into this file. */
+#include "Game/ResourceManager.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectLauncher.h"
@@ -23,10 +26,9 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/TCsdSystem.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80136B5C.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -330,7 +332,7 @@ GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(14), "GongCSD");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
 
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     const CProject *resource = static_cast<const CProject *>(resources->GetData(
         RESOURCE_STAGE_GADGET, TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1)));
 
@@ -395,8 +397,8 @@ extern "C" void fn_80136B5C(int arg0) {
 }
 
 extern "C" void fn_80136B14(void) {
-    fn_8006B474("GONG.BIN", 1);
-    fn_8006B474(TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1), 0);
+    RequestResource("GONG.BIN", REQUEST_BIN);
+    RequestResource(TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1), REQUEST_FILE);
 }
 
 extern "C" void fn_80136B10(void) {}

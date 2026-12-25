@@ -34,7 +34,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -252,16 +252,16 @@ void VacuumPod::PlayShootEffects() {
 
 void VacuumPod::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x60, 0);
-    fn_8006B50C(0x61, 0);
-    fn_8006B50C(0x1F, 0);
-    fn_8006B50C(0x20, 0);
-    fn_8006B50C(0x22, 0);
-    fn_8006B50C(0x21, 0);
-    fn_8006B50C(0x70, 0);
-    fn_8006B50C(0x71, 0);
-    fn_8006B50C(0x72, 0);
-    fn_8006B50C(0x6F, 0);
+    RequestResourceByIndex(0x60, REQUEST_FILE);
+    RequestResourceByIndex(0x61, REQUEST_FILE);
+    RequestResourceByIndex(0x1F, REQUEST_FILE);
+    RequestResourceByIndex(0x20, REQUEST_FILE);
+    RequestResourceByIndex(0x22, REQUEST_FILE);
+    RequestResourceByIndex(0x21, REQUEST_FILE);
+    RequestResourceByIndex(0x70, REQUEST_FILE);
+    RequestResourceByIndex(0x71, REQUEST_FILE);
+    RequestResourceByIndex(0x72, REQUEST_FILE);
+    RequestResourceByIndex(0x6F, REQUEST_FILE);
     fn_8005B760(0x18);
 }
 

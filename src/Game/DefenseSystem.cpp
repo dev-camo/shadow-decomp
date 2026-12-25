@@ -22,9 +22,9 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
@@ -113,7 +113,7 @@ extern "C" void fn_8022440C(void) {
     } else {
         s_breakModels = &s_breakModelsA10503;
     }
-    fn_8006B474("DEFENSESYSTEM.BIN", 1);
+    RequestResource("DEFENSESYSTEM.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80224408(void) {}
@@ -126,8 +126,8 @@ void DefenseSystem::UpdateBody(float dt) {
     if (m_attackFlags.Test(1)) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, s_breakModels->aftBrkFile));
+        effect.field_0x44 = static_cast<RpClump *>(
+            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakModels->aftBrkFile));
         effect.field_0x34 = 1.0f;
         effect.field_0x4A = 0;
         effect.field_0x54 = 1;
@@ -157,8 +157,8 @@ void DefenseSystem::UpdateBody(float dt) {
     if (m_attackFlags.Test(0)) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, s_breakModels->brkFile));
+        effect.field_0x44 = static_cast<RpClump *>(
+            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakModels->brkFile));
         effect.field_0x34 = 1.0f;
         effect.field_0x4A = 0;
         effect.field_0x54 = 1;

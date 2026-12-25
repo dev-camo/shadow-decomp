@@ -16,7 +16,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_801A35AC.h"
@@ -60,7 +60,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_hittable = true;
     m_state = STATE_START;
 
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     unsigned int boneId = resources->GetBoneId(RESOURCE_BOSS, 0x10);
     unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, 0x19);
     m_model = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 1), boneId, motionId);

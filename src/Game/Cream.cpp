@@ -22,7 +22,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
@@ -145,7 +145,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
 Cream::~Cream() {}
 
 extern "C" void fn_80134840(void) {
-    fn_8006B474("CREAM.BIN", 1);
+    RequestResource("CREAM.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8013483C(void) {}

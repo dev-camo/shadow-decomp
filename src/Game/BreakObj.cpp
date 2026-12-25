@@ -13,9 +13,10 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -159,9 +160,8 @@ void BreakObj::StartBreakEffect() {
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;
-            parameters.field_0x44 =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_COMMON_GADGET, entry->fileName));
+            parameters.field_0x44 = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, entry->fileName));
             fn_8015D93C(&parameters);
 
             if (strcmp(entry->fileName, "BRKOBJGUNCRSH.DFF") == 0) {
@@ -181,7 +181,7 @@ void BreakObj::StartBreakEffect() {
 }
 
 extern "C" void fn_800F13A4(void) {
-    fn_8006B474("BREAKOBJ.BIN", 1);
+    RequestResource("BREAKOBJ.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800F13A0(void) {}

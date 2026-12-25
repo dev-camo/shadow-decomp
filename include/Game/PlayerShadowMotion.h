@@ -21,10 +21,10 @@ class MotionHand;
 class MotionEye;
 class MotionSub;
 
-/* A key and an index for the resource lookups UnkResourceManager_800122D4::GetData,
- * UnkResourceManager_800122D4::GetMotionId and UnkResourceManager_800122D4::GetBoneId (placeholder
- * names). Its default constructor (USA (GUPE8P) 0x800ADF18) sets both fields to -1, and its
- * two-argument constructor (0x800ADE6C) stores (a, b). */
+/* A key and an index for the resource lookups ResourceManager::GetData,
+ * ResourceManager::GetMotionId and ResourceManager::GetBoneId (placeholder names). Its default
+ * constructor (USA (GUPE8P) 0x800ADF18) sets both fields to -1, and its two-argument constructor
+ * (0x800ADE6C) stores (a, b). */
 struct UnkResourceKey_800B0D3C {
     UnkResourceKey_800B0D3C() : field_0x0(-1), field_0x4(-1) {}
     UnkResourceKey_800B0D3C(int a, int b) : field_0x0(a), field_0x4(b) {}

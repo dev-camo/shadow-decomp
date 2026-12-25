@@ -37,12 +37,12 @@ extern GadgetTypeInfo lbl_8053BF34;
 /* The original names are unknown (placeholder names); the behaviour comes from the bodies. */
 extern "C" {
 /* The hooks of the two records. VehicleDataStart's first hook resets the resource request list
- * lbl_80575EE4 (fn_8006B5A0, behaviour inferred) and calls fn_801B48B4 of the vehicle kind
- * table; its second hook is empty. VehicleDataEnd's first hook allocates a ResourceOneFileReq for
- * "common/vehicleResource.one" with lbl_80575EE4, constructed only when the allocation succeeds,
- * and passes it (null when the allocation fails) to UnkResourceManager_800122D4::Register with key
- * 3; its second hook calls UnkResourceManager_800122D4::Remove with key 3 and then fn_801B486C of
- * the vehicle kind table. */
+ * g_resourceRequests (ClearResourceRequests) and calls fn_801B48B4 of the vehicle kind table; its
+ * second hook is empty. VehicleDataEnd's first hook allocates a ResourceOneFileReq for
+ * "common/vehicleResource.one" with g_resourceRequests, constructed only when the allocation
+ * succeeds, and passes it (null when the allocation fails) to ResourceManager::Register with
+ * RESOURCE_VEHICLE; its second hook calls ResourceManager::Remove with RESOURCE_VEHICLE and then
+ * fn_801B486C of the vehicle kind table. */
 void fn_801C0658(void);
 void fn_801C0654(void);
 void fn_801C05F8(void);

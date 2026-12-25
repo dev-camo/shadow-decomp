@@ -21,7 +21,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -178,7 +178,7 @@ void EggPawnBase::fn_8019B360(SetAdapter *owner) {
 }
 
 void EggPawnBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 7);
@@ -484,12 +484,12 @@ EggPawn::EggPawn(Task *parent, SetAdapter *owner)
 EggPawn::~EggPawn() {}
 
 extern "C" void fn_8017BA5C() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_EGG_PAWN, new ResourceOneFile("enemy/EggPawnData.one", false));
 }
 
 extern "C" void fn_8017BA34() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_PAWN);
+    ResourceManager::Instance()->Remove(RESOURCE_EGG_PAWN);
 }
 
 void EggPawn::Create(SetAdapter *owner) {

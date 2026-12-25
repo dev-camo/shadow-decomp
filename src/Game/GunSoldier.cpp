@@ -23,7 +23,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -337,7 +337,7 @@ void GunSoldierBase::fn_801A7FA0() {
 /* Builds the display model from parts 4 and 3 (3 under frame 30) of this enemy's pack. */
 void GunSoldierBase::fn_801919C0() {
     Unk801A35ACEntry parts[2] = {{4, -1}, {3, 30}};
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 7);
     u32 motionId = resources->GetMotionId(key, 8);
@@ -893,12 +893,12 @@ GunSoldier::~GunSoldier() {
 extern "C" void fn_80196B04() {
     char path[0x20];
     sprintf(path, "enemy/GunSoldierData_%s.one", s_stageNames[fn_801A2064()]);
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_SOLDIER, new ResourceOneFile(path, false));
 }
 
 extern "C" void fn_80196ADC() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_SOLDIER);
+    ResourceManager::Instance()->Remove(RESOURCE_GUN_SOLDIER);
 }
 
 void GunSoldier::Create(SetAdapter *owner) {

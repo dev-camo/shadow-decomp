@@ -19,9 +19,10 @@
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -160,7 +161,7 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_charInfo = fn_8015CB88(0x41, 4, "CircusBall");
     ReadOwner(m_owner);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
@@ -294,7 +295,7 @@ void CircusBall::OnCollision(ColliDetectArgs &args) {
 } // namespace CircusBall
 
 extern "C" void fn_8012F6F8(void) {
-    fn_8006B474("CIRCUSBALL.BIN", 1);
+    RequestResource("CIRCUSBALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8012F6F4(void) {}

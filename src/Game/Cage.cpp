@@ -10,7 +10,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -250,7 +250,7 @@ void Cage::ScaleBoundingSpheres() {
 
 /* The descriptor's initialize hook: lists the model file that the constructor loads. */
 extern "C" void fn_800F2228(void) {
-    fn_8006B474("CASE.BIN", 1);
+    RequestResource("CASE.BIN", REQUEST_BIN);
 }
 
 /* The descriptor's finalize hook; empty. */

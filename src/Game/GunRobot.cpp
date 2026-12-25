@@ -11,7 +11,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_801A35AC.h"
@@ -224,7 +224,7 @@ void GunRobot::fn_801919C0() {
         Unk801A35ACDescriptor(lbl_804CA194, 3),
         Unk801A35ACDescriptor(lbl_804CA1A0, 3),
     };
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 10);
     u32 motionId = resources->GetMotionId(key, 12);
@@ -465,12 +465,12 @@ GunRobotTask::GunRobotTask(Task *parent, SetAdapter *owner)
 GunRobotTask::~GunRobotTask() {}
 
 extern "C" void fn_80194FC4() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_ROBOT, new ResourceOneFile("enemy/GunRobotData.one", false));
 }
 
 extern "C" void fn_80194F9C() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_ROBOT);
+    ResourceManager::Instance()->Remove(RESOURCE_GUN_ROBOT);
 }
 
 void GunRobotTask::Create(SetAdapter *owner) {

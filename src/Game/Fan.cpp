@@ -29,7 +29,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -107,7 +107,7 @@ static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-Fan::Fan(Task *parent, SetAdapter *owner, UnkResourceKey modelKey) : Gadget(parent, owner) {
+Fan::Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x10, 4);
     CopyFromOwner(owner);
@@ -524,7 +524,7 @@ static const char *fn_80102328(UnkParamCursor_800CBC20 *cursor) {
 } // namespace Fan
 
 extern "C" void fn_80102300(void) {
-    fn_8006B474("FAN.BIN", 1);
+    RequestResource("FAN.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801022FC(void) {}
@@ -536,7 +536,7 @@ void Fan::Fan::Create(SetAdapter *owner) {
 }
 
 extern "C" void fn_80102278(void) {
-    fn_8006B474("FAN.BIN", 1);
+    RequestResource("FAN.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80102274(void) {}

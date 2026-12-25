@@ -41,7 +41,7 @@
 #include "Game/UnkObject_80359424.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
@@ -217,9 +217,9 @@ bool fn_801E2234(void) {
     TPauseManager::fn_801E3F24();
     UnkMotionSystem_800151EC::Instance();
 
-    UnkResourceManager_800122D4 *resource_manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resourceManager = ResourceManager::Instance();
 
-    resource_manager->field_0x14 = 0x17;
+    resourceManager->m_firstFreeKey = RESOURCE_KEY_COUNT;
     new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(0));
     new SonicteamUSA::System::DebugDisp;
     UnkManager_8003A840::Instance();

@@ -7,7 +7,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/TaskManager.h"
@@ -110,7 +110,7 @@ class EffectDrawGlobalLensFlareTask : public Task {
     EffectDrawGlobalLensFlareTask();
     virtual ~EffectDrawGlobalLensFlareTask() {
         if (m_resource != 0) {
-            UnkResourceManager_800122D4::Instance()->Remove(m_resourceKey);
+            ResourceManager::Instance()->Remove(m_resourceKey);
         }
         if (m_anotherTask != 0) {
             m_anotherTask->Finish();
@@ -141,7 +141,7 @@ CHECK_SIZEOF(EffectDrawGlobalLensFlareAnotherTask, 0x28);
 
 inline void EffectDrawGlobalLensFlareTask::Update(float dt) {
     if (m_txd == 0) {
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(m_resourceKey) != 3) {
+        if (ResourceManager::Instance()->GetLoadState(m_resourceKey) != Resource::LOAD_FINISHED) {
             return;
         }
         /* Original precondition: assumes m_resource is non-null once the resource status is 3. */
@@ -323,7 +323,7 @@ EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask()
     SetUpdateWhilePaused();
     m_txd = 0;
     m_resource = new ResourceOneFile("common/LensFlare.one", false);
-    m_resourceKey = UnkResourceManager_800122D4::Instance()->Register(m_resource);
+    m_resourceKey = ResourceManager::Instance()->Register(m_resource);
 }
 
 EffectDrawOpaqTask::EffectDrawOpaqTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(2)) {

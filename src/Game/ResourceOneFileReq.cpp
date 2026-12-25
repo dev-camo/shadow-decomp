@@ -12,7 +12,7 @@
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkVertexFormats_800144C8.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "rw/rpdmorph.h"
@@ -24,14 +24,17 @@
 #include <algorithm>
 #include <cstring>
 
-UnkResourceRequestList_80575EE4 lbl_80575EE4;
+ResourceRequestList g_resourceRequests;
 
-struct UnkTexNode_8006B7C8 {
+/* A texture of the archive's dictionary that no clump has used yet: an entry of the list that
+ * LoadFiles keeps (names inferred). The list's head is an entry without a texture, and its prev is
+ * the last entry. */
+struct TextureNode {
     /* 0x0 */ RwTexture *texture;
-    /* 0x4 */ UnkTexNode_8006B7C8 *prev;
-    /* 0x8 */ UnkTexNode_8006B7C8 *next;
+    /* 0x4 */ TextureNode *prev;
+    /* 0x8 */ TextureNode *next;
 };
-CHECK_SIZEOF(UnkTexNode_8006B7C8, 0xC);
+CHECK_SIZEOF(TextureNode, 0xC);
 
 struct UnkBinEntry0_80069C7C {
     /* 0x00 */ const char *field_0x0;
@@ -84,12 +87,14 @@ struct UnkBinTable_80069C7C {
 };
 CHECK_SIZEOF(UnkBinTable_80069C7C, 0x20);
 
-extern "C" {
-RwTexture *fn_8006B7C8(RwTexture *texture, void *data) {
-    UnkTexNode_8006B7C8 *head = static_cast<UnkTexNode_8006B7C8 *>(data);
+/* The callbacks' names are inferred. */
+
+/* Adds texture to the end of the list data, unless its name has a '.' or "_tgt" in it. */
+static RwTexture *AddUnusedTexture(RwTexture *texture, void *data) {
+    TextureNode *head = static_cast<TextureNode *>(data);
     const char *name = texture->name;
     if (strrchr(name, '.') == NULL && strstr(name, "_tgt") == NULL) {
-        UnkTexNode_8006B7C8 *node = new UnkTexNode_8006B7C8;
+        TextureNode *node = new TextureNode;
         node->texture = texture;
         node->prev = head->prev;
         node->next = NULL;
@@ -99,8 +104,9 @@ RwTexture *fn_8006B7C8(RwTexture *texture, void *data) {
     return texture;
 }
 
-RpAtomic *fn_8006B638(RpAtomic *atomic, void *data) {
-    UnkTexNode_8006B7C8 *head = static_cast<UnkTexNode_8006B7C8 *>(data);
+/* Takes the textures of the atomic's materials and of their effects out of the list data. */
+static RpAtomic *RemoveUsedTextures(RpAtomic *atomic, void *data) {
+    TextureNode *head = static_cast<TextureNode *>(data);
     RpGeometry *geometry = atomic->geometry;
     u32 count = geometry->matList.numMaterials;
     RwTexture *fxTex;
@@ -109,9 +115,9 @@ RpAtomic *fn_8006B638(RpAtomic *atomic, void *data) {
         material = geometry->matList.materials[i];
         RwTexture *texture = material->texture;
         if (texture != NULL) {
-            UnkTexNode_8006B7C8 *it = head->next;
+            TextureNode *it = head->next;
             while (it != NULL) {
-                UnkTexNode_8006B7C8 *node = it;
+                TextureNode *node = it;
                 it = it->next;
                 if (texture == node->texture) {
                     node->prev->next = it;
@@ -128,21 +134,21 @@ RpAtomic *fn_8006B638(RpAtomic *atomic, void *data) {
         if (RpMatFXAtomicQueryEffects(atomic)) {
             fxTex = NULL;
             switch (RpMatFXMaterialGetEffects(material)) {
-            case 2:
+            case rpMATFXEFFECTENVMAP:
                 fxTex = RpMatFXMaterialGetEnvMapTexture(material);
                 break;
-            case 1:
+            case rpMATFXEFFECTBUMPMAP:
                 fxTex = RpMatFXMaterialGetBumpMapTexture(material);
                 break;
-            case 4:
-            case 6:
+            case rpMATFXEFFECTDUAL:
+            case rpMATFXEFFECTDUALUVTRANSFORM:
                 fxTex = RpMatFXMaterialGetDualTexture(material);
                 break;
             }
             if (fxTex != NULL) {
-                UnkTexNode_8006B7C8 *it = head->next;
+                TextureNode *it = head->next;
                 while (it != NULL) {
-                    UnkTexNode_8006B7C8 *node = it;
+                    TextureNode *node = it;
                     it = it->next;
                     if (fxTex == node->texture) {
                         node->prev->next = it;
@@ -161,63 +167,61 @@ RpAtomic *fn_8006B638(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-void fn_8006B618(void *data) {
+static void FreeBoneData(void *data) {
     FreeMemory(data);
 }
 
-void fn_8006B5F8(void *data) {
+static void FreeMotionData(void *data) {
     FreeMemory(data);
 }
 
-void fn_8006B5A0(void) {
-    lbl_80575EE4.reserve(0x200);
-    lbl_80575EE4.clear();
+void ClearResourceRequests() {
+    g_resourceRequests.reserve(0x200);
+    g_resourceRequests.clear();
 }
 
-void fn_8006B50C(int id, int arg1) {
-    UnkResourceRequest_8006B384 req;
-    req.field_0x0 = id;
-    strcpy(req.field_0xC, "");
-    req.field_0x4 = 0;
-    req.field_0x8 = arg1;
-    UnkResourceRequestList_80575EE4::iterator it =
-        std::find(lbl_80575EE4.begin(), lbl_80575EE4.end(), req);
-    if (it == lbl_80575EE4.end()) {
-        lbl_80575EE4.push_back(req);
+void RequestResourceByIndex(int index, ResourceRequestKind kind) {
+    ResourceRequest req;
+    req.index = index;
+    strcpy(req.name, "");
+    req.flags = 0;
+    req.kind = kind;
+    ResourceRequestList::iterator it =
+        std::find(g_resourceRequests.begin(), g_resourceRequests.end(), req);
+    if (it == g_resourceRequests.end()) {
+        g_resourceRequests.push_back(req);
     }
 }
 
-void fn_8006B474(const char *fileName, int arg1) {
-    UnkResourceRequest_8006B384 req;
-    req.field_0x0 = 0;
-    strcpy(req.field_0xC, fileName);
-    req.field_0x4 = 1;
-    req.field_0x8 = arg1;
-    UnkResourceRequestList_80575EE4::iterator it =
-        std::find(lbl_80575EE4.begin(), lbl_80575EE4.end(), req);
-    if (it == lbl_80575EE4.end()) {
-        lbl_80575EE4.push_back(req);
+void RequestResource(const char *fileName, ResourceRequestKind kind) {
+    ResourceRequest req;
+    req.index = 0;
+    strcpy(req.name, fileName);
+    req.flags = ResourceRequest::FLAG_BY_NAME;
+    req.kind = kind;
+    ResourceRequestList::iterator it =
+        std::find(g_resourceRequests.begin(), g_resourceRequests.end(), req);
+    if (it == g_resourceRequests.end()) {
+        g_resourceRequests.push_back(req);
     }
 }
-}
 
-ResourceOneFileReq::ResourceOneFileReq(const char *name,
-                                       UnkResourceRequestList_80575EE4 *requests) {
-    field_0x8 = name;
-    field_0x4 = 0;
-    field_0x14 = NULL;
-    field_0x18 = 0;
+ResourceOneFileReq::ResourceOneFileReq(const char *name, ResourceRequestList *requests) {
+    m_fileName = name;
+    m_state = LOAD_NOT_STARTED;
+    m_records = NULL;
+    m_recordCount = 0;
     int count = requests->size();
-    field_0x1C.reserve(0x200);
+    m_requests.reserve(0x200);
     for (int i = 0; i < count; i++) {
-        field_0x1C.push_back((*requests)[i]);
+        m_requests.push_back((*requests)[i]);
     }
 }
 
 ResourceOneFileReq::~ResourceOneFileReq() {}
 
 /* Matching workaround: single-use static inline helpers (boundary and names inferred) for
- * LoadFiles' UnkTexNode_8006B7C8 sentinel list. Writing both bodies inline in LoadFiles leaves 10
+ * LoadFiles' TextureNode sentinel list. Writing both bodies inline in LoadFiles leaves 10
  * register differences across all three regions: five in the sentinel setup (USA 0x8006A388,
  * 0x8006A39C, 0x8006A3A0, 0x8006A3A4, 0x8006A3AC: r24 instead of r25) and five in the cleanup loop
  * (USA 0x8006ACA8, 0x8006ACB0, 0x8006ACB4, 0x8006ACBC, 0x8006ACC8: r24 instead of r27). Extracting
@@ -225,19 +229,19 @@ ResourceOneFileReq::~ResourceOneFileReq() {}
  * the five cleanup words (99.95%); both together match LoadFiles at 100.00%. DestroyTexList
  * requires texList != NULL (guarded at the call site in portable builds). Revisit if another unit
  * reveals the original helper or intrusive-list type used to build and free this sentinel list. */
-static inline UnkTexNode_8006B7C8 *CreateTexList(RwTexDictionary *textures) {
-    UnkTexNode_8006B7C8 *head = new UnkTexNode_8006B7C8();
+static inline TextureNode *CreateTexList(RwTexDictionary *textures) {
+    TextureNode *head = new TextureNode();
     head->texture = NULL;
     head->prev = head;
     head->next = NULL;
-    RwTexDictionaryForAllTextures(textures, fn_8006B7C8, head);
+    RwTexDictionaryForAllTextures(textures, AddUnusedTexture, head);
     return head;
 }
 
-static inline void DestroyTexList(UnkTexNode_8006B7C8 *texList) {
-    UnkTexNode_8006B7C8 *it = texList->next;
+static inline void DestroyTexList(TextureNode *texList) {
+    TextureNode *it = texList->next;
     while (it != NULL) {
-        UnkTexNode_8006B7C8 *node = it;
+        TextureNode *node = it;
         fn_802E05CC(it->texture);
         it = it->next;
         delete node;
@@ -245,67 +249,68 @@ static inline void DestroyTexList(UnkTexNode_8006B7C8 *texList) {
     delete texList;
 }
 
-/* Original leaks the 0x58-byte TOneFile when TOneFile::Exist fails, and also when the archive
- * has no entries (returning early with field_0x4 still 0 so the next call reopens the archive). */
+/* Original leaks the 0x58-byte TOneFile when TOneFile::Exist fails, and also when the archive has
+ * no entries (returning early with m_state still LOAD_NOT_STARTED, so the next call reopens the
+ * archive). */
 void ResourceOneFileReq::Read() {
     TOneFile *file;
-    switch (field_0x4) {
-    case 0:
-        file = new TOneFile(field_0x8.c_str(), NULL);
+    switch (m_state) {
+    case LOAD_NOT_STARTED:
+        file = new TOneFile(m_fileName.c_str(), NULL);
         if (file != NULL && file->Exist()) {
-            field_0x18 = file->GetHeader()->entryCount;
-            if (field_0x18 <= 0) {
+            m_recordCount = file->GetHeader()->entryCount;
+            if (m_recordCount <= 0) {
                 return;
             }
-            field_0x14 = new UnkResourceOneFileReqRecord[field_0x18];
+            m_records = new Record[m_recordCount];
             LoadBinRequests(file);
             LoadFiles(file);
             delete file;
         }
-        field_0x4 = 3;
+        m_state = LOAD_FINISHED;
         break;
-    case 3:
-    case 4:
+    case LOAD_FINISHED:
+    case LOAD_FAILED:
         break;
     }
 }
 
-void ResourceOneFileReq::UnkSlot2() {
+void ResourceOneFileReq::Release() {
     UnloadFiles();
 }
 
-int ResourceOneFileReq::UnkSlot3() {
-    return field_0x4;
+Resource::LoadState ResourceOneFileReq::GetLoadState() {
+    return m_state;
 }
 
 void *ResourceOneFileReq::GetData(int index) {
-    if (field_0x14 != NULL) {
-        if (field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_BIN) {
-            return field_0x14[index - 2].table->fn_8040E4BC("SCENE");
+    if (m_records != NULL) {
+        if (m_records[index - 2].type == Record::TYPE_BIN) {
+            return m_records[index - 2].table->fn_8040E4BC("SCENE");
         }
-        if (field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_PTB_CCL) {
-            return field_0x14[index - 2].table->field_0x14;
+        if (m_records[index - 2].type == Record::TYPE_PTB_CCL) {
+            return m_records[index - 2].table->field_0x14;
         }
-        if (field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_ADB) {
-            return field_0x14[index - 2].node;
+        if (m_records[index - 2].type == Record::TYPE_ADB) {
+            return m_records[index - 2].node;
         }
-        return field_0x14[index - 2].data;
+        return m_records[index - 2].data;
     }
     return NULL;
 }
 
 void *ResourceOneFileReq::GetData(const char *name) {
-    for (int i = 0; i < field_0x18; i++) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
+    for (int i = 0; i < m_recordCount; i++) {
+        if (strcmp(m_records[i].name, name) == 0) {
             return GetData(i + 2);
         }
     }
     return NULL;
 }
 
-int ResourceOneFileReq::UnkSlot12(const char *name) {
-    for (int i = 0; i < field_0x18; i++) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
+int ResourceOneFileReq::GetIndex(const char *name) {
+    for (int i = 0; i < m_recordCount; i++) {
+        if (strcmp(m_records[i].name, name) == 0) {
             return i + 2;
         }
     }
@@ -313,34 +318,32 @@ int ResourceOneFileReq::UnkSlot12(const char *name) {
 }
 
 unsigned int ResourceOneFileReq::GetBoneId(int index) {
-    if (field_0x14 != NULL &&
-        field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_BON_BOP) {
-        return field_0x14[index - 2].boneId;
+    if (m_records != NULL && m_records[index - 2].type == Record::TYPE_BON_BOP) {
+        return m_records[index - 2].boneId;
     }
     return 0;
 }
 
 unsigned int ResourceOneFileReq::GetBoneId(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            return field_0x14[i].boneId;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            return m_records[i].boneId;
         }
     }
     return 0;
 }
 
 unsigned int ResourceOneFileReq::GetMotionId(int index) {
-    if (field_0x14 != NULL &&
-        field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_MTN_MTP) {
-        return field_0x14[index - 2].motionId;
+    if (m_records != NULL && m_records[index - 2].type == Record::TYPE_MTN_MTP) {
+        return m_records[index - 2].motionId;
     }
     return 0;
 }
 
 unsigned int ResourceOneFileReq::GetMotionId(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            return field_0x14[i].motionId;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            return m_records[i].motionId;
         }
     }
     return 0;
@@ -354,27 +357,27 @@ void *ResourceOneFileReq::GetCameraMotion(const char *name) {
     return NULL;
 }
 
-u32 ResourceOneFileReq::UnkSlot13(int index) {
-    if (field_0x14 != NULL) {
-        return field_0x14[index - 2].size;
+u32 ResourceOneFileReq::GetDataSize(int index) {
+    if (m_records != NULL) {
+        return m_records[index - 2].size;
     }
     return 0;
 }
 
-u32 ResourceOneFileReq::UnkSlot14(const char *name) {
-    for (int i = 0; i < field_0x18; i++) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            return UnkSlot13(i + 2);
+u32 ResourceOneFileReq::GetDataSize(const char *name) {
+    for (int i = 0; i < m_recordCount; i++) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            return GetDataSize(i + 2);
         }
     }
     return 0;
 }
 
 bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
-    UnkTexNode_8006B7C8 *texList = NULL;
+    TextureNode *texList = NULL;
     int index;
     OneFileEntry *entry;
-    for (int i = 0; i < field_0x18; i++) {
+    for (int i = 0; i < m_recordCount; i++) {
         index = i + 2;
         entry = file->GetEntry(index);
         if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
@@ -382,92 +385,91 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             if (textures != NULL) {
                 RwTexDictionarySetCurrent(textures);
                 objChangeTextureFilterMode(textures, rwFILTERLINEARMIPLINEAR);
-                strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
-                field_0x14[i].data = textures;
-                field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_TXD;
-                field_0x14[i].size = entry->size;
+                strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
+                m_records[i].data = textures;
+                m_records[i].type = Record::TYPE_TXD;
+                m_records[i].size = entry->size;
                 texList = CreateTexList(textures);
                 break;
             }
         }
     }
 
-    for (UnkResourceRequestList_80575EE4::iterator it = field_0x1C.begin(); it != field_0x1C.end();
-         ++it) {
-        if (it->field_0x8 == 1) {
+    for (ResourceRequestList::iterator it = m_requests.begin(); it != m_requests.end(); ++it) {
+        if (it->kind == REQUEST_BIN) {
             continue;
         }
         int index;
-        if (it->field_0x4 & 1) {
-            index = file->CheckFileID(it->field_0xC);
+        if (it->flags & ResourceRequest::FLAG_BY_NAME) {
+            index = file->CheckFileID(it->name);
         } else {
-            index = it->field_0x0;
+            index = it->index;
         }
         OneFileEntry *entry = file->GetEntry(index);
         if (entry == NULL) {
             continue;
         }
         int i = index - 2;
-        memset(field_0x14[i].name, 0, sizeof(field_0x14[i].name));
-        strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
+        memset(m_records[i].name, 0, sizeof(m_records[i].name));
+        strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
 
         if (nFileName::CheckFileExt(entry->name, ".DFF")) {
-            field_0x14[i].data = file->OneFileLoadClump(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_DFF;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadClump(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_DFF;
+            m_records[i].size = entry->size;
             if (texList != NULL) {
-                RpClumpForAllAtomics(static_cast<RpClump *>(field_0x14[i].data), fn_8006B638,
+                RpClumpForAllAtomics(static_cast<RpClump *>(m_records[i].data), RemoveUsedTextures,
                                      texList);
             }
             UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
-                static_cast<RpClump *>(field_0x14[i].data), 0);
-            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
+                static_cast<RpClump *>(m_records[i].data), 0);
+            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(m_records[i].data));
         } else if (nFileName::CheckFileExt(entry->name, ".RP2")) {
-            field_0x14[i].data = file->OneFileLoadClump(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_DFF;
-            field_0x14[i].size = entry->size;
-            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
+            m_records[i].data = file->OneFileLoadClump(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_DFF;
+            m_records[i].size = entry->size;
+            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(m_records[i].data));
         } else if (nFileName::CheckFileExt(entry->name, ".BON")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BON_BOP;
-            field_0x14[i].boneId =
-                fn_804109C4(static_cast<PackEntry *>(field_0x14[i].data), fn_8006B618);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_BON_BOP;
+            m_records[i].boneId =
+                fn_804109C4(static_cast<PackEntry *>(m_records[i].data), FreeBoneData);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".BOP")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BON_BOP;
-            field_0x14[i].boneId = fn_804108F0(field_0x14[i].data, fn_8006B618);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_BON_BOP;
+            m_records[i].boneId = fn_804108F0(m_records[i].data, FreeBoneData);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".MTN")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_MTN_MTP;
-            field_0x14[i].motionId =
-                fn_80412BFC(field_0x14[i].data, field_0x14[i].name, fn_8006B5F8, 1);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_MTN_MTP;
+            m_records[i].motionId =
+                fn_80412BFC(m_records[i].data, m_records[i].name, FreeMotionData, 1);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".MTP")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_MTN_MTP;
-            field_0x14[i].motionId = fn_80412B74(field_0x14[i].data, fn_8006B5F8, 1);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_MTN_MTP;
+            m_records[i].motionId = fn_80412B74(m_records[i].data, FreeMotionData, 1);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".UVA")) {
             RtDict *uvAnimations = file->OneFileLoadUVAnim(index, NULL, NULL);
             RtDictSchemaSetCurrentDict(&lbl_8056D748, uvAnimations);
-            field_0x14[i].data = uvAnimations;
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_UVA;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = uvAnimations;
+            m_records[i].type = Record::TYPE_UVA;
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".PTB") ||
                    nFileName::CheckFileExt(entry->name, ".CCL")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_PTB_CCL;
-            field_0x14[i].table = new UnkTable_8040E61C(field_0x14[i].data);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_PTB_CCL;
+            m_records[i].table = new UnkTable_8040E61C(m_records[i].data);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".SPL") ||
                    nFileName::CheckFileExt(entry->name, ".TXD")) {
             /* Only the name is kept. */
         } else if (nFileName::CheckFileExt(entry->name, ".DMA")) {
-            field_0x14[i].data = file->OneFileLoadDeltaMorph(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_DMA;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadDeltaMorph(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_DMA;
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".SNCP") ||
                    nFileName::CheckFileExt(entry->name, ".GNCP") ||
                    nFileName::CheckFileExt(entry->name, ".XNCP")) {
@@ -478,15 +480,15 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
                 project->Load(buf, entry->size, NULL);
                 FreeMemory(buf);
             }
-            field_0x14[i].data = project;
-            field_0x14[i].size = sizeof(Chao::CSD::CProject);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_CSD;
+            m_records[i].data = project;
+            m_records[i].size = sizeof(Chao::CSD::CProject);
+            m_records[i].type = Record::TYPE_CSD;
         } else if (nFileName::CheckFileExt(entry->name, ".ADB")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].node =
-                TTextureChangeManagerSingleton::Instance()->EntryAdsFile(field_0x14[i].data);
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_ADB;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].node =
+                TTextureChangeManagerSingleton::Instance()->EntryAdsFile(m_records[i].data);
+            m_records[i].type = Record::TYPE_ADB;
+            m_records[i].size = entry->size;
         }
     }
 
@@ -503,109 +505,108 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
 
 bool ResourceOneFileReq::LoadBinRequests(TOneFile *file) {
     OneFileEntry *entry;
-    for (UnkResourceRequestList_80575EE4::iterator it = field_0x1C.begin(); it != field_0x1C.end();
-         ++it) {
-        if (it->field_0x8 != 1) {
+    for (ResourceRequestList::iterator it = m_requests.begin(); it != m_requests.end(); ++it) {
+        if (it->kind != REQUEST_BIN) {
             continue;
         }
         int index;
-        if (it->field_0x4 & 1) {
-            index = file->CheckFileID(it->field_0xC);
+        if (it->flags & ResourceRequest::FLAG_BY_NAME) {
+            index = file->CheckFileID(it->name);
         } else {
-            index = it->field_0x0;
+            index = it->index;
         }
         entry = file->GetEntry(index);
         if (entry == NULL) {
             continue;
         }
         int i = index - 2;
-        strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
+        strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
         if (nFileName::CheckFileExt(entry->name, ".BIN")) {
             void *buf = AllocateMemory(entry->size, HEAP_ETC);
             file->OpenData(index, buf, NULL, NULL);
-            field_0x14[i].data = buf;
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BIN;
+            m_records[i].data = buf;
+            m_records[i].type = Record::TYPE_BIN;
             UnkTable_8040E61C *table = new UnkTable_8040E61C(buf);
-            field_0x14[i].table = table;
+            m_records[i].table = table;
             AddBinDependencies(static_cast<UnkBinTable_80069C7C *>(table->field_0x14), file);
-            field_0x14[i].size = entry->size;
+            m_records[i].size = entry->size;
         }
     }
     return true;
 }
 
 bool ResourceOneFileReq::UnloadFiles() {
-    if (field_0x18 <= 0) {
+    if (m_recordCount <= 0) {
         return true;
     }
 
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        switch (field_0x14[i].type) {
-        case UnkResourceOneFileReqRecord::TYPE_BON_BOP:
-            fn_804107EC(field_0x14[i].boneId);
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        switch (m_records[i].type) {
+        case Record::TYPE_BON_BOP:
+            fn_804107EC(m_records[i].boneId);
             break;
-        case UnkResourceOneFileReqRecord::TYPE_MTN_MTP:
-            fn_804129D4(field_0x14[i].motionId);
+        case Record::TYPE_MTN_MTP:
+            fn_804129D4(m_records[i].motionId);
             break;
-        case UnkResourceOneFileReqRecord::TYPE_DFF: {
-            RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(field_0x14[i].data));
+        case Record::TYPE_DFF: {
+            RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(m_records[i].data));
             if (world != NULL) {
-                RpWorldRemoveClump(world, static_cast<RpClump *>(field_0x14[i].data));
+                RpWorldRemoveClump(world, static_cast<RpClump *>(m_records[i].data));
             }
-            RpClumpDestroy(static_cast<RpClump *>(field_0x14[i].data));
+            RpClumpDestroy(static_cast<RpClump *>(m_records[i].data));
             break;
         }
-        case UnkResourceOneFileReqRecord::TYPE_TXD:
+        case Record::TYPE_TXD:
             continue;
-        case UnkResourceOneFileReqRecord::TYPE_UVA:
-            if (field_0x14[i].data != NULL) {
-                RtDictDestroy(static_cast<RtDict *>(field_0x14[i].data));
+        case Record::TYPE_UVA:
+            if (m_records[i].data != NULL) {
+                RtDictDestroy(static_cast<RtDict *>(m_records[i].data));
             }
             break;
-        case UnkResourceOneFileReqRecord::TYPE_BIN:
-            if (field_0x14[i].table != NULL) {
-                delete field_0x14[i].table;
+        case Record::TYPE_BIN:
+            if (m_records[i].table != NULL) {
+                delete m_records[i].table;
             }
-            FreeMemory(field_0x14[i].data);
+            FreeMemory(m_records[i].data);
             break;
-        case UnkResourceOneFileReqRecord::TYPE_PTB_CCL:
-            if (field_0x14[i].table != NULL) {
-                delete field_0x14[i].table;
+        case Record::TYPE_PTB_CCL:
+            if (m_records[i].table != NULL) {
+                delete m_records[i].table;
             }
-            FreeMemory(field_0x14[i].data);
+            FreeMemory(m_records[i].data);
             break;
-        case UnkResourceOneFileReqRecord::TYPE_DMA:
-            RpDMorphAnimationDestroy(static_cast<RpDMorphAnimation *>(field_0x14[i].data));
+        case Record::TYPE_DMA:
+            RpDMorphAnimationDestroy(static_cast<RpDMorphAnimation *>(m_records[i].data));
             break;
-        case UnkResourceOneFileReqRecord::TYPE_CSD:
-            if (field_0x14[i].data != NULL) {
-                delete static_cast<Chao::CSD::CProject *>(field_0x14[i].data);
+        case Record::TYPE_CSD:
+            if (m_records[i].data != NULL) {
+                delete static_cast<Chao::CSD::CProject *>(m_records[i].data);
             }
             break;
-        case UnkResourceOneFileReqRecord::TYPE_ADB:
-            TTextureChangeManagerSingleton::Instance()->fn_8004FE00(field_0x14[i].node);
+        case Record::TYPE_ADB:
+            TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(m_records[i].node);
             break;
         }
-        field_0x14[i].data = NULL;
-        field_0x14[i].node = NULL;
-        field_0x14[i].table = NULL;
-        field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_NONE;
-        field_0x14[i].size = 0;
+        m_records[i].data = NULL;
+        m_records[i].node = NULL;
+        m_records[i].table = NULL;
+        m_records[i].type = Record::TYPE_NONE;
+        m_records[i].size = 0;
     }
 
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (field_0x14[i].type == UnkResourceOneFileReqRecord::TYPE_TXD) {
-            fn_802E0600(static_cast<RwTexDictionary *>(field_0x14[i].data));
-            field_0x14[i].data = NULL;
-            field_0x14[i].table = NULL;
-            field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_NONE;
-            field_0x14[i].size = 0;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (m_records[i].type == Record::TYPE_TXD) {
+            fn_802E0600(static_cast<RwTexDictionary *>(m_records[i].data));
+            m_records[i].data = NULL;
+            m_records[i].table = NULL;
+            m_records[i].type = Record::TYPE_NONE;
+            m_records[i].size = 0;
         }
     }
 
-    if (field_0x14 != NULL) {
-        delete[] field_0x14;
-        field_0x14 = NULL;
+    if (m_records != NULL) {
+        delete[] m_records;
+        m_records = NULL;
     }
     return true;
 }
@@ -676,14 +677,13 @@ void ResourceOneFileReq::AddBinDependencies(UnkBinTable_80069C7C *table, TOneFil
 }
 
 void ResourceOneFileReq::AddIndexRequest(int index) {
-    UnkResourceRequest_8006B384 req;
-    req.field_0x0 = index;
-    strcpy(req.field_0xC, "");
-    req.field_0x4 = 0;
-    req.field_0x8 = 0;
-    UnkResourceRequestList_80575EE4::iterator it =
-        std::find(field_0x1C.begin(), field_0x1C.end(), req);
-    if (it == field_0x1C.end()) {
-        field_0x1C.push_back(req);
+    ResourceRequest req;
+    req.index = index;
+    strcpy(req.name, "");
+    req.flags = 0;
+    req.kind = REQUEST_FILE;
+    ResourceRequestList::iterator it = std::find(m_requests.begin(), m_requests.end(), req);
+    if (it == m_requests.end()) {
+        m_requests.push_back(req);
     }
 }

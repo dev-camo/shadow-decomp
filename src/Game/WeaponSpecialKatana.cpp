@@ -18,7 +18,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80275AC4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -205,13 +205,13 @@ void Katana::UpdateLine() {
 } // namespace
 
 /* Passes the two numbers of the model descriptions' parts (field_0x8 of each part) to
- * fn_8006B50C, and each weapon kind to fn_80051CC8 as a bullet kind and to fn_8005B760. Apart from
- * the name it prints first, Weapon::HeavyShot::Initialize makes the same calls for its numbers and
- * kinds; that this is the katana's load hook is inferred from that. fn_80275AF8 calls it
- * first, before five other functions. */
+ * RequestResourceByIndex, and each weapon kind to fn_80051CC8 as a bullet kind and to fn_8005B760.
+ * Apart from the name it prints first, Weapon::HeavyShot::Initialize makes the same calls for its
+ * numbers and kinds; that this is the katana's load hook is inferred from that. fn_80275AF8 calls
+ * it first, before five other functions. */
 extern "C" void fn_80275D40(void) {
-    fn_8006B50C(0x4B, 0);
-    fn_8006B50C(0x4C, 0);
+    RequestResourceByIndex(0x4B, REQUEST_FILE);
+    RequestResourceByIndex(0x4C, REQUEST_FILE);
     fn_80051CC8(kKatana01Kind);
     fn_80051CC8(kKatana02Kind);
     fn_8005B760(kKatana01Kind);

@@ -21,11 +21,11 @@
 #include "Game/GadgetTypeInfo.h"
 #include "rw/rpworld.h"
 #include "Game/UnkRegistry_801DE414.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/Render.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -73,12 +73,11 @@ CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     /* SetClumpDMorphAnimation hands the .DMA resource to each atomic of the clump. The resource
      * loader returns the clump of the .DFF file as an opaque pointer (type inferred from its
      * uses). */
-    RpDMorphAnimation *animation =
-        static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DMA"));
+    RpDMorphAnimation *animation = static_cast<RpDMorphAnimation *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DMA"));
 
-    m_clump = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DFF"));
+    m_clump = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DFF"));
     SetClumpDMorphAnimation(m_clump, animation);
     fn_801DE0EC(UnkRegistry_801DE414Singleton::Instance(), std::string("CircusPole"), m_clump);
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "CircusPole");
@@ -149,9 +148,9 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
 }
 
 extern "C" void fn_801307D8(void) {
-    fn_8006B474("CIRCUSPOLE.BIN", 1);
-    fn_8006B474("PR0302CIRCUSPOLETOP.DFF", 0);
-    fn_8006B474("PR0302CIRCUSPOLETOP.DMA", 0);
+    RequestResource("CIRCUSPOLE.BIN", REQUEST_BIN);
+    RequestResource("PR0302CIRCUSPOLETOP.DFF", REQUEST_FILE);
+    RequestResource("PR0302CIRCUSPOLETOP.DMA", REQUEST_FILE);
 }
 
 extern "C" void fn_801307D4(void) {}

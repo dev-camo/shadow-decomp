@@ -12,7 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -184,7 +184,7 @@ void GoalRing::SetColorEffect(int color) {
 } // namespace GoalRing
 
 extern "C" void fn_80106324(void) {
-    fn_8006B474("GOALRING.BIN", 1);
+    RequestResource("GOALRING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80106320(void) {}

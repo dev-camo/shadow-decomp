@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -156,7 +156,7 @@ void ElecCube::UpdateRotation(float dt) {
 }
 
 void ElecCube::Initialize() {
-    fn_8006B474("ROLLBLOCK.BIN", 1);
+    RequestResource("ROLLBLOCK.BIN", REQUEST_BIN);
 }
 
 void ElecCube::Finalize() {}

@@ -27,7 +27,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -591,7 +591,7 @@ void FootingMovable::SetupTarget() {
 } // namespace FootingMovable
 
 extern "C" void fn_801498B4(void) {
-    fn_8006B474("FOOTINGMOVABLE.BIN", 1);
+    RequestResource("FOOTINGMOVABLE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801498B0(void) {}

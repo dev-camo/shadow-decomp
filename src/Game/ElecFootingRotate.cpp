@@ -10,7 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -147,7 +147,7 @@ void ElecFootingRotateObj::UpdateModelMatrix() {
 const char *ElecFootingRotate::s_name = "ElecFootingRotate";
 
 void ElecFootingRotate::Initialize() {
-    fn_8006B474("FOOTINGROTATE.BIN", 1);
+    RequestResource("FOOTINGROTATE.BIN", REQUEST_BIN);
 }
 
 void ElecFootingRotate::Finalize() {}

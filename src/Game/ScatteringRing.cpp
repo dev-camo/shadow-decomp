@@ -20,7 +20,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -71,8 +71,8 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
 
     matrix = lbl_805E0720;
 
-    RpClump *clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
+    RpClump *clump =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
 
     matrix.SetIdentity();
     matrix.RotateY(DegreesToRadians(360.0f * fn_8040EE90()));

@@ -9,7 +9,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
@@ -367,7 +367,7 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
 
 void UnkMotionHandImpl_800B0C3C::LoadResources() {
     u32 bonIds[2];
-    UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resMgr = ResourceManager::Instance();
     m_owner->fn_80078C4C();
 
     bonIds[0] = fn_80410630("lte.bon");

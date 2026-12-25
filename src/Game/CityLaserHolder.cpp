@@ -22,7 +22,7 @@
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -382,7 +382,7 @@ CityLaserHolder::CityLaserHolder(Task *parent, SetAdapter *owner) : Gadget(paren
 CityLaserHolder::~CityLaserHolder() {}
 
 extern "C" void fn_800E0984(void) {
-    fn_8006B474("CITYLASER.BIN", 1);
+    RequestResource("CITYLASER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800E0980(void) {}

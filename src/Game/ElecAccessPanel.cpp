@@ -22,7 +22,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
@@ -217,7 +217,7 @@ void ElecAccessPanel::OnCollision(ColliDetectArgs &args) {
 }
 
 extern "C" void fn_802489E4(void) {
-    fn_8006B474("ACCESS.BIN", 1);
+    RequestResource("ACCESS.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_802489E0(void) {}

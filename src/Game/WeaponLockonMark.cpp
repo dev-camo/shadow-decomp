@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/TaskManager.h"
@@ -25,7 +25,7 @@ namespace Weapon {
 
 /* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI).
  * Contracts (unchecked in the original):
- * - LockonMarkImpl constructor requires UnkResourceManager_800122D4::Instance(),
+ * - LockonMarkImpl constructor requires ResourceManager::Instance(),
  *   UnkLayerManager_80046178::Instance(), and the layer returned by
  *   fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12)) to be non-null; it leaves
  *   m_position and m_scale uninitialized until the first UpdateFadeIn() call.
@@ -65,8 +65,8 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     m_alpha = 0.0f;
     m_state = 0;
     m_offset = lbl_805E07A0;
-    RwTexDictionary *dict = static_cast<RwTexDictionary *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_WEAPON, 0x56));
+    RwTexDictionary *dict =
+        static_cast<RwTexDictionary *>(ResourceManager::Instance()->GetData(RESOURCE_WEAPON, 0x56));
     if (dict != NULL) {
         m_texture0 = RwTexDictionaryFindNamedTexture(dict, "am_tgt0");
         m_texture1 = RwTexDictionaryFindNamedTexture(dict, "am_tgt1");

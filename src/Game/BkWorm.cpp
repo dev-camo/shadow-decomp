@@ -16,7 +16,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80221BA8.h"
@@ -125,7 +125,7 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
 }
 
 void BkWormBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, lbl_804C982C[m_setData.weaponType]);
     u32 motionId = resources->GetMotionId(key, 10);
@@ -334,12 +334,12 @@ void BkWorm::fn_8019B360(SetAdapter *owner) {
 }
 
 extern "C" void fn_80191D78() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_WORM, new ResourceOneFile("enemy/BkWormData.one", false));
 }
 
 extern "C" void fn_80191D50() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WORM);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_WORM);
 }
 
 void BkWorm::Create(SetAdapter *owner) {

@@ -12,9 +12,10 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -268,7 +269,7 @@ void ElecCristalWall::ShowBreakEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.5f;
@@ -282,7 +283,7 @@ void ElecCristalWall::ShowBreakEffect() {
 }
 
 extern "C" void fn_801F8CDC(void) {
-    fn_8006B474("WALL.BIN", 1);
+    RequestResource("WALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801F8CD8(void) {}

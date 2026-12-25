@@ -27,10 +27,10 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
@@ -57,7 +57,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetHintRing::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, "HINTRING01.DFF"));
+        ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, "HINTRING01.DFF"));
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("HintRing"), m_clump);
 
     ReadOwner(owner);
@@ -280,7 +280,7 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
 }
 
 extern "C" void fn_801099C8(void) {
-    fn_8006B474("HINTRING.BIN", 1);
+    RequestResource("HINTRING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801099C4(void) {}

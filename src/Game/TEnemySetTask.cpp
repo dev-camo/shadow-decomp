@@ -11,7 +11,7 @@
 #include "Game/Gadget.h"
 #include "Game/TEnemySetBase.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80177CF8.h"
 
 TEnemySetBase::TEnemySetBase() : field_0x8(1) {
@@ -65,7 +65,8 @@ void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
 void TEnemySetBase::fn_8019B364(float dt) {
     switch (field_0x8) {
     case 1: {
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(m_enemy->m_resourceKey) != 3) {
+        if (ResourceManager::Instance()->GetLoadState(m_enemy->m_resourceKey) !=
+            Resource::LOAD_FINISHED) {
             break;
         }
         if (!fn_80177CF8()) {

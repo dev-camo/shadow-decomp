@@ -15,10 +15,10 @@
 #include "Game/SetWeapon.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -40,7 +40,7 @@ static const char *s_breakFiles[] = {"CN0000STONESTATUEBRK.DFF", "CN0000STONESTA
 const char *StoneStatue::s_name = "StoneStatue";
 
 extern "C" void fn_800DD604(void) {
-    fn_8006B474("STONESTATUE.BIN", 1);
+    RequestResource("STONESTATUE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800DD600(void) {}
@@ -262,9 +262,8 @@ void StoneStatue::Break() {
     {
         UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
 
-        breakEffect.field_0x44 =
-            static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                RESOURCE_STAGE_GADGET, s_breakFiles[m_params.mirror]));
+        breakEffect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, s_breakFiles[m_params.mirror]));
         breakEffect.field_0x40 = m_charInfo->m_position.y;
         breakEffect.field_0x34 = 1.0f;
         breakEffect.field_0x4A = 0;

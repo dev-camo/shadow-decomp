@@ -5,7 +5,7 @@
 #include "Game/BossMotion.h"
 #include "Game/BossVarParam.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
@@ -51,15 +51,15 @@ class UnkBossMotionImpl_8017A66C {
 };
 CHECK_SIZEOF(UnkBossMotionImpl_8017A66C, 0xC);
 
-/* The boss's resource is registered under key 0x16 (for example by HeavyDog0410's descriptor
- * hook). */
+/* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
+ * descriptor hook). */
 UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
     : field_0x4(0), m_param(param) {
-    unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
-        RESOURCE_BOSS, m_param->field_0x4->field_0x4);
+    unsigned int boneId =
+        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, m_param->field_0x4->field_0x4);
 
-    m_param->field_0x44 = UnkResourceManager_800122D4::Instance()->GetMotionId(
-        RESOURCE_BOSS, m_param->field_0x4->field_0x8);
+    m_param->field_0x44 =
+        ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, m_param->field_0x4->field_0x8);
     m_param->field_0x44 -= m_param->field_0x4->field_0xC;
     m_motion = stMtnCreatePlayWork(boneId, m_param->field_0x4->field_0x10);
     m_param->field_0x3C = m_motion;

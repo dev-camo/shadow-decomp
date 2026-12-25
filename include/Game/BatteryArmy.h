@@ -68,7 +68,7 @@ class BatteryArmy : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "BatteryArmy::Initialize" and
      * "BatteryArmy::Finalize"; Initialize also sets the flag byte of vehicle kind 10 and adds the
-     * resources 0xC3 and 0xC to the resource list (fn_8006B50C). */
+     * resources 0xC3 and 0xC to the resource requests (RequestResourceByIndex). */
     static void Initialize();
     static void Finalize();
     /* Allocates a battery for the vehicle kind and constructs it when the allocation succeeds

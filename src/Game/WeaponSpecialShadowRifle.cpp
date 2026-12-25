@@ -10,7 +10,7 @@
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80275AC4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -127,19 +127,19 @@ void ShadowRifle::PlayShotEffects() {
 
 } // namespace
 
-/* Passes the six numbers of the model descriptions' parts (field_0x8 of each part, field_0xC of
- * the last one and the first word of the sub-part record) to fn_8006B50C, the bullet kind to
+/* Passes the six numbers of the model descriptions' parts (field_0x8 of each part, field_0xC of the
+ * last one and the first word of the sub-part record) to RequestResourceByIndex, the bullet kind to
  * fn_80051CC8 and the weapon kind to fn_8005B760. Apart from the name it prints first,
- * Weapon::HeavyShot::Initialize makes the same calls for its numbers and kinds; that this is
- * the shadow rifle's load hook is inferred from that. fn_80275AF8 calls it after five other
+ * Weapon::HeavyShot::Initialize makes the same calls for its numbers and kinds; that this is the
+ * shadow rifle's load hook is inferred from that. fn_80275AF8 calls it after five other
  * functions. */
 extern "C" void fn_80276EE0(void) {
-    fn_8006B50C(0x50, 0);
-    fn_8006B50C(0x52, 0);
-    fn_8006B50C(0x53, 0);
-    fn_8006B50C(0x51, 0);
-    fn_8006B50C(0x65, 0);
-    fn_8006B50C(0x76, 0);
+    RequestResourceByIndex(0x50, REQUEST_FILE);
+    RequestResourceByIndex(0x52, REQUEST_FILE);
+    RequestResourceByIndex(0x53, REQUEST_FILE);
+    RequestResourceByIndex(0x51, REQUEST_FILE);
+    RequestResourceByIndex(0x65, REQUEST_FILE);
+    RequestResourceByIndex(0x76, REQUEST_FILE);
     fn_80051CC8(kShadowRifleKind);
     fn_8005B760(kShadowRifleKind);
 }
