@@ -2,6 +2,7 @@
  * (class names from RTTI); original filename unknown. Functions are defined in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/EggShadowAndroid.h"
+#include "Game/EnemyRender.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -240,7 +241,7 @@ void EggShadowAndroid::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(m_enemy->GetResourceKey(), 5);
     int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
-    EnemyDispCommon::field_0x14 = fn_802CDB08(
+    EnemyDispCommon::field_0x14 = EnemyRender::Create(
         m_enemy->GetResourceKey(), Unk801A35ACDescriptor(s_androidModelParts, 1), boneId, motionId);
 }
 

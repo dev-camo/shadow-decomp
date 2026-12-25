@@ -34,7 +34,7 @@ class BkSoldierBase : public SoldierCommonBase {
      * reached through the pointer at 0x100 returns true, passes the EnemyShield that the weak
      * pointer at 0x34C observes to fn_801A7478 when the pointer has not expired and resets it,
      * deletes the object at 0x354 through the vtable pointer at its offset 0x64 when there is one
-     * and clears the pointer, passes 21 to stMtnSetNodeCallback with the fn_802CD420 result of the
+     * and clears the pointer, passes 21 to stMtnSetNodeCallback with the GetPlayWork result of the
      * EnemyRender at 0x1BC when both are set, and destroys the weak pointer to a
      * Vehicle::TVehicleBase at 0x368 and the one at 0x34C. */
     BkSoldierBase();

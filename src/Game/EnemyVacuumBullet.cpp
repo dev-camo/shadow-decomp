@@ -27,7 +27,7 @@ class TEnemyVacuumBullet : public ThrowObject {
                        const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
                        const Vector3 &velocity, const UnkRotation3 *angles);
     virtual ~TEnemyVacuumBullet();
-    /* ThrowObject's update; then, while the model's fn_802CD614 value is below 1, raises it by
+    /* ThrowObject's update; then, while the model's alpha is below 1, raises it by
      * 2 * dt, capped at 1. Adds dt * fn_8028CFBC() to m_rotation.x and dt * lbl_805EFEE8 to
      * m_rotation.z, each wrapped by fn_8040E99C, and places and updates the model. The model is
      * not tested for null. */
@@ -59,21 +59,21 @@ TEnemyVacuumBullet::~TEnemyVacuumBullet() {}
 void TEnemyVacuumBullet::Update(float dt) {
     ThrowObject::Update(dt);
 
-    float blend = m_model->fn_802CD614();
-    if (blend < 1.0f) {
-        blend += 2.0f * dt;
-        if (blend > 1.0f) {
-            blend = 1.0f;
+    float alpha = m_model->GetAlpha();
+    if (alpha < 1.0f) {
+        alpha += 2.0f * dt;
+        if (alpha > 1.0f) {
+            alpha = 1.0f;
         }
-        m_model->fn_802CD638(blend);
+        m_model->SetAlpha(alpha);
     }
 
     m_rotation.x = fn_8040E99C(m_rotation.x + dt * fn_8028CFBC());
     m_rotation.z = fn_8040E99C(m_rotation.z + dt * lbl_805EFEE8);
 
-    m_model->fn_802CD728(GetPosition(), m_rotation);
-    m_model->fn_802CD824(dt);
-    m_model->fn_802CD7E8();
+    m_model->SetPose(GetPosition(), m_rotation);
+    m_model->UpdateMotion(dt);
+    m_model->UpdateModel();
 }
 
 void TEnemyVacuumBullet::OnHit() {

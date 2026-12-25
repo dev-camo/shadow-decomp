@@ -103,10 +103,10 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
      * m_charInfo first or copy through a temporary. Revisit if boost::shared_ptr::operator-> or an
      * original position accessor produces that load order directly. */
     m_charInfo.get()->m_position = m_owner->Enemy::field_0x48;
-    m_model = fn_802CD8E4(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(s_chibiModelParts, 3));
+    m_model = EnemyRender::Create(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(s_chibiModelParts, 3));
     if (m_model) {
-        m_model->fn_802CD768(m_charInfo->m_position, m_charInfo->m_rotation);
-        m_model->fn_802CD7E8();
+        m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
+        m_model->UpdateModel();
     }
     void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
     if (m_model && m_charInfo && collision != 0) {
@@ -133,12 +133,12 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_destination.y = fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         m_colli->UnkSlot1(-1);
         m_target->SetFlags(1);
-        m_model->fn_802CD5F0();
+        m_model->Show();
     } else {
         m_state = STATE_IN_BODY;
         m_colli->UnkSlot2(-1);
         m_target->ClearFlags(1);
-        m_model->fn_802CD5CC();
+        m_model->Hide();
         m_owner->m_combinedCount++;
     }
 }
@@ -240,7 +240,7 @@ void BkChibiChaos::Update(float dt) {
         if (toOwner.Length() < dt * velocity.Length()) {
             m_colli->UnkSlot2(-1);
             m_target->ClearFlags(1);
-            m_model->fn_802CD5CC();
+            m_model->Hide();
             m_state = STATE_IN_BODY;
             m_owner->m_combinedCount++;
             AudioManager::Instance()->Play(0x606E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -277,7 +277,7 @@ void BkChibiChaos::Update(float dt) {
             m_flags &= ~FLAG_RELEASE;
             m_colli->UnkSlot1(-1);
             m_target->SetFlags(1);
-            m_model->fn_802CD5F0();
+            m_model->Show();
             m_owner->m_combinedCount--;
             m_charInfo->m_position = m_owner->GetBodyPosition();
             m_destination = GetRandomPosition();
@@ -290,9 +290,9 @@ void BkChibiChaos::Update(float dt) {
         delete this;
         return;
     }
-    m_model->fn_802CD638(m_owner->field_0xEC);
-    m_model->fn_802CD768(m_charInfo->m_position, m_charInfo->m_rotation);
-    m_model->fn_802CD7E8();
+    m_model->SetAlpha(m_owner->field_0xEC);
+    m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
+    m_model->UpdateModel();
     fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
@@ -479,7 +479,7 @@ BkChaos::~BkChaos() {
         delete m_chibis.front();
     }
     if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 0x1773, 0, 0);
             stMtnSetNodeCallback(motion, 0xFA0, 0, 0);
@@ -553,8 +553,8 @@ void BkChaos::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 11);
     u32 motionId = resources->GetMotionId(key, 14);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_chaosModelParts, 3), boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        EnemyRender::Create(key, Unk801A35ACDescriptor(s_chaosModelParts, 3), boneId, motionId);
+    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 0x1773, ScaleChaosBody, &m_bodyScale);
         stMtnSetNodeCallback(motion, 0xFA0, CopyNodePosition, motion);
@@ -785,7 +785,7 @@ void BkChaos::ReleaseChibis() {
 }
 
 Vector3 BkChaos::GetBodyPosition() {
-    Matrix34 *matrix = EnemyDispCommon::field_0x14->fn_802CD560(0x1773);
+    Matrix34 *matrix = EnemyDispCommon::field_0x14->GetNodeMatrix(0x1773);
     if (matrix != 0) {
         return fn_800496F8(*matrix);
     }

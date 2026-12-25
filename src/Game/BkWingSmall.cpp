@@ -1,5 +1,6 @@
 /* BkWingSmall, the BK_WINGSMALL enemy (class names from RTTI); original filename unknown. */
 #include "Game/BkWingSmall.h"
+#include "Game/EnemyRender.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
@@ -53,7 +54,7 @@ void BkWingSmallBase::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F5388, 1), boneId, motionId);
+        EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F5388, 1), boneId, motionId);
 }
 
 void BkWingSmallBase::fn_8019B3A8(float dt) {

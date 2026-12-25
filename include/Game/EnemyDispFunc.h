@@ -8,20 +8,9 @@
 
 class Unk801A35AC;
 class Unk801A4430;
-struct Unk801A35ACDescriptor;
-/* Enemy model wrapper (class name from RTTI); its 8-byte view and members are in
- * Game/EnemyRender.h. */
+/* Enemy model wrapper (class name from RTTI); its 8-byte view and members (including
+ * EnemyRender::Create) are in Game/EnemyRender.h. */
 class EnemyRender;
-
-/* Creates a model wrapper from two resource entries and a parts descriptor (behaviour inferred from
- * BkWingSmallBase's use; the descriptor is passed on to Unk801A35AC::fn_801A3CE4). */
-extern "C" boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
-                                                      unsigned int boneId,
-                                                      unsigned int firstMotionId);
-/* Creates a model wrapper from one resource key and a parts descriptor (behaviour from its body:
- * it constructs the wrapper and, when that worked, passes key and parts on to fn_802CD848, which
- * adds 0 and calls fn_802CDF28). */
-extern "C" boost::shared_ptr<EnemyRender> fn_802CD8E4(int key, const Unk801A35ACDescriptor &parts);
 
 /* Argument of slot 0x44 (placeholder name); its implementations switch on the word at 0x0. */
 struct UnkEnemyDispEvent_8019B40C {

@@ -44,7 +44,7 @@ static const int s_modelFiles[3] = {6, 4, 8};
 static const float s_wobbleSpeed = 200.0f * lbl_805FAD38;
 
 /* Matching workaround: an inferred inline helper (name inferred). In Update the matrix passed to
- * fn_802CD6F0 is computed before m_model is loaded (USA (GUPE8P) 0x8032F1D0-0x8032F1E4), while
+ * SetMatrix is computed before m_model is loaded (USA (GUPE8P) 0x8032F1D0-0x8032F1E4), while
  * the next statement loads m_model before its argument's call (0x8032F1EC). The compiler expands
  * an inline call in an argument before the statement's other loads; the same two calls written in
  * place come after the m_model load. EggLastMech::GetNodeMatrix has the same body but is an
@@ -63,8 +63,9 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     ResourceManager *resources = ResourceManager::Instance();
     unsigned int boneId = resources->GetBoneId(RESOURCE_BOSS, 0x10);
     unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, 0x19);
-    m_model = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 1), boneId, motionId);
-    m_model->fn_802CD638(1.0f);
+    m_model =
+        EnemyRender::Create(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 1), boneId, motionId);
+    m_model->SetAlpha(1.0f);
     m_reelClump = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 
     m_target = fn_801E72DC(0x400);
@@ -130,11 +131,11 @@ void SlotSwitch::Update() {
     }
 
     UpdateClumpUVAnim(m_reelClump, 0.0f, m_reelPos);
-    m_model->fn_802CD6F0(*GetNodeMatrix());
-    m_model->fn_802CD824(m_mech->fn_8019FFE0());
-    m_model->fn_802CD7E8();
+    m_model->SetMatrix(*GetNodeMatrix());
+    m_model->UpdateMotion(m_mech->fn_8019FFE0());
+    m_model->UpdateModel();
 
-    Matrix34 *matrix = m_model->fn_802CD560(0x4B0);
+    Matrix34 *matrix = m_model->GetNodeMatrix(0x4B0);
     Vector3 position(fn_8040FB08(matrix));
     Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
     Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
@@ -185,7 +186,7 @@ void SlotSwitch::OnHit(AttackCallbackParam &param) {
     }
 
     param.field_0x54 = 1;
-    m_model->fn_802CD68C(0x10, 0.0f);
+    m_model->PlayMotion(0x10, 0.0f);
     m_mech->GetEffectController()->PlaySoundAtMech(0x7F33);
     m_mech->m_slotManager->StopSlotByPlayer(m_index);
     m_mech->ApplyDamage(param);

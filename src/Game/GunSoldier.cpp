@@ -342,7 +342,7 @@ void GunSoldierBase::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 7);
     u32 motionId = resources->GetMotionId(key, 8);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(parts, 2), boneId, motionId);
+        EnemyRender::Create(key, Unk801A35ACDescriptor(parts, 2), boneId, motionId);
 }
 
 void GunSoldierBase::fn_801A9138() {

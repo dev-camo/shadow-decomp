@@ -88,7 +88,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     GunBigfoot();
     /* The original (0x80288004, USA) deletes m_weapon through its virtual destructor when set and
      * clears the pointer, stops m_hoverSound, and when the EnemyRender pointer at 0x1BC is set and
-     * its fn_802CD420 returns non-null, clears the node callback on frame 0xC9E via
+     * its GetPlayWork returns non-null, clears the node callback on frame 0xC9E via
      * stMtnSetNodeCallback; then it runs EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
     virtual void fn_8019B3A8(float dt);                                                     // 0x234

@@ -205,7 +205,7 @@ GunBigfoot::~GunBigfoot() {
     }
     m_hoverSound.Stop();
     if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 0xC9E, NULL, NULL);
         }
@@ -277,10 +277,10 @@ void GunBigfoot::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(
         key, m_setData.weaponType != WEAPON_VULCAN ? PACK_MISSILE : PACK_VULCAN);
     unsigned int motionId = resources->GetMotionId(key, 10);
-    EnemyDispCommon::field_0x14 = fn_802CDB08(
+    EnemyDispCommon::field_0x14 = EnemyRender::Create(
         key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), boneId, motionId);
     if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 0xC9E, AimGun, this);
         }

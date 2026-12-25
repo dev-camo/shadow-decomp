@@ -1,6 +1,7 @@
 /* BkWorm, the BK_WORM enemy (class names from RTTI); original filename unknown. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BkWorm.h"
+#include "Game/EnemyRender.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
@@ -129,7 +130,7 @@ void BkWormBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, lbl_804C982C[m_setData.weaponType]);
     u32 motionId = resources->GetMotionId(key, 10);
-    EnemyDispCommon::field_0x14 = fn_802CDB08(
+    EnemyDispCommon::field_0x14 = EnemyRender::Create(
         key, Unk801A35ACDescriptor(&lbl_804C9820[m_setData.weaponType], 1), boneId, motionId);
 }
 

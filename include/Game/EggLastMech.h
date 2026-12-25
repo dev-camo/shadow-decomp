@@ -213,9 +213,9 @@ class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
     /* index must be 0 to 2: it selects the model data from a three-entry table without a
-     * check. The model (fn_802CDB08) and the target (fn_801E72DC) must be created: they are used
-     * without a check. The probe (fn_800C7EA8) is tested before the callback is installed, but
-     * Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
+     * check. The model (EnemyRender::Create) and the target (fn_801E72DC) must be created: they
+     * are used without a check. The probe (fn_800C7EA8) is tested before the callback is installed,
+     * but Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
      * holds a raw this, so its calls must end before the switch is destroyed. */
     SlotSwitch(EggLastMech *mech, int index);
     ~SlotSwitch();
@@ -232,8 +232,9 @@ class SlotSwitch {
      * enters STATE_STOP, in which the reel turns on until it reaches mark. */
     void StopAt(SlotMark mark);
     /* Turns the reel and moves the model, the probe and the target with it. Both matrix lookups
-     * must succeed: GetNodeMatrix's and the model's fn_802CD560 (both through fn_801A46E4, which
-     * can return null) are used without a check. UpdateClumpUVAnim accepts a null clump. */
+     * must succeed: SlotSwitch::GetNodeMatrix and EnemyRender::GetNodeMatrix (both through
+     * fn_801A46E4, which can return null) are used without a check. UpdateClumpUVAnim accepts a
+     * null clump. */
     void Update();
     /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
     Matrix34 *GetNodeMatrix();
@@ -659,7 +660,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     }
 
     /* 0xC4 */ UnkBitFlags_80014E04 field_0xC4;
-    /* The model wrapper that fn_802CDB08 builds. */
+    /* The model wrapper that EnemyRender::Create builds. */
     /* 0xC8 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* Created by fn_801E7128 with 0x800 and flag 1. */

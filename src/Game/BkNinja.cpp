@@ -314,8 +314,8 @@ void BkNinja::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        EnemyRender::Create(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), boneId, motionId);
+    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 21, AimNinjaArm, this);
     }

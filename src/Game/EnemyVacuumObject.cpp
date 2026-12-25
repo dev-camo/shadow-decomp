@@ -34,7 +34,7 @@ class CEnemyVacuumObject : public VacuumObject {
      * and fn_8040F16C's blend of the two otherwise. m_spinX and m_spinZ advance by t * dt times
      * s_turnRateX and lbl_805EFEE8 (each wrapped by fn_8040E99C) and are added to the x and z
      * angles. Then the model is placed (UpdateModelMatrix) and, when there is one, its
-     * fn_802CD614 value is raised by 2 * dt towards 1 and it is updated with dt. */
+     * alpha is raised by 2 * dt towards 1 and it is updated with dt. */
     virtual void Update(float dt);
     /* Sets bit 0 of fn_802380B8's flags and throws the model out from the position, with the
      * rotation and target as its velocity (fn_8028CD0C). Requires target non-null. */
@@ -117,16 +117,16 @@ void CEnemyVacuumObject::Update(float dt) {
 
     UpdateModelMatrix();
     if (m_model.get() != 0) {
-        float blend = m_model->fn_802CD614();
-        if (blend < 1.0f) {
-            blend += 2.0f * dt;
-            if (blend > 1.0f) {
-                blend = 1.0f;
+        float alpha = m_model->GetAlpha();
+        if (alpha < 1.0f) {
+            alpha += 2.0f * dt;
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
             }
-            m_model->fn_802CD638(blend);
+            m_model->SetAlpha(alpha);
         }
-        m_model->fn_802CD824(dt);
-        m_model->fn_802CD7E8();
+        m_model->UpdateMotion(dt);
+        m_model->UpdateModel();
     }
 }
 
@@ -156,7 +156,7 @@ void CEnemyVacuumObject::UpdateModelMatrix() {
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
         matrix.RotateZ(rotation.z);
-        m_model->fn_802CD6F0(matrix);
+        m_model->SetMatrix(matrix);
     }
 }
 
