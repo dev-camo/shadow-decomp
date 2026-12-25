@@ -9,7 +9,7 @@
 #include "Game/UnkHitList_803555CC.h"
 #include "Game/WalkerModel.h"
 #include "Game/UnkObject_8033377C.h"
-#include "Game/UnkObject_80347A18.h"
+#include "Game/WalkerCannonModel.h"
 #include "Game/VehicleAttack.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
@@ -63,10 +63,8 @@ class Walker : public TVehicleBase {
     virtual bool fn_801B622C();
     /* The model's GetMotionFrame. */
     virtual float fn_801B6224();
-    /* Pass to the model (and, but for fn_801B6214, to the cannon when there is one): StartBlink
-     * (cannon flag 3); StopBlink (cannon fn_8034781C); IsBlinking; Hide (cannon fn_803477F8);
-     * Show (cannon fn_803477D4); the parameters (WalkerModel::SetMaterialParam, cannon
-     * UnkObject_80347A18::SetMaterialParam). */
+    /* Pass StartBlink, StopBlink, IsBlinking, Hide, Show and SetMaterialParam to the model and,
+     * except IsBlinking, to the cannon when there is one. */
     virtual void fn_801B6220();
     virtual void fn_801B621C();
     virtual bool fn_801B6214();
@@ -144,7 +142,7 @@ class Walker : public TVehicleBase {
     void fn_801ACC84(float dt);
     void fn_801ACE34(float dt);
 
-    /* 0x09C */ UnkObject_80347A18 *m_cannon;
+    /* 0x09C */ WalkerCannonModel *m_cannon;
     /* 0x0A0 */ WalkerModel *m_model;
     /* 0x0A4 */ UnkVehicleAttack_801B4EBC field_0xA4;
     /* 0x0A8 */ UnkObject_8033377C *field_0xA8;

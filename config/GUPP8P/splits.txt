@@ -6754,7 +6754,7 @@ Game/ItemIcon.cpp:
 	.sbss       start:0x805F1E18 end:0x805F1E38
 	.sdata2     start:0x805FB340 end:0x805FB380
 
-Game/UnkObject_80347A18.cpp:
+Game/WalkerCannonModel.cpp:
 	.text       start:0x80348578 end:0x80349694
 	.ctors      start:0x804AB094 end:0x804AB098
 	.sdata      start:0x805EE938 end:0x805EE940
