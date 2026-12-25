@@ -13,7 +13,7 @@
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include <cstring>
 
 namespace Player {
@@ -197,7 +197,7 @@ void PlayerMotion::fn_800AA404() {
                 stMtnAbortBlend(field_0x3E8, 0);
             }
             if (field_0x440[0] >= 0) {
-                fn_80417568(field_0x3E8, static_cast<unsigned short>(field_0x440[0]));
+                stMtnRequestSingleMotion(field_0x3E8, static_cast<unsigned short>(field_0x440[0]));
             }
             stMtnControlWorkFlag(field_0x3E8, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
             stMtnRequestBlendRatio(field_0x3E8, 0, 1.0f);
@@ -206,7 +206,7 @@ void PlayerMotion::fn_800AA404() {
             stMtnPrepareBlendWithTarget(field_0x3E8, ST_MTN_BLEND_TYPE_SYNC, -1, -1)) {
             field_0x440[1] = field_0x420[1];
             if (field_0x440[1] >= 0) {
-                fn_80417568(field_0x3E8, static_cast<unsigned short>(field_0x440[1]));
+                stMtnRequestSingleMotion(field_0x3E8, static_cast<unsigned short>(field_0x440[1]));
             }
         }
         stMtnRequestBlendRatio(field_0x3E8, 0, field_0x448);
@@ -254,7 +254,7 @@ void PlayerMotion::fn_800AA0D4() {
     bool eventD001 = false;
     unsigned short eventId;
     void *payload;
-    while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+    while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         control = 0;
         if (fn_800AA370(&m_owner->field_0x74)) {
             MotionEventArgs event(eventId, payload);
@@ -314,7 +314,7 @@ void PlayerMotion::fn_800AA0D4() {
 
 float PlayerMotion::fn_800AA064() {
     MotionRange range;
-    fn_80415D40(field_0x3E8, 0, &range);
+    stMtnGetRange(field_0x3E8, 0, &range);
     float length = range.endFrame - range.startFrame;
     if (fn_8000A950(length)) {
         return 0.0f;

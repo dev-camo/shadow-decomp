@@ -24,7 +24,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
@@ -396,7 +396,7 @@ bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
         return false;
     }
     fn_80016390(&m_frame->modelling,
-                &fn_80415E70(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
+                &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -442,7 +442,7 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
         return false;
     }
     fn_80016390(&m_frame->modelling,
-                &fn_80415E70(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
+                &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -453,7 +453,7 @@ EggMecaCtrlUnit_DispEye::EggMecaCtrlUnit_DispEye(EggMecaVarParam *param)
     if (m_eggMecaParam->field_0x3C != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_DispEye::OnMotionNode, this, _1));
-        fn_80415808(m_eggMecaParam->field_0x3C, NODE_COCKPIT, fn_80335844, &m_callback);
+        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_COCKPIT, fn_80335844, &m_callback);
     }
 }
 
@@ -650,7 +650,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                     if (effect) {
                         Matrix34 matrix;
                         MotionTransform *transform =
-                            fn_80415E70(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
+                            stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
                         fn_80016370(&matrix, &transform->matrix);
                         effect->SetBaseMatrix(matrix);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
@@ -687,7 +687,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
 
     switch (m_eggMecaParam->m_ironBallState) {
     case STATE_HOLD: {
-        MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
+        MotionTransform *transform =
+            stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
         RwMatrix *matrix = &m_frame->modelling;
         fn_80016390(matrix, &transform->matrix);
         RwFrameUpdateObjects(m_frame);
@@ -742,7 +743,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             }
         }
         /* The node lookup's result is not used. */
-        fn_80415E70(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
+        stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
         {
             RwV3d *translation = &m_frame->modelling.pos;
             translation->x = m_eggMecaParam->m_ironBallPosition.x;
@@ -876,7 +877,7 @@ void EggMecaCtrlUnit_Laser::StopEffects() {
 void EggMecaCtrlUnit_Laser::UpdateOrigin() {
     RwMatrix matrix;
     MotionTransform *transform =
-        fn_80415E70(m_eggMecaParam->field_0x3C, m_index == 0 ? NODE_LASER0 : NODE_LASER1);
+        stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, m_index == 0 ? NODE_LASER0 : NODE_LASER1);
     fn_80016390(&matrix, &transform->matrix);
     m_origin = fn_800169F8(&matrix.pos);
 }
@@ -1223,7 +1224,7 @@ EggMecaCtrlUnit_RollUpper::EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param)
     if (m_eggMecaParam->field_0x3C != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_RollUpper::OnMotionNode, this, _1));
-        fn_80415808(m_eggMecaParam->field_0x3C, NODE_UPPER_BODY, fn_80335844, &m_callback);
+        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_UPPER_BODY, fn_80335844, &m_callback);
     }
 }
 

@@ -2,7 +2,7 @@
 #define GAME_CHARACOLLIGENERALBONE_H
 
 #include "Game/CharaColliGeneralCharInfo.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -20,8 +20,8 @@ namespace CharaColli {
 class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
   public:
     /* motion is the control whose transforms the ranges follow: each range's word at 0x20 is the
-     * node id passed to fn_80415E70 (0x800C3BF4). owner, descs, arg0 and arg1 are passed on
-     * unchanged to CharaColliGeneralCharInfo's constructor. */
+     * node id passed to stMtnGetNodeTransform (0x800C3BF4). owner, descs, arg0 and arg1 are passed
+     * on unchanged to CharaColliGeneralCharInfo's constructor. */
     CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *descs,
                           _stMtnPlayWork *motion, u16 arg0, u16 arg1);
     virtual ~CharaColliGeneralBone();
@@ -33,13 +33,13 @@ class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
     virtual void UnkSlot34();
 
     /* One transform per range, in the order of m_ranges; an entry is null when motion is null or
-     * has no node with the range's id, as fn_80415E70 then returns null (name inferred). The
-     * entries point into the motion's nodes, which must outlive this object; the destructor frees
-     * only the array. The constructor allocates the array for the 16-bit description count and
-     * fills it by walking the whole range list, so that count must fit in a u16 and match the
+     * has no node with the range's id, as stMtnGetNodeTransform then returns null (name inferred).
+     * The entries point into the motion's nodes, which must outlive this object; the destructor
+     * frees only the array. The constructor allocates the array for the 16-bit description count
+     * and fills it by walking the whole range list, so that count must fit in a u16 and match the
      * list. UnkSlot34 walks the array alongside m_ranges, so the list must keep the length and
-     * order it had in the constructor. A non-null motion must have valid root and node
-     * definitions: fn_8041D31C reads the first node's definition before it tests the children. */
+     * order it had in the constructor. A non-null motion must have valid root and node definitions:
+     * fn_8041D31C reads the first node's definition before it tests the children. */
     /* 0x6C */ MotionTransform **m_transforms;
 };
 CHECK_OFFSETOF(CharaColliGeneralBone, m_transforms, 0x6C);

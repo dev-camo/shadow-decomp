@@ -114,7 +114,8 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         }
     }
     field_0x44.fn_801A3CA4(RESOURCE_BK_LARVA, 3, 0);
-    MotionTransform *transform = fn_80415E70(BkLarvaGenerator::s_motions[m_motionIndex], 10);
+    MotionTransform *transform =
+        stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     fn_80016390(&field_0x4C, &transform->matrix);
     fn_8018B3F0();
     m_collision = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 6.0f, 0, 5, 0,
@@ -190,7 +191,8 @@ void BkLarva::fn_8018B12C(float dt) {
     position.x = m_charInfo->m_position.x;
     position.y = m_charInfo->m_position.y;
     position.z = m_charInfo->m_position.z;
-    MotionTransform *transform = fn_80415E70(BkLarvaGenerator::s_motions[m_motionIndex], 10);
+    MotionTransform *transform =
+        stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     fn_80016390(&field_0x4C, &transform->matrix);
     RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
     *modelling = field_0x4C;
@@ -495,11 +497,11 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         for (int i = 0; i < 5; i++) {
-            _stMtnPlayWork *work = fn_8041B908(boneId, 1);
+            _stMtnPlayWork *work = stMtnCreatePlayWork(boneId, 1);
             if (work != 0) {
                 stMtnRequestCurrentFrame(work, 0, 12.0f * i);
                 stMtnRequestFrameSpeed(work, 0, 1.0f + (0.2f * fn_8040EE90() - 0.1f));
-                fn_80417568(work, motion);
+                stMtnRequestSingleMotion(work, motion);
                 s_motions[i] = work;
             }
         }
@@ -518,7 +520,7 @@ BkLarvaGenerator::~BkLarvaGenerator() {
     fn_8004EE88(this);
     if (--s_count == 0) {
         for (int i = 4; i >= 0; i--) {
-            fn_8041B884(s_motions[i]);
+            stMtnDestroyPlayWork(s_motions[i]);
         }
     }
 }
@@ -596,7 +598,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             float speed = 60.0f * dt + 0.000001f;
             for (int i = 0; i < 5; i++) {
                 stMtnRequestFrameSpeed(s_motions[i], 0, speed);
-                fn_80415EA4(s_motions[i]);
+                stMtnUpdatePlayWork(s_motions[i]);
             }
         }
         int count = 0;

@@ -37,7 +37,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/Mission.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_random.h"
 #include "Game/GameState.h"
 #include "Game/SetAdapter.h"

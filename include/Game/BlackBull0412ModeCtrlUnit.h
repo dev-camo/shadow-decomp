@@ -14,7 +14,7 @@
 #include "Game/SetControl.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -60,7 +60,8 @@ class BlackBull0412ModeCtrlUnit_EDIT : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_EDIT(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 5);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 5);
         m_blackBull0412Param->field_0x120 = 1;
         m_blackBull0412Param->field_0x121 = 1;
     }
@@ -101,7 +102,8 @@ class BlackBull0412ModeCtrlUnit_GET_COMBO : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->field_0x120 = 1;
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 5);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 5);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
     }
     virtual ~BlackBull0412ModeCtrlUnit_GET_COMBO();
@@ -116,13 +118,14 @@ class BlackBull0412ModeCtrlUnit_GET_ATK : public BlackBull0412CtrlUnit {
     BlackBull0412ModeCtrlUnit_GET_ATK(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), m_time(0.0f) {
         u16 motionId = m_blackBull0412Param->field_0x44 + 6;
-        u16 current = fn_80415CDC(m_blackBull0412Param->field_0x3C, 0);
+        u16 current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
         if (motionId != current) {
             stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_PARA,
                                         -1, -1);
-            fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 6);
+            stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                     m_blackBull0412Param->field_0x44 + 6);
             stMtnRequestBlendRatio(m_blackBull0412Param->field_0x3C, 0, 0.0f);
-            fn_80415F98(m_blackBull0412Param->field_0x3C, 0, 5010, 0.0f, 1.0f);
+            stMtnRequestNodeBlendRatio(m_blackBull0412Param->field_0x3C, 0, 5010, 0.0f, 1.0f);
         } else {
             stMtnRequestCurrentFrame(m_blackBull0412Param->field_0x3C, 0, 0.0f);
         }
@@ -145,7 +148,8 @@ class BlackBull0412ModeCtrlUnit_BELOW_HALF : public BlackBull0412CtrlUnit {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 20.0f);
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 1);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 1);
         m_blackBull0412Param->field_0x18 = 1;
         m_blackBull0412Param->field_0x171 = 0;
         m_blackBull0412Param->field_0x120 = 1;
@@ -164,7 +168,8 @@ class BlackBull0412ModeCtrlUnit_DEATH : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_DEATH(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), field_0x18(0) {
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 2);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 2);
         m_blackBull0412Param->m_charInfo->m_position.y = -60.0f;
         m_blackBull0412Param->field_0x18 = 1;
         m_blackBull0412Param->field_0x170 = 0;
@@ -196,7 +201,8 @@ class BlackBull0412ModeCtrlUnit_ATK_BREATH : public BlackBull0412CtrlUnit {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 3);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 3);
         m_blackBull0412Param->field_0x120 = 1;
         m_blackBull0412Param->field_0x121 = 1;
         m_blackBull0412Param->field_0x184 = 0;
@@ -216,7 +222,8 @@ class BlackBull0412ModeCtrlUnit_ATK_WAVERING : public BlackBull0412CtrlUnit {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 4);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 4);
         m_blackBull0412Param->field_0x170 = 0;
         m_blackBull0412Param->field_0x171 = 0;
         m_blackBull0412Param->field_0x120 = 1;
@@ -258,7 +265,8 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 12);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 12);
         m_probeIndex = 0;
     }
     virtual ~BlackBull0412ModeCtrlUnit_ATK_CHARGE();
@@ -285,7 +293,8 @@ class BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE : public BlackBull0412CtrlUnit {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 4);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 4);
         m_blackBull0412Param->field_0x170 = 0;
         m_blackBull0412Param->field_0x171 = 0;
         m_blackBull0412Param->field_0x120 = 1;
@@ -301,7 +310,8 @@ class BlackBull0412ModeCtrlUnit_START : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412ModeCtrlUnit_START(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-        fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 10);
+        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
+                                 m_blackBull0412Param->field_0x44 + 10);
         m_blackBull0412Param->field_0x18 = 1;
         m_blackBull0412Param->field_0x171 = 0;
         m_blackBull0412Param->field_0x120 = 1;

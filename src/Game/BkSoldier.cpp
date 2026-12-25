@@ -33,7 +33,7 @@
 #include "Game/AudioManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_random.h"
 #include "Game/EnemyShield.h"
@@ -246,7 +246,7 @@ BkSoldierBase::~BkSoldierBase() {
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
-            fn_80415808(motion, 21, 0, 0);
+            stMtnSetNodeCallback(motion, 21, 0, 0);
         }
     }
 }
@@ -426,7 +426,7 @@ void BkSoldierBase::fn_801919C0() {
         fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
-        fn_80415808(motion, 21, fn_8018F630, this);
+        stMtnSetNodeCallback(motion, 21, fn_8018F630, this);
     }
 }
 

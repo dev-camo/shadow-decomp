@@ -18,7 +18,7 @@
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_random.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
@@ -824,7 +824,7 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     if (m_blackDoomParam->field_0x3C == 0 || m_frame == 0) {
         return false;
     }
-    MotionTransform *transform = fn_80415E70(m_blackDoomParam->field_0x3C, 30);
+    MotionTransform *transform = stMtnGetNodeTransform(m_blackDoomParam->field_0x3C, 30);
     RwMatrix *matrix = &m_frame->modelling;
     fn_80016390(matrix, &transform->matrix);
     matrix->pos.x += m_blackDoomParam->field_0x48.x;

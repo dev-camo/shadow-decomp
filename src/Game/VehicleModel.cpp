@@ -23,8 +23,8 @@
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"
 #include "boost/shared_ptr.hpp"
@@ -213,7 +213,7 @@ void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation
                 Matrix34 frameMatrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part.frame);
                 fn_80016414(&frameMatrix, ltm);
-                fn_804172D8(part.control, &frameMatrix);
+                stMtnSetMatrix(part.control, &frameMatrix);
             } else {
                 RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(part.clump->object.parent));
                 root->modelling = *RwFrameGetLTM(part.frame);
@@ -239,7 +239,7 @@ void VehicleModel::Impl::Update(float dt) {
         Part &part = m_parts[i];
         if (part.control != 0) {
             stMtnRequestFrameSpeed(part.control, 0, speed);
-            fn_80415EA4(part.control);
+            stMtnUpdatePlayWork(part.control);
             if (part.anim != 0) {
                 part.anim->fn_800159AC();
             }
@@ -278,7 +278,7 @@ void VehicleModel::Impl::SetMotion(int motion, float blend) {
                     stMtnPrepareBlendWithTarget(part.control, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                     stMtnRequestBlendFrame(part.control, 0, m_blend);
                 }
-                fn_80417568(part.control, part.motions[m_motion].id);
+                stMtnRequestSingleMotion(part.control, part.motions[m_motion].id);
                 stMtnControlWorkFlag(part.control, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
                 part.nextMotion = part.motions[m_motion].next;
             }
@@ -304,7 +304,7 @@ Matrix34 *VehicleModel::Impl::GetFrameMatrix(int index) {
 float VehicleModel::Impl::GetFrame() const {
     if (m_parts[0].control != 0) {
         MotionRange range;
-        fn_80415D40(m_parts[0].control, 0, &range);
+        stMtnGetRange(m_parts[0].control, 0, &range);
         return range.currentFrame;
     }
     return 0.0f;
@@ -391,7 +391,7 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
     // Matching workaround: passing this directly changes 21 words in the loop and
     // prologue. Revisit if the original event handler is recovered.
     const void *const soundOwner = this;
-    while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+    while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         control = 0;
         switch (eventId) {
         case 0x5003: {
@@ -461,7 +461,7 @@ void VehicleModel::Impl::DestroyParts() {
             delete part.anim;
         }
         if (part.control != 0) {
-            fn_8041B884(part.control);
+            stMtnDestroyPlayWork(part.control);
         }
         part.anim = 0;
         part.control = 0;
@@ -495,7 +495,8 @@ void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
             part->motions[i].next = entry.field_0x8;
         }
         if (group->field_0x08 >= 0) {
-            part->control = fn_8041B908(resources->GetBoneId(resourceKey, group->field_0x08), 1);
+            part->control =
+                stMtnCreatePlayWork(resources->GetBoneId(resourceKey, group->field_0x08), 1);
             part->anim = new Unk80015A7C(part->clump, part->control);
         }
         m_motion = -1;

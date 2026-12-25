@@ -11,7 +11,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ShootingGameManagerTask.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -118,7 +118,7 @@ void Score::UpdateBody(float dt) {
             if (m_hitFlags.Test(0)) {
                 MotionRange range;
 
-                fn_80415D40(motion.get(), 0, &range);
+                stMtnGetRange(motion.get(), 0, &range);
                 ManagerTask::s_table->SetRange(m_id, &range);
             }
         }
@@ -145,7 +145,7 @@ void Score::UpdateBody(float dt) {
             if (m_hitFlags.Test(0)) {
                 MotionRange range;
 
-                fn_80415D40(motion.get(), 0, &range);
+                stMtnGetRange(motion.get(), 0, &range);
                 ManagerTask::s_table->SetRange(m_id, &range);
             }
         }

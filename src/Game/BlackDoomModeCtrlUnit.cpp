@@ -15,8 +15,8 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -50,7 +50,7 @@ BlackDoomModeCtrlUnit_DEATH::~BlackDoomModeCtrlUnit_DEATH() {
 bool BlackDoomModeCtrlUnit_DEATH::Update(float arg) {
     if (!field_0x14) {
         MotionRange range;
-        fn_80415D40(m_blackDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
             field_0x14 = 1;
@@ -67,17 +67,18 @@ BlackDoomModeCtrlUnit_BELOW_HALF::~BlackDoomModeCtrlUnit_BELOW_HALF() {
 /* Blends from motion 4 to motion 7 when motion 4 ends, and requests mode 2 when motion 7 ends. */
 bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 motionId = m_blackDoomParam->field_0x44 + 4;
-    u16 current = fn_80415CDC(m_blackDoomParam->field_0x3C, 0);
+    u16 current = stMtnGetMotionId(m_blackDoomParam->field_0x3C, 0);
     if (motionId == current) {
         if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
             stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 20.0f);
-            fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
+            stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C,
+                                     m_blackDoomParam->field_0x44 + 7);
         }
     } else {
         motionId = m_blackDoomParam->field_0x44 + 7;
-        current = fn_80415CDC(m_blackDoomParam->field_0x3C, 0);
+        current = stMtnGetMotionId(m_blackDoomParam->field_0x3C, 0);
         if (motionId == current &&
             stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 6, ST_MTN_FLAG_CTRL_READ) != 0) {
             m_blackDoomParam->field_0x14 = 2;
@@ -233,7 +234,7 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
         m_hand = m_hand == 0 ? 1 : 0;
         if (m_remaining != 0) {
             MotionRange range;
-            fn_80415D40(m_blackDoomParam->field_0x3C, 0, &range);
+            stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
             float blend = m_blackDoomParam->m_params.field_0x40;
             if (blend > m_blackDoomParam->m_params.field_0x44) {
                 blend = m_blackDoomParam->m_params.field_0x44;
@@ -242,7 +243,8 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
             stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
             stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, blend);
-            fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 1);
+            stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C,
+                                     m_blackDoomParam->field_0x44 + 1);
             if (start > 0.0f) {
                 stMtnRequestCurrentFrame(m_blackDoomParam->field_0x3C, 0, start);
             }
@@ -413,10 +415,10 @@ bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
         m_blackDoomParam->field_0x14 = 3;
     } else {
         MotionRange range;
-        fn_80415D40(m_blackDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 4.0f) {
-            fn_80415F98(m_blackDoomParam->field_0x3C, 0, 5010, 0.0f,
-                        (range.endFrame - range.currentFrame) / 4.0f);
+            stMtnRequestNodeBlendRatio(m_blackDoomParam->field_0x3C, 0, 5010, 0.0f,
+                                       (range.endFrame - range.currentFrame) / 4.0f);
         }
     }
     return false;

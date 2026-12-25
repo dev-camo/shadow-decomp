@@ -10,7 +10,7 @@
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/MaterialBlink.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
@@ -309,8 +309,8 @@ bool BossCtrlUnit_CheckMotionAttribute::Update(float arg) {
     u16 id;
     void *payload;
     _stMtnPlayWork *motion = m_param->field_0x3C;
-    /* fn_80415854 continues with the same motion when it is passed null. */
-    while (fn_80415854(motion, 0, &id, &payload, 0) != 0) {
+    /* stMtnGetEvent continues with the same motion when it is passed null. */
+    while (stMtnGetEvent(motion, 0, &id, &payload, 0) != 0) {
         OnMotionEvent(id, payload);
         motion = 0;
     }

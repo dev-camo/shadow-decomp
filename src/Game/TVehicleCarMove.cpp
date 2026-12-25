@@ -44,7 +44,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_801BFC28.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/VehicleResource.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -407,11 +407,11 @@ void TVehicleCarMove::fn_801BDFA8() {
                 partRotation.x = angles.x;
                 partRotation.y = angles.y;
                 partRotation.z = angles.z;
-                fn_804173A8(m_car->m_models.m_parts[row][i].m_motion, &partPosition, &partRotation,
-                            1);
+                stMtnSetPositionAndRotation(m_car->m_models.m_parts[row][i].m_motion, &partPosition,
+                                            &partRotation, 1);
                 stMtnRequestCurrentFrame(m_car->m_models.m_parts[row][i].m_motion, 0,
                                          body->field_0x3C);
-                fn_80415EA4(m_car->m_models.m_parts[row][i].m_motion);
+                stMtnUpdatePlayWork(m_car->m_models.m_parts[row][i].m_motion);
                 m_car->m_models.m_parts[row][i].m_animator->fn_800159AC();
             } else {
                 RwFrameTransform(
@@ -1063,7 +1063,7 @@ void TVehicleCarMove::fn_801BC484(float dt) {
         for (int i = 0; i < 3; i++) {
             if (m_car->m_models.m_parts[body->field_0x38][i].m_motion != 0) {
                 MotionRange range;
-                fn_80415D40(m_car->m_models.m_parts[body->field_0x38][i].m_motion, 0, &range);
+                stMtnGetRange(m_car->m_models.m_parts[body->field_0x38][i].m_motion, 0, &range);
                 if (range.endFrame > 0.0f) {
                     body->field_0x3C +=
                         param->field_0x54 * (field_0x23C.field_0x0 / param->field_0x18);

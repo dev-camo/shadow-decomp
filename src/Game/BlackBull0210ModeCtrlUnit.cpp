@@ -14,8 +14,8 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/SetControl.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionControl.h"
+#include "Game/MotionRange.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 
@@ -68,7 +68,8 @@ BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0210ModeCtrlUnit_ATK_CLOSERA
 bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         Vector3 translation;
-        fn_804114D0(&translation, &fn_80415E70(m_blackBull0210Param->field_0x3C, 5030)->matrix);
+        fn_804114D0(&translation,
+                    &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
         Vector3 position;
         fn_80016350(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
@@ -95,7 +96,8 @@ BlackBull0210ModeCtrlUnit_ATK_WAVERING::~BlackBull0210ModeCtrlUnit_ATK_WAVERING(
 bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         Vector3 translation;
-        fn_804114D0(&translation, &fn_80415E70(m_blackBull0210Param->field_0x3C, 5030)->matrix);
+        fn_804114D0(&translation,
+                    &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
         Vector3 position;
         fn_80016350(&position, &translation);
         Vector3 velocity(m_blackBull0210Param->m_charInfo->m_position);
@@ -109,12 +111,13 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         m_blackBull0210Param->field_0x184 = 0;
         if (field_0x10 < m_blackBull0210Param->m_params.field_0x50) {
             MotionRange range;
-            fn_80415D40(m_blackBull0210Param->field_0x3C, 0, &range);
+            stMtnGetRange(m_blackBull0210Param->field_0x3C, 0, &range);
             stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
                                         -1, -1);
             stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0,
                                    m_blackBull0210Param->m_params.field_0x54);
-            fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 4);
+            stMtnRequestSingleMotion(m_blackBull0210Param->field_0x3C,
+                                     m_blackBull0210Param->field_0x44 + 4);
             stMtnRequestCurrentFrame(m_blackBull0210Param->field_0x3C, 0,
                                      range.currentFrame -
                                          m_blackBull0210Param->m_params.field_0x54);
@@ -134,7 +137,7 @@ BlackBull0210ModeCtrlUnit_ATK_BREATH::~BlackBull0210ModeCtrlUnit_ATK_BREATH() {}
  * m_params.field_0x5C. Requests WAIT when the motion ends. */
 bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
-        MotionTransform *transform = fn_80415E70(m_blackBull0210Param->field_0x3C, 5030);
+        MotionTransform *transform = stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030);
         Vector3 translation;
         fn_804114D0(&translation, &transform->matrix);
         Vector3 position;
@@ -180,7 +183,7 @@ bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
     }
     if (field_0x18 == 0) {
         MotionRange range;
-        fn_80415D40(m_blackBull0210Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackBull0210Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
             field_0x18 = 1;
@@ -202,18 +205,19 @@ BlackBull0210ModeCtrlUnit_BELOW_HALF::~BlackBull0210ModeCtrlUnit_BELOW_HALF() {
  * ends. */
 bool BlackBull0210ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 motionId = m_blackBull0210Param->field_0x44 + 1;
-    u16 current = fn_80415CDC(m_blackBull0210Param->field_0x3C, 0);
+    u16 current = stMtnGetMotionId(m_blackBull0210Param->field_0x3C, 0);
     if (motionId == current) {
         if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
                                         -1, -1);
             stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 20.0f);
-            fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 5);
+            stMtnRequestSingleMotion(m_blackBull0210Param->field_0x3C,
+                                     m_blackBull0210Param->field_0x44 + 5);
         }
     } else {
         motionId = m_blackBull0210Param->field_0x44 + 5;
-        current = fn_80415CDC(m_blackBull0210Param->field_0x3C, 0);
+        current = stMtnGetMotionId(m_blackBull0210Param->field_0x3C, 0);
         if (motionId == current && stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 6,
                                                         ST_MTN_FLAG_CTRL_READ) != 0) {
             m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
@@ -268,10 +272,10 @@ bool BlackBull0210ModeCtrlUnit_GET_ATK::Update(float arg) {
         }
     } else {
         MotionRange range;
-        fn_80415D40(m_blackBull0210Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackBull0210Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 4.0f) {
-            fn_80415F98(m_blackBull0210Param->field_0x3C, 0, 5010, 0.0f,
-                        (range.endFrame - range.currentFrame) / 4.0f);
+            stMtnRequestNodeBlendRatio(m_blackBull0210Param->field_0x3C, 0, 5010, 0.0f,
+                                       (range.endFrame - range.currentFrame) / 4.0f);
         }
     }
     return false;

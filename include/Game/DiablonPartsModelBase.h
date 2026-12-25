@@ -87,11 +87,11 @@ class ModelBase : public PartsBase {
      * motion table directly (0x802DB1A8): it must then be in [0, motionCount). */
     void fn_802DA838(int motion, int blendMotion, float frames);
     /* Unless motion flag 18 is set: prepares a blend with target 2, ignoring its result
-     * (0x802DB264), requests motion on player id 0 (0x802DB284), passes arg to fn_80415F98, sets
-     * the frame speed and sets motion flag 17. Without a motion player the motion calls do
-     * nothing, but flag 17 is still set. motion indexes the motion table directly (0x802DB268):
-     * it must be in [0, motionCount). This path also reads the second float behind the diablon's
-     * field_0x60 (0x802DB2CC-0x802DB2D4), which must point at live storage. */
+     * (0x802DB264), requests motion on player id 0 (0x802DB284), passes arg to
+     * stMtnRequestNodeBlendRatio, sets the frame speed and sets motion flag 17. Without a motion
+     * player the motion calls do nothing, but flag 17 is still set. motion indexes the motion table
+     * directly (0x802DB268): it must be in [0, motionCount). This path also reads the second float
+     * behind the diablon's field_0x60 (0x802DB2CC-0x802DB2D4), which must point at live storage. */
     void fn_802DA85C(int motion, int arg);
     /* motion must not be negative: only its upper bound is checked.
      * When motion is below the description's motionCount and the model has a motion player:

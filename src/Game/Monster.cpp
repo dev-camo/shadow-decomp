@@ -10,7 +10,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -237,7 +237,7 @@ void Monster::UpdateBody(float dt) {
             unsigned short eventId;
             void *payload;
 
-            while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+            while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
                 if (eventId == 0x5000) {
                     m_target->Play(*static_cast<int *>(payload));
                 } else if (eventId == 0x5001) {

@@ -42,7 +42,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8041116C_matrix_stack.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -361,7 +361,8 @@ static void ScaleChaosBody(_stMtnCallbackParam *data) {
 /* Motion callback of model frame 0xFA0 (registered with the motion control; name inferred): moves
  * the frame to the translation of frame 0xBB8. */
 static void CopyNodePosition(_stMtnCallbackParam *data) {
-    MotionTransform *transform = fn_80415E70(static_cast<_stMtnPlayWork *>(data->argument), 0xBB8);
+    MotionTransform *transform =
+        stMtnGetNodeTransform(static_cast<_stMtnPlayWork *>(data->argument), 0xBB8);
     Vector3 translation;
     fn_804114D0(&translation, &transform->matrix);
     data->matrix->values[0][3] = translation.x;
@@ -479,10 +480,10 @@ BkChaos::~BkChaos() {
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
-            fn_80415808(motion, 0x1773, 0, 0);
-            fn_80415808(motion, 0xFA0, 0, 0);
-            fn_80415808(motion, 0x1776, 0, 0);
-            fn_80415808(motion, 0x1774, 0, 0);
+            stMtnSetNodeCallback(motion, 0x1773, 0, 0);
+            stMtnSetNodeCallback(motion, 0xFA0, 0, 0);
+            stMtnSetNodeCallback(motion, 0x1776, 0, 0);
+            stMtnSetNodeCallback(motion, 0x1774, 0, 0);
         }
     }
     UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("CHIBIDROP_UVA"));
@@ -554,10 +555,10 @@ void BkChaos::fn_801919C0() {
         fn_802CDB08(key, Unk801A35ACDescriptor(s_chaosModelParts, 3), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
-        fn_80415808(motion, 0x1773, ScaleChaosBody, &m_bodyScale);
-        fn_80415808(motion, 0xFA0, CopyNodePosition, motion);
-        fn_80415808(motion, 0x1776, StretchChaosArm, this);
-        fn_80415808(motion, 0x1774, StretchChaosArm, this);
+        stMtnSetNodeCallback(motion, 0x1773, ScaleChaosBody, &m_bodyScale);
+        stMtnSetNodeCallback(motion, 0xFA0, CopyNodePosition, motion);
+        stMtnSetNodeCallback(motion, 0x1776, StretchChaosArm, this);
+        stMtnSetNodeCallback(motion, 0x1774, StretchChaosArm, this);
     }
 }
 

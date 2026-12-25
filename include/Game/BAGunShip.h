@@ -91,7 +91,7 @@ class BAGunShip : public Gadget {
     void OnHit(ColliDetectArgs &args);
     /* When the DM0000GUNSHIPBRK.DFF clump is loaded, fills an effect parameter block for the
      * character info and that clump, with the y of the effect's rotation taken from the angles
-     * (fn_80415DF8) of the motion control of the model's part with id 0, or 0 without one, and
+     * (stMtnGetRotation) of the motion control of the model's part with id 0, or 0 without one, and
      * passes it to fn_8015D93C, which constructs the crash effect only when its allocation
      * succeeds (name inferred). */
     void StartCrashEffect();

@@ -14,7 +14,7 @@
 #include "Game/fn_80038E84.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_array.hpp"
 #include "boost/scoped_ptr.hpp"
@@ -81,9 +81,9 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
                 }
                 stMtnRequestBlendRatio(m_player, 0, 0.0f);
                 if (m_motions[m_motion].motion < 0) {
-                    fn_80417568(m_player, 0xFFFF);
+                    stMtnRequestSingleMotion(m_player, 0xFFFF);
                 } else {
-                    fn_80417568(m_player, m_motionBase + m_motions[m_motion].motion);
+                    stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[m_motion].motion);
                 }
                 stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
                 field_0x1C = m_motions[m_motion].field_0x4;
@@ -165,7 +165,7 @@ UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
         delete m_anim;
     }
     if (m_player != 0) {
-        fn_8041B884(m_player);
+        stMtnDestroyPlayWork(m_player);
     }
     m_anim = 0;
     m_player = 0;
@@ -208,11 +208,11 @@ void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *d
     }
 }
 
-/* Unless flag 18 is set: aborts the blend of player id 0 when flag 17 is set, prepares a blend
- * with target 2 and ignores the result, requests motion on player id 0, passes arg to
- * fn_80415F98, sets the frame speed to the diablon's speed and sets flag 17. Without a motion
- * player the motion calls do nothing, but flag 17 is still set. motion indexes the motion table
- * unchecked: it must be in [0, m_motionCount). The diablon's field_0x60 must point at two
+/* Unless flag 18 is set: aborts the blend of player id 0 when flag 17 is set, prepares a blend with
+ * target 2 and ignores the result, requests motion on player id 0, passes arg to
+ * stMtnRequestNodeBlendRatio, sets the frame speed to the diablon's speed and sets flag 17. Without
+ * a motion player the motion calls do nothing, but flag 17 is still set. motion indexes the motion
+ * table unchecked: it must be in [0, m_motionCount). The diablon's field_0x60 must point at two
  * readable floats. */
 void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
     if (!m_flags.Test(18)) {
@@ -220,10 +220,10 @@ void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
             stMtnAbortBlend(m_player, 0);
         }
         stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_PARA, -1, -1);
-        fn_80417568(m_player, m_motionBase + m_motions[motion].motion);
+        stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[motion].motion);
         stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         stMtnRequestBlendRatio(m_player, 0, 0.0f);
-        fn_80415F98(m_player, 0, arg, 0.0f, 1.0f);
+        stMtnRequestNodeBlendRatio(m_player, 0, arg, 0.0f, 1.0f);
         stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
         m_flags.Set(17);
     }
@@ -236,7 +236,7 @@ void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
 void UnkDiablonModel_802DB4D0::PlayBlend(int motion, int blendMotion, float frames) {
     PlayMotion(motion, frames);
     if (stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_SYNC, -1, -1) != 0) {
-        fn_80417568(m_player, m_motionBase + m_motions[blendMotion].motion);
+        stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[blendMotion].motion);
         stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         m_flags.Set(18);
     }
@@ -251,9 +251,9 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
         if (m_player != 0) {
             Matrix34 matrix;
             fn_800163F4(&matrix, m_rootMatrix);
-            fn_804172D8(m_player, &matrix);
+            stMtnSetMatrix(m_player, &matrix);
             stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
-            fn_80415EA4(m_player);
+            stMtnUpdatePlayWork(m_player);
             if (m_anim != 0) {
                 m_anim->fn_800159AC();
             }
@@ -265,16 +265,17 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
 }
 
 /* Reads the motion table of desc and, when desc->field_0x4 is not negative, creates the motion
- * player and its frame binding. The binding needs a valid clump and player (its constructor
- * deletes itself on null input), and fn_8041B908 returns null when the motion data is missing,
- * so the clump and the motion resource must then exist. The allocations are not checked. */
+ * player and its frame binding. The binding needs a valid clump and player (its constructor deletes
+ * itself on null input), and stMtnCreatePlayWork returns null when the motion data is missing, so
+ * the clump and the motion resource must then exist. The allocations are not checked. */
 void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *desc) {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     m_motionBase = resources->GetMotionId(m_diablon->field_0x84, 0xC) - 1;
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;
     if (desc->field_0x4 >= 0) {
-        m_player = fn_8041B908(resources->GetBoneId(m_diablon->field_0x84, desc->field_0x4), 2);
+        m_player =
+            stMtnCreatePlayWork(resources->GetBoneId(m_diablon->field_0x84, desc->field_0x4), 2);
         m_anim = new Unk80015A7C(m_clump, m_player);
     }
 }

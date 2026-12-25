@@ -35,7 +35,7 @@
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -545,7 +545,7 @@ Matrix34 SetBKTank::GetNodeMatrix() {
     if (!motion.expired()) {
         /* The locked pointer is released before the call, as in the original. */
         _stMtnPlayWork *work = motion.lock().get();
-        MotionTransform *transform = fn_80415E70(work, 10);
+        MotionTransform *transform = stMtnGetNodeTransform(work, 10);
         Matrix34 matrix;
 
         fn_80016370(&matrix, &transform->matrix);

@@ -2,7 +2,7 @@
 #define GAME_FN_80413B30_MOTION_KEYS_H
 
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionRange.h"
 #include "layout_check.h"
 
 /* Reading of the keys of an animation curve (the unit at 0x80413B30; every name here is inferred

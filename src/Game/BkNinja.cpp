@@ -19,7 +19,7 @@
 #include "Game/VehicleTask.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_random.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -316,7 +316,7 @@ void BkNinja::fn_801919C0() {
         fn_802CDB08(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
-        fn_80415808(motion, 21, AimNinjaArm, this);
+        stMtnSetNodeCallback(motion, 21, AimNinjaArm, this);
     }
 }
 

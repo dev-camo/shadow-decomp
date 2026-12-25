@@ -1,19 +1,21 @@
-#ifndef FN_804157E8_MOTION_CONTROL_H
-#define FN_804157E8_MOTION_CONTROL_H
+#ifndef GAME_MOTIONCONTROL_H
+#define GAME_MOTIONCONTROL_H
 
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_80413B30_motion_keys.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionRange.h"
 #include "layout_check.h"
 
-/* The control of motions, defined in Game/fn_804157E8.cpp (0x804157E8-0x80420724 in the USA
+/* The control of motions, defined in Game/MotionControl.cpp (0x804157E8-0x80420724 in the USA
  * release, GUPE8P; the original name of the file is unknown).
  *
  * The control's record is _stMtnPlayWork (the original name, see below; the code calls it the
- * control). _stMtnCallbackParam, the stMtn function names and the ST_MTN enumerators are original
- * too; every other name here is inferred from the code. A control owns an array of players, each of
+ * control). _stMtnCallbackParam, the ST_MTN enumerators and the names of the stMtn functions from
+ * stMtnControlWorkFlag to stMtnRequestStartFrame below (all but stMtnRequestSingleMotion) are
+ * original too. Every other name here is inferred from the code; the names of the other functions
+ * that the game calls follow the original ones. A control owns an array of players, each of
  * which plays one motion, and the tree of nodes that the motions move. Players are addressed by an
  * id: a table maps an id to the index of its player, or to -1 when the id names no player. */
 
@@ -44,7 +46,7 @@ enum {
 #define MOTION_PLAYER_REQUEST_END_FRAME 0x10
 #define MOTION_PLAYER_REQUEST_CURRENT_FRAME 0x20
 #define MOTION_PLAYER_REQUEST_SPEED 0x40
-/* Set by stMtnRequestMotion and fn_80417568, which store the motion id in
+/* Set by stMtnRequestMotion and stMtnRequestSingleMotion, which store the motion id in
  * MotionPlayer.requestedMotionId (name inferred), and by stMtnPrepareBlendWithTarget;
  * stMtnRequestMotion also sets MOTION_PLAYER_STATE_8000 (meaning unknown). */
 #define MOTION_PLAYER_REQUEST_MOTION 0x100
@@ -64,20 +66,21 @@ enum {
 /* The player keeps its MOTION_PLAYER_LOOP or MOTION_PLAYER_NOTMOVE when its motion changes. */
 #define MOTION_PLAYER_LOOP_CHANGED 0x1000
 #define MOTION_PLAYER_NOTMOVE_CHANGED 0x4000
-/* Set by fn_80415F98 together with MOTION_PLAYER_REQUESTED after fn_8041CFB0 (meaning unknown). */
+/* Set by stMtnRequestNodeBlendRatio together with MOTION_PLAYER_REQUESTED after fn_8041CFB0
+ * (meaning unknown). */
 #define MOTION_PLAYER_STATE_2000 0x2000
 /* Set by stMtnRequestMotion (see MOTION_PLAYER_REQUEST_MOTION). */
 #define MOTION_PLAYER_STATE_8000 0x8000
 
-/* Bits of MotionPlayer.flags (fn_80415854 and fn_80415A18 read them to prepare a range). */
+/* Bits of MotionPlayer.flags (stMtnGetEvent and stMtnGetEventData read them to prepare a range). */
 /* The movement of the motion's root is taken out again (fn_80418044). */
 #define MOTION_PLAYER_NOTMOVE 0x1
 /* The motion starts again when it reaches its end (fn_80418A4C). */
 #define MOTION_PLAYER_LOOP 0x2
-/* fn_80415854, fn_80415A18, fn_80415CDC and fn_80415D40 use a player only when this bit is set,
- * and UpdatePlayers copies the current frame of the range to MotionPlayer.unknown12C only when it
- * is still set after fn_8041AB3C (meaning inferred). fn_8041B884 gives the motion of every listed
- * player that has it back to the resource functions. */
+/* stMtnGetEvent, stMtnGetEventData, stMtnGetMotionId and stMtnGetRange use a player only when this
+ * bit is set, and UpdatePlayers copies the current frame of the range to MotionPlayer.unknown12C
+ * only when it is still set after fn_8041AB3C (meaning inferred). stMtnDestroyPlayWork gives the
+ * motion of every listed player that has it back to the resource functions. */
 #define MOTION_PLAYER_ACTIVE 0x4
 /* The motion is mirrored: fn_804188A0 also runs the second callback of each track of the player. */
 #define MOTION_PLAYER_MIRROR 0x8
@@ -112,15 +115,14 @@ enum {
 /* Changes the player that stMtnPrepareBlendWithTarget takes (described there). */
 #define MOTION_CONTROL_PUSH_ALL 0x1000000
 
-/* The distance within which fn_80415854 and fn_80415A18 treat unknown12C as being at a limit, and
- * the amount by which they then grow the speed (one .sdata2 constant, 0.0001f, serves both).
- * fn_8041AD94 compares speeds, and the product of two speeds, with the same value: a speed below it
- * counts as not moving forwards and one above its negation as not moving backwards (inferred). */
+/* The distance within which stMtnGetEvent and stMtnGetEventData treat unknown12C as being at a
+ * limit, and the amount by which they then grow the speed (one .sdata2 constant, 0.0001f, serves
+ * both). fn_8041AD94 compares speeds, and the product of two speeds, with the same value: a speed
+ * below it counts as not moving forwards and one above its negation as not moving backwards
+ * (inferred). */
 #define MOTION_LIMIT_EPSILON 0.0001f
 
-/* A vector followed by a word that this code does not use (only the 0x10 stride is known). Most
- * entries of _stMtnPlayWork.vectors are positions, but entry 1 holds the angles that fn_804173A8
- * builds the matrix from. */
+/* A vector followed by a word that this code does not use (only the 0x10 stride is known). */
 typedef struct MotionWorkVector {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
@@ -142,15 +144,17 @@ typedef struct MotionTransform {
 CHECK_SIZEOF(MotionTransform, 0x70);
 CHECK_OFFSETOF(MotionTransform, matrix, 0x0);
 
-/* What a node holds for one player (the entries of a node are indexed by the index of the player).
- * The floats are pairs of a factor 1 and a value 0 when the entry is reset. */
+/* What a node holds for one player (the entries of a node are indexed by the index of the player):
+ * how the node changes the ratio with which the motion of the player is blended. A step multiplies
+ * the ratio by the factor and adds the offset. stMtnRequestNodeBlendRatio requests the two; a reset
+ * entry has 1 and 0. */
 typedef struct MotionNodeEntry {
-    /* 0x00 */ int unknown00;
-    /* 0x04 */ int unknown04;
-    /* 0x08 */ float unknown08;
-    /* 0x0C */ float unknown0C;
-    /* 0x10 */ float unknown10;
-    /* 0x14 */ float unknown14;
+    /* 0x00 */ int isRatioChanged; /* the factor and the offset are in use */
+    /* 0x04 */ int isRatioRequested;
+    /* 0x08 */ float ratioFactor;
+    /* 0x0C */ float ratioOffset;
+    /* 0x10 */ float requestedRatioFactor;
+    /* 0x14 */ float requestedRatioOffset;
     /* 0x18 */ unsigned char unknown18[8];
 } MotionNodeEntry;
 CHECK_SIZEOF(MotionNodeEntry, 0x20);
@@ -169,13 +173,13 @@ CHECK_SIZEOF(_stMtnCallbackParam, 0xC);
 
 typedef void (*MotionNodeCallback)(_stMtnCallbackParam *data);
 
-/* A node of the tree of a control: the functions that
- * search or walk the tree follow its two child links recursively. Its definition is the node of
- * the pack that the tree is built from (fn_8041B980 starts at the root node of the pack entry and
- * fn_8041BE30 stores each pack node here while it follows the links of the pack nodes); the
- * functions here read its id, and fn_80415BDC compares values[0] with 1 and tests the low three
- * bits of values[1] (MOTION_NODE_SCALED_TRACK). The flags of the node select its steps (see
- * MotionNodeStep), with the bits of values[1] that select the tracks. */
+/* A node of the tree of a control: the functions that search or walk the tree follow its two child
+ * links recursively. Its definition is the node of the pack that the tree is built from
+ * (fn_8041B980 starts at the root node of the pack entry and fn_8041BE30 stores each pack node here
+ * while it follows the links of the pack nodes); the functions here read its id, and stMtnTranslate
+ * compares values[0] with 1 and tests the low three bits of values[1] (MOTION_NODE_SCALED_TRACK).
+ * The flags of the node select its steps (see MotionNodeStep), with the bits of values[1] that
+ * select the tracks. */
 typedef struct MotionNode {
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ unsigned char unknown04[4];
@@ -275,12 +279,10 @@ typedef struct MotionPlayerList {
 } MotionPlayerList;
 CHECK_SIZEOF(MotionPlayerList, 0x10);
 
-/* The control. The original names it _stMtnPlayWork: the
- * code at 0x80160DA4 wraps the result of fn_8041B908 in a shared_ptr with the deleter fn_8041B884,
- * and the RTTI of that shared_ptr's count names
- * "boost::detail::sp_counted_base_impl<_stMtnPlayWork *, void (*)(_stMtnPlayWork *)>";
- * fn_8041B980 reports "Cannot get PlayWork.\n". Its transforms and vectors are read by the
- * functions that take a control, from fn_80415BDC to fn_80415E34. */
+/* The control. The original names it _stMtnPlayWork: the code at 0x80160DA4 wraps the result of
+ * stMtnCreatePlayWork in a shared_ptr with the deleter stMtnDestroyPlayWork, and the RTTI of that
+ * shared_ptr's count names "boost::detail::sp_counted_base_impl<_stMtnPlayWork *, void
+ * (*)(_stMtnPlayWork *)>"; fn_8041B980 reports "Cannot get PlayWork.\n". */
 typedef struct _stMtnPlayWork {
     /* 0x00 */ int transformCount;
     /* 0x04 */ MotionTransform *transforms;
@@ -292,14 +294,20 @@ typedef struct _stMtnPlayWork {
     /* 0x20 */ MotionPlayerList playerList;
     /* 0x30 */ Matrix34 unknown30;
     /* 0x60 */ Matrix34 unknown60;
-    /* 0x90 */ Matrix34 matrix;
-    /* 0xC0 */ Matrix34 unknownC0;
-    /* 0xF0 */ MotionWorkVector vectors[7]; /* at least 7: index 6 is the highest used */
+    /* 0x90 */ Matrix34 matrix;                /* the rotation that the motion is placed with */
+    /* 0xC0 */ Matrix34 lastMatrix;            /* the same at the end of the last step */
+    /* 0xF0 */ MotionWorkVector position;      /* where the motion stands; a step moves it */
+    /* 0x100 */ MotionWorkVector rotation;     /* the angles of the matrix, or 0 */
+    /* 0x110 */ MotionWorkVector lastPosition; /* the two at the end of the last step */
+    /* 0x120 */ MotionWorkVector lastRotation;
+    /* 0x130 */ MotionWorkVector rootPosition; /* where the last step has put the root node */
+    /* 0x140 */ MotionWorkVector movement;     /* of the last step */
+    /* 0x150 */ MotionWorkVector translation;  /* by stMtnTranslate since the last step */
 } _stMtnPlayWork;
 CHECK_SIZEOF(_stMtnPlayWork, 0x160);
 CHECK_OFFSETOF(_stMtnPlayWork, playerList, 0x20);
 CHECK_OFFSETOF(_stMtnPlayWork, matrix, 0x90);
-CHECK_OFFSETOF(_stMtnPlayWork, vectors, 0xF0);
+CHECK_OFFSETOF(_stMtnPlayWork, position, 0xF0);
 
 /* The fixed matrix-step payload: a pointer to its scale, translation or rotation vector. */
 typedef struct MotionStaticStepData {
@@ -533,7 +541,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
                                 int last);
 int stMtnAbortBlend(_stMtnPlayWork *control, int id);
 void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId);
-void fn_80417568(_stMtnPlayWork *control, unsigned short motionId);
+void stMtnRequestSingleMotion(_stMtnPlayWork *control, unsigned short motionId);
 void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio);
 void stMtnRequestBlendSpeed(_stMtnPlayWork *control, int id, float speed);
 void stMtnRequestBlendFrame(_stMtnPlayWork *control, int id, float frames);
@@ -542,28 +550,29 @@ void stMtnRequestCurrentFrame(_stMtnPlayWork *control, int id, float frame);
 void stMtnRequestEndFrame(_stMtnPlayWork *control, int id, float frame);
 void stMtnRequestStartFrame(_stMtnPlayWork *control, int id, float frame);
 
-float fn_804157E8(float scale);
-int fn_80415808(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback callback,
-                void *argument);
-int fn_8041583C(_stMtnPlayWork *control);
-int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void **payload,
-                int repeats);
-int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
-                int repeats);
-void fn_80415BDC(_stMtnPlayWork *control, const Vector3 *offset);
-unsigned short fn_80415CDC(_stMtnPlayWork *control, int id);
-void fn_80415D40(_stMtnPlayWork *control, int id, MotionRange *range);
-void fn_80415DBC(_stMtnPlayWork *control, Vector3 *vector);
-void fn_80415DF8(_stMtnPlayWork *control, Vector3 *vector);
-void fn_80415E34(_stMtnPlayWork *control, Vector3 *vector);
-MotionTransform *fn_80415E70(_stMtnPlayWork *control, unsigned int nodeId);
-void fn_80415EA4(_stMtnPlayWork *control);
-void fn_80415F98(_stMtnPlayWork *control, int id, unsigned int nodeId, float factor, float offset);
+float stMtnSetSpeedFactor(float scale);
+int stMtnSetNodeCallback(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback callback,
+                         void *argument);
+int stMtnGetPlayerCount(_stMtnPlayWork *control);
+int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void **payload,
+                  int repeats);
+int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
+                      int repeats);
+void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset);
+unsigned short stMtnGetMotionId(_stMtnPlayWork *control, int id);
+void stMtnGetRange(_stMtnPlayWork *control, int id, MotionRange *range);
+void stMtnGetMovement(_stMtnPlayWork *control, Vector3 *vector);
+void stMtnGetRotation(_stMtnPlayWork *control, Vector3 *vector);
+void stMtnGetPosition(_stMtnPlayWork *control, Vector3 *vector);
+MotionTransform *stMtnGetNodeTransform(_stMtnPlayWork *control, unsigned int nodeId);
+void stMtnUpdatePlayWork(_stMtnPlayWork *control);
+void stMtnRequestNodeBlendRatio(_stMtnPlayWork *control, int id, unsigned int nodeId, float factor,
+                                float offset);
 
-void fn_804172D8(_stMtnPlayWork *control, const Matrix34 *matrix);
-void fn_8041734C(_stMtnPlayWork *control, const Matrix34 *matrix);
-void fn_804173A8(_stMtnPlayWork *control, const Vector3 *position, const Vector3 *rotation,
-                 int rotationOrder);
+void stMtnSetMatrix(_stMtnPlayWork *control, const Matrix34 *matrix);
+void stMtnSetRotationMatrix(_stMtnPlayWork *control, const Matrix34 *matrix);
+void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *position,
+                                 const Vector3 *rotation, int rotationOrder);
 
 int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, float lastFrame);
 void fn_8041AED0(_stMtnPlayWork *control, int playerIndex);
@@ -571,8 +580,8 @@ void fn_8041AF1C(MotionNode *node, int playerIndex);
 int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionId);
 void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
                  unsigned short motionId, float scale);
-void fn_8041B884(_stMtnPlayWork *control);
-_stMtnPlayWork *fn_8041B908(unsigned int id, int playerCount);
+void stMtnDestroyPlayWork(_stMtnPlayWork *control);
+_stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount);
 void fn_8041CA78(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
                  PackNode *node);
 /* fn_8041CC18, fn_8041CD6C and fn_8041CE74 walk the tree below (and including) a node and change
@@ -624,16 +633,16 @@ void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t
 
 /* Returns whether player 0 of control is currently playing motionId (name inferred).
  * Matching workaround: no out-of-line copy is retained in any region. Converting the motion id
- * argument to unsigned short orders the id computation before the fn_80415CDC call and gives
+ * argument to unsigned short orders the id computation before the stMtnGetMotionId call and gives
  * it an inlined-parameter register order across five sites in USA (GUPE8P):
  * BlackDoomCtrlUnit_AlterEgo::Update (0x802BFD84, 0x802C018C, 0x802C0568),
  * BlackBull0210CtrlUnit_MoveMotion::Update (0x80232120), and
  * BlackBull0412CtrlUnit_MoveMotion::Update (0x8026D9D4). A plain (u16) cast lets MWCC call
- * fn_80415CDC first or emit extra instructions (AlterEgo::Update 1009 vs 1006 words,
+ * stMtnGetMotionId first or emit extra instructions (AlterEgo::Update 1009 vs 1006 words,
  * BlackBull0210 12 differing words, BlackBull0412 141 vs 142 words). Revisit if the original
  * motion-control or boss motion-check helper is recovered. */
 inline bool IsMotionPlaying(_stMtnPlayWork *control, unsigned short motionId) {
-    return fn_80415CDC(control, 0) == motionId;
+    return stMtnGetMotionId(control, 0) == motionId;
 }
 
 #endif

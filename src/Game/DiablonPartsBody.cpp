@@ -32,7 +32,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -240,7 +240,7 @@ void Body::HandleMotionEvents() {
     int group = -1;
     unsigned short eventId;
     void *payload;
-    while (fn_80415854(control, 0, &eventId, &payload, 0)) {
+    while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         /* A null control continues with the same player's next event. */
         control = 0;
         switch (eventId) {

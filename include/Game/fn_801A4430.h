@@ -1,7 +1,7 @@
 #ifndef GAME_FN_801A4430_H
 #define GAME_FN_801A4430_H
 
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include <map>

@@ -7,7 +7,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/fn_8011BE9C.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

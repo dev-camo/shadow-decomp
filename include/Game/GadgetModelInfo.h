@@ -7,7 +7,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionRange.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -204,8 +204,8 @@ class GadgetModelInfo {
      * entry) equals name (behaviour inferred from its body). */
     void fn_801607A8(const char *name);
     /* Finds the first entry of the list at 0x58 whose name equals name and passes its motion
-     * control (0xC) and the low 16 bits of its word at 0x1C to fn_80417568, returning whether
-     * there was one (behaviour inferred from its body). */
+     * control (0xC) and the low 16 bits of its word at 0x1C to stMtnRequestSingleMotion, returning
+     * whether there was one (behaviour inferred from its body). */
     bool fn_801609F8(const char *name);
     /* Returns the attack object that fn_800C4374 gives for the probe of the entry of the list at
      * 0x64 whose name equals name, or an empty pointer (behaviour inferred from its body). */
@@ -262,8 +262,8 @@ class GadgetModelInfo {
     void fn_801611A4(const char *name, int arg1);
     /* As fn_80160A84, finds the first motion entry of the list at 0x58 whose resource record
      * (payload word at +0x18) has arg0 in its word at 0x18 and passes the motion arg1 + payload
-     * word at +0x14 - 1 (low 16 bits) to fn_80417568 with the payload's play work (at +0x4); it
-     * then passes the float at 0x4 of what fn_804125F4 returns for that motion to
+     * word at +0x14 - 1 (low 16 bits) to stMtnRequestSingleMotion with the payload's play work (at
+     * +0x4); it then passes the float at 0x4 of what fn_804125F4 returns for that motion to
      * stMtnRequestCurrentFrame and returns true; returns false when there is no such entry
      * (behaviour inferred from its body). The BASwitch gadget's constructor uses it where its
      * toggles use fn_80160A84. */

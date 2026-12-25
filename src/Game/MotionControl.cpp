@@ -1,5 +1,5 @@
 /* The control of motions: the motions of a control, their playback and their blending (the original
- * name of the file is unknown; see Game/fn_804157E8_motion_control.h).
+ * name of the file is unknown; see Game/MotionControl.h).
  *
  * The functions stand in the order that the PS2 release (SLUS-21261) has them in, from 0x17C390
  * on. Deferred inlining makes the GameCube compiler emit the last one first. The PS2 release has
@@ -10,12 +10,12 @@
 
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8000A950_near_zero.h"
 
 /* The names of the variables of this file are inferred. */
 
-/* The factor that is applied to the speed of a range (see fn_804157E8). */
+/* The factor that is applied to the speed of a range (see stMtnSetSpeedFactor). */
 static float s_speedFactor = 1.0f;
 
 /* The curve evaluators for the direction of the playback, selected by fn_804188A0 and
@@ -1474,9 +1474,9 @@ int fn_8041D1A0(MotionNode *node, unsigned int nodeId, MotionNodeCallback callba
 int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, float factor,
                 float offset) {
     if (nodeId == node->definition->id) {
-        node->entries[playerIndex].unknown10 = factor;
-        node->entries[playerIndex].unknown14 = offset;
-        node->entries[playerIndex].unknown04 = 1;
+        node->entries[playerIndex].requestedRatioFactor = factor;
+        node->entries[playerIndex].requestedRatioOffset = offset;
+        node->entries[playerIndex].isRatioRequested = 1;
         return 1;
     }
     if (node->first != 0) {
@@ -1492,13 +1492,13 @@ int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, fl
     return 0;
 }
 
-/* Where the flag of a player's entry (unknown04, see fn_8041CD6C) is set, sets unknown00 and
- * copies the second pair to the first, in every node of the tree below (and including) a node. */
+/* Where a player's entry has a request for its ratio, puts the requested factor and offset to use,
+ * in every node of the tree below (and including) a node. */
 void fn_8041CE74(const MotionNode *node, int playerIndex) {
-    if (node->entries[playerIndex].unknown04 != 0) {
-        node->entries[playerIndex].unknown00 = 1;
-        node->entries[playerIndex].unknown08 = node->entries[playerIndex].unknown10;
-        node->entries[playerIndex].unknown0C = node->entries[playerIndex].unknown14;
+    if (node->entries[playerIndex].isRatioRequested != 0) {
+        node->entries[playerIndex].isRatioChanged = 1;
+        node->entries[playerIndex].ratioFactor = node->entries[playerIndex].requestedRatioFactor;
+        node->entries[playerIndex].ratioOffset = node->entries[playerIndex].requestedRatioOffset;
     }
     if (node->first != 0) {
         fn_8041CE74(node->first, playerIndex);
@@ -1508,11 +1508,11 @@ void fn_8041CE74(const MotionNode *node, int playerIndex) {
     }
 }
 
-/* Resets only the second pair and the flag of the entries (see fn_8041CC18). */
+/* Resets only the requests of the entries (see fn_8041CC18). */
 void fn_8041CD6C(const MotionNode *node, int playerIndex) {
-    node->entries[playerIndex].unknown04 = 0;
-    node->entries[playerIndex].unknown10 = 1.0f;
-    node->entries[playerIndex].unknown14 = 0.0f;
+    node->entries[playerIndex].isRatioRequested = 0;
+    node->entries[playerIndex].requestedRatioFactor = 1.0f;
+    node->entries[playerIndex].requestedRatioOffset = 0.0f;
     if (node->first != 0) {
         fn_8041CD6C(node->first, playerIndex);
     }
@@ -1523,12 +1523,12 @@ void fn_8041CD6C(const MotionNode *node, int playerIndex) {
 
 /* Resets the entries of a player in every node of the tree below (and including) a node. */
 void fn_8041CC18(const MotionNode *node, int playerIndex) {
-    node->entries[playerIndex].unknown00 = 0;
-    node->entries[playerIndex].unknown04 = 0;
-    node->entries[playerIndex].unknown08 = 1.0f;
-    node->entries[playerIndex].unknown0C = 0.0f;
-    node->entries[playerIndex].unknown10 = 1.0f;
-    node->entries[playerIndex].unknown14 = 0.0f;
+    node->entries[playerIndex].isRatioChanged = 0;
+    node->entries[playerIndex].isRatioRequested = 0;
+    node->entries[playerIndex].ratioFactor = 1.0f;
+    node->entries[playerIndex].ratioOffset = 0.0f;
+    node->entries[playerIndex].requestedRatioFactor = 1.0f;
+    node->entries[playerIndex].requestedRatioOffset = 0.0f;
     if (node->first != 0) {
         fn_8041CC18(node->first, playerIndex);
     }
@@ -2067,7 +2067,7 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
         transform++;
     }
     control->matrix = *lbl_805F13A8->GetTop();
-    control->unknownC0 = *lbl_805F13A8->GetTop();
+    control->lastMatrix = *lbl_805F13A8->GetTop();
     control->unknown30 = *lbl_805F13A8->GetTop();
     control->unknown60 = *lbl_805F13A8->GetTop();
     for (i = 0; i < playerCount; i++) {
@@ -2085,7 +2085,7 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
 /* Looks up the pack entry of an id and passes it to fn_8041B980, which reports "Cannot get
  * PlayWork.\n" (behaviour inferred); reports an error and returns null when the entry is missing
  * or is not of bone type 0xFF. */
-_stMtnPlayWork *fn_8041B908(unsigned int id, int playerCount) {
+_stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount) {
     PackEntryInfo *info = fn_804106FC(id);
     _stMtnPlayWork *control;
     int boneType;
@@ -2104,7 +2104,7 @@ _stMtnPlayWork *fn_8041B908(unsigned int id, int playerCount) {
 }
 
 /* Gives the motions of the active players back and frees a control. */
-void fn_8041B884(_stMtnPlayWork *control) {
+void stMtnDestroyPlayWork(_stMtnPlayWork *control) {
     int i;
 
     if (control != 0) {
@@ -2646,10 +2646,10 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
         if (index == -1) {
             break;
         }
-        if (node->entries[index].unknown00 != 0) {
+        if (node->entries[index].isRatioChanged != 0) {
             ratios[index] = s_ratios[index];
-            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
-                              node->entries[index].unknown0C;
+            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].ratioFactor +
+                              node->entries[index].ratioOffset;
             changedRatios = 1;
         }
     }
@@ -3013,12 +3013,12 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
     /* cppcheck-suppress memsetClassFloat ; 0.0f is all zero bits */
     memset(&player->unknownD0.value, 0, sizeof(Vector3));
     if (!(player->stateFlags & MOTION_PLAYER_STATE_2)) {
-        player->unknownB0.value = control->vectors[0].value;
+        player->unknownB0.value = control->position.value;
     } else {
         player->flags |= MOTION_PLAYER_FLAG_100000;
     }
     if (!(player->stateFlags & MOTION_PLAYER_STATE_4)) {
-        player->unknownC0.value = control->vectors[1].value;
+        player->unknownC0.value = control->rotation.value;
         player->unknown60 = control->matrix;
     } else {
         player->flags |= MOTION_PLAYER_FLAG_200000;
@@ -3633,10 +3633,10 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
         if (index == -1) {
             break;
         }
-        if (node->entries[index].unknown00 != 0) {
+        if (node->entries[index].isRatioChanged != 0) {
             ratios[index] = s_ratios[index];
-            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
-                              node->entries[index].unknown0C;
+            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].ratioFactor +
+                              node->entries[index].ratioOffset;
             changedRatios = 1;
         }
     }
@@ -3680,7 +3680,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
 }
 
 void fn_80418044(_stMtnPlayWork *control) {
-    lbl_805F13A8->GetTop()->Translate(control->vectors[0].value);
+    lbl_805F13A8->GetTop()->Translate(control->position.value);
     lbl_805F13A8->GetTop()->Multiply(control->matrix);
     if (control->rootNode->definition->values[0] == 1 &&
         (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
@@ -3756,14 +3756,14 @@ void fn_80418044(_stMtnPlayWork *control) {
                         Matrix34 rotation;
                         matrix = *lbl_805F13A8->GetTop();
                         if (changedPosition) {
-                            matrix.values[0][3] = control->vectors[2].value.x;
-                            matrix.values[1][3] = control->vectors[2].value.y;
-                            matrix.values[2][3] = control->vectors[2].value.z;
+                            matrix.values[0][3] = control->lastPosition.value.x;
+                            matrix.values[1][3] = control->lastPosition.value.y;
+                            matrix.values[2][3] = control->lastPosition.value.z;
                         }
                         if (changedRotation) {
                             lbl_805F13A8->Push();
                             lbl_805F13A8->GetTop()->SetIdentity();
-                            lbl_805F13A8->GetTop()->Multiply(control->unknownC0);
+                            lbl_805F13A8->GetTop()->Multiply(control->lastMatrix);
                             rotation = *lbl_805F13A8->GetTop();
                             lbl_805F13A8->Pop();
                             fn_804113E8(&matrix, &rotation);
@@ -3786,14 +3786,14 @@ void fn_80418044(_stMtnPlayWork *control) {
                             Matrix34 rotation;
                             matrix = *lbl_805F13A8->GetTop();
                             if (changedPosition) {
-                                matrix.values[0][3] = control->vectors[2].value.x;
-                                matrix.values[1][3] = control->vectors[2].value.y;
-                                matrix.values[2][3] = control->vectors[2].value.z;
+                                matrix.values[0][3] = control->lastPosition.value.x;
+                                matrix.values[1][3] = control->lastPosition.value.y;
+                                matrix.values[2][3] = control->lastPosition.value.z;
                             }
                             if (changedRotation) {
                                 lbl_805F13A8->Push();
                                 lbl_805F13A8->GetTop()->SetIdentity();
-                                lbl_805F13A8->GetTop()->Multiply(control->unknownC0);
+                                lbl_805F13A8->GetTop()->Multiply(control->lastMatrix);
                                 rotation = *lbl_805F13A8->GetTop();
                                 lbl_805F13A8->Pop();
                                 fn_804113E8(&matrix, &rotation);
@@ -3834,28 +3834,28 @@ void fn_804175C8(_stMtnPlayWork *control) {
 
     if (control->rootNode->definition->values[0] == 1 &&
         (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
-        control->vectors[4].value.x = control->transforms->matrix.values[0][3];
-        control->vectors[4].value.y = control->transforms->matrix.values[1][3];
-        control->vectors[4].value.z = control->transforms->matrix.values[2][3];
+        control->rootPosition.value.x = control->transforms->matrix.values[0][3];
+        control->rootPosition.value.y = control->transforms->matrix.values[1][3];
+        control->rootPosition.value.z = control->transforms->matrix.values[2][3];
         if (control->flags & MOTION_CONTROL_Y_MOVE) {
-            control->vectors[5].value.x = control->vectors[4].value.x - control->vectors[0].value.x;
-            control->vectors[5].value.y = control->vectors[4].value.y - control->vectors[0].value.y;
-            control->vectors[5].value.z = control->vectors[4].value.z - control->vectors[0].value.z;
-            control->vectors[0].value = control->vectors[4].value;
+            control->movement.value.x = control->rootPosition.value.x - control->position.value.x;
+            control->movement.value.y = control->rootPosition.value.y - control->position.value.y;
+            control->movement.value.z = control->rootPosition.value.z - control->position.value.z;
+            control->position.value = control->rootPosition.value;
         } else {
-            control->vectors[5].value.x = control->vectors[4].value.x - control->vectors[0].value.x;
-            control->vectors[5].value.y = 0.0f;
-            control->vectors[5].value.z = control->vectors[4].value.z - control->vectors[0].value.z;
-            control->vectors[0].value.x = control->vectors[4].value.x;
-            control->vectors[0].value.z = control->vectors[4].value.z;
+            control->movement.value.x = control->rootPosition.value.x - control->position.value.x;
+            control->movement.value.y = 0.0f;
+            control->movement.value.z = control->rootPosition.value.z - control->position.value.z;
+            control->position.value.x = control->rootPosition.value.x;
+            control->position.value.z = control->rootPosition.value.z;
         }
-        control->vectors[2].value = control->vectors[0].value;
-        control->vectors[3].value = control->vectors[1].value;
-        control->unknownC0 = control->matrix;
+        control->lastPosition.value = control->position.value;
+        control->lastRotation.value = control->rotation.value;
+        control->lastMatrix = control->matrix;
     }
     lbl_805F13A8->Push();
     lbl_805F13A8->GetTop()->SetIdentity();
-    lbl_805F13A8->GetTop()->Translate(control->vectors[0].value);
+    lbl_805F13A8->GetTop()->Translate(control->position.value);
     lbl_805F13A8->GetTop()->Multiply(control->matrix);
     lbl_805F13A8->GetTop()->Invert();
     for (i = 0; i < control->playerList.count; i++) {
@@ -3929,8 +3929,8 @@ void fn_804175C8(_stMtnPlayWork *control) {
                 Vector3 offset;
                 MotionNodeEntry *entry = &control->rootNode->entries[listedIndex];
                 float ratio = player->blend->ratioSecond;
-                if (entry->unknown00 != 0) {
-                    ratio = ratio * entry->unknown08 + entry->unknown0C;
+                if (entry->isRatioChanged != 0) {
+                    ratio = ratio * entry->ratioFactor + entry->ratioOffset;
                 }
                 a = target->unknownF0.value;
                 b = player->unknownF0.value;
@@ -3966,7 +3966,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         Vector3 movement;
         Vector3 reference;
 
-        movement = control->vectors[5].value;
+        movement = control->movement.value;
         fn_8041157C(&movement, 0, &movement);
         //! @bug The original does not set reference before the last loop, which reads it unset when
         //! the first active player there has a player in unknown0C. Portable builds then leave the
@@ -4047,8 +4047,8 @@ void fn_804175C8(_stMtnPlayWork *control) {
                 if ((player->blend->flags & MOTION_BLEND_FLAG_1) && otherIndex != -1) {
                     MotionNodeEntry *entry = &control->rootNode->entries[index];
                     float ratio = player->blend->ratioSecond;
-                    if (entry->unknown00 != 0) {
-                        ratio = ratio * entry->unknown08 + entry->unknown0C;
+                    if (entry->isRatioChanged != 0) {
+                        ratio = ratio * entry->ratioFactor + entry->ratioOffset;
                     }
                     InterpolateVector(destination, value, previous, ratio);
                 } else {
@@ -4099,11 +4099,12 @@ void fn_804175C8(_stMtnPlayWork *control) {
     }
     control->flags &= 0xFFFFFF;
     /* cppcheck-suppress memsetClassFloat ; 0.0f is all zero bits */
-    memset(&control->vectors[6].value, 0, sizeof(Vector3));
+    memset(&control->translation.value, 0, sizeof(Vector3));
 }
 
-/* stMtnRequestMotion for the player of id 0, without MOTION_PLAYER_STATE_8000. */
-void fn_80417568(_stMtnPlayWork *control, unsigned short motionId) {
+/* stMtnRequestMotion for the player of id 0, without MOTION_PLAYER_STATE_8000: without that bit a
+ * motion that starts without a blend ends the other players (name inferred). */
+void stMtnRequestSingleMotion(_stMtnPlayWork *control, unsigned short motionId) {
     MotionPlayer *player;
 
     if (control == 0 || motionId == 0) {
@@ -4139,21 +4140,21 @@ void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId
     player->stateFlags |= MOTION_PLAYER_STATE_8000;
 }
 
-/* Sets vector 0 of the control to a position and vector 1 to a rotation (angles), and the matrix at
- * 0x90 to the rotation: the angles are applied about z, y and x, or about y, x and z when
+/* Sets the position and the rotation (angles) of the control, and its matrix to the rotation: the
+ * angles are applied about z, y and x, or about y, x and z when
  * rotationOrder is 1. A null rotation stops after the position. */
-void fn_804173A8(_stMtnPlayWork *control, const Vector3 *position, const Vector3 *rotation,
-                 int rotationOrder) {
+void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *position,
+                                 const Vector3 *rotation, int rotationOrder) {
     if (control == 0) {
         return;
     }
     if (position != 0) {
-        control->vectors[0].value = *position;
+        control->position.value = *position;
     }
     if (rotation == 0) {
         return;
     }
-    control->vectors[1].value = *rotation;
+    control->rotation.value = *rotation;
 
     lbl_805F13A8->Push();
     lbl_805F13A8->GetTop()->SetIdentity();
@@ -4170,12 +4171,12 @@ void fn_804173A8(_stMtnPlayWork *control, const Vector3 *position, const Vector3
     lbl_805F13A8->Pop();
 }
 
-/* The same as fn_804172D8 without setting vector 0. */
-void fn_8041734C(_stMtnPlayWork *control, const Matrix34 *matrix) {
+/* The same as stMtnSetMatrix without setting the position. */
+void stMtnSetRotationMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
     if (control != 0 && matrix != 0) {
-        control->vectors[1].value.x = 0.0f;
-        control->vectors[1].value.y = 0.0f;
-        control->vectors[1].value.z = 0.0f;
+        control->rotation.value.x = 0.0f;
+        control->rotation.value.y = 0.0f;
+        control->rotation.value.z = 0.0f;
         control->matrix = *matrix;
         control->matrix.values[0][3] = 0.0f;
         control->matrix.values[1][3] = 0.0f;
@@ -4183,16 +4184,16 @@ void fn_8041734C(_stMtnPlayWork *control, const Matrix34 *matrix) {
     }
 }
 
-/* Sets vector 0 of the control to the translation of a matrix, zeroes vector 1 and copies the
- * matrix to the one at 0x90 without its translation. */
-void fn_804172D8(_stMtnPlayWork *control, const Matrix34 *matrix) {
+/* Sets the position of the control to the translation of a matrix, zeroes the angles and copies the
+ * matrix without its translation. */
+void stMtnSetMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
     if (control != 0 && matrix != 0) {
-        control->vectors[0].value.x = matrix->values[0][3];
-        control->vectors[0].value.y = matrix->values[1][3];
-        control->vectors[0].value.z = matrix->values[2][3];
-        control->vectors[1].value.x = 0.0f;
-        control->vectors[1].value.y = 0.0f;
-        control->vectors[1].value.z = 0.0f;
+        control->position.value.x = matrix->values[0][3];
+        control->position.value.y = matrix->values[1][3];
+        control->position.value.z = matrix->values[2][3];
+        control->rotation.value.x = 0.0f;
+        control->rotation.value.y = 0.0f;
+        control->rotation.value.z = 0.0f;
         control->matrix = *matrix;
         control->matrix.values[0][3] = 0.0f;
         control->matrix.values[1][3] = 0.0f;
@@ -4936,10 +4937,11 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     }
 }
 
-/* Passes the index of the player of an id, a node id and two values to fn_8041CFB0 (it stores the
- * two values in the entry of that player for the node with that id), and sets
- * MOTION_PLAYER_REQUESTED and MOTION_PLAYER_STATE_2000 in the state of the player. */
-void fn_80415F98(_stMtnPlayWork *control, int id, unsigned int nodeId, float factor, float offset) {
+/* Requests a factor and an offset for the blend ratio of one node: fn_8041CFB0 stores them in the
+ * entry of the player for the node with that id. Sets MOTION_PLAYER_REQUESTED and
+ * MOTION_PLAYER_STATE_2000 in the state of the player. */
+void stMtnRequestNodeBlendRatio(_stMtnPlayWork *control, int id, unsigned int nodeId, float factor,
+                                float offset) {
     MotionPlayer *player;
 
     if (control != 0) {
@@ -4953,10 +4955,10 @@ void fn_80415F98(_stMtnPlayWork *control, int id, unsigned int nodeId, float fac
     }
 }
 
-/* Updates a control (behaviour inferred): its players and then the control as a whole. All of it
- * happens on a matrix pushed onto the matrix stack and set to the identity by
+/* Advances a control by a step (behaviour inferred): its players and then the control as a whole.
+ * All of it happens on a matrix pushed onto the matrix stack and set to the identity by
  * Matrix34::SetIdentity, which is popped at the end. */
-void fn_80415EA4(_stMtnPlayWork *control) {
+void stMtnUpdatePlayWork(_stMtnPlayWork *control) {
     if (control == 0) {
         return;
     }
@@ -4972,39 +4974,39 @@ void fn_80415EA4(_stMtnPlayWork *control) {
     lbl_805F13A8->Pop();
 }
 
-/* The transform of the node with an id in the tree of a control, or null (fn_8041D31C). */
-MotionTransform *fn_80415E70(_stMtnPlayWork *control, unsigned int nodeId) {
+/* The transform of the node with an id in the tree of a control, or null. */
+MotionTransform *stMtnGetNodeTransform(_stMtnPlayWork *control, unsigned int nodeId) {
     if (control != 0) {
         return fn_8041D31C(control->rootNode, nodeId);
     }
     return 0;
 }
 
-/* fn_80415E34, fn_80415DF8 and fn_80415DBC copy the vectors at index 0, 1 and 5 of a control;
- * index 1 holds the angles that fn_804173A8 sets. */
-void fn_80415E34(_stMtnPlayWork *control, Vector3 *vector) {
+/* stMtnGetPosition, stMtnGetRotation and stMtnGetMovement copy one of the vectors of a control. The
+ * rotation holds the angles that stMtnSetPositionAndRotation sets. */
+void stMtnGetPosition(_stMtnPlayWork *control, Vector3 *vector) {
     if (control == 0 || vector == 0) {
         return;
     }
-    *vector = control->vectors[0].value;
+    *vector = control->position.value;
 }
 
-void fn_80415DF8(_stMtnPlayWork *control, Vector3 *vector) {
+void stMtnGetRotation(_stMtnPlayWork *control, Vector3 *vector) {
     if (control == 0 || vector == 0) {
         return;
     }
-    *vector = control->vectors[1].value;
+    *vector = control->rotation.value;
 }
 
-void fn_80415DBC(_stMtnPlayWork *control, Vector3 *vector) {
+void stMtnGetMovement(_stMtnPlayWork *control, Vector3 *vector) {
     if (control == 0 || vector == 0) {
         return;
     }
-    *vector = control->vectors[5].value;
+    *vector = control->movement.value;
 }
 
 /* Copies the range of an active player. */
-void fn_80415D40(_stMtnPlayWork *control, int id, MotionRange *range) {
+void stMtnGetRange(_stMtnPlayWork *control, int id, MotionRange *range) {
     MotionPlayer *player;
 
     if (control == 0 || range == 0) {
@@ -5021,7 +5023,7 @@ void fn_80415D40(_stMtnPlayWork *control, int id, MotionRange *range) {
 }
 
 /* The motion id of an active player, or 0. */
-unsigned short fn_80415CDC(_stMtnPlayWork *control, int id) {
+unsigned short stMtnGetMotionId(_stMtnPlayWork *control, int id) {
     MotionPlayer *player;
 
     if (control == 0) {
@@ -5034,10 +5036,11 @@ unsigned short fn_80415CDC(_stMtnPlayWork *control, int id) {
     return player->motionId;
 }
 
-/* Adds offset to the translation of every transform of a control and to some of its vectors:
- * those at index 6 and 0 always, those at 4 and 2 only when values[0] of the definition of its
- * root node is 1 and its values[1] has a bit of MOTION_NODE_SCALED_TRACK. */
-void fn_80415BDC(_stMtnPlayWork *control, const Vector3 *offset) {
+/* Moves a control by offset: adds it to the translation of every transform, to the position and to
+ * the translation since the last step, and to the last position and the root's position only when
+ * values[0] of the definition of its root node is 1 and its values[1] has a bit of
+ * MOTION_NODE_SCALED_TRACK. */
+void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset) {
     int i;
     MotionTransform *transform;
     PackNode *definition;
@@ -5054,20 +5057,21 @@ void fn_80415BDC(_stMtnPlayWork *control, const Vector3 *offset) {
         transform++;
     }
 
-    fn_80411548(&control->vectors[6].value, &control->vectors[6].value, offset);
+    fn_80411548(&control->translation.value, &control->translation.value, offset);
     definition = control->rootNode->definition;
     if (definition->values[0] == 1 && (definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
-        fn_80411548(&control->vectors[4].value, &control->vectors[4].value, offset);
-        fn_80411548(&control->vectors[0].value, &control->vectors[0].value, offset);
-        fn_80411548(&control->vectors[2].value, &control->vectors[2].value, offset);
+        fn_80411548(&control->rootPosition.value, &control->rootPosition.value, offset);
+        fn_80411548(&control->position.value, &control->position.value, offset);
+        fn_80411548(&control->lastPosition.value, &control->lastPosition.value, offset);
     } else {
-        fn_80411548(&control->vectors[0].value, &control->vectors[0].value, offset);
+        fn_80411548(&control->position.value, &control->position.value, offset);
     }
 }
 
-/* The same as fn_80415854 with fn_80411DEC and its own last player. */
-int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
-                int repeats) {
+/* Like stMtnGetEvent, but looks for the events of one id and copies the data of the next one to
+ * destination (fn_80411DEC). It has its own last player. */
+int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
+                      int repeats) {
     static MotionPlayer *player;
     unsigned short motionId = 0;
     int stopped = 0;
@@ -5118,13 +5122,14 @@ int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *d
     return result;
 }
 
-/* Hands the motion of an active player to fn_80411818 (behaviour inferred): the range of the
- * player with its speed scaled, or changed when a flag of the player asks for it, and whether a
- * moving speed was replaced by 0 as the last argument. The motion id goes with the first call;
- * while a call returns nonzero, up to repeats further calls without an id follow. With a null
- * control the last player is used again and no call carries an id. Returns the last result. */
-int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void **payload,
-                int repeats) {
+/* Finds an event that the motion of an active player reaches in this step, with its id and its data
+ * (fn_80411818; name and behaviour inferred). With a control it starts at the first event of the
+ * motion; with null it uses the last player again and goes on behind the event that it found last.
+ * fn_80411818 gets the range of the player with its speed scaled, or changed when a flag of the
+ * player asks for it, and whether a moving speed was replaced by 0. While a call returns nonzero,
+ * up to repeats further calls without a motion id follow. Returns the last result. */
+int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void **payload,
+                  int repeats) {
     static MotionPlayer *player;
     unsigned short motionId = 0;
     int stopped = 0;
@@ -5176,25 +5181,26 @@ int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void *
 }
 
 /* The number of players of a control. */
-int fn_8041583C(_stMtnPlayWork *control) {
+int stMtnGetPlayerCount(_stMtnPlayWork *control) {
     if (control != 0) {
         return control->playerList.count;
     }
     return 0;
 }
 
-/* Calls fn_8041D1A0 for the root node of a control. */
-int fn_80415808(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback callback,
-                void *argument) {
+/* Sets the function that a step calls for the node with an id, or removes it (null). Returns
+ * whether there is such a node. */
+int stMtnSetNodeCallback(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback callback,
+                         void *argument) {
     if (control != 0) {
         return fn_8041D1A0(control->rootNode, nodeId, callback, argument);
     }
     return 0;
 }
 
-/* Sets the factor that is applied to the speed of a range (a negative factor becomes 0) and
- * returns the previous one. */
-float fn_804157E8(float scale) {
+/* Sets the factor that the speed of every motion is multiplied by (a negative factor becomes 0) and
+ * returns the previous one. The game sets it to the length of a frame in units of 1/60 s. */
+float stMtnSetSpeedFactor(float scale) {
     float previous = s_speedFactor;
 
     if (scale < 0.0f) {

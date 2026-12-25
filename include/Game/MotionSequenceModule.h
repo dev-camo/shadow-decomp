@@ -41,8 +41,9 @@ class MotionSequenceModule {
 
     /* Advances the sequence on motion by dt, moving on to the next entry when fn_800C9554 has
      * marked the current one. When it starts an entry, it passes the low 16 bits of motionBase - 1
-     * plus the resolved motion number to fn_80417568: the entry's motion number or, when that is
-     * negative, that of the first entry of the table's group field_0x24 (behaviour inferred). */
+     * plus the resolved motion number to stMtnRequestSingleMotion: the entry's motion number or,
+     * when that is negative, that of the first entry of the table's group field_0x24 (behaviour
+     * inferred). */
     void fn_800C9178(_stMtnPlayWork *motion, int motionBase, float dt);
     /* When motion is not null, records in field_0x1B whether stMtnControlWorkFlag(motion, 0, flag,
      * ST_MTN_FLAG_CTRL_READ) reports flag 3 set and flag 5 clear. When it does, a looping entry

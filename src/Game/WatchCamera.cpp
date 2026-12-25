@@ -18,7 +18,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -180,11 +180,11 @@ void SetWatchCamera::UpdateBody(float dt) {
 
     if (m_flags.Test(4)) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock()) {
-            /* fn_80415A18 copies the event's data here; its first word is a sound id. The size of
-             * the buffer (8 bytes) is inferred from the stack frame. */
+            /* stMtnGetEventData copies the event's data here; its first word is a sound id. The
+             * size of the buffer (8 bytes) is inferred from the stack frame. */
             u32 payload[2];
 
-            if (fn_80415A18(motion.get(), 0, 0x5001, payload, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, 0x5001, payload, 0) != 0) {
                 AudioManager::Instance()->Play(payload[0], &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }

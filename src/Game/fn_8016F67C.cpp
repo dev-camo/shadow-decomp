@@ -75,7 +75,7 @@ void UnkActor_80170A9C::fn_8017079C() {
         /* The control is released inside a 12-step loop; only the first step finds it set. */
         for (int j = 0; j < 12; j++) {
             if (m_clones[i].field_0x3C != 0) {
-                fn_8041B884(m_clones[i].field_0x3C);
+                stMtnDestroyPlayWork(m_clones[i].field_0x3C);
                 m_clones[i].field_0x3C = 0;
             }
         }
@@ -109,7 +109,7 @@ void UnkActor_80170A9C::ReleaseMotion() {
         /* As in fn_8017079C, a 12-step loop where only the first step finds the control. */
         for (int i = 0; i < 12; i++) {
             if (field_0x20.field_0x0 != 0) {
-                fn_8041B884(field_0x20.field_0x0);
+                stMtnDestroyPlayWork(field_0x20.field_0x0);
                 field_0x20.field_0x0 = 0;
             }
         }
@@ -236,12 +236,12 @@ void UnkActor_80170A9C::fn_8017014C() {
     if (field_0x20.field_0x18 == 2) {
         UnkMotionSystem_800151EC::Instance()->fn_800150FC(1);
         if (field_0x20.field_0x0 == 0 && field_0x20.field_0x18 == 2) {
-            field_0x20.field_0x0 = fn_8041B908(field_0x20.field_0x14, 1);
+            field_0x20.field_0x0 = stMtnCreatePlayWork(field_0x20.field_0x14, 1);
             stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, ST_MTN_FLAG_CTRL_SET);
         }
         for (int i = 1; i < 20; i++) {
             if (m_clones[i].field_0x3C == 0 && m_clones[i].field_0x74[0] == 2) {
-                m_clones[i].field_0x3C = fn_8041B908(field_0x20.field_0x14, 1);
+                m_clones[i].field_0x3C = stMtnCreatePlayWork(field_0x20.field_0x14, 1);
                 stMtnControlWorkFlag(m_clones[i].field_0x3C, 0, 15, ST_MTN_FLAG_CTRL_SET);
             }
         }
@@ -335,8 +335,8 @@ void UnkActor_80170A9C::SwitchMotions() {
         }
         field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex] = 0;
         field_0x20.field_0x80 = TPjsEventActionData::s_keyIndex;
-        fn_804173A8(field_0x20.field_0x0, &TPjsEventActionData::s_position, 0, 0);
-        fn_80417568(field_0x20.field_0x0, field_0x20.field_0x7C);
+        stMtnSetPositionAndRotation(field_0x20.field_0x0, &TPjsEventActionData::s_position, 0, 0);
+        stMtnRequestSingleMotion(field_0x20.field_0x0, field_0x20.field_0x7C);
     }
     for (int i = 1; i < 20; i++) {
         if (m_clones[i].field_0x8 != 0 && m_clones[i].field_0x3C != 0 &&
@@ -350,8 +350,9 @@ void UnkActor_80170A9C::SwitchMotions() {
                             m_clones[i].field_0x10, fn_80049B34, 0);
             m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex] = 0;
             m_clones[i].field_0xA8 = TPjsEventActionData::s_keyIndex;
-            fn_804173A8(m_clones[i].field_0x3C, &TPjsEventActionData::s_position, 0, 0);
-            fn_80417568(m_clones[i].field_0x3C, m_clones[i].field_0xA4);
+            stMtnSetPositionAndRotation(m_clones[i].field_0x3C, &TPjsEventActionData::s_position, 0,
+                                        0);
+            stMtnRequestSingleMotion(m_clones[i].field_0x3C, m_clones[i].field_0xA4);
         }
     }
 }
@@ -384,7 +385,7 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
             if (field_0x20.field_0x0 != 0) {
                 MotionTransform *transform = GetAttachTransform();
                 if (transform != 0) {
-                    fn_804172D8(field_0x20.field_0x0, &transform->matrix);
+                    stMtnSetMatrix(field_0x20.field_0x0, &transform->matrix);
                 }
             } else {
                 RwMatrix matrix;
@@ -402,7 +403,7 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
 
     if (field_0x20.field_0x0 != 0) {
         stMtnRequestCurrentFrame(field_0x20.field_0x0, 0, to);
-        fn_80415EA4(field_0x20.field_0x0);
+        stMtnUpdatePlayWork(field_0x20.field_0x0);
         if (field_0x20.field_0x4 != 0) {
             field_0x20.field_0x4->fn_800159AC();
         }
@@ -414,7 +415,7 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     for (int i = 1; i < 20; i++) {
         if (m_clones[i].field_0x8 != 0 && m_clones[i].field_0x3C != 0) {
             stMtnRequestCurrentFrame(m_clones[i].field_0x3C, 0, to);
-            fn_80415EA4(m_clones[i].field_0x3C);
+            stMtnUpdatePlayWork(m_clones[i].field_0x3C);
             m_clones[i].field_0x40->fn_800159AC();
         }
     }

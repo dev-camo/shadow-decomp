@@ -31,7 +31,7 @@
 #include "Game/fn_8004962C.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_random.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -343,12 +343,12 @@ void ShadowMotion::fn_800B4804(float dt) {
             (this->*field_0x460)();
         }
         Vector3 root;
-        fn_80415E34(field_0x3E8, &root);
+        stMtnGetPosition(field_0x3E8, &root);
         root = m_owner->m_position + offset - root;
-        fn_80415BDC(field_0x3E8, &root);
+        stMtnTranslate(field_0x3E8, &root);
         Matrix34 matrix;
         fn_800163F4(&matrix, &field_0xA0);
-        fn_8041734C(field_0x3E8, &matrix);
+        stMtnSetRotationMatrix(field_0x3E8, &matrix);
         Vector3 head;
         head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
         fn_8040FA20(&field_0x70, m_owner->m_position + head);
@@ -363,7 +363,7 @@ void ShadowMotion::fn_800B4804(float dt) {
             field_0x44C = fn_800A9EF8();
         }
         stMtnRequestFrameSpeed(field_0x3E8, 0, field_0x44C);
-        fn_80415EA4(field_0x3E8);
+        stMtnUpdatePlayWork(field_0x3E8);
         if (field_0x45C != 0) {
             field_0x45C->fn_800159AC();
         }
@@ -371,7 +371,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         field_0x60.Set(2);
         if (field_0x48C) {
             Vector3 position;
-            fn_80415E34(field_0x3E8, &position);
+            stMtnGetPosition(field_0x3E8, &position);
             m_owner->field_0xC4 = position - offset - m_owner->m_position;
             m_owner->m_position = position - offset;
         } else {
@@ -413,15 +413,15 @@ void ShadowMotion::fn_800B4754() {
     }
 }
 
-/* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is
- * used without a check, although RpClumpClone has three paths that return null: a null clone would
- * be passed to fn_80169364, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
+/* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is used
+ * without a check, although RpClumpClone has three paths that return null: a null clone would be
+ * passed to fn_80169364, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
  * RpClumpGetWorld returns another world) and fn_80038198. The only caller, fn_800B4B44, waits only
  * until UnkResourceManager_800122D4::GetLoadState reports 3 (loaded, inferred) for the owner's
- * resource key. When fn_8041B908 returns null (after reporting "Cannot find bone data.", "Illegal
- * bonetype." or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a clone that
- * is already in its world, and this object keeps no other pointer to it, so fn_800B442C neither
- * removes it from the world nor destroys it. */
+ * resource key. When stMtnCreatePlayWork returns null (after reporting "Cannot find bone data.",
+ * "Illegal bonetype." or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a
+ * clone that is already in its world, and this object keeps no other pointer to it, so fn_800B442C
+ * neither removes it from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     m_owner->fn_80078C4C();
@@ -438,26 +438,26 @@ void ShadowMotion::fn_800B44B4() {
         SetClumpWorld(worlds->GetWorld(index), clump);
         fn_80038198(clump, fn_800AA584());
     }
-    field_0x3E8 = fn_8041B908(boneId, 2);
+    field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     if (field_0x3E8 != 0) {
         if (clump != 0) {
             field_0x45C = new Unk80015A7C(clump, field_0x3E8);
         }
-        fn_80415808(field_0x3E8, 0x19, fn_800B1F8C, this);
-        fn_80415808(field_0x3E8, 0x1A, fn_800B1F68, this);
-        fn_80415808(field_0x3E8, 0x1B, fn_800B1F44, this);
-        fn_80415808(field_0x3E8, 0x1C, fn_800B1B1C, this);
-        fn_80415808(field_0x3E8, 0x15, fn_800B1F20, this);
-        fn_80415808(field_0x3E8, 0x16, fn_800B1EFC, this);
-        fn_80415808(field_0x3E8, 0x17, fn_800B1ED8, this);
-        fn_80415808(field_0x3E8, 0x18, fn_800B1838, this);
-        fn_80415808(field_0x3E8, 0x1E, fn_800B1808, this);
-        fn_80415808(field_0x3E8, 0x29, fn_800B1798, this);
-        fn_80415808(field_0x3E8, 0x2A, fn_800B1760, this);
-        fn_80415808(field_0x3E8, 0x2B, fn_800B1728, this);
-        fn_80415808(field_0x3E8, 0x2D, fn_800B16B8, this);
-        fn_80415808(field_0x3E8, 0x2E, fn_800B1680, this);
-        fn_80415808(field_0x3E8, 0x2F, fn_800B1648, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x19, fn_800B1F8C, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x1A, fn_800B1F68, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x1B, fn_800B1F44, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x1C, fn_800B1B1C, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x15, fn_800B1F20, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x16, fn_800B1EFC, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x17, fn_800B1ED8, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x18, fn_800B1838, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x1E, fn_800B1808, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x29, fn_800B1798, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x2A, fn_800B1760, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x2B, fn_800B1728, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x2D, fn_800B16B8, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x2E, fn_800B1680, this);
+        stMtnSetNodeCallback(field_0x3E8, 0x2F, fn_800B1648, this);
     }
 }
 
@@ -468,7 +468,7 @@ void ShadowMotion::fn_800B442C() {
         delete field_0x45C;
     }
     if (field_0x3E8 != 0) {
-        fn_8041B884(field_0x3E8);
+        stMtnDestroyPlayWork(field_0x3E8);
     }
     if (clump != 0) {
         RpWorld *world = RpClumpGetWorld(clump);
@@ -510,7 +510,7 @@ void ShadowMotion::fn_800B4328() {
                 matrix = &field_0xA0;
                 break;
             default: {
-                MotionTransform *transform = fn_80415E70(field_0x3E8, id);
+                MotionTransform *transform = stMtnGetNodeTransform(field_0x3E8, id);
                 if (transform == 0) {
                     matrix = field_0x7E0->fn_800B0084(id);
                     owned = false;

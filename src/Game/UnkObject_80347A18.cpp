@@ -21,7 +21,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -346,7 +346,7 @@ void UnkObject_8034808C::Show() {
 void UnkObject_8034808C::Load() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
-    m_motion = fn_8041B908(manager->GetBoneId(RESOURCE_VEHICLE, 5), 1);
+    m_motion = stMtnCreatePlayWork(manager->GetBoneId(RESOURCE_VEHICLE, 5), 1);
     RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
     if (m_motion != 0 && clump != 0) {
         clump = RpClumpClone(clump);
@@ -354,17 +354,17 @@ void UnkObject_8034808C::Load() {
         int index = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
         m_model = new Unk80015A7C(clump, m_motion);
-        fn_80415808(m_motion, 0x6E, fn_80348404, &m_recoils[0]);
-        fn_80415808(m_motion, 0x78, fn_80348404, &m_recoils[1]);
+        stMtnSetNodeCallback(m_motion, 0x6E, fn_80348404, &m_recoils[0]);
+        stMtnSetNodeCallback(m_motion, 0x78, fn_80348404, &m_recoils[1]);
         m_barrels[0].m_recoil = &m_recoils[0];
         m_barrels[1].m_recoil = &m_recoils[1];
         m_barrels[2].m_recoil = &m_recoils[0];
         m_barrels[3].m_recoil = &m_recoils[1];
-        fn_80415808(m_motion, 0x6F, fn_80348388, &m_barrels[0]);
-        fn_80415808(m_motion, 0x79, fn_80348388, &m_barrels[1]);
-        fn_80415808(m_motion, 0x70, fn_80348388, &m_barrels[2]);
-        fn_80415808(m_motion, 0x7A, fn_80348388, &m_barrels[3]);
-        fn_80415808(m_motion, 0x66, fn_803481C0, &m_aim);
+        stMtnSetNodeCallback(m_motion, 0x6F, fn_80348388, &m_barrels[0]);
+        stMtnSetNodeCallback(m_motion, 0x79, fn_80348388, &m_barrels[1]);
+        stMtnSetNodeCallback(m_motion, 0x70, fn_80348388, &m_barrels[2]);
+        stMtnSetNodeCallback(m_motion, 0x7A, fn_80348388, &m_barrels[3]);
+        stMtnSetNodeCallback(m_motion, 0x66, fn_803481C0, &m_aim);
     }
 }
 
@@ -376,7 +376,7 @@ void UnkObject_8034808C::Release() {
         m_model = 0;
     }
     if (m_motion != 0) {
-        fn_8041B884(m_motion);
+        stMtnDestroyPlayWork(m_motion);
         m_motion = 0;
     }
     if (clump != 0) {
@@ -392,8 +392,8 @@ void UnkObject_8034808C::UpdateModel() {
     if (m_motion != 0) {
         Matrix34 matrix;
         fn_800163F4(&matrix, m_frame);
-        fn_804172D8(m_motion, &matrix);
-        fn_80415EA4(m_motion);
+        stMtnSetMatrix(m_motion, &matrix);
+        stMtnUpdatePlayWork(m_motion);
         m_model->fn_800159AC();
     }
 }

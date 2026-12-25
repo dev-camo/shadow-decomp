@@ -3,7 +3,7 @@
 
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_804157E8_motion_range.h"
+#include "Game/MotionRange.h"
 #include "boost/weak_ptr.hpp"
 #include <cstring>
 #include <dolphin/types.h>

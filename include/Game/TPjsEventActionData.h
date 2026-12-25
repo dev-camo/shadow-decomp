@@ -42,8 +42,8 @@ class TPjsEventActionData {
     /* The position of the .CEN key in use; zero for a file without keys. */
     static RwV3d s_keyPosition;
     /* The sum of the two positions. It is a Vector3 because the event actors pass it to
-     * fn_804173A8 as a motion position; that class's empty default constructor also gives the file
-     * the empty static initializer that the original registers in .ctors. */
+     * stMtnSetPositionAndRotation as a motion position; that class's empty default constructor also
+     * gives the file the empty static initializer that the original registers in .ctors. */
     static Vector3 s_position;
     /* The index of the .CEN key in use. */
     static int s_keyIndex;

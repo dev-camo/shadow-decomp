@@ -25,7 +25,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80221BA8.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -396,7 +396,7 @@ void BAGunShip::StartCrashEffect() {
         boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0);
 
         if (boost::shared_ptr<_stMtnPlayWork> work = motion.lock()) {
-            fn_80415DF8(work.get(), &angles);
+            stMtnGetRotation(work.get(), &angles);
         }
 
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);

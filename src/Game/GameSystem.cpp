@@ -51,7 +51,7 @@
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_803560C8.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
 #include "CRI/crimwsfd.h"
 #include "layout_check.h"
@@ -298,7 +298,8 @@ bool fn_801E1EB8(void) {
         frames = g_gameState.frameTime.maxFrameCount;
     }
 
-    fn_804157E8(60.0f / static_cast<float>(g_gameState.refreshRate) * static_cast<float>(frames));
+    stMtnSetSpeedFactor(60.0f / static_cast<float>(g_gameState.refreshRate) *
+                        static_cast<float>(frames));
     TaskManager::Instance()->Update(l_frameTime);
     TPauseManager::Instance()->fn_801E3EC4();
 

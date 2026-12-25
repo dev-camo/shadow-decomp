@@ -15,7 +15,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/fn_80015D68.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -347,12 +347,12 @@ BlackBullCtrlUnit_AdjustEye::BlackBullCtrlUnit_AdjustEye(BlackBullVarParam *para
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
     m_callback = fn_8033637C();
-    fn_80415808(m_blackBullParam->field_0x3C, 0x1394, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1394, fn_80335844, &m_callback);
     m_weight = 0.0f;
 }
 
 BlackBullCtrlUnit_AdjustEye::~BlackBullCtrlUnit_AdjustEye() {
-    fn_80415808(m_blackBullParam->field_0x3C, 0x1394, 0, 0);
+    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1394, 0, 0);
 }
 
 bool BlackBullCtrlUnit_AdjustEye::Update(float arg) {
@@ -383,12 +383,12 @@ BlackBullCtrlUnit_AdjustNeck::BlackBullCtrlUnit_AdjustNeck(BlackBullVarParam *pa
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
     m_callback = fn_8033637C();
-    fn_80415808(m_blackBullParam->field_0x3C, 0x1392, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1392, fn_80335844, &m_callback);
     m_weight = 0.0f;
 }
 
 BlackBullCtrlUnit_AdjustNeck::~BlackBullCtrlUnit_AdjustNeck() {
-    fn_80415808(m_blackBullParam->field_0x3C, 0x1392, 0, 0);
+    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1392, 0, 0);
 }
 
 bool BlackBullCtrlUnit_AdjustNeck::Update(float arg) {

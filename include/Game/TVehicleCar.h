@@ -166,7 +166,7 @@ class TVehicleCar : public TVehicleBase {
      * Unk80015A7C for the two. Unchecked: the resource manager
      * (UnkResourceManager_800122D4::Instance) must exist; when the resource has a clump, its copy
      * (RpClumpClone), the world (GetWorld) and, for a model with a motion, the motion control
-     * (fn_8041B908) are used without a null check. */
+     * (stMtnCreatePlayWork) are used without a null check. */
     void fn_801B8F04(int index);
     /* Calls fn_801B8F04 for each enabled model of the body. */
     void fn_801B8E90();
@@ -179,7 +179,7 @@ class TVehicleCar : public TVehicleBase {
     /* Releases the models of row of the parts (ReleasePartModel). */
     void fn_801B8AFC(int row);
     /* Releases m_models.m_body[index] when it has a clump: deletes its Unk80015A7C, releases its
-     * motion control (fn_8041B884), takes the clump out of its world and destroys it (name
+     * motion control (stMtnDestroyPlayWork), takes the clump out of its world and destroys it (name
      * inferred). Inferred to be an inline function of the original, like ReleasePartModel: the
      * North American Xbox release has both as functions of their own (0x2409E0 and 0x2404B0),
      * called for each index. Here they are expanded. fn_801B8BB4 and fn_801B8AFC, short as they

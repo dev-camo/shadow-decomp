@@ -17,7 +17,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_804157E8_motion_control.h"
+#include "Game/MotionControl.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -709,7 +709,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     Vector3 start;
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_blend = 0.0f;
     for (int i = 0; i < 3; i++) {
-        transform = fn_80415E70(m_devilDoomParam->field_0x3C, i + 0x42F);
+        transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, i + 0x42F);
         point.x = transform->matrix.values[0][3];
         point.y = transform->matrix.values[1][3];
         point.z = transform->matrix.values[2][3];
