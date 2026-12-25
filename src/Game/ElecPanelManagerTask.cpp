@@ -12,7 +12,7 @@
 #include "Game/ElecPanelManagerTask.h"
 #include "Game/ElecPanel.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/SetManager.h"
 #include "Game/AudioManager.h"
 
@@ -96,7 +96,7 @@ void ElecPanelManager::CheckGroups() {
             }
         }
         if (owner == range.second) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), *group, 1);
+            SwitchManager::Instance()->SetState(*group, 1);
             AudioManager::Instance()->Play(0x7236, 0, 0);
         }
     }

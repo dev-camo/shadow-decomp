@@ -22,7 +22,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -146,7 +146,7 @@ void CityBombBig::UpdateBody(float dt) {
                 }
             }
 
-            fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
             UnkManager_80009548::Instance()->StartShake(2.2f, 3.0f, 15.0f, 0);
             m_object2.reset();
             m_owner->DeactivateAndKeepState();

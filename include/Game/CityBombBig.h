@@ -42,11 +42,11 @@ class CityBombBig : public Gadget {
      * not tested; and the y coordinate of the position) to fn_8015D93C, passes the position, 2, 7
      * and 25 to fn_801DD0BC (a CommonBomb request), plays sound 0x714B there, calls AddCount(1, 0)
      * on the mission that fn_800740E4 returns for 1 when g_gameState.sequence.isHardMode is set and
-     * for 0 otherwise, only when it locks to a non-null pointer, sets the state of its com id to 1
-     * (fn_8016907C), shakes the camera (duration 2.2, amplitude 3, frequency 15), releases
-     * m_object2, calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In
-     * every state it then advances the model by dt and, when the part target is not null, the part
-     * target. */
+     * for 0 otherwise, only when it locks to a non-null pointer, turns the switch of its com id on
+     * (SwitchManager::SetStateAndKeep), shakes the camera (duration 2.2, amplitude 3, frequency
+     * 15), releases m_object2, calls SetAdapter::DeactivateAndKeepState on its owner and sets Task
+     * flag 0x01. In every state it then advances the model by dt and, when the part target is not
+     * null, the part target. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * fn_80162EF4 and fn_8016108C. */

@@ -27,13 +27,12 @@ class GadgetMultiTrigerManager {
     /* Adds a counter for the id with the number to reach and the starting count, unless it already
      * has one (behaviour inferred). */
     void fn_80165A08(u8 comunicationId, int target, int count);
-    /* Adds delta to the count of the id and, when the count is then at least the target, sets state
-     * 1 of the id in the UnkManager_800CB69C (behaviour inferred). The id must already have a
-     * counter and its pointer must be live: the lookup (fn_80165770) does not check for the end of
-     * the map, and the count is then read through the pointer without a null check; an entry whose
-     * TrigerCounter allocation failed holds a null pointer. The state is set on every call that
-     * leaves the count at or above the target, not only the first; fn_801690D0 ignores it when the
-     * manager has no table. */
+    /* Adds delta to the count of the id and, when the count is then at least the target, turns the
+     * switch of the id on (SwitchManager; behaviour inferred). The id must already have a counter
+     * and its pointer must be live: the lookup (fn_80165770) does not check for the end of the map,
+     * and the count is then read through the pointer without a null check; an entry whose
+     * TrigerCounter allocation failed holds a null pointer. Every call that leaves the count at or
+     * above the target turns the switch on, not only the first. */
     void fn_801658AC(u8 comunicationId, int delta);
     /* When the byte at 0x10 is set, puts every counter back to its starting count (behaviour
      * inferred). Every pointer in the map must then be live, since each is used without a null

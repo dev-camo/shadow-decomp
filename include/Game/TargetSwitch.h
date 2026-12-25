@@ -31,8 +31,8 @@ CHECK_SIZEOF(TargetSwitchParams, 0x18);
  * "pause" seconds after each leg's threshold is crossed, at the position that update computed,
  * which is not clamped to the endpoint (see UpdateBody); unless "sec" > 0 it stays at the owner's
  * position. Each attack it accepts (see OnAttack) takes the attack's damage from the hit points and
- * recolours the model; once they are <= 0, the next update sets the state of the owner's com id to
- * 1 in UnkManager_800CB69C when m_owner is set and finishes the gadget (see UpdateBody; behaviour
+ * recolours the model; once they are <= 0, the next update turns the switch of the owner's com id
+ * on (SwitchManager) when m_owner is set and finishes the gadget (see UpdateBody; behaviour
  * inferred). Method, member and constant names and the parameters' pointer and reference spellings
  * are inferred. */
 class TargetSwitch : public Gadget {
@@ -48,12 +48,11 @@ class TargetSwitch : public Gadget {
      * timer and, when it is > "sec", restarts it at 0 and enters 3 the same way. In both, the angle
      * computed before that test places the gadget in the same update (UpdatePosition). 3 counts the
      * wait timer down and, when it is <= 0, enters 2 if the timer is > 0 and 1 otherwise (a NaN
-     * timer gives 1). 4, only when m_owner is set, sets the state of the owner's com id
-     * (SetAdapter::GetComId) to 1 in UnkManager_800CB69C (fn_801690D0) and calls
-     * SetAdapter::Deactivate on the owner; then, in any case, it passes the character info's
-     * position and 0xA9 to fn_8015D794 (an effect, inferred), discards the returned weak pointer
-     * and sets Task flag 0x01. Unless "sec" > 0 the angle speed is 0, so state 1 lasts until an
-     * attack sets 4. */
+     * timer gives 1). 4, only when m_owner is set, turns the switch of the owner's com id
+     * (SetAdapter::GetComId) on and calls SetAdapter::Deactivate on the owner; then, in any case,
+     * it passes the character info's position and 0xA9 to fn_8015D794 (an effect, inferred),
+     * discards the returned weak pointer and sets Task flag 0x01. Unless "sec" > 0 the angle speed
+     * is 0, so state 1 lasts until an attack sets 4. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (CopyFromOwner) and places the model (UpdateModelMatrix). When the model
      * pointer is non-null it also calls the model's fn_80162EF4 and fn_8016108C and queues a debug

@@ -24,7 +24,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Player.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -374,7 +374,7 @@ void Fan::CreateProbe() {
 
 void Fan::UpdateRunning(float dt) {
     if (m_params.id >= 0) {
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
+        if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_state.Set(2);
         } else {
             m_state.Reset(2);

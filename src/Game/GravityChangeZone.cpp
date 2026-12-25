@@ -11,7 +11,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkGravity_80293928.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -107,7 +107,7 @@ void GravityChangeZone::UpdateBody(float dt) {
         fn_8034DF48(5, -2);
 
         if (m_comId != 0) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetState(m_comId, 1);
         }
 
         AudioManager::Instance()->Play(0x773B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

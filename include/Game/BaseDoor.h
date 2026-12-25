@@ -20,13 +20,13 @@ namespace Door {
  * two models from BASEDOOR.BIN, the entry its "model" parameter selects (m_model) and the entry
  * 1000 above it (m_motionModel), which plays the opening and closing motions. Only one of them is
  * shown at a time (ShowModels). Its parameters have the names, order and layout of the DOOR
- * gadget's, so it uses SetDoorParams. A key door (type 1) waits until the entry of its com id in
- * UnkManager_800CB69C reports 1 and then opens for good; a normal door starts opening in an update
- * in which fn_8015AC84 accepts one of its box probe's hits (see OnCollision; bit 0 of m_flags), and
- * once it is open, it starts closing in the first update without an accepted hit, even while hits
- * that fn_8015AC84 rejects remain. Member names, method names and the method signatures (argument
- * and return types, const qualifiers) are inferred from the code, except OnCollision's type, which
- * the RTTI of its boost::bind callback gives. */
+ * gadget's, so it uses SetDoorParams. A key door (type 1) waits until the switch of its com id is
+ * on (SwitchManager) and then opens for good; a normal door starts opening in an update in which
+ * fn_8015AC84 accepts one of its box probe's hits (see OnCollision; bit 0 of m_flags), and once it
+ * is open, it starts closing in the first update without an accepted hit, even while hits that
+ * fn_8015AC84 rejects remain. Member names, method names and the method signatures (argument and
+ * return types, const qualifiers) are inferred from the code, except OnCollision's type, which the
+ * RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
@@ -37,8 +37,8 @@ class SetBaseDoor : public Gadget {
     virtual ~SetBaseDoor();
     /* Clears bit 0 of m_flags and passes dt to the handle target (fn_8015BE9C, which runs
      * OnCollision for the probe's hits and so may set the bit again), the two models and m_target,
-     * whichever are not null. While bit 1 of m_flags is set it plays the sound 0x7849
-     * at the character info. Then, by m_state (each step only when its condition holds):
+     * whichever are not null. While bit 1 of m_flags is set it plays the sound 0x7849 at the
+     * character info. Then, by m_state (each step only when its condition holds):
      * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates m_target
      *   (fn_80166AF4, which returns an empty pointer when its allocation fails) and walks the
      *   model's parts with fn_8015FA78, passing fn_80169D00 a weak pointer to m_target (empty when
@@ -46,9 +46,9 @@ class SetBaseDoor : public Gadget {
      *   exists, passes it and the part's clump (the part's first word) to fn_80166FDC. Then passes
      *   -1 to m_target's PlayRefExternal when it exists; when m_motionModel is not null, does the
      *   same with m_motionTarget (without the PlayRefExternal call).
-     * - 1: when fn_8016904C reports 1 for m_comId, enters 5 and shows m_motionModel, requests its
-     *   motion 1, passes -1 to m_motionTarget's Play and calls m_target's fn_80166C70 (each
-     *   only when that object exists) and plays the sound 0x783C. State 5 has no step.
+     * - 1: when the switch of m_comId is on, enters 5 and shows m_motionModel, requests its motion
+     *   1, passes -1 to m_motionTarget's Play and calls m_target's fn_80166C70 (each only when that
+     *   object exists) and plays the sound 0x783C. State 5 has no step.
      * - 2: when bit 0 of m_flags is set, shows m_motionModel, requests its motion 1, makes the same
      *   two target calls as state 1, enters 3 and sets bit 1 of m_flags.
      * - 3: when m_motionModel's motion has ended (fn_80160040), enters 4, clears bit 1 of m_flags
@@ -58,8 +58,8 @@ class SetBaseDoor : public Gadget {
      * - 6: when m_motionModel's motion has ended, enters 2, shows m_model, sets the start frame of
      *   m_model's motion to -1 when that motion is alive and locks, calls m_target's fn_80166B70
      *   (when it exists), clears bit 1 of m_flags and plays the sound 0x7847.
-     * Last it places the models (UpdateModelMatrix). State 3 calls m_motionModel, and state 6
-     * calls m_motionModel and m_model, without checking them. */
+     * Last it places the models (UpdateModelMatrix). State 3 calls m_motionModel, and state 6 calls
+     * m_motionModel and m_model, without checking them. */
     virtual void UpdateBody(float dt);
     /* Reads the owner and places the models. When the "model" parameter then differs from
      * m_modelIndex, takes it as m_modelIndex, releases m_target and the models, loads the new

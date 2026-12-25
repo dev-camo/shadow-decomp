@@ -18,7 +18,7 @@ namespace MagmaGuard {
  * (fn_802B4254) above it. An attack subtracts its damage from a health of 12; when the health falls
  * to 10.8, 6 and 0 or below, the part target (m_target) is passed the selectors 1, 2 and 3 through
  * PlayRefExternal (the last two after the previous selector through fn_80166E20). Once the health
- * is used up, the next update sets the state of the gadget's com id to 1 (fn_801690D0), calls
+ * is used up, the next update turns the switch of the gadget's com id on (SwitchManager), calls
  * AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer,
  * and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner; a gadget whose owner has that flag starts
  * destroyed (behaviour inferred). Method and member names are inferred. */

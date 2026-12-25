@@ -21,7 +21,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -133,7 +133,7 @@ void DefenseSystem::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
         {
             boost::shared_ptr<Mission::Mission> mission =

@@ -1,11 +1,11 @@
 /* CandleStick (class name from RTTI): a gadget of a candle stick (model file CANDLESTICK.BIN, with
- * the breaking model PR0300CANDLESTICK_BRK.DFF) that is lit by an attack and breaks when its
- * health is used up (behaviour inferred). Candle sticks that share a com id are counted by a
- * switch counter, which reports the id to the manager of UnkManager_800CB69C when the number given
- * by the parameter SAME_COMID_SWITCH_NUM has been lit. CandleStickSetState (class name from RTTI,
- * derived from SetAdapterState) is the state that the owner remembers between creations. File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+ * the breaking model PR0300CANDLESTICK_BRK.DFF) that is lit by an attack and breaks when its health
+ * is used up (behaviour inferred). Candle sticks that share a com id are counted by a switch
+ * counter, which turns the switch of the id on (SwitchManager) when the number given by the
+ * parameter SAME_COMID_SWITCH_NUM has been lit. CandleStickSetState (class name from RTTI, derived
+ * from SetAdapterState) is the state that the owner remembers between creations. File name inferred
+ * from the class. Method names marked "(name inferred)" are not original. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"

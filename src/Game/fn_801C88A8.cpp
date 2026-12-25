@@ -6,7 +6,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/UnkGravity_80293928.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000AD08_near_equal.h"
 
@@ -173,7 +173,7 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
                                          const PJSCamera::PJSCameraTargetInfo *target,
                                          bool useSegment) {
     if (m_data->m_setFlag.Test(SET_CAMERA_BIT_USE_COM_ID) &&
-        fn_8016904C(UnkManager_800CB69C::Instance(), m_data->m_comId) != 1) {
+        SwitchManager::Instance()->GetState(m_data->m_comId) != 1) {
         return false;
     }
     if (m_data->m_setFlag.Test(SET_CAMERA_BIT_ONLY_GRAVITY) &&

@@ -35,13 +35,13 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
 /* HintRing::SetHintRing (class name from RTTI; the gadget's descriptor is "HINTRING"): a ring of
  * the HINTRING.BIN model whose collision node "col" requests a message. Through the callback it
  * hands to a draw layer it also renders the clump of HINTRING01.DFF at its position, turned by the
- * angles of the camera's view, while bit 2 of its flags is clear and its sphere of radius 10 is
- * in view (behaviour inferred). The constructor adds a reference to the clump under the name
+ * angles of the camera's view, while bit 2 of its flags is clear and its sphere of radius 10 is in
+ * view (behaviour inferred). The constructor adds a reference to the clump under the name
  * "HintRing" in UnkRegistry_8010A458; the destructor releases one reference to that name.
  *
  * Bits of m_flags, by their set and clear points (meanings inferred). ReadOwner clears all bits,
- * then sets bit 0. Bit 0: in state 1 UpdateBody clears it when the com id is positive and
- * fn_8016904C returns 1 for it, and sets it otherwise; in state 2 it sets it when fn_801FAAC8
+ * then sets bit 0. Bit 0: in state 1 UpdateBody clears it when the com id is positive and its
+ * switch is on (SwitchManager), and sets it otherwise; in state 2 it sets it when fn_801FAAC8
  * returns true. OnCollision does nothing while bit 0 is clear. Bit 1: CreateTarget sets it, then
  * clears it for any "navi" value outside 0 to 6; it selects OnCollision's hit test. Bit 2: in state
  * 1 UpdateBody sets it when bits 0 and 2 are both clear, and clears it when both are set; only when

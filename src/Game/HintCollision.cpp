@@ -17,7 +17,7 @@
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -70,7 +70,7 @@ void SetHintCollision::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 2;
             if (m_handle.get() != 0) {
                 m_handle->m_probe->UnkSlot1(-1);
@@ -81,7 +81,7 @@ void SetHintCollision::UpdateBody(float dt) {
         }
         break;
     case 2:
-        if (m_params.appear == 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (m_params.appear == 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 3;
         }
         break;

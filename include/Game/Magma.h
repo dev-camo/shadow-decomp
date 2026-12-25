@@ -22,13 +22,13 @@ struct SetMagmaParams {
 };
 CHECK_SIZEOF(SetMagmaParams, 0xC);
 
-/* Magma::SetMagma (class name from RTTI; the gadget's descriptor is "MAGMA"): places the
- * MAGMA.BIN model at the owner's position and asks it for the entry with the id "model"
- * (CreateModel, whose result is ignored: it returns 0 when no entry has that id). Once the state
- * of the gadget's com id is 1 (fn_8016904C), each update changes its height by "speed" times the
- * time step, downwards when "Y" is negative and upwards otherwise, and it stops only once it has
- * passed the start height plus "Y"; with a speed of 0, or a negative one, it never stops
- * (behaviour inferred). Method, member and constant names are inferred. */
+/* Magma::SetMagma (class name from RTTI; the gadget's descriptor is "MAGMA"): places the MAGMA.BIN
+ * model at the owner's position and asks it for the entry with the id "model" (CreateModel, whose
+ * result is ignored: it returns 0 when no entry has that id). Once the switch of the gadget's com
+ * id is on (SwitchManager), each update changes its height by "speed" times the time step,
+ * downwards when "Y" is negative and upwards otherwise, and it stops only once it has passed the
+ * start height plus "Y"; with a speed of 0, or a negative one, it never stops (behaviour inferred).
+ * Method, member and constant names are inferred. */
 class SetMagma : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). */
@@ -41,9 +41,9 @@ class SetMagma : public Gadget {
      * fn_80169D00 for the model's parts (fn_8015FA78) with a weak pointer to it as the callback
      * data: for each part, when the pointer locks, the callback passes the target and the part's
      * clump to fn_80166FDC. Then passes -1 to the target's PlayRefExternal when there is one.
-     * STATE_WAIT enters STATE_MOVE once fn_8016904C returns 1 for the com id. STATE_MOVE moves the
-     * gadget (UpdateMove), entering STATE_END once that reports the end height passed, and places
-     * the model. STATE_END does nothing. */
+     * STATE_WAIT enters STATE_MOVE once the switch of the com id is on. STATE_MOVE moves the gadget
+     * (UpdateMove), entering STATE_END once that reports the end height passed, and places the
+     * model. STATE_END does nothing. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix). When there is a
      * model and the parameter "model" has changed, it releases the part target, calls the model's

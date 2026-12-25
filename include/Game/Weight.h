@@ -36,37 +36,36 @@ CHECK_SIZEOF(WeightParams, 0x24);
 /* Weight::Weight (class name from RTTI; the gadget's descriptor is "WEIGHT"): a WEIGHT.BIN model on
  * a character info that rests "height" above the owner's position and drops to it (behaviour
  * inferred). It falls 2.5 units and rises 1 unit per update, until its height is <= the bottom or
- * >= the top. Its timed waits subtract dt from their timer each update and end only when the
- * result is <= 0 (a NaN timer never ends). At the bottom it tries to play sound 0x1019, waits
- * "intv lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a
- * "Piston" weight (type 0) counts that wait down and drops when it ends, and a "Fall" weight
- * (type 1), whose wait at the top is not counted down, drops when its trigger probe's collision
- * callback runs while it waits there and fn_8015AC84 finds a hit belonging to a character info
- * whose fn_80078B4C returns true. ReadOwner sets the timer to 0 and the state to STATE_START, or
- * to STATE_INACTIVE (an empty case of the update) when "height" <= 0. From STATE_START with
- * "sw" 0, the first update starts the wait at the top with that timer of 0 (when no pause has
- * started before it), so a Piston weight switches to falling at the second update when that
- * update's dt is >= 0 (a negative or NaN dt keeps it waiting) and no pause starts in between. From
- * STATE_START with "sw" not 0, the first update puts the weight at the bottom, where it waits
- * until fn_8016904C reports 1 for its com id; its bottom wait then starts with a timer of 0 and
- * ends under the same conditions. With "sw" 1, a weight back at the top for which fn_8016904C does
- * not report 1 waits for that instead, and its wait at the top then starts with a timer of 0.
- * While it falls, the press probe's collision callback has fn_8015AA84 pass the character infos
- * it takes from the hits to a callback. While the weight's own character info exists, that
- * callback sends each character commands that place it at its own x and z one unit above the
- * owner's height, a DamageCommand of 1.0, a command that starts external control and one that
- * clears its velocity. A failed allocation passes a null command. Only the last character caught
- * is kept. When the weight is back at the top with the caught flag set, it tries to send that
- * character a Player::EndExternalControlCommand if the character still exists (a failed
- * allocation passes a null command), and clears the caught flag either way.
- * Outside the pause, an attack whose attack object exists and has bit 1 of its word at 0x40 set
- * gets 5 in the parameter's word at 0x54 and leaves the health unchanged. Any other attack gets 1
- * there and subtracts its damage from the health, which ReadOwner sets to 10. When the health is
- * then <= 0 (a NaN is not), the callback saves the current state, switches to STATE_PAUSED with
- * the timer at "intv damage(sec)" and refills the health. The following updates count the pause
- * down. When its timer runs out the saved state comes back, with its wait restarted only if it
- * is the top or bottom wait. During the pause every attack gets 5. Method and member names are
- * inferred from the code. */
+ * >= the top. Its timed waits subtract dt from their timer each update and end only when the result
+ * is <= 0 (a NaN timer never ends). At the bottom it tries to play sound 0x1019, waits "intv
+ * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a "Piston"
+ * weight (type 0) counts that wait down and drops when it ends, and a "Fall" weight (type 1), whose
+ * wait at the top is not counted down, drops when its trigger probe's collision callback runs while
+ * it waits there and fn_8015AC84 finds a hit belonging to a character info whose fn_80078B4C
+ * returns true. ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE
+ * (an empty case of the update) when "height" <= 0. From STATE_START with "sw" 0, the first update
+ * starts the wait at the top with that timer of 0 (when no pause has started before it), so a
+ * Piston weight switches to falling at the second update when that update's dt is >= 0 (a negative
+ * or NaN dt keeps it waiting) and no pause starts in between. From STATE_START with "sw" not 0, the
+ * first update puts the weight at the bottom, where it waits until the switch of its com id is on
+ * (SwitchManager); its bottom wait then starts with a timer of 0 and ends under the same
+ * conditions. With "sw" 1, a weight that is back at the top while the switch is off waits for that
+ * instead, and its wait at the top then starts with a timer of 0. While it falls, the press probe's
+ * collision callback has fn_8015AA84 pass the character infos it takes from the hits to a callback.
+ * While the weight's own character info exists, that callback sends each character commands that
+ * place it at its own x and z one unit above the owner's height, a DamageCommand of 1.0, a command
+ * that starts external control and one that clears its velocity. A failed allocation passes a null
+ * command. Only the last character caught is kept. When the weight is back at the top with the
+ * caught flag set, it tries to send that character a Player::EndExternalControlCommand if the
+ * character still exists (a failed allocation passes a null command), and clears the caught flag
+ * either way. Outside the pause, an attack whose attack object exists and has bit 1 of its word at
+ * 0x40 set gets 5 in the parameter's word at 0x54 and leaves the health unchanged. Any other attack
+ * gets 1 there and subtracts its damage from the health, which ReadOwner sets to 10. When the
+ * health is then <= 0 (a NaN is not), the callback saves the current state, switches to
+ * STATE_PAUSED with the timer at "intv damage(sec)" and refills the health. The following updates
+ * count the pause down. When its timer runs out the saved state comes back, with its wait restarted
+ * only if it is the top or bottom wait. During the pause every attack gets 5. Method and member
+ * names are inferred from the code. */
 class Weight : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). STATE_TOP_WAIT_SWITCH and

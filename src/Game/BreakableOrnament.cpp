@@ -14,7 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -107,7 +107,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         s32 comId;
 
         m_owner->GetComId(&comId);
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), comId) == 1) {
+        if (SwitchManager::Instance()->GetState(comId) == 1) {
             if (!m_model->fn_801626F4()) {
                 m_model->fn_80162790();
                 if (m_target.get() != 0) {

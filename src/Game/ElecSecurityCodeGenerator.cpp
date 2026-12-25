@@ -7,7 +7,7 @@
 #include "Game/ElecSecurityCode.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkOwnerSet_80260E48.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -66,7 +66,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
     case 1:
         if (m_codes.size() == 0) {
             if (s_ownerSet->RemoveOwner(m_owner) && m_comId != 0) {
-                fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+                SwitchManager::Instance()->SetState(m_comId, 1);
             }
 
             if (field_0x3C.get() != 0) {

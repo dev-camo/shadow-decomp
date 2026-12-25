@@ -5,7 +5,7 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/ResourceOneFileReq.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 
 GadgetTypeInfo lbl_8052AFC8 = {
@@ -18,7 +18,7 @@ GadgetTypeInfo lbl_8052AFEC = {
 void fn_8015D8B4(void) {
     ClearResourceRequests();
     fn_8015F018();
-    fn_801692A0(UnkManager_800CB69C::Instance());
+    SwitchManager::Instance()->Initialize();
     fn_8015FA48();
 }
 
@@ -30,7 +30,7 @@ void fn_8015D854(void) {
 }
 
 void fn_8015D820(void) {
-    fn_80169258(UnkManager_800CB69C::Instance());
+    SwitchManager::Instance()->Finalize();
     fn_8015EF54();
     ResourceManager::Instance()->Remove(RESOURCE_COMMON_GADGET);
 }

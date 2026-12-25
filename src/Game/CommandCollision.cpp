@@ -2,7 +2,7 @@
 
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -49,7 +49,7 @@ void CommandCollision::UpdateBody(float dt) {
         m_state = 1;
         break;
     case 1:
-        if (m_comId > 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (m_comId > 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_flags.Set(0);
         }
         if (m_flags.Test(0)) {

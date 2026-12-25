@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -63,7 +63,7 @@ void ElecCircuit::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), field_0x3C) == 1) {
+        if (SwitchManager::Instance()->GetState(field_0x3C) == 1) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_801604FC();
@@ -74,7 +74,7 @@ void ElecCircuit::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), field_0x3C) == 1) {
+        if (SwitchManager::Instance()->GetState(field_0x3C) == 1) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_80162804();

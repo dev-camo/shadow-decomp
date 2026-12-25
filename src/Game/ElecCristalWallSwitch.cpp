@@ -9,7 +9,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -57,8 +57,8 @@ ElecCristalWallSwitch::~ElecCristalWallSwitch() {}
 
 void ElecCristalWallSwitch::UpdateBody(float dt) {
     if (IsCharInfoInRange()) {
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), field_0x3C) != 1) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), field_0x3C, 1);
+        if (SwitchManager::Instance()->GetState(field_0x3C) != 1) {
+            SwitchManager::Instance()->SetState(field_0x3C, 1);
         }
     }
 }

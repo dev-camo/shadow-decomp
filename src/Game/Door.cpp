@@ -14,7 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
@@ -108,7 +108,7 @@ void SetDoor::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             SetState(4);
             PlayMotion(1);
             m_target->fn_80166D14();

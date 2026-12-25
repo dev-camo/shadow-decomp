@@ -30,8 +30,8 @@ class SetManager : public Sonicteam::System::Singleton<SetManager> {
 
     /* RestartAction and ContinueAction first call the function that has all objects finish, which
      * also stops Update, and when the tasks are gone the one that starts again. Restart gives every
-     * record its initial flags and clears the gadgets' states (UnkManager_800CB69C). Continue
-     * leaves the saved records as they are and restores the states that were saved with them. */
+     * record its initial flags and turns all switches off (SwitchManager). Continue leaves the
+     * saved records and the saved switches as they are. */
     void FinishForRestart();
     void Restart();
     void FinishForContinue();

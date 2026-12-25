@@ -11,7 +11,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -105,7 +105,7 @@ void TargetSwitch::UpdateBody(float dt) {
             u8 comId = 0;
 
             m_owner->GetComId(&comId);
-            fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
+            SwitchManager::Instance()->SetState(comId, 1);
             m_owner->Deactivate();
         }
         fn_8015D794(&m_charInfo->m_position, 0xA9);

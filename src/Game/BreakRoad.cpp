@@ -1,6 +1,6 @@
 /* BreakRoad (class name from RTTI; the gadget's descriptor is "FALL_HIWAY"): a road section whose
- * model sets up one entry per road type. When the state of its tag in UnkManager_800CB69C reads 1,
- * it starts the motion of that entry, creates a target object and plays sound 0x7154. An accepted
+ * model sets up one entry per road type. When the switch of its com id is on (SwitchManager), it
+ * starts the motion of that entry, creates a target object and plays sound 0x7154. An accepted
  * attack starts the motion without the target and the sound. Half a second later it calls the
  * model's fn_80161880, and once the motion's work flag 3 is set it finishes (behaviour inferred).
  * File name inferred from the class. Method names marked "(name inferred)" in the header are not
@@ -9,7 +9,7 @@
 #include "Game/BreakRoad.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -61,7 +61,7 @@ void BreakRoad::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
+        if (SwitchManager::Instance()->GetState(m_tag) == 1) {
             m_model->fn_80162804();
             m_model->CreateModel(m_modelType, 0);
             m_model->SetupMotion(m_modelType);

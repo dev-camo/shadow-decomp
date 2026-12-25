@@ -23,9 +23,9 @@ namespace SuperComputer {
  * damage stages 0 to 2; at 0 or below it enters stage 3, which passes fn_8015D93C a parameter block
  * built from the crash information's table entry and selects the model entry that the crash
  * information names. On the next update it calls AddCount(1, 0) on the mission that fn_800740E4
- * returns for 0 when it locks to a non-null pointer, passes the owner's id to fn_8016907C, passes
- * its owner on through Gadget::DeactivateAndKeepState and hands the Target to fn_801E7108
- * (behaviour inferred). Method and member names are inferred. */
+ * returns for 0 when it locks to a non-null pointer, turns the switch of the owner's com id on
+ * (SwitchManager::SetStateAndKeep), passes its owner on through Gadget::DeactivateAndKeepState and
+ * hands the Target to fn_801E7108 (behaviour inferred). Method and member names are inferred. */
 class SetSuperComputer : public Gadget {
   public:
     SetSuperComputer(Task *parent, SetAdapter *owner);

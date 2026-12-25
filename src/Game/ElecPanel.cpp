@@ -23,7 +23,7 @@
 #include "Game/Singleton.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
@@ -95,7 +95,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 ElecPanel::~ElecPanel() {
     if (m_type == 1) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 0);
+        SwitchManager::Instance()->SetState(m_tag, 0);
     }
     if (m_model != 0) {
         delete m_model;
@@ -121,7 +121,7 @@ void ElecPanel::UpdateBody(float dt) {
             break;
         }
         case 0:
-            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
+            if (SwitchManager::Instance()->GetState(m_tag) == 1) {
                 m_moveState = 2;
             } else {
                 if (field_0x88 == 0.0f) {
@@ -166,7 +166,7 @@ void ElecPanel::UpdateBody(float dt) {
     UpdateModelMatrix();
 
     u8 tag = m_tag;
-    if (tag != 0 && fn_8016904C(UnkManager_800CB69C::Instance(), tag) == 1) {
+    if (tag != 0 && SwitchManager::Instance()->GetState(tag) == 1) {
         if (m_type == 0 && field_0x8C == 0.0f) {
             ElecPanelData *data = dynamic_cast<ElecPanelData *>(m_owner->m_adapterState);
             data->m_colour = m_colour;
@@ -236,7 +236,7 @@ void ElecPanel::UpdateModelMatrix() {
 }
 
 void ElecPanel::OnCollision(ColliDetectArgs &args) {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
+    if (SwitchManager::Instance()->GetState(m_tag) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
         std::set<boost::weak_ptr<CharInfo> > touching;
 
@@ -270,7 +270,7 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
 }
 
 void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
+    if (SwitchManager::Instance()->GetState(m_tag) != 1) {
         field_0x88 = 0.3333f;
     }
 }
@@ -278,7 +278,7 @@ void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
 void ElecPanel::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 5;
 
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
+    if (SwitchManager::Instance()->GetState(m_tag) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
         bool riddenByPlayer = false;
 

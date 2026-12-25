@@ -16,7 +16,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -151,7 +151,7 @@ void GiantLantern::UpdateBody(float dt) {
             }
         }
 
-        fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
         m_data->m_flags.Set(0);
 
         {

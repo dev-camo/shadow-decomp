@@ -1,17 +1,16 @@
 /* GunBuilding (class name from RTTI; the gadget's descriptor is "GUN_BUILDING"): a building with a
- * probe and a target at (60, 55, 0) in its own frame. Each hit subtracts the attack's damage from
- * a health of 10, at most once every 0.05. When the health runs out, the building
- * breaks: it shows a break effect, switches its model to entry 1, creates an object of kind 8 and
- * removes its probe.
- * The state of its tag in UnkManager_800CB69C is 1 while it stands and 0 once it is broken
- * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
+ * probe and a target at (60, 55, 0) in its own frame. Each hit subtracts the attack's damage from a
+ * health of 10, at most once every 0.05. When the health runs out, the building breaks: it shows a
+ * break effect, switches its model to entry 1, creates an object of kind 8 and removes its probe.
+ * The switch of its com id is on while it stands and off once it is broken (SwitchManager;
+ * behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
  * the header are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/GunBuilding.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
@@ -52,7 +51,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_state = 0;
     m_hitDelay = 0.0f;
     m_health = 10.0f;
-    fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 1);
+    SwitchManager::Instance()->SetState(m_tag, 1);
 }
 
 GunBuilding::~GunBuilding() {
@@ -132,7 +131,7 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
         param.field_0x54 = 3;
         m_state = 1;
         m_target.reset();
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 0);
+        SwitchManager::Instance()->SetState(m_tag, 0);
     } else {
         param.field_0x54 = 1;
     }

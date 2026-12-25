@@ -52,9 +52,8 @@ class SecretKey : public Gadget {
     /* The model's collision callback: a hit for which fn_8015AC84 is true sets STATE_TAKEN, in
      * any state (name inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* Passes m_keyId and 1 to fn_801690D0 for UnkManager_800CB69C's table (which ignores ids
-     * outside 0-255 and a missing table), calls Gadget::Deactivate and sets Task flag 0x01
-     * (name inferred). */
+    /* Turns the switch of m_keyId on (SwitchManager), calls Gadget::Deactivate and sets Task flag
+     * 0x01 (name inferred). */
     void Finish();
 
     static const char *s_name;

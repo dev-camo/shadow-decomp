@@ -23,7 +23,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -86,7 +86,7 @@ FootingMovable::~FootingMovable() {
 }
 
 void FootingMovable::UpdateWaitSwitch(float dt) {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) == 1) {
         if (m_type == 0) {
             m_state = STATE_NORMAL_START;
         } else if (m_type == 1) {

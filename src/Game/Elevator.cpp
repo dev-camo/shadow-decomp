@@ -12,7 +12,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
@@ -89,7 +89,7 @@ void Elevator::UpdateBody(float dt) {
         break;
 
     case STATE_WAITING:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             if (m_hitFlags.Test(FLAG_TOUCHED)) {
                 m_state = STATE_TO_DESTINATION;
             } else {

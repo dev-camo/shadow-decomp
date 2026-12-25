@@ -13,7 +13,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -53,11 +53,11 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
     if (IsSwitchRecordOn(m_comId)) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetState(m_comId, 1);
         m_models[0]->fn_801608AC(0, 2);
         ShowState(2);
     } else {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
+        SwitchManager::Instance()->SetState(m_comId, 0);
         m_models[0]->fn_801608AC(0, 1);
         ShowState(1);
     }
@@ -167,8 +167,8 @@ void BASwitch::OnAttack(AttackCallbackParam &param) {
 }
 
 void BASwitch::Toggle() {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
+    if (SwitchManager::Instance()->GetState(m_comId) == 1) {
+        SwitchManager::Instance()->SetState(m_comId, 0);
         m_models[0]->fn_80160A84(0, 1);
         ShowState(1);
 
@@ -180,7 +180,7 @@ void BASwitch::Toggle() {
         }
         SetSwitchRecordOff(m_comId);
     } else {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetState(m_comId, 1);
         m_models[0]->fn_80160A84(0, 2);
         ShowState(2);
 

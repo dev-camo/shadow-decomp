@@ -17,7 +17,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Player.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/RpAtomicMCC.h"
@@ -52,7 +52,7 @@ void ElecFan::UpdateBody(float dt) {
     m_state.Reset(0);
 
     if (m_comId != 0) {
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state.Set(2);
         } else {
             m_state.Reset(2);

@@ -44,13 +44,12 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  *
  * Each update first runs the handle target (fn_8015BE9C), when there is one, which can call
  * OnCollision and so set state 3 before the same update's switch runs; then: state 0 becomes state
- * 2 for "appear" 0 and state 1 for any other value; in state 1, once fn_8016904C reports 1 for
- * m_comId, it becomes state 2, calls the probe's UnkSlot1(-1) when there is a handle target and
- * sets bit 0 of the Target's flags when there is a Target; in state 2 with "appear" 0 it becomes
- * state 3 once fn_8016904C reports 1 for m_comId; in state 3 it calls Gadget::Deactivate and
- * sets Task flag 0x01. Only with "appear" exactly 1 does the constructor call the probe's
- * UnkSlot2(-1) when there is a handle target and clear bit 0 of the Target's flags when there is a
- * Target. */
+ * 2 for "appear" 0 and state 1 for any other value; in state 1, once the switch of m_comId is on
+ * (SwitchManager), it becomes state 2, calls the probe's UnkSlot1(-1) when there is a handle target
+ * and sets bit 0 of the Target's flags when there is a Target; in state 2 with "appear" 0 it
+ * becomes state 3 once that switch is on; in state 3 it calls Gadget::Deactivate and sets Task flag
+ * 0x01. Only with "appear" exactly 1 does the constructor call the probe's UnkSlot2(-1) when there
+ * is a handle target and clear bit 0 of the Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {
   public:
     SetHintCollision(Task *parent, SetAdapter *owner);

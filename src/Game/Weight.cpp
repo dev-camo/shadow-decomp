@@ -15,7 +15,7 @@
 #include "Game/Weight.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -152,14 +152,14 @@ void Weight::UpdateBody(float dt) {
         break;
 
     case STATE_TOP_WAIT_SWITCH:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_timer = 0.0f;
             m_state = STATE_TOP_WAIT;
         }
         break;
 
     case STATE_BOTTOM_WAIT_SWITCH:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_timer = 0.0f;
             m_state = STATE_BOTTOM_WAIT;
         }
@@ -198,7 +198,7 @@ void Weight::UpdateBody(float dt) {
                 m_holdFlags.Reset(0);
             }
 
-            if (m_params.sw == 1 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
+            if (m_params.sw == 1 && SwitchManager::Instance()->GetState(m_comId) != 1) {
                 m_state = STATE_TOP_WAIT_SWITCH;
             }
 

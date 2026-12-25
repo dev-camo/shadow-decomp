@@ -11,7 +11,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/SetGeneratorManager.h"
 #include "Game/SetManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -303,7 +303,7 @@ void SetGenerator::UpdateBody(float dt) {
         break;
     }
     case STATE_RUNNING:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
+        if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_manager->Enable();
         } else {
             m_manager->Disable();
@@ -314,7 +314,7 @@ void SetGenerator::UpdateBody(float dt) {
                 s32 comId;
                 m_owner->GetComId(&comId);
                 if (comId > 0) {
-                    fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
+                    SwitchManager::Instance()->SetState(comId, 1);
                 }
             }
             Deactivate();

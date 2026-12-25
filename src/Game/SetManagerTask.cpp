@@ -12,7 +12,7 @@
 #include "Game/SetDataControl.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/SetManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/SetFileName.h"
@@ -83,7 +83,7 @@ void SetManager::Restart() {
         m_dataControl->Restart();
         m_enabled = 1;
     }
-    fn_801691F4(UnkManager_800CB69C::Instance());
+    SwitchManager::Instance()->Restart();
 }
 
 void SetManager::FinishForContinue() {
@@ -98,7 +98,7 @@ void SetManager::Continue() {
         m_dataControl->Continue();
         m_enabled = 1;
     }
-    fn_80169174(UnkManager_800CB69C::Instance());
+    SwitchManager::Instance()->Continue();
 }
 
 void SetManager::Update(float dt) {

@@ -17,7 +17,7 @@
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -326,7 +326,7 @@ void CityLaser::SetState(int state) {
 
         m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, halfLength, s_beamRadius,
                                                           0x40000, 15, 0, offset, rotation, 0);
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 1);
+        SwitchManager::Instance()->SetState(m_tag, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();
         if (m_config->hasTarget) {
