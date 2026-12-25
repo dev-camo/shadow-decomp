@@ -103,7 +103,7 @@ void FootingMovable::UpdateWaitSwitch(float dt) {
 
 void FootingMovable::UpdateNormalStart(float dt) {
     /* The start phase from "spd" (see the class comment). */
-    m_angle = ModuloRounded(g_gameState.field_0x88.field_0x8, m_params.spd);
+    m_angle = ModuloRounded(g_gameState.clock.stageFrameCount, m_params.spd);
     m_state = STATE_NORMAL;
     SetupTarget();
 }
@@ -115,7 +115,7 @@ void FootingMovable::UpdatePathStart(float dt) {
         m_charInfo->m_rotation = m_path.fn_80018434(0, 0);
 
         /* The start phase from "spd" (see the class comment). */
-        m_angle = ModuloRounded(g_gameState.field_0x88.field_0x8, m_params.spd);
+        m_angle = ModuloRounded(g_gameState.clock.stageFrameCount, m_params.spd);
         m_state = STATE_PATH;
     }
     SetupTarget();
@@ -192,7 +192,7 @@ void FootingMovable::UpdateOneWay(float dt) {
 }
 
 void FootingMovable::UpdateNormalSyncStart(float dt) {
-    m_syncTime = g_gameState.field_0x88.field_0xC;
+    m_syncTime = g_gameState.clock.stageTime;
     MoveNormalSync(m_syncTime);
     UpdateModelMatrix();
     m_state = STATE_NORMAL_SYNC;
@@ -213,7 +213,7 @@ void FootingMovable::UpdatePathSyncStart(float dt) {
         m_state = STATE_PATH_SYNC;
         UpdateModelMatrix();
     }
-    m_syncTime = g_gameState.field_0x88.field_0xC;
+    m_syncTime = g_gameState.clock.stageTime;
     SetupTarget();
 }
 

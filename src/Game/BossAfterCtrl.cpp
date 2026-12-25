@@ -54,5 +54,5 @@ BossAfterCtrl::~BossAfterCtrl() {}
  * pointer that BossCtrl's object installs (USA 0x8017A13C) and clears in its destructor
  * (0x80179FE0) is loaded without a null test (0x801F1D3C, and again in the loop). */
 void BossAfterCtrl::Update(float dt) {
-    m_impl->Update(g_gameState.field_0xC.field_0x14);
+    m_impl->Update(g_gameState.frameTime.characterFrameTime);
 }

@@ -12,30 +12,30 @@ namespace StageAction {
 
 PlayAction::PlayAction() {
     fn_80173834(0.0f, 1);
-    g_gameState.field_0xA8.SetStopped(false);
-    g_gameState.field_0xC.field_0x10 = 1.0f;
-    if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.field_0xA8.field_0x4)->field_0x8 &
+    g_gameState.currentStage.SetStopped(false);
+    g_gameState.frameTime.playTimeScale = 1.0f;
+    if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->field_0x8 &
          2) != 0) {
-        g_gameState.field_0x60.field_0x0 = 1;
-        g_gameState.field_0x60.field_0x4[0] = 0;
-        g_gameState.field_0x60.field_0x4[1] = 1;
+        g_gameState.splitScreen.screenMode = 1;
+        g_gameState.splitScreen.cameraUnitIndices[0] = 0;
+        g_gameState.splitScreen.cameraUnitIndices[1] = 1;
 #if !defined(VERSION_GUPE8P)
         fn_8016F0B4(&UnkManager_80079808::Instance()->field_0x70C, 0);
         fn_8016F0B4(&UnkManager_80079808::Instance()->field_0x70C, 1);
 #endif
     } else {
-        g_gameState.field_0x60.field_0x0 = 0;
+        g_gameState.splitScreen.screenMode = 0;
     }
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {
         pause->Enable();
     }
-    g_gameState.field_0xCC.keepBgm = false;
+    g_gameState.sequence.keepBgm = false;
 }
 
 PlayAction::~PlayAction() {
 #if !defined(VERSION_GUPE8P)
-    if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.field_0xA8.field_0x4)->field_0x8 &
+    if ((UnkObject_800B74B4::Instance()->GetRecord(g_gameState.currentStage.stageIndex)->field_0x8 &
          2) != 0) {
         fn_8016F094(&UnkManager_80079808::Instance()->field_0x70C, 0);
         fn_8016F094(&UnkManager_80079808::Instance()->field_0x70C, 1);

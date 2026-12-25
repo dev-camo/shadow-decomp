@@ -43,7 +43,7 @@ extern const char UnkSnnExtension_805F6F80[];
  * passing the null field_0x8 to UnkLightAnim_80048A44::Update (which reads offset 0x18) whenever
  * field_0xC >= 0. When field_0x0 is still null (no NSML chunk was found), the light animation is
  * created without its values, which Update and its destructor then use (see
- * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero g_gameState.field_0x50 when
+ * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero g_gameState.refreshRate when
  * field_0xC >= 0. */
 void fn_8022890C(UnkSnnLoader_8022873C *self);
 bool fn_8022887C(UnkSnnLoader_8022873C *self, TOneFile *archive, int index);

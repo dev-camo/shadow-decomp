@@ -57,8 +57,8 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
             RenderDrawCallback(boost::bind(&TPjsEventActionFade::OnDraw, this, _1));
         m_rect.x = 0;
         m_rect.y = 0;
-        m_rect.w = g_gameState.field_0x44;
-        m_rect.h = g_gameState.field_0x48;
+        m_rect.w = g_gameState.screenWidth;
+        m_rect.h = g_gameState.screenHeight;
         break;
     default:
         /* Other kinds leave the constructor here. With "break" or no default case the

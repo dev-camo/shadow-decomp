@@ -72,7 +72,7 @@ class EnemyRender {
     /* Applies m_field34 and draws via Unk801A35AC::fn_801A38E8. */
     void fn_802CD7E8();
     /* Advances the model's motion (dt is passed to Impl::fn_802CDEDC, which uses
-     * g_gameState.field_0xC.field_0x18 * m_speedScale). */
+     * g_gameState.frameTime.characterTimeScale * m_speedScale). */
     void fn_802CD824(float dt);
     /* Initializes the model without motion control. */
     void fn_802CD848(int key, const Unk801A35ACDescriptor &parts);

@@ -144,8 +144,7 @@ void ElecFan::BlowCharacter() {
                     if (above < 0.0f) {
                         above = 0.0f;
                     }
-                    float top =
-                        5.0f * std::cos(g_gameState.field_0x88.field_0x10) + m_params.height;
+                    float top = 5.0f * std::cos(g_gameState.clock.totalTime) + m_params.height;
                     acceleration *= (top - above) / top;
                     target->ReceiveCommand(new AccelerateCommand(acceleration, 4));
 

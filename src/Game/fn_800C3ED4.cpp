@@ -450,7 +450,7 @@ CollisionResult *UnkWorld_80021B08::fn_800C6AA0(CharaColliBase *probe, CharaColl
 void UnkWorld_80021B08::fn_800C6664(CharaColliBase *probe, CharaColliBase *target,
                                     CollisionResult *node, CollisionResult *reverse,
                                     void *payload) {
-    if (g_gameState.field_0xA8.IsStopped()) {
+    if (g_gameState.currentStage.IsStopped()) {
         return;
     }
     /* As in fn_800C6220, both probes must be CharaColliBaseCharInfo objects: GetAttack reads 0x38
@@ -523,7 +523,7 @@ void UnkWorld_80021B08::fn_800C6664(CharaColliBase *probe, CharaColliBase *targe
 
 void UnkWorld_80021B08::fn_800C6220(boost::weak_ptr<CharaColliAttack> attack,
                                     CharaColliBase *target, CollisionResult *node, void *payload) {
-    if (g_gameState.field_0xA8.IsStopped()) {
+    if (g_gameState.currentStage.IsStopped()) {
         return;
     }
     if (attack.expired()) {

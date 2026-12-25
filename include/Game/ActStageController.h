@@ -15,7 +15,7 @@ void fn_801D3928(void);
 /* Clears the controller's started flag and sets flag 0 of its flags. */
 void fn_801D3950(void);
 /* Creates the controller task under parent for the stage number stage (its one caller, at USA
- * 0x80178108, passes g_gameState.field_0xA8.field_0x0). The task is constructed only when the
+ * 0x80178108, passes g_gameState.currentStage.stageId). The task is constructed only when the
  * 0x28-byte allocation succeeds. */
 void fn_801D3980(Task *parent, int stage);
 }

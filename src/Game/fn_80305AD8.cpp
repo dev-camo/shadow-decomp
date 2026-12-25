@@ -1,4 +1,4 @@
-/* The functions of the rumble option and of the sound mode option (placeholder file name).
+/* The functions of the option flags and of the sound mode option (placeholder file name).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  */
 #include "Game/fn_80305AD8.h"
@@ -33,16 +33,16 @@ void SoundModeOption::Init() {
 }
 
 void OptionFlags::SetRumbleEnabled(bool enable) {
-    if (enabled != enable) {
-        enabled = enable;
-        if (!enabled) {
+    if (isRumbleEnabled != enable) {
+        isRumbleEnabled = enable;
+        if (!isRumbleEnabled) {
             Vibration::Manager::Instance()->StopAll();
         }
     }
 }
 
 void OptionFlags::Init() {
-    enabled = true;
-    field_0x1 = 0;
+    isRumbleEnabled = true;
+    canSave = false;
     field_0x2 = 0;
 }

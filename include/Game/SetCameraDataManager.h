@@ -55,7 +55,7 @@ CHECK_SIZEOF(UnkCameraShape_801C886C, 0x28);
  * Xbox release has a check box with a label for each (0x16AC81 to 0x16B113): NormalSet, HardSet,
  * UseComId, NoUtility, CancelUtil, ResetStart, OnlyGravity, NoColli and NoLookColli. The first two
  * tell for which layout of the stage's objects an entry is meant: the stage camera manager tests
- * SET_CAMERA_BIT_HARD_SET when g_gameState.field_0xCC.field_0x59 is set, for which the objects of
+ * SET_CAMERA_BIT_HARD_SET when g_gameState.sequence.isHardMode is set, for which the objects of
  * stgXXXX_hrd.dat are loaded, and SET_CAMERA_BIT_NORMAL_SET otherwise, for stgXXXX_nrm.dat. An
  * enumeration: the PS2 release (SLUS-21261) narrows the chosen value to one byte (0x42F344), the
  * size of a small enumeration there. The name of the type is a placeholder. */

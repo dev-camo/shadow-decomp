@@ -26,9 +26,9 @@ class IsndADX {
     /* Calls ADXM_ExecMain. */
     static void ExecMain();
     /* Loads the voice archive (PRS_VOICE_J.afs in the JP area, PRS_VOICE_E.afs otherwise) when
-     * g_gameState.field_0x58.field_0x4 differs from the value of the last load, then deletes and
-     * creates the four tasks again under TaskManager::Instance()->GetTaskRoot(1). It waits for the
-     * load in a busy loop. */
+     * g_gameState.languageSettings.voiceLanguage differs from the value of the last load, then
+     * deletes and creates the four tasks again under TaskManager::Instance()->GetTaskRoot(1). It
+     * waits for the load in a busy loop. */
     static void CreateTask();
     /* Deletes the four tasks. */
     static void DestroyTask();
@@ -87,7 +87,7 @@ class IsndADX {
     /* Sets the volume of tasks 0 and 1 (name inferred). */
     static void BGM_SetVolume(int volume);
     /* Sets the volume of tasks 0 and 1 to that of the sound mode: -150 when
-     * g_gameState.field_0x78 is 1, otherwise -100 (name inferred). */
+     * g_gameState.soundMode is 1, otherwise -100 (name inferred). */
     static void BGM_ResetVolume();
 
     /* The tasks and their ADXT work areas. */
@@ -95,8 +95,8 @@ class IsndADX {
     static void *BGMWork[2];
     static TObjSERIF *SerifTask[2];
     static void *SerifWork[2];
-    /* The value of g_gameState.field_0x58.field_0x4 at CreateTask's last successful load of the
-     * voice archive; 6 initially and after a failed load, Initialize or Finalize. */
+    /* The value of g_gameState.languageSettings.voiceLanguage at CreateTask's last successful load
+     * of the voice archive; 6 initially and after a failed load, Initialize or Finalize. */
     static s32 local_speach;
     /* 1 while the two BGM tasks play together and change between each other. CreateTask sets both
      * to 0 and nothing else sets them, so the code for special_mode 1 never runs. */

@@ -263,13 +263,13 @@ EffectTask::EffectTask(Task *parent, u32 poolSize)
 
 EffectTask::~EffectTask() {}
 
-/* Original precondition: assumes g_gameState.field_0x50 is non-zero. */
+/* Original precondition: assumes g_gameState.refreshRate is non-zero. */
 void EffectTask::Update(float dt) {
-    s32 step = g_gameState.field_0xC.field_0x0;
-    if (step > g_gameState.field_0xC.maxFrameCount) {
-        step = g_gameState.field_0xC.maxFrameCount;
+    s32 step = g_gameState.frameTime.frameCount;
+    if (step > g_gameState.frameTime.maxFrameCount) {
+        step = g_gameState.frameTime.maxFrameCount;
     }
-    float scale = 60.0f / static_cast<float>(g_gameState.field_0x50);
+    float scale = 60.0f / static_cast<float>(g_gameState.refreshRate);
     EffectManagerPJS::Instance()->Update(scale * static_cast<float>(step));
 }
 

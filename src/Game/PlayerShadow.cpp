@@ -50,7 +50,7 @@ boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId charId) {
 PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(charId)) {
     fn_800AD3A8(charId);
     SetRadius(s_radius);
-    field_0x60 = &g_gameState.field_0xC.field_0xC;
+    field_0x60 = &g_gameState.frameTime.playFrameTime;
     fn_8033A938();
 }
 

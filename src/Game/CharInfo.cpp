@@ -20,7 +20,7 @@ CharInfo::CharInfo(int arg0) {
     fn_8040E970(&m_rotation);
     field_0x5C = 0;
     field_0x34 = 0;
-    field_0x60 = &g_gameState.field_0xC.field_0x14;
+    field_0x60 = &g_gameState.frameTime.characterFrameTime;
 }
 
 CharInfo::~CharInfo() {}

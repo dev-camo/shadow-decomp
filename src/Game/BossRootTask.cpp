@@ -77,8 +77,8 @@ void BossRootTask::ReadOwner() {
 /* That this function belongs to this file is inferred from its address: it has no data of its own
  * and lies between the static initializer that ends the previous file and ReadOwner. */
 void SplitScreen::Init() {
-    field_0x0 = 0;
-    field_0x4[0] = 0;
-    field_0x4[1] = 0;
-    field_0x14 = lbl_805F1C08;
+    screenMode = 0;
+    cameraUnitIndices[0] = 0;
+    cameraUnitIndices[1] = 0;
+    mipmapK = lbl_805F1C08;
 }

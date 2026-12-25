@@ -88,7 +88,7 @@ boost::shared_ptr<ManagerUnit> &Manager::GetUnit(int index) {
 }
 
 bool Manager::IsValidPad(int pad) {
-    if (g_gameState.field_0x7C.IsRumbleEnabled()) {
+    if (g_gameState.optionFlags.IsRumbleEnabled()) {
         if (pad == -2) {
             return true;
         }

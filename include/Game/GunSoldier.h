@@ -65,7 +65,7 @@ class GunSoldierBase : public SoldierCommonBase {
 
     /* 0x2E8 */ UnkParameters_8018ED00 m_parameters;
     // The GunSoldierAI NearAttack and Attack states store bit 0 of
-    // g_gameState.field_0x88.field_0x0 here.
+    // g_gameState.clock.frameCount here.
     /* 0x344 */ int field_0x344;
     /* 0x348 */ boost::weak_ptr<EnemyShield> m_shield;
     /* 0x350 */ EnemyWeapon *m_weapon;

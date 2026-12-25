@@ -114,7 +114,7 @@ void Mission::fn_8016AF4C() {
         char file[0x40];
         memset(file, 0, sizeof(file));
         /* The index must select one of the six three-character suffixes. */
-        const Language language = g_gameState.field_0x58.language;
+        const Language language = g_gameState.languageSettings.language;
         sprintf(file, "CsdFiles/MissionFailed%s", g_languageSuffixes[language]);
         if (m_type == MISSION_HERO) {
             fn_8035367C(file, "mf", "Hero");

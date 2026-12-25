@@ -50,7 +50,7 @@ class BkLarvaGenerator : public SetEnemyBase {
     static _stMtnPlayWork *s_motions[5];
     /* Number of live generators (USA 0x805EF654). */
     static int s_count;
-    /* The frame (GameClock::field_0x8) whose speed the shared motions last took (USA
+    /* The frame (GameClock::stageFrameCount) whose speed the shared motions last took (USA
      * 0x805EF658). */
     static u32 s_motionFrame;
 

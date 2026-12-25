@@ -19,10 +19,11 @@ namespace StageAction {
 
 class ShowAction : public IAction {
   public:
-    /* Sets g_gameState.field_0xA8 flag, pauses sound in mode 1 (requires live sound manager),
-     * clears g_gameState.field_0x60.field_0x0 and field_0xD1, registers OnDraw on layer level 21
-     * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), loads
-     * "CsdFiles/2P_Start", clears field_0x148, and stops BGM via AudioManager::StopBGM.
+    /* Stops the play (CurrentStage::SetStopped), pauses sound in mode 1 (requires live sound
+     * manager), clears g_gameState.splitScreen.screenMode and g_gameState.sequence.canSkipEvent,
+     * registers OnDraw on layer level 21 (requires UnkLayerManager_80046178::Instance() and its
+     * level-21 layer non-null), loads "CsdFiles/2P_Start", clears
+     * g_gameState.displayFlags.isShown[0], and stops BGM via AudioManager::StopBGM.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
      * assigned and leaves m_sceneStarted uninitialized until the state-0 fn_8017458C() update sets
@@ -30,8 +31,9 @@ class ShowAction : public IAction {
      * construction and the initial state-0 fn_8017458C() update complete (single-threaded game
      * loop: action creation and update run before the frame's render pass). */
     ShowAction();
-    /* Resumes sound (requires live sound manager), sets field_0xD1 = 1, deletes m_project, sets
-     * field_0x148 = 1, and starts "sng_stg0800.adx" via AudioManager::PlayBGM.
+    /* Resumes sound (requires live sound manager), sets g_gameState.sequence.canSkipEvent, deletes
+     * m_project, sets g_gameState.displayFlags.isShown[0], and starts "sng_stg0800.adx" via
+     * AudioManager::PlayBGM.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
      * is released when member destructors run afterward (removing the layer entry once its last
@@ -50,8 +52,8 @@ class ShowAction : public IAction {
 
     /* Draws m_project when m_project is non-null and m_sceneStarted is set (name inferred). */
     void OnDraw(RednerDrawArgs &args); /* 0x8034893C */
-    /* Plays the 2P intro voice for player (0 or 1) based on g_gameState.field_0x130 and
-     * field_0x144 (requires live sound manager). */
+    /* Plays the 2P intro voice for player (0 or 1) based on playedRoundCount of
+     * g_gameState.sequence and g_gameState.roundWinner (requires live sound manager). */
     void fn_8034888C(int player); /* 0x8034888C */
 
     /* 0x04 */ s32 m_state;                       /* name inferred; 0..4 */

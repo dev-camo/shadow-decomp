@@ -241,7 +241,7 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
     user->ReceiveCommand(new ClrVelocityCommand(4));
     user->ReceiveCommand(new Player::StartExternalControlCommand(0, 4));
 
-    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.currentStage.SetStopped(true);
 
     TPauseManager::Instance()->Disable();
     m_warpFlags.Reset(1);
@@ -260,7 +260,7 @@ ManagerTask::~ManagerTask() {
 #else
         if (fn_80342284() != 1) {
 #endif
-            g_gameState.field_0xA8.SetStopped(false);
+            g_gameState.currentStage.SetStopped(false);
         }
     }
 

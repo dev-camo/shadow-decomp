@@ -35,9 +35,9 @@ class Arms {
     void UpdateModels();
     /* Advances the model and the item by dt (name inferred). */
     void Update(float dt);
-    /* Returns fn_80169BE4 of the character info's position (name inferred): false when the
-     * squared distance to the camera, or also to the second one while the byte at 0xB2 of
-     * g_gameState is set, is below squaredDistance. */
+    /* Returns fn_80169BE4 of the character info's position (name inferred): false when the squared
+     * distance to the camera, or also to the second one while g_gameState.currentStage.isTwoPlayer
+     * is set, is below squaredDistance. */
     bool IsFarFromCameras(float squaredDistance);
     /* Passes on to the item's fn_8005F09C when there is an item; WeaponTask calls it once, when
      * its time falls to 3 seconds (purpose unknown). */

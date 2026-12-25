@@ -146,22 +146,23 @@ static inline void UpdateVideoMode() {
         RwVideoMode info;
 
         RwEngineGetVideoModeInfo(&info, mode);
-        global->field_0x44 = info.width;
-        global->field_0x48 = info.height;
-        global->field_0x4C = info.depth;
-        global->field_0x50 = info.refRate;
+        global->screenWidth = info.width;
+        global->screenHeight = info.height;
+        global->screenDepth = info.depth;
+        global->refreshRate = info.refRate;
 
         if (info.refRate == 0) {
             if (fn_80305BE8()) {
-                global->field_0x50 = 50;
+                global->refreshRate = 50;
             } else {
-                global->field_0x50 = 60;
+                global->refreshRate = 60;
             }
         }
 
-        global->field_0x54 = info.flags & 0x1;
-        global->field_0x56 = (info.flags & 0x300) != 0;
-        global->field_0x57 = (info.flags >> 2) & 0x1;
+        global->isExclusive = (info.flags & rwVIDEOMODEEXCLUSIVE) != 0;
+        global->isAntialiased =
+            (info.flags & (rwVIDEOMODE_PS2_FSAASHRINKBLIT | rwVIDEOMODE_PS2_FSAAREADCIRCUIT)) != 0;
+        global->isFullFrameInterlaced = (info.flags & rwVIDEOMODEFFINTERLACE) != 0;
     }
 }
 
@@ -204,7 +205,7 @@ bool fn_801E2234(void) {
     AudioManager::Instance()->LoadCommonSE();
     AudioManager::Instance()->CreateADXTask();
 
-    if (g_gameState.field_0x50 == 50) {
+    if (g_gameState.refreshRate == 50) {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 1);
     } else {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 0);
@@ -274,8 +275,8 @@ bool fn_801E21E4(void) {
  *
  * Original behaviour: when UnkSlot3 returns false, the function loops forever. */
 bool fn_801E1EB8(void) {
-    fn_8032BB78(g_gameState.field_0x82 == 0);
-    g_gameState.field_0x82 = 1;
+    fn_8032BB78(!g_gameState.canReset);
+    g_gameState.canReset = true;
 
     if (!l_started) {
         if (!g_unk805EF9A8->UnkSlot1()) {
@@ -295,13 +296,13 @@ bool fn_801E1EB8(void) {
     g_unclampedFrameTime = l_measuredFrameTime;
     Chao::CSD::SetDefaultStep(l_frameTime);
 
-    int frames = g_gameState.field_0xC.field_0x0;
+    int frames = g_gameState.frameTime.frameCount;
 
-    if (frames > g_gameState.field_0xC.maxFrameCount) {
-        frames = g_gameState.field_0xC.maxFrameCount;
+    if (frames > g_gameState.frameTime.maxFrameCount) {
+        frames = g_gameState.frameTime.maxFrameCount;
     }
 
-    fn_804157E8(60.0f / static_cast<float>(g_gameState.field_0x50) * static_cast<float>(frames));
+    fn_804157E8(60.0f / static_cast<float>(g_gameState.refreshRate) * static_cast<float>(frames));
     TaskManager::Instance()->Update(l_frameTime);
     TPauseManager::Instance()->fn_801E3EC4();
 
@@ -333,25 +334,26 @@ static inline u64 RoundUpToPeriod(u64 time, int period) {
 }
 
 /* Measures the frame time. The frame period in microseconds is 1000000 divided by the refresh
- * rate (field_0x50 of g_gameState), truncated. Unless field_0xC.field_0x8 is set, the function
- * first waits until field_0xC.field_0x4 periods separate the current time, rounded up to a
+ * rate (g_gameState.refreshRate), truncated. Unless frameTime.noFrameWait is set, the function
+ * first waits until frameTime.frameInterval periods separate the current time, rounded up to a
  * period, from the previous frame's time rounded up the same way. It stores that difference in
  * l_frameTime and the time since the previous call in l_measuredFrameTime, both in seconds, and
  * replaces both with l_fixedFrameTime when that is above 0. l_frameTime is then limited to the
  * range from one period to maxFrameCount periods and passed to FrameTime::Update with the number of
  * periods of the difference. The first call takes the current time as the previous frame's time.
- * field_0x50 must hold a valid refresh rate before the first call (above 0 and small enough to give
- * a period of at least 1): the period is computed from 1 / field_0x50 and then used as an integer
- * divisor, and UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
+ * refreshRate must hold a valid rate before the first call (above 0 and small enough to give a
+ * period of at least 1): the period is computed from 1 / refreshRate and then used as an integer
+ * divisor, and UpdateVideoMode leaves refreshRate as it is when there is no current video mode. */
 void UpdateFrameTime(void) {
     /* Set until the first call has taken the current time as the previous frame's. */
     static bool first = true;
     static u64 last_time;
     u64 now;
 
-    int period = static_cast<int>(1000000.0f * (1.0f / static_cast<float>(g_gameState.field_0x50)));
+    int period =
+        static_cast<int>(1000000.0f * (1.0f / static_cast<float>(g_gameState.refreshRate)));
     float min_time = 0.000001f * static_cast<float>(period);
-    float max_time = min_time * static_cast<float>(g_gameState.field_0xC.maxFrameCount);
+    float max_time = min_time * static_cast<float>(g_gameState.frameTime.maxFrameCount);
 
     if (first) {
         last_time = fn_80051A94();
@@ -366,8 +368,8 @@ void UpdateFrameTime(void) {
         mwPlySwitchToIdle();
     }
 
-    if (!g_gameState.field_0xC.field_0x8) {
-        while (elapsed < g_gameState.field_0xC.field_0x4 * period) {
+    if (!g_gameState.frameTime.noFrameWait) {
+        while (elapsed < g_gameState.frameTime.frameInterval * period) {
             now = fn_80051A94();
             elapsed = RoundUpToPeriod(now, period) - start;
         }
@@ -388,6 +390,6 @@ void UpdateFrameTime(void) {
         l_frameTime = min_time;
     }
 
-    g_gameState.field_0xC.Update(elapsed / period, l_frameTime);
-    g_gameState.field_0x88.Update(lbl_805EE1DC);
+    g_gameState.frameTime.Update(elapsed / period, l_frameTime);
+    g_gameState.clock.Update(lbl_805EE1DC);
 }

@@ -96,7 +96,7 @@ class BlackDoomModeCtrlUnit_GET_ATK : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x104 = 0.0f;
         m_blackDoomParam->field_0x101 = 0;
         m_blackDoomParam->field_0x15C++;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             AudioManager::Instance()->PlaySerif(0xC0D, 0, -1);
             break;
@@ -177,7 +177,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
             effect = m_effects[i].lock();
             if (effect) {
                 effect->SetTranslationSource(&m_hands[i]);
-                effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
             }
         }
         m_blackDoomParam->field_0x284 = 0;
@@ -190,7 +190,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
             m_hand = 1;
         }
 #endif
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(255, 0, 0, 0);
             break;
@@ -254,7 +254,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         m_dropping = false;
         m_charging = false;
         m_time = 0.0f;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(256, 0, 0, 0);
             break;
@@ -317,12 +317,12 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
             m_effectPosition = m_blackDoomParam->m_charInfo->m_position;
             m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
             effect->SetTranslationSource(&m_effectPosition);
-            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         m_blackDoomParam->field_0x284 = 0;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(257, 0, 0, 0);
             break;
@@ -354,7 +354,7 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 16, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(251, 0, 0, 0);
             break;
@@ -385,7 +385,7 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 14, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(253, 0, 0, 0);
             break;
@@ -415,7 +415,7 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
         m_blackDoomParam->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 15, 0.0f, 0.0f));
         m_blackDoomParam->field_0x1A = 0;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 610:
             UnkManager_80109D64::Instance()->EntryMessage(254, 0, 0, 0);
             break;

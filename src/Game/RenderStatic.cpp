@@ -80,7 +80,7 @@ CameraStart::CameraStart(Task *parent) : Task(parent) {
 }
 
 void CameraStart::Update(float dt) {
-    fn_80271D84(UnkSingleton_8000DCC0::Instance(), g_gameState.field_0x60.field_0x0);
+    fn_80271D84(UnkSingleton_8000DCC0::Instance(), g_gameState.splitScreen.screenMode);
 }
 
 CameraEnd::CameraEnd(Task *parent) : Task(parent) {
@@ -98,29 +98,34 @@ RenderDiv::RenderDiv(Task *parent) : Task(parent) {
  * ignored. */
 void RenderDiv::Update(float dt) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    g_gameState.field_0x60.field_0x10 = 0;
-    if (g_gameState.field_0x60.field_0x0 == 0) {
-        g_gameState.field_0x60.field_0xC = 0;
+    g_gameState.splitScreen.userId = 0;
+    if (g_gameState.splitScreen.screenMode == 0) {
+        g_gameState.splitScreen.screenType = 0;
         fn_80271D28(singleton, 0);
-        fn_80271BA8(singleton, g_gameState.field_0x60.field_0x4[g_gameState.field_0x60.field_0x10]);
-    } else if (g_gameState.field_0x60.field_0x0 == 1) {
-        g_gameState.field_0x60.field_0xC = 1;
+        fn_80271BA8(singleton,
+                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+    } else if (g_gameState.splitScreen.screenMode == 1) {
+        g_gameState.splitScreen.screenType = 1;
         fn_80271D28(singleton, 1);
-        fn_80271BA8(singleton, g_gameState.field_0x60.field_0x4[g_gameState.field_0x60.field_0x10]);
+        fn_80271BA8(singleton,
+                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
         fn_8004EC68(this, dt);
-        g_gameState.field_0x60.field_0xC = 2;
-        g_gameState.field_0x60.field_0x10++;
+        g_gameState.splitScreen.screenType = 2;
+        g_gameState.splitScreen.userId++;
         fn_80271D28(singleton, 2);
-        fn_80271BA8(singleton, g_gameState.field_0x60.field_0x4[g_gameState.field_0x60.field_0x10]);
-    } else if (g_gameState.field_0x60.field_0x0 == 2) {
-        g_gameState.field_0x60.field_0xC = 3;
+        fn_80271BA8(singleton,
+                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+    } else if (g_gameState.splitScreen.screenMode == 2) {
+        g_gameState.splitScreen.screenType = 3;
         fn_80271D28(singleton, 3);
-        fn_80271BA8(singleton, g_gameState.field_0x60.field_0x4[g_gameState.field_0x60.field_0x10]);
+        fn_80271BA8(singleton,
+                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
         fn_8004EC68(this, dt);
-        g_gameState.field_0x60.field_0xC = 4;
-        g_gameState.field_0x60.field_0x10++;
+        g_gameState.splitScreen.screenType = 4;
+        g_gameState.splitScreen.userId++;
         fn_80271D28(singleton, 4);
-        fn_80271BA8(singleton, g_gameState.field_0x60.field_0x4[g_gameState.field_0x60.field_0x10]);
+        fn_80271BA8(singleton,
+                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
     }
 }
 
@@ -130,10 +135,11 @@ RenderStatic::RenderStatic(Task *parent) : Task(parent) {
 
 void RenderStatic::Update(float dt) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    g_gameState.field_0x60.field_0x10 = 0;
-    g_gameState.field_0x60.field_0xC = 0;
+    g_gameState.splitScreen.userId = 0;
+    g_gameState.splitScreen.screenType = 0;
     fn_80271D28(singleton, 0);
-    fn_80271BA8(singleton, g_gameState.field_0x60.field_0x4[g_gameState.field_0x60.field_0x10]);
+    fn_80271BA8(singleton,
+                g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
 }
 
 /* Builds the four attach tasks and 23 render-level tasks under task root 5, plus the RenderStart,

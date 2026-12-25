@@ -1039,8 +1039,8 @@ void Phase::phaseImpl::fn_802C4334() {
             fn_802BF3C0(settings.column, settings.row, false));
     }
     lbl_80584720.field_0x00 = stage->field_0x0;
-    g_gameState.field_0xCC.Reset();
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    g_gameState.sequence.Reset();
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}

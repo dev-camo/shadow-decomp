@@ -13,7 +13,7 @@ struct UnkRecord_80176C3C {
     /* 0x00 */ s32 field_0x0; /* the number FindRecord looks for */
     /* 0x04 */ const char *field_0x4;
     /* TGiPause loads the pause project "CsdFiles/pause/pauseBoss" when the record of
-     * g_gameState.field_0xA8.field_0x0 has bit 0x10 or bit 0x4 set; TStageInitalizeTask tests
+     * g_gameState.currentStage.stageId has bit 0x10 or bit 0x4 set; TStageInitalizeTask tests
      * bit 0x4 (2-player character selection) and bit 0x8 (calls fn_800B7E44 on player 0). */
     /* 0x08 */ u32 field_0x8;
     /* The stage's own steps, or null (names inferred): when the stage starts, when the player
@@ -85,7 +85,7 @@ class UnkObject_800B74B4 : public Sonicteam::System::Singleton<UnkObject_800B74B
         return &s_records[index];
     }
     /* The record whose field_0x0 is number, or null when there is none; -1 stands for
-     * g_gameState.field_0xA8.field_0x0 (0x80176C3C). */
+     * g_gameState.currentStage.stageId (0x80176C3C). */
     const UnkRecord_80176C3C *FindRecord(int number);
     /* The index (0 to 0x3A) of the record whose field_0x0 is number, or -1 when there is none
      * (0x80176C04). */

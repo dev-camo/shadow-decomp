@@ -134,11 +134,11 @@ void DiablonSet::CreateBossSonic() {
 }
 
 /* Stage 0x263 takes the first table, 0x265 the second and every other stage the third (the
- * stage word is g_gameState.field_0xA8.field_0x0). */
+ * stage word is g_gameState.currentStage.stageId). */
 void DiablonSet::CreateDiablon() {
     if (m_diablon.expired()) {
         const Boss::Diablon::UnkDiablonParams_80558710 *params;
-        switch (g_gameState.field_0xA8.field_0x0) {
+        switch (g_gameState.currentStage.stageId) {
         case 0x263:
             params = &lbl_80558710;
             break;

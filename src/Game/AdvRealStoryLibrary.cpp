@@ -515,8 +515,8 @@ void Phase::phaseImpl::SetupNewStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 0;
-    g_gameState.field_0xCC.Reset();
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    g_gameState.sequence.Reset();
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
 /* Starts the library stage sequence (MODE_FLASHBACK) for the selected entry: field_0x228 of
@@ -543,7 +543,7 @@ void Phase::phaseImpl::SetupLibraryStory() {
         }
     }
     lbl_80584720.field_0x228 = i;
-    g_gameState.field_0xCC.Reset();
+    g_gameState.sequence.Reset();
 }
 
 /* Prepares the story stage sequence for the last story (field_0x04 of lbl_80584720 = 2, starting
@@ -552,8 +552,8 @@ void Phase::phaseImpl::SetupLastStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 2;
-    g_gameState.field_0xCC.Reset();
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    g_gameState.sequence.Reset();
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
 /* Returns whether the save data has a story in progress (its first word is non-zero). */

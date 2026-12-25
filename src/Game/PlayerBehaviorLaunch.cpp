@@ -47,7 +47,7 @@ void Launch::Initialize(int, const InitializeArgs &args) {
     } else {
         m_player->field_0xA0.Set(7);
         m_player->field_0x230->fn_8006CB7C(0x26, 0.0f);
-        if (m_player->field_0x54 != -1 && !g_gameState.field_0xA8.field_0xA) {
+        if (m_player->field_0x54 != -1 && !g_gameState.currentStage.isTwoPlayer) {
             fn_800A2854(m_player->field_0x23C, 1, 0x5C);
         }
     }

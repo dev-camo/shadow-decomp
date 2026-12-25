@@ -35,19 +35,19 @@ enum StageRank { RANK_A, RANK_B, RANK_C, RANK_D, RANK_E };
  * 0x60; SetVoiceLanguage stores only to 0x4 of it, and the original type may be larger. Revisit
  * when the original type is identified. */
 struct LanguageSettings {
-    /* Stores voice in field_0x4. When noReload is false, it first stops the sounds and deletes the
-     * stream tasks (AudioManager::StopAll and DestroyADXTask) and afterwards creates the tasks
+    /* Stores voice in voiceLanguage. When noReload is false, it first stops the sounds and deletes
+     * the stream tasks (AudioManager::StopAll and DestroyADXTask) and afterwards creates the tasks
      * again (CreateADXTask). The names are inferred. */
     void SetVoiceLanguage(s32 voice, bool noReload);
 
     /* The text language: TGameDefaultParam's LANGUAGE key and fn_801E0194 set it, and the file
      * names of texts take their suffix by it (name inferred from those uses). */
     /* 0x0 */ Language language;
-    /* IsndADX::CreateTask loads the voice archive only when this differs from the value it last
-     * recorded (this word after a successful load; 6 initially, after a failed load and after
-     * IsndADX::Initialize or IsndADX::Finalize). The SPEECH key of TGameDefaultParam sets it to 0
-     * for JAPANESE and 1 for ENGLISH (meaning inferred). */
-    /* 0x4 */ s32 field_0x4;
+    /* The language of the voices, 0 for Japanese and 1 for English (name inferred): the SPEECH key
+     * of TGameDefaultParam and the options menu set it. IsndADX::CreateTask loads the voice archive
+     * only when this differs from the value it last recorded (this word after a successful load; 6
+     * initially, after a failed load and after IsndADX::Initialize or IsndADX::Finalize). */
+    /* 0x4 */ s32 voiceLanguage;
 };
 CHECK_SIZEOF(LanguageSettings, 0x8);
 
@@ -61,10 +61,10 @@ struct CurrentStage {
      * could be expanded as well. Four functions load the number before they call Instance, as the
      * compiler does with a getter's result: ResetCheckpoints (0x8016F518) and the stage manager's
      * fn_801773E4 (0x80177410), stageFinalize (0x80177E20) and stageInitialize (0x80178278). Where
-     * it is loaded after that call, as at 0x800B7464 and 0x8017707C, the functions read field_0x0
+     * it is loaded after that call, as at 0x800B7464 and 0x8017707C, the functions read stageId
      * themselves. Revisit when a release with a copy turns up. */
     s32 GetStageId() const {
-        return field_0x0;
+        return stageId;
     }
 
     /* The index of the stage's record, which SetStage stores. Matching workaround: an inferred
@@ -76,7 +76,7 @@ struct CurrentStage {
      * before it calls Instance (0x801781EC), as it does with the number. Revisit when a release
      * with a copy turns up. */
     s32 GetStageIndex() const {
-        return field_0x4;
+        return stageIndex;
     }
 
     /* Whether play is stopped. PlayAction clears the flag, and ten other stage actions, such as the
@@ -88,154 +88,142 @@ struct CurrentStage {
      * be expanded as well. When it reads the flag itself, it is expanded in ThrowBombImpl's Update,
      * which then has 145 instructions, not 129. Revisit when a release with a copy turns up. */
     bool IsStopped() const {
-        return field_0x20 != 0;
+        return isPlayStopped;
     }
 
     /* The names of the functions are inferred. */
 
-    /* Return field_0x23, whether field_0x21 or field_0x23 is set, and field_0x22. */
+    /* Return isSlowMotionActive, whether isChaosControlActive or isSlowMotionActive is set, and
+     * isCameraDemoActive. */
     bool IsSlowMotionActive() const;
     bool IsTimeSlowed() const;
     bool IsCameraDemoActive() const;
-    /* Sets field_0x20 (set true) or clears it and returns whether that changed it. */
+    /* Sets isPlayStopped (set true) or clears it and returns whether that changed it. */
     bool SetStopped(bool set);
-    /* Store value in field_0x23, field_0x22 and field_0x21. */
+    /* Store value in isSlowMotionActive, isCameraDemoActive and isChaosControlActive. */
     void SetSlowMotionActive(bool value);
     void SetCameraDemoActive(bool value);
     void SetChaosControlActive(bool value);
-    /* Sets the stage's number and index to -1 and clears field_0x20. */
+    /* Sets the stage's number and index to -1 and clears isPlayStopped. */
     void Reset();
-    /* Stores number in field_0x0 and the index of the stage-table record whose number it is
-     * (FindIndex, -1 when there is none) in field_0x4. When the table address of that index is
-     * null, which it never is, it calls Reset and returns false. Otherwise it copies bits 0x1, 0x4,
-     * 0x8 and 0x20 of the table record's flags (field_0x8) to the bytes at 0x9 to 0xC, copies
-     * field_0x9 to field_0x8, clears the bytes at 0xD, 0x18, 0x19, 0x21 and 0x23 and returns true.
-     * Unchecked: for a number that no record has, the index is -1 and the flags are read from the
-     * bytes before the table. */
+    /* Stores number in stageId and the index of the stage-table record whose number it is
+     * (FindIndex, -1 when there is none) in stageIndex. When the table address of that index is
+     * null, which it never is, it calls Reset and returns false. Otherwise it takes isBoss,
+     * isTwoPlayer, isLastBoss and isEvent from bits 0x1, 0x4, 0x8 and 0x20 of the record's
+     * field_0x8, copies isBoss to chaosControlSlowsTime, clears isDeathDisabled,
+     * isStartEventPending, goalTouched, isChaosControlActive and isSlowMotionActive and returns
+     * true. Unchecked: for a number that no record has, the index is -1 and the flags are read from
+     * the bytes before the table. */
     bool SetStage(int number);
 
-    /* The stage's number (see GetStageId): Fan compares it with 501, BkWorm with 601 and
-     * NpcEggMonitor's constructor with 402. */
-    /* 0x00 */ s32 field_0x0;
-    /* ThreatObjHolder compares it with 9 to pick its model table, FallBuildingHolder's initialize
-     * hook with 12 and 5 to limit the building type, and GrindGadget's initialize hook with 13 to
-     * pick its PTB file. */
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ u8 field_0x8;
-    /* When the SET_CHARACTOR gadget places a character whose fn_80073708 returns false, it also
-     * calls fn_80073838 on it if this byte is non-zero (meaning unknown). */
-    /* 0x09 */ u8 field_0x9;
-    /* When it is set, fn_80169BE4 also tests the distance to the second camera (camera unit 1).
-     * While it is set, fn_801E3A28 also tests bit 0x400 of the second pad's word, and
-     * fn_801E2F88 clears TPauseManager's field_0x3D. */
-    /* 0x0A */ u8 field_0xA;
-    /* SetStage copies bit 0x8 of the record's flags here (meaning unknown). */
-    /* 0x0B */ u8 field_0xB;
-    /* SetStage copies bit 0x20 of the record's flags here; while it is clear,
-     * TGameInfomation creates its HUD child tasks (meaning unknown). */
-    /* 0x0C */ u8 field_0xC;
-    /* TPauseManager sets it when the pause opens and clears it when the pause ends (meaning
-     * unknown). */
-    /* 0x0D */ u8 field_0xD;
-    /* 0x0E */ u8 field_0xE[0x10 - 0xE];
-    /* High score / clear score compared against UnkPart_801E5684::field_0x14 (meaning inferred).
-     * ResultTask stores the stage's total in it. */
-    /* 0x10 */ s32 field_0x10;
-    /* The rank of the stage's result, which ResultTask's ShowRank stores and GoalAction compares
-     * with the saved one (name inferred). */
+    /* The names of the members are inferred. The flags are bool: the PS2 release's SetStage
+     * (SLUS-21261 0x4C0900) turns each bit into 0 or 1 before it stores it. */
+
+    /* The number of the stage, 100 for "City1" (see GetStageId). */
+    /* 0x00 */ s32 stageId;
+    /* The index of the stage's record (see GetStageIndex). The PS2 release keeps it in one byte, so
+     * the original has an enum of the stages here. */
+    /* 0x04 */ s32 stageIndex;
+    /* A copy of isBoss. While it is set, Chaos Control starts the slow motion instead of moving the
+     * player along the path (ChaosControl::fn_802EB530). */
+    /* 0x08 */ bool chaosControlSlowsTime;
+    /* A stage with a boss. */
+    /* 0x09 */ bool isBoss;
+    /* A stage for two players. */
+    /* 0x0A */ bool isTwoPlayer;
+    /* The last boss's stage. Nothing reads it. */
+    /* 0x0B */ bool isLastBoss;
+    /* A stage that only shows events: TGameInfomation creates no displays in it. */
+    /* 0x0C */ bool isEvent;
+    /* Players cannot die while it is set (Dead::fn_802EB530): TPauseManager sets it while the pause
+     * menu is open and GoalAction while it runs. */
+    /* 0x0D */ bool isDeathDisabled;
+    /* The total of the stage's result: ResultTask stores it and GoalAction compares it with the
+     * high score. */
+    /* 0x10 */ s32 score;
+    /* The rank of the stage's result: ResultTask's ShowRank stores it and GoalAction compares it
+     * with the saved one. */
     /* 0x14 */ StageRank rank;
-    /* While it is non-zero, ActStageController's Update does not start the stage's song (meaning
-     * unknown). */
-    /* 0x18 */ u8 field_0x18;
-    /* CityChaosEmerald and GoalRing (unless its colour is 7) set it to 1 in their collision
-     * callbacks (meaning unknown). */
-    /* 0x19 */ u8 field_0x19;
-    /* 0x1A */ u8 field_0x1A[0x1C - 0x1A];
+    /* The event in front of the stage is still to end. The stage manager sets it and
+     * StageTriggerEventTask clears it; until then the stage's song does not start
+     * (ActStageController's Update). */
+    /* 0x18 */ bool isStartEventPending;
+    /* A player has touched the goal ring (unless its colour is 7) or the Chaos Emerald of "City1".
+     * Nothing reads it. */
+    /* 0x19 */ bool goalTouched;
     /* The type of the mission that GoalAction found completed. The .CEN reader's Update takes its
-     * goal position from the current record of TGameDefaultParam while field_0x9 is clear (name
-     * inferred from those uses). */
+     * goal position from the current record of TGameDefaultParam while isBoss is clear. */
     /* 0x1C */ MissionType clearedMission;
-    /* See IsStopped. While it is set, ElecSecurityCode's update returns true right after its model
-     * update (the model's fn_80162FB0, called only when the model pointer is not null), skipping
-     * its state, model matrix and part updates. WarpHole's ManagerTask sets it through SetStopped
-     * in its constructor and may clear it in its destructor. */
-    /* 0x20 */ u8 field_0x20;
-    /* bool (inferred): IsSlowMotionActive and IsCameraDemoActive return the bytes at 0x23 and 0x22
-     * as their bool results without reducing them to 0 or 1 first, which the compiler does for a
-     * u8. */
-    /* 0x21 */ bool field_0x21; /* IsTimeSlowed tests it */
-    /* 0x22 */ bool field_0x22;
-    /* 0x23 */ bool field_0x23; /* IsSlowMotionActive returns it and IsTimeSlowed tests it */
+    /* Play is stopped (see IsStopped). */
+    /* 0x20 */ bool isPlayStopped;
+    /* Chaos Control is in use (Player::Behavior::ChaosControl). */
+    /* 0x21 */ bool isChaosControlActive;
+    /* The CameraDemo task of Player::Effect runs. */
+    /* 0x22 */ bool isCameraDemoActive;
+    /* The Slow task of Player::Effect runs. */
+    /* 0x23 */ bool isSlowMotionActive;
 };
 CHECK_SIZEOF(CurrentStage, 0x24);
 
 /* The length of the frames, at 0xC of g_gameState (name inferred): UpdateFrameTime calls Update
- * once a frame, which writes the word at 0x0 and the floats from 0xC to 0x20. GameState::Init sets
- * it up with Init; maxFrameCount is the last member that Init writes, so the size is 0x2C. */
+ * once a frame. GameState::Init sets it up with Init; maxFrameCount is the last member that Init
+ * writes, so the size is 0x2C. */
 struct FrameTime {
     /* The names of the three inline members are inferred. GameState::Init calls this Init (USA
      * (GUPE8P) 0x800CBBD0), as GC/2.7 does when a function contains a call that could be expanded
      * as well. The PS2 release (SLUS-21261) has copies of the other two, ResetTimeScales at
      * 0x400490 and SetMaxFrameCount at 0x400480. */
 
-    /* Sets the wait to one frame period with field_0x8 clear, the scales to 1.0f and the limit to
+    /* Sets the wait to one frame period with noFrameWait clear, the scales to 1.0f and the limit to
      * 3 frame periods. */
     void Init() {
-        field_0x4 = 1;
-        field_0x8 = 0;
+        frameInterval = 1;
+        noFrameWait = false;
         ResetTimeScales();
         SetMaxFrameCount(3);
     }
     void ResetTimeScales() {
         field_0x24 = 1.0f;
-        field_0x10 = 1.0f;
-        field_0x18 = 1.0f;
+        playTimeScale = 1.0f;
+        characterTimeScale = 1.0f;
     }
     void SetMaxFrameCount(s32 count) {
         maxFrameCount = count;
     }
 
-    /* Stores count in the record's field_0x0, raised to at least 1, and the frame time times
-     * field_0x10 in field_0xC and field_0x1C and times field_0x18 in field_0x14 and field_0x20
-     * (behaviour from its body; UpdateFrameTime passes the global's field_0xC, the number of frame
-     * periods and the frame time in seconds). */
+    /* Stores count, raised to at least 1, in frameCount, and time, multiplied by the two scales, in
+     * the lengths of the frame. UpdateFrameTime passes the number of frame periods and the frame
+     * time in seconds. */
     void Update(int count, float time);
 
-    /* The number of frame periods the last frame took, at least 1 (Update). EffectTask::Update
-     * clamps it to at most maxFrameCount and multiplies it by 60.0f /
-     * static_cast<float>(field_0x50) (meaning otherwise unknown). */
-    /* 0x00 */ s32 field_0x0;
-    /* UpdateFrameTime waits until this many frame periods have passed since the previous frame,
-     * unless field_0x8 is set (meaning otherwise unknown). */
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ u8 field_0x8;
-    /* 0x09 */ u8 field_0x9[0xC - 0x9];
-    /* The frame time times field_0x10 (Update). RollCircle divides the vector it passes to
-     * an attacked object by it, and HeavyDog0510ModeCtrlUnit_GET_ATK's Update adds it to its
-     * field_0x10 while BossVarParam::field_0x18 is non-zero (meaning unknown). */
-    /* 0x0C */ float field_0xC;
-    /* Default time-scale float returned by fn_8005E4B8 when the owner weak_ptr has expired
-     * (behaviour from its body; meaning otherwise unknown). */
-    /* 0x10 */ float field_0x10;
-    /* The frame time times field_0x18 (Update). AttackObject adds it to its timer in each
-     * fn_80198D84, the Update functions of the boss tasks BossAfterCtrl, BossCharaColli,
-     * BossCtrl, BossMotion, BossRender and BossTarget pass it to their objects' updates, and the
-     * BatteryArmy vehicle scales the angle changes of an AccelerateInputCommand by 20 times it
-     * (meaning unknown). */
-    /* 0x14 */ float field_0x14;
-    /* HeavyDog0410CtrlUnit_Dust gives its address to its effect as the source of the effect's
-     * time scale (meaning otherwise unknown). */
-    /* 0x18 */ float field_0x18;
-    /* The frame time times field_0x10, like field_0xC (Update). Coaster multiplies it by
-     * 540 (meaning unknown). */
+    /* The names of the members are inferred. */
+
+    /* The number of frame periods that the last frame took, at least 1. Its readers limit it to
+     * maxFrameCount. */
+    /* 0x00 */ s32 frameCount;
+    /* UpdateFrameTime waits until this many frame periods have passed since the previous frame: 1,
+     * 2 during an event (TPjsEventActionManager) and 0 before a reset (fn_8032BB78). */
+    /* 0x04 */ s32 frameInterval;
+    /* UpdateFrameTime does not wait. NowLoading and TMovieManager set it. */
+    /* 0x08 */ bool noFrameWait;
+    /* The length of the frame for the play, scaled by playTimeScale. */
+    /* 0x0C */ float playFrameTime;
+    /* 0 while a stage action such as an event or a restart interrupts the play, otherwise 1. */
+    /* 0x10 */ float playTimeScale;
+    /* The length of the frame for the characters, scaled by characterTimeScale. CharInfo's
+     * constructor points every character at it, and the bosses, some vehicles and the clock use it
+     * too. */
+    /* 0x14 */ float characterFrameTime;
+    /* Below 1 during the slow motion (the Slow task of Player::Effect), otherwise 1. */
+    /* 0x18 */ float characterTimeScale;
+    /* The same value as playFrameTime. Coaster, ElecRollHexa, ElecSearchLight and a mode of
+     * BlackBull0412 read it; why it is there twice is not known. */
     /* 0x1C */ float field_0x1C;
-    /* The frame time times field_0x18, like field_0x14 (Update; no reader known). */
+    /* The same value as characterFrameTime. Nothing reads it. */
     /* 0x20 */ float field_0x20;
-    /* Player::Effect's slow task stores the same value here as in field_0x18 (meaning
-     * unknown). */
+    /* The same value as characterTimeScale. Nothing reads it. */
     /* 0x24 */ float field_0x24;
-    /* The most frame periods that one frame may count for: GameSystem.cpp limits the frame time and
-     * the frame count to it, EffectTask::Update the count (name inferred). 3, and 60 while a
+    /* The most frame periods that one frame may count for: 3, and 60 while a
      * TPjsEventActionManager exists. */
     /* 0x28 */ s32 maxFrameCount;
 };
@@ -254,14 +242,14 @@ template <class T> void Fill(T *values, T value, u32 count) {
     }
 }
 
-/* Three display flags at 0x148 of g_gameState (name inferred). GameState::Init clears them and the
- * stage sequences set all three through Fill, which writes count bytes from a u8 pointer, so they
- * are one byte array (meanings unknown):
- * - [0]: the draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
- *   0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero.
- * - [1]: ResultTask::Update draws its project only while it is set.
- * - [2]: set by MissionManager when the active mission slot (or every mission slot) is a
- *   timer mission, and cleared otherwise. */
+/* Which parts of the display are shown, at 0x148 of g_gameState (name inferred). GameState::Init
+ * clears the three flags and the stage sequences set them through Fill, which writes count bytes
+ * from a u8 pointer, so they are one byte array:
+ * - [0]: the gauges, the score and the command window. The draw callbacks of their tasks draw only
+ *   while it is set, for example those at USA (GUPE8P) 0x800BCFA4, 0x800BD950 and 0x800BE468.
+ * - [1]: the result of the stage, which ResultTask::Update draws.
+ * - [2]: the time limit of the mission, which TGiScoreDisplay draws. MissionManager sets it when
+ *   the active mission slot (or every mission slot) is a timer mission, and clears it otherwise. */
 struct DisplayFlags {
     /* Both clear all three (names inferred). GameState::Init calls this Init (USA (GUPE8P)
      * 0x800CBBA8), so Init contains a call that could be expanded as well. The PS2 release
@@ -270,10 +258,10 @@ struct DisplayFlags {
         Clear();
     }
     void Clear() {
-        Fill<u8>(field_0x0, 0, sizeof(field_0x0));
+        Fill<u8>(isShown, 0, sizeof(isShown));
     }
 
-    /* 0x0 */ u8 field_0x0[3];
+    /* 0x0 */ u8 isShown[3];
 };
 CHECK_SIZEOF(DisplayFlags, 0x3);
 
@@ -281,84 +269,90 @@ CHECK_SIZEOF(DisplayFlags, 0x3);
  * g_gameState (name inferred). The next member that GameState::Init sets up starts at 0x78, which
  * bounds the size. */
 struct SplitScreen {
-    /* Clears field_0x0 and both words of field_0x4 and sets field_0x14 to lbl_805F1C08 (name
+    /* Takes the whole screen and camera unit 0 for both users, and lbl_805F1C08 as mipmapK (name
      * inferred). */
     void Init();
 
-    /* Signed (inferred): RenderDiv::Update compares field_0x0 with 0, 1 and 2 as signed words,
-     * fn_80205E28 stores 1, 0 and 1 in field_0x0 and field_0x4[0..1], and RenderStatic::Update
-     * and RenderDiv::Update store 0..4 in field_0xC, advance field_0x10 across 0..1 and index
-     * field_0x4 by field_0x10 (meanings unknown). */
-    /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ s32 field_0x4[2];
-    /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ s32 field_0x10;
-    /* 0x14 */ float field_0x14;
+    /* The names of the members are inferred. The words are signed: RenderDiv::Update compares
+     * screenMode with 0, 1 and 2 as a signed word. */
+
+    /* 0 for the whole screen, 1 for a left and a right half, 2 for an upper and a lower half. */
+    /* 0x00 */ s32 screenMode;
+    /* The camera unit of each user. */
+    /* 0x04 */ s32 cameraUnitIndices[2];
+    /* The part of the screen that is being drawn (see GetScreenType): 0 for the whole screen, 1 and
+     * 2 for the left and the right half, 3 and 4 for the upper and the lower half. */
+    /* 0x0C */ s32 screenType;
+    /* The user whose part of the screen is being drawn, 0 or 1. */
+    /* 0x10 */ s32 userId;
+    /* The stage's parameter MIPMAPK, which the stage manager stores here and in
+     * UnkManager_8003A840. */
+    /* 0x14 */ float mipmapK;
 };
 CHECK_SIZEOF(SplitScreen, 0x18);
 
-/* The colour behind everything, at the start of g_gameState (name inferred): TFogSet stores the
- * blue, green and red bytes of its RwRGBA fog colour here in this order (member names inferred from
- * that use). */
+/* The colour that the screen is cleared with, at the start of g_gameState (name inferred). TFogSet
+ * stores the blue, green and red bytes of its RwRGBA fog colour here in this order (member names
+ * inferred from that use), but RenderStart gives the record to RwCameraClear as an RwRGBA, which
+ * has red first. */
 struct BackgroundColor {
     /* 0x0 */ u8 blue;
     /* 0x1 */ u8 green;
     /* 0x2 */ u8 red;
-    /* 0x3 */ u8 field_0x3;
+    /* 0x3 */ u8 alpha;
 };
 CHECK_SIZEOF(BackgroundColor, 0x4);
 
 /* What lasts from stage to stage of a stage sequence, at 0xCC of g_gameState (name inferred). */
 struct SequenceState {
-    /* Clears field_0x8, keepBgm, field_0x59 and field_0x5A and sets field_0x5 to 1 and field_0x5C
-     * to 5. The advertise mode calls it when it starts (name inferred). */
+    /* Clears metCharacters, keepBgm, isHardMode and isFlashback and sets canSkipEvent to 1 and
+     * lastStoryLives to 5. The advertise mode calls it when it starts (name inferred). */
     void Reset();
     /* Does the same and gives the two players their first characters (name inferred). */
     void Init();
 
-    /* The stage sequence mode (StageSequence::Manager::Mode), which the manager stores here.
-     * folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
-     * scene only when this is MODE_STORY and bit 0x10 of the current record's
-     * UnkRecord_80176C3C::field_0x8 is clear. */
-    /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ u8 field_0x4;
-    /* Saved and cleared by StageAction::GoalAction::GoalAction, set before events/exit, and
-     * restored in ~GoalAction; also cleared by StageAction::ShowAction::ShowAction and set to 1
-     * in ~ShowAction (meaning unknown). */
-    /* 0x05 */ u8 field_0x5;
-    /* 0x06 */ u8 field_0x6[0x08 - 0x06];
-    /* Twenty flag inputs visited by StageAction::GoalAction::fn_80204D00 (indices 0..19) and
-     * passed to UnkProgress_801E5040::field_0x74 (sixteen flag bits); bits 0..15 update the
-     * stored u16, while indices 16..19 shift past bit 15 and narrow back to the same u16 value. */
-    /* 0x08 */ s32 field_0x8[0x14];
+    /* The names of the members are inferred. */
+
+    /* The mode of the stage sequence (StageSequence::Manager::Mode), which the manager stores
+     * here. */
+    /* 0x00 */ s32 mode;
+    /* While it is set, the movies and events that belong between two stages are neither queued
+     * (fn_8025D504) nor handed out (fn_8025D41C). Nothing sets it. */
+    /* 0x04 */ bool stageMoviesDisabled;
+    /* A running event may be ended early (TPjsEventActionManager's Update). GoalAction,
+     * Result2PAction and ShowAction clear it for the scenes that they show. */
+    /* 0x05 */ bool canSkipEvent;
+    /* Non-zero for each character that has accompanied the player (Npc sets it at the first
+     * meeting). GoalAction copies the words to the bits of UnkProgress_801E5040::field_0x74, which
+     * has only 16: the last four are lost. */
+    /* 0x08 */ s32 metCharacters[20];
     /* The music of the event that was just shown goes on into the stage: some events set it at
      * their end (TPjsEventActionManager::Update), and SetStageSE and EndStageSE of the sound
-     * manager get it (name inferred). StageAction::PlayAction::PlayAction clears it, and so do
-     * event 8203 at its start (TPjsEventActionManager's constructor) and the two functions that
-     * reset the record. */
+     * manager get it. StageAction::PlayAction::PlayAction clears it, and so do event 8203 at its
+     * start (TPjsEventActionManager's constructor), Reset and Init. */
     /* 0x58 */ bool keepBgm;
-    /* The Researcher and ElecAccessPanel gadgets pass MISSION_NORMAL to fn_800740E4 when it is set,
-     * otherwise MISSION_HERO; CityBombBig passes MISSION_NORMAL when it is set, otherwise
-     * MISSION_DARK (meaning unknown). */
-    /* 0x59 */ u8 field_0x59;
-    /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
-     * unknown). */
-    /* 0x5A */ u8 field_0x5A;
-    /* 0x5B */ u8 field_0x5B;
-    /* Stored from entry 0 of UnkManager_80079808 (+0x20) on stage goal when field_0x0 is MODE_STORY
-     * and bit 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
-    /* 0x5C */ s32 field_0x5C;
-    /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
-     * Play2PThree (1 or 3 rounds in field_0x60, current round index in field_0x64, zeroed
-     * counters in field_0x68 and field_0x6C). */
-    /* 0x60 */ s32 field_0x60;
-    /* 0x64 */ s32 field_0x64;
-    /* 0x68 */ s32 field_0x68;
-    /* 0x6C */ s32 field_0x6C;
-    /* The characters of the two players in a 2-player stage (name inferred): TStageInitalizeTask
-     * passes them to fn_800AD298 when bit 0x4 of the current stage record's field_0x8 is set and
-     * takes CHARACTER_SHADOW for a value outside CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN;
-     * StageAction::Result2PAction indexes them by field_0x144. */
+    /* The stages of StageSequence::PlayHard are being played. A stage has only its normal mission
+     * then, with an ID of its own (MissionManagerTask), and the lives have their own count. */
+    /* 0x59 */ bool isHardMode;
+    /* StageSequence::PlayFlashback runs, which shows the movies and events of a route again.
+     * fn_80176E84 then puts player 0 far away, at (-100000, -100000, -100000). */
+    /* 0x5A */ bool isFlashback;
+    /* In the story, the lives of player 0 at the goal of a stage whose record has bit 0x10 of
+     * field_0x8 ("DoomsCore" and "BossLast"). "BossLast" starts with them
+     * (fn_8016EFE8). */
+    /* 0x5C */ s32 lastStoryLives;
+    /* The rounds of a battle: 1 (StageSequence::Play2POnce) or 3 (Play2PThree). Who wins more than
+     * half of them wins the battle. */
+    /* 0x60 */ s32 roundCount;
+    /* The rounds so far that were no draw. */
+    /* 0x64 */ s32 playedRoundCount;
+    /* The rounds that each player has won. */
+    /* 0x68 */ s32 firstPlayerWins;
+    /* 0x6C */ s32 secondPlayerWins;
+    /* The characters of the two players in a stage for two: TStageInitalizeTask passes them to
+     * fn_800AD298 when bit 0x4 of the current stage record's field_0x8 is set and takes
+     * CHARACTER_SHADOW for a value outside CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN;
+     * StageAction::Result2PAction indexes them by GameState::roundWinner. */
     /* 0x70 */ UnkCharacterId characters[2];
 };
 CHECK_SIZEOF(SequenceState, 0x78);
@@ -366,47 +360,43 @@ CHECK_SIZEOF(SequenceState, 0x78);
 /* The frame and time counters at 0x88 of g_gameState (name inferred, like those of the functions).
  * The meanings of the members are inferred from the functions and from their users. */
 struct GameClock {
-    /* Sets the limit to the current time plus field_0x1C and the remaining time to field_0x1C. */
+    /* Sets the limit to the current time plus savedRemainingTime and the remaining time to
+     * savedRemainingTime. */
     void RestoreRemainingTime();
-    /* Saves the remaining time in field_0x1C. */
+    /* Saves the remaining time in savedRemainingTime. */
     void SaveRemainingTime();
-    /* Stores duration as the limit, the remaining time and field_0x1C. */
+    /* Stores duration as the limit, the remaining time and savedRemainingTime. */
     void SetTimeLimit(float duration);
-    /* Clears the limit, the remaining time and field_0x1C. */
+    /* Clears the limit, the remaining time and savedRemainingTime. */
     void ClearTimeLimit();
-    /* Clears field_0x8 and field_0xC. */
+    /* Clears stageFrameCount and stageTime. */
     void ResetStageTime();
     /* Advances the record by one frame of g_gameState's frame time; while paused (the caller passes
-     * lbl_805EE1DC) field_0x4 and field_0x8 hold. */
+     * lbl_805EE1DC) playFrameCount and stageFrameCount hold. */
     void Update(u8 paused);
     /* Clears every member. */
     void Init();
 
-    /* Counts every frame. The BkSoldierAI NearAttack and Attack states store its bit 0 in
-     * BkSoldierBase::field_0x348. */
-    /* 0x00 */ u32 field_0x0;
-    /* Counts the frames that run while the game is not paused. Copied to
-     * UnkRecord_801E51E4::field_0x10 (offset 0x28 of UnkObject_800BB74C) on stage goal. */
-    /* 0x04 */ u32 field_0x4;
-    /* Counts the same frames as field_0x4; ResetStageTime clears it. */
-    /* 0x08 */ u32 field_0x8;
-    /* Seconds while field_0x20 of g_gameState.field_0xA8 is clear; ResetStageTime clears it. The
-     * ELEC_BAR gadget adds it to the times of its bars' cycles, and SpringPanel's colour cycle
-     * follows its fractional part. */
-    /* 0x0C */ float field_0xC;
-    /* Seconds of every frame. ElecFan and Fan pass it to cos. */
-    /* 0x10 */ float field_0x10;
-    /* The value of field_0xC at which field_0x18 reaches zero; 0 or less means no limit. While it
-     * is positive, TGiScoreDisplay's draw callback (when it runs: field_0x148 of g_gameState set
-     * and, in one-player play, entry 0 present) colours its digits for the time in field_0x18,
-     * updates their step state and pulse, and draws that time when field_0x14A is also set. */
-    /* 0x14 */ float field_0x14;
-    /* field_0x14 minus field_0xC, not below 0, or -1 while field_0x14 is not positive. Read as
-     * the remaining mission time by TimerMission::fn_8016AA98. */
-    /* 0x18 */ float field_0x18;
+    /* Counts every frame. */
+    /* 0x00 */ u32 frameCount;
+    /* Counts the frames in which the game is not paused. The save data keeps it as the time
+     * played. */
+    /* 0x04 */ u32 playFrameCount;
+    /* Counts the same frames, but ResetStageTime clears it. The marks of when a score or a life was
+     * added come from it. */
+    /* 0x08 */ u32 stageFrameCount;
+    /* The seconds of the stage in which play was not stopped (CurrentStage::IsStopped);
+     * ResetStageTime clears it. The slow motion slows it down, as it does totalTime. */
+    /* 0x0C */ float stageTime;
+    /* The seconds of all frames. */
+    /* 0x10 */ float totalTime;
+    /* The value of stageTime at which remainingTime reaches zero; 0 or less means no limit. */
+    /* 0x14 */ float timeLimit;
+    /* timeLimit minus stageTime, not below 0, or -1 while there is no limit. */
+    /* 0x18 */ float remainingTime;
     /* The duration that RestoreRemainingTime restarts the limit with; SaveRemainingTime saves
-     * field_0x18 here. */
-    /* 0x1C */ float field_0x1C;
+     * remainingTime here. */
+    /* 0x1C */ float savedRemainingTime;
 };
 CHECK_SIZEOF(GameClock, 0x20);
 
@@ -423,76 +413,69 @@ struct GameState {
      * when a member's own constructor is found. */
     GameState() {}
 
-    /* Sets the bytes at 0x8, 0x9, 0xA, 0x7F and 0x80 to 1 and those at 0x81 and 0x82 to 0 and sets
-     * up the members that have a function for it. GameSystem.cpp calls it at the start of the
-     * game (name inferred). */
+    /* Sets the flags and the members that have a function for it to their first values (name
+     * inferred). GameSystem.cpp calls it at the start of the game. */
     void Init();
 
-    /* 0x00 */ BackgroundColor field_0x0;
+    /* The names of the members are inferred. */
+
+    /* 0x00 */ BackgroundColor backgroundColor;
+    /* Nothing uses these four bytes. */
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];
-    /* Init sets field_0x8, field_0x9 and field_0xA to 1 (meaning unknown). */
+    /* Init sets both to 1; nothing else uses them. */
     /* 0x08 */ u8 field_0x8;
     /* 0x09 */ u8 field_0x9;
-    /* fn_80049BC0 returns null at once when this is 0 (meaning unknown). */
-    /* 0x0A */ u8 field_0xA;
-    /* 0x0B */ u8 field_0xB;
-    /* 0x0C */ FrameTime field_0xC;
-    /* 0x38 */ BuildSettings field_0x38;
-    /* TPjsEventActionFade takes the width and the height of the rectangle it fills from these two
-     * words (meaning unknown). */
-    /* 0x44 */ s32 field_0x44;
-    /* 0x48 */ s32 field_0x48;
-    /* The current video mode's depth (fn_801E1EB8 and fn_801E2234 copy the mode's width and
-     * height to field_0x44 and field_0x48). */
-    /* 0x4C */ s32 field_0x4C;
-    /* The current video mode's refresh rate, or, when the mode gives 0, 50 when fn_80305BE8
-     * returns non-zero and 60 otherwise. EffectTask::Update divides 60.0f by this signed word. */
-    /* 0x50 */ s32 field_0x50;
-    /* Bits of the current video mode's flags: bit 0x1, whether bit 0x100 or 0x200 is set, and
-     * bit 0x4. */
-    /* 0x54 */ u8 field_0x54;
-    /* 0x55 */ u8 field_0x55[0x56 - 0x55];
-    /* 0x56 */ u8 field_0x56;
-    /* 0x57 */ u8 field_0x57;
-    /* 0x58 */ LanguageSettings field_0x58;
-    /* 0x60 */ SplitScreen field_0x60;
-    /* Init sets it up with SoundModeOption::Init, which stores 1 when OSGetSoundMode returns 0
-     * (OS_SOUND_MODE_MONO) and 0 otherwise. SoundModeOption::SetMode stores its argument here and
-     * calls OSSetSoundMode with 0 when it is 1, otherwise with 1. The BGM tasks of Game/IsndADX.cpp
-     * take -150 as their target volume when it is 1, otherwise -100. */
-    /* 0x78 */ SoundModeOption field_0x78;
-    /* OptionFlags::Init initializes it and OptionFlags::SetRumbleEnabled sets enabled;
-     * UnkObject_800BB74C::fn_801E51E4 copies enabled to the byte at 0x24 of an object that it
-     * clears. */
-    /* 0x7C */ OptionFlags field_0x7C;
-    /* AdvReal::Logo::Phase's UnkSlot1 lets button set 0 on pad 4 skip the logo only while it is 0;
-     * the logo's phaseImpl clears it when it is destroyed (meaning unknown). */
-    /* 0x7F */ u8 field_0x7F;
-    /* Init sets it to 1 and field_0x81 to 0 (meaning unknown). */
-    /* 0x80 */ u8 field_0x80;
+    /* fn_80049BC0 draws no message while it is clear. Init sets it and nothing clears it. */
+    /* 0x0A */ bool showsMessages;
+    /* 0x0C */ FrameTime frameTime;
+    /* 0x38 */ BuildSettings buildSettings;
+    /* The size and the depth of the video mode (UpdateVideoMode in GameSystem.cpp). */
+    /* 0x44 */ s32 screenWidth;
+    /* 0x48 */ s32 screenHeight;
+    /* 0x4C */ s32 screenDepth;
+    /* The refresh rate of the video mode. When the mode gives 0, it is 50 or 60, as fn_80305BE8
+     * says. */
+    /* 0x50 */ s32 refreshRate;
+    /* Flags of the video mode, which nothing reads: rwVIDEOMODEEXCLUSIVE, one of the two
+     * rwVIDEOMODE_PS2_FSAA... flags, and rwVIDEOMODEFFINTERLACE. Nothing sets the byte at 0x55. */
+    /* 0x54 */ bool isExclusive;
+    /* 0x55 */ u8 field_0x55;
+    /* 0x56 */ bool isAntialiased;
+    /* 0x57 */ bool isFullFrameInterlaced;
+    /* 0x58 */ LanguageSettings languageSettings;
+    /* 0x60 */ SplitScreen splitScreen;
+    /* 0x78 */ SoundModeOption soundMode;
+    /* 0x7C */ OptionFlags optionFlags;
+    /* The logo has not been shown yet. Until then no button skips it (AdvReal::Logo::Phase). */
+    /* 0x7F */ bool isFirstLogo;
+    /* The title has not been shown yet. The first time it takes no button until its timer has run
+     * out (AdvReal::Title::Phase). */
+    /* 0x80 */ bool isFirstTitle;
+    /* Init clears it; nothing else uses it. */
     /* 0x81 */ u8 field_0x81;
-    /* fn_801E1EB8 passes whether it is 0 to fn_8032BB78 and then sets it to 1 (meaning
-     * unknown). */
-    /* 0x82 */ u8 field_0x82;
-    /* 0x83 */ u8 field_0x83[0x84 - 0x83];
-    /* While it is set, the SAVEPOINT gadget's CanSave returns false and its PauseWatch task clears
-     * the gadget's flags 0 and 1; fn_801E2EDC clears it (meaning unknown). */
-    /* 0x84 */ u8 field_0x84;
-    /* 0x85 */ u8 field_0x85[0x88 - 0x85];
-    /* 0x88 */ GameClock field_0x88;
-    /* 0xA8 */ CurrentStage field_0xA8;
-    /* 0xCC */ SequenceState field_0xCC;
-    /* Set to -2 by StageSequence::Play2POnce and Play2PThree when starting a 2P stage. */
-    /* 0x144 */ s32 field_0x144;
-    /* 0x148 */ DisplayFlags field_0x148;
-    /* 0x14B */ u8 field_0x14B[0x150 - 0x14B];
+    /* The console may be reset: fn_801E1EB8 passes the opposite to fn_8032BB78 in every frame and
+     * sets the flag again. The save cycles clear it while they use the memory card. */
+    /* 0x82 */ bool canReset;
+    /* Nothing uses this byte. */
+    /* 0x83 */ u8 field_0x83;
+    /* The pause menu is open, or TPauseManager's fn_801E2E88 has suspended the game. */
+    /* 0x84 */ bool isPaused;
+    /* 0x88 */ GameClock clock;
+    /* 0xA8 */ CurrentStage currentStage;
+    /* 0xCC */ SequenceState sequence;
+    /* The player who won the last round of a battle, -1 after a draw and -2 before the first round
+     * (StageAction::Result2PAction). */
+    /* 0x144 */ s32 roundWinner;
+    /* The last member: in the North American Xbox release the variable behind g_gameState starts
+     * 0x14C bytes after g_gameState (0x54DE7C and 0x54DD30), so nothing follows this member. */
+    /* 0x148 */ DisplayFlags displayFlags;
 };
-CHECK_SIZEOF(GameState, 0x150);
+CHECK_SIZEOF(GameState, 0x14C);
 
 extern GameState g_gameState;
 
-/* The text language that the LANGUAGE key of the default parameters also stores at 0x58 of
- * g_gameState (name inferred; defined in another file). */
+/* The text language, which the LANGUAGE key of the default parameters also stores in
+ * languageSettings (name inferred; defined in another file). */
 extern s32 g_textLanguage;
 
 /* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
@@ -500,7 +483,7 @@ extern s32 g_textLanguage;
 extern const char *g_languageSuffixes[6];
 
 extern "C" {
-/* Waits for the frame and updates the frame time at field_0xC (name inferred; defined in
+/* Waits for the frame and updates g_gameState.frameTime (name inferred; defined in
  * Game/GameSystem.cpp). */
 void UpdateFrameTime(void);
 }

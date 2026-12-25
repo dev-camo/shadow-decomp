@@ -28,8 +28,8 @@ class TGiHdGage : public Task {
     void LoadProjects();
     /* Deletes the two projects. Matching workaround: see its definition. */
     void ReleaseProjects();
-    /* The draw layer's callback: draws the two projects while g_gameState's byte at 0x148 is
-     * set. */
+    /* The draw layer's callback: draws the two projects while g_gameState.displayFlags.isShown[0]
+     * is set. */
     void OnDraw(RednerDrawArgs &args) const;
 
     struct Gauge {

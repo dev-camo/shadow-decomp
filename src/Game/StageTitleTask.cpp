@@ -33,11 +33,11 @@ bool UnkObject_80208D4C::Open(int stage) {
         return false;
     }
     m_state = 4;
-    if (g_gameState.field_0xA8.field_0x9) {
+    if (g_gameState.currentStage.isBoss) {
         return false;
     }
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
-            g_languageSuffixes[g_gameState.field_0x58.language]);
+            g_languageSuffixes[g_gameState.languageSettings.language]);
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (!files->m_exists(textures)) {
         return false;

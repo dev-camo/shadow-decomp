@@ -232,7 +232,7 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
 
     virtual bool Update(float arg) {
         if (m_heavyDog0510Param->field_0x18) {
-            field_0x10 += g_gameState.field_0xC.field_0xC;
+            field_0x10 += g_gameState.frameTime.playFrameTime;
             if (field_0x10 > m_heavyDog0510Param->m_params.field_0x24) {
                 m_heavyDog0510Param->field_0x14 = 2;
             }
@@ -240,7 +240,7 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
         return false;
     }
 
-    /* Cleared by the constructor; Update adds the float at 0x18 of g_gameState while
+    /* Cleared by the constructor; Update adds g_gameState.frameTime.playFrameTime while
      * BossVarParam::field_0x18 is set. */
     /* 0x10 */ float field_0x10;
 };

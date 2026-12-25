@@ -114,7 +114,7 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
         m_player->field_0x230->fn_800AA58C(0.0f);
     }
     m_player->field_0xA8.Set(0x24);
-    if (g_gameState.field_0xA8.field_0x0 == 710) {
+    if (g_gameState.currentStage.stageId == 710) {
         m_player->field_0xA8.Set(0x25);
     }
     m_player->fn_80079334(true);

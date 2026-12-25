@@ -21,7 +21,7 @@ class UnkObject_80208D4C : public Sonicteam::System::Singleton<UnkObject_80208D4
      * static storage, zero before construction, supplies its initial null. */
     UnkObject_80208D4C();
 
-    /* With the state 0: sets the state 4, then, unless g_gameState.field_0xA8.field_0x9 is set,
+    /* With the state 0: sets the state 4, then, unless g_gameState.currentStage.isBoss is set,
      * formats the texture file name "csdFiles/stageTitle/StageTitle%04d%s.txd" from stage and the
      * language suffix, and when UnkFileManager_800371D8::Instance() has that file loads the project
      * with those textures, queues motions 1 and 2 on the "StageTitle" scene, starts motion 1 and

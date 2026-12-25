@@ -45,8 +45,8 @@ class StageMovie : public StageBase::Base {
      *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 &
      *   0x400) == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable);
      *   once lbl_805EE0B0 is null, enters state 3 and returns 7.
-     * - state 4: counts down m_fadeDelay by g_gameState.field_0xC.field_0x14; when <= 0.0f, calls
-     *   fn_80173834(0.0f, 1) and enters state 1. */
+     * - state 4: counts down m_fadeDelay by g_gameState.frameTime.characterFrameTime; when <= 0.0f,
+     *   calls fn_80173834(0.0f, 1) and enters state 1. */
     virtual int UnkSlot1();
     /* Requests early stop by setting m_forceStop = true (honored on the next state-1 update). */
     virtual void UnkSlot2();

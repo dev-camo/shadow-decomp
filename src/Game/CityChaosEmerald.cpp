@@ -83,7 +83,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
 
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
         AudioManager::Instance()->Play(0xE017, 0, 0);
-        g_gameState.field_0xA8.field_0x19 = 1;
+        g_gameState.currentStage.goalTouched = true;
         fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_owner->DeactivateAndKeepState();
         Finish();

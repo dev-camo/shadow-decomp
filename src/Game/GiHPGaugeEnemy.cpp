@@ -46,11 +46,11 @@ class GiHPGaugeEnemyImpl {
      * scale of "outline", and each of the three nodes gets its x translation from the project
      * times the factor. */
     void UpdateOutline(RCPtr<CScene> scene);
-    /* The draw layer's callback. Does nothing unless g_gameState's byte at 0x148 is set, the
-     * gauge is enabled and there is a project. When the project has the scene "HPBar", it places
-     * the scene for the current screen and returns without drawing when PlaceScene returns false;
-     * otherwise it updates the outline, sets the scene's frame to 20 times 1 less the value and
-     * updates the project by the default step. Then it draws the project. */
+    /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
+     * the gauge is enabled and there is a project. When the project has the scene "HPBar", it
+     * places the scene for the current screen and returns without drawing when PlaceScene returns
+     * false; otherwise it updates the outline, sets the scene's frame to 20 times 1 less the value
+     * and updates the project by the default step. Then it draws the project. */
     void OnDraw(RednerDrawArgs &args);
 
     /* Matching workaround: the members below, except SetPosition, are inline functions that
@@ -216,7 +216,7 @@ void GiHPGaugeEnemyImpl::UpdateOutline(RCPtr<CScene> scene) {
 }
 
 void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.field_0x148.field_0x0[0] && m_enabled && m_project != 0) {
+    if (g_gameState.displayFlags.isShown[0] && m_enabled && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
         if (scene != NULL) {

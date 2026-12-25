@@ -37,13 +37,13 @@ class ChaosControl : public Behavior {
     virtual ~ChaosControl();
     /* Returns false if previousId == 0x1D or player flag 0x15 is set. Otherwise, if player flag
      * 0x34 is clear, clears m_flags, sets m_flags bit 3 and returns true when
-     * g_gameState.field_0xA8.field_0x8 is non-zero, or binds m_handle via fn_800ABC68 and tests
-     * its start position via fn_80097050. When rejected after the flag-0x15 check, plays sound
-     * 0x1B on m_player->field_0x240 and returns false. m_player and field_0x240 must be non-null
-     * (unchecked). */
+     * g_gameState.currentStage.chaosControlSlowsTime is non-zero, or binds m_handle via fn_800ABC68
+     * and tests its start position via fn_80097050. When rejected after the flag-0x15 check, plays
+     * sound 0x1B on m_player->field_0x240 and returns false. m_player and field_0x240 must be
+     * non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters ChaosControl: updates player flags (sets 0x38 and 0x14, resets 2), calls
-     * m_player->fn_8007939C(true) and g_gameState.field_0xA8.SetChaosControlActive(true), plays
+     * m_player->fn_8007939C(true) and g_gameState.currentStage.SetChaosControlActive(true), plays
      * motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
      * m_player->field_0x74 (fn_802EB454() must clear it before ChaosControl is destroyed), zeros
      * m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4 (with
@@ -53,7 +53,7 @@ class ChaosControl : public Behavior {
      * be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets player flags 0x38, 0x14 and 0x35, calls
-     * m_player->fn_8007939C(false), g_gameState.field_0xA8.SetChaosControlActive(false),
+     * m_player->fn_8007939C(false), g_gameState.currentStage.SetChaosControlActive(false),
      * fn_8007AFE8(&m_player->field_0x74), fn_8007792C(field_0x234), fn_8034DB60(m_effect),
      * fn_800A2A08/fn_800A2A30(field_0x23C) by m_flags bit 3, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks

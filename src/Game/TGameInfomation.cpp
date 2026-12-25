@@ -44,15 +44,15 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     SetUpdateWhilePaused();
     g_giPause = 0;
 
-    if (g_gameState.field_0xA8.field_0xC == 0) {
+    if (!g_gameState.currentStage.isEvent) {
         if (lbl_805EE68C == 0) {
             lbl_805EE68C = fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
         }
 
-        if (g_gameState.field_0xA8.field_0xA == 0) {
+        if (!g_gameState.currentStage.isTwoPlayer) {
             new TGiHdGage(this);
             new TGiHissatu(this);
-            if (g_gameState.field_0xA8.field_0x9 != 0) {
+            if (g_gameState.currentStage.isBoss) {
                 new TGiHPGaugeBoss(this);
             }
 
@@ -109,7 +109,7 @@ extern "C" bool fn_800C0358(void) {
 
 extern "C" const char *fn_800C02CC(const char *name) {
     std::sprintf(lbl_8057A810, "%s%s.txd", name,
-                 g_languageSuffixes[g_gameState.field_0x58.language]);
+                 g_languageSuffixes[g_gameState.languageSettings.language]);
     char *copy = fn_80051810(lbl_8057A810);
     std::strcpy(lbl_8057A810, copy);
     fn_80051830(copy);

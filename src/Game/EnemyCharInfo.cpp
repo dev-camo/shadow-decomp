@@ -29,7 +29,7 @@ boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0) {
 }
 
 float EnemyCharInfo::fn_8019FFE0() {
-    if (g_gameState.field_0xA8.IsCameraDemoActive()) {
+    if (g_gameState.currentStage.IsCameraDemoActive()) {
         return 0.0f;
     }
     return *field_0x60;

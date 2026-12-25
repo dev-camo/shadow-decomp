@@ -137,8 +137,7 @@ void CityBombBig::UpdateBody(float dt) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(),
-                                g_gameState.field_0xCC.field_0x59 ? 1 : 0)
+                    fn_800740E4(MissionManager::Instance(), g_gameState.sequence.isHardMode ? 1 : 0)
                         .lock();
 
                 if (mission.get() != 0) {

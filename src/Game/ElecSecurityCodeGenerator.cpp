@@ -69,7 +69,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             }
 
             if (field_0x3C.get() != 0) {
-                if (g_gameState.field_0xA8.field_0x0 == 200) {
+                if (g_gameState.currentStage.stageId == 200) {
                     fn_8020642C(field_0x3C, 0x31);
                 } else {
                     fn_8020642C(field_0x3C, 0x32);

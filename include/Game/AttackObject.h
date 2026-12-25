@@ -90,8 +90,8 @@ class AttackObject {
      * something, returns fn_80190FF8 for the nearest hit and its node's range flags and deletes the
      * node; otherwise returns 0. The int result is inferred. */
     virtual int fn_80198DD8();
-    /* Adds the float at 0x20 of g_gameState to the timer and calls fn_80198D58 once the timer is
-     * greater than m_params.field_0x0. The empty parameter list is inferred. */
+    /* Adds g_gameState.frameTime.characterFrameTime to the timer and calls fn_80198D58 once the
+     * timer is greater than m_params.field_0x0. The empty parameter list is inferred. */
     virtual void fn_80198D84();
     /* Calls fn_80190F94. */
     virtual void fn_80198D58();

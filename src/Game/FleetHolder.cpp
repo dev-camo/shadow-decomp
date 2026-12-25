@@ -342,7 +342,7 @@ void EggCannon::fn_800CECCC(float dt) {
     m_barrelModel->fn_80162FB0(dt);
 
     if (m_fleet->field_0x38.Test(3)) {
-        if (g_gameState.field_0x88.field_0x8 & 2) {
+        if (g_gameState.clock.stageFrameCount & 2) {
             m_baseModel->fn_80162790();
             m_barrelModel->fn_80162790();
         } else {
@@ -635,7 +635,7 @@ void EggFleet::fn_800CCF30(float dt) {
             field_0x14->fn_8016271C();
             field_0x38.Set(4);
             field_0x38.Reset(3);
-        } else if (g_gameState.field_0x88.field_0x8 & 2) {
+        } else if (g_gameState.clock.stageFrameCount & 2) {
             field_0x14->fn_80162790();
         } else {
             field_0x14->fn_8016271C();

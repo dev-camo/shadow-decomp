@@ -46,7 +46,7 @@ extern const UnkCharacterRecord_804F1834 lbl_804F1834[20];
  * The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
 extern "C" {
 /* Returns the character's mission from the table, except that it returns MISSION_HERO for
- * CHARACTER_EGG_MONITOR while the word at 0xA8 of g_gameState is 0x192. The gadget looks the
+ * CHARACTER_EGG_MONITOR while g_gameState.currentStage.stageId is 0x192. The gadget looks the
  * mission up with the result (fn_800740E4). */
 int fn_802285A0(int character);
 /* Returns the name of character index ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),

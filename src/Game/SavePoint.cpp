@@ -80,7 +80,7 @@ PauseWatch::~PauseWatch() {
 }
 
 void PauseWatch::Update(float dt) {
-    if (m_gadgetFlags != 0 && g_gameState.field_0x84 != 0) {
+    if (m_gadgetFlags != 0 && g_gameState.isPaused) {
         m_gadgetFlags->Reset(0);
         m_gadgetFlags->Reset(1);
     }
@@ -208,7 +208,7 @@ void SavePoint::UpdateBody(float dt) {
                     task->m_onCancel = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnCancel, this, _1));
                     m_state = 3;
-                    g_gameState.field_0xA8.SetStopped(true);
+                    g_gameState.currentStage.SetStopped(true);
                     m_flags.Reset(1);
 
                     TPauseManager::Instance()->Disable();
@@ -313,7 +313,7 @@ void SavePoint::OnCancel(SavePointSelect::Args &args) {
     m_state = 2;
 
     if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
-        g_gameState.field_0xA8.SetStopped(false);
+        g_gameState.currentStage.SetStopped(false);
     }
 
     TPauseManager::Instance()->Enable();
@@ -330,7 +330,7 @@ void SavePoint::OnCommand(CharCommand &command) {
 }
 
 bool SavePoint::CanSave() {
-    if (g_gameState.field_0x84 != 0) {
+    if (g_gameState.isPaused) {
         return false;
     }
 

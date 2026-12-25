@@ -70,7 +70,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
         u32 flags = target.get()->m_flags;
         flags |= 0x90080;
         const UnkRecord_80176C3C *record =
-            UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.field_0x0);
+            UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
         if ((record->field_0x8 & 1) != 0) {
             flags |= 0x2C00;
         }

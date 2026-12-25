@@ -60,7 +60,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
-            g_gameState.field_0xCC.field_0x8[i] = 0;
+            g_gameState.sequence.metCharacters[i] = 0;
         }
         break;
     }
@@ -73,7 +73,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
                             ->GetRecord(story->field_0x4[story->field_0x0 - 1])
                             ->field_0x0;
         for (int i = 0; i < 0x14; i++) {
-            g_gameState.field_0xCC.field_0x8[i] = story->field_0x74.Test(i);
+            g_gameState.sequence.metCharacters[i] = story->field_0x74.Test(i);
         }
         break;
     }
@@ -83,7 +83,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
-            g_gameState.field_0xCC.field_0x8[i] = 1;
+            g_gameState.sequence.metCharacters[i] = 1;
         }
         break;
     }
@@ -161,7 +161,7 @@ bool Phase::Impl::UpdatePreEvents() {
 
 bool Phase::Impl::UpdateRouteDisplay() {
     if (m_stage.get() == 0) {
-        Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+        Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
         m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(m_nextStageId, false));
         m_state = 3;
     } else if (m_stage->UnkSlot1() != 1) {
@@ -197,7 +197,7 @@ void Phase::Impl::UnkSlot2() {
 bool Phase::Impl::AdvanceStage(int status) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     dynamic_cast<StageManager *>(m_stage.get());
-    s32 curIdx = g_gameState.field_0xA8.field_0x4;
+    s32 curIdx = g_gameState.currentStage.stageIndex;
     const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curIdx);
     if ((rec->field_0x8 & 1) != 0) {
         status = 6;

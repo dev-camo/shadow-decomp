@@ -65,30 +65,31 @@ bool UnkCenFile_80329514::Update(float time) {
     case 974:
     case 976:
     case 978:
-        TPjsEventActionData::s_basePosition =
-            TGameDefaultParam::Instance()->field_0x10[g_gameState.field_0xA8.field_0x4].field_0xB4;
+        TPjsEventActionData::s_basePosition = TGameDefaultParam::Instance()
+                                                  ->field_0x10[g_gameState.currentStage.stageIndex]
+                                                  .field_0xB4;
         break;
     default:
         if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal ||
             UnkManager_80074470::Instance()->field_0x8 == StageAction::Result2P) {
-            if (g_gameState.field_0xCC.field_0x59) {
+            if (g_gameState.sequence.isHardMode) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.field_0xA8.field_0x4]
+                        ->field_0x10[g_gameState.currentStage.stageIndex]
                         .field_0xA8;
-            } else if (g_gameState.field_0xA8.field_0xA) {
+            } else if (g_gameState.currentStage.isTwoPlayer) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.field_0xA8.field_0x4]
+                        ->field_0x10[g_gameState.currentStage.stageIndex]
                         .field_0x50[MISSION_NORMAL]
                         .position;
             } else {
-                MissionType point = g_gameState.field_0xA8.field_0x9
+                MissionType point = g_gameState.currentStage.isBoss
                                         ? MISSION_NORMAL
-                                        : g_gameState.field_0xA8.clearedMission;
+                                        : g_gameState.currentStage.clearedMission;
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.field_0xA8.field_0x4]
+                        ->field_0x10[g_gameState.currentStage.stageIndex]
                         .field_0x50[point]
                         .position;
             }

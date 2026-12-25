@@ -23,10 +23,10 @@ namespace StageAction {
 
 EventAction::EventAction() {
     fn_800A8CF4(UnkManager_80074194::Instance());
-    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.currentStage.SetStopped(true);
 
-    g_gameState.field_0xC.field_0x10 = 0.0f;
-    g_gameState.field_0x60.field_0x0 = 0;
+    g_gameState.frameTime.playTimeScale = 0.0f;
+    g_gameState.splitScreen.screenMode = 0;
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {
         pause->Disable();
@@ -47,8 +47,8 @@ EventAction::EventAction() {
     msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 1;
 
-    m_savedFlag = g_gameState.field_0x148.field_0x0[0];
-    g_gameState.field_0x148.field_0x0[0] = 0;
+    m_savedIsShown = g_gameState.displayFlags.isShown[0];
+    g_gameState.displayFlags.isShown[0] = 0;
 }
 
 EventAction::~EventAction() {
@@ -57,12 +57,12 @@ EventAction::~EventAction() {
     fn_8016F094(sub, 1);
 
     AudioManager::Instance()->ReleaseMuteForEvent(s_soundMode);
-    g_gameState.field_0xC.field_0x10 = 1.0f;
+    g_gameState.frameTime.playTimeScale = 1.0f;
     fn_800A8DFC(UnkManager_80074194::Instance());
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;
-    g_gameState.field_0x148.field_0x0[0] = m_savedFlag;
+    g_gameState.displayFlags.isShown[0] = m_savedIsShown;
 }
 
 void EventAction::fn_8017458C() {}

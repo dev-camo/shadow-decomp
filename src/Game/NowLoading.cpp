@@ -20,7 +20,7 @@ static NowLoading *s_instance;
 static RwRGBA s_clearColour = {0, 0, 0, 0};
 
 void fn_802BEBE0(int stage) {
-    if (g_gameState.field_0xA8.field_0x9 || g_gameState.field_0xA8.field_0xA) {
+    if (g_gameState.currentStage.isBoss || g_gameState.currentStage.isTwoPlayer) {
         stage = -1;
     }
     if (s_instance == NULL) {
@@ -84,7 +84,7 @@ void NowLoading::Update(float dt) {
         m_requests &= ~REQUEST_HIDE;
         TaskManager::Instance()->GetTaskRoot(5)->m_flags &= ~4;
         lbl_805EF948 = 0;
-        g_gameState.field_0xC.field_0x8 = 0;
+        g_gameState.frameTime.noFrameWait = false;
         AudioManager::Instance()->ReleaseADX();
         m_flags |= 4;
     } else if (m_requests & REQUEST_SHOW) {
@@ -94,8 +94,8 @@ void NowLoading::Update(float dt) {
         fn_802E582C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
         TaskManager::Instance()->GetTaskRoot(5)->m_flags |= 4;
         lbl_805EF948 = 1;
-        g_gameState.field_0xC.field_0x8 = 1;
-        if (!g_gameState.field_0xCC.keepBgm) {
+        g_gameState.frameTime.noFrameWait = true;
+        if (!g_gameState.sequence.keepBgm) {
             AudioManager::Instance()->PauseADX();
             AudioManager::Instance()->StopAllSerif();
         }

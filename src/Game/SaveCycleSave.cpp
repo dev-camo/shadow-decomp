@@ -139,11 +139,11 @@ bool UnkObject_8035B9FC::Update() {
     case 6:
         if (card->Req_Format()) {
             SetState(7);
-            g_gameState.field_0x82 = 0;
+            g_gameState.canReset = false;
         }
         break;
     case 7:
-        g_gameState.field_0x82 = 0;
+        g_gameState.canReset = false;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x17, 0, 0);
         if (card->GetStatus() == 0) {
@@ -173,14 +173,14 @@ bool UnkObject_8035B9FC::Update() {
         if (card->CheckEnough()) {
             if (card->Req_Create()) {
                 SetState(11);
-                g_gameState.field_0x82 = 0;
+                g_gameState.canReset = false;
             }
         } else {
             fn_8035B978(0x15, 24, 1, 24);
         }
         break;
     case 11:
-        g_gameState.field_0x82 = 0;
+        g_gameState.canReset = false;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0, 0, 0);
         if (card->GetStatus() == 0) {
@@ -207,11 +207,11 @@ bool UnkObject_8035B9FC::Update() {
     case 14:
         if (card->Req_Write()) {
             SetState(15);
-            g_gameState.field_0x82 = 0;
+            g_gameState.canReset = false;
         }
         break;
     case 15:
-        g_gameState.field_0x82 = 0;
+        g_gameState.canReset = false;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x20, 0, 0);
         if (card->GetStatus() == 0) {
@@ -246,12 +246,12 @@ bool UnkObject_8035B9FC::Update() {
         break;
     case 19:
         if (card->Req_Delete()) {
-            g_gameState.field_0x82 = 0;
+            g_gameState.canReset = false;
             SetState(20);
         }
         break;
     case 20:
-        g_gameState.field_0x82 = 0;
+        g_gameState.canReset = false;
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x33, 0, 0);
         if (card->GetStatus() == 0) {
@@ -273,11 +273,11 @@ bool UnkObject_8035B9FC::Update() {
         fn_8035B978(0x35, 24, 1, 24);
         break;
     case 23:
-        g_gameState.field_0x7C.field_0x1 = 1;
+        g_gameState.optionFlags.canSave = true;
         fn_802E478C(true);
         return false;
     case 24:
-        g_gameState.field_0x7C.field_0x1 = 0;
+        g_gameState.optionFlags.canSave = false;
         fn_802E478C(false);
         return false;
     }

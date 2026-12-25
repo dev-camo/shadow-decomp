@@ -79,7 +79,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     }
 
     m_object = fn_801E7128(m_charInfo, 0xA480);
-    if (g_gameState.field_0xA8.field_0x4 == 12) {
+    if (g_gameState.currentStage.stageIndex == 12) {
         m_object2 = fn_802B4254(MISSION_HERO, 0);
         fn_802B4498(m_object2.get(), s_object2FarDistance);
         fn_802B4510(m_object2.get(), 1);
@@ -121,7 +121,7 @@ GadgetTypeInfo lbl_8055A180 = {
 void CityBombSmall::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_WAITING:
-        if (g_gameState.field_0xA8.field_0x4 == 8) {
+        if (g_gameState.currentStage.stageIndex == 8) {
             UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x91);
 
             if (node != 0) {

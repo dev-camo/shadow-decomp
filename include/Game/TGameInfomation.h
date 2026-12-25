@@ -6,7 +6,7 @@
 
 /* TGameInfomation (class name from RTTI, with Task as its only base): parent task for the in-game
  * HUD tasks. Its constructor (0x800C0488) loads "number.txd" into lbl_805EE68C if not already
- * loaded, creates the HUD child tasks unless g_gameState.field_0xA8.field_0xC (0xB4) is set,
+ * loaded, creates the HUD child tasks unless g_gameState.currentStage.isEvent (0xB4) is set,
  * and stores the TGiPause child in g_giPause. Its destructor (0x800C040C) tears down mission and
  * enemy gauge state and releases lbl_805EE68C. */
 class TGameInfomation : public Task {
@@ -26,7 +26,7 @@ extern RwTexDictionary *lbl_805EE68C;
 /* Defined in TGameInfomation.cpp (purpose unknown); ResultTask uses it as the index of the style
  * of its lines (0 or 1). */
 extern u32 g_gameInfomationUnk_805EE690;
-/* Formats name, the language suffix ("_JP", "_EN", ...) that g_gameState.field_0x58.language
+/* Formats name, the language suffix ("_JP", "_EN", ...) that g_gameState.languageSettings.language
  * selects and ".txd" into a 0x40-byte static buffer, replaces the buffer's contents with the copy
  * that fn_80051810 makes of them and returns the buffer (behaviour inferred from its body;
  * requires non-null name, one of the six languages in g_gameState, non-null result from

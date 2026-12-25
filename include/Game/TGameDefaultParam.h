@@ -36,10 +36,10 @@ struct UnkPoint_800CBAA4 {
 CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
 
 /* One of the 59 0xC0-byte records at 0x10 of TGameDefaultParam (placeholder name, after the
- * function that its constructor fn_801E0910 passes to __construct_array for them): the values
- * that a "[name]" section of the parameter file sets for the stage record of that name (the record
- * at the same index of the stage table). The .CEN reader indexes the records with the word at 0xAC
- * of g_gameState. */
+ * function that its constructor fn_801E0910 passes to __construct_array for them): the values that
+ * a "[name]" section of the parameter file sets for the stage record of that name (the record at
+ * the same index of the stage table). The .CEN reader indexes the records with
+ * g_gameState.currentStage.stageIndex. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
     /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */

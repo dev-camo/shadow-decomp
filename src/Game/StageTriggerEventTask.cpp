@@ -28,7 +28,7 @@ void StageTriggerEventTask::Update(float dt) {
             TBlockManage *block = lbl_8051CE88[0];
             if ((block->field_0x978 | (block->field_0x40 != 0)) == 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
-                g_gameState.field_0xA8.field_0x18 = 0;
+                g_gameState.currentStage.isStartEventPending = false;
                 Finish();
             }
         }

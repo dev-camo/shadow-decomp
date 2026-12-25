@@ -106,7 +106,7 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */ {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
-        float rate = 20.0f * g_gameState.field_0xC.field_0x14;
+        float rate = 20.0f * g_gameState.frameTime.characterFrameTime;
 
         m_angles.x += rate * DegreesToRadians(input->m_vector.z);
         m_angles.y -= rate * DegreesToRadians(2.0f * input->m_vector.x);

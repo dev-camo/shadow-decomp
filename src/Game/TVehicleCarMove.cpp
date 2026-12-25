@@ -271,7 +271,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
 }
 
 void TVehicleCarMove::fn_801BE8B0(float dt) {
-    if (g_gameState.field_0xA8.IsStopped()) {
+    if (g_gameState.currentStage.IsStopped()) {
         return;
     }
 
@@ -1470,7 +1470,7 @@ void TVehicleCarMove::fn_801BB01C() {
     int slot;
     Vector3 offset;
     if (m_index == 3) {
-        slot = g_gameState.field_0x88.field_0x8 & 1;
+        slot = g_gameState.clock.stageFrameCount & 1;
         switch (slot) {
         case 0:
             offset.x = 0.0f;
@@ -1484,7 +1484,7 @@ void TVehicleCarMove::fn_801BB01C() {
             break;
         }
     } else {
-        slot = g_gameState.field_0x88.field_0x8 & 3;
+        slot = g_gameState.clock.stageFrameCount & 3;
         switch (slot) {
         case 0:
             offset.x = -param->field_0x84->x;

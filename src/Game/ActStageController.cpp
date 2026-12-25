@@ -107,10 +107,10 @@ ActStageController::~ActStageController() {
     s_flags.Clear();
 }
 
-/* Starts the song once: only when g_gameState.field_0xA8.field_0x18 is 0, flag 1 is clear, the
- * song has not started, the file name is not "" and fn_80177CF8 returns non-zero. */
+/* Starts the song once: only when g_gameState.currentStage.isStartEventPending is 0, flag 1 is
+ * clear, the song has not started, the file name is not "" and fn_80177CF8 returns non-zero. */
 void ActStageController::Update(float) {
-    if (g_gameState.field_0xA8.field_0x18 != 0) {
+    if (g_gameState.currentStage.isStartEventPending) {
         return;
     }
     if (s_flags.Test(1)) {

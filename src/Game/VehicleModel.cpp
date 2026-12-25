@@ -233,7 +233,7 @@ void VehicleModel::Impl::Update(float dt) {
     if (info.get() != 0) {
         speed = info->field_0x60[1];
     } else {
-        speed = g_gameState.field_0xC.field_0x18;
+        speed = g_gameState.frameTime.characterTimeScale;
     }
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];

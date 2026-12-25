@@ -65,7 +65,7 @@ class BreakableOrnament : public Gadget {
      * and for a rejected attack, it reports 5 and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
-     * false for the record at 0xA8 of g_gameState, and does nothing without crash information.
+     * false, and does nothing without crash information.
      * Otherwise, when the crash information has a table entry whose file gives a clump, passes
      * fn_8015D93C a parameter block with that clump at the character info's position plus the
      * entry's offset (with m_stateFlags bit 1 set, the block also gets the character info's height

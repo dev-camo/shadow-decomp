@@ -99,14 +99,14 @@ StageManager::StageManager(s32 stageId, bool arg1)
     : StageBase::Base(1), field_0x08(0), field_0x28(1), field_0x29(arg1) {
     TBGReadManager::SetPaused(true);
     m_exitRequested = 0;
-    g_gameState.field_0xA8.SetStage(stageId);
+    g_gameState.currentStage.SetStage(stageId);
     field_0x14 = 0;
     s_currentStage = this;
     UnkManager_80178678::Instance()->field_0x0 = arg1;
-    if (g_gameState.field_0xCC.field_0x5A || arg1) {
+    if (g_gameState.sequence.isFlashback || arg1) {
         fn_802BEBE0(-1);
     } else {
-        fn_802BEBE0(g_gameState.field_0xA8.GetStageId());
+        fn_802BEBE0(g_gameState.currentStage.GetStageId());
     }
     UnkManager_80074470::Instance()->fn_80175F18();
     allInitialize();
@@ -115,7 +115,7 @@ StageManager::StageManager(s32 stageId, bool arg1)
 
 StageManager::~StageManager() {
     allFinalize();
-    g_gameState.field_0xA8.Reset();
+    g_gameState.currentStage.Reset();
     s_currentStage = 0;
     AudioManager::Instance()->StopAll();
     fn_802BEBE0(-1);
@@ -185,11 +185,11 @@ bool StageManager::stageInitialize() {
     fn_801D2DE8(3);
     UnkManager_80178678::Instance();
     if (fn_8025DD20()) {
-        g_gameState.field_0xA8.field_0x18 = 1;
+        g_gameState.currentStage.isStartEventPending = true;
     }
-    if (!field_0x29 && !g_gameState.field_0xCC.field_0x5A &&
+    if (!field_0x29 && !g_gameState.sequence.isFlashback &&
         !(UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4)) {
-        fn_801D3980(setParent, g_gameState.field_0xA8.GetStageId());
+        fn_801D3980(setParent, g_gameState.currentStage.GetStageId());
     }
 
     Task *commandParent = TaskManager::Instance()->GetTaskRoot(8);
@@ -202,7 +202,7 @@ bool StageManager::stageInitialize() {
     Task *effectParent = TaskManager::Instance()->GetTaskRoot(16);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
-    if (g_gameState.field_0x38.rom == ROM_E3_TITLE || g_gameState.field_0x38.rom == ROM_TGS) {
+    if (g_gameState.buildSettings.rom == ROM_E3_TITLE || g_gameState.buildSettings.rom == ROM_TGS) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
     fn_802064E4();
@@ -210,40 +210,40 @@ bool StageManager::stageInitialize() {
     LandDispManager::CreateAll();
 
     float mipmapK = TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.field_0xA8.GetStageIndex()]
+                        ->field_0x10[g_gameState.currentStage.GetStageIndex()]
                         .field_0xA4;
-    g_gameState.field_0x60.field_0x14 = mipmapK;
+    g_gameState.splitScreen.mipmapK = mipmapK;
     UnkManager_8003A840::Instance()->field_0x180C = mipmapK;
     fn_801D1E64(UnkManager_8003A840::Instance()->s_worldTable[0].disp);
 
     Task *stageParent = TaskManager::Instance()->GetTaskRoot(15);
     fn_801E769C(stageParent);
     fn_80058A04(stageParent);
-    MissionManager::Instance()->Initialize(stageParent, g_gameState.field_0xA8.GetStageIndex());
+    MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStageIndex());
     fn_8029773C(stageParent);
     TaskManager::Instance()->GetTaskRoot(3);
     field_0x14 = 0;
 
-    AudioManager::Instance()->SetStageSE(g_gameState.field_0xA8.GetStageIndex(),
-                                         g_gameState.field_0xA8.GetStageId(),
-                                         g_gameState.field_0xCC.keepBgm);
-    if (field_0x29 || g_gameState.field_0xCC.field_0x5A) {
+    AudioManager::Instance()->SetStageSE(g_gameState.currentStage.GetStageIndex(),
+                                         g_gameState.currentStage.GetStageId(),
+                                         g_gameState.sequence.keepBgm);
+    if (field_0x29 || g_gameState.sequence.isFlashback) {
         AudioManager::Instance()->SetMute();
     }
 
     char stageName[32];
-    sprintf(stageName, "stg%04d", g_gameState.field_0xA8.GetStageId());
+    sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
     field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
     UnkManager_80109D64::Instance()->fn_801FB0BC(boost::weak_ptr<TMessageDisp>(field_0x20));
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                 boost::weak_ptr<TMessageDisp>(field_0x20));
 
-    SetManager::Instance()->Load(g_gameState.field_0xA8.GetStageId(),
-                                 g_gameState.field_0xA8.GetStageIndex());
+    SetManager::Instance()->Load(g_gameState.currentStage.GetStageId(),
+                                 g_gameState.currentStage.GetStageIndex());
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2940();
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
-        ->InitStage(g_gameState.field_0xA8.GetStageId());
+        ->InitStage(g_gameState.currentStage.GetStageId());
     UnkObject_801723E0::Instance();
     fn_801773E4();
     Vibration::Manager::Instance()->Start();
@@ -251,7 +251,7 @@ bool StageManager::stageInitialize() {
     fn_800C03AC();
 
     const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.GetStageId());
+        UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
     if (record != 0 && record->m_initialize != 0) {
         record->m_initialize();
     }
@@ -260,8 +260,8 @@ bool StageManager::stageInitialize() {
         new TFogSet(UnkLayerManager_80046178::Instance()->GetLevel(2), 0));
     // The same load start as fn_80177FC8, written out here: the original repeats the body.
     if (fn_801774B4(true)) {
-        g_gameState.field_0xC.ResetTimeScales();
-        g_gameState.field_0x88.ResetStageTime();
+        g_gameState.frameTime.ResetTimeScales();
+        g_gameState.clock.ResetStageTime();
         return true;
     }
     return false;
@@ -272,8 +272,8 @@ bool StageManager::stageInitialize() {
  * whether loading started. */
 bool StageManager::fn_80177FC8() {
     if (fn_801774B4(true)) {
-        g_gameState.field_0xC.ResetTimeScales();
-        g_gameState.field_0x88.ResetStageTime();
+        g_gameState.frameTime.ResetTimeScales();
+        g_gameState.clock.ResetStageTime();
         return true;
     }
     return false;
@@ -291,7 +291,7 @@ extern "C" void fn_80177FA4(UnkManager_80117578 *manager) {
  * from its body). Always returns true. */
 bool StageManager::stageFinalize() {
     const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->FindRecord(g_gameState.field_0xA8.GetStageId());
+        UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.GetStageId());
 
     if (record != 0 && record->m_finish != 0) {
         record->m_finish();
@@ -304,7 +304,7 @@ bool StageManager::stageFinalize() {
         ->fn_8004FF84();
     fn_800C0388();
     UnkObject_801723E0::Instance()->fn_801743B8();
-    AudioManager::Instance()->EndStageSE(g_gameState.field_0xCC.keepBgm);
+    AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);
     fn_80206494();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
     LandDispManager::FinishAll();
@@ -398,7 +398,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
         } else {
             char stageName[32];
 
-            sprintf(stageName, "stg%04d", g_gameState.field_0xA8.GetStageId());
+            sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
             s_currentStage->field_0x20 =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
@@ -443,7 +443,7 @@ extern "C" void fn_8017777C(int size, void *arg) {
     s_pathTable = new UnkTable_8040E61C(s_pathData);
     paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
     UnkPathManager_8001B494::Instance()->fn_8001E20C(paths);
-    if (g_gameState.field_0xA8.GetStageId() == 403) {
+    if (g_gameState.currentStage.GetStageId() == 403) {
         Plane mirror(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->fn_8001D9C0(paths, &lbl_805E07A0, lbl_805E07B8, 0, 0,
@@ -505,8 +505,8 @@ bool StageManager::fn_801774B4(bool background) {
     s_pathData = 0;
     s_pathTable = 0;
     s_stageArchive = 0;
-    sprintf(path, "stg%04d/stg%04d_dat.one", g_gameState.field_0xA8.GetStageId(),
-            g_gameState.field_0xA8.GetStageId());
+    sprintf(path, "stg%04d/stg%04d_dat.one", g_gameState.currentStage.GetStageId(),
+            g_gameState.currentStage.GetStageId());
     s_stageArchive = new TOneFile(0, 0);
     if (s_stageArchive == 0) {
         return false;
@@ -543,7 +543,7 @@ extern "C" void fn_8017743C(StageManager *manager) {
 void StageManager::fn_801773E4() {
     CLIGHT::Instance()->m_appliedNum = -1;
     CLIGHT::Instance()->InitRegTable();
-    CLIGHT::Instance()->LoadStageLights(g_gameState.field_0xA8.GetStageId());
+    CLIGHT::Instance()->LoadStageLights(g_gameState.currentStage.GetStageId());
     CLIGHT::Instance()->CreateRegularLight();
 }
 

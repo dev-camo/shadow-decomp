@@ -94,7 +94,8 @@ class Phase::phaseImpl {
     /* 0x2C */ bool m_loaded; /* set once fn_802BE028 has loaded the project (name inferred) */
                               /* Only deleted here, by the destructor (never set by this file). */
     /* 0x30 */ UnkObject_802E472C *field_0x30;
-    /* Seconds the title waits while field_0x80 of g_gameState is set (meaning unknown). */
+    /* The seconds until the first title after the start of the game takes a button (see
+     * GameState::isFirstTitle). */
     /* 0x34 */ float field_0x34;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x38);
@@ -203,9 +204,9 @@ void Phase::phaseImpl::fn_802BE028() {
 }
 
 /* Runs the title (state 2): opens it (step 0). While the scenes play (m_busy), start closes the
- * title to the main menu (state 3), after field_0x34 seconds when field_0x80 of g_gameState is
- * set; once they have ended, goes to state 6 (step 1). Step 2 enters m_nextState once the scenes
- * have ended. */
+ * title to the main menu (state 3), but while g_gameState.isFirstTitle is set only after field_0x34
+ * seconds; once they have ended, goes to state 6 (step 1). Step 2 enters m_nextState once the
+ * scenes have ended. */
 void Phase::phaseImpl::fn_802BDE90() {
     switch (m_step) {
     case 0:
@@ -219,12 +220,12 @@ void Phase::phaseImpl::fn_802BDE90() {
         break;
     case 1:
         if (m_busy) {
-            if (g_gameState.field_0x80) {
-                field_0x34 -= g_gameState.field_0xC.field_0x14;
+            if (g_gameState.isFirstTitle) {
+                field_0x34 -= g_gameState.frameTime.characterFrameTime;
                 if (field_0x34 > 0.0f) {
                     break;
                 }
-                g_gameState.field_0x80 = 0;
+                g_gameState.isFirstTitle = false;
             }
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
@@ -522,8 +523,8 @@ void Phase::phaseImpl::fn_802BD2C4(bool resume) {
     } else {
         lbl_80584720.field_0x20 = 0;
     }
-    g_gameState.field_0xCC.Reset();
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    g_gameState.sequence.Reset();
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     m_stageStarted = true;
 }
 

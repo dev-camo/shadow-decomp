@@ -610,7 +610,7 @@ void EggLastMech::ShowMessage(MessageId id) {
             paused = true;
             UnkManager_80109D64::Instance()->Enable();
         }
-        switch (g_gameState.field_0xA8.field_0x4) {
+        switch (g_gameState.currentStage.stageIndex) {
         case 37:
             UnkManager_80109D64::Instance()->EntryMessage(id + 0x11E, 0, 0, 0);
             break;

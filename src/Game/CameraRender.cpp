@@ -76,17 +76,17 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
 }
 
 /* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears
- * the image and Z buffer of UnkSingleton_8000DCC0's camera to the colour at the start of
- * g_gameState and records the time in record 0. */
+ * the image and Z buffer of UnkSingleton_8000DCC0's camera to g_gameState.backgroundColor and
+ * records the time in record 0. */
 void RenderStart::Update(float dt) {
     OSYieldThread();
     if (lbl_805EE0B0 != 0) {
         mwPlySwitchToIdle();
     }
-    /* The colour record's byte names come from TFogSet's stores; the clear reads the same four
-     * bytes as an RwRGBA. */
-    RwCameraClear(UnkSingleton_8000DCC0::Instance()->field_0x0, (RwRGBA *)&g_gameState.field_0x0,
-                  rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+    /* The clear reads the four bytes as an RwRGBA, although TFogSet stores blue first (see
+     * BackgroundColor). */
+    RwCameraClear(UnkSingleton_8000DCC0::Instance()->field_0x0,
+                  (RwRGBA *)&g_gameState.backgroundColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     fn_801CFFDC(0);
 }
 

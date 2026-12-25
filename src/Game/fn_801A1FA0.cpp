@@ -277,7 +277,7 @@ int Unk801A2AF4::fn_801A2140(int category) {
 }
 
 int fn_801A2064() {
-    switch (g_gameState.field_0xA8.field_0x0) {
+    switch (g_gameState.currentStage.stageId) {
     case 500:
     case 503:
         return 0;
@@ -303,8 +303,8 @@ int fn_801A2064() {
 }
 
 bool fn_801A2030() {
-    if (g_gameState.field_0xA8.field_0x0 == 300 || g_gameState.field_0xA8.field_0x0 == 402 ||
-        g_gameState.field_0xA8.field_0x0 == 403) {
+    if (g_gameState.currentStage.stageId == 300 || g_gameState.currentStage.stageId == 402 ||
+        g_gameState.currentStage.stageId == 403) {
         return true;
     }
     return false;

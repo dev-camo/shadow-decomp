@@ -254,7 +254,7 @@ void TVehicleBase::fn_801B6718(const boost::weak_ptr<CharInfo> &character) {
     if (field_0x80.lock() == character.lock()) {
         field_0x80.reset();
         field_0x88.reset();
-        field_0x60 = &g_gameState.field_0xC.field_0x14;
+        field_0x60 = &g_gameState.frameTime.characterFrameTime;
     }
 }
 
@@ -482,7 +482,7 @@ bool TVehicleBase::fn_801B5EE4(float radius) {
         return false;
     }
 
-    if (g_gameState.field_0xA8.field_0xA != 0) {
+    if (g_gameState.currentStage.isTwoPlayer) {
         camera = UnkManager_80009548::Instance()->GetStart(1);
         if (DistanceSquared(camera, m_position) < radius) {
             return false;

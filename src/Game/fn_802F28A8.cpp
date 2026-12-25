@@ -12,10 +12,10 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/fn_8040_random.h"
 
-/* A row of message ids (placeholder name; the rows are indexed by the word at 0xAC of
- * g_gameState). CallMessageChangeNpc picks one of the first three by the npc's fn_800736FC,
- * fn_802F299C and fn_802F2A9C one of the next four at random, and fn_802F2B40 takes the last. A
- * negative id requests nothing. */
+/* A row of message ids (placeholder name; the rows are indexed by
+ * g_gameState.currentStage.stageIndex). CallMessageChangeNpc picks one of the first three by the
+ * npc's fn_800736FC, fn_802F299C and fn_802F2A9C one of the next four at random, and fn_802F2B40
+ * takes the last. A negative id requests nothing. */
 struct UnkHintRow_805095A8 {
     /* 0x00 */ s32 field_0x0[3];
     /* 0x0C */ s32 field_0xC[4];
@@ -108,7 +108,7 @@ static void EntryMessage(int messageId, int branch) {
 
 void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
     if (!player.expired()) {
-        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.field_0xA8.field_0x4];
+        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
         boost::shared_ptr<Player::PlayerBase> base = player.lock();
         boost::shared_ptr<Player::Npc::Npc> npc =
             boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
@@ -125,7 +125,7 @@ void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
 
 extern "C" void fn_802F2B40(const boost::weak_ptr<Player::PlayerBase> &player) {
     if (!player.expired()) {
-        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.field_0xA8.field_0x4];
+        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
         if (row->field_0x1C >= 0) {
             boost::shared_ptr<Player::PlayerBase> base = player.lock();
             boost::shared_ptr<Player::Npc::Npc> npc =
@@ -143,8 +143,8 @@ extern "C" void fn_802F2A9C(float chance) {
     if (fn_8040EE90() <= chance) {
         messageId = 441;
     } else {
-        int index = fn_8040EA90(g_gameState.field_0xA8.field_0x9 ? 2 : 4);
-        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.field_0xA8.field_0x4];
+        int index = fn_8040EA90(g_gameState.currentStage.isBoss ? 2 : 4);
+        const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
         messageId = row->field_0xC[index];
     }
 
@@ -162,7 +162,7 @@ extern "C" void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, f
             messageId = 441;
         } else {
             int index = fn_8040EA90(4);
-            const UnkHintRow_805095A8 *row = &s_rows[g_gameState.field_0xA8.field_0x4];
+            const UnkHintRow_805095A8 *row = &s_rows[g_gameState.currentStage.stageIndex];
             messageId = row->field_0xC[index];
         }
 
@@ -178,7 +178,7 @@ extern "C" void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int 
         if (character == CHARACTER_MARIA) {
             switch (group) {
             case 0:
-                if (g_gameState.field_0xA8.field_0x0 == 504) {
+                if (g_gameState.currentStage.stageId == 504) {
                     index += 3;
                 }
                 break;

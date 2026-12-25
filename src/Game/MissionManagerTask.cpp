@@ -36,7 +36,7 @@ void MissionManager::Initialize(Task *parent, int stageIndex) {
     m_selected = MISSION_NORMAL;
     fn_8016DE3C(m_selected);
 
-    if (g_gameState.field_0xCC.field_0x59 != 0) {
+    if (g_gameState.sequence.isHardMode) {
         field_0x8[MISSION_NORMAL] = field_0x30.fn_8016B384(
             UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40, MISSION_NORMAL);
     } else {
@@ -70,18 +70,18 @@ void MissionManager::Initialize(Task *parent, int stageIndex) {
         }
     }
 
-    g_gameState.field_0x88.ResetStageTime();
+    g_gameState.clock.ResetStageTime();
     if (field_0x28 != 0) {
         field_0x2C -= 0.001f;
-        g_gameState.field_0x88.SetTimeLimit(field_0x2C);
+        g_gameState.clock.SetTimeLimit(field_0x2C);
         if (field_0x29 != 0) {
-            g_gameState.field_0x148.field_0x0[2] = 1;
+            g_gameState.displayFlags.isShown[2] = 1;
         } else {
-            g_gameState.field_0x148.field_0x0[2] = 0;
+            g_gameState.displayFlags.isShown[2] = 0;
         }
     } else {
-        g_gameState.field_0x88.ClearTimeLimit();
-        g_gameState.field_0x148.field_0x0[2] = 0;
+        g_gameState.clock.ClearTimeLimit();
+        g_gameState.displayFlags.isShown[2] = 0;
     }
 
     fn_8016E070();
@@ -111,7 +111,7 @@ void MissionManager::fn_8016DFF8() {
         }
     }
     if (field_0x28 != 0) {
-        g_gameState.field_0x88.SaveRemainingTime();
+        g_gameState.clock.SaveRemainingTime();
     }
     m_savedSelected = m_selected;
 }
@@ -123,7 +123,7 @@ void MissionManager::fn_8016DF7C() {
         }
     }
     if (field_0x28 != 0) {
-        g_gameState.field_0x88.RestoreRemainingTime();
+        g_gameState.clock.RestoreRemainingTime();
     }
     fn_8016DE3C(m_savedSelected);
 }
@@ -135,7 +135,7 @@ void MissionManager::fn_8016DEF4() {
         }
     }
     if (field_0x28 != 0) {
-        g_gameState.field_0x88.SetTimeLimit(field_0x2C);
+        g_gameState.clock.SetTimeLimit(field_0x2C);
     }
     fn_8016DE3C(MISSION_NORMAL);
     fn_8016E070();
@@ -147,18 +147,18 @@ void MissionManager::fn_8016DE3C(MissionType type) {
     if (field_0x28 != 0 && field_0x29 == 0) {
         if (field_0x8[type].get() != 0) {
             if ((u8)field_0x8[type].get()->fn_8016AA90() != 0) {
-                g_gameState.field_0x148.field_0x0[2] = 1;
+                g_gameState.displayFlags.isShown[2] = 1;
             } else {
-                g_gameState.field_0x148.field_0x0[2] = 0;
+                g_gameState.displayFlags.isShown[2] = 0;
             }
         } else {
-            g_gameState.field_0x148.field_0x0[2] = 0;
+            g_gameState.displayFlags.isShown[2] = 0;
         }
     }
 }
 
 u8 MissionManager::fn_8016DDC4(MissionType type) {
-    if (g_gameState.field_0xA8.field_0x9 != 0) {
+    if (g_gameState.currentStage.isBoss) {
         return 0;
     }
     if (type == MISSION_NORMAL) {
@@ -224,6 +224,6 @@ void MissionManager::fn_8016D89C() {
     for (int i = 0; i < 3; i++) {
         field_0x8[i].reset();
     }
-    g_gameState.field_0x88.ClearTimeLimit();
+    g_gameState.clock.ClearTimeLimit();
     field_0x0 = 0;
 }

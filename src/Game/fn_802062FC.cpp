@@ -96,21 +96,21 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
 }
 
 void SequenceState::Init() {
-    memset(field_0x8, 0, sizeof(field_0x8));
-    field_0x5 = 1;
+    memset(metCharacters, 0, sizeof(metCharacters));
+    canSkipEvent = true;
     keepBgm = false;
-    field_0x59 = 0;
-    field_0x5A = 0;
-    field_0x5C = 5;
+    isHardMode = false;
+    isFlashback = false;
+    lastStoryLives = 5;
     characters[0] = CHARACTER_SHADOW;
     characters[1] = CHARACTER_2P_YELLOW;
 }
 
 void SequenceState::Reset() {
-    memset(field_0x8, 0, sizeof(field_0x8));
-    field_0x5 = 1;
+    memset(metCharacters, 0, sizeof(metCharacters));
+    canSkipEvent = true;
     keepBgm = false;
-    field_0x59 = 0;
-    field_0x5A = 0;
-    field_0x5C = 5;
+    isHardMode = false;
+    isFlashback = false;
+    lastStoryLives = 5;
 }

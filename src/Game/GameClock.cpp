@@ -5,61 +5,61 @@
  * last-defined first. */
 
 void GameClock::Init() {
-    field_0x0 = 0;
-    field_0x4 = 0;
-    field_0x8 = 0;
-    field_0xC = 0.0f;
-    field_0x10 = 0.0f;
-    field_0x14 = 0.0f;
-    field_0x18 = 0.0f;
-    field_0x1C = 0.0f;
+    frameCount = 0;
+    playFrameCount = 0;
+    stageFrameCount = 0;
+    stageTime = 0.0f;
+    totalTime = 0.0f;
+    timeLimit = 0.0f;
+    remainingTime = 0.0f;
+    savedRemainingTime = 0.0f;
 }
 
 void GameClock::Update(u8 paused) {
-    field_0x0++;
+    frameCount++;
     if (!paused) {
-        field_0x4++;
-        field_0x8++;
+        playFrameCount++;
+        stageFrameCount++;
     }
 
-    /* The global's frame time; field_0xC holds while play is stopped. */
-    if (!g_gameState.field_0xA8.IsStopped()) {
-        field_0xC += g_gameState.field_0xC.field_0x14;
+    /* The global's frame time; stageTime holds while play is stopped. */
+    if (!g_gameState.currentStage.IsStopped()) {
+        stageTime += g_gameState.frameTime.characterFrameTime;
     }
-    field_0x10 += g_gameState.field_0xC.field_0x14;
+    totalTime += g_gameState.frameTime.characterFrameTime;
 
-    if (field_0x14 > 0.0f) {
-        field_0x18 = field_0x14 - field_0xC;
-        if (field_0x18 < 0.0f) {
-            field_0x18 = 0.0f;
+    if (timeLimit > 0.0f) {
+        remainingTime = timeLimit - stageTime;
+        if (remainingTime < 0.0f) {
+            remainingTime = 0.0f;
         }
     } else {
-        field_0x18 = -1.0f;
+        remainingTime = -1.0f;
     }
 }
 
 void GameClock::ResetStageTime() {
-    field_0x8 = 0;
-    field_0xC = 0.0f;
+    stageFrameCount = 0;
+    stageTime = 0.0f;
 }
 
 void GameClock::ClearTimeLimit() {
-    field_0x14 = 0.0f;
-    field_0x18 = 0.0f;
-    field_0x1C = 0.0f;
+    timeLimit = 0.0f;
+    remainingTime = 0.0f;
+    savedRemainingTime = 0.0f;
 }
 
 void GameClock::SetTimeLimit(float duration) {
-    field_0x14 = duration;
-    field_0x18 = duration;
-    field_0x1C = duration;
+    timeLimit = duration;
+    remainingTime = duration;
+    savedRemainingTime = duration;
 }
 
 void GameClock::SaveRemainingTime() {
-    field_0x1C = field_0x18;
+    savedRemainingTime = remainingTime;
 }
 
 void GameClock::RestoreRemainingTime() {
-    field_0x14 = field_0xC + field_0x1C;
-    field_0x18 = field_0x1C;
+    timeLimit = stageTime + savedRemainingTime;
+    remainingTime = savedRemainingTime;
 }

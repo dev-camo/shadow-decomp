@@ -482,7 +482,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             }
             break;
         case 2:
-            if (!g_gameState.field_0xA8.IsTimeSlowed()) {
+            if (!g_gameState.currentStage.IsTimeSlowed()) {
                 m_devilDoomParam->field_0x14 = 7; /* mode 7: ATK_PSYCHO_PREPARE */
             }
             break;

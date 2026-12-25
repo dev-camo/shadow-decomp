@@ -684,7 +684,7 @@ extern "C" const char *fn_80289928(UnkParamCursor_800CBC20 *cursor) {
  * comment on the includes). */
 extern "C" void fn_80289818() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    switch (g_gameState.field_0xA8.field_0x0) {
+    switch (g_gameState.currentStage.stageId) {
     case 300:
     case 301:
         EggPierrot::s_variant = 1;

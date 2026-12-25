@@ -137,16 +137,16 @@ void TFogSet::Update(float) {
         UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
         manager->field_0x1809 = 1;
         //! @bug Update and fn_8016A35C both copy the incoming low byte of r31.
-        /* Matching workaround: the original never sets field_0x3. Clear it in portable
-         * builds at both stores. Revisit if the original colour type is recovered. */
+        /* Matching workaround: the original never sets alpha. Clear it in portable builds at both
+         * stores. Revisit if the original colour type is recovered. */
         BackgroundColor globalColor;
         globalColor.blue = fogColor.blue;
         globalColor.green = fogColor.green;
         globalColor.red = fogColor.red;
 #ifndef SHADOW_MATCHING
-        globalColor.field_0x3 = 0;
+        globalColor.alpha = 0;
 #endif
-        g_gameState.field_0x0 = globalColor;
+        g_gameState.backgroundColor = globalColor;
     } else {
         UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
         manager->field_0x1809 = 0;
@@ -203,7 +203,7 @@ void TFogSet::fn_8016A35C() {
     globalColor.green = 0;
     globalColor.red = 0;
 #ifndef SHADOW_MATCHING
-    globalColor.field_0x3 = 0;
+    globalColor.alpha = 0;
 #endif
-    g_gameState.field_0x0 = globalColor;
+    g_gameState.backgroundColor = globalColor;
 }

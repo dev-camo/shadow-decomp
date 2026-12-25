@@ -56,8 +56,8 @@ Phase::Impl::Impl() : m_saveTask(0) {
         break;
     }
 
-    g_gameState.field_0xCC.field_0x59 = 1;
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    g_gameState.sequence.isHardMode = true;
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
         UnkObject_800B74B4::Instance()
             ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.progress.field_0x6C])
@@ -99,7 +99,7 @@ void Phase::Impl::UpdatePlaying() {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) < 23) {
             m_stage.reset();
-            Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+            Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
                 UnkObject_800B74B4::Instance()
                     ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.progress.field_0x6C])

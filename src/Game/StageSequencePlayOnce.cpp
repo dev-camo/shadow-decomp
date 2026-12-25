@@ -23,7 +23,7 @@ CHECK_SIZEOF(StageSequence::PlayOnce::Phase::Impl, 0x8);
 Phase::Impl::Impl()
     : m_stage(
           boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x00, false))) {
-    Fill<u8>(g_gameState.field_0x148.field_0x0, 1, 3);
+    Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
 Phase::Impl::~Impl() {}

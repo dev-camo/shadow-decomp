@@ -123,7 +123,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_timer = 0.5f;
             /* The original repeats the lookup in each branch (one lookup with the id chosen
              * first compiles to different code). */
-            if (g_gameState.field_0xCC.field_0x59 != 0) {
+            if (g_gameState.sequence.isHardMode) {
                 boost::shared_ptr<Mission::Mission> mission =
                     fn_800740E4(MissionManager::Instance(), MISSION_NORMAL).lock();
 

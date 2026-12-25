@@ -44,9 +44,9 @@ const char *fn_802285D4(int index) {
 int fn_802285A0(int character) {
     int mission = lbl_804F1834[character].mission;
 
-    /* The EggMonitor belongs to the hero mission while g_gameState.field_0xA8.field_0x0 is 402,
+    /* The EggMonitor belongs to the hero mission while g_gameState.currentStage.stageId is 402,
      * the value NpcEggMonitor's constructor also tests (meaning unknown). */
-    if (character == CHARACTER_EGG_MONITOR && g_gameState.field_0xA8.field_0x0 == 402) {
+    if (character == CHARACTER_EGG_MONITOR && g_gameState.currentStage.stageId == 402) {
         mission = MISSION_HERO;
     }
     return mission;

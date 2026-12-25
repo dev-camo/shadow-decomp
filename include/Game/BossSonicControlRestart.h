@@ -90,15 +90,15 @@ CHECK_SIZEOF(UnkBossSonicWorkState_8033A8DC, 0xC);
 struct BossSonicWork {
     /* Stores npc at 0x10 (BossSonic passes itself) and a new object at 0x3C, null when the
      * allocation fails; the destructor deletes it (USA 0x8033A6B8). At 0x2C it stores a table
-     * chosen by the first word of g_gameState's record at 0xA8: 0x80558710 for 0x263,
-     * 0x805587F4 for 0x265, 0x805588D8 otherwise. */
+     * chosen by g_gameState.currentStage.stageId: 0x80558710 for 0x263, 0x805587F4 for 0x265,
+     * 0x805588D8 otherwise. */
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
 
     /* Sets m_target to the listed character nearest to Boss Sonic (USA 0x8033A5D4; behaviour from
      * its body; the void return is inferred). Defined in Game/BossSonicWork.cpp with the
-     * constructor and destructor. The AI control's Update (Game/BossSonicControlAI.cpp) calls it
-     * at 0x80294E78 unless the byte at 0xC8 of g_gameState is set, then tests whether m_target
+     * constructor and destructor. The AI control's Update (Game/BossSonicControlAI.cpp) calls it at
+     * 0x80294E78 unless g_gameState.currentStage.isPlayStopped is set, then tests whether m_target
      * has expired. */
     void fn_8033A5D4();
 

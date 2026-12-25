@@ -50,8 +50,8 @@ void UnkFogData_8016A4C8::Unload() {
 }
 
 void UnkFogData_8016A4C8::FormatPath() {
-    sprintf(m_path, "stg%04d/stg%04d.fog", g_gameState.field_0xA8.GetStageId(),
-            g_gameState.field_0xA8.GetStageId());
+    sprintf(m_path, "stg%04d/stg%04d.fog", g_gameState.currentStage.GetStageId(),
+            g_gameState.currentStage.GetStageId());
 }
 
 /* The load callback: sets m_state to 2, stores the file's data, reverses the byte order of the

@@ -342,7 +342,8 @@ ThreatObjHolder::~ThreatObjHolder() {}
 
 extern "C" void fn_8013F274(void) {
     fn_8006B474("THREATOBJ.BIN", 1);
-    ThreatObjHolder::s_modelTable = &s_modelTables[g_gameState.field_0xA8.field_0x4 != 9 ? 1 : 0];
+    ThreatObjHolder::s_modelTable =
+        &s_modelTables[g_gameState.currentStage.stageIndex != 9 ? 1 : 0];
 }
 
 extern "C" void fn_8013F268(void) {

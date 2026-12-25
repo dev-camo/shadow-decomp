@@ -95,7 +95,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
     case 3:
         m_enemy->m_status->fn_801A7FA0();
         if (m_enemy->m_status->fn_8017B720()) {
-            m_enemy->field_0xF8 = g_gameState.field_0x88.field_0x8;
+            m_enemy->field_0xF8 = g_gameState.clock.stageFrameCount;
             m_enemy->m_status->fn_801A8CE8();
             field_0x8 = 4;
         }

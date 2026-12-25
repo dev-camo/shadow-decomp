@@ -101,7 +101,7 @@ void BlackDoom::Init() {
         Vector3(176.7f, 0.0f, -176.7f),
     };
     /* The stage number selects the arena: its first-damage threshold and its stage objects. */
-    switch (g_gameState.field_0xA8.field_0x0) {
+    switch (g_gameState.currentStage.stageId) {
     case 610:
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 252, 0));
         for (int i = 0; i < 4; i++) {

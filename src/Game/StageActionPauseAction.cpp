@@ -7,7 +7,7 @@
 namespace StageAction {
 
 PauseAction::PauseAction() {
-    g_gameState.field_0xA8.SetStopped(true);
+    g_gameState.currentStage.SetStopped(true);
     AudioManager::Instance()->SetPause(AudioManager::PAUSE_GAME);
 }
 

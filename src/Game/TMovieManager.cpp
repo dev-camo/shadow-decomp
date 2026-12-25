@@ -80,8 +80,8 @@ inline TMovieManager::TMovieManager(Task *parent, TMovieManagerCallback callback
     m_callbackArg = callbackArg;
     memset(&m_frame, 0, sizeof(m_frame));
 #if !defined(VERSION_GUPE8P)
-    m_savedNoFrameWait = g_gameState.field_0xC.field_0x8;
-    g_gameState.field_0xC.field_0x8 = 1;
+    m_savedNoFrameWait = g_gameState.frameTime.noFrameWait;
+    g_gameState.frameTime.noFrameWait = true;
 #endif
 }
 
@@ -140,7 +140,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     }
     if (fn_80342388() == 0) {
         lbl_805EE0C4 = false;
-    } else if (g_gameState.field_0x78.mode == 2) {
+    } else if (g_gameState.soundMode.mode == 2) {
         lbl_805EE0C4 = true;
     } else {
         lbl_805EE0C4 = false;
@@ -196,7 +196,7 @@ TMovieManager::~TMovieManager() {
         s_work.field_0x114 = NULL;
     }
 #if !defined(VERSION_GUPE8P)
-    g_gameState.field_0xC.field_0x8 = m_savedNoFrameWait;
+    g_gameState.frameTime.noFrameWait = m_savedNoFrameWait;
 #endif
     lbl_805EE0B0 = NULL;
 }

@@ -240,10 +240,10 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
     } else {
         memset(&field_0x0, 0, sizeof(UnkObject_801E55E0));
         field_0x0.field_0x30.progress.field_0x4[0] = 5;
-        field_0x0.field_0x18.language = g_gameState.field_0x58.language;
-        field_0x0.field_0x18.field_0x4 = g_gameState.field_0x58.field_0x4;
-        field_0x0.field_0x18.field_0x8 = g_gameState.field_0x78.mode;
-        field_0x0.field_0x18.field_0xC = g_gameState.field_0x7C.IsRumbleEnabled();
+        field_0x0.field_0x18.language = g_gameState.languageSettings.language;
+        field_0x0.field_0x18.field_0x4 = g_gameState.languageSettings.voiceLanguage;
+        field_0x0.field_0x18.field_0x8 = g_gameState.soundMode.mode;
+        field_0x0.field_0x18.field_0xC = g_gameState.optionFlags.IsRumbleEnabled();
     }
 
     for (int record = 0; record < 0x3B; record++) {

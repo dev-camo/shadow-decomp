@@ -81,10 +81,10 @@ int fn_802BEB68(void);
  * REQUEST_SHOW and suspends the task again; does nothing without a NowLoading task (behaviour
  * from its body). */
 void fn_802BEB90(void);
-/* Requests the loading screen for stage, or for -1 (the CSD project) when g_gameState's
- * field_0xA8.field_0x9 or field_0xA8.field_0xA is set: wakes the task with REQUEST_SHOW when no
- * screen is shown, otherwise cancels a pending REQUEST_HIDE; does nothing without a NowLoading
- * task (behaviour from its body). */
+/* Requests the loading screen for stage, or for -1 (the CSD project) when
+ * g_gameState.currentStage.isBoss or currentStage.isTwoPlayer is set: wakes the task with
+ * REQUEST_SHOW when no screen is shown, otherwise cancels a pending REQUEST_HIDE; does nothing
+ * without a NowLoading task (behaviour from its body). */
 void fn_802BEBE0(int stage);
 }
 

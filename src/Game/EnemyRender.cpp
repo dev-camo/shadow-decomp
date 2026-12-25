@@ -88,7 +88,7 @@ void EnemyRender::Impl::fn_802CDF28(int key, const Unk801A35ACDescriptor &parts,
 
 void EnemyRender::Impl::fn_802CDEDC(float dt) {
     (void)dt;
-    GetMotion()->fn_801A4848(g_gameState.field_0xC.field_0x18 * m_speedScale);
+    GetMotion()->fn_801A4848(g_gameState.frameTime.characterTimeScale * m_speedScale);
     GetMotion()->fn_801A4934();
 }
 

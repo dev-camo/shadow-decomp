@@ -297,7 +297,7 @@ DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *para
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     m_blend = 0.0f;
 }
@@ -461,7 +461,7 @@ bool DevilDoomCtrlUnit_CheckInterrupt::Update(float arg) {
     if (!m_devilDoomParam->field_0x1A) {
         return false;
     }
-    if (g_gameState.field_0xA8.IsTimeSlowed()) {
+    if (g_gameState.currentStage.IsTimeSlowed()) {
         return false;
     }
     if (m_devilDoomParam->field_0xC == 5) {
@@ -517,14 +517,14 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     boost::shared_ptr<EffectElement> effect = field_0x3A8.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     field_0x3B0 = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0xF);
     effect = field_0x3B0.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
-        effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -596,7 +596,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         effect = field_0x3B8[field_0x3A4].lock();
         if (effect) {
             effect->SetMatrixSource(&field_0xA4[field_0x3A4]);
-            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         effect =
             Effect::PJS::EffectManagerPJS::Instance()
@@ -606,7 +606,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
             Matrix34 matrix(m_effectMatrix);
             fn_8040FA20(&matrix, field_0x14);
             fn_80425E68(effect.get(), matrix);
-            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         field_0x3A4++;
     }
@@ -797,7 +797,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
                 effect = m_effects[i].lock();
                 if (effect) {
                     effect->SetMatrixSource(&m_matrices[i]);
-                    effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+                    effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                 }
             }
         }
@@ -811,8 +811,8 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
         } else {
             m_gauges[i]->SetEnabled(false);
         }
-        stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.field_0xC.field_0x18);
-        stMtnRequestBlendSpeed(m_motions[i], 0, g_gameState.field_0xC.field_0x18);
+        stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
+        stMtnRequestBlendSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
         stMtnRequestBlendRatio(m_motions[i], 0, field_0x14[i]);
         fn_80415EA4(m_motions[i]);
     }
@@ -941,7 +941,7 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
         boost::shared_ptr<EffectElement> effect = effectWeak.lock();
         if (effect) {
             fn_80425E68(effect.get(), matrix);
-            effect->SetTimeScaleSource(&g_gameState.field_0xC.field_0x18);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
 
         field_0x1C[side] -= param.m_damage;
@@ -1056,7 +1056,7 @@ DevilDoomCtrlUnit_BallControl::~DevilDoomCtrlUnit_BallControl() {
 }
 
 bool DevilDoomCtrlUnit_BallControl::Update(float arg) {
-    stMtnRequestFrameSpeed(m_motion, 0, g_gameState.field_0xC.field_0x18);
+    stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
     fn_80415EA4(m_motion);
     return false;
 }
@@ -1120,7 +1120,7 @@ DevilDoomCtrlUnit_Cloud::~DevilDoomCtrlUnit_Cloud() {
 bool DevilDoomCtrlUnit_Cloud::Update(float arg) {
     for (int i = 0; i < 3; i++) {
         if (m_motions[i] != 0) {
-            stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.field_0xC.field_0x18);
+            stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
             fn_80415EA4(m_motions[i]);
             if (m_motionObjects[i] != 0) {
                 m_motionObjects[i]->fn_800159AC();
@@ -1269,8 +1269,8 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
         AudioManager::Instance()->Play(0x8143, &m_devilDoomParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
     }
-    stMtnRequestFrameSpeed(m_motion, 0, g_gameState.field_0xC.field_0x18);
-    stMtnRequestBlendSpeed(m_motion, 0, g_gameState.field_0xC.field_0x18);
+    stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
+    stMtnRequestBlendSpeed(m_motion, 0, g_gameState.frameTime.characterTimeScale);
     fn_80415EA4(m_motion);
     if (m_motionObject != 0) {
         m_motionObject->fn_800159AC();

@@ -47,7 +47,7 @@ void ArenaGrid::Update() {
         if (chara->GetField0x60()) {
             m_cellTime[i] += *chara->GetField0x60();
         } else {
-            m_cellTime[i] += g_gameState.field_0xC.field_0xC;
+            m_cellTime[i] += g_gameState.frameTime.playFrameTime;
         }
     }
 }
@@ -105,7 +105,7 @@ bool ArenaGrid::IsBossInCorner() {
 }
 
 Vector3 GetArenaCenter() {
-    if (g_gameState.field_0xA8.field_0x4 == 40) {
+    if (g_gameState.currentStage.stageIndex == 40) {
         return Vector3(0.0f, 20.0f, 0.0f);
     }
     return lbl_805E07A0;

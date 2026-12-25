@@ -38,7 +38,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The mission that UpdateBody counts the gadget for and the two break models; the load hook selects
- * the A10500 files when g_gameState.field_0xA8.field_0x4 is 17 and the A10503 files otherwise
+ * the A10500 files when g_gameState.currentStage.stageIndex is 17 and the A10503 files otherwise
  * (member names inferred, the file members' from the file names). */
 struct DefenseSystemBreakModels {
     /* 0x0 */ MissionType missionType;
@@ -107,7 +107,7 @@ DefenseSystem::~DefenseSystem() {
 }
 
 extern "C" void fn_8022440C(void) {
-    if (g_gameState.field_0xA8.field_0x4 == 17) {
+    if (g_gameState.currentStage.stageIndex == 17) {
         s_breakModels = &s_breakModelsA10500;
     } else {
         s_breakModels = &s_breakModelsA10503;

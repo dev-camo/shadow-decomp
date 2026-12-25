@@ -38,10 +38,10 @@ class Walker : public TVehicleBase {
     /* The position and rotation of the model's frame 1, when there is a model. Either output
      * pointer may be null. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
-    /* Sets both floats of the object at 0x98 (fn_801B6570, fn_801B6504) to 40 when the byte at
-     * 0xB2 of g_gameState is set and to 8 otherwise, builds the model (fn_801ACB94), sets bits
-     * 0 and 1 of field_0x104, sets up the resources (fn_801ADCA8), installs fn_801AD8F4 as the
-     * CharaColliMove callback and enters state 0. */
+    /* Sets both floats of the object at 0x98 (fn_801B6570, fn_801B6504) to 40 when
+     * g_gameState.currentStage.isTwoPlayer is set and to 8 otherwise, builds the model
+     * (fn_801ACB94), sets bits 0 and 1 of field_0x104, sets up the resources (fn_801ADCA8),
+     * installs fn_801AD8F4 as the CharaColliMove callback and enters state 0. */
     virtual void fn_801B634C();
     virtual void OnCommand(CharCommand *command);
     /* Does nothing. TVehicleBase's version is empty too, and this one does not call it. */

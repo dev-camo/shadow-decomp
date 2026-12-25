@@ -17,10 +17,11 @@ template <class T> class RCPtr;
 class UnkObject_802BF214 {
   public:
     UnkObject_802BF214();
-    /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when the language
-     * at 0x58 of g_gameState changes. fn_802BEF78 calls fn_801FAFFC on UnkManager_80109D64 and
-     * releases field_0x0; fn_802BEFB4 replaces field_0x0 with new "Advertise" message data and
-     * passes a weak pointer to it to fn_802E597C (behaviour from their bodies). */
+    /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when
+     * g_gameState.languageSettings.language changes. fn_802BEF78 calls fn_801FAFFC on
+     * UnkManager_80109D64 and releases field_0x0; fn_802BEFB4 replaces field_0x0 with new
+     * "Advertise" message data and passes a weak pointer to it to fn_802E597C (behaviour from their
+     * bodies). */
     int fn_802BEF78();
     int fn_802BEFB4();
     /* Sets the brush at 0x58 of field_0x0's object to entry colour of a table of six colours
@@ -29,7 +30,7 @@ class UnkObject_802BF214 {
      * body). colour must be 0 to 5 (unchecked). */
     int fn_802BEC5C(float alpha, int colour);
     /* Draws text id through field_0x0's object with fn_80049BC0 at x / 512 and 1 - y / height,
-     * the height being g_gameState.field_0x48 (in Japan and PAL, 528 when fn_80305BE8 returns
+     * the height being g_gameState.screenHeight (in Japan and PAL, 528 when fn_80305BE8 returns
      * nonzero; only PAL sets that flag). It first stores field_0x8 at the object's 0x64 and 2 or 1
      * at its 0x70 by arg5, and passes arg2 through. Returns 0 when there is no object, otherwise 1
      * (behaviour from its body). */

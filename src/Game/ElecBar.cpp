@@ -249,7 +249,7 @@ void ElecBarSub::Update(float dt) {
 
     float period = m_parent->m_period;
     float shift = period * (m_parent->m_params.synchronize + m_phase);
-    float time = g_gameState.field_0x88.field_0xC + shift;
+    float time = g_gameState.clock.stageTime + shift;
 
     m_time = TimeInCycle(time, period);
 

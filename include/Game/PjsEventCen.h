@@ -40,13 +40,13 @@ class UnkCenFile_80329514 {
      * matches it restores s_keyIndex and returns false. Otherwise it chooses the base position
      * s_basePosition, stores the sum of the two positions in s_position and returns true.
      *
-     * The base position, where "the record" is the record of TGameDefaultParam that the word at
-     * 0xAC of g_gameState indexes:
+     * The base position, where "the record" is the record of TGameDefaultParam that
+     * g_gameState.currentStage.stageIndex indexes:
      * - When s_eventId is 950, 970, 972, 974, 976 or 978: the record's member at 0xB4.
      * - Otherwise, when the running stage action is StageAction::Goal or StageAction::Result2P: the
-     *   record's member at 0xA8 when the byte at 0x125 of g_gameState is set; else element 1 of
-     *   the record's array at 0x60 when the byte at 0xB2 or the byte at 0xB1 is set; else the
-     *   element that the word at 0xC4 indexes.
+     *   record's member at 0xA8 when g_gameState.sequence.isHardMode is set; else the position of a
+     *   mission in the record's field_0x50: MISSION_NORMAL's while isTwoPlayer or isBoss of
+     *   g_gameState.currentStage is set, otherwise that of its clearedMission.
      * - Otherwise: position s_sceneId of the points of the event script that UnkManager_80170D8C
      *   has loaded, or their first position when s_sceneId is negative. Without a script
      *   s_basePosition keeps its value. */

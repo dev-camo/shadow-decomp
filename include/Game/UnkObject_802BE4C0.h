@@ -15,16 +15,17 @@ class UnkObject_802BE4C0 {
   public:
     UnkObject_802BE4C0();
 
-    /* Updates the project by one frame of the current video mode (1 / g_gameState.field_0x50
+    /* Updates the project by one frame of the current video mode (1 / g_gameState.refreshRate
      * seconds) and draws it, then stores the time of the call in seconds at field_0x4, when the
      * project is loaded; returns m_loaded (behaviour from its body). */
     bool fn_802BE374();
-    /* Loads the project for the current language and sets m_loaded to whether the file loaded;
-     * when it did, the project's scene list is built and released at once (CreateScenes without a
-     * creator). Returns m_loaded. Japan and PAL first unload a loaded project as fn_802BE810
-     * does, and return false without loading when the allocation fails (behaviour from its
-     * body). The path is formatted into a 32-byte buffer without a bound: the language in
-     * g_gameState.field_0x58 must be one of the six and its suffix shorter than 16 characters. */
+    /* Loads the project for the current language and sets m_loaded to whether the file loaded; when
+     * it did, the project's scene list is built and released at once (CreateScenes without a
+     * creator). Returns m_loaded. Japan and PAL first unload a loaded project as fn_802BE810 does,
+     * and return false without loading when the allocation fails (behaviour from its body). The
+     * path is formatted into a 32-byte buffer without a bound: the language in
+     * g_gameState.languageSettings must be one of the six and its suffix shorter than 16
+     * characters. */
     bool fn_802BE410();
 #if !defined(VERSION_GUPE8P)
     /* Japan and PAL only (named after its Japan address; PAL 0x802BE804): deletes the project

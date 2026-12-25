@@ -35,7 +35,7 @@ class UnkObject_8035AE54 {
     }
 
     /* Steps the load and returns false when it has finished (name inferred). Without a
-     * memory-card task it returns false at once. State 18 sets g_gameState's byte at 0x7D and
+     * memory-card task it returns false at once. State 18 sets g_gameState.optionFlags.canSave and
      * the save cycle's byte (fn_802E478C(true)), and state 19 clears the latter; both end the
      * load. */
     bool Update();

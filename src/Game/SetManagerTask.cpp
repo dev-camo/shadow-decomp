@@ -43,7 +43,7 @@ void SetManager::Load(int stageNumber, int stageIndex) {
     m_dataControl->SelectGadgetTypes(lbl_8052B080, stageIndex);
     GetCommonSetFileName(commonPath, sizeof(commonPath), stageNumber);
     m_dataControl->Load(commonPath);
-    if (g_gameState.field_0xCC.field_0x59 != 0) {
+    if (g_gameState.sequence.isHardMode) {
         GetHardSetFileName(difficultyPath, sizeof(difficultyPath), stageNumber);
         m_dataControl->Load(difficultyPath, SetAdapter::FLAG_HARD_SET,
                             SetAdapter::FLAG_COMMON_SET | SetAdapter::FLAG_NORMAL_SET |
@@ -104,7 +104,7 @@ void SetManager::Continue() {
 void SetManager::Update(float dt) {
     if (m_enabled != 0 && m_dataControl != 0 && fn_80177CF8() &&
         UnkResourceManager_800122D4::Instance()->m_loadingCount == 0) {
-        if (g_gameState.field_0xA8.field_0xA != 0) {
+        if (g_gameState.currentStage.isTwoPlayer) {
             const Vector3 &position0 = UnkManager_80009548::Instance()->GetStart(0);
             const Vector3 &position1 = UnkManager_80009548::Instance()->GetStart(1);
             m_dataControl->Update(&position0, &position1);
