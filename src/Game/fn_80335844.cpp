@@ -14,8 +14,8 @@
  * copies it keeps (boost::function and shared_ptr helpers, and the empty
  * MotionCallbackContainer slot) follow the code. */
 
-boost::function1<void, _stMtnCallbackParam &> MotionCallbackContainer::fn_8033637C() {
-    return boost::bind(&MotionCallbackContainer::fn_803365D4, this, _1);
+boost::function1<void, _stMtnCallbackParam &> MotionCallbackContainer::GetMotionCallback() {
+    return boost::bind(&MotionCallbackContainer::OnMotionCallback, this, _1);
 }
 
 AttackCallback AttackCallbackContainer::GetHitBeforeCallback() {
@@ -36,10 +36,10 @@ void BossVarParam::AddCtrlUnit(BossCtrlUnit *unit) {
     m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(unit));
 }
 
-/* Motion node callback (placeholder name): param->argument is the callback in which the function of
+/* Motion node callback (name inferred): param->argument is the callback in which the function of
  * a MotionCallbackContainer was stored (see _stMtnCallbackParam). Nothing happens when it is null
  * or empty. */
-void fn_80335844(_stMtnCallbackParam *param) {
+void DispatchMotionCallback(_stMtnCallbackParam *param) {
     CallbackSlot<void, _stMtnCallbackParam &> *callback =
         static_cast<CallbackSlot<void, _stMtnCallbackParam &> *>(param->argument);
     if (callback != NULL && !callback->IsEmpty()) {

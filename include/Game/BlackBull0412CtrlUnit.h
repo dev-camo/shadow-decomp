@@ -229,14 +229,14 @@ CHECK_SIZEOF(BlackBull0412CtrlUnit_MoveMotion, 0x20);
 
 /* Updates BossCtrlUnit_FixLookCharCamera fields (field_0x8, field_0xC, field_0x18) from a
  * three-state selector (field_0x40) driven by field_0x154 and field_0x15C vs m_params.field_0x3C.
- * fn_80291514 requires non-null m_blackBull0412Param. */
+ * UpdateCondition requires non-null m_blackBull0412Param. */
 class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
                                                 public BossCtrlUnit_FixLookCharCamera {
   public:
     BlackBull0412CtrlUnit_FixLookCharCamera(BlackBull0412VarParam *param);
     virtual ~BlackBull0412CtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
-    virtual bool fn_80291514();
+    virtual bool UpdateCondition();
 
     /* 0x40 */ s32 field_0x40;
 };

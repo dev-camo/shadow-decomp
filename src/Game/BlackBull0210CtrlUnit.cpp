@@ -85,7 +85,7 @@ BlackBull0210CtrlUnit_FixLookCharCamera::BlackBull0210CtrlUnit_FixLookCharCamera
     field_0x18 = lbl_805E07A0;
 }
 
-bool BlackBull0210CtrlUnit_FixLookCharCamera::fn_80291514() {
+bool BlackBull0210CtrlUnit_FixLookCharCamera::UpdateCondition() {
     if (m_blackBull0210Param->field_0x15C < m_blackBull0210Param->m_params.field_0x80 &&
         m_blackBull0210Param->field_0x150.y < m_blackBull0210Param->m_charInfo->m_position.y) {
         return false;

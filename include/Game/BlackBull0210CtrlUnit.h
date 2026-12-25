@@ -47,15 +47,15 @@ CHECK_SIZEOF(BlackBull0210CtrlUnit_MoveMotion, 0x20);
 
 /* Configures BossCtrlUnit_FixLookCharCamera defaults in its constructor and checks field_0x15C
  * against m_params.field_0x80 / m_params.field_0x84 and field_0x154 against
- * m_charInfo->m_position.y in fn_80291514. fn_80291514 requires non-null m_blackBull0210Param (and
- * non-null m_charInfo when field_0x15C < m_params.field_0x80). */
+ * m_charInfo->m_position.y in UpdateCondition. UpdateCondition requires non-null
+ * m_blackBull0210Param (and non-null m_charInfo when field_0x15C < m_params.field_0x80). */
 class BlackBull0210CtrlUnit_FixLookCharCamera : public BlackBull0210CtrlUnit,
                                                 public BossCtrlUnit_FixLookCharCamera {
   public:
     BlackBull0210CtrlUnit_FixLookCharCamera(BlackBull0210VarParam *param);
     virtual ~BlackBull0210CtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
-    virtual bool fn_80291514();
+    virtual bool UpdateCondition();
 };
 CHECK_SIZEOF(BlackBull0210CtrlUnit_FixLookCharCamera, 0x50);
 

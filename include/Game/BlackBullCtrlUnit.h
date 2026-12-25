@@ -214,7 +214,7 @@ class BlackBullCtrlUnit_AdjustNeck : public BlackBullCtrlUnit, public MotionCall
     BlackBullCtrlUnit_AdjustNeck(BlackBullVarParam *param);
     virtual ~BlackBullCtrlUnit_AdjustNeck();
     virtual bool Update(float arg);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* 0x1C */ float m_weight;
@@ -230,7 +230,7 @@ class BlackBullCtrlUnit_AdjustEye : public BlackBullCtrlUnit, public MotionCallb
     BlackBullCtrlUnit_AdjustEye(BlackBullVarParam *param);
     virtual ~BlackBullCtrlUnit_AdjustEye();
     virtual bool Update(float arg);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* 0x1C */ float m_weight;

@@ -283,16 +283,16 @@ DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDo
 }
 
 /* Fixes the camera on the boss while field_0x1B is clear (behaviour inferred). */
-bool DevilDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
+bool DevilDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
     return m_devilDoomParam->field_0x1B == 0;
 }
 
 DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
-    m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, fn_80335844, &m_callback);
+    m_callback = GetMotionCallback();
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, DispatchMotionCallback, &m_callback);
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x37);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -348,7 +348,7 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
  * skips the turn for that frame. The eye effect matrix is copied whenever field_0x191[index] is
  * set, and the matching target gets the matrix's z axis in every case, also while the eye is
  * closing (behaviour inferred). */
-void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
+void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     bool open = false;
@@ -400,9 +400,9 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
 DevilDoomCtrlUnit_AdjustNeck::DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
-    m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, fn_80335844, &m_callback);
+    m_callback = GetMotionCallback();
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, DispatchMotionCallback, &m_callback);
     m_blend = 0.0f;
 }
 
@@ -429,7 +429,7 @@ bool DevilDoomCtrlUnit_AdjustNeck::Update(float arg) {
 
 /* Turns neck nodes 0x3FE and 0x3F4 towards field_0x1D4 of the boss parameters, at most 30
  * degrees, by m_blend, when the matching field_0x191 flag is set (behaviour inferred). */
-void DevilDoomCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
+void DevilDoomCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     int index = 0;
@@ -695,15 +695,15 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     stMtnPrepareBlendWithTarget(m_motions[1], ST_MTN_BLEND_TYPE_PARA, -1, -1);
     stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 20);
 
-    m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback);
+    m_callback = GetMotionCallback();
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x406, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x407, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x408, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x409, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x410, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x411, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x412, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x413, DispatchMotionCallback, &m_callback);
     m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1001);
 
     m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
@@ -853,7 +853,7 @@ void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
 /* Composes the anchor node with the matching node of a wing motion for nodes 0x406-0x409 (first
  * wing) and 0x410-0x413 (second wing); nodes 0x407 and 0x411 also place the wing's HP gauge and
  * keep the wing's matrix (behaviour inferred). */
-void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
+void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param) {
     switch (param.nodeId) {
     case 0x407:
         fn_80411634(param.matrix, &m_anchor->matrix,
@@ -1039,11 +1039,11 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
     stMtnRequestSingleMotion(m_motion, m_devilDoomParam->field_0x44 + 18);
 
-    m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42E, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42F, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x430, fn_80335844, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x431, fn_80335844, &m_callback);
+    m_callback = GetMotionCallback();
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42E, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42F, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x430, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x431, DispatchMotionCallback, &m_callback);
     m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1000);
 }
 
@@ -1062,7 +1062,7 @@ bool DevilDoomCtrlUnit_BallControl::Update(float arg) {
 
 /* Composes the anchor node with the matching node of this unit's motion for nodes 0x42E-0x431 of
  * the boss motion (behaviour inferred). */
-void DevilDoomCtrlUnit_BallControl::fn_803365D4(_stMtnCallbackParam &param) {
+void DevilDoomCtrlUnit_BallControl::OnMotionCallback(_stMtnCallbackParam &param) {
     fn_80411634(param.matrix, &m_anchor->matrix,
                 &stMtnGetNodeTransform(m_motion, param.nodeId)->matrix);
 }

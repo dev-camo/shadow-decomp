@@ -377,10 +377,10 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 BlackDoomCtrlUnit_FixLookCharCamera::BlackDoomCtrlUnit_FixLookCharCamera(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {}
 
-/* The override of BossCtrlUnit_FixLookCharCamera::fn_80291514: returns false while the
+/* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition: returns false while the
  * variables' field_0x1B is set, and while field_0x13C lies below the boss and within the
  * horizontal distance m_params.field_0x24 of it; otherwise true (behaviour from the body). */
-bool BlackDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
+bool BlackDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
     Vector3 offset(m_blackDoomParam->field_0x13C - m_blackDoomParam->m_charInfo->m_position);
     float height = offset.y;
     offset.y = 0.0f;

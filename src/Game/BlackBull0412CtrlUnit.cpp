@@ -78,7 +78,7 @@ BlackBull0412CtrlUnit_FixLookCharCamera::BlackBull0412CtrlUnit_FixLookCharCamera
     : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param),
       field_0x40(0) {}
 
-bool BlackBull0412CtrlUnit_FixLookCharCamera::fn_80291514() {
+bool BlackBull0412CtrlUnit_FixLookCharCamera::UpdateCondition() {
     if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->m_params.field_0x3C &&
         m_blackBull0412Param->field_0x150.y < -30.0f) {
         field_0x40 = 0;

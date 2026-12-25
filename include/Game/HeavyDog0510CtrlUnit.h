@@ -56,9 +56,9 @@ class HeavyDog0510CtrlUnit_FixLookCharCamera : public HeavyDog0510CtrlUnit,
     HeavyDog0510CtrlUnit_FixLookCharCamera(HeavyDog0510VarParam *param);
     virtual ~HeavyDog0510CtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
-    virtual bool fn_80291514();
+    virtual bool UpdateCondition();
 
-    /* The state of fn_80291514, 0 to 3 (see HeavyDog0510CtrlUnit.cpp); the constructor clears
+    /* The state of UpdateCondition, 0 to 3 (see HeavyDog0510CtrlUnit.cpp); the constructor clears
      * it. */
     /* 0x40 */ s32 field_0x40;
 };

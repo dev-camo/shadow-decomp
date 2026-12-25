@@ -169,7 +169,7 @@ class EggMecaCtrlUnit_FixLookCharCamera : public EggMecaCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_FixLookCharCamera::Update(arg);
     }
-    virtual bool fn_80291514();
+    virtual bool UpdateCondition();
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_FixLookCharCamera, 0x4C);
 

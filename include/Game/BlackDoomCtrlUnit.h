@@ -151,7 +151,7 @@ class BlackDoomCtrlUnit_FixLookCharCamera : public BlackDoomCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_FixLookCharCamera::Update(arg);
     }
-    virtual bool fn_80291514();
+    virtual bool UpdateCondition();
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_FixLookCharCamera, 0x4C);
 

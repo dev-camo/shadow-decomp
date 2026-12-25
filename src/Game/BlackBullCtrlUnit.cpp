@@ -347,8 +347,8 @@ bool BlackBullCtrlUnit_KnockOff::Update(float arg) {
 BlackBullCtrlUnit_AdjustEye::BlackBullCtrlUnit_AdjustEye(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
-    m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1394, fn_80335844, &m_callback);
+    m_callback = GetMotionCallback();
+    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1394, DispatchMotionCallback, &m_callback);
     m_weight = 0.0f;
 }
 
@@ -371,7 +371,7 @@ bool BlackBullCtrlUnit_AdjustEye::Update(float arg) {
     return false;
 }
 
-void BlackBullCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
+void BlackBullCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
@@ -383,8 +383,8 @@ void BlackBullCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
 BlackBullCtrlUnit_AdjustNeck::BlackBullCtrlUnit_AdjustNeck(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
-    m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1392, fn_80335844, &m_callback);
+    m_callback = GetMotionCallback();
+    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1392, DispatchMotionCallback, &m_callback);
     m_weight = 0.0f;
 }
 
@@ -407,7 +407,7 @@ bool BlackBullCtrlUnit_AdjustNeck::Update(float arg) {
     return false;
 }
 
-void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
+void BlackBullCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;

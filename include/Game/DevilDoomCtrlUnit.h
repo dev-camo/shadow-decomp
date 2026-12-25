@@ -136,7 +136,7 @@ class DevilDoomCtrlUnit_FixLookCharCamera : public DevilDoomCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_FixLookCharCamera::Update(arg);
     }
-    virtual bool fn_80291514();
+    virtual bool UpdateCondition();
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_FixLookCharCamera, 0x4C);
 
@@ -146,11 +146,11 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_AdjustEye();
     virtual bool Update(float arg);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* AdjustEye, AdjustNeck, BallControl and WingControl store the same kind of callback. The
-     * temporary from fn_8033637C is a function1, which the callback copies on assignment. The
-     * motion node passes the address of that copy to fn_80335844. */
+     * temporary from GetMotionCallback is a function1, which the callback copies on assignment. The
+     * motion node passes the address of that copy to DispatchMotionCallback. */
     /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* How far the open eyes are turned towards the target, from 0 to 1. */
     /* 0x1C */ float m_blend;
@@ -168,7 +168,7 @@ class DevilDoomCtrlUnit_AdjustNeck : public DevilDoomCtrlUnit, public MotionCall
     DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_AdjustNeck();
     virtual bool Update(float arg);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* How far the neck is turned towards the target, from 0 to 1. */
@@ -191,7 +191,7 @@ class DevilDoomCtrlUnit_BallControl : public DevilDoomCtrlUnit, public MotionCal
     DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *param);
     virtual ~DevilDoomCtrlUnit_BallControl();
     virtual bool Update(float arg);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* 0x10 */ _stMtnPlayWork *m_motion;
     /* The boss motion's node 1000, which the callback composes with this motion's nodes. */
@@ -209,7 +209,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     virtual ~DevilDoomCtrlUnit_WingControl();
     virtual bool Update(float arg);
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_803365D4(_stMtnCallbackParam &param);
+    virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
     /* The boss's command handler (name inferred): command 0x16 adds the damage to one wing. */
     void fn_80307888(CharCommand &command);

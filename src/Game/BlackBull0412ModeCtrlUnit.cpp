@@ -56,7 +56,7 @@ bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
 /* Moves the probe of m_probeIndex to the boss-model point of that probe (the variables'
  * field_0x188.field_0x10 for probe 0, field_0x1C for probe 1) in the frame of the callback's
  * matrix, then switches to the other probe. */
-void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_803365D4(_stMtnCallbackParam &param) {
+void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     if (m_probeIndex == 0) {
@@ -141,10 +141,10 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                     }
                 }
             }
-            m_callback = fn_8033637C();
-            stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139D, fn_80335844,
+            m_callback = GetMotionCallback();
+            stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139D, DispatchMotionCallback,
                                  &m_callback);
-            stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139F, fn_80335844,
+            stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139F, DispatchMotionCallback,
                                  &m_callback);
         }
         break;
