@@ -2,7 +2,7 @@
  * entries. File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/UnkPackList_801702E4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include <cstring>
 
 static const char *s_ebn = "EBN";
@@ -32,7 +32,7 @@ void UnkPackList_801702E4::ReleaseAll() {
 int UnkPackList_801702E4::Add(PackEntry *entry) {
     UnkPackListEntry_801702E4 item;
 
-    item.id = fn_804109C4(entry, fn_80049B34);
+    item.id = fn_804109C4(entry, FreeMemory);
     m_entries.push_back(item);
     return item.id;
 }

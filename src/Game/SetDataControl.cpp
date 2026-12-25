@@ -6,7 +6,8 @@
 #include "Game/SetDataControl.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetControl.h"
 #include "Game/fn_80043C58.h"
@@ -42,7 +43,7 @@ SetDataControl::SetDataControl() {
     m_skippedCount = 0;
     m_adapters = new SetAdapter[ADAPTER_COUNT];
     m_records = new SetAdapterRecord[ADAPTER_COUNT];
-    m_parameters = static_cast<u32 *>(fn_80049B90(PARAMETER_BUFFER_SIZE, 2));
+    m_parameters = static_cast<u32 *>(AllocateMemory(PARAMETER_BUFFER_SIZE, HEAP_ETC));
     m_flags.Clear();
     for (int i = 0; i < LIST_COUNT; i++) {
         m_lists[i] = 0;
@@ -54,7 +55,7 @@ SetAdapter::~SetAdapter() {}
 
 SetDataControl::~SetDataControl() {
     if (m_parameters != 0) {
-        fn_80049B34(m_parameters);
+        FreeMemory(m_parameters);
         m_parameters = 0;
     }
     if (m_records != 0) {
@@ -71,12 +72,11 @@ SetDataControl::~SetDataControl() {
 }
 
 bool SetDataControl::Load(const char *path) {
-    SetFileHeader *file =
-        static_cast<SetFileHeader *>(UnkFileManager_800371D8::Instance()->Load(path, 0));
+    SetFileHeader *file = static_cast<SetFileHeader *>(FileManager::Instance()->Load(path, 0));
     if (file != 0) {
         SwapSetFileHeader(file);
         if (strncmp(file->magic, g_setFileMagic, 4) != 0) {
-            fn_80049B34(file);
+            FreeMemory(file);
             return false;
         }
 
@@ -107,7 +107,7 @@ bool SetDataControl::Load(const char *path) {
                 m_parameterSize += size;
             }
         }
-        fn_80049B34(file);
+        FreeMemory(file);
         BuildAdapterLists();
         return true;
     }
@@ -130,24 +130,23 @@ bool SetDataControl::Load(const char *path, u32 setBits, u32 clearBits) {
 
 bool SetDataControl::LoadBitTable(const char *path) {
     u32 size;
-    SetIdHeader *file =
-        static_cast<SetIdHeader *>(UnkFileManager_800371D8::Instance()->Load(path, &size));
+    SetIdHeader *file = static_cast<SetIdHeader *>(FileManager::Instance()->Load(path, &size));
     SwapSetIdHeader(file);
     int bytes = file->count * sizeof(SetIdEntry);
     m_setIdCount = file->count;
-    m_setIds = static_cast<SetIdEntry *>(fn_80049B90(bytes, 2));
+    m_setIds = static_cast<SetIdEntry *>(AllocateMemory(bytes, HEAP_ETC));
     memcpy(m_setIds, file + 1, bytes);
     for (int i = 0; i < m_setIdCount; i++) {
         SwapSetIdEntry(&m_setIds[i]);
     }
-    fn_80049B34(file);
+    FreeMemory(file);
     return true;
 }
 
 void SetDataControl::Unload() {
     for (int i = 0; i < ADAPTER_COUNT; i++) {
         if (m_records[i].initialFlags & SetAdapter::FLAG_OWNS_PARAMETERS) {
-            fn_80049B34(m_records[i].parameters);
+            FreeMemory(m_records[i].parameters);
             m_records[i].parameters = 0;
             m_records[i].parameterSize = 0;
         }
@@ -163,7 +162,7 @@ void SetDataControl::Unload() {
 
 void SetDataControl::UnloadBitTable() {
     if (m_setIds != 0) {
-        fn_80049B34(m_setIds);
+        FreeMemory(m_setIds);
         m_setIds = 0;
     }
     m_setIdCount = 0;

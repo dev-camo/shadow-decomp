@@ -4,7 +4,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/Singleton.h"
 #include "Game/CharCommandManager.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -24,11 +24,11 @@ const char *CharCommand::fn_801D9CA8() const {
 }
 
 void *CharCommand::operator new(size_t size) {
-    return fn_80049B90(size, 2);
+    return AllocateMemory(size, HEAP_ETC);
 }
 
 void CharCommand::operator delete(void *command, size_t) {
-    fn_80049B34(command);
+    FreeMemory(command);
 }
 
 void SendCommand(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command) {

@@ -16,7 +16,8 @@
 #include "Game/TPjsEventActionFade.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
@@ -33,16 +34,16 @@ UnkManager_80170D8C::~UnkManager_80170D8C() {
 
 bool UnkManager_80170D8C::fn_8017411C() {
     sprintf(field_0x10, "event/event%04d.scr", TPjsEventActionData::s_eventId);
-    UnkFileRequest_80045044 request;
+    FileRequest request;
     request.path = field_0x10;
     request.data = 0;
-    request.field_0x8 = 0;
+    request.size = 0;
     request.userData = this;
     request.callback = fn_80173FA8;
     UnkFogData_8016A4C8::Instance()->field_0x8 = true;
     field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
     UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
-    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
+    if (FileManager::Instance()->LoadAsync(&request, READ_PRIORITY_NORMAL)) {
         m_state = STATE_LOADING;
         return true;
     }
@@ -55,14 +56,14 @@ bool UnkManager_80170D8C::fn_8017409C() {
     UnkFogData_8016A4C8::Instance()->field_0x8 = false;
     UnkSingleton_8000DCC0::Instance()->SetFarPlane(field_0xC);
     if (field_0x8 != 0) {
-        fn_80049B34(field_0x8);
+        FreeMemory(field_0x8);
         field_0x8 = 0;
         return true;
     }
     return false;
 }
 
-extern "C" void fn_80173FA8(UnkFileRequest_80045044 *request) {
+extern "C" void fn_80173FA8(FileRequest *request) {
     UnkManager_80170D8C *loader = static_cast<UnkManager_80170D8C *>(request->userData);
     loader->m_state = UnkManager_80170D8C::STATE_LOADED;
     loader->field_0x8 = static_cast<UnkPoints_80170D8C *>(request->data);

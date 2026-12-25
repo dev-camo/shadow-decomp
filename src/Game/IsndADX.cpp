@@ -19,7 +19,7 @@
 #include "CRI/adx_f.h"
 #include "CRI/adx_t.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -196,10 +196,10 @@ void IsndADX::Initialize() {
     ADXM_SetupThrd(0);
     ADXT_Init();
     for (int i = 0; i < 2; i++) {
-        BGMWork[i] = fn_80049B90(BGM_WORK_SIZE, 2);
+        BGMWork[i] = AllocateMemory(BGM_WORK_SIZE, HEAP_ETC);
     }
     for (int i = 0; i < 2; i++) {
-        SerifWork[i] = fn_80049B90(SERIF_WORK_SIZE, 2);
+        SerifWork[i] = AllocateMemory(SERIF_WORK_SIZE, HEAP_ETC);
     }
     local_speach = 6;
 }
@@ -207,13 +207,13 @@ void IsndADX::Initialize() {
 void IsndADX::Finalize() {
     for (u8 i = 0; i < 2; i++) {
         if (BGMWork[i]) {
-            fn_80049B34(BGMWork[i]);
+            FreeMemory(BGMWork[i]);
             BGMWork[i] = 0;
         }
     }
     for (u8 i = 0; i < 2; i++) {
         if (SerifWork[i]) {
-            fn_80049B34(SerifWork[i]);
+            FreeMemory(SerifWork[i]);
             SerifWork[i] = 0;
         }
     }
@@ -263,7 +263,7 @@ void IsndADX::CreateTask() {
             BGMTask[i] = new TObjBGM(TaskManager::Instance()->GetTaskRoot(1), i, BGMWork[i]);
             if (!fn_8004EAC0(BGMTask[i])) {
                 BGMTask[i] = 0;
-                fn_80049B34(BGMWork[i]);
+                FreeMemory(BGMWork[i]);
                 BGMWork[i] = 0;
             }
         }
@@ -280,7 +280,7 @@ void IsndADX::CreateTask() {
                 new TObjSERIF(TaskManager::Instance()->GetTaskRoot(1), i, SerifWork[i], 0);
             if (!SerifTask[i] || !fn_8004EAC0(SerifTask[i])) {
                 SerifTask[i] = 0;
-                fn_80049B34(SerifWork[i]);
+                FreeMemory(SerifWork[i]);
                 SerifWork[i] = 0;
             }
         }

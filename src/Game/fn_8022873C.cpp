@@ -3,7 +3,7 @@
 #include "Game/UnkSnnLoader_8022873C.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/UnkCameraResource_80011CE8.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
 #include "Game/UnkLightAnim_80048A44.h"
 #include <cstring>
@@ -39,7 +39,7 @@ void fn_8022890C(UnkSnnLoader_8022873C *self) {
         self->field_0x8 = 0;
     }
     if (self->field_0x4 != 0) {
-        fn_80049B34(self->field_0x4);
+        FreeMemory(self->field_0x4);
         self->field_0x4 = 0;
     }
 }

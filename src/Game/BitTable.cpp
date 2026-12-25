@@ -2,28 +2,28 @@
  * (GUPP8P) 0x28 higher). Definitions are in reverse address order (deferred inlining emits the
  * last-defined function first). */
 #include "Game/BitTable.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include <cstring>
 
 namespace SonicteamUSA {
 namespace System {
 
-/* The bits come from fn_80049B90 (kind 2) and are set to 1 when value is true, or from the
- * zero-filling fn_80049B60 (kind 2) otherwise. An allocation failure is not checked. */
+/* The bits come from AllocateMemory and are set to 1 when value is true, or from the zero-filling
+ * AllocateClearedMemory otherwise. An allocation failure is not checked. */
 BitTable::BitTable(u32 width, u32 height, bool value)
     : m_width(width), m_height(height), m_rowWords((width + 31) / 32) {
     const u32 size = m_height * (m_rowWords * sizeof(u32));
     if (value) {
-        m_bits = static_cast<u32 *>(fn_80049B90(size, 2));
+        m_bits = static_cast<u32 *>(AllocateMemory(size, HEAP_ETC));
         memset(m_bits, 0xFF, size);
     } else {
-        m_bits = static_cast<u32 *>(fn_80049B60(1, size, 2));
+        m_bits = static_cast<u32 *>(AllocateClearedMemory(1, size, HEAP_ETC));
     }
 }
 
 /* Frees m_bits without a null test, where operator= tests first (unchecked contract). */
 BitTable::~BitTable() {
-    fn_80049B34(m_bits);
+    FreeMemory(m_bits);
     m_bits = NULL;
 }
 
@@ -37,10 +37,10 @@ BitTable &BitTable::operator=(const BitTable &other) {
     m_height = other.m_height;
     m_rowWords = other.m_rowWords;
     if (m_bits != NULL) {
-        fn_80049B34(m_bits);
+        FreeMemory(m_bits);
     }
     const u32 size = m_height * ((m_width + 31) / 32 * sizeof(u32));
-    m_bits = static_cast<u32 *>(fn_80049B90(size, 2));
+    m_bits = static_cast<u32 *>(AllocateMemory(size, HEAP_ETC));
     memcpy(m_bits, other.m_bits, size);
     return *this;
 }

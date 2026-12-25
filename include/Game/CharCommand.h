@@ -10,15 +10,14 @@ class CharCommandUnit;
 class CharInfo;
 
 /* CharCommand (class name from RTTI): the base of the commands that are sent to character infos.
- * Its operator new only calls fn_80049B90 with the size and 2 (purpose unknown). The deleting
- * destructors call its class operator delete(void *, size_t) (0x801D9C64) with the size of their
- * class.
- * The constructor and the destructor are defined in the class. The original has one copy of each
+ * Its operator new only calls AllocateMemory with the size and HEAP_ETC. The deleting destructors
+ * call its class operator delete(void *, size_t) (0x801D9C64) with the size of their class. The
+ * constructor and the destructor are defined in the class. The original has one copy of each
  * (0x8006E454 and 0x8006E3A4), emitted where an inline function's out-of-line copy goes: after
  * AccelerateCommand's constructor (0x8006E354), the first function in the link that calls the
  * constructor, the destructor's copy first, each followed by the copy of the same function of the
- * weak pointer at 0xC (0x8006E404 and 0x8006E4A8). Neither is expanded at its uses: each calls
- * the weak pointer's inline constructor or destructor. */
+ * weak pointer at 0xC (0x8006E404 and 0x8006E4A8). Neither is expanded at its uses: each calls the
+ * weak pointer's inline constructor or destructor. */
 class CharCommand {
   public:
     CharCommand(u16 id, int priority) : m_type(id), m_priority(priority) {

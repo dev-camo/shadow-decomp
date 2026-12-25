@@ -3,7 +3,7 @@
  * them in reverse definition order. */
 #include "Game/TTextureChange.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -68,7 +68,7 @@ bool TTextureChange::AddEntry(UnkTextureAnimDesc_8004F22C *desc) {
             entry->data = desc->holder->data;
             entry->baseTexture = baseTex;
             entry->textures = static_cast<RwTexture **>(
-                fn_80049B90(entry->data->numOfItem * sizeof(RwTexture *), 2));
+                AllocateMemory(entry->data->numOfItem * sizeof(RwTexture *), HEAP_ETC));
             for (int i = 0; i < entry->data->numOfItem; i++) {
                 char texName[0x40];
                 const UnkTextureAnimFrame_8004F0A4 *frames =

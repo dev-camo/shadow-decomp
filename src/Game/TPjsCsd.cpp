@@ -19,7 +19,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TPjsCsd.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include <cstring>
 
 using Chao::CSD::CNode;
@@ -103,7 +103,7 @@ bool TPjsCsd::fn_8003FB10() {
         scene->Resume();
         if (field_0x0 != NULL) {
             UnkMotionRequest_8003E388 *next = field_0x0->next;
-            fn_80049B34(field_0x0);
+            FreeMemory(field_0x0);
             field_0x0 = next;
         }
     }
@@ -179,7 +179,7 @@ void TPjsCsd::fn_8003E490() {
     }
     while (field_0x0 != NULL) {
         UnkMotionRequest_8003E388 *next = field_0x0->next;
-        fn_80049B34(field_0x0);
+        FreeMemory(field_0x0);
         field_0x0 = next;
     }
     m_texList = lbl_805EE110;
@@ -188,8 +188,8 @@ void TPjsCsd::fn_8003E490() {
 }
 
 void TPjsCsd::fn_8003E414(s32 index, bool flag) {
-    UnkMotionRequest_8003E388 *request =
-        static_cast<UnkMotionRequest_8003E388 *>(fn_80049B90(sizeof(UnkMotionRequest_8003E388), 2));
+    UnkMotionRequest_8003E388 *request = static_cast<UnkMotionRequest_8003E388 *>(
+        AllocateMemory(sizeof(UnkMotionRequest_8003E388), HEAP_ETC));
     request->next = NULL;
     request->index = index;
     request->flag = flag;
@@ -206,8 +206,8 @@ void TPjsCsd::fn_8003E414(s32 index, bool flag) {
 }
 
 void TPjsCsd::fn_8003E388(const char *motion, bool flag) {
-    UnkMotionRequest_8003E388 *request =
-        static_cast<UnkMotionRequest_8003E388 *>(fn_80049B90(sizeof(UnkMotionRequest_8003E388), 2));
+    UnkMotionRequest_8003E388 *request = static_cast<UnkMotionRequest_8003E388 *>(
+        AllocateMemory(sizeof(UnkMotionRequest_8003E388), HEAP_ETC));
     request->next = NULL;
     request->index = -1;
     request->flag = flag;
@@ -230,7 +230,7 @@ void TPjsCsd::ClearMotions() {
     do {
         if (field_0x0 != NULL) {
             UnkMotionRequest_8003E388 *next = field_0x0->next;
-            fn_80049B34(field_0x0);
+            FreeMemory(field_0x0);
             field_0x0 = next;
             removed = true;
         } else {

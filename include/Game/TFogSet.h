@@ -63,8 +63,8 @@ class UnkFogData_8016A4C8 : public Sonicteam::System::Singleton<UnkFogData_8016A
     UnkFogData_8016A4C8();
     friend class Sonicteam::System::CreateStatic<UnkFogData_8016A4C8>;
 
-    /* Reconstruction safeguard: the object releases m_data with fn_80049B34 in Load and Unload, so
-     * a copy would release the same data twice. */
+    /* Reconstruction safeguard: the object releases m_data with FreeMemory in Load and Unload, so a
+     * copy would release the same data twice. */
     UnkFogData_8016A4C8(const UnkFogData_8016A4C8 &);
     UnkFogData_8016A4C8 &operator=(const UnkFogData_8016A4C8 &);
 };

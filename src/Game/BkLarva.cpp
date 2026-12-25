@@ -7,6 +7,7 @@
  * three axes and the zero template of EffectLauncher.h (0x804C8464).
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
  * names; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/AllocateMemory.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
@@ -76,7 +77,7 @@ SetEnemyBase::SetEnemyBase(Task *parent, SetAdapter *owner) : Task(parent) {
 
 SetEnemyBase::~SetEnemyBase() {
     if (m_buffer != 0) {
-        fn_80049B34(m_buffer);
+        FreeMemory(m_buffer);
     }
     if (m_owner != 0) {
         m_owner->DetachTask();
@@ -571,7 +572,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             break;
         }
         if (m_buffer != 0) {
-            fn_80049B34(m_buffer);
+            FreeMemory(m_buffer);
             m_buffer = 0;
         }
         field_0x84 = STATE_SPAWN;

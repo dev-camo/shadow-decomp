@@ -6,7 +6,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/TOneFile.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
@@ -162,11 +162,11 @@ RpAtomic *fn_8006B638(RpAtomic *atomic, void *data) {
 }
 
 void fn_8006B618(void *data) {
-    fn_80049B34(data);
+    FreeMemory(data);
 }
 
 void fn_8006B5F8(void *data) {
-    fn_80049B34(data);
+    FreeMemory(data);
 }
 
 void fn_8006B5A0(void) {
@@ -473,7 +473,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             void *buf = fn_8004C358(file, index, NULL, NULL);
             if (buf != NULL) {
                 project->Load(buf, entry->field_0x2C, NULL);
-                fn_80049B34(buf);
+                FreeMemory(buf);
             }
             field_0x14[i].data = project;
             field_0x14[i].size = sizeof(Chao::CSD::CProject);
@@ -518,7 +518,7 @@ bool ResourceOneFileReq::LoadBinRequests(TOneFile *file) {
         int i = index - 2;
         strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
         if (HasExtension(entry->name, ".BIN")) {
-            void *buf = fn_80049B90(entry->field_0x2C, 2);
+            void *buf = AllocateMemory(entry->field_0x2C, HEAP_ETC);
             fn_8004C748(file, index, buf, NULL, NULL);
             field_0x14[i].data = buf;
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BIN;
@@ -563,13 +563,13 @@ bool ResourceOneFileReq::UnloadFiles() {
             if (field_0x14[i].table != NULL) {
                 delete field_0x14[i].table;
             }
-            fn_80049B34(field_0x14[i].data);
+            FreeMemory(field_0x14[i].data);
             break;
         case UnkResourceOneFileReqRecord::TYPE_PTB_CCL:
             if (field_0x14[i].table != NULL) {
                 delete field_0x14[i].table;
             }
-            fn_80049B34(field_0x14[i].data);
+            FreeMemory(field_0x14[i].data);
             break;
         case UnkResourceOneFileReqRecord::TYPE_DMA:
             RpDMorphAnimationDestroy(static_cast<RpDMorphAnimation *>(field_0x14[i].data));

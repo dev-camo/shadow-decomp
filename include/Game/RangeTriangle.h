@@ -2,7 +2,7 @@
 #define GAME_RANGETRIANGLE_H
 
 #include "Game/RangeBase.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/Singleton.h"
 #include "Game/UnkPool_8001FD6C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -27,11 +27,11 @@ namespace Range {
  * slots return the zero vector or rotation, false, or do nothing. */
 class RangeTriangle : public RangeBase {
   public:
-    /* Takes a block from RangeTrianglePool's pool, or from fn_80049B90 when the pool has none
+    /* Takes a block from RangeTrianglePool's pool, or from AllocateMemory when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FFA4). */
     static void *operator new(unsigned long size);
-    /* Unlinks the block from its neighbours and gives a pool block back to RangeTrianglePool's
-     * free list, or frees a heap block with fn_80049B34 (0x80035FA0). */
+    /* Unlinks the block from its neighbours and gives a pool block back to RangeTrianglePool's free
+     * list, or frees a heap block with FreeMemory (0x80035FA0). */
     static void operator delete(void *block);
     /* The pool's blocks (0x80036158). */
     RangeTriangle();
@@ -100,7 +100,7 @@ inline void *RangeTriangle::operator new(unsigned long size) {
     if (block != 0) {
         block->m_poolHeap = false;
     } else {
-        block = static_cast<RangeTriangle *>(fn_80049B90(size, 2));
+        block = static_cast<RangeTriangle *>(AllocateMemory(size, HEAP_ETC));
         if (block != 0) {
             block->m_poolHeap = true;
         }

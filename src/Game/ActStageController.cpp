@@ -5,7 +5,7 @@
 #include "Game/ActStageController.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/AudioManager.h"
@@ -73,7 +73,7 @@ static char s_songFile[0x40];
 
 /* Picks the stage's song: the file s_stageSongs gives for the index of the stage's record (an index
  * of -1, no record, matches no entry), otherwise "sng_stg%04d.adx" with the stage number. The name
- * is then set to "" when the file manager's function at 0x4 returns false for it. */
+ * is then set to "" when the file manager's m_exists returns false for it. */
 ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
     m_name = s_name;
     s_stage = stage;
@@ -94,7 +94,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
         sprintf(s_songFile, "sng_stg%04d.adx", s_stage);
     }
 
-    UnkFileManager_800371D8 *manager = UnkFileManager_800371D8::Instance();
+    FileManager *manager = FileManager::Instance();
     if (!manager->m_exists(s_songFile)) {
         strcpy(s_songFile, "");
     }

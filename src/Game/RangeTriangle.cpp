@@ -7,7 +7,7 @@
 #include "Game/RangeTriangle.h"
 
 #include "Game/RangeSphere.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "rw/rpcollis.h"
 
@@ -49,7 +49,7 @@ void RangeTriangle::operator delete(void *pointer) {
         if (!block->m_poolHeap) {
             RangeTrianglePool::Instance()->Free(block);
         } else {
-            fn_80049B34(block);
+            FreeMemory(block);
         }
     }
 }

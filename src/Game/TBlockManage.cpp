@@ -4,7 +4,8 @@
 #include "Game/TBlockManage.h"
 #include "Game/HandleUser.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80043C58.h"
@@ -54,8 +55,8 @@ void TBlockManage::fn_8003ACA8(const Vector3 *position) {
 bool TBlockManage::fn_8003AC4C(const char *path) {
     fn_8003AB08();
     if (path != NULL) {
-        return fn_8003AB68(static_cast<UnkBlockFile_8003AB68 *>(
-            UnkFileManager_800371D8::Instance()->Load(path, NULL)));
+        return fn_8003AB68(
+            static_cast<UnkBlockFile_8003AB68 *>(FileManager::Instance()->Load(path, NULL)));
     }
     return true;
 }
@@ -88,7 +89,7 @@ bool TBlockManage::fn_8003AB68(UnkBlockFile_8003AB68 *data) {
 
 void TBlockManage::fn_8003AB08() {
     if (m_data != NULL) {
-        fn_80049B34(m_data);
+        FreeMemory(m_data);
         m_data = NULL;
     }
     UnkManager_8003A840::Instance()->FreeAll();
@@ -278,9 +279,9 @@ bool TBlockManage::fn_8003A4C0(int block) {
     return false;
 }
 
-/* Allocates (fn_80049B90) the list of the distinct blocks whose bounds contain the position and
+/* Allocates (AllocateMemory) the list of the distinct blocks whose bounds contain the position and
  * returns how many there are; with none, *blocks is NULL and it returns 0. The caller frees the
- * list (fn_80049B34). */
+ * list (FreeMemory). */
 s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) const {
     s16 i;
     UnkBlockRecord_8003AB68 *records = m_data->m_records;
@@ -296,7 +297,7 @@ s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) const {
         }
     }
     if (count != 0) {
-        *blocks = static_cast<s16 *>(fn_80049B90(count * sizeof(s16), 2));
+        *blocks = static_cast<s16 *>(AllocateMemory(count * sizeof(s16), HEAP_ETC));
     } else {
         *blocks = NULL;
         return 0;
@@ -330,7 +331,7 @@ boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Vector3 *positi
         return empty;
     }
     memcpy(check->m_blocks, blocks, check->m_count * sizeof(s16));
-    fn_80049B34(blocks);
+    FreeMemory(blocks);
     return boost::shared_ptr<TBlockManage::forBlockCheck>(check);
 }
 

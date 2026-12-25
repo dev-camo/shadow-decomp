@@ -3,7 +3,7 @@
 
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -51,10 +51,10 @@ class UnkHandleTable_80045E58 {
   public:
     enum { SLOT_COUNT = 0x1000 };
 
-    /* Allocates the slots (fn_80049B90 with kind 2), numbers them and leaves them free. The
-     * allocation is not checked. */
+    /* Allocates the slots (AllocateMemory), numbers them and leaves them free. The allocation is
+     * not checked. */
     UnkHandleTable_80045E58();
-    /* Frees the slots (fn_80049B34). */
+    /* Frees the slots (FreeMemory). */
     ~UnkHandleTable_80045E58();
     /* Registers user in the first free slot from the cursor on, trying at most SLOT_COUNT + 1
      * slots; the cursor advances past each used slot and wraps at SLOT_COUNT. Returns false when
@@ -108,15 +108,15 @@ CHECK_SIZEOF(UnkHandleListNode_80045BBC, 0x10);
  * which Game/Singleton.h's pattern gives when the constructor is inline. */
 class UnkHandleListPool_80045BBC {
   public:
-    /* Allocates capacity zeroed nodes (fn_80049B60 with kind 2), resets their handles and links
-     * them into the free list. Requires capacity >= 1; hangs in an infinite loop if the
-     * allocation fails. fn_80049B60 allocates the product of its first two arguments, and the
-     * original passes the node size first. The default argument is inferred: the creating
-     * function constructs its static pool with 0x80 nodes, and a function-local static object
-     * takes no arguments. */
+    /* Allocates capacity zeroed nodes (AllocateClearedMemory), resets their handles and links them
+     * into the free list. Requires capacity >= 1; hangs in an infinite loop if the allocation
+     * fails. AllocateClearedMemory allocates the product of its first two arguments, and the
+     * original passes the node size first. The default argument is inferred: the creating function
+     * constructs its static pool with 0x80 nodes, and a function-local static object takes no
+     * arguments. */
     UnkHandleListPool_80045BBC(s32 capacity = 0x80) {
-        if ((m_nodes = static_cast<UnkHandleListNode_80045BBC *>(
-                 fn_80049B60(sizeof(UnkHandleListNode_80045BBC), capacity, 2))) == 0) {
+        if ((m_nodes = static_cast<UnkHandleListNode_80045BBC *>(AllocateClearedMemory(
+                 sizeof(UnkHandleListNode_80045BBC), capacity, HEAP_ETC))) == 0) {
             while (true) {
             }
         }
@@ -140,10 +140,10 @@ class UnkHandleListPool_80045BBC {
         }
     }
 
-    /* Frees the node array (fn_80049B34). */
+    /* Frees the node array (FreeMemory). */
     ~UnkHandleListPool_80045BBC() {
         if (m_nodes != 0) {
-            fn_80049B34(m_nodes);
+            FreeMemory(m_nodes);
             m_nodes = 0;
         }
     }

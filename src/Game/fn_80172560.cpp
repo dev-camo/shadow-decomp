@@ -11,7 +11,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/PjsEventCt.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
 #include <cstring>
 
@@ -156,7 +156,7 @@ int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
         /* The digits follow the five characters of "CLONE". */
         number = (found[5] - '0') * 10 + found[6] - '0';
     }
-    fn_80049B34(copy);
+    FreeMemory(copy);
     return number;
 }
 
@@ -187,18 +187,18 @@ UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileNa
                 freeIndex = i;
             }
         } else if (strcmp(field_0x0[i].field_0x0, actorName) == 0) {
-            fn_80049B34(actorName);
+            FreeMemory(actorName);
             return &field_0x0[i];
         }
     }
     if (freeIndex < 0) {
-        fn_80049B34(actorName);
+        FreeMemory(actorName);
         return NULL;
     }
     strcpy(field_0x0[freeIndex].field_0x0, actorName);
     field_0x0[freeIndex].field_0x2C = fn_80172E24(actorName);
     field_0x0[freeIndex].field_0x30 = fn_80172D90(actorName);
-    fn_80049B34(actorName);
+    FreeMemory(actorName);
     field_0x0[freeIndex].field_0x34 =
         new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0xE08);
     return &field_0x0[freeIndex];

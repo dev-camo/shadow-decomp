@@ -8,7 +8,7 @@
 
 class Render;
 class RednerDrawArgs;
-struct UnkFileRequest_80045044;
+struct FileRequest;
 
 namespace Chao {
 namespace CSD {
@@ -24,8 +24,8 @@ class Result2PAction : public IAction {
      * g_gameState.sequence.canSkipEvent, sets UnkManager_80074470::Instance()->field_0x14 = 1,
      * registers OnDraw on layer level 21 (requires UnkLayerManager_80046178::Instance() and its
      * level-21 layer non-null), queues async loads of "csdFiles/2P_Result" texlist and GNCP data
-     * (requires UnkFileManager_800371D8::Instance() non-null), and resolves the 2P round outcome
-     * from player death states and ring counts (requires UnkManager_80074194::Instance() and
+     * (requires FileManager::Instance() non-null), and resolves the 2P round outcome from player
+     * death states and ring counts (requires UnkManager_80074194::Instance() and
      * StageStatus::Instance() live).
      *
      * Initial state contract: m_state and m_result are assigned only if both player CharInfo
@@ -47,7 +47,7 @@ class Result2PAction : public IAction {
     Result2PAction();
     /* Restores g_gameState.sequence.canSkipEvent, resumes players via fn_800A8DFC, deletes
      * m_project, and frees delivered non-null m_texListData and m_projectData buffers via
-     * fn_80049B34.
+     * FreeMemory.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
      * is released when member destructors run afterward (removing the layer entry once its last
@@ -79,8 +79,8 @@ class Result2PAction : public IAction {
 
     /* Async file-load completion callbacks for m_texListData (fn_80350898) and m_projectData
      * (fn_80350870); require request and request->userData non-null. */
-    static void OnTexListLoaded(UnkFileRequest_80045044 *request); /* 0x80350898 */
-    static void OnProjectLoaded(UnkFileRequest_80045044 *request); /* 0x80350870 */
+    static void OnTexListLoaded(FileRequest *request); /* 0x80350898 */
+    static void OnProjectLoaded(FileRequest *request); /* 0x80350870 */
 
     /* 0x04 */ s32 m_waitFrames;                  /* name inferred */
     /* 0x08 */ bool m_savedCanSkipEvent;          /* name inferred */

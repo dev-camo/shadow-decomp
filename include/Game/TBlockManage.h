@@ -110,10 +110,10 @@ class TBlockManage : public Task, public HandleUser {
     bool fn_8003A4FC(int block);
     /* Whether the block's part exists and is still loading. */
     bool fn_8003A4C0(int block);
-    /* Stores in *blocks a new array (fn_80049B90) of the indices of the blocks whose boxes contain
-     * position, in increasing order, and returns their number; stores null and returns 0 when
-     * there are none. Requires a table. Const, and with it fn_8003A550: the original reads m_data
-     * once in front of the loop that calls fn_8003A550 (USA (GUPE8P) 0x8003A3B8), which the
+    /* Stores in *blocks a new array (AllocateMemory) of the indices of the blocks whose boxes
+     * contain position, in increasing order, and returns their number; stores null and returns 0
+     * when there are none. Requires a table. Const, and with it fn_8003A550: the original reads
+     * m_data once in front of the loop that calls fn_8003A550 (USA (GUPE8P) 0x8003A3B8), which the
      * compiler does only when it reads the member through a pointer to const. */
     s32 fn_8003A380(s16 **blocks, const Vector3 *position) const;
 

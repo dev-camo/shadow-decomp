@@ -3,7 +3,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "layout_check.h"
 
 /* SetEnemyBase (class name from the name its constructor stores; the RTTI of the classes derived
@@ -29,7 +29,7 @@ class SetEnemyBase : public Task {
     /* 0x28 */ SetAdapter *m_owner;
     /* Not set by the constructor (unclassified). */
     /* 0x2C */ u32 field_0x2C;
-    /* Freed with fn_80049B34 by the destructor when set (contents unknown). */
+    /* Freed with FreeMemory by the destructor when set (contents unknown). */
     /* 0x30 */ void *m_buffer;
     /* Not set by the constructor (unclassified). */
     /* 0x34 */ u32 field_0x34;

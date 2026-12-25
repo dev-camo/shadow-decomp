@@ -2,7 +2,8 @@
 
 #include "Game/TMemoryCardDrive.h"
 #include "Game/TMemoryCardHeader.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/gcn.h"
@@ -30,11 +31,11 @@ static UnkObject_800BB74C *s_saveObject;
 
 void TMemoryCardCtrl::Initialize() {
     if (s_banner == 0) {
-        s_banner = UnkFileManager_800371D8::Instance()->Load("mc_bunner_e.tp", 0);
+        s_banner = FileManager::Instance()->Load("mc_bunner_e.tp", 0);
     }
     for (int i = 0; i != 3; i++) {
         if (s_icons[i] == 0) {
-            s_icons[i] = UnkFileManager_800371D8::Instance()->Load(s_iconNames[i], 0);
+            s_icons[i] = FileManager::Instance()->Load(s_iconNames[i], 0);
         }
     }
     s_saveObject = UnkObject_800BB74C::Instance();
@@ -43,12 +44,12 @@ void TMemoryCardCtrl::Initialize() {
 void TMemoryCardCtrl::Finalize() {
     s_saveObject = 0;
     if (s_banner != 0) {
-        fn_80049B34(s_banner);
+        FreeMemory(s_banner);
         s_banner = 0;
     }
     for (int i = 0; i != 3; i++) {
         if (s_icons[i] != 0) {
-            fn_80049B34(s_icons[i]);
+            FreeMemory(s_icons[i]);
             s_icons[i] = 0;
         }
     }
@@ -95,7 +96,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     /* The header block takes whole 32-byte units and the file whole 0x2000-byte card blocks. */
     m_headerSize = (m_header->GetHeaderSize() + 0x1F) & ~0x1F;
     m_fileSize = (m_headerSize + sizeof(UnkObject_801E55E0) + 0x1FFF) & ~0x1FFF;
-    m_fileBuffer = (u8 *)fn_80049B60(m_fileSize, 1, 2);
+    m_fileBuffer = (u8 *)AllocateClearedMemory(m_fileSize, 1, HEAP_ETC);
     m_saveData = (UnkObject_801E55E0 *)(m_fileBuffer + m_headerSize);
     m_exWork = 0;
     m_readBuffer = 0;
@@ -106,10 +107,10 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
 
 TMemoryCardCtrl::~TMemoryCardCtrl() {
     if (m_fileBuffer != 0) {
-        fn_80049B34(m_fileBuffer);
+        FreeMemory(m_fileBuffer);
     }
     if (m_exWork != 0) {
-        fn_80049B34(m_exWork);
+        FreeMemory(m_exWork);
     }
     if (m_header != 0) {
         delete m_header;

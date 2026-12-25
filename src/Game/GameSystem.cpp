@@ -26,7 +26,7 @@
 #include "Game/Task.h"
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkFileIndex_801E2878.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/TOneFile.h"
 #include "Game/GameState.h"
 #include "Game/UnkHandleTable_80045E58.h"
@@ -86,10 +86,10 @@ GameSystem::~GameSystem() {
     l_started = false;
 }
 
-/* Tests files and directories against the disc path list. The copy converts lower-case letters
- * to upper case and backslashes to slashes. A path of 0x80 characters or more leaves no room for
- * the terminator. A first character below 'A' selects the 'A' range. The upper bound 'Z' is
- * unchecked. fn_801E2234 installs this lookup in the file manager. */
+/* Tests files and directories against the disc path list. The copy converts lower-case letters to
+ * upper case and backslashes to slashes. A path of 0x80 characters or more leaves no room for the
+ * terminator. A first character below 'A' selects the 'A' range. The upper bound 'Z' is unchecked.
+ * fn_801E2234 makes this the file manager's m_exists. */
 extern "C" inline bool fn_801E2718(const char *path) {
     char name[0x80];
     for (int i = 0; i < 0x80; i++) {
@@ -177,14 +177,14 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<SaveMessageManager,
                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
         ->CreateDrawTask();
-    UnkFileManager_800371D8::Instance()->Init(TaskManager::Instance()->GetTaskRoot(0));
+    FileManager::Instance()->Init(TaskManager::Instance()->GetTaskRoot(0));
     TGameDefaultParam::Instance()->fn_801E0258();
     TGameDefaultParam::Instance()->fn_801E0194("nukkoro.inf");
     TGameDefaultParam::Instance()->fn_801E0194("nukkoro2.inf");
     Sonicteam::System::Singleton<
         UnkFileIndex_801E2878, Sonicteam::System::CreateStatic<UnkFileIndex_801E2878> >::Instance();
 
-    UnkFileManager_800371D8 *file_manager = UnkFileManager_800371D8::Instance();
+    FileManager *file_manager = FileManager::Instance();
 
     file_manager->m_exists = fn_801E2718;
     g_gameState.Init();

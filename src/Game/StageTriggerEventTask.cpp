@@ -2,7 +2,7 @@
 
 #include "Game/TBlockManage.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
@@ -54,7 +54,7 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
     if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, filter, true)) {
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
-        UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+        FileManager *files = FileManager::Instance();
         if (files->m_exists(s_eventPath)) {
             UnkObject_801723E0::Instance()->fn_8017430C(entry.movie.eventId);
         }

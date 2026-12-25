@@ -7,7 +7,7 @@
 #include <vector>
 #include "Game/Plane.h"
 #include "Game/Singleton.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rwcore.h"
 #include "boost/function.hpp"
@@ -45,11 +45,11 @@ struct UnkPathLink_80017E2C {
 
     /* Takes the record out of the list of all link records (behaviour from its body). */
     ~UnkPathLink_80017E2C();
-    /* Link records live in the game's allocator (kind 2, USA 0x80019AD8); fn_8001A830's
-     * delete frees them with fn_80049B34. */
+    /* Link records come from AllocateMemory (USA 0x80019AD8); fn_8001A830's delete frees them with
+     * FreeMemory. */
     static void *operator new(size_t size);
     static void operator delete(void *memory) {
-        fn_80049B34(memory);
+        FreeMemory(memory);
     }
 
     /* Puts path on the point of paths nearest to pos, within radius (any distance when radius is
@@ -190,16 +190,16 @@ struct PathData {
     /* 0x51 */ u8 field_0x51; /* when set, fn_8001AF0C joins nothing at the path's start */
     /* 0x52 */ u8 field_0x52; /* when set, fn_8001AF0C joins nothing at the path's end */
 
-    /* Takes its ids and box from points (behaviour from its body, USA 0x8001995C). When
-     * ownsPoints is set, the destructor frees points with fn_80049B34. startDistance is left
-     * for UnkPathLink_80017E2C::fn_8001A058 to set. */
+    /* Takes its ids and box from points (behaviour from its body, USA 0x8001995C). When ownsPoints
+     * is set, the destructor frees points with FreeMemory. startDistance is left for
+     * UnkPathLink_80017E2C::fn_8001A058 to set. */
     PathData(const UnkPathPoints_80016AAC *points, u8 ownsPoints);
     ~PathData();
-    /* Path data live in the game's allocator (kind 2, USA 0x80019394); the deleting
-     * destructor (USA 0x8001977C) frees them with fn_80049B34. */
+    /* Path data come from AllocateMemory (USA 0x80019394); the deleting destructor (USA 0x8001977C)
+     * frees them with FreeMemory. */
     static void *operator new(size_t size);
     static void operator delete(void *memory) {
-        fn_80049B34(memory);
+        FreeMemory(memory);
     }
 
     /* The number of points (name inferred). The PS2 release (SLUS-21261) keeps a copy of it

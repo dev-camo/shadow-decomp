@@ -11,7 +11,7 @@
  * functions. Revisit when the original file boundary or the options of the reader's file are
  * established: if they are one file, merge this one back into Game/PjsEventCen.cpp. */
 #include "Game/PjsEventCt.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include <cstring>
 
 const char *lbl_805ED3D0 = "_CT";
@@ -24,6 +24,6 @@ int fn_80329524(const char *name) {
         found += strlen(lbl_805ED3D0);
         number = (found[0] - '0') * 10 + found[1] - '0';
     }
-    fn_80049B34(copy);
+    FreeMemory(copy);
     return number;
 }

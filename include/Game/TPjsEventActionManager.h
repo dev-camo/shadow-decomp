@@ -371,8 +371,8 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     virtual void Update(float dt);
     /* In LOAD_STATE_START, starts reading the scene's archive (fn_801716E0 is called when the read
      * ends). When the event has a next scene, the archive gets a buffer that is large enough for
-     * either. Returns false while its allocation with kind 2 fails; from the 30th failure on it
-     * also tries kind 1 (fn_80049B90). */
+     * either. Returns false while its allocation from HEAP_ETC (AllocateMemory) fails; from the
+     * 30th failure on it also tries HEAP_EVENT. */
     bool fn_801717BC();
     /* In LOAD_STATE_LOAD_ONE_FINISH, requests the archive's .TXD entries (fn_80171580) and .ADB
      * entries (fn_80171544). In another state, or without the archive, sets LOAD_STATE_ERROR and

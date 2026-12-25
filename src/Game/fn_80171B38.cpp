@@ -11,7 +11,7 @@
 #include "Game/TGameDefaultParam.h"
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
 #include <cstring>
 
@@ -38,7 +38,7 @@ void UnkSceneTrack_80171B38::fn_80171ECC() {
     if (field_0x4 != 0) {
         fn_801CEAD4(field_0x50);
         fn_80009618(field_0x58);
-        fn_80049B34(field_0x4);
+        FreeMemory(field_0x4);
         field_0x4 = 0;
     }
 }

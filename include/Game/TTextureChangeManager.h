@@ -51,8 +51,8 @@ class TTextureChangeManager {
      * of the list and returns the node; returns null when data is null (behaviour from its
      * body). */
     UnkManagerNode_80013BC4 *EntryAdsFile(void *data);
-    /* Unlinks node from the list and frees its data (fn_80049B34) and the node itself; returns
-     * true, or false when node is not in the list (behaviour from its body). */
+    /* Unlinks node from the list and frees its data (FreeMemory) and the node itself; returns true,
+     * or false when node is not in the list (behaviour from its body). */
     bool fn_8004FE00(UnkManagerNode_80013BC4 *node);
     /* Remembers a material and the node whose animation changes its texture for the task that
      * fn_8004F930 creates, at most 31 of them (behaviour from its body). Both material callbacks

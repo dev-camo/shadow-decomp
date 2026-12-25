@@ -1,7 +1,8 @@
 /* Game/AudioTableUnit.cpp (file name inferred from the class): the sound records of the audio data
  * files. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/AudioTableUnit.h"
 #include "Game/UnkTable_8040E61C.h"
 
@@ -58,7 +59,7 @@ bool AudioTableUnit::LoadTable(const char *path, int index) {
     }
 
     u32 size;
-    void *data = UnkFileManager_800371D8::Instance()->Load(path, &size);
+    void *data = FileManager::Instance()->Load(path, &size);
     if (data == 0) {
         return false;
     }
@@ -107,7 +108,7 @@ bool AudioTableUnit::ReleaseTable(int index) {
     if (group->m_data != 0) {
         delete group->m_table;
         group->m_table = 0;
-        fn_80049B34(group->m_data);
+        FreeMemory(group->m_data);
         group->m_data = 0;
         group->m_entries = 0;
         group->m_count = 0;

@@ -248,7 +248,7 @@ bool fn_80172EB8(const char *name);
 void fn_8016F9E0(s32 *world, const char *name);
 
 /* The request fn_80170540 passes to its load callback (placeholder name; 8 bytes from
- * fn_80049B90, freed by the callback). */
+ * AllocateMemory, freed by the callback). */
 struct UnkCloneLoad_80170540 {
     /* 0x0 */ UnkActorClone_80170A9C *field_0x0;
     /* 0x4 */ s32 field_0x4;

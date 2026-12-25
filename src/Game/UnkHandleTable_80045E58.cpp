@@ -33,7 +33,7 @@ void UnkHandleSlot_80045ED8::Assign(HandleUser *user) {
 
 UnkHandleTable_80045E58::UnkHandleTable_80045E58() {
     m_slots = static_cast<UnkHandleSlot_80045ED8 *>(
-        fn_80049B90(SLOT_COUNT * sizeof(UnkHandleSlot_80045ED8), 2));
+        AllocateMemory(SLOT_COUNT * sizeof(UnkHandleSlot_80045ED8), HEAP_ETC));
     for (s16 i = 0; i < SLOT_COUNT; i++) {
         UnkHandleSlot_80045ED8 *slot = &m_slots[i];
         slot->m_handle.m_serial = 0;
@@ -45,7 +45,7 @@ UnkHandleTable_80045E58::UnkHandleTable_80045E58() {
 
 UnkHandleTable_80045E58::~UnkHandleTable_80045E58() {
     if (m_slots != 0) {
-        fn_80049B34(m_slots);
+        FreeMemory(m_slots);
         m_slots = 0;
     }
 }

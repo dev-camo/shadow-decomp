@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/AdvRealStaffRoll.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
@@ -25,12 +25,12 @@ class StaffRollText {
     /* Draws the current page. */
     void Draw(const StaffRollState *roll);
     /* The load callback of m_request. */
-    static void OnLoadComplete(UnkFileRequest_80045044 *request);
+    static void OnLoadComplete(FileRequest *request);
 
     /* 0x00 */ StaffRollFont *m_font;
     /* 0x04 */ RwTexDictionary *m_dict;
     /* 0x08 */ s32 m_loaded;
-    /* 0x0C */ UnkFileRequest_80045044 m_request;
+    /* 0x0C */ FileRequest m_request;
 };
 CHECK_SIZEOF(StaffRollText, 0x24);
 

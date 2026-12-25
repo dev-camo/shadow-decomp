@@ -106,7 +106,7 @@ extern "C" {
  * state the function sets to 2; nothing when user is null (behaviour from its body). */
 void fn_80014DAC(void *user);
 /* The release callbacks that ResourceOneFile passes for its bones and motions: both free data
- * (fn_80049B34). */
+ * (FreeMemory). */
 void fn_80014DC4(void *data);
 void fn_80014DE4(void *data);
 }

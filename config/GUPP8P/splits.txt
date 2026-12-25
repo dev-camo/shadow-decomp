@@ -428,7 +428,7 @@ Game/Fade.cpp:
 	.sbss       start:0x805EF1C8 end:0x805EF1D0
 	.sdata2     start:0x805F2BF8 end:0x805F2C38
 
-Game/UnkFileManager_800371D8.cpp:
+Game/FileManager.cpp:
 	.text       start:0x80044E5C end:0x800452C8
 	.sdata      start:0x805E4910 end:0x805E4918
 	.sbss       start:0x805EF1D0 end:0x805EF1D8
@@ -504,7 +504,7 @@ Game/fn_8004962C.cpp:
 	.text       start:0x80049654 end:0x80049B1C
 	.sdata2     start:0x805F2D20 end:0x805F2D28
 
-Game/fn_80049AF4.cpp:
+Game/AllocateMemory.cpp:
 	.text       start:0x80049B1C end:0x80049BE8
 
 Game/UnkMessageData_80049E1C.cpp:

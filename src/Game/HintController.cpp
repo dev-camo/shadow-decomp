@@ -5,7 +5,8 @@
 #include "Game/HintController.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkTable_8040E61C.h"
@@ -104,7 +105,7 @@ extern "C" void fn_802F2E44(void) {
     s_table = 0;
     s_entries = 0;
 
-    s_data = UnkFileManager_800371D8::Instance()->Load(path, &size);
+    s_data = FileManager::Instance()->Load(path, &size);
     if (s_data != 0) {
         s_table = new UnkTable_8040E61C(s_data);
         s_entries = static_cast<const UnkHintEntry_802F2F5C *>(s_table->field_0x14);
@@ -121,7 +122,7 @@ extern "C" void fn_802F2DEC(void) {
     }
 
     if (s_data != 0) {
-        fn_80049B34(s_data);
+        FreeMemory(s_data);
         s_data = 0;
     }
 

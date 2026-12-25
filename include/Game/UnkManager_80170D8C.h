@@ -83,7 +83,7 @@ class UnkManager_80170D8C {
 
     /* 0x00 */ u8 field_0x0[0x4];
     /* 0x04 */ State m_state;
-    /* The loaded script, freed with fn_80049B34. */
+    /* The loaded script, freed with FreeMemory. */
     /* 0x08 */ UnkPoints_80170D8C *field_0x8;
     /* The distance of the camera's far clip plane before fn_8017411C raised it. */
     /* 0x0C */ float field_0xC;
@@ -93,14 +93,14 @@ class UnkManager_80170D8C {
 /* The next object starts 0x34 bytes later in the USA release (0x805801D4 to 0x80580208). */
 CHECK_SIZEOF(UnkManager_80170D8C, 0x34);
 
-struct UnkFileRequest_80045044;
+struct FileRequest;
 
 extern "C" {
 /* Swaps the words of the loaded script, which the file has in little-endian order (behaviour from
  * the body). */
 void fn_80173ED0(UnkPoints_80170D8C *script);
 /* The callback of the script's request: keeps the script and swaps it. */
-void fn_80173FA8(UnkFileRequest_80045044 *request);
+void fn_80173FA8(FileRequest *request);
 }
 
 /* The object's accessor (USA 0x80170D8C, a weak copy in the event scene code): constructs the

@@ -20,7 +20,8 @@
 #include "Game/fn_8004E85C.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/EffectLauncher.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80170D8C.h"
 #include <cstdio>
@@ -83,12 +84,12 @@ bool TPjsEventActionScene::fn_801717BC() {
     char nextPath[0x40];
     sprintf(nextPath, "event\\event%04d_scene%c.one", s_eventId, sceneLetter + 1);
     sprintf(field_0x40, "event\\event%04d_scene%c.one", s_eventId, sceneLetter);
-    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+    FileManager *files = FileManager::Instance();
     if (files->m_exists(nextPath)) {
         /* Size the buffer for the larger of this archive and the next scene's. */
         if (field_0x6C == 0) {
-            s32 size = UnkFileManager_800371D8::Instance()->GetFileSize(field_0x40);
-            s32 nextSize = UnkFileManager_800371D8::Instance()->GetFileSize(nextPath);
+            s32 size = FileManager::Instance()->GetFileSize(field_0x40);
+            s32 nextSize = FileManager::Instance()->GetFileSize(nextPath);
             if (size > nextSize) {
                 field_0x6C = size;
             } else {
@@ -97,16 +98,16 @@ bool TPjsEventActionScene::fn_801717BC() {
             }
             field_0x6C = fn_8004E85C(field_0x6C, 0x20);
         }
-        fn_80049B14(0x40);
-        buffer = fn_80049B90(field_0x6C, 2);
-        fn_80049AF4();
+        SetMemoryAlignment(0x40);
+        buffer = AllocateMemory(field_0x6C, HEAP_ETC);
+        ResetMemoryAlignment();
         if (buffer == 0) {
             field_0x70++;
             if (field_0x70 < 30) {
                 printf("[%s]わお、マロックできない\n", field_0x40);
                 return false;
             }
-            buffer = fn_80049B90(field_0x6C, 1);
+            buffer = AllocateMemory(field_0x6C, HEAP_EVENT);
             if (buffer == 0) {
                 return false;
             }

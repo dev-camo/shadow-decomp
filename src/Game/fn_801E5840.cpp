@@ -47,7 +47,7 @@
 #include "Game/CharCommandManager.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkFileIndex_801E2878.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/ItemIcon.h"
@@ -163,7 +163,7 @@ extern "C" void fn_801E59C4(void) {
     UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();
     UnkManagerSingleton_80044254::Instance();
-    UnkFileManager_800371D8::Instance();
+    FileManager::Instance();
     UnkHandleListPoolSingleton_80045AD0::Instance();
     UnkHandleTableSingleton_80045A00::Instance();
     InitManagerSingleton::Instance();

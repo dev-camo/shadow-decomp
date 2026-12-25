@@ -7,7 +7,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFileReq.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkResource_80012700.h"
 #include <cstdio>
@@ -40,7 +40,7 @@ void fn_80168E64(void) {
     sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.currentStage.stageId,
             g_gameState.currentStage.stageId);
 
-    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+    FileManager *files = FileManager::Instance();
     if (files->m_exists(gadgetPath)) {
         UnkResourceManager_800122D4::Instance()->Register(
             RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
@@ -49,7 +49,7 @@ void fn_80168E64(void) {
     sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.currentStage.stageId,
             g_gameState.currentStage.stageId);
 
-    files = UnkFileManager_800371D8::Instance();
+    files = FileManager::Instance();
     if (files->m_exists(effectPath)) {
         s_stageLaunchInfo = fn_80304F40(effectPath);
     }

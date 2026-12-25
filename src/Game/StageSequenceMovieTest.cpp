@@ -4,7 +4,8 @@
 #include "Game/StageManager.h"
 #include "Game/TMovieManager.h"
 #include "Game/Task.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/Render.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkString_8004F888.h"
@@ -170,8 +171,8 @@ void phaseImpl::DrawMovieStat(const char *label, s32 value, int row) {
 }
 
 void phaseImpl::CollectMovieFiles() {
-    UnkDirEntry_80044EAC *entries;
-    int count = UnkFileManager_800371D8::Instance()->ReadDirectory(&entries, ".", 0);
+    DirectoryEntry *entries;
+    int count = FileManager::Instance()->ReadDirectory(&entries, ".", 0);
     m_movieCount = 0;
     m_selectedIndex = 0;
     if (entries != 0) {
@@ -181,7 +182,7 @@ void phaseImpl::CollectMovieFiles() {
                 m_movieCount++;
             }
         }
-        fn_80049B34(entries);
+        FreeMemory(entries);
     }
 }
 

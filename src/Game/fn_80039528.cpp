@@ -3,7 +3,7 @@
  * 0x80039528..0x800396D0; original file name unknown). Neither reads the manager. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/UnkObject_80014534.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/FileManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -32,7 +32,7 @@ static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
 
 extern "C" RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name) {
     RwTexDictionary *dictionary = NULL;
-    RwStream *stream = UnkFileManager_800371D8::Instance()->OpenStream(name);
+    RwStream *stream = FileManager::Instance()->OpenStream(name);
     if (stream != NULL) {
         dictionary = ReadTexDictionary(stream);
         RwStreamClose(stream, NULL);

@@ -9,7 +9,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkFileRequest_80045044;
+struct FileRequest;
 
 /* How one of the result screen's numbers is drawn (placeholder name; member names inferred from
  * how the draw function passes them to the digit display). */
@@ -51,7 +51,7 @@ class ResultTask : public Task {
     virtual void Update(float dt);
 
     bool Init();
-    static void OnLoaded(UnkFileRequest_80045044 *request);
+    static void OnLoaded(FileRequest *request);
     void DrawItems();
     bool RevealNext(float dt);
     void ShowRank();

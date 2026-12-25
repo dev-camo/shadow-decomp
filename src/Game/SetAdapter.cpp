@@ -9,7 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetManager.h"
 #include "Game/fn_80169BE4.h"
@@ -127,7 +127,7 @@ void SetAdapter::DetachTask() {
         }
         if (m_record->parameters != 0) {
             if (m_record->initialFlags & FLAG_OWNS_PARAMETERS) {
-                fn_80049B34(m_record->parameters);
+                FreeMemory(m_record->parameters);
                 m_record->initialFlags &= ~FLAG_OWNS_PARAMETERS;
             }
             m_record->parameterSize = 0;

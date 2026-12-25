@@ -5,7 +5,8 @@
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/UnkTable_8040E61C.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -56,7 +57,7 @@ bool SendScoreCommand(const boost::shared_ptr<CharInfo> &charInfo, const ScoreVa
 
 void LoadScoreData() {
     u32 size = 0;
-    s_scoreDataBuf = UnkFileManager_800371D8::Instance()->Load("common/ScoreData.bin", &size);
+    s_scoreDataBuf = FileManager::Instance()->Load("common/ScoreData.bin", &size);
     if (s_scoreDataBuf != 0) {
         s_scoreTable = new UnkTable_8040E61C(s_scoreDataBuf);
         s_scoreRows = static_cast<ScoreTable *>(s_scoreTable->field_0x14)->rows;
@@ -69,7 +70,7 @@ void UnloadScoreData() {
         s_scoreTable = 0;
     }
     if (s_scoreDataBuf != 0) {
-        fn_80049B34(s_scoreDataBuf);
+        FreeMemory(s_scoreDataBuf);
         s_scoreDataBuf = 0;
     }
 }

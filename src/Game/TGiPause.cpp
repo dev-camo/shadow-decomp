@@ -6,7 +6,8 @@
  * last-defined first). */
 #include "Game/TGiPause.h"
 #include "Game/TGameInfomation.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/TCsdSystem.h"
@@ -127,10 +128,10 @@ bool TGiPause::LoadTextures(const char *path) {
     char *checkedPath = RsPathnameCreate(path);
     bool loaded = false;
 
-    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+    FileManager *files = FileManager::Instance();
     if (files->m_exists(checkedPath)) {
         u32 size;
-        void *data = UnkFileManager_800371D8::Instance()->Load(path, &size);
+        void *data = FileManager::Instance()->Load(path, &size);
 
         if (data != 0) {
             RwMemory memory;
@@ -148,7 +149,7 @@ bool TGiPause::LoadTextures(const char *path) {
                 RwStreamClose(stream, &memory);
             }
 
-            fn_80049B34(data);
+            FreeMemory(data);
         }
     }
 

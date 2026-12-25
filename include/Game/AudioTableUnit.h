@@ -48,7 +48,7 @@ struct AudioTableGroup {
 
     /* 0x0 */ s32 m_count;
     /* 0x4 */ SE_TABLE *m_entries;
-    /* 0x8 */ void *m_data; /* the file, from the file manager's Load; freed with fn_80049B34 */
+    /* 0x8 */ void *m_data; /* the file, from the file manager's Load; freed with FreeMemory */
     /* 0xC */ UnkTable_8040E61C *m_table;
 };
 CHECK_SIZEOF(AudioTableGroup, 0x10);
@@ -79,10 +79,10 @@ class AudioTableUnit {
     /* Returns the record of sound id from its group, or null when there is none, when its number is
      * negative or when its use limit is reached. A record with a limit counts its uses here. */
     SE_TABLE *GetDataFromID(u16 id);
-    /* Unloads group index (deletes the table and frees the file) when it is loaded. Returns
-     * false only for an index outside 0 to 7. A group must stay loaded while sound slots use its
-     * records (IsndCallSE::m_entry): the record list comes from the table built on the file that it
-     * frees (fn_80049B34 at USA (GUPE8P) 0x801D8654), and that table borrows the file (see
+    /* Unloads group index (deletes the table and frees the file) when it is loaded. Returns false
+     * only for an index outside 0 to 7. A group must stay loaded while sound slots use its records
+     * (IsndCallSE::m_entry): the record list comes from the table built on the file that it frees
+     * (FreeMemory at USA (GUPE8P) 0x801D8654), and that table borrows the file (see
      * UnkTable_8040E61C). */
     bool ReleaseTable(int index);
     /* Loads the file of group index: groups 0 to 6 are AudioDataSystem, Gadget, Weapon, Player,
@@ -92,7 +92,7 @@ class AudioTableUnit {
     bool LoadGroup(int stage, int index);
     /* Unloads group index, then loads path into it with the file manager's Load and builds its
      * table and its record list. Returns false for an index outside 0 to 7 or when the file is not
-     * found. The unload frees the old file (fn_80049B34 at USA 0x801D87CC), with the same
+     * found. The unload frees the old file (FreeMemory at USA 0x801D87CC), with the same
      * requirement as ReleaseTable. The file must be a valid sound file: the table that new returns
      * is stored (0x801D8820) and read without a null test, and its field_0x14 and the record
      * pointer and count at the start of its first array are read without checks (0x801D882C to

@@ -6,7 +6,8 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkFileManager_800371D8.h"
+#include "Game/AllocateMemory.h"
+#include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
@@ -67,8 +68,8 @@ StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];
         std::sprintf(scriptPath, "event/event%04d.scr", eventId);
-        m_script = static_cast<UnkEventScript_80173ED0 *>(
-            UnkFileManager_800371D8::Instance()->Load(scriptPath, 0));
+        m_script =
+            static_cast<UnkEventScript_80173ED0 *>(FileManager::Instance()->Load(scriptPath, 0));
         if (m_script != 0) {
             fn_80173ED0(m_script);
         }
@@ -77,7 +78,7 @@ StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
 
 StageMovie::SubtitlePlayer::~SubtitlePlayer() {
     if (m_script != 0) {
-        fn_80049B34(m_script);
+        FreeMemory(m_script);
         m_script = 0;
     }
     UnkManager_80109D64::Instance()->fn_801FAFFC();
