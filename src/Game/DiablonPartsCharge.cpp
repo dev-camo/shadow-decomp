@@ -35,15 +35,15 @@ Charge::~Charge() {
     m_sound.Stop();
 }
 
-/* m_diablon, its m_params and m_effect must be live, and the diablon's field_0xD0 must be in 0 to
- * 5 (fn_802D9664 keeps it there) because it indexes s_levelEffectIds. Both effect requests go
- * through Effect::fn_802DC998, which uses the float after the one that the diablon's field_0x60
- * points to as the time-scale source, so that float must exist. An effect it starts keeps
- * m_matrix (Body's frame 7) and that time-scale storage as its sources, so both must stay valid
- * while the effect uses them; StopLevelEffect only marks the level effect as asked to stop and
- * does not detach those sources. */
+/* m_diablon, its m_params and m_effect must be live, and the diablon's m_chargeLevel must be in 0
+ * to 5 (Diablon::AddChargeLevel keeps it there) because it indexes s_levelEffectIds. Both effect
+ * requests go through Effect::RequestEffect, which uses the float after the one that the diablon's
+ * field_0x60 points to as the time-scale source, so that float must exist. An effect it starts
+ * keeps m_matrix (Body's frame 7) and that time-scale storage as its sources, so both must stay
+ * valid while the effect uses them; StopLevelEffect only marks the level effect as asked to stop
+ * and does not detach those sources. */
 void Charge::Update(float dt) {
-    if (m_diablon->field_0x88.Test(1) && m_diablon->field_0xD0 < 5) {
+    if (m_diablon->field_0x88.Test(1) && m_diablon->m_chargeLevel < 5) {
         if (m_flags.Test(0)) {
             m_flags.Reset(0);
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
@@ -55,9 +55,9 @@ void Charge::Update(float dt) {
         m_timer += dt;
         if (m_timer >= m_diablon->m_params->field_0x04) {
             m_timer -= m_diablon->m_params->field_0x04;
-            fn_802D9664(m_diablon.get(), 1);
-            m_riseEffect = m_diablon->m_effect->fn_802DC998(m_matrix, 0x1F);
-            if (m_diablon->field_0xD0 >= 5) {
+            m_diablon->AddChargeLevel(1);
+            m_riseEffect = m_diablon->m_effect->RequestEffect(m_matrix, 0x1F);
+            if (m_diablon->m_chargeLevel >= 5) {
                 UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
                 manager->EntryMessage(m_diablon->m_params->field_0xBC, 0, 1, 0);
                 AudioManager::Instance()->Play(0x7E2F, &m_diablon->m_position, 0,
@@ -68,12 +68,12 @@ void Charge::Update(float dt) {
         m_sound.Stop();
     }
 
-    s32 level = m_diablon->field_0xD0;
+    s32 level = m_diablon->m_chargeLevel;
     if (m_levelEffectId != s_levelEffectIds[level]) {
         StopLevelEffect();
         m_levelEffectId = s_levelEffectIds[level];
         if (m_levelEffectId >= 0) {
-            m_levelEffect = m_diablon->m_effect->fn_802DC998(m_matrix, m_levelEffectId);
+            m_levelEffect = m_diablon->m_effect->RequestEffect(m_matrix, m_levelEffectId);
         }
     }
 }
@@ -84,10 +84,10 @@ void Charge::Update(float dt) {
 void Charge::OnAction(const Action &action) {
     switch (action.m_type) {
     case 13:
-        fn_802D9664(m_diablon.get(), -1);
+        m_diablon->AddChargeLevel(-1);
         break;
     case 14:
-        fn_802D9664(m_diablon.get(), -5);
+        m_diablon->AddChargeLevel(-5);
         m_flags.Set(0);
         m_timer = 0.0f;
         break;

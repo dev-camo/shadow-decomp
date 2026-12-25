@@ -70,7 +70,7 @@ class Barrier : public PartsBase {
 
     /* Attack callback registered on m_attack (see CreateCollision): stores 5 in param.field_0x54,
      * sets m_effectTimer to 0.25f, sets m_hitDir to the normalised vector from param.field_0x18 to
-     * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->fn_802DC998
+     * m_position, calls UpdateMatrix, starts effect 10 through m_diablon->m_effect->RequestEffect
      * when m_effect has expired (the effect borrows &m_matrix as its matrix source), sets
      * m_diablon->field_0x88 bit 5, and plays sound 0x7E40 at m_diablon->m_position via
      * AudioManager::Instance()->Play(...). Preconditions: this Barrier

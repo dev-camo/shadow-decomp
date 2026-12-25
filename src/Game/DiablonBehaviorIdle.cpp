@@ -2,6 +2,7 @@
  * names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
+#include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MinMax.h"
@@ -29,9 +30,9 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::Idle, 0x20);
 
 Idle::~Idle() {}
 
-/* Preconditions: m_diablon, m_diablon->field_0x68, and m_diablon->m_params must be non-null. */
+/* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params must be non-null. */
 void Idle::Initialize(s32, const InitializeArgs &) {
-    fn_802D9E4C(m_diablon->field_0x68, Parts::Action(0));
+    m_diablon->m_executer->SendAction(Parts::Action(0));
     m_diablon->field_0x88.Set(1);
     m_diablon->field_0x88.Set(3);
     m_diablon->field_0x88.Set(8);
@@ -47,7 +48,7 @@ void Idle::Exit(s32) {
     m_diablon->field_0x88.Reset(8);
 }
 
-/* Preconditions: m_diablon, m_diablon->field_0x68, and m_diablon->m_params must be non-null;
+/* Preconditions: m_diablon, m_diablon->m_executer, and m_diablon->m_params must be non-null;
  * Initialize() must have initialized m_timer, m_turnDir, and m_yawVel. */
 void Idle::Update(float dt) {
     if (m_timer > 0.0f) {
@@ -63,18 +64,18 @@ void Idle::Update(float dt) {
 
     if (IsTargetRight()) {
         if (m_turnDir >= 0.0f) {
-            fn_802D9E4C(m_diablon->field_0x68, Parts::ActionMove(2));
+            m_diablon->m_executer->SendAction(Parts::ActionMove(2));
             m_turnDir = -1.0f;
         }
     } else {
         if (m_turnDir <= 0.0f) {
-            fn_802D9E4C(m_diablon->field_0x68, Parts::ActionMove(3));
+            m_diablon->m_executer->SendAction(Parts::ActionMove(3));
             m_turnDir = 1.0f;
         }
     }
 
     float cosAngle = std::cos(DegreesToRadians(m_diablon->m_params->field_0x14));
-    if (fn_802D9570(m_diablon.get()) > cosAngle) {
+    if (m_diablon->GetTargetForwardDot() > cosAngle) {
         m_yawVel *= 0.5f;
     } else {
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
@@ -114,8 +115,8 @@ fn_802D51D4(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
         new Boss::Diablon::Behavior::Idle(diablon));
 }
 
-extern "C" void fn_802D51D0(Boss::Diablon::UnkExecuterState_802DA530 *) {}
-extern "C" void fn_802D51CC(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_802D51D0(Boss::Diablon::Executer::Impl *) {}
+extern "C" void fn_802D51CC(Boss::Diablon::Executer::Impl *) {}
 
 const UnkDiablonBehaviorDesc_80501798 lbl_80501798 = {
     fn_802D51D4,

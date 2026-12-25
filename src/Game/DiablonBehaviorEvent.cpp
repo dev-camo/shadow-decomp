@@ -3,6 +3,7 @@
  * File name, method names and member names are inferred. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
+#include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharCommand.h"
@@ -166,7 +167,7 @@ void Event::Exit(s32) {
     }
 }
 
-/* Preconditions: m_diablon and m_diablon->field_0x68 must be non-null; Initialize() must have
+/* Preconditions: m_diablon and m_diablon->m_executer must be non-null; Initialize() must have
  * initialised m_eventId, m_timer and m_state. */
 void Event::Update(float dt) {
     switch (m_state) {
@@ -181,7 +182,7 @@ void Event::Update(float dt) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
             m_flags.Set(0);
             fn_802D3934();
-            fn_802D9E4C(m_diablon->field_0x68, Parts::Action(s_events[m_eventId].m_action));
+            m_diablon->m_executer->SendAction(Parts::Action(s_events[m_eventId].m_action));
             fn_802D41A0();
             m_state++;
         }
@@ -196,8 +197,8 @@ void Event::Update(float dt) {
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
             fn_802D466C();
             if (s_events[m_eventId].m_nextBehavior != 0) {
-                fn_802D9ED8(m_diablon->field_0x68,
-                            InitializeArgs(s_events[m_eventId].m_nextBehavior));
+                m_diablon->m_executer->ChangeBehavior(
+                    InitializeArgs(s_events[m_eventId].m_nextBehavior));
             }
         }
         break;
@@ -209,7 +210,7 @@ bool Event::fn_802D49D0() {
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (event 2 also requires
- * m_diablon->field_0x68). */
+ * m_diablon->m_executer). */
 void Event::fn_802D4768() {
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
@@ -234,7 +235,7 @@ void Event::fn_802D4768() {
         if (m_flags.Test(0)) {
             manager->Disable();
         }
-        fn_802D9E4C(m_diablon->field_0x68, Parts::Action(12));
+        m_diablon->m_executer->SendAction(Parts::Action(12));
         fn_8034DF48(7, -2);
         break;
     }
@@ -340,8 +341,8 @@ fn_802D377C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
         new Boss::Diablon::Behavior::Event(diablon));
 }
 
-extern "C" void fn_802D3778(Boss::Diablon::UnkExecuterState_802DA530 *) {}
-extern "C" void fn_802D3774(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_802D3778(Boss::Diablon::Executer::Impl *) {}
+extern "C" void fn_802D3774(Boss::Diablon::Executer::Impl *) {}
 
 const UnkDiablonBehaviorDesc_80501798 lbl_805015B4 = {
     fn_802D377C,

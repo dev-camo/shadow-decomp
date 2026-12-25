@@ -44,16 +44,16 @@ ChargeMeter::~ChargeMeter() {
     }
 }
 
-/* m_diablon and its m_effect must be live, and the diablon's field_0xD0 must be in 0 to 5
- * (fn_802D9664 keeps it there) because it indexes m_effectIds. The request goes through
- * Effect::fn_802DC998, which uses the float after the one that the diablon's field_0x60 points to
+/* m_diablon and its m_effect must be live, and the diablon's m_chargeLevel must be in 0 to 5
+ * (Diablon::AddChargeLevel keeps it there) because it indexes m_effectIds. The request goes through
+ * Effect::RequestEffect, which uses the float after the one that the diablon's field_0x60 points to
  * as the time-scale source, so that float must exist. The effect keeps the matrix the model
  * follows (Body's frame 1 or 2) and that time-scale storage as its sources, so both must stay valid
  * while the effect uses them; a level change only marks the old effect as asked to stop and does
  * not detach them. */
 void ChargeMeter::Update(float dt) {
     ModelBase::Update(dt);
-    s32 level = m_diablon->field_0xD0;
+    s32 level = m_diablon->m_chargeLevel;
     if (m_level != level) {
         m_level = level;
         if (!m_effect.expired()) {
@@ -61,7 +61,7 @@ void ChargeMeter::Update(float dt) {
             m_effect.reset();
         }
         Matrix34 *matrix = fn_802DA7E8();
-        m_effect = m_diablon->m_effect->fn_802DC998(matrix, m_effectIds[m_level]);
+        m_effect = m_diablon->m_effect->RequestEffect(matrix, m_effectIds[m_level]);
     }
 }
 

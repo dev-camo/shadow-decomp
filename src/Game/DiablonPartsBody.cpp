@@ -6,6 +6,7 @@
  * boost::bind(&Body::member, this, _1); their manager, invoker and copy functions come from the
  * boost headers. */
 #include "Game/DiablonPartsBody.h"
+#include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
 /* Matching workaround: included for its never-called CastToCharaColliBaseCharInfo, which stands in
  * for the original's unknown inline function: the unit's .data starts with the 0xC-byte RTTI base
@@ -106,10 +107,11 @@ Body::~Body() {
 void Body::Update(float dt) {
     if (m_flags.Test(0)) {
         /* The angle to the target, as a fraction of 60 degrees, limited to 0.05 from the current
-         * ratio and to at most 1. fn_802D9570 returns the dot product of the forward vector and
-         * the unit vector to the target (0 when the target is at the boss's horizontal position,
-         * where that vector is zero), which std::acos expects in [-1, 1] (unchecked). */
-        float angle = std::acos(fn_802D9570(m_diablon.get()));
+         * ratio and to at most 1. Diablon::GetTargetForwardDot returns the dot product of the
+         * forward vector and the unit vector to the target (0 when the target is at the boss's
+         * horizontal position, where that vector is zero), which std::acos expects in [-1, 1]
+         * (unchecked). */
+        float angle = std::acos(m_diablon->GetTargetForwardDot());
         float ratio = angle / DegreesToRadians(60.0f);
         m_blendRatio = Clamp(ratio, m_blendRatio - 0.05f, m_blendRatio + 0.05f);
         m_blendRatio = Min(m_blendRatio, 1.0f);
@@ -205,7 +207,7 @@ void Body::OnAction(const Action &action) {
         break;
     case 11:
         fn_802DA85C(22, 4030);
-        fn_802D96B0(m_diablon.get(), -static_cast<const ActionDamage &>(action).m_damage);
+        m_diablon->AddHp(-static_cast<const ActionDamage &>(action).m_damage);
         if (!m_diablon->field_0x88.Test(6)) {
             m_diablon->field_0x88.Set(6);
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
@@ -277,7 +279,7 @@ void Body::HandleMotionEvents() {
 void Body::StartEffects() {
     for (int i = 0; i < 4; i++) {
         Matrix34 *matrix = GetFrameMatrix(i + 9);
-        m_effects[i] = m_diablon->m_effect->fn_802DC998(matrix, 0x10);
+        m_effects[i] = m_diablon->m_effect->RequestEffect(matrix, 0x10);
     }
     m_sound = PlayLoopFollowing(0x7E38, &m_diablon->m_position, this);
 }
@@ -382,16 +384,16 @@ void Body::fn_802D6440(AttackCallbackParam &param) {}
 
 void Body::fn_802D643C(AttackCallbackParam &param) {}
 
-/* Broadcasts the hit's damage to the parts as an ActionDamage through fn_802D9E4C when the
- * diablon's field_0x68 is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
+/* Broadcasts the hit's damage to the parts as an ActionDamage through Executer::SendAction when the
+ * diablon's m_executer is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
  * position, calls AddScore with SCORE_GUN_BOSS_DAMAGE for the owner of the attacking object when
  * both still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
  * range; m_diablon must be live, with field_0x60 pointing at at least two live floats (the second
  * goes to the hit effect), and a locked attack that has not expired is trusted to be non-null
  * (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
-    if (m_diablon->field_0x68 != 0) {
-        fn_802D9E4C(m_diablon->field_0x68, ActionDamage(static_cast<s32>(param.m_damage)));
+    if (m_diablon->m_executer != 0) {
+        m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
     param.field_0x54 = 1;
     fn_801D2AFC(0, param.field_0x18, &param.field_0x24, 0x225, m_diablon->GetField0x60() + 1);

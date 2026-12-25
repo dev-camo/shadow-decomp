@@ -130,7 +130,7 @@ void Beam::OnAction(const Action &action) {
 }
 
 void Beam::StartBeam() {
-    m_beamEffect = m_diablon->m_effect->fn_802DC998(&m_matrix, 0x14);
+    m_beamEffect = m_diablon->m_effect->RequestEffect(&m_matrix, 0x14);
     CreateAttack();
     AudioManager::Instance()->Play(0x7E31, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
@@ -233,7 +233,7 @@ void Beam::fn_8031C83C(AttackCallbackParam &param) {
 void Beam::fn_8031C838(AttackCallbackParam &param) {}
 
 void Beam::StartChargeEffect() {
-    m_chargeEffect = m_diablon->m_effect->fn_802DC998(m_sourceMatrix, 2);
+    m_chargeEffect = m_diablon->m_effect->RequestEffect(m_sourceMatrix, 2);
     AudioManager::Instance()->Play(0x7E30, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
@@ -246,7 +246,7 @@ void Beam::StopChargeEffect() {
 
 void Beam::UpdateHitEffect(const Vector3 &position, const Vector3 &hitVector) {
     if (m_hitEffect.expired()) {
-        m_hitEffect = m_diablon->m_effect->fn_802DC95C(0x17);
+        m_hitEffect = m_diablon->m_effect->RequestEffect(0x17);
     }
     if (!m_hitEffect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect(m_hitEffect.lock());

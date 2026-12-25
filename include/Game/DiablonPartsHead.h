@@ -19,7 +19,7 @@ namespace Parts {
  * head, which Body creates at its frame 0 with its frame 6 as the target matrix. The constructor
  * starts effect 0xC and effect 0x1E at the matrix its model follows and creates a Target (with
  * fn_801E7128 and 0x12C00) for the diablon. Update selects effect 0x30 while the charge level
- * (the diablon's field_0xD0) is 5 and effect 0x1E below that; when the selection differs from
+ * (the diablon's m_chargeLevel) is 5 and effect 0x1E below that; when the selection differs from
  * m_chargeEffectId, the id of the last request, it stops the second effect, caches the new id
  * and requests that effect in its place. Update also moves the Target to the translation of the
  * target matrix. Method and member names are inferred, as are the pointer, reference and const

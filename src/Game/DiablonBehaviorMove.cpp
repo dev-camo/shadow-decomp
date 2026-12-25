@@ -2,6 +2,7 @@
  * names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
+#include "Game/DiablonExecuter.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Boss {
@@ -28,7 +29,7 @@ Move::Move(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "M
 
 Move::~Move() {}
 
-/* Preconditions: m_diablon, m_diablon->m_params, m_diablon->field_0x68, and the locked
+/* Preconditions: m_diablon, m_diablon->m_params, m_diablon->m_executer, and the locked
  * m_diablon->m_target must be non-null (lock() result is dereferenced without a null check). */
 void Move::Initialize(s32, const InitializeArgs &) {
     m_diablon->field_0x88.Set(1);
@@ -38,11 +39,11 @@ void Move::Initialize(s32, const InitializeArgs &) {
     if (GetTargetProjection() > m_diablon->m_params->field_0x30) {
         m_dir = 1.0f;
         Parts::ActionMove action(0);
-        fn_802D9E4C(m_diablon->field_0x68, action);
+        m_diablon->m_executer->SendAction(action);
     } else {
         m_dir = -1.0f;
         Parts::ActionMove action(1);
-        fn_802D9E4C(m_diablon->field_0x68, action);
+        m_diablon->m_executer->SendAction(action);
     }
     m_state = 0;
 }
@@ -55,7 +56,7 @@ void Move::Exit(s32) {
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null; Initialize() must have
- * initialized m_targetPos, m_dir, and m_state; state 1 requires non-null m_diablon->field_0x68 when
+ * initialized m_targetPos, m_dir, and m_state; state 1 requires non-null m_diablon->m_executer when
  * velocity falls below the stop threshold. */
 void Move::Update(float dt) {
     Vector3 dir(0.0f, 0.0f, -1.0f * m_dir);
@@ -78,7 +79,7 @@ void Move::Update(float dt) {
     case 1:
         if (m_diablon->field_0x18.LengthSquared() < 9.0f) {
             m_diablon->field_0x18.Clear();
-            fn_802D9ED8(m_diablon->field_0x68, InitializeArgs(1));
+            m_diablon->m_executer->ChangeBehavior(InitializeArgs(1));
             ++m_state;
         }
         break;
@@ -107,8 +108,8 @@ fn_8031B9B8(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
         new Boss::Diablon::Behavior::Move(diablon));
 }
 
-extern "C" void fn_8031B9B4(Boss::Diablon::UnkExecuterState_802DA530 *) {}
-extern "C" void fn_8031B9B0(Boss::Diablon::UnkExecuterState_802DA530 *) {}
+extern "C" void fn_8031B9B4(Boss::Diablon::Executer::Impl *) {}
+extern "C" void fn_8031B9B0(Boss::Diablon::Executer::Impl *) {}
 
 const UnkDiablonBehaviorDesc_80501798 lbl_8050CCF0 = {
     fn_8031B9B8,

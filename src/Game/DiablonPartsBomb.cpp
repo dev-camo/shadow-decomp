@@ -87,7 +87,7 @@ void Bomb::OnAction(const Action &action) {
 }
 
 void Bomb::StartEffect() {
-    m_effect = m_diablon->m_effect->fn_802DC998(&m_matrix, 0);
+    m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 0);
     m_sound = PlayLoopFollowing(0x7E33, &m_diablon->m_position, this);
 }
 
@@ -110,7 +110,7 @@ void Bomb::fn_8031E3B0() {
     boost::weak_ptr< ::Effect::System::EffectElement> weakEffect;
     boost::shared_ptr< ::Effect::System::EffectElement> effect;
 
-    weakEffect = m_diablon->m_effect->fn_802DC95C(0x32);
+    weakEffect = m_diablon->m_effect->RequestEffect(0x32);
     effect = weakEffect.lock();
 
     if (effect.get() != 0) {
