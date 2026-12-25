@@ -36,14 +36,14 @@ void Unk801A4430::fn_801A4934() {
                 fn_80016370(&m_matrices[it->first], &transform->matrix);
             }
         }
-        if (!m_callback.fn_801A4A74()) {
+        if (!m_callback.IsEmpty()) {
             unsigned short eventId = 0;
             void *payload = 0;
             _stMtnPlayWork *control = m_control;
             while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
                 control = 0;
                 EnemyMotionEventArg event(eventId, payload);
-                m_callback.fn_801A4A48(event);
+                m_callback(event);
             }
         }
     }

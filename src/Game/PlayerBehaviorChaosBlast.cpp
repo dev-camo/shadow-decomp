@@ -53,19 +53,12 @@ bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
     return false;
 }
 
-extern "C" inline UnkMotionEventCallback_8007A390 *
-fn_8007B470(UnkMotionEventCallback_8007A390 *callback, const MotionEventCallback &value) {
-    callback->m_callback = value;
-    return callback;
-}
-
 void ChaosBlast::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x16);
     m_player->fn_8007939C(true);
     m_player->field_0x230->fn_8006CB7C(0x24, 0.0f);
-    fn_8007B470(&m_player->field_0x74,
-                MotionEventCallback(boost::bind(&ChaosBlast::fn_8007ACA8, this, _1)));
+    m_player->field_0x74 = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
     fn_800A2D7C(m_player->field_0x23C, 0);
     m_player->field_0x18.Clear();
     m_state = 0;
@@ -75,18 +68,12 @@ void ChaosBlast::Initialize(int, const InitializeArgs &) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
-extern "C" inline UnkMotionEventCallback_8007A390 *
-fn_8007AFE8(UnkMotionEventCallback_8007A390 *callback) {
-    callback->m_callback.clear();
-    return callback;
-}
-
 void ChaosBlast::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x16);
     m_player->fn_8007939C(false);
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
-    fn_8007AFE8(&m_player->field_0x74);
+    m_player->field_0x74.Clear();
     UnkManager_80009548::Instance()->StopShake(0);
     fn_801D3838(0);
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);

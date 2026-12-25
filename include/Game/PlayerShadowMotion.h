@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYERSHADOWMOTION_H
 #define GAME_PLAYERSHADOWMOTION_H
 
+#include "Game/Callback.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/fn_8040_vector_types.h"
@@ -50,27 +51,6 @@ struct UnkMotionResources_800B0D3C {
 };
 CHECK_SIZEOF(UnkMotionResources_800B0D3C, 0x78);
 
-/* The callback of an IK target (placeholder name). Its constructor, destructor, assignment and
- * Clear are inline functions whose out-of-line copies are at USA (GUPE8P) 0x800B12C0, 0x800B116C,
- * 0x800B4D30 and 0x800B4F0C. The assignment from a callback is inferred from its copy, which passes
- * its argument on to the callback's own assignment. Clear (name inferred) is inferred from its
- * copy, which takes no argument, calls the callback's clear() and returns this object; its callers
- * (0x800B4EE8, 0x800B4F68) pass no second argument. */
-class UnkIKCallback_800B12C0 {
-  public:
-    UnkIKCallback_800B12C0 &operator=(const IKEventCallback &callback) {
-        m_function = callback;
-        return *this;
-    }
-    UnkIKCallback_800B12C0 &Clear() {
-        m_function.clear();
-        return *this;
-    }
-
-    /* 0x0 */ IKEventCallback m_function;
-};
-CHECK_SIZEOF(UnkIKCallback_800B12C0, 0xC);
-
 /* An IK target of ShadowMotion (placeholder name): three joint matrices that the IK solvers
  * compute, the target matrix, the callback that supplies a target position instead, whether the
  * target is set (field_0xCC) and the weight of the solution (field_0xD0). */
@@ -81,7 +61,7 @@ class UnkIKRecord_800B1264 {
 
     /* 0x00 */ Matrix34 field_0x0[3];
     /* 0x90 */ Matrix34 field_0x90;
-    /* 0xC0 */ UnkIKCallback_800B12C0 field_0xC0;
+    /* 0xC0 */ CallbackHolder<void, IKEventArgs &> field_0xC0;
     /* 0xCC */ bool field_0xCC;
     /* 0xD0 */ float field_0xD0;
 };

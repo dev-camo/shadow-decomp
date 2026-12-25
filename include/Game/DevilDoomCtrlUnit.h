@@ -3,12 +3,12 @@
 
 #include "Game/AttackCallbackContainer.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/Callback.h"
 #include "Game/CharaColliBase.h"
 #include "Game/DevilDoomVarParam.h"
 #include "Game/EffectElement.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/Target.h"
-#include "Game/UnkMotionCallback_802414D4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -148,10 +148,10 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* AdjustEye, AdjustNeck, BallControl and WingControl store the same callback holder.
-     * The temporary from fn_8033637C is a function1, which the holder copies on assignment.
-     * The motion node passes the address of that copy to fn_80335844. */
-    /* 0x10 */ UnkMotionCallback_802414D4 m_callback;
+    /* AdjustEye, AdjustNeck, BallControl and WingControl store the same kind of callback. The
+     * temporary from fn_8033637C is a function1, which the callback copies on assignment. The
+     * motion node passes the address of that copy to fn_80335844. */
+    /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* How far the open eyes are turned towards the target, from 0 to 1. */
     /* 0x1C */ float m_blend;
     /* The last Update step, used by the motion callback. */
@@ -170,7 +170,7 @@ class DevilDoomCtrlUnit_AdjustNeck : public DevilDoomCtrlUnit, public MotionCall
     virtual bool Update(float arg);
     virtual void fn_803365D4(_stMtnCallbackParam &param);
 
-    /* 0x10 */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x10 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* How far the neck is turned towards the target, from 0 to 1. */
     /* 0x1C */ float m_blend;
 };
@@ -196,7 +196,7 @@ class DevilDoomCtrlUnit_BallControl : public DevilDoomCtrlUnit, public MotionCal
     /* 0x10 */ _stMtnPlayWork *m_motion;
     /* The boss motion's node 1000, which the callback composes with this motion's nodes. */
     /* 0x14 */ MotionTransform *m_anchor;
-    /* 0x18 */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x18 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BallControl, 0x34);
 
@@ -225,7 +225,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* 0x2C */ _stMtnPlayWork *m_motions[2];
     /* The boss motion's node 1001. */
     /* 0x34 */ MotionTransform *m_anchor;
-    /* 0x38 */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x38 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* 0x44 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x4C */ boost::shared_ptr<GiHPGaugeEnemy> m_gauges[2];
     /* 0x5C */ Matrix34 m_matrices[2];

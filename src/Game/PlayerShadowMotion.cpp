@@ -1206,22 +1206,6 @@ void ShadowMotion::fn_800B27E4() {
     }
 }
 
-/* Helpers of the IK target callback (placeholder names; their owning class is not recovered), the
- * counterparts of fn_800AA344-fn_800AA390 for Player::MotionEventCallback. */
-extern "C" bool fn_800B27D0(const UnkIKCallback_800B12C0 *callback) {
-    return !callback->m_function.empty();
-}
-
-extern "C" bool fn_800B27B0(const UnkIKCallback_800B12C0 *callback) {
-    return fn_800B27D0(callback);
-}
-
-extern "C" void fn_800B2784(UnkIKCallback_800B12C0 *callback, IKEventArgs &args) {
-    if (!callback->m_function.empty()) {
-        callback->m_function(args);
-    }
-}
-
 /* The node callback of the hand-side IK chains (behaviour inferred): blends the node towards the
  * solution of IK target index when the target is set, otherwise turns the node towards the owner's
  * target. */
@@ -1233,11 +1217,11 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
     }
     if (record.field_0xCC) {
         Vector3 target;
-        if (fn_800B27B0(&record.field_0xC0)) {
+        if (record.field_0xC0) {
             IKEventArgs args;
             args.field_0x0 = data;
             args.field_0x4 = &target;
-            fn_800B2784(&record.field_0xC0, args);
+            record.field_0xC0(args);
         } else {
             target = fn_8040FB08(&record.field_0x90);
         }

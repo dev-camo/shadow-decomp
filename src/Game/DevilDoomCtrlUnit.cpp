@@ -290,8 +290,8 @@ DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *para
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, fn_80335844, &m_callback);
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x37);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -400,8 +400,8 @@ DevilDoomCtrlUnit_AdjustNeck::DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *pa
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, fn_80335844, &m_callback);
     m_blend = 0.0f;
 }
 
@@ -695,14 +695,14 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 20);
 
     m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x406, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x407, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x408, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x409, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x410, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x411, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x412, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x413, fn_80335844, &m_callback);
     m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1001);
 
     m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
@@ -1039,10 +1039,10 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     stMtnRequestSingleMotion(m_motion, m_devilDoomParam->field_0x44 + 18);
 
     m_callback = fn_8033637C();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42E, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42F, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x430, fn_80335844, &m_callback.function);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x431, fn_80335844, &m_callback.function);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42E, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42F, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x430, fn_80335844, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x431, fn_80335844, &m_callback);
     m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1000);
 }
 

@@ -6,16 +6,6 @@
 
 static const char *s_renderUnitName = "RenderUnit";
 
-inline bool UnkRenderDrawCallback_80062CD0::Empty() const {
-    return m_callback.empty();
-}
-
-inline void UnkRenderDrawCallback_80062CD0::operator()(RednerDrawArgs &args) {
-    if (!m_callback.empty()) {
-        m_callback(args);
-    }
-}
-
 /* Task that drives a Render layer every frame (class name from RTTI). */
 class RenderUnit : public Task {
   public:
@@ -63,7 +53,7 @@ void RenderUnit::Update(float dt) {
     if (m_render->m_drawFunction != NULL) {
         m_render->m_drawFunction();
     }
-    if (!m_render->m_drawCallback.Empty()) {
+    if (!m_render->m_drawCallback.IsEmpty()) {
         RednerDrawArgs args;
         args.render = m_render;
         args.dt = dt;

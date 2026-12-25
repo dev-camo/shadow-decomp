@@ -45,15 +45,14 @@ void GroundAttack::Initialize(int, const InitializeArgs &) {
     } else {
         m_player->field_0x230->fn_8006CB7C(0x1E, 0.0f);
     }
-    fn_8007B470(&m_player->field_0x74,
-                MotionEventCallback(boost::bind(&GroundAttack::fn_80084108, this, _1)));
+    m_player->field_0x74 = boost::bind(&GroundAttack::fn_80084108, this, _1);
 }
 
 void GroundAttack::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(0x3E);
     m_player->field_0xA0.Reset(6);
-    fn_8007AFE8(&m_player->field_0x74);
+    m_player->field_0x74.Clear();
     m_player->field_0x18 += m_player->field_0xC4 * 60.0f;
 }
 

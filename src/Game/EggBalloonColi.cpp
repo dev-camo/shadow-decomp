@@ -162,7 +162,7 @@ void Create(SetAdapter *owner) {
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, 7);
 
-    collision->m_callback.fn_8025E1BC(CommandCollision::Callback(boost::bind(OnCollision, _1)));
+    collision->m_callback = boost::bind(OnCollision, _1);
 }
 
 } // namespace EggBalloonColi

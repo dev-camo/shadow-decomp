@@ -54,7 +54,7 @@ class ChaosControl : public Behavior {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets player flags 0x38, 0x14 and 0x35, calls
      * m_player->fn_8007939C(false), g_gameState.currentStage.SetChaosControlActive(false),
-     * fn_8007AFE8(&m_player->field_0x74), fn_8007792C(field_0x234), fn_8034DB60(m_effect),
+     * m_player->field_0x74.Clear(), fn_8007792C(field_0x234), fn_8034DB60(m_effect),
      * fn_800A2A08/fn_800A2A30(field_0x23C) by m_flags bit 3, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */

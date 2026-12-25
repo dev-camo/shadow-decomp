@@ -1,6 +1,7 @@
 #include "Game/AttackCallbackContainer.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossVarParam.h"
+#include "Game/Callback.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/MotionControl.h"
@@ -35,29 +36,13 @@ void BossVarParam::AddCtrlUnit(BossCtrlUnit *unit) {
     m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(unit));
 }
 
-/* fn_803358C0, fn_80335894 and fn_80335844 are global functions with placeholder names; what
- * they do is read from the code. callback and param must point to live objects. */
-
-/* Returns true when callback holds no target. */
-bool fn_803358C0(const boost::function1<void, _stMtnCallbackParam &> *callback) {
-    return callback->empty();
-}
-
-/* Calls callback with param when it holds a target. */
-void fn_80335894(const boost::function1<void, _stMtnCallbackParam &> *callback,
-                 _stMtnCallbackParam &param) {
-    if (!callback->empty()) {
-        (*callback)(param);
-    }
-}
-
-/* Motion node callback: param->argument is the boost::function that a MotionCallbackContainer
- * binding was stored in (see _stMtnCallbackParam); a null argument or an empty function does
- * nothing. */
+/* Motion node callback (placeholder name): param->argument is the callback in which the function of
+ * a MotionCallbackContainer was stored (see _stMtnCallbackParam). Nothing happens when it is null
+ * or empty. */
 void fn_80335844(_stMtnCallbackParam *param) {
-    boost::function1<void, _stMtnCallbackParam &> *callback =
-        static_cast<boost::function1<void, _stMtnCallbackParam &> *>(param->argument);
-    if (callback != NULL && !fn_803358C0(callback)) {
-        fn_80335894(callback, *param);
+    CallbackSlot<void, _stMtnCallbackParam &> *callback =
+        static_cast<CallbackSlot<void, _stMtnCallbackParam &> *>(param->argument);
+    if (callback != NULL && !callback->IsEmpty()) {
+        (*callback)(*param);
     }
 }

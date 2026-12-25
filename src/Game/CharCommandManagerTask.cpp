@@ -43,7 +43,7 @@ void CharCommandManager::fn_801DA204(float) {
                 if (!(command->m_flags & 1)) {
                     if (command->m_flags & 4) {
                         if (boost::shared_ptr<CharCommandUnit> unit = command->m_unit.lock()) {
-                            fn_8019FEF8(unit->m_handler.field_0x0, command);
+                            unit->m_handler(*command);
                         }
                     } else {
                         /* Original behaviour: the loop has no effect in this build. */

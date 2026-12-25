@@ -222,21 +222,6 @@ void PlayerMotion::fn_800AA3A4() {
 
 } // namespace Player
 
-extern "C" bool fn_800AA390(const Player::UnkMotionEventCallback_8007A390 *callback) {
-    return !callback->m_callback.empty();
-}
-
-extern "C" bool fn_800AA370(const Player::UnkMotionEventCallback_8007A390 *callback) {
-    return fn_800AA390(callback);
-}
-
-extern "C" void fn_800AA344(Player::UnkMotionEventCallback_8007A390 *callback,
-                            Player::MotionEventArgs &event) {
-    if (!callback->m_callback.empty()) {
-        callback->m_callback(event);
-    }
-}
-
 /* The accessed prefix of the payload of motion event 0xD000; field names remain unknown. */
 struct UnkMotionPayload_800AA0D4 {
     /* 0x0 */ int field_0x0;
@@ -256,9 +241,9 @@ void PlayerMotion::fn_800AA0D4() {
     void *payload;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         control = 0;
-        if (fn_800AA370(&m_owner->field_0x74)) {
+        if (m_owner->field_0x74) {
             MotionEventArgs event(eventId, payload);
-            fn_800AA344(&m_owner->field_0x74, event);
+            m_owner->field_0x74(event);
         }
         switch (eventId) {
         case 0x5000: {

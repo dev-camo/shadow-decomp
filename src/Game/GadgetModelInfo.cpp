@@ -358,20 +358,20 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
                     if (!field_0x10.IsEmpty()) {
                         args.m_hits = hits;
                         args.field_0x4 = this;
-                        field_0x10.Call(args);
+                        field_0x10(args);
                     }
                     it->field_0x10 |= 1;
                 }
                 if (!m_collisionCallback.IsEmpty()) {
                     args.m_hits = hits;
                     args.field_0x4 = this;
-                    m_collisionCallback.Call(args);
+                    m_collisionCallback(args);
                 }
             } else if (it->field_0x10 & 1) {
                 if (!field_0x1C.IsEmpty()) {
                     args.m_hits = 0;
                     args.field_0x4 = this;
-                    field_0x1C.Call(args);
+                    field_0x1C(args);
                 }
                 it->field_0x10 &= ~1;
             }

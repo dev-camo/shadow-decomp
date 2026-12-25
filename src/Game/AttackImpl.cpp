@@ -5,11 +5,11 @@
  * named after the one class whose name is known. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). Member names are placeholders or
  * inferred from behaviour. */
+#include "Game/Callback.h"
 #include "Game/VehicleAttack.h"
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/CharaColliAttackInline.h"
 #include "Game/CharaColliBase.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
@@ -67,9 +67,9 @@ class AttackImpl {
     /* 0x00 */ CharInfo *field_0x0;
     /* 0x04 */ boost::shared_ptr<CharaColliBase> m_probe;  /* name inferred */
     /* 0x0C */ boost::weak_ptr<CharaColliAttack> m_attack; /* name inferred */
-    /* 0x14 */ UnkAttackCallback_8005A98C field_0x14;
-    /* 0x20 */ UnkAttackCallback_8005A98C field_0x20;
-    /* 0x2C */ UnkAttackCallback_8005A98C field_0x2C;
+    /* 0x14 */ CallbackSlot<void, AttackCallbackParam &> field_0x14;
+    /* 0x20 */ CallbackSlot<void, AttackCallbackParam &> field_0x20;
+    /* 0x2C */ CallbackSlot<void, AttackCallbackParam &> field_0x2C;
 };
 CHECK_SIZEOF(Vehicle::AttackImpl, 0x38);
 
@@ -126,13 +126,13 @@ void AttackImpl::fn_801B50C4() {
 
 void AttackImpl::fn_801B507C(AttackCallbackParam &param) {
     if (!field_0x14.IsEmpty()) {
-        field_0x14.Invoke(param);
+        field_0x14(param);
     }
 }
 
 void AttackImpl::fn_801B5034(AttackCallbackParam &param) {
     if (!field_0x20.IsEmpty()) {
-        field_0x20.Invoke(param);
+        field_0x20(param);
     }
 }
 
@@ -157,7 +157,7 @@ void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
         }
     }
     if (!field_0x2C.IsEmpty()) {
-        field_0x2C.Invoke(param);
+        field_0x2C(param);
     }
 }
 

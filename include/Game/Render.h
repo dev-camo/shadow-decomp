@@ -1,6 +1,7 @@
 #ifndef GAME_RENDER_H
 #define GAME_RENDER_H
 
+#include "Game/Callback.h"
 #include "Game/RenderLevel.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSphere_80021C04.h"
@@ -22,29 +23,6 @@ CHECK_SIZEOF(RednerDrawArgs, 0x8);
 typedef boost::function1<void, RednerDrawArgs &> RenderDrawCallback;
 CHECK_SIZEOF(RenderDrawCallback, 0xC);
 
-/* Wrapper around RenderDrawCallback at Render::m_drawCallback (placeholder name after
- * its assignment operator at USA (GUPE8P) 0x80062CD0, which forwards to
- * boost::function1::operator= at 0x80062D00 and returns *this). */
-class UnkRenderDrawCallback_80062CD0 {
-  public:
-    /* Both empty definitions are required to preserve the original object code in all 29
-     * includers. */
-    UnkRenderDrawCallback_80062CD0() {}
-    ~UnkRenderDrawCallback_80062CD0() {}
-
-    UnkRenderDrawCallback_80062CD0 &operator=(const RenderDrawCallback &cb) {
-        m_callback = cb;
-        return *this;
-    }
-
-    /* Defined inline in Game/Render.cpp, the only file that calls them. */
-    inline bool Empty() const;
-    inline void operator()(RednerDrawArgs &args);
-
-    /* 0x0 */ RenderDrawCallback m_callback;
-};
-CHECK_SIZEOF(UnkRenderDrawCallback_80062CD0, 0xC);
-
 class Task;
 
 /* A draw layer. Its task stands under the task of a render level and calls, at every update, the
@@ -64,9 +42,10 @@ class Render {
     /* Called when the layer is drawn, before m_drawCallback. The functions that DebugDisp passes
      * read no arguments and return no value, so the signature is inferred. */
     /* 0x10 */ void (*m_drawFunction)();
-    /* 0x14 */ UnkRenderDrawCallback_80062CD0 m_drawCallback; /* called when the layer is drawn */
-    /* 0x20 */ Task *m_owner;                                 /* set but not read */
-    /* 0x24 */ Task *m_task; /* the task that draws the layer, a RenderUnit */
+    /* Called when the layer is drawn. */
+    /* 0x14 */ CallbackSlot<void, RednerDrawArgs &> m_drawCallback;
+    /* 0x20 */ Task *m_owner; /* set but not read */
+    /* 0x24 */ Task *m_task;  /* the task that draws the layer, a RenderUnit */
 };
 CHECK_SIZEOF(Render, 0x28);
 

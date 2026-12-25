@@ -5,6 +5,7 @@
  * in which the templates are defined, and Game/PathCtrl.cpp has list's before function1's. */
 #include <list>
 #include <vector>
+#include "Game/Callback.h"
 #include "Game/Plane.h"
 #include "Game/Singleton.h"
 #include "Game/AllocateMemory.h"
@@ -230,37 +231,6 @@ struct BranchCallBackParam {
 };
 CHECK_SIZEOF(BranchCallBackParam, 0x8);
 
-/* A 12-byte holder of one boost::function1 (placeholder name; original type unknown). The wrapper
- * is evidenced by its separate implicit destructor (USA (GUPE8P) 0x80018838) and copy-assignment
- * (0x8001907C) alongside PathCtrl::SetBranchCallback's assignment from boost::function1
- * (0x800AC16C), all forwarding to boost::function1 (0x80018884 / 0x800190AC). */
-struct UnkBranchCallback_80018838 {
-    typedef boost::function1<JointPathData *, BranchCallBackParam &> FunctionType;
-
-    UnkBranchCallback_80018838 &operator=(const FunctionType &f) {
-        function = f;
-        return *this;
-    }
-    /* fn_80017954 calls the function, or returns null when none is set; the other two tell whether
-     * one is set (behaviour from their bodies; placeholder names, USA (GUPE8P) 0x80017954,
-     * 0x80017988 and 0x800179A8). */
-    JointPathData *fn_80017954(BranchCallBackParam &param) {
-        if (function.empty()) {
-            return 0;
-        }
-        return function(param);
-    }
-    bool fn_80017988() const {
-        return fn_800179A8();
-    }
-    bool fn_800179A8() const {
-        return !function.empty();
-    }
-
-    /* 0x0 */ FunctionType function;
-};
-CHECK_SIZEOF(UnkBranchCallback_80018838, 0xC);
-
 /* SonicteamUSA::System::PathCtrl (class name from the RTTI strings of its shared pointer's counter
  * in the Coaster unit's .rodata, whose deleter calls the destructor at 0x80018770). Its
  * constructor initialises the words at 0x8 to 0x54, and ElecCircuitEntrance's callback reserves
@@ -268,7 +238,7 @@ CHECK_SIZEOF(UnkBranchCallback_80018838, 0xC);
  * 0x44. */
 class PathCtrl {
   public:
-    typedef UnkBranchCallback_80018838::FunctionType BranchCallback;
+    typedef boost::function1<JointPathData *, BranchCallBackParam &> BranchCallback;
 
     PathCtrl() : field_0x8(0), field_0xC(0.0f), field_0x10(0), field_0x50(0), field_0x54(0) {}
     ~PathCtrl();
@@ -425,7 +395,7 @@ class PathCtrl {
     /* 0x10 */ PathData *field_0x10; /* the data the two joints were taken from */
     /* 0x14 */ JointPathData field_0x14;
     /* 0x2C */ JointPathData field_0x2C;
-    /* 0x44 */ UnkBranchCallback_80018838 m_branchCallback;
+    /* 0x44 */ CallbackHolder<JointPathData *, BranchCallBackParam &> m_branchCallback;
     /* 0x50 */ int field_0x50;
     /* 0x54 */ u8 field_0x54; /* travelling from the last point towards the first (inferred) */
 };

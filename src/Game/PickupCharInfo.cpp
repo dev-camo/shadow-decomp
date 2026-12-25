@@ -3,13 +3,9 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/Target.h"
 
-PickupCharInfo::SetGrabPositionCallback::SetGrabPositionCallback() {}
-
 PickupCharInfo::PickupCharInfo(int arg0) : CharInfo(arg0) {
     m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
 }
-
-PickupCharInfo::SetGrabPositionCallback::~SetGrabPositionCallback() {}
 
 PickupCharInfo::~PickupCharInfo() {}
 
@@ -17,21 +13,11 @@ void PickupCharInfo::ReceiveCommand(CharCommand *command) {
     SendCommand(m_commandUnit, command);
 }
 
-bool PickupCharInfo::SetGrabPositionCallback::fn_801E423C() const {
-    return m_function.empty();
-}
-
-void PickupCharInfo::SetGrabPositionCallback::fn_801E4210(SetGrabPositionArgs &args) {
-    if (!m_function.empty()) {
-        m_function(args);
-    }
-}
-
 void PickupCharInfo::fn_801E41C4(const Matrix34 *matrix) {
-    if (!m_grabHandler.fn_801E423C()) {
+    if (!m_grabHandler.IsEmpty()) {
         SetGrabPositionArgs args;
         args.m_matrix = matrix;
-        m_grabHandler.fn_801E4210(args);
+        m_grabHandler(args);
     }
 }
 

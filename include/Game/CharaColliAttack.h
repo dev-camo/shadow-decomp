@@ -1,6 +1,7 @@
 #ifndef GAME_CHARACOLLIATTACK_H
 #define GAME_CHARACOLLIATTACK_H
 
+#include "Game/Callback.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -99,30 +100,6 @@ fn_8015D570(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
 bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
 }
 
-/* The class of the attack object's callback members (placeholder name: the binary does not name
- * it). Its constructor (0x8005A98C) only runs function1's default constructor (0x8005A9BC), and
- * its destructor (0x8005A5C4) only destroys the function1 at offset 0, passing -1 as for a member
- * rather than 0 as for a base class: the function1 is its one member. */
-class UnkAttackCallback_8005A98C {
-  public:
-    /* Inline members, defined in CharaColliAttackInline.h (names inferred). */
-    /* True when no callback is set (out-of-line copy at 0x800C402C). */
-    bool IsEmpty() const;
-    /* Calls the callback with param when one is set (out-of-line copy at 0x800C6538). */
-    void Invoke(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Removes the callback (out-of-line copy at 0x801B50E8). */
-    void Clear();
-    /* Assigns callback to field_0x0 and returns *this (name/signature inferred from USA (GUPE8P)
-     * 0x80054E28). */
-    UnkAttackCallback_8005A98C &operator=(const AttackCallback &callback) {
-        field_0x0 = callback;
-        return *this;
-    }
-
-    /* 0x0 */ AttackCallback field_0x0;
-};
-CHECK_SIZEOF(UnkAttackCallback_8005A98C, 0xC);
-
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -194,9 +171,9 @@ class CharaColliAttack {
 
     /* 0x00 */ boost::weak_ptr<CharaColliBase> field_0x0;
     /* 0x08 */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
-    /* 0x10 */ UnkAttackCallback_8005A98C field_0x10;
-    /* 0x1C */ UnkAttackCallback_8005A98C field_0x1C;
-    /* 0x28 */ UnkAttackCallback_8005A98C field_0x28;
+    /* 0x10 */ CallbackSlot<void, AttackCallbackParam &> field_0x10;
+    /* 0x1C */ CallbackSlot<void, AttackCallbackParam &> field_0x1C;
+    /* 0x28 */ CallbackSlot<void, AttackCallbackParam &> field_0x28;
     /* 0x34 */ float field_0x34;
     /* 0x38 */ int field_0x38;
     /* 0x3C */ int field_0x3C;

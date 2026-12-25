@@ -1,8 +1,7 @@
-/* Weapon::WeaponLockonBase and Weapon::LockonTarget (class names from RTTI; file name inferred
- * from the primary class). Helper class and method names without RTTI (LockonBaseImpl,
- * LockonTargetList, LockonSearchArgs, UnkLockonCallback and their members) are inferred
- * placeholders. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Weapon::WeaponLockonBase and Weapon::LockonTarget (class names from RTTI; file name inferred from
+ * the primary class). Helper class and method names without RTTI (LockonBaseImpl, LockonTargetList,
+ * LockonSearchArgs and their members) are inferred placeholders. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 
 #include "Game/WeaponLockonBase.h"
 
@@ -12,7 +11,7 @@
 #include "Game/TargetManageTask.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/WeaponLockonMark.h"
-#include "boost/function.hpp"
+#include "Game/Callback.h"
 #include "layout_check.h"
 
 #include <vector>
@@ -62,31 +61,6 @@ struct LockonSearchArgs {
 };
 CHECK_SIZEOF(Weapon::LockonSearchArgs, 0x10);
 
-/* Thin 12-byte wrapper around boost::function1<bool, LockonSearchArgs &> (placeholder name). */
-class UnkLockonCallback {
-  public:
-    UnkLockonCallback() : m_func() {}
-    ~UnkLockonCallback() {}
-
-    bool HasCallback() const {
-        return !m_func.empty();
-    }
-
-    bool IsBound() const {
-        return HasCallback();
-    }
-
-    bool Invoke(LockonSearchArgs &args) {
-        if (m_func.empty()) {
-            return false;
-        }
-        return m_func(args);
-    }
-
-    /* 0x00 */ boost::function1<bool, LockonSearchArgs &> m_func;
-};
-CHECK_SIZEOF(Weapon::UnkLockonCallback, 0xC);
-
 /* Private implementation owned by WeaponLockonBase::m_impl (placeholder name; no RTTI). */
 class LockonBaseImpl {
   public:
@@ -129,7 +103,7 @@ class LockonBaseImpl {
     /* 0x20 */ float m_range;
     /* 0x24 */ UnkDebugColor_802E0E84 m_debugColor;
     /* 0x28 */ LockonTargetList m_targets;
-    /* 0x38 */ UnkLockonCallback m_searchCallback;
+    /* 0x38 */ CallbackHolder<bool, LockonSearchArgs &> m_searchCallback;
     /* 0x44 */ int m_maxTargets;
     /* 0x48 */ int m_firedCount;
     /* 0x4C */ int m_shotIndex;
@@ -314,9 +288,9 @@ void LockonBaseImpl::TickLockon(float dt) {
             fn_802E0B58(m_ray, m_debugColor);
         }
         if (GetTargetCount() < m_maxTargets && m_lockonCooldown <= 0.0f) {
-            if (m_searchCallback.IsBound()) {
+            if (m_searchCallback) {
                 LockonSearchArgs args(m_owner, &m_targets, &m_ray, m_range);
-                if (m_searchCallback.Invoke(args)) {
+                if (m_searchCallback(args)) {
                     m_lockonCooldown = 0.1f;
                 }
             } else {
@@ -439,11 +413,13 @@ int WeaponLockonBase::fn_8005F9A0() {
     return m_impl->GetFiredCount();
 }
 
-/* Matching workaround: order-only stand-in (dead-stripped in the shipped binary); its body only
- * reproduces the emission order of boost::function1's kept destructor and clear() copies between
- * fn_8005F8C8 and fn_8005F9A0 (USA (GUPE8P) 0x8005F8F4 and 0x8005F93C). */
-void UnkDeadStripped_8005F8F4(const boost::function1<bool, LockonSearchArgs &> &callback) {
-    boost::function1<bool, LockonSearchArgs &> copy(callback);
+/* Matching workaround: stands in for a function that the linker removed (name unknown). The copies
+ * of function1's destructor and clear stand here (USA (GUPE8P) 0x8005F8F4 and 0x8005F93C), behind a
+ * function that calls neither. No kept code gives m_searchCallback a function, so a setter that
+ * nothing calls is inferred. Revisit if a build that keeps the function is found. */
+void UnkDeadStripped_8005F8F4(WeaponLockonBase *weapon,
+                              const CallbackHolder<bool, LockonSearchArgs &>::Function &callback) {
+    weapon->m_impl->m_searchCallback = callback;
 }
 
 bool WeaponLockonBase::fn_8005F8C8() {

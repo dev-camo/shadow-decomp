@@ -17,7 +17,7 @@ void CameraModeUser::UnkSlot1(CameraRequest *entry, float arg1) {
         UpdateEventArgs args;
         args.m_dt = arg1;
         args.m_request = entry;
-        m_callback.Invoke(args);
+        m_callback(args);
     }
 }
 
@@ -25,7 +25,7 @@ void CameraModeUser::UnkSlot2(CameraRequest *entry) {
     if (!field_0xAC.IsEmpty()) {
         SwitchEventArgs args;
         args.m_request = entry;
-        field_0xAC.Invoke(args);
+        field_0xAC(args);
     }
 }
 
@@ -33,7 +33,7 @@ void CameraModeUser::UnkSlot3(CameraRequest *entry) {
     if (!field_0xB8.IsEmpty()) {
         SwitchEventArgs args;
         args.m_request = entry;
-        field_0xB8.Invoke(args);
+        field_0xB8(args);
     }
 }
 

@@ -1,6 +1,7 @@
 #ifndef GAME_PICKUPCHARINFO_H
 #define GAME_PICKUPCHARINFO_H
 
+#include "Game/Callback.h"
 #include "Game/CharInfo.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
@@ -31,26 +32,6 @@ class PickupCharInfo : public CharInfo {
     /* The handler at 0x74 (name inferred). */
     typedef boost::function1<void, SetGrabPositionArgs &> SetGrabPositionHandler;
 
-    /* Wrapper around the grab-position callback (original name unknown, layout and methods
-     * inferred from PickupCharInfo.cpp). */
-    class SetGrabPositionCallback {
-      public:
-        SetGrabPositionCallback();
-        ~SetGrabPositionCallback();
-        /* Assigns handler to the member and returns the wrapper (0x800F03D4, USA (GUPE8P), which
-         * calls function1's own assignment at 0x800F0404 with the wrapper as this; behaviour
-         * inferred). Out of line in the original: Game/Bomb.cpp keeps the copy, followed by
-         * function1's assignment. */
-        SetGrabPositionCallback &operator=(const SetGrabPositionHandler &handler) {
-            m_function = handler;
-            return *this;
-        }
-        bool fn_801E423C() const;
-        void fn_801E4210(SetGrabPositionArgs &args);
-
-        /* 0x0 */ SetGrabPositionHandler m_function;
-    };
-
     PickupCharInfo(int arg0);
     /* Defined elsewhere (0x801E429C). */
     virtual ~PickupCharInfo();
@@ -72,10 +53,9 @@ class PickupCharInfo : public CharInfo {
 
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* 0x6C */ boost::shared_ptr<Target> m_target;
-    /* 0x74 */ SetGrabPositionCallback m_grabHandler;
+    /* 0x74 */ CallbackSlot<void, SetGrabPositionArgs &> m_grabHandler;
 };
 CHECK_SIZEOF(PickupCharInfo, 0x80);
 CHECK_SIZEOF(PickupCharInfo::SetGrabPositionArgs, 0x4);
-CHECK_SIZEOF(PickupCharInfo::SetGrabPositionCallback, 0xC);
 
 #endif

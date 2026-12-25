@@ -54,14 +54,8 @@ void EnemyCharInfo::ReceiveCommand(CharCommand *command) {
     }
 }
 
-void fn_8019FEF8(const CharCommandHandler &handler, CharCommand *command) {
-    if (!handler.empty()) {
-        handler(*command);
-    }
-}
-
 void EnemyCharInfo::fn_8019FED0(CharCommand *command) {
-    fn_8019FEF8(field_0x64->m_handler.field_0x0, command);
+    field_0x64->m_handler(*command);
 }
 
 void EnemyCharInfo::fn_8019FD64(const CharCommandHandler &handler) {

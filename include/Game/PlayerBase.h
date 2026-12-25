@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYERBASE_H
 #define GAME_PLAYERBASE_H
 
+#include "Game/Callback.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/EffectKage.h"
@@ -270,10 +271,9 @@ class PlayerBase : public PlayerObject {
      * has no rings. */
     virtual bool fn_80079770();
 
-    /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls
-     * UnkCharCommandCallback_801DA7C0::Clear on the address 0x4 bytes into the command unit that
-     * field_0x21C holds (0x80078C0C-14). Behaviour inferred. field_0x21C must be non-null
-     * (unchecked). */
+    /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls Clear on the
+     * handler of the command unit that field_0x21C holds (0x80078C0C-14). Behaviour inferred.
+     * field_0x21C must be non-null (unchecked). */
     void fn_80078B54();
     /* Returns the resource key for the player's character (through fn_8027A994, fn_80078C88 and
      * fn_8027AB1C; behaviour inferred). */
@@ -396,10 +396,10 @@ class PlayerBase : public PlayerObject {
         return field_0x218.get();
     }
 
-    /* Collision-event callback (assigned via fn_80086228, cleared via fn_800858B0). */
-    /* 0x068 */ UnkCollisionEventCallback_8007A3D4 field_0x68;
+    /* Called for each contact that SweepSphere in Game/PlayerCharaColli.cpp finds. */
+    /* 0x068 */ CallbackHolder<void, CollisionEventArgs &> field_0x68;
     /* The motion task dispatches its decoded events through this callback. */
-    /* 0x074 */ UnkMotionEventCallback_8007A390 field_0x74;
+    /* 0x074 */ CallbackHolder<void, MotionEventArgs &> field_0x74;
     /* How often the status bits Invincible and UnlimitedBullet were set. Before the North American
      * Xbox release decrements the counts, it checks that they are positive; the texts of the checks
      * say in Japanese that the number of times invincibility or unlimited bullets were set is wrong

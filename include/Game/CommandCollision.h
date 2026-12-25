@@ -1,6 +1,7 @@
 #ifndef GAME_COMMANDCOLLISION_H
 #define GAME_COMMANDCOLLISION_H
 
+#include "Game/Callback.h"
 #include "Game/Gadget.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
@@ -20,11 +21,7 @@ namespace CommandCollision {
  * CommandCollision passes the first three to its box probe as the size; the gadgets' callbacks read
  * the others (member names inferred from the labels, placeholders for the two floats). */
 struct Params {
-    /* Matching workaround: declared here and defined inline only in src/Game/CommandCollision.cpp
-     * so other translation units that include this header (such as BKTankColi.cpp) keep their
-     * original anonymous @NNN numbering. Other translation units must not call this constructor
-     * directly unless it is moved back to the header. Revisit if another caller needs it. */
-    Params();
+    Params() : m_x(1.0f), m_y(1.0f), m_z(1.0f), m_type(0), field_0x10(1.0f), field_0x14(0.0f) {}
 
     /* 0x00 */ float m_x;
     /* 0x04 */ float m_y;
@@ -50,37 +47,6 @@ CHECK_SIZEOF(Args, 0xC);
 /* The callback that the gadget file installs. */
 typedef boost::function1<void, Args &> Callback;
 CHECK_SIZEOF(Callback, 0xC);
-
-/* The class of CommandCollision's callback member (placeholder name: the binary does not name it).
- * Like UnkCallbackSlot_800F5980, it has a function1 as its one member, at offset 0: its
- * constructor (0x80260A5C) only runs function1's default constructor (0x80260A8C) and its
- * destructor (0x80260338) only destroys the function1 (0x8025E344), passing -1 as for a member. */
-class UnkCallbackSlot_8025E1BC {
-  public:
-    /* Matching workaround: the constructor, destructor, IsEmpty and Invoke are declared here and
-     * defined inline only in src/Game/CommandCollision.cpp so other translation units including
-     * this header (such as BKTankColi.cpp) keep their original anonymous @NNN numbering; only
-     * CommandCollision.cpp calls them, and other translation units must not call them directly
-     * unless their definitions are moved into this header. Revisit if another caller needs them. */
-    UnkCallbackSlot_8025E1BC();
-    ~UnkCallbackSlot_8025E1BC();
-
-    /* Assigns callback to the member and returns the slot (behaviour inferred: it calls function1's
-     * assignment with the slot as this). */
-    UnkCallbackSlot_8025E1BC &fn_8025E1BC(const Callback &callback) {
-        m_callback = callback;
-        return *this;
-    }
-
-    /* Returns true when no callback is installed (name inferred). */
-    bool IsEmpty() const;
-
-    /* Invokes m_callback with args when non-empty (name inferred). */
-    void Invoke(Args &args);
-
-    /* 0x00 */ Callback m_callback;
-};
-CHECK_SIZEOF(UnkCallbackSlot_8025E1BC, 0xC);
 
 /* CommandCollision::CommandCollision (class name from RTTI, with Gadget as its base): a gadget
  * with a box probe sized from its parameters. OnColliDetect (0x8026003C) forwards collision hits
@@ -118,7 +84,7 @@ class CommandCollision : public Gadget {
      * the duration of the callback call. */
     void OnColliDetect(ColliDetectArgs &args);
 
-    /* 0x30 */ UnkCallbackSlot_8025E1BC m_callback;
+    /* 0x30 */ CallbackSlot<void, Args &> m_callback;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the box probe */
     /* 0x4C */ Params m_params;

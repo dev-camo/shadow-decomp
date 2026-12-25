@@ -21,13 +21,11 @@ class WeaponLaserBase : public WeaponGunBase {
 
     /* Sets the motion callback of the shots (name inferred; the out-of-line copy at USA (GUPE8P)
      * 0x8023CDE8 forwards to field_0x3C's assignment from a function). */
-    void
-    SetMotionCallback(const boost::function1<Weapon::Bullet::BulletPosition,
-                                             Weapon::Bullet::LaserReflectEventArgs &> &callback) {
+    void SetMotionCallback(const LaserReflectCallback &callback) {
         field_0x3C = callback;
     }
 
-    /* 0x3C */ UnkMotionCallback_80051EB4 field_0x3C;
+    /* 0x3C */ LaserReflectCallbackHolder field_0x3C;
 };
 CHECK_SIZEOF(Weapon::WeaponLaserBase, 0x48);
 

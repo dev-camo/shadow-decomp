@@ -75,7 +75,7 @@ void WallHang::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x36);
     m_player->field_0xA8.Reset(0x39);
     m_player->field_0xA0.Reset(1);
-    fn_800858B0(&m_player->field_0x68);
+    m_player->field_0x68.Clear();
     m_player->field_0xA8.Reset(0x37);
     m_player->fn_80078DD4();
 }
@@ -153,8 +153,7 @@ void WallHang::Update(float dt) {
         m_player->field_0xA8.Reset(0xE);
         m_player->field_0xA8.Set(0x39);
         m_player->field_0xF4 = m_wallNormal;
-        fn_80086228(&m_player->field_0x68,
-                    CollisionEventCallback(boost::bind(&WallHang::fn_80091528, this, _1)));
+        m_player->field_0x68 = boost::bind(&WallHang::fn_80091528, this, _1);
         m_state = 2;
         m_hangTimer = 1.0f;
         {

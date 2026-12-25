@@ -3,9 +3,9 @@
 
 #include "Game/AttackCallbackContainer.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/Callback.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/MotionCallbackContainer.h"
-#include "Game/UnkMotionCallback_802414D4.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -130,7 +130,7 @@ class HeavyDogCtrlUnit_RocketLauncher : public HeavyDogCtrlUnit,
     /* 0x2A */ u8 m_aiming;
     /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x34 */ boost::shared_ptr<Target> m_target;
-    /* 0x3C */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x3C */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* The explosion effect of a destroyed launcher. */
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
@@ -165,10 +165,10 @@ class HeavyDogCtrlUnit_Engine : public HeavyDogCtrlUnit {
      * to + 12 (fn_8024AFD4) and m_node + 20 and + 21 (fn_8024AE34); the names are inferred from
      * what those callbacks do. Separate members: the destructor destroys them one by one, not as
      * an array. */
-    /* 0x54 */ UnkMotionCallback_802414D4 m_positionCallback;
-    /* 0x60 */ UnkMotionCallback_802414D4 m_tiltCallback;
-    /* 0x6C */ UnkMotionCallback_802414D4 m_exhaustCallback;
-    /* 0x78 */ UnkMotionCallback_802414D4 m_backExhaustCallback;
+    /* 0x54 */ CallbackSlot<void, _stMtnCallbackParam &> m_positionCallback;
+    /* 0x60 */ CallbackSlot<void, _stMtnCallbackParam &> m_tiltCallback;
+    /* 0x6C */ CallbackSlot<void, _stMtnCallbackParam &> m_exhaustCallback;
+    /* 0x78 */ CallbackSlot<void, _stMtnCallbackParam &> m_backExhaustCallback;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_Engine, 0x94);
 

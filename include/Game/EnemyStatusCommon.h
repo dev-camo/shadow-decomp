@@ -1,11 +1,11 @@
 #ifndef GAME_ENEMYSTATUSCOMMON_H
 #define GAME_ENEMYSTATUSCOMMON_H
 
+#include "Game/Callback.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/MotionSequenceModule.h"
 #include "Game/ScoreData.h"
-#include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -37,28 +37,6 @@ struct EnemyColliDetectArgs {
     /* 0x4 */ SonicteamUSA::System::CharaColli::CharaColliBase *m_collision;
 };
 CHECK_SIZEOF(EnemyColliDetectArgs, 0x8);
-
-/* The class of EnemyCharaColliModule's detect callback member (placeholder name after its call
- * function's only copy, 0x801A9960, USA (GUPE8P)): a function1 as its one member and a call that
- * skips an empty function, like the gadget callback slot in Game/GadgetCharCollision.h. Call is
- * defined in the class; the copy follows its first caller, EnemyCharaColliModule::fn_801A9910. */
-class UnkCallbackSlot_801A9960 {
-  public:
-    /* Out of line in the original (0x801A8DA4, USA), as UnkAttackCallback_8005A98C's is. */
-    UnkCallbackSlot_801A9960 &
-    operator=(const boost::function1<void, EnemyColliDetectArgs &> &callback) {
-        m_callback = callback;
-        return *this;
-    }
-    void Call(EnemyColliDetectArgs &args) {
-        if (!m_callback.empty()) {
-            m_callback(args);
-        }
-    }
-
-    /* 0x00 */ boost::function1<void, EnemyColliDetectArgs &> m_callback;
-};
-CHECK_SIZEOF(UnkCallbackSlot_801A9960, 0xC);
 
 /* Original class name, from the type name of the boost::bind expression in this class's
  * fn_801A9C70 (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
@@ -106,7 +84,7 @@ class EnemyCharaColliModule {
     /* 0x00 */ Enemy *m_enemy;
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* Holds the bind of EnemyStatusCommon's slot 0xD0 (fn_801A8CE8). */
-    /* 0x0C */ UnkCallbackSlot_801A9960 m_detectCallback;
+    /* 0x0C */ CallbackSlot<void, EnemyColliDetectArgs &> m_detectCallback;
 
   private:
     // Declared only, as in C++03: the class is not copied.

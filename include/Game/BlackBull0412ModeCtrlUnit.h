@@ -5,6 +5,7 @@
 #include "Game/BlackBull0412CtrlUnit.h"
 #include "Game/BlackBullCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/Callback.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
@@ -282,7 +283,7 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     /* The probe that the next motion callback moves: 0 or 1, toggled by every call. */
     /* 0x34 */ s32 m_probeIndex;
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probes[2];
-    /* 0x48 */ UnkMotionCallback_802414D4 m_callback;
+    /* 0x48 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_ATK_CHARGE, 0x64);
 
