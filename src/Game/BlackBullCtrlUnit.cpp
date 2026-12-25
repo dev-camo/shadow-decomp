@@ -7,6 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyDispCommon.h"
+#include "Game/MotionUtility.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
 #include "Game/BossCtrlUnit.h"
@@ -14,7 +15,7 @@
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/MotionControl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -312,7 +313,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
 
         float cosine = Dot(direction, side);
         Vector3 axis(Cross(direction, side));
-        float angle = 0.5f * lbl_805FAD38 - fn_80015D68(cosine);
+        float angle = 0.5f * lbl_805FAD38 - SafeAcos(cosine);
         float limit = m_blackBullParam->m_params.field_0x38 * (lbl_805FAD38 / 180.0f);
         if (angle > limit) {
             angle = limit;
@@ -372,11 +373,11 @@ bool BlackBullCtrlUnit_AdjustEye::Update(float arg) {
 
 void BlackBullCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
     Matrix34 node;
-    fn_80016370(&node, param.matrix);
+    MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
     fn_80242F0C(&turned, m_blackBullParam->field_0x138, lbl_805FAD38 / 3.0f);
     Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
-    fn_800163F4(param.matrix, &blended);
+    Matrix34ToMotionMatrix(param.matrix, &blended);
 }
 
 BlackBullCtrlUnit_AdjustNeck::BlackBullCtrlUnit_AdjustNeck(BlackBullVarParam *param)
@@ -408,7 +409,7 @@ bool BlackBullCtrlUnit_AdjustNeck::Update(float arg) {
 
 void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
     Matrix34 node;
-    fn_80016370(&node, param.matrix);
+    MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
     Vector3 target(m_blackBullParam->field_0x138);
     Vector3 position(node.At(0, 3), node.At(1, 3), node.At(2, 3));
@@ -426,7 +427,7 @@ void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
     fn_80242F0C(&turned, target, lbl_805FAD38 / 6.0f);
     turned.RotateX(-m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
     Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
-    fn_800163F4(param.matrix, &blended);
+    Matrix34ToMotionMatrix(param.matrix, &blended);
 }
 
 BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,

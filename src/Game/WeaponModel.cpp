@@ -8,7 +8,7 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/MaterialParam.h"
@@ -289,7 +289,7 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
             if (part->m_playWork != 0) {
                 Matrix34 matrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
-                fn_80016414(&matrix, ltm);
+                RwMatrixToMotionMatrix(&matrix, ltm);
                 stMtnSetMatrix(part->m_playWork, &matrix);
                 stMtnRequestFrameSpeed(part->m_playWork, 0, motionSpeed);
                 stMtnUpdatePlayWork(part->m_playWork);
@@ -434,7 +434,7 @@ void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     if (part->m_scale.x != 1.0f || part->m_scale.y != 1.0f || part->m_scale.z != 1.0f) {
         matrix *= Matrix34::Scaling(part->m_scale);
     }
-    fn_800163F4(args->matrix, &matrix);
+    Matrix34ToMotionMatrix(args->matrix, &matrix);
 }
 
 WeaponModel::WeaponModel(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)

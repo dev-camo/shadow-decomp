@@ -149,8 +149,8 @@ class SetBKTank : public PathObject {
      * fn_8034DE08 and discard the result; other values do nothing. */
     void SetStage(int stage);
     /* The matrix of node 10 of the model's motion 0 (stMtnGetNodeTransform, converted with
-     * fn_80016370), or the identity (lbl_805E0720) when that motion has expired. The model pointer
-     * is not tested. */
+     * MotionMatrixToMatrix34), or the identity (lbl_805E0720) when that motion has expired. The
+     * model pointer is not tested. */
     Matrix34 GetNodeMatrix();
 
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

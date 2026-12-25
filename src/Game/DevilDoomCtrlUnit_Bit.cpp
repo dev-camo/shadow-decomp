@@ -11,6 +11,7 @@
 #include "Game/DevilDoomVarParam.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
+#include "Game/MotionUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/GameState.h"
@@ -726,7 +727,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
                 .lock();
         if (effect) {
             Matrix34 matrix;
-            fn_80016370(&matrix, &transform->matrix);
+            MotionMatrixToMatrix34(&matrix, &transform->matrix);
             effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }

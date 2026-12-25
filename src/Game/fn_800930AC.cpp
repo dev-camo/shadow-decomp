@@ -8,7 +8,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -215,14 +215,14 @@ Quat fn_800934FC(const Vector3 &vector) {
     } else {
         axis.Normalize();
     }
-    return Quat::FromAxisAngle(axis, fn_80015D68(Dot(up, dir)));
+    return Quat::FromAxisAngle(axis, SafeAcos(Dot(up, dir)));
 }
 
 void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec) {
     player->field_0x1C8 = *vec;
     player->field_0x1D4 = fn_800934FC(player->field_0x1C8);
     player->field_0x1E4 = Matrix34::Rotation(player->field_0x1D4);
-    float angle = fn_80015D68(Dot(player->field_0x17C, player->field_0x1C8));
+    float angle = SafeAcos(Dot(player->field_0x17C, player->field_0x1C8));
     float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
     t = Min(t, 0.2f);
     player->field_0x188 = Quat::Slerp(player->field_0x188, player->field_0x1D4, t);

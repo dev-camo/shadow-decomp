@@ -1,5 +1,6 @@
 /* Animation control, matrix map and event callback; original class and filename unknown. */
 #include "Game/fn_801A4430.h"
+#include "Game/MotionUtility.h"
 
 Unk801A4430::Unk801A4430()
     : m_control(0), m_boneId(0), m_firstMotionId(0), m_enabled(true), m_matrices(), m_callback() {}
@@ -33,7 +34,7 @@ void Unk801A4430::fn_801A4934() {
         for (MatrixMap::iterator it = m_matrices.begin(); it != m_matrices.end(); ++it) {
             MotionTransform *transform = stMtnGetNodeTransform(m_control, it->first);
             if (transform != 0) {
-                fn_80016370(&m_matrices[it->first], &transform->matrix);
+                MotionMatrixToMatrix34(&m_matrices[it->first], &transform->matrix);
             }
         }
         if (!m_callback.IsEmpty()) {
@@ -75,7 +76,7 @@ Matrix34 *Unk801A4430::fn_801A46E4(unsigned int nodeId) {
         return 0;
     }
     if (m_matrices.find(nodeId) == m_matrices.end()) {
-        fn_80016370(&m_matrices[nodeId], &transform->matrix);
+        MotionMatrixToMatrix34(&m_matrices[nodeId], &transform->matrix);
     }
     return &m_matrices[nodeId];
 }
@@ -96,7 +97,7 @@ void Unk801A4430::fn_801A4640(const Vector3 &position, const UnkRotation3 &rotat
 
 void Unk801A4430::fn_801A4604(const Matrix34 &matrix) {
     Matrix34 converted;
-    fn_800163F4(&converted, &matrix);
+    Matrix34ToMotionMatrix(&converted, &matrix);
     stMtnSetMatrix(m_control, &converted);
 }
 
@@ -107,7 +108,7 @@ void Unk801A4430::fn_801A45E0(const Vector3 *offset) {
 void Unk801A4430::fn_801A4584(const UnkRotation3 &rotation) {
     Matrix34 matrix = fn_801A4430(rotation);
     Matrix34 converted;
-    fn_800163F4(&converted, &matrix);
+    Matrix34ToMotionMatrix(&converted, &matrix);
     stMtnSetRotationMatrix(m_control, &converted);
 }
 

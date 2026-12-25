@@ -20,7 +20,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -606,7 +606,7 @@ void BirdBase::UpdateRotation(float dt) {
             Vector3 heading(0.0f, 0.0f, -1.0f);
             heading = RotateX(heading, m_pathRotation.x);
             heading = RotateY(heading, m_pathRotation.y);
-            float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
+            float angle = SafeAcos(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
             float t = DegreesToRadians(m_params->autoLevelDeg) / angle;
             if (t > 0.5f) {
                 t = 0.5f;
@@ -677,7 +677,7 @@ void BirdBase::UpdateRotation(float dt) {
             UnkRotation3 level;
             fn_8040E970(&level);
             Vector3 heading(local * Vector3(0.0f, 0.0f, -1.0f));
-            float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
+            float angle = SafeAcos(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
             float t = DegreesToRadians(m_params->autoLevelDeg) / angle;
             if (t > 0.5f) {
                 t = 0.5f;

@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/MetersToUnits.h"
+#include "Game/MotionUtility.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectManagerPJS.h"
 #include "boost/bind.hpp"
@@ -349,7 +350,7 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
  * closing (behaviour inferred). */
 void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     bool open = false;
     int index = 0;
     switch (param.nodeId) {
@@ -380,7 +381,7 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
         fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
         matrix = fn_8040EFA4(&matrix, &target, m_blend);
     }
-    fn_800163F4(param.matrix, &matrix);
+    Matrix34ToMotionMatrix(param.matrix, &matrix);
     if (m_devilDoomParam->field_0x191[index]) {
         m_effectMatrix = matrix;
     }
@@ -430,7 +431,7 @@ bool DevilDoomCtrlUnit_AdjustNeck::Update(float arg) {
  * degrees, by m_blend, when the matching field_0x191 flag is set (behaviour inferred). */
 void DevilDoomCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     int index = 0;
     switch (param.nodeId) {
     case 0x3FE:
@@ -445,7 +446,7 @@ void DevilDoomCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
         fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 6.0f);
         matrix = fn_8040EFA4(&matrix, &target, m_blend);
     }
-    fn_800163F4(param.matrix, &matrix);
+    Matrix34ToMotionMatrix(param.matrix, &matrix);
 }
 
 DevilDoomCtrlUnit_CheckInterrupt::DevilDoomCtrlUnit_CheckInterrupt(DevilDoomVarParam *param)
@@ -859,7 +860,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
                     &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
         m_gauges[0]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
                                          param.matrix->values[2][3]));
-        fn_80016370(&m_matrices[0], param.matrix);
+        MotionMatrixToMatrix34(&m_matrices[0], param.matrix);
         break;
     case 0x406:
     case 0x408:
@@ -872,7 +873,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
                     &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
         m_gauges[1]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
                                          param.matrix->values[2][3]));
-        fn_80016370(&m_matrices[1], param.matrix);
+        MotionMatrixToMatrix34(&m_matrices[1], param.matrix);
         break;
     case 0x410:
     case 0x412:

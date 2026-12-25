@@ -6,7 +6,7 @@
 
 #include "Game/CubeRoot.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8003B8F4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -384,7 +384,7 @@ static bool fn_8003B6C4(float *root0, float *root1, float b, float c) {
  * trigonometric form when there are three real roots) and returns true. With t = y - a / 3 the
  * cubic becomes y * y * y + 3 * p * y + 2 * q = 0. The trigonometric branch runs only when the
  * discriminant is negative, which needs p < 0, so its square roots and its division are defined;
- * fn_80015D68 handles an arccosine argument outside [-1, 1]. */
+ * SafeAcos handles an arccosine argument outside [-1, 1]. */
 static bool fn_8003B304(float *root, float a, float b, float c) {
     const float third = 1.0f / 3.0f;
     a *= third; /* a now holds the shift a / 3 */
@@ -397,7 +397,7 @@ static bool fn_8003B304(float *root, float a, float b, float c) {
     } else if (discriminant == 0.0f) {
         *root = 2.0f * CubeRoot(-q) - a;
     } else {
-        float angle = third * fn_80015D68(-q / std::sqrt(p * (-p * p)));
+        float angle = third * SafeAcos(-q / std::sqrt(p * (-p * p)));
         float scale = 2.0f * std::sqrt(-p);
         *root = scale * std::cos(angle) - a;
     }

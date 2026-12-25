@@ -16,6 +16,7 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -112,9 +113,9 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
         stMtnGetPosition(m_playWork, &offset);
         offset = record->field_0x4 - offset;
         stMtnTranslate(m_playWork, &offset);
-        Matrix34 rwMatrix;
-        fn_800163F4(&rwMatrix, &matrix);
-        stMtnSetRotationMatrix(m_playWork, &rwMatrix);
+        Matrix34 motionMatrix;
+        Matrix34ToMotionMatrix(&motionMatrix, &matrix);
+        stMtnSetRotationMatrix(m_playWork, &motionMatrix);
         stMtnRequestFrameSpeed(m_playWork, 0, timeScale[1]);
         stMtnUpdatePlayWork(m_playWork);
         m_motionBinding->Update();

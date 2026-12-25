@@ -40,7 +40,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
@@ -117,7 +117,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     field_0x44.fn_801A3CA4(RESOURCE_BK_LARVA, 3, 0);
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
-    fn_80016390(&field_0x4C, &transform->matrix);
+    MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
     fn_8018B3F0();
     m_collision = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 6.0f, 0, 5, 0,
                                                           Vector3(0.0f, 6.0f, 0.0f));
@@ -194,7 +194,7 @@ void BkLarva::fn_8018B12C(float dt) {
     position.z = m_charInfo->m_position.z;
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
-    fn_80016390(&field_0x4C, &transform->matrix);
+    MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
     RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
     *modelling = field_0x4C;
     RwV3d lower;

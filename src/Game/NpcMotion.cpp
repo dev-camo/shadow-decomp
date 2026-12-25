@@ -14,6 +14,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
 
 namespace Player {
 namespace Npc {
@@ -123,7 +124,7 @@ void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
     field_0xA0.RotateZ(m_npcOwner->m_rotation.z);
     field_0x70 = field_0xA0;
     Matrix34 matrix;
-    fn_800163F4(&matrix, &field_0xA0);
+    Matrix34ToMotionMatrix(&matrix, &field_0xA0);
     stMtnSetRotationMatrix(field_0x3E8, &matrix);
     Vector3 head;
     head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));

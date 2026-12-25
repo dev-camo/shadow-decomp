@@ -8,6 +8,7 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
+#include "Game/MotionUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
@@ -71,7 +72,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         fn_804114D0(&translation,
                     &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
         Vector3 position;
-        fn_80016350(&position, &translation);
+        MotionVectorToVector3(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
         velocity *= m_blackBull0210Param->m_params.field_0x5C;
         m_blackBull0210Param->AddCtrlUnit(
@@ -99,7 +100,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         fn_804114D0(&translation,
                     &stMtnGetNodeTransform(m_blackBull0210Param->field_0x3C, 5030)->matrix);
         Vector3 position;
-        fn_80016350(&position, &translation);
+        MotionVectorToVector3(&position, &translation);
         Vector3 velocity(m_blackBull0210Param->m_charInfo->m_position);
         velocity.y -= 80.0f;
         velocity -= position;
@@ -141,7 +142,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
         Vector3 translation;
         fn_804114D0(&translation, &transform->matrix);
         Vector3 position;
-        fn_80016350(&position, &translation);
+        MotionVectorToVector3(&position, &translation);
         Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
                          transform->matrix.values[2][2]);
         velocity = -velocity;

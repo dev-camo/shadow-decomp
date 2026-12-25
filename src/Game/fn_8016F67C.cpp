@@ -12,7 +12,7 @@
 #include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rpworld.h"
@@ -501,7 +501,7 @@ void UnkActor_80170A9C::fn_8016F7D0(UnkActor_80170A9C *target, u32 nodeId) {
 bool UnkActor_80170A9C::fn_8016F73C(RwMatrix *matrix) {
     MotionTransform *transform = GetAttachTransform();
     if (transform != 0) {
-        fn_80016390(matrix, &transform->matrix);
+        MotionMatrixToRwMatrix(matrix, &transform->matrix);
         return true;
     }
     return false;

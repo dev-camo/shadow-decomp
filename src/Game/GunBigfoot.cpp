@@ -9,6 +9,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
+#include "Game/MotionUtility.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
@@ -147,7 +148,7 @@ static void AimGun(_stMtnCallbackParam *data) {
     float angleX = 0.0f;
     float angleY = angleX;
     Matrix34 node;
-    fn_80016370(&node, data->matrix);
+    MotionMatrixToMatrix34(&node, data->matrix);
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
     if (bigfoot != NULL && bigfoot->m_aiming) {
         Vector3 local(node.Inverse() * bigfoot->GetAimPosition());
@@ -183,7 +184,7 @@ static void AimGun(_stMtnCallbackParam *data) {
     turn.SetIdentity();
     fn_8001E070(&turn, &bigfoot->m_gunAngles, 1);
     node *= turn;
-    fn_800163F4(data->matrix, &node);
+    Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
 GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), m_weapon(NULL) {

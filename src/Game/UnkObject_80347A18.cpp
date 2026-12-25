@@ -13,7 +13,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/WeaponItem.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
@@ -21,6 +21,7 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -168,7 +169,7 @@ static Vector3 fn_803484BC(Matrix34 *matrix) {
 static void fn_80348404(_stMtnCallbackParam *data) {
     UnkObject_80348188 *recoil = static_cast<UnkObject_80348188 *>(data->argument);
     Matrix34 matrix;
-    fn_80016370(&matrix, data->matrix);
+    MotionMatrixToMatrix34(&matrix, data->matrix);
     if (recoil->m_active != 0) {
         float kickSpeed = -50.0f;
         recoil->m_offset.z += recoil->m_dt * kickSpeed;
@@ -184,13 +185,13 @@ static void fn_80348404(_stMtnCallbackParam *data) {
         }
     }
     matrix.Translate(recoil->m_offset);
-    fn_800163F4(data->matrix, &matrix);
+    Matrix34ToMotionMatrix(data->matrix, &matrix);
 }
 
 /* Motion callback of the muzzle bones (0x6F, 0x79, 0x70 and 0x7A). */
 static void fn_80348388(_stMtnCallbackParam *data) {
     UnkObject_80348184 *barrel = static_cast<UnkObject_80348184 *>(data->argument);
-    fn_80016370(&barrel->m_matrix, data->matrix);
+    MotionMatrixToMatrix34(&barrel->m_matrix, data->matrix);
     barrel->m_position = fn_8040FB08(&barrel->m_matrix);
     barrel->m_direction = barrel->m_matrix.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
@@ -201,7 +202,7 @@ static void fn_80348388(_stMtnCallbackParam *data) {
 static void fn_803481C0(_stMtnCallbackParam *data) {
     UnkObject_80348180 *aim = static_cast<UnkObject_80348180 *>(data->argument);
     Matrix34 matrix;
-    fn_80016370(&matrix, data->matrix);
+    MotionMatrixToMatrix34(&matrix, data->matrix);
     if (aim->m_aiming) {
         aim->m_target = fn_803484BC(&matrix);
     } else {
@@ -209,7 +210,7 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     }
 
     Vector3 local = matrix.Inverse().TransformDirection(aim->m_target);
-    float angle = fn_80015D68(Dot(aim->m_forward, local));
+    float angle = SafeAcos(Dot(aim->m_forward, local));
     if (!fn_8000A950(angle)) {
         float step = Min(s_turnRate * aim->m_dt / angle, 0.5f);
         Vector3 axis = Cross(aim->m_forward, local).Normalized();
@@ -223,7 +224,7 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     UnkRotation3 rotation = fn_8040F7F8(&aim->m_forward);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
-    fn_800163F4(data->matrix, &matrix);
+    Matrix34ToMotionMatrix(data->matrix, &matrix);
 }
 
 UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 *frame)
@@ -389,7 +390,7 @@ void UnkObject_8034808C::Release() {
 void UnkObject_8034808C::UpdateModel() {
     if (m_motion != 0) {
         Matrix34 matrix;
-        fn_800163F4(&matrix, m_frame);
+        Matrix34ToMotionMatrix(&matrix, m_frame);
         stMtnSetMatrix(m_motion, &matrix);
         stMtnUpdatePlayWork(m_motion);
         m_motionBinding->Update();

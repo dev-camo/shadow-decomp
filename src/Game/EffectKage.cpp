@@ -12,7 +12,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -156,7 +156,7 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
              * operator here, not its copy constructor. */
             Vector3 axis;
             axis = Cross(up, direction);
-            float angle = fn_80015D68(cosine);
+            float angle = SafeAcos(cosine);
             matrix *= fn_8040FD8C(axis.Normalized(), angle);
         }
         matrix.Scale(size, 0.0f, size);

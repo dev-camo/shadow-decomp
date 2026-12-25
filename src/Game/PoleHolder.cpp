@@ -23,6 +23,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionRange.h"
+#include "Game/MotionUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -72,7 +73,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
             MotionTransform *transform =
                 stMtnGetNodeTransform(motion.get(), m_pole->GetStoneNode(m_index));
 
-            fn_80016370(&matrix, &transform->matrix);
+            MotionMatrixToMatrix34(&matrix, &transform->matrix);
             fn_80049690(&m_charInfo->m_position, &matrix);
             fn_800493C4(&m_charInfo->m_rotation, &matrix);
         }

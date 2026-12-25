@@ -4,6 +4,7 @@
  * functions last-defined first). */
 #include "Game/BossTarget.h"
 #include "Game/BossVarParam.h"
+#include "Game/MotionUtility.h"
 #include "Game/Target.h"
 #include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
@@ -55,8 +56,8 @@ void UnkBossTargetImpl_8017B218::Update(float arg) {
              it++, record++) {
             Matrix34 matrix;
 
-            fn_80016370(&matrix,
-                        &stMtnGetNodeTransform(m_param->field_0x3C, record->field_0x4)->matrix);
+            MotionMatrixToMatrix34(
+                &matrix, &stMtnGetNodeTransform(m_param->field_0x3C, record->field_0x4)->matrix);
             fn_800CCE38((*it).get(), matrix.TransformPoint(*record->field_0x8));
             if (m_param->field_0x18 != 0 && ((*it)->m_flags & 1)) {
                 (*it)->ClearFlags(1);

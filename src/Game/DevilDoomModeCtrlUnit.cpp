@@ -7,6 +7,7 @@
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
+#include "Game/MotionUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
@@ -241,7 +242,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
             Vector3 translation;
             fn_804114D0(&translation, &transform->matrix);
             Vector3 position;
-            fn_80016350(&position, &translation);
+            MotionVectorToVector3(&position, &translation);
             position.y = 0.0f;
             Vector3 direction = position - m_devilDoomParam->m_charInfo->m_position;
             direction.y = 0.0f;

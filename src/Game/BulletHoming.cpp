@@ -18,7 +18,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80015D68.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_8005E418.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -201,7 +201,7 @@ Homing::~Homing() {
 /* Rotates curDir toward targetDir by at most maxAngle radians (name inferred). */
 static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, float maxAngle) {
     Vector3 axis(Cross(curDir, targetDir).Normalized());
-    float angle = fn_80015D68(Dot(curDir.Normalized(), targetDir.Normalized()));
+    float angle = SafeAcos(Dot(curDir.Normalized(), targetDir.Normalized()));
     if (angle < maxAngle) {
         return targetDir.Normalized();
     }

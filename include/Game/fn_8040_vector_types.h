@@ -52,11 +52,6 @@ extern UnkRotation3 lbl_805E07B8;
 void fn_8040E970(UnkRotation3 *vector);
 /* Sets both components to the float at USA (GUPE8P) 0x8051A4E8, 0.0f (behaviour from its body). */
 void fn_8040E988(Vector2 *vector);
-/* Assign source to destination. The two for matrices have the same code. Their names are unknown;
- * in the Xbox version they take no object, so they are not members. */
-void fn_80016370(Matrix34 *destination, const Matrix34 *source);
-void fn_80016350(Vector3 *destination, const Vector3 *source);
-void fn_800163F4(Matrix34 *destination, const Matrix34 *source);
 /* Applies the three angles of rotation in the axis order selected by order, 0 to 2 (behaviour
  * inferred). */
 void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int order);

@@ -16,7 +16,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
@@ -177,7 +177,7 @@ void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation
             if (part.control != 0) {
                 Matrix34 frameMatrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part.frame);
-                fn_80016414(&frameMatrix, ltm);
+                RwMatrixToMotionMatrix(&frameMatrix, ltm);
                 stMtnSetMatrix(part.control, &frameMatrix);
             } else {
                 RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(part.clump->object.parent));

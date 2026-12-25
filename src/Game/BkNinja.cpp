@@ -9,6 +9,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
+#include "Game/MotionUtility.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/TVehicleBase.h"
@@ -112,7 +113,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     /* fn_801919C0 registers this callback with the ninja as its argument. */
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
     Matrix34 node;
-    fn_80016370(&node, data->matrix);
+    MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(fn_8040FB08(&node));
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
@@ -144,7 +145,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     turn *= body.Inverse();
     node = turn * node;
     fn_8040FA20(&node, position);
-    fn_800163F4(data->matrix, &node);
+    Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
 BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0), m_armAngles(0.0f, 0.0f) {

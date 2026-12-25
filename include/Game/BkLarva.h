@@ -124,7 +124,7 @@ class BkLarva : public Task {
     /* 0x34 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* 0x44 */ Unk801A35AC field_0x44;
-    /* Set from the larva's shared motion (the constructor, through fn_80016390). */
+    /* Set from the larva's shared motion (the constructor, through MotionMatrixToRwMatrix). */
     /* 0x4C */ RwMatrix field_0x4C;
     /* Seconds until the next decision of the current state. */
     /* 0x8C */ float m_timer;

@@ -25,8 +25,8 @@
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_80015B60.h"
-#include "Game/fn_80015D68.h"
+#include "Game/MotionUtility.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
@@ -607,7 +607,7 @@ void AirSaucer::fn_801B05FC(float dt) {
     if (cosine >= 0.9998f) {
         target = lbl_805E0790;
     } else {
-        target = Quat::FromAxisAngle(axis, fn_80015D68(cosine));
+        target = Quat::FromAxisAngle(axis, SafeAcos(cosine));
     }
 
     float rate = 15.0f * dt;
@@ -631,7 +631,7 @@ void AirSaucer::fn_801B04AC(float dt) {
     if (cosine >= 0.9998f) {
         target = lbl_805E0790;
     } else {
-        target = Quat::FromAxisAngle(axis, fn_80015D68(cosine));
+        target = Quat::FromAxisAngle(axis, SafeAcos(cosine));
     }
 
     float rate = 7.5f * dt;
