@@ -316,8 +316,8 @@ bool Phase::Impl::StartSave() {
         Sonicteam::System::Singleton<
             SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
             ->SetMessageDisp(boost::weak_ptr<TMessageDisp>(m_saveMsg));
-        m_saveTask = new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16),
-                                              SaveCycle::MODE_SAVE);
+        m_saveTask = new SaveCycle::CycleTask(
+            RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows), SaveCycle::MODE_SAVE);
     }
     return started;
 }

@@ -123,8 +123,8 @@ void StaffRollTask::Update(float dt) {
                 /* Requires at least one page (unchecked division and page reads). */
                 m_roll.pageTime = m_roll.totalTime / m_roll.data->pageCount;
                 m_movies = new StaffRollMovies(&m_roll);
-                m_drawTask =
-                    new StaffRollDrawTask(UnkLayerManager_80046178::Instance()->GetLevel(14));
+                m_drawTask = new StaffRollDrawTask(
+                    RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
                 m_drawTask->m_roll = &m_roll;
                 m_drawTask->m_movies = m_movies;
                 m_drawTask->m_text = m_text;

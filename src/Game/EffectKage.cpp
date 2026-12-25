@@ -45,8 +45,8 @@ class KageTask : public Task {
     KageTask();
     virtual ~KageTask();
     /* State 0: once the model's entry is loaded, takes the model and, if there is one, attaches
-     * Draw to a new layer under level 6 and moves to state 1. Every update then empties the queue,
-     * so a shadow is drawn only in the frame it was queued in. */
+     * Draw to a new layer in RenderLevel_Trans and moves to state 1. Every update then empties the
+     * queue, so a shadow is drawn only in the frame it was queued in. */
     virtual void Update(float dt);
 
     void Add(const KageEntry &shadow);
@@ -84,7 +84,7 @@ void KageTask::Update(float) {
             int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(kModelEntry);
             m_clump = static_cast<RpClump *>(resources->GetData(key, 8));
             if (m_clump) {
-                m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(6));
+                m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
                 m_layer->m_drawCallback =
                     RenderDrawCallback(boost::bind(&KageTask::Draw, this, _1));
                 m_state++;

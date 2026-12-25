@@ -173,7 +173,7 @@ bool fn_801E2234(void) {
     fn_8004EA88(&arg);
     UnkHandleTableSingleton_80045A00::Instance();
     TaskManager::Instance();
-    UnkLayerManager_80046178::Instance();
+    RenderLevelManager::Instance();
     Sonicteam::System::Singleton<SaveMessageManager,
                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
         ->CreateDrawTask();
@@ -224,7 +224,7 @@ bool fn_801E2234(void) {
     new SonicteamUSA::System::DebugDisp;
     LandManager::Instance();
     fn_8004414C(TaskManager::Instance()->GetTaskRoot(0),
-                UnkLayerManager_80046178::Instance()->GetLevel(15));
+                RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
     UnkRegistry_8010A458::Instance();
     new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(0));
     UnkRegistry_801DE414Singleton::Instance();

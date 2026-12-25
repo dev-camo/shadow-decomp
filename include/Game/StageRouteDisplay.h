@@ -20,10 +20,10 @@ struct RednerDrawArgs;
 class StageRouteDisplay : public StageBase::Base {
   public:
     /* Constructs a story route display for stageId. When stageId >= 700 (0x2BC) or (stageId % 100)
-     * / 10 != 0, leaves m_project null so UnkSlot1() immediately returns 2. Otherwise acquires
-     * render layer 21 (requires UnkLayerManager_80046178::Instance() and
-     * fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21)) non-null), loads
-     * "CsdFiles/RouteDisplay" into a new Chao::CSD::CProject (requires live CSD allocator and
+     * / 10 != 0, leaves m_project null so UnkSlot1() immediately returns 2. Otherwise acquires a
+     * layer in RenderLevel_SpriteFront (requires RenderLevelManager::Instance() and
+     * fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront)) non-null),
+     * loads "CsdFiles/RouteDisplay" into a new Chao::CSD::CProject (requires live CSD allocator and
      * scenes "IconsBG", "Pics", "Arrows" with their stage/line/cursor nodes), hides all 22 stage
      * picture nodes, cursor, and 45 arrow nodes, then unhides visited stages and arrows along
      * UnkObject_800BB74C::Instance()->field_0x0.field_0x30 (requires UnkObject_800BB74C::Instance()

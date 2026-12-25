@@ -19,11 +19,10 @@ class GiHPGaugeEnemyImpl;
  * release) and the member destructor's checked_delete call (0x800BF1B4). */
 class GiHPGaugeEnemy {
   public:
-    /* Requires a live layer manager from UnkLayerManager_80046178::Instance and a layer from
-     * fn_8004E24C for the draw callback. Also requires the shared project loaded by fn_800BECF8 and
-     * its HPBar scene. Without the project, the implementation leaves its copy pointer unset and
-     * still tests it on destruction. With a copy, it looks up the nodes without checking the
-     * scene. */
+    /* Requires a live layer manager from RenderLevelManager::Instance and a layer from fn_8004E24C
+     * for the draw callback. Also requires the shared project loaded by fn_800BECF8 and its HPBar
+     * scene. Without the project, the implementation leaves its copy pointer unset and still tests
+     * it on destruction. With a copy, it looks up the nodes without checking the scene. */
     GiHPGaugeEnemy();
     ~GiHPGaugeEnemy();
 

@@ -45,10 +45,10 @@ namespace EggLastMech {
 
 class EggLastMechSlotDisp2D::Impl {
   public:
-    /* Requires a live layer manager from UnkLayerManager_80046178::Instance and a layer from
-     * fn_8004E24C for the draw callback. Without the shared project it leaves m_project null; with
-     * a copy, it uses the scenes "DisplayLg", "DisplaySml", "1", "2" and "3" without checking that
-     * the project has them. A missing node "Null_display_sml" is passed on as a null anchor, which
+    /* Requires a live layer manager from RenderLevelManager::Instance and a layer from fn_8004E24C
+     * for the draw callback. Without the shared project it leaves m_project null; with a copy, it
+     * uses the scenes "DisplayLg", "DisplaySml", "1", "2" and "3" without checking that the project
+     * has them. A missing node "Null_display_sml" is passed on as a null anchor, which
      * CScene::SetParent accepts. */
     Impl();
     ~Impl();
@@ -100,7 +100,7 @@ EggLastMechSlotDisp2D::Impl::Impl()
         m_iconScenes[i].Reset(0);
     }
 
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Impl::OnDraw, this, _1));
 
     if (s_project != 0) {

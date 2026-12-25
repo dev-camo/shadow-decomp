@@ -67,10 +67,9 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     /* Marks the manager's MessageTask finished (flag 0x01) and forgets it when there is one, then
      * resets the manager's weak pointer (behaviour from its body). */
     void fn_801FAFFC();
-    /* Calls fn_801FAFFC, stores data in the manager's weak pointer, creates a MessageTask under the
-     * task at m_levels[21] of UnkLayerManager_80046178 and resets the manager's state words
-     * (behaviour from its body; the parameter type follows the weak_ptr
-     * copy assignment it calls). */
+    /* Calls fn_801FAFFC, stores data in the manager's weak pointer, creates a MessageTask in
+     * RenderLevel_SpriteFront and resets the manager's state words (behaviour from its body; the
+     * parameter type follows the weak_ptr copy assignment it calls). */
     void fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data);
 
     /* 0x00 */ std::vector<UnkMessageRequest_801FAF00> field_0x0;

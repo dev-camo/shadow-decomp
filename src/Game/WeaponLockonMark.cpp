@@ -23,16 +23,16 @@ using SonicteamUSA::System::Camera::Transform3DTo2D;
 
 namespace Weapon {
 
-/* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI).
- * Contracts (unchecked in the original):
+/* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI). Contracts
+ * (unchecked in the original):
  * - LockonMarkImpl constructor requires ResourceManager::Instance(),
- *   UnkLayerManager_80046178::Instance(), and the layer returned by
- *   fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12)) to be non-null; it leaves
- *   m_position and m_scale uninitialized until the first UpdateFadeIn() call.
+ *   RenderLevelManager::Instance(), and the layer returned by
+ *   fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D)) to be non-null; it
+ *   leaves m_position and m_scale uninitialized until the first UpdateFadeIn() call.
  * - OnDraw requires m_texture0, m_texture1, UnkSingleton_8000DCC0::Instance(), and
  *   GetScreenRectangle(...) to be non-null.
- * - AnnounceStart, AnnounceEnd, and GetTargetPosition assume a non-expired Target weak_ptr locks
- *   to a non-null Target. */
+ * - AnnounceStart, AnnounceEnd, and GetTargetPosition assume a non-expired Target weak_ptr locks to
+ *   a non-null Target. */
 class LockonMarkImpl {
   public:
     LockonMarkImpl(const boost::weak_ptr<Target> &target);
@@ -72,7 +72,7 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
         m_texture1 = RwTexDictionaryFindNamedTexture(dict, "am_tgt1");
     }
     AnnounceStart();
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&LockonMarkImpl::OnDraw, this, _1));
 }
 

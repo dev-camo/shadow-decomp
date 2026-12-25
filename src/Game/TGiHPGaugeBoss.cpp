@@ -42,7 +42,7 @@ CHECK_SIZEOF(TGiHPGaugeBossImpl, 0xC);
 TGiHPGaugeBossImpl::TGiHPGaugeBossImpl() {
     s_enabled = false;
     s_value = 1.0f;
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiHPGaugeBossImpl::OnDraw, this, _1));
     m_project = new CProject;

@@ -124,7 +124,7 @@ ItemBox::ItemBox(int type, float delay) {
     m_model->CreateModel(1000, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(2));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ItemBox::OnDraw, this, _1));
 
     LoadIcon();

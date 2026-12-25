@@ -27,21 +27,47 @@
 #include <cstring>
 
 LandManager::WorldEntry LandManager::s_worldTable[WORLD_COUNT] = {
-    {"_N_", "LandDispManager_N", 0x28, 1, NULL, NULL},
-    {"_D_", "LandDispManager_D", 0x28, 1, NULL, NULL},
-    {"_OS_", "LandDispManager_OS", 0x2C, 1, NULL, NULL},
-    {"_OSL_", "LandDispManager_OSL", 0x2D, 1, NULL, NULL},
-    {"_O_", "LandDispManager_O", 0x2C, 1, NULL, NULL},
-    {"_OW_", "LandDispManager_OW", 0x3C, 1, NULL, NULL},
-    {"_OL_", "LandDispManager_OL", 0x2D, 1, NULL, NULL},
-    {"_P_", "LandDispManager_P", 0x80C, 1, NULL, NULL},
-    {"_AF_", "LandDispManager_AF", 0x5C, 5, NULL, NULL},
-    {"_A_", "LandDispManager_A", 0x5C, 5, NULL, NULL},
-    {"_AL_", "LandDispManager_AL", 0x4D, 5, NULL, NULL},
-    {"_K_", "LandDispManager_K", 0x9C, 7, NULL, NULL},
-    {"_M_", "LandDispManager_M", 0x11C, 7, NULL, NULL},
-    {"_G_", "LandDispManager_G", 0x98, 9, NULL, NULL},
-    {"_GL_", "LandDispManager_GL", 0x99, 9, NULL, NULL},
+    {"_N_", "LandDispManager_N", RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_D_", "LandDispManager_D", RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_OS_", "LandDispManager_OS",
+     RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG, RenderLevel_OpeqWorld, NULL,
+     NULL},
+    {"_OSL_", "LandDispManager_OSL",
+     RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG | RENDER_STATE_LIGHT,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_O_", "LandDispManager_O", RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_OW_", "LandDispManager_OW",
+     RENDER_STATE_OPEQ | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_OL_", "LandDispManager_OL",
+     RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG | RENDER_STATE_LIGHT,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_P_", "LandDispManager_P", RENDER_STATE_PUNCH | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_OpeqWorld, NULL, NULL},
+    {"_AF_", "LandDispManager_AF",
+     RENDER_STATE_TRANS | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_TransWorld, NULL, NULL},
+    {"_A_", "LandDispManager_A",
+     RENDER_STATE_TRANS | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_TransWorld, NULL, NULL},
+    {"_AL_", "LandDispManager_AL",
+     RENDER_STATE_TRANS | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG | RENDER_STATE_LIGHT,
+     RenderLevel_TransWorld, NULL, NULL},
+    {"_K_", "LandDispManager_K",
+     RENDER_STATE_ADD | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_AddWorld, NULL, NULL},
+    {"_M_", "LandDispManager_M",
+     RENDER_STATE_INVERT | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_FOG,
+     RenderLevel_AddWorld, NULL, NULL},
+    {"_G_", "LandDispManager_G",
+     RENDER_STATE_ADD | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER, RenderLevel_GlareWorld,
+     NULL, NULL},
+    {"_GL_", "LandDispManager_GL",
+     RENDER_STATE_ADD | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER | RENDER_STATE_LIGHT,
+     RenderLevel_GlareWorld, NULL, NULL},
 };
 
 /* Defined in this file: it lies in the file's .sdata2, after the world table's tags. That the
@@ -161,15 +187,12 @@ void LandManager::Render(RwCamera *camera, WorldIndex index) {
     }
 }
 
-/* Flag 0x1 lights the world: it sets rpWORLDNORMALS and rpWORLDLIGHT and passes the world to
- * CLIGHT::ChangeWorld (without it the two flags are cleared and no world is passed). The first of
- * 0x40, 0x80, 0x100, 0x800 and 0x400 that is set selects the blending, depth and alpha test
- * states, and otherwise opaque states apply. Flag 0x8 selects linear texture filtering, 0x10
- * turns culling off and 0x4 enables fog when m_fogEnabled is set. */
+/* RENDER_STATE_LIGHT sets rpWORLDNORMALS and rpWORLDLIGHT and passes the world to
+ * CLIGHT::ChangeWorld; without it the two flags are cleared and no world is passed. */
 void LandManager::SetRenderState(u32 flags, RpWorld *world) {
     if (world != NULL) {
         RwUInt32 worldFlags = world->flags;
-        if (flags & 0x1) {
+        if (flags & RENDER_STATE_LIGHT) {
             world->flags = worldFlags | rpWORLDNORMALS | rpWORLDLIGHT;
             CLIGHT::Instance()->ChangeWorld(world);
         } else {
@@ -177,33 +200,33 @@ void LandManager::SetRenderState(u32 flags, RpWorld *world) {
             CLIGHT::Instance()->ChangeWorld(NULL);
         }
     }
-    if (flags & 0x40) {
+    if (flags & RENDER_STATE_TRANS) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
-    } else if (flags & 0x80) {
+    } else if (flags & RENDER_STATE_ADD) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
-    } else if (flags & 0x100) {
+    } else if (flags & RENDER_STATE_INVERT) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
-    } else if (flags & 0x800) {
+    } else if (flags & RENDER_STATE_PUNCH) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwGameCubeSetAlphaCompare(GX_GREATER, 200, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.ref1);
         _rwDlRenderStateSetZCompLoc(FALSE);
-    } else if (flags & 0x400) {
+    } else if (flags & RENDER_STATE_SPRITE) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
@@ -218,17 +241,17 @@ void LandManager::SetRenderState(u32 flags, RpWorld *world) {
         RwGameCubeSetAlphaCompare(GX_GREATER, 1, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.ref1);
         _rwDlRenderStateSetZCompLoc(FALSE);
     }
-    if (flags & 0x8) {
+    if (flags & RENDER_STATE_LINEAR_FILTER) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
     } else {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNAFILTERMODE);
     }
-    if (flags & 0x10) {
+    if (flags & RENDER_STATE_NO_CULL) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
     } else {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
     }
-    if (flags & 0x4) {
+    if (flags & RENDER_STATE_FOG) {
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)m_fogEnabled);
     } else {
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
@@ -581,8 +604,8 @@ void LandDispManager::CreateAll() {
         /* One expression, because the original calls GetLevel here (0x800460F8): with the new task
          * in a local, the compiler expands it. */
         s_dispHandles[i] =
-            *(new LandDispManager(UnkLayerManager_80046178::Instance()->GetLevel(
-                                      LandManager::Instance()->s_worldTable[i].layer),
+            *(new LandDispManager(RenderLevelManager::Instance()->GetLevel(
+                                      LandManager::Instance()->s_worldTable[i].level),
                                   static_cast<WorldIndex>(i)))
                  ->fn_80039ED4();
     }

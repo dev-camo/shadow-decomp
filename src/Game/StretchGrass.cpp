@@ -183,7 +183,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     m_probe =
         WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0x40000, 10, 0, lbl_805E07A0);
 
-    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), s_layerName);
+    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(

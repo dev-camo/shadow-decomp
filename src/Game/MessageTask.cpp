@@ -176,7 +176,7 @@ UnkManager_80109D64::UnkManager_80109D64() {
 void UnkManager_80109D64::fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data) {
     fn_801FAFFC();
     field_0xC = data;
-    field_0x30 = new MessageTask(UnkLayerManager_80046178::Instance()->GetLevel(21));
+    field_0x30 = new MessageTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     field_0x14 = -1;
     field_0x20 = -1;
     m_disableCount = 0;

@@ -35,7 +35,7 @@ Result2PAction::Result2PAction() {
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Result2PAction::OnDraw, this, _1));
     m_project = 0;
 

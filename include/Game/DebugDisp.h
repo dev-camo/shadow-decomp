@@ -31,10 +31,9 @@ namespace SonicteamUSA {
 namespace System {
 
 /* DebugDisp (class name from RTTI): the task that draws the debug shapes. The creators below queue
- * each new shape in a static list; three draw layers, at render levels 2, 6 and 14, draw their
- * queued shapes and move them to a list of drawn shapes, which Update deletes (behaviour inferred).
- * GameSystem creates the only instance; its constructor takes task root 0 as its own parent
- * and loads the shapes' models. */
+ * each new shape in a static list; three draw layers draw their queued shapes and move them to a
+ * list of drawn shapes, which Update deletes (behaviour inferred). GameSystem creates the only
+ * instance; its constructor takes task root 0 as its own parent and loads the shapes' models. */
 class DebugDisp : public Task {
   public:
     DebugDisp();
@@ -50,11 +49,12 @@ class DebugDisp : public Task {
      * not read (inferred). */
     void LoadModels();
 
-    /* The layers that draw the shapes at render levels 2, 6 and 14 (names inferred). Level 2 draws
-     * the opaque shapes (colour byte 0 is 0xFF), level 6 the others. */
+    /* The layers that draw the shapes, in RenderLevel_Opeq, RenderLevel_Trans and
+     * RenderLevel_Sprite (names inferred). The first draws the shapes whose colour's byte 0 is
+     * 0xFF, the second the others. */
     /* 0x28 */ Render *m_opaqueLayer;
     /* 0x2C */ Render *m_translucentLayer;
-    /* 0x30 */ Render *m_level14Layer;
+    /* 0x30 */ Render *m_spriteLayer;
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];
 };
 CHECK_SIZEOF(DebugDisp, 0x38);

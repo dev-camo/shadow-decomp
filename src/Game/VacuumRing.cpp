@@ -62,7 +62,7 @@ void CreateRing(VacuumCommand *command, const Vector3 *position, const UnkRotati
 Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(0, command) {
     m_clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
-    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "VacuumRing");
+    m_layer = fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "VacuumRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
     field_0x14 = flag;
 }

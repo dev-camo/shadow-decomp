@@ -1,6 +1,7 @@
 #ifndef GAME_RENDER_H
 #define GAME_RENDER_H
 
+#include "Game/RenderLevel.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSphere_80021C04.h"
 #include "boost/function.hpp"
@@ -64,7 +65,7 @@ class Render {
 
     /* 0x00 */ UnkSphere_80021C04 field_0x0;
     /* Called by the layer task's update when set (0x8004E368-7C). The functions that fn_8004E2D4
-     * installs here (0x802E1534-74: DrawLevel14, DrawTranslucent and DrawOpaque in DebugDisp.cpp)
+     * installs here (0x802E1534-74: DrawSprite, DrawTranslucent and DrawOpaque in DebugDisp.cpp)
      * read no arguments and return no value, so the signature is inferred. */
     /* 0x10 */ void (*field_0x10)();
     /* 0x14 */ UnkRenderDrawCallback_80062CD0 m_drawCallback; /* called when the layer is drawn */
@@ -75,25 +76,24 @@ class Render {
 };
 CHECK_SIZEOF(Render, 0x28);
 
-/* The manager of the render levels (placeholder name after its accessor, USA (GUPE8P) 0x80046178;
- * the class has no RTTI). Its constructor, in Game/RenderStatic.cpp, creates 23 render-level tasks
- * in m_levels and 4 attach tasks in m_attach. Member names are inferred from the constructor and
- * destructor loops. */
-class UnkLayerManager_80046178 : public Sonicteam::System::Singleton<UnkLayerManager_80046178> {
+/* The tasks of the render levels and the four tasks that they stand under. The class has no RTTI;
+ * its name is inferred from the names of the tasks, "RenderLevel_PreRender" and so on. Its
+ * constructor and destructor are in Game/RenderStatic.cpp. The member names are inferred. */
+class RenderLevelManager : public Sonicteam::System::Singleton<RenderLevelManager> {
   public:
-    UnkLayerManager_80046178();
-    ~UnkLayerManager_80046178();
+    RenderLevelManager();
+    ~RenderLevelManager();
 
-    /* The task of render level index, which is not checked (USA (GUPE8P) 0x8004616C, a copy that
-     * LandDispManager::CreateAll calls; name inferred). */
-    Task *GetLevel(int index) {
-        return m_levels[index];
+    /* The task of level (USA (GUPE8P) 0x8004616C, a copy that LandDispManager::CreateAll calls;
+     * name inferred). */
+    Task *GetLevel(RenderLevel level) {
+        return m_levels[level];
     }
 
-    /* 0x00 */ Task *m_levels[23];
-    /* 0x5C */ Task *m_attach[4];
+    /* 0x00 */ Task *m_levels[RenderLevel_Count];
+    /* 0x5C */ Task *m_attach[RenderAttach_Count];
 };
-CHECK_SIZEOF(UnkLayerManager_80046178, 0x6C);
+CHECK_SIZEOF(RenderLevelManager, 0x6C);
 
 extern "C" {
 boost::shared_ptr<Render> fn_8004DFB0(Task *parent, const char *name);

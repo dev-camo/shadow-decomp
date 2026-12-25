@@ -846,7 +846,8 @@ void ResultTask::ComputeTotal() {
 
 bool fn_80202688(UnkManager_80117578 *manager, int mode) {
     fn_80177FA4(manager);
-    manager->field_0x0 = new ResultTask(UnkLayerManager_80046178::Instance()->GetLevel(14), mode);
+    manager->field_0x0 =
+        new ResultTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), mode);
     return true;
 }
 

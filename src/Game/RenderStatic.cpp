@@ -7,41 +7,52 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Layout of the 23-entry render-level descriptor table at 0x804D143C in the USA release
- * (placeholder struct and member names; fields come from UnkLayerManager_80046178's constructor). */
-struct UnkRenderLevelInfo_804D143C {
-    /* 0x00 */ const char *name;
-    /* 0x04 */ u8 createCameraRender;
-    /* 0x08 */ u32 cameraRenderFlags;
-    /* 0x0C */ s32 matrix2DMode;
-    /* 0x10 */ s32 attachIndex;
-};
-CHECK_SIZEOF(UnkRenderLevelInfo_804D143C, 0x14);
+/* Which CameraMatrixChangeFor2D task a level begins with (names inferred from the names of these
+ * tasks). An enumeration: the PS2 release (SLUS-21261) keeps it in one byte (0x7E8A3C). */
+enum Matrix2DChange { MATRIX_2D_KEEP, MATRIX_2D_SET, MATRIX_2D_RESET };
 
-static const UnkRenderLevelInfo_804D143C s_renderLevels[23] = {
-    {"RenderLevel_PreRender", 0, 0x00000000, 0, 0},
-    {"RenderLevel_OpeqWorld", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Opeq", 1, 0x00000020, 0, 1},
-    {"RenderLevel_PunchWorld", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Punch", 1, 0x00000800, 0, 1},
-    {"RenderLevel_TransWorld", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Trans", 1, 0x00000040, 0, 1},
-    {"RenderLevel_AddWorld", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Add", 1, 0x00000080, 0, 1},
-    {"RenderLevel_GlareWorld", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Glare", 1, 0x00000080, 0, 1},
-    {"RenderLevel_PostGlare", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Sprite3D", 1, 0x00000020, 0, 1},
-    {"RenderLevel_Last", 0, 0x00000000, 0, 1},
-    {"RenderLevel_Sprite", 1, 0x00000418, 1, 2},
-    {"RenderLevel_OnFade", 1, 0x00000418, 0, 2},
-    {"RenderLevel_Gindows", 1, 0x00000418, 0, 2},
-    {"RenderLevel_SpriteLast", 0, 0x00000000, 2, 2},
-    {"RenderLevel_PostRender", 0, 0x00000000, 0, 3},
-    {"RenderLevel_SpriteBack", 0, 0x00000000, 0, -1},
-    {"RenderLevel_SpriteMiddle", 0, 0x00000000, 0, -1},
-    {"RenderLevel_SpriteFront", 0, 0x00000000, 0, -1},
-    {"RenderLevel_PostEffect", 0, 0x00000000, 0, -1},
+/* How RenderLevelManager's constructor makes a level (the names of the record and its members are
+ * inferred). */
+struct RenderLevelInfo {
+    /* 0x00 */ const char *name; /* of the level's task */
+    /* Whether the level gets a CameraRender, which sets the render states of renderFlags. */
+    /* 0x04 */ bool hasCameraRender;
+    /* 0x08 */ u32 renderFlags; /* RenderStateFlag */
+    /* 0x0C */ Matrix2DChange matrix2DChange;
+    /* 0x10 */ RenderAttach attach;
+};
+CHECK_SIZEOF(RenderLevelInfo, 0x14);
+
+static const RenderLevelInfo s_renderLevels[RenderLevel_Count] = {
+    {"RenderLevel_PreRender", false, 0, MATRIX_2D_KEEP, RenderAttach_Start},
+    {"RenderLevel_OpeqWorld", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Opeq", true, RENDER_STATE_OPEQ, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_PunchWorld", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Punch", true, RENDER_STATE_PUNCH, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_TransWorld", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Trans", true, RENDER_STATE_TRANS, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_AddWorld", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Add", true, RENDER_STATE_ADD, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_GlareWorld", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Glare", true, RENDER_STATE_ADD, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_PostGlare", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Sprite3D", true, RENDER_STATE_OPEQ, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Last", false, 0, MATRIX_2D_KEEP, RenderAttach_Div},
+    {"RenderLevel_Sprite", true,
+     RENDER_STATE_SPRITE | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER, MATRIX_2D_SET,
+     RenderAttach_Static},
+    {"RenderLevel_OnFade", true,
+     RENDER_STATE_SPRITE | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER, MATRIX_2D_KEEP,
+     RenderAttach_Static},
+    {"RenderLevel_Gindows", true,
+     RENDER_STATE_SPRITE | RENDER_STATE_NO_CULL | RENDER_STATE_LINEAR_FILTER, MATRIX_2D_KEEP,
+     RenderAttach_Static},
+    {"RenderLevel_SpriteLast", false, 0, MATRIX_2D_RESET, RenderAttach_Static},
+    {"RenderLevel_PostRender", false, 0, MATRIX_2D_KEEP, RenderAttach_End},
+    {"RenderLevel_SpriteBack", false, 0, MATRIX_2D_KEEP, RenderAttach_None},
+    {"RenderLevel_SpriteMiddle", false, 0, MATRIX_2D_KEEP, RenderAttach_None},
+    {"RenderLevel_SpriteFront", false, 0, MATRIX_2D_KEEP, RenderAttach_None},
+    {"RenderLevel_PostEffect", false, 0, MATRIX_2D_KEEP, RenderAttach_None},
 };
 
 /* RenderStatic, RenderDiv, CameraEnd and CameraStart (class names and Task base from RTTI).
@@ -142,64 +153,64 @@ void RenderStatic::Update(float dt) {
                 g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
 }
 
-/* Builds the four attach tasks and 23 render-level tasks under task root 5, plus the RenderStart,
- * CameraMatrixChangeFor2D, CameraRender, CameraRenderClose and RenderStop tasks. Dereferences each
- * newly allocated attach and level task without a null check. */
-UnkLayerManager_80046178::UnkLayerManager_80046178() {
-    m_attach[0] = new CameraStart(TaskManager::Instance()->GetTaskRoot(5));
-    m_attach[0]->m_name = "RenderAttach_Start";
+/* Creates the attach tasks under task root 5, the levels' tasks under these, and the tasks that
+ * begin and end the drawing of a frame and of a level. The attach and level tasks are used without
+ * a null check. */
+RenderLevelManager::RenderLevelManager() {
+    m_attach[RenderAttach_Start] = new CameraStart(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_Start]->m_name = "RenderAttach_Start";
 
-    m_attach[1] = new RenderDiv(TaskManager::Instance()->GetTaskRoot(5));
-    m_attach[1]->m_name = "RenderAttach_Div";
+    m_attach[RenderAttach_Div] = new RenderDiv(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_Div]->m_name = "RenderAttach_Div";
 
-    m_attach[2] = new RenderStatic(TaskManager::Instance()->GetTaskRoot(5));
-    m_attach[2]->m_name = "RenderAttach_Static";
+    m_attach[RenderAttach_Static] = new RenderStatic(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_Static]->m_name = "RenderAttach_Static";
 
-    m_attach[3] = new CameraEnd(TaskManager::Instance()->GetTaskRoot(5));
-    m_attach[3]->m_name = "RenderAttach_End";
+    m_attach[RenderAttach_End] = new CameraEnd(TaskManager::Instance()->GetTaskRoot(5));
+    m_attach[RenderAttach_End]->m_name = "RenderAttach_End";
 
-    Task *staticAttach = m_attach[2];
-    m_levels[22] = new Task(staticAttach);
-    m_levels[22]->SetUpdateWhilePaused();
-    m_levels[22]->m_name = s_renderLevels[22].name;
+    Task *staticAttach = m_attach[RenderAttach_Static];
+    m_levels[RenderLevel_PostEffect] = new Task(staticAttach);
+    m_levels[RenderLevel_PostEffect]->SetUpdateWhilePaused();
+    m_levels[RenderLevel_PostEffect]->m_name = s_renderLevels[RenderLevel_PostEffect].name;
 
-    for (int i = 0; i <= 18; i++) {
-        m_levels[i] = new Task(m_attach[s_renderLevels[i].attachIndex]);
+    for (int i = 0; i <= RenderLevel_PostRender; i++) {
+        m_levels[i] = new Task(m_attach[s_renderLevels[i].attach]);
         m_levels[i]->SetUpdateWhilePaused();
         m_levels[i]->m_name = s_renderLevels[i].name;
     }
 
-    new RenderStart(m_levels[0]);
+    new RenderStart(m_levels[RenderLevel_PreRender]);
 
-    for (int i = 1; i < 18; i++) {
-        switch (s_renderLevels[i].matrix2DMode) {
-        case 0:
+    for (int i = RenderLevel_OpeqWorld; i < RenderLevel_PostRender; i++) {
+        switch (s_renderLevels[i].matrix2DChange) {
+        case MATRIX_2D_KEEP:
             break;
-        case 1:
+        case MATRIX_2D_SET:
             new CameraMatrixChangeFor2D(m_levels[i], true);
             break;
-        case 2:
+        case MATRIX_2D_RESET:
             new CameraMatrixChangeFor2D(m_levels[i], false);
             break;
         }
-        if (s_renderLevels[i].createCameraRender != 0) {
-            new CameraRender(m_levels[i], s_renderLevels[i].cameraRenderFlags);
+        if (s_renderLevels[i].hasCameraRender) {
+            new CameraRender(m_levels[i], s_renderLevels[i].renderFlags);
             new CameraRenderClose(m_levels[i + 1]);
         }
     }
 
-    new RenderStop(m_levels[18]);
+    new RenderStop(m_levels[RenderLevel_PostRender]);
 
-    for (int i = 19; i <= 21; i++) {
-        Task *spriteLevel = m_levels[14];
+    for (int i = RenderLevel_SpriteBack; i <= RenderLevel_SpriteFront; i++) {
+        Task *spriteLevel = m_levels[RenderLevel_Sprite];
         m_levels[i] = new Task(spriteLevel);
         m_levels[i]->SetUpdateWhilePaused();
         m_levels[i]->m_name = s_renderLevels[i].name;
     }
 }
 
-UnkLayerManager_80046178::~UnkLayerManager_80046178() {
-    for (int i = 0; i < 23; i++) {
+RenderLevelManager::~RenderLevelManager() {
+    for (int i = 0; i < RenderLevel_Count; i++) {
         m_levels[i] = 0;
     }
 }

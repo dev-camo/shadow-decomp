@@ -30,11 +30,11 @@ class UnkObject_80208D4C : public Sonicteam::System::Singleton<UnkObject_80208D4
      * A failed attempt leaves the state 4, so the title cannot open again until Destroy.
      * FileManager::Instance() must return a live file manager with a non-null m_exists. */
     bool Open(int stage);
-    /* With the state not 0: sets the state 2 and creates the StageTitleTask under render level 15
-     * when there is none (an allocation failure leaves none); creating it reads level 15 of the
-     * live task-group object that UnkLayerManager_80046178::Instance() returns. It does not check
-     * that Open succeeded: after a failed Open (state 4) the next Update calls fn_8003FB10 without
-     * a project, so callers close the title only after Open returned true. */
+    /* With the state not 0: sets the state 2 and creates the StageTitleTask in RenderLevel_OnFade
+     * when there is none (an allocation failure leaves none), which needs a live
+     * RenderLevelManager::Instance(). It does not check that Open succeeded: after a failed Open
+     * (state 4) the next Update calls fn_8003FB10 without a project, so callers close the title
+     * only after Open returned true. */
     void Close();
     /* State 1: advances and draws the project. State 2: asks the project to start the next queued
      * motion, which is motion 2 unless a state-1 advance already started it at the end of motion 1

@@ -22,11 +22,11 @@ class Result2PAction : public IAction {
   public:
     /* Freezes players via fn_800A8D48, locks stage action requests, saves
      * g_gameState.sequence.canSkipEvent, sets UnkManager_80074470::Instance()->field_0x14 = 1,
-     * registers OnDraw on layer level 21 (requires UnkLayerManager_80046178::Instance() and its
-     * level-21 layer non-null), queues async loads of "csdFiles/2P_Result" texlist and GNCP data
-     * (requires FileManager::Instance() non-null), and resolves the 2P round outcome from player
-     * death states and ring counts (requires UnkManager_80074194::Instance() and
-     * StageStatus::Instance() live).
+     * registers OnDraw on a layer in RenderLevel_SpriteFront (requires
+     * RenderLevelManager::Instance() and the layer non-null), queues async loads of
+     * "csdFiles/2P_Result" texlist and GNCP data (requires FileManager::Instance() non-null), and
+     * resolves the 2P round outcome from player death states and ring counts (requires
+     * UnkManager_80074194::Instance() and StageStatus::Instance() live).
      *
      * Initial state contract: m_state and m_result are assigned only if both player CharInfo
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction

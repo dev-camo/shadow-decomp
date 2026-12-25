@@ -84,7 +84,8 @@ void UnkObject_80208D4C::Close() {
     if (m_state != 0) {
         m_state = 2;
         if (m_task == 0) {
-            m_task = new StageTitleTask(UnkLayerManager_80046178::Instance()->GetLevel(15));
+            m_task =
+                new StageTitleTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
         }
     }
 }

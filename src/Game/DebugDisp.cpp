@@ -31,21 +31,21 @@ static const char *s_taskName = "DebugDispDeleteList";
 UnkDebugColor_802E0E84 lbl_805F06D8(0xC0, 0xFF, 0xFF, 0xFF);
 
 /* The shape lists (names inferred). The creators queue a shape in the opaque queue when its
- * colour's byte 0 is 0xFF and in the translucent queue otherwise; the layer at render level 2 draws
- * the opaque shapes, the one at level 6 the translucent ones and the one at level 14 its own. Each
- * layer draws its drawn list, draws each queued shape and moves it to the drawn list, then draws
- * and deletes each shape of its once list; Update deletes the drawn lists. No kept code adds to the
- * level 14 queue or to the three once lists (see UnkDeadStripped_802E0A34). The lists outlive
- * DebugDisp: its destructor neither empties them nor deletes their shapes. */
+ * colour's byte 0 is 0xFF and in the translucent queue otherwise. The first are drawn in
+ * RenderLevel_Opeq, the others in RenderLevel_Trans; the sprite lists are drawn in
+ * RenderLevel_Sprite. Each layer draws its drawn list, draws each queued shape and moves it to the
+ * drawn list, then draws and deletes each shape of its once list; Update deletes the drawn lists.
+ * No kept code adds to the sprite queue or to the three once lists (see UnkDeadStripped_802E0A34).
+ * The lists outlive DebugDisp: its destructor neither empties them nor deletes their shapes. */
 static DebugDispList s_opaqueQueue;
 static DebugDispList s_translucentQueue;
-static DebugDispList s_level14Queue;
+static DebugDispList s_spriteQueue;
 static DebugDispList s_opaqueDrawn;
 static DebugDispList s_translucentDrawn;
-static DebugDispList s_level14Drawn;
+static DebugDispList s_spriteDrawn;
 static DebugDispList s_opaqueOnce;
 static DebugDispList s_translucentOnce;
-static DebugDispList s_level14Once;
+static DebugDispList s_spriteOnce;
 
 /* The models: sphere, cube, cylinder, capsule and cone (see Game/DebugDispBase.h for the first
  * four). Nothing kept draws the cone, and no other file reads its pointer (name inferred). */
@@ -98,39 +98,39 @@ static void DrawTranslucent() {
     }
 }
 
-static void DrawLevel14() {
+static void DrawSprite() {
     DebugDispList::iterator it;
 
-    for (it = s_level14Drawn.begin(); it != s_level14Drawn.end(); it++) {
+    for (it = s_spriteDrawn.begin(); it != s_spriteDrawn.end(); it++) {
         (*it)->Draw();
     }
-    for (it = s_level14Queue.begin(); it != s_level14Queue.end();) {
+    for (it = s_spriteQueue.begin(); it != s_spriteQueue.end();) {
         (*it)->Draw();
         it++;
-        s_level14Drawn.push_back(s_level14Queue.front());
-        s_level14Queue.pop_front();
+        s_spriteDrawn.push_back(s_spriteQueue.front());
+        s_spriteQueue.pop_front();
     }
-    for (it = s_level14Once.begin(); it != s_level14Once.end();) {
+    for (it = s_spriteOnce.begin(); it != s_spriteOnce.end();) {
         (*it)->Draw();
         delete *it;
         it++;
-        s_level14Once.pop_front();
+        s_spriteOnce.pop_front();
     }
 }
 
 namespace SonicteamUSA {
 namespace System {
 
-/* Neither UnkLayerManager_80046178's instance nor the created layers are checked for null. */
+/* Neither RenderLevelManager's instance nor the created layers are checked for null. */
 DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(0)) {
     m_name = s_taskName;
     LoadModels();
     m_opaqueLayer =
-        fn_8004E2D4(UnkLayerManager_80046178::Instance()->GetLevel(2), this, DrawOpaque);
-    m_translucentLayer =
-        fn_8004E2D4(UnkLayerManager_80046178::Instance()->GetLevel(6), this, DrawTranslucent);
-    m_level14Layer =
-        fn_8004E2D4(UnkLayerManager_80046178::Instance()->GetLevel(14), this, DrawLevel14);
+        fn_8004E2D4(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), this, DrawOpaque);
+    m_translucentLayer = fn_8004E2D4(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans),
+                                     this, DrawTranslucent);
+    m_spriteLayer =
+        fn_8004E2D4(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), this, DrawSprite);
 }
 
 DebugDisp::~DebugDisp() {
@@ -156,7 +156,7 @@ DebugDisp::~DebugDisp() {
     }
     delete m_opaqueLayer;
     delete m_translucentLayer;
-    delete m_level14Layer;
+    delete m_spriteLayer;
 }
 
 /* As in the layers' callbacks, the iterator moves past the front shape before pop_front frees
@@ -174,10 +174,10 @@ void DebugDisp::Update(float) {
         it++;
         s_translucentDrawn.pop_front();
     }
-    for (it = s_level14Drawn.begin(); it != s_level14Drawn.end();) {
+    for (it = s_spriteDrawn.begin(); it != s_spriteDrawn.end();) {
         delete *it;
         it++;
-        s_level14Drawn.pop_front();
+        s_spriteDrawn.pop_front();
     }
 }
 

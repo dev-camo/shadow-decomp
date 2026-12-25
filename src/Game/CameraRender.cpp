@@ -24,17 +24,17 @@ CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
     fn_80045A64(*this);
-    field_0x30 = flags;
+    m_renderFlags = flags;
 }
 
-void CameraRender::fn_801D01B4() {
-    LandManager::Instance()->SetRenderState(field_0x30, 0);
+void CameraRender::SetRenderState() {
+    LandManager::Instance()->SetRenderState(m_renderFlags, NULL);
 }
 
 /* Requires UnkSingleton_8000DCC0 to hold a live camera: the camera is used without a null check.
  * CLIGHT's world is optional. When there is one, adds the camera to it. Then begins the camera's
- * update and calls fn_801D01B4, with or without a world. Then, again only when there is a world,
- * sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes the world to
+ * update and sets the level's render states, with or without a world. Then, again only when there
+ * is a world, sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes the world to
  * CLIGHT::ChangeWorld. */
 void CameraRender::Update(float dt) {
     RpWorld *world = CLIGHT::Instance()->m_world;
@@ -43,7 +43,7 @@ void CameraRender::Update(float dt) {
         RpWorldAddCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
     }
     RwCameraBeginUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
-    fn_801D01B4();
+    SetRenderState();
 
     if (world != 0) {
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;

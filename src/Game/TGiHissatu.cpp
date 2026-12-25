@@ -37,7 +37,7 @@ TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
 #endif
 
     LoadProjects();
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHissatu::OnDraw, this, _1));
 }
 

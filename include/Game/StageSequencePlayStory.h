@@ -44,8 +44,8 @@ namespace PlayStory {
  *   and sets it again) and makes the zero check false, so *outFirstTime is written as 0 rather than
  *   1. When field_0x04 == 2 (Last Story), SelectStaffroll returns 4 without writing *outFirstTime,
  *   so UpdatePostEvents forwards the uninitialized local int to StageStaffroll(4, firstTime).
- * - StartSave / UpdateSave: requires UnkLayerManager_80046178::Instance() non-null; m_saveTask and
- *   its inner object must remain live until m_saveTask->IsCycleFinished() returns true. If
+ * - StartSave / UpdateSave: requires RenderLevelManager::Instance() non-null; m_saveTask and its
+ *   inner object must remain live until m_saveTask->IsCycleFinished() returns true. If
  *   SaveCycle::CycleTask allocation fails (null), UpdateSave polls SaveMessageManager::IsHidden
  *   until completion. ~Impl() always calls SaveMessageManager::ClearMessageDisp. */
 class Phase : public StageSequenceBase {

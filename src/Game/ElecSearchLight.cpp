@@ -101,7 +101,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
     m_brightness = 1.0f;
     UpdateModelMatrix();
 
-    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(10));
+    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Glare));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecSearchLight::OnDraw, this, _1));
 }
 

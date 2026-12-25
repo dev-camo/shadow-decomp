@@ -256,7 +256,7 @@ bool StageManager::stageInitialize() {
     }
     SetStageCollisionEffect();
     field_0x18 = boost::shared_ptr<TFogSet>(
-        new TFogSet(UnkLayerManager_80046178::Instance()->GetLevel(2), 0));
+        new TFogSet(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), 0));
     // The same load start as fn_80177FC8, written out here: the original repeats the body.
     if (fn_801774B4(true)) {
         g_gameState.frameTime.ResetTimeScales();
