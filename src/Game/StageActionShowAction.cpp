@@ -26,7 +26,7 @@ ShowAction::ShowAction() : m_state(0) {
     AudioManager::Instance()->SetPause(AudioManager::PAUSE_GAME);
     g_gameState.splitScreen.screenMode = 0;
     g_gameState.sequence.canSkipEvent = false;
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
     if (m_project != 0) {

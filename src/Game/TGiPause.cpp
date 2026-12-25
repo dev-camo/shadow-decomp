@@ -32,7 +32,7 @@ TGiPause::TGiPause(Task *parent) : Task(parent) {
     m_texDict = 0;
 
     if (LoadProjects()) {
-        m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
+        m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
         m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiPause::OnDraw, this, _1));
         m_pause = boost::shared_ptr<folderPause>(new folderPause(&m_projects.pause));
         m_storyRoute = boost::shared_ptr<folderStoryRoute>(new folderStoryRoute(&m_projects.pause));

@@ -26,7 +26,7 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite) with a raw `this` draw callback
      * and registers the task with InitManager as "NpcName". Requires
      * RenderLevelManager::Instance(), TCsdSystem::Instance() and FileManager::Instance() to be
-     * live, the layer that fn_8004E24C returns to be non-null (the callback is stored through it
+     * live, the layer that CreateRender returns to be non-null (the callback is stored through it
      * without a check), and character to be 1 to 12 (fn_80204240). The draw callback reads m_state,
      * which is set before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
@@ -118,7 +118,7 @@ NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     m_state = 1;
     m_closing = false;
     StartLoad(character);
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&NpcNameDisplay::OnDraw, this, _1));
     fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "NpcName");
 }

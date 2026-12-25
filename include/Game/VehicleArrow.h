@@ -20,9 +20,9 @@ class VehicleArrowImpl;
  * constructor stores its result without a check and both setters dereference it. */
 class VehicleArrow {
   public:
-    /* Requires a live layer manager from RenderLevelManager::Instance and a layer from fn_8004E24C
-     * for the draw callback. Without the shared project loaded by fn_8033A938, the implementation
-     * has no copy and draws nothing. */
+    /* Requires a live RenderLevelManager::Instance() and a layer from CreateRender for the draw
+     * callback. Without the shared project loaded by fn_8033A938, the implementation has no copy
+     * and draws nothing. */
     VehicleArrow();
     ~VehicleArrow();
 

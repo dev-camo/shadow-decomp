@@ -53,7 +53,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SetHintRing::OnCollision, this, _1));
 
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetHintRing::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(

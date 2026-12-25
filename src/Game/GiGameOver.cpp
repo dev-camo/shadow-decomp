@@ -93,7 +93,7 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
         }
     }
 
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GiGameOver::OnDraw, this, _1));
 }
 

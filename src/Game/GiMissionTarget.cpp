@@ -67,7 +67,7 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     m_visible = 0;
     m_nearDistance = 40.0f;
     m_farDistance = 200.0f;
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&GiMissionTargetImpl::OnDraw, this, _1));
     m_model = 0;

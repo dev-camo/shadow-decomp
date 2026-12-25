@@ -27,7 +27,7 @@ namespace Weapon {
  * (unchecked in the original):
  * - LockonMarkImpl constructor requires ResourceManager::Instance(),
  *   RenderLevelManager::Instance(), and the layer returned by
- *   fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D)) to be non-null; it
+ *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D)) to be non-null; it
  *   leaves m_position and m_scale uninitialized until the first UpdateFadeIn() call.
  * - OnDraw requires m_texture0, m_texture1, UnkSingleton_8000DCC0::Instance(), and
  *   GetScreenRectangle(...) to be non-null.
@@ -72,7 +72,7 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
         m_texture1 = RwTexDictionaryFindNamedTexture(dict, "am_tgt1");
     }
     AnnounceStart();
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&LockonMarkImpl::OnDraw, this, _1));
 }
 

@@ -191,7 +191,7 @@ bool StageMovie::StartMovie() {
     } else {
         return false;
     }
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack));
     m_layer->m_drawCallback =
         boost::function1<void, RednerDrawArgs &>(boost::bind(&StageMovie::Draw, this, _1));
     int movieBit = fn_8025D280(m_eventId);

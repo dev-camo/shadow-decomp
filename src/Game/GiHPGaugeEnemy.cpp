@@ -119,7 +119,7 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
     m_nearDistance = 20.0f;
     m_farDistance = 200.0f;
     m_width = -1.0f;
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&GiHPGaugeEnemyImpl::OnDraw, this, _1));
 

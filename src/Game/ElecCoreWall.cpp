@@ -86,8 +86,8 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     SetClumpDMorphAnimation(m_clump11, animation11);
     SetClumpDMorphAnimation(m_clump21, animation21);
 
-    m_layer =
-        fn_8004DFB0(RenderLevelManager::Instance()->GetLevel(RenderLevel_Glare), "ElecCoreWall");
+    m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Glare),
+                                "ElecCoreWall");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe =

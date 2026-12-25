@@ -125,12 +125,12 @@ namespace System {
 DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(0)) {
     m_name = s_taskName;
     LoadModels();
-    m_opaqueLayer =
-        fn_8004E2D4(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), this, DrawOpaque);
-    m_translucentLayer = fn_8004E2D4(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans),
-                                     this, DrawTranslucent);
-    m_spriteLayer =
-        fn_8004E2D4(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), this, DrawSprite);
+    m_opaqueLayer = CreateRenderWithFunction(
+        RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), this, DrawOpaque);
+    m_translucentLayer = CreateRenderWithFunction(
+        RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans), this, DrawTranslucent);
+    m_spriteLayer = CreateRenderWithFunction(
+        RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), this, DrawSprite);
 }
 
 DebugDisp::~DebugDisp() {

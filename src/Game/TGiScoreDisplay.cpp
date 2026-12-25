@@ -45,7 +45,7 @@ using Chao::CSD::RCPtr;
  * - TGiScoreDisplay's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
  * - The constructor requires live RenderLevelManager::Instance() and, in two-player play,
- *   TCsdSystem::Instance() objects and a non-null draw layer from fn_8004E24C. It uses the new
+ *   TCsdSystem::Instance() objects and a non-null draw layer from CreateRender. It uses the new
  *   project and number displays without a null check (operator new is assumed to succeed) and
  *   checks the scene and node lookups.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
@@ -115,7 +115,7 @@ static inline void FormatTime(char *text, const UnkGameTime_801E45A4 &time) {
 }
 
 TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiScoreDisplayImpl::OnDraw, this, _1));
 

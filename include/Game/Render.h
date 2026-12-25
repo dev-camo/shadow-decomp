@@ -47,32 +47,26 @@ CHECK_SIZEOF(UnkRenderDrawCallback_80062CD0, 0xC);
 
 class Task;
 
-/* The 0x28-byte draw layer that fn_8004DFB0 creates (class name from RTTI:
+/* A draw layer. Its task stands under the task of a render level and calls, at every update, the
+ * function and the callback that the user of the layer has set (class name from RTTI:
  * boost::detail::sp_counted_base_impl<Render *, boost::checked_deleter<Render>> at USA (GUPE8P)
- * 0x804ABD94; only the members the gadgets use are mapped). Both constructors construct the
- * UnkSphere_80021C04 at 0x0 (0x8004E6CC), and the 3-argument constructor (0x8004E618) creates
- * the layer's task at 0x24 with the parent that fn_8004DFB0 receives; fn_8004DFB0 then stores
- * its name argument as that task's name. */
+ * 0x804ABD94; the member names are inferred). */
 class Render {
   public:
-    /* Leaves field_0x24 unset (the only caller, fn_8004E2D4, initializes it right after
-     * construction before ~Render can read it). */
-    Render(Task *owner, void (*callback)());
-    Render(Task *parent, Task *owner, void (*callback)());
-    /* Marks the layer's task finished and clears it, then destroys the draw callback (0x8004E4B0;
-     * behaviour from its body). */
+    /* Leaves m_task unset: the only caller, CreateRenderWithFunction, sets it. */
+    Render(Task *owner, void (*drawFunction)());
+    /* Creates the layer's task under parent. */
+    Render(Task *parent, Task *owner, void (*drawFunction)());
+    /* Marks the layer's task finished. */
     ~Render();
 
-    /* 0x00 */ UnkSphere_80021C04 field_0x0;
-    /* Called by the layer task's update when set (0x8004E368-7C). The functions that fn_8004E2D4
-     * installs here (0x802E1534-74: DrawSprite, DrawTranslucent and DrawOpaque in DebugDisp.cpp)
+    /* 0x00 */ UnkSphere_80021C04 m_sphere; /* not used */
+    /* Called when the layer is drawn, before m_drawCallback. The functions that DebugDisp passes
      * read no arguments and return no value, so the signature is inferred. */
-    /* 0x10 */ void (*field_0x10)();
+    /* 0x10 */ void (*m_drawFunction)();
     /* 0x14 */ UnkRenderDrawCallback_80062CD0 m_drawCallback; /* called when the layer is drawn */
-    /* 0x20 */ Task *field_0x20;
-    /* The layer's task; the layer's destructor marks it finished and clears the pointer
-     * (0x8004E4CC-E8). */
-    /* 0x24 */ Task *field_0x24;
+    /* 0x20 */ Task *m_owner;                                 /* set but not read */
+    /* 0x24 */ Task *m_task; /* the task that draws the layer, a RenderUnit */
 };
 CHECK_SIZEOF(Render, 0x28);
 
@@ -95,16 +89,14 @@ class RenderLevelManager : public Sonicteam::System::Singleton<RenderLevelManage
 };
 CHECK_SIZEOF(RenderLevelManager, 0x6C);
 
-extern "C" {
-boost::shared_ptr<Render> fn_8004DFB0(Task *parent, const char *name);
-/* Creates a draw layer under parent as fn_8004DFB0 does, without giving its task a name
- * (behaviour inferred from its body). */
-boost::shared_ptr<Render> fn_8004E24C(Task *parent);
-/* Creates a draw layer whose task is a child of parent, with owner stored at 0x20 and callback at
- * 0x10, and returns it; the caller owns the layer (SonicteamUSA::System::DebugDisp deletes its
- * three). Behaviour from its body; the owner type is inferred from the only caller, which passes
- * itself. */
-Render *fn_8004E2D4(Task *parent, Task *owner, void (*callback)());
-}
+/* Creates a draw layer whose task stands under parent and is called name (names of the three
+ * functions inferred). */
+boost::shared_ptr<Render> CreateNamedRender(Task *parent, const char *name);
+/* Creates a draw layer whose task stands under parent and keeps the name "RenderUnit". */
+boost::shared_ptr<Render> CreateRender(Task *parent);
+/* Creates a draw layer that calls drawFunction. The caller owns the layer
+ * (SonicteamUSA::System::DebugDisp deletes its three). The type of owner is inferred from the only
+ * caller, which passes itself. */
+Render *CreateRenderWithFunction(Task *parent, Task *owner, void (*drawFunction)());
 
 #endif

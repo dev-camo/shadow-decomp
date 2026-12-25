@@ -36,7 +36,7 @@ class StageMovie : public StageBase::Base {
      * - state 0: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId from
      *   m_filename without checking sscanf; on fn_80036E78 success requires live save data
      *   UnkObject_800BB74C::Instance(), a live render layer from
-     *   fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack)), and on the
+     *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack)), and on the
      *   tracked-movie path fn_8025D280(m_eventId) != -1 requires 0 <= movieBit < 256 for unchecked
      *   256-bit bitset indexing); on success enters state 1 (fading in via fn_80173834(0.0f, 1)) or
      *   state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure increments m_retryCount and

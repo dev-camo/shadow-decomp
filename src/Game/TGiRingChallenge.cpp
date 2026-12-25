@@ -32,7 +32,7 @@ using Chao::CSD::RCPtr;
  * - TGiRingChallenge's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
  * - The constructor requires live RenderLevelManager::Instance() and TCsdSystem::Instance() objects
- *   and a non-null draw layer from fn_8004E24C, and uses the new project and number displays
+ *   and a non-null draw layer from CreateRender, and uses the new project and number displays
  *   without a null check (operator new is assumed to succeed). It checks each scene lookup.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
  *   so nothing else may keep the layer drawing once m_layer is released.
@@ -62,7 +62,7 @@ class TGiRingChallengeImpl {
 CHECK_SIZEOF(TGiRingChallengeImpl, 0x24);
 
 TGiRingChallengeImpl::TGiRingChallengeImpl() {
-    m_layer = fn_8004E24C(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
+    m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiRingChallengeImpl::OnDraw, this, _1));
 
