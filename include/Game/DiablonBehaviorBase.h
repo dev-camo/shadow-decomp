@@ -10,6 +10,7 @@
 
 namespace Boss {
 namespace Diablon {
+
 namespace Behavior {
 
 /* Boss::Diablon::Behavior::InitializeArgs (class name from RTTI, with no bases): carries the
@@ -72,29 +73,28 @@ class BehaviorBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::BehaviorBase, 0x14);
 
+/* The entry that each behaviour file defines for the Executer's behaviour table (USA (GUPE8P)
+ * 0x80558CA8, indexed by behaviour id; type and member names inferred). The Executer impl's
+ * lookup (0x802DA5D8) passes its own return slot straight to create, so create returns the shared
+ * pointer type that the impl keeps at 0x38. The impl's constructor (0x802DA530) and destructor
+ * (0x802DA3B8) call the two hooks with the impl as their only argument; every behaviour's hooks
+ * are empty, so that parameter is inferred from the calls. */
+struct BehaviorDesc {
+    boost::shared_ptr<BehaviorBase> (*create)(const boost::shared_ptr<Diablon> &diablon);
+    void (*onExecuterCreate)(Executer::Impl *impl);
+    void (*onExecuterDestroy)(Executer::Impl *impl);
+};
+
+/* The entries for behaviours 1 to 6: Idle, Move, Bomb, Beam, Wipe and Event (names inferred). */
+extern const BehaviorDesc g_idleBehaviorDesc;
+extern const BehaviorDesc g_moveBehaviorDesc;
+extern const BehaviorDesc g_bombBehaviorDesc;
+extern const BehaviorDesc g_beamBehaviorDesc;
+extern const BehaviorDesc g_wipeBehaviorDesc;
+extern const BehaviorDesc g_eventBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-/* The entry that each behaviour file defines for the Executer's behaviour table (USA (GUPE8P)
- * 0x80558CA8, indexed by behaviour id; placeholder name after the first entry, Idle's). The
- * Executer impl's lookup (0x802DA5D8) passes its own return slot straight to create, so create
- * returns the shared pointer type that the impl keeps at 0x38. The impl's constructor (0x802DA530)
- * and destructor (0x802DA3B8) call the two hooks with the impl as their only argument; every
- * behaviour's hooks are empty, so that parameter is inferred from the calls. */
-struct UnkDiablonBehaviorDesc_80501798 {
-    boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase> (*create)(
-        const boost::shared_ptr<Boss::Diablon::Diablon> &diablon);
-    void (*fn1)(Boss::Diablon::Executer::Impl *impl);
-    void (*fn2)(Boss::Diablon::Executer::Impl *impl);
-};
-
-/* The entries for behaviours 1 to 6: Idle, Move, Bomb, Beam, Wipe and Event. */
-extern const UnkDiablonBehaviorDesc_80501798 lbl_80501798;
-extern const UnkDiablonBehaviorDesc_80501798 lbl_8050CCF0;
-extern const UnkDiablonBehaviorDesc_80501798 lbl_80507140;
-extern const UnkDiablonBehaviorDesc_80501798 lbl_80507018;
-extern const UnkDiablonBehaviorDesc_80501798 lbl_80507268;
-extern const UnkDiablonBehaviorDesc_80501798 lbl_805015B4;
 
 #endif

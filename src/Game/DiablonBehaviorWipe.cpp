@@ -18,6 +18,10 @@ class Wipe : public BehaviorBase {
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
+    static boost::shared_ptr<BehaviorBase> Create(const boost::shared_ptr<Diablon> &diablon);
+    static void OnExecuterCreate(Executer::Impl *impl);
+    static void OnExecuterDestroy(Executer::Impl *impl);
+
     /* 0x14 */ s32 m_state;
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Wipe, 0x18);
@@ -68,21 +72,19 @@ void Wipe::Update(float dt) {
     }
 }
 
+boost::shared_ptr<BehaviorBase> Wipe::Create(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<BehaviorBase>(new Wipe(diablon));
+}
+
+void Wipe::OnExecuterCreate(Executer::Impl *) {}
+void Wipe::OnExecuterDestroy(Executer::Impl *) {}
+
+const BehaviorDesc g_wipeBehaviorDesc = {
+    Wipe::Create,
+    Wipe::OnExecuterCreate,
+    Wipe::OnExecuterDestroy,
+};
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
-fn_802E6E6C(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
-        new Boss::Diablon::Behavior::Wipe(diablon));
-}
-
-extern "C" void fn_802E6E68(Boss::Diablon::Executer::Impl *) {}
-extern "C" void fn_802E6E64(Boss::Diablon::Executer::Impl *) {}
-
-const UnkDiablonBehaviorDesc_80501798 lbl_80507268 = {
-    fn_802E6E6C,
-    fn_802E6E68,
-    fn_802E6E64,
-};

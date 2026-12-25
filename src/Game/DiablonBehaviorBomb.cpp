@@ -18,6 +18,10 @@ class Bomb : public BehaviorBase {
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
+    static boost::shared_ptr<BehaviorBase> Create(const boost::shared_ptr<Diablon> &diablon);
+    static void OnExecuterCreate(Executer::Impl *impl);
+    static void OnExecuterDestroy(Executer::Impl *impl);
+
     /* 0x14 */ bool m_active;
     /* 0x18 */ float m_timer;
     /* 0x1C */ s32 m_state;
@@ -79,21 +83,19 @@ void Bomb::Update(float dt) {
     }
 }
 
+boost::shared_ptr<BehaviorBase> Bomb::Create(const boost::shared_ptr<Diablon> &diablon) {
+    return boost::shared_ptr<BehaviorBase>(new Bomb(diablon));
+}
+
+void Bomb::OnExecuterCreate(Executer::Impl *) {}
+void Bomb::OnExecuterDestroy(Executer::Impl *) {}
+
+const BehaviorDesc g_bombBehaviorDesc = {
+    Bomb::Create,
+    Bomb::OnExecuterCreate,
+    Bomb::OnExecuterDestroy,
+};
+
 } // namespace Behavior
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>
-fn_802E6864(const boost::shared_ptr<Boss::Diablon::Diablon> &diablon) {
-    return boost::shared_ptr<Boss::Diablon::Behavior::BehaviorBase>(
-        new Boss::Diablon::Behavior::Bomb(diablon));
-}
-
-extern "C" void fn_802E6860(Boss::Diablon::Executer::Impl *) {}
-extern "C" void fn_802E685C(Boss::Diablon::Executer::Impl *) {}
-
-const UnkDiablonBehaviorDesc_80501798 lbl_80507140 = {
-    fn_802E6864,
-    fn_802E6860,
-    fn_802E685C,
-};
