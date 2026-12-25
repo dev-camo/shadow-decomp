@@ -77,10 +77,10 @@ void EggMeca511::Init() {
     new BossCtrl(this, &m_varParam);
 
     m_varParam.field_0x8 = 200.0f;
-    m_varParam.m_params.field_0x30 = 200.0f;
+    m_varParam.m_params.dashDistance = 200.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0x6C = lbl_805F0240;
-    m_varParam.field_0x194 = m_varParam.field_0x1A0 = m_varParam.m_charInfo->m_position;
+    m_varParam.m_destination = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
 
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_AttackCallback(&m_varParam));
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_GetStatus(&m_varParam));
@@ -101,15 +101,15 @@ void EggMeca511::Init() {
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_AdjustCircleArea(&m_varParam));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = 2;
+        m_varParam.field_0x14 = EggMecaModeCtrlUnit::MODE_WAIT;
         m_varParam.field_0x1A = 1;
     } else {
-        m_varParam.field_0x14 = 14;
+        m_varParam.field_0x14 = EggMecaModeCtrlUnit::MODE_START;
     }
 
     UnkManager_80109D64::Instance()->EntryMessage(211, 0, 0, 0);
-    m_varParam.m_params.field_0x110 = 22;
-    m_varParam.m_params.field_0x114 = 20;
+    m_varParam.m_params.belowHalfCameraMotion = 22;
+    m_varParam.m_params.belowHalfMotion = EggMecaModeCtrlUnit::MOTION_BELOW_HALF;
 }
 
 EggMecaVarParam::~EggMecaVarParam() {}

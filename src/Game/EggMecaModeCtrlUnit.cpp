@@ -11,40 +11,40 @@
 
 BossCtrlUnit *EggMecaModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {
-    /* Modes 2 and 7 have no unit of their own: like 0 and any mode outside 0-16 they create WAIT
-     * through default. */
-    case 0:
-    case 2:
+    /* MODE_WAIT and 7 have no unit of their own beyond default: like MODE_NONE and any mode
+     * outside 0-16 they create WAIT through default. */
+    case MODE_NONE:
+    case MODE_WAIT:
     case 7:
     default:
         return new EggMecaModeCtrlUnit_WAIT(m_eggMecaParam);
-    case 1:
+    case MODE_EDIT:
         return new EggMecaModeCtrlUnit_EDIT(m_eggMecaParam);
-    case 3:
+    case MODE_GET_COMBO:
         return new EggMecaModeCtrlUnit_GET_COMBO(m_eggMecaParam);
-    case 4:
+    case MODE_GET_ATK:
         return new EggMecaModeCtrlUnit_GET_ATK(m_eggMecaParam);
-    case 5:
+    case MODE_MOVE:
         return new EggMecaModeCtrlUnit_MOVE(m_eggMecaParam);
-    case 6:
+    case MODE_DASH:
         return new EggMecaModeCtrlUnit_DASH(m_eggMecaParam);
-    case 8:
+    case MODE_ATK_HAMMER:
         return new EggMecaModeCtrlUnit_ATK_HAMMER(m_eggMecaParam);
-    case 9:
+    case MODE_ATK_SHOOT:
         return new EggMecaModeCtrlUnit_ATK_SHOOT(m_eggMecaParam);
-    case 10:
+    case MODE_ATK_MOVE:
         return new EggMecaModeCtrlUnit_ATK_MOVE(m_eggMecaParam);
-    case 11:
+    case MODE_ATK_BOMB:
         return new EggMecaModeCtrlUnit_ATK_BOMB(m_eggMecaParam);
-    case 12:
+    case MODE_ATK_LASER:
         return new EggMecaModeCtrlUnit_ATK_LASER(m_eggMecaParam);
-    case 13:
+    case MODE_ATK_JUMP:
         return new EggMecaModeCtrlUnit_ATK_JUMP(m_eggMecaParam);
-    case 14:
+    case MODE_START:
         return new EggMecaModeCtrlUnit_START(m_eggMecaParam);
-    case 15:
+    case MODE_BELOW_HALF:
         return new EggMecaModeCtrlUnit_BELOW_HALF(m_eggMecaParam);
-    case 16:
+    case MODE_DEATH:
         return new EggMecaModeCtrlUnit_DEATH(m_eggMecaParam);
     }
 }

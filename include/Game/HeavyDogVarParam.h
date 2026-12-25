@@ -184,7 +184,7 @@ class HeavyDogVarParam : public BossVarParam {
     /* 0x1C9 */ u8 field_0x1C9[0x1D0 - 0x1C9]; /* unknown */
     /* 0x1D0 */ s32 field_0x1D0;
     /* The payload of motion event 0x5000, stored by HeavyDogCtrlUnit_CheckMotionAttribute's
-     * handler (0x8024A590) like EggMecaVarParam::field_0x21C (placeholder pointee type). */
+     * handler (0x8024A590) like EggMecaVarParam::m_motionAttribute (placeholder pointee type). */
     /* 0x1D4 */ UnkMotionEventPayload_802A5A20 *field_0x1D4;
 };
 CHECK_SIZEOF(HeavyDogVarParam, 0x1D8);
