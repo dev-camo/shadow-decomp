@@ -200,8 +200,8 @@ void Beam::CreateAttack() {
     m_attack = boost::shared_ptr<CharaColliAttack>(new CharaColliAttack);
     if (m_attack.get() != 0) {
         m_attack->fn_80054DD0(4, 1.0f, 0x100,
-                              AttackCallback(boost::bind(&Beam::fn_8031C83C, this, _1)),
-                              AttackCallback(boost::bind(&Beam::fn_8031C838, this, _1)));
+                              AttackCallback(boost::bind(&Beam::OnHitBefore, this, _1)),
+                              AttackCallback(boost::bind(&Beam::OnHitAfter, this, _1)));
         m_attack->m_owner = m_diablon;
     }
 }
@@ -224,13 +224,13 @@ void Beam::ApplyAttack() {
     }
 }
 
-void Beam::fn_8031C83C(AttackCallbackParam &param) {
+void Beam::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x34 = m_direction;
     param.field_0x4C = 1.0f;
     param.m_damage = 1.0f;
 }
 
-void Beam::fn_8031C838(AttackCallbackParam &param) {}
+void Beam::OnHitAfter(AttackCallbackParam &param) {}
 
 void Beam::StartChargeEffect() {
     m_chargeEffect = m_diablon->m_effect->RequestEffect(m_sourceMatrix, 2);
@@ -261,12 +261,11 @@ void Beam::StopHitEffect() {
     }
 }
 
+PartsBase *CreateBeam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *matrix) {
+    return new Beam(parent, diablon, matrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_8031C5C4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::Beam(parent, diablon, matrix);
-}

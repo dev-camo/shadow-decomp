@@ -41,8 +41,8 @@ struct GadgetTypeInfo {
     /* 0x08 */ void (*finalize)(void);
     /* 0x0C */ void (*create)(SetAdapter *owner);
     /* Null, or an empty function in the descriptors of the BLACK_BULL, HEAVY_DOG, BLACK_DOOM,
-     * EGG_MECA and DEVIL_DOOM bosses. The signature is inferred: the targets are empty and no
-     * caller has been identified, so the parameters and the result are unknown. */
+     * EGG_MECA, DEVIL_DOOM and DIABLON bosses. The signature is inferred: the targets are empty
+     * and no caller has been identified, so the parameters and the result are unknown. */
     /* 0x10 */ void (*field_0x10)(void);
     /* 0x14 */ u32 field_0x14;
     /* 0x18 */ u16 id; /* meaning unknown */

@@ -107,12 +107,11 @@ void Shoulder::EnterBarrierOff() {
     AudioManager::Instance()->Play(0x7E3F, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
+PartsBase *CreateShoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                          Matrix34 *matrix) {
+    return new Shoulder(parent, diablon, matrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802D86B4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::Shoulder(parent, diablon, matrix);
-}

@@ -59,8 +59,8 @@ class Body : public ModelBase {
     virtual void OnAction(const Action &action);
 
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802D643C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802D6440(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void SetAttackGroup(int group);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> CreateAttack(
         const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &collider,
@@ -87,16 +87,13 @@ class Body : public ModelBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Body, 0xF4);
 
+/* Creates the Body part beneath parent following rootMatrix and returns it (null when the
+ * allocation fails). The name, return type and pointer spellings are inferred. */
+PartsBase *CreateBody(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *rootMatrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Creates the Body part beneath parent following rootMatrix and returns it (null when the
- * allocation fails). The return type and pointer spellings are inferred. */
-Boss::Diablon::Parts::PartsBase *
-fn_802D6214(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *rootMatrix);
-}
 
 #endif

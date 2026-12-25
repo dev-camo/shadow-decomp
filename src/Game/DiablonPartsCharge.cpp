@@ -108,12 +108,11 @@ void Charge::StopLevelEffect() {
     }
 }
 
+PartsBase *CreateCharge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                        Matrix34 *matrix) {
+    return new Charge(parent, diablon, matrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802D7B64(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::Charge(parent, diablon, matrix);
-}

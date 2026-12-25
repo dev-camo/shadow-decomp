@@ -16,12 +16,12 @@ namespace Parts {
 
 /* Boss::Diablon::Parts::ChargeMeter (class name from RTTI, with ModelBase as its only base): one
  * of the two meters that show the boss's charge level (the diablon's m_chargeLevel, kept in 0 to 5
- * by Diablon::AddChargeLevel). Body creates meter 0 at its frame 1 (fn_802D80A0) and meter 1 at
- * its frame 2 (fn_802D8044); the meter's index selects its model description and its list of six
- * effect ids, one per level. Whenever the level differs from m_level, the level of its last
- * request, Update caches the level, stops its effect and requests the id for that level at the
- * matrix its model follows. Method and member names are inferred, as are the pointer, reference
- * and const spellings. The factories allocate 0x38 bytes. */
+ * by Diablon::AddChargeLevel). Body creates meter 0 at its frame 1 (CreateChargeMeter0) and meter
+ * 1 at its frame 2 (CreateChargeMeter1); the meter's index selects its model description and its
+ * list of six effect ids, one per level. Whenever the level differs from m_level, the level of its
+ * last request, Update caches the level, stops its effect and requests the id for that level at
+ * the matrix its model follows. Method and member names are inferred, as are the pointer,
+ * reference and const spellings. The factories allocate 0x38 bytes. */
 class ChargeMeter : public ModelBase {
   public:
     /* index must be 0 or 1: it indexes the meter table without a check. Body passes a non-null
@@ -44,21 +44,17 @@ class ChargeMeter : public ModelBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::ChargeMeter, 0x38);
 
+/* Create charge meter 0 or 1 beneath parent following matrix and return it, or null when the
+ * allocation of the ChargeMeter itself fails. With a non-null matrix (as Body passes) the inner
+ * model allocation must succeed (see the constructor). The names, return type and pointer
+ * spellings are inferred. */
+PartsBase *CreateChargeMeter0(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                              Matrix34 *matrix);
+PartsBase *CreateChargeMeter1(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                              Matrix34 *matrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Create ChargeMeter 0 (fn_802D80A0) or 1 (fn_802D8044) beneath parent following matrix and
- * return it, or null when the allocation of the ChargeMeter itself fails. With a non-null matrix
- * (as Body passes) the inner model allocation must succeed (see the constructor). The return type
- * and pointer spellings are inferred. */
-Boss::Diablon::Parts::PartsBase *
-fn_802D8044(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
-Boss::Diablon::Parts::PartsBase *
-fn_802D80A0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
-}
 
 #endif

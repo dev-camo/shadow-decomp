@@ -63,13 +63,11 @@ void Head::Update(float dt) {
     fn_800CCE38(m_target.get(), position);
 }
 
+PartsBase *CreateHead(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *matrix, Matrix34 *targetMatrix) {
+    return new Head(parent, diablon, matrix, targetMatrix);
+}
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_802D82F0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix,
-            Matrix34 *targetMatrix) {
-    return new Boss::Diablon::Parts::Head(parent, diablon, matrix, targetMatrix);
-}

@@ -50,19 +50,15 @@ class Head : public ModelBase {
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Head, 0x48);
 
+/* Creates the Head part beneath parent following matrix, with targetMatrix as its target matrix,
+ * and returns it, or null when the allocation of the Head itself fails. With a non-null matrix
+ * (as Body passes) the inner model allocation must succeed (see the constructor). The name, return
+ * type and pointer spellings are inferred. */
+PartsBase *CreateHead(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *matrix, Matrix34 *targetMatrix);
+
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" {
-/* Creates the Head part beneath parent following matrix, with targetMatrix as its target matrix,
- * and returns it, or null when the allocation of the Head itself fails. With a non-null matrix
- * (as Body passes) the inner model allocation must succeed (see the constructor). The return type
- * and pointer spellings are inferred. */
-Boss::Diablon::Parts::PartsBase *
-fn_802D82F0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix,
-            Matrix34 *targetMatrix);
-}
 
 #endif

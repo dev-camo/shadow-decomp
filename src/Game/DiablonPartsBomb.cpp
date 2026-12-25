@@ -44,7 +44,7 @@ void Bomb::Update(float dt) {
     switch (m_state) {
     case STATE_START:
         StartEffect();
-        fn_8031E3B0();
+        StartGroundEffect();
         m_state++;
         break;
     case STATE_EXPLODE:
@@ -106,7 +106,7 @@ void Bomb::UpdateMatrix() {
     m_matrix.Scale(scale, scale, scale);
 }
 
-void Bomb::fn_8031E3B0() {
+void Bomb::StartGroundEffect() {
     boost::weak_ptr< ::Effect::System::EffectElement> weakEffect;
     boost::shared_ptr< ::Effect::System::EffectElement> effect;
 
@@ -132,8 +132,8 @@ void Bomb::Explode() {
 
         if (attack.get() != 0) {
             attack->fn_80054DD0(4, 1.0f, 0x100,
-                                AttackCallback(boost::bind(&Bomb::fn_8031DB90, this, _1)),
-                                AttackCallback(boost::bind(&Bomb::fn_8031DB8C, this, _1)));
+                                AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
+                                AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
             attack->m_owner = m_diablon;
         }
     }
@@ -150,20 +150,19 @@ void Bomb::UpdateProbe() {
     }
 }
 
-void Bomb::fn_8031DB90(AttackCallbackParam &param) {
+void Bomb::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x34 = (param.field_0x18 - m_diablon->m_position).Normalized();
     param.field_0x4C = 1.0f;
     param.m_damage = 1.0f;
 }
 
-void Bomb::fn_8031DB8C(AttackCallbackParam &param) {}
+void Bomb::OnHitAfter(AttackCallbackParam &param) {}
+
+PartsBase *CreateBomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                      Matrix34 *matrix) {
+    return new Bomb(parent, diablon, matrix);
+}
 
 } // namespace Parts
 } // namespace Diablon
 } // namespace Boss
-
-extern "C" Boss::Diablon::Parts::PartsBase *
-fn_8031DB34(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
-    return new Boss::Diablon::Parts::Bomb(parent, diablon, matrix);
-}
