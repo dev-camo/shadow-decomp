@@ -41,7 +41,7 @@ void AudioManager::Finalize() {
 
 void AudioManager::LoadCommonSE() {
     if (m_audio != 0) {
-        m_audio->fn_801F2770(0, 0);
+        m_audio->LoadBank(IAudio::BANK_SYSTEM, 0);
         m_table = new AudioTableUnit;
         m_table->LoadGroup(-1, 0);
         m_table->LoadGroup(-1, 2);
@@ -56,7 +56,7 @@ void AudioManager::LoadCommonSE() {
 
 void AudioManager::ReleaseCommonSE() {
     if (m_audio != 0) {
-        m_audio->fn_801F271C(0);
+        m_audio->ReleaseBank(IAudio::BANK_SYSTEM);
     }
     if (m_table != 0) {
         m_table->ReleaseTable(5);
@@ -86,13 +86,13 @@ void AudioManager::SetStageSE(int stageIndex, int stageId, bool keepBgm) {
         IsndADX::BGM_Stop();
     }
     if (m_audio != 0 && stageIndex != -1) {
-        m_audio->fn_801F2770(3, stageId);
-        m_audio->fn_801F2770(5, stageId);
-        m_audio->fn_801F2770(4, stageId);
-        m_audio->fn_801F2770(6, stageId);
-        m_audio->fn_801F2770(2, stageId);
-        m_audio->fn_801F2770(1, stageId);
-        m_audio->fn_801F2770(7, stageId);
+        m_audio->LoadBank(IAudio::BANK_SHADOW, stageId);
+        m_audio->LoadBank(IAudio::BANK_SUBDARK, stageId);
+        m_audio->LoadBank(IAudio::BANK_SUBHERO, stageId);
+        m_audio->LoadBank(IAudio::BANK_ENEMY, stageId);
+        m_audio->LoadBank(IAudio::BANK_WEAPONS, stageId);
+        m_audio->LoadBank(IAudio::BANK_COMMON, stageId);
+        m_audio->LoadBank(IAudio::BANK_STAGE, stageId);
         m_table->LoadGroup(stageIndex, 7);
     }
     m_flags.Clear();
@@ -110,13 +110,13 @@ void AudioManager::EndStageSE(bool keepBgm) {
         IsndADX::BGM_Stop();
     }
     if (m_audio != 0) {
-        m_audio->fn_801F271C(7);
-        m_audio->fn_801F271C(1);
-        m_audio->fn_801F271C(2);
-        m_audio->fn_801F271C(6);
-        m_audio->fn_801F271C(4);
-        m_audio->fn_801F271C(5);
-        m_audio->fn_801F271C(3);
+        m_audio->ReleaseBank(IAudio::BANK_STAGE);
+        m_audio->ReleaseBank(IAudio::BANK_COMMON);
+        m_audio->ReleaseBank(IAudio::BANK_WEAPONS);
+        m_audio->ReleaseBank(IAudio::BANK_ENEMY);
+        m_audio->ReleaseBank(IAudio::BANK_SUBHERO);
+        m_audio->ReleaseBank(IAudio::BANK_SUBDARK);
+        m_audio->ReleaseBank(IAudio::BANK_SHADOW);
     }
     if (m_table != 0) {
         m_table->ReleaseTable(7);
@@ -133,7 +133,7 @@ AudioManager::~AudioManager() {}
 
 void AudioManager::ResetSE() {
     if (m_audio != 0) {
-        m_audio->fn_801F1FF4();
+        m_audio->Reset();
     }
     for (int i = 0; i < SLOT_COUNT; i++) {
         m_slots[i].ResetParameter(i);
@@ -220,49 +220,49 @@ void AudioManager::Exec() {
 
 void AudioManager::PlayVoice(s8 bank, s8 number, u8 priority, s8 player, s8 channel, float range) {
     if (m_audio != 0) {
-        m_audio->fn_801F266C(bank, number, priority, player, channel, range);
+        m_audio->PlayVoice(bank, number, priority, player, channel, range);
     }
 }
 
 void AudioManager::StopVoice(s8 player, s8 channel) {
     if (m_audio != 0) {
-        m_audio->fn_801F25E8(player, channel);
+        m_audio->StopVoice(player, channel);
     }
 }
 
 void AudioManager::SetVoicePan(s8 pan, s8 player, s8 channel) {
     if (m_audio != 0) {
-        m_audio->fn_801F23C4(pan, player, channel);
+        m_audio->SetVoicePan(pan, player, channel);
     }
 }
 
 void AudioManager::SetVoiceRear(s8 rear, s8 player, s8 channel) {
     if (m_audio != 0) {
-        m_audio->fn_801F2298(rear, player, channel);
+        m_audio->SetVoiceRear(rear, player, channel);
     }
 }
 
 void AudioManager::SetVoiceVolume(s8 volume, s8 player, s8 channel) {
     if (m_audio != 0) {
-        m_audio->fn_801F24A4(volume, player, channel);
+        m_audio->SetVoiceVolume(volume, player, channel);
     }
 }
 
 void AudioManager::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
     if (m_audio != 0) {
-        m_audio->fn_801F214C(pitch, player, channel);
+        m_audio->SetVoicePitch(pitch, player, channel);
     }
 }
 
 void AudioManager::ResetVoicePan(s8 player, s8 channel) {
     if (m_audio != 0) {
-        m_audio->fn_801F21F8(player, channel);
+        m_audio->ResetVoicePan(player, channel);
     }
 }
 
 void AudioManager::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 number) {
     if (m_audio != 0) {
-        m_audio->fn_801F1F60(player, channel, bank, number);
+        m_audio->SetVoiceTone(player, channel, bank, number);
     }
 }
 
@@ -637,7 +637,7 @@ void AudioManager::SetPause(PauseMode mode) {
         s8 player;
         s8 channel;
         sound->GetMidiInfoFromHandle(&player, &channel);
-        m_audio->fn_801F20F4(player, channel);
+        m_audio->PauseVoice(player, channel);
     }
 }
 
@@ -657,7 +657,7 @@ void AudioManager::ReleasePause() {
         s8 player;
         s8 channel;
         sound->GetMidiInfoFromHandle(&player, &channel);
-        m_audio->fn_801F20A4(sound->m_currentVolume, player, channel);
+        m_audio->ResumeVoice(sound->m_currentVolume, player, channel);
     }
     m_flags.Reset(FLAG_PAUSE);
     m_pauseMode = PAUSE_NONE;
@@ -686,7 +686,7 @@ void AudioManager::ReleaseMuteForEvent(int soundMode) {
 void AudioManager::ChangeSoundMode(int mode) {
     StopAll();
     if (m_audio != 0) {
-        m_audio->fn_801F1E9C(mode);
+        m_audio->ChangeSoundMode(mode);
     }
     IsndADX::ChangeSoundMode(mode);
     IsndADX::Reset();
@@ -707,7 +707,7 @@ void AudioManager::StopAll() {
     m_nextSlot = 0;
     m_nextSequenceSlot = FIRST_SEQUENCE_SLOT;
     if (m_audio != 0) {
-        m_audio->fn_801F2594();
+        m_audio->StopAll();
     }
     m_pauseMode = PAUSE_NONE;
 }
