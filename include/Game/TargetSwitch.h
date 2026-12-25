@@ -55,7 +55,7 @@ class TargetSwitch : public Gadget {
      * is 0, so state 1 lasts until an attack sets 4. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (CopyFromOwner) and places the model (UpdateModelMatrix). When the model
-     * pointer is non-null it also calls the model's fn_80162EF4 and fn_8016108C and queues a debug
+     * pointer is non-null it also calls the model's UpdateMotion and DrawDebug and queues a debug
      * line from the character info's position to that position plus the offset. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
@@ -80,16 +80,16 @@ class TargetSwitch : public Gadget {
     void UpdatePosition(float angle);
     /* The attack object's callback at 0x1C. In state 4, or when the attack object of the attack
      * still exists (its weak pointer locks) and has bit 0x2 set in its word at 0x40, it reports 5
-     * and does nothing else. Otherwise it takes the attack's damage from the hit points.
-     * When they are then <= 0, it reports 3, enters state 4 (which the next update handles) and
-     * tries to play sound 0x100F; otherwise (a NaN included) it reports 1 and tries to play sound
-     * 0x100E. Then it calls the model's fn_80160B18(0) when the model pointer is non-null and
-     * recolours the model (SetColor). */
+     * and does nothing else. Otherwise it takes the attack's damage from the hit points. When they
+     * are then <= 0, it reports 3, enters state 4 (which the next update handles) and tries to play
+     * sound 0x100F; otherwise (a NaN included) it reports 1 and tries to play sound 0x100E. Then it
+     * calls the model's RequestMotion(0) when the model pointer is non-null and recolours the model
+     * (SetColor). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When the model pointer is non-null, calls the model's fn_8016232C and passes it a name for
-     * the hit points to EnableMaterialSetting (a colour, inferred from the words): "purple" from 8,
-     * "blue" from 6, "green" from 4, "yellow" from 2 and "red" below 2 (each threshold inclusive,
-     * tested from the highest; a NaN gives "red"). */
+    /* When the model pointer is non-null, calls the model's DisableAllMaterialSettings and passes
+     * it a name for the hit points to EnableMaterialSetting (a colour, inferred from the words):
+     * "purple" from 8, "blue" from 6, "green" from 4, "yellow" from 2 and "red" below 2 (each
+     * threshold inclusive, tested from the highest; a NaN gives "red"). */
     void SetColor(float hitpoints);
 
     static const char *s_name;

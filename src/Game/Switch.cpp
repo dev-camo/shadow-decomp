@@ -33,18 +33,20 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
     m_name = s_name;
     m_charInfo = fn_8015CD90(9, 4);
 
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
     m_model->CreateModel(0, 0);
-    m_onModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
+    m_onModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
     m_onModel->CreateModel(1, 0);
-    m_offModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
+    m_offModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
     m_offModel->CreateModel(2, 0);
 
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_model->field_0x10 = ColliDetectCallback(boost::bind(&Switch::OnTouch, this, _1));
-    m_model->field_0x1C = ColliDetectCallback(boost::bind(&Switch::OnRelease, this, _1));
+    m_model->m_collisionStartCallback =
+        ColliDetectCallback(boost::bind(&Switch::OnTouch, this, _1));
+    m_model->m_collisionEndCallback =
+        ColliDetectCallback(boost::bind(&Switch::OnRelease, this, _1));
 
-    boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->field_0x54 = 0;
@@ -65,7 +67,7 @@ Switch::~Switch() {
 
 void Switch::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     m_flags.Reset(0);
@@ -76,7 +78,7 @@ void Switch::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -98,15 +100,15 @@ void Switch::UpdateModelMatrix() {
     matrix.RotateZ(m_charInfo->m_rotation.z);
 
     if (m_model.get() != 0) {
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_onModel.get() != 0) {
-        m_onModel->fn_801633DC(&matrix);
+        m_onModel->SetMatrix(&matrix);
     }
 
     if (m_offModel.get() != 0) {
-        m_offModel->fn_801633DC(&matrix);
+        m_offModel->SetMatrix(&matrix);
     }
 
     if (m_target.get() != 0) {
@@ -216,11 +218,11 @@ void Switch::OnAttack(AttackCallbackParam &param) {
 
 void Switch::ShowState() {
     if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-        m_onModel->fn_8016271C();
-        m_offModel->fn_80162790();
+        m_onModel->Show();
+        m_offModel->Hide();
     } else {
-        m_onModel->fn_80162790();
-        m_offModel->fn_8016271C();
+        m_onModel->Hide();
+        m_offModel->Show();
     }
 }
 

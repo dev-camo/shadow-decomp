@@ -67,7 +67,7 @@ CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x42, 4, "CircusPole");
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSPOLE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CIRCUSPOLE.BIN");
     m_model->CreateModel(0, 0);
 
     /* SetClumpDMorphAnimation hands the .DMA resource to each atomic of the clump. The resource
@@ -92,7 +92,7 @@ CircusPole::~CircusPole() {
 
 void CircusPole::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -115,7 +115,7 @@ void CircusPole::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.Scale(1.0f, m_scaleY, 1.0f);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

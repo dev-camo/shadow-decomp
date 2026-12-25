@@ -68,10 +68,10 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const
     m_charInfo->m_rotation = *angles;
     m_anchor = m_previousPosition = m_charInfo->m_position;
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(2, 0);
     m_model->SetupMotion(2);
-    m_model->fn_80160B18(2);
+    m_model->RequestMotion(2);
 
     if (boost::shared_ptr<CharInfo> info = m_rider.lock()) {
         info->ReceiveCommand(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
@@ -96,7 +96,7 @@ void Parachute::Update(float dt) {
 
     UpdateModelMatrix();
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     if (!m_stateFlags.Test(FLAG_RELEASED)) {
@@ -109,7 +109,7 @@ void Parachute::Update(float dt) {
 
     switch (m_state) {
     case STATE_OPENING:
-        if (m_model->fn_80160040(2)) {
+        if (m_model->IsMotionEnd(2)) {
             m_stateFlags.Set(FLAG_MOVING);
             m_state = STATE_DESCENDING;
         }
@@ -133,7 +133,7 @@ void Parachute::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

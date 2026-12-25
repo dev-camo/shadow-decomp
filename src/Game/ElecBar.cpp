@@ -244,7 +244,7 @@ static float TimeInCycle(float time, float period);
 
 void ElecBarSub::Update(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     float period = m_parent->m_period;
@@ -259,8 +259,8 @@ void ElecBarSub::Update(float dt) {
         }
         m_state = 0;
 
-        UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
-        UnkModelAtomicState *second = m_model->fn_801621F0("mat2");
+        UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
+        UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
 
         m_offset = m_parent->m_speed * m_time;
 
@@ -275,8 +275,8 @@ void ElecBarSub::Update(float dt) {
             m_handle->field_0x0 =
                 GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
-            UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
-            UnkModelAtomicState *second = m_model->fn_801621F0("mat2");
+            UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
+            UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
 
             first->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
             second->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -289,8 +289,8 @@ void ElecBarSub::Update(float dt) {
         float remaining = fn_8000A980(m_parent->m_params.offset - m_offset);
 
         if (remaining < fadeLength) {
-            UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
-            UnkModelAtomicState *second = m_model->fn_801621F0("mat2");
+            UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
+            UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
 
             u8 value = 255.0f * (remaining / fadeLength);
 
@@ -307,8 +307,8 @@ void ElecBarSub::Update(float dt) {
                 rider->ReceiveCommand(new Player::StartActionCommand(4));
             }
 
-            UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
-            UnkModelAtomicState *second = m_model->fn_801621F0("mat2");
+            UnkModelAtomicState *first = m_model->GetMaterialState("mat1");
+            UnkModelAtomicState *second = m_model->GetMaterialState("mat2");
 
             first->SetColor(0, 0, 0, 0);
             second->SetColor(0, 0, 0, 0);
@@ -356,7 +356,7 @@ void ElecBarSub::UpdateModelMatrix() {
 
     matrix.Scale(m_parent->m_params.scale, 0.75f, 0.75f);
     if (m_model != 0) {
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     m_handle->m_probe->UnkSlot17(&offset, -2);

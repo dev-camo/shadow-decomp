@@ -45,7 +45,7 @@ BackDrop::BackDrop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x6A, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "BACKDROP.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BACKDROP.BIN");
     m_model->CreateModel(0, 0);
 }
 
@@ -74,13 +74,13 @@ void BackDrop::UpdateBody(float dt) {
         m_charInfo->m_position.y = ownerPosition.y;
     }
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void BackDrop::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void BackDrop::CopyFromOwner(SetAdapter *owner) {
@@ -96,5 +96,5 @@ void BackDrop::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }

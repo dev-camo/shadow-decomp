@@ -42,7 +42,7 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     ReadOwner(m_owner);
 
     m_loadedModel = m_params.model;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STICK.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "STICK.BIN");
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
     if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
@@ -59,8 +59,8 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     bool attached = false;
 
     if (m_model->SetupMotion(modelName)) {
-        m_model->fn_8015FF60();
-        m_model->fn_80160960(modelName, 1);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(modelName, 1);
         m_motionFlags.Set(0);
         if (m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
                                             modelName)) {
@@ -74,7 +74,7 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     }
 
     if (attached) {
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
@@ -92,7 +92,7 @@ Stick::~Stick() {
 
 void Stick::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -104,7 +104,7 @@ void Stick::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
 
         if (m_target.get() != 0) {
@@ -124,7 +124,7 @@ void Stick::UpdateBody(float dt) {
     case STATE_INTACT:
         if (m_motionFlags.Test(0)) {
             boost::shared_ptr<_stMtnPlayWork> motion =
-                m_model->fn_801601A0(m_crashInfo->GetModelName()).lock();
+                m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
 
             if (motion.get() != 0) {
                 _stMtnPlayWork *control = motion.get();
@@ -168,12 +168,12 @@ void Stick::UpdateBody(float dt) {
         break;
     case STATE_BREAK_MOTION: {
         boost::shared_ptr<_stMtnPlayWork> motion =
-            m_model->fn_801601A0(m_crashInfo->GetWreckModelName()).lock();
+            m_model->GetMotionPlayWork(m_crashInfo->GetWreckModelName()).lock();
 
         if (motion.get() != 0 &&
             stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) == 0 &&
             stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_model->fn_80160400(m_crashInfo->GetWreckModelName());
+            m_model->PauseMotion(m_crashInfo->GetWreckModelName());
             m_state = STATE_DROP_WAIT;
         }
         break;
@@ -215,8 +215,8 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_params.model != previousModel) {
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_crashInfo.reset();
         m_sound.Stop();
         if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
@@ -229,7 +229,7 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
 
         if (m_model->EnableCollisionSetting(m_crashInfo->GetCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo))) {
-            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(m_loadedModel);
+            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(m_loadedModel);
 
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                 attack->field_0x54 = 0;
@@ -239,7 +239,7 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
         }
     }
 
-    m_model->fn_8016108C();
+    m_model->DrawDebug();
 }
 
 void Stick::ReadOwner(SetAdapter *owner) {
@@ -259,7 +259,7 @@ void Stick::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -322,17 +322,17 @@ void Stick::StartCrashEffect() {
 
 bool Stick::ShowBrokenModel() {
     if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
         UpdateModelMatrix();
 
         if (m_model->SetupMotion(m_crashInfo->GetWreckModelName())) {
-            m_model->fn_8015FF60();
+            m_model->EnableMotionYMove();
             m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo),
                                             m_crashInfo->GetWreckModelName());
-            m_model->fn_801609F8(m_crashInfo->GetWreckModelName());
+            m_model->RequestMotion(m_crashInfo->GetWreckModelName());
             UpdateModelMatrix();
             m_state = STATE_BREAK_MOTION;
         } else if (m_crashInfo->GetWreckCollisionName() != 0) {

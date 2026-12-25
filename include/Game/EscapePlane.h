@@ -112,12 +112,12 @@ class SetEscapePlane : public PathObject {
      * otherwise the result becomes 3. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Stage 0 releases field_0x1C, the frames and the targets, calls the first model's
-     * fn_80162804 and CreateModel(1, 0) (the pointer is not tested), finds the frames again,
-     * places the models and, when there is a first model, creates field_0x1C again. Each stage
-     * then passes its values to field_0x1C (fn_80166E20, PlayRefExternal, Play) when it is not
-     * null and plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4
-     * or 6 to field_0x1C's Play when field_0x1C is not null and field_0x3C is 1, 3 or 5.
-     * Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
+     * DeleteAllModels and CreateModel(1, 0) (the pointer is not tested), finds the frames again,
+     * places the models and, when there is a first model, creates field_0x1C again. Each stage then
+     * passes its values to field_0x1C (fn_80166E20, PlayRefExternal, Play) when it is not null and
+     * plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4 or 6 to
+     * field_0x1C's Play when field_0x1C is not null and field_0x3C is 1, 3 or 5. Every call,
+     * whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(int stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
      * m_frames and replaces each target with a new one (fn_801E72DC(0x800)) whose range is

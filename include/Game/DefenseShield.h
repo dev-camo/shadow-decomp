@@ -49,8 +49,8 @@ class DefenseShield : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the model and the object at 0x40 at the character info (name inferred). */
     void UpdateModelMatrix();
-    /* For previousState 1 to 3, releases the target and calls the model's fn_80162804 and
-     * fn_80161880; then sets up state and stores it in m_state (name inferred). */
+    /* For previousState 1 to 3, releases the target and calls the model's DeleteAllModels and
+     * DisableAllCollisionSettings; then sets up state and stores it in m_state (name inferred). */
     void ChangeState(int previousState, int state);
     /* The attack object's callback (behaviour inferred): sets the result at 0x54 to 1 and, in
      * states 1 and 2, takes the attack's damage off the kept health. When the health is below 0 or

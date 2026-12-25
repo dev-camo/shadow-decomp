@@ -26,7 +26,7 @@ CityChaosEmerald::CityChaosEmerald(Task *parent, SetAdapter *owner) : Gadget(par
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x4F, 4);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYCHAOSEMERALD.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CITYCHAOSEMERALD.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -53,13 +53,13 @@ void CityChaosEmerald::Create(SetAdapter *owner) {
 }
 
 void CityChaosEmerald::UpdateBody(float dt) {
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void CityChaosEmerald::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void CityChaosEmerald::CopyFromOwner(SetAdapter *owner) {
@@ -74,7 +74,7 @@ void CityChaosEmerald::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {

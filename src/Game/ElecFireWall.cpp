@@ -32,10 +32,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The part callback (placeholder name): stores the frame of the clump of the part whose word at
  * 0x8 equals the searched id and stops the walk once a frame is found (behaviour inferred). */
-static UnkModelPart_8015FA78 *fn_801F7778(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *fn_801F7778(GadgetModelPart *part, void *userData) {
     UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->field_0x8 == search->id) {
+    if (search != 0 && part->clump != 0 && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
         if (search->frame != 0) {
             return 0;
@@ -57,7 +57,7 @@ ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FIREWALL.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);
-    m_attack = m_model->fn_80161428(0);
+    m_attack = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
         attack->fn_80054DD0(1, 1.0f, 1,
@@ -92,7 +92,7 @@ ElecFireWall::~ElecFireWall() {
 
 void ElecFireWall::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -152,7 +152,7 @@ void ElecFireWall::UpdatePartFrame() {
          * frame again; without the second store to the frame the function is one word shorter. */
         search.id = 1;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_801F7778, &search);
+        m_model->ForAllParts(fn_801F7778, &search);
         m_partFrame = search.frame;
         /* The original copies the frame's matrix before it tests whether a frame was found. */
         m_partMatrix = search.frame->modelling;
@@ -173,9 +173,9 @@ void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
         ApplyScale();
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
         DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.searchRange);
     }
 }
@@ -183,12 +183,12 @@ void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
 void ElecFireWall::ApplyScale() {
     float scaledY = lbl_80583B68.y * m_params.scaleY;
 
-    m_model->fn_801617D0(0, -2, lbl_80583B68.x * m_params.scaleX, scaledY,
-                         lbl_80583B68.z * m_params.scaleZ);
+    m_model->SetCollisionSize(0, -2, lbl_80583B68.x * m_params.scaleX, scaledY,
+                              lbl_80583B68.z * m_params.scaleZ);
 
     Vector3 offset(0.0f, scaledY + m_height, 0.0f);
 
-    m_model->fn_80161740(0, &offset, -2);
+    m_model->SetCollisionOffset(0, &offset, -2);
 }
 
 bool ElecFireWall::IsCharInfoInRange() {
@@ -243,7 +243,7 @@ void ElecFireWall::UpdateModelMatrix() {
         matrix.Translate(offset);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.Scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -266,7 +266,7 @@ void ElecFireWall::fn_801F6760(AttackCallbackParam &param) {}
 
 void ElecFireWall::ShowBreakEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(3);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(3);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();

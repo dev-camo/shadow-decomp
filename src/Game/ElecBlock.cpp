@@ -56,7 +56,7 @@ ElecBlock::~ElecBlock() {
 
 void ElecBlock::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -105,12 +105,12 @@ void ElecBlock::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
 
         if (m_params.blockType != m_loadedBlockType) {
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
             m_loadedBlockType = m_params.blockType;
             m_model->CreateModel(m_loadedBlockType, 0);
             m_model->EnableCollisionSetting(m_loadedBlockType, m_charInfo);
@@ -121,7 +121,7 @@ void ElecBlock::ResetFromOwner(SetAdapter *owner) {
 
         if (m_params.collisionFlag != 0) {
             ApplyScale();
-            m_model->fn_8016108C();
+            m_model->DrawDebug();
         }
 
         DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.searchRange);
@@ -131,12 +131,12 @@ void ElecBlock::ResetFromOwner(SetAdapter *owner) {
 void ElecBlock::ApplyScale() {
     float scaledY = lbl_80580150.y * m_params.scaleY;
 
-    m_model->fn_801617D0(0, -2, lbl_80580150.x * m_params.scaleX, scaledY,
-                         lbl_80580150.z * m_params.scaleZ);
+    m_model->SetCollisionSize(0, -2, lbl_80580150.x * m_params.scaleX, scaledY,
+                              lbl_80580150.z * m_params.scaleZ);
 
     Vector3 offset(0.0f, -scaledY, 0.0f);
 
-    m_model->fn_80161740(0, &offset, -2);
+    m_model->SetCollisionOffset(0, &offset, -2);
 }
 
 bool ElecBlock::IsCharInfoInRange() {
@@ -191,7 +191,7 @@ void ElecBlock::UpdateModelMatrix() {
         matrix.Translate(offset);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.Scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

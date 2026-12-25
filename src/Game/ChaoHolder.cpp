@@ -62,8 +62,8 @@ struct ChaoParams {
 };
 CHECK_SIZEOF(ChaoParams, 0xC);
 
-/* A motion of the model: both words are passed to fn_80160A84, the first one also to the model's
- * other motion functions (names inferred). */
+/* A motion of the model: both words are passed to GadgetModelInfo::RequestMotion, the first one
+ * also to the model's other motion functions (names inferred). */
 struct ChaoMotion {
     /* 0x0 */ s32 id;
     /* 0x4 */ s32 arg;
@@ -223,7 +223,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
         }
     }
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, m_entry->file);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, m_entry->file);
     SetMotion(&m_entry->motions[m_state], false);
 
     m_probe =
@@ -306,8 +306,8 @@ void Chao::Update(float dt) {
         break;
 
     case 2:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(m_entry->motions[2].id).lock().get(), 0, 3,
-                                 ST_MTN_FLAG_CTRL_READ)) {
+        if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(m_entry->motions[2].id).lock().get(), 0,
+                                 3, ST_MTN_FLAG_CTRL_READ)) {
             m_state = 3;
             SetMotion(&m_entry->motions[3], true);
         }
@@ -316,7 +316,7 @@ void Chao::Update(float dt) {
 
     UpdateMovement(dt);
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void Chao::ReadOwner(SetAdapter *owner) {
@@ -325,7 +325,7 @@ void Chao::ReadOwner(SetAdapter *owner) {
     owner->GetComId(&m_comId);
     ResetPosition();
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void Chao::ResetPosition() {
@@ -357,7 +357,7 @@ void Chao::UpdateMovement(float dt) {
             m_data->m_position = direction;
 
             boost::shared_ptr<_stMtnPlayWork> control =
-                m_model->fn_801602B4(m_entry->motions[m_state].id).lock();
+                m_model->GetMotionPlayWork(m_entry->motions[m_state].id).lock();
 
             if (control.get() != 0) {
                 float speed;
@@ -415,7 +415,7 @@ void Chao::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_data->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     m_probe->SetPosition(m_charInfo->m_position);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
@@ -431,23 +431,23 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
     if (m_motion == 0) {
         m_model->CreateModel(motion->id, 0);
         m_model->SetupMotion(motion->id);
-        m_model->fn_8015FF60();
+        m_model->EnableMotionYMove();
     } else if (m_motion->id != motion->id) {
-        m_model->fn_80160670(m_motion->id);
-        m_model->fn_80162804();
+        m_model->ReleaseMotion(m_motion->id);
+        m_model->DeleteAllModels();
         m_model->CreateModel(motion->id, 0);
         m_model->SetupMotion(motion->id);
-        m_model->fn_8015FF60();
+        m_model->EnableMotionYMove();
     }
 
-    boost::shared_ptr<_stMtnPlayWork> control = m_model->fn_801602B4(motion->id).lock();
+    boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(motion->id).lock();
 
     if (blend && control.get() != 0) {
         stMtnPrepareBlendWithTarget(control.get(), ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 
-    m_model->fn_80160A84(motion->id, motion->arg);
+    m_model->RequestMotion(motion->id, motion->arg);
 
     if (control.get() != 0) {
         stMtnRequestFrameSpeed(control.get(), 0, 1.0f);

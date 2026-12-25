@@ -59,7 +59,7 @@ GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x63, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "GRINDGADGET.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRINDGADGET.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
     UpdateModelMatrix();
@@ -100,14 +100,14 @@ void GrindGadget::UpdateBody(float dt) {
             &m_path, lbl_80570B50);
         m_pathFlags.Reset(0);
     }
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void GrindGadget::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
     m_pathFlags.Set(0);
 }
 
@@ -124,7 +124,7 @@ void GrindGadget::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 GadgetTypeInfo lbl_80546700 = {

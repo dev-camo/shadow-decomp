@@ -37,8 +37,8 @@ class ColliDetectArgs {
     ColliDetectArgs() : m_hits(0), field_0x4(0) {}
 
     /* 0x00 */ SonicteamUSA::System::Collision::CollisionResultList *m_hits;
-    /* GadgetModelInfo::fn_80162FB0 stores its own address here (0x80163064); fn_8015BE9C and the
-     * other known constructions leave it 0. */
+    /* GadgetModelInfo::Update stores its own address here (0x80163064); fn_8015BE9C and the other
+     * known constructions leave it 0. */
     /* 0x04 */ GadgetModelInfo *field_0x4;
     /* 0x08: vtable */
     /* Inline: GadgetColliDetectArgs's destructor (0x8015C048), the Door gadget's IsTouched and
@@ -50,8 +50,8 @@ CHECK_OFFSETOF(ColliDetectArgs, m_hits, 0x0);
 CHECK_OFFSETOF(ColliDetectArgs, field_0x4, 0x4);
 CHECK_SIZEOF(ColliDetectArgs, 0xC);
 
-/* GadgetModelInfo's collision callbacks (fn_80162FB0 calls them with a ColliDetectArgs it builds
- * on its stack). */
+/* GadgetModelInfo's collision callbacks (GadgetModelInfo::Update calls them with a ColliDetectArgs
+ * it builds on its stack). */
 typedef boost::function1<void, ColliDetectArgs &> ColliDetectCallback;
 CHECK_SIZEOF(ColliDetectCallback, 0xC);
 

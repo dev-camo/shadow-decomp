@@ -54,11 +54,11 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     if (IsSwitchRecordOn(m_comId)) {
         SwitchManager::Instance()->SetState(m_comId, 1);
-        m_models[0]->fn_801608AC(0, 2);
+        m_models[0]->RequestMotionAtEnd(0, 2);
         ShowState(2);
     } else {
         SwitchManager::Instance()->SetState(m_comId, 0);
-        m_models[0]->fn_801608AC(0, 1);
+        m_models[0]->RequestMotionAtEnd(0, 1);
         ShowState(1);
     }
 
@@ -70,14 +70,14 @@ BASwitch::~BASwitch() {
 }
 
 void BASwitch::UpdateBody(float dt) {
-    if (m_flags.Test(1) && m_models[0]->fn_80160040(0)) {
+    if (m_flags.Test(1) && m_models[0]->IsMotionEnd(0)) {
         AudioManager::Instance()->Play(0x793A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_flags.Reset(1);
     }
 
     for (int i = 0; i < 3; i++) {
         if (m_models[i].get() != 0) {
-            m_models[i]->fn_80162FB0(dt);
+            m_models[i]->Update(dt);
         }
     }
     for (int i = 0; i < 3; i++) {
@@ -129,7 +129,7 @@ void BASwitch::UpdateModelMatrix() {
 
     for (int i = 0; i < 3; i++) {
         if (m_models[i].get() != 0) {
-            m_models[i]->fn_801633DC(&matrix);
+            m_models[i]->SetMatrix(&matrix);
         }
     }
 
@@ -169,7 +169,7 @@ void BASwitch::OnAttack(AttackCallbackParam &param) {
 void BASwitch::Toggle() {
     if (SwitchManager::Instance()->GetState(m_comId) == 1) {
         SwitchManager::Instance()->SetState(m_comId, 0);
-        m_models[0]->fn_80160A84(0, 1);
+        m_models[0]->RequestMotion(0, 1);
         ShowState(1);
 
         boost::shared_ptr<Mission::Mission> mission =
@@ -181,7 +181,7 @@ void BASwitch::Toggle() {
         SetSwitchRecordOff(m_comId);
     } else {
         SwitchManager::Instance()->SetState(m_comId, 1);
-        m_models[0]->fn_80160A84(0, 2);
+        m_models[0]->RequestMotion(0, 2);
         ShowState(2);
 
         boost::shared_ptr<Mission::Mission> mission =
@@ -198,17 +198,17 @@ void BASwitch::Toggle() {
 }
 
 void BASwitch::SetupModels() {
-    m_models[0] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[0] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[0]->CreateModel(0, 0);
-    m_models[1] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[1] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[1]->CreateModel("blue", 0);
-    m_models[2] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[2] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[2]->CreateModel("red", 0);
     m_models[0]->SetupMotion(0);
-    m_models[0]->fn_8015FF60();
+    m_models[0]->EnableMotionYMove();
     m_models[0]->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -221,7 +221,7 @@ void BASwitch::SetupModels() {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_targets[i];
-            m_models[i]->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_models[i]->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_targets[i].get() != 0) {
             m_targets[i]->PlayRefExternal(-1);
@@ -233,10 +233,10 @@ void BASwitch::ShowState(int state) {
     switch (state) {
     case 1:
         if (m_models[1].get() != 0) {
-            m_models[1]->fn_8016271C();
+            m_models[1]->Show();
         }
         if (m_models[2].get() != 0) {
-            m_models[2]->fn_80162790();
+            m_models[2]->Hide();
         }
         if (m_targets[1].get() != 0) {
             m_targets[1]->fn_80166B70();
@@ -247,10 +247,10 @@ void BASwitch::ShowState(int state) {
         break;
     case 2:
         if (m_models[2].get() != 0) {
-            m_models[2]->fn_8016271C();
+            m_models[2]->Show();
         }
         if (m_models[1].get() != 0) {
-            m_models[1]->fn_80162790();
+            m_models[1]->Hide();
         }
         if (m_targets[2].get() != 0) {
             m_targets[2]->fn_80166B70();

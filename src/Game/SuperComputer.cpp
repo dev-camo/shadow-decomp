@@ -41,7 +41,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x79, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, 0);
@@ -50,7 +50,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
                                     boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack =
-        m_model->fn_80161334(m_crashInfo->GetCollisionName());
+        m_model->CreateAttack(m_crashInfo->GetCollisionName());
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -69,7 +69,7 @@ SetSuperComputer::~SetSuperComputer() {
 
 void SetSuperComputer::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     m_recoveryTime -= dt;
@@ -163,7 +163,7 @@ void SetSuperComputer::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_object2.get() != 0) {
         Vector3 object2Position = m_charInfo->m_position;
@@ -224,7 +224,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayExternal(25);
@@ -248,15 +248,15 @@ void SetSuperComputer::EnterDamageStage(int stage) {
     case 3:
         StartCrashEffect();
         m_target.reset();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
         if (m_model.get() != 0) {
             m_target = fn_80166AF4();
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayExternal(-1);

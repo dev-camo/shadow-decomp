@@ -103,10 +103,10 @@ class Weight : public Gadget {
      * uninitialised (original behaviour). */
     void UpdateModelMatrix();
     /* Scales the unscaled sizes by the scale parameters and applies them to whichever of the model
-     * and the two probes exist: all three axes for the model's part 0 (fn_801617D0, then
-     * fn_80161740 with (0, the scaled height, 0)); x and z for the probes' SetSize, the press probe
-     * keeping its unscaled height and the trigger probe taking half of "height", which it also
-     * passes to UnkSlot17 as (0, that height, 0). */
+     * and the two probes exist: all three axes for the model's collision 0 (SetCollisionSize, then
+     * SetCollisionOffset with (0, the scaled height, 0)); x and z for the probes' SetSize, the
+     * press probe keeping its unscaled height and the trigger probe taking half of "height", which
+     * it also passes to UnkSlot17 as (0, that height, 0). */
     void ApplyScale();
     /* The model attack object's callback (behaviour in the class comment). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

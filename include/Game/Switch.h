@@ -19,10 +19,10 @@ enum { TYPE_ON_OFF = 0, TYPE_ON_TOUCH = 1, TYPE_ON_ALWAYS = 2 };
 /* Switch::Switch (class name from RTTI; the gadget's descriptor is "SWITCH"): a switch made of
  * three models of resource 0xE1. SwitchManager keeps its state under its com id (1 on, any other
  * value off; inferred). OnTouch and OnRelease are the callbacks at 0x10 and 0x1C of the first
- * model. OnAttack is installed on that model's attack object (fn_80161428(0)) only when the
- * constructor's lock of it succeeds. When the model calls the two collision callbacks is not
- * established here: their names follow what their bodies do with the "type" parameter. Behaviour
- * inferred; method and member names marked "(name inferred)" are not original. */
+ * model. OnAttack is installed on that model's attack object (GadgetModelInfo::CreateAttack(0))
+ * only when the constructor's lock of it succeeds. When the model calls the two collision callbacks
+ * is not established here: their names follow what their bodies do with the "type" parameter.
+ * Behaviour inferred; method and member names marked "(name inferred)" are not original. */
 class Switch : public Gadget {
   public:
     Switch(Task *parent, SetAdapter *owner);
@@ -58,12 +58,8 @@ class Switch : public Gadget {
      * switch turns over as in OnTouch, an "OnAlways" switch is set to 1 and other types keep their
      * state (no sound in any case); then ShowState runs and bit 0 of the flags is set. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When the state of the com id is 1, calls fn_8016271C on m_onModel and fn_80162790 on
-     * m_offModel; otherwise the other way round (name inferred). Neither model pointer is checked.
-     * fn_8016271C passes each part that has an object at 0x8 to objRpClumpForAllAtomicsToRender and
-     * clears bit 2 of the model's flag word at 0x3C; fn_80162790 does the same with
-     * objRpClumpForAllAtomicsToHide and sets that bit. Read as showing and hiding the model
-     * (inferred). */
+    /* Shows m_onModel and hides m_offModel when the switch of the com id is on, otherwise the other
+     * way round (name inferred). Neither model pointer is checked. */
     void ShowState();
 
     static const char *s_name;

@@ -70,9 +70,9 @@ class Meteors {
     /* 0x00 */ Task *m_task; /* the task that owns this object (name inferred) */
     /* 0x04 */ s32 m_state;  /* 0 waiting, 1 moving, 2 broken up (inferred) */
     /* 0x08 */ UnkMeteorsParams_8021FCE4 m_params;
-    /* Bit 0 (set by the constructor): the next update calls fn_8016111C on the model; bit 1: the
-     * meteor breaks up at the update's final flag check, in the same update when the update itself
-     * sets it (inferred). */
+    /* Bit 0 (set by the constructor): the next update switches the model's collision on
+     * (EnableCollision); bit 1: the meteor breaks up at the update's final flag check, in the same
+     * update when the update itself sets it (inferred). */
     /* 0x2C */ UnkBitFlags_80014E04 m_flags;
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_object;

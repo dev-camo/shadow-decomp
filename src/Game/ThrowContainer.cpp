@@ -31,8 +31,8 @@ class Container : public ThrowObject {
               const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
               float scale, float range);
     virtual ~Container();
-    /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the
-     * model (UpdateModel) and, when there is a model, passes dt to its fn_80162FB0. */
+    /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the model
+     * (UpdateModel) and, when there is a model, passes dt to its Update. */
     virtual void Update(float dt);
     /* When the owner still exists, passes it and m_scoreId to AddScore. */
     virtual void OnRangeOver();
@@ -91,7 +91,7 @@ void Container::Update(float dt) {
     UpdateModel();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -123,7 +123,7 @@ void Container::UpdateModel() {
         matrix = matrix * m_rotation;
         matrix.Scale(m_scale, m_scale, m_scale);
 
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

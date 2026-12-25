@@ -75,9 +75,8 @@ class Monitor {
      * twice the x and y of the view window of UnkSingleton_8000DCC0's camera times 1.1 (the code of
      * RainEffect's UpdateModelMatrix). dt is not used. */
     void Update(float dt);
-    /* Call fn_80162790 (Hide) or fn_8016271C (Show) of the model when there is one; the gadget
-     * calls the same two on its own model when its camera starts and stops (inferred: they hide
-     * and show a model). */
+    /* Hide and show the model when there is one. The gadget does the same with its own model when
+     * its camera starts and stops. */
     void Hide();
     void Show();
 
@@ -135,8 +134,8 @@ class SetWatchCamera : public Gadget {
     /* Passes the handle target to fn_8015BE64 when there is one (purpose unknown) and draws a debug
      * cross of half length 20 at the look position; dt is not used. */
     virtual void fn_800CBC1C(float dt);
-    /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request
-     * in place), then places the model, calls the model's fn_80162EF4 when there is a model, and
+    /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request in
+     * place), then places the model, calls the model's UpdateMotion when there is a model, and
      * places the probe. */
     virtual void ResetFromOwner(SetAdapter *owner);
 

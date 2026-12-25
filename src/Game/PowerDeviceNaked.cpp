@@ -64,8 +64,8 @@ class PowerDeviceNaked : public Gadget {
     /* When both models exist, places them at the character info, m_object above it and, while
      * there is one, m_object2 above it (name inferred). */
     void UpdateModelMatrix();
-    /* Gives each core part that fn_80162298 finds the colour of the damage level and passes the
-     * level's id to m_target when there is one (name inferred). */
+    /* Gives each core part that GadgetModelInfo::GetMaterialState finds the colour of the damage
+     * level and passes the level's id to m_target when there is one (name inferred). */
     void ApplyDamageLevel();
     /* Enters state 0 (the core is intact and can be attacked) or state 1 (the core is broken)
      * (name inferred). */
@@ -171,8 +171,8 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     }
 
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
-    m_coreModel = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
+    m_coreModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
     m_model->CreateModel(m_params.model, 0);
     m_coreModel->CreateModel("Core", 0);
     m_model->EnableCollisionSetting("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -235,12 +235,12 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             m_flashTimer -= dt;
 
             if (m_flashTimer < 0.0f) {
-                m_coreModel->fn_8016271C();
+                m_coreModel->Show();
                 m_flags.Reset(1);
             } else if (g_gameState.clock.stageFrameCount & 2) {
-                m_coreModel->fn_80162790();
+                m_coreModel->Hide();
             } else {
-                m_coreModel->fn_8016271C();
+                m_coreModel->Show();
             }
         }
 
@@ -256,8 +256,8 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
-    m_coreModel->fn_80162FB0(dt);
+    m_model->Update(dt);
+    m_coreModel->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -270,15 +270,15 @@ void PowerDeviceNaked::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.model != previous.model) {
-        m_model->fn_80162804();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_params.model, 0);
     }
 
     UpdateModelMatrix();
-    m_model->fn_8016108C();
-    m_coreModel->fn_8016108C();
-    m_model->fn_80162EF4();
-    m_coreModel->fn_80162EF4();
+    m_model->DrawDebug();
+    m_coreModel->DrawDebug();
+    m_model->UpdateMotion();
+    m_coreModel->UpdateMotion();
 }
 
 void PowerDeviceNaked::EnterState(int state) {
@@ -287,13 +287,13 @@ void PowerDeviceNaked::EnterState(int state) {
         m_coreModel->EnableMaterialSetting(0);
         m_coreModel->EnableMaterialSetting(1);
         m_coreModel->SetupMotion(0);
-        m_coreModel->fn_8016082C(0);
-        m_coreModel->fn_8015FF60();
+        m_coreModel->EnableMotionLoop(0);
+        m_coreModel->EnableMotionYMove();
         m_coreModel->EnableCollisionSetting("CoreColli", boost::weak_ptr<CharInfo>(m_charInfo));
 
         {
             boost::shared_ptr<CharaColliAttack> attack =
-                m_coreModel->fn_80161334("CoreColli").lock();
+                m_coreModel->CreateAttack("CoreColli").lock();
 
             if (attack.get() != 0) {
                 attack->fn_80096B64(
@@ -301,7 +301,7 @@ void PowerDeviceNaked::EnterState(int state) {
             }
         }
 
-        m_coreModel->fn_80160B18(0);
+        m_coreModel->RequestMotion(0);
         m_object->SetFlags(1);
         m_object2 = fn_802B4254(MISSION_HERO, 0);
         fn_802B4498(m_object2.get(), s_object2FarDistance);
@@ -314,7 +314,7 @@ void PowerDeviceNaked::EnterState(int state) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_coreModel->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_coreModel->ForAllParts(fn_80169D00, &weakTarget);
         }
 
         ApplyDamageLevel();
@@ -322,14 +322,14 @@ void PowerDeviceNaked::EnterState(int state) {
     }
 
     case 1:
-        m_coreModel->fn_80162790();
+        m_coreModel->Hide();
 
         if (m_target.get() != 0) {
             m_target->fn_80166F88();
         }
 
-        m_coreModel->fn_80161880();
-        m_coreModel->fn_801604FC();
+        m_coreModel->DisableAllCollisionSettings();
+        m_coreModel->ReleaseAllMotions();
         m_sound.Stop();
         m_object->ClearFlags(1);
         m_object2.reset();
@@ -352,8 +352,8 @@ void PowerDeviceNaked::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
-        m_coreModel->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
+        m_coreModel->SetMatrix(&matrix);
 
         Vector3 objectPosition = m_charInfo->m_position;
         objectPosition.y += s_objectHeight;
@@ -372,13 +372,13 @@ void PowerDeviceNaked::ApplyDamageLevel() {
     PowerDeviceNakedSetState *state =
         dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
     u32 level = GetDamageLevel(state->m_health);
-    UnkModelAtomicState *part = m_coreModel->fn_80162298(0);
+    UnkModelAtomicState *part = m_coreModel->GetMaterialState(0);
 
     if (part != 0) {
         part->SetColor(s_part0Colors[level]);
     }
 
-    part = m_coreModel->fn_80162298(1);
+    part = m_coreModel->GetMaterialState(1);
 
     if (part != 0) {
         part->SetColor(s_part1Colors[level]);

@@ -38,7 +38,7 @@ GravityChangeSwitch::GravityChangeSwitch(Task *parent, SetAdapter *owner)
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_model->m_collisionCallback =
@@ -73,7 +73,7 @@ void GravityChangeSwitch::Create(SetAdapter *owner) {
 }
 
 void GravityChangeSwitch::UpdateBody(float dt) {
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_hitFlags.Test(0)) {
         if (m_effect.expired()) {
@@ -97,8 +97,8 @@ void GravityChangeSwitch::UpdateBody(float dt) {
 void GravityChangeSwitch::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     /* Draws a debug line from the character info's position to the point 50 times the gravity
      * table's vector for the GRAVITY index away in the opposite direction. */
@@ -128,7 +128,7 @@ void GravityChangeSwitch::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_target.get(), m_charInfo->m_position);
 }
 
@@ -145,19 +145,19 @@ void GravityChangeSwitch::UpdateState() {
 }
 
 void GravityChangeSwitch::SetState(int state) {
-    m_model->fn_80162804();
+    m_model->DeleteAllModels();
 
     switch (state) {
     case 1:
         m_model->CreateModel(0, 0);
         UpdateModelMatrix();
-        m_model->fn_801612B8();
+        m_model->EnableCollisionCallbacks();
         m_target->SetFlags(1);
         break;
     case 2:
         m_model->CreateModel(1, 0);
         UpdateModelMatrix();
-        m_model->fn_801612E0();
+        m_model->DisableCollisionCallbacks();
         m_target->ClearFlags(1);
         break;
     }

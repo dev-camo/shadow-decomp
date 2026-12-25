@@ -53,7 +53,7 @@ ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
     for (u32 i = 0; i < kObjectCount; i++) {
         m_objects.push_back(fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8800));
     }
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ARKCANNON.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKCANNON.BIN");
     SetupModel();
     UpdateModelMatrix();
 }
@@ -72,8 +72,8 @@ void ArkCannon::Create(SetAdapter *owner) {
 
 void ArkCannon::UpdateBody(float dt) {
     if (m_attackFlags.Test(1)) {
-        m_model->fn_80161A24(m_params.type);
-        m_model->fn_80162790();
+        m_model->DisableCollisionSetting(m_params.type);
+        m_model->Hide();
         if (m_params.type == 0) {
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
@@ -158,7 +158,7 @@ void ArkCannon::UpdateBody(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void ArkCannon::ResetFromOwner(SetAdapter *owner) {
@@ -167,14 +167,14 @@ void ArkCannon::ResetFromOwner(SetAdapter *owner) {
     InitFromOwner(owner);
 
     if (m_params.type != previous.type) {
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         SetupModel();
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
     DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
 }
 
@@ -193,7 +193,7 @@ void ArkCannon::SetupModel() {
     m_model->CreateModel(m_params.type, 0);
     m_model->EnableCollisionSetting(m_params.type, m_charInfo);
 
-    boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(m_params.type).lock();
+    boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(m_params.type).lock();
 
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ArkCannon::OnAttack, this, _1)));
@@ -208,7 +208,7 @@ void ArkCannon::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     /* The objects stand around the cannon at even angles. */

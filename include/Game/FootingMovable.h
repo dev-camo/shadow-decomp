@@ -119,13 +119,13 @@ class FootingMovable : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner; without a model it returns there. When the "model" parameter differs from
      * m_modelIndex, it clamps the parameter to the model's entry count (first to at least 0, then
-     * to at most fn_8015FF44 - 1, so -1 when there are none) as the new m_modelIndex, releases the
-     * target object, calls the model's fn_80161880 and fn_80162804, selects the entry and attaches
-     * the character info to its part as the constructor does, binds OnAttack to the part's attack
-     * object (fn_80161428) only when that still exists, and writes the clamped value back to the
-     * owner (SetAdapter::SetParams). Then it places the model, queues a debug line from the
-     * character info's position to that position plus (param0, param1, param2) and calls the
-     * model's fn_8016108C. */
+     * to at most GetModelCount() - 1, so -1 when there are none) as the new m_modelIndex, releases
+     * the target object, calls the model's DisableAllCollisionSettings and DeleteAllModels, selects
+     * the entry and attaches the character info to its part as the constructor does, binds OnAttack
+     * to the part's attack object (GadgetModelInfo::CreateAttack) only when that still exists, and
+     * writes the clamped value back to the owner (SetAdapter::SetParams). Then it places the model,
+     * queues a debug line from the character info's position to that position plus (param0, param1,
+     * param2) and calls the model's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
@@ -142,16 +142,16 @@ class FootingMovable : public Gadget {
     /* When there is a model, places it at the character info's position, turned by its
      * rotation. */
     void UpdateModelMatrix();
-    /* When there is no target object but a model, attempts to create the target object
-     * (fn_80166AF4 returns an empty pointer when its allocation fails) and passes a weak pointer to
-     * it, possibly empty, to the model's parts (fn_8015FA78 with fn_80169D00); then calls the
+    /* When there is no target object but a model, attempts to create the target object (fn_80166AF4
+     * returns an empty pointer when its allocation fails) and passes a weak pointer to it, possibly
+     * empty, to the model's parts (GadgetModelInfo::ForAllParts with fn_80169D00); then calls the
      * target object's PlayRefExternal(-1) when there is one. */
     void SetupTarget();
     /* The character info's command handler: a SetTransparentCommand (id 0x17) with m_enable set
-     * passes m_alpha to fn_8015FDD8 and, for up to 16 ranges of the selected model entry's probe
-     * (when it still exists), keeps each UnkSlot10 word in m_probeFlags and stores it back with
-     * bit 0x100 set; with m_enable clear it calls fn_8015FD10 and stores the kept words back.
-     * Both need a model. Every command is marked as received. */
+     * passes m_alpha to the model's SetOpacity and, for up to 16 ranges of the selected model
+     * entry's probe (when it still exists), keeps each UnkSlot10 word in m_probeFlags and stores it
+     * back with bit 0x100 set; with m_enable clear it calls the model's ResetOpacity and stores the
+     * kept words back. Both need a model. Every command is marked as received. */
     void OnCommand(CharCommand &command);
     /* The attack callback of the model entry's attack object: while FLAG_DAMAGE_PAUSE is set, an
      * attack whose attack object still exists and has a bit of 0x140 set in its word at 0x40

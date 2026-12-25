@@ -79,9 +79,9 @@ const char *RainEffect::s_name = "RainEffect";
  * probe must be live when ResetFromOwner updates it. */
 RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80162790();
+    m_model->Hide();
     ReadOwner(owner);
 
     Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
@@ -110,7 +110,7 @@ void RainEffect::UpdateBody(float dt) {
 
     if (WorldSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0)) {
         if (m_state == 0) {
-            m_model->fn_8016271C();
+            m_model->Show();
             m_sound = PlayLoop(0x733E, this);
             m_timer = fn_8040EC80(3.0f, 6.0f);
             m_state = 1;
@@ -125,7 +125,7 @@ void RainEffect::UpdateBody(float dt) {
             }
         }
     } else if (m_state == 1) {
-        m_model->fn_80162790();
+        m_model->Hide();
         m_sound.Stop();
         m_state = 0;
     }
@@ -134,7 +134,7 @@ void RainEffect::UpdateBody(float dt) {
         UpdateModelMatrix();
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void RainEffect::ResetFromOwner(SetAdapter *owner) {
@@ -142,7 +142,7 @@ void RainEffect::ResetFromOwner(SetAdapter *owner) {
     UpdateProbe();
     UpdateModelMatrix();
     m_probe->UnkSlot26();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void RainEffect::ReadOwner(SetAdapter *owner) {
@@ -182,7 +182,7 @@ void RainEffect::UpdateModelMatrix() {
 
     matrix.Scale(2.0f * (camera->viewWindow.x * distance), 2.0f * (camera->viewWindow.y * distance),
                  1.0f);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

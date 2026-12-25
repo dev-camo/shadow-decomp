@@ -40,10 +40,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 /* The part callback (placeholder name; ElecFireWall's fn_801F7778 has the same body): stores the
  * frame of the clump of the part whose word at 0x8 equals the searched id and stops the walk once
  * a frame is found (behaviour inferred). */
-static UnkModelPart_8015FA78 *fn_801F6240(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *fn_801F6240(GadgetModelPart *part, void *userData) {
     UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->field_0x8 == search->id) {
+    if (search != 0 && part->clump != 0 && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
         if (search->frame != 0) {
             return 0;
@@ -78,7 +78,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_target = fn_801E72DC(0xC00);
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->fn_80096B64(0, AttackCallback(boost::bind(&ElecCoreProgram::OnAttack, this, _1)));
     }
@@ -111,7 +111,7 @@ ElecCoreProgram::~ElecCoreProgram() {
 
 void ElecCoreProgram::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     UpdateModelMatrix();
     RotateParts(dt);
@@ -152,15 +152,15 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
     static ColorARGB s_mat5Color0(0xFE, 0x00, 0x00, 0x00);
     static ColorARGB s_mat5Color1(0xFE, 0x7F, 0x7F, 0x7F);
 
-    UnkModelAtomicState *mat1 = m_model->fn_801621F0("mat1");
-    UnkModelAtomicState *mat2 = m_model->fn_801621F0("mat2");
-    UnkModelAtomicState *mat3 = m_model->fn_801621F0("mat3");
-    UnkModelAtomicState *mat4_1 = m_model->fn_801621F0("mat4_1");
-    UnkModelAtomicState *mat4_2 = m_model->fn_801621F0("mat4_2");
-    UnkModelAtomicState *mat4_3 = m_model->fn_801621F0("mat4_3");
-    UnkModelAtomicState *mat4_4 = m_model->fn_801621F0("mat4_4");
-    UnkModelAtomicState *mat4_5 = m_model->fn_801621F0("mat4_5");
-    UnkModelAtomicState *mat5 = m_model->fn_801621F0("mat5");
+    UnkModelAtomicState *mat1 = m_model->GetMaterialState("mat1");
+    UnkModelAtomicState *mat2 = m_model->GetMaterialState("mat2");
+    UnkModelAtomicState *mat3 = m_model->GetMaterialState("mat3");
+    UnkModelAtomicState *mat4_1 = m_model->GetMaterialState("mat4_1");
+    UnkModelAtomicState *mat4_2 = m_model->GetMaterialState("mat4_2");
+    UnkModelAtomicState *mat4_3 = m_model->GetMaterialState("mat4_3");
+    UnkModelAtomicState *mat4_4 = m_model->GetMaterialState("mat4_4");
+    UnkModelAtomicState *mat4_5 = m_model->GetMaterialState("mat4_5");
+    UnkModelAtomicState *mat5 = m_model->GetMaterialState("mat5");
 
     m_time += dt;
     float time = m_time;
@@ -207,7 +207,7 @@ void ElecCoreProgram::UpdateIdle(float dt) {
     float period = 1.0f / 3.0f;
     float phase = TimeInCycle(m_time, period);
 
-    UnkModelAtomicState *mat1 = m_model->fn_801621F0("mat1");
+    UnkModelAtomicState *mat1 = m_model->GetMaterialState("mat1");
     if (mat1 != 0) {
         if (0.0f <= phase && phase < 0.25f) {
             fn_80154C6C(mat1, phase, 0.0f, 0.25f, s_pulseColor0, s_pulseColor1);
@@ -222,7 +222,7 @@ void ElecCoreProgram::UpdateIdle(float dt) {
             m_hitTime = 0.0f;
         }
     } else {
-        UnkModelAtomicState *mat2 = m_model->fn_801621F0("mat2");
+        UnkModelAtomicState *mat2 = m_model->GetMaterialState("mat2");
         if (mat2 != 0) {
             if (m_hitsLeft <= 1) {
                 mat2->SetColor(0x40, 0x00, 0x00, 0x4C);
@@ -248,8 +248,8 @@ void ElecCoreProgram::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -265,7 +265,7 @@ void ElecCoreProgram::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_target.get() != 0) {
         fn_800CCE38(m_target.get(), m_charInfo->m_position);
@@ -305,7 +305,7 @@ void ElecCoreProgram::RotateParts(float dt) {
         for (int i = 0; i < 5; i++) {
             search.id = i + 3;
             search.frame = 0;
-            m_model->fn_8015FA78(fn_801F6240, &search);
+            m_model->ForAllParts(fn_801F6240, &search);
             m_partFrames[search.id] = search.frame;
             m_partMatrices[search.id] = search.frame->modelling;
 
@@ -325,13 +325,13 @@ void ElecCoreProgram::UpdateBreakScale() {
 
         search.id = 0;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_801F6240, &search);
+        m_model->ForAllParts(fn_801F6240, &search);
         m_partFrames[0] = search.frame;
         m_partMatrices[0] = search.frame->modelling;
 
         search.id = 8;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_801F6240, &search);
+        m_model->ForAllParts(fn_801F6240, &search);
         m_partFrames[8] = search.frame;
         m_partMatrices[8] = search.frame->modelling;
 
@@ -375,7 +375,7 @@ void ElecCoreProgram::UpdateBreakScale() {
 
 void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
     if (m_hitTime == 0.0f && m_state == 0) {
-        UnkModelAtomicState *mat2 = m_model->fn_801621F0("mat2");
+        UnkModelAtomicState *mat2 = m_model->GetMaterialState("mat2");
         if (mat2 != 0) {
             mat2->SetColor(0x60, 0xC0, 0x40, 0x40);
         }

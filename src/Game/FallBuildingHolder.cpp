@@ -55,7 +55,7 @@ CHECK_SIZEOF(FallBuildingParams, 0x4);
 struct FallBuildingConfig {
     /* 0x00 */ s32 field_0x0;  /* passed to CreateModel when the building is set up */
     /* 0x04 */ s32 field_0x4;  /* passed to CreateModel after the fall, or -1 */
-    /* 0x08 */ s32 field_0x8;  /* passed to SetupMotion, fn_80160B18 and fn_801602B4 */
+    /* 0x08 */ s32 field_0x8;  /* passed to SetupMotion, RequestMotion and GetMotionPlayWork */
     /* 0x0C */ s32 field_0xC;  /* a part that gets a character info and an attack object */
     /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
     /* 0x14 */ s32 field_0x14; /* a third such part, or -1 */
@@ -166,7 +166,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
         m_state = 1;
     }
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FALLBUILDING.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FALLBUILDING.BIN");
 
     if (m_data->m_fallen == 0) {
         m_model->CreateModel(m_config->field_0x0, 0);
@@ -174,7 +174,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
         m_model->EnableCollisionSetting(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo));
         {
             boost::shared_ptr<CharaColliAttack> attack =
-                m_model->fn_80161428(m_config->field_0xC).lock();
+                m_model->CreateAttack(m_config->field_0xC).lock();
 
             if (attack.get() != 0) {
                 attack->fn_80096B64(1,
@@ -187,7 +187,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
                                             boost::weak_ptr<CharInfo>(m_charInfo));
 
             boost::shared_ptr<CharaColliAttack> attack =
-                m_model->fn_80161428(m_config->field_0x10).lock();
+                m_model->CreateAttack(m_config->field_0x10).lock();
 
             if (attack.get() != 0) {
                 attack->fn_80096B64(1,
@@ -200,7 +200,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
                                             boost::weak_ptr<CharInfo>(m_charInfo));
 
             boost::shared_ptr<CharaColliAttack> attack =
-                m_model->fn_80161428(m_config->field_0x14).lock();
+                m_model->CreateAttack(m_config->field_0x14).lock();
 
             if (attack.get() != 0) {
                 attack->fn_80096B64(1,
@@ -214,8 +214,8 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             m_model->CreateModel(m_config->field_0x0, 0);
         }
         m_model->SetupMotion(m_config->field_0x8);
-        m_model->fn_80160B18(m_config->field_0x8);
-        m_model->fn_80162790();
+        m_model->RequestMotion(m_config->field_0x8);
+        m_model->Hide();
     }
 
     UpdateModelMatrix();
@@ -235,20 +235,20 @@ void FallBuilding::Update(float dt) {
         if (m_flags.Test(0)) {
             if (m_config->field_0x14 != -1) {
                 boost::shared_ptr<CharaColliAttack> attack =
-                    m_model->fn_80161428(m_config->field_0x14).lock();
+                    m_model->CreateAttack(m_config->field_0x14).lock();
 
                 if (attack.get() != 0) {
                     attack->field_0x55 = 0;
                 }
             }
 
-            m_model->fn_80161A24(m_config->field_0xC);
+            m_model->DisableCollisionSetting(m_config->field_0xC);
             if (m_config->field_0x10 != -1) {
-                m_model->fn_80161A24(m_config->field_0x10);
+                m_model->DisableCollisionSetting(m_config->field_0x10);
             }
 
             if (m_config->field_0x4 != -1) {
-                m_model->fn_80162804();
+                m_model->DeleteAllModels();
                 m_model->CreateModel(m_config->field_0x4, 0);
             }
             m_model->SetupMotion(m_config->field_0x8);
@@ -260,14 +260,14 @@ void FallBuilding::Update(float dt) {
                                                 boost::weak_ptr<CharInfo>(m_charInfo),
                                                 m_config->field_0x8);
             }
-            m_model->fn_80160B18(m_config->field_0x8);
+            m_model->RequestMotion(m_config->field_0x8);
             UpdateModelMatrix();
 
             if (m_config->effectPart != -1) {
                 UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
                 effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, m_model->fn_8015F7BC(m_config->effectPart)->clumpFile));
+                    RESOURCE_STAGE_GADGET, m_model->GetPartInfo(m_config->effectPart)->clumpFile));
                 effect.field_0x40 = m_charInfo->m_position.y;
                 effect.field_0x34 = 1.0f;
                 effect.field_0x4A = 0;
@@ -280,7 +280,7 @@ void FallBuilding::Update(float dt) {
 
                 UnkWeakHolder_800CC6C8 weakTarget;
                 weakTarget.ptr = m_target;
-                m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+                m_model->ForAllParts(fn_80169D00, &weakTarget);
                 m_target->Play(-1);
             }
 
@@ -298,7 +298,8 @@ void FallBuilding::Update(float dt) {
         break;
 
     case 1: {
-        boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(m_config->field_0x8).lock();
+        boost::shared_ptr<_stMtnPlayWork> motion =
+            m_model->GetMotionPlayWork(m_config->field_0x8).lock();
 
         if (motion.get() != 0) {
             if (m_flags.Test(1)) {
@@ -306,7 +307,7 @@ void FallBuilding::Update(float dt) {
 
                 stMtnGetRange(motion.get(), 0, &range);
                 stMtnRequestCurrentFrame(motion.get(), 0, range.endFrame);
-                m_model->fn_8016271C();
+                m_model->Show();
 
                 m_model->EnableCollisionSetting(m_config->field_0xC,
                                                 boost::weak_ptr<CharInfo>(m_charInfo),
@@ -329,11 +330,12 @@ void FallBuilding::Update(float dt) {
     }
 
     case 2: {
-        boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(m_config->field_0x8).lock();
+        boost::shared_ptr<_stMtnPlayWork> motion =
+            m_model->GetMotionPlayWork(m_config->field_0x8).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_model->fn_80160480(m_config->field_0x8);
+                m_model->PauseMotion(m_config->field_0x8);
                 if (m_flags.Test(1) && m_config->endSound != -1) {
                     AudioManager::Instance()->Play(m_config->endSound, &m_charInfo->m_position, 0,
                                                    SE_OPTION_POSITION);
@@ -352,7 +354,7 @@ void FallBuilding::Update(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -363,7 +365,7 @@ void FallBuilding::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void FallBuilding::UpdateModelMatrix() {
@@ -372,7 +374,7 @@ void FallBuilding::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {

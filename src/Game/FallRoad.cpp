@@ -26,7 +26,7 @@ FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FALLROAD.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     ReadOwner(m_owner);
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -61,19 +61,19 @@ FallRoad::~FallRoad() {
 
 void FallRoad::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
     case 0:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_model->fn_80160B18(0);
+            m_model->RequestMotion(0);
             m_state = 1;
         }
         break;
 
     case 1: {
-        boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0);
+        boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0);
 
         if (!motion.expired()) {
             /* The locked pointer is released before the call, as in the original. */
@@ -98,7 +98,7 @@ void FallRoad::UpdateBody(float dt) {
             m_target = fn_80166AF4();
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->Play(-1);
 
             UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
@@ -131,7 +131,7 @@ void FallRoad::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
     if (m_probe.get() != 0) {
         m_probe->UnkSlot26();
@@ -153,7 +153,7 @@ void FallRoad::UpdateModelMatrix() {
 
         Vector3 offset(0.0f, m_bounce, 0.0f);
         matrix.Translate(offset);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

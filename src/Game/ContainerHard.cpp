@@ -63,7 +63,7 @@ void ContainerHard::Update(float dt) {
         UpdateMotion(dt);
     }
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -170,7 +170,7 @@ void ContainerHard::SetTransform(const Vector3 *position, const UnkRotation3 *ro
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         matrix.RotateZ(rotation->z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_behavior.get() != 0) {
         m_behavior->SetTransform(position, rotation);
@@ -185,7 +185,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
             m_picker = pickup.m_picker;
             m_charInfo->m_target->ClearFlags(1);
-            m_model->fn_80161230(0, -1);
+            m_model->DisableCollision(0, -1);
             m_behavior.reset();
             m_state = STATE_PICKED;
             m_flags.Set(FLAG_MOVING);
@@ -238,7 +238,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING) {
             VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
 
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             fn_80254384(&vacuum, m_model, m_params.model, m_params.select, m_params.value,
                         &m_position, &m_rotation, GetScoreId());
             m_model.reset();
@@ -251,11 +251,11 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
         if (transparent.m_alpha < 1.0f) {
             if (m_model.get() != 0) {
-                fn_8015FDD8(m_model.get(), transparent.m_alpha);
+                m_model->SetOpacity(transparent.m_alpha);
             }
         } else {
             if (m_model.get() != 0) {
-                fn_8015FD10(m_model.get());
+                m_model->ResetOpacity();
             }
         }
         break;
@@ -281,7 +281,7 @@ void ContainerHard::UpdateHeldPosition() {
 
     matrix = m_grabMatrix;
     matrix.Translate(0.0f, 10.0f, 0.0f);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void ContainerHard::SpawnDebris() {
@@ -339,11 +339,11 @@ void ContainerHard::SpawnContents() {
 }
 
 void ContainerHard::LoadModel(int index) {
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCB);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xCB);
     m_model->CreateModel(index, 1);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -353,8 +353,8 @@ void ContainerHard::LoadModel(int index) {
 
 void ContainerHard::ReleaseModel() {
     m_behavior.reset();
-    m_model->fn_80161880();
-    m_model->fn_80162804();
+    m_model->DisableAllCollisionSettings();
+    m_model->DeleteAllModels();
 }
 
 } // namespace Container

@@ -31,7 +31,7 @@ FootingRoll::FootingRoll(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         CharCommandHandler(boost::bind(&FootingRoll::OnCommand, this, _1));
 
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROLL.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGROLL.BIN");
     m_model->CreateModel(m_params.model, 1);
     m_model->EnableCollisionSetting(m_params.model * 2, m_charInfo);
     m_model->EnableCollisionSetting(m_params.model * 2 + 1, m_charInfo);
@@ -120,7 +120,7 @@ void FootingRoll::UpdateBody(float dt) {
         UpdateModelMatrix();
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void FootingRoll::ResetFromOwner(SetAdapter *owner) {
@@ -128,16 +128,16 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     if (previous.model != m_params.model) {
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         m_model->CreateModel(m_params.model, 0);
         m_model->EnableCollisionSetting(m_params.model * 2, m_charInfo);
         m_model->EnableCollisionSetting(m_params.model * 2 + 1, m_charInfo);
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     /* Draws debug lines along the move and along the turning axis: the move line in the shared
      * debug colour and the axis line in a colour chosen by the axis (behaviour inferred). */
@@ -223,7 +223,7 @@ void FootingRoll::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix = matrix * rotation;
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void FootingRoll::OnCommand(CharCommand &command) {
@@ -232,9 +232,9 @@ void FootingRoll::OnCommand(CharCommand &command) {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_alpha < 1.0f) {
-            fn_8015FDD8(m_model.get(), transparent.m_alpha);
+            m_model->SetOpacity(transparent.m_alpha);
         } else {
-            fn_8015FD10(m_model.get());
+            m_model->ResetOpacity();
         }
         break;
     }

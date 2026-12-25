@@ -21,7 +21,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0x77, 4);
     field_0x50 = m_params.model;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, fileName);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
@@ -36,8 +36,8 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     const char *modelName = m_crashInfo->GetModelName();
     const char *collisionName = m_crashInfo->GetCollisionName();
     if (m_model->SetupMotion(modelName)) {
-        m_model->fn_8015FF60();
-        m_model->fn_80160960(modelName, 1);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(modelName, 1);
         field_0x88 = true;
         if (collisionName != 0) {
             m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
@@ -51,7 +51,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     }
     fn_800E5BB8(m_owner);
     fn_800E5B18();
-    SetName(fn_801626D8(m_model.get()));
+    SetName(m_model->GetModelName());
 }
 
 ArtWork::Ornament::~Ornament() {
@@ -61,7 +61,7 @@ ArtWork::Ornament::~Ornament() {
 
 void ArtWork::Ornament::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -73,7 +73,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
             m_target = fn_80166AF4();
             UnkWeakHolder_800CC6C8 target;
             target.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &target);
+            m_model->ForAllParts(fn_80169D00, &target);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -90,7 +90,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
     case 1:
         if (field_0x88) {
             boost::shared_ptr<_stMtnPlayWork> motion =
-                m_model->fn_801601A0(m_crashInfo->GetModelName()).lock();
+                m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
             if (motion.get() != 0) {
                 _stMtnPlayWork *control = motion.get();
                 unsigned short eventId;
@@ -122,9 +122,9 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
         if (m_params.model != previousModel) {
             m_target.reset();
             m_sound.Stop();
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
             m_crashInfo.reset();
             if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
                 return;
@@ -135,8 +135,8 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
             const char *modelName = m_crashInfo->GetModelName();
             const char *collisionName = m_crashInfo->GetCollisionName();
             if (m_model->SetupMotion(modelName)) {
-                m_model->fn_8015FF60();
-                m_model->fn_80160960(modelName, 1);
+                m_model->EnableMotionYMove();
+                m_model->RequestMotion(modelName, 1);
                 if (collisionName != 0) {
                     m_model->EnableCollisionSetting(
                         collisionName, boost::weak_ptr<CharInfo>(m_charInfo), modelName);
@@ -146,8 +146,8 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
                                                 boost::weak_ptr<CharInfo>(m_charInfo));
             }
         }
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -167,7 +167,7 @@ void ArtWork::Ornament::fn_800E5B18() {
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.Scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

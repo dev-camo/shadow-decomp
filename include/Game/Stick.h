@@ -32,14 +32,14 @@ CHECK_SIZEOF(StickParams, 0x8);
  * the wreck model when the crash info names one; otherwise it releases the model, calls
  * Gadget::Deactivate and enters STATE_NO_MODEL. Either way m_timer becomes 0.5. m_timer counts down
  * only in STATE_DROP_WAIT and in STATE_NO_MODEL. STATE_DROP_WAIT follows directly when the wreck
- * model has no motion; with a motion, STATE_BREAK_MOTION enters it (after fn_80160400 for that
- * motion) once the motion is found and has ended (the two stMtnControlWorkFlag tests, inferred),
- * and stays as it is while fn_801601A0 finds no motion. In both counting states, each update first
- * subtracts dt and then, when m_timer <= 0 (never while it is NaN), calls fn_8011E938 with the
- * "weapon" parameter and the character info's position raised by 20 units, which is the helper's
- * input position: the helper probes downward from it and can replace it with a hit, and it skips
- * the item setup when its item lookup returns null (behaviour inferred). Method and member names
- * are inferred, as are the parameters' pointer, reference and const spellings. */
+ * model has no motion; with a motion, STATE_BREAK_MOTION enters it (after pausing that motion) once
+ * the motion is found and has ended (the two stMtnControlWorkFlag tests, inferred), and stays as it
+ * is while GetMotionPlayWork finds no motion. In both counting states, each update first subtracts
+ * dt and then, when m_timer <= 0 (never while it is NaN), calls fn_8011E938 with the "weapon"
+ * parameter and the character info's position raised by 20 units, which is the helper's input
+ * position: the helper probes downward from it and can replace it with a hit, and it skips the item
+ * setup when its item lookup returns null (behaviour inferred). Method and member names are
+ * inferred, as are the parameters' pointer, reference and const spellings. */
 class Stick : public Gadget {
   public:
     Stick(Task *parent, SetAdapter *owner);
@@ -67,11 +67,11 @@ class Stick : public Gadget {
      * sound, both at the stick's position plus the offset in their record (name inferred). */
     void StartCrashEffect();
     /* Returns false, changing nothing, when there is no wreck model. Otherwise switches to it. When
-     * the data has a motion with its name, starts it (fn_801609F8), with the wreck's collision
-     * following it, and enters STATE_BREAK_MOTION; otherwise enters STATE_DROP_WAIT, with the
-     * collision when the crash info names one. Then starts the loop of the sound with the wreck
-     * model's name in m_sound; without such a sound m_sound is left as it is. Returns true. The
-     * model pointer is not checked here (name inferred). */
+     * the data has a motion with its name, starts it (GadgetModelInfo::RequestMotion), with the
+     * wreck's collision following it, and enters STATE_BREAK_MOTION; otherwise enters
+     * STATE_DROP_WAIT, with the collision when the crash info names one. Then starts the loop of
+     * the sound with the wreck model's name in m_sound; without such a sound m_sound is left as it
+     * is. Returns true. The model pointer is not checked here (name inferred). */
     bool ShowBrokenModel();
 
     /* The values of m_state (names inferred). */

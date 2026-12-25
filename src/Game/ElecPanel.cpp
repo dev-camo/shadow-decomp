@@ -67,7 +67,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     field_0x8C = 0.0f;
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecPanel::OnAttack, this, _1)));
     }
@@ -107,7 +107,7 @@ ElecPanel::~ElecPanel() {
 
 void ElecPanel::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     if (m_type == 1) {
@@ -176,7 +176,7 @@ void ElecPanel::UpdateBody(float dt) {
             if (field_0x8C > 1.0f) {
                 field_0x8C = 1.0f;
             }
-            UnkModelAtomicState *state = m_model->fn_801621F0("mat");
+            UnkModelAtomicState *state = m_model->GetMaterialState("mat");
             state->SetColor0(255.0f * field_0x8C);
             state->SetColor1(255.0f * field_0x8C);
             state->SetColor2(255.0f * field_0x8C);
@@ -191,13 +191,13 @@ void ElecPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
         UpdateModelMatrix();
 
         if (m_params.colour != m_colour) {
             m_colour = m_params.colour;
-            m_model->fn_8016232C();
-            m_model->fn_80162804();
+            m_model->DisableAllMaterialSettings();
+            m_model->DeleteAllModels();
             m_model->CreateModel(m_colour, 0);
             m_model->EnableMaterialSetting("mat");
         }
@@ -207,7 +207,7 @@ void ElecPanel::ResetFromOwner(SetAdapter *owner) {
         Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
         move += start;
         DrawDebugLine(Line(start, move), g_defaultDebugColor);
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 
     ElecPanelManagerSingleton::Instance()->RemoveOwner(owner);
@@ -231,7 +231,7 @@ void ElecPanel::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -324,8 +324,8 @@ void ElecPanel::NextColour() {
     if (++m_colour >= 4) {
         m_colour = 0;
     }
-    m_model->fn_8016232C();
-    m_model->fn_80162804();
+    m_model->DisableAllMaterialSettings();
+    m_model->DeleteAllModels();
     m_model->CreateModel(m_colour, 0);
     m_model->EnableMaterialSetting("mat");
     ElecPanelManagerSingleton::Instance()->QueueGroupCheck(m_comId);

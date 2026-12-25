@@ -32,14 +32,14 @@ SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x40, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SecretDisk::OnCollision, this, _1));
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
-    m_model->fn_80160A84(0, 1);
+    m_model->EnableMotionYMove();
+    m_model->RequestMotion(0, 1);
     m_object = fn_802B4254(MISSION_HERO, 0);
     fn_802B4510(m_object.get(), 1);
     UpdateModelMatrix();
@@ -49,7 +49,7 @@ SecretDisk::~SecretDisk() {}
 
 void SecretDisk::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -59,7 +59,7 @@ void SecretDisk::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -91,7 +91,7 @@ void SecretDisk::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -106,7 +106,7 @@ void SecretDisk::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_object.get() != 0) {
         Vector3 objectPosition = m_charInfo->m_position;

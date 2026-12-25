@@ -35,11 +35,11 @@ class ContainerUnbreak : public Gadget {
     /* Zeroes m_kind and copies the owner's parameter block into it (SetAdapter::GetParams with 4
      * bytes, which copies only when the block has that size); builds m_charInfo (fn_8015CD90 with 4
      * and 4) and its command unit, installs OnCommand as the command unit's handler, loads the
-     * model from the resource 0xCD (fn_8015F9D8 with RESOURCE_COMMON_GADGET), copies m_kind to
-     * m_modelKind and passes it with 1 to the model's CreateModel, tries to attach m_charInfo to
-     * the model's "col" node (EnableCollisionSetting; its result, false for example when the weak
-     * pointer has expired or no node has that name, is ignored), enters STATE_START and calls
-     * ReadOwner with m_owner and UpdateModelMatrix. */
+     * model from the resource 0xCD (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), copies
+     * m_kind to m_modelKind and passes it with 1 to the model's CreateModel, tries to attach
+     * m_charInfo to the model's "col" node (EnableCollisionSetting; its result, false for example
+     * when the weak pointer has expired or no node has that name, is ignored), enters STATE_START
+     * and calls ReadOwner with m_owner and UpdateModelMatrix. */
     ContainerUnbreak(Task *parent, SetAdapter *owner);
     virtual ~ContainerUnbreak();
     /* Advances the model when there is one, then by state: STATE_START, when m_behavior is null,
@@ -52,11 +52,11 @@ class ContainerUnbreak : public Gadget {
      * calls SetAdapter::Deactivate on m_owner and sets Task flag 0x01. Last it calls
      * UpdateModelMatrix. */
     virtual void UpdateBody(float dt);
-    /* Calls ReadOwner. When there is a model: if m_kind differs from m_modelKind, stores the
-     * model's fn_801625D8(m_kind, 0) in m_modelKind and in m_kind and passes m_kind to
+    /* Calls ReadOwner. When there is a model: if m_kind differs from m_modelKind, stores the result
+     * of the model's ChangeModel(m_kind, 0) in m_modelKind and in m_kind and passes m_kind to
      * SetAdapter::SetParams with 4 bytes, which writes it to the owner's parameter block only when
      * the block has that size (and otherwise flags the owner); the two fields are updated either
-     * way. Then it calls UpdateModelMatrix and the model's fn_8016108C. */
+     * way. Then it calls UpdateModelMatrix and the model's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* The descriptor's factory: creates the gadget under task root 11 (only when the allocation
@@ -71,21 +71,22 @@ class ContainerUnbreak : public Gadget {
     /* When there is a model, places it at m_charInfo's position, turned about the y axis by the
      * rotation's y (x and z are not used). */
     void UpdateModelMatrix();
-    /* m_charInfo's command handler. A SetTransparentCommand (0x17) passes the model and its alpha
-     * to fn_8015FDD8 when the alpha is below 1, and the model to fn_8015FD10 otherwise (each only
-     * when there is a model); every other command is ignored. It does not set a bit in the
-     * command's flags. */
+    /* m_charInfo's command handler. A SetTransparentCommand (0x17) passes its alpha to the model's
+     * SetOpacity when it is below 1 and calls the model's ResetOpacity otherwise (each only when
+     * there is a model); every other command is ignored. It does not set a bit in the command's
+     * flags. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* The gadget's one parameter, "kind" (name from its parameter table). The constructor passes
-     * it to the model's CreateModel (a lookup by id; the result is not used) and ResetFromOwner
-     * to fn_801625D8 (an index, wrapped to the model's range). */
+    /* The gadget's one parameter, "kind" (name from its parameter table). The constructor passes it
+     * to the model's CreateModel (a lookup by id; the result is not used) and ResetFromOwner to its
+     * ChangeModel (an index; see there for the values that it accepts). */
     /* 0x40 */ s32 m_kind;
-    /* The kind last passed to the model (in ResetFromOwner, the index fn_801625D8 returned). */
+    /* The kind last passed to the model (in ResetFromOwner, the index that ChangeModel
+     * returned). */
     /* 0x44 */ s32 m_modelKind;
     /* 0x48 */ boost::shared_ptr<ContainerBehavior> m_behavior;
     /* 0x50 */ s32 m_state; /* a State */

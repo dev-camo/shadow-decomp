@@ -40,11 +40,11 @@ SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_charInfo = fn_8015CD90(0x7E, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CONCRETEDOOR.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CONCRETEDOOR.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -59,7 +59,7 @@ SetDefenseWall::~SetDefenseWall() {}
 
 void SetDefenseWall::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_handle.get() != 0) {
         fn_8015BE9C(m_handle.get(), dt);
@@ -148,7 +148,7 @@ void SetDefenseWall::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -170,7 +170,7 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
             param.field_0x54 = 3;
             m_state = 4;
         } else if (param.m_damage > 0.9f) {
-            m_model->fn_8016268C(0.6f);
+            m_model->StartBlink(0.6f);
             m_recoveryTime = 0.2f;
             param.field_0x54 = 1;
         } else {

@@ -2,10 +2,10 @@
  * model sets up one entry per road type. When the switch of its com id is on (SwitchManager), it
  * starts the motion of that entry, creates a target object and plays sound 0x7154. An accepted
  * attack starts the motion without the target and the sound. Half a second later it calls the
- * model's fn_80161880, and once the motion's work flag 3 is set it finishes (behaviour inferred).
- * File name inferred from the class. Method names marked "(name inferred)" in the header are not
- * original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * model's DisableAllCollisionSettings, and once the motion's work flag 3 is set it finishes
+ * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
+ * the header are not original. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/BreakRoad.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -36,7 +36,7 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_modelType = m_roadType;
     m_model->CreateModel(m_modelType + 2, 0);
     m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
-    boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelType);
+    boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelType);
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
     }
@@ -56,16 +56,16 @@ BreakRoad::~BreakRoad() {
 
 void BreakRoad::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
     case 0:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_model->fn_80162804();
+            m_model->DeleteAllModels();
             m_model->CreateModel(m_modelType, 0);
             m_model->SetupMotion(m_modelType);
-            m_model->fn_80160B18(m_modelType);
+            m_model->RequestMotion(m_modelType);
             m_state = 1;
         }
         break;
@@ -74,7 +74,7 @@ void BreakRoad::UpdateBody(float dt) {
         m_target = fn_80166AF4();
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
         m_target->Play(-1);
         m_state = 2;
         AudioManager::Instance()->Play(0x7154, 0, 0);
@@ -84,13 +84,13 @@ void BreakRoad::UpdateBody(float dt) {
     case 2:
         m_timer += dt;
         if (m_timer >= 0.5f) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             m_state = 3;
         }
         break;
 
     case 3: {
-        boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(m_modelType);
+        boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(m_modelType);
 
         if (!motion.expired()) {
             /* The locked pointer is released before the call, as in the original. */
@@ -114,18 +114,18 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
 
         /* A new road type sets the model up for it and writes the type back to the owner. */
         if (m_roadType != m_modelType) {
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
 
             m_modelType = m_roadType;
             m_model->CreateModel(m_modelType + 2, 0);
             m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
-            boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelType);
+            boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelType);
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80096B64(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
             }
@@ -134,7 +134,7 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
             owner->SetParams(&m_roadType, sizeof(m_roadType));
         }
 
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -150,7 +150,7 @@ void BreakRoad::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -165,7 +165,7 @@ void BreakRoad::OnAttack(AttackCallbackParam &param) {
     }
 
     param.field_0x54 = 3;
-    m_model->fn_80160B18(m_modelType);
+    m_model->RequestMotion(m_modelType);
     m_state = 2;
 }
 

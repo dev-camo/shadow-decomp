@@ -23,19 +23,19 @@ namespace Container {
  * and CharInfo as its bases): the SECRET CONTAINER gadget's container. It works like the CONTAINER
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
- * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no
- *   model parameter, so ResetFromOwner never reloads the model.
+ * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no model
+ *   parameter, so ResetFromOwner never reloads the model.
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
  *   its "model" parameter (fn_8027B338, fn_80254384 and fn_8033E644), SELECT_SECRET and m_weapon
- *   where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384
- *   and fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId()
+ *   where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
+ *   fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId()
  *   (fn_8027B338, fn_80254384 and AddScore).
  * - A PickupCommand only keeps the picker; it does not record the command's vectors and float.
- * - A ThrowCommand does not call the model's fn_80161880 before it hands the model to
- *   fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
- * The methods that Container.h describes for ContainerNormal do the same here unless their
- * comments below say otherwise. Method, member and constant names are inferred, and so are the
- * parameters' pointer, reference and const spellings. */
+ * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
+ *   to fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
+ * The methods that Container.h describes for ContainerNormal do the same here unless their comments
+ * below say otherwise. Method, member and constant names are inferred, and so are the parameters'
+ * pointer, reference and const spellings. */
 class ContainerSecret : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does; the same values as
@@ -93,17 +93,18 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * installs OnCommand as its command unit's handler, creates its target (fn_801E4160 with 0x80
      * and 30), calls its fn_801DC984 with "ContainerSecret", stores 4 in its word at 0x5C and
      * installs OnSetGrabPosition as its grab position handler. Then it loads the model from
-     * CONTAINERSECRET.BIN (fn_8015F800 with RESOURCE_COMMON_GADGET), calls its CreateModel with
-     * MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo and, when the attack
-     * object of the model's part 0 locks, clears its byte at 0x54, sets its byte at 0x55 and
-     * installs OnAttack as its second callback. Last it enters STATE_START and calls SetTransform
-     * with m_charInfo's position and rotation. It does not use owner, and it does not test the
-     * model or m_charInfo for null. */
+     * CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls its
+     * CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo and,
+     * when the attack object of the model's part 0 locks, clears its byte at 0x54, sets its byte at
+     * 0x55 and installs OnAttack as its second callback. Last it enters STATE_START and calls
+     * SetTransform with m_charInfo's position and rotation. It does not use owner, and it does not
+     * test the model or m_charInfo for null. */
     virtual void Initialize(SetAdapter *owner);
-    /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's fn_80161880 (without
-     * testing the model pointer) and SpawnDebris, passes SELECT_SECRET, m_weapon and m_charInfo's
-     * position and rotation to fn_8033E828 and the breaker, when its weak pointer locks, to
-     * AddScore with SCORE_CONTAINER_WEAPON_SPECIAL, then sets FLAG_DONE. It stays in this state. */
+    /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's
+     * DisableAllCollisionSettings (without testing the model pointer) and SpawnDebris, passes
+     * SELECT_SECRET, m_weapon and m_charInfo's position and rotation to fn_8033E828 and the
+     * breaker, when its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON_SPECIAL, then
+     * sets FLAG_DONE. It stays in this state. */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
      * rotation converted to radians (SetAdapter::GetRotation) to it, copies the owner's parameter
@@ -134,7 +135,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* m_charInfo's command handler; marks every command as received after handling it. The
      * CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The others:
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
+     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand (0x13), in STATE_HELD: keeps the command's character info as the breaker and
      *   copies its vector to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
@@ -144,10 +145,10 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      *   m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8,
      *   SCORE_CONTAINER_WEAPON_SPECIAL and 0, 1 and 600 units to fn_8027B338; then releases the
      *   model and enters STATE_THROWN.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
-     *   the model, MODEL_INDEX, SELECT_SECRET, m_weapon, the container's own position and rotation
-     *   and SCORE_CONTAINER_WEAPON_SPECIAL to fn_80254384, releases the model and enters
-     *   STATE_VACUUMED.
+     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
+     *   passes the command, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, the container's own
+     *   position and rotation and SCORE_CONTAINER_WEAPON_SPECIAL to fn_80254384, releases the model
+     *   and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

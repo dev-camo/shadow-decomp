@@ -119,9 +119,9 @@ class BAGunShip : public Gadget {
     /* 0x58 */ s32 m_state;
     /* 0x5C */ BAGunShipParams m_params;
     /* 0x80 */ s32 m_comId;
-    /* 0x84 */ boost::weak_ptr<_stMtnPlayWork> m_motion; /* of the model's part with id 0 */
-    /* Cleared by ReadOwner; set to 1 by OnHit and counted down in state 1 while fn_801626F4 is
-     * true; set to "second" when the opening motion ends and counted down in state 3. */
+    /* 0x84 */ boost::weak_ptr<_stMtnPlayWork> m_motion; /* the model's motion 0 */
+    /* Cleared by ReadOwner; set to 1 by OnHit and counted down in state 1 while the model is
+     * hidden; set to "second" when the opening motion ends and counted down in state 3. */
     /* 0x8C */ float m_timer;
     /* OnAttack ignores attacks while it is > 0; an attack it accepts sets it to 0.5. Every update
      * subtracts the time from it and sets it to 0 only when the result is < 0 (a NaN stays). */
@@ -136,7 +136,7 @@ class BAGunShip : public Gadget {
      * <= 1 and the bit is clear (then m_target, when there is one, gets PlayRef(1)); cleared after
      * every Shoot call, also when Shoot finds no muzzle frame and does not shoot. Bit 2: set by
      * ReadOwner when "second" <= 0, cleared otherwise (also for a NaN). Bit 3: set in state 1 on
-     * every update in which fn_801626F4 is true and m_timer <= 0 after the subtraction (with sound
+     * every update in which the model is hidden and m_timer <= 0 after the subtraction (with sound
      * 0x792E), cleared when the closing motion ends (state 7); while it is set, sound 0x792F is
      * passed to AudioManager::Play before the state switch of every update. ReadOwner, and so a
      * reset, changes only bits 0 and 2. */

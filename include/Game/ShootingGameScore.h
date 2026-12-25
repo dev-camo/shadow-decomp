@@ -41,8 +41,8 @@ class Score : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
-    /* Calls fn_8016232C, fn_80161880, fn_801604FC and fn_80162804 on the model before another
-     * model is selected (name inferred). */
+    /* Takes the model away before another one is selected: calls its DisableAllMaterialSettings,
+     * DisableAllCollisionSettings, ReleaseAllMotions and DeleteAllModels (name inferred). */
     void ClearModel();
     /* Selects model index, attaches the character info and registers OnAttack with the attack
      * object of part 0; model 2 also looks up its score parts (name inferred). */

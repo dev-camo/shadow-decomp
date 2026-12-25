@@ -62,12 +62,12 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
 
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONESTATUE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "STONESTATUE.BIN");
     m_model->CreateModel(m_params.mirror, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     {
-        boost::weak_ptr<CharaColliBase> probe(m_model->fn_80161614(0));
+        boost::weak_ptr<CharaColliBase> probe(m_model->GetCollision(0));
 
         m_attack = WorldSingleton::Instance()->fn_800C4374(probe.lock());
 
@@ -88,7 +88,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
 
     UnkWeakHolder_800CC6C8 weakTarget;
     weakTarget.ptr = m_target;
-    m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+    m_model->ForAllParts(fn_80169D00, &weakTarget);
     m_target->PlayRefExternal(-1);
 }
 
@@ -122,7 +122,7 @@ void StoneStatue::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -135,12 +135,12 @@ void StoneStatue::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.mirror != previous.mirror) {
-        m_model->fn_801625D8(m_params.mirror, 0);
+        m_model->ChangeModel(m_params.mirror, 0);
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
     DrawRange();
 }
 
@@ -163,7 +163,7 @@ void StoneStatue::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_object.get() != 0) {

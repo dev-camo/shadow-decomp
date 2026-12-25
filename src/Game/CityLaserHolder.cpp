@@ -149,7 +149,7 @@ CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetComId(&m_comId);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYLASER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CITYLASER.BIN");
 }
 
 CityLaser::~CityLaser() {}
@@ -179,7 +179,7 @@ void CityLaser::Update(float dt) {
         }
         break;
     case 2: {
-        boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0).lock();
+        boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
@@ -189,7 +189,7 @@ void CityLaser::Update(float dt) {
         break;
     }
     case 3: {
-        boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(1).lock();
+        boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(1).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
@@ -259,7 +259,7 @@ void CityLaser::Update(float dt) {
     }
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -270,7 +270,7 @@ void CityLaser::ReadOwner(SetAdapter *owner) {
     owner->GetComId(&m_comId);
     UpdateModelMatrix();
     DrawRange();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void CityLaser::SetState(int state) {
@@ -280,16 +280,16 @@ void CityLaser::SetState(int state) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_80160670(0);
-        m_model->fn_80162804();
+        m_model->ReleaseMotion(0);
+        m_model->DeleteAllModels();
         break;
     case 3:
         if (m_target.get() != 0) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_80160670(1);
-        m_model->fn_80162804();
+        m_model->ReleaseMotion(1);
+        m_model->DeleteAllModels();
         WorldSingleton::Instance()->fn_800C78B0(&m_probe);
         m_hits.clear();
         break;
@@ -302,14 +302,14 @@ void CityLaser::SetState(int state) {
     case 2:
         m_model->CreateModel(0, 0);
         m_model->SetupMotion(0);
-        m_model->fn_80160B18(0);
+        m_model->RequestMotion(0);
         UpdateModelMatrix();
         {
             m_target = fn_80166AF4();
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayRefExternal(-1);
         }
         AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -318,7 +318,7 @@ void CityLaser::SetState(int state) {
     case 3: {
         m_model->CreateModel(1, 0);
         m_model->SetupMotion(1);
-        m_model->fn_80160B18(1);
+        m_model->RequestMotion(1);
 
         float halfLength = 0.5f * s_beamLength;
         Vector3 offset(0.0f, halfLength, 0.0f);
@@ -334,7 +334,7 @@ void CityLaser::SetState(int state) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayRefExternal(-1);
         }
         UnkManager_80009548::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
@@ -352,7 +352,7 @@ void CityLaser::UpdateModelMatrix() {
 
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void CityLaser::DrawRange() {

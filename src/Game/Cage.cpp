@@ -18,13 +18,12 @@
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
 
-/* The three factors that the constructor and ResetFromOwner multiply by the scale parameters
- * before passing them to the model's fn_801617D0 for the loaded entry (placeholder name; their
- * meaning is unknown). */
+/* The size of the loaded entry's collision, before the constructor and ResetFromOwner multiply it
+ * by the scale parameters (name inferred). */
 static Vector3 s_size(10.0f, 12.5f, 10.0f);
 
-/* The same kind of factors for model entries 0 and 1, which the update passes for the entry two
- * above the loaded one once the com id query returns 1 (placeholder name). */
+/* The same for the collision two above the loaded entry, which the update creates once the switch
+ * is on: one for entry 0 and one for entry 1 (name inferred). */
 static Vector3 s_switchedSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
 
 /* What the hit callback needs to know (placeholder name): the cage's character info and which
@@ -67,7 +66,7 @@ static RpAtomic *fn_800F3014(RpAtomic *atomic, void *data) {
 
 /* Passes each atomic of the part's clump to fn_800F3014 with data; returns part, so the walk goes
  * on. */
-static UnkModelPart_8015FA78 *fn_800F2FD4(UnkModelPart_8015FA78 *part, void *data) {
+static GadgetModelPart *fn_800F2FD4(GadgetModelPart *part, void *data) {
     RpClumpForAllAtomics(part->clump, fn_800F3014, data);
     return part;
 }
@@ -80,13 +79,13 @@ Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x3A, 4, "Cage");
     CopyFromOwner(m_owner);
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "CASE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "CASE.BIN");
     m_loadedModel = m_params.model;
     m_model->CreateModel(m_loadedModel, 0);
     m_model->EnableCollisionSetting(m_loadedModel, m_charInfo);
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Cage::OnCollision, this, _1));
     m_model->SetupMotion(m_loadedModel);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
 
     /* Matching workaround: this block, which passes the loaded entry's size to the model, is
      * written out here and in ResetFromOwner, where the original has the same instructions. An
@@ -95,12 +94,12 @@ Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
      * inline depth limit. Revisit if a helper form that the compiler expands is found. */
     float scaledY = s_size.y * m_params.scaleY;
 
-    m_model->fn_801617D0(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
-                         s_size.z * m_params.scaleZ);
+    m_model->SetCollisionSize(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
+                              s_size.z * m_params.scaleZ);
 
     Vector3 offset(0.0f, scaledY, 0.0f);
 
-    m_model->fn_80161740(m_loadedModel, &offset, -2);
+    m_model->SetCollisionOffset(m_loadedModel, &offset, -2);
     ScaleBoundingSpheres();
     UpdateModelMatrix();
 }
@@ -109,7 +108,7 @@ Cage::~Cage() {}
 
 void Cage::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -118,8 +117,8 @@ void Cage::UpdateBody(float dt) {
             m_state = 2;
 
             if (m_model.get() != 0) {
-                m_model->fn_80160B18(m_loadedModel);
-                m_model->fn_80161880();
+                m_model->RequestMotion(m_loadedModel);
+                m_model->DisableAllCollisionSettings();
 
                 int switchedEntry = m_loadedModel + 2;
 
@@ -127,13 +126,13 @@ void Cage::UpdateBody(float dt) {
 
                 float scaledY = m_params.scaleY * s_switchedSizes[m_loadedModel].y;
 
-                m_model->fn_801617D0(switchedEntry, -2,
-                                     m_params.scaleX * s_switchedSizes[m_loadedModel].x, scaledY,
-                                     m_params.scaleZ * s_switchedSizes[m_loadedModel].z);
+                m_model->SetCollisionSize(
+                    switchedEntry, -2, m_params.scaleX * s_switchedSizes[m_loadedModel].x, scaledY,
+                    m_params.scaleZ * s_switchedSizes[m_loadedModel].z);
 
                 Vector3 offset(0.0f, scaledY, 0.0f);
 
-                m_model->fn_80161740(switchedEntry, &offset, -2);
+                m_model->SetCollisionOffset(switchedEntry, &offset, -2);
             }
 
             switch (m_params.model) {
@@ -163,17 +162,17 @@ void Cage::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
 
         if (m_params.model != m_loadedModel) {
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
             m_loadedModel = m_params.model;
             m_model->CreateModel(m_loadedModel, 0);
             m_model->EnableCollisionSetting(m_loadedModel, m_charInfo);
             m_model->SetupMotion(m_loadedModel);
-            m_model->fn_8015FF60();
+            m_model->EnableMotionYMove();
             m_params.model = m_loadedModel;
             owner->SetParams(&m_params, sizeof(m_params));
         }
@@ -181,14 +180,14 @@ void Cage::ResetFromOwner(SetAdapter *owner) {
         /* The constructor's size block (see the note there). */
         float scaledY = s_size.y * m_params.scaleY;
 
-        m_model->fn_801617D0(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
-                             s_size.z * m_params.scaleZ);
+        m_model->SetCollisionSize(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
+                                  s_size.z * m_params.scaleZ);
 
         Vector3 offset(0.0f, scaledY, 0.0f);
 
-        m_model->fn_80161740(m_loadedModel, &offset, -2);
+        m_model->SetCollisionOffset(m_loadedModel, &offset, -2);
         ScaleBoundingSpheres();
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -210,7 +209,7 @@ void Cage::UpdateModelMatrix() {
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.Scale(Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -242,7 +241,7 @@ void Cage::ScaleBoundingSpheres() {
             scale = m_params.scaleZ;
         }
 
-        m_model->fn_8015FA78(fn_800F2FD4, &scale);
+        m_model->ForAllParts(fn_800F2FD4, &scale);
     }
 }
 

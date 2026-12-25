@@ -78,10 +78,10 @@ class SetDoor : public Gadget {
     void UpdateModelMatrix();
     /* True when the box probe has hits for which fn_8015AC84 is true (name inferred). */
     bool IsTouched();
-    /* The character info's command handler: a SetTransparentCommand (id 0x17) fades the model with
-     * fn_8015FDD8 below an alpha of 1 and ends the fade with fn_8015FD10 otherwise, and sets or
-     * clears bit 0x100 of the word of the selected model entry's probe that UnkSlot10 returns
-     * (name inferred). */
+    /* The character info's command handler: a SetTransparentCommand (id 0x17) passes its alpha to
+     * the model's SetOpacity when it is below 1 and calls the model's ResetOpacity otherwise, and
+     * sets or clears bit 0x100 of the word of the selected model entry's probe that UnkSlot10
+     * returns (name inferred). */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

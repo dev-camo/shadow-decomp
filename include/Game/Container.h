@@ -162,13 +162,13 @@ class ContainerNormal : public GadgetPickup::PickupBase {
         }
     }
 
-    /* Releases m_behavior and, when the model pointer is not null, calls the model's fn_80161880
-     * and fn_80162804. */
+    /* Releases m_behavior and, when the model pointer is not null, calls the model's
+     * DisableAllCollisionSettings and DeleteAllModels. */
     void ReleaseModel();
-    /* Loads the model from the resource 0xCA (fn_8015F9D8) and calls its CreateModel with index and
-     * 1 and its EnableCollisionSetting with "col" and m_charInfo; when the attack object of the
-     * model's entry 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs OnAttack
-     * as its second callback. */
+    /* Loads the model from the resource 0xCA (CreateGadgetModelInfo) and calls its CreateModel with
+     * index and 1 and its EnableCollisionSetting with "col" and m_charInfo; when the attack object
+     * of the model's entry 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs
+     * OnAttack as its second callback. */
     void LoadModel(int index);
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
      * fn_8033E828. */
@@ -202,24 +202,25 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   the command's field_0x2C to field_0xAC, sets field_0xA8 to -320 units, copies the command's
      *   float to field_0x110 and m_charInfo's position to field_0xC4, stores the command's
      *   field_0x14 + field_0x2C * 10 in field_0xD0, keeps the command's picker, clears bit 0 of
-     *   m_charInfo's target flags, calls the model's fn_80161230(0, -1) and releases m_behavior;
-     *   enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
+     *   m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
+     *   m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand (0x13), in STATE_HELD: keeps the command's character info as the breaker and
      *   copies its vector to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
      *   acceleration with Vector3::Clear, raises its position by 10 units and sets its velocity to
-     *   the grab matrix's rotation applied to (0, 100, -150); calls the model's fn_80161880, takes
-     *   the grab matrix's angles (fn_800494F8) and passes the thrower, the model, the parameters,
-     *   m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8 and
-     *   GetScoreId() to fn_8027B338; then releases the model and enters STATE_THROWN.
+     *   the grab matrix's rotation applied to (0, 100, -150); calls the model's
+     *   DisableAllCollisionSettings, takes the grab matrix's angles (fn_800494F8) and passes the
+     *   thrower, the model, the parameters, m_charInfo's position, the angles, m_charInfo's
+     *   velocity, field_0xAC * field_0xA8 and GetScoreId() to fn_8027B338; then releases the model
+     *   and enters STATE_THROWN.
      * - CastCommand (0x12), in STATE_HELD: copies the command's vector to field_0xAC, sets
      *   field_0xA8 to -320 units, resets m_charInfo's acceleration, raises its position by 10 units
      *   and sets its velocity to the grab matrix's rotation applied to (0, 100, 0); enters
      *   STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
-     *   the model, the parameters, the container's own position and rotation and GetScoreId() to
-     *   fn_80254384, releases the model and enters STATE_VACUUMED.
-     * - SetTransparentCommand (0x17), in any state: when its alpha is < 1, passes it to
-     *   fn_8015FDD8, otherwise (also for a NaN) calls fn_8015FD10; either only when the model
+     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
+     *   passes the command, the model, the parameters, the container's own position and rotation
+     *   and GetScoreId() to fn_80254384, releases the model and enters STATE_VACUUMED.
+     * - SetTransparentCommand (0x17), in any state: when its alpha is < 1, passes it to the model's
+     *   SetOpacity, otherwise (also for a NaN) calls its ResetOpacity; either only when the model
      *   pointer is not null.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);

@@ -19,7 +19,7 @@ void fn_8015D8B4(void) {
     ClearResourceRequests();
     fn_8015F018();
     SwitchManager::Instance()->Initialize();
-    fn_8015FA48();
+    GadgetModelInfo::InitializeFlags();
 }
 
 void fn_8015D8B0(void) {}

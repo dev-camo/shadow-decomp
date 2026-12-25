@@ -54,15 +54,15 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CD90(0x8D, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
-    m_motion = m_model->fn_801602B4(0);
+    m_model->EnableMotionYMove();
+    m_motion = m_model->GetMotionPlayWork(0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
-    m_model->fn_80161230(0, -1);
+    m_model->DisableCollision(0, -1);
 
-    boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->field_0x54 = 0;
@@ -88,7 +88,7 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
      * record or its initialisation is found. */
     search.id = 7;
     search.frame = 0;
-    m_model->fn_8015FA78(fn_80169E8C, &search);
+    m_model->ForAllParts(fn_80169E8C, &search);
     m_muzzleFrame = search.frame;
 
     if (m_model.get() != 0) {
@@ -96,7 +96,7 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
 
     m_object = fn_801E72DC(0x800);
@@ -110,7 +110,7 @@ BAGunShip::~BAGunShip() {
 
 void BAGunShip::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_handle.get() != 0) {
         fn_8015BE9C(m_handle.get(), dt);
@@ -143,8 +143,8 @@ void BAGunShip::UpdateBody(float dt) {
             m_state = 2;
         }
 
-        if (!m_model->fn_801626F4()) {
-            m_model->fn_80162790();
+        if (!m_model->IsHidden()) {
+            m_model->Hide();
             /* The original does not check m_target here. */
             m_target->fn_80166C70();
         }
@@ -160,12 +160,12 @@ void BAGunShip::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (m_model->fn_801626F4()) {
+        if (m_model->IsHidden()) {
             m_timer -= dt;
 
             if (m_timer <= 0.0f) {
-                m_model->fn_8016271C();
-                m_model->fn_8016111C(0, -1);
+                m_model->Show();
+                m_model->EnableCollision(0, -1);
                 /* The original does not check m_target for this call. */
                 m_target->fn_80166B70();
 
@@ -190,7 +190,7 @@ void BAGunShip::UpdateBody(float dt) {
                         m_state = 3;
                     }
 
-                    m_model->fn_80160A84(0, 2);
+                    m_model->RequestMotion(0, 2);
 
                     if (m_generatorManager.get() != 0) {
                         m_generatorManager->Enable();
@@ -207,7 +207,7 @@ void BAGunShip::UpdateBody(float dt) {
         m_timer -= dt;
 
         if (m_timer <= 0.0f) {
-            m_model->fn_80160A84(0, 3);
+            m_model->RequestMotion(0, 3);
             m_state = 5;
 
             if (m_generatorManager.get() != 0) {
@@ -295,7 +295,7 @@ void BAGunShip::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 
     if (m_handle.get() != 0) {
@@ -335,7 +335,7 @@ void BAGunShip::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_object.get() != 0) {
@@ -347,7 +347,7 @@ void BAGunShip::OnHit(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015AC84(args)) {
         m_timer = 1.0f;
         m_state = 1;
-        m_model->fn_80160A84(0, 1);
+        m_model->RequestMotion(0, 1);
         UpdateModelMatrix();
     }
 }
@@ -393,7 +393,7 @@ void BAGunShip::StartCrashEffect() {
 
     if (clump != 0) {
         Vector3 angles(0.0f, 0.0f, 0.0f);
-        boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0);
+        boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0);
 
         if (boost::shared_ptr<_stMtnPlayWork> work = motion.lock()) {
             stMtnGetRotation(work.get(), &angles);

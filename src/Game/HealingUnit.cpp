@@ -73,7 +73,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&HealingUnit::OnSetGrabPosition, this, _1));
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "HEALINGUNIT.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "HEALINGUNIT.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 }
@@ -83,7 +83,7 @@ void HealingUnit::Update(float dt) {
         UpdateMotion(dt);
     }
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -169,7 +169,7 @@ void HealingUnit::SetTransform(const Vector3 *position, const UnkRotation3 *rota
         matrix.SetIdentity();
         matrix.Translate(*position);
         matrix.RotateY(rotation->y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -179,7 +179,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             m_picker = static_cast<PickupCommand &>(command).m_picker;
             m_charInfo->m_target->ClearFlags(1);
-            m_model->fn_80161230(0, -1);
+            m_model->DisableCollision(0, -1);
             m_state = STATE_PICKED;
             m_flags.Set(FLAG_PICKED);
             m_flags.Set(FLAG_MOVING);
@@ -219,7 +219,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
 
     case 0x14: /* VacuumCommand */
         if (m_state == STATE_WAITING) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             fn_8033F0F8(&command, m_model, 1, &m_position, &m_rotation);
             m_model.reset();
             m_state = STATE_VACUUMED;
@@ -240,7 +240,7 @@ void HealingUnit::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {
 
 void HealingUnit::UpdateHeldPosition() {
     m_charInfo->m_position = fn_800496F8(m_grabMatrix);
-    m_model->fn_801633DC(&m_grabMatrix);
+    m_model->SetMatrix(&m_grabMatrix);
     PickupBase::SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 

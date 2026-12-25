@@ -8,9 +8,9 @@
 #include "layout_check.h"
 
 /* The 0x10-byte object that a model part keeps at 0x1C of its data (placeholder name, as in
- * GadgetModelInfoStorage.h). The model setup allocates it (0x80162C8C), constructs the flags and
- * zeroes the other members; fn_801640A4 stores the entry and copies its colour. The gadgets find
- * it with GadgetModelInfo::fn_80162298 and replace the colour. */
+ * GadgetModelInfo.h). The model setup allocates it (0x80162C8C), constructs the flags and zeroes
+ * the other members; fn_801640A4 stores the entry and copies its colour. The gadgets find it with
+ * GadgetModelInfo::GetMaterialState and replace the colour. */
 struct UnkModelAtomicState {
     /* Clears the entry, the colour, the flags and the last four bytes, in the order of the model
      * setup's allocation, where the original has this expanded (inline inferred from that). The
@@ -71,14 +71,14 @@ struct UnkModelAtomicState {
         color[3] = value.blue;
     }
 
-    /* The fade of a whole model (GadgetModelInfo.cpp's fn_8015FDD8 and fn_8015FD10) sets the alpha
-     * and turns its use on, then off again (bit 1 of the flags; fn_801641EC reads both).
+    /* The fade of a whole model (GadgetModelInfo's SetOpacity and ResetOpacity) sets the alpha and
+     * turns its use on, then off again (bit 1 of the flags; fn_801641EC reads both).
      *
      * Matching workaround: the three functions, their names and this class as their place are
-     * inferred. The original calls the list iterator's operator* out of line for each of these
-     * accesses, which happens when the result is an argument of an inline call; written directly
-     * in the loop, the dereference is expanded. SetClumpWorld and releaseMotion show the same
-     * call. Revisit if an out-of-line copy of one of them turns up. */
+     * inferred. The original calls the list iterator's operator-> out of line for each of these
+     * accesses, which happens when the result is an argument of an inline call; written directly in
+     * the loop, it is expanded. SetClumpWorld and the Release functions of GadgetModelInfo's
+     * records show the same call. Revisit if an out-of-line copy of one of them turns up. */
     void SetAlpha(u8 alpha) {
         field_0xC[0] = alpha;
     }

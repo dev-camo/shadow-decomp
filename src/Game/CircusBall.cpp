@@ -162,10 +162,10 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     ReadOwner(m_owner);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_position.Clear();
     UpdateModelMatrix();
     m_handle = fn_801695B8();
@@ -189,7 +189,7 @@ void CircusBall::UpdateBody(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -200,19 +200,19 @@ void CircusBall::UpdateBody(float dt) {
             StartCollision();
         } else {
             m_state = 1;
-            m_model->fn_80162790();
+            m_model->Hide();
         }
         break;
 
     case 1:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_model->fn_8016271C();
-            m_model->fn_80160A84(0, 1);
+            m_model->Show();
+            m_model->RequestMotion(0, 1);
             m_state = 2;
             StartCollision();
 
             GadgetBuilder::SoundInfo *soundInfo =
-                GadgetBuilder::FindSoundInfo(m_gadgetData, fn_801626D8(m_model.get()));
+                GadgetBuilder::FindSoundInfo(m_gadgetData, m_model->GetModelName());
 
             if (soundInfo != 0) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
@@ -233,8 +233,8 @@ void CircusBall::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line from the ball along its launch direction (behaviour inferred). */
         Vector3 start(0.0f, 0.0f, 0.0f);
@@ -266,7 +266,7 @@ void CircusBall::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         Vector3 origin(0.0f, 0.0f, 0.0f);
 
@@ -288,7 +288,7 @@ void CircusBall::OnCollision(ColliDetectArgs &args) {
     fn_8015B004(&args, fn_80130364, &context);
 
     if (context.m_hit && m_model.get() != 0) {
-        m_model->fn_80160A84(0, 2);
+        m_model->RequestMotion(0, 2);
     }
 }
 

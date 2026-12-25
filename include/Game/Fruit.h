@@ -51,11 +51,12 @@ class FruitTask : public Gadget {
      * names, then passes sound 0x1022 and the character info's position to AudioManager::Play to
      * play it; nothing happens without a model or that entry (name inferred). */
     void StartBreakEffect();
-    /* When the table that CreateModel searches has an entry 2000 (fn_80162EA8), calls
-     * fn_80161880 and fn_80162804, passes 2000 to CreateModel and attaches the character info to
-     * part 2000; when that succeeds and the part's attack object still exists, registers OnAttack
-     * with that attack object. Then places the model and returns true. Otherwise returns false
-     * without any of these calls (name inferred). The model pointer is not checked here. */
+    /* When the data has a model 2000 (GadgetModelInfo::HasModel), calls the model's
+     * DisableAllCollisionSettings and DeleteAllModels, creates model 2000 and its collision for the
+     * character info; when that succeeds and the attack object of the collision still exists,
+     * registers OnAttack with that attack object. Then places the model and returns true. Otherwise
+     * returns false without any of these calls (name inferred). The model pointer is not checked
+     * here. */
     bool SetupPart2000();
 
     /* The values of m_state (names inferred). */

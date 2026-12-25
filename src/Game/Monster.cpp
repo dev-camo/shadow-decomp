@@ -73,7 +73,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_charInfo->field_0x18.Clear();
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
 
     m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents, 0x10120, 6, 0,
@@ -97,7 +97,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
 
     UnkWeakHolder_800CC6C8 weakTarget;
     weakTarget.ptr = m_target;
-    m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+    m_model->ForAllParts(fn_80169D00, &weakTarget);
 }
 
 Monster::~Monster() {
@@ -128,7 +128,7 @@ void Monster::UpdateBody(float dt) {
         if (m_started) {
             /* Flag 3 of the motion's player 0 (MOTION_PLAYER_FLAG_400000, read only); taken
              * here as the end of the start motion (inferred). */
-            if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+            if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                      ST_MTN_FLAG_CTRL_READ)) {
                 m_probe->UnkSlot1(-1);
 
@@ -140,7 +140,7 @@ void Monster::UpdateBody(float dt) {
                     attack->field_0x55 = 1;
                 }
 
-                m_model->fn_80160A84(0, 2);
+                m_model->RequestMotion(0, 2);
                 m_state = 2;
             }
         } else {
@@ -206,7 +206,7 @@ void Monster::UpdateBody(float dt) {
             m_charInfo->field_0x18 = position - m_charInfo->m_position;
             m_charInfo->m_position = position;
 
-            boost::shared_ptr<_stMtnPlayWork> control = m_model->fn_801602B4(0).lock();
+            boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(0).lock();
 
             if (control.get() != 0) {
                 float speed;
@@ -227,10 +227,10 @@ void Monster::UpdateBody(float dt) {
     }
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_state == 2) {
-        boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0).lock();
+        boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0).lock();
 
         if (motion.get() != 0) {
             _stMtnPlayWork *control = motion.get();
@@ -255,7 +255,7 @@ void Monster::UpdateBody(float dt) {
 }
 
 void Monster::ResetFromOwner(SetAdapter *owner) {
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
     m_probe->UnkSlot26();
     ReadOwner(owner);
 }
@@ -305,7 +305,7 @@ void Monster::UpdateModelMatrix() {
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void Monster::OnControl(int kind) {
@@ -313,8 +313,8 @@ void Monster::OnControl(int kind) {
     case 0: /* START */
         if (m_state == 0) {
             m_model->SetupMotion(0);
-            m_model->fn_80160A84(0, 1);
-            m_model->fn_8016271C();
+            m_model->RequestMotion(0, 1);
+            m_model->Show();
             m_target->PlayRefExternal(1);
             UpdateModelMatrix();
             AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,

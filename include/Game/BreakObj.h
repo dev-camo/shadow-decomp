@@ -33,18 +33,19 @@ class BreakObj : public Gadget {
   public:
     BreakObj(Task *parent, SetAdapter *owner);
     virtual ~BreakObj();
-    /* Advances the model when there is one (fn_80162FB0), then reads the state: state 0 switches to
-     * state 1; state 2 calls StartBreakEffect, calls SetAdapter::Deactivate on the owner (the owner
-     * pointer is not checked) and sets Task flag 0x01; the other states do nothing. The model
-     * update runs before the state switch (name inferred). */
+    /* Advances the model when there is one (GadgetModelInfo::Update), then reads the state: state 0
+     * switches to state 1; state 2 calls StartBreakEffect, calls SetAdapter::Deactivate on the
+     * owner (the owner pointer is not checked) and sets Task flag 0x01; the other states do
+     * nothing. The model update runs before the state switch (name inferred). */
     virtual void UpdateBody(float dt);
     /* ReadOwner and UpdateModelMatrix, then nothing more without a model. When the kind read
      * differs from m_loadedKind and the table that CreateModel searches has no entry of that kind
-     * (fn_80162EA8), it returns without calling the model's fn_8016108C. When there is such an
-     * entry, it stores the kind in m_loadedKind, calls fn_80161880 and fn_80162804 and sets up the
-     * new kind's entry as the constructor does (registering OnAttack under the same conditions).
-     * With an unchanged kind, or after that setup, it calls the model's fn_8016108C. The state is
-     * left unchanged (name inferred). */
+     * (GadgetModelInfo::HasModel), it returns without calling the model's DrawDebug. When there is
+     * such an entry, it stores the kind in m_loadedKind, calls the model's
+     * DisableAllCollisionSettings and DeleteAllModels and sets up the new kind's entry as the
+     * constructor does (registering OnAttack under the same conditions). With an unchanged kind, or
+     * after that setup, it calls the model's DrawDebug. The state is left unchanged (name
+     * inferred). */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
@@ -64,13 +65,14 @@ class BreakObj : public Gadget {
      * SCORE_BREAK_OBJ_BK for kind 1 (no call for another kind), gets the result 3 and switches the
      * state to 2. Without an attack object, or outside state 1, the result is 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Does nothing without a model or without a model entry 1000 plus the kind (fn_8015F7BC).
-     * Otherwise passes fn_8015D93C a parameter block built from the character info with 1.3 at 0x34
-     * and, at 0x44, the clump that ResourceManager::GetData returns for the file the
-     * entry names (not checked). When that file name is BRKOBJGUNCRSH.DFF it then passes sound
-     * 0x101C and the character info's position to AudioManager::Play; for any other name sound
-     * 0x101D, and then fn_8015D794 gets the character info's position raised by 10 on the y axis
-     * and 0xB9 (an effect, inferred; the returned weak pointer is discarded) (name inferred). */
+    /* Does nothing without a model or without a model entry 1000 plus the kind
+     * (GadgetModelInfo::GetPartInfo). Otherwise passes fn_8015D93C a parameter block built from the
+     * character info with 1.3 at 0x34 and, at 0x44, the clump that ResourceManager::GetData returns
+     * for the file the entry names (not checked). When that file name is BRKOBJGUNCRSH.DFF it then
+     * passes sound 0x101C and the character info's position to AudioManager::Play; for any other
+     * name sound 0x101D, and then fn_8015D794 gets the character info's position raised by 10 on
+     * the y axis and 0xB9 (an effect, inferred; the returned weak pointer is discarded) (name
+     * inferred). */
     void StartBreakEffect();
 
     /* The values of m_state (names inferred). */

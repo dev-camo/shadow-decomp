@@ -2,20 +2,22 @@
 #define GAME_GADGETMODELINFO_H
 
 #include "Game/fn_8040_vector_types.h"
-#include "Game/GadgetModelInfoStorage.h"
-#include "Game/UnkBitFlags_80014E04.h"
+#include "boost/shared_ptr.hpp"
 #include "Game/GadgetData.h"
+#include "Game/HandleUser.h"
+#include <list>
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/ResourceKey.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/Callback.h"
 #include "Game/MotionRange.h"
 #include "Game/WorldIndex.h"
-#include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class CharInfo;
+class MotionBinding;
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -26,343 +28,303 @@ class CharaColliBase;
 } // namespace SonicteamUSA
 struct _stMtnPlayWork;
 struct RpClump;
-namespace GadgetBuilder {
-struct GadgetData;
-} // namespace GadgetBuilder
-struct RpAtomic;
+struct RwFrame;
+typedef struct RwMatrixTag RwMatrix;
+struct UnkModelAtomicState;
 
-/* The three words that fn_8015FA78 passes to its callback for each part: its clump and the name
- * and id of its resource entry. */
-struct UnkModelPart_8015FA78 {
+/* A part of a model as GadgetModelInfo::ForAllParts passes it on (all names inferred). */
+struct GadgetModelPart {
     /* 0x0 */ RpClump *clump;
-    /* 0x4 */ const char *name; /* the name of the part's resource entry */
-    /* 0x8 */ s32 field_0x8;    /* the id of the part's resource entry */
+    /* 0x4 */ const char *name;
+    /* 0x8 */ s32 id;
 };
-CHECK_SIZEOF(UnkModelPart_8015FA78, 0xC);
+CHECK_SIZEOF(GadgetModelPart, 0xC);
 
-/* GadgetModelInfo (class name from RTTI): the 0x74-byte model of a gadget, loaded from a named
- * model file. Only the flag and the two accessed list members are mapped here. The other intervals
- * remain unrecovered storage with subobject lifetimes managed by the native constructor and
- * destructor. The North American Xbox release names the CreateModel, Attach, EnableMaterialSetting,
- * EnableCollisionSettingSub, SetupMotionSub and GetMotionID functions in messages (0x17A890 to
- * 0x17DF50), and the EnableCollisionSetting that takes a motion control (0x17D9A0, USA (GUPE8P)
- * 0x80161CDC). The other functions of that name and SetupMotion have none; they are named after
- * their pattern (names inferred): like CreateModel and EnableMaterialSetting, each finds an entry
- * by its id or its name and calls the function that takes the index. */
-/* Unchecked contracts, as in the original code:
- * - Methods taking an index into the model resource's tables (motions, atomic entries, model
- *   entries, probes, worlds) do not range-check it; callers pass an index they found by name or
- *   one known to be in range.
- * - The resource at 0x30 must be loaded before any method other than the constructors runs
- *   (inferred: nothing in this file loads it or checks for it).
- * - The part, probe and motion records hold raw pointers into that resource; they stay valid only
- *   while the resource is loaded.
- * - Probe and callback members may be empty; the per-frame update checks them before use. */
+/* The models of a gadget with their motions and collisions, made from the data in one file (see
+ * Game/GadgetData.h). A model consists of parts, and each part has its own clump.
+ *
+ * The class name is known from RTTI. The North American Xbox release has the names of Attach,
+ * AttachChild, CreateModel, CreateModelSub, EnableMaterialSetting, EnableMaterialSettingSub,
+ * EnableCollisionSetting, EnableCollisionSettingSub, SetupMotionSub and GetMotionID in its messages
+ * (0x17A890 to 0x17DF50). All other names are inferred, those of the parameters and members too.
+ * SetupMotion follows the pattern of CreateModel.
+ *
+ * A function that takes an id or a name uses the first record or entry that has it, and one that
+ * takes an index does not check it, unless a comment says otherwise. The file has to be loaded
+ * before the object is made and has to stay loaded: the entries of the three lists point into its
+ * data. */
 class GadgetModelInfo {
   public:
+    /* Take the file with the name or the index from the archive with the key. */
     GadgetModelInfo(ResourceKey key, const char *fileName);
-    /* The constructor that takes the model from the resource with the number id (USA (GUPE8P)
-     * 0x80163F7C; behaviour and parameter types inferred, see fn_8015F9D8 below). */
-    GadgetModelInfo(ResourceKey key, int id);
+    GadgetModelInfo(ResourceKey key, int index);
     virtual ~GadgetModelInfo();
+    /* Clears the members and the lists for the constructors. */
+    void Initialize();
 
-    /* Finds a model entry by name and forwards its index and arg1 to CreateModelSub
-     * (behaviour inferred; the original integral spelling of arg1 is unknown). */
-    bool CreateModel(const char *name, bool arg1);
-    /* Finds a motion resource by name and forwards its index to SetupMotionSub (inferred). */
+    /* Create the model with the id or the name, next to those that exist already, and return false
+     * when the data has none. Only a model with canFade shows the opacity that SetOpacity and the
+     * two fades give it. */
+    bool CreateModel(int id, bool canFade);
+    bool CreateModel(const char *name, bool canFade);
+    /* Returns false for an index above the last one. */
+    bool CreateModelSub(int index, bool canFade);
+    /* Deletes all models and creates the one with the index. Returns the index that was used. The
+     * limit is the number of parts, not the number of models: a negative index becomes the number
+     * of parts - 1 and an index above that becomes 0. In a file with more parts than models this
+     * can leave no model, and the index is returned all the same. */
+    int ChangeModel(int index, bool canFade);
+    /* Deletes all models, but not their motions, which keep pointers to them. */
+    void DeleteAllModels();
+    /* Whether the data has a model with the id. */
+    bool HasModel(int id);
+    /* The number of models in the data. */
+    int GetModelCount();
+    /* The name of the model that was created last, or null. */
+    const char *GetModelName();
+    /* The data of the part with the id, or null. Its model does not have to exist. */
+    GadgetBuilder::ModelPartInfo *GetPartInfo(int id);
+    /* Calls callback for each part of the models until it returns null. */
+    void ForAllParts(GadgetModelPart *(*callback)(GadgetModelPart *part, void *userData),
+                     void *userData);
+
+    /* Attach puts each part into its own world, which its clump's data or its worldType selects,
+     * and AttachToWorld puts all parts into one. */
+    void Attach();
+    void AttachToWorld(WorldIndex index);
+    /* Takes each part out of the world that it is in. */
+    void Detach();
+    /* Connect the frame of each part that has a parent with the parent's, and take it off again. */
+    void AttachChild();
+    void DetachChild();
+    /* Moves the models. A part with a parent follows it, and one with a motion follows the motion,
+     * which gets the matrix. */
+    void SetMatrix(const Matrix34 *matrix);
+
+    /* Calls the collision callbacks, advances the motions, and blinks and fades. */
+    void Update(float dt);
+    /* Only advances the motions, and also those that are paused. */
+    void UpdateMotion();
+
+    void Show();
+    void Hide();
+    bool IsHidden();
+    /* Shows and hides the models by turns: for a time in seconds, or until StopBlink when it is
+     * negative. */
+    void StartBlink(float time);
+    void StopBlink();
+
+    /* The opacity goes from 0, invisible, to 1. The parts move into the world WORLD_AL for it and
+     * stay there until ResetOpacity. */
+    void SetOpacity(float opacity);
+    void ResetOpacity();
+    /* Change the opacity by 0.98 of the speed in each update. FadeOut goes to 0 from where the last
+     * fade has ended (1 when there was none), and FadeIn goes from 0 to 1. A speed that is not
+     * above 0 stands for 0.15. */
+    void FadeOut(float speed);
+    void FadeIn(float speed);
+    /* Whether a FadeOut has ended, which it does with the step that would take the opacity below 0
+     * (a step to exactly 0 does not end it yet). Only the next FadeOut resets this. */
+    bool IsFadedOut();
+
+    /* Give the part of the material setting its colour, and return false when there is no such
+     * setting or no such part. */
+    bool EnableMaterialSetting(int id);
+    bool EnableMaterialSetting(const char *name);
+    bool EnableMaterialSettingSub(int index);
+    /* Only takes back the settings with MODE_RENDER. */
+    void DisableAllMaterialSettings();
+    /* The state of the first part whose last setting with MODE_RENDER is the one with the id or the
+     * name, or null. */
+    UnkModelAtomicState *GetMaterialState(int id);
+    UnkModelAtomicState *GetMaterialState(const char *name);
+
+    /* Set the motion up on the part that it belongs to. They return false when there is no such
+     * motion or part, or when the part has a motion already. */
+    bool SetupMotion(int id);
     bool SetupMotion(const char *name);
-    /* Requests the motion identified by arg1 plus the matching payload's word at +0x14 minus
-     * one, truncated to 16 bits (behaviour inferred). */
-    bool fn_80160960(const char *name, int arg1);
-    /* As the overload with a motion id below, with the probe table entry and the motion chosen by
-     * name. */
+    bool SetupMotionSub(int index);
+    void ReleaseMotion(int id);
+    void ReleaseAllMotions();
+    /* Start a motion and return whether it is set up. The number selects a motion of a pack; the
+     * first one is 1. */
+    bool RequestMotion(int id);
+    bool RequestMotion(int id, int number);
+    bool RequestMotion(const char *name);
+    bool RequestMotion(const char *name, int number);
+    /* The same, with the motion at its last frame. */
+    bool RequestMotionAtEnd(int id, int number);
+    /* For all motions with the id or the name. */
+    void EnableMotionLoop(int id);
+    void EnableMotionLoop(const char *name);
+    /* For all motions: they move the root of the model in y as well (ST_MTN_FLG_Y_MOVE). */
+    void EnableMotionYMove();
+    /* Update leaves a paused motion as it is. */
+    void PauseMotion(int id);
+    void PauseMotion(const char *name);
+    void ResumeMotion(int id);
+    /* Whether the motion is set up and has ended. */
+    bool IsMotionEnd(int id);
+    boost::weak_ptr<_stMtnPlayWork> GetMotionPlayWork(int id);
+    boost::weak_ptr<_stMtnPlayWork> GetMotionPlayWork(const char *name);
+    /* The motion's id in the motion system, which is that of the first motion for a pack, or 0 when
+     * it is not set up. */
+    s32 GetMotionID(const char *name);
+
+    /* Create the collision for a character info, which also gets the rotate order of the setting.
+     * They return false when the data has no such collision, its file is not loaded, or the
+     * character info does not exist any more. */
+    bool EnableCollisionSetting(int id, const boost::weak_ptr<CharInfo> &info);
+    bool EnableCollisionSetting(const char *name, const boost::weak_ptr<CharInfo> &info);
+    /* Checks the index, but not whether the character info exists. */
+    bool EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info);
+    /* The same for a collision that follows a motion, without the check of the character info. The
+     * motion has to be set up; of several with the id or the name, the last one counts. */
+    bool EnableCollisionSetting(int id, const boost::weak_ptr<CharInfo> &info, int motionId);
     bool EnableCollisionSetting(const char *name, const boost::weak_ptr<CharInfo> &info,
                                 const char *motionName);
-    /* Returns a weak reference to the first motion control whose payload name matches (inferred). */
-    boost::weak_ptr<_stMtnPlayWork> fn_801601A0(const char *name);
-
-    void fn_8016108C();
-    void fn_801604FC();
-    /* Finds the motion entry whose resource record's word at +0x18 equals arg0, then requests
-     * its motion using the shared control and low 16 bits of the payload's word at +0x14
-     * (behaviour inferred). */
-    bool fn_80160B18(int arg0);
-    /* Stores arg0 at 0x38 and sets bit 0 of the flags at 0x3C (behaviour inferred from its body;
-     * the GONG gadget passes 1.0 before it calls fn_80160B18, and Catapult and SpringPanel also
-     * pass 1.0). */
-    void fn_80161308(float arg0);
-    /* Finds the first entry whose id word equals arg0 in a table of the object at 0x30 and
-     * returns SetupMotionSub's result for its index, or false when there is none (behaviour
-     * inferred). */
-    bool SetupMotion(int arg0);
-    void fn_80161880();
-    /* Passes the three floats to a virtual method of each part whose id equals arg0 (behaviour
-     * inferred; meanings of the arguments unknown). */
-    void fn_801617D0(int arg0, int arg1, float arg2, float arg3, float arg4);
-    /* Attaches a probe from the probe table entry named nodeName for the character info that info
-     * refers to (EnableCollisionSettingSub); false when the name is null, the info has expired or
-     * no entry has that name. */
-    bool EnableCollisionSetting(const char *nodeName, const boost::weak_ptr<CharInfo> &info);
-    void fn_80162804();
-    void fn_80163534();
-    /* Resets the model's state and empties its three lists; both constructors call it after
-     * taking the resource (behaviour from its body). */
-    void fn_80163D8C();
-    /* Starts the motion resource with this index on the part it names, unless that part already
-     * has a motion (behaviour from its body). */
-    bool SetupMotionSub(int index);
-    /* Applies the atomic entry with this index to its part (see GadgetBuilder::MaterialSetting). */
-    bool EnableMaterialSettingSub(int index);
-    void Attach();
-    void AttachChild();
-    /* Takes the index of an entry of the resource's table at 0x8 and arg1; the lookups above
-     * return its result (behaviour not recovered yet). */
-    bool CreateModelSub(int index, bool arg1);
-    void fn_801635D8();
-    /* Moves every part's clump into the world of the world table's entry index (name inferred). */
-    void AttachToWorld(WorldIndex index);
-    void fn_80160670(int arg0);
-    /* Finds the first entry whose id word equals arg0 in another table of the object at 0x30 and
-     * returns CreateModelSub's result for its index and arg1, or false when there is none
-     * (behaviour inferred). */
-    bool CreateModel(int arg0, bool arg1);
-    void fn_80162EF4();
-    /* Advances the model by dt (decrements its timers; behaviour inferred). */
-    void fn_80162FB0(float dt);
-    /* Places the model at matrix: each free part gets its base matrix followed by matrix, and each
-     * motion control is given matrix (behaviour from its body). */
-    void fn_801633DC(const Matrix34 *matrix);
-
-    /* Finds the motion entry by its resource record's word at +0x18 and requests the motion
-     * identified by the low 16 bits of arg1 + payload word at +0x14 - 1 (behaviour inferred). */
-    bool fn_80160A84(int arg0, int arg1);
-    /* Sets ST_MTN_FLG_Y_MOVE for each entry of the list at 0x58 (behaviour inferred from its
-     * body). */
-    void fn_8015FF60();
-    /* Calls callback(part, userData) for each entry of the list at 0x4C until it returns zero
-     * (behaviour inferred). */
-    void fn_8015FA78(UnkModelPart_8015FA78 *(*callback)(UnkModelPart_8015FA78 *part,
-                                                        void *userData),
-                     void *userData);
-    /* Methods that ThreatObj calls (purposes unknown). */
-    void fn_8016271C();
-    void fn_80162790();
-    void fn_80162644();
-    void fn_80160480(int arg0);
-    /* Clears bit 0 of the flag word of the first motion entry whose id is arg0, which fn_80160480
-     * sets (behaviour from its body). */
-    void fn_80160384(int arg0);
-    /* Attaches a character info to the part with id arg0 and returns whether that succeeded:
-     * false when the info has expired or no entry has that id, otherwise the result of
-     * EnableCollisionSettingSub (behaviour and result type inferred). */
-    bool EnableCollisionSetting(int arg0, const boost::weak_ptr<CharInfo> &info);
-    /* Attaches a probe built from entry index of the resource's probe table for the character info
-     * that info refers to, and sets that info's m_rotateOrder from the entry; returns false when
-     * the index is out of range or the collision file is not loaded (behaviour from its body). */
-    bool EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info);
-    /* As EnableCollisionSettingSub without the range check, for a probe that follows motion
-     * (fn_800C7F7C; behaviour from its body). */
     bool EnableCollisionSetting(int index, boost::weak_ptr<CharInfo> info, _stMtnPlayWork *motion);
-    /* Returns the attack object of the part with id arg0 (behaviour inferred). */
-    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> fn_80161428(int arg0);
-    /* Returns the entry of the array at 0x0 of the object at 0x30 whose id equals arg0, or null
-     * (behaviour inferred). */
-    GadgetBuilder::ModelPartInfo *fn_8015F7BC(int arg0);
-    /* Finds the entry of the list at 0x64 with the id arg0, passes the member at 0x8 of that entry
-     * to fn_8016193C and erases the entry from the list, returning whether there was one
-     * (behaviour inferred from its body). */
-    bool fn_80161A24(int arg0);
-    /* As fn_80161A24, for the probe attached under name: removes the entry of the list at 0x64
-     * whose name equals name and returns whether there was one (behaviour from its body;
-     * FleetHolder calls it). */
-    bool fn_8016198C(const char *name);
-    /* Attaches a probe from the probe table entry with id arg0 that follows the motion control of
-     * the last motion with id arg2 (through the overload that takes the control); false when there
-     * is no such motion or entry (behaviour from its body). */
-    bool EnableCollisionSetting(int arg0, const boost::weak_ptr<CharInfo> &info, int arg2);
-    /* Returns the motion control of the part with id arg0 (behaviour
-     * inferred). */
-    boost::weak_ptr<_stMtnPlayWork> fn_801602B4(int arg0);
-    /* Returns whether the table that CreateModel searches has an entry whose id word equals arg0,
-     * or false when there is no object at 0x30 (behaviour inferred from its body). */
-    bool fn_80162EA8(int arg0);
-    /* Returns the atomic state (the member at 0x1C of a part) of the first part of the list at
-     * 0x4C for which the word at 0x10 of the object that the state's first word points to equals
-     * arg0, or null (behaviour inferred from its body). */
-    UnkModelAtomicState *fn_80162298(int arg0);
-    /* Calls RpClumpForAllAtomics with the callback fn_80164014 for the clump of each part of the
-     * list at 0x4C (purpose unknown). */
-    void fn_8016232C();
-    /* Finds the entry with the id arg0 in the table at 0x20 of the object at 0x30 and passes its
-     * index to EnableMaterialSettingSub, returning that result, or false when there is none
-     * (behaviour inferred from its body). */
-    bool EnableMaterialSetting(int arg0);
-    /* Returns the probe of the first node of the list at 0x64 for which the word at 0x14 of the
-     * object that the node's word at 0x14 points to equals arg0, or an empty pointer (behaviour
-     * inferred from its body). */
-    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_80161614(int arg0);
-    /* Sets ST_MTN_FLG_LOOP for each entry of the list at 0x58 whose resource record has the word
-     * arg0 at 0x18 (behaviour inferred from its body). */
-    void fn_8016082C(int arg0);
-    /* As fn_8016082C, for each entry of the list at 0x58 whose name (the string at 0x8 of the
-     * entry) equals name (behaviour inferred from its body). */
-    void fn_801607A8(const char *name);
-    /* Finds the first entry of the list at 0x58 whose name equals name and passes its motion
-     * control (0xC) and the low 16 bits of its word at 0x1C to stMtnRequestSingleMotion, returning
-     * whether there was one (behaviour inferred from its body). */
-    bool fn_801609F8(const char *name);
-    /* Returns the attack object that fn_800C4374 gives for the probe of the entry of the list at
-     * 0x64 whose name equals name, or an empty pointer (behaviour inferred from its body). */
+    /* Delete a collision and return whether it existed. */
+    bool DisableCollisionSetting(int id);
+    bool DisableCollisionSetting(const char *name);
+    void DisableAllCollisionSettings();
+    /* The collision, or an empty pointer when it does not exist. */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> GetCollision(int id);
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
+    GetCollision(const char *name);
+    /* The contents of the collision's file, or null. The collision does not have to exist. */
+    void *GetCollisionData(int id);
+    /* Create the attack object of a collision (fn_800C4374). The pointer is empty when the
+     * collision does not exist. */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> CreateAttack(int id);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-    fn_80161334(const char *name);
-    /* The probe of the entry of the list at 0x64 whose name equals name, or an empty pointer: the
-     * name-keyed form of fn_80161614 (behaviour from its body; EggCannonBullet's constructor calls
-     * it with the collision node's name and calls the probe's UnkSlot20 on the result, as Meteors
-     * does with fn_80161614's). */
-    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_80161518(const char *name);
-    /* Calls CharaColliBase::UnkSlot17(vector, selector) on the probe of each node of the list at
-     * 0x64 whose id equals arg0, as fn_801617D0 passes its arguments to SetSize (behaviour
-     * inferred). */
-    void fn_80161740(int arg0, const Vector3 *vector, int selector);
-    /* Clear and set bit 1 of the flags at 0x3C (behaviour inferred from their bodies; the meaning
-     * of the bit is unknown). */
-    void fn_801612B8();
-    void fn_801612E0();
-    /* For each entry of the list at 0x64 whose part id (the word at 0x14 of the object at 0x14 of
-     * the entry) equals arg0, pass arg1 to the second virtual method of the entry's object at 0xC
-     * (behaviour inferred from its body). */
-    void fn_8016111C(int arg0, int arg1);
-    /* As fn_8016111C, but calls the third virtual method of those objects (behaviour inferred from
-     * its body). */
-    void fn_80161230(int arg0, int arg1);
-    /* Clamps arg0 to the model indices (a negative index to the last, an index above the last
-     * to 0), calls fn_80162804 and passes the index and arg1 to CreateModelSub, then returns the
-     * index (behaviour inferred from its body). */
-    int fn_801625D8(int arg0, bool arg1);
-    /* Returns the atomic state of the first part of the list at 0x4C whose state's entry has a
-     * string equal to name as its word at 0x0, or null (also when name is null; behaviour
-     * inferred from its body). */
-    UnkModelAtomicState *fn_801621F0(const char *name);
-    /* Finds the entry of the table at 0x20 of the object at 0x30 whose word at 0x0 is a string
-     * equal to name and passes its index to EnableMaterialSettingSub, returning that result, or
-     * false when there is none or name is null (behaviour inferred from its body). */
-    bool EnableMaterialSetting(const char *name);
-    /* Stores arg0 at 0x40 and sets bit 4 of the flags at 0x3C; a negative arg0 stores 0 and sets
-     * bit 5 instead (behaviour inferred from its body). */
-    void fn_8016268C(float arg0);
-    /* Returns whether the motion control of the part with id arg0 is alive and
-     * stMtnControlWorkFlag(control, 0, 3, ST_MTN_FLAG_CTRL_READ) is nonzero for it (behaviour
-     * inferred from its body; the DOOR gadget waits on it for the end of its open and close
-     * motions). */
-    bool fn_80160040(int arg0);
-    /* Returns the word at 0x1C of the first entry of the list at 0x58 whose name equals name, or 0
-     * (behaviour inferred from its body). */
-    s32 GetMotionID(const char *name);
-    /* For each entry of the list at 0x64 whose name (the string at 0x8 of the entry) equals name,
-     * pass arg1 to the second (fn_80161090) or the third (fn_801611A4) virtual method of the
-     * entry's object at 0xC, as fn_8016111C and fn_80161230 do for a part id (behaviour inferred
-     * from their bodies). */
-    void fn_80161090(const char *name, int arg1);
-    void fn_801611A4(const char *name, int arg1);
-    /* As fn_80160A84, finds the first motion entry of the list at 0x58 whose resource record
-     * (payload word at +0x18) has arg0 in its word at 0x18 and passes the motion arg1 + payload
-     * word at +0x14 - 1 (low 16 bits) to stMtnRequestSingleMotion with the payload's play work (at
-     * +0x4); it then passes the float at 0x4 of what fn_804125F4 returns for that motion to
-     * stMtnRequestCurrentFrame and returns true; returns false when there is no such entry
-     * (behaviour inferred from its body). The BASwitch gadget's constructor uses it where its
-     * toggles use fn_80160A84. */
-    bool fn_801608AC(int arg0, int arg1);
-    /* Returns whether bit 2 of the flags at 0x3C is set (behaviour inferred from its body; the
-     * meaning of the bit is unknown). */
-    bool fn_801626F4();
-    /* Set bit 7 of the flags at 0x3C and store arg0 at 0x48 when arg0 > 0, otherwise (also for a
-     * NaN) 0.15. fn_8015FC94 also sets bit 8 and clears bit 10; fn_8015FC20 also sets bit 9 and
-     * stores 0 at 0x44 (behaviour inferred from their bodies; the meanings of the bits are
-     * unknown). */
-    void fn_8015FC94(float arg0);
-    void fn_8015FC20(float arg0);
-    /* Returns bit 10 of the flags at 0x3C (behaviour inferred from its body). */
-    bool fn_8015FBF8();
-    /* Sets bit 0 of the word at 0x24 of the first entry of the list at 0x58 whose name (the string
-     * at 0x8 of the entry) equals name (behaviour inferred from its body). */
-    void fn_80160400(const char *name);
+    CreateAttack(const char *name);
+    /* For all collisions with the id or the name: switch their ranges on and off, and change the
+     * size of a range and its place relative to the character info. The selector picks the range
+     * (see CharaColliBase). */
+    void EnableCollision(int id, int selector);
+    void EnableCollision(const char *name, int selector);
+    void DisableCollision(int id, int selector);
+    void DisableCollision(const char *name, int selector);
+    void SetCollisionSize(int id, int selector, float x, float y, float z);
+    void SetCollisionOffset(int id, const Vector3 *offset, int selector);
+    /* Stop Update from calling the collision callbacks, for a time in seconds or until
+     * EnableCollisionCallbacks, which does not end the time of the first one. */
+    void DisableCollisionCallbacks(float time);
+    void DisableCollisionCallbacks();
+    void EnableCollisionCallbacks();
 
-    /* The constructor builds three callback slots at 0x4, 0x10 and 0x1C with the same function,
-     * and the destructor destroys them with the same function. The gadgets bind their collision
-     * handlers to the first (name inferred). */
+    /* Empty in every release. Most gadgets call it in ResetFromOwner, where many also draw their
+     * debug shapes; the name follows from that. */
+    void DrawDebug();
+
+    /* Sets a flag that nothing reads. The GadgetCommonDataStart gadget type calls it. */
+    static void InitializeFlags();
+
+    /* The bits of m_flags. */
+    enum {
+        FLAG_NO_CALLBACKS_FOR_TIME = 0, /* until m_noCallbackTime is over */
+        FLAG_NO_CALLBACKS = 1,
+        FLAG_HIDDEN = 2,
+        FLAG_BLINK_FOR_TIME = 4, /* until m_blinkTime is over */
+        FLAG_BLINK = 5,
+        FLAG_TRANSPARENT = 6, /* the parts are in the world WORLD_AL */
+        FLAG_FADE = 7,        /* with FLAG_FADE_OUT or FLAG_FADE_IN */
+        FLAG_FADE_OUT = 8,
+        FLAG_FADE_IN = 9,
+        FLAG_FADED_OUT = 10
+    };
+
+    /* What a part's word at 0x20 points to. Release deletes it without running a destructor, but
+     * nothing allocates it, so no member is known (placeholder name). */
+    struct UnkModelOwnedAllocation {};
+
+    /* A part of a model that exists. */
+    struct PartEntry {
+        enum { HAS_MOTION = 0x1 };
+
+        PartEntry();
+        ~PartEntry() {}
+        /* Deletes what belongs to the entry, which the clump does not, and clears it. */
+        inline void Release();
+
+        /* 0x00 */ RpClump *clump;
+        /* 0x04 */ RwFrame *frame;         /* of the clump */
+        /* 0x08 */ const char *uvAnimFile; /* the file of its UV animation, or null */
+        /* 0x0C */ UnkHandle_80039ED4 textureChangeHandle; /* the task of its texture animation */
+        /* 0x10 */ const GadgetBuilder::ModelPartInfo *partInfo;
+        /* 0x14 */ RwMatrix *baseMatrix; /* the place of the part in the model */
+        /* 0x18 */ u32 flags;
+        /* 0x1C */ UnkModelAtomicState *materialState;
+        /* 0x20 */ UnkModelOwnedAllocation *field_0x20;
+    };
+
+    /* A motion that is set up. */
+    struct MotionEntry {
+        enum {
+            PAUSED = 0x1,
+            NOT_ADVANCED = 0x2 /* its frame stays the same; nothing sets this */
+        };
+
+        MotionEntry();
+        ~MotionEntry() {}
+        /* Deletes the motion binding and clears the entry except for the play work. */
+        inline void Release();
+
+        /* 0x00 */ const char *name;
+        /* 0x04 */ boost::shared_ptr<_stMtnPlayWork> playWork;
+        /* 0x0C */ MotionBinding *motionBinding;
+        /* 0x10 */ unsigned int boneId;
+        /* 0x14 */ u32 motionId;
+        /* 0x18 */ const GadgetBuilder::MotionInfo *motionInfo;
+        /* 0x1C */ u32 flags;
+    };
+
+    /* A collision that exists. */
+    struct CollisionEntry {
+        enum { TOUCHING = 0x1 }; /* something touched it at the last update */
+
+        CollisionEntry() : name(0), setting(0), flags(0) {}
+        /* Gives the collision back (fn_800C78B0) and clears the entry. */
+        inline void Release();
+
+        /* 0x00 */ const char *name;
+        /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> collision;
+        /* 0x0C */ const GadgetBuilder::CollisionSetting *setting;
+        /* 0x10 */ u32 flags;
+    };
+
+    /* What Update calls for a collision: the first one in every update in which something touches
+     * it, the second when that starts and the third when it ends. The gadgets set them. */
     /* 0x04 */ CallbackSlot<void, ColliDetectArgs &> m_collisionCallback;
-    /* 0x10 */ CallbackSlot<void, ColliDetectArgs &> field_0x10;
-    /* 0x1C */ CallbackSlot<void, ColliDetectArgs &> field_0x1C;
-    /* fn_80163D8C clears both words; it then stores the resource's crash entry count at 0x2C. */
-    /* 0x28 */ u32 field_0x28;
-    /* 0x2C */ s32 field_0x2C;
-    /* The object at 0x30 that the functions above search: FootingMovable passes it to
-     * GadgetBuilder::FindSoundInfo when it is not null (type inferred from that call). */
-    /* 0x30 */ GadgetBuilder::GadgetData *field_0x30;
-    /* The model entry CreateModelSub selected (null after fn_80163D8C); fn_801626D8 returns its
-     * name. */
-    /* 0x34 */ const GadgetBuilder::ModelInfo *field_0x34;
-    /* The value fn_80161308 stores (0 after fn_80163D8C). */
-    /* 0x38 */ float field_0x38;
-    /* 0x3C */ UnkBitFlags_80014E04 field_0x3C;
-    /* fn_80163D8C sets them to 0, 1 and 0.15; fn_8016268C stores its argument at 0x40. */
-    /* 0x40 */ float field_0x40;
-    /* 0x44 */ float field_0x44;
-    /* 0x48 */ float field_0x48;
-    /* The three lists are MSL std::list objects: their end, begin, clear and iterator copies in
-     * this file have the library's code. */
-    /* 0x4C */ std::list<UnkModelPartData> field_0x4C;
-    /* 0x58 */ std::list<UnkModelMotionData> field_0x58;
-    /* 0x64 */ std::list<UnkModelProbeData> field_0x64;
-    /* The resource file that the model's data is taken from (both constructors pass it to
-     * ResourceManager::GetData). */
-    /* 0x70 */ ResourceKey field_0x70;
+    /* 0x10 */ CallbackSlot<void, ColliDetectArgs &> m_collisionStartCallback;
+    /* 0x1C */ CallbackSlot<void, ColliDetectArgs &> m_collisionEndCallback;
+    /* 0x28 */ u32 m_modelIndex; /* of the model that was created last */
+    /* 0x2C */ s32 m_partCount;  /* of the data; see ChangeModel */
+    /* 0x30 */ GadgetBuilder::GadgetData *m_gadgetData;
+    /* 0x34 */ const GadgetBuilder::ModelInfo *m_modelInfo; /* the model that was created last */
+    /* 0x38 */ float m_noCallbackTime;
+    /* 0x3C */ UnkBitFlags_80014E04 m_flags;
+    /* 0x40 */ float m_blinkTime;
+    /* 0x44 */ float m_opacity; /* of a fade */
+    /* 0x48 */ float m_fadeSpeed;
+    /* 0x4C */ std::list<PartEntry> m_parts;
+    /* 0x58 */ std::list<MotionEntry> m_motions;
+    /* 0x64 */ std::list<CollisionEntry> m_collisions;
+    /* 0x70 */ ResourceKey m_resourceKey;
 };
+CHECK_SIZEOF(GadgetModelInfo::PartEntry, 0x24);
+CHECK_SIZEOF(GadgetModelInfo::MotionEntry, 0x20);
+CHECK_SIZEOF(GadgetModelInfo::CollisionEntry, 0x14);
 CHECK_SIZEOF(GadgetModelInfo, 0x74);
 
-/* Loads the model file fileName into a new GadgetModelInfo owned by the returned pointer (behaviour
- * inferred). key is the resource file that has it: the stage's own gadget file for most callers,
- * the common one for GoalRing and others, and either for Fan and TurnOver, depending on their
- * form. */
-extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(ResourceKey key, const char *fileName);
-/* As fn_8015F800, but the model comes from the resource with the number id (behaviour inferred: a
- * second GadgetModelInfo constructor at 0x80163F7C builds the model and passes key and id to
- * ResourceManager::GetData where the file-name constructor passes key and the name).
- * The callers pass RESOURCE_COMMON_GADGET and a model number (0xDF for the SET_WEAPON gadget). */
-extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(ResourceKey key, int id);
-
-/* Returns the word at 0x0 of the object at 0x34 of the model, or null when there is none: a name
- * (behaviour inferred from the ball, which looks it up with GadgetBuilder::FindSoundInfo). */
-extern "C" const char *fn_801626D8(GadgetModelInfo *model);
-
-/* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18
- * bytes apart) whose word at 0x14 equals id, and returns what ResourceManager::GetData
- * gives for the model's word at 0x70 and the entry's name at 0x4; null when there is no such entry
- * (behaviour from its body). The TurnOver gadget passes the result to fn_800C7F7C as the probe's
- * collision data. */
-extern "C" void *fn_801616CC(GadgetModelInfo *model, int id);
+/* Make a new GadgetModelInfo with the constructor that has the same parameters (names inferred). */
+boost::shared_ptr<GadgetModelInfo> CreateGadgetModelInfo(ResourceKey key, const char *fileName);
+boost::shared_ptr<GadgetModelInfo> CreateGadgetModelInfo(ResourceKey key, int index);
 
 /* Looks for the frame with the id arg3 in the model's part arg2, stores the frame's world matrix in
- * matrix and returns whether it was found (behaviour inferred from its fn_8015FA78 callback). */
+ * matrix and returns whether it was found (behaviour inferred from its ForAllParts callback). */
 extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model, int arg2,
                             int arg3);
 
-extern "C" {
-/* Model effect helpers (behaviour inferred): the Coaster gadget fades its model in with
- * fn_8015FDD8 and ends the fade with fn_8015FD10, and the FootingBreak gadget passes the value of
- * a SetTransparentCommand to fn_8015FDD8. */
-void fn_8015FD10(GadgetModelInfo *model);
-void fn_8015FDD8(GadgetModelInfo *model, float fraction);
-/* Clears the bit flags at lbl_805EF210 and then sets bit 3 of them (behaviour from its body). */
-void fn_8015FA48(void);
-}
-
-/* Returns the word at 0xC of the object at 0x30 of the model, or 0 when there is none: the entry
- * count of the table that CreateModel searches, which walks at most that many entries (behaviour
- * inferred from the bodies). The Catapult and DamageBlock gadgets use it on a reset whose entry
- * identifier differs from the current one: they clamp the new value to it minus one, show that
- * entry and write the value back (their constructors pass the parameter on unclamped). CreateModel
- * compares the entries' identifier words and may not find the value. The DOOR gadget does the same
- * on a reset with a changed model parameter. */
-extern "C" int fn_8015FF44(GadgetModelInfo *model);
 #endif

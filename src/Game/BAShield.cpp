@@ -18,7 +18,7 @@ BAShield::BAShield(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_t
     m_charInfo = fn_8015CD90(0x8A, 4);
     CopyFromOwner(owner);
     m_modelType = m_type;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(m_modelType, 0);
     m_model->EnableCollisionSetting(m_modelType, m_charInfo);
     CreateTarget();
@@ -32,7 +32,7 @@ BAShield::~BAShield() {}
 
 void BAShield::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -89,8 +89,8 @@ void BAShield::ResetFromOwner(SetAdapter *owner) {
     if (m_model.get() != 0) {
         if (previousType != m_type) {
             m_target.reset();
-            m_model->fn_80161880();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
             m_modelType = m_type;
             m_model->CreateModel(m_modelType, 0);
             m_model->EnableCollisionSetting(m_modelType, m_charInfo);
@@ -99,7 +99,7 @@ void BAShield::ResetFromOwner(SetAdapter *owner) {
                 m_target->PlayRefExternal(1);
             }
         }
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(0.0f);
@@ -122,7 +122,7 @@ void BAShield::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -133,7 +133,7 @@ void BAShield::TurnOff() {
         m_target->Play(0);
     }
     if (m_model.get() != 0) {
-        m_model->fn_80161230(m_modelType, -1);
+        m_model->DisableCollision(m_modelType, -1);
     }
     AudioManager::Instance()->Play(0x793C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
@@ -145,7 +145,7 @@ void BAShield::TurnOn() {
         m_target->PlayRefExternal(1);
     }
     if (m_model.get() != 0) {
-        m_model->fn_8016111C(m_modelType, -1);
+        m_model->EnableCollision(m_modelType, -1);
     }
     AudioManager::Instance()->Play(0x793B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
@@ -156,7 +156,7 @@ void BAShield::CreateTarget() {
 
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
 }
 

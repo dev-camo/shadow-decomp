@@ -30,11 +30,11 @@ const char *TargetSwitch::s_name = "TargetSwitch";
 TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(4, 4);
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "TARGETSWITCH.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "TARGETSWITCH.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -42,7 +42,7 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
     }
 
     m_model->SetupMotion("mtn");
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_target = fn_801E72DC(0x800);
     m_state = STATE_START;
     CopyFromOwner(m_owner);
@@ -54,7 +54,7 @@ TargetSwitch::~TargetSwitch() {}
 
 void TargetSwitch::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -121,8 +121,8 @@ void TargetSwitch::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         Vector3 start = m_charInfo->m_position;
 
@@ -150,7 +150,7 @@ void TargetSwitch::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_target.get() != 0) {
         fn_800CCE38(m_target.get(), m_charInfo->m_position);
@@ -195,7 +195,7 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
         }
 
         if (m_model.get() != 0) {
-            m_model->fn_80160B18(0);
+            m_model->RequestMotion(0);
         }
         SetColor(m_hitpoints);
     } else {
@@ -205,7 +205,7 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
 
 void TargetSwitch::SetColor(float hitpoints) {
     if (m_model.get() != 0) {
-        m_model->fn_8016232C();
+        m_model->DisableAllMaterialSettings();
 
         if (hitpoints >= 8.0f) {
             m_model->EnableMaterialSetting("purple");

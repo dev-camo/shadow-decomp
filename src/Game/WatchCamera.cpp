@@ -45,11 +45,11 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_charInfo = fn_8015CD90(0x87, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
-    m_model->fn_80160A84(0, 1);
+    m_model->EnableMotionYMove();
+    m_model->RequestMotion(0, 1);
 
     {
         /* Copy-initialised from a zero temporary, as in the original: the zero vector is built in
@@ -78,7 +78,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_sight = boost::shared_ptr<Sight>(new Sight(&m_sightPosition));
     m_sight->Hide();
 
-    m_motion = m_model->fn_801602B4(0);
+    m_motion = m_model->GetMotionPlayWork(0);
     m_flags.Set(4);
     UpdateModelMatrix();
 }
@@ -90,7 +90,7 @@ SetWatchCamera::~SetWatchCamera() {
 void SetWatchCamera::UpdateBody(float dt) {
     m_flags.Reset(1);
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_handle.get() != 0) {
         fn_8015BE9C(m_handle.get(), dt);
@@ -116,7 +116,7 @@ void SetWatchCamera::UpdateBody(float dt) {
     if (!m_flags.Test(1) && m_flags.Test(2)) {
         StopCamera();
         if (m_model.get() != 0) {
-            m_model->fn_8016271C();
+            m_model->Show();
         }
         m_state = 1;
         m_flags.Reset(0);
@@ -207,7 +207,7 @@ void SetWatchCamera::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
     UpdateProbe();
 }
@@ -230,7 +230,7 @@ void SetWatchCamera::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -257,7 +257,7 @@ void SetWatchCamera::OnCollision(ColliDetectArgs &args) {
         if (!m_flags.Test(2)) {
             StartCamera();
             if (m_model.get() != 0) {
-                m_model->fn_80162790();
+                m_model->Hide();
             }
             m_state = 2;
             m_flags.Reset(0);
@@ -408,7 +408,7 @@ void SetWatchCamera::MoveSightToTarget() {
 }
 
 Monitor::Monitor() {
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
     m_model->CreateModel(1, 0);
 }
 
@@ -432,19 +432,19 @@ void Monitor::Update(float dt) {
 
         matrix.Scale(2.0f * (camera->viewWindow.x * distance),
                      2.0f * (camera->viewWindow.y * distance), 1.0f);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
 void Monitor::Hide() {
     if (m_model.get() != 0) {
-        m_model->fn_80162790();
+        m_model->Hide();
     }
 }
 
 void Monitor::Show() {
     if (m_model.get() != 0) {
-        m_model->fn_8016271C();
+        m_model->Show();
     }
 }
 

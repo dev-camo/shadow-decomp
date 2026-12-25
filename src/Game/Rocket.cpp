@@ -68,7 +68,7 @@ Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) {
         m_charInfo->m_rotation = base->m_rotation;
     }
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
     m_model->CreateModel("rocket", 0);
     m_model->EnableCollisionSetting("area", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->EnableCollisionSetting("rocket", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -85,7 +85,7 @@ void Rocket::Update(float dt) {
     m_flags.Reset(FLAG_TOUCHED);
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -103,14 +103,14 @@ void Rocket::Update(float dt) {
 
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             m_state = STATE_FLYING;
 
             m_target = fn_80166AF4();
             {
                 UnkWeakHolder_800CC6C8 weakTarget;
                 weakTarget.ptr = m_target;
-                m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+                m_model->ForAllParts(fn_80169D00, &weakTarget);
                 m_target->PlayRefExternal(-1);
             }
 
@@ -164,7 +164,7 @@ void Rocket::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         Vector3 hangOffset(0.0f, -8.0f, 1.0f);
 
@@ -257,20 +257,20 @@ RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
     m_model->CreateModel("base", 0);
     m_model->EnableCollisionSetting("base", boost::weak_ptr<CharInfo>(m_charInfo));
 
     UnkFrameSearch_80169E8C mount;
     mount.id = 0x7D3;
-    m_model->fn_8015FA78(fn_80169E8C, &mount);
+    m_model->ForAllParts(fn_80169E8C, &mount);
     if (mount.frame != 0) {
         m_mountMatrix = RwFrameGetLTM(mount.frame);
     }
 
     UnkFrameSearch_80169E8C base;
     base.id = 0x7D0;
-    m_model->fn_8015FA78(fn_80169E8C, &base);
+    m_model->ForAllParts(fn_80169E8C, &base);
     if (base.frame != 0) {
         m_baseFrame = base.frame;
         m_baseMatrix = m_baseFrame->modelling;
@@ -283,7 +283,7 @@ RocketBase::~RocketBase() {}
 
 void RocketBase::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_rocket.get() != 0) {
         m_rocket->Update(dt);
@@ -312,7 +312,7 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
 
         Vector3 start(0.0f, 0.0f, 0.0f);
         Vector3 end(0.0f, m_params.distance, 0.0f);
@@ -347,7 +347,7 @@ void RocketBase::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_baseFrame != 0) {

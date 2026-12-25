@@ -30,19 +30,20 @@ CHECK_SIZEOF(TurnOverParams, 0x8);
 
 /* TurnOver::TurnOverTask (class name from RTTI): the gadget of the "TANK" and "TURNOVER"
  * descriptors. Their Create functions differ only in the model file (TANK.BIN or TURNOVER.BIN) and
- * in the resource key that the constructor passes with it to ResourceManager::GetData
- * and fn_8015F800 (the common or the stage's gadget file). The gadget shows the model entry that
- * the parameter "model" selects and keeps a LineTarget on the segment between the model's frames
- * 1000 and 1001. In STATE_IDLE, command 14 requests motion 1 of the entry (fn_80160A84) and enters
- * STATE_LIFTING. In STATE_LIFTING, a UseCommand (id 13) records its user, requests motion 2 and
- * enters STATE_TURNING, and command 15 clears the user, requests motion 3 and enters
- * STATE_CANCELLING, which returns to STATE_IDLE. After STATE_TURNING the gadget waits in
- * STATE_WAITING and STATE_FINISHING and then finishes (see UpdateBody). ScoreCommands go on to the
- * recorded user (see OnCommand). Behaviour inferred; method, member and state names are not
- * original, and the parameters' pointer, reference and const spellings are inferred. */
+ * in the resource key that the constructor passes with it to ResourceManager::GetData and
+ * CreateGadgetModelInfo (the common or the stage's gadget file). The gadget shows the model entry
+ * that the parameter "model" selects and keeps a LineTarget on the segment between the model's
+ * frames 1000 and 1001. In STATE_IDLE, command 14 requests motion 1 of the entry
+ * (GadgetModelInfo::RequestMotion) and enters STATE_LIFTING. In STATE_LIFTING, a UseCommand (id 13)
+ * records its user, requests motion 2 and enters STATE_TURNING, and command 15 clears the user,
+ * requests motion 3 and enters STATE_CANCELLING, which returns to STATE_IDLE. After STATE_TURNING
+ * the gadget waits in STATE_WAITING and STATE_FINISHING and then finishes (see UpdateBody).
+ * ScoreCommands go on to the recorded user (see OnCommand). Behaviour inferred; method, member and
+ * state names are not original, and the parameters' pointer, reference and const spellings are
+ * inferred. */
 class TurnOverTask : public Gadget {
   public:
-    /* modelKey goes to ResourceManager::GetData and fn_8015F800 together with fileName:
+    /* modelKey goes to ResourceManager::GetData and CreateGadgetModelInfo together with fileName:
      * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
      * (CreateProbe), the constructor passes -1 to the probe's UnkSlot2 when there is a handle
      * target; the UseCommand later passes -1 to its UnkSlot1. */
@@ -58,7 +59,7 @@ class TurnOverTask : public Gadget {
      * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once it
      *   is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when there is no
      *   such sound.
-     * - STATE_CANCELLING: once the model's fn_80160040 reports true for the entry, enters
+     * - STATE_CANCELLING: once the model's IsMotionEnd reports true for the entry, enters
      *   STATE_IDLE, passes 1 to the target's Play when there is a target, passes 5 and the
      *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1), whose
      *   lookup can fail as well).
@@ -71,18 +72,18 @@ class TurnOverTask : public Gadget {
      *   playing for the id 0xFFFF) and passes the value of event 0x5000 to the target's Play (when
      *   there is a target), for each event that stMtnGetEventData reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it is
-     *   <= 0, sets it to 1.5, passes -1.0 to the model's fn_8016268C and enters STATE_FINISHING.
+     *   <= 0, sets it to 1.5, passes -1.0 to the model's StartBlink and enters STATE_FINISHING.
      * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and sets
      *   Task flag 0x01, at every such update. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner). When the parameter "model" has changed, releases the target
-     * and the handle target and calls the model's fn_80161880, fn_801604FC and fn_80162804; it
-     * then returns at once unless the model has an entry with the new value (fn_80162EA8), and
-     * otherwise shows that entry and finds frames 1000 and 1001 again. The probe is not rebuilt.
-     * Then (also when the parameter is unchanged) it queues a debug cross at each end of the line
-     * target's segment and a debug line between them, calls UpdatePositions and
-     * UpdateLineTarget, the model's fn_80162EF4 and fn_8016108C, and fn_8015BE64 when there is a
-     * handle target. */
+     * and the handle target and calls the model's DisableAllCollisionSettings, ReleaseAllMotions
+     * and DeleteAllModels; it then returns at once unless the model has an entry with the new value
+     * (GadgetModelInfo::HasModel), and otherwise shows that entry and finds frames 1000 and 1001
+     * again. The probe is not rebuilt. Then (also when the parameter is unchanged) it queues a
+     * debug cross at each end of the line target's segment and a debug line between them, calls
+     * UpdatePositions and UpdateLineTarget, the model's UpdateMotion and DrawDebug, and fn_8015BE64
+     * when there is a handle target. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Create the gadget under task root 11 for the "TANK" and "TURNOVER" descriptors (names
@@ -106,8 +107,8 @@ class TurnOverTask : public Gadget {
      * - Command 14, only in STATE_IDLE: sets m_timer to 0.2, clears bit 1 of m_soundFlags and
      *   passes 1 to the target's Play when there is a target.
      * - UseCommand (id 13), only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of
-     *   the entry (fn_801602B4) in m_motion, passes 2 to the target's Play when there is a
-     *   target and -1 to the probe's UnkSlot1 when there is a handle target.
+     *   the entry (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the target's Play
+     *   when there is a target and -1 to the probe's UnkSlot1 when there is a handle target.
      * - Command 15, only in STATE_LIFTING: clears m_user.
      * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new ScoreCommand
      *   with the received one's numbers (a null pointer when the allocation fails). */
@@ -118,10 +119,11 @@ class TurnOverTask : public Gadget {
     void fn_80125F1C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_80125F18(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Builds the probe of the model entry from its collision file (fn_801616CC) and its motion
-     * control (fn_801602B4) with fn_800C7F7C, only when the file is not null and the motion
-     * control still locks; when the probe's attack object exists, gives it the two callbacks above
-     * with 3, 999.0f and 0xBC0 (fn_80054DD0); then wraps the probe in the handle target (name
+    /* Builds the probe of the model entry from its collision file
+     * (GadgetModelInfo::GetCollisionData) and its motion control
+     * (GadgetModelInfo::GetMotionPlayWork) with fn_800C7F7C, only when the file is not null and the
+     * motion control still locks; when the probe's attack object exists, gives it the two callbacks
+     * above with 3, 999.0f and 0xBC0 (fn_80054DD0); then wraps the probe in the handle target (name
      * inferred). */
     void CreateProbe();
     /* Releases the handle target (name inferred). */

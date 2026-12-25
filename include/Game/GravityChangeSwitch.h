@@ -51,9 +51,10 @@ class GravityChangeSwitch : public Gadget {
      * returns the index in GRAVITY and state 1 otherwise, unless the gadget is already in that
      * state (name inferred). */
     void UpdateState();
-    /* Calls the model's fn_80162804; then, for state 1 or 2, passes 0 or 1 to the model's
-     * CreateModel, places the model, calls the model's fn_801612B8 or fn_801612E0 and sets or
-     * clears bit 0 of the target object's flags. Stores the state in every case (name inferred). */
+    /* Calls the model's DeleteAllModels; then, for state 1 or 2, passes 0 or 1 to the model's
+     * CreateModel, places the model, calls the model's EnableCollisionCallbacks or
+     * DisableCollisionCallbacks and sets or clears bit 0 of the target object's flags. Stores the
+     * state in every case (name inferred). */
     void SetState(int state);
     /* The model's collision callback: sets bit 0 of m_hitFlags when fn_8015D2EC accepts the hits
      * (name inferred). */

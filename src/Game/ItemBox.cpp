@@ -120,7 +120,7 @@ ItemBox::ItemBox(int type, float delay) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ItemBox::OnCommand, this, _1));
 
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kItemBoxModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kItemBoxModelId);
     m_model->CreateModel(1000, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -144,7 +144,7 @@ ItemBox::~ItemBox() {
 
 void ItemBox::Update(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     m_delay -= dt;
@@ -153,7 +153,7 @@ void ItemBox::Update(float dt) {
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&ItemBox::OnCollision, this, _1));
 
-        boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161334("col");
+        boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack("col");
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->field_0x54 = 0;
@@ -211,7 +211,7 @@ void ItemBox::UpdateModels() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     m_icon.m_position = m_charInfo->m_position;
@@ -465,7 +465,7 @@ namespace SetItem {
 
 VacuumItemBox::VacuumItemBox(VacuumCommand *command, int item)
     : VacuumObject(fn_80237EDC(command), command), m_item(item) {
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kItemBoxModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kItemBoxModelId);
     m_model->CreateModel(m_item, 0);
 }
 
@@ -483,8 +483,8 @@ void VacuumItemBox::Update(float dt) {
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
         matrix.RotateZ(rotation.z);
-        m_model->fn_801633DC(&matrix);
-        m_model->fn_80162FB0(dt);
+        m_model->SetMatrix(&matrix);
+        m_model->Update(dt);
     }
 }
 

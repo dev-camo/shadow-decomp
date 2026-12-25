@@ -23,7 +23,7 @@ ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLHEXA.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecRollHexa::fn_80267264, this, _1)));
     }
@@ -49,7 +49,7 @@ ElecRollHexa::~ElecRollHexa() {
 
 void ElecRollHexa::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     switch (field_0x48) {
     case 0:
@@ -69,8 +69,8 @@ void ElecRollHexa::ResetFromOwner(SetAdapter *owner) {
     fn_80267278();
     fn_80267334();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -86,7 +86,7 @@ void ElecRollHexa::fn_80267334() {
                                                       m_heightOffset + m_charInfo->m_position.y,
                                                       m_charInfo->m_position.z)));
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -105,7 +105,7 @@ void ElecRollHexa::fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackP
 void ElecRollHexa::fn_80267164() {
     AudioManager::Instance()->Play(0x7241, 0, 0);
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

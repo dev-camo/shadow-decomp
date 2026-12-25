@@ -19,6 +19,6 @@ struct UnkFrameSearch_80169E8C {
 };
 CHECK_SIZEOF(UnkFrameSearch_80169E8C, 0x8);
 
-extern "C" UnkModelPart_8015FA78 *fn_80169E8C(UnkModelPart_8015FA78 *part, void *userData);
+extern "C" GadgetModelPart *fn_80169E8C(GadgetModelPart *part, void *userData);
 
 #endif

@@ -113,7 +113,7 @@ void ElecSecurityCodeGenerator::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model != 0) {
         if (m_params.type != m_loadedType) {
-            m_model->fn_80162804();
+            m_model->DeleteAllModels();
             m_loadedType = m_params.type;
             m_model->CreateModel(m_loadedType, 0);
             m_params.type = m_loadedType;
@@ -130,7 +130,7 @@ void ElecSecurityCodeGenerator::fn_800CBC1C(float) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
     DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
 }
 
@@ -147,7 +147,7 @@ void ElecSecurityCodeGenerator::UpdateModelMatrix() {
 
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

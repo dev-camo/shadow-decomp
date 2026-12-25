@@ -47,7 +47,8 @@ class FootingRoll : public Gadget {
      * inferred). */
     void UpdateModelMatrix();
     /* The command handler of the character info (name inferred): for a SetTransparentCommand it
-     * passes the alpha to fn_8015FDD8 when it is below 1 and calls fn_8015FD10 otherwise. */
+     * passes the alpha to the model's SetOpacity when it is below 1 and calls the model's
+     * ResetOpacity otherwise. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

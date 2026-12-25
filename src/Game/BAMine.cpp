@@ -45,11 +45,11 @@ BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         CharCommandHandler(boost::bind(&BAMine::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, m_charInfo);
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 1;
         attack->field_0x38 = 1;
@@ -69,7 +69,7 @@ BAMine::~BAMine() {
 
 void BAMine::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -131,7 +131,7 @@ void BAMine::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_target.get() != 0) {
         fn_800CCE38(m_target.get(), m_charInfo->m_position);
@@ -198,7 +198,7 @@ void BAMine::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
         if (m_state == STATE_RUN) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             fn_8033F0F8(&command, m_model, 0, &m_charInfo->m_position, &m_charInfo->m_rotation);
             m_model.reset();
             m_state = STATE_FINISH;

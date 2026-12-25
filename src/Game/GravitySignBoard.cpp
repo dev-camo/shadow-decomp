@@ -80,7 +80,7 @@ GravitySignBoard::GravitySignBoard(Task *parent, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x69, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYSIGNBOARD.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYSIGNBOARD.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -133,14 +133,14 @@ void GravitySignBoard::UpdateBody(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void GravitySignBoard::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     /* Draws a debug line from the character info's position to position - 50 * the current
      * gravity direction vector. */
@@ -175,7 +175,7 @@ void GravitySignBoard::UpdateModelMatrix() {
     placed = lbl_805E0720;
     placed.Translate(m_charInfo->m_position);
     placed = placed * rotation;
-    m_model->fn_801633DC(&placed);
+    m_model->SetMatrix(&placed);
 }
 
 GadgetTypeInfo lbl_80549F40 = {

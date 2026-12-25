@@ -71,14 +71,14 @@ BDHologram::BDHologram(Task *parent, SetAdapter *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8B, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     if (m_model.get() != 0) {
         m_target = fn_80166AF4();
 
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
     if (m_target.get() != 0) {
         m_target->PlayRefExternal(-1);
@@ -90,7 +90,7 @@ BDHologram::~BDHologram() {}
 
 void BDHologram::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -153,7 +153,7 @@ void BDHologram::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

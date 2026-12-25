@@ -115,13 +115,13 @@ LongSpring::LongSpring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(5, 4, "LongSpring");
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD9);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD9);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&LongSpring::OnCollision, this, _1));
     m_model->SetupMotion("motion");
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
 
     for (int i = 0; i < 3; i++) {
         m_launchPoints[i].Clear();
@@ -147,7 +147,7 @@ void LongSpring::UpdateBody(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     UpdateModelMatrix();
@@ -158,8 +158,8 @@ void LongSpring::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line upwards from each launch point (behaviour inferred). */
         static Vector3 s_lineStarts[3] = {Vector3(0.0f, 10.0f, 10.0f), Vector3(20.0f, 10.0f, 10.0f),
@@ -201,7 +201,7 @@ void LongSpring::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         /* The launch points' offsets in the model's frame. */
         static Vector3 s_launchPointOffsets[3] = {Vector3(0.0f, 10.0f, 10.0f),
@@ -228,7 +228,7 @@ void LongSpring::OnCollision(ColliDetectArgs &args) {
     fn_8015B004(&args, fn_80110320, &context);
 
     if (context.m_hit && m_model.get() != 0) {
-        m_model->fn_80160B18(0);
+        m_model->RequestMotion(0);
     }
 }
 

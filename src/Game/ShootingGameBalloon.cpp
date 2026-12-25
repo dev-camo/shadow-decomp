@@ -44,11 +44,11 @@ Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(par
     m_param = param;
     m_charInfo = fn_8015CB88(0x47, 4, "ParkBalloon");
     m_charInfo->m_position = m_param.m_position;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "SHOOTINGGAMEBALLOON.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "SHOOTINGGAMEBALLOON.BIN");
     m_model->CreateModel(m_param.m_kind, 0);
     m_model->EnableCollisionSetting(m_param.m_kind, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(m_param.m_kind);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(m_param.m_kind);
 
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
@@ -133,7 +133,7 @@ void Balloon::UpdateModelMatrix() {
     Matrix34 matrix;
 
     fn_8015CEA0(m_charInfo.get(), &matrix);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 
     if (m_target.get() != 0) {
         Vector3 position = m_charInfo->m_position;

@@ -94,7 +94,7 @@ ElecCube::~ElecCube() {
 
 void ElecCube::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     UpdateRotation(dt);
     UpdateModelMatrix();
@@ -104,9 +104,9 @@ void ElecCube::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
         ApplyScale();
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -124,7 +124,7 @@ void ElecCube::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
         matrix.Scale(m_scale, m_scale, m_scale);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -194,7 +194,7 @@ void ElecCube::PickNextRotation() {
  * literals, in front of those of the functions above it. Revisit if a build with a copy turns
  * up. */
 void ElecCube::ApplyScale() {
-    m_model->fn_801617D0(0, -2, 70.0f * m_scale, 1.0f, 1.0f);
+    m_model->SetCollisionSize(0, -2, 70.0f * m_scale, 1.0f, 1.0f);
 }
 
 static GadgetParamInfo lbl_805458F0[] = {

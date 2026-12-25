@@ -39,8 +39,8 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x67, 4);
     CopyFromOwner(owner);
 
-    m_switchModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
-    m_zoneModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGEZONE.BIN");
+    m_switchModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
+    m_zoneModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYCHANGEZONE.BIN");
     m_zoneModel->CreateModel(0, 0);
     m_zoneModel->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -48,7 +48,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
         ColliDetectCallback(boost::bind(&GravityChangeZone::OnCollision, this, _1));
 
     {
-        boost::shared_ptr<CharaColliBase> probe(m_zoneModel->fn_80161614(0).lock());
+        boost::shared_ptr<CharaColliBase> probe(m_zoneModel->GetCollision(0).lock());
 
         if (probe.get() != 0) {
             probe->UnkSlot20(0x140100, -1);
@@ -61,7 +61,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
 
     UnkWeakHolder_800CC6C8 weakTarget;
     weakTarget.ptr = m_target;
-    m_zoneModel->fn_8015FA78(fn_80169D00, &weakTarget);
+    m_zoneModel->ForAllParts(fn_80169D00, &weakTarget);
     m_target->PlayExternal(-1);
 }
 
@@ -92,8 +92,8 @@ void GravityChangeZone::Create(SetAdapter *owner) {
 }
 
 void GravityChangeZone::UpdateBody(float dt) {
-    m_switchModel->fn_80162FB0(dt);
-    m_zoneModel->fn_80162FB0(dt);
+    m_switchModel->Update(dt);
+    m_zoneModel->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -120,9 +120,9 @@ void GravityChangeZone::UpdateBody(float dt) {
 void GravityChangeZone::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_switchModel->fn_80162EF4();
-    m_zoneModel->fn_80162EF4();
-    m_zoneModel->fn_8016108C();
+    m_switchModel->UpdateMotion();
+    m_zoneModel->UpdateMotion();
+    m_zoneModel->DrawDebug();
 
     /* Draws a debug line 50 units against the selected gravity direction. The index
      * from the owner is used without a bounds check. */
@@ -149,8 +149,8 @@ void GravityChangeZone::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_switchModel->fn_801633DC(&matrix);
-    m_zoneModel->fn_801633DC(&matrix);
+    m_switchModel->SetMatrix(&matrix);
+    m_zoneModel->SetMatrix(&matrix);
 }
 
 void GravityChangeZone::UpdateState() {
@@ -166,18 +166,18 @@ void GravityChangeZone::UpdateState() {
 }
 
 void GravityChangeZone::SetState(int state) {
-    m_switchModel->fn_80162804();
+    m_switchModel->DeleteAllModels();
 
     switch (state) {
     case 1:
         m_switchModel->CreateModel(0, 0);
         UpdateModelMatrix();
-        m_zoneModel->fn_801612B8();
+        m_zoneModel->EnableCollisionCallbacks();
         break;
     case 2:
         m_switchModel->CreateModel(1, 0);
         UpdateModelMatrix();
-        m_zoneModel->fn_801612E0();
+        m_zoneModel->DisableCollisionCallbacks();
         break;
     }
 

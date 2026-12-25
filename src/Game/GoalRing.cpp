@@ -41,16 +41,16 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
     m_name = s_name;
     m_charInfo = fn_8015CD90(7, 4);
     CopyFromOwner(m_owner);
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "GOALRING.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "GOALRING.BIN");
     m_shownColor = m_color;
     m_model->CreateModel(m_shownColor, 0);
     m_model->EnableCollisionSetting("ring", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&GoalRing::OnCollision, this, _1));
     m_model->SetupMotion("ring");
-    m_model->fn_801607A8("ring");
-    m_model->fn_801609F8("ring");
-    m_model->fn_8015FF60();
+    m_model->EnableMotionLoop("ring");
+    m_model->RequestMotion("ring");
+    m_model->EnableMotionYMove();
     m_effect = fn_8015D794(&m_charInfo->m_position, 0x8E);
 
     if (s_colorEffectIds[m_shownColor] != -1) {
@@ -89,7 +89,7 @@ GoalRing::~GoalRing() {
 
 void GoalRing::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     UpdatePositions();
@@ -100,8 +100,8 @@ void GoalRing::ResetFromOwner(SetAdapter *owner) {
     UpdatePositions();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         if (m_color != m_shownColor) {
             m_shownColor = m_color;
@@ -122,7 +122,7 @@ void GoalRing::UpdatePositions() {
 
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (!m_colorEffect.expired()) {
@@ -153,7 +153,7 @@ void GoalRing::OnCollision(ColliDetectArgs &args) {
 
     if (touched) {
         if (m_model.get() != 0) {
-            m_model->fn_801612E0();
+            m_model->DisableCollisionCallbacks();
         }
 
         m_sound.Stop();

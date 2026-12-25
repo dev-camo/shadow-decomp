@@ -64,8 +64,8 @@ class SpringPanel : public Gadget {
      * flag word and 0x1B sets it (name inferred; the meaning of the ids is unknown). */
     void OnCommand(CharCommand &command);
     /* The model's collision callback: passes the hits to fn_8015AA84 with the hit callback, then
-     * calls the model's fn_80161308 with 1.0 when the hit callback launched a character and the
-     * model pointer is non-null (name inferred). */
+     * calls the model's DisableCollisionCallbacks with 1.0 when the hit callback launched a
+     * character and the model pointer is non-null (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;

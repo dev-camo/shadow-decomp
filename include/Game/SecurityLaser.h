@@ -82,7 +82,8 @@ class SetSecurityLaser : public Gadget {
     /* 0x7C */ float m_moveTimer;
     /* 0x80 */ float m_moveSpeed;      /* degrees of the movement's cycle per second */
     /* 0x84 */ Vector3 m_basePosition; /* the position read from the owner */
-    /* The collision object of the base's model entry (fn_80161614), which the beam's probe skips. */
+    /* The collision object of the base's model entry (GadgetModelInfo::GetCollision), which the
+     * beam's probe skips. */
     /* 0x90 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x98 */ RwFrame *m_beamFrame; /* frame 1 of the base, the start of the beam */
     /* 0x9C */ float m_rotTimer;

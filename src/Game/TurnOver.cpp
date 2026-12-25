@@ -48,10 +48,10 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(modelKey, fileName));
     m_modelIndex = m_params.model;
-    m_model = fn_8015F800(modelKey, fileName);
+    m_model = CreateGadgetModelInfo(modelKey, fileName);
     m_model->CreateModel(m_modelIndex, 0);
     m_model->SetupMotion(m_modelIndex);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                     m_modelIndex);
     CreateProbe();
@@ -73,11 +73,11 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
      * 0x80126FC4). */
     search.id = 1000;
     search.frame = 0;
-    m_model->fn_8015FA78(fn_80169E8C, &search);
+    m_model->ForAllParts(fn_80169E8C, &search);
     m_frame1000 = search.frame;
     search.id = 1001;
     search.frame = 0;
-    m_model->fn_8015FA78(fn_80169E8C, &search);
+    m_model->ForAllParts(fn_80169E8C, &search);
     m_frame1001 = search.frame;
 
     UpdateLineTarget();
@@ -89,7 +89,7 @@ TurnOverTask::~TurnOverTask() {
 }
 
 void TurnOverTask::UpdateBody(float dt) {
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -106,7 +106,7 @@ void TurnOverTask::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
 
         if (m_target.get() != 0) {
@@ -125,7 +125,7 @@ void TurnOverTask::UpdateBody(float dt) {
         }
         break;
     case STATE_CANCELLING:
-        if (m_model->fn_80160040(m_modelIndex)) {
+        if (m_model->IsMotionEnd(m_modelIndex)) {
             m_state = STATE_IDLE;
 
             if (m_target.get() != 0) {
@@ -180,7 +180,7 @@ void TurnOverTask::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             m_timer = 1.5f;
-            m_model->fn_8016268C(-1.0f);
+            m_model->StartBlink(-1.0f);
             m_state = STATE_FINISHING;
         }
         break;
@@ -204,18 +204,18 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
     if (previousModel != m_params.model) {
         m_target.reset();
         ReleaseProbe();
-        m_model->fn_80161880();
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
 
-        if (!m_model->fn_80162EA8(m_params.model)) {
+        if (!m_model->HasModel(m_params.model)) {
             return;
         }
 
         m_modelIndex = m_params.model;
         m_model->CreateModel(m_modelIndex, 0);
         m_model->SetupMotion(m_modelIndex);
-        m_model->fn_8015FF60();
+        m_model->EnableMotionYMove();
         m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                         m_modelIndex);
 
@@ -223,11 +223,11 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
 
         search.id = 1000;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_model->ForAllParts(fn_80169E8C, &search);
         m_frame1000 = search.frame;
         search.id = 1001;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_model->ForAllParts(fn_80169E8C, &search);
         m_frame1001 = search.frame;
     }
 
@@ -248,8 +248,8 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
 
     UpdatePositions();
     UpdateLineTarget();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     if (m_handle.get() != 0) {
         fn_8015BE64(m_handle.get());
@@ -269,7 +269,7 @@ void TurnOverTask::UpdatePositions() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 
     RwMatrix *startMatrix = RwFrameGetLTM(m_frame1000);
     Vector3 start(startMatrix->pos.x, startMatrix->pos.y, startMatrix->pos.z);
@@ -310,7 +310,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             m_state = STATE_LIFTING;
             m_timer = 0.2f;
             m_soundFlags.Reset(1);
-            m_model->fn_80160A84(m_modelIndex, 1);
+            m_model->RequestMotion(m_modelIndex, 1);
             UpdatePositions();
 
             if (m_target.get() != 0) {
@@ -323,9 +323,9 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             m_user = static_cast<UseCommand &>(command).m_user;
             m_state = STATE_TURNING;
             m_timer = 2.0f;
-            m_model->fn_80160A84(m_modelIndex, 2);
+            m_model->RequestMotion(m_modelIndex, 2);
             UpdatePositions();
-            m_motion = m_model->fn_801602B4(m_modelIndex);
+            m_motion = m_model->GetMotionPlayWork(m_modelIndex);
 
             if (m_target.get() != 0) {
                 m_target->Play(2);
@@ -340,7 +340,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
         if (m_state == STATE_LIFTING) {
             m_user.reset();
             m_state = STATE_CANCELLING;
-            m_model->fn_80160A84(m_modelIndex, 3);
+            m_model->RequestMotion(m_modelIndex, 3);
             UpdatePositions();
         }
         break;
@@ -377,8 +377,8 @@ void TurnOverTask::fn_80125F1C(AttackCallbackParam &param) {
 void TurnOverTask::fn_80125F18(AttackCallbackParam &param) {}
 
 void TurnOverTask::CreateProbe() {
-    void *collision = fn_801616CC(m_model.get(), m_modelIndex);
-    boost::weak_ptr<_stMtnPlayWork> motionWeak = m_model->fn_801602B4(m_modelIndex);
+    void *collision = m_model->GetCollisionData(m_modelIndex);
+    boost::weak_ptr<_stMtnPlayWork> motionWeak = m_model->GetMotionPlayWork(m_modelIndex);
 
     if (collision != 0) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = motionWeak.lock()) {
@@ -406,7 +406,7 @@ void TurnOverTask::ReleaseProbe() {
 void TurnOverTask::PlaySound(int sound) {
     switch (sound) {
     case 0: {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
         char name[64];
 
         sprintf(name, "%s_liftup", modelName);
@@ -418,7 +418,7 @@ void TurnOverTask::PlaySound(int sound) {
         break;
     }
     case 1: {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
         char name[64];
 
         sprintf(name, "%s_cancel", modelName);

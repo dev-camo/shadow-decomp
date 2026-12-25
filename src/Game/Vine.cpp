@@ -97,34 +97,34 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x29, 4, "Vine");
     ReadOwner(owner);
 
-    m_models[0] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[0] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[0]->CreateModel(s_vine, 0);
-    m_models[1] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[1] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[1]->CreateModel(s_seed, 0);
-    m_models[1]->fn_80162790();
+    m_models[1]->Hide();
     m_models[0]->SetupMotion(s_vine);
-    m_models[0]->fn_8015FF60();
+    m_models[0]->EnableMotionYMove();
     m_models[1]->SetupMotion(s_seed);
-    m_models[1]->fn_8015FF60();
+    m_models[1]->EnableMotionYMove();
     SetupSequences();
 
     m_models[0]->EnableCollisionSetting(s_vine, boost::weak_ptr<CharInfo>(m_charInfo), s_vine);
     {
         /* The original destroys weakAttack after the seed's two calls below and before the frame
          * search: they live in this block. */
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->fn_80161334(s_vine);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->CreateAttack(s_vine);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
             attack->field_0x1C = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
         }
         m_models[1]->EnableCollisionSetting(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
-        m_models[1]->fn_801611A4(s_seed, -1);
+        m_models[1]->DisableCollision(s_seed, -1);
     }
 
     UnkFrameSearch_80169E8C search;
     search.id = 1;
-    m_models[0]->fn_8015FA78(fn_80169E8C, &search);
+    m_models[0]->ForAllParts(fn_80169E8C, &search);
     m_launchFrame = search.frame;
 
     m_target = fn_801E72DC(0x800);
@@ -139,7 +139,7 @@ Vine::~Vine() {
 void Vine::UpdateBody(float dt) {
     for (int i = 0; i < 2; i++) {
         if (m_models[i].get() != 0) {
-            m_models[i]->fn_80162FB0(dt);
+            m_models[i]->Update(dt);
         }
     }
     UpdateSequences(dt);
@@ -181,8 +181,8 @@ void Vine::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     if (m_models[0].get() != 0) {
-        m_models[0]->fn_80162EF4();
-        m_models[0]->fn_8016108C();
+        m_models[0]->UpdateMotion();
+        m_models[0]->DrawDebug();
 
         UnkRotation3 rotation;
 
@@ -243,7 +243,7 @@ void Vine::UpdateModelMatrix() {
     matrix.RotateZ(m_charInfo->m_rotation.z);
     for (int i = 0; i < 2; i++) {
         if (m_models[i].get() != 0) {
-            m_models[i]->fn_801633DC(&matrix);
+            m_models[i]->SetMatrix(&matrix);
         }
     }
 
@@ -403,7 +403,7 @@ void Vine::UpdateAttack(float dt) {
 void Vine::UpdateDie(float dt) {
     switch (m_step) {
     case 0:
-        m_models[1]->fn_8016271C();
+        m_models[1]->Show();
         m_step = 1;
         SetSequenceGroup(0, 3);
         SetSequenceGroup(1, 0);
@@ -425,8 +425,8 @@ void Vine::UpdateDead(float dt) {
     case 0:
         m_step = 1;
         m_timer = m_params.reviveSec;
-        m_models[0]->fn_801611A4(s_vine, -1);
-        m_models[1]->fn_80161090(s_seed, -1);
+        m_models[0]->DisableCollision(s_vine, -1);
+        m_models[1]->EnableCollision(s_seed, -1);
         break;
     case 1:
         if (IsSequenceFinished(1)) {
@@ -455,9 +455,9 @@ void Vine::UpdateRevive(float dt) {
     case 1:
         if (IsSequenceFinished(0)) {
             SetState(STATE_WAIT);
-            m_models[0]->fn_80161090(s_vine, -1);
-            m_models[1]->fn_80162790();
-            m_models[1]->fn_801611A4(s_seed, -1);
+            m_models[0]->EnableCollision(s_vine, -1);
+            m_models[1]->Hide();
+            m_models[1]->DisableCollision(s_seed, -1);
         }
         break;
     case 2: /* Matching workaround: as above (the original's branch for step 2). */
@@ -483,13 +483,13 @@ void Vine::UpdateDamage(float dt) {
 }
 
 void Vine::SetupSequences() {
-    m_motions[0] = m_models[0]->fn_801601A0(s_vine);
+    m_motions[0] = m_models[0]->GetMotionPlayWork(s_vine);
     m_motionBases[0] = m_models[0]->GetMotionID(s_vine);
     m_sequences[0] = new MotionSequenceModule;
     m_sequences[0]->SetData(&s_vineSequences);
     m_sequences[0]->fn_800C9484(0);
 
-    m_motions[1] = m_models[1]->fn_801601A0(s_seed);
+    m_motions[1] = m_models[1]->GetMotionPlayWork(s_seed);
     m_motionBases[1] = m_models[1]->GetMotionID(s_seed);
     m_sequences[1] = new MotionSequenceModule;
     m_sequences[1]->SetData(&s_seedSequences);

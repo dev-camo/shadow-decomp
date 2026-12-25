@@ -40,12 +40,12 @@ class BatteryBlackKiller : public TVehicleBase {
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
-    /* Clears the flags, passes 10 to fn_801B6570 and fn_801B6504, clears the frames, their
-     * matrices and the angles, builds m_model from model resource 0xC4, selects its entry 0
-     * (CreateModel) and calls its SetupMotion(0), fn_8015FF60, fn_8016082C(0), fn_80160B18(0),
-     * SetupMotion(1), fn_8016082C(1), fn_80160B18(1) and fn_8015FF60 in this order, calls
-     * UpdateModel, passes the resources 0xE9 and 0xE8 to fn_801B641C and fn_801B64B8 and calls
-     * SetUpAttack. */
+    /* Clears the flags, passes 10 to fn_801B6570 and fn_801B6504, clears the frames, their matrices
+     * and the angles, builds m_model from model resource 0xC4, selects its entry 0 (CreateModel)
+     * and calls its SetupMotion(0), EnableMotionYMove, EnableMotionLoop(0), RequestMotion(0),
+     * SetupMotion(1), EnableMotionLoop(1), RequestMotion(1) and EnableMotionYMove in this order,
+     * calls UpdateModel, passes the resources 0xE9 and 0xE8 to fn_801B641C and fn_801B64B8 and
+     * calls SetUpAttack. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times
      * g_gameState.frameTime.characterFrameTime times its z in radians and m_angles.y by minus that
@@ -90,7 +90,7 @@ class BatteryBlackKiller : public TVehicleBase {
      * clamps it), and the result is 3 when fn_801B64F8 then returns 0 or less (after the attack
      * object's owner, when that still exists, is passed to AddScore with
      * SCORE_BATTERY_BLACK_KILLER); otherwise it is 1 when param.m_damage is above 0, which also
-     * shakes the camera for 0.5 (when m_camera exists), passes 1.0 to the model's fn_8016268C (when
+     * shakes the camera for 0.5 (when m_camera exists), passes 1.0 to the model's StartBlink (when
      * there is a model) and sets m_damageTimer to 2, and 5 when it is not. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0

@@ -37,13 +37,13 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x7D, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMAGUARD.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MAGMAGUARD.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -59,7 +59,7 @@ SetMagmaGuard::~SetMagmaGuard() {}
 
 void SetMagmaGuard::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -77,7 +77,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
 
         u32 ownerFlags;
@@ -86,7 +86,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
             SwitchManager::Instance()->SetState(m_comId, 1);
-            m_model->fn_80160A84(0, 1);
+            m_model->RequestMotion(0, 1);
             if (m_target.get() != 0) {
                 m_target->PlayRefExternal(1);
                 m_target->PlayRefExternal(2);
@@ -114,7 +114,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
             }
         }
 
-        m_model->fn_80160A84(0, 1);
+        m_model->RequestMotion(0, 1);
         m_owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
         m_state = 3;
         m_owner->KeepState();
@@ -135,7 +135,7 @@ void SetMagmaGuard::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -154,7 +154,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_object2.get() != 0) {
         Vector3 object2Position = m_charInfo->m_position;
@@ -184,7 +184,7 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
             m_flags.Set(3);
             fn_80169AEC(7, 2.0f, &m_charInfo->m_position);
         } else {
-            m_model->fn_80160A84(0, 2);
+            m_model->RequestMotion(0, 2);
             m_recoveryTime = 0.5f;
         }
         AudioManager::Instance()->Play(0x784A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

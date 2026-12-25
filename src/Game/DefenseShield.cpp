@@ -31,7 +31,7 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x60, 4);
     ReadOwner(owner);
     m_object = fn_801E72DC(0xA800);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");
 
     if (owner->m_adapterState == 0) {
         owner->SetState(new DefenseShieldSetState);
@@ -78,7 +78,7 @@ void DefenseShield::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -88,8 +88,8 @@ void DefenseShield::UpdateBody(float dt) {
 void DefenseShield::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void DefenseShield::ReadOwner(SetAdapter *owner) {
@@ -106,7 +106,7 @@ void DefenseShield::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 }
 
@@ -120,8 +120,8 @@ void DefenseShield::ChangeState(int previousState, int state) {
             m_target.reset();
         }
 
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         break;
     }
 
@@ -135,13 +135,13 @@ void DefenseShield::ChangeState(int previousState, int state) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayRefExternal(-1);
         }
 
         m_model->EnableCollisionSetting(0, m_charInfo);
 
-        boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&DefenseShield::OnAttack, this, _1)));
@@ -160,13 +160,13 @@ void DefenseShield::ChangeState(int previousState, int state) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayRefExternal(-1);
         }
 
         m_model->EnableCollisionSetting(0, m_charInfo);
 
-        boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&DefenseShield::OnAttack, this, _1)));

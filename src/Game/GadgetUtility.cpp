@@ -1,7 +1,7 @@
-/* GadgetUtility (file name inferred from RTTI class name GadgetUtility::Watcher):
- * gadget utility helpers for frame/LTM lookup, camera distance culling, effect wrappers, and
- * watcher cooldown tracking.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
+/* GadgetUtility (file name inferred from RTTI class name GadgetUtility::Watcher): gadget utility
+ * helpers for frame/LTM lookup, camera distance culling, effect wrappers, and watcher cooldown
+ * tracking. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first).
  *
  * Preconditions:
  * - fn_801697CC, fn_801697F0: both object and its owned m_impl must be non-null (dereferenced
@@ -10,7 +10,7 @@
  *   when g_gameState.currentStage.isTwoPlayer is non-zero).
  * - fn_80169CD0: UnkManager_80074470::Instance() must return non-null.
  * - fn_80169D00, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
- *   GadgetModelInfo::fn_8015FA78); fn_80169F5C also requires non-null userData.
+ *   GadgetModelInfo::ForAllParts); fn_80169F5C also requires non-null userData.
  * - fn_80169EF0: model must be non-null, and matrix must be non-null whenever a matching part and
  *   frame with a non-null LTM are found. */
 #include "Game/CharInfo.h"
@@ -87,9 +87,9 @@ CHECK_SIZEOF(Watcher, 0x4);
 
 } // namespace GadgetUtility
 
-extern "C" UnkModelPart_8015FA78 *fn_80169F5C(UnkModelPart_8015FA78 *part, void *userData) {
+extern "C" GadgetModelPart *fn_80169F5C(GadgetModelPart *part, void *userData) {
     UnkFrameLtmSearch_80169EF0 *search = static_cast<UnkFrameLtmSearch_80169EF0 *>(userData);
-    if (part->field_0x8 == search->partId) {
+    if (part->id == search->partId) {
         RpClump *clump = part->clump;
         if (clump != 0) {
             RwFrame *rootFrame = reinterpret_cast<RwFrame *>(clump->object.parent);
@@ -127,11 +127,11 @@ extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo>
     search.matrix = matrix;
     search.partId = partId;
     search.frameId = frameId;
-    model->fn_8015FA78(fn_80169F5C, &search);
+    model->ForAllParts(fn_80169F5C, &search);
     return search.found;
 }
 
-extern "C" UnkModelPart_8015FA78 *fn_80169E8C(UnkModelPart_8015FA78 *part, void *userData) {
+extern "C" GadgetModelPart *fn_80169E8C(GadgetModelPart *part, void *userData) {
     UnkFrameSearch_80169E8C *search = static_cast<UnkFrameSearch_80169E8C *>(userData);
     if (search != 0 && part->clump != 0) {
         search->frame = nRenderWare::SearchFrameFromFrameID(
@@ -143,7 +143,7 @@ extern "C" UnkModelPart_8015FA78 *fn_80169E8C(UnkModelPart_8015FA78 *part, void 
     return part;
 }
 
-extern "C" UnkModelPart_8015FA78 *fn_80169D00(UnkModelPart_8015FA78 *part, void *userData) {
+extern "C" GadgetModelPart *fn_80169D00(GadgetModelPart *part, void *userData) {
     if (userData != 0) {
         boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> *weakTarget =
             static_cast<boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> *>(userData);

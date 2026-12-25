@@ -58,16 +58,16 @@ ElecCircuit::~ElecCircuit() {
 
 void ElecCircuit::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
     case 0:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 3;
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
             m_model->CreateModel(1, 0);
         } else {
             m_state = 1;
@@ -76,11 +76,11 @@ void ElecCircuit::UpdateBody(float dt) {
     case 1:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 3;
-            m_model->fn_80161880();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
             m_model->CreateModel(1, 0);
             m_model->SetupMotion(0);
-            m_model->fn_80160B18(0);
+            m_model->RequestMotion(0);
         }
         break;
     case 2:
@@ -96,8 +96,8 @@ void ElecCircuit::ResetFromOwner(SetAdapter *owner) {
     m_state = 1;
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -114,7 +114,7 @@ void ElecCircuit::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

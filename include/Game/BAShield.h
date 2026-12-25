@@ -34,11 +34,11 @@ class BAShield : public Gadget {
     /* Places the model at the character info's position, turned about the y axis by the character
      * info's rotation (name inferred). */
     void UpdateModelMatrix();
-    /* Replaces the target object, if there is one, and calls Play on the new one; calls
-     * fn_80161230 on the model and plays sound 0x793C (name inferred). */
+    /* Replaces the target object, if there is one, and calls Play on the new one; calls the model's
+     * DisableCollision and plays sound 0x793C (name inferred). */
     void TurnOff();
     /* Replaces the target object, if there is one, and calls PlayRefExternal on the new one; calls
-     * fn_8016111C on the model and plays sound 0x793B (name inferred). */
+     * the model's EnableCollision and plays sound 0x793B (name inferred). */
     void TurnOn();
     /* Creates the target object and hands it to the model's parts (name inferred). */
     void CreateTarget();

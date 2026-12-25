@@ -63,7 +63,7 @@ class SavePoint : public Gadget {
      * 0x80117738 receives it as it is, and when the task's allocation succeeds its constructor
      * dereferences it (0x80129D28): when the cast has failed, that dereferences an empty pointer.
      * If that call returns (or is not made), it then stores state 2 and passes 10.0 to the first
-     * model's fn_80161308 without checking the model pointer (name inferred). */
+     * model's DisableCollisionCallbacks without checking the model pointer (name inferred). */
     void OnSelect(SavePointSelect::Args &args);
     /* The SavePointSelectTask's second callback: stores state 2, passes false to
      * CurrentStage::SetStopped for g_gameState.currentStage unless the running stage

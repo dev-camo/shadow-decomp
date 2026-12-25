@@ -47,11 +47,11 @@ CHECK_SIZEOF(RemoveLocksContext, 0x8);
  * clump is in a world, it removes the clump from that world and lowers the count; with showEffect
  * and when the clump has a frame, it also starts effect 0x296 at the frame's world matrix and plays
  * sound 0xE018 in between. It returns the part to go on with the walk. */
-static UnkModelPart_8015FA78 *RemoveLockPart(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
     RemoveLocksContext *context = static_cast<RemoveLocksContext *>(userData);
 
     if (context->count > 0) {
-        if (part->field_0x8 != 0) {
+        if (part->id != 0) {
             RpWorld *world = RpClumpGetWorld(part->clump);
 
             if (world != 0) {
@@ -97,12 +97,12 @@ SecretDoor::SecretDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_charInfo = fn_8015CD90(0x14, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col0", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->EnableCollisionSetting("col1", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->SetupMotion("mtn");
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     UpdateModelMatrix();
 }
 
@@ -110,11 +110,11 @@ SecretDoor::~SecretDoor() {}
 
 /* Advances the model when it exists, plays sound 0xE019 (no position, keyed to the gadget) while
  * bit 0 of m_flags is set, works on m_state and finally places the model (UpdateModelMatrix).
- * m_model is checked only before fn_80162FB0; the model calls of STATE_START, of the opening, of
+ * m_model is checked only before its Update; the model calls of STATE_START, of the opening, of
  * STATE_OPENING and of RemoveLocks do not check it. */
 void SecretDoor::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     if (m_flags.Test(0)) {
@@ -131,9 +131,9 @@ void SecretDoor::UpdateBody(float dt) {
          * bits. */
         if (m_owner != 0 && m_owner->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
             RemoveLocks(KEY_COUNT, false);
-            m_model->fn_80161A24(1);
+            m_model->DisableCollisionSetting(1);
             m_state = STATE_OPENING;
-            m_model->fn_80160B18(0);
+            m_model->RequestMotion(0);
             m_flags.Set(0);
         }
         break;
@@ -157,9 +157,9 @@ void SecretDoor::UpdateBody(float dt) {
                     }
                 }
             } else if (m_keyCount >= KEY_COUNT) {
-                m_model->fn_80161A24(1);
+                m_model->DisableCollisionSetting(1);
                 m_state = STATE_OPENING;
-                m_model->fn_80160B18(0);
+                m_model->RequestMotion(0);
                 m_flags.Set(0);
 
                 /* The original reads m_owner once (0x8011B99C) and passes that value to both calls;
@@ -196,8 +196,7 @@ void SecretDoor::UpdateBody(float dt) {
         break;
 
     case STATE_OPENING:
-        /* fn_80160040(0) returns true at the end of the model's motion (inferred). */
-        if (m_model->fn_80160040(0)) {
+        if (m_model->IsMotionEnd(0)) {
             m_flags.Reset(0);
             m_state = STATE_OPEN;
         }
@@ -220,7 +219,7 @@ void SecretDoor::RemoveLocks(int count, bool showEffect) {
 
     context.count = count;
     context.showEffect = showEffect;
-    m_model->fn_8015FA78(RemoveLockPart, &context);
+    m_model->ForAllParts(RemoveLockPart, &context);
 }
 
 void SecretDoor::ResetFromOwner(SetAdapter *owner) {
@@ -228,8 +227,8 @@ void SecretDoor::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -247,7 +246,7 @@ void SecretDoor::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

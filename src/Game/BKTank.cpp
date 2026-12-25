@@ -68,14 +68,14 @@ void SetBKTank::Initialize() {
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
     m_charInfo->m_rotateOrder = 1;
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8016082C(0);
-    m_model->fn_80160B18(0);
+    m_model->EnableMotionLoop(0);
+    m_model->RequestMotion(0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliBase> colliRef = m_model->fn_80161614(0);
+    boost::weak_ptr<CharaColliBase> colliRef = m_model->GetCollision(0);
 
     if (!colliRef.expired()) {
         boost::shared_ptr<CharaColliBase> colli = colliRef.lock();
@@ -83,7 +83,7 @@ void SetBKTank::Initialize() {
         colli->UnkSlot20(0x100000, -1);
     }
 
-    boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->fn_80054DD0(1, 1.0f, 1,
@@ -146,7 +146,7 @@ void SetBKTank::Update(float dt) {
     boost::shared_ptr<EffectElement> effect;
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (field_0x14.get() != 0) {
         field_0x14->fn_8016761C(dt);
@@ -339,7 +339,7 @@ void SetBKTank::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_target.get() != 0) {
         fn_800CCE38(m_target.get(), m_charInfo->m_position);
@@ -437,7 +437,7 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
 
 void SetBKTank::StartCrashEffect() {
     if (m_model.get() != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
@@ -459,7 +459,7 @@ void SetBKTank::SetStage(int stage) {
     case 0: {
         m_handle.reset();
 
-        boost::weak_ptr<CharaColliBase> colliRef = m_model->fn_80161614(0);
+        boost::weak_ptr<CharaColliBase> colliRef = m_model->GetCollision(0);
         boost::shared_ptr<CharaColliBase> colli = colliRef.lock();
 
         if (colli.get() != 0) {
@@ -478,8 +478,8 @@ void SetBKTank::SetStage(int stage) {
         boost::shared_ptr<EffectElement> effect;
 
         StartCrashEffect();
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
 
         effect = m_effects[7].lock();
         if (effect.get() != 0) {
@@ -542,7 +542,7 @@ extern "C" void fn_8031EB54(void) {
 namespace BKTank {
 
 Matrix34 SetBKTank::GetNodeMatrix() {
-    boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0);
+    boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0);
 
     if (!motion.expired()) {
         /* The locked pointer is released before the call, as in the original. */

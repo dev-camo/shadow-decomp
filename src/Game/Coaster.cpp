@@ -195,7 +195,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
         CharCommandHandler(boost::bind(&Coaster::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "COASTER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "COASTER.BIN");
     m_model->CreateModel(0, m_fading);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
     SetupPath();
@@ -216,7 +216,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
     UnkWeakHolder_800CC6C8 weakTarget;
     weakTarget.ptr = m_target;
-    m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+    m_model->ForAllParts(fn_80169D00, &weakTarget);
 }
 
 Coaster::~Coaster() {
@@ -264,10 +264,10 @@ void Coaster::UpdateBody(float dt) {
     if (m_fading) {
         m_fadeTime += dt;
         if (m_fadeTime > 0.6f) {
-            fn_8015FD10(m_model.get());
+            m_model->ResetOpacity();
             m_fading = false;
         } else {
-            fn_8015FDD8(m_model.get(), m_fadeTime / 0.6f);
+            m_model->SetOpacity(m_fadeTime / 0.6f);
         }
     }
 
@@ -342,11 +342,11 @@ void Coaster::UpdateBody(float dt) {
                 m_handle->ClearFlags(2);
                 m_handle->SuspendProbe(0.4f);
                 if (s_stage->field_0x12) {
-                    m_model->fn_801604FC();
+                    m_model->ReleaseAllMotions();
                 }
             } else {
-                m_model->fn_80161880();
-                m_model->fn_80162790();
+                m_model->DisableAllCollisionSettings();
+                m_model->Hide();
                 if (s_stage->effectFile != 0) {
                     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
@@ -396,7 +396,7 @@ void Coaster::UpdateBody(float dt) {
             if (!s_stage->field_0x14) {
                 m_handle->ClearFlags(2);
                 if (s_stage->field_0x12) {
-                    m_model->fn_801604FC();
+                    m_model->ReleaseAllMotions();
                 }
                 if (m_reversed == 0) {
                     m_state = 3;
@@ -404,8 +404,8 @@ void Coaster::UpdateBody(float dt) {
                     m_state = 0;
                 }
             } else {
-                m_model->fn_80161880();
-                m_model->fn_80162790();
+                m_model->DisableAllCollisionSettings();
+                m_model->Hide();
                 if (s_stage->effectFile != 0) {
                     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
@@ -427,7 +427,7 @@ void Coaster::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -448,8 +448,8 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
     }
     BuildMatrices();
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
     if (m_handle.get() != 0) {
         fn_8015BE64(m_handle.get());
     }
@@ -537,7 +537,7 @@ void Coaster::SetupPath() {
         m_rotation = m_path.get()->fn_80018434(1, 0);
     }
     if (s_stage->field_0x12) {
-        m_model->fn_801604FC();
+        m_model->ReleaseAllMotions();
     }
 }
 
@@ -579,7 +579,7 @@ void Coaster::BuildMatrices() {
 }
 
 void Coaster::UpdateModelMatrix() {
-    m_model->fn_801633DC(&m_matrix);
+    m_model->SetMatrix(&m_matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
     if (m_handle.get() != 0) {
         m_handle->m_probe->SetPosition(m_position);
@@ -642,8 +642,8 @@ void Coaster::OnCommand(CharCommand &command) {
             m_handle->SetFlags(2);
             if (s_stage->field_0x12) {
                 m_model->SetupMotion(0);
-                m_model->fn_8016082C(0);
-                m_model->fn_80160B18(0);
+                m_model->EnableMotionLoop(0);
+                m_model->RequestMotion(0);
             }
 
             if (m_state == 0) {

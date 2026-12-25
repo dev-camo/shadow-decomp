@@ -63,7 +63,7 @@ GunBuilding::~GunBuilding() {
 
 void GunBuilding::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     m_hitDelay -= dt;
@@ -77,8 +77,8 @@ void GunBuilding::UpdateBody(float dt) {
 
     case 1:
         ShowBreakEffect();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_model->CreateModel(1, 0);
         m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
         fn_8034DE08(8, &m_charInfo->m_position, -2);
@@ -100,8 +100,8 @@ void GunBuilding::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -116,7 +116,7 @@ void GunBuilding::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -139,7 +139,7 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
 
 void GunBuilding::ShowBreakEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(2);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(2);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();

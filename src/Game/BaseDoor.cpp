@@ -63,10 +63,10 @@ void SetBaseDoor::UpdateBody(float dt) {
         fn_8015BE9C(m_handle.get(), dt);
     }
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_motionModel.get() != 0) {
-        m_motionModel->fn_80162FB0(dt);
+        m_motionModel->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -90,7 +90,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -101,7 +101,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_motionTarget;
-            m_motionModel->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_motionModel->ForAllParts(fn_80169D00, &weakTarget);
         }
         break;
 
@@ -110,7 +110,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             m_state = 5;
             ShowModels(1);
             if (m_motionModel.get() != 0) {
-                m_motionModel->fn_80160A84(m_modelIndex + MOTION_MODEL_OFFSET, 1);
+                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
             }
             if (m_motionTarget.get() != 0) {
                 m_motionTarget->Play(-1);
@@ -126,7 +126,7 @@ void SetBaseDoor::UpdateBody(float dt) {
         if (m_flags.Test(0)) {
             ShowModels(1);
             if (m_motionModel.get() != 0) {
-                m_motionModel->fn_80160A84(m_modelIndex + MOTION_MODEL_OFFSET, 1);
+                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
             }
             if (m_motionTarget.get() != 0) {
                 m_motionTarget->Play(-1);
@@ -140,7 +140,7 @@ void SetBaseDoor::UpdateBody(float dt) {
         break;
 
     case 3:
-        if (m_motionModel->fn_80160040(m_modelIndex + MOTION_MODEL_OFFSET)) {
+        if (m_motionModel->IsMotionEnd(m_modelIndex + MOTION_MODEL_OFFSET)) {
             m_state = 4;
             m_flags.Reset(1);
             AudioManager::Instance()->Play(0x7847, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -150,7 +150,7 @@ void SetBaseDoor::UpdateBody(float dt) {
     case 4:
         if (!m_flags.Test(0)) {
             if (m_motionModel.get() != 0) {
-                m_motionModel->fn_80160A84(m_modelIndex + MOTION_MODEL_OFFSET, 2);
+                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 2);
             }
             m_state = 6;
             m_flags.Set(1);
@@ -158,11 +158,11 @@ void SetBaseDoor::UpdateBody(float dt) {
         break;
 
     case 6:
-        if (m_motionModel->fn_80160040(m_modelIndex + MOTION_MODEL_OFFSET)) {
+        if (m_motionModel->IsMotionEnd(m_modelIndex + MOTION_MODEL_OFFSET)) {
             m_state = 2;
             ShowModels(0);
 
-            boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(m_modelIndex);
+            boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(m_modelIndex);
 
             if (!motion.expired()) {
                 if (boost::shared_ptr<_stMtnPlayWork> work = motion.lock()) {
@@ -195,8 +195,8 @@ void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 
     if (m_handle.get() != 0) {
@@ -224,8 +224,8 @@ void SetBaseDoor::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
-        m_motionModel->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
+        m_motionModel->SetMatrix(&matrix);
     }
 }
 
@@ -236,23 +236,23 @@ void SetBaseDoor::OnCollision(ColliDetectArgs &args) {
 }
 
 void SetBaseDoor::LoadModels(int index) {
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(index, 0);
     if (m_model->SetupMotion(index)) {
-        m_model->fn_8015FF60();
-        m_model->fn_80160A84(index, 1);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(index, 1);
     }
     m_model->EnableCollisionSetting(index, boost::weak_ptr<CharInfo>(m_charInfo));
 
     int motionIndex = index + MOTION_MODEL_OFFSET;
 
-    m_motionModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_motionModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_motionModel->CreateModel(motionIndex, 0);
     m_motionModel->SetupMotion(motionIndex);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_motionModel->EnableCollisionSetting(motionIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                           motionIndex);
-    m_motion = m_motionModel->fn_801602B4(motionIndex);
+    m_motion = m_motionModel->GetMotionPlayWork(motionIndex);
 }
 
 void SetBaseDoor::ReleaseModels() {
@@ -269,22 +269,22 @@ void SetBaseDoor::ShowModels(int open) {
     switch (open) {
     case 0:
         if (m_model.get() != 0) {
-            m_model->fn_8016271C();
-            m_model->fn_8016111C(m_modelIndex, -1);
+            m_model->Show();
+            m_model->EnableCollision(m_modelIndex, -1);
         }
         if (m_motionModel.get() != 0) {
-            m_motionModel->fn_80162790();
-            m_motionModel->fn_80161230(m_modelIndex + MOTION_MODEL_OFFSET, -1);
+            m_motionModel->Hide();
+            m_motionModel->DisableCollision(m_modelIndex + MOTION_MODEL_OFFSET, -1);
         }
         break;
     case 1:
         if (m_model.get() != 0) {
-            m_model->fn_80162790();
-            m_model->fn_80161230(m_modelIndex, -1);
+            m_model->Hide();
+            m_model->DisableCollision(m_modelIndex, -1);
         }
         if (m_motionModel.get() != 0) {
-            m_motionModel->fn_8016271C();
-            m_motionModel->fn_8016111C(m_modelIndex + MOTION_MODEL_OFFSET, -1);
+            m_motionModel->Show();
+            m_motionModel->EnableCollision(m_modelIndex + MOTION_MODEL_OFFSET, -1);
         }
         break;
     }

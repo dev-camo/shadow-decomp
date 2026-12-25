@@ -78,34 +78,34 @@ class Helicopter : public Gadget {
     /* Builds the character info (id 0x53) with its command handler (OnCommand), reads the owner
      * (ReadOwner), creates three Targets for the character info (fn_801E7128 with 0xA800, 0x8400
      * and 0x8400; UpdateModelMatrix places them), loads the model and calls its CreateModel,
-     * SetupMotion, fn_8016082C, fn_8015FF60, fn_80160B18 and EnableCollisionSetting, and, when the
-     * attack object that the model's fn_80161428(0) returns still exists, installs OnAttack as that
-     * object's callback (fn_80096B64 with 1). Then it creates the two bar probes, each with a
-     * handle target whose callback is OnCollisionBarA or OnCollisionBarB, places everything, hands
-     * a GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound 0x713B at the
-     * position. */
+     * SetupMotion, EnableMotionLoop, EnableMotionYMove, RequestMotion and EnableCollisionSetting,
+     * and, when the attack object that the model's CreateAttack(0) returns still exists, installs
+     * OnAttack as that object's callback (fn_80096B64 with 1). Then it creates the two bar probes,
+     * each with a handle target whose callback is OnCollisionBarA or OnCollisionBarB, places
+     * everything, hands a GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound
+     * 0x713B at the position. */
     Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
     /* When STATE_DESTROYED is set: releases the GadgetParticle::GadgetParticleCtrl (when there is
-     * one), calls the model's fn_80162790 and fn_80161880, passes an effect parameter block for the
-     * character info (with the resource that ResourceManager::GetData looks up for key
-     * 1 under the name of the model's entry 1000, which fn_8015F7BC finds and the code reads
-     * without a test; the lookup result is null when the resource is absent and is not tested; and
-     * the y coordinate of the position) to fn_8015D93C, shakes the camera (duration 0.7, amplitude
-     * 1.6, frequency 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the
-     * position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and sets Task flag 0x01.
-     * Otherwise moves (MoveStraight or MoveCircle by the move type; other values do not move),
-     * stores the movement divided by dt in the character info's field_0x18 (the zero vector when
-     * fn_8000A950 reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set, sends the
-     * rider a TouchHangCommand while it still exists and ends the ride otherwise; places everything
-     * and updates the model, both handle targets and the GadgetParticle::GadgetParticleCtrl (when
-     * there is one). */
+     * one), calls the model's Hide and DisableAllCollisionSettings, passes an effect parameter
+     * block for the character info (with the resource that ResourceManager::GetData looks up for
+     * key 1 under the name of the model's entry 1000, which GadgetModelInfo::GetPartInfo finds and
+     * the code reads without a test; the lookup result is null when the resource is absent and is
+     * not tested; and the y coordinate of the position) to fn_8015D93C, shakes the camera (duration
+     * 0.7, amplitude 1.6, frequency 8), ends the ride (ReleaseRider), stops the sound, plays sound
+     * 0x713C at the position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and sets
+     * Task flag 0x01. Otherwise moves (MoveStraight or MoveCircle by the move type; other values do
+     * not move), stores the movement divided by dt in the character info's field_0x18 (the zero
+     * vector when fn_8000A950 reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set,
+     * sends the rider a TouchHangCommand while it still exists and ends the ride otherwise; places
+     * everything and updates the model, both handle targets and the
+     * GadgetParticle::GadgetParticleCtrl (when there is one). */
     virtual void UpdateBody(float dt);
-    /* Rereads the owner and places everything, calls the model's fn_80162EF4 and fn_8016108C and
-     * queues a debug shape: for "Straight" a line from the position along the "MoveLength"
-     * vector, for "Circle" a cylinder at the owner's position, turned by 90 degrees about x, with
-     * half length 2.5 and radius "CircleRadius". */
+    /* Rereads the owner and places everything, calls the model's UpdateMotion and DrawDebug and
+     * queues a debug shape: for "Straight" a line from the position along the "MoveLength" vector,
+     * for "Circle" a cylinder at the owner's position, turned by 90 degrees about x, with half
+     * length 2.5 and radius "CircleRadius". */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */

@@ -27,11 +27,11 @@ const char *BlastBreak::s_name = "BlastBreak";
 BlastBreak::BlastBreak(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(4, 4, "BlastBreak");
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "BLASTBREAK.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "BLASTBREAK.BIN");
     m_model->CreateModel(0, 0);
 
     if (m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo))) {
-        boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161334("col");
+        boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack("col");
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->field_0x54 = 0;
@@ -48,7 +48,7 @@ BlastBreak::~BlastBreak() {}
 
 void BlastBreak::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -65,7 +65,7 @@ void BlastBreak::UpdateBody(float dt) {
 void BlastBreak::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_8016108C();
+    m_model->DrawDebug();
 }
 
 void BlastBreak::ReadOwner(SetAdapter *owner) {
@@ -79,7 +79,7 @@ void BlastBreak::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

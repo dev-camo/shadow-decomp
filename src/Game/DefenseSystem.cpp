@@ -92,7 +92,7 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     const Vector3 &object2Position = above + m_charInfo->m_position;
     fn_802B44C8(m_object2.get(), &object2Position);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESYSTEM.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DEFENSESYSTEM.BIN");
 
     if (owner->m_adapterState == 0) {
         owner->SetState(new DefenseSystemSetState);
@@ -171,7 +171,7 @@ void DefenseSystem::UpdateBody(float dt) {
 
     m_angle += dt * DegreesToRadians(12.0f);
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -187,8 +187,8 @@ void DefenseSystem::ResetFromOwner(SetAdapter *owner) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void DefenseSystem::ReadOwner(SetAdapter *owner) {
@@ -206,7 +206,7 @@ void DefenseSystem::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateZ(m_angle);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     /* The Targets stand around the gadget at even angles. */
@@ -229,9 +229,9 @@ void DefenseSystem::ChangeState(int previous, int next) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         break;
 
     case DefenseSystemSetState::STATE_DAMAGED:
@@ -239,8 +239,8 @@ void DefenseSystem::ChangeState(int previous, int next) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         break;
     }
 
@@ -248,9 +248,9 @@ void DefenseSystem::ChangeState(int previous, int next) {
     case DefenseSystemSetState::STATE_INTACT: {
         m_model->CreateModel(0, 0);
         m_model->SetupMotion(0);
-        m_model->fn_8016082C(0);
-        m_model->fn_8015FF60();
-        m_model->fn_80160B18(0);
+        m_model->EnableMotionLoop(0);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(0);
         UpdateModelMatrix();
 
         m_target = fn_80166AF4();
@@ -258,13 +258,13 @@ void DefenseSystem::ChangeState(int previous, int next) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayExternal(-1);
         }
 
         m_model->EnableCollisionSetting(0, m_charInfo);
 
-        boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&DefenseSystem::OnAttack, this, _1)));
@@ -281,13 +281,13 @@ void DefenseSystem::ChangeState(int previous, int next) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayExternal(-1);
         }
 
         m_model->EnableCollisionSetting(1, m_charInfo);
 
-        boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(1).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(1).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&DefenseSystem::OnAttack, this, _1)));

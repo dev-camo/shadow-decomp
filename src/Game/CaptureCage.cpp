@@ -75,11 +75,11 @@ CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x16, 4, "CaptureCage");
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
 
     if (m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo))) {
-        boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
+        boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->field_0x54 = 0;
@@ -98,7 +98,7 @@ CaptureCage::~CaptureCage() {}
 
 void CaptureCage::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -107,8 +107,8 @@ void CaptureCage::UpdateBody(float dt) {
         break;
 
     case STATE_BREAKING:
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         StartCrashEffect();
         m_model->CreateModel(1, 0);
         m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
@@ -122,18 +122,18 @@ void CaptureCage::UpdateBody(float dt) {
             }
 
             m_captured.reset();
-            m_stateFlags.Reset(FLAG_BIT0);
+            m_stateFlags.Reset(FLAG_CAPTURED);
         }
 
-        m_stateFlags.Set(FLAG_BIT1);
+        m_stateFlags.Set(FLAG_BROKEN);
         break;
 
     case STATE_CRASHING:
         m_timer -= dt;
 
-        if (!m_stateFlags.Test(FLAG_BIT2) && m_timer <= 2.0f) {
-            m_model->fn_8016268C(-1.0f);
-            m_stateFlags.Set(FLAG_BIT2);
+        if (!m_stateFlags.Test(FLAG_BLINKING) && m_timer <= 2.0f) {
+            m_model->StartBlink(-1.0f);
+            m_stateFlags.Set(FLAG_BLINKING);
         }
 
         if (m_timer <= 0.0f) {
@@ -153,7 +153,7 @@ void CaptureCage::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -173,7 +173,7 @@ void CaptureCage::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -231,11 +231,11 @@ void CaptureCage::StartCrashEffect() {
 }
 
 void CaptureCage::OnCollision(ColliDetectArgs &args) {
-    if (m_stateFlags.Test(FLAG_BIT1)) {
+    if (m_stateFlags.Test(FLAG_BROKEN)) {
         return;
     }
 
-    if (m_stateFlags.Test(FLAG_BIT0)) {
+    if (m_stateFlags.Test(FLAG_CAPTURED)) {
         return;
     }
 

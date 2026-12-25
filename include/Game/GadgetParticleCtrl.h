@@ -10,7 +10,7 @@
 
 struct RpClump;
 struct RwFrame;
-struct UnkModelPart_8015FA78;
+struct GadgetModelPart;
 
 namespace Effect {
 namespace System {
@@ -117,9 +117,9 @@ extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_80166AF4(voi
 /* Allocates a GadgetParticle::GadgetParticleCtrl, constructs it with clump (fn_8016780C) and
  * returns it in a shared pointer (behaviour inferred from its body). */
 extern "C" boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> fn_8016690C(RpClump *clump);
-/* The part callback that gadgets pass to GadgetModelInfo::fn_8015FA78 together with an
+/* The part callback that gadgets pass to GadgetModelInfo::ForAllParts together with an
  * UnkWeakHolder_800CC6C8 as the user data (behaviour inferred). */
-extern "C" UnkModelPart_8015FA78 *fn_80169D00(UnkModelPart_8015FA78 *part, void *userData);
+extern "C" GadgetModelPart *fn_80169D00(GadgetModelPart *part, void *userData);
 /* Returns whether the running stage action is StageAction::Event (behaviour from its body). The
  * EGG_BALLOON gadget counts its fire time and shot timer down only while it returns false. */
 extern "C" bool fn_80169CD0(void);

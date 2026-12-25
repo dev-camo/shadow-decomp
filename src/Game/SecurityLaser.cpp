@@ -68,17 +68,17 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     ReadOwner(owner);
 
     m_loadedModelIndex = m_modelIndex;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(m_loadedModelIndex, 0);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
-    m_beamModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_beamModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_beamModel->CreateModel(2, 0);
-    m_endModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_endModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_endModel->CreateModel(3, 0);
 
     m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
-    m_colli = m_model->fn_80161614(m_loadedModelIndex);
+    m_colli = m_model->GetCollision(m_loadedModelIndex);
 
     m_attack = fn_8005A300(
         1, boost::weak_ptr<CharInfo>(m_charInfo),
@@ -115,13 +115,13 @@ SetSecurityLaser::~SetSecurityLaser() {
 
 void SetSecurityLaser::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_beamModel.get() != 0) {
-        m_beamModel->fn_80162FB0(dt);
+        m_beamModel->Update(dt);
     }
     if (m_endModel.get() != 0) {
-        m_endModel->fn_80162FB0(dt);
+        m_endModel->Update(dt);
     }
 
     UpdateMotion(dt);
@@ -134,13 +134,13 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0) {
         if (m_modelIndex != m_loadedModelIndex) {
-            m_model->fn_80161880();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
             m_loadedModelIndex = m_modelIndex;
             m_model->CreateModel(m_loadedModelIndex, 0);
             m_model->EnableCollisionSetting(m_loadedModelIndex,
                                             boost::weak_ptr<CharInfo>(m_charInfo));
-            m_colli = m_model->fn_80161614(m_loadedModelIndex);
+            m_colli = m_model->GetCollision(m_loadedModelIndex);
         }
 
         /* Draws the beam at its full length and the line along which the gadget moves. */
@@ -157,7 +157,7 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
         Vector3 lineEnd = m_charInfo->m_position + back;
         DrawDebugLine(Line(lineStart, lineEnd), g_defaultDebugColor);
 
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -198,7 +198,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     UpdateBeam();
@@ -207,7 +207,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         UnkFrameSearch_80169E8C search;
 
         search.id = 1;
-        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_model->ForAllParts(fn_80169E8C, &search);
         m_beamFrame = search.frame;
     } else if (m_beamModel.get() != 0 && m_endModel.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
@@ -220,7 +220,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateY(m_angle);
         matrix.Scale(1.0f, 1.0f, 0.1f * m_beamLength);
-        m_beamModel->fn_801633DC(&matrix);
+        m_beamModel->SetMatrix(&matrix);
 
         matrix.SetIdentity();
         matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
@@ -229,7 +229,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateY(m_angle);
         matrix.Translate(0.0f, 0.0f, m_beamLength);
-        m_endModel->fn_801633DC(&matrix);
+        m_endModel->SetMatrix(&matrix);
 
         /* An original quirk: the u16 id is compared with -1, so the test always passes. */
         if (m_flags.Test(1) && m_loopSoundId != -1) {
@@ -342,7 +342,7 @@ void SetSecurityLaser::UpdateBeam() {
 
 void SetSecurityLaser::FindLoopSound() {
     if (m_model.get() != 0) {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
 
         m_loopSoundId = -1;
         if (modelName != 0) {

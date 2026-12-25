@@ -38,17 +38,18 @@ class SetMagma : public Gadget {
     virtual ~SetMagma();
     /* Advances the model when the model pointer is non-null, then runs the state: STATE_START
      * enters STATE_WAIT and, when the model pointer is non-null, creates the part target and calls
-     * fn_80169D00 for the model's parts (fn_8015FA78) with a weak pointer to it as the callback
-     * data: for each part, when the pointer locks, the callback passes the target and the part's
-     * clump to fn_80166FDC. Then passes -1 to the target's PlayRefExternal when there is one.
-     * STATE_WAIT enters STATE_MOVE once the switch of the com id is on. STATE_MOVE moves the gadget
-     * (UpdateMove), entering STATE_END once that reports the end height passed, and places the
-     * model. STATE_END does nothing. */
+     * fn_80169D00 for the model's parts (GadgetModelInfo::ForAllParts) with a weak pointer to it as
+     * the callback data: for each part, when the pointer locks, the callback passes the target and
+     * the part's clump to fn_80166FDC. Then passes -1 to the target's PlayRefExternal when there is
+     * one. STATE_WAIT enters STATE_MOVE once the switch of the com id is on. STATE_MOVE moves the
+     * gadget (UpdateMove), entering STATE_END once that reports the end height passed, and places
+     * the model. STATE_END does nothing. */
     virtual void UpdateBody(float dt);
-    /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix). When there is a
-     * model and the parameter "model" has changed, it releases the part target, calls the model's
-     * fn_80161880 and fn_80162804 and requests the new entry as the constructor does. Then draws a
-     * debug line from the character info's position to the end of the movement. */
+    /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix). When there is a model
+     * and the parameter "model" has changed, it releases the part target, calls the model's
+     * DisableAllCollisionSettings and DeleteAllModels and requests the new entry as the constructor
+     * does. Then draws a debug line from the character info's position to the end of the
+     * movement. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
