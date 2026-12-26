@@ -60,7 +60,7 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
 
     m_player->m_sound->PlaySound(0xF);
     fn_8034DF48(4, m_player->field_0x54);
-    m_state = 0;
+    m_mode = 0;
     m_subState = 0;
     m_timer = 0.0f;
 }
@@ -74,9 +74,9 @@ void Damage::Finalize(Type::Id) {
 
 void Damage::Update(float dt) {
     m_timer += dt;
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
-        m_state = 1;
+        m_mode = 1;
         m_subState = 0;
         break;
     case 1:
@@ -84,7 +84,7 @@ void Damage::Update(float dt) {
             !m_player->m_status.Test(PlayerStatus::OnGround) && m_timer >= 1.5f) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         } else if (IsMotionEnd(m_player)) {
-            m_state = 2;
+            m_mode = 2;
             m_subState = 0;
         }
         break;

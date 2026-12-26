@@ -71,7 +71,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_target = m_player->m_target->GetNearestTarget();
     m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
     m_dir = (m_targetPos - m_player->m_position).Normalized();
-    m_dist = 0.0f;
+    m_lastDistance = 0.0f;
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
 #endif
@@ -84,7 +84,7 @@ void LightDash::Finalize(Type::Id) {
     m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
-    float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;
+    float scale = 0.5f * (m_lastDistance / s_searchRange) + 0.5f;
     m_player->field_0x18 *= scale;
     m_sound.Stop();
 }
@@ -133,9 +133,9 @@ void LightDash::Update(float dt) {
             target = m_target.lock();
             Vector3 nextPos = target->fn_801E73EC(&pos);
             dir = m_dir = (nextPos - pos).Normalized();
-            m_dist = Distance(nextPos, pos);
+            m_lastDistance = Distance(nextPos, pos);
             m_targetPos = nextPos;
-        } while (m_dist < step);
+        } while (m_lastDistance < step);
     } else {
         dir = (m_targetPos - pos).Normalized();
     }

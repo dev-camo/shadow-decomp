@@ -32,7 +32,8 @@ class InitializeArgsLineHang : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsLineHang, 0x18);
 
 /* Player::Behavior::LineHang (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the LineHang behaviour (0x5C bytes). Parameter, helper and private member names are inferred. */
+ * the LineHang behaviour (0x5C bytes). m_flags has its name from the debug display of the E3 2005
+ * prototype (G9SJ8P, 0x800A516C), which labels it "Flag"; the other names are inferred. */
 class LineHang : public Behavior {
   public:
     /* Leaves m_mode, m_anchorPos, m_facing, m_gravity and m_blendTimer uninitialized; Initialize()

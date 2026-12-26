@@ -36,7 +36,7 @@ CHECK_OFFSETOF(InitializeArgsTurnOver, m_target, 0x08);
  * inferred. */
 class TurnOver : public Behavior {
   public:
-    /* Leaves m_state uninitialized; Initialize() must run before Update(). */
+    /* Leaves m_mode uninitialized; Initialize() must run before Update(). */
     TurnOver(const boost::shared_ptr<PlayerBase> &player);
     virtual ~TurnOver();
     /* dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast on mismatch).
@@ -48,7 +48,7 @@ class TurnOver : public Behavior {
      * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
      * before TurnOver is destroyed), locks turnArgs.m_target and stores its m_info.lock() into
      * m_targetInfo (both turnArgs.m_target.lock() and m_player->m_motion must be non-null,
-     * unchecked), calls fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0.
+     * unchecked), calls fn_800905D0() to send ReadyCommand, clears m_flags and resets m_mode to 0.
      * m_player must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits TurnOver: resets the ability Jump, clears m_player->m_motionEventHandler, calls
@@ -62,8 +62,8 @@ class TurnOver : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* If m_flags bit 1 is set, sets m_flags bit 4 when IsMotionEnd(m_player) succeeds. Otherwise
      * sets m_flags bit 4 if m_targetInfo has expired; else locks m_targetInfo and dispatches on
-     * m_state (0: advances m_state when IsMotionEnd succeeds; 1: when m_flags bit 3 is set, calls
-     * fn_800904FC(), calls m_player->m_motion->SetMotionParameter(1.0f) and advances m_state; 2:
+     * m_mode (0: advances m_mode when IsMotionEnd succeeds; 1: when m_flags bit 3 is set, calls
+     * fn_800904FC(), calls m_player->m_motion->SetMotionParameter(1.0f) and advances m_mode; 2:
      * sets m_flags bit 4 when IsMotionEnd succeeds), and if m_flags bit 2 is set calls
      * fn_800903D8() and sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests Idle via
      * m_player->m_executer->ChangeBehavior (the executer can decline). m_player, m_player->m_motion
@@ -93,7 +93,7 @@ class TurnOver : public Behavior {
 
     /* 0x1C */ boost::weak_ptr<CharInfo> m_targetInfo;
     /* 0x24 */ UnkBitFlagWord<u32> m_flags;
-    /* 0x28 */ int m_state;
+    /* 0x28 */ int m_mode;
 };
 CHECK_SIZEOF(TurnOver, 0x2C);
 

@@ -34,7 +34,7 @@ void Throw::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_THROW, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&Throw::fn_8008FA9C, this, _1);
     m_player->m_status.Reset(PlayerStatus::PickupFinished);
-    m_state = 0;
+    m_mode = 0;
     m_flags.Clear();
 }
 
@@ -47,11 +47,11 @@ void Throw::Finalize(Type::Id) {
 void Throw::OnCommand(CharCommand *) {}
 
 void Throw::Update(float) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         if (m_flags.Test(0)) {
             ThrowHeldObject(m_player);
-            m_state++;
+            m_mode++;
         }
         break;
     }

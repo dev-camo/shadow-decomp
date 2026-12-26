@@ -105,10 +105,10 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
     m_player->m_motion->SetLookAtTarget(true);
     m_player->field_0x18.Clear();
-    m_timer = 0.0f;
+    m_passedTime = 0.0f;
     m_startPos = m_player->m_position;
     m_startRot = m_player->m_rotation;
-    m_state = 0;
+    m_mode = 0;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
@@ -162,12 +162,12 @@ void DriveVehicle::OnCommand(CharCommand *command) {
 }
 
 void DriveVehicle::Update(float dt) {
-    m_timer += dt;
+    m_passedTime += dt;
     if (m_vehicle.expired()) {
         m_flags.Set(0);
     } else {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
-        switch (m_state) {
+        switch (m_mode) {
         case 0:
             fn_8007DC60();
             break;
@@ -281,15 +281,15 @@ void DriveVehicle::fn_8007DC60() {
     Vector3 targetPos;
     UnkRotation3 targetRot;
     fn_8007E28C(&targetPos, &targetRot);
-    if (m_timer >= 0.5f) {
-        m_timer = 0.0f;
+    if (m_passedTime >= 0.5f) {
+        m_passedTime = 0.0f;
         fn_8007E51C();
         m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
         fn_8007E124();
         fn_8034DF48(6, m_player->field_0x54);
-        m_state = 1;
+        m_mode = 1;
     } else {
-        float t = m_timer / 0.5f;
+        float t = m_passedTime / 0.5f;
         m_player->m_position =
             GetParabolaPosition(m_startPos, targetPos, m_player->m_up * -100.0f, t);
         m_player->m_rotation = fn_8040F16C(&m_startRot, &targetRot, 2, t);

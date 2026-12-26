@@ -50,11 +50,11 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
     m_player->field_0x18.Clear();
     m_savedRadius = m_player->m_radius;
-    m_chargeTimer = 0.0f;
+    m_chargeTime = 0.0f;
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
 #endif
-    m_state = 0;
+    m_mode = 0;
     m_released = false;
     m_sound = m_player->m_sound->PlayLoopSound(0xC, this);
     m_effect = m_player->m_effect->LaunchEffectAtRotation(&m_player->m_position,
@@ -96,7 +96,7 @@ void SpinDash::OnCommand(CharCommand *command) {
 }
 
 void SpinDash::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         fn_8008F1AC(dt);
         break;
@@ -122,7 +122,7 @@ void SpinDash::Update(float dt) {
         }
     }
 
-    if (m_state == 2) {
+    if (m_mode == 2) {
         Vector3 perp;
         Vector3 parallel;
         fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->m_normal);
@@ -158,13 +158,13 @@ void SpinDash::Update(float dt) {
 
 void SpinDash::fn_8008F1AC(float) {
     if (fn_8008EC40(true)) {
-        m_state = 1;
+        m_mode = 1;
     }
 }
 
 void SpinDash::fn_8008F044(float dt) {
-    m_chargeTimer += dt;
-    if (m_chargeTimer > 10.0f) {
+    m_chargeTime += dt;
+    if (m_chargeTime > 10.0f) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
 #if !defined(VERSION_GUPE8P)
         return;
@@ -172,15 +172,15 @@ void SpinDash::fn_8008F044(float dt) {
     }
     TurnToMoveDirection(m_player, 2.0f * dt);
     if (m_released) {
-        float charge = m_chargeTimer > 1.0f ? 1.0f : m_chargeTimer;
+        float charge = m_chargeTime > 1.0f ? 1.0f : m_chargeTime;
         m_player->m_status.Set(PlayerStatus::SpinDash);
         fn_8008ED2C();
-        m_dashTimer = 2.0f * charge;
+        m_rollingRest = 2.0f * charge;
         m_player->field_0x18 = m_player->GetForward() * (850.0f * charge + 150.0f);
         m_player->m_sound->PlaySound(0xD);
         fn_8034DF48(1, m_player->field_0x54);
         m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
-        m_state = 2;
+        m_mode = 2;
     }
 }
 
@@ -213,14 +213,14 @@ void SpinDash::fn_8008ED8C(float dt) {
     }
 
     float speedSq = m_player->field_0x18.LengthSquared();
-    m_dashTimer -= dt;
-    if (m_dashTimer <= 0.0f || speedSq < 22500.0f) {
+    m_rollingRest -= dt;
+    if (m_rollingRest <= 0.0f || speedSq < 22500.0f) {
         if (IsMotionEnd(m_player) && fn_8008EC04()) {
             fn_8008ECDC();
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
-            m_dashTimer = 0.0f;
+            m_rollingRest = 0.0f;
         }
     }
 }

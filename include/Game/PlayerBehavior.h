@@ -122,8 +122,7 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  * - OnCommand handles a command that was sent to the player. The executer goes on with a command
  *   only when the behaviour has not marked it as received.
  * - Finalize ends the behaviour, given the id of the next one (Type::Max when there is none).
- * - PrintDebug is empty in every behaviour, and nothing calls it. In the E3 2005 prototype (G9SJ8P)
- *   it prints the state of the behaviour (EdgeHang's at 0x8009A8B8 begins with "Mode %d").
+ * - PrintDebug is empty in every behaviour, and nothing calls it.
  *
  * The names of these functions are inferred. Initialize's comes from the class of its arguments and
  * from the North American Xbox release, which prints "WallJump: initialisation parameters invalid",
@@ -131,6 +130,11 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  * EdgeHang, ExternalControl, Jump and WallHang have the same check). Other classes of that release
  * pair the word with Finalize (the texts "%s::Initialize" and "%s::Finalize" at 0x465EA8 and
  * 0x465EB8).
+ *
+ * In the E3 2005 prototype (G9SJ8P) PrintDebug still prints members of fifteen behaviours, each
+ * with a label, and these members have their names from the labels. "Mode" tells what a behaviour
+ * is doing at the moment. Nine behaviours print it, and the member with this role is called m_mode
+ * in the others too.
  *
  * The constructor (0x80076C3C in USA), the destructor (0x80076B38), OnCommand (0x80072420) and
  * PrintDebug (0x80076CA4) are defined in the class (inferred): their only copies are among the code

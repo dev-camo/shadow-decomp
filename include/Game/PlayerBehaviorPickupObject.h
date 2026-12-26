@@ -31,11 +31,12 @@ class InitializeArgsPickupObject : public InitializeArgs {
 CHECK_OFFSETOF(InitializeArgsPickupObject, m_target, 0x08);
 
 /* Player::Behavior::PickupObject (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the player object-pickup behaviour (0x2C bytes). Parameter, helper and private member
- * names are inferred. */
+ * base): the player object-pickup behaviour (0x2C bytes). m_mode has its name from the debug
+ * display of the E3 2005 prototype (G9SJ8P, 0x800A7260), which labels it "Mode"; the other names
+ * are inferred. */
 class PickupObject : public Behavior {
   public:
-    /* Leaves m_state uninitialized; Initialize() must run before Update(). */
+    /* Leaves m_mode uninitialized; Initialize() must run before Update(). */
     PickupObject(const boost::shared_ptr<PlayerBase> &player);
     virtual ~PickupObject();
     /* dynamic_casts args to const InitializeArgsPickupObject & (throws std::bad_cast on mismatch).
@@ -47,7 +48,7 @@ class PickupObject : public Behavior {
      * (blend 5.0f), installs fn_8008BEE4 bound to a raw this pointer as
      * m_player->m_motionEventHandler (Finalize() must clear it before PickupObject is destroyed),
      * stores the dynamic_cast PickupCharInfo of pickupArgs.m_target's owner into m_target, clears
-     * m_flags, sets m_state = 0, and registers m_target with m_player->SetHeldObject(). m_player,
+     * m_flags, sets m_mode = 0, and registers m_target with m_player->SetHeldObject(). m_player,
      * m_player->m_motion, and pickupArgs.m_target.lock() must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits PickupObject: calls m_player->EndIgnoreInput(), clears m_player->m_motionEventHandler,
@@ -58,10 +59,10 @@ class PickupObject : public Behavior {
      * them as received. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* If m_target has expired, sets m_flags bit 3; otherwise locks m_target and dispatches on
-     * m_state (0: when m_flags bit 0 is set, allocates a PickupCommand at the player's grab offset
+     * m_mode (0: when m_flags bit 0 is set, allocates a PickupCommand at the player's grab offset
      * and transfers ownership to target->ReceiveCommand, plays sound 0x16 on m_player->m_sound, and
-     * increments m_state; 1: when m_flags bit 1 is set, calls fn_8034DF48(6, m_player->field_0x54)
-     * and increments m_state), then sets the status bit PickupFinished and m_flags bit 3 when
+     * increments m_mode; 1: when m_flags bit 1 is set, calls fn_8034DF48(6, m_player->field_0x54)
+     * and increments m_mode), then sets the status bit PickupFinished and m_flags bit 3 when
      * IsMotionEnd(m_player) succeeds. Finally requests Idle via
      * m_player->m_executer->ChangeBehavior when m_flags bit 2 or 3 is set (the executer may
      * decline). m_player and referenced sub-tasks must be non-null (unchecked). */
@@ -81,7 +82,7 @@ class PickupObject : public Behavior {
 
     /* 0x1C */ boost::weak_ptr<PickupCharInfo> m_target;
     /* 0x24 */ UnkBitFlags_80014E04 m_flags;
-    /* 0x28 */ int m_state;
+    /* 0x28 */ int m_mode;
 };
 CHECK_SIZEOF(PickupObject, 0x2C);
 

@@ -48,7 +48,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_JUMP);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
-    m_state = 0;
+    m_mode = 0;
     fn_8034DF48(1, m_player->field_0x54);
 }
 
@@ -63,11 +63,11 @@ void HomingJump::Finalize(Type::Id) {
 void HomingJump::OnCommand(CharCommand *) {}
 
 void HomingJump::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_state++;
+            m_mode++;
         } else {
             m_player->field_0x24 += m_accel;
         }

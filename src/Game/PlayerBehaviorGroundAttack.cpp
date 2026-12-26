@@ -32,7 +32,7 @@ bool GroundAttack::CanInitialize(Type::Id, const InitializeArgs &) {
 }
 
 void GroundAttack::Initialize(Type::Id, const InitializeArgs &) {
-    m_comboStep = 1;
+    m_combination = 1;
     m_flags.Clear();
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_status.Set(PlayerStatus::Gravity);
@@ -74,7 +74,7 @@ void GroundAttack::OnCommand(CharCommand *command) {
 }
 
 void GroundAttack::Update(float dt) {
-    if (m_comboStep <= 2) {
+    if (m_combination <= 2) {
         m_player->field_0x24 += m_player->m_inputVector * 400.0f;
         TurnToMoveDirection(m_player, 2.0f * dt);
     }
@@ -82,14 +82,14 @@ void GroundAttack::Update(float dt) {
     MoveWithCollision(m_player, 0);
     if (m_flags.Test(1)) {
         if (!m_flags.Test(2)) {
-            if (m_comboStep == 1 && m_flags.Test(3) && !m_flags.Test(4)) {
+            if (m_combination == 1 && m_flags.Test(3) && !m_flags.Test(4)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::SpinDash));
             } else {
                 m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
             }
             return;
         }
-        m_comboStep++;
+        m_combination++;
         m_flags.Reset(2);
         m_flags.Reset(1);
     }
@@ -97,7 +97,7 @@ void GroundAttack::Update(float dt) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
-    if (m_comboStep > 2 && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
+    if (m_combination > 2 && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->m_status.Reset(PlayerStatus::Gravity);
     } else if (!m_player->m_status.Test(PlayerStatus::OnGround)) {

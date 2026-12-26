@@ -94,13 +94,13 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_motionEventHandler = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
     m_player->field_0x18.Clear();
     m_speed = 0.0f;
-    m_timer = 0.0f;
+    m_time = 0.0f;
     if (m_flags.Test(3)) {
-        m_state = 4;
+        m_mode = 4;
         fn_801D3888(2);
     } else {
         m_path.SetRotationBlend(true);
-        m_state = 0;
+        m_mode = 0;
         fn_801D3888(1);
     }
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
@@ -142,9 +142,9 @@ void ChaosControl::Update(float dt) {
         return;
     }
     StageStatus *stageStatus = StageStatus::Instance();
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
-        m_state = 1;
+        m_mode = 1;
         break;
     case 1:
         if (m_flags.Test(2)) {
@@ -152,11 +152,11 @@ void ChaosControl::Update(float dt) {
             m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
             m_player->m_effect->StartChaosControl();
             m_effect = fn_8034DEE4(8, m_player->field_0x54);
-            m_state = 2;
+            m_mode = 2;
         }
         break;
     case 2: {
-        m_timer += dt;
+        m_time += dt;
         int drain = static_cast<int>(dt * stageStatus->m_gauges.GetMax() / 4.5f);
         if (drain <= 0) {
             drain = 1;
@@ -167,7 +167,7 @@ void ChaosControl::Update(float dt) {
         }
         m_speed += 0.03f * (s_maxSpeed - m_speed);
         if (!m_path.IsValid() || !m_path.Move(dt * m_speed)) {
-            m_state = 3;
+            m_mode = 3;
         }
         break;
     }
@@ -200,12 +200,12 @@ void ChaosControl::Update(float dt) {
         m_flags.Set(0);
     }
     if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlStop)) {
-        m_state = 3;
+        m_mode = 3;
     } else if (m_flags.Test(1)) {
-        if (m_flags.Test(0) || m_timer <= 2.0f) {
+        if (m_flags.Test(0) || m_time <= 2.0f) {
             m_flags.Reset(1);
         } else {
-            m_state = 3;
+            m_mode = 3;
         }
     }
     fn_8007B9AC(dt);

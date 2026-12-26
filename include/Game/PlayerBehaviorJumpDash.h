@@ -15,7 +15,7 @@ namespace Behavior {
  * inferred. */
 class JumpDash : public Behavior {
   public:
-    /* Leaves m_state, m_timer and m_accelTimer uninitialized; Initialize() must run before
+    /* Leaves m_mode, m_timer and m_accelTimer uninitialized; Initialize() must run before
      * Update(). */
     JumpDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~JumpDash();
@@ -29,7 +29,7 @@ class JumpDash : public Behavior {
      * 1.0f) when the status bit HasInput is set; otherwise sets the status bit Gravity, plays
      * STATE_JUMP_DASH (blend 5.0f), and installs fn_800880F8 bound to a raw this pointer as
      * m_player->m_collisionEventHandler (Finalize() must clear it before JumpDash is destroyed).
-     * Always sets m_state = 0, plays sound 4 on m_sound, starts a belt (Effect::StartBelt, width
+     * Always sets m_mode = 0, plays sound 4 on m_sound, starts a belt (Effect::StartBelt, width
      * 5.0f), sets the status bit BehaviorAttack, and starts the attack KIND_DASH. m_player and
      * referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
@@ -38,8 +38,8 @@ class JumpDash : public Behavior {
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Steps JumpDash using the player's forward vector (PlayerBase::GetForward): state 0 seeds
-     * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_state
-     * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_state
+     * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_mode
+     * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_mode
      * when it drops below 0.0f and otherwise adding forward * 430.0f to field_0x24. Always adds
      * m_inputVector * 220.0f to field_0x24, runs PlayerBase::UpdatePosition,
      * TurnToMoveDirection(m_player, 6.5f * dt), and MoveWithCollision(m_player, 0), decrements
@@ -61,7 +61,7 @@ class JumpDash : public Behavior {
      * m_executer must be non-null (unchecked). */
     void fn_800880F8(CollisionEventArgs &event);
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ float m_timer;
     /* 0x24 */ float m_accelTimer;
 };

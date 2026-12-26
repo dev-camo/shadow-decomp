@@ -50,7 +50,7 @@ void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_HOMING_ATTACK);
     m_player->m_attack->SetCallback(boost::bind(&HomingAttack::fn_80085344, this, _1));
-    m_state = 0;
+    m_mode = 0;
     m_timer = 0.0f;
 }
 
@@ -68,7 +68,7 @@ void HomingAttack::Finalize(Type::Id nextId) {
 }
 
 void HomingAttack::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         break;
     case 1:
@@ -113,13 +113,13 @@ void HomingAttack::fn_80085344(SonicteamUSA::System::CharaColli::AttackCallbackP
             boost::shared_ptr<CharInfo> targetInfo = target->m_info.lock();
             boost::shared_ptr<CharInfo> attackInfo = attack->m_owner.lock();
             if (targetInfo == attackInfo) {
-                m_state = 3;
+                m_mode = 3;
             }
         }
     } else if (param.field_0x54 & 1) {
-        m_state = 2;
+        m_mode = 2;
     } else {
-        m_state = 1;
+        m_mode = 1;
     }
 }
 
@@ -172,8 +172,8 @@ void HomingAttack::fn_80084E5C(CollisionEventArgs &args) {
     if (!Sonicteam::System::Singleton<
              UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance()
              ->fn_800C3ED4(args.result)) {
-        if (m_state == 0) {
-            m_state = 1;
+        if (m_mode == 0) {
+            m_mode = 1;
         }
     }
 }

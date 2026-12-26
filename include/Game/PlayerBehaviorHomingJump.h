@@ -30,7 +30,7 @@ CHECK_SIZEOF(InitializeArgsHomingJump, 0x18);
  * inferred. */
 class HomingJump : public Behavior {
   public:
-    /* Leaves m_state, m_timer, and m_accel uninitialized; Initialize() must run before
+    /* Leaves m_mode, m_timer, and m_accel uninitialized; Initialize() must run before
      * Update(). */
     HomingJump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingJump();
@@ -42,7 +42,7 @@ class HomingJump : public Behavior {
      * and m_accel (200.0f / 180.0f when field_0x14 is true, else 150.0f / 100.0f), clears the
      * status bit OnGround, sets the status bits Gravity and BehaviorAttack and the abilities
      * HomingAttack and Attack, starts the attack KIND_JUMP, plays STATE_HOMING_JUMP (blend 2.0f),
-     * sets m_state = 0 (required before Update() reads it), and calls fn_8034DF48(1,
+     * sets m_mode = 0 (required before Update() reads it), and calls fn_8034DF48(1,
      * m_player->field_0x54). m_player, m_player->m_motion, and m_player->m_attack must be non-null
      * (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
@@ -52,8 +52,8 @@ class HomingJump : public Behavior {
     virtual void Finalize(Type::Id nextId);
     /* Empty command-handler override. */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_state, m_timer, and m_accel before the first
-     * call. When m_state == 0, decrements m_timer by dt and either increments m_state (when m_timer
+    /* Requires Initialize() to have initialized m_mode, m_timer, and m_accel before the first
+     * call. When m_mode == 0, decrements m_timer by dt and either increments m_mode (when m_timer
      * < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
      * m_player->UpdatePosition() and MoveWithCollision(m_player, 0); if IsPlayerFalling(m_player)
      * returns true, requests Fall via
@@ -70,7 +70,7 @@ class HomingJump : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ float m_timer;
     /* 0x24 */ Vector3 m_accel;
 };

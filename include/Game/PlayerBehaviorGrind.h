@@ -29,7 +29,9 @@ CHECK_OFFSETOF(InitializeArgsGrind, m_path, 0x08);
 
 /* Player::Behavior::Grind (class name from RTTI at USA (GUPE8P) 0x804AFF70, with
  * Player::Behavior::Behavior as its only base): player rail-grinding behaviour (name "Grind"), 0x70
- * bytes. Layout and member names are inferred from the recovered methods. */
+ * bytes. m_mode, m_flags, m_speed, m_jumpPos and m_pathUp have their names from the debug display
+ * of the E3 2005 prototype (G9SJ8P, 0x8009C0A4), which labels them "Mode", "Flag", "Speed",
+ * "JumpPos" and "PathUp"; the other names are inferred. */
 class Grind : public Behavior {
   public:
     Grind(const boost::shared_ptr<PlayerBase> &player);
@@ -44,11 +46,11 @@ class Grind : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies the path to
      * m_rail and turns the blending of its directions on (Path::SetRotationBlend), initializes
-     * m_speed from player velocity magnitude, clears m_flags and sets bit 0, zeroes m_offset,
+     * m_speed from player velocity magnitude, clears m_flags and sets bit 0, zeroes m_jumpPos,
      * copies player up and rail forward, projects velocity onto m_forward, sets the status bits
      * Grind, IgnoreSearchPath, KeepRotation, AimWithBody and Lean and the abilities Jump, Attack
      * and UseWeapon, starts STATE_GRIND (blend 10.0f) with the motion parameter 1.0f, registers
-     * fn_800816F0 as the motion-event callback, sets m_state = 0, lets the head turn to the target
+     * fn_800816F0 as the motion-event callback, sets m_mode = 0, lets the head turn to the target
      * (SetLookAtTarget), and starts the grind effect (Effect::StartGrind). m_player and referenced
      * sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
@@ -65,7 +67,7 @@ class Grind : public Behavior {
      * 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
     virtual void OnCommand(CharCommand *command);
     /* Advances along m_rail by m_speed * dt (requests Fall and returns if m_rail is empty or at its
-     * end), dispatches on m_state (0: plays STATE_GRIND and falls through to 1; 1: sends
+     * end), dispatches on m_mode (0: plays STATE_GRIND and falls through to 1; 1: sends
      * DamageCommand(1.0f, 4) if the rail hurts (Path::KIND_GRIND_DAMAGE), handles
      * landing/jump/switch/attack/throw flags, updates pose and speed; 2: landing recovery until bit
      * 1 clears; 3: rail-switch arc via fn_800813D8; 4: throw via ThrowHeldObject; 5: melee weapon
@@ -90,19 +92,19 @@ class Grind : public Behavior {
     Path fn_80081788(RelativeDirection *side);
     /* Updates player position and orientation along m_rail for step dt. */
     void fn_8008156C(float dt);
-    /* Updates player position and orientation during a rail switch (m_state == 3). */
+    /* Updates player position and orientation during a rail switch (m_mode == 3). */
     void fn_800813D8(float dt);
     /* Updates m_speed: applies drag when the status bit HasWeapon is set and
      * m_player->m_weapon->UnkSlot17() is true; then, while PlayerStatus::IgnoreAccel is clear,
      * applies slope acceleration, decays speeds above 360.0f toward 360.0f by 100.0f * dt (not
      * clamped below 360.0f), and enforces a 10.0f lower floor. */
     void fn_8008121C(float dt);
-    /* Attempts a rail switch via fn_80081788; on success enters m_state = 3 and returns true. */
+    /* Attempts a rail switch via fn_80081788; on success enters m_mode = 3 and returns true. */
     bool fn_80081080();
 
   public:
-    /* 0x1C */ Vector3 m_offset;
-    /* 0x28 */ Vector3 m_up;
+    /* 0x1C */ Vector3 m_jumpPos;
+    /* 0x28 */ Vector3 m_pathUp;
     /* 0x34 */ Vector3 m_forward;
     /* 0x40 */ Vector3 m_switchTargetPos;
     /* 0x4C */ Vector3 m_switchStartPos;
@@ -110,11 +112,11 @@ class Grind : public Behavior {
     /* 0x60 */ float m_switchTimer;
     /* 0x64 */ float m_speed;
     /* 0x68 */ UnkBitFlagWord<u32> m_flags;
-    /* 0x6C */ int m_state;
+    /* 0x6C */ int m_mode;
 };
 CHECK_SIZEOF(Grind, 0x70);
-CHECK_OFFSETOF(Grind, m_offset, 0x1C);
-CHECK_OFFSETOF(Grind, m_up, 0x28);
+CHECK_OFFSETOF(Grind, m_jumpPos, 0x1C);
+CHECK_OFFSETOF(Grind, m_pathUp, 0x28);
 CHECK_OFFSETOF(Grind, m_forward, 0x34);
 CHECK_OFFSETOF(Grind, m_switchTargetPos, 0x40);
 CHECK_OFFSETOF(Grind, m_switchStartPos, 0x4C);
@@ -122,7 +124,7 @@ CHECK_OFFSETOF(Grind, m_rail, 0x58);
 CHECK_OFFSETOF(Grind, m_switchTimer, 0x60);
 CHECK_OFFSETOF(Grind, m_speed, 0x64);
 CHECK_OFFSETOF(Grind, m_flags, 0x68);
-CHECK_OFFSETOF(Grind, m_state, 0x6C);
+CHECK_OFFSETOF(Grind, m_mode, 0x6C);
 
 extern const BehaviorDesc g_grindBehaviorDesc;
 

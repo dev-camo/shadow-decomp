@@ -42,7 +42,7 @@ void TurnOver::Initialize(Type::Id, const InitializeArgs &args) {
     m_targetInfo = target->m_info.lock();
     fn_800905D0();
     m_flags.Clear();
-    m_state = 0;
+    m_mode = 0;
 }
 
 void TurnOver::Finalize(Type::Id) {
@@ -78,17 +78,17 @@ void TurnOver::Update(float) {
         m_flags.Set(4);
     } else {
         boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
-        switch (m_state) {
+        switch (m_mode) {
         case 0:
             if (IsMotionEnd(m_player)) {
-                m_state++;
+                m_mode++;
             }
             break;
         case 1:
             if (m_flags.Test(3)) {
                 fn_800904FC();
                 m_player->m_motion->SetMotionParameter(1.0f);
-                m_state++;
+                m_mode++;
             }
             break;
         case 2:

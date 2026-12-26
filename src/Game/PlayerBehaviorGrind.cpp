@@ -79,8 +79,8 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_speed = m_player->field_0x18.Length();
     m_flags.Clear();
     m_flags.Set(0);
-    m_offset.Clear();
-    m_up = m_player->GetUp();
+    m_jumpPos.Clear();
+    m_pathUp = m_player->GetUp();
     m_rail.GetTransform(0, &m_forward, 0);
     m_player->field_0x18 = m_forward * m_speed;
     m_player->m_status.Set(PlayerStatus::Grind);
@@ -94,7 +94,7 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
     m_player->m_motion->SetMotionParameter(1.0f);
     m_player->m_motionEventHandler = boost::bind(&Grind::fn_800816F0, this, _1);
-    m_state = 0;
+    m_mode = 0;
     m_player->m_motion->SetLookAtTarget(true);
     m_player->m_effect->StartGrind();
 }
@@ -172,10 +172,10 @@ void Grind::Update(float dt) {
     }
 
     bool playing = false;
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
-        m_state = 1;
+        m_mode = 1;
         /* fall through */
     case 1:
         if (m_rail.GetKind() == Path::KIND_GRIND_DAMAGE) {
@@ -183,8 +183,8 @@ void Grind::Update(float dt) {
         }
         playing = true;
         if (m_flags.Test(1)) {
-            m_state = 2;
-            m_rail.GetTransform(0, &m_forward, &m_up);
+            m_mode = 2;
+            m_rail.GetTransform(0, &m_forward, &m_pathUp);
         } else if (m_flags.Test(2)) {
             if (fn_80081080()) {
                 break;
@@ -212,7 +212,7 @@ void Grind::Update(float dt) {
                     m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_ATTACK, 2.0f);
                     m_flags.Reset(6);
                     m_flags.Set(8);
-                    m_state = 5;
+                    m_mode = 5;
                     break;
                 }
             }
@@ -220,7 +220,7 @@ void Grind::Update(float dt) {
             m_flags.Reset(4);
             m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_THROW, 0.0f);
             m_player->m_status.Reset(PlayerStatus::PickupFinished);
-            m_state = 4;
+            m_mode = 4;
             break;
         }
         fn_8008156C(dt);
@@ -234,8 +234,8 @@ void Grind::Update(float dt) {
     case 2:
         fn_8008156C(dt);
         if (!m_flags.Test(1)) {
-            m_state = 0;
-            m_offset.Clear();
+            m_mode = 0;
+            m_jumpPos.Clear();
         }
         break;
     case 3:
@@ -249,20 +249,20 @@ void Grind::Update(float dt) {
         }
         if (IsMotionEnd(m_player)) {
             ThrowHeldObject(m_player);
-            m_state = 0;
+            m_mode = 0;
         }
         break;
     case 5:
         playing = true;
         if (IsMotionEnd(m_player)) {
-            m_state = 0;
+            m_mode = 0;
         }
         if (m_flags.Test(8) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_flags.Reset(8);
-            m_state = 0;
+            m_mode = 0;
         } else if (m_flags.Test(6)) {
             if (!m_flags.Test(5)) {
-                m_state = 0;
+                m_mode = 0;
             }
             m_flags.Reset(5);
             m_flags.Reset(6);
@@ -339,18 +339,18 @@ void Grind::fn_8008156C(float dt) {
     Vector3 railForward;
     Vector3 railUp;
     m_rail.GetTransform(&railPos, &railForward, &railUp);
-    m_offset += m_player->m_rootMove;
-    if (m_state != 2) {
+    m_jumpPos += m_player->m_rootMove;
+    if (m_mode != 2) {
         float maxAngle = dt * DegreesToRadians(360.0f);
-        m_up = fn_800829E8(m_up, railUp, maxAngle);
+        m_pathUp = fn_800829E8(m_pathUp, railUp, maxAngle);
         m_forward = fn_800829E8(m_forward, railForward, maxAngle);
-        Vector3 side(Cross(m_forward, m_up));
-        m_up.Normalize();
-        m_forward = Cross(m_up, side).Normalized();
+        Vector3 side(Cross(m_forward, m_pathUp));
+        m_pathUp.Normalize();
+        m_forward = Cross(m_pathUp, side).Normalized();
     }
-    railPos += m_up * m_player->GetRadius();
-    m_player->m_position = railPos + m_offset;
-    m_player->m_rotation = fn_8040F364(m_forward, m_up);
+    railPos += m_pathUp * m_player->GetRadius();
+    m_player->m_position = railPos + m_jumpPos;
+    m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
 }
 
 void Grind::fn_800813D8(float dt) {
@@ -369,15 +369,15 @@ void Grind::fn_800813D8(float dt) {
         } else {
             m_player->m_motion->SetMotionParameter(-1.0f);
         }
-        m_state = 0;
+        m_mode = 0;
     } else {
         m_switchTimer = nextTimer;
         float t = m_switchTimer / duration;
         railPos = GetParabolaPosition(m_switchStartPos, railPos, m_player->m_up * -80.0f, t);
     }
 
-    m_player->m_position = railPos + m_up * m_player->GetRadius();
-    m_player->m_rotation = fn_8040F364(m_forward, m_up);
+    m_player->m_position = railPos + m_pathUp * m_player->GetRadius();
+    m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
 }
 
 void Grind::fn_8008121C(float dt) {
@@ -411,7 +411,7 @@ bool Grind::fn_80081080() {
         m_rail.GetTransform(&m_switchStartPos, 0, 0);
         m_rail = nextRail;
         m_rail.GetTransform(&m_switchTargetPos, 0, 0);
-        m_state = 3;
+        m_mode = 3;
         m_switchTimer = 0.0f;
         m_player->m_motion->SetMotion(PlayerMotion::STATE_RAIL_SWITCH, 2.0f);
         float rate = (side == DIRECTION_RIGHT) ? 1.0f : -1.0f;

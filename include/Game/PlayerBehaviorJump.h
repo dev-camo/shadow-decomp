@@ -14,10 +14,12 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::Jump (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * Jump behaviour (0x44 bytes). Parameter, helper and private member names are inferred. */
+ * Jump behaviour (0x44 bytes). m_mode and m_restTime have their names from the debug display of the
+ * E3 2005 prototype (G9SJ8P, 0x800A1C34), which labels them "Mode" and "RestTime"; the other names
+ * are inferred. */
 class Jump : public Behavior {
   public:
-    /* Leaves m_state, m_jumpDir, m_holdTimer, m_facing and m_noLandFrames uninitialized;
+    /* Leaves m_mode, m_jumpDir, m_restTime, m_facing and m_noLandFrames uninitialized;
      * Initialize() must run before Update(). */
     Jump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Jump();
@@ -31,7 +33,7 @@ class Jump : public Behavior {
      * (EFFECT_SLOT_JUMP of the motion control's m_effects) for removal when still alive. m_player
      * and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and marking the command
+    /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_restTime, and marking the command
      * as received. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Advances Jump through states 0-4, applying hold boost, gravity/steering, motion transitions,
@@ -51,9 +53,9 @@ class Jump : public Behavior {
      * EFFECT_SLOT_JUMP of the motion control's m_effects when that weak pointer has expired. */
     void fn_80087128();
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ Vector3 m_jumpDir;
-    /* 0x2C */ float m_holdTimer;
+    /* 0x2C */ float m_restTime;
     /* 0x30 */ UnkBitFlags_80014E04 m_flags;
     /* 0x34 */ Vector3 m_facing;
     /* 0x40 */ int m_noLandFrames;

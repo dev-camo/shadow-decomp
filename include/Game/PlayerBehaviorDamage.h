@@ -13,7 +13,7 @@ namespace Behavior {
  * inferred. */
 class Damage : public Behavior {
   public:
-    /* Leaves m_state, m_subState, and m_timer uninitialized; Initialize() must run before
+    /* Leaves m_mode, m_subState, and m_timer uninitialized; Initialize() must run before
      * Update(). */
     Damage(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Damage();
@@ -28,7 +28,7 @@ class Damage : public Behavior {
      * bit Gravity, plays STATE_DAMAGE (blend 5.0f), clears the status bit OnGround, sets velocity
      * to PlayerBase::GetUp * 100.0f - PlayerBase::GetForward * 100.0f and calls
      * ScatterRings(m_player, 10). Then plays sound 0xF on m_player->m_sound, calls fn_8034DF48(4,
-     * m_player->field_0x54) and discards the returned weak_ptr, and resets m_state = 0, m_subState
+     * m_player->field_0x54) and discards the returned weak_ptr, and resets m_mode = 0, m_subState
      * = 0 and m_timer = 0.0f (required before Update() reads them). m_player, m_player->m_motion,
      * m_player->m_sound and m_player->m_charaColli must be non-null (unchecked); the preconditions
      * of ScatterRings apply on the path without the status bit SuperFlight. */
@@ -38,13 +38,13 @@ class Damage : public Behavior {
     virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_state, m_subState, and m_timer before the first
-     * call. Adds dt to m_timer and dispatches m_state:
-     * - 0: advances to m_state = 1, m_subState = 0.
+    /* Requires Initialize() to have initialized m_mode, m_subState, and m_timer before the first
+     * call. Adds dt to m_timer and dispatches m_mode:
+     * - 0: advances to m_mode = 1, m_subState = 0.
      * - 1: if neither the status bit SuperFlight nor the status bit OnGround is set and m_timer >=
      *   1.5f, requests Fall via Executer::ChangeBehavior and skips the IsMotionEnd check
      *   (regardless of whether the executer accepts or declines); otherwise, when
-     *   IsMotionEnd(m_player) is true, advances to m_state = 2, m_subState = 0.
+     *   IsMotionEnd(m_player) is true, advances to m_mode = 2, m_subState = 0.
      * - 2: runs fn_8007C9F4().
      * Other states do nothing in the dispatch. Always runs m_player->UpdatePosition() and
      * MoveWithCollision(m_player, 0) afterwards (even if a transition request succeeded; the
@@ -60,7 +60,7 @@ class Damage : public Behavior {
 
   private:
     /* State 2 update: if the status bit SuperFlight is set, requests Super and does nothing else
-     * (regardless of whether the executer accepts or declines; if it declines, m_state stays 2 and
+     * (regardless of whether the executer accepts or declines; if it declines, m_mode stays 2 and
      * the next Update() repeats the request). Otherwise calls m_player->SetInvincibleTime(2.0f) and
      * dispatches m_subState:
      * - 0: clears the status bit OnGround, adds m_up * 130.0f to field_0x18 (and adds
@@ -70,7 +70,7 @@ class Damage : public Behavior {
      *   executer can decline, leaving Damage active) and increments m_subState to 2. */
     void fn_8007C9F4();
 
-    /* 0x1C */ int m_state;
+    /* 0x1C */ int m_mode;
     /* 0x20 */ int m_subState;
     /* 0x24 */ float m_timer;
 };

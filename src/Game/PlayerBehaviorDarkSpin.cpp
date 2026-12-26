@@ -38,7 +38,7 @@ void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     m_path = darkSpinArgs.m_path;
     m_path.SetRotationBlend(true);
     m_speed = m_player->field_0x18.Length();
-    m_up = m_player->GetUp();
+    m_pathUp = m_player->GetUp();
     m_player->StartIgnoreInput();
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::NoChaosPower);
@@ -50,7 +50,7 @@ void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
     m_player->m_sound->PlaySound(0x1D);
     m_sound = m_player->m_sound->PlayLoopSound(0x1E, this);
-    m_state = 0;
+    m_mode = 0;
 }
 
 void DarkSpin::Finalize(Type::Id) {
@@ -70,14 +70,14 @@ void DarkSpin::Finalize(Type::Id) {
 void DarkSpin::OnCommand(CharCommand *) {}
 
 void DarkSpin::Update(float dt) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         fn_8007D0FC();
-        m_state = 1;
+        m_mode = 1;
         break;
     case 1:
         if (!fn_8007D1DC(dt)) {
-            m_state = 2;
+            m_mode = 2;
         }
         break;
     case 2: {
@@ -119,9 +119,9 @@ bool DarkSpin::fn_8007D1DC(float dt) {
 
 void DarkSpin::fn_8007D164(float) {
     Vector3 pos;
-    m_path.GetTransform(&pos, &m_forward, &m_up);
+    m_path.GetTransform(&pos, &m_forward, &m_pathUp);
     m_player->m_position = pos;
-    m_player->m_rotation = fn_8040F364(m_forward, m_up);
+    m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
 }
 
 void DarkSpin::fn_8007D0FC() {

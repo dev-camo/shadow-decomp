@@ -24,7 +24,7 @@ void Ottotto::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::OnGround);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_OTTOTTO, 0.0f);
-    m_state = 0;
+    m_mode = 0;
 }
 
 void Ottotto::Finalize(Type::Id) {
@@ -32,10 +32,10 @@ void Ottotto::Finalize(Type::Id) {
 }
 
 void Ottotto::Update(float) {
-    switch (m_state) {
+    switch (m_mode) {
     case 0:
         m_player->m_sound->PlaySound(0x15);
-        m_state++;
+        m_mode++;
         break;
     }
 
