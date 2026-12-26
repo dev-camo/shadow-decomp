@@ -83,12 +83,12 @@ void InternalOption::ReceiveCommand(CharCommand *command) {
     m_player->ReceiveCommand(command);
 }
 
-/* When the player has an executer, a command of type 0x1C goes to fn_800A78FC first, and a command
- * that is marked as received goes no further. */
+/* When the player has an executer, a command of type 0x1C goes to Executer::OnCommand first, and a
+ * command that is marked as received goes no further. */
 void InternalOption::fn_801DC97C(CharCommand *command) {
     if (m_player->m_executer != 0) {
         if (command->m_type == 0x1C) {
-            m_player->m_executer->fn_800A78FC(command);
+            m_player->m_executer->OnCommand(command);
         }
         if (command->m_flags & CharCommand::FLAG_RECEIVED) {
             return;
@@ -114,7 +114,7 @@ void ExternalOption::ReceiveCommand(CharCommand *command) {
 void ExternalOption::fn_801DC97C(CharCommand *command) {
     if (m_player->m_executer != 0) {
         if (command->m_type == 0x1C) {
-            m_player->m_executer->fn_800A78FC(command);
+            m_player->m_executer->OnCommand(command);
         }
         if (command->m_flags & CharCommand::FLAG_RECEIVED) {
             return;

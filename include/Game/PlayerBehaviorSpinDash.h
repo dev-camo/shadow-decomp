@@ -22,14 +22,14 @@ namespace Behavior {
 class SpinDash : public Behavior {
   public:
     /* Leaves m_state, m_savedRadius, m_chargeTimer, m_dashTimer, m_stuckTimer (Japan/PAL) and
-     * m_released uninitialized. Initialize() must run before Update(), fn_802EB454() or
-     * fn_80072420() (it sets m_savedRadius before clearance checks and exit, initializes m_state,
-     * m_chargeTimer, m_released, and in Japan/PAL m_stuckTimer); m_dashTimer is assigned on launch
-     * when state 1 transitions to state 2. */
+     * m_released uninitialized. Initialize() must run before Update(), Finalize() or OnCommand()
+     * (it sets m_savedRadius before clearance checks and exit, initializes m_state, m_chargeTimer,
+     * m_released, and in Japan/PAL m_stuckTimer); m_dashTimer is assigned on launch when state 1
+     * transitions to state 2. */
     SpinDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~SpinDash();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters SpinDash: sets the status bits UpFollowsGround and Gravity and the ability Jump,
      * requests motion state 0xC with argument 5.0f via m_player->m_motion->fn_8006CB7C, zeroes
      * m_player->field_0x18, saves m_player->m_radius into m_savedRadius, resets m_chargeTimer to
@@ -43,7 +43,7 @@ class SpinDash : public Behavior {
      * m_sound, and if m_effect has not expired requests it to stop (m_effect must lock non-null,
      * unchecked). m_player, m_player->m_attack and m_player->m_effect must be non-null
      * (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles commands:
      * - 0x107: sets m_released to true, stops m_sound and marks the command as received.
      * - 0x104: when !fn_8008EC04(), marks the command as received.
@@ -51,7 +51,7 @@ class SpinDash : public Behavior {
      *   received.
      * command, m_player and m_player->m_sound (on 0x113 with !fn_8008EC04()) must be non-null
      * (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Dispatches on m_state (0: fn_8008F1AC, 1: fn_8008F044, 2: fn_8008ED8C), runs
      * m_player->UpdatePosition() and fn_8009728C(m_player, 0), and when m_effect has not expired
      * updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When m_state ==
@@ -70,19 +70,20 @@ class SpinDash : public Behavior {
      * must be non-null (all unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates a SpinDash for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* State 0 (crouching): steps the radius down via fn_8008EC40(true) and advances m_state to 1
      * when it is reached. */
     void fn_8008F1AC(float dt);
     /* State 1 (charging): increments m_chargeTimer by dt; when > 10.0f requests behaviour 0 via
-     * m_player->m_executer->fn_800A7F14(InitializeArgs(0)) (Japan/PAL return immediately from this
-     * helper even if the request fails, whereas USA continues and can still steer or launch;
+     * m_player->m_executer->ChangeBehavior(InitializeArgs(0)) (Japan/PAL return immediately from
+     * this helper even if the request fails, whereas USA continues and can still steer or launch;
      * Update() continues in all three regions). Calls fn_80093AF8(m_player, 2.0f * dt), and when
      * m_released is set launches the dash (sets the status bit SpinDash, calls fn_8008ED2C(), sets
      * m_dashTimer = 2.0f * min(m_chargeTimer, 1.0f), sets velocity to forward * (850.0f * charge +
@@ -138,10 +139,9 @@ CHECK_SIZEOF(SpinDash, 0x58);
 CHECK_SIZEOF(SpinDash, 0x54);
 #endif
 
+extern const BehaviorDesc g_spinDashBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* SpinDash's behaviour record (placeholder name, USA (GUPE8P) address 0x804B0DB4). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DB4;
 
 #endif

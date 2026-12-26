@@ -3,78 +3,103 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadowBehavior.h"
 #include "Game/Player.h"
+#include "Game/PlayerBehaviorAirAttack.h"
 #include "Game/PlayerBehaviorChaosBlast.h"
 #include "Game/PlayerBehaviorChaosControl.h"
+#include "Game/PlayerBehaviorDamage.h"
+#include "Game/PlayerBehaviorDarkSpin.h"
+#include "Game/PlayerBehaviorDead.h"
 #include "Game/PlayerBehaviorDriveVehicle.h"
 #include "Game/PlayerBehaviorEdgeHang.h"
+#include "Game/PlayerBehaviorElectricCircuit.h"
+#include "Game/PlayerBehaviorExternalControl.h"
+#include "Game/PlayerBehaviorFall.h"
+#include "Game/PlayerBehaviorGrind.h"
 #include "Game/PlayerBehaviorGround.h"
+#include "Game/PlayerBehaviorGroundAttack.h"
 #include "Game/PlayerBehaviorHomingAttack.h"
+#include "Game/PlayerBehaviorHomingJump.h"
+#include "Game/PlayerBehaviorIdle.h"
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/PlayerBehaviorJumpDash.h"
+#include "Game/PlayerBehaviorLanding.h"
+#include "Game/PlayerBehaviorLaunch.h"
+#include "Game/PlayerBehaviorLightDash.h"
 #include "Game/PlayerBehaviorLineHang.h"
+#include "Game/PlayerBehaviorOttotto.h"
+#include "Game/PlayerBehaviorPickupObject.h"
+#include "Game/PlayerBehaviorPickupWeapon.h"
+#include "Game/PlayerBehaviorSliding.h"
+#include "Game/PlayerBehaviorSomethingHang.h"
+#include "Game/PlayerBehaviorSpinDash.h"
+#include "Game/PlayerBehaviorStream.h"
+#include "Game/PlayerBehaviorThrow.h"
+#include "Game/PlayerBehaviorTurnOver.h"
+#include "Game/PlayerBehaviorWallHang.h"
+#include "Game/PlayerBehaviorWallJump.h"
 #include "Game/Super.h"
 
-/* The records of the behaviours whose files are not recovered yet (placeholder names; the
- * addresses are USA (GUPE8P) ones). Each declaration moves to its behaviour's header when that
- * file is recovered, as Super's has. */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0518;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFDD0;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0858;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0988;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D08;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B04CC;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0F44;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B10B8;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B1234;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D60;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B13DC;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFF64;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DB4;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFACC;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08F4;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0AF8;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0C90;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08A0;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DF8;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B011C;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFA7C;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB10;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFD74;
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF420;
+namespace Player {
+namespace Shadow {
 
 /* The number of entries of the behaviour table (name inferred): the constructor and the
  * destructor of ShadowBehavior visit this many. */
 static const int kBehaviorTableSize = 37;
 
-/* The behaviour table (placeholder name): a pointer to the record of each behaviour id from 0 to
- * 0x22. The last two entries have no initialiser and are null. */
-const Player::Behavior::UnkBehaviorRecord_80521CC8 *lbl_80521CC8[kBehaviorTableSize] = {
-    &lbl_804B0518, &lbl_804B0000, &lbl_804AFDD0, &lbl_804B0858, &lbl_804B0988, &lbl_804B0694,
-    &lbl_804B07A4, &lbl_804B0D08, &lbl_804B03E0, &lbl_804B04CC, &lbl_804B0F44, &lbl_804B10B8,
-    &lbl_804AFCBC, &lbl_804B1234, &lbl_804B0944, &lbl_804B0D60, &lbl_804B13DC, &lbl_804AFF64,
-    &lbl_804B0DB4, &lbl_804AFACC, &lbl_804B08F4, &lbl_804B0AF8, &lbl_804B0C90, &lbl_804B08A0,
-    &lbl_804B0DF8, &lbl_804B011C, &lbl_804AF784, &lbl_804AFB60, &lbl_804AF894, &lbl_804AF9CC,
-    &lbl_804AFA7C, &lbl_804AFB10, &lbl_804AFD74, &lbl_804AF420, &lbl_80507B50,
+/* The behaviours' descriptors by id (name inferred). The last two, for Hide and FirstMeet, which
+ * only NPCs have, are null. */
+static const Behavior::BehaviorDesc *s_behaviorDescs[kBehaviorTableSize] = {
+    &Behavior::g_idleBehaviorDesc,
+    &Behavior::g_groundBehaviorDesc,
+    &Behavior::g_fallBehaviorDesc,
+    &Behavior::g_landingBehaviorDesc,
+    &Behavior::g_ottottoBehaviorDesc,
+    &Behavior::g_jumpBehaviorDesc,
+    &Behavior::g_jumpDashBehaviorDesc,
+    &Behavior::g_slidingBehaviorDesc,
+    &Behavior::g_homingAttackBehaviorDesc,
+    &Behavior::g_homingJumpBehaviorDesc,
+    &Behavior::g_throwBehaviorDesc,
+    &Behavior::g_turnOverBehaviorDesc,
+    &Behavior::g_edgeHangBehaviorDesc,
+    &Behavior::g_wallHangBehaviorDesc,
+    &Behavior::g_lineHangBehaviorDesc,
+    &Behavior::g_somethingHangBehaviorDesc,
+    &Behavior::g_wallJumpBehaviorDesc,
+    &Behavior::g_grindBehaviorDesc,
+    &Behavior::g_spinDashBehaviorDesc,
+    &Behavior::g_darkSpinBehaviorDesc,
+    &Behavior::g_lightDashBehaviorDesc,
+    &Behavior::g_pickupObjectBehaviorDesc,
+    &Behavior::g_pickupWeaponBehaviorDesc,
+    &Behavior::g_launchBehaviorDesc,
+    &Behavior::g_streamBehaviorDesc,
+    &Behavior::g_groundAttackBehaviorDesc,
+    &Behavior::g_airAttackBehaviorDesc,
+    &Behavior::g_driveVehicleBehaviorDesc,
+    &Behavior::g_chaosBlastBehaviorDesc,
+    &Behavior::g_chaosControlBehaviorDesc,
+    &Behavior::g_damageBehaviorDesc,
+    &Behavior::g_deadBehaviorDesc,
+    &Behavior::g_externalControlBehaviorDesc,
+    &Behavior::g_electricCircuitBehaviorDesc,
+    &Behavior::g_superBehaviorDesc,
 };
-
-namespace Player {
-namespace Shadow {
 
 ShadowBehavior::ShadowBehavior(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
     for (int i = 0; i < kBehaviorTableSize; i++) {
-        const Behavior::UnkBehaviorRecord_80521CC8 *record = lbl_80521CC8[i];
-        if (record != 0 && record->field_0x4 != 0) {
-            record->field_0x4(m_player);
+        const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
+        if (desc != 0 && desc->onFactoryCreate != 0) {
+            desc->onFactoryCreate(m_player);
         }
     }
 }
 
 ShadowBehavior::~ShadowBehavior() {
     for (int i = 0; i < kBehaviorTableSize; i++) {
-        const Behavior::UnkBehaviorRecord_80521CC8 *record = lbl_80521CC8[i];
-        if (record != 0 && record->field_0x8 != 0) {
-            record->field_0x8(m_player);
+        const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
+        if (desc != 0 && desc->onFactoryDestroy != 0) {
+            desc->onFactoryDestroy(m_player);
         }
     }
 }
@@ -91,19 +116,19 @@ boost::shared_ptr<Behavior::Behavior> ShadowBehavior::Create(int id) {
         }
     }
 
-    const Behavior::UnkBehaviorRecord_80521CC8 *record = lbl_80521CC8[id];
-    if (record != 0 && record->create != 0) {
-        boost::shared_ptr<Behavior::Behavior> behavior(record->create(m_player));
-        behavior->SetField0x14(behavior);
+    const Behavior::BehaviorDesc *desc = s_behaviorDescs[id];
+    if (desc != 0 && desc->create != 0) {
+        boost::shared_ptr<Behavior::Behavior> behavior(desc->create(m_player));
+        behavior->SetSelf(behavior);
         return behavior;
     }
     return boost::shared_ptr<Behavior::Behavior>();
 }
 
+boost::shared_ptr<Behavior::Factory>
+CreateBehaviorFactory(const boost::shared_ptr<PlayerBase> &player) {
+    return boost::shared_ptr<Behavior::Factory>(new ShadowBehavior(player));
+}
+
 } // namespace Shadow
 } // namespace Player
-
-boost::shared_ptr<Player::Behavior::Factory>
-fn_800AE330(const boost::shared_ptr<Player::PlayerBase> &player) {
-    return boost::shared_ptr<Player::Behavior::Factory>(new Player::Shadow::ShadowBehavior(player));
-}

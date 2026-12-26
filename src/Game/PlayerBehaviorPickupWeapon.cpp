@@ -18,7 +18,7 @@ PickupWeapon::PickupWeapon(const boost::shared_ptr<PlayerBase> &player)
 
 PickupWeapon::~PickupWeapon() {}
 
-bool PickupWeapon::fn_802EB530(int previousId, const InitializeArgs &args) {
+bool PickupWeapon::CanInitialize(int previousId, const InitializeArgs &args) {
     const InitializeArgsPickupWeapon *pickupArgs =
         dynamic_cast<const InitializeArgsPickupWeapon *>(&args);
     if (previousId == 0x16) {
@@ -55,7 +55,7 @@ void PickupWeapon::Initialize(int, const InitializeArgs &args) {
     m_player->field_0x18.Clear();
 }
 
-void PickupWeapon::fn_802EB454(int) {
+void PickupWeapon::Finalize(int) {
     m_player->m_motionEventHandler.Clear();
 }
 
@@ -90,7 +90,7 @@ void PickupWeapon::Update(float) {
             m_state = 0;
             break;
         case 4:
-            m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(0));
             break;
         }
     }
@@ -104,14 +104,13 @@ void PickupWeapon::fn_8008CCF4(MotionEventArgs &event) {
     }
 }
 
-void PickupWeapon::fn_80076CA4() {}
+void PickupWeapon::PrintDebug() {}
 
 Behavior *PickupWeapon::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new PickupWeapon(player);
 }
 
+const BehaviorDesc g_pickupWeaponBehaviorDesc = {PickupWeapon::Create, 0, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0C90 = {
-    Player::Behavior::PickupWeapon::Create, 0, 0};

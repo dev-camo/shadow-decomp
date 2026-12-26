@@ -13,7 +13,7 @@
 /* One entry of a behaviour table: the record of behaviour id. */
 struct NpcBehaviorEntry {
     /* 0x0 */ int id;
-    /* 0x4 */ const Player::Behavior::UnkBehaviorRecord_80521CC8 *record;
+    /* 0x4 */ const Player::Behavior::BehaviorDesc *desc;
 };
 CHECK_SIZEOF(NpcBehaviorEntry, 0x8);
 

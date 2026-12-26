@@ -9,16 +9,17 @@ namespace Player {
 class PlayerBase;
 }
 
-extern "C" {
-/* Sets bit 0 of task->m_flags when task is an @unnamed@PlayerActingInput_cpp@::AccelerateInput
- * (dynamic_cast; behaviour from its body). */
-void fn_80077360(Task *task);
+namespace Player {
 
-/* Allocates and returns a new @unnamed@PlayerActingInput_cpp@::AccelerateInput child task under
- * parent for player, sending AccelerateInputCommand(direction, 4) each frame for up to duration
- * seconds (or until fn_800B7AD0 changes state). */
-Task *fn_800773A4(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
-                  const Vector3 &direction, float duration);
-}
+/* Lets the player run in the direction for up to duration seconds: a new AccelerateInput
+ * (Game/PlayerActingInput.cpp) under parent, which ends earlier when the player leaves the ground
+ * or lands (name inferred). */
+Task *CreateAccelerateInput(Task *parent, const boost::weak_ptr<PlayerBase> &player,
+                            const Vector3 &direction, float duration);
+
+/* Ends the task when it is an AccelerateInput (name inferred). */
+void CancelAccelerateInput(Task *task);
+
+} // namespace Player
 
 #endif

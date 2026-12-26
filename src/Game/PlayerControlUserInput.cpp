@@ -57,7 +57,7 @@ void UserInput::Initialize(int previousId, const InitializeArgs &args) {
     m_indicator = VehicleArrow::Create();
 }
 
-void UserInput::fn_8009E17C(int nextId) {
+void UserInput::Finalize(int nextId) {
     (void)nextId;
 }
 
@@ -219,7 +219,7 @@ void UserInput::Update(float dt) {
 
 bool UserInput::fn_800A191C() {
     if (m_player->GetInput()->GetIdleTime() >= 10.0f) {
-        m_player->m_controller->fn_8009EBA4(InitializeArgs(2));
+        m_player->m_controller->ChangeControl(InitializeArgs(2));
         return false;
     }
     return true;
@@ -320,7 +320,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
             cmdX->press = new ControlVehicleCommand(6, 2);
             cmdX->release = new ControlVehicleCommand(7, 2);
         } else if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
-                   m_player->m_controller->fn_8009EB80()) {
+                   m_player->m_controller->HasShootingWeapon()) {
             cmdX->press = new StartUseWeaponCommand(2);
             cmdX->release = new EndUseWeaponCommand(2);
         }
@@ -343,8 +343,8 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         cmdB->press = new ThrowCommand(boost::weak_ptr<PickupCharInfo>(), 2);
-    } else if (fn_800ABB48(m_player->m_controller->fn_8009EB50()) == 4) {
-        cmdB->press = new DarkSpinCommand(*m_player->m_controller->fn_8009EB50(), 2);
+    } else if (fn_800ABB48(m_player->m_controller->GetPathHandle()) == 4) {
+        cmdB->press = new DarkSpinCommand(*m_player->m_controller->GetPathHandle(), 2);
     } else if (fn_800A14E4(moveDir)) {
         cmdB->press = new LightDashCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {
@@ -355,7 +355,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
 
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->m_abilities.Test(PlayerAbility::UseWeapon) &&
-        m_player->m_controller->fn_8009EB80()) {
+        m_player->m_controller->HasShootingWeapon()) {
         cmdX->press = new StartUseWeaponCommand(2);
         cmdX->release = new EndUseWeaponCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {

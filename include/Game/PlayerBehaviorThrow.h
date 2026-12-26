@@ -39,32 +39,33 @@ class Throw : public Behavior {
     /* dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on mismatch). Returns
      * false when both throwArgs.m_target and m_player->GetHeldObject() have expired; true
      * otherwise. m_player must be non-null (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Throw: dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on
      * mismatch); if throwArgs.m_target has not expired, passes it to m_player->SetHeldObject().
      * Calls m_player->StartIgnoreInput(), requests motion state 0x18 with argument 0.0f via
      * m_player->m_motion->fn_8006CB7C, installs fn_8008FA9C bound to a raw this pointer as
-     * m_player->m_motionEventHandler (fn_802EB454() must clear it before Throw is destroyed),
-     * clears the status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
+     * m_player->m_motionEventHandler (Finalize() must clear it before Throw is destroyed), clears
+     * the status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
      * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Throw: calls m_player->ClearHeldObject(), clears m_player->m_motionEventHandler and
      * calls m_player->EndIgnoreInput(). m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* When m_state == 0 and m_flags bit 0 is set, calls fn_800B7BCC(m_player) and increments
      * m_state. When fn_800A9E1C(m_player) succeeds, calls fn_800B7BCC(m_player) and requests
-     * behaviour 0 via m_player->m_executer->fn_800A7F14 (the executer can decline). m_player,
+     * behaviour 0 via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
      * m_player->m_executer (when fn_800A9E1C succeeds), and m_player->m_sound (inside fn_800B7BCC
      * when a held PickupCharInfo is present) must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates a Throw for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
@@ -77,10 +78,9 @@ class Throw : public Behavior {
 };
 CHECK_SIZEOF(Throw, 0x24);
 
+extern const BehaviorDesc g_throwBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Throw's behaviour record (placeholder name, USA (GUPE8P) address 0x804B0F44). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0F44;
 
 #endif

@@ -28,7 +28,7 @@ FlyTypeExecuter::~FlyTypeExecuter() {}
 
 void FlyTypeExecuter::Update(float) {
     m_npc->fn_80073AD0();
-    fn_800A7D78();
+    UpdatePlayer();
 }
 
 /* Handles a command in steps, and before each step after the first returns when the command is
@@ -36,9 +36,9 @@ void FlyTypeExecuter::Update(float) {
  * - for every command except ids 1 and 6 it first calls PlayerBase::AddHistoryCommand for the
  *   player, and for id 0x11B, when the weak pointer that the NPC's fn_8007363C returns has not
  *   expired, it calls the command's fn_801D9CFC with that pointer and marks it;
- * - the current behaviour's fn_80072420, when there is a current behaviour;
- * - Player::Executer's fn_800A78FC;
- * - ids 7, 8 and 0x101 mark the command; id 7 (DamageCommand) first passes fn_800A7F14
+ * - the current behaviour's OnCommand, when there is a current behaviour;
+ * - Player::Executer's OnCommand;
+ * - ids 7, 8 and 0x101 mark the command; id 7 (DamageCommand) first passes Executer::ChangeBehavior
  *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18;
  * - the command's fn_801D9CFC with the player's m_self.
  * Commands with other ids are not marked by the last switch and reach the last step unless they
@@ -65,13 +65,13 @@ void FlyTypeExecuter::OnCommand(CharCommand &command) {
 
     if (m_behavior.get() != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
-        behavior->fn_80072420(&command);
+        behavior->OnCommand(&command);
     }
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
-    fn_800A78FC(&command);
+    Executer::OnCommand(&command);
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
@@ -82,7 +82,7 @@ void FlyTypeExecuter::OnCommand(CharCommand &command) {
         break;
     case 7: {
         DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
-        fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
+        ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

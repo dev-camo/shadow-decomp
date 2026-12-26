@@ -43,7 +43,7 @@ Ground::Ground(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s
 
 Ground::~Ground() {}
 
-void Ground::fn_80072420(CharCommand *command) {
+void Ground::OnCommand(CharCommand *command) {
     if (m_state != 0) {
         return;
     }
@@ -69,7 +69,7 @@ void Ground::fn_80072420(CharCommand *command) {
     }
 }
 
-bool Ground::fn_802EB530(int, const InitializeArgs &) {
+bool Ground::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -95,7 +95,7 @@ void Ground::Initialize(int, const InitializeArgs &args) {
     fn_8007684C(&m_loopPath);
 }
 
-void Ground::fn_802EB454(int) {
+void Ground::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::FastRun);
     m_player->m_status.Reset(PlayerStatus::Brake);
@@ -157,9 +157,9 @@ void Ground::Update(float dt) {
         if (fn_80096E20(&edgePos, m_player)) {
             m_player->m_position = edgePos;
             m_player->field_0x18.Clear();
-            m_player->m_executer->fn_800A7F14(InitializeArgs(4));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(4));
         } else {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         }
     } else {
         float postSpeedSq = m_player->field_0x18.LengthSquared();
@@ -172,9 +172,9 @@ void Ground::Update(float dt) {
         if (!m_player->m_abilities.Test(PlayerAbility::StickToGround) &&
             Dot(m_player->m_normal, m_player->m_up) < 0.42261827f) {
             m_player->field_0x18 = m_player->m_normal * 100.0f;
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         } else if (postSpeedSq < s_stopSpeed * s_stopSpeed) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         }
     }
 }
@@ -385,7 +385,7 @@ void Ground::fn_80082FF4(float dt) {
 
     if (!m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->field_0x18.LengthSquared() < s_stopSpeed * s_stopSpeed) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
     }
 }
 
@@ -476,10 +476,9 @@ Behavior *Ground::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Ground(player);
 }
 
-void Ground::fn_80082BFC(const boost::shared_ptr<PlayerBase> &) {}
+void Ground::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_groundBehaviorDesc = {Ground::Create, Ground::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0000 = {
-    Player::Behavior::Ground::Create, Player::Behavior::Ground::fn_80082BFC, 0};

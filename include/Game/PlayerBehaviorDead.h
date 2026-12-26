@@ -28,7 +28,7 @@ class Dead : public Behavior {
     virtual ~Dead();
     /* Returns false if previousId == 0x1F or g_gameState.currentStage.isDeathDisabled is non-zero;
      * otherwise returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Dead: notifies player/weapon/effect, sets the status bits Gravity and Dead, plays
      * motion 0x2A and sound 0x10 (OnGround) or 0x11, optionally starts stage-specific effect
      * 0x272/0x276 when FallDead is set, and clears m_requested (required before Update() reads it).
@@ -37,10 +37,10 @@ class Dead : public Behavior {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Dead: clears the status bits Gravity, Dead and FallDead and calls
      * PlayerBase::EndIgnoreInput. m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_requested to false before the first call. While
      * m_requested is false, dereferences UnkManager_80074470::Instance() without a null check; when
      * its running action is StageAction::Play and none is requested, sets m_requested = true before
@@ -60,10 +60,9 @@ class Dead : public Behavior {
 };
 CHECK_SIZEOF(Dead, 0x28);
 
+extern const BehaviorDesc g_deadBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Dead's behaviour record (placeholder name, USA GUPE8P address 0x804AFB10). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB10;
 
 #endif

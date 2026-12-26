@@ -46,7 +46,7 @@ Grind::Grind(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_n
 
 Grind::~Grind() {}
 
-bool Grind::fn_802EB530(int, const InitializeArgs &args) {
+bool Grind::CanInitialize(int, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = dynamic_cast<const InitializeArgsGrind &>(args);
     Vector3 railPos;
     Vector3 railForward;
@@ -97,7 +97,7 @@ void Grind::Initialize(int, const InitializeArgs &args) {
     fn_800A2C70(m_player->m_effect);
 }
 
-void Grind::fn_802EB454(int) {
+void Grind::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Grind);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
@@ -116,7 +116,7 @@ void Grind::fn_802EB454(int) {
     fn_800A2C4C(m_player->m_effect);
 }
 
-void Grind::fn_80072420(CharCommand *command) {
+void Grind::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
         m_flags.Set(5);
@@ -164,7 +164,7 @@ void Grind::fn_80072420(CharCommand *command) {
 
 void Grind::Update(float dt) {
     if (!fn_8007646C(&m_rail) || !fn_800ABB14(&m_rail, dt * m_speed)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         fn_8009728C(m_player, 0);
         return;
     }
@@ -194,7 +194,7 @@ void Grind::Update(float dt) {
                 jumpUp = m_player->GetUp();
             }
             fn_8040F990(&m_player->field_0x18, 0, m_player->field_0x18, m_forward);
-            m_player->m_executer->fn_800A7F14(InitializeArgsJump(jumpUp));
+            m_player->m_executer->ChangeBehavior(InitializeArgsJump(jumpUp));
             return;
         } else if (m_flags.Test(3)) {
             if (fn_80081080()) {
@@ -420,18 +420,15 @@ bool Grind::fn_80081080() {
     return false;
 }
 
-void Grind::fn_80076CA4() {}
+void Grind::PrintDebug() {}
 
 Behavior *Grind::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Grind(player);
 }
 
+void Grind::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_grindBehaviorDesc = {Grind::Create, Grind::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_80081030(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFF64 = {Player::Behavior::Grind::Create,
-                                                                   fn_80081030, 0};

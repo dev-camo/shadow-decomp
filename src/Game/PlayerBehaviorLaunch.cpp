@@ -21,7 +21,7 @@ Launch::Launch(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s
 
 Launch::~Launch() {}
 
-bool Launch::fn_802EB530(int, const InitializeArgs &) {
+bool Launch::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -53,7 +53,7 @@ void Launch::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void Launch::fn_802EB454(int nextId) {
+void Launch::Finalize(int nextId) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::AimWithBody);
@@ -68,7 +68,7 @@ void Launch::fn_802EB454(int nextId) {
     }
 }
 
-void Launch::fn_80072420(CharCommand *) {}
+void Launch::OnCommand(CharCommand *) {}
 
 void Launch::Update(float dt) {
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
@@ -79,11 +79,11 @@ void Launch::Update(float dt) {
     } else {
         float dot = Dot(m_player->field_0x18.Normalized(), m_launchDir);
         if (dot <= std::cos(DegreesToRadians(45.0f))) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(3));
             return;
         }
     }
@@ -114,12 +114,9 @@ Behavior *Launch::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Launch(player);
 }
 
+void Launch::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_launchBehaviorDesc = {Launch::Create, Launch::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_800890B4(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08A0 = {Player::Behavior::Launch::Create,
-                                                                   fn_800890B4, 0};

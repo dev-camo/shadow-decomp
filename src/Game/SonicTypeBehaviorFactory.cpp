@@ -27,17 +27,29 @@
 #include "layout_check.h"
 
 using Player::PlayerBase;
-using Player::Behavior::UnkBehaviorRecord_80521CC8;
+using Player::Behavior::BehaviorDesc;
 
 namespace {
 
 /* The behaviours a Sonic-type NPC can have (name inferred). Create stops at the entry with id
  * kNpcBehaviorIdEnd; the constructor and destructor visit every entry, that one included. */
 const NpcBehaviorEntry s_behaviors[] = {
-    {0x00, &lbl_804B0518},  {0x01, &lbl_804B0000}, {0x05, &lbl_804B0694}, {0x06, &lbl_804B07A4},
-    {0x02, &lbl_804AFDD0},  {0x03, &lbl_804B0858}, {0x04, &lbl_804B0988}, {0x20, &lbl_804AFD74},
-    {0x17, &lbl_804B08A0},  {0x1E, &lbl_804AFA7C}, {0x19, &lbl_804B011C}, {0x08, &lbl_804B03E0},
-    {0x09, &lbl_804B04CC},  {0x07, &lbl_804B0D08}, {0x23, &lbl_804D30E8}, {0x24, &lbl_804EC024},
+    {0x00, &Player::Behavior::g_idleBehaviorDesc},
+    {0x01, &Player::Behavior::g_groundBehaviorDesc},
+    {0x05, &Player::Behavior::g_jumpBehaviorDesc},
+    {0x06, &Player::Behavior::g_jumpDashBehaviorDesc},
+    {0x02, &Player::Behavior::g_fallBehaviorDesc},
+    {0x03, &Player::Behavior::g_landingBehaviorDesc},
+    {0x04, &Player::Behavior::g_ottottoBehaviorDesc},
+    {0x20, &Player::Behavior::g_externalControlBehaviorDesc},
+    {0x17, &Player::Behavior::g_launchBehaviorDesc},
+    {0x1E, &Player::Behavior::g_damageBehaviorDesc},
+    {0x19, &Player::Behavior::g_groundAttackBehaviorDesc},
+    {0x08, &Player::Behavior::g_homingAttackBehaviorDesc},
+    {0x09, &Player::Behavior::g_homingJumpBehaviorDesc},
+    {0x07, &Player::Behavior::g_slidingBehaviorDesc},
+    {0x23, &Player::Behavior::g_hideBehaviorDesc},
+    {0x24, &Player::Behavior::g_firstMeetBehaviorDesc},
     {kNpcBehaviorIdEnd, 0},
 };
 
@@ -67,41 +79,41 @@ CHECK_SIZEOF(SonicTypeBehaviorFactory, 0xC);
 SonicTypeBehaviorFactory::SonicTypeBehaviorFactory(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player) {
     for (u32 i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
-        const UnkBehaviorRecord_80521CC8 *record = s_behaviors[i].record;
-        if (record != 0 && record->field_0x4 != 0) {
-            record->field_0x4(m_player);
+        const BehaviorDesc *desc = s_behaviors[i].desc;
+        if (desc != 0 && desc->onFactoryCreate != 0) {
+            desc->onFactoryCreate(m_player);
         }
     }
 }
 
 SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
     for (u32 i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
-        const UnkBehaviorRecord_80521CC8 *record = s_behaviors[i].record;
-        if (record != 0 && record->field_0x8 != 0) {
-            record->field_0x8(m_player);
+        const BehaviorDesc *desc = s_behaviors[i].desc;
+        if (desc != 0 && desc->onFactoryDestroy != 0) {
+            desc->onFactoryDestroy(m_player);
         }
     }
 }
 
-/* Matching workaround: `FindBehaviorRecord` (name inferred) walks `s_behaviors` in the return
- * register and clears `r3` only after the loop, matching `SonicTypeBehaviorFactory::Create`
- * (USA 0x8029600C, 0xCC bytes). Control: writing the search inline inside `Create` clears the
- * record pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the
- * original lookup helper is identified. */
-static inline const UnkBehaviorRecord_80521CC8 *FindBehaviorRecord(int id) {
+/* Matching workaround: `FindBehaviorDesc` (name inferred) walks `s_behaviors` in the return
+ * register and clears `r3` only after the loop, matching `SonicTypeBehaviorFactory::Create` (USA
+ * 0x8029600C, 0xCC bytes). Control: writing the search inline inside `Create` clears the record
+ * pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the original lookup
+ * helper is identified. */
+static inline const BehaviorDesc *FindBehaviorDesc(int id) {
     for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd; entry++) {
         if (entry->id == id) {
-            return entry->record;
+            return entry->desc;
         }
     }
     return 0;
 }
 
 boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(int id) {
-    const UnkBehaviorRecord_80521CC8 *record = FindBehaviorRecord(id);
-    if (record != 0 && record->create != 0) {
-        boost::shared_ptr<Behavior::Behavior> behavior(record->create(m_player));
-        behavior->SetField0x14(behavior);
+    const BehaviorDesc *desc = FindBehaviorDesc(id);
+    if (desc != 0 && desc->create != 0) {
+        boost::shared_ptr<Behavior::Behavior> behavior(desc->create(m_player));
+        behavior->SetSelf(behavior);
         return behavior;
     }
     return boost::shared_ptr<Behavior::Behavior>();

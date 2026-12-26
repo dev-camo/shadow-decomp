@@ -17,9 +17,9 @@ namespace Control {
  * Player::Control::Approach, 0x14 bytes. The constructor is defined in the class: its only copy
  * (0x8009B470 in USA (GUPE8P)) is in the file of the command handler at 0x8009B360, its only
  * caller, which passes the word at 0x14 and the weak pointer at 0x18 of its command and gives the
- * result to fn_8009EBA4. The destructor is the implicit one; its copy (0x8009B400, between the
- * handler and the constructor) and the vtable (0x80520D4C) are in that file as well. The const
- * reference and the member names are inferred (see Approach's members). */
+ * result to Controller::ChangeControl. The destructor is the implicit one; its copy (0x8009B400,
+ * between the handler and the constructor) and the vtable (0x80520D4C) are in that file as well.
+ * The const reference and the member names are inferred (see Approach's members). */
 class InitializeArgsApproach : public InitializeArgs {
   public:
     InitializeArgsApproach(int action, const boost::weak_ptr<Target> &target)
@@ -42,7 +42,7 @@ class Approach : public ControlBase {
      * m_targetInfo and as the touch filter of the player's m_charaColli. Clears m_time. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears the touch filter of the player's m_charaColli. */
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     virtual void Update(float dt);
 
     /* Allocates an Approach for the player and constructs it only when the allocation succeeds;

@@ -54,7 +54,7 @@ DriveVehicle::DriveVehicle(const boost::shared_ptr<PlayerBase> &player)
 
 DriveVehicle::~DriveVehicle() {}
 
-bool DriveVehicle::fn_802EB530(int, const InitializeArgs &args) {
+bool DriveVehicle::CanInitialize(int, const InitializeArgs &args) {
     const InitializeArgsDriveVehicle &vehArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
@@ -70,12 +70,12 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     m_flags.Clear();
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
     if (vehicle.get() == 0) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         return;
     }
     boost::weak_ptr<CharInfo> opt0 = m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
     if (!vehicle->fn_801B67CC(opt0)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         return;
     }
     boost::weak_ptr<CharInfo> opt1 = m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
@@ -115,7 +115,7 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void DriveVehicle::fn_802EB454(int) {
+void DriveVehicle::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Drive);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
@@ -133,7 +133,7 @@ void DriveVehicle::fn_802EB454(int) {
     playerStatus->m_buttons.SetVehicleKind(0);
 }
 
-void DriveVehicle::fn_80072420(CharCommand *command) {
+void DriveVehicle::OnCommand(CharCommand *command) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() == 0) {
         return;
@@ -189,7 +189,7 @@ void DriveVehicle::Update(float dt) {
     fn_8009339C(m_player, &m_player->m_up);
     if (m_flags.Test(0)) {
         fn_8007DDA4();
-        m_player->m_executer->fn_800A7F14(InitializeArgsJump(m_player->GetUp()));
+        m_player->m_executer->ChangeBehavior(InitializeArgsJump(m_player->GetUp()));
     }
 }
 
@@ -298,10 +298,10 @@ Behavior *DriveVehicle::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new DriveVehicle(player);
 }
 
-void DriveVehicle::fn_8007DC14(const boost::shared_ptr<PlayerBase> &) {}
+void DriveVehicle::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_driveVehicleBehaviorDesc = {DriveVehicle::Create,
+                                                 DriveVehicle::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB60 = {
-    Player::Behavior::DriveVehicle::Create, Player::Behavior::DriveVehicle::fn_8007DC14, 0};

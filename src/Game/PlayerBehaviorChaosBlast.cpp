@@ -45,7 +45,7 @@ ChaosBlast::ChaosBlast(const boost::shared_ptr<PlayerBase> &player)
 
 ChaosBlast::~ChaosBlast() {}
 
-bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
+bool ChaosBlast::CanInitialize(int, const InitializeArgs &) {
     if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
         return true;
     }
@@ -68,7 +68,7 @@ void ChaosBlast::Initialize(int, const InitializeArgs &) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
-void ChaosBlast::fn_802EB454(int) {
+void ChaosBlast::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(false);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
@@ -79,7 +79,7 @@ void ChaosBlast::fn_802EB454(int) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
 }
 
-void ChaosBlast::fn_80072420(CharCommand *command) {
+void ChaosBlast::OnCommand(CharCommand *command) {
     fn_8007C810(command);
 }
 
@@ -120,7 +120,7 @@ void ChaosBlast::Update(float dt) {
         fn_80077908(m_player->m_attack, m_radius);
         break;
     case 3:
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     m_player->UpdatePosition();
@@ -140,10 +140,9 @@ Behavior *ChaosBlast::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new ChaosBlast(player);
 }
 
-void ChaosBlast::fn_8007AC5C(const boost::shared_ptr<PlayerBase> &) {}
+void ChaosBlast::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_chaosBlastBehaviorDesc = {ChaosBlast::Create, ChaosBlast::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF894 = {
-    Player::Behavior::ChaosBlast::Create, Player::Behavior::ChaosBlast::fn_8007AC5C, 0};

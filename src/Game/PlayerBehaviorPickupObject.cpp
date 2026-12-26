@@ -27,7 +27,7 @@ PickupObject::PickupObject(const boost::shared_ptr<PlayerBase> &player)
 
 PickupObject::~PickupObject() {}
 
-bool PickupObject::fn_802EB530(int, const InitializeArgs &args) {
+bool PickupObject::CanInitialize(int, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     if (pickupArgs.m_target.expired()) {
@@ -56,7 +56,7 @@ void PickupObject::Initialize(int, const InitializeArgs &args) {
     m_player->SetHeldObject(m_target);
 }
 
-void PickupObject::fn_802EB454(int) {
+void PickupObject::Finalize(int) {
     m_player->EndIgnoreInput();
     m_player->m_motionEventHandler.Clear();
     m_target.reset();
@@ -65,7 +65,7 @@ void PickupObject::fn_802EB454(int) {
     }
 }
 
-void PickupObject::fn_80072420(CharCommand *command) {
+void PickupObject::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0xE:
         m_flags.Set(1);
@@ -107,7 +107,7 @@ void PickupObject::Update(float) {
         }
     }
     if (m_flags.Test(2) || m_flags.Test(3)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
     }
 }
 
@@ -123,14 +123,13 @@ void PickupObject::fn_8008BEE4(MotionEventArgs &event) {
     }
 }
 
-void PickupObject::fn_80076CA4() {}
+void PickupObject::PrintDebug() {}
 
 Behavior *PickupObject::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new PickupObject(player);
 }
 
+const BehaviorDesc g_pickupObjectBehaviorDesc = {PickupObject::Create, 0, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0AF8 = {
-    Player::Behavior::PickupObject::Create, 0, 0};

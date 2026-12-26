@@ -49,7 +49,7 @@ class HomingAttack : public Behavior {
     virtual ~HomingAttack();
     /* Returns lbl_804F1834[m_player->GetCharacter()].field_0x8. m_player must be non-null
      * (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies
      * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays motion 0xC, binds
      * collision and attack callbacks, calls fn_800A2D54(m_effect, 5.0f) and fn_80077950(m_attack,
@@ -60,7 +60,7 @@ class HomingAttack : public Behavior {
      * the status bit BehaviorAttack and calls fn_8007792C(m_attack) when nextId != 9 (HomingJump),
      * and clears the attack callback via fn_800778B8. m_player and referenced sub-tasks must be
      * non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Advances homing steering, acceleration, and state transitions (state 1 -> Fall, state 2 ->
      * HomingJump(false), state 3 -> HomingJump(true); expired/inactive target or timer > 10.0f ->
      * Fall). m_player and m_player->m_executer (on transition) must be non-null (unchecked). */
@@ -69,9 +69,7 @@ class HomingAttack : public Behavior {
     /* Allocates a HomingAttack for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty callback stored in the second slot of HomingAttack's behaviour record
-     * (lbl_804B03E0). */
-    static void fn_80084E10(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Attack hit callback: locks param.field_0x8 and dereferences other->field_0x3C without a null
@@ -88,10 +86,9 @@ class HomingAttack : public Behavior {
 };
 CHECK_SIZEOF(HomingAttack, 0x30);
 
+extern const BehaviorDesc g_homingAttackBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Behaviour table record for HomingAttack (USA (GUPE8P) 0x804B03E0). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B03E0;
 
 #endif

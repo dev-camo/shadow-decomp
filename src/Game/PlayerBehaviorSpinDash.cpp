@@ -36,7 +36,7 @@ SpinDash::SpinDash(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 SpinDash::~SpinDash() {}
 
-bool SpinDash::fn_802EB530(int, const InitializeArgs &) {
+bool SpinDash::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -57,7 +57,7 @@ void SpinDash::Initialize(int, const InitializeArgs &) {
     m_effect = fn_800A2794(m_player->m_effect, &m_player->m_position, &m_player->m_rotation, 0x31F);
 }
 
-void SpinDash::fn_802EB454(int) {
+void SpinDash::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_status.Reset(PlayerStatus::Gravity);
@@ -70,7 +70,7 @@ void SpinDash::fn_802EB454(int) {
     }
 }
 
-void SpinDash::fn_80072420(CharCommand *command) {
+void SpinDash::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x107:
         m_released = true;
@@ -127,7 +127,7 @@ void SpinDash::Update(float dt) {
                 parallel = parallel.Normalized() * s_maxAirSpeed;
                 m_player->field_0x18 = parallel + perp;
             }
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
 #if !defined(VERSION_GUPE8P)
@@ -137,7 +137,7 @@ void SpinDash::Update(float dt) {
             m_stuckTimer += dt;
             if (m_stuckTimer >= 0.1f && fn_8008EDB4()) {
                 fn_8008ECDC();
-                m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+                m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
             }
         } else {
             m_stuckTimer = 0.0f;
@@ -161,7 +161,7 @@ void SpinDash::fn_8008F1AC(float) {
 void SpinDash::fn_8008F044(float dt) {
     m_chargeTimer += dt;
     if (m_chargeTimer > 10.0f) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
 #if !defined(VERSION_GUPE8P)
         return;
 #endif
@@ -213,7 +213,7 @@ void SpinDash::fn_8008ED8C(float dt) {
     if (m_dashTimer <= 0.0f || speedSq < 22500.0f) {
         if (fn_800A9E1C(m_player) && fn_8008EC04()) {
             fn_8008ECDC();
-            m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+            m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
             m_dashTimer = 0.0f;
@@ -263,18 +263,15 @@ bool SpinDash::fn_8008EDB4() {
 }
 #endif
 
-void SpinDash::fn_80076CA4() {}
+void SpinDash::PrintDebug() {}
 
 Behavior *SpinDash::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new SpinDash(player);
 }
 
+void SpinDash::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_spinDashBehaviorDesc = {SpinDash::Create, SpinDash::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_8008EBB4(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DB4 = {
-    Player::Behavior::SpinDash::Create, fn_8008EBB4, 0};

@@ -18,7 +18,7 @@ HomingJump::HomingJump(const boost::shared_ptr<PlayerBase> &player)
 
 HomingJump::~HomingJump() {}
 
-bool HomingJump::fn_802EB530(int previousId, const InitializeArgs &) {
+bool HomingJump::CanInitialize(int previousId, const InitializeArgs &) {
     return previousId != 0x9;
 }
 
@@ -50,7 +50,7 @@ void HomingJump::Initialize(int, const InitializeArgs &args) {
     fn_8034DF48(1, m_player->field_0x54);
 }
 
-void HomingJump::fn_802EB454(int) {
+void HomingJump::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
@@ -58,7 +58,7 @@ void HomingJump::fn_802EB454(int) {
     fn_8007792C(m_player->m_attack);
 }
 
-void HomingJump::fn_80072420(CharCommand *) {}
+void HomingJump::OnCommand(CharCommand *) {}
 
 void HomingJump::Update(float dt) {
     switch (m_state) {
@@ -75,11 +75,11 @@ void HomingJump::Update(float dt) {
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800B7B58(m_player)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
     }
 }
 
@@ -87,12 +87,9 @@ Behavior *HomingJump::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new HomingJump(player);
 }
 
+void HomingJump::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_homingJumpBehaviorDesc = {HomingJump::Create, HomingJump::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_80086798(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B04CC = {
-    Player::Behavior::HomingJump::Create, fn_80086798, 0};

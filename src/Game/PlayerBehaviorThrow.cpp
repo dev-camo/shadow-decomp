@@ -16,7 +16,7 @@ Throw::Throw(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_n
 
 Throw::~Throw() {}
 
-bool Throw::fn_802EB530(int, const InitializeArgs &args) {
+bool Throw::CanInitialize(int, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
     if (throwArgs.m_target.expired() && m_player->GetHeldObject().expired()) {
         return false;
@@ -37,13 +37,13 @@ void Throw::Initialize(int, const InitializeArgs &args) {
     m_flags.Clear();
 }
 
-void Throw::fn_802EB454(int) {
+void Throw::Finalize(int) {
     m_player->ClearHeldObject();
     m_player->m_motionEventHandler.Clear();
     m_player->EndIgnoreInput();
 }
 
-void Throw::fn_80072420(CharCommand *) {}
+void Throw::OnCommand(CharCommand *) {}
 
 void Throw::Update(float) {
     switch (m_state) {
@@ -56,7 +56,7 @@ void Throw::Update(float) {
     }
     if (fn_800A9E1C(m_player)) {
         fn_800B7BCC(m_player);
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
     }
 }
 
@@ -72,18 +72,15 @@ void Throw::fn_8008FA9C(MotionEventArgs &event) {
     }
 }
 
-void Throw::fn_80076CA4() {}
+void Throw::PrintDebug() {}
 
 Behavior *Throw::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Throw(player);
 }
 
+void Throw::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_throwBehaviorDesc = {Throw::Create, Throw::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_8008FA4C(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0F44 = {Player::Behavior::Throw::Create,
-                                                                   fn_8008FA4C, 0};

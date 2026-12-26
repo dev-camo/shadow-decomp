@@ -23,7 +23,7 @@ Dead::~Dead() {
     }
 }
 
-bool Dead::fn_802EB530(int previousId, const InitializeArgs &) {
+bool Dead::CanInitialize(int previousId, const InitializeArgs &) {
     if (previousId == 0x1F) {
         return false;
     }
@@ -66,14 +66,14 @@ void Dead::Initialize(int, const InitializeArgs &) {
     m_requested = false;
 }
 
-void Dead::fn_802EB454(int) {
+void Dead::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Dead);
     m_player->m_status.Reset(PlayerStatus::FallDead);
     m_player->EndIgnoreInput();
 }
 
-void Dead::fn_80072420(CharCommand *command) {
+void Dead::OnCommand(CharCommand *command) {
     if (command->m_type >= 0x100) {
         switch (command->m_type) {
         case 0x15:
@@ -109,8 +109,7 @@ Behavior *Dead::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Dead(player);
 }
 
+const BehaviorDesc g_deadBehaviorDesc = {Dead::Create, 0, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFB10 = {Player::Behavior::Dead::Create,
-                                                                   0, 0};

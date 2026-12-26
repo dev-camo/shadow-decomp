@@ -17,17 +17,17 @@ class Ottotto : public Behavior {
     Ottotto(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ottotto();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Ottotto: sets the status bits Gravity and OnGround, plays motion 0xB with blend 0.0f,
      * and initializes m_state = 0 (required before Update() reads it). m_player and
      * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Ottotto: clears the status bit Gravity. m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Requires Initialize() to have initialized m_state before the first call. When m_state == 0,
      * plays sound 0x15 on m_player->m_sound and increments m_state. Always calls
      * m_player->UpdatePosition() and fn_8009728C(m_player, 0); when fn_800A9E1C(m_player) returns
-     * true, requests behaviour 0 via m_player->m_executer->fn_800A7F14(InitializeArgs(0)) (the
+     * true, requests behaviour 0 via m_player->m_executer->ChangeBehavior(InitializeArgs(0)) (the
      * executer can decline, leaving Ottotto active). m_player, m_player->m_sound (when m_state ==
      * 0), and m_player->m_executer (when fn_800A9E1C returns true) must be non-null (unchecked). */
     virtual void Update(float dt);
@@ -41,10 +41,9 @@ class Ottotto : public Behavior {
 };
 CHECK_SIZEOF(Ottotto, 0x20);
 
+extern const BehaviorDesc g_ottottoBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Ottotto's behaviour record (placeholder name, USA GUPE8P address 0x804B0988). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0988;
 
 #endif

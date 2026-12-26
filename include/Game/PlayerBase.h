@@ -206,8 +206,8 @@ class PlayerBase : public PlayerObject {
     void EndIgnoreAccel();
     /* The reasons that have a status bit of their own and count once however often they are called.
      * The ForTime functions raise the time that is left to duration when it is shorter, and the
-     * controller (fn_8009EF64 in Game/PlayerController.cpp) ends them when it is over. It ends the
-     * UntilFall ones when the player falls or stands on the ground. */
+     * controller (ControllerImpl::UpdateTimers in Game/PlayerController.cpp) ends them when it is
+     * over. It ends the UntilFall ones when the player falls or stands on the ground. */
     void IgnoreInputForTime(float duration);
     void IgnoreInputUntilFall();
     void IgnoreAccelForTime(float duration);
@@ -276,7 +276,7 @@ class PlayerBase : public PlayerObject {
      * StartIgnoreInput). The North American Xbox release names both: before it decrements them it
      * passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount is 0" to a check. */
     /* 0x088 */ int m_ignoreInputCount;
-    /* Four times in seconds, which the controller counts down to 0 (fn_8009EF64 in
+    /* Four times in seconds, which the controller counts down to 0 (ControllerImpl::UpdateTimers in
      * Game/PlayerController.cpp). While m_ignoreInputTime and m_ignoreAccelTime last, the input and
      * the acceleration are ignored. */
     /* 0x08C */ float m_ignoreInputTime;
@@ -310,7 +310,7 @@ class PlayerBase : public PlayerObject {
      * it, and Game/NpcControlRestartFollow.cpp copies it from the player that the NPC follows. */
     /* 0x0E8 */ Vector3 m_worldUp;
     /* The player's up vector: m_worldUp, or m_normal while the status bit UpFollowsGround is set
-     * and the player can stand still on the ground (fn_8009330C). The executer's fn_800A7700 sets
+     * and the player can stand still on the ground (fn_8009330C). The executer's UpdateGravity sets
      * it and the five members after it at the start of an update; while the status bit KeepUpVector
      * is set, it leaves this one as it is. */
     /* 0x0F4 */ Vector3 m_up;
@@ -334,7 +334,7 @@ class PlayerBase : public PlayerObject {
     /* 0x1D4 */ Quat m_normalQuat;
     /* 0x1E4 */ Matrix34 m_normalMatrix;
     /* Nothing sets it. While its bit 1 is set, the player loses no rings (fn_800B7D48) and
-     * Player::Shadow::ShadowExecuter's fn_800AF2BC takes none. */
+     * Player::Shadow::ShadowExecuter's UpdateSuper takes none. */
     /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
     /* The state of the user's pad. Created by the constructor. */
     /* 0x218 */ boost::scoped_ptr<PlayerInput> m_input;

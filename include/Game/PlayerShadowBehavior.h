@@ -28,16 +28,14 @@ class ShadowBehavior : public Behavior::Factory {
 };
 CHECK_SIZEOF(ShadowBehavior, 0xC);
 
-} // namespace Shadow
-} // namespace Player
-
-extern "C" {
 /* Returns a new Player::Shadow::ShadowBehavior for player (placeholder name). The result type is
  * the one whose destructor that Player::PlayerShadow function calls on the returned temporary
  * (0x800A8188), which is also the destructor of the member at 0x38 of the task that receives it
  * (destructor 0x800A80DC). */
-boost::shared_ptr<Player::Behavior::Factory>
-fn_800AE330(const boost::shared_ptr<Player::PlayerBase> &player);
-}
+boost::shared_ptr<Behavior::Factory>
+CreateBehaviorFactory(const boost::shared_ptr<PlayerBase> &player);
+
+} // namespace Shadow
+} // namespace Player
 
 #endif

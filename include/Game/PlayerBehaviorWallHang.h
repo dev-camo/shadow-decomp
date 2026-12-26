@@ -45,17 +45,17 @@ CHECK_OFFSETOF(InitializeArgsWallHang, field_0x14, 0x14);
  * (USA (GUPE8P) 0x80520B94). */
 class WallHang : public Behavior {
   public:
-    /* Constructs WallHang with name "WallHang" and behaviour id 0xD. Leaves m_state,
-     * m_wallNormal, m_inputDir, m_lockTimer, m_hangTimer, m_wallHitCount and m_side uninitialized
-     * in matching builds, as the original does. Initialize sets m_state, m_wallNormal,
-     * m_lockTimer, m_hangTimer, m_side (via fn_800913C8) and m_wallInfo before Update or
-     * fn_80072420 run, and Update sets m_inputDir before reading it. m_wallHitCount is read in
-     * state 2 before being reset if fn_80091528 has not fired, so non-matching builds
-     * zero-initialize m_wallHitCount (see SHADOW_MATCHING in PlayerBehaviorWallHang.cpp). */
+    /* Constructs WallHang with name "WallHang" and behaviour id 0xD. Leaves m_state, m_wallNormal,
+     * m_inputDir, m_lockTimer, m_hangTimer, m_wallHitCount and m_side uninitialized in matching
+     * builds, as the original does. Initialize sets m_state, m_wallNormal, m_lockTimer,
+     * m_hangTimer, m_side (via fn_800913C8) and m_wallInfo before Update or OnCommand run, and
+     * Update sets m_inputDir before reading it. m_wallHitCount is read in state 2 before being
+     * reset if fn_80091528 has not fired, so non-matching builds zero-initialize m_wallHitCount
+     * (see SHADOW_MATCHING in PlayerBehaviorWallHang.cpp). */
     explicit WallHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~WallHang();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Dynamic-casts &args to const InitializeArgsWallHang * and dereferences the result unchecked
      * (caller must pass an InitializeArgsWallHang), sets the status bits WallHang and
      * KeepGroundNormal and the ability Jump, zeros field_0x18, calls
@@ -68,13 +68,13 @@ class WallHang : public Behavior {
     /* Clears the status bits Gravity, WallRun, WallHang, KeepGroundNormal, KeepUpVector and
      * OwnMoveRecord, resets the ability Jump, clears the callback at m_collisionEventHandler and
      * calls PlayerBase::ClearMoveRecord. m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles command 0x104 (when m_lockTimer <= 0.0f: computes a vector via fn_80091228, sends
      * WallJumpCommand to the locked CharInfo if PlayerBase::GetMoveRecord returns a live record,
      * and requests behaviour 0x10 via InitializeArgsWallJump; marks the command as received) and
      * command 0x106 (when m_lockTimer <= 0.0f: calls fn_80091640; marks the command as received).
      * command, m_player and m_player->m_executer must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Decrements m_lockTimer (clamped at 0.0f) and m_hangTimer (calling fn_80091640 and returning
      * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and dot(input,
      * forward) > 0.0f, plays motion 0x11 or 0x12 with blend 5.0f, calls fn_80091640 when
@@ -87,11 +87,10 @@ class WallHang : public Behavior {
      * 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player, 0). m_player, m_executer,
      * m_motion and m_ground must be non-null (unchecked). */
     virtual void Update(float dt);
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
-    /* Behaviour factory callbacks registered in lbl_804B1234 (USA (GUPE8P) 0x804B1234). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    static void Init(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Computes a direction vector from m_wallNormal, m_inputDir and player orientation. */
@@ -106,7 +105,7 @@ class WallHang : public Behavior {
      * (mask 0x1A93, arg4 0x40000, arg5 2); returns !(distance < 0.0f). */
     bool fn_80091598();
     /* Sets m_player->field_0x18 = m_wallNormal * 50.0f and requests behaviour 2 (Fall) via
-     * m_player->m_executer->fn_800A7F14. */
+     * m_player->m_executer->ChangeBehavior. */
     void fn_80091640();
 
     /* 0x1C */ int m_state;
@@ -120,9 +119,9 @@ class WallHang : public Behavior {
 };
 CHECK_SIZEOF(WallHang, 0x50);
 
+extern const BehaviorDesc g_wallHangBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B1234;
 
 #endif

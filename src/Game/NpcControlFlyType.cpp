@@ -48,7 +48,7 @@ class NpcFlyType : public ControlBase {
     /* Starts the point at the player's position. Neither argument is read. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Empty. */
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     /* Unless fn_801F42C8 returns true for the player, moves the point and then sends the commands.
      * The argument is not read. */
     virtual void Update(float dt);
@@ -89,7 +89,7 @@ void NpcFlyType::Initialize(int, const InitializeArgs &) {
     m_point = m_player->m_position;
 }
 
-void NpcFlyType::fn_8009E17C(int) {}
+void NpcFlyType::Finalize(int) {}
 
 void NpcFlyType::Update(float) {
     if (!fn_801F42C8(m_player->m_self, m_player->m_position)) {

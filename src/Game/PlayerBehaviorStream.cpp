@@ -17,7 +17,7 @@ Stream::Stream(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s
 
 Stream::~Stream() {}
 
-bool Stream::fn_802EB530(int, const InitializeArgs &) {
+bool Stream::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -27,15 +27,15 @@ void Stream::Initialize(int, const InitializeArgs &) {
     m_player->DropHeldObject();
 }
 
-void Stream::fn_802EB454(int) {
+void Stream::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Stream);
 }
 
-void Stream::fn_80072420(CharCommand *command) {
+void Stream::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x122:
         if (static_cast<StreamCommand *>(command)->m_arg0 == 0) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -53,12 +53,9 @@ Behavior *Stream::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Stream(player);
 }
 
+void Stream::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_streamBehaviorDesc = {Stream::Create, Stream::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_8008F7C8(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DF8 = {Player::Behavior::Stream::Create,
-                                                                   fn_8008F7C8, 0};

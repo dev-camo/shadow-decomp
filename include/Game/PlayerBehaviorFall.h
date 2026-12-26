@@ -26,7 +26,7 @@ class Fall : public Behavior {
     Fall(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Fall();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Fall: clears the status bit OnGround, sets the status bit Gravity and the abilities
      * LightDash and UseWeapon, and sets m_timer to 0.5f (required before Update() reads it). Then
      * by previousId:
@@ -42,9 +42,9 @@ class Fall : public Behavior {
     /* Exits Fall: stops the trail effect (fn_80080628), clears the status bit Gravity and resets
      * the abilities LightDash, UseWeapon, Attack and HomingAttack. m_player must be non-null
      * (unchecked), and m_player->m_attack when the character's trail flag is set. */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_timer before the first call. Adds m_inputVector
      * times 220.0f to m_player->field_0x24. Unless m_blockCheck is set and one of its blocks is
      * still loading, releases m_blockCheck, runs PlayerBase::UpdatePosition and, when the status
@@ -65,6 +65,7 @@ class Fall : public Behavior {
     /* Allocates a Fall for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Recomputes m_effectMatrix from motion record 0's matrix, a translation by
@@ -87,10 +88,9 @@ class Fall : public Behavior {
 };
 CHECK_SIZEOF(Fall, 0x60);
 
+extern const BehaviorDesc g_fallBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Fall's behaviour record (placeholder name, USA (GUPE8P) address 0x804AFDD0). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFDD0;
 
 #endif

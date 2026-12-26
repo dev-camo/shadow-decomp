@@ -24,7 +24,7 @@ class NpcNoControl : public ControlBase {
     NpcNoControl(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, s_name, 3) {}
     virtual ~NpcNoControl();
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     virtual void Update(float dt);
 
     /* "NpcNoControl", passed to ControlBase (name inferred). */
@@ -38,12 +38,18 @@ NpcNoControl::~NpcNoControl() {}
 
 void NpcNoControl::Initialize(int, const InitializeArgs &) {}
 
-void NpcNoControl::fn_8009E17C(int) {}
+void NpcNoControl::Finalize(int) {}
 
 void NpcNoControl::Update(float) {}
 
 } // namespace
 
-ControlBase *fn_8006D150(const boost::shared_ptr<PlayerBase> &player) {
+namespace Player {
+namespace Npc {
+
+Control::ControlBase *CreateNoControl(const boost::shared_ptr<PlayerBase> &player) {
     return new NpcNoControl(player);
 }
+
+} // namespace Npc
+} // namespace Player

@@ -258,7 +258,7 @@ class NpcSonicType : public ControlBase {
     NpcSonicType(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcSonicType();
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     virtual void Update(float dt);
 
     void fn_8006F494(float dt);
@@ -313,7 +313,7 @@ void NpcSonicType::Initialize(int, const InitializeArgs &) {
     m_state = 0;
 }
 
-void NpcSonicType::fn_8009E17C(int) {}
+void NpcSonicType::Finalize(int) {}
 
 void NpcSonicType::Update(float dt) {
     if (fn_801F42C8(m_npc->m_self, m_anchorPos)) {
@@ -324,7 +324,7 @@ void NpcSonicType::Update(float dt) {
     }
     if (m_npc->fn_80073708() && m_npc->GetInput()->GetIdleTime() == 0.0f) {
         InitializeArgs args(0);
-        m_npc->m_controller->fn_8009EBA4(args);
+        m_npc->m_controller->ChangeControl(args);
         return;
     }
     fn_8006F494(dt);
@@ -500,8 +500,8 @@ void NpcSonicType::fn_8006E984(float) {
             lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
             new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
         }
-        if (m_npc->m_executer->fn_800A7EEC(1) || m_npc->m_executer->fn_800A7EEC(3) ||
-            m_npc->m_executer->fn_800A7EEC(0)) {
+        if (m_npc->m_executer->IsBehavior(1) || m_npc->m_executer->IsBehavior(3) ||
+            m_npc->m_executer->IsBehavior(0)) {
             if (m_npc->m_character == CHARACTER_MARIA || fn_8040EE90() < 0.5f) {
                 m_flags.Set(3);
             } else {
@@ -713,6 +713,14 @@ void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
 
 } // namespace
 
-ControlBase *fn_8006DE34(const boost::shared_ptr<PlayerBase> &player) {
+namespace Player {
+namespace Npc {
+namespace SonicType {
+
+Control::ControlBase *CreateControl(const boost::shared_ptr<PlayerBase> &player) {
     return new NpcSonicType(player);
 }
+
+} // namespace SonicType
+} // namespace Npc
+} // namespace Player

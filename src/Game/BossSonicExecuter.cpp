@@ -44,7 +44,7 @@ class BossSonicExecuter : public Executer {
     BossSonicExecuter(Task *parent, const boost::shared_ptr<Npc> &npc,
                       const boost::shared_ptr<BossSonicWork> &work);
     virtual ~BossSonicExecuter();
-    /* Calls the NPC's fn_80073AD0 and Player::Executer's fn_800A7D78, then marks the NPC's
+    /* Calls the NPC's fn_80073AD0 and Player::Executer's UpdatePlayer, then marks the NPC's
      * m_watchTask finished when there is no work or m_partner has expired; dt is not read. */
     virtual void Update(float dt);
 
@@ -69,7 +69,7 @@ BossSonicExecuter::~BossSonicExecuter() {}
 
 void BossSonicExecuter::Update(float) {
     m_npc->fn_80073AD0();
-    fn_800A7D78();
+    UpdatePlayer();
     if (m_work.get() == 0 || m_work->m_partner.expired()) {
         m_npc->m_watchTask->Finish();
     }
@@ -78,12 +78,12 @@ void BossSonicExecuter::Update(float) {
 /* Handles a command in steps, returning before each step after the first when the command is marked
  * as received:
  * - for every command except id 1, PlayerBase::AddHistoryCommand for the player, then the current
- *   behaviour's fn_80072420 when there is a current behaviour;
- * - Player::Executer's fn_800A78FC;
+ *   behaviour's OnCommand when there is a current behaviour;
+ * - Player::Executer's OnCommand;
  * - by id: 0x501 sets BossSonicWork::FLAG_TO_UNDER; 0x16 (AnnounceAttackCommand) sets
  *   FLAG_COUNTER_ATTACK for the value 0 at the command's 0x1C and FLAG_DODGE for the value 4; id 8
- *   passes the controller Control::InitializeArgs(4); id 0x108 passes fn_800A7F14
- *   Behavior::InitializeArgs(6); id 7 passes fn_800A7F14 InitializeArgsDamage (id 0x1E) when the
+ *   passes the controller Control::InitializeArgs(4); id 0x108 passes ChangeBehavior
+ *   Behavior::InitializeArgs(6); id 7 passes ChangeBehavior InitializeArgsDamage (id 0x1E) when the
  *   status bits Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E. Ids 7,
  *   0x16, 0x101 and 0x108 mark the command;
  * - the command's fn_801D9CFC with the player's m_self.
@@ -95,13 +95,13 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         m_player->AddHistoryCommand();
     }
     if (m_behavior.get() != 0) {
-        m_behavior->fn_80072420(&command);
+        m_behavior->OnCommand(&command);
     }
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
-    fn_800A78FC(&command);
+    Executer::OnCommand(&command);
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
@@ -118,18 +118,18 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
             if (command.m_type == 7) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
-                fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
+                ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
             } else {
-                fn_800A7F14(Behavior::InitializeArgsDamage(Vector3(0.0f, 1.0f, 0.0f)));
+                ChangeBehavior(Behavior::InitializeArgsDamage(Vector3(0.0f, 1.0f, 0.0f)));
             }
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 8:
-        m_player->m_controller->fn_8009EBA4(Control::InitializeArgs(4));
+        m_player->m_controller->ChangeControl(Control::InitializeArgs(4));
         break;
     case 0x108:
-        fn_800A7F14(Behavior::InitializeArgs(6));
+        ChangeBehavior(Behavior::InitializeArgs(6));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x16: {

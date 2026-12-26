@@ -46,7 +46,7 @@ LightDash::LightDash(const boost::shared_ptr<PlayerBase> &player)
 
 LightDash::~LightDash() {}
 
-bool LightDash::fn_802EB530(int, const InitializeArgs &) {
+bool LightDash::CanInitialize(int, const InitializeArgs &) {
     if (!m_player->m_abilities.Test(PlayerAbility::LightDash)) {
         return false;
     }
@@ -77,7 +77,7 @@ void LightDash::Initialize(int, const InitializeArgs &) {
     m_sound = m_player->m_sound->PlayLoopSound(0xE, this);
 }
 
-void LightDash::fn_802EB454(int) {
+void LightDash::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
     fn_800A2D30(m_player->m_effect);
@@ -88,7 +88,7 @@ void LightDash::fn_802EB454(int) {
     m_sound.Stop();
 }
 
-void LightDash::fn_80072420(CharCommand *) {}
+void LightDash::OnCommand(CharCommand *) {}
 
 void LightDash::Update(float dt) {
     boost::shared_ptr<Target> target = m_target.lock();
@@ -104,7 +104,7 @@ void LightDash::Update(float dt) {
     m_player->field_0x18 = toTarget * m_player->field_0x18.Length();
 
     if (!fn_80089764()) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
 
@@ -126,7 +126,7 @@ void LightDash::Update(float dt) {
             m_target = fn_80089A4C(pos, m_dir);
             if (m_target.expired()) {
                 dir = m_dir;
-                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
                 break;
             }
             target = m_target.lock();
@@ -151,7 +151,7 @@ void LightDash::Update(float dt) {
         s_stuckDist * s_stuckDist) {
         m_stuckTimer += dt;
         if (m_stuckTimer > 1.0f) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
     } else {
@@ -191,18 +191,15 @@ bool LightDash::fn_80089764() {
     return false;
 }
 
-void LightDash::fn_80076CA4() {}
+void LightDash::PrintDebug() {}
 
 Behavior *LightDash::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new LightDash(player);
 }
 
+void LightDash::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_lightDashBehaviorDesc = {LightDash::Create, LightDash::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_80089714(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08F4 = {
-    Player::Behavior::LightDash::Create, fn_80089714, 0};

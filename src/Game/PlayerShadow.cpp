@@ -81,7 +81,7 @@ void PlayerShadow::Initialize() {
         CharacterResourceManager::KIND_SHADOW);
 
     CharaColliMove::Create(m_rootTask, selfBase);
-    fn_800AF1D4(m_rootTask, selfBase);
+    Shadow::CreateExecuter(m_rootTask, selfBase);
 
     Shadow::UnkMotionResources_800B0D3C resources;
     resources.field_0x68 = Shadow::UnkResourceKey_800B0D3C(commonResKey, 0x1B);
@@ -151,9 +151,9 @@ void PlayerShadow::Initialize() {
     Shadow::Sound::Create(m_rootTask, selfBase);
 
     m_charaColli = new PlayerCharaColli(selfBase);
-    m_controller->fn_8009EBC8(Shadow::ShadowControl::Create(selfBase));
-    m_executer->fn_800A8078(fn_800AE330(selfBase));
-    m_controller->fn_8009EBA4(Control::InitializeArgs(0));
+    m_controller->SetFactory(Shadow::CreateControlFactory(selfBase));
+    m_executer->SetFactory(Shadow::CreateBehaviorFactory(selfBase));
+    m_controller->ChangeControl(Control::InitializeArgs(0));
 
     boost::weak_ptr<CharInfo> option = m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
     m_motion->fn_800AA760(5);

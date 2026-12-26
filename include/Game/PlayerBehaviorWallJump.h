@@ -25,7 +25,7 @@ class WallJump : public Behavior {
     WallJump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~WallJump();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters WallJump: dynamic_casts &args to InitializeArgsWallJump (unchecked), registers
      * fn_80092500 on m_player->m_collisionEventHandler, plays motion 0x10 (blend 10.0f), copies
      * jump direction, zeroes field_0x34, probes ahead via fn_80092694 to choose either a
@@ -36,9 +36,9 @@ class WallJump : public Behavior {
     /* Exits WallJump: clears the status bits Gravity and JumpDash, clears
      * m_player->m_collisionEventHandler, and calls fn_800A2D30(m_player->m_effect). m_player and
      * its m_effect must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances WallJump: decrements m_timer and requests behaviour 2 when negative; applies
      * directional acceleration (400.0f with the status bit Gravity, otherwise 450.0f and zeroes
      * m_timer if the 113.6f probe along velocity fails); runs PlayerBase::UpdatePosition, clears
@@ -50,8 +50,7 @@ class WallJump : public Behavior {
     /* Allocates a WallJump for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty behaviour-record init callback (field_0x4 of lbl_804B13DC). */
-    static void fn_800924B4(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Probes along normalized jumpDir scaled by 80.0f * (1.0f / dot(dir, wallNormal)) from player
@@ -77,10 +76,9 @@ class WallJump : public Behavior {
 };
 CHECK_SIZEOF(WallJump, 0x3C);
 
+extern const BehaviorDesc g_wallJumpBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* WallJump's behaviour record (placeholder name, USA GUPE8P address 0x804B13DC). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B13DC;
 
 #endif

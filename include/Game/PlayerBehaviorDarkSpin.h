@@ -42,7 +42,7 @@ class DarkSpin : public Behavior {
     DarkSpin(const boost::shared_ptr<PlayerBase> &player);
     virtual ~DarkSpin();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path
      * handle, starts the loop sound, and initializes m_speed and m_state = 0 (required before
      * Update() reads m_state). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase)
@@ -50,25 +50,24 @@ class DarkSpin : public Behavior {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits DarkSpin: restores player flags/pitch-roll, releases m_handle, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_state before the first call. Advances the 3-state
      * DarkSpin loop (0: start effect and move to 1; 1: advance along m_handle and move to 2 when
-     * finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via fn_800A7F14 --
-     * if the executer declines, m_state remains 2 and a later Update() can repeat this completion
-     * path) and mirrors m_player->IsHidden() onto m_effect's ELEMENT_FLAG_8 on states other than 2.
-     * m_player, m_player->m_executer, m_player->m_effect, and m_player->m_sound must be non-null
-     * when reached (unchecked). */
+     * finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via
+     * Executer::ChangeBehavior -- if the executer declines, m_state remains 2 and a later Update()
+     * can repeat this completion path) and mirrors m_player->IsHidden() onto m_effect's
+     * ELEMENT_FLAG_8 on states other than 2. m_player, m_player->m_executer, m_player->m_effect,
+     * and m_player->m_sound must be non-null when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates a DarkSpin for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty behaviour-record init callback (field_0x4 of lbl_804AFACC). */
-    static void fn_8007D030(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
@@ -93,10 +92,9 @@ class DarkSpin : public Behavior {
 };
 CHECK_SIZEOF(DarkSpin, 0x68);
 
+extern const BehaviorDesc g_darkSpinBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* DarkSpin's behaviour record (placeholder name, USA GUPE8P address 0x804AFACC). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFACC;
 
 #endif

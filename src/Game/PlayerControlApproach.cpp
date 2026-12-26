@@ -33,7 +33,7 @@ void Approach::Initialize(int, const InitializeArgs &args) {
     m_time = 0.0f;
 }
 
-void Approach::fn_8009E17C(int) {
+void Approach::Finalize(int) {
     m_player->m_charaColli->ClearTouchFilter();
 }
 
@@ -49,13 +49,13 @@ void Approach::fn_8009E17C(int) {
 void Approach::Update(float dt) {
     if (m_target.expired() || m_targetInfo.expired() ||
         !m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
+        m_player->m_controller->ChangeControl(InitializeArgs(0));
         return;
     }
 
     m_time += dt;
     if (m_time >= 1.0f) {
-        m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
+        m_player->m_controller->ChangeControl(InitializeArgs(0));
         return;
     }
 
@@ -80,7 +80,7 @@ void Approach::Update(float dt) {
                 m_player->ReceiveCommand(new TurnOverCommand(m_target, 2));
                 break;
             }
-            m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
+            m_player->m_controller->ChangeControl(InitializeArgs(0));
             return;
         }
     }

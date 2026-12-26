@@ -27,7 +27,7 @@ Sliding::Sliding(const boost::shared_ptr<PlayerBase> &player) : Behavior(player,
 
 Sliding::~Sliding() {}
 
-bool Sliding::fn_802EB530(int previousId, const InitializeArgs &) {
+bool Sliding::CanInitialize(int previousId, const InitializeArgs &) {
     return previousId != 0x7;
 }
 
@@ -44,7 +44,7 @@ void Sliding::Initialize(int, const InitializeArgs &) {
     fn_8008D9B0();
 }
 
-void Sliding::fn_802EB454(int) {
+void Sliding::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Sliding);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -52,13 +52,13 @@ void Sliding::fn_802EB454(int) {
     fn_8008D960();
 }
 
-void Sliding::fn_80072420(CharCommand *command) {
+void Sliding::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (fn_8008D888()) {
             Vector3 jumpDir(m_player->GetUp() * 2.0f - m_player->GetForward());
             jumpDir.Normalize();
-            m_player->m_executer->fn_800A7F14(InitializeArgsJump(jumpDir));
+            m_player->m_executer->ChangeBehavior(InitializeArgsJump(jumpDir));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -92,9 +92,9 @@ void Sliding::Update(float dt) {
     fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->m_normal);
     if (parallel.LengthSquared() > perp.LengthSquared()) {
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+            m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         }
     }
 }
@@ -132,7 +132,7 @@ void Sliding::fn_8008DA84(float dt) {
 
 void Sliding::fn_8008DA10(float) {
     if (fn_8008D8C4(false)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+        m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
     }
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
@@ -174,18 +174,15 @@ bool Sliding::fn_8008D888() {
     return fn_80096D3C(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
-void Sliding::fn_80076CA4() {}
+void Sliding::PrintDebug() {}
 
 Behavior *Sliding::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Sliding(player);
 }
 
+void Sliding::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_slidingBehaviorDesc = {Sliding::Create, Sliding::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_8008D838(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D08 = {
-    Player::Behavior::Sliding::Create, fn_8008D838, 0};

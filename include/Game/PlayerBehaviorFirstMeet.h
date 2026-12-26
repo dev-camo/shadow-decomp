@@ -25,15 +25,15 @@ namespace Behavior {
  * when the motion table's entry for the NPC's character id is negative; otherwise a CameraModeUser
  * that follows the NPC, requested from the stage camera manager, which takes the camera only when
  * that manager is found) and calls fn_80204240 with the NPC's character id. When the camera motion
- * ends (or there is none), Update requests behaviour 0 from the Executer (fn_800A7F14); the NPC
- * stays in FirstMeet when the factory returns no behaviour for id 0 or the new behaviour's
- * fn_802EB530 refuses entry. Update repeats the request only on a frame where the condition holds
- * again: every frame while the motion is null, but fn_80011B7C can wrap a looping motion's time
- * (USA 0x80011BF8) while reporting the end, so the next request waits until the end is reached
- * again. Leaving the behaviour after the demo started withdraws the camera request and calls
- * fn_80175EEC with StageAction::Play and fn_80204214. The member names m_motion, m_time, m_speed
- * and m_cameraMode follow the same camera demo in Game/PlayerEffect.cpp; the method names other
- * than the base's and m_demoStarted are inferred from their bodies.
+ * ends (or there is none), Update requests behaviour 0 from the Executer
+ * (Executer::ChangeBehavior); the NPC stays in FirstMeet when the factory returns no behaviour for
+ * id 0 or the new behaviour's CanInitialize refuses entry. Update repeats the request only on a
+ * frame where the condition holds again: every frame while the motion is null, but fn_80011B7C can
+ * wrap a looping motion's time (USA 0x80011BF8) while reporting the end, so the next request waits
+ * until the end is reached again. Leaving the behaviour after the demo started withdraws the camera
+ * request and calls fn_80175EEC with StageAction::Play and fn_80204214. The member names m_motion,
+ * m_time, m_speed and m_cameraMode follow the same camera demo in Game/PlayerEffect.cpp; the method
+ * names other than the base's and m_demoStarted are inferred from their bodies.
  *
  * Unchecked contracts: m_player, its m_executer (Executer) and m_motion (PlayerMotion) must be live
  * while the behaviour updates, and UnkManager_80074470::Instance and ResourceManager::Instance must
@@ -58,18 +58,18 @@ class FirstMeet : public Behavior {
     FirstMeet(const boost::shared_ptr<PlayerBase> &player);
     virtual ~FirstMeet();
     /* Returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Clears m_demoStarted (the demo has not started). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Ends the demo (EndDemo). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Starts the demo when it has not started and CanStartDemo returns true, runs the player's
      * per-frame updates (PlayerBase::UpdatePosition, fn_8009728C), sets m_speed to 60 * dt and,
      * while the demo runs, advances m_time with fn_80011B7C; when the motion is null or reaches its
-     * end, it requests behaviour 0 through the Executer's fn_800A7F14, which may refuse it (see the
-     * class comment). */
+     * end, it requests behaviour 0 through the Executer's ChangeBehavior, which may refuse it (see
+     * the class comment). */
     virtual void Update(float dt);
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the NPC's
@@ -100,6 +100,7 @@ class FirstMeet : public Behavior {
     /* Allocates a FirstMeet for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
@@ -114,10 +115,9 @@ class FirstMeet : public Behavior {
 };
 CHECK_SIZEOF(FirstMeet, 0x44);
 
+extern const BehaviorDesc g_firstMeetBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* FirstMeet's behaviour record (placeholder name, USA GUPE8P address 0x804EC024). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804EC024;
 
 #endif

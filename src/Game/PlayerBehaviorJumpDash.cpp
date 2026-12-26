@@ -22,7 +22,7 @@ JumpDash::JumpDash(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 JumpDash::~JumpDash() {}
 
-bool JumpDash::fn_802EB530(int, const InitializeArgs &) {
+bool JumpDash::CanInitialize(int, const InitializeArgs &) {
     if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
         return lbl_804F1834[m_player->GetCharacter()].field_0x9;
     }
@@ -50,7 +50,7 @@ void JumpDash::Initialize(int, const InitializeArgs &) {
     fn_80077950(m_player->m_attack, 5);
 }
 
-void JumpDash::fn_802EB454(int) {
+void JumpDash::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
@@ -86,10 +86,10 @@ void JumpDash::Update(float dt) {
     fn_8009728C(m_player, 0);
     m_timer -= dt;
     if (m_timer <= 0.0f) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
     }
 }
 
@@ -98,21 +98,20 @@ void JumpDash::fn_800880F8(CollisionEventArgs &event) {
     u32 attr = result->GetRangeAttr();
     if ((attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
         Vector3 normal(result->GetHit()->GetFaceNormal());
-        if (m_player->m_executer->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC))) {
+        if (m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC))) {
             return;
         }
     }
-    m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+    m_player->m_executer->ChangeBehavior(InitializeArgs(2));
 }
 
 Behavior *JumpDash::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new JumpDash(player);
 }
 
-void JumpDash::fn_800880AC(const boost::shared_ptr<PlayerBase> &) {}
+void JumpDash::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_jumpDashBehaviorDesc = {JumpDash::Create, JumpDash::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B07A4 = {
-    Player::Behavior::JumpDash::Create, Player::Behavior::JumpDash::fn_800880AC, 0};

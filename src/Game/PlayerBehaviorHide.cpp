@@ -13,7 +13,7 @@ Hide::Hide(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_nam
 
 Hide::~Hide() {}
 
-bool Hide::fn_802EB530(int previousId, const InitializeArgs &) {
+bool Hide::CanInitialize(int previousId, const InitializeArgs &) {
     return previousId != 0x23;
 }
 
@@ -22,12 +22,12 @@ void Hide::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::NoCollision);
 }
 
-void Hide::fn_802EB454(int) {
+void Hide::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Hidden);
     m_player->m_status.Reset(PlayerStatus::NoCollision);
 }
 
-void Hide::fn_80072420(CharCommand *) {}
+void Hide::OnCommand(CharCommand *) {}
 
 void Hide::Update(float) {}
 
@@ -35,8 +35,7 @@ Behavior *Hide::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Hide(player);
 }
 
+const BehaviorDesc g_hideBehaviorDesc = {Hide::Create, 0, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804D30E8 = {Player::Behavior::Hide::Create,
-                                                                   0, 0};

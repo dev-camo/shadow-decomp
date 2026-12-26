@@ -35,7 +35,7 @@ class UserInput : public ControlBase {
      * read. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     /* Reads player input, updates parallel-move / mission-slot / attack / action / stick / button
      * commands, updates HUD prompts, and dispatches or deletes built commands. */
     virtual void Update(float dt);

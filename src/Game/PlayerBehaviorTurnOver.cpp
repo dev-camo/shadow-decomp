@@ -20,7 +20,7 @@ TurnOver::TurnOver(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 TurnOver::~TurnOver() {}
 
-bool TurnOver::fn_802EB530(int, const InitializeArgs &args) {
+bool TurnOver::CanInitialize(int, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     if (turnArgs.m_target.expired()) {
         return false;
@@ -44,7 +44,7 @@ void TurnOver::Initialize(int, const InitializeArgs &args) {
     m_state = 0;
 }
 
-void TurnOver::fn_802EB454(int) {
+void TurnOver::Finalize(int) {
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_motionEventHandler.Clear();
     if (!m_flags.Test(1)) {
@@ -53,7 +53,7 @@ void TurnOver::fn_802EB454(int) {
     m_targetInfo.reset();
 }
 
-void TurnOver::fn_80072420(CharCommand *command) {
+void TurnOver::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (m_flags.Test(3)) {
@@ -103,7 +103,7 @@ void TurnOver::Update(float) {
     }
 
     if (m_flags.Test(4)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
     }
 }
 
@@ -141,18 +141,15 @@ void TurnOver::fn_800903D8() {
     }
 }
 
-void TurnOver::fn_80076CA4() {}
+void TurnOver::PrintDebug() {}
 
 Behavior *TurnOver::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new TurnOver(player);
 }
 
+void TurnOver::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_turnOverBehaviorDesc = {TurnOver::Create, TurnOver::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_80090388(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B10B8 = {
-    Player::Behavior::TurnOver::Create, fn_80090388, 0};

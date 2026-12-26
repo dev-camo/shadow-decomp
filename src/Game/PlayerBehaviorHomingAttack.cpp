@@ -29,7 +29,7 @@ HomingAttack::HomingAttack(const boost::shared_ptr<PlayerBase> &player)
 
 HomingAttack::~HomingAttack() {}
 
-bool HomingAttack::fn_802EB530(int, const InitializeArgs &) {
+bool HomingAttack::CanInitialize(int, const InitializeArgs &) {
     return lbl_804F1834[m_player->GetCharacter()].field_0x8;
 }
 
@@ -53,7 +53,7 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
     m_timer = 0.0f;
 }
 
-void HomingAttack::fn_802EB454(int nextId) {
+void HomingAttack::Finalize(int nextId) {
     m_player->m_status.Reset(PlayerStatus::HomingAttack);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
@@ -71,25 +71,25 @@ void HomingAttack::Update(float dt) {
     case 0:
         break;
     case 1:
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     case 2:
-        m_player->m_executer->fn_800A7F14(InitializeArgsHomingJump(m_player->m_worldUp, false));
+        m_player->m_executer->ChangeBehavior(InitializeArgsHomingJump(m_player->m_worldUp, false));
         return;
     case 3:
-        m_player->m_executer->fn_800A7F14(InitializeArgsHomingJump(m_player->m_worldUp, true));
+        m_player->m_executer->ChangeBehavior(InitializeArgsHomingJump(m_player->m_worldUp, true));
         return;
     }
 
     m_turnRate += 10.0f * dt;
     if (m_target.expired() || !(m_target.lock()->m_flags & 1)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
 
     m_timer += dt;
     if (m_timer > 10.0f) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
 
@@ -181,10 +181,10 @@ Behavior *HomingAttack::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new HomingAttack(player);
 }
 
-void HomingAttack::fn_80084E10(const boost::shared_ptr<PlayerBase> &) {}
+void HomingAttack::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_homingAttackBehaviorDesc = {HomingAttack::Create,
+                                                 HomingAttack::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B03E0 = {
-    Player::Behavior::HomingAttack::Create, Player::Behavior::HomingAttack::fn_80084E10, 0};

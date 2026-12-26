@@ -34,7 +34,7 @@ class Bukuu : public ControlBase {
     /* Sends the player a Player::EndExternalControlCommand (with 2), resets m_cameraEntry with
      * fn_8026F444 when the player is a Player::Player and calls PlayerBase::SetInvincible for the
      * player with false. The argument is not read. */
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     virtual void Update(float dt);
 
     /* Allocates a Bukuu for the player and constructs it only when the allocation succeeds;
@@ -46,7 +46,7 @@ class Bukuu : public ControlBase {
 
     /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_cameraEntry;
     /* Bit 0 is set by the updates in which the player's executer has a current behaviour whose id
-     * is 0x20 (Player::Executer::fn_800A7EEC); Initialize clears it. */
+     * is 0x20 (Player::Executer::IsBehavior); Initialize clears it. */
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
 };
 CHECK_SIZEOF(Bukuu, 0x20);
