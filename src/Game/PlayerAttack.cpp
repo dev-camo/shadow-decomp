@@ -5,6 +5,7 @@
 #include "Game/Callback.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/MetersToUnits.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -25,6 +26,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+using Player::PlayerOptions;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -38,17 +40,24 @@ struct AttackParam {
     /* 0x04 */ float radius;
     /* 0x08 */ int flags;
     /* 0x0C */ float power;
-    /* 0x10 */ int optionIndex;
+    /* Which of the player's options is the owner of the collision. */
+    /* 0x10 */ PlayerOptions::Index optionIndex;
 };
 CHECK_SIZEOF(AttackParam, 0x14);
 
 static AttackParam s_attackParams[12] = {
-    {5, MetersToUnits(0.5f), 1, 1.0f, 0},    {3, MetersToUnits(0.5f), 1, 1.0f, 0},
-    {9, MetersToUnits(0.5f), 1, 1.0f, 0},    {7, MetersToUnits(0.5f), 1, 1.0f, 0},
-    {0, MetersToUnits(0.7f), 2, 2.0f, 0},    {11, MetersToUnits(0.7f), 4, 2.0f, 0},
-    {11, MetersToUnits(0.8f), 4, 2.0f, 0},   {11, MetersToUnits(0.8f), 8, 2.0f, 0},
-    {2, MetersToUnits(1.5f), 1, 1.0f, 0},    {12, MetersToUnits(0.8f), 1, 1.0f, 0},
-    {11, MetersToUnits(0.8f), 16, 12.0f, 1}, {11, MetersToUnits(10.0f), 512, 2.0f, 1},
+    {5, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {3, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {9, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {7, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {0, MetersToUnits(0.7f), 2, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {11, MetersToUnits(0.7f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {11, MetersToUnits(0.8f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {11, MetersToUnits(0.8f), 8, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {2, MetersToUnits(1.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {12, MetersToUnits(0.8f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {11, MetersToUnits(0.8f), 16, 12.0f, PlayerOptions::OPTION_EXTERNAL},
+    {11, MetersToUnits(10.0f), 512, 2.0f, PlayerOptions::OPTION_EXTERNAL},
 };
 
 } // namespace
@@ -140,7 +149,7 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
         if (attack) {
             attack->fn_800532F8(param.field_0x8);
         }
-        if (s_attackParams[m_kind].optionIndex == 0) {
+        if (s_attackParams[m_kind].optionIndex == PlayerOptions::OPTION_INTERNAL) {
             fn_8034DF48(1, m_player->field_0x54);
         }
     }
@@ -169,7 +178,7 @@ void AttackImpl::CreateCollision() {
         DestroyCollision();
     }
     m_colli = world->fn_800C7EA8(lbl_805E07A0, param.radius, 0x40000, 3, 0,
-                                 m_player->m_options->fn_800AADA4(param.optionIndex), lbl_805E07A0);
+                                 m_player->m_options->GetOption(param.optionIndex), lbl_805E07A0);
     m_colli->SetField0x2C(1);
     m_attack = world->fn_800C4374(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
@@ -183,9 +192,9 @@ void AttackImpl::CreateCollision() {
                             boost::bind(&AttackImpl::OnHitBefore, this, _1),
                             boost::bind(&AttackImpl::OnHitAfter, this, _1));
         m_power = param.power;
-        attack->fn_800532F8(fn_800959B0(m_player->m_charaColli));
+        attack->fn_800532F8(m_player->m_charaColli->GetAttack());
     }
-    fn_80095AAC(m_player->m_charaColli, true);
+    m_player->m_charaColli->SetAttacking(true);
     m_player->m_status.Set(PlayerStatus::Attack);
     UpdateTransform();
 }
@@ -195,7 +204,7 @@ void AttackImpl::DestroyCollision() {
         m_colli.reset();
     }
     if (m_player->m_charaColli != NULL) {
-        fn_80095AAC(m_player->m_charaColli, false);
+        m_player->m_charaColli->SetAttacking(false);
     }
     m_player->m_status.Reset(PlayerStatus::Attack);
     if (!m_effect.expired()) {

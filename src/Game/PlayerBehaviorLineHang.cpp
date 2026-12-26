@@ -9,6 +9,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerHistory.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
@@ -62,7 +63,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
         }
         Vector3 forward(m_player->GetForward());
         if (Dot(closest - (m_player->m_position + forward * -1.0f), forward) < 0.0f) {
-            UnkPlayerRecord_80078CEC *rec = m_player->GetHistoryRecord(1);
+            PlayerHistoryRecord *rec = m_player->GetHistoryRecord(1);
             if (Dot(closest - (rec->position + forward * -1.0f), forward) < 0.0f) {
                 return false;
             }

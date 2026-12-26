@@ -8,6 +8,7 @@
  * without the include all three are missing. This file does not use CharaColliBase directly.
  * Revisit when the original inline function behind that RTTI data is found. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PickupCharInfo.h"
@@ -769,7 +770,7 @@ void ShadowMotion::fn_800B3538() {
             break;
         }
     case 1: {
-        UnkPlayerRecord_800A2FC8 *object = m_owner->m_ground;
+        GroundRecord *object = m_owner->m_ground;
         if (!object->isFound || object->distance >= lbl_805EE5E4) {
             field_0x420[0] = field_0x3E0 + 0x71;
             field_0x450 = 500;

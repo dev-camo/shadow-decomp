@@ -96,7 +96,7 @@ CharaColliMove::CharaColliMove(Task *parent, const boost::shared_ptr<PlayerBase>
     : Task(parent), m_impl(new Impl(player)) {
     m_name = "CharaColliMove";
     m_impl->m_player->m_charaColliMove = this;
-    fn_800946BC();
+    ResetCallback();
 }
 
 CharaColliMove::~CharaColliMove() {
@@ -107,15 +107,15 @@ void CharaColliMove::Update(float) {
     m_impl->Update();
 }
 
-void CharaColliMove::fn_800949E4(const CharaColliMoveCallback &callback) {
+void CharaColliMove::SetCallback(const CharaColliMoveCallback &callback) {
     m_impl->m_callback = callback;
 }
 
-void CharaColliMove::fn_800946BC() {
+void CharaColliMove::ResetCallback() {
     m_impl->m_callback = boost::bind(&DefaultCallback, _1);
 }
 
-void CharaColliMove::fn_8009414C(const CharaColliMoveRecord &record) {
+void CharaColliMove::SetRecord(const CharaColliMoveRecord &record) {
     if (m_impl->m_record.m_charInfo.lock() == record.m_charInfo.lock()) {
         if (m_impl->m_record != record) {
             m_impl->m_record = record;
@@ -137,20 +137,20 @@ void CharaColliMove::fn_8009414C(const CharaColliMoveRecord &record) {
     }
 }
 
-void CharaColliMove::fn_80094104() {
-    fn_8009414C(CharaColliMoveRecord());
+void CharaColliMove::ClearRecord() {
+    SetRecord(CharaColliMoveRecord());
 }
 
-CharaColliMoveRecord *CharaColliMove::fn_800940F8() {
+CharaColliMoveRecord *CharaColliMove::GetRecord() {
     return &m_impl->m_record;
 }
 
-Vector3 CharaColliMove::fn_800940D0() const {
+Vector3 CharaColliMove::GetVelocity() const {
     return m_impl->m_velocity;
 }
 
-} // namespace Player
-
-extern "C" void fn_80094088(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player) {
-    new Player::CharaColliMove(parent, player);
+void CharaColliMove::Create(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
+    new CharaColliMove(parent, player);
 }
+
+} // namespace Player

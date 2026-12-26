@@ -1184,11 +1184,11 @@ Game/PlayerExecuter.cpp:
 	.sdata      start:0x805E4F58 end:0x805E4F80
 	.sdata2     start:0x805F31D8 end:0x805F3210
 
-Game/fn_800A82C8.cpp:
+Game/PlayerHistory.cpp:
 	.text       start:0x800A8674 end:0x800A895C
 	.sdata2     start:0x805F3210 end:0x805F3218
 
-Game/fn_800A85B0.cpp:
+Game/PlayerInput.cpp:
 	.text       start:0x800A895C end:0x800A8BBC
 	.rodata     start:0x804B31C8 end:0x804B3220
 	.sdata      start:0x805E4F80 end:0x805E4F88

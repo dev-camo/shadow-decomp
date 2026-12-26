@@ -341,7 +341,8 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
 }
 
 void ShadowWeapon::CreateWeapon(int kind, int ammo) {
-    SetWeapon(fn_8005BBF4(m_owner->m_options->fn_800AADA4(1), kind), ammo);
+    SetWeapon(fn_8005BBF4(m_owner->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL), kind),
+              ammo);
 }
 
 void ShadowWeapon::ReleaseWeapon() {

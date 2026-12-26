@@ -21,34 +21,32 @@ class CharaColliMove : public Task {
   public:
     class Impl;
 
+    /* Creates the task for player under parent (name inferred). */
+    static void Create(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+
     CharaColliMove(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~CharaColliMove();
     virtual void Update(float dt);
 
-    /* Returns a copy of the cached riding velocity (USA (GUPE8P) 0x800940D0). */
-    Vector3 fn_800940D0() const;
-    /* Returns the active collision-move record (USA (GUPE8P) 0x800940F8). */
-    CharaColliMoveRecord *fn_800940F8();
-    /* Clears the active record by passing a default-constructed record to fn_8009414C (0x80094104).
-     */
-    void fn_80094104();
-    /* Updates the active collision-move record, sending LeaveCommand / RideCommand when the ridden
-     * CharInfo changes (USA (GUPE8P) 0x8009414C). */
-    void fn_8009414C(const CharaColliMoveRecord &record);
-    /* Restores the default move callback (USA (GUPE8P) 0x800946BC). */
-    void fn_800946BC();
-    /* Replaces the move callback (USA (GUPE8P) 0x800949E4). */
-    void fn_800949E4(const CharaColliMoveCallback &callback);
+    /* The names of these functions are inferred. */
+
+    /* Returns the velocity with which the callback moved the player in the last update. */
+    Vector3 GetVelocity() const;
+    /* Returns the record of what the player stands on. */
+    CharaColliMoveRecord *GetRecord();
+    /* Sets an empty record: the player stands on nothing that moves. */
+    void ClearRecord();
+    /* Sets the record. When it refers to another character info than before, sends a LeaveCommand
+     * to the old one and a RideCommand to the new one. */
+    void SetRecord(const CharaColliMoveRecord &record);
+    /* Sets the callback that moves the player along; ResetCallback sets the default one. */
+    void ResetCallback();
+    void SetCallback(const CharaColliMoveCallback &callback);
 
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
 };
 CHECK_SIZEOF(CharaColliMove, 0x30);
 
 } // namespace Player
-
-extern "C" {
-/* Creates a Player::CharaColliMove task for player under parent (USA (GUPE8P) 0x80094088). */
-void fn_80094088(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-}
 
 #endif

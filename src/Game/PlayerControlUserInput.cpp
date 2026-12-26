@@ -6,9 +6,11 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerController.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SoundBase.h"
@@ -70,7 +72,7 @@ void UserInput::Update(float dt) {
         }
     }
 
-    UnkObject_80079F8C *input = m_player->GetInput();
+    PlayerInput *input = m_player->GetInput();
     if (m_indicator) {
         m_indicator->SetVisible(false);
     }
@@ -100,13 +102,13 @@ void UserInput::Update(float dt) {
         MissionManager *mgr = MissionManager::Instance();
         MissionType cur = mgr->m_selected;
         MissionType next = cur;
-        if ((input->m_pressed & 0x200) != 0) {
+        if ((input->m_pressed & PlayerInput::BUTTON_DARK_MISSION) != 0) {
             next = MISSION_DARK;
         }
-        if ((input->m_pressed & 0x400) != 0) {
+        if ((input->m_pressed & PlayerInput::BUTTON_NORMAL_MISSION) != 0) {
             next = MISSION_NORMAL;
         }
-        if ((input->m_pressed & 0x800) != 0) {
+        if ((input->m_pressed & PlayerInput::BUTTON_HERO_MISSION) != 0) {
             next = MISSION_HERO;
         }
         if (next != cur) {
@@ -118,13 +120,13 @@ void UserInput::Update(float dt) {
         }
     }
 
-    if ((input->m_released & 0x20) != 0) {
+    if ((input->m_released & PlayerInput::BUTTON_ATTACK) != 0) {
         m_player->ReceiveCommand(new EndAttackCommand(2));
     }
-    if ((input->m_pressed & 0x40) != 0) {
+    if ((input->m_pressed & PlayerInput::BUTTON_ACTION) != 0) {
         m_player->ReceiveCommand(new StartActionCommand(2));
     }
-    if ((input->m_released & 0x40) != 0) {
+    if ((input->m_released & PlayerInput::BUTTON_ACTION) != 0) {
         m_player->ReceiveCommand(new EndActionCommand(2));
     }
 
@@ -145,7 +147,7 @@ void UserInput::Update(float dt) {
 
     bool consumed = false;
     if (cmdB.press != 0) {
-        if ((input->m_pressed & 0x40) != 0) {
+        if ((input->m_pressed & PlayerInput::BUTTON_ACTION) != 0) {
             targetB->ReceiveCommand(cmdB.press);
             if (targetB != m_player) {
                 consumed = true;
@@ -162,14 +164,14 @@ void UserInput::Update(float dt) {
         }
     }
     if (cmdB.release != 0) {
-        if ((input->m_released & 0x40) != 0) {
+        if ((input->m_released & PlayerInput::BUTTON_ACTION) != 0) {
             targetB->ReceiveCommand(cmdB.release);
         } else {
             delete cmdB.release;
         }
     }
     if (cmdA.press != 0) {
-        if ((input->m_pressed & 0x10) != 0 && !consumed) {
+        if ((input->m_pressed & PlayerInput::BUTTON_JUMP) != 0 && !consumed) {
             targetA->ReceiveCommand(cmdA.press);
             if (targetA != m_player) {
                 consumed = true;
@@ -179,35 +181,35 @@ void UserInput::Update(float dt) {
         }
     }
     if (cmdA.release != 0) {
-        if ((input->m_released & 0x10) != 0) {
+        if ((input->m_released & PlayerInput::BUTTON_JUMP) != 0) {
             targetA->ReceiveCommand(cmdA.release);
         } else {
             delete cmdA.release;
         }
     }
     if (cmdX.press != 0) {
-        if ((input->m_pressed & 0x20) != 0 && !consumed) {
+        if ((input->m_pressed & PlayerInput::BUTTON_ATTACK) != 0 && !consumed) {
             m_player->ReceiveCommand(cmdX.press);
         } else {
             delete cmdX.press;
         }
     }
     if (cmdX.release != 0) {
-        if ((input->m_released & 0x20) != 0) {
+        if ((input->m_released & PlayerInput::BUTTON_ATTACK) != 0) {
             m_player->ReceiveCommand(cmdX.release);
         } else {
             delete cmdX.release;
         }
     }
     if (cmdY.press != 0) {
-        if ((input->m_pressed & 0x80) != 0 && !consumed) {
+        if ((input->m_pressed & PlayerInput::BUTTON_CHAOS_POWER) != 0 && !consumed) {
             m_player->ReceiveCommand(cmdY.press);
         } else {
             delete cmdY.press;
         }
     }
     if (cmdY.release != 0) {
-        if ((input->m_released & 0x80) != 0) {
+        if ((input->m_released & PlayerInput::BUTTON_CHAOS_POWER) != 0) {
             m_player->ReceiveCommand(cmdY.release);
         } else {
             delete cmdY.release;
@@ -223,11 +225,12 @@ bool UserInput::fn_800A191C() {
     return true;
 }
 
-bool UserInput::fn_800A18B0(const UnkObject_80079F8C *input) {
+bool UserInput::fn_800A18B0(const PlayerInput *input) {
     if (m_player->field_0x5C == 2) {
         return false;
     }
-    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) && (input->m_buttons & 0x100) != 0) {
+    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) &&
+        (input->m_buttons & PlayerInput::BUTTON_PARALLEL_MOVE) != 0) {
         return true;
     }
     return false;
@@ -280,7 +283,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     return false;
 }
 
-Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
+Vector3 UserInput::fn_800A13C4(const PlayerInput *input) {
     Vector3 dir;
     dir.Clear();
     if (!fn_8000A950(input->m_stick.x) || !fn_8000A950(input->m_stick.y)) {
@@ -301,7 +304,7 @@ Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
     return dir;
 }
 
-void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &moveDir,
+void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
                             boost::shared_ptr<CharInfo> &targetA,
                             boost::shared_ptr<CharInfo> &targetB, CommandPair *cmdX,
                             CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY) {
@@ -411,7 +414,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
 
     if (m_player->field_0x5C == 1) {
         s32 kind = 0;
-        boost::shared_ptr<CharInfo> nearChar = fn_80095A10(m_player->m_charaColli).lock();
+        boost::shared_ptr<CharInfo> nearChar = m_player->m_charaColli->GetTouchedCharInfo().lock();
         if (nearChar) {
             kind = nearChar->field_0x50;
         }

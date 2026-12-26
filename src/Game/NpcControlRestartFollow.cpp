@@ -4,6 +4,7 @@
 #include "Game/NpcControlRestartFollow.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
+#include "Game/GroundRecord.h"
 #include "Game/Npc.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -143,7 +144,7 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
     }
     for (int i = 0; i < 4; i++) {
         Vector3 cand = fn_8006DA60(m_player->m_self, i);
-        UnkPlayerRecord_800A2FC8 rec;
+        GroundRecord rec;
         fn_800935B4(&rec, cand, m_npc->m_worldUp * -50.0f, NULL);
         if (rec.isFound != 0) {
             Line seg(target->m_position, cand);

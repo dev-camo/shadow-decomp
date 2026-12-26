@@ -8,42 +8,46 @@
 class CharInfo;
 
 namespace Player {
+
 class PlayerBase;
-} // namespace Player
 
-/* The 0x18-byte object that the pointer at 0x254 of a Player::PlayerBase refers to (placeholder
- * name; it has no vtable and so no name in the type records). It holds a shared pointer to the
- * player and two character infos that its constructor creates with it: a Player::InternalOption at
- * index 0 and a Player::ExternalOption at index 1 (class names from RTTI; both are defined in
- * PlayerOption.cpp). PlayerBase's Initialize creates it (USA (GUPE8P) 0x80079AE8-0x80079B1C) and
- * the function at 0x80078B54 deletes it (0x80078BF0-0x80078C08). The member functions keep
- * placeholder names. */
-class UnkPlayerOptions_800AAF64 {
+/* The two character infos that stand for a player beside the player's own, 0x18 bytes (the names of
+ * the class, its members and its functions are inferred): a Player::InternalOption and a
+ * Player::ExternalOption (class names from RTTI, both defined in Game/PlayerOption.cpp). The
+ * collisions of the player's attacks belong to one of them, the player's shots to the external one,
+ * and a vehicle gets both for its driver. They pass the commands that they receive on to the
+ * player. PlayerBase::Initialize creates the object and PlayerBase::Finalize deletes it. */
+class PlayerOptions {
   public:
-    UnkPlayerOptions_800AAF64(const boost::shared_ptr<Player::PlayerBase> &player);
-    ~UnkPlayerOptions_800AAF64();
+    enum Index { OPTION_INTERNAL = 0, OPTION_EXTERNAL = 1 };
 
-    /* Copies the player's position, rotation, the vectors at 0x18 and 0x24, the rotate order and
-     * the pointer at 0x60 to both options. */
-    void fn_800AAE14();
-    /* Returns a weak pointer to the option at index (not range-checked). */
-    boost::weak_ptr<CharInfo> fn_800AADA4(int index);
-    /* Calls the virtual fn_8007A4CC of both options with arg0; neither option class overrides
-     * CharInfo's, which stores it at 0x54. The one caller is 0x80079904. */
-    void fn_800AAD44(int arg0);
-    /* Returns whether info matches either option (USA (GUPE8P) 0x80095EC4).
-     * Matching workaround: static_cast<bool> is required to match the original return sequence
-     * (dropping it drops fn_80095EC4 from 100.0% to 83.33%). */
-    bool fn_80095EC4(const boost::shared_ptr<CharInfo> &info) const {
-        if (m_options[0] == info) {
+    PlayerOptions(const boost::shared_ptr<PlayerBase> &player);
+    ~PlayerOptions();
+
+    /* Copies the player's position, rotation, velocity, acceleration, rotation order and frame time
+     * pointer to both options. */
+    void Update();
+    /* The type of index is inferred from the PS2 release (SLUS-21261), which passes it as one byte
+     * (0x3D6D50). */
+    boost::weak_ptr<CharInfo> GetOption(Index index);
+    /* Stores the player's user in both options (CharInfo::field_0x54). */
+    void SetUser(int user);
+    /* Returns whether info is one of the two options. */
+    bool Contains(const boost::shared_ptr<CharInfo> &info) const {
+        if (m_options[OPTION_INTERNAL] == info) {
             return true;
         }
-        return static_cast<bool>(m_options[1] == info);
+        if (m_options[OPTION_EXTERNAL] == info) {
+            return true;
+        }
+        return false;
     }
 
-    /* 0x00 */ boost::shared_ptr<Player::PlayerBase> m_player; /* name inferred */
-    /* 0x08 */ boost::shared_ptr<CharInfo> m_options[2];       /* name inferred */
+    /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
+    /* 0x08 */ boost::shared_ptr<CharInfo> m_options[2];
 };
-CHECK_SIZEOF(UnkPlayerOptions_800AAF64, 0x18);
+CHECK_SIZEOF(PlayerOptions, 0x18);
+
+} // namespace Player
 
 #endif

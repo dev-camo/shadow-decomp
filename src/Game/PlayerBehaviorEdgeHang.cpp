@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorEdgeHang.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliMoveArgs.h"
+#include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerExecuter.h"

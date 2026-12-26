@@ -94,10 +94,10 @@ class CharInfo {
     }
     /* Stores value in the pointer at 0x60 (name inferred).
      * Matching workaround: as SetField0x5C, this inline member stands for an unknown original
-     * accessor. fn_800AAE14 of PlayerOption.cpp calls the operator-> of both smart pointers and
+     * accessor. Player::PlayerOptions::Update calls the operator-> of both smart pointers and
      * GetField0x60 out of line where it copies this pointer (0x800AAEB4-0x800AAEC8), which this
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
-     * member store expands them in place (fn_800AAE14 0xDC bytes against 0xE8). Revisit with
+     * member store expands them in place (Update has 0xDC bytes then, not 0xE8). Revisit with
      * SetField0x5C. */
     void SetField0x60(float *value) {
         field_0x60 = value;

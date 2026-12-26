@@ -4,6 +4,7 @@
 #include "Game/AirSaucerPathFollower.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliMoveArgs.h"
+#include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -134,7 +135,7 @@ class AirSaucer : public TVehicleBase {
     /* 0x09C */ VehicleCharaColli *m_charaColli;
     /* 0x0A0 */ AirSaucerPathFollower m_pathFollower;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
-    /* 0x0A4 */ UnkPlayerRecord_800A2FC8 field_0xA4;
+    /* 0x0A4 */ GroundRecord field_0xA4;
     /* 0x0CC */ WeaponModel *m_model;
     /* 0x0D0 */ UnkVehicleAttack_801B4EBC field_0xD0;
     /* 0x0D4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;

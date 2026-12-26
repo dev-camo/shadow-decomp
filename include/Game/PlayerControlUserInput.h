@@ -10,7 +10,7 @@ class CharCommand;
 class CharInfo;
 struct Vector3;
 class Target;
-class UnkObject_80079F8C;
+class PlayerInput;
 class VehicleArrow;
 
 namespace Player {
@@ -57,11 +57,11 @@ class UserInput : public ControlBase {
                      const CommandPair *cmdY);
     /* Populates cmdX/cmdA/cmdB/cmdY and targetA/targetB based on player state, nearby targets,
      * interactables, vehicles, and rails. */
-    void fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &moveDir,
+    void fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
                      boost::shared_ptr<CharInfo> &targetA, boost::shared_ptr<CharInfo> &targetB,
                      CommandPair *cmdX, CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY);
     /* Converts stick input into a world-space movement vector using camera/ground basis. */
-    Vector3 fn_800A13C4(const UnkObject_80079F8C *input);
+    Vector3 fn_800A13C4(const PlayerInput *input);
     /* Returns true when the ability LightDash is set and a valid unobstructed target with flag 0x8
      * is within s_lightDashDistance. */
     bool fn_800A14E4(const Vector3 &moveDir);
@@ -69,7 +69,7 @@ class UserInput : public ControlBase {
      * to target's own CharInfo. */
     bool fn_800A1664(const boost::weak_ptr<Target> &target);
     /* Returns true when parallel-move input (button bit 0x100) is held and allowed. */
-    bool fn_800A18B0(const UnkObject_80079F8C *input);
+    bool fn_800A18B0(const PlayerInput *input);
     /* Returns false and requests control id 2 when the idle time (input->m_idleTime) is >= 10.0f;
      * otherwise returns true. */
     bool fn_800A191C();

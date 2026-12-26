@@ -17,6 +17,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerHistory.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"

@@ -3,11 +3,13 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehavior.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCharaColliMove.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerManage.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
@@ -78,7 +80,7 @@ void PlayerShadow::Initialize() {
     int commonResKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SHADOW);
 
-    fn_80094088(m_rootTask, selfBase);
+    CharaColliMove::Create(m_rootTask, selfBase);
     fn_800AF1D4(m_rootTask, selfBase);
 
     Shadow::UnkMotionResources_800B0D3C resources;
@@ -148,12 +150,12 @@ void PlayerShadow::Initialize() {
     new Effect(m_rootTask, selfBase);
     Shadow::Sound::Create(m_rootTask, selfBase);
 
-    m_charaColli = new UnkObject_80095BD4(selfBase);
+    m_charaColli = new PlayerCharaColli(selfBase);
     m_controller->fn_8009EBC8(Shadow::ShadowControl::Create(selfBase));
     m_executer->fn_800A8078(fn_800AE330(selfBase));
     m_controller->fn_8009EBA4(Control::InitializeArgs(0));
 
-    boost::weak_ptr<CharInfo> option = m_options->fn_800AADA4(1);
+    boost::weak_ptr<CharInfo> option = m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
     m_motion->fn_800AA760(5);
 
     switch (m_character) {
@@ -190,7 +192,7 @@ extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
     (void)unk;
     boost::shared_ptr<Player::Player> player = Player::PlayerShadow::Create(charId);
     player->fn_8007A4CC(playerIdx);
-    player->GetInput()->fn_800A871C(playerIdx);
+    player->GetInput()->SetUser(playerIdx);
     PlayerManager::Instance()->Register(player);
     switch (playerIdx) {
     case 0:

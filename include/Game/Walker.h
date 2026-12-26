@@ -3,6 +3,7 @@
 
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliMoveArgs.h"
+#include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -148,7 +149,7 @@ class Walker : public TVehicleBase {
     /* 0x0A4 */ UnkVehicleAttack_801B4EBC field_0xA4;
     /* 0x0A8 */ VehicleCharaColli *m_charaColli;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
-    /* 0x0AC */ UnkPlayerRecord_800A2FC8 field_0xAC;
+    /* 0x0AC */ GroundRecord field_0xAC;
     /* 0x0D4 */ int m_state;
     /* The step within the state. */
     /* 0x0D8 */ int m_step;

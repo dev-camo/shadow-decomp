@@ -8,6 +8,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerHistory.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/WeaponBase.h"
@@ -55,7 +56,7 @@ bool Grind::fn_802EB530(int, const InitializeArgs &args) {
 
     Vector3 toRail(railPos - m_player->m_position);
     if (Dot(railUp, toRail) >= 0.0f) {
-        UnkPlayerRecord_80078CEC *prev = m_player->GetHistoryRecord(1);
+        PlayerHistoryRecord *prev = m_player->GetHistoryRecord(1);
         Vector3 prevToRail(railPos - prev->position);
         if (Dot(railUp, prevToRail) >= 0.0f) {
             return false;

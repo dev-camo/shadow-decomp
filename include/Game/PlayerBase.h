@@ -20,15 +20,12 @@
 class Task;
 
 class CharCommand;
-struct Fn8040DB6CEntry;
-class UnkPlayerHistory_800A83D0;
-struct UnkPlayerRecord_80078CEC;
+struct GroundRecord;
 
 class PickupCharInfo;
 class CharCommandUnit;
 
 class Target;
-class UnkPlayerOptions_800AAF64;
 class UnkManager_80009548;
 
 namespace SonicteamUSA {
@@ -50,8 +47,12 @@ class PlayerBase;
 class CharaColliMove;
 class Controller;
 class Executer;
-class PlayerCharaColliImpl;
+class PlayerCharaColli;
+class PlayerHistory;
+struct PlayerHistoryRecord;
+class PlayerInput;
 class PlayerMotion;
+class PlayerOptions;
 class WeaponBase;
 class Attack;
 class Effect;
@@ -61,87 +62,9 @@ class Behavior;
 }
 } // namespace Player
 
-/* The 4-byte object that the pointer at 0x248 of a Player::PlayerBase refers to (placeholder name).
- * Its constructor (fn_80095BD4, called by a virtual function of Player::PlayerShadow (USA (GUPE8P)
- * 0x800AD3F8, at 0x800ADB5C) and by 13 other functions) allocates a 0x2C-byte
- * Player::PlayerCharaColliImpl (class name from RTTI at USA 0x804B1550) and owns it through its
- * only member. */
-class UnkObject_80095BD4 {
-  public:
-    explicit UnkObject_80095BD4(const boost::shared_ptr<Player::PlayerBase> &player);
-    ~UnkObject_80095BD4();
-
-    /* 0x0 */ boost::scoped_ptr<Player::PlayerCharaColliImpl> m_impl;
-};
-CHECK_SIZEOF(UnkObject_80095BD4, 0x4);
-
-/* The 0x88-byte object that PlayerBase's constructor creates for the owner at 0x218 (placeholder
- * name; signatures inferred). In USA (GUPE8P), it calls operator new(0x88) and fn_800A87C0
- * at 0x80079F8C-0x80079FA4.
- * fn_800A8784, its destructor, frees it when its flag is positive. With an entry present, its
- * update copies the two vectors and maps the flags through the 22 masks; without an entry,
- * it clears both vectors and the current flag word at 0x18. Bukuu scales the first vector's x
- * and y into the x and z of its movement and tests bits 0x80 and 0x10 of the word at 0x18. */
-class UnkObject_80079F8C {
-  public:
-    UnkObject_80079F8C();
-    ~UnkObject_80079F8C();
-    void fn_800A871C(int index);
-    void fn_800A85B0(float dt);
-
-    /* The name is inferred from fn_800A85B0, which adds dt to the timer and resets it on a mapped
-     * button flag or stick movement.
-     * Matching workaround: inferred from the float load order in Executer::fn_800A72E4 and
-     * NpcSonicType::Update. Both read m_idleTime after loading zero. Direct reads reverse the
-     * loads. Revisit if an out-of-line input accessor is identified. */
-    float GetIdleTime() const {
-        return m_idleTime;
-    }
-
-    /* 0x00 */ Vector2 m_stick;
-    /* 0x08 */ Vector2 m_subStick;
-    /* 0x10 */ Fn8040DB6CEntry *m_pad;
-    /* 0x14 */ u32 m_padIndex;
-    /* 0x18 */ u32 m_buttons;
-    /* 0x1C */ u32 m_buttonsUp;
-    /* 0x20 */ u32 m_pressed;
-    /* 0x24 */ u32 m_released;
-    /* 0x28 */ u32 m_previousButtons;
-    /* 0x2C */ u32 m_buttonMasks[22];
-    /* 0x84 */ float m_idleTime;
-};
-CHECK_SIZEOF(UnkObject_80079F8C, 0x88);
-CHECK_OFFSETOF(UnkObject_80079F8C, m_stick.x, 0x0);
-CHECK_OFFSETOF(UnkObject_80079F8C, m_stick.y, 0x4);
-CHECK_OFFSETOF(UnkObject_80079F8C, m_buttons, 0x18);
-
 /* The object that the pointer at 0x244 of a Player::PlayerBase refers to (placeholder name;
  * defined in Game/PlayerEffect.h). */
 class UnkObject_80079BA4;
-
-/* The record that the pointer at 0x278 of a Player::PlayerBase refers to (placeholder name; USA
- * (GUPE8P) addresses). Only the members that its users read are mapped: two vectors, which
- * Game/PlayerEffect.cpp passes to the effect it creates at a step as the position and the
- * direction, and an index into its effect table; fn_803563D0 passes the vectors at 0x0 and 0xC
- * and its float argument to fn_80356400 when the byte at 0x24 is set, and
- * Player::Shadow::ShadowMotion compares the float at 0x20 with a threshold while that byte is set
- * (0x800B35A8). The full size is not known. Vehicle::AirSaucer keeps one at 0xA4 and passes it
- * to fn_800935B4 and fn_803563D0. */
-struct UnkPlayerRecord_800A2FC8 {
-    /* Clears position, sets normal to (0, 1, 0), clears attribute, kind and isFound, and sets
-     * distance to the float at USA (GUPE8P) 0x805F29B8 (0x8009368C; behaviour from its body). */
-    UnkPlayerRecord_800A2FC8();
-
-    /* 0x00 */ Vector3 position;
-    /* 0x0C */ Vector3 normal;
-    /* A flag word; Player::Behavior::Fall tests bit 0 (0x80080A54 in USA (GUPE8P)). */
-    /* 0x18 */ u32 attribute;
-    /* 0x1C */ u32 kind;
-    /* 0x20 */ float distance;
-    /* 0x24 */ bool isFound;
-};
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkPlayerRecord_800A2FC8, 0x28);
 
 /* 4-byte member at PlayerBase::field_0x270 (placeholder name after its constructor at USA (GUPE8P)
  * 0x800938C8; destructor at 0x8009388C). */
@@ -240,9 +163,9 @@ class PlayerBase : public PlayerObject {
     int GetResourceKey();
     /* Returns the history record that is pos updates older than the newest one. pos must be 0 to
      * 119, and m_history, which Initialize creates, non-null (both unchecked). */
-    UnkPlayerRecord_80078CEC *GetHistoryRecord(int pos);
-    /* Pass on to the fn_800A82E8 (AddHistoryCommand) and fn_800A82EC (AddHistoryRecord) of the
-     * history, which must be non-null (unchecked). The first is empty. */
+    PlayerHistoryRecord *GetHistoryRecord(int pos);
+    /* Pass on to the AddCommand and AddRecord of the history, which must be non-null (unchecked).
+     * AddCommand is empty. */
     void AddHistoryCommand();
     void AddHistoryRecord();
     /* The next six pass on to m_charaColliMove when it is non-null. Without it GetRideVelocity
@@ -335,7 +258,7 @@ class PlayerBase : public PlayerObject {
      * 0x8006F8D0 in USA (GUPE8P), stands in the first file in link order that calls it, behind the
      * first function that does (NpcSonicType::Update), and the PS2 release (SLUS-21261) expands it
      * everywhere and calls scoped_ptr's get (0x3AEA20). */
-    UnkObject_80079F8C *GetInput() {
+    PlayerInput *GetInput() {
         return m_input.get();
     }
 
@@ -414,7 +337,7 @@ class PlayerBase : public PlayerObject {
      * Player::Shadow::ShadowExecuter's fn_800AF2BC takes none. */
     /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
     /* The state of the user's pad. Created by the constructor. */
-    /* 0x218 */ boost::scoped_ptr<UnkObject_80079F8C> m_input;
+    /* 0x218 */ boost::scoped_ptr<PlayerInput> m_input;
     /* Calls the executer's handler for each command. The constructor creates it; the executers'
      * constructors set the handler. */
     /* 0x21C */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
@@ -435,13 +358,13 @@ class PlayerBase : public PlayerObject {
     /* 0x244 */ UnkObject_80079BA4 *field_0x244;
     /* The collision with which others hit the player. The overrides of Initialize create it and the
      * target, and Finalize deletes both. */
-    /* 0x248 */ UnkObject_80095BD4 *m_charaColli;
+    /* 0x248 */ PlayerCharaColli *m_charaColli;
     /* What the player aims at. */
     /* 0x24C */ PlayerTargetBase *m_target;
     /* Created by Initialize and deleted by the destructor. */
-    /* 0x250 */ UnkPlayerHistory_800A83D0 *m_history;
+    /* 0x250 */ PlayerHistory *m_history;
     /* Created by Initialize and deleted by Finalize. */
-    /* 0x254 */ UnkPlayerOptions_800AAF64 *m_options;
+    /* 0x254 */ PlayerOptions *m_options;
     /* The vehicle that the player drives. */
     /* 0x258 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
     /* Refers to this object. Whoever creates the character sets it, before Initialize. */
@@ -457,7 +380,7 @@ class PlayerBase : public PlayerObject {
      * its camera matrix by it. */
     /* 0x274 */ float m_radius;
     /* The ground under the player, see UpdateGround. Created by the constructor. */
-    /* 0x278 */ UnkPlayerRecord_800A2FC8 *m_ground;
+    /* 0x278 */ GroundRecord *m_ground;
     /* See SetInvincibleTime. */
     /* 0x27C */ float m_invincibleTime;
     /* One for the camera of each user, see UpdateCameraAlpha. */
@@ -510,58 +433,6 @@ CHECK_OFFSETOF(PlayerBase, m_ground, 0x278);
 
 } // namespace Player
 
-/* One record of the player's 120-entry history (placeholder name; signatures inferred). Several
- * vectors are copied from PlayerBase; field_0x3C is the derived result of GetForward. */
-struct UnkPlayerRecord_80078CEC {
-    ~UnkPlayerRecord_80078CEC();
-    void fn_800A849C(Player::PlayerBase *player);
-
-    /* 0x00 */ Vector3 inputVector;
-    /* 0x0C */ Vector3 position;
-    /* 0x18 */ Vector3 velocity;
-    /* 0x24 */ Vector3 acceleration;
-    /* 0x30 */ Vector3 normal;
-    /* 0x3C */ Vector3 forward;
-    /* 0x48 */ UnkRotation3 rotation;
-    /* 0x54 */ const char *behaviorName;
-    /* 0x58 */ Player::PlayerStatusFlags status;
-    /* 0x64 */ UnkBitFlags_80014E04 touchFlags; /* PlayerTouch */
-    /* 0x68 */ u32 stageFrameCount;
-    /* 0x6C */ float frameTime;
-};
-CHECK_SIZEOF(UnkPlayerRecord_80078CEC, 0x70);
-
-/* The 120-record ring owned at PlayerBase offset 0x250 (placeholder name; signatures inferred).
- * The update uses its player pointer, newest index and records; the query indexes relative to
- * the newest record. */
-class UnkPlayerHistory_800A83D0 {
-  public:
-    explicit UnkPlayerHistory_800A83D0(Player::PlayerBase *player);
-    ~UnkPlayerHistory_800A83D0();
-    void fn_800A82EC();
-    /* Empty; the native body is a lone blr and its arity is unknown (signature inferred). */
-    void fn_800A82E8();
-    /* Returns the record pos places before the newest one (behaviour from its body). The North
-     * American Xbox release prints "the history to be read is too old pos[%d]", in Japanese, when
-     * pos is 120 or more (0x916D0). */
-    UnkPlayerRecord_80078CEC *fn_800A82C8(int pos);
-
-    /* 0x00 */ Player::PlayerBase *m_player;
-    /* 0x04 */ UnkPlayerRecord_80078CEC *m_records;
-    /* 0x08 */ int m_index;
-    /* 0x0C */ int field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ int m_recordCount;
-    /* 0x1C */ int field_0x1C;
-
-  private:
-    /* Reconstruction safeguards: the native copy contract of this array owner is unknown. */
-    UnkPlayerHistory_800A83D0(const UnkPlayerHistory_800A83D0 &);
-    UnkPlayerHistory_800A83D0 &operator=(const UnkPlayerHistory_800A83D0 &);
-};
-CHECK_SIZEOF(UnkPlayerHistory_800A83D0, 0x20);
-
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
  * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
@@ -607,38 +478,14 @@ bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1
  * teeter on (entering Ottotto, id 4) and writes the snap position to outPos. outPos and player
  * must be non-null (unchecked). */
 bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
-/* When the character info still exists and is a Player::PlayerBase, returns fn_800AADA4's weak
- * pointer for the object at 0x254 of the player (not tested here) and 1; otherwise an empty pointer
- * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */
+/* Returns the external option of the player (see Player::PlayerOptions) when the character info
+ * still exists and is a Player::PlayerBase, otherwise an empty pointer (behaviour from its body;
+ * m_options is not tested). The EggLastMech boss uses the result as the owner of its shots. */
 boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo);
 /* Returns true when boost::dynamic_pointer_cast of the character info to Player::PlayerObject
  * (0x800B8260) gives a player whose character is below CHARACTER_2P_GUN_PINK, otherwise
  * false (behaviour from its body; the const reference is inferred). */
 bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
-/* Returns a copy of the weak pointer to the CharaColliAttack owned by object's inner state
- * (USA (GUPE8P) 0x800959B0 -> fn_80095F54; object must be non-null, unchecked). */
-boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_800959B0(UnkObject_80095BD4 *object);
-/* Returns a copy of the shared pointer to the CharaColliBase owned by object's inner state
- * (USA (GUPE8P) 0x800959E0 -> fn_80095F78; object must be non-null, unchecked). */
-boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800959E0(UnkObject_80095BD4 *object);
-/* Functions of the object at 0x248 of a player, which only pass on to functions of the 0x2C-byte
- * object it keeps (behaviour from their bodies; the void results are inferred). fn_80095A10
- * returns a copy of that object's weak pointer at 0x8 (fn_80095F9C); its three callers lock the
- * result as a weak pointer to a character info. fn_80095A40 resets that object's weak pointer at
- * 0x10 (fn_80095FC0) and fn_80095A64 assigns info to it (fn_80095FE4). */
-boost::weak_ptr<CharInfo> fn_80095A10(UnkObject_80095BD4 *object);
-void fn_80095A40(UnkObject_80095BD4 *object);
-void fn_80095A64(UnkObject_80095BD4 *object, const boost::weak_ptr<CharInfo> &info);
-/* Pass that 0x2C-byte object to fn_80096008 (fn_80095A88), fn_800964BC (fn_80095AAC; increments
- * or decrements the reference count at +0x28 when the locked attack is live, setting attack
- * field_0x3C to 2 while positive and 0 otherwise), fn_80096570 (fn_80095AD0) and fn_800965A4
- * (fn_80095AF4) (behaviour from their bodies; object must be non-null, unchecked). */
-void fn_80095A88(UnkObject_80095BD4 *object);
-void fn_80095AAC(UnkObject_80095BD4 *object, bool enable);
-void fn_80095AD0(UnkObject_80095BD4 *object);
-void fn_80095AF4(UnkObject_80095BD4 *object);
 }
 
 /* Player functions that Game/PlayerEffect.cpp and Player::Control::Bukuu call (names, the void and
@@ -663,11 +510,11 @@ bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
  * plays sound 0x17 on player->m_sound (defined in Game/fn_800B75DC.cpp). player and (when holding a
  * pickup) player->m_sound must be non-null (unchecked). */
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Returns a float derived from the record at player->m_ground: when its byte at 0x24 is set,
- * fn_8000A980 of the dot product of player->field_0x18 and the record's vector at 0xC divided by
- * the float at 0x805EE504, otherwise the constant at 0x805F29A4; either way multiplied by the float
- * at 0x805EE500 (USA (GUPE8P) addresses; behaviour from its body, meaning unknown). player and
- * player->m_ground must be non-null (unchecked). */
+/* Returns a float derived from player->m_ground: when it has found the ground, fn_8000A980 of the
+ * dot product of player->field_0x18 and the record's normal divided by the float at 0x805EE504,
+ * otherwise the constant at 0x805F29A4; either way multiplied by the float at 0x805EE500 (USA
+ * (GUPE8P) addresses; behaviour from its body, meaning unknown). player and player->m_ground must
+ * be non-null (unchecked). */
 float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Searches around player for a hold point (Player::Behavior::Fall then requests behaviour 0xC with
  * the results); returns whether one was found and then fills out0, out1 and target (meaning of the
@@ -707,14 +554,12 @@ Quat fn_800934FC(const Vector3 &vector);
  * divided by 0.5 (0x801B0298). The by-value result and the const references are inferred:
  * AirSaucer passes a temporary as arg2 and assigns the result. */
 Vector3 fn_800930AC(const Vector3 &arg0, const Vector3 &arg1, const Vector3 &arg2, float t);
-/* Tests the segment from position to position + direction against the world with fn_800979E8
- * (mask 0x1A93, ignored as its container), which stores the hit's point, normal, attribute and
- * kind in field_0x0, field_0xC, field_0x18 and field_0x1C of record. Then field_0x24 is set and
- * field_0x20 is the distance when it returns a positive distance; otherwise field_0x24 is cleared
- * and field_0x20 is set to the float at USA (GUPE8P) 0x805F29B8 (0x800935B4; behaviour from its
+/* Looks for the ground from position to position + direction and stores it in record: tests that
+ * segment against the world with fn_800979E8 (mask 0x1A93), without the collisions in ignored. When
+ * nothing is hit, only isFound and distance change (USA (GUPE8P) 0x800935B4; behaviour from its
  * body). The const references are inferred: Vehicle::AirSaucer passes a temporary direction. */
-void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Vector3 &position,
-                 const Vector3 &direction, UnkContainer_80097D98 *ignored);
+void fn_800935B4(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
+                 UnkContainer_80097D98 *ignored);
 /* Advances position and velocity by acceleration over dt with the damping factor damping, with a
  * separate formula when damping is 0 or less (USA (GUPE8P) 0x800938CC; behaviour inferred from its
  * body, which calls pow in the damped case). Vehicle::AirSaucer passes its own position and the

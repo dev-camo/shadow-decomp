@@ -19,6 +19,8 @@
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerHistory.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
@@ -118,9 +120,9 @@ WatchJump::~WatchJump() {}
 void WatchJump::Update(float dt) {
     boost::shared_ptr<PlayerBase> target = m_target.lock();
     if (target) {
-        UnkObject_80079F8C *input = target->GetInput();
+        Player::PlayerInput *input = target->GetInput();
         if (m_watching) {
-            if (input->m_buttons & 0x10) {
+            if (input->m_buttons & Player::PlayerInput::BUTTON_JUMP) {
                 m_holdTime += dt;
             } else {
                 m_watching = false;
@@ -390,8 +392,8 @@ void NpcSonicType::fn_8006F41C(float dt) {
 void NpcSonicType::fn_8006F238(float) {
     boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
     if (m_npc->fn_80073708() && target) {
-        UnkPlayerRecord_80078CEC *cur = target->m_history->fn_800A82C8(0);
-        UnkPlayerRecord_80078CEC *prev = target->m_history->fn_800A82C8(1);
+        Player::PlayerHistoryRecord *cur = target->m_history->GetRecord(0);
+        Player::PlayerHistoryRecord *prev = target->m_history->GetRecord(1);
         if (cur->status.Test(Player::PlayerStatus::Jump) &&
             !prev->status.Test(Player::PlayerStatus::Jump)) {
             float delay;
@@ -580,7 +582,7 @@ void NpcSonicType::fn_8006E774(float) {
     }
     case 3:
     default:
-        if (target->m_history->fn_800A82C8(0)->inputVector.LengthSquared() < 0.9f) {
+        if (target->m_history->GetRecord(0)->inputVector.LengthSquared() < 0.9f) {
             m_state = 2;
         }
         break;
@@ -668,7 +670,7 @@ void NpcSonicType::fn_8006E014(float dt) {
             t = Clamp(t, 0.0f, 1.0f);
             t = pow(static_cast<double>(t), 0.5);
 
-            UnkPlayerRecord_80078CEC *rec = target->m_history->fn_800A82C8(0);
+            Player::PlayerHistoryRecord *rec = target->m_history->GetRecord(0);
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
                 rec->status.Test(Player::PlayerStatus::OnGround)) {
                 Vector3 accel(rec->acceleration - target->m_gravity);

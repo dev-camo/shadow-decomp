@@ -89,7 +89,8 @@ class UnkObject_80051734 {
     /* 0x028 */ Fn8040DD24State field_0x28[6];
     /* Set once fn_80349F28 has installed the managers. */
     /* 0x118 */ bool field_0x118;
-    /* The indices of the states copied to states 4 and 5 (fn_800A871C reads them). */
+    /* The indices of the states copied to states 4 and 5: the pads of the two users (see
+     * Player::PlayerInput::SetUser). */
     /* 0x11C */ unsigned int field_0x11C[2];
 
   private:

@@ -7,6 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
@@ -37,10 +38,10 @@ class HeatEffect : public Task {
     /* Requires player, player->m_options, and WorldSingleton::Instance() to be non-null;
      * fn_800C7EA8 must return a non-null probe (m_collision->SetField0x2C(1) dereferences it
      * immediately without a null check). When m_attack.lock() is non-null, also requires
-     * player->m_charaColli to be non-null for fn_800959B0. Binds raw `this` pointers into
-     * CharaColliAttack's callbacks, so attack dispatch must stop before teardown starts (resetting
-     * m_collision leaves any externally retained attack alive while ~HeatEffect() destroys
-     * m_hitList and this task). */
+     * player->m_charaColli to be non-null. Binds raw `this` pointers into CharaColliAttack's
+     * callbacks, so attack dispatch must stop before teardown starts (resetting m_collision leaves
+     * any externally retained attack alive while ~HeatEffect() destroys m_hitList and this
+     * task). */
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
     /* Requires m_player non-null (clears the status bit without a null check). Attack dispatch must
      * stop before ~HeatEffect() runs, since DestroyCollision() only releases this task's probe
@@ -106,15 +107,16 @@ void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
 
 void HeatEffect::CreateCollision() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_collision = world->fn_800C7EA8(lbl_805E07A0, s_radius, 0x40000, 3, 0,
-                                     m_player->m_options->fn_800AADA4(1), lbl_805E07A0);
+    m_collision = world->fn_800C7EA8(
+        lbl_805E07A0, s_radius, 0x40000, 3, 0,
+        m_player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL), lbl_805E07A0);
     m_collision->SetField0x2C(1);
     m_attack = world->fn_800C4374(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {
         attack->fn_80054DD0(3, 1.0f, 0x200, boost::bind(&HeatEffect::OnAttack, this, _1),
                             boost::bind(&HeatEffect::OnHit, this, _1));
-        attack->fn_800532F8(fn_800959B0(m_player->m_charaColli));
+        attack->fn_800532F8(m_player->m_charaColli->GetAttack());
     }
 }
 

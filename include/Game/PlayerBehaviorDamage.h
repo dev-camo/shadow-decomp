@@ -21,11 +21,11 @@ class Damage : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Damage: args must be an InitializeArgsDamage (converted with a reference dynamic_cast;
      * no other type is handled). Calls m_player->DropHeldObject(), sets the status bits Damage and
-     * NoTarget, passes m_player->m_charaColli to fn_80095AD0, and unless the squared length of
-     * args' vector is below 0.0001f calls fn_80093BA0(m_player, -vector, 1.0f). With the status bit
-     * SuperFlight set it plays motion 0x2D (blend 5.0f), clears the status bit OnGround and sets
-     * velocity to PlayerBase::GetForward * -s_flag25KnockbackSpeed; otherwise it sets the status
-     * bit Gravity, plays motion 0x29 (blend 5.0f), clears the status bit OnGround, sets velocity to
+     * NoTarget, disables m_player->m_charaColli, and unless the squared length of args' vector is
+     * below 0.0001f calls fn_80093BA0(m_player, -vector, 1.0f). With the status bit SuperFlight set
+     * it plays motion 0x2D (blend 5.0f), clears the status bit OnGround and sets velocity to
+     * PlayerBase::GetForward * -s_flag25KnockbackSpeed; otherwise it sets the status bit Gravity,
+     * plays motion 0x29 (blend 5.0f), clears the status bit OnGround, sets velocity to
      * PlayerBase::GetUp * 100.0f - PlayerBase::GetForward * 100.0f and calls fn_800B7D48(m_player,
      * 10). Then plays sound 0xF on m_player->m_sound, calls fn_8034DF48(4, m_player->field_0x54)
      * and discards the returned weak_ptr, and resets m_state = 0, m_subState = 0 and m_timer = 0.0f

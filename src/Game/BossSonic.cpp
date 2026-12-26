@@ -9,11 +9,13 @@
 #include "Game/NpcSound.h"
 #include "Game/NpcWatch.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCharaColliMove.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
 #include "Game/TaskManager.h"
@@ -110,13 +112,13 @@ void BossSonic::Initialize() {
 
     m_target = new BossSonicTarget(npc);
     new Controller(m_watchTask, npc);
-    fn_80094088(m_rootTask, npc);
+    CharaColliMove::Create(m_rootTask, npc);
     CreateExecuter(m_rootTask, npc, m_work);
     Sonic::CreateMotion(m_rootTask, npc);
     new Attack(m_rootTask, npc);
     new Effect(m_rootTask, npc);
     Sonic::CreateSound(m_rootTask, npc);
-    m_charaColli = new UnkObject_80095BD4(npc);
+    m_charaColli = new PlayerCharaColli(npc);
     m_controller->fn_8009EBC8(CreateControlFactory(npc, m_work));
     m_executer->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
@@ -135,7 +137,7 @@ boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &charact
     if (npc) {
         NpcManager::Instance()->Register(npc);
         npc->m_controller->fn_8009EBA4(Player::Control::InitializeArgs(2));
-        npc->GetInput()->fn_800A871C(1);
+        npc->GetInput()->SetUser(1);
     }
     return npc;
 }
