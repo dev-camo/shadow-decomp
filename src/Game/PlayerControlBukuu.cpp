@@ -49,14 +49,10 @@ void Bukuu::Finalize(Type::Id) {
     m_player->SetInvincible(false);
 }
 
-/* Does nothing while the player's PlayerStatus::IgnoreInput is set. Otherwise sets bit 0 of m_flags
- * when the player's executer has a current behaviour whose id is 0x20 (Executer::IsBehavior); when
- * it has not and bit 0 is set, it asks the player's controller for the control with id 0 and
- * carries on. It then builds a movement from the player's input: 10 times its float at 0x0 as x, 10
- * times its float at 0x4 as z and, as y, 10 when bit 0x80 of its word at 0x18 is set minus 10 when
- * bit 0x10 is set. It passes that to fn_80093DD0, scales the result by 60 * dt and sends the player
- * a SetPositionCommand with the player's position plus the result (the command is null when its
- * allocation fails). */
+/* Moves the player by the user's input: 10 units a frame at 60 frames a second along the stick,
+ * seen from the camera (fn_80093DD0), up with Y and down with A. Changes back to the control
+ * UserInput when the player leaves the behaviour ExternalControl, which Initialize asks for. Does
+ * nothing while the status bit IgnoreInput is set. */
 void Bukuu::Update(float dt) {
     if (m_player->m_status.Test(PlayerStatus::IgnoreInput)) {
         return;

@@ -60,12 +60,11 @@ class PickupObjectCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(PickupObjectCommand, 0x1C);
 
-/* Player::GrindCommand (class name from the RTTI of its vtable at 0x805213C0); the destructor
- * (0x8009D7EC) and the vtable are elsewhere. The constructor passes 0x10D and the priority to the
- * base constructor and copies the handle to 0x14. Its only copy (0x8009F7E4) follows
- * CancelUseWeaponCommand's, after the update of the Player::Controller file's state, its only
- * caller, which sends it with the state's handle and 2 when ControllerImpl::SearchPath returns true
- * and fn_800ABB48 returns 2 or 3 for that handle. The member's name is inferred. */
+/* Player::GrindCommand (class name from the RTTI of its vtable at 0x805213C0): lets the player
+ * grind on the rail of the path. The controller sends it when the player touches a rail
+ * (Path::KIND_GRIND or KIND_GRIND_DAMAGE). The constructor is defined in the class: its only copy
+ * (0x8009F7E4) is in Game/PlayerController.cpp, the only file that uses it. The destructor
+ * (0x8009D7EC) and the vtable are elsewhere. The member's name is inferred. */
 class GrindCommand : public PlayerCommand {
   public:
     GrindCommand(const Path &path, int priority) : PlayerCommand(0x10D, priority), m_path(path) {}
@@ -75,12 +74,11 @@ class GrindCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(GrindCommand, 0x1C);
 
-/* Player::SetLoopPathCommand (class name from the RTTI of its vtable at 0x805213EC); the destructor
- * (0x8009D858) and the vtable are elsewhere. The constructor passes 0x10C and the priority to the
- * base constructor and copies the handle to 0x14. Its only copy (0x8009F834) follows
- * GrindCommand's, after the same update, its only caller, which sends it with the state's handle
- * and 2 when ControllerImpl::SearchPath returns true and fn_800ABB48 returns 1 for that handle. The
- * member's name is inferred. */
+/* Player::SetLoopPathCommand (class name from the RTTI of its vtable at 0x805213EC): gives
+ * Player::Behavior::Ground the path of the loop that the player touches; no other behaviour uses
+ * it. The controller sends it (Path::KIND_LOOP). The constructor is defined in the class: its only
+ * copy (0x8009F834) is in Game/PlayerController.cpp, the only file that uses it. The destructor
+ * (0x8009D858) and the vtable are elsewhere. The member's name is inferred. */
 class SetLoopPathCommand : public PlayerCommand {
   public:
     SetLoopPathCommand(const Path &path, int priority)

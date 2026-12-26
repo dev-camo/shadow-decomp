@@ -21,10 +21,10 @@ namespace Player {
 namespace Npc {
 namespace BossSonic {
 
-/* Makes Boss Sonic's controls for the character npc and the shared work: ids 0 and 2 make the AI
- * control (CreateControlAI), 3 the no-control control (CreateNoControl), 4 the restart control
- * (CreateControlRestart) and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a
- * null control. Member names are inferred. */
+/* Makes Boss Sonic's controls for npc and the work that they share: the AI (CreateControlAI) for
+ * UserInput and Npc, the controls of CreateNoControl and CreateControlRestart for NoControl and
+ * Restart, and Bukuu. Returns an empty pointer for any other id. The names of the members are
+ * inferred. */
 class SonicTypeControl : public Factory {
   public:
     SonicTypeControl(const boost::shared_ptr<Npc> &npc,

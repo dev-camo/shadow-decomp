@@ -16,11 +16,10 @@ class VehicleArrow;
 namespace Player {
 namespace Control {
 
-/* Player::Control::UserInput (class name from RTTI, with Player::Control::ControlBase as its only
- * base): the player-input control with id 0, 0x1C bytes. Reads controller state, builds button
- * commands (and HUD prompt icons), and dispatches commands to the player or nearby interactables.
- * Member and helper names (including s_name) other than Update and Create are inferred or
- * placeholders. */
+/* Player::Control::UserInput (class name from RTTI): the control of the user, 0x1C bytes. It reads
+ * the user's input, builds commands from it (and the icons that show what the buttons do) and sends
+ * them to the player or to what the player can use nearby. The names of the members and helpers
+ * (including s_name) other than Update and Create are inferred or placeholders. */
 class UserInput : public ControlBase {
   public:
     struct CommandPair {
@@ -70,8 +69,8 @@ class UserInput : public ControlBase {
     bool fn_800A1664(const boost::weak_ptr<Target> &target);
     /* Returns true when parallel-move input (button bit 0x100) is held and allowed. */
     bool fn_800A18B0(const PlayerInput *input);
-    /* Returns false and requests control id 2 when the idle time (input->m_idleTime) is >= 10.0f;
-     * otherwise returns true. */
+    /* Returns false and requests the control Npc when the idle time (input->m_idleTime) is >=
+     * 10.0f; otherwise returns true. */
     bool fn_800A191C();
 
   public:

@@ -9,12 +9,12 @@
  * name is unknown; behaviour from its body). When player locks to a Player::Npc::Npc, it returns
  * true if that NPC's fn_80073914 does. Otherwise it compares squared distances with the square of
  * the NPC's fn_8007382C: while the NPC's fn_80073708 holds, when the player that the NPC's
- * fn_8007363C refers to is farther from the NPC, it asks the NPC's controller for the control with
- * id 4 and returns true; without it, when position is farther from the camera (the start point of
- * unit 0's view), it calls the NPC's fn_80073964 and returns true. It returns false in every other
- * case. The three callers pass a player's m_self and a position, and return at once when it returns
- * true: NpcControlFlyType's update and the functions that call it at USA (GUPE8P) 0x800A19CC and
- * 0x8006F7EC. The references are inferred; the code is that of pointer parameters.
+ * fn_8007363C refers to is farther from the NPC, it asks the NPC's controller for the control
+ * Restart and returns true; without it, when position is farther from the camera (the start point
+ * of unit 0's view), it calls the NPC's fn_80073964 and returns true. It returns false in every
+ * other case. The three callers pass a player's m_self and a position, and return at once when it
+ * returns true: NpcControlFlyType's update and the functions that call it at USA (GUPE8P)
+ * 0x800A19CC and 0x8006F7EC. The references are inferred; the code is that of pointer parameters.
  *
  * The function tests none of these conditions (addresses are USA (GUPE8P) ones). Once player locks
  * and the cast to Player::Npc::Npc succeeds, the NPC's state at 0x290 must be live: fn_80073914

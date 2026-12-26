@@ -83,7 +83,7 @@ void InternalOption::ReceiveCommand(CharCommand *command) {
     m_player->ReceiveCommand(command);
 }
 
-/* When the player has an executer, a command of type 0x1C goes to Executer::OnCommand first, and a
+/* When the player has an executer, a ScoreCommand (0x1C) goes to Executer::OnCommand first, and a
  * command that is marked as received goes no further. */
 void InternalOption::fn_801DC97C(CharCommand *command) {
     if (m_player->m_executer != 0) {

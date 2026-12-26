@@ -58,29 +58,24 @@ enum Id {
 };
 } // namespace Type
 
-/* Player::Behavior::InitializeArgs (class name from RTTI): what Player::Executer's ChangeBehavior
- * is given to change the player's behaviour, 8 bytes. Its vtable (0x8051FDF8 in USA (GUPE8P)) holds
- * only the destructor (0x80072328). The constructor and the destructor are defined in the class
- * (inferred), as Player::Control::InitializeArgs's are: the callers store the vtable and the id
- * themselves. m_id is the id of the behaviour to change to (name inferred):
- * Executer::ChangeBehavior passes it to the factory's Create. */
+/* Player::Behavior::InitializeArgs (class name from RTTI): what Executer::ChangeBehavior is given
+ * to change the player's behaviour, 8 bytes. The classes derived from it add what their behaviour
+ * needs. The constructor and the destructor (0x80072328 in USA (GUPE8P)) are defined in the class
+ * (inferred): the callers store the vtable and the id themselves. */
 class InitializeArgs {
   public:
     InitializeArgs(Type::Id id) : m_id(id) {}
     virtual ~InitializeArgs() {}
 
-    /* 0x4 */ Type::Id m_id;
+    /* 0x4 */ Type::Id m_id; /* the behaviour to change to (name inferred) */
 };
 CHECK_SIZEOF(InitializeArgs, 0x8);
 
-/* Player::Behavior::InitializeArgsDamage (class name from RTTI, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id
- * 0x1E, 0x14 bytes. The constructor passes 0x1E to the base constructor and copies the vector to
- * 0x8. The constructor and the destructor are defined in the class (inferred): their only copies
- * (0x800723CC and 0x80072370 in USA (GUPE8P)) and the vtable (0x8051FDEC) precede
- * Player::Shadow::ShadowExecuter's file, which calls both copies. The constructor is called out
- * of line at its use (0x800AF718); the reason is not established. ShadowExecuter passes the
- * vector at 0x18 of the DamageCommand it handles. */
+/* Player::Behavior::InitializeArgsDamage (class name from RTTI): the arguments for Damage, 0x14
+ * bytes. The executers pass the vector at 0x18 of the DamageCommand that they handle. The
+ * constructor (0x800723CC in USA (GUPE8P)) and the destructor (0x80072370) are defined in the class
+ * (inferred): their only copies are among the code of SonicTypeExecuter.cpp, the first file in the
+ * link that uses them. */
 class InitializeArgsDamage : public InitializeArgs {
   public:
     InitializeArgsDamage(const Vector3 &vector) : InitializeArgs(Type::Damage), field_0x8(vector) {}
@@ -90,12 +85,10 @@ class InitializeArgsDamage : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsDamage, 0x14);
 
-/* Player::Behavior::InitializeArgsJump (class name from RTTI at 0x804AF490, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id 5,
- * 0x14 bytes. The constructor (0x8007660C in USA (GUPE8P)) passes 5 to the base constructor and
- * copies vector to 0x8; both constructor and destructor (0x800765B0) are defined in the class
- * (inferred from their weak emission after ElectricCircuit::Update and vtable/RTTI placement after
- * ElectricCircuit and Behavior). */
+/* Player::Behavior::InitializeArgsJump (class name from RTTI): the arguments for Jump, 0x14 bytes.
+ * The constructor (0x8007660C in USA (GUPE8P)) and the destructor (0x800765B0) are defined in the
+ * class (inferred): their only copies are among the code of PlayerBehaviorElectricCircuit.cpp, the
+ * first file in the link that uses them. */
 class InitializeArgsJump : public InitializeArgs {
   public:
     InitializeArgsJump(const Vector3 &vector) : InitializeArgs(Type::Jump), field_0x8(vector) {}
@@ -105,11 +98,10 @@ class InitializeArgsJump : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsJump, 0x14);
 
-/* Player::Behavior::InitializeArgsWallJump (class name from RTTI at USA (GUPE8P) 0x804B1294, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id
- * 0x10 (WallJump), 0x20 bytes. The constructor (USA (GUPE8P) 0x80092068) passes 0x10 to the base
- * constructor and copies the two vectors to 0x8 and 0x14; the destructor (0x8009200C) and vtable
- * (0x80520BC4) are emitted in PlayerBehaviorWallHang.cpp. */
+/* Player::Behavior::InitializeArgsWallJump (class name from RTTI): the arguments for WallJump, 0x20
+ * bytes. The constructor (0x80092068 in USA (GUPE8P)) and the destructor (0x8009200C) are defined
+ * in the class (inferred): their only copies are among the code of PlayerBehaviorWallHang.cpp, the
+ * only file that uses them. */
 class InitializeArgsWallJump : public InitializeArgs {
   public:
     InitializeArgsWallJump(const Vector3 &arg0, const Vector3 &arg1)
@@ -121,30 +113,32 @@ class InitializeArgsWallJump : public InitializeArgs {
 };
 CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
 
-/* Player::Behavior::Behavior (class name from RTTI): the base of the player behaviours (Super,
- * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C),
- * destructor (0x80076B38), OnCommand (0x80072420), and PrintDebug (0x80076CA4) are defined in the
- * class (inferred from their weak emission and vtable placement in PlayerBehaviorElectricCircuit).
+/* Player::Behavior::Behavior (class name from RTTI): the base of the player's behaviours (Ground,
+ * Jump, Super and the others), 0x1C bytes. The player's Executer runs one of them at a time:
+ * - CanInitialize tells whether the player can change to this behaviour, given the id of the
+ *   current one (Type::Max when there is none) and the arguments of the change.
+ * - Initialize starts the behaviour. It is given the same as CanInitialize.
+ * - Update runs one frame.
+ * - OnCommand handles a command that was sent to the player. The executer goes on with a command
+ *   only when the behaviour has not marked it as received.
+ * - Finalize ends the behaviour, given the id of the next one (Type::Max when there is none).
+ * - PrintDebug is empty in every behaviour, and nothing calls it. In the E3 2005 prototype (G9SJ8P)
+ *   it prints the state of the behaviour (EdgeHang's at 0x8009A8B8 begins with "Mode %d").
  *
- * Its vtable (0x80520030) leaves slots 1, 2, 3 and 5 pure. Slots 1 and 3 are named after
- * Player::Behavior::Super's implementations and the others after their own implementations; their
- * purpose is unknown. Initialize's name is inferred from the class of its argument and from the
- * North American Xbox release, which prints "WallJump: initialisation parameters invalid", in
- * Japanese, when the arguments are not of the behaviour's own class (0x748E0, USA (GUPE8P)
- * 0x80092C14; EdgeHang, ExternalControl, Jump and WallHang have the same check). Player::Executer's
- * Executer::ChangeBehavior calls slot 1 of a new behaviour with the m_id of the current one (0x25
- * when there is none) and the arguments, and changes to the new behaviour only when it returns
- * true; it then calls slot 3 of the current behaviour with the new behaviour's m_id and Initialize
- * of the new one with the same two arguments as slot 1. The executer's destructor calls slot 3 with
- * 0x25. The parameter types are inferred from those calls; Super's implementations read none of
- * them. The parameter of OnCommand is inferred from Super's override, which marks the command as
- * received; the base implementation is empty. Update's name is inferred: Super's implementation
- * runs its per-state update with the float. */
+ * The names of these functions are inferred. Initialize's comes from the class of its arguments and
+ * from the North American Xbox release, which prints "WallJump: initialisation parameters invalid",
+ * in Japanese, when they are not of the behaviour's own class (0x748E0, USA (GUPE8P) 0x80092C14;
+ * EdgeHang, ExternalControl, Jump and WallHang have the same check). Other classes of that release
+ * pair the word with Finalize (the texts "%s::Initialize" and "%s::Finalize" at 0x465EA8 and
+ * 0x465EB8).
+ *
+ * The constructor (0x80076C3C in USA), the destructor (0x80076B38), OnCommand (0x80072420) and
+ * PrintDebug (0x80076CA4) are defined in the class (inferred): their only copies are among the code
+ * of the first files in the link that need them, SonicTypeExecuter.cpp for OnCommand and
+ * PlayerBehaviorElectricCircuit.cpp for the others. */
 class Behavior {
   public:
-    /* Stores the shared pointer, the name and the id at 0x4, 0xC and 0x10 and clears the weak
-     * pointer at 0x14. Super passes its own name, "Super", and 0x22, the index of its record in
-     * the table of pointers to behaviour records at 0x80521CC8 (USA, GUPE8P). */
+    /* Stores the player, the name of the behaviour ("Super", for example) and its id. */
     Behavior(const boost::shared_ptr<PlayerBase> &player, const char *name, Type::Id id)
         : m_player(player), m_name(name), m_id(id), m_self() {}
     virtual ~Behavior() {}
@@ -155,8 +149,8 @@ class Behavior {
     virtual void Update(float dt) = 0;
     virtual void PrintDebug() {}
 
-    /* Assigns the weak pointer at 0x14 (name inferred from the member's placeholder). Its callers
-     * call the copy at 0x800AE5D8 (USA, GUPE8P), which follows the first of them,
+    /* Sets the weak pointer to the behaviour itself (name inferred). The factories call it for each
+     * new behaviour. Its only copy (0x800AE5D8 in USA (GUPE8P)) follows the first of them,
      * Player::Shadow::ShadowBehavior::Create. */
     void SetSelf(const boost::weak_ptr<Behavior> &self) {
         m_self = self;
@@ -165,9 +159,7 @@ class Behavior {
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x0C */ const char *m_name;
     /* 0x10 */ Type::Id m_id;
-    /* Player::Shadow::ShadowBehavior::Create points it at the behaviour itself: it assigns the
-     * shared pointer that owns the new behaviour. */
-    /* 0x14 */ boost::weak_ptr<Behavior> m_self;
+    /* 0x14 */ boost::weak_ptr<Behavior> m_self; /* this behaviour (see SetSelf) */
 };
 CHECK_SIZEOF(Behavior, 0x1C);
 
@@ -183,10 +175,8 @@ struct BehaviorDesc {
 };
 CHECK_SIZEOF(BehaviorDesc, 0xC);
 
-/* Player::Behavior::Factory (class name from RTTI): the interface that creates a player's
- * behaviours. Its vtable (0x80521D78 in USA, GUPE8P) has the destructor and one pure slot;
- * Create's name and its parameter's are inferred from Player::Shadow::ShadowBehavior's override,
- * which returns a new behaviour for a behaviour id. */
+/* Player::Behavior::Factory (class name from RTTI): makes a player's behaviours. Create returns a
+ * new behaviour for an id, or a null pointer when the player has none for it (name inferred). */
 class Factory {
   public:
     virtual ~Factory() {}

@@ -24,10 +24,9 @@ namespace Player {
 namespace Npc {
 namespace SonicType {
 
-/* Makes a Sonic-type NPC's controls: id 0 the user-input control, 2 the Sonic-type NPC control
- * (CreateControl), 3 the no-control control (CreateNoControl), 4 the restart control
- * (CreateRestartFollow) and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a
- * null control. Member names are inferred. */
+/* Makes a Sonic-type NPC's controls: UserInput, the controls of CreateControl, CreateNoControl and
+ * CreateRestartFollow for Npc, NoControl and Restart, and Bukuu. Returns an empty pointer for any
+ * other id. The member's name is inferred. */
 class SonicTypeControlFactory : public Factory {
   public:
     SonicTypeControlFactory(const boost::shared_ptr<Npc> &npc);

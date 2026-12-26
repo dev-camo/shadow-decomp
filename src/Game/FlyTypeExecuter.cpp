@@ -31,22 +31,17 @@ void FlyTypeExecuter::Update(float) {
     UpdatePlayer();
 }
 
-/* Handles a command in steps, and before each step after the first returns when the command is
- * marked as received:
- * - for every command except ids 1 and 6 it first calls PlayerBase::AddHistoryCommand for the
- *   player, and for id 0x11B, when the weak pointer that the NPC's fn_8007363C returns has not
- *   expired, it calls the command's fn_801D9CFC with that pointer and marks it;
- * - the current behaviour's OnCommand, when there is a current behaviour;
- * - Player::Executer's OnCommand;
- * - ids 7, 8 and 0x101 mark the command; id 7 (DamageCommand) first passes Executer::ChangeBehavior
- *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18;
- * - the command's fn_801D9CFC with the player's m_self.
- * Commands with other ids are not marked by the last switch and reach the last step unless they
- * were marked on arrival or by an earlier step. A command with id 7 that gets to the last switch
- * must be a DamageCommand or derived from it: the id does not establish its dynamic type, and the
- * handler casts it with a reference dynamic_cast (__dynamic_cast with its reference flag, called at
- * USA (GUPE8P) 0x801EC480) whose result it uses without a test. When the cast fails, the runtime
- * throws (__throw at 0x803A0CF4) and the handler does not catch it. */
+/* Handles a command that was sent to the NPC, in these steps. The command is done once a step has
+ * marked it as received:
+ * - Each command but AccelerateInputCommand (1) and AccelerateCommand (6) is passed on to
+ *   PlayerBase::AddHistoryCommand. A GetItemCommand (0x11B) goes to the player that the NPC follows
+ *   (fn_8007363C), when there is one, and is marked.
+ * - The current behaviour's OnCommand.
+ * - Player::Executer's OnCommand.
+ * - DamageCommand (7) asks for Damage, which changes nothing: FlyTypeBehaviorFactory does not make
+ *   that behaviour. CancelBehaviorCommand (0x101) and DeadCommand (8) do nothing. All three are
+ *   marked.
+ * - The command's own function (fn_801D9CFC), with the NPC. */
 void FlyTypeExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         m_player->AddHistoryCommand();

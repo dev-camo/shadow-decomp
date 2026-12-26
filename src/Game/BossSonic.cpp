@@ -129,9 +129,8 @@ void BossSonic::Initialize() {
 } // namespace Npc
 } // namespace Player
 
-/* Only when Create returns a non-null pointer, the boss is passed to NpcManager::Register with the
- * character manager, its controller is asked for control 2 and its input is given index 1, as for
- * the other NPCs. */
+/* As for the NPCs: registers the new boss with their manager, starts its control Npc and gives its
+ * input the pad of user 1. Does none of this when Create returns a null pointer. */
 boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &character) {
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::BossSonic::BossSonic::Create(character);
     if (npc) {

@@ -13,31 +13,18 @@ namespace Player {
 namespace Npc {
 namespace FlyType {
 
-/* Player::Npc::FlyType::FlyTypeExecuter (class name from RTTI, with Task and Player::Executer as
- * its bases): the executer of a flying NPC, 0x58 bytes. Its constructor names the task
- * "Npc::FlyTypeExecuter" and makes OnCommand the handler of the player's command unit
- * (m_commandUnit). Its Update calls the NPC's fn_80073AD0 and then Player::Executer's UpdatePlayer.
- * OnCommand and CreateExecuter are inferred names.
- *
- * The executer tests none of the following (addresses are USA (GUPE8P) ones): the NPC must be live,
- * with its command unit (loaded at 0x801EC9E4 in the constructor); Update and the handler's id
- * 0x11B use m_npc (loaded at 0x801EC590, 0x801EC34C and 0x801EC378), and fn_8007363C reads the
- * object at 0x290 of the NPC; and PlayerBase::AddHistoryCommand, which the handler calls for most
- * ids (0x801EC338), uses the player's m_history.
- *
- * The handler is registered with a raw this: the constructor assigns a boost::function bound to
- * this and OnCommand to the function object at 0x4 of the NPC's command unit (call at 0x801EC9EC).
- * Neither the destructor (0x801EC5B4) nor Player::Executer's, which clears the player's m_executer,
- * removes it, so commands must stop reaching the unit, or its handler must be replaced, before the
- * executer is destroyed; otherwise the unit calls a destroyed executer. */
+/* Player::Npc::FlyType::FlyTypeExecuter (class name from RTTI): the executer of the flying NPCs,
+ * 0x58 bytes. Its constructor makes OnCommand the handler of the NPC's command unit. Nothing takes
+ * the handler out of the unit again, so the unit must not get a command after the executer is gone
+ * (unchecked). The names of the functions are inferred. */
 class FlyTypeExecuter : public Executer {
   public:
     FlyTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc);
     virtual ~FlyTypeExecuter();
-    /* Calls the NPC's fn_80073AD0 and Player::Executer's UpdatePlayer; dt is not read. */
+    /* Calls the NPC's own update (fn_80073AD0) and then UpdatePlayer. dt is not read. */
     virtual void Update(float dt);
 
-    /* The command handler (see the definition; name inferred). */
+    /* The command handler (see the definition). */
     void OnCommand(CharCommand &command);
 
     /* The NPC that the constructor is given (the same object as m_player). */

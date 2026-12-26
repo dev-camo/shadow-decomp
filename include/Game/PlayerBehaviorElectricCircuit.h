@@ -14,8 +14,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsElectricCircuit (class name from RTTI, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for ElectricCircuit, 0x14
- * bytes. ElectricCircuit::Initialize copies field_0x8 into m_path and passes field_0x10 to
- * fn_800ABAA4. */
+ * bytes: the path, and whether its directions are blended (Path::SetRotationBlend). */
 class InitializeArgsElectricCircuit : public InitializeArgs {
   public:
     InitializeArgsElectricCircuit(const Path &path, bool blendRotation)
@@ -39,11 +38,11 @@ class ElectricCircuit : public Behavior {
     /* Always returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ElectricCircuit: args must be an InitializeArgsElectricCircuit (static_cast); calls
-     * m_player->DropHeldObject(), copies field_0x8 into m_path and configures it via fn_800ABAA4,
-     * seeds m_speed and m_up from the player, sets the status bits ElectricCircuit,
-     * IgnoreSearchPath, NoChaosPower and KeepRotation and clears the status bit OnGround, plays
-     * motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0. m_player and its
-     * m_motion and m_effect must be non-null (unchecked). */
+     * m_player->DropHeldObject(), copies the path of args into m_path and sets whether its
+     * directions are blended, seeds m_speed and m_up from the player, sets the status bits
+     * ElectricCircuit, IgnoreSearchPath, NoChaosPower and KeepRotation and clears the status bit
+     * OnGround, plays motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0.
+     * m_player and its m_motion and m_effect must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ElectricCircuit: clears the status bits ElectricCircuit, IgnoreSearchPath, NoChaosPower
      * and KeepRotation, resets m_path, zeroes player pitch and roll via DegreesToRadians(0.0f), and
@@ -73,7 +72,7 @@ class ElectricCircuit : public Behavior {
   private:
     /* Approaches s_maxSpeed, steps m_path by dt * m_speed, updates position/rotation via
      * fn_80076318, and writes player velocity when !fn_8000A950(dt). Returns false when m_path is
-     * empty or fn_800ABB14 returns false, and true otherwise. */
+     * empty or at its end, and true otherwise. */
     bool fn_80076390(float dt);
     /* Samples position/forward/up from m_path and writes player position and rotation. */
     void fn_80076318(float dt);

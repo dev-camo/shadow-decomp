@@ -31,8 +31,8 @@ using Player::Behavior::BehaviorDesc;
 
 namespace {
 
-/* The behaviours a Sonic-type NPC can have (name inferred). Create stops at the entry with id
- * kNpcBehaviorIdEnd; the constructor and destructor visit every entry, that one included. */
+/* The behaviours that a Sonic-type NPC can have (name inferred). Create stops at the last entry;
+ * the constructor and the destructor visit it too. */
 const NpcBehaviorEntry s_behaviors[] = {
     {Player::Behavior::Type::Idle, &Player::Behavior::g_idleBehaviorDesc},
     {Player::Behavior::Type::Ground, &Player::Behavior::g_groundBehaviorDesc},
@@ -59,17 +59,15 @@ namespace Player {
 namespace Npc {
 namespace SonicType {
 
-/* Makes the behaviours of a Sonic-type NPC from the table above. The constructor calls the
- * second function of every record that has one with the player, and the destructor the third.
- * Member names are inferred. */
+/* Makes the behaviours of a Sonic-type NPC from the table above. The constructor calls
+ * onFactoryCreate of each descriptor that has one, the destructor onFactoryDestroy. The member's
+ * name is inferred. */
 class SonicTypeBehaviorFactory : public Behavior::Factory {
   public:
     SonicTypeBehaviorFactory(const boost::shared_ptr<PlayerBase> &player);
     virtual ~SonicTypeBehaviorFactory();
-    /* Returns a new behaviour made by the record of id, with its weak pointer at 0x14 pointing at
-     * itself, or an empty pointer when the table has no record for id or the record has no
-     * creating function. Unchecked contract: a record's create never returns null, since the
-     * result is dereferenced to set that weak pointer. */
+    /* Returns a new behaviour, or an empty pointer when the table has no entry for id. The
+     * descriptor's create must not return null (unchecked). */
     virtual boost::shared_ptr<Behavior::Behavior> Create(Behavior::Type::Id id);
 
     /* 0x4 */ boost::shared_ptr<PlayerBase> m_player;
@@ -97,9 +95,9 @@ SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
 
 /* Matching workaround: `FindBehaviorDesc` (name inferred) walks `s_behaviors` in the return
  * register and clears `r3` only after the loop, matching `SonicTypeBehaviorFactory::Create` (USA
- * 0x8029600C, 0xCC bytes). Control: writing the search inline inside `Create` clears the record
- * pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the original lookup
- * helper is identified. */
+ * (GUPE8P) 0x8029600C, 0xCC bytes). Control: writing the search inline inside `Create` clears the
+ * record pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the original
+ * lookup helper is identified. */
 static inline const BehaviorDesc *FindBehaviorDesc(Behavior::Type::Id id) {
     for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < Behavior::Type::Max; entry++) {
         if (entry->id == id) {

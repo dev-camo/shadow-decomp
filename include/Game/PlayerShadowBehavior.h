@@ -9,29 +9,23 @@
 namespace Player {
 namespace Shadow {
 
-/* Player::Shadow::ShadowBehavior (class name from RTTI, with Player::Behavior::Factory as its
- * base): the behaviour factory that a virtual function of Player::PlayerShadow (USA (GUPE8P)
- * 0x800AD3F8) creates for its player. Its constructor calls the second function of every record
- * of the behaviour table that has one, passing the player, and its destructor the third. */
+/* Player::Shadow::ShadowBehavior (class name from RTTI): makes Shadow's behaviours from the table
+ * of descriptors in Game/PlayerShadowBehavior.cpp. The constructor calls onFactoryCreate of each
+ * descriptor that has one, the destructor onFactoryDestroy. */
 class ShadowBehavior : public Behavior::Factory {
   public:
     ShadowBehavior(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ShadowBehavior();
-    /* Returns a new behaviour made by the record of id in the behaviour table, with its weak
-     * pointer at 0x14 pointing at itself, or an empty pointer when the table entry for id is null
-     * or the record has no creating function (id is used as an index without a range check). While
-     * the status bit SuperFlight is set, ids 0, 2 and 3 give the behaviour of id 0x22
-     * (Player::Behavior::Super) instead. */
+    /* Returns a new behaviour, or an empty pointer when the table has no descriptor for id (which
+     * is used as the index without a check). While the status bit SuperFlight is set, Super takes
+     * the place of Idle, Fall and Landing. */
     virtual boost::shared_ptr<Behavior::Behavior> Create(Behavior::Type::Id id);
 
     /* 0x4 */ boost::shared_ptr<PlayerBase> m_player; /* name inferred */
 };
 CHECK_SIZEOF(ShadowBehavior, 0xC);
 
-/* Returns a new Player::Shadow::ShadowBehavior for player (placeholder name). The result type is
- * the one whose destructor that Player::PlayerShadow function calls on the returned temporary
- * (0x800A8188), which is also the destructor of the member at 0x38 of the task that receives it
- * (destructor 0x800A80DC). */
+/* Returns a new ShadowBehavior for player (name inferred). */
 boost::shared_ptr<Behavior::Factory>
 CreateBehaviorFactory(const boost::shared_ptr<PlayerBase> &player);
 

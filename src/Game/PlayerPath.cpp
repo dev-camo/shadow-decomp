@@ -1,5 +1,6 @@
-/* Player path-following implementation (Player::PathImpl, class name from RTTI in .rodata;
- * filename inferred from Player::PathImpl and adjacent Player* units). */
+/* The path that a player follows (Game/PlayerPath.h) and its implementation, Player::PathImpl
+ * (class name from RTTI). The file name is inferred from the class. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerPath.h"
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
@@ -16,11 +17,11 @@
 #include <list>
 
 namespace {
-/* The distances from the path position within which Search takes the two kinds of path, and the
- * distance that the joint search covers (names inferred). */
-const float s_distThreshold1 = MetersToUnits(1.0f);
-const float s_distThreshold2 = MetersToUnits(1.0f);
-const float s_jointSearchDist = MetersToUnits(60.0f);
+/* How far a rail and a Dark Spin path may be from the place of the search for Search to take them,
+ * and how far SearchChaosControlPath looks ahead for joints (names inferred). */
+const float s_grindDistance = MetersToUnits(1.0f);
+const float s_darkSpinDistance = MetersToUnits(1.0f);
+const float s_jointSearchDistance = MetersToUnits(60.0f);
 
 } // namespace
 
@@ -28,7 +29,8 @@ namespace Player {
 
 class PathImpl {
   public:
-    /* Search parameters passed to Search (name inferred). */
+    /* Where Search looks for a path (names inferred). dir picks the direction of travel; acceptAny
+     * is the one of Path::SearchAt. */
     struct SearchParams {
         SearchParams(const Vector3 &p, const Vector3 &d, float r)
             : pos(p), dir(d), radius(r), acceptAny(false) {}
@@ -61,8 +63,12 @@ class PathImpl {
     SearchParams MakeSearchParams(const Vector3 &pos, const Vector3 &dir, float radius);
     SearchParams MakeSearchParams(const boost::shared_ptr<PlayerBase> &player);
 
-    /* Inferred inline accessors: calling these through m_ptr in fn_800ABB48 and fn_800ABAA4 keeps
-     * boost::shared_ptr<PathImpl>::operator->() out of line (USA (GUPE8P) 0x800ABAE0). */
+    /* Matching workaround: inferred inline functions (names inferred), of which no copy is known.
+     * Path::GetKind and Path::SetRotationBlend call the shared pointer's operator-> out of line
+     * (its copy is at 0x800ABAE0 in USA (GUPE8P)), which this compiler does when the operator
+     * supplies the object of an expanded inline call. When they use the members directly through
+     * m_impl, it expands the operator in place (measured). Revisit if a build that keeps the
+     * functions turns up. */
     Path::Kind GetKind() const {
         return m_kind;
     }
@@ -99,13 +105,14 @@ void PathImpl::SetBranchCallback() {
 
 namespace {
 
-/* Path filter callbacks passed to fn_8001CDA0 (names inferred; mask 0x6000 is used by
- * SearchChaosControlPath, mask 0x88300 by Search). */
-bool FilterMain(const UnkPathFilterRecord_8001CDA0 *record) {
+/* The filters that Search and SearchChaosControlPath pass to UnkPathManager_8001B494::fn_8001CDA0
+ * (names inferred). The first takes loops (0x100), rails (0x200, and 0x80000 for those that hurt)
+ * and Dark Spin paths (0x8000). */
+bool IsPlayerPath(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x88300) != 0;
 }
 
-bool FilterGrind(const UnkPathFilterRecord_8001CDA0 *record) {
+bool IsChaosControlPath(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x6000) != 0;
 }
 
@@ -116,12 +123,12 @@ bool PathImpl::SearchChaosControlPath() {
     m_kind = Path::KIND_NONE;
     Vector3 down(0.0f, 0.0f, -1.0f);
     if (pathManager->fn_8001CDA0(&m_path, 0.0f, &m_player->m_position, &down, &m_direction,
-                                 FilterGrind, 0)) {
+                                 IsChaosControlPath, 0)) {
         if (m_path.fn_80017E2C()) {
             return false;
         }
         SonicteamUSA::System::UnkJointPathList_80019910 *joints =
-            m_path.fn_80016BB4(s_jointSearchDist, 1, 0);
+            m_path.fn_80016BB4(s_jointSearchDistance, 1, 0);
         if (joints != 0) {
             SonicteamUSA::System::JointPathData *chosen = SelectJointByMission(joints, true);
             if (chosen != 0) {
@@ -210,6 +217,9 @@ void PathImpl::SetTransform(const Vector3 &pos, const UnkRotation3 &rot) {
     m_forward = RotateZ(m_forward, rot.z);
 }
 
+/* Returns the joint whose path branches off closest to the direction of the player's input, or
+ * closest to straight on when there is no input. Skips the paths that turn by more than 97 degrees;
+ * returns null when none is left. */
 SonicteamUSA::System::JointPathData *
 PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
     SonicteamUSA::System::JointPathData *best = 0;
@@ -245,6 +255,8 @@ PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *jo
     return best;
 }
 
+/* Returns the joint that fn_8001C5D8 finds with the path flag of the selected mission's route:
+ * 0x40000 for the dark mission, 0x20000 for the hero mission, none for the normal one. */
 SonicteamUSA::System::JointPathData *
 PathImpl::SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
     u32 mask;
@@ -262,6 +274,8 @@ PathImpl::SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *
     return joints->fn_8001C5D8(mask, flag);
 }
 
+/* Chooses the path to go on with where several meet: by the selected mission during Chaos Control,
+ * otherwise by the player's input. Takes the first one when that gives none. */
 SonicteamUSA::System::JointPathData *
 PathImpl::OnBranch(SonicteamUSA::System::BranchCallBackParam &param) {
     SonicteamUSA::System::JointPathData *chosen;
@@ -278,7 +292,7 @@ PathImpl::OnBranch(SonicteamUSA::System::BranchCallBackParam &param) {
 
 Path::Kind PathImpl::Search(const SearchParams &params) {
     if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(
-            &m_path, params.radius, &params.pos, &params.dir, &m_direction, FilterMain, 0)) {
+            &m_path, params.radius, &params.pos, &params.dir, &m_direction, IsPlayerPath, 0)) {
         if (params.acceptAny || !(m_path.fn_80018030() | m_path.fn_80017E2C())) {
             Move(0.0f);
             m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));
@@ -286,7 +300,7 @@ Path::Kind PathImpl::Search(const SearchParams &params) {
             if ((flags & 0x80200) != 0) {
                 Vector3 pos;
                 GetTransform(&pos, 0, 0);
-                if (params.acceptAny || Distance(pos, params.pos) < s_distThreshold1) {
+                if (params.acceptAny || Distance(pos, params.pos) < s_grindDistance) {
                     if ((flags & 0x80000) != 0) {
                         m_kind = Path::KIND_GRIND_DAMAGE;
                     } else {
@@ -302,7 +316,7 @@ Path::Kind PathImpl::Search(const SearchParams &params) {
             if ((flags & 0x8000) != 0) {
                 Vector3 pos;
                 GetTransform(&pos, 0, 0);
-                if (params.acceptAny || Distance(pos, params.pos) < s_distThreshold2) {
+                if (params.acceptAny || Distance(pos, params.pos) < s_darkSpinDistance) {
                     m_kind = Path::KIND_DARK_SPIN;
                     return m_kind;
                 }

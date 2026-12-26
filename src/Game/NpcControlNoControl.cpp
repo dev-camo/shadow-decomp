@@ -17,8 +17,8 @@ using Player::Control::InitializeArgs;
 
 namespace {
 
-/* NpcNoControl (class name from RTTI, with Player::Control::ControlBase as its only base): empty
- * control implementation with id 3 and name "NpcNoControl". */
+/* NpcNoControl (class name from RTTI, with Player::Control::ControlBase as its only base): the
+ * control NoControl of the NPCs, which does nothing. */
 class NpcNoControl : public ControlBase {
   public:
     NpcNoControl(const boost::shared_ptr<PlayerBase> &player)

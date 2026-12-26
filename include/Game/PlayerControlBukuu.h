@@ -17,9 +17,9 @@ struct CameraRequest;
 namespace Player {
 namespace Control {
 
-/* Player::Control::Bukuu (class name from RTTI, with Player::Control::ControlBase as its only
- * base): the control with id 5, 0x20 bytes. Its Update moves the player by sending it position
- * commands (see Update). Member names are inferred. */
+/* Player::Control::Bukuu (class name from RTTI): the control with which the user moves the player
+ * freely through the air, 0x20 bytes (see Update; "bukuu" is Japanese for flying). The names of the
+ * members are inferred. */
 class Bukuu : public ControlBase {
   public:
     Bukuu(const boost::shared_ptr<PlayerBase> &player);
@@ -45,8 +45,8 @@ class Bukuu : public ControlBase {
     static const char *s_name;
 
     /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_cameraEntry;
-    /* Bit 0 is set by the updates in which the player's executer has a current behaviour whose id
-     * is 0x20 (Player::Executer::IsBehavior); Initialize clears it. */
+    /* Bit 0 is set once Update has seen the player in the behaviour ExternalControl; Initialize
+     * clears it. */
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
 };
 CHECK_SIZEOF(Bukuu, 0x20);

@@ -97,10 +97,8 @@ void NpcRouge::Initialize() {
     fn_8007398C();
 }
 
-/* Only when Create returns a non-null pointer, the NPC is passed to NpcManager::Register with the
- * character manager, its controller is asked for control 2 and its input is given index 1. The
- * controller's ChangeControl asks its factory for the control with that id and installs it only
- * when the factory returns one, so the request does not guarantee a change of control. */
+/* Registers the new NPC, starts its control Npc and gives its input the pad of user 1. Does none of
+ * this when Create returns a null pointer. */
 boost::weak_ptr<CharInfo> Spawn() {
     boost::shared_ptr<Npc> npc = NpcRouge::Create();
     if (npc) {

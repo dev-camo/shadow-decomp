@@ -475,8 +475,8 @@ bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1
 #endif
 /* Edge probe for player (signature, bool return, and behaviour inferred from
  * Player::Behavior::Ground::Update): returns true when the player stands at an edge it should
- * teeter on (entering Ottotto, id 4) and writes the snap position to outPos. outPos and player
- * must be non-null (unchecked). */
+ * teeter on (entering Ottotto) and writes the snap position to outPos. outPos and player must be
+ * non-null (unchecked). */
 bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
 /* Returns the external option of the player (see Player::PlayerOptions) when the character info
  * still exists and is a Player::PlayerBase, otherwise an empty pointer (behaviour from its body;
@@ -516,8 +516,8 @@ void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
  * (GUPE8P) addresses; behaviour from its body, meaning unknown). player and player->m_ground must
  * be non-null (unchecked). */
 float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Searches around player for a hold point (Player::Behavior::Fall then requests behaviour 0xC with
- * the results); returns whether one was found and then fills out0, out1 and target (meaning of the
+/* Searches around player for a hold point (Player::Behavior::Fall then requests EdgeHang with the
+ * results); returns whether one was found and then fills out0, out1 and target (meaning of the
  * outputs inferred only from that use). offsets->x is added to player->m_radius to scale
  * GetForward's vector, and offsets->y scales the vector at 0xE8. player must be non-null
  * (unchecked). */

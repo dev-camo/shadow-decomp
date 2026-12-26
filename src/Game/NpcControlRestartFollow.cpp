@@ -1,6 +1,6 @@
 /* Game/NpcControlRestartFollow.cpp (filename from RTTI
  * "@unnamed@NpcControlRestartFollow_cpp@::NpcRestartFollow"). Teleports an NPC near the followed
- * player when a clear ground position is found and returns control to id 2. */
+ * player when a clear ground position is found and changes back to the control Npc. */
 #include "Game/NpcControlRestartFollow.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"

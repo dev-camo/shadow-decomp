@@ -11,49 +11,44 @@ class CharCommand;
 
 namespace Player {
 
-/* Player::Executer (class name from RTTI, with Task as its only base): the task that runs a
- * player's behaviours, 0x50 bytes. Its constructor stores the task in the player's m_executer and
- * its destructor clears that. It holds the current behaviour and the factory that makes the
- * behaviours (Player::Shadow::ShadowBehavior for Shadow). It does not override Task's Update:
- * derived executers call UpdatePlayer from their own. The method names are placeholders, and the
- * member names are inferred. */
+/* Player::Executer (class name from RTTI): the task that runs a player's behaviours, 0x50 bytes. It
+ * is the player's m_executer from its construction to its destruction. It holds the current
+ * behaviour and the factory that makes the behaviours. The derived executers override Task's Update
+ * and call UpdatePlayer there. The names of the members and functions are inferred. */
 class Executer : public Task {
   public:
     Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~Executer();
 
-    /* Assigns factory to m_factory. */
+    /* Sets the factory that makes the behaviours. */
     void SetFactory(const boost::shared_ptr<Behavior::Factory> &factory);
-    /* m_factory must already be set and the id of args valid for it: the factory is called without
-     * a null check (0x800A7F44-0x800A7F54), and Shadow's factory uses the id as a table index
-     * without a range check. Asks m_factory for the behaviour of that id and sets m_waitTalkingTime
-     * to 10. When the factory returns a behaviour and its slot 1 accepts the change (see Behavior),
-     * calls slot 3 of the current behaviour (when there is one), makes the new one current, calls
-     * its slot 2 and returns true; otherwise returns false and keeps the current behaviour. */
+    /* Changes to the behaviour that the factory makes for the id of args, when it makes one and
+     * that accepts the change (CanInitialize): ends the current behaviour, starts the new one and
+     * returns true. Otherwise keeps the current one and returns false. There has to be a factory
+     * (unchecked). */
     bool ChangeBehavior(const Behavior::InitializeArgs &args);
-    /* True when there is a current behaviour and its m_id is id. */
+    /* True when the current behaviour is the one with this id. */
     bool IsBehavior(Behavior::Type::Id id);
-    /* The update that derived executers call (see the definition). */
+    /* Runs one frame of the player (see the definition). */
     void UpdatePlayer();
-    /* Handles the commands sent to the player (see the definition). */
+    /* Handles a command that was sent to the player and that its behaviour has left (see the
+     * definition). */
     void OnCommand(CharCommand *command);
-    /* Updates the player's up vector with its rotation and matrices (m_up to m_inverseUpMatrix),
-     * m_gravity and field_0x24 (see the definition). */
+    /* Updates the player's up vector and gravity (see the definition). */
     void UpdateGravity();
-    /* Turns the player's rotation towards a target rotation (see the definition). */
+    /* Turns the player upright (see the definition). */
     void UpdateRotation(float dt);
-    /* Counts down m_waitTalkingTime and sends a Player::WaitTalkingCommand when it runs out (see
-     * the definition). */
+    /* Lets the player say something when it has stood idle for a while (see the definition). */
     void UpdateWaitTalking(float dt);
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ boost::shared_ptr<Behavior::Behavior> m_behavior;
     /* 0x38 */ boost::shared_ptr<Behavior::Factory> m_factory;
     /* 0x40 */ u8 field_0x40[0x48 - 0x40];
-    /* The constructor and ChangeBehavior set it to 10; UpdateWaitTalking counts it down from 20
-     * between the Player::WaitTalkingCommands that it sends. */
+    /* The time in seconds until UpdateWaitTalking sends the next WaitTalkingCommand. The
+     * constructor and ChangeBehavior set it to 10, input and each command set it to 20. */
     /* 0x48 */ float m_waitTalkingTime;
-    /* UpdateWaitTalking increments it for each Player::WaitTalkingCommand that it sends. */
+    /* How many WaitTalkingCommands were sent. Nothing reads it. */
     /* 0x4C */ int m_waitTalkingCount;
 
   private:

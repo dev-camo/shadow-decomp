@@ -23,10 +23,11 @@ using Player::Npc::Npc;
 namespace {
 
 /* NpcFlyType (class name from RTTI, with Player::Control::ControlBase as its only base): the
- * control with id 2, 0x34 bytes. Each update moves a point near the player that the NPC's
- * fn_8007363C refers to (UpdateTargetPoint) and, while the NPC's fn_80073708 holds, sends the NPC
- * an AccelerateCommand derived from the followed player's movement and an AccelerateInputCommand
- * towards the point (SendMoveCommands). Member and helper names are inferred.
+ * control Npc of the flying NPCs, 0x34 bytes. Each update moves a point near the player that the
+ * NPC's fn_8007363C refers to (UpdateTargetPoint) and, while the NPC's fn_80073708 holds, sends the
+ * NPC an AccelerateCommand derived from the followed player's movement and an
+ * AccelerateInputCommand towards the point (SendMoveCommands). Member and helper names are
+ * inferred.
  *
  * The control tests none of the following (addresses are USA (GUPE8P) ones):
  * - The constructor reads the player's character index at 0x64 (0x801F3898, 0x801F38B0, 0x801F38C8)

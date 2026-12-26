@@ -1,6 +1,6 @@
-/* Player::Shadow::ShadowBehavior (class name from RTTI): the factory of Shadow's behaviours, and
- * the table of behaviour records it reads. File name inferred from the class. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+/* Player::Shadow::ShadowBehavior (class name from RTTI): the factory of Shadow's behaviours and the
+ * table of their descriptors. The file name is inferred from the class. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadowBehavior.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorAirAttack.h"

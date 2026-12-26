@@ -14,29 +14,15 @@ namespace Player {
 namespace Npc {
 namespace SonicType {
 
-/* Player::Npc::SonicType::SonicTypeExecuter (class name from RTTI, with Task and Player::Executer
- * as its bases): the executer of a SonicType NPC, 0x58 bytes. Its constructor names the task
- * "Npc::SonicTypeExecuter" and installs OnCommand as the handler of the player's command unit
- * (m_commandUnit). Its Update calls the NPC's fn_80073AD0 and then Player::Executer's UpdatePlayer.
- * The method names are placeholders.
- *
- * The executer tests none of the following (addresses are USA (GUPE8P) ones): the NPC must be live,
- * with its command unit (loaded at 0x80072980 in the constructor); Update and the handler's id
- * 0x11B use m_npc (loaded at 0x80072524, 0x800720C4 and 0x800720F0), and fn_8007363C reads the
- * object at 0x290 of the NPC; PlayerBase::AddHistoryCommand, which the handler calls for most ids
- * (0x800720B0), uses the player's m_history; and id 7 reads m_behavior->m_id without a null check
- * (0x80072220) when the status bits Invincible and InvincibleForTime are clear.
- *
- * The handler is registered with a raw this: the constructor assigns a boost::function bound to
- * this and OnCommand to the function object at 0x4 of the NPC's command unit (call at 0x80072988).
- * Neither the destructor (0x80072548) nor Player::Executer's removes it, so commands must stop
- * reaching the unit, or its handler must be replaced, before the executer is destroyed; otherwise
- * the unit calls a destroyed executer. */
+/* Player::Npc::SonicType::SonicTypeExecuter (class name from RTTI): the executer of the Sonic-type
+ * NPCs, 0x58 bytes. Its constructor makes OnCommand the handler of the NPC's command unit. Nothing
+ * takes the handler out of the unit again, so the unit must not get a command after the executer is
+ * gone (unchecked). The names of the functions are inferred. */
 class SonicTypeExecuter : public Executer {
   public:
     SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc);
     virtual ~SonicTypeExecuter();
-    /* Calls the NPC's fn_80073AD0 and Player::Executer's UpdatePlayer; dt is not read. */
+    /* Calls the NPC's own update (fn_80073AD0) and then UpdatePlayer. dt is not read. */
     virtual void Update(float dt);
 
     /* The command handler (see the definition). */

@@ -9,18 +9,14 @@
 namespace Player {
 namespace Shadow {
 
-/* Player::Shadow::ShadowControl (class name from RTTI, with Player::Control::Factory as its only
- * base). Constructor/destructor and Create names are inferred. */
+/* Player::Shadow::ShadowControl (class name from RTTI): makes Shadow's controls. */
 class ShadowControl : public Control::Factory {
   public:
-    /* Stores player for subsequent Create calls. Controls that use m_player (such as
-     * Control::Bukuu, which dereferences its player pointer during initialization) require player
-     * to be non-null and live. */
+    /* The controls that Create makes are for player, which must not be null (unchecked). */
     explicit ShadowControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ShadowControl();
-    /* Creates a control for id 0 (Control::UserInput), 1 (Control::Approach), or 5
-     * (Control::Bukuu), and returns an empty shared_ptr for any other id. Controls that use
-     * m_player require it to be non-null and live. */
+    /* Makes the controls UserInput, Approach and Bukuu. Returns an empty pointer for any other
+     * id. */
     virtual boost::shared_ptr<Control::ControlBase> Create(Control::Type::Id id);
 
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
