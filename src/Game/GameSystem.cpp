@@ -191,7 +191,7 @@ bool fn_801E2234(void) {
     g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(0);
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
-    fn_803563C0();
+    InitButtonMaskTable();
     Vibration::Manager::Instance()->Init();
     fn_801D0AD8();
     AudioManager::Instance()->Initialize();

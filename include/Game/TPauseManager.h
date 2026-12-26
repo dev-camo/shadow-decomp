@@ -39,7 +39,7 @@ enum UnkPauseState {
      * fn_801E30C4 resumes the tasks and goes to STEP, which pauses them again one frame later. */
     PAUSE_STATE_SUSPENDED,
     PAUSE_STATE_STEP,
-    /* The menu is closed. The game goes on once the pad has no button of fn_803560C8's set 1
+    /* The menu is closed. The game goes on once the pad has no button of IsButtonSetHeld's set 1
      * pressed. */
     PAUSE_STATE_CLOSING
 };

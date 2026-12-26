@@ -21,12 +21,14 @@ enum MenuButton {
     MENU_BUTTON_L
 };
 
-/* Whether Japanese button assignments are active (returns fn_803560B8()). In the PS2 release
- * (SLUS-21261), fn_803560B8 tests a byte (0x9C7DFA) by which fn_803563C0 chooses between two mask
- * tables (0x7D4D80 and 0x7D4E00) that swap the decide and cancel masks (0x1 and 0x2); the menu
- * phases also use it to pick the Japanese button icons. Always returns false on the GameCube. */
+/* Whether Japanese button assignments are active (returns IsJapaneseButtonLayout()). In the PS2
+ * release (SLUS-21261), IsJapaneseButtonLayout tests a byte (0x9C7DFA) by which
+ * InitButtonMaskTable chooses between two mask tables (0x7D4D80 and 0x7D4E00) that swap the decide
+ * and cancel masks (0x1 and 0x2); the menu phases also use it to pick the Japanese button icons.
+ * Always returns false on the GameCube. */
 bool UsesJapaneseButtons();
-/* Returns the pad index on which the decide button was pressed last (fn_803560C0()). */
+/* Returns the last pad index recorded by IsButtonSetTriggered for set 1 (GetLastButtonSet1Pad();
+ * left unchanged when the set-1 scan finds no eligible pad). */
 int GetLastDecidePad();
 /* Whether button is pressed or repeating on pad; returns false while a save message is open
  * (SaveMessageManager::IsHidden is false). */

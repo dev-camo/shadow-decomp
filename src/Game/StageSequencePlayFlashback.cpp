@@ -45,7 +45,7 @@ Phase::Impl::~Impl() {
 bool Phase::Impl::UnkSlot1() {
     if (m_stage.get() != 0 && m_stage->UnkSlot1() == 1) {
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && !m_isCancelling &&
-            fn_80356260(2, 4)) {
+            IsButtonSetTriggered(2, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, 0);
             m_stage->UnkSlot2();
             m_isCancelling = true;

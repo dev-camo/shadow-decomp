@@ -66,19 +66,19 @@ void TryAgainAction::fn_8017458C() {
             bool up = false;
             bool down = false;
             bool confirm = false;
-            if (fn_80356260(5, 4)) {
+            if (IsButtonSetTriggered(5, 4)) {
                 up = true;
-            } else if (fn_80356260(6, 4)) {
+            } else if (IsButtonSetTriggered(6, 4)) {
                 down = true;
-            } else if (fn_80356260(0, 4) || fn_80356260(1, 4)) {
+            } else if (IsButtonSetTriggered(0, 4) || IsButtonSetTriggered(1, 4)) {
                 confirm = true;
             }
             if (record != 0 && (record->field_0x8 & 4) != 0) {
-                if (fn_80356260(5, 5)) {
+                if (IsButtonSetTriggered(5, 5)) {
                     up = true;
-                } else if (fn_80356260(6, 5)) {
+                } else if (IsButtonSetTriggered(6, 5)) {
                     down = true;
-                } else if (fn_80356260(0, 5) || fn_80356260(1, 5)) {
+                } else if (IsButtonSetTriggered(0, 5) || IsButtonSetTriggered(1, 5)) {
                     confirm = true;
                 }
             }

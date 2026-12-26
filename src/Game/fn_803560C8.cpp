@@ -1,7 +1,7 @@
 /* Button-mask tests (placeholder file name; see Game/fn_803560C8.h). Definitions are in reverse
- * address order (the compiler emits functions last-defined first). fn_80356260 tests pad state
- * field_0x8 through UnkObject_80051734::TestPadMask; fn_803560C8 writes the same mask check in
- * place against field_0x28[pad].flags. */
+ * address order (the compiler emits functions last-defined first). IsButtonSetTriggered tests pad
+ * state field_0x8 through UnkObject_80051734::TestPadMask; IsButtonSetHeld writes the same mask
+ * check in place against field_0x28[pad].flags. */
 #include "Game/fn_803560C8.h"
 #include "Game/UnkObject_80051734.h"
 
@@ -10,16 +10,16 @@ static unsigned int s_maskSets[10][3] = {
     {0x400, 0, 0},    {0x400, 0x8, 0x1}, {0x10, 0x2, 0}, {0x40040, 0, 0}, {0x80080, 0, 0},
     {0x100100, 0, 0}, {0x200200, 0, 0},  {0x800, 0, 0},  {0x2000, 0, 0},  {0x1000, 0, 0},
 };
-/* The index of the last pad in which fn_80356260 found a mask of set 1 pressed. */
+/* The index of the last pad in which IsButtonSetTriggered found a mask of set 1 pressed. */
 static int s_lastPad;
-/* The table that the tests read; fn_803563C0 points it at s_maskSets. */
+/* The table that the tests read; InitButtonMaskTable points it at s_maskSets. */
 static unsigned int (*s_currentMaskSets)[3];
 
-extern "C" void fn_803563C0(void) {
+extern "C" void InitButtonMaskTable(void) {
     s_currentMaskSets = s_maskSets;
 }
 
-extern "C" bool fn_80356260(int set, int pad) {
+extern "C" bool IsButtonSetTriggered(int set, int pad) {
     for (int i = 0; i < 3; i++) {
         if (s_currentMaskSets[set][i] != 0 &&
             UnkObjectSingleton_80051734::Instance()->TestPadMask(pad, s_currentMaskSets[set][i])) {
@@ -73,22 +73,23 @@ extern "C" bool fn_80356260(int set, int pad) {
     return false;
 }
 
-extern "C" bool fn_80356214(UnkObject_80051734 *object, unsigned int pad, unsigned int mask,
-                            int delay, int interval) {
+extern "C" bool TestPadMaskRepeat(UnkObject_80051734 *object, unsigned int pad, unsigned int mask,
+                                  int delay, int interval) {
     return fn_80349800(UnkObjectSingleton_80051734::Instance(), pad, mask, delay, interval);
 }
 
-extern "C" bool fn_80356190(int set, u32 pad) {
+extern "C" bool IsButtonSetRepeated(int set, u32 pad) {
     for (int i = 0; i < 3; i++) {
-        if (s_currentMaskSets[set][i] != 0 && fn_80356214(UnkObjectSingleton_80051734::Instance(),
-                                                          pad, s_currentMaskSets[set][i], 12, 1)) {
+        if (s_currentMaskSets[set][i] != 0 &&
+            TestPadMaskRepeat(UnkObjectSingleton_80051734::Instance(), pad,
+                              s_currentMaskSets[set][i], 12, 1)) {
             return true;
         }
     }
     return false;
 }
 
-extern "C" bool fn_803560C8(int set, u32 pad) {
+extern "C" bool IsButtonSetHeld(int set, u32 pad) {
     unsigned int mask;
     for (int i = 0; i < 3; i++) {
         mask = s_currentMaskSets[set][i];
@@ -113,10 +114,10 @@ extern "C" bool fn_803560C8(int set, u32 pad) {
     return false;
 }
 
-extern "C" int fn_803560C0(void) {
+extern "C" int GetLastButtonSet1Pad(void) {
     return s_lastPad;
 }
 
-extern "C" bool fn_803560B8(void) {
+extern "C" bool IsJapaneseButtonLayout(void) {
     return false;
 }

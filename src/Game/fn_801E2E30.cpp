@@ -132,7 +132,7 @@ void TPauseManager::Update(float dt) {
         break;
     }
     case PAUSE_STATE_CLOSING:
-        if (!fn_803560C8(1, field_0x50)) {
+        if (!IsButtonSetHeld(1, field_0x50)) {
             fn_801E2EDC();
             m_status.state = PAUSE_STATE_READY;
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
@@ -415,9 +415,9 @@ int TPauseManager::fn_801E3404() {
             g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
             return 2;
         }
-    } else if (fn_80356260(0, pad)) {
+    } else if (IsButtonSetTriggered(0, pad)) {
         return fn_801E333C();
-    } else if (fn_80356260(1, pad)) {
+    } else if (IsButtonSetTriggered(1, pad)) {
         if (m_status.selections.field_0x0[1] == 0) {
             if (g_gameState.currentStage.isBoss ||
                 (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
