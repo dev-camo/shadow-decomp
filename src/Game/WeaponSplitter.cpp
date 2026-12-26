@@ -115,9 +115,6 @@ float Splitter::Fire(const UnkParams_80051D10 &params) {
 }
 
 void Splitter::PlayShotEffects() {
-    /* Matching workaround: named matrix local matches the original's mr r0, r3 / mr r4, r0 before
-     * GetTranslation (same pattern as WeaponSpecialOmochaoGun.cpp). Revisit when another form with
-     * the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x2029, &position, 0, SE_OPTION_POSITION, 0, 0);

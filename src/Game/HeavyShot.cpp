@@ -112,13 +112,6 @@ float HeavyShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 void HeavyShot::PlayShotEffects() {
-    /* Matching workaround: the frame's matrix is a named local. The original copies the pointer
-     * that WeaponModel::GetFrameMatrix returns to r0 before it sets up the GetTranslation call
-     * (0x802F191C, USA (GUPE8P)), as MWCC does for a named variable; passing the call's result
-     * directly, also through an inline helper, moves it straight to r4 and gives 152 bytes against
-     * 156 (measured). The second WeaponModel::GetFrameMatrix result below goes straight to r4 in
-     * the original (0x802F1964). Whether the original names the pointer is not known. Revisit when
-     * another form with the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 

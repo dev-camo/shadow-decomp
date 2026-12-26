@@ -178,8 +178,7 @@ void RocketLauncher::OnLockon() {
 void RocketLauncher::PlayShotEffects(int kind, const Matrix34 *matrix,
                                      const boost::weak_ptr<CharInfo> &owner) {
     (void)kind;
-    /* GetTranslation only reads matrix's translation column (USA 0x8040FB08). */
-    Vector3 position = GetTranslation(const_cast<Matrix34 *>(matrix));
+    Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION);
     fn_8005E418(matrix, 0x166, owner);
 }

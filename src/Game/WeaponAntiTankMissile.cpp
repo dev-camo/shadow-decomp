@@ -132,9 +132,6 @@ void AntiTankMissile::OnLockon() {
 }
 
 void AntiTankMissile::PlayShotEffects() {
-    /* Matching workaround: the frame's matrix is a named local so MWCC copies
-     * WeaponModel::GetFrameMatrix's return value through r0 before setting up GetTranslation.
-     * Revisit when another form with the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
