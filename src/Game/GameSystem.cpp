@@ -178,9 +178,9 @@ bool fn_801E2234(void) {
                                  Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
         ->CreateDrawTask();
     FileManager::Instance()->Init(TaskManager::Instance()->GetTaskRoot(0));
-    TGameDefaultParam::Instance()->fn_801E0258();
-    TGameDefaultParam::Instance()->fn_801E0194("nukkoro.inf");
-    TGameDefaultParam::Instance()->fn_801E0194("nukkoro2.inf");
+    TGameDefaultParam::Instance()->Reset();
+    TGameDefaultParam::Instance()->LoadFile("nukkoro.inf");
+    TGameDefaultParam::Instance()->LoadFile("nukkoro2.inf");
     Sonicteam::System::Singleton<
         UnkFileIndex_801E2878, Sonicteam::System::CreateStatic<UnkFileIndex_801E2878> >::Instance();
 
