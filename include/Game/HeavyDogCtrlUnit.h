@@ -42,12 +42,15 @@ class EffectElement;
 
 class HeavyDogCtrlUnit : public virtual BossCtrlUnit {
   public:
-    /* The native constructor copy reads m_heavyDogParam (offset 0x8) on its virtual-base
-     * construction branch before storing param there, as BlackBullCtrlUnit's does: the concrete
-     * units construct the virtual base BossCtrlUnit(param) themselves and call this constructor
-     * only as a base subobject. */
+    //! @bug The virtual base is given m_heavyDogParam before it is set. The read never happens:
+    //! HeavyDogCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit
+    //! itself.
+#ifdef SHADOW_MATCHING
     HeavyDogCtrlUnit(HeavyDogVarParam *param)
         : BossCtrlUnit(m_heavyDogParam), m_heavyDogParam(param) {}
+#else
+    HeavyDogCtrlUnit(HeavyDogVarParam *param) : BossCtrlUnit(param), m_heavyDogParam(param) {}
+#endif
     virtual ~HeavyDogCtrlUnit() {}
 
     /* 0x08 */ HeavyDogVarParam *m_heavyDogParam;

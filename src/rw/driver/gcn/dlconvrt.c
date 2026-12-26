@@ -71,6 +71,11 @@ RwBool _rwDlRGBToPixel(void *pixelOut, void *colIn, RwInt32 format) {
     RwRGBA *rgba = (RwRGBA *)colIn;
     RwInt32 pixVal;
 
+    //! @bug Nothing sets pixVal for rwRASTERFORMATLUM8 and for unknown formats, but the function
+    //! stores it and returns TRUE.
+#ifndef SHADOW_MATCHING
+    pixVal = 0;
+#endif
     switch (format & rwRASTERFORMATPIXELFORMATMASK) {
     case rwRASTERFORMATDEFAULT:
         /* The default format is the 565 one */

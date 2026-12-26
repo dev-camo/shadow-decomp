@@ -82,7 +82,21 @@ exclude = [
 flags = [
     "--target=powerpc-linux-gnu",
     "-fsyntax-only",
-    "-w",
+    # Only warnings about undefined behaviour, as errors: the original compiler tolerates it, but
+    # Clang optimizes on it.
+    "-Wno-everything",
+    "-Werror=return-type",
+    "-Wno-return-type-c-linkage",
+    "-Werror=return-stack-address",
+    "-Werror=uninitialized",
+    "-Werror=delete-incomplete",
+    "-Werror=null-dereference",
+    "-Werror=undefined-bool-conversion",
+    "-Werror=tautological-undefined-compare",
+    "-Werror=array-bounds",
+    "-Werror=shift-count-negative",
+    "-Werror=shift-count-overflow",
+    "-Werror=unsequenced",
     "-DNDEBUG=1",
     "-Iinclude",
     # For critical_regions.h, which the toolchain lacks. All other headers of the C library are the

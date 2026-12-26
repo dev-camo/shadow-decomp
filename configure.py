@@ -318,9 +318,9 @@ cflags_library = [
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
-# units, the boss control units, the gadget model info, Enemy, EnemyBaseAI and EnemyWalkerAI
-# use defined alternatives in portable builds. Revisit if a common form reproduces the
-# original behaviour and bytes.
+# units, the boss control units, the gadget model info, the box range, Tails' motion, Enemy,
+# EnemyBaseAI and EnemyWalkerAI use defined alternatives in portable builds. Revisit if a common
+# form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -342,6 +342,7 @@ cflags_library_guarded = (
 # The delta morph pipeline packs only morphed streams into the portable vertex buffer.
 # The line reader uses memmove for overlapping ranges in portable builds.
 # Byte reversal and half-float conversion use byte copies in portable builds.
+# The packer of single pixels stores 0 for the raster formats that it does not support.
 # Revisit if a common form reproduces the original bytes.
 cflags_game_guarded = (
     cflags_game if config.non_matching else [*cflags_game, "-DSHADOW_MATCHING"]
@@ -676,7 +677,7 @@ config.libs = [
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeBase.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/RangeBox.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RangeBox.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/RangeCapsule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeCylinder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangePlane.cpp", cflags=cflags_game_cpp),
@@ -949,7 +950,7 @@ config.libs = [
             Object(Matching, "rw/src/batypehf.c", cflags=cflags_game),
             Object(Matching, "rw/driver/common/palquant.c", cflags=cflags_game),
             Object(Matching, "rw/driver/gcn/dl2drend.c", cflags=cflags_game),
-            Object(Matching, "rw/driver/gcn/dlconvrt.c", cflags=cflags_game),
+            Object(Matching, "rw/driver/gcn/dlconvrt.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/driver/gcn/dldevice.c", cflags=cflags_game),
             Object(Matching, "rw/driver/gcn/dlraster.c", cflags=cflags_game),
             Object(Matching, "rw/driver/gcn/dlrendst.c", cflags=cflags_game),
@@ -1242,7 +1243,7 @@ config.libs = [
             Object(Matching, "Game/NpcMaria.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MariaMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcTails.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TailsMotion.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TailsMotion.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TailsTail.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcOmega.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/OmegaMotion.cpp", cflags=cflags_game_cpp),
@@ -1667,24 +1668,24 @@ config.libs = [
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealMemoryCheck.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BlackBull0210.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BlackBull0210.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackBull0210ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GiantLantern.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumObject.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/VacuumRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponVacuumBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackBullCtrlUnit.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/BlackBull0412.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BlackBull0412.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackBull0412ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GravityChangeSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDogCtrlUnit.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/lbl_805F7558.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/HeavyDog0410ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/HeavyDog0410ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/DevilDoomCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/DevilDoom.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DevilDoomModeCtrlUnit.cpp", cflags=cflags_game_cpp),
@@ -1831,9 +1832,9 @@ config.libs = [
             Object(Matching, "Game/EscapePlaneController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SpaceGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BackDrop.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/HeavyDog0510CtrlUnit.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/HeavyDog0410CtrlUnit.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BlackBull0412CtrlUnit.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HeavyDog0510CtrlUnit.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/HeavyDog0410CtrlUnit.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BlackBull0412CtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ArkLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8026EE9C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialShadowRifle.cpp", cflags=cflags_game_cpp),

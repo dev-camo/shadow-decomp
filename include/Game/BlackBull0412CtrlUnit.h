@@ -191,15 +191,15 @@ CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
  * are borrowed from the caller and must remain valid for the unit's lifetime. */
 class BlackBullCtrlUnit : public virtual BossCtrlUnit {
   public:
-    /* The native constructor copy reads m_blackBullParam (offset 0x8) on its virtual-base
-     * construction branch before storing param at offset 0x8 afterward. All recovered concrete
-     * constructors (BlackBull0210CtrlUnit, BlackBull0412CtrlUnit, and their MoveMotion and
-     * FixLookCharCamera derivatives) initialize the virtual base BossCtrlUnit(param) directly and
-     * invoke this constructor only as a base subobject (skipping the virtual-base branch and
-     * storing param into m_blackBullParam); constructing a standalone BlackBullCtrlUnit directly
-     * would pass an uninitialized m_blackBullParam to BossCtrlUnit. */
+    //! @bug The virtual base is given m_blackBullParam before it is set. The read never happens:
+    //! BlackBullCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit
+    //! itself.
+#ifdef SHADOW_MATCHING
     BlackBullCtrlUnit(BlackBullVarParam *param)
         : BossCtrlUnit(m_blackBullParam), m_blackBullParam(param) {}
+#else
+    BlackBullCtrlUnit(BlackBullVarParam *param) : BossCtrlUnit(param), m_blackBullParam(param) {}
+#endif
     virtual ~BlackBullCtrlUnit() {}
 
     /* 0x08 */ BlackBullVarParam *m_blackBullParam;

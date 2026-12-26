@@ -156,7 +156,7 @@ uv run --locked python tools/portable.py --version GUPJ8P  # check another versi
 uv run --locked python tools/portable.py src/CRI           # only these files or directories
 ```
 
-The script reports errors, not warnings, and writes no objects. Its settings are in `[tool.portable]` in `pyproject.toml`. The `exclude` list there names the files with PowerPC assembly and intrinsics of the original compiler. They need no second form.
+The script reports errors and writes no objects. Warnings are off, except those about undefined behaviour, such as a missing `return` or an uninitialized value. They count as errors, because Clang optimizes on such code where the original compiler does not. The settings are in `[tool.portable]` in `pyproject.toml`. The `exclude` list there names the files with PowerPC assembly and intrinsics of the original compiler. They need no second form.
 
 ## Settings
 
