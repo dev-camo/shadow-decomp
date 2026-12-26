@@ -136,7 +136,7 @@ CHECK_SIZEOF(SetItem::ItemBox, 0x58);
 /* SetItem::VacuumItemBox (class name from RTTI, with VacuumObject as its only base): the box's item
  * while a character pulls it in (inferred from the name). Its constructor passes m_item to the
  * model 0xD7's CreateModel; Update places the model, when there is one, at the object's position
- * and rotation, and fn_80238180 requests the item for a character info (behaviour inferred). */
+ * and rotation, and OnArrived requests the item for a character info (behaviour inferred). */
 class VacuumItemBox : public VacuumObject {
   public:
     VacuumItemBox(VacuumCommand *command, int item);
@@ -144,9 +144,9 @@ class VacuumItemBox : public VacuumObject {
     /* Advances the base object, then, when the model is not null, places the model at the
      * object's position and rotation and advances it by dt. */
     virtual void Update(float dt);
-    /* Locks fn_80238058's weak pointer and, when it is not null, passes that character info and a
-     * context with the object's position (fn_802382B0) and m_item to fn_8010DE60. */
-    virtual void fn_80238180();
+    /* Locks GetOwner's weak pointer and, when it is not null, passes that character info and a
+     * context with the object's position (GetPosition) and m_item to fn_8010DE60. */
+    virtual void OnArrived();
 
     /* 0x08 */ s32 m_item;
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;

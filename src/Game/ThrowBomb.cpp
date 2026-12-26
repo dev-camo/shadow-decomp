@@ -246,9 +246,9 @@ class VacuumThrowBomb : public VacuumObject {
     virtual ~VacuumThrowBomb();
     virtual void Update(float dt);
     virtual void Shoot(const Vector3 *velocity);
-    virtual void fn_80238180();
-    virtual bool fn_80238088();
-    virtual Matrix34 fn_80237EE4();
+    virtual void OnArrived();
+    virtual bool IsValid();
+    virtual Matrix34 GetTargetMatrix();
 
     /* 0x08 */ boost::weak_ptr<ThrowBombImpl> m_bomb;
 };
@@ -847,8 +847,8 @@ static void fn_80209698(VacuumCommand *command, const boost::weak_ptr<ThrowBombI
     VacuumThrowBomb *vacuumBomb = new VacuumThrowBomb(command, bomb);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(vacuumBomb);
 
-    object->fn_802382E0(bomb.lock()->GetPosition());
-    object->fn_80238268(bomb.lock()->GetRotation());
+    object->SetPosition(bomb.lock()->GetPosition());
+    object->SetRotation(bomb.lock()->GetRotation());
     new VacuumObjectTask(object);
 }
 
@@ -863,34 +863,34 @@ void VacuumThrowBomb::Update(float dt) {
     VacuumObject::Update(dt);
 
     if (boost::shared_ptr<ThrowBombImpl> bomb = m_bomb.lock()) {
-        bomb->SetPosition(fn_802382B0());
-        bomb->SetRotation(fn_80238248());
-        bomb->SetTransform(fn_802382B0(), fn_80238248());
+        bomb->SetPosition(GetPosition());
+        bomb->SetRotation(GetRotation());
+        bomb->SetTransform(GetPosition(), GetRotation());
     }
 }
 
 void VacuumThrowBomb::Shoot(const Vector3 *velocity) {
-    fn_802380B8()->Set(1);
+    GetFlags()->Set(1);
 
     if (boost::shared_ptr<ThrowBombImpl> bomb = m_bomb.lock()) {
         bomb->Release(velocity);
     }
 }
 
-void VacuumThrowBomb::fn_80238180() {
+void VacuumThrowBomb::OnArrived() {
     if (boost::shared_ptr<ThrowBombImpl> bomb = m_bomb.lock()) {
         bomb->fn_8020BF9C();
     }
 }
 
-Matrix34 VacuumThrowBomb::fn_80237EE4() {
-    Matrix34 matrix = fn_80237F10();
+Matrix34 VacuumThrowBomb::GetTargetMatrix() {
+    Matrix34 matrix = GetDefaultTargetMatrix();
     Vector3 offset(0.0f, 0.0f, s_radius);
 
     matrix.Translate(offset);
     return matrix;
 }
 
-bool VacuumThrowBomb::fn_80238088() {
-    return VacuumObject::fn_80238088() && !m_bomb.expired();
+bool VacuumThrowBomb::IsValid() {
+    return VacuumObject::IsValid() && !m_bomb.expired();
 }

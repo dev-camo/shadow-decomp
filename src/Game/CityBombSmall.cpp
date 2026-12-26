@@ -48,8 +48,8 @@ const char *CityBombSmall::s_name = "CityBombSmall";
 
 /* Creates a VacuumCityBombSmall from command, model, object2 and target, keeps it in a
  * shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and the calls below
- * are still made through it), passes position and rotation to its virtual fn_802382E0 and
- * fn_80238268 and creates a VacuumObjectTask for it, which is constructed only when the task's own
+ * are still made through it), passes position and rotation to its virtual SetPosition and
+ * SetRotation and creates a VacuumObjectTask for it, which is constructed only when the task's own
  * allocation succeeds (behaviour inferred; the original name is unknown). The signature is
  * inferred: the bytes give six integer register arguments, but not the pointer or reference
  * spellings or the const qualifiers. */
@@ -306,8 +306,8 @@ VacuumCityBombSmall::~VacuumCityBombSmall() {}
 void VacuumCityBombSmall::Update(float dt) {
     VacuumObject::Update(dt);
 
-    Vector3 position = fn_802382B0();
-    UnkRotation3 rotation = fn_80238248();
+    Vector3 position = GetPosition();
+    UnkRotation3 rotation = GetRotation();
 
     if (m_model.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(position));
@@ -330,7 +330,7 @@ void VacuumCityBombSmall::Update(float dt) {
     }
 }
 
-void VacuumCityBombSmall::fn_80238180() {}
+void VacuumCityBombSmall::OnArrived() {}
 
 static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
                         const UnkRotation3 *rotation,
@@ -340,7 +340,7 @@ static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
     boost::shared_ptr<VacuumObject> vacuumObject =
         boost::shared_ptr<VacuumObject>(new VacuumCityBombSmall(command, model, object2, target));
 
-    vacuumObject->fn_802382E0(position);
-    vacuumObject->fn_80238268(rotation);
+    vacuumObject->SetPosition(position);
+    vacuumObject->SetRotation(rotation);
     new VacuumObjectTask(vacuumObject);
 }

@@ -472,8 +472,8 @@ VacuumItemBox::VacuumItemBox(VacuumCommand *command, int item)
 void VacuumItemBox::Update(float dt) {
     VacuumObject::Update(dt);
 
-    Vector3 position = fn_802382B0();
-    UnkRotation3 rotation = fn_80238248();
+    Vector3 position = GetPosition();
+    UnkRotation3 rotation = GetRotation();
 
     if (m_model.get() != 0) {
         Matrix34 matrix;
@@ -488,13 +488,13 @@ void VacuumItemBox::Update(float dt) {
     }
 }
 
-void VacuumItemBox::fn_80238180() {
-    boost::shared_ptr<CharInfo> charInfo = fn_80238058().lock();
+void VacuumItemBox::OnArrived() {
+    boost::shared_ptr<CharInfo> charInfo = GetOwner().lock();
 
     if (charInfo.get() != 0) {
         GiveItemContext context;
 
-        context.position = fn_802382B0();
+        context.position = GetPosition();
         context.item = m_item;
         /* The context's constructor has already cleared done, but the original stores 0 to it
          * again here (0x8010B608); without this store the function is 8 bytes shorter. */
@@ -510,8 +510,8 @@ static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *positio
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new SetItem::VacuumItemBox(command, item));
 
-    object->fn_802382E0(position);
-    object->fn_80238268(rotation);
+    object->SetPosition(position);
+    object->SetRotation(rotation);
     new VacuumObjectTask(object);
 }
 

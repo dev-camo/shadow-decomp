@@ -27,21 +27,21 @@ class CEnemyVacuumObject : public VacuumObject {
     virtual ~CEnemyVacuumObject();
     /* Passes the rotation to VacuumObject's version and keeps it in m_rotation. Requires rotation
      * non-null. */
-    virtual void fn_80238268(const UnkRotation3 *rotation);
-    /* Advances the base object by dt, then gives VacuumObject's fn_80238268 a rotation that depends
-     * on t, fn_8023800C's result, as in VacuumContainer's Container: m_rotation when t <= 0, the
-     * rotation that fn_8040F364 makes from m_forward and m_up turned by the matrix when t >= 1,
+    virtual void SetRotation(const UnkRotation3 *rotation);
+    /* Advances the base object by dt, then gives VacuumObject's SetRotation a rotation that depends
+     * on t, the result of GetProgress(), as in VacuumContainer's Container: m_rotation when t <= 0,
+     * the rotation that fn_8040F364 makes from m_forward and m_up turned by the matrix when t >= 1,
      * and fn_8040F16C's blend of the two otherwise. m_spinX and m_spinZ advance by t * dt times
      * s_turnRateX and lbl_805EFEE8 (each wrapped by fn_8040E99C) and are added to the x and z
      * angles. Then the model is placed (UpdateModelMatrix) and, when there is one, its
      * alpha is raised by 2 * dt towards 1 and it is updated with dt. */
     virtual void Update(float dt);
-    /* Sets bit 0 of fn_802380B8's flags and throws the model out from the position, with the
-     * rotation and target as its velocity (fn_8028CD0C). Requires target non-null. */
+    /* Sets bit 1 of the flags returned by GetFlags() and throws the model out from the position,
+     * with the rotation and target as its velocity (fn_8028CD0C). Requires target non-null. */
     virtual void Shoot(const Vector3 *target);
-    /* fn_80237F10's matrix, translated by (0, 0, 5); as in Container, the matrix may be one that
-     * fn_80237F10 left unwritten. */
-    virtual Matrix34 fn_80237EE4();
+    /* The matrix returned by GetDefaultTargetMatrix(), translated by (0, 0, 5); as in Container,
+     * the matrix may be one that GetDefaultTargetMatrix() left unwritten. */
+    virtual Matrix34 GetTargetMatrix();
 
     /* When there is a model, passes it the translation to the position turned by the rotation
      * angles about y, x and z, in that order. */
@@ -50,7 +50,7 @@ class CEnemyVacuumObject : public VacuumObject {
   private:
     /* 0x08 */ Vector3 m_forward;
     /* 0x14 */ Vector3 m_up;
-    /* The rotation that fn_80238268 was last given; the constructor zeroes it. */
+    /* The rotation that SetRotation was last given; the constructor zeroes it. */
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ float m_spinX;
     /* 0x30 */ float m_spinZ;
@@ -65,9 +65,9 @@ void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &m
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new CEnemyVacuumObject(command, model, flag));
 
-    object->fn_802382E0(position);
-    object->fn_80238268(rotation);
-    object->fn_802380C4(0x252);
+    object->SetPosition(position);
+    object->SetRotation(rotation);
+    object->SetEffect(0x252);
     new VacuumObjectTask(object);
 }
 
@@ -82,16 +82,16 @@ CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
 
 CEnemyVacuumObject::~CEnemyVacuumObject() {}
 
-void CEnemyVacuumObject::fn_80238268(const UnkRotation3 *rotation) {
-    VacuumObject::fn_80238268(rotation);
+void CEnemyVacuumObject::SetRotation(const UnkRotation3 *rotation) {
+    VacuumObject::SetRotation(rotation);
     m_rotation = *rotation;
 }
 
 void CEnemyVacuumObject::Update(float dt) {
     VacuumObject::Update(dt);
 
-    float progress = fn_8023800C();
-    Matrix34 *matrix = fn_80238000();
+    float progress = GetProgress();
+    Matrix34 *matrix = GetMatrix();
     UnkRotation3 targetRotation =
         fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
     UnkRotation3 rotation;
@@ -113,7 +113,7 @@ void CEnemyVacuumObject::Update(float dt) {
     m_spinZ = fn_8040E99C(m_spinZ + lbl_805EFEE8 * turn);
     rotation.x += m_spinX;
     rotation.z += m_spinZ;
-    VacuumObject::fn_80238268(&rotation);
+    VacuumObject::SetRotation(&rotation);
 
     UpdateModelMatrix();
     if (m_model.get() != 0) {
@@ -131,16 +131,16 @@ void CEnemyVacuumObject::Update(float dt) {
 }
 
 void CEnemyVacuumObject::Shoot(const Vector3 *target) {
-    fn_802380B8()->Set(1);
+    GetFlags()->Set(1);
 
-    Vector3 position = fn_802382B0();
-    UnkRotation3 rotation = fn_80238248();
+    Vector3 position = GetPosition();
+    UnkRotation3 rotation = GetRotation();
 
-    fn_8028CD0C(fn_80238058(), m_model, position, *target, &rotation);
+    fn_8028CD0C(GetOwner(), m_model, position, *target, &rotation);
 }
 
-Matrix34 CEnemyVacuumObject::fn_80237EE4() {
-    Matrix34 matrix = fn_80237F10();
+Matrix34 CEnemyVacuumObject::GetTargetMatrix() {
+    Matrix34 matrix = GetDefaultTargetMatrix();
     Vector3 offset(0.0f, 0.0f, 5.0f);
 
     matrix.Translate(offset);
@@ -149,8 +149,8 @@ Matrix34 CEnemyVacuumObject::fn_80237EE4() {
 
 void CEnemyVacuumObject::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Vector3 position = fn_802382B0();
-        UnkRotation3 rotation = fn_80238248();
+        Vector3 position = GetPosition();
+        UnkRotation3 rotation = GetRotation();
         Matrix34 matrix(Matrix34::Translation(position));
 
         matrix.RotateY(rotation.y);

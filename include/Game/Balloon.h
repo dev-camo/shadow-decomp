@@ -122,20 +122,20 @@ CHECK_SIZEOF(Balloon, 0x80);
 /* Balloon::VacuumBalloon (class name from RTTI, with VacuumObject as its only base): the balloon's
  * model while a character pulls it in (inferred from the names). Update places the model, when
  * there is one, at the object's position and rotation, shrunk as the pull progresses, and
- * fn_80238180 gives the item to the character info that pulls it in (behaviour inferred). */
+ * OnArrived gives the item to the character info that pulls it in (behaviour inferred). */
 class VacuumBalloon : public VacuumObject {
   public:
     VacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item);
     virtual ~VacuumBalloon();
     /* Advances the base object; then, when the model is not null, places the model at the
-     * object's position (fn_802382B0) turned by its rotation (fn_80238248: y, then x, then z) and
+     * object's position (GetPosition) turned by its rotation (GetRotation: y, then x, then z) and
      * scaled on all three axes by 1 - (1 - e) * t, where e is lbl_805F72B0 / 15 (computed at
-     * startup) and t is fn_8023800C clamped to [0, 1], and advances the model by
+     * startup) and t is GetProgress clamped to [0, 1], and advances the model by
      * dt. */
     virtual void Update(float dt);
-    /* Locks fn_80238058's weak pointer and, when it is not null, passes that character info and a
-     * context with the object's position (fn_802382B0) and m_item to the give-item callback. */
-    virtual void fn_80238180();
+    /* Locks GetOwner's weak pointer and, when it is not null, passes that character info and a
+     * context with the object's position (GetPosition) and m_item to the give-item callback. */
+    virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ s32 m_item;

@@ -11,11 +11,11 @@ class GadgetModelInfo;
  * shared_ptr<VacuumObject>. Although the parameter is typed CharCommand *, the body downcasts it
  * to VacuumCommand * and VacuumObject's constructor reads VacuumCommand fields, so command must
  * point to a live VacuumCommand. position and rotation must be non-null (passed directly to
- * fn_802382E0 and fn_80238268), and the bomb allocation must succeed (the returned pointer is
+ * SetPosition and SetRotation), and the bomb allocation must succeed (the returned pointer is
  * immediately dereferenced through object and bomb without a null check).
  *
  * The factory sets position and rotation before calling ChooseAxes() to select the axis frame used
- * by Update(), sets effect id 0x252 via fn_802380C4, and creates a VacuumObjectTask that retains
+ * by Update(), sets effect id 0x252 via SetEffect, and creates a VacuumObjectTask that retains
  * the shared_ptr<VacuumObject> (which in turn retains model).
  *
  * Callers: the BAMine gadget's command handler, Bomb::OnCommand and HealingUnit::OnCommand pass

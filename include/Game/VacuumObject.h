@@ -11,7 +11,7 @@
 
 class CharInfo;
 class VacuumCommand;
-class UnkVacuumState_802389BC;
+class VacuumObjectImpl;
 namespace Weapon {
 class WeaponVacuumBase;
 }
@@ -22,13 +22,13 @@ class WeaponVacuumBase;
  * CEnemyVacuumObject (EnemyVacuumObject.cpp); SetItem::VacuumItemBox's vtable reuses its
  * implementations of the slots it does not override. Its constructor takes a VacuumCommand (objects
  * that a character pulls in, inferred from the names). Defined in Game/VacuumObject.cpp, which also
- * defines the state object at 0x4 (UnkVacuumState_802389BC) and VacuumObjectTask. The constructor
- * creates the state object with kind, copies the command's members at 0x1C, 0x24 and 0x2C into it
- * and copies the matrix that the virtual fn_80237EE4 returns (possibly left unwritten; see
- * fn_80237EE4) into it at 0x18. The destructor asks the state object's effect to stop when it has
- * not expired, then destroys the state object. The functions that are not virtual read the state
- * object or pass it on to its functions. Names and signatures are inferred: the virtual functions
- * are named after their implementations in VacuumObject's vtable (0x80547A24), in slot order. */
+ * defines the hidden implementation object at 0x4 (VacuumObjectImpl, name inferred; no RTTI) and
+ * VacuumObjectTask. The constructor creates m_impl with kind, copies the command's members at 0x1C,
+ * 0x24 and 0x2C into it and copies the matrix that the virtual GetTargetMatrix returns (possibly
+ * left unwritten; see GetTargetMatrix) into m_impl->m_matrix. The destructor asks m_impl's effect
+ * to stop when it has not expired, then destroys m_impl. Method names other than Shoot (from the
+ * North American Xbox release) are inferred from their bodies and callers; virtual functions are
+ * listed in vtable slot order (USA (GUPE8P) 0x80547A24). */
 class VacuumObject {
   public:
     /* kind (name inferred) comes from a function of the command (fn_80237EDC for
@@ -36,71 +36,66 @@ class VacuumObject {
      * reacts to the flags of kinds 0 to 2 and tells the weapon about kinds 1 and 2. */
     VacuumObject(int kind, VacuumCommand *command);
     virtual ~VacuumObject();
-    /* Passes position on to fn_802388B8 with the object at 0x4 (behaviour inferred). */
-    virtual void fn_802382E0(const Vector3 *position);
-    /* Copies the rotation into the object at 0x4 (0x6C-0x74), where fn_80238248 reads it
-     * (behaviour inferred). */
-    virtual void fn_80238268(const UnkRotation3 *rotation);
-    /* Advances the object by dt (name inferred): copies the matrix of the virtual fn_80237EE4
-     * (possibly left unwritten; see fn_80237EE4) into the object at 0x4, passes that object and dt
-     * to fn_80238654 and, when the object's effect has not expired, passes the effect and the
-     * position (fn_802382B0) to SetBasePosition. */
+    /* Sets the object's position in the space of m_impl->m_matrix, resets velocity and spin and
+     * records the initial distance (name inferred). */
+    virtual void SetPosition(const Vector3 *position);
+    /* Copies rotation into m_impl->m_rotation (name inferred). */
+    virtual void SetRotation(const UnkRotation3 *rotation);
+    /* Advances the object by dt (name inferred): copies GetTargetMatrix() (possibly left
+     * unwritten; see GetTargetMatrix) into m_impl->m_matrix, updates m_impl by dt and, when the
+     * effect has not expired, updates its base position to GetPosition(). */
     virtual void Update(float dt);
     /* VacuumObject's two following implementations are empty. In the North American Xbox release
      * the first one (0x669F0) says that Shoot has to be implemented. VacuumContainer::Container's
      * override of it passes its argument on as a pointer to a vector (see fn_8027B3E8), so the
-     * parameter type is inferred from that; SetItem::VacuumItemBox's override of the second uses no
-     * argument, so its arguments are unknown. */
+     * parameter type is inferred from that. OnArrived (name inferred) is called by
+     * VacuumObjectTask::Update when flag bit 0 is set for kinds 0 and 1, right before Finish();
+     * subclasses override it to deliver their effect on arrival (VacuumCityBombSmall's override is
+     * empty). */
     virtual void Shoot(const Vector3 *target);
-    virtual void fn_80238180();
-    /* Returns fn_80238600 of the object at 0x4: true while the weak pointer at the object's 0x4
-     * has not expired, otherwise whether the weak_ptr<CharInfo> at its 0xC has not expired. The
-     * bool return is inferred: fn_80238600 returns 0 or 1, and VacuumObjectTask (0x802379E8) and
-     * a direct caller (0x80209100) test the low byte; VacuumObjectTask sets bit 0 of its flags
-     * when it is false. */
-    virtual bool fn_80238088();
-    /* Returns the object's matrix through fn_80237F10: while the weak pointer at 0x4 of the
-     * object at 0x4 has not expired, the matrix that the pointee's virtual function at vtable
-     * offset 0x44 returns; otherwise, while the object's weak_ptr<CharInfo> at 0xC has not
-     * expired, a matrix built from that character info (Matrix34::Translation, fn_8040FFBC); when
-     * both have expired it returns without writing the result (0x80237F90). The return type is
-     * inferred from the constructor, which copies the result with Matrix34::Copy. */
-    virtual Matrix34 fn_80237EE4();
+    virtual void OnArrived();
+    /* Returns whether the pull source is still live (name inferred): true while m_impl->m_weapon
+     * or m_impl->m_charInfo has not expired. VacuumObjectTask finishes when this returns false. */
+    virtual bool IsValid();
+    /* Returns the target matrix through GetDefaultTargetMatrix (name inferred): while the weapon
+     * has not expired, the matrix that its virtual function at vtable offset 0x44 returns;
+     * otherwise, while m_charInfo has not expired, a transform matrix built from that character
+     * info; when both have expired it returns without writing the result in matching builds
+     * (0x80237F90; portable builds return identity lbl_805E0720). */
+    virtual Matrix34 GetTargetMatrix();
 
-    /* Returns what fn_8023851C returns for the object at 0x4 (the type is inferred from
-     * SetItem::VacuumItemBox, which locks the result as a weak_ptr<CharInfo>). */
-    boost::weak_ptr<CharInfo> fn_80238058();
-    /* Returns the object's position (fn_80238880; behaviour inferred). */
-    Vector3 fn_802382B0();
-    /* Returns the rotation that fn_80238268 stores (behaviour inferred from its body). */
-    UnkRotation3 fn_80238248();
-    /* Returns 1 minus the length of the vector at 0x48 of the object at 0x4 divided by that
-     * object's float at 0x68 (behaviour from its body; the meaning of both values is unknown; the
-     * member form is inferred from its use of the object at 0x4, the float result from the
-     * caller's use of f1). Balloon::VacuumBalloon clamps it to [0, 1] to shrink its model. */
-    float fn_8023800C();
-    /* Return the addresses of the matrix (0x18) and of the flags (0x78) of the object at 0x4
-     * (behaviour from their bodies; the pointer return types are inferred from the callers: the
-     * matrix is passed on to matrix helpers and VacuumContainer::Container sets bit 1 of the
-     * flags). */
-    Matrix34 *fn_80238000();
-    UnkBitFlags_80014E04 *fn_802380B8();
-    /* When the weak pointer to an Effect::System::EffectElement at 0x7C of the object at 0x4 has
-     * not expired, sets bit 4 of the element's word at 0x18, clears its words at 0x48-0x50 and
-     * resets the weak pointer; then stores there the weak pointer that fn_801D2BB0 returns for
-     * effect (behaviour inferred from its body). */
-    void fn_802380C4(int effect);
-    /* The matrix that the virtual fn_80237EE4 returns in VacuumObject (see there). */
-    Matrix34 fn_80237F10();
-    /* Return the weapon that pulls the object (the state object's weak pointer at 0x4) and the
-     * kind the constructor received (behaviour from their bodies). */
-    const boost::weak_ptr<Weapon::WeaponVacuumBase> &fn_8023804C();
-    int fn_802380AC();
+    /* Returns m_charInfo while live, else the weapon's owner while the weapon is live, else empty
+     * (name inferred). */
+    boost::weak_ptr<CharInfo> GetOwner();
+    /* Returns the object's world position (m_matrix * m_offset; name inferred). */
+    Vector3 GetPosition();
+    /* Returns the rotation stored by SetRotation (name inferred). */
+    UnkRotation3 GetRotation();
+    /* Returns 1 minus the current offset length divided by the initial distance recorded by
+     * SetPosition (name inferred). Balloon::VacuumBalloon clamps it to [0, 1] to shrink its
+     * model. */
+    float GetProgress();
+    /* Return pointers to m_impl->m_matrix and m_impl->m_flags (names inferred). Flag bit 0 marks
+     * arrival at the target origin, bit 1 marks completion after Shoot (for kind 2) and bit 2
+     * suppresses another request for the kind-2 arrival sound 0x2026 (set before calling Play). */
+    Matrix34 *GetMatrix();
+    UnkBitFlags_80014E04 *GetFlags();
+    /* Requests a stop on any live effect stored on m_impl (RequestStop, which sets its stop-request
+     * bit and clears its transform sources), resets m_effect, and stores the weak pointer returned
+     * by fn_801D2BB0 for effect (which may be empty on failure; name inferred). */
+    void SetEffect(int effect);
+    /* Computes the default target matrix returned by VacuumObject::GetTargetMatrix (name
+     * inferred). */
+    Matrix34 GetDefaultTargetMatrix();
+    /* Return the weapon pulling the object and the kind passed to the constructor (names
+     * inferred). */
+    const boost::weak_ptr<Weapon::WeaponVacuumBase> &GetWeapon();
+    int GetKind();
 
-    /* The constructor's 0x84-byte object. A scoped_ptr: VacuumObject's destructor destroys it with
-     * 0x802383B4, which passes the pointer to boost's checked_delete (0x80238400), and some of
-     * VacuumObject's functions read it through an out-of-line operator-> (0x80238240). */
-    /* 0x04 */ boost::scoped_ptr<UnkVacuumState_802389BC> field_0x4;
+    /* The constructor's 0x84-byte implementation object (name inferred). A scoped_ptr:
+     * VacuumObject's destructor destroys it with boost::checked_delete (0x80238400), and several
+     * methods read it through an out-of-line operator-> (0x80238240). */
+    /* 0x04 */ boost::scoped_ptr<VacuumObjectImpl> m_impl;
 };
 CHECK_SIZEOF(VacuumObject, 0x8);
 
@@ -108,8 +103,9 @@ CHECK_SIZEOF(VacuumObject, 0x8);
  * VacuumObject. Its constructor creates it under task root 13, keeps a copy of object and tells
  * the object's weapon about it; its destructor tells the weapon again (both by the object's kind:
  * kind 1 changes the weapon's count, kind 2 hands the weapon the object or an empty pointer). Its
- * Update finishes the task when the object has expired or its flags say so (by kind), plays sound
- * 0x2026 once for kind 2, and otherwise passes dt on to the object's Update. */
+ * Update finishes the task when the object is no longer valid or its flags say so (by kind); for
+ * kind 2 on arrival it sets flag bit 2 and requests sound 0x2026 once, and still calls the
+ * object's Update on that frame unless flag bit 1 finishes the task. */
 class VacuumObjectTask : public Task {
   public:
     VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object);
@@ -124,9 +120,8 @@ extern "C" {
 /* Returns 1 (the body ignores command; purpose unknown). SetItem::VacuumItemBox passes its command
  * and hands the result to VacuumObject's constructor. */
 int fn_80237EDC(VacuumCommand *command);
-/* Returns 1 when the command's weapon (VacuumCommand::m_weapon) has not expired and the word at
- * 0x14 of the object it leads to (through lock, the shared pointer's copy constructor and
- * fn_80237ED4) is 0x3D or 0x3E, otherwise 2 (behaviour from its body; purpose unknown).
+/* Returns 1 when the command's weapon (VacuumCommand::m_weapon) has not expired and its kind is
+ * 0x3D or 0x3E (VacuumEgg01 or VacuumEgg02), otherwise 2 (behaviour from its body).
  * VacuumContainer::Container passes its command and hands the result to VacuumObject's
  * constructor. */
 int fn_80237E34(VacuumCommand *command);
