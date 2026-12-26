@@ -256,7 +256,7 @@ Controller::~Controller() {
     }
 }
 
-void Controller::fn_8025F054() {
+void Controller::Resume() {
     if (m_object.get() != 0) {
         m_object->UnkSlot8();
     }

@@ -27,8 +27,8 @@ namespace EscapePlane {
 
 /* EscapePlane::SetEscapePlane (class name from RTTI, with PathObject as its only base): the object
  * of ESCAPEPLANE.BIN that this file creates together with its EscapePlaneController::Controller
- * (fn_80255074); the ESCAPE_PLANE descriptor has no create function. It keeps two models of the
- * file and three frames of the first with a Target at each. Hits lower its health (800 at
+ * (CreateController); the ESCAPE_PLANE descriptor has no create function. It keeps two models of
+ * the file and three frames of the first with a Target at each. Hits lower its health (800 at
  * construction); below 600, 400 and 200 and at 0 or less it moves to the next stage, and
  * IsFinished becomes true once a 4 second countdown after the last stage has run out (see Update,
  * OnAttack and SetStage). Behaviour inferred; method, member and constant names are inferred
@@ -146,19 +146,20 @@ class SetEscapePlane : public PathObject {
 };
 CHECK_SIZEOF(SetEscapePlane, 0x68);
 
-} // namespace EscapePlane
+/* Stage controller helpers called by Game/fn_80254E90.cpp (names and namespace placement inferred
+ * from bodies and callers). */
 
-extern "C" {
-/* Destroys the controller when there is one and creates a new SetEscapePlane with its controller
- * (fn_80255074). */
-void fn_80254FB4(void);
-/* Calls the controller's fn_8025F054 when there is a controller. */
-void fn_80255000(void);
-/* Destroys the controller when there is one. */
-void fn_8025502C(void);
 /* Creates a SetEscapePlane and an EscapePlaneController::Controller for it under task root 6,
  * which becomes the file's controller (null when its allocation fails). */
-void fn_80255074(void);
-}
+void CreateController();
+/* Destroys the controller when there is one. */
+void DestroyController();
+/* Calls the controller's Resume when there is a controller. */
+void ResumeController();
+/* Destroys the controller when there is one and creates a new SetEscapePlane with its controller
+ * (CreateController). */
+void RestartController();
+
+} // namespace EscapePlane
 
 #endif
