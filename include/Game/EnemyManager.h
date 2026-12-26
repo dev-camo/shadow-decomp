@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMYMANAGER_H
 #define GAME_ENEMYMANAGER_H
 
+#include "Game/EnemyGroup.h"
 #include "Game/Singleton.h"
 #include <map>
 #include "layout_check.h"
@@ -35,18 +36,18 @@ class EnemyManager : public Sonicteam::System::Singleton<EnemyManager> {
     void Continue();
 
     /* EnemyMission reads the number of dead enemies in one group (0 to 2, unchecked). */
-    int GetDeadCount(int group);
-    /* For an owner with a counted com id, a death raises the group's dead count and lowers
-     * the number left for the switch. A revival reverses those two counts but leaves the
-     * player's kill count and the switch alone. */
-    void UpdateCounts(SetAdapter *owner, int group, unsigned int flags);
+    int GetDeadCount(EnemyGroup group);
+    /* For a counted com id, a death raises the group's dead count and lowers the number
+     * left for that id. At zero or below, the switch for that id turns on. A revival
+     * reverses both counts but leaves the player's kill count and the switch alone. */
+    void UpdateCounts(SetAdapter *owner, EnemyGroup group, unsigned int flags);
 
   private:
     void Clear();
-    int GetKindCategory(int kind);
+    EnemyGroup GetKindGroup(int kind);
     void CountEnemies();
     void CountRemaining();
-    void CountDead(unsigned int flags, int group);
+    void CountDead(unsigned int flags, EnemyGroup group);
     void Restore();
 
     /* 0x00 */ EnemyMap m_enemies;

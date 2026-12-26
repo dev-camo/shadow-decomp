@@ -6,13 +6,13 @@
 
 namespace Mission {
 
-EnemyMission::EnemyMission(int id, int index, int arg2, int arg3, int arg4)
-    : Mission(id, index), CountMission(id, index, arg3, 0, arg4, 0), field_0x58(arg2) {}
+EnemyMission::EnemyMission(int id, int index, EnemyGroup group, int arg3, int arg4)
+    : Mission(id, index), CountMission(id, index, arg3, 0, arg4, 0), m_group(group) {}
 
 EnemyMission::~EnemyMission() {}
 
 void EnemyMission::fn_8016AA98() {
-    SetCount(EnemyManager::Instance()->GetDeadCount(field_0x58), 0);
+    SetCount(EnemyManager::Instance()->GetDeadCount(m_group), 0);
 }
 
 int EnemyMission::fn_8016AF38() {

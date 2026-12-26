@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMYPARAFUNC_H
 #define GAME_ENEMYPARAFUNC_H
 
+#include "Game/EnemyGroup.h"
 #include "layout_check.h"
 
 /* Original type name unknown. The parameter setters retain a borrowed pointer to
@@ -8,12 +9,11 @@
 struct UnkEnemyParaData_8017B8E4;
 struct UnkEnemyParaEntry_801A6230;
 
-/* EnemyParaFunc is the original RTTI name. Method names identify the base
- * implementations in its original vtable. Query types are inferred from the
- * implementations and their consumers; no semantic getter names are claimed. */
+/* EnemyParaFunc is the original RTTI name. GetGroup and the query types are inferred
+ * from their implementations and callers. The other names identify the base methods. */
 class EnemyParaFunc {
   public:
-    /* 0x08 */ virtual int fn_8019B464() const;
+    /* 0x08 */ virtual EnemyGroup GetGroup() const;
     /* 0x0C */ virtual const char *fn_8019B46C() const;
     /* 0x10 */ virtual const char *fn_8019B474() const;
     /* 0x14 */ virtual const char *fn_8019B47C() const;

@@ -1,6 +1,7 @@
 #ifndef GAME_NPCMESSAGE_H
 #define GAME_NPCMESSAGE_H
 
+#include "Game/EnemyGroup.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -22,11 +23,11 @@ class Npc;
 
 /* Requests a message for every third enemy, the first one included (count 1, 4, 7 and so on). The
  * messages of a character stand in sets of three, which are used in turn. For Maria, the second set
- * belongs to group 0 in stage 504 and the third to group 2. For the other characters, the second
- * set belongs to group 2 and the third to group 1. The remaining groups use the first set. A
+ * belongs to GUN in stage 504 and the third to the Black Arms. For the other characters, the second
+ * set belongs to the Black Arms and the third to Eggman. The remaining groups use the first set. A
  * character without messages (a negative id) requests nothing. EnemyDeadByPlayerCommand passes its
  * m_group and m_count. */
-void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, int group,
+void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, EnemyGroup group,
                                   int count);
 /* Unless the weak pointer has expired: requests message 441 when fn_8040EE90's random value is at
  * most chance, otherwise one of the row's four wait-talking ids chosen by fn_8040EA90(4). */

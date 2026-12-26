@@ -4,8 +4,11 @@
 #include "Game/ResourceManager.h"
 #include "Game/fn_801A04C0.h"
 
-const int lbl_804CC260[15] = {
-    0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1,
+/* Indexed by the enemy kind, in the order of s_enemyNames (table name inferred). */
+const EnemyGroup s_enemyGroups[15] = {
+    ENEMY_GROUP_GUN, ENEMY_GROUP_GUN, ENEMY_GROUP_GUN, ENEMY_GROUP_GUN, ENEMY_GROUP_BK,
+    ENEMY_GROUP_BK,  ENEMY_GROUP_BK,  ENEMY_GROUP_BK,  ENEMY_GROUP_BK,  ENEMY_GROUP_BK,
+    ENEMY_GROUP_BK,  ENEMY_GROUP_BK,  ENEMY_GROUP_EGG, ENEMY_GROUP_EGG, ENEMY_GROUP_EGG,
 };
 
 const short lbl_804CC29C[15] = {
@@ -150,8 +153,8 @@ EnemyParamCommon::EnemyParamCommon() : field_0x8(&lbl_805F5810) {}
 
 EnemyParamCommon::~EnemyParamCommon() {}
 
-int EnemyParamCommon::fn_8019B464() const {
-    return lbl_804CC260[m_enemy->GetKind()];
+EnemyGroup EnemyParamCommon::GetGroup() const {
+    return s_enemyGroups[m_enemy->GetKind()];
 }
 
 const char *EnemyParamCommon::fn_8019B46C() const {
