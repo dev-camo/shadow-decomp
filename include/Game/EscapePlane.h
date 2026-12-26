@@ -80,10 +80,10 @@ class SetEscapePlane : public PathObject {
      * attached when the character info has expired or the model has no part 0) and, when the attack
      * object of that part still exists, sets its bytes at 0x54 and 0x55 to 0 and 1 and installs
      * OnAttack as its callback. Then it finds the frames, creates field_0x24
-     * (fn_802B4254(MISSION_DARK, 1)) and passes it 1 (fn_802B4510), places the models, resets the
-     * timers, the state, field_0x3C and the flags, and, when there is a first model, creates
-     * field_0x1C and passes it to the model's parts (fn_80169D00); when field_0x1C is not null it
-     * passes it -1 (PlayRefExternal). */
+     * (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true (GiMissionTarget::SetVisible),
+     * places the models, resets the timers, the state, field_0x3C and the flags, and, when there
+     * is a first model, creates field_0x1C and passes it to the model's parts (fn_80169D00); when
+     * field_0x1C is not null it passes it -1 (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a second model, passes it a matrix built from the identity, translated by
@@ -133,7 +133,7 @@ class SetEscapePlane : public PathObject {
     /* Passed 2 by Initialize (CreateModel). */
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
     /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;
-    /* From fn_802B4254(MISSION_DARK, 1). */
+    /* From GiMissionTarget::Create(MISSION_DARK, 1). */
     /* 0x24 */ boost::shared_ptr<GiMissionTarget> field_0x24;
     /* 0x2C */ float m_health;   /* 800 at construction */
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */

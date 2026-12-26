@@ -61,7 +61,7 @@ class CityBombBig : public Gadget {
     /* Places the model at the character info's position, turned about the y axis by the
      * character info's rotation, and passes that position to m_object (fn_800CCE38). When
      * m_object2 is not null, passes it the position s_objectHeight above the character info's
-     * position (fn_802B44C8). */
+     * position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
     /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
      * command 0x1B enters state 1 only from state 0. Every command is marked as received. */

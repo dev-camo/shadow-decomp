@@ -60,9 +60,9 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         }
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x4));
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8003));
-        m_object = fn_802B4254(MISSION_DARK, 0);
-        fn_802B4498(m_object.get(), 1200.0f);
-        fn_802B4510(m_object.get(), 1);
+        m_object = GiMissionTarget::Create(MISSION_DARK, 0);
+        m_object->SetFarDistance(1200.0f);
+        m_object->SetVisible(true);
     } else {
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x3));
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8004));
@@ -169,7 +169,7 @@ void ElecBomb::UpdateModelMatrix() {
         Vector3 above(0.0f, 170.0f, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
-        fn_802B44C8(m_object.get(), &position);
+        m_object->SetPosition(position);
     }
 }
 

@@ -57,8 +57,8 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
         attack->field_0x1C = AttackCallback(boost::bind(&SetSuperComputer::OnAttack, this, _1));
     }
 
-    m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4510(m_object2.get(), 1);
+    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_object2->SetVisible(true);
     m_object = fn_801E72DC(0x800);
     UpdateModelMatrix();
 }
@@ -168,7 +168,7 @@ void SetSuperComputer::UpdateModelMatrix() {
     if (m_object2.get() != 0) {
         Vector3 object2Position = m_charInfo->m_position;
         object2Position.y += s_object2Height;
-        fn_802B44C8(m_object2.get(), &object2Position);
+        m_object2->SetPosition(object2Position);
     }
     if (m_object.get() != 0) {
         Vector3 objectPosition = m_charInfo->m_position;

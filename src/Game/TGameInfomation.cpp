@@ -60,10 +60,10 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
             boost::weak_ptr<Mission::Mission> heroMission = fn_800740E4(manager, MISSION_HERO);
             boost::weak_ptr<Mission::Mission> darkMission = fn_800740E4(manager, MISSION_DARK);
             if (!heroMission.expired()) {
-                fn_802B4194(MISSION_HERO);
+                GiMissionTarget::LoadModel(MISSION_HERO);
             }
             if (!darkMission.expired()) {
-                fn_802B4194(MISSION_DARK);
+                GiMissionTarget::LoadModel(MISSION_DARK);
             }
         }
 
@@ -77,7 +77,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
 }
 
 TGameInfomation::~TGameInfomation() {
-    fn_802B4124();
+    GiMissionTarget::UnloadModels();
     fn_800BECB0();
     if (lbl_805EE68C != 0) {
         fn_802E0600(lbl_805EE68C);

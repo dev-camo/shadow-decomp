@@ -104,9 +104,9 @@ void SetEggBalloon::Initialize() {
 
     FindFrames(0);
 
-    field_0x24 = fn_802B4254(MISSION_HERO, 0);
-    fn_802B4510(field_0x24.get(), 1);
-    fn_802B4498(field_0x24.get(), 300.0f);
+    field_0x24 = GiMissionTarget::Create(MISSION_HERO, 0);
+    field_0x24->SetVisible(true);
+    field_0x24->SetFarDistance(300.0f);
 
     FindMatrixFrames(0);
     UpdateModelMatrix();
@@ -264,7 +264,7 @@ void SetEggBalloon::UpdateModelMatrix() {
         Vector3 position(m_charInfo->m_position);
 
         position.y += -105.0f;
-        fn_802B44C8(field_0x24.get(), &position);
+        field_0x24->SetPosition(position);
     }
 
     for (int i = 0; i < 6; i++) {

@@ -69,11 +69,11 @@ void EnemyDispCommon::fn_8019B3A0() {
     }
     if (m_enemy->m_parameter->fn_8019B464() == 0) {
         if (fn_8020D1E8() & 1) {
-            field_0x2C = fn_802B4254(MISSION_DARK, 0);
+            field_0x2C = GiMissionTarget::Create(MISSION_DARK, 0);
         }
     } else if (m_enemy->m_parameter->fn_8019B464() == 2) {
         if (fn_8020D1E8() & 4) {
-            field_0x2C = fn_802B4254(MISSION_HERO, 0);
+            field_0x2C = GiMissionTarget::Create(MISSION_HERO, 0);
         }
     }
     if (field_0x2C) {
@@ -139,20 +139,20 @@ void EnemyDispCommon::fn_801A102C() {
             if (field_0x2C) {
                 if (field_0x22) {
                     const Vector3 &markerPosition = position + Vector3(0.0f, 5.0f, 0.0f);
-                    fn_802B44C8(field_0x2C.get(), &markerPosition);
-                    if (!fn_802B4548(field_0x2C.get())) {
-                        fn_802B4510(field_0x2C.get(), true);
+                    field_0x2C->SetPosition(markerPosition);
+                    if (!field_0x2C->IsVisible()) {
+                        field_0x2C->SetVisible(true);
                     }
-                } else if (fn_802B4548(field_0x2C.get())) {
-                    fn_802B4510(field_0x2C.get(), false);
+                } else if (field_0x2C->IsVisible()) {
+                    field_0x2C->SetVisible(false);
                 }
             }
         } else {
             if (field_0x24->IsEnabled()) {
                 field_0x24->SetEnabled(false);
             }
-            if (field_0x2C && fn_802B4548(field_0x2C.get())) {
-                fn_802B4510(field_0x2C.get(), false);
+            if (field_0x2C && field_0x2C->IsVisible()) {
+                field_0x2C->SetVisible(false);
             }
         }
     }

@@ -67,9 +67,9 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     }
 
     m_object = fn_801E7128(m_charInfo, 0xAC00);
-    m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4498(m_object2.get(), s_objectFarDistance);
-    fn_802B4510(m_object2.get(), 1);
+    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_object2->SetFarDistance(s_objectFarDistance);
+    m_object2->SetVisible(true);
     UpdateModelMatrix();
 
     m_target = fn_80166AF4();
@@ -191,7 +191,7 @@ void CityBombBig::UpdateModelMatrix() {
         Vector3 above(0.0f, s_objectHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
-        fn_802B44C8(m_object2.get(), &position);
+        m_object2->SetPosition(position);
     }
 }
 

@@ -50,8 +50,8 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
         attack->field_0x1C = AttackCallback(boost::bind(&SetMagmaGuard::OnAttack, this, _1));
     }
 
-    m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4510(m_object2.get(), 1);
+    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_object2->SetVisible(true);
     UpdateModelMatrix();
 }
 
@@ -159,7 +159,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
     if (m_object2.get() != 0) {
         Vector3 object2Position = m_charInfo->m_position;
         object2Position.y += s_object2Height;
-        fn_802B44C8(m_object2.get(), &object2Position);
+        m_object2->SetPosition(object2Position);
     }
 }
 

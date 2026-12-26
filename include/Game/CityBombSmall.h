@@ -68,7 +68,7 @@ class CityBombSmall : public Gadget {
     /* Places the model, when it is not null, at the character info's position, turned about the
      * y axis by the character info's rotation; passes that position to m_object (fn_800CCE38)
      * when m_object is not null; and when m_object2 is not null, passes it the position
-     * s_object2Height above the character info's position (fn_802B44C8). */
+     * s_object2Height above the character info's position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
     /* The character info's command handler. Command 0x14 (a VacuumCommand), only in STATE_WAITING
      * with FLAG_TRIGGERED clear: creates a VacuumCityBombSmall with the command, the model,
@@ -120,7 +120,8 @@ class VacuumCityBombSmall : public VacuumObject {
     /* Advances the base object by dt. When the model is not null, places it at the object's
      * position (fn_802382B0) turned by its rotation (fn_80238248: y, then x, then z) and advances
      * it by dt; when m_object2 is not null, passes it the object's position plus (0,
-     * s_object2Height, 0) (fn_802B44C8); when the part target is not null, advances it by dt. */
+     * s_object2Height, 0) (GiMissionTarget::SetPosition); when the part target is not null,
+     * advances it by dt. */
     virtual void Update(float dt);
     /* Empty, as VacuumObject's own implementation is; the vtable still points at this class's
      * copy (0x802F4924). */

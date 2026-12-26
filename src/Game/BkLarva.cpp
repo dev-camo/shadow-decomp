@@ -109,9 +109,9 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
     m_target->SetFlags(1);
     if (fn_8020D1E8() & 4) {
-        m_missionTarget = fn_802B4254(MISSION_HERO, 0);
+        m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
         if (m_missionTarget) {
-            fn_802B4510(m_missionTarget.get(), 1);
+            m_missionTarget->SetVisible(true);
         }
     }
     field_0x44.fn_801A3CA4(RESOURCE_BK_LARVA, 3, 0);
@@ -138,7 +138,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     if (m_generator->m_setData.appearType == 1) {
         objRpClumpForAllAtomicsToHide(field_0x44.fn_801A378C());
         if (m_missionTarget) {
-            fn_802B4510(m_missionTarget.get(), 0);
+            m_missionTarget->SetVisible(false);
         }
         field_0x98 = true;
         field_0xCC = 0;
@@ -233,7 +233,7 @@ void BkLarva::Update(float dt) {
         if (m_timer < 0.0f) {
             objRpClumpForAllAtomicsToRender(field_0x44.fn_801A378C());
             if (m_missionTarget) {
-                fn_802B4510(m_missionTarget.get(), 1);
+                m_missionTarget->SetVisible(true);
             }
             field_0xCC = STATE_FALL;
         }
@@ -299,7 +299,7 @@ void BkLarva::Update(float dt) {
         m_target->ClearFlags(1);
         m_collision->UnkSlot2(-1);
         if (m_missionTarget) {
-            fn_802B4510(m_missionTarget.get(), 0);
+            m_missionTarget->SetVisible(false);
         }
         m_spinX = lbl_805FAD38 * (2.0f * (1.0f + fn_8040EE90()));
         m_spinZ = lbl_805FAD38 * (0.2f * (fn_8040EE90() - 0.5f));
@@ -328,9 +328,9 @@ void BkLarva::Update(float dt) {
         break;
     }
     fn_8018B12C(dt);
-    if (m_missionTarget && fn_802B4548(m_missionTarget.get())) {
+    if (m_missionTarget && m_missionTarget->IsVisible()) {
         const Vector3 &position = m_charInfo->m_position + Vector3(0.0f, 10.0f, 0.0f);
-        fn_802B44C8(m_missionTarget.get(), &position);
+        m_missionTarget->SetPosition(position);
     }
     m_timer -= dt;
 }

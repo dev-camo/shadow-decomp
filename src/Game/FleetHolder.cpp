@@ -516,9 +516,9 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
 
     field_0x24 = fn_801E72DC(0x800);
     field_0x24->SetFlags(1);
-    field_0x2C = fn_802B4254(MISSION_DARK, field_0x0->m_targetUpsideDown);
-    fn_802B4498(field_0x2C.get(), field_0x0->m_targetFarDistance);
-    fn_802B4510(field_0x2C.get(), 1);
+    field_0x2C = GiMissionTarget::Create(MISSION_DARK, field_0x0->m_targetUpsideDown);
+    field_0x2C->SetFarDistance(field_0x0->m_targetFarDistance);
+    field_0x2C->SetVisible(true);
     fn_800CCCF8();
 
     field_0x1C = fn_80166AF4();
@@ -690,7 +690,7 @@ void EggFleet::fn_800CCCF8() {
     if (field_0x2C) {
         Vector3 offset = matrix.TransformDirection(*field_0x0->field_0x28);
         const Vector3 &targetPosition = offset + field_0xC->m_position;
-        fn_802B44C8(field_0x2C.get(), &targetPosition);
+        field_0x2C->SetPosition(targetPosition);
     }
     if (field_0x60.m_owner) {
         field_0x60.SetPosition(&position);

@@ -82,9 +82,9 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 
     m_object = fn_801E7128(m_charInfo, 0xA480);
     if (g_gameState.currentStage.stageIndex == 12) {
-        m_object2 = fn_802B4254(MISSION_HERO, 0);
-        fn_802B4498(m_object2.get(), s_object2FarDistance);
-        fn_802B4510(m_object2.get(), 1);
+        m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
+        m_object2->SetFarDistance(s_object2FarDistance);
+        m_object2->SetVisible(true);
     }
     UpdateModelMatrix();
 
@@ -232,7 +232,7 @@ void CityBombSmall::UpdateModelMatrix() {
         Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
-        fn_802B44C8(m_object2.get(), &position);
+        m_object2->SetPosition(position);
     }
 }
 
@@ -322,7 +322,7 @@ void VacuumCityBombSmall::Update(float dt) {
         Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &abovePosition = position + above;
-        fn_802B44C8(m_object2.get(), &abovePosition);
+        m_object2->SetPosition(abovePosition);
     }
 
     if (m_target.get() != 0) {
