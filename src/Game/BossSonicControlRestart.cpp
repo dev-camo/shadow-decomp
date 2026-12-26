@@ -32,30 +32,24 @@ static const Vector3 s_restartPositions[4] = {
 namespace {
 
 /* ControlRestart (class name from RTTI, with Player::Control::ControlBase as its only base): the
- * control Restart of Boss Sonic, 0x1C bytes. On entry (Initialize) it sets bit 2 of the NPC's state
- * flags (fn_80073964). While active (Update), once the NPC's fn_80073908() reaches 1.0f it passes
- * npc->m_self, the restart position farthest from m_work->m_target (or s_restartPositions[0] when
- * m_target has expired), and zero rotation to WarpCharacter (which operates on the character
- * reached through m_self, skips command dispatch if that weak pointer cannot resolve to a
- * Player::PlayerBase, and requires a live m_executer behavior object when it does). Regardless of
- * whether WarpCharacter dispatches, Update then clears bit 2 (fn_8007393C) and requests the control
- * Npc through the NPC's controller (m_controller), ignoring the controller's return value.
+ * control Restart of Boss Sonic, 0x1C bytes. It lets Boss Sonic disappear, warps it to the restart
+ * position that is farthest from m_work->m_target, lets it appear there and changes back to the
+ * control Npc.
  *
  * Preconditions (unchecked in the bytes): m_work is non-null, and m_work->m_npc locks to a live
- * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null; whenever npc->m_self
- * resolves to a Player::PlayerBase, that resolved player's m_executer must be non-null. */
+ * Player::Npc::Npc whose controller (0x224) is non-null; whenever npc->m_self resolves to a
+ * Player::PlayerBase, that player's m_executer must be non-null, because WarpCharacter uses its
+ * behaviour. */
 class ControlRestart : public ControlBase {
   public:
     ControlRestart(const boost::shared_ptr<BossSonicWork> &work);
     virtual ~ControlRestart();
-    /* Sets bit 2 on the NPC via fn_80073964. Neither argument is read. */
+    /* Lets the NPC disappear. Neither argument is read. */
     virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void Finalize(Player::Control::Type::Id nextId);
-    /* When npc->fn_80073908() >= 1.0f, calls WarpCharacter(npc->m_self, SelectRestartPosition(),
-     * zero rotation) (skipped internally if m_self does not resolve to a Player::PlayerBase;
-     * requires a live m_executer when it does), then unconditionally clears bit 2 (fn_8007393C) and
-     * requests the control Npc (ignoring the return value). The argument is not read. */
+    /* Once the NPC is gone: warps it to SelectRestartPosition with zero rotation, lets it appear
+     * and changes to the control Npc. The argument is not read. */
     virtual void Update(float dt);
 
     /* Returns the entry of s_restartPositions with the largest squared distance (DistanceSquared)
@@ -80,16 +74,16 @@ ControlRestart::~ControlRestart() {}
 
 void ControlRestart::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
-    npc->fn_80073964();
+    npc->Disappear();
 }
 
 void ControlRestart::Finalize(Player::Control::Type::Id) {}
 
 void ControlRestart::Update(float) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
-    if (npc->fn_80073908() >= 1.0f) {
+    if (npc->GetDisappearRatio() >= 1.0f) {
         WarpCharacter(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
-        npc->fn_8007393C();
+        npc->Appear();
         npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
     }
 }

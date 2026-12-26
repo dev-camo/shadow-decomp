@@ -42,17 +42,16 @@ namespace Behavior {
  * to 19, the size of the motion table that StartCamera indexes. The demo then passes the same id to
  * fn_80204240 whether or not the table gives a camera motion; when that call creates the name
  * display (no display exists yet), the id must also be 1 to 12, the entries of the display's
- * project table that hold a path. UpdateCamera calls fn_80073814, which reads the NPC's pointer at
- * 0x290 without a check. The motion that ResourceManager::GetCameraMotion returns is not owned: it
- * must stay live while Update and the callbacks read it. StartCamera requests the camera even when
- * fn_80009704 returns an empty mode (it only skips installing the callbacks), and fn_801CED24 reads
- * the mode's word at 0xA0 without a check, so the mode must be non-null; the request is registered
- * only when fn_801CED24 finds the stage camera manager for that word, and fn_801CEAD4 removes it
- * only when it is still live and that manager is found. The constructor leaves m_demoStarted,
- * m_time and m_speed uninitialised, so Initialize must run before Update (Player::Executer calls it
- * when it changes to the behaviour). The callbacks bind the raw this pointer: the camera mode in
- * m_cameraMode must not call them after the behaviour is destroyed (the destructor only releases
- * the shared pointer and does not withdraw the camera request). */
+ * project table that hold a path. The motion that ResourceManager::GetCameraMotion returns is not
+ * owned: it must stay live while Update and the callbacks read it. StartCamera requests the camera
+ * even when fn_80009704 returns an empty mode (it only skips installing the callbacks), and
+ * fn_801CED24 reads the mode's word at 0xA0 without a check, so the mode must be non-null; the
+ * request is registered only when fn_801CED24 finds the stage camera manager for that word, and
+ * fn_801CEAD4 removes it only when it is still live and that manager is found. The constructor
+ * leaves m_demoStarted, m_time and m_speed uninitialised, so Initialize must run before Update
+ * (Player::Executer calls it when it changes to the behaviour). The callbacks bind the raw this
+ * pointer: the camera mode in m_cameraMode must not call them after the behaviour is destroyed (the
+ * destructor only releases the shared pointer and does not withdraw the camera request). */
 class FirstMeet : public Behavior {
   public:
     FirstMeet(const boost::shared_ptr<PlayerBase> &player);
@@ -73,8 +72,8 @@ class FirstMeet : public Behavior {
     virtual void Update(float dt);
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the NPC's
-     * position, m_normalMatrix and rotation, lowered by fn_80073814 (same as CameraDemo's
-     * fn_800A6DF4; does nothing while m_motion is null). */
+     * position, m_normalMatrix and rotation, lowered by the NPC's GetCenterHeight (same as
+     * CameraDemo's fn_800A6DF4; does nothing while m_motion is null). */
     void UpdateCamera();
     /* The camera callbacks; both call UpdateCamera (names inferred from the event types). */
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);

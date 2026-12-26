@@ -35,8 +35,8 @@ class BossSonicExecuter : public Executer {
     BossSonicExecuter(Task *parent, const boost::shared_ptr<Npc> &npc,
                       const boost::shared_ptr<BossSonicWork> &work);
     virtual ~BossSonicExecuter();
-    /* Calls the NPC's own update (fn_80073AD0) and then UpdatePlayer. Ends the boss (m_watchTask)
-     * when there is no work or m_partner no longer exists. dt is not read. */
+    /* Calls the NPC's Update and then UpdatePlayer. Ends the boss (m_watchTask) when there is no
+     * work or m_partner no longer exists. dt is not read. */
     virtual void Update(float dt);
 
     /* The command handler (see the definition). */
@@ -59,7 +59,7 @@ BossSonicExecuter::BossSonicExecuter(Task *parent, const boost::shared_ptr<Npc> 
 BossSonicExecuter::~BossSonicExecuter() {}
 
 void BossSonicExecuter::Update(float) {
-    m_npc->fn_80073AD0();
+    m_npc->Update();
     UpdatePlayer();
     if (m_work.get() == 0 || m_work->m_partner.expired()) {
         m_npc->m_watchTask->Finish();

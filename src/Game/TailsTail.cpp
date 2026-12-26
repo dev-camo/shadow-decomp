@@ -31,9 +31,7 @@ static const UnkWeaponModelDesc_8006465C s_tailModel = {s_tailParts, 1, 0, 0};
  * Requirements: owner must be non-null and have a motion (m_motion). The matrix pointer of that
  * motion's record 12 is cached at 0xC when this object is built and dereferenced without a check at
  * every update while the model exists, so it must be non-null and stay valid while this object
- * lives. Each update with a model also calls the owner's fn_80073908 before either matrix path,
- * which reads the float at 0x8 of the state object at the owner's 0x290 (USA (GUPE8P) 0x80073908)
- * without a check, so that state object must exist. */
+ * lives. */
 class TailImpl {
   public:
     TailImpl(const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters);
@@ -80,13 +78,13 @@ void TailImpl::LoadModel(const MaterialParam *parameters) {
     }
 }
 
-/* Places the model at the node matrix, carried through the owner's matrix from fn_80073844 while
- * fn_80073908 returns less than 1.0f, then advances it by dt. */
+/* Places the model at the node matrix, through the owner's GetDisappearMatrix unless the owner is
+ * gone, and advances it by dt. */
 void TailImpl::UpdateModel(float dt) {
     if (m_model != 0) {
         Matrix34 matrix;
-        if (m_owner.get()->fn_80073908() < 1.0f) {
-            matrix = m_owner->fn_80073844() * *m_nodeMatrix;
+        if (m_owner.get()->GetDisappearRatio() < 1.0f) {
+            matrix = m_owner->GetDisappearMatrix() * *m_nodeMatrix;
         } else {
             matrix = *m_nodeMatrix;
         }

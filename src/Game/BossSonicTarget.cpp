@@ -20,11 +20,10 @@ struct BossSonicTarget::Impl {
     ~Impl();
 
     /* Keeps parent and npc, and when the parent's own Target can be locked, sets its flag bits
-     * 0x90000 and 0x2C00 and assembles m_searchFlags: 0x78000 with 0x400000 or 0x200000 by
-     * fn_80073A08 (behaviour from the body; the meaning of the bits is unknown). When the lock
+     * 0x90000 and 0x2C00 and assembles m_searchFlags: 0x78000 with 0x400000 or 0x200000 by the
+     * NPC's mission (behaviour from the body; the meaning of the bits is unknown). When the lock
      * fails, m_searchFlags stays 0 and Update keeps no target. On the locked path npc must be
-     * live, and so must the object at 0x290 of the NPC, which fn_80073A08 reads without a null
-     * check. */
+     * live. */
     void Init(BossSonicTarget *parent, const boost::shared_ptr<Npc> &npc);
     /* Finds the target nearest to Boss Sonic (behaviour from the body): one filter keeps the
      * targets whose flags share any bit with m_searchFlags, then the targets with bit 0x80000
@@ -54,7 +53,7 @@ void BossSonicTarget::Impl::Init(BossSonicTarget *parent, const boost::shared_pt
         target->SetFlagWord(flags | 0x90000 | 0x2C00);
 
         m_searchFlags = 0x78000;
-        if (m_npc.get()->fn_80073A08() == MISSION_DARK) {
+        if (m_npc.get()->GetMissionType() == MISSION_DARK) {
             m_searchFlags |= 0x400000;
         } else {
             m_searchFlags |= 0x200000;

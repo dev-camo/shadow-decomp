@@ -49,7 +49,7 @@ void NpcManager::Clear() {
 
 /* The predicate that remove_if uses in FinishForContinue (name inferred). */
 static bool IsNotSaved(boost::shared_ptr<Player::Npc::NpcManageUnit> unit) {
-    return !unit->m_npc->fn_800739B8();
+    return !unit->m_npc->IsSaved();
 }
 
 void NpcManager::FinishForContinue() {
@@ -60,7 +60,7 @@ void NpcManager::Continue() {
     MissionType selected = MissionManager::Instance()->m_selected;
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
-        if (unit->m_npc->fn_80073A08() == selected) {
+        if (unit->m_npc->GetMissionType() == selected) {
             unit->m_npc->ReceiveCommand(new Player::Npc::ShowCommand(2, 0));
         }
     }
@@ -70,11 +70,11 @@ void NpcManager::Save() {
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
 #if defined(VERSION_GUPE8P)
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
-        unit->m_npc->fn_800739E0();
+        unit->m_npc->Save();
 #else
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->m_npc);
-        if (npc->fn_80073708()) {
-            npc->fn_800739E0();
+        if (npc->IsActive()) {
+            npc->Save();
         }
 #endif
     }
@@ -84,7 +84,7 @@ void NpcManager::ShowNpcs(MissionType type) {
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         boost::shared_ptr<Player::Npc::Npc> npc(unit->m_npc);
-        if (npc->fn_80073A08() == type) {
+        if (npc->GetMissionType() == type) {
             npc->ReceiveCommand(new Player::Npc::ShowCommand(1, 4));
         } else {
             npc->ReceiveCommand(new Player::Npc::HideCommand());
@@ -106,7 +106,7 @@ int NpcManager::GetActiveCharacter() {
     MissionType selected = MissionManager::Instance()->m_selected;
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->m_npc);
-        if (npc->fn_80073708() && npc->fn_80073A08() == selected) {
+        if (npc->IsActive() && npc->GetMissionType() == selected) {
             return npc->m_character;
         }
     }
@@ -116,7 +116,7 @@ int NpcManager::GetActiveCharacter() {
 int NpcManager::GetMetCharacter(MissionType type) {
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->m_npc);
-        if (npc->fn_800736E4() && npc->fn_80073A08() == type) {
+        if (npc->HasMetPlayer() && npc->GetMissionType() == type) {
             return npc->m_character;
         }
     }

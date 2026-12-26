@@ -13,7 +13,7 @@
 
 /* A row of message ids (struct and member names inferred; the rows are indexed by
  * g_gameState.currentStage.stageIndex). CallMessageChangeNpc picks one of changeNpc by the npc's
- * fn_800736FC, CallMessageWaitTalkingNpc and CallMessageWaitTalking one of waitTalking at random,
+ * GetMeetCount, CallMessageWaitTalkingNpc and CallMessageWaitTalking one of waitTalking at random,
  * and CallMessageShowNpc takes showNpc. A negative id requests nothing. */
 struct StageMessageRow {
     /* 0x00 */ s32 changeNpc[3];
@@ -111,13 +111,13 @@ void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
         boost::shared_ptr<Player::PlayerBase> base = player.lock();
         boost::shared_ptr<Player::Npc::Npc> npc =
             boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
-        int index = Min(npc->fn_800736FC(), 2);
+        int index = Min(npc->GetMeetCount(), 2);
         if (row->changeNpc[index] < 0) {
             return;
         }
 
         int messageId = row->changeNpc[index];
-        int branch = fn_801FAAC4(npc->fn_80073A08());
+        int branch = fn_801FAAC4(npc->GetMissionType());
         Player::Npc::EntryMessage(messageId, branch);
     }
 }
@@ -130,7 +130,7 @@ void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
             boost::shared_ptr<Player::Npc::Npc> npc =
                 boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
             int messageId = row->showNpc;
-            int branch = fn_801FAAC4(npc->fn_80073A08());
+            int branch = fn_801FAAC4(npc->GetMissionType());
             Player::Npc::EntryMessage(messageId, branch);
         }
     }
@@ -155,7 +155,7 @@ void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player
         boost::shared_ptr<Player::PlayerBase> base = player.lock();
         boost::shared_ptr<Player::Npc::Npc> npc =
             boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
-        int branch = fn_801FAAC4(npc->fn_80073A08());
+        int branch = fn_801FAAC4(npc->GetMissionType());
         int messageId;
         if (fn_8040EE90() <= chance) {
             messageId = 441;
@@ -201,7 +201,7 @@ void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc
 
         if (s_npcMessages[character] >= 0) {
             Player::Npc::EntryMessage(index + s_npcMessages[character],
-                                      fn_801FAAC4(npc->fn_80073A08()));
+                                      fn_801FAAC4(npc->GetMissionType()));
         }
     }
 }

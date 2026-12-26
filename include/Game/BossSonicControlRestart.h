@@ -158,8 +158,8 @@ CHECK_SIZEOF(BossSonicWork, 0x40);
 /* Allocates the Boss Sonic restart control (an unnamed-namespace subclass of
  * Player::Control::ControlBase, 0x1C bytes, name "BossSonicRestart") bound to work. Returns null if
  * operator new fails. work must be non-null; its m_npc weak pointer is locked without a null check
- * in the constructor (and in Initialize and Update), so the NPC and its state (0x290) and
- * controller (0x224) must be live when those methods run.
+ * in the constructor (and in Initialize and Update), so the NPC and its controller (0x224) must be
+ * live when those methods run.
  *
  * Name, behaviour and signature inferred from the body (USA (GUPE8P) 0x8033D79C) and its caller in
  * SonicTypeControl. */

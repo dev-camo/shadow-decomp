@@ -17,7 +17,7 @@ class Npc;
  * to a file-local function that calls UnkManager_80109D64::EntryMessage with them and 1 only when
  * the id is not negative. Most ids come from a table with one row for each value of
  * g_gameState.currentStage.stageIndex. The npc is what boost::dynamic_pointer_cast to
- * Player::Npc::Npc gives for the locked player, and the branch is fn_801FAAC4 of its fn_80073A08
+ * Player::Npc::Npc gives for the locked player, and the branch is fn_801FAAC4 of its GetMissionType
  * unless stated otherwise. None of them checks the result of the cast. */
 
 /* Only when (count - 1) % 3 is 0: requests the first id of the npc's character plus
@@ -38,12 +38,11 @@ void CallMessageWaitTalking(float chance);
 /* Unless the weak pointer has expired: requests the row's show-NPC id (called from ShowCommand). */
 void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player);
 /* Unless the weak pointer has expired: requests the row's change-NPC id at index n of the first
- * three, where n is the npc's fn_800736FC result, replaced by 2 unless it is less than 2 (no lower
- * limit). An npc calls it when it becomes the player's partner (Npc::fn_80073AD0). The North
- * American Xbox release prints "CallMessageChangeNpc() was called for something that is not an
- * NPC", in Japanese, in this function (0xAEBE0) and in the two that also look for the npc,
- * CallMessageShowNpc and CallMessageWaitTalkingNpc (0xAED10 and 0xAEEC0); the name fits only this
- * one (inferred). */
+ * three, where n is the npc's GetMeetCount, but at most 2 (no lower limit). An npc calls it when it
+ * becomes the player's partner (Npc::Update). The North American Xbox release prints
+ * "CallMessageChangeNpc() was called for something that is not an NPC", in Japanese, in this
+ * function (0xAEBE0) and in the two that also look for the npc, CallMessageShowNpc and
+ * CallMessageWaitTalkingNpc (0xAED10 and 0xAEEC0); the name fits only this one (inferred). */
 void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player);
 
 #endif

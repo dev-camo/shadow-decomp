@@ -8,7 +8,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerHistory.h"
-#include "Game/fn_801F42C8.h"
+#include "Game/HideDistantNpc.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -24,24 +24,16 @@ namespace {
 
 /* NpcFlyType (class name from RTTI, with Player::Control::ControlBase as its only base): the
  * control Npc of the flying NPCs, 0x34 bytes. Each update moves a point near the player that the
- * NPC's fn_8007363C refers to (UpdateTargetPoint) and, while the NPC's fn_80073708 holds, sends the
- * NPC an AccelerateCommand derived from the followed player's movement and an
- * AccelerateInputCommand towards the point (SendMoveCommands). Member and helper names are
- * inferred.
+ * NPC follows (UpdateTargetPoint) and, while the NPC is active, sends the NPC an AccelerateCommand
+ * derived from that player's movement and an AccelerateInputCommand towards the point
+ * (SendMoveCommands). Member and helper names are inferred.
  *
- * The control tests none of the following (addresses are USA (GUPE8P) ones):
- * - The constructor reads the player's character index at 0x64 (0x801F3898, 0x801F38B0, 0x801F38C8)
- *   and indexes the 20-record table at 0x804F1834 with it, so the player must be live and the index
- *   must be 0 to 19.
- * - Whenever Update gets past fn_801F42C8, the player must be a Player::Npc::Npc and the NPC's
- *   state at 0x290 must be live: UpdateTargetPoint calls m_npc's fn_8007363C (0x801F3518), which
- *   loads that state (0x80073648) and copies its weak pointer at 0x1C, without testing m_npc or
- *   fn_80073708; SendMoveCommands calls m_npc's fn_80073708 (0x801F32D4), which reads the state
- *   (0x80073718).
+ * The control tests none of the following:
+ * - The constructor indexes the 20-record table at USA (GUPE8P) 0x804F1834 with the player's
+ *   character, so it must be 0 to 19.
+ * - Whenever Update gets past HideDistantNpc, the player must be a Player::Npc::Npc.
  * - When SendMoveCommands sends the AccelerateCommand, the followed player's m_history must be
- *   live: the pointer is loaded (0x801F33B0) and passed to PlayerHistory::GetRecord (0x801F33B4),
- *   which returns a record of the history's array at 0x4, and the acceleration of that record goes
- *   to Vector3::Difference (0x801F33CC). */
+ *   live. */
 class NpcFlyType : public ControlBase {
   public:
     NpcFlyType(const boost::shared_ptr<PlayerBase> &player);
@@ -50,8 +42,8 @@ class NpcFlyType : public ControlBase {
     virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     /* Empty. */
     virtual void Finalize(Player::Control::Type::Id nextId);
-    /* Unless fn_801F42C8 returns true for the player, moves the point and then sends the commands.
-     * The argument is not read. */
+    /* Unless HideDistantNpc returns true for the player, moves the point and then sends the
+     * commands. The argument is not read. */
     virtual void Update(float dt);
 
     void UpdateTargetPoint();
@@ -93,7 +85,7 @@ void NpcFlyType::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
 void NpcFlyType::Finalize(Player::Control::Type::Id) {}
 
 void NpcFlyType::Update(float) {
-    if (!fn_801F42C8(m_player->m_self, m_player->m_position)) {
+    if (!HideDistantNpc(m_player->m_self, m_player->m_position)) {
         UpdateTargetPoint();
         SendMoveCommands();
     }
@@ -108,7 +100,7 @@ void NpcFlyType::Update(float) {
  * cut to that height. When the offset was longer than m_radius before that, it becomes its
  * direction times m_radius. The point becomes the goal plus the offset. */
 void NpcFlyType::UpdateTargetPoint() {
-    boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
+    boost::shared_ptr<PlayerBase> followed = m_npc->GetFollowTarget().lock();
     if (followed.get() != 0) {
         Vector3 up = followed->GetUp();
         Vector3 forward = followed->GetForward();
@@ -144,8 +136,8 @@ void NpcFlyType::UpdateTargetPoint() {
  * 0.25 when the followed player is nearer to the NPC than m_radius. Both commands are sent with 4
  * and are null when their allocation fails. */
 void NpcFlyType::SendMoveCommands() {
-    if (m_npc->fn_80073708()) {
-        boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
+    if (m_npc->IsActive()) {
+        boost::shared_ptr<PlayerBase> followed = m_npc->GetFollowTarget().lock();
         if (followed.get() != 0) {
             Vector3 toFollowed = followed->m_position - m_npc->m_position;
             float facing = Dot(followed->GetForward(), toFollowed.Normalized());

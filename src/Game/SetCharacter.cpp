@@ -62,13 +62,11 @@ class SetCharacterTask : public Gadget {
      * character, replaces it with fn_80076218's result when it has expired, and passes it to
      * PlaceCharacter unless that one has expired too (name and behaviour inferred). */
     void SetCharacter(SetAdapter *owner);
-    /* Does nothing unless the character info still exists, is a Player::Npc::Npc (dynamic cast) and
-     * its fn_80073708 returns false. Then it reads the owner's parameters again (copied only when
-     * their size is 8), passes the character info, the owner's position and its rotation to
-     * WarpCharacter, passes "ContactRange(m)", converted from metres, to the character's
-     * fn_80073770 and, when g_gameState.currentStage.isBoss is non-zero, also to its fn_80073838.
-     * Last it passes the new command ShowCommand(0, 4) to the character's ReceiveCommand (null when
-     * the allocation fails; the call still happens) (name and behaviour inferred). */
+    /* Does nothing unless the character info is a live NPC that is not active. Warps the NPC to the
+     * position and rotation of the owner, sets its contact range to the "ContactRange(m)"
+     * parameter, in a boss stage its maximum distance too, and lets it appear (ShowCommand). The
+     * parameters are only copied when the owner has 8 bytes of them (name and behaviour
+     * inferred). */
     void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, SetAdapter *owner);
 };
 CHECK_SIZEOF(SetCharacterTask, 0x30);
@@ -125,7 +123,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
         return;
     }
 
-    if (!npc->fn_80073708()) {
+    if (!npc->IsActive()) {
         SetCharacterParams params;
 
         owner->GetParams(&params, sizeof(params));
@@ -136,10 +134,10 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
         owner->GetPosition(&position);
         owner->GetRotation(&rotation);
         WarpCharacter(charInfo, position, rotation);
-        npc->fn_80073770(MetersToUnits(params.contactRange));
+        npc->SetContactRange(MetersToUnits(params.contactRange));
 
         if (g_gameState.currentStage.isBoss) {
-            npc->fn_80073838(MetersToUnits(params.contactRange));
+            npc->SetMaxDistance(MetersToUnits(params.contactRange));
         }
 
         npc->ReceiveCommand(new ShowCommand(0, 4));

@@ -125,7 +125,7 @@ void FirstMeet::UpdateCamera() {
         matrix.RotateY(m_npc->m_rotation.y);
         matrix.RotateX(m_npc->m_rotation.x);
         matrix.RotateZ(m_npc->m_rotation.z);
-        matrix.Translate(0.0f, -m_npc->fn_80073814(), 0.0f);
+        matrix.Translate(0.0f, -m_npc->GetCenterHeight(), 0.0f);
         fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
     }
 }
