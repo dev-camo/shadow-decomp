@@ -14,7 +14,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
-/* The stop flag: set by fn_80328618 and cleared by fn_80328640 (name inferred). */
+/* The stop flag: set by Stop and cleared by Allow (name inferred). */
 static bool s_stopped;
 
 /* The colours the file passes by address (names inferred from their users). The original has four
@@ -24,7 +24,7 @@ static const RwRGBA s_rectColor = {255, 128, 0, 64};
 static const RwRGBA s_kind1Color = {255, 255, 255, 255};
 static const RwRGBA s_kind2Color = {0, 0, 0, 0};
 
-void fn_80328DDC(int kind) {
+void TPjsEventActionFade::Create(int kind) {
     if (!s_stopped) {
         TPjsEventActionManager *manager = UnkObject_801723E0::Instance()->GetManager();
 
@@ -69,7 +69,7 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
 
 TPjsEventActionFade::~TPjsEventActionFade() {
     if (m_kind != 3) {
-        fn_803285EC();
+        ResetFade();
     }
 }
 
@@ -106,16 +106,16 @@ void TPjsEventActionFade::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-void fn_80328640(void) {
+void TPjsEventActionFade::Allow() {
     s_stopped = false;
 }
 
-void fn_80328618(void) {
+void TPjsEventActionFade::Stop() {
     s_stopped = true;
-    fn_803285EC();
+    ResetFade();
 }
 
-void fn_803285EC(void) {
+void TPjsEventActionFade::ResetFade() {
     fn_802051F8(1.0f);
     fn_80204874(&s_resetColor);
 }

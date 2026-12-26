@@ -56,7 +56,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
-    fn_80328640();
+    TPjsEventActionFade::Allow();
     field_0x38 = g_gameState.frameTime.frameInterval;
     s_isHalfRate = true;
     g_gameState.frameTime.frameInterval = 2;
@@ -151,7 +151,7 @@ void TPjsEventActionManager::Update(float) {
             Finish();
             return;
         }
-        fn_80328618();
+        TPjsEventActionFade::Stop();
         fn_80173878(1.0f, 0, 1);
         if (s_scenes[(m_slot + 1) % 2] == 0 ||
             s_scenes[fn_80172F80()]->m_loadState ==
