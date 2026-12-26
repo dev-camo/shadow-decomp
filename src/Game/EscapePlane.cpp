@@ -374,49 +374,49 @@ void SetEscapePlane::ReleaseFrames() {
  * Matching workaround: defined here rather than at the top of the file. The original's .sbss has
  * it after the three one-byte objects of the boost function templates that Initialize
  * instantiates (USA 0x805EFFCC-0x805EFFD4) and before the one of the shared_ptr constructor that
- * fn_80255074 uses (0x805EFFDC); defined at the top it comes before the three. Revisit if the
+ * CreateController uses (0x805EFFDC); defined at the top it comes before the three. Revisit if the
  * original order of the file's definitions is found. */
 static EscapePlaneController::Controller *s_controller;
 
-extern "C" void fn_80255074(void) {
-    boost::shared_ptr<PathObject> object =
-        boost::shared_ptr<PathObject>(new EscapePlane::SetEscapePlane());
+namespace EscapePlane {
+
+void CreateController() {
+    boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new SetEscapePlane());
 
     Task *parent = TaskManager::Instance()->GetTaskRoot(6);
 
     s_controller = new EscapePlaneController::Controller(parent, object);
 }
 
-extern "C" void fn_8025502C(void) {
+void DestroyController() {
     if (s_controller != 0) {
         delete s_controller;
         s_controller = 0;
     }
 }
 
-extern "C" void fn_80255000(void) {
+void ResumeController() {
     if (s_controller != 0) {
-        s_controller->fn_8025F054();
+        s_controller->Resume();
     }
 }
 
-extern "C" void fn_80254FB4(void) {
+void RestartController() {
     if (s_controller != 0) {
         delete s_controller;
         s_controller = 0;
     }
-    fn_80255074();
+    CreateController();
 }
 
-/* The descriptor's load hook: adds the model file to the list of resources to load (name
- * inferred). */
-extern "C" void fn_80254F88(void) {
+/* The descriptor's load hook: adds the model file to the list of resources to load (name and
+ * namespace placement inferred). */
+void Initialize() {
     RequestResource("ESCAPEPLANE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80254F84(void) {}
-
-namespace EscapePlane {
+/* The descriptor's unload hook (name and namespace placement inferred). */
+void Finalize() {}
 
 boost::weak_ptr<CharInfo> SetEscapePlane::GetCharInfo() {
     return m_charInfo;
@@ -425,5 +425,5 @@ boost::weak_ptr<CharInfo> SetEscapePlane::GetCharInfo() {
 } // namespace EscapePlane
 
 GadgetTypeInfo lbl_80549B28 = {
-    "ESCAPE_PLANE", fn_80254F88, fn_80254F84, 0, 0, 0, 0x13EC, 1, 0x80, 10, 0,
+    "ESCAPE_PLANE", EscapePlane::Initialize, EscapePlane::Finalize, 0, 0, 0, 0x13EC, 1, 0x80, 10, 0,
 };

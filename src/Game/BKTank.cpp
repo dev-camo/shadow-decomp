@@ -556,17 +556,14 @@ Matrix34 SetBKTank::GetNodeMatrix() {
     return lbl_805E0720;
 }
 
-} // namespace BKTank
-
-/* The descriptor's load hook: adds the model file to the list of resources to load (name
- * inferred). */
-extern "C" void fn_8031EA58(void) {
+/* The descriptor's load hook: adds the model file to the list of resources to load (name and
+ * namespace placement inferred). */
+void Initialize() {
     RequestResource("BKTANK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8031EA54(void) {}
-
-namespace BKTank {
+/* The descriptor's unload hook (name and namespace placement inferred). */
+void Finalize() {}
 
 boost::weak_ptr<CharInfo> SetBKTank::GetCharInfo() {
     return m_charInfo;
@@ -575,5 +572,5 @@ boost::weak_ptr<CharInfo> SetBKTank::GetCharInfo() {
 } // namespace BKTank
 
 GadgetTypeInfo lbl_8055C4F8 = {
-    "BK_TANK", fn_8031EA58, fn_8031EA54, 0, 0, 0, 0x898, 1, 0x80, 10, 0,
+    "BK_TANK", BKTank::Initialize, BKTank::Finalize, 0, 0, 0, 0x898, 1, 0x80, 10, 0,
 };
