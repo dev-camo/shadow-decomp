@@ -346,11 +346,11 @@ MeteorsHolder::MeteorsHolder(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
 MeteorsHolder::~MeteorsHolder() {}
 
-extern "C" void fn_8021E19C(void) {
+void MeteorsHolder::Initialize() {
     RequestResource("METEORS.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8021E198(void) {}
+void MeteorsHolder::Finalize() {}
 
 void MeteorsHolder::Create(SetAdapter *owner) {
     MeteorsHolder *holder = new MeteorsHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -372,8 +372,17 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80545E40 = {
-    "METEOR_S", fn_8021E19C, fn_8021E198, MeteorsHolder::Create, 0, 0, 0x138B,
-    1,          0,           10,          s_paramInfo,
+    "METEOR_S",
+    MeteorsHolder::Initialize,
+    MeteorsHolder::Finalize,
+    MeteorsHolder::Create,
+    0,
+    0,
+    0x138B,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
 void MeteorsHolder::UpdateBody(float dt) {

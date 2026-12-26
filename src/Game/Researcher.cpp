@@ -67,11 +67,11 @@ Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
 Researcher::~Researcher() {}
 
-extern "C" void fn_80318DB4(void) {
+void Researcher::Initialize() {
     RequestResource("RESEARCHER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80318DB0(void) {}
+void Researcher::Finalize() {}
 
 void Researcher::Create(SetAdapter *owner) {
     new Researcher(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -216,5 +216,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055C1F4 = {
-    "Researcher", fn_80318DB4, fn_80318DB0, Researcher::Create, 0, 0, 0x1005, 1, 0, 10, s_paramInfo,
+    "Researcher",
+    Researcher::Initialize,
+    Researcher::Finalize,
+    Researcher::Create,
+    0,
+    0,
+    0x1005,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

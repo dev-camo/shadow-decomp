@@ -101,11 +101,11 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 
 CityBombSmall::~CityBombSmall() {}
 
-extern "C" void fn_802F5340(void) {
+void CityBombSmall::Initialize() {
     RequestResource("CITYBOMBSMALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_802F533C(void) {}
+void CityBombSmall::Finalize() {}
 
 void CityBombSmall::Create(SetAdapter *owner) {
     new CityBombSmall(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -117,7 +117,16 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055A180 = {
-    "CITY_BOMB_SMALL", fn_802F5340, fn_802F533C, CityBombSmall::Create, 0, 0, 0xFA1, 1, 0, 10,
+    "CITY_BOMB_SMALL",
+    CityBombSmall::Initialize,
+    CityBombSmall::Finalize,
+    CityBombSmall::Create,
+    0,
+    0,
+    0xFA1,
+    1,
+    0,
+    10,
     s_paramInfo,
 };
 

@@ -60,6 +60,10 @@ class CityBombSmall : public Gadget {
 
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
+    /* Requests CITYBOMBSMALL.BIN. */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing. */
+    static void Finalize();
 
     /* Copies the owner's position, rotation, com id and parameter block (m_range, when the
      * block's size is 4), restores the health (5) and the countdown (1), enters STATE_WAITING and

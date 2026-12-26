@@ -38,6 +38,10 @@ class ElecFireWall : public Gadget {
 
     /* Creates the wall under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests FIREWALL.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and parameters into the wall (name inferred). */
     void CopyFromOwner(SetAdapter *owner);

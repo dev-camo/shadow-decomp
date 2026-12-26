@@ -110,6 +110,10 @@ class MeteorsHolder : public Gadget {
 
     /* Creates the gadget under task root 11 and its meteor (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests METEORS.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Builds the meteor from the owner's position and rotation and the parameters (name
      * inferred). */
