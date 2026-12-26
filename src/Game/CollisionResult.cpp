@@ -33,7 +33,7 @@ u32 CollisionResult::GetRangeFlags() const {
     return 0;
 }
 
-void *CollisionResult::operator new(unsigned long size) {
+void *CollisionResult::operator new(size_t size) {
     CollisionResult *node = UnkResultPool::Instance()->Take();
     if (node != 0) {
         node->m_flags = 0;

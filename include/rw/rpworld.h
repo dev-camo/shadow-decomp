@@ -432,7 +432,9 @@ RwBool _rpClumpRegisterExtensions(void);
 RwBool _rpWorldObjRegisterExtensions(void);
 RwBool _rxWorldDevicePluginAttach(void);
 
-/* the pipeline module's open and close */
+/* the pipeline module's default setters, open and close */
+RxPipeline *RpWorldSetDefaultSectorPipeline(RxPipeline *pipeline);
+RxPipeline *RpAtomicSetDefaultPipeline(RxPipeline *pipeline);
 RwBool _rpWorldPipelineOpen(void);
 void _rpWorldPipelineClose(void);
 

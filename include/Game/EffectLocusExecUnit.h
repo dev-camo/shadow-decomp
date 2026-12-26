@@ -14,7 +14,7 @@ class EffectLocusExecUnit {
     EffectLocusExecUnit();
     virtual ~EffectLocusExecUnit();
 
-    static void *operator new(unsigned long) throw() {
+    static void *operator new(size_t) throw() {
         return EffectSystem::GetInstance()->AllocFromPool();
     }
 

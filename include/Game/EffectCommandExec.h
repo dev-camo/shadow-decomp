@@ -185,7 +185,7 @@ class EffectCommandExec {
     virtual bool Update(float deltaTime) = 0;
 
     /* The selected pool determines the allocation size. */
-    static void *operator new(unsigned long) throw() {
+    static void *operator new(size_t) throw() {
         return EffectSystem::GetInstance()->AllocFromPool();
     }
 

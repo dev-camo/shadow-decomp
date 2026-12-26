@@ -59,7 +59,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Collision {
 
-inline void *CollisionResultList::operator new(unsigned long size) {
+inline void *CollisionResultList::operator new(size_t size) {
     CollisionResultList *block = 0;
     UnkResultListPool::Instance()->fn_800268B0(&block);
     if (block != 0) {
