@@ -13,7 +13,7 @@
 #include "Game/MotionControl.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -159,7 +159,7 @@ void Monster::UpdateBody(float dt) {
         matrix.Invert();
 
         boost::shared_ptr<CharInfo> character =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+            PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
         if (character.get() != 0) {
             Vector3 local = matrix * character->m_position;
@@ -274,7 +274,7 @@ bool Monster::IsFinished() {
             }
         } else {
             boost::shared_ptr<CharInfo> character =
-                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+                PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;

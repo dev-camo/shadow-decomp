@@ -11,7 +11,6 @@
 #include "Game/PlayerOption.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/StageStatus.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/NpcMessage.h"
@@ -318,8 +317,8 @@ void Executer::fn_800A750C(float dt) {
  * from field_0x48, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
  * increments field_0x4C and sets field_0x48 to 20. The command goes to the player, or, when the
  * selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is clear, to
- * the character that fn_8007488C returns for the id from fn_800747E0 when that character still
- * exists. */
+ * the character that NpcManager::GetNpc returns for the id from NpcManager::GetActiveCharacter when
+ * that character still exists. */
 void Executer::fn_800A72E4(float dt) {
     if (m_player->field_0x54 == -1) {
         return;
@@ -338,8 +337,9 @@ void Executer::fn_800A72E4(float dt) {
         case MISSION_DARK:
         case MISSION_HERO:
             if (!(fn_8040EA90(0x7FFF) & 0x100)) {
-                UnkManager_8006F754 *manager = UnkManager_8006F754::Instance();
-                boost::weak_ptr<CharInfo> character = fn_8007488C(manager, fn_800747E0(manager));
+                NpcManager *manager = NpcManager::Instance();
+                boost::weak_ptr<CharInfo> character =
+                    manager->GetNpc(manager->GetActiveCharacter());
                 if (!character.expired()) {
                     receiver = character.lock();
                 }

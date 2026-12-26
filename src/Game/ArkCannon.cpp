@@ -19,7 +19,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -226,7 +226,7 @@ void ArkCannon::UpdateModelMatrix() {
 
 bool ArkCannon::IsTargetInRange() {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+        PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         Vector3 distance = nearest->m_position - m_charInfo->m_position;
@@ -316,7 +316,7 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
 void ArkCannon::SetState(int state) {
     switch (state) {
     case 1:
-        m_target = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
+        m_target = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
         break;
     case 2:
         m_shotTimer = 0.0f;

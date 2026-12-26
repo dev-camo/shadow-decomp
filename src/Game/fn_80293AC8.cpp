@@ -5,8 +5,7 @@
 #include "Game/CharInfo.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkManager_8006F754.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -72,14 +71,14 @@ void fn_80293928(int index) {
 
         Vector3 direction = s_directions[lbl_UnkGravityState_805F0340->index];
         boost::shared_ptr<CharInfo> player =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+            PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
         if (player.get() != 0) {
             player->ReceiveCommand(new Player::SetGravityCommand(&direction, 4));
         }
 
         for (int id = 1; id < 14; id++) {
-            boost::weak_ptr<CharInfo> partner = fn_8007488C(UnkManager_8006F754::Instance(), id);
+            boost::weak_ptr<CharInfo> partner = NpcManager::Instance()->GetNpc(id);
 
             if (!partner.expired()) {
                 boost::shared_ptr<CharInfo> info = partner.lock();

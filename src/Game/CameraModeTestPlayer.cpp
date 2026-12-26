@@ -7,11 +7,10 @@
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PJSCameraMode.h"
-#include "Game/PlayerManage.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::CameraModeTestPlayer;
@@ -19,23 +18,23 @@ using SonicteamUSA::System::Camera::CameraMode;
 
 CameraModeTestPlayer::~CameraModeTestPlayer() {}
 
-/* Does nothing unless the character info that fn_800A8C54 returns for the word at 0xA0 locks to
- * a non-null pointer. Then, with "target" for its position and "element" for the first element of
- * fn_80051734's object:
- * - turns the start point about the target at the same distance: to the pitch and yaw of the
- *   start point minus the target (fn_8003B9E8) plus twice element.field_0x20 and
- *   element.field_0x1C, as degrees, with the pitch at least -89.9 degrees;
- * - clamps the start point's height over the target to 0 to 2 metres, and its horizontal
- *   distance from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled
- *   up to that (the scale divides by the distance with no check for 0); while that distance is
- *   below 2.5 metres, the height is also at most 1 metre plus what the distance has over 1.5;
+/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
+ * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for the
+ * first element of fn_80051734's object:
+ * - turns the start point about the target at the same distance: to the pitch and yaw of the start
+ *   point minus the target (fn_8003B9E8) plus twice element.field_0x20 and element.field_0x1C, as
+ *   degrees, with the pitch at least -89.9 degrees;
+ * - clamps the start point's height over the target to 0 to 2 metres, and its horizontal distance
+ *   from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that
+ *   (the scale divides by the distance with no check for 0); while that distance is below 2.5
+ *   metres, the height is also at most 1 metre plus what the distance has over 1.5;
  * - stores in the mode the start point and, as the end point, the start point minus its horizontal
  *   offset and height, which for a nonzero horizontal distance is the target's position up to
  *   rounding. */
 void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
-    character = fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock();
+    character = PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
     if (character) {
         Vector3 start(m_points.m_start);
         Vector3 target(character->m_position);

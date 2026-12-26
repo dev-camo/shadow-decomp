@@ -25,7 +25,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/ResourceManager.h"
@@ -62,7 +62,7 @@ BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *para
     m_blackDoomParam->field_0x164 = 0.0f;
 #endif
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_blackDoomParam->field_0x130 = playerInfo->m_position;
@@ -72,7 +72,7 @@ BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *para
 BlackDoomCtrlUnit_GetStatus::~BlackDoomCtrlUnit_GetStatus() {}
 
 bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_blackDoomParam->field_0x13C = playerInfo->m_position;

@@ -71,7 +71,8 @@ class Sliding : public Behavior {
      * of Sliding::Update(), where the velocity check still runs and may issue a second behaviour
      * request in the same frame that supersedes the first. */
     void fn_8008DA10(float dt);
-    /* Starts the slide trail effect (fn_800A2D54), sets player flag 0x35, and activates attack 6. */
+    /* Starts the slide trail effect (fn_800A2D54), sets player flag 0x35, and activates attack
+     * 6. */
     void fn_8008D9B0();
     /* Stops the slide trail effect (fn_800A2D30), clears player flag 0x35, and ends attack. */
     void fn_8008D960();

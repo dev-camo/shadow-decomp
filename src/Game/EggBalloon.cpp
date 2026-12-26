@@ -31,7 +31,7 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -466,7 +466,7 @@ void SetEggBalloon::Aim() {
 void SetEggBalloon::AimAt(int first, int last) {
     Vector3 target(0.0f, 0.0f, 0.0f);
     boost::weak_ptr<CharInfo> nearest =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
+        PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
 
     if (!nearest.expired()) {
         boost::shared_ptr<CharInfo> character = nearest.lock();

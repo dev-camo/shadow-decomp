@@ -29,7 +29,7 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -717,7 +717,7 @@ void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
                                               s_kinds[m_link.m_kind].m_darkGauge);
 
         boost::shared_ptr<CharInfo> character =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+            PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
         if (character) {
             character->ReceiveCommand(
                 new Player::GetItemCommand(0, s_kinds[m_link.m_kind].m_item, 1, 4));

@@ -627,7 +627,8 @@ void ShadowMotion::fn_800B3AAC() {
 }
 
 void ShadowMotion::fn_800B38C8() {
-    /* The motions of the four speed ranges, by whether status bit 0x1E is set (placeholder name). */
+    /* The motions of the four speed ranges, by whether status bit 0x1E is set (placeholder
+     * name). */
     static const int motions[2][4][2] = {
         {{0x67, 0x93}, {0x93, 0x88}, {0x88, 0x91}, {0x91, 0x66}},
         {{0x85, 0x87}, {0x87, 0x88}, {0x88, 0x88}, {0x88, 0x88}},

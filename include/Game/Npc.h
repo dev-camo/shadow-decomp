@@ -112,10 +112,10 @@ class Npc : public PlayerBase {
     bool fn_800739B8();
     void fn_800739E0();
     /* Called from FlyTypeExecuter's Update (defined in Game/Npc.cpp): switches the executer's
-     * behaviour between 0x23 and 0 based on fn_80073A20(); moves field_0x290->field_0x8 toward
-     * 1.0f (by dt / 0.1f, then returns) while bit 2 is set and toward 0.0f otherwise; and while
-     * bit 0 is clear, checks the nearest character via fn_800A8A7C/fn_8007435C and activates the
-     * mission/flag state when it qualifies. */
+     * behaviour between 0x23 and 0 based on fn_80073A20(); moves field_0x290->field_0x8 toward 1.0f
+     * (by dt / 0.1f, then returns) while bit 2 is set and toward 0.0f otherwise; and while bit 0 is
+     * clear, checks the nearest character via PlayerManager::GetNearestPlayer/fn_8007435C and
+     * activates the mission/flag state when it qualifies. */
     void fn_80073AD0();
     /* Defined in Game/Npc.cpp; called by Player::Npc::DoomsEye::MotionImpl (fn_8007378C applies
      * m_rotation.y/x/z to the matrix at 0x198 and multiplies by (0, -fn_80073814(), 0),
@@ -133,7 +133,7 @@ CHECK_SIZEOF(Npc, 0x294);
 } // namespace Player
 
 /* Creates a Player::Npc::BossSonic::BossSonic (0x29C bytes, through fn_802944D4) for character.
- * When that succeeds it registers the NPC with UnkManager_8006F754 (fn_80074D94), passes an
+ * When that succeeds it registers the NPC with NpcManager (NpcManager::Register), passes an
  * InitializeArgs of type 2 to the controller at 0x224 and calls fn_800A871C with 1 on its input.
  * Returns the NPC as a weak character pointer (behaviour inferred from 0x80293C98). The parameter
  * type is inferred from the only caller, in DiablonSetData.cpp; a const reference and a by-value

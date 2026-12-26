@@ -6,12 +6,11 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/PlayerManage.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -73,22 +72,22 @@ void AdjustCosRot::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mo
     field_0xBC.Normalize();
 }
 
-/* With t the fraction m_positionRate. When the character info that fn_800A8C54 returns for the
- * mode's word at 0xA0 still exists, and with p the vector at 0x0 of the target information of the
- * camera unit with that index: the offset of the start point from p and the direction to the end
- * point are each interpolated with RotateLerp about the up direction of the record at 0x64, from
- * field_0xB0 and field_0xBC to the mode's, and the direction is scaled to field_0xC8 interpolated
- * to the mode's distance. Otherwise the mode's points are used unchanged and the target information
- * is not read. In both cases the roll is interpolated by t from the record at 0x30 to the mode, and
- * the results go into the record at 0x64. The first path requires the unit and its target
- * information to exist, as in AdjustLinerLocal. */
+/* With t the fraction m_positionRate. When the character info that PlayerManager::GetPlayerByUser
+ * returns for the mode's word at 0xA0 still exists, and with p the vector at 0x0 of the target
+ * information of the camera unit with that index: the offset of the start point from p and the
+ * direction to the end point are each interpolated with RotateLerp about the up direction of the
+ * record at 0x64, from field_0xB0 and field_0xBC to the mode's, and the direction is scaled to
+ * field_0xC8 interpolated to the mode's distance. Otherwise the mode's points are used unchanged
+ * and the target information is not read. In both cases the roll is interpolated by t from the
+ * record at 0x30 to the mode, and the results go into the record at 0x64. The first path requires
+ * the unit and its target information to exist, as in AdjustLinerLocal. */
 void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     Vector3 start;
     Vector3 direction;
     const Vector3 &modeStart = mode->m_points.m_start;
     float value = field_0x30.m_roll + (mode->m_points.m_roll - field_0x30.m_roll) * m_positionRate;
     boost::shared_ptr<CharInfo> character =
-        fn_800A8C54(UnkManager_80074194::Instance(), mode->field_0xA0).lock();
+        PlayerManager::Instance()->GetPlayerByUser(mode->field_0xA0).lock();
 
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =

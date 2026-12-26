@@ -63,9 +63,9 @@ CHECK_OFFSETOF(UnkLookFrontState_801C557C, field_0x18, 0x18);
 CHECK_SIZEOF(UnkLookFrontState_801C557C, 0x28);
 
 /* PJSCamera::CameraModeLookFront (class name from RTTI): a camera mode that follows the player
- * whose character info fn_800A8C54 returns for the mode's word at 0xA0, looking ahead along a
- * direction that turns towards the player's vector at 0x18. Create allocates 0xB0 bytes. The
- * virtual functions are declared in the order of its vtable (0x8053C120). */
+ * whose character info PlayerManager::GetPlayerByUser returns for the mode's word at 0xA0, looking
+ * ahead along a direction that turns towards the player's vector at 0x18. Create allocates 0xB0
+ * bytes. The virtual functions are declared in the order of its vtable (0x8053C120). */
 class CameraModeLookFront : public PJSCameraMode {
   public:
     /* 0x801C50D0. */

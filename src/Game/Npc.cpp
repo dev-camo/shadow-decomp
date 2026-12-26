@@ -10,11 +10,10 @@
 #include "Game/Mission.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerExecuter.h"
-#include "Game/PlayerManage.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/NpcMessage.h"
 #include "Game/fn_8040_vector_types.h"
@@ -123,7 +122,7 @@ void Npc::fn_80073AD0() {
     }
     if (!fn_80073708()) {
         boost::weak_ptr<CharInfo> nearest =
-            fn_800A8A7C(UnkManager_80074194::Instance(), &m_position);
+            PlayerManager::Instance()->GetNearestPlayer(&m_position);
         if (field_0x290->fn_8007435C(field_0x260.lock(), nearest)) {
             boost::shared_ptr<PlayerBase> player =
                 boost::dynamic_pointer_cast<PlayerBase>(nearest.lock());

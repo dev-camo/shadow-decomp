@@ -25,15 +25,15 @@ CHECK_SIZEOF(MonsterParams, 0x10);
 /* Monster (class name from RTTI; the gadget's descriptor has the same name): the MONSTER.BIN model
  * on path 0x22. The MonsterControl gadgets pass it their kind ("0:START 1:MISS 2:END") through its
  * MonsterCharInfo. After START and its start motion it moves along the path. Its target speed is
- * the minimum speed while the distance of the character that fn_800A8B74 returns along the
- * monster's negative z axis, less the probe's depth, is below m_leadDistance, and the maximum speed
- * otherwise. Each update that finds that character moves it along the path by a step made from the
- * length of its previous displacement: the step moves towards the target speed multiplied by the
- * current dt, by at most the acceleration (the deceleration when the step shrinks) multiplied by dt
- * squared. It passes its motion's events 0x5000 and 0x5001 to its target object and the sound
- * player. An attack with bit 0x10 of the attack object's word at 0x40, from an attacker that
- * fn_8015D4E4 accepts, finishes it (behaviour inferred). Method names marked "(name inferred)" are
- * not original; all member names are inferred. */
+ * the minimum speed while the distance of the character that PlayerManager::GetPlayer returns along
+ * the monster's negative z axis, less the probe's depth, is below m_leadDistance, and the maximum
+ * speed otherwise. Each update that finds that character moves it along the path by a step made
+ * from the length of its previous displacement: the step moves towards the target speed multiplied
+ * by the current dt, by at most the acceleration (the deceleration when the step shrinks)
+ * multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its target object
+ * and the sound player. An attack with bit 0x10 of the attack object's word at 0x40, from an
+ * attacker that fn_8015D4E4 accepts, finishes it (behaviour inferred). Method names marked "(name
+ * inferred)" are not original; all member names are inferred. */
 class Monster : public Gadget {
   public:
     Monster(Task *parent, SetAdapter *owner);

@@ -1,9 +1,9 @@
 /* DebugMissionClearCollision (class name from RTTI): the debug counterpart of
- * MissionClearCollision. Once the character info that fn_800A8C54 returns for 0 comes within 10
- * units of it, it finishes: for the parameter "0:DK 1:NM 2:HR 3:BOSS" set to 3 it passes
- * StageAction::Goal to fn_80175EEC; otherwise, when fn_800740E4 returns a mission for the type
- * whose word at 0xC is not 1, it stores 1 in the mission's byte at 0x14 and calls fn_8016B2A4 on
- * it. Until then it turns about its y axis by a quarter turn per unit of dt and queues its debug
+ * MissionClearCollision. Once the character info that PlayerManager::GetPlayerByUser returns for 0
+ * comes within 10 units of it, it finishes: for the parameter "0:DK 1:NM 2:HR 3:BOSS" set to 3 it
+ * passes StageAction::Goal to fn_80175EEC; otherwise, when fn_800740E4 returns a mission for the
+ * type whose word at 0xC is not 1, it stores 1 in the mission's byte at 0x14 and calls fn_8016B2A4
+ * on it. Until then it turns about its y axis by a quarter turn per unit of dt and queues its debug
  * shapes (behaviour inferred). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/DebugMissionClearCollision.h"
@@ -19,7 +19,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/TaskManager.h"
 
@@ -97,7 +97,7 @@ GadgetTypeInfo lbl_80557C54 = {
 };
 
 void DebugMissionClearCollision::UpdateBody(float dt) {
-    boost::shared_ptr<CharInfo> character = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
+    boost::shared_ptr<CharInfo> character = PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
     if (character.get() != 0) {
         Vector3 distance = character->m_position - m_charInfo->m_position;

@@ -28,7 +28,7 @@
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -417,8 +417,7 @@ float BAGunShip::Shoot() {
         RwMatrix *ltm = RwFrameGetLTM(m_muzzleFrame);
         Vector3 muzzle(ltm->pos.x, ltm->pos.y, ltm->pos.z);
         Vector3 target(0.0f, 0.0f, 0.0f);
-        boost::weak_ptr<CharInfo> character =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> character = PlayerManager::Instance()->GetPlayer(g_player1Id);
 
         if (boost::shared_ptr<CharInfo> info = character.lock()) {
             target = info->m_position;

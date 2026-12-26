@@ -60,8 +60,8 @@ class SecretDoor : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* The character info that fn_800A8B74 returns for lbl_805EE588, looked up on each update in
-     * STATE_START. */
+    /* The character info that PlayerManager::GetPlayer returns for g_player1Id, looked up on each
+     * update in STATE_START. */
     /* 0x40 */ boost::weak_ptr<CharInfo> m_character;
     /* 0x48 */ s32 m_state;    /* STATE_ values */
     /* 0x4C */ float m_timer;  /* the time left until the next removal attempt (STATE_UNLOCK) */

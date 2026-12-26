@@ -83,10 +83,10 @@ class BkWormBase : public EnemyWalkerCommon {
      * to fn_8019AA40 (behaviour inferred). Frames the display does not return are skipped. */
     void fn_80192268();
     /* Stores a newly allocated lock-on target in each of the weapon's slots (a null pointer when
-     * the allocation fails). When the character info that fn_800A8B74 returns for lbl_805EE588
-     * still exists, is a Player::PlayerBase and has an object at 0x24C, it calls the slot's
-     * fn_80061054 with that object's Target and then its fn_80060F70, through the stored pointer
-     * without testing it (behaviour inferred). */
+     * the allocation fails). When the character info that PlayerManager::GetPlayer returns for
+     * g_player1Id still exists, is a Player::PlayerBase and has an object at 0x24C, it calls the
+     * slot's fn_80061054 with that object's Target and then its fn_80060F70, through the stored
+     * pointer without testing it (behaviour inferred). */
     void fn_80192394();
     /* When frame is not null, passes kind and a parameter block to fn_80051C34: the enemy's weak
      * pointer at 0x38 as owner, target, 1, the frame's translation, the frame applied to

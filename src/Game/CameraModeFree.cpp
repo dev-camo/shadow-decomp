@@ -12,7 +12,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -95,7 +95,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
 
 void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
-        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+        PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character) {
         character->ReceiveCommand(new Player::IgnoreInputCommand(2, 0));
@@ -106,7 +106,7 @@ void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
 
 void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
-        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+        PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character) {
         character->ReceiveCommand(new Player::IgnoreInputCommand(3, 0));

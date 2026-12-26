@@ -12,7 +12,6 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -21,7 +20,7 @@
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -63,7 +62,7 @@ void ContinueAction::fn_8017458C() {
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->SetBlurParam(param);
             SetManager::Instance()->FinishForContinue();
-            fn_80074C10(UnkManager_8006F754::Instance());
+            NpcManager::Instance()->FinishForContinue();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             m_timer = 2;
             m_state = 1;
@@ -79,10 +78,10 @@ void ContinueAction::fn_8017458C() {
 #if defined(VERSION_GUPE8P)
                 MissionManager::Instance()->fn_8016DF7C();
 #endif
-                fn_80074B58(UnkManager_8006F754::Instance());
+                NpcManager::Instance()->Continue();
                 fn_80176E84(true);
                 for (int i = 0; i < 2; ++i) {
-                    boost::weak_ptr<CharInfo> wp = fn_800A8B74(UnkManager_80074194::Instance(), i);
+                    boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
                     boost::shared_ptr<CharInfo> sp = wp.lock();
                     if (sp) {
                         fn_800B7EF8(boost::weak_ptr<CharInfo>(sp));

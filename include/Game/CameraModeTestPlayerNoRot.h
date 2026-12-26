@@ -9,8 +9,8 @@
 namespace PJSCamera {
 
 /* PJSCamera::CameraModeTestPlayerNoRot (class name from RTTI): a camera mode that keeps its start
- * point at an offset from the position of the character info that fn_800A8C54 returns for the
- * mode's word at 0xA0 and turns that offset with the floats of the first element of
+ * point at an offset from the position of the character info that PlayerManager::GetPlayerByUser
+ * returns for the mode's word at 0xA0 and turns that offset with the floats of the first element of
  * fn_80051734's object. Create allocates 0xB8 bytes. The virtual functions are declared in the
  * order of its vtable (0x8053C220). */
 class CameraModeTestPlayerNoRot : public PJSCameraMode {

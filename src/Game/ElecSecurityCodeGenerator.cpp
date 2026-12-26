@@ -11,7 +11,7 @@
 #include "Game/UnkOwnerSet_80260E48.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/weak_ptr.hpp"
@@ -50,7 +50,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
     case 0:
         if (IsCharInfoInRange()) {
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+                PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
             /* The second lookup must still return a live character. The original calls both
              * operator-> functions and operator- here. Naming the result of Vector3::Normalized
              * makes the compiler inline all three. */
@@ -153,7 +153,7 @@ void ElecSecurityCodeGenerator::UpdateModelMatrix() {
 
 bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+        PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_params.range * m_params.range;

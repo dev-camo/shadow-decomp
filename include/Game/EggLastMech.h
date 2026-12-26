@@ -665,8 +665,8 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* Created by fn_801E7128 with 0x800 and flag 1. */
     /* 0xD8 */ boost::shared_ptr<Target> m_target;
-    /* The character info that fn_800A8B74 returns for lbl_805EE588 when the boss is built
-     * (FireMissile casts it to Player::PlayerBase). */
+    /* The character info that PlayerManager::GetPlayer returns for g_player1Id when the boss is
+     * built (FireMissile casts it to Player::PlayerBase). */
     /* 0xE0 */ boost::weak_ptr<CharInfo> m_player;
     /* 0xE8 */ StateMachine *m_stateMachine;
     /* 0xEC */ SlotManager *m_slotManager;

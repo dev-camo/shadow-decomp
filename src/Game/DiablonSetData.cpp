@@ -25,7 +25,6 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/InitManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
@@ -128,8 +127,7 @@ bool DiablonSet::IsResourceReady() {
 }
 
 void DiablonSet::CreateBossSonic() {
-    boost::weak_ptr<CharInfo> character =
-        fn_8007488C(UnkManager_8006F754::Instance(), CHARACTER_BOSS_SONIC);
+    boost::weak_ptr<CharInfo> character = NpcManager::Instance()->GetNpc(CHARACTER_BOSS_SONIC);
 
     if (character.expired()) {
         boost::shared_ptr<CharInfo> sonic = fn_80293C98(m_diablon.lock()).lock();

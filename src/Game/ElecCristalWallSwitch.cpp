@@ -8,7 +8,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -83,7 +83,7 @@ void ElecCristalWallSwitch::CopyFromOwner(SetAdapter *owner) {
 
 bool ElecCristalWallSwitch::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+        PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_range * m_range;

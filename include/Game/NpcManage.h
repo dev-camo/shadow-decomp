@@ -1,44 +1,77 @@
 #ifndef GAME_NPCMANAGE_H
 #define GAME_NPCMANAGE_H
 
+#include "Game/MissionType.h"
 #include "Game/Singleton.h"
-#include "Game/UnkManager_8006F754.h"
 #include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include <vector>
 #include "layout_check.h"
+
+class CharInfo;
 
 namespace Player {
 namespace Npc {
 class Npc;
 
-/* Player::Npc::NpcManageUnit (class name from RTTI). Holds one registered Npc; its destructor
- * calls fn_80078B54 on that Npc. */
+/* Player::Npc::NpcManageUnit (class name from RTTI): NpcManager's entry for an NPC. Its destructor
+ * calls the NPC's fn_80078B54. */
 class NpcManageUnit {
   public:
     explicit NpcManageUnit(const boost::shared_ptr<Npc> &npc);
     ~NpcManageUnit();
 
-    /* 0x0 */ boost::shared_ptr<Npc> field_0x0;
+    /* 0x0 */ boost::shared_ptr<Npc> m_npc; /* name inferred */
 };
 CHECK_SIZEOF(NpcManageUnit, 0x8);
 } // namespace Npc
 } // namespace Player
 
-/* The NPC manager (placeholder name after its accessor, USA (GUPE8P) 0x8006F754; the class has no
- * RTTI). Owns a list of NpcManageUnit objects (reserving 4 in its constructor) and a flag byte at
- * 0xC (initialised to 1; cleared by BlackBull0210CtrlUnit_MoveMotion::Update). */
-class UnkManager_8006F754 : public Sonicteam::System::Singleton<UnkManager_8006F754> {
+/* The list of the NPCs. The class has no RTTI: its name is inferred from the class of its entries,
+ * and the names of its functions from what they do. In USA (GUPE8P) the accessor is at
+ * 0x8006F754. */
+class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
   public:
     typedef std::vector<boost::shared_ptr<Player::Npc::NpcManageUnit> > UnitList;
 
-    UnkManager_8006F754();
-    ~UnkManager_8006F754();
+    NpcManager();
+    ~NpcManager();
 
-    /* 0x00 */ UnitList field_0x0;
-    /* 0x0C */ u8 field_0xC;
+    /* Returns the character of the NPC of this mission if the NPC has met the player, 0 if there is
+     * none. */
+    int GetMetCharacter(MissionType type);
+    /* Returns the character of the NPC that accompanies the player on the selected mission, 0 if
+     * there is none. */
+    int GetActiveCharacter();
+    /* Returns the NPC that is this character (UnkCharacterId), or an empty pointer if there is
+     * none. */
+    boost::weak_ptr<CharInfo> GetNpc(int character);
+    /* Shows the NPCs of a mission if they have met the player, and hides the others. The mission
+     * manager calls it when it selects another mission. */
+    void ShowNpcs(MissionType type);
+
+    /* The SAVEPOINT gadget calls Save, and ContinueAction the other two, as it does with the
+     * functions of SetManager: first FinishForContinue, which takes the NPCs off the list that are
+     * not marked by Save, then Continue, which shows the NPCs of the selected mission. Save marks
+     * all NPCs; in Japan (GUPJ8P) and PAL (GUPP8P) only those that accompany the player. */
+    void Save();
+    void Continue();
+    void FinishForContinue();
+    /* Empties the list. GoalAction and RestartAction call it. */
+    void Clear();
+
+    void Unregister(const boost::shared_ptr<Player::Npc::Npc> &npc);
+    void Register(const boost::shared_ptr<Player::Npc::Npc> &npc);
+
+    /* The names of both members are inferred. */
+    /* 0x00 */ UnitList m_units;
+    /* Whether the NPCs may attack the enemies near them (inferred from NpcSonicType::fn_8006F494).
+     * The Black Bull of stage 210 clears it in each frame in which it moves
+     * (BlackBull0210CtrlUnit_MoveMotion::Update), and NpcSonicType::Update sets it again. */
+    /* 0x0C */ bool m_canAttack;
 };
-CHECK_OFFSETOF(UnkManager_8006F754, field_0xC, 0xC);
-CHECK_SIZEOF(UnkManager_8006F754, 0x10);
+CHECK_OFFSETOF(NpcManager, m_canAttack, 0xC);
+CHECK_SIZEOF(NpcManager, 0x10);
 
 #endif

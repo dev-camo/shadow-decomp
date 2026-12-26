@@ -26,7 +26,6 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/FrameEffectPool.h"
-#include "Game/PlayerManage.h"
 #include "Game/TPjsEventActionFade.h"
 #include "Game/InitManager.h"
 #include "Game/SetManager.h"
@@ -35,7 +34,7 @@
 #include "Game/CameraRender.h"
 #include "Game/TBlockManage.h"
 #include "Game/IsndADX.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkObject_80051734.h"
 #include <cstdio>
 
@@ -63,7 +62,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     g_gameState.frameTime.SetMaxFrameCount(60);
     InitManagerSingleton::Instance()->Register(this, 1, "EventManager");
     s_holdsLastFrame = s_eventId < 950;
-    fn_800A8D48(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->EndAwake();
     if (eventId == 8203) {
         g_gameState.sequence.keepBgm = false;
     }

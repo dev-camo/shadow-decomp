@@ -1,12 +1,12 @@
-/* Enemy (file name inferred from RTTI class name Enemy and companion Enemy*Func base tables):
- * enemy resource-table patcher, enemy-type name lookup, sound helpers, movement/steering helpers,
- * and default Enemy*Func base instances/implementations.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
+/* Enemy (file name inferred from RTTI class name Enemy and companion Enemy*Func base tables): enemy
+ * resource-table patcher, enemy-type name lookup, sound helpers, movement/steering helpers, and
+ * default Enemy*Func base instances/implementations. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first).
  *
  * Preconditions:
  * - fn_8019A890: ResourceManager::Instance() must return a valid resource manager; when
- * ResourceManager::GetData returns non-null, the buffer must be a 16-byte-record array
- * terminated by a record with word 0x4 == 0.
+ * ResourceManager::GetData returns non-null, the buffer must be a 16-byte-record array terminated
+ * by a record with word 0x4 == 0.
  * - fn_8019A8F4: index must be in [0, 15] (s_enemyNames is indexed unchecked).
  * - fn_8019A908, fn_8019A954, fn_8019A9DC, fn_8019AA40: enemy must be non-null; when flag is true,
  *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
@@ -14,7 +14,7 @@
  * - fn_8019AAA4, fn_8019AAD4, fn_8019AADC, fn_8019AEE0, fn_8019AF04, fn_8019B000, fn_8019B0B0,
  *   fn_8019B0F8, fn_8019B184, fn_8019B1D8, fn_8019B200, fn_8019B24C, fn_8019B298,
  *   Enemy::fn_8019ABF4, Enemy::fn_8019AD0C: all pointer parameters (and this->m_parameter,
- *   this->m_display, this->m_charInfo, UnkManager_80074194::Instance()) must be non-null where
+ *   this->m_display, this->m_charInfo, PlayerManager::Instance()) must be non-null where
  *   dereferenced unchecked. */
 #include "Game/Enemy.h"
 
@@ -25,7 +25,6 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemySetFunc.h"
 #include "Game/EnemyStatFunc.h"
-#include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
@@ -38,7 +37,6 @@
 #include "layout_check.h"
 
 extern "C" {
-boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Vector3 *position);
 float fn_8019AEE0(Enemy *enemy);
 }
 
@@ -58,7 +56,7 @@ static const char *s_enemyNames[16] = {
     "EGG_PAWN",     "EGG_PIERROT",  "EGG_SHADOWANDROID", 0,
 };
 
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include <cmath>
 
 extern "C" float fn_8019B298(Enemy *enemy, const Vector3 *target) {
@@ -124,7 +122,7 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
 
 extern "C" bool fn_8019AF04(Enemy *enemy) {
     boost::weak_ptr<CharInfo> nearest =
-        fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(enemy));
+        PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(enemy));
     boost::shared_ptr<CharInfo> locked = nearest.lock();
     if (locked && enemy->IsInBoundary(locked->m_position)) {
         enemy->field_0x40 = nearest;

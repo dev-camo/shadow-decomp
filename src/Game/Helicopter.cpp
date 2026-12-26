@@ -31,7 +31,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -413,8 +413,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
         return;
     }
 
-    boost::shared_ptr<CharInfo> player =
-        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+    boost::shared_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     for (UnkProbeIterator_80027374 iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
          iterator++) {

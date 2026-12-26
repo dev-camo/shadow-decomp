@@ -18,7 +18,7 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -189,7 +189,7 @@ void Researcher::OnCommand(CharCommand &command) {
 
             {
                 boost::shared_ptr<CharInfo> character =
-                    fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
+                    PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
                 if (character.get() != 0) {
                     AddScore(character, SCORE_MISSION_OBJ_HERO);

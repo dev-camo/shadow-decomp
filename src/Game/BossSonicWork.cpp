@@ -5,9 +5,8 @@
 #include "Game/CharInfo.h"
 #include "Game/Diablon.h"
 #include "Game/Npc.h"
-#include "Game/PlayerManage.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 
 namespace Player {
 namespace Npc {
@@ -61,11 +60,11 @@ BossSonicWork::BossSonicWork(const boost::weak_ptr<Npc> &npc)
 
 BossSonicWork::~BossSonicWork() {}
 
-/* Unchecked contract: m_npc is live. The character pointer is not checked here; fn_800A8A7C reads
- * its position (offset 0). */
+/* Unchecked contract: m_npc is live. The character pointer is not checked here;
+ * PlayerManager::GetNearestPlayer reads its position (offset 0). */
 void BossSonicWork::UpdateTarget() {
     boost::shared_ptr<CharInfo> self = m_npc.lock();
-    m_target = fn_800A8A7C(UnkManager_80074194::Instance(), &self->m_position);
+    m_target = PlayerManager::Instance()->GetNearestPlayer(&self->m_position);
 }
 
 } // namespace BossSonic

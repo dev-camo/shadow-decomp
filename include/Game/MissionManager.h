@@ -42,7 +42,7 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
      * for MISSION_NORMAL, or field_0x8[type]->GetField0x14() != 0 when that slot is non-null (type
      * must then be one of the three types). */
     u8 fn_8016DDC4(MissionType type);
-    /* Selects type and passes it to fn_800749FC with UnkManager_8006F754; then, when field_0x28 is
+    /* Selects type and passes it to NpcManager::ShowNpcs with NpcManager; then, when field_0x28 is
      * set and field_0x29 is clear, sets g_gameState.displayFlags.isShown[2] to 1 when
      * field_0x8[type] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0 otherwise
      * (type must then be one of the three types). */

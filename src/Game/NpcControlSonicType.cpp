@@ -1,12 +1,12 @@
 /* Game/NpcControlSonicType.cpp (filename from RTTI
- * "@unnamed@NpcControlSonicType_cpp@::NpcSonicType", "AttackJump", "WatchJump").
- * Implements the Sonic-style NPC control (follow, target acquisition, jump-and-attack helpers)
- * and the float clamp/min/max helpers whose first out-of-line copies land here.
+ * "@unnamed@NpcControlSonicType_cpp@::NpcSonicType", "AttackJump", "WatchJump"). Implements the
+ * Sonic-style NPC control (follow, target acquisition, jump-and-attack helpers) and the float
+ * clamp/min/max helpers whose first out-of-line copies land here.
  *
  * Nothing here uses Game/PlayerEffect.h. The original includes it, and ahead of Game/NpcManage.h:
- * the static pointers to the instances of UnkManager_8006F754 and UnkObject_800A26E0 are in this
- * file's .sbss (USA (GUPE8P) 0x805EE30C and 0x805EE310), and the compiler emits such pointers in
- * reverse order of the classes. */
+ * the static pointers to the instances of NpcManager and UnkObject_800A26E0 are in this file's
+ * .sbss (USA (GUPE8P) 0x805EE30C and 0x805EE310), and the compiler emits such pointers in reverse
+ * order of the classes. */
 #include "Game/NpcControlSonicType.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -330,8 +330,8 @@ void NpcSonicType::Update(float dt) {
     fn_8006EEF0();
     fn_8006EE70(dt);
     fn_8006E654(dt);
-    UnkManager_8006F754 *mgr = UnkManager_8006F754::Instance();
-    mgr->field_0xC = 1;
+    NpcManager *manager = NpcManager::Instance();
+    manager->m_canAttack = true;
 }
 
 void NpcSonicType::fn_8006F494(float dt) {
@@ -353,8 +353,7 @@ void NpcSonicType::fn_8006F494(float dt) {
                 kind = 2;
             }
         } else if (flags & 0x70000) {
-            if (m_npc->m_character != CHARACTER_MARIA &&
-                UnkManager_8006F754::Instance()->field_0xC &&
+            if (m_npc->m_character != CHARACTER_MARIA && NpcManager::Instance()->m_canAttack &&
                 fn_8020D2A8(m_npc->fn_80073A08()) != 1) {
                 if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
                     10000.0f) {

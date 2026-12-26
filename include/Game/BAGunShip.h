@@ -96,10 +96,10 @@ class BAGunShip : public Gadget {
      * succeeds (name inferred). */
     void StartCrashEffect();
     /* With a muzzle frame, passes kind 0x1D and a parameter block to fn_80051C34: the frame's
-     * position and the vector from there to the character that fn_800A8B74 returns for lbl_805EE588
-     * (to the origin when that character cannot be locked), with its y set to 0 when it is > 0 (a
-     * NaN y is left unchanged); then passes sound 0x7930 to AudioManager::Play. Without a muzzle
-     * frame nothing happens. Returns "interval" either way (a shot and its interval; name
+     * position and the vector from there to the character that PlayerManager::GetPlayer returns for
+     * g_player1Id (to the origin when that character cannot be locked), with its y set to 0 when it
+     * is > 0 (a NaN y is left unchanged); then passes sound 0x7930 to AudioManager::Play. Without a
+     * muzzle frame nothing happens. Returns "interval" either way (a shot and its interval; name
      * inferred). */
     float Shoot();
 

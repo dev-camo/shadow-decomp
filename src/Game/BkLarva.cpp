@@ -47,7 +47,7 @@
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_8040_random.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -254,7 +254,7 @@ void BkLarva::Update(float dt) {
             m_timer = fn_8040EC80(1.0f, 2.0f);
             if (m_generator->field_0x138) {
                 boost::weak_ptr<CharInfo> player =
-                    fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+                    PlayerManager::Instance()->GetPlayer(g_player1Id);
                 boost::shared_ptr<CharInfo> character = player.lock();
                 Vector3 direction(0.0f, 0.0f, 0.0f);
                 if (character) {
@@ -587,8 +587,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         break;
     case STATE_WATCH: {
         if ((g_gameState.clock.stageFrameCount & 7) == 0) {
-            boost::weak_ptr<CharInfo> player =
-                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+            boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
             boost::shared_ptr<CharInfo> character = player.lock();
             if (character) {
                 field_0x138 = m_boundary.fn_801A68C0(character->m_position);

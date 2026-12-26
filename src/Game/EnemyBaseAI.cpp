@@ -28,7 +28,7 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
@@ -499,7 +499,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
 
 const Vector3 *EnemyBaseAI::fn_8017C3C8() {
     boost::weak_ptr<CharInfo> target =
-        fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(m_enemy));
+        PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(m_enemy));
     if (!target.expired()) {
         boost::shared_ptr<CharInfo> character = target.lock();
         return &character->m_position;
@@ -508,7 +508,7 @@ const Vector3 *EnemyBaseAI::fn_8017C3C8() {
 }
 
 const UnkRotation3 *EnemyBaseAI::fn_8019B428() {
-    boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {
         return &character->m_rotation;
@@ -517,7 +517,7 @@ const UnkRotation3 *EnemyBaseAI::fn_8019B428() {
 }
 
 float EnemyBaseAI::fn_8019B430() {
-    boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {
         return character->m_rotation.y;
@@ -525,15 +525,16 @@ float EnemyBaseAI::fn_8019B430() {
     return fn_8017C684(m_enemy)->y;
 }
 
-/* When the character info nearest to the enemy (fn_800A8A7C) has not expired and its field_0x54
- * is not -1: returns its position, moved sideways by 30 or 50 when the enemy's position projected
- * for the view of the camera unit with that index (fn_8000F57C) lies outside -1 to 1 in x or y or
- * above 0 in z (30 when its own projection lies inside), then by radius in a random direction about
- * the y axis when radius is above 0. Otherwise returns the enemy's position. The original casts the
- * character info to Player::PlayerBase and uses the result without testing it. */
+/* When the character info nearest to the enemy (PlayerManager::GetNearestPlayer) has not expired
+ * and its field_0x54 is not -1: returns its position, moved sideways by 30 or 50 when the enemy's
+ * position projected for the view of the camera unit with that index (fn_8000F57C) lies outside -1
+ * to 1 in x or y or above 0 in z (30 when its own projection lies inside), then by radius in a
+ * random direction about the y axis when radius is above 0. Otherwise returns the enemy's position.
+ * The original casts the character info to Player::PlayerBase and uses the result without testing
+ * it. */
 Vector3 EnemyBaseAI::fn_80196628(float radius) {
     boost::weak_ptr<CharInfo> target =
-        fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(m_enemy));
+        PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(m_enemy));
     if (!target.expired()) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());

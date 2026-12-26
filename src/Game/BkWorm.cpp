@@ -23,7 +23,7 @@
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_random.h"
 #include "Game/RangeBase.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 
 using Effect::System::EffectElement;
@@ -258,8 +258,7 @@ void BkWormBase::fn_80192394() {
     const UnkBkWormWeapon_804C97C0 &weapon = lbl_804C97C0[m_setData.weaponType];
     for (int i = 0; i < weapon.count; i++) {
         field_0x2B4[i] = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
-        boost::weak_ptr<CharInfo> target =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
         boost::shared_ptr<CharInfo> character = target.lock();
         if (character) {
             boost::shared_ptr<Player::PlayerBase> player =

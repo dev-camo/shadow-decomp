@@ -27,7 +27,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/fn_802285A0.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -191,13 +191,13 @@ extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
     boost::shared_ptr<Player::Player> player = Player::PlayerShadow::Create(charId);
     player->fn_8007A4CC(playerIdx);
     player->GetInput()->fn_800A871C(playerIdx);
-    fn_800A8F08(UnkManager_80074194::Instance(), player);
+    PlayerManager::Instance()->Register(player);
     switch (playerIdx) {
     case 0:
-        lbl_805EE588 = player->field_0x298;
+        g_player1Id = player->field_0x298;
         break;
     case 1:
-        lbl_805E4968 = player->field_0x298;
+        g_player2Id = player->field_0x298;
         break;
     }
 }

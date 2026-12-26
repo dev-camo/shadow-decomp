@@ -32,7 +32,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -148,7 +148,7 @@ void Meteors::Update(float dt) {
     switch (m_state) {
     case 0: {
         boost::shared_ptr<CharInfo> nearest(
-            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock());
+            PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (offset.Length() < m_params.m_range) {

@@ -23,7 +23,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "layout_check.h"
 
 extern "C" {
@@ -90,8 +90,8 @@ void TStageInitalizeTask::Update(float dt) {
             if (stageMgr != 0) {
                 stageMgr->field_0x14 = 1;
                 NowLoading::Hide();
-                fn_800A8D9C(UnkManager_80074194::Instance());
-                fn_800A8DFC(UnkManager_80074194::Instance());
+                PlayerManager::Instance()->HidePlayers();
+                PlayerManager::Instance()->ShowPlayers();
             }
             lbl_805EFC20 = 1;
             Finish();
@@ -137,7 +137,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
         }
         const UnkRecord_80176C3C *current = UnkObject_800B74B4::Instance()->FindRecord(-1);
         if (current != 0 && (current->field_0x8 & 8) != 0) {
-            fn_800B7E44(lbl_805EE588);
+            fn_800B7E44(g_player1Id);
         }
         TBlockManage::s_instances[0]->SetPosition(0);
         return true;
@@ -149,19 +149,19 @@ extern "C" void fn_80176E84(bool useOffset) {
     StageStatus *stageStatus = StageStatus::Instance();
     if (fn_80177D14()->field_0x29 != 0 || g_gameState.sequence.isFlashback) {
         Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
-        fn_800B7F88(lbl_805EE588, pos, stageStatus->m_savePoints.GetCurrentRotation(lbl_805EE588));
+        fn_800B7F88(g_player1Id, pos, stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
     } else if (useOffset == true) {
-        fn_800B7F88(lbl_805EE588, stageStatus->m_savePoints.GetCurrentPosition(lbl_805EE588),
-                    stageStatus->m_savePoints.GetCurrentRotation(lbl_805EE588));
+        fn_800B7F88(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
+                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
 
         const Vector3 &pos1 =
-            stageStatus->m_savePoints.GetCurrentPosition(lbl_805E4968) + Vector3(10.0f, 0.0f, 0.0f);
-        fn_800B7F88(lbl_805E4968, pos1, stageStatus->m_savePoints.GetCurrentRotation(lbl_805E4968));
+            stageStatus->m_savePoints.GetCurrentPosition(g_player2Id) + Vector3(10.0f, 0.0f, 0.0f);
+        fn_800B7F88(g_player2Id, pos1, stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
     } else {
-        fn_800B7F88(lbl_805EE588, stageStatus->m_savePoints.GetCurrentPosition(lbl_805EE588),
-                    stageStatus->m_savePoints.GetCurrentRotation(lbl_805EE588));
-        fn_800B7F88(lbl_805E4968, stageStatus->m_savePoints.GetCurrentPosition(lbl_805E4968),
-                    stageStatus->m_savePoints.GetCurrentRotation(lbl_805E4968));
+        fn_800B7F88(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
+                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
+        fn_800B7F88(g_player2Id, stageStatus->m_savePoints.GetCurrentPosition(g_player2Id),
+                    stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
     }
 }
 

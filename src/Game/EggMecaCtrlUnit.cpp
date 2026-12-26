@@ -32,7 +32,7 @@
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -65,7 +65,7 @@ EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     field_0x4 = 0;
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_eggMecaParam->m_previousTargetPosition = m_eggMecaParam->m_targetPosition =
@@ -86,7 +86,7 @@ EggMecaCtrlUnit_GetStatus::~EggMecaCtrlUnit_GetStatus() {}
 bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
     m_eggMecaParam->m_previousTargetPosition = m_eggMecaParam->m_targetPosition;
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_eggMecaParam->m_playerPosition = playerInfo->m_position;

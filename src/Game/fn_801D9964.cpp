@@ -7,7 +7,7 @@
 #include "Game/AudioTableUnit.h"
 #include "Game/IsndCallSE.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -24,15 +24,13 @@ float GetDistanceFromOffsetVolume(const Vector3 *position) {
         float distance1 = distance0;
 
         {
-            boost::weak_ptr<CharInfo> player =
-                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+            boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
             if (boost::shared_ptr<CharInfo> character = player.lock()) {
                 distance0 = (character->m_position - *position).Length();
             }
         }
         {
-            boost::weak_ptr<CharInfo> player =
-                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805E4968);
+            boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player2Id);
             if (boost::shared_ptr<CharInfo> character = player.lock()) {
                 distance1 = (character->m_position - *position).Length();
             }
@@ -41,7 +39,7 @@ float GetDistanceFromOffsetVolume(const Vector3 *position) {
         return distance0 < distance1 ? distance0 : distance1;
     }
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     if (boost::shared_ptr<CharInfo> character = player.lock()) {
         return (character->m_position - *position).Length();
     }

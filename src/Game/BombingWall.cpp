@@ -13,7 +13,7 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -85,7 +85,7 @@ void BombingWall::UpdateBody(float dt) {
 
         if (m_params.type == 0) {
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+                PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
             if (nearest.get() != 0) {
                 Vector3 distance = nearest->m_position - m_charInfo->m_position;

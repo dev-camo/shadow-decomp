@@ -7,12 +7,11 @@
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerManage.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -48,10 +47,10 @@ void PostManageTask::Update(float dt) {
  * player's input unless play is stopped or the player's PlayerStatus::IgnoreInput is set.
  * Unchecked contract: a live character info is a PlayerBase, and a driven vehicle is live. */
 void UpdateCameraTargets() {
-    UnkManager_80074194 *players = UnkManager_80074194::Instance();
+    PlayerManager *players = PlayerManager::Instance();
     /* The original tests the player index with bne, as for i != 2 (i < 2 gives blt). */
     for (int i = 0; i != 2; i++) {
-        boost::weak_ptr<CharInfo> weak = fn_800A8C54(players, i);
+        boost::weak_ptr<CharInfo> weak = players->GetPlayerByUser(i);
         if (!weak.expired()) {
             boost::shared_ptr<CharInfo> character = weak.lock();
             boost::shared_ptr<PlayerBase> player =

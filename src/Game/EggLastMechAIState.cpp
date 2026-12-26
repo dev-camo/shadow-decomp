@@ -4,7 +4,6 @@
 #include "Game/EggLastMechCamera.h"
 #include "Game/EggLastMechTask.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerManage.h"
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
@@ -13,7 +12,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include <cmath>
 
 namespace EggLastMech {
@@ -202,7 +201,7 @@ void Event::Execute(EggLastMech *mech) {
                         mech->ChangeState(Idle::Instance(), 0);
                         return;
                     }
-                    fn_800A8DFC(UnkManager_80074194::Instance());
+                    PlayerManager::Instance()->ShowPlayers();
                     switch (mech->m_currentEvent) {
                     case EVENT_FEVER_RING: {
                         SpawnFeverRings(player);

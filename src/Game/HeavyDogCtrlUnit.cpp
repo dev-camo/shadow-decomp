@@ -34,7 +34,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/StageStatus.h"
 #include "Game/Target.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResult_80051B58.h"
@@ -90,7 +90,7 @@ HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
     m_heavyDogParam->field_0x188 = m_heavyDogParam->m_charInfo->m_position;
     m_heavyDogParam->field_0x194 = m_heavyDogParam->m_charInfo->m_position;
 #endif
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_heavyDogParam->field_0x188 = playerInfo->m_position;
@@ -100,7 +100,7 @@ HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
 HeavyDogCtrlUnit_GetStatus::~HeavyDogCtrlUnit_GetStatus() {}
 
 bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_heavyDogParam->field_0x194 = playerInfo->m_position;

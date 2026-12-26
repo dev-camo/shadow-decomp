@@ -24,7 +24,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -158,7 +158,7 @@ void CityLaser::Update(float dt) {
     switch (m_state) {
     case 0: {
         boost::shared_ptr<CharInfo> character =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+            PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
         if (character.get() != 0) {
             Vector3 distance = character->m_position - m_charInfo->m_position;

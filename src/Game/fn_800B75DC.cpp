@@ -31,7 +31,7 @@
 #include "Game/StageStatus.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -56,7 +56,7 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Vector3 &positio
 }
 
 void fn_800B7F88(int playerIndex, const Vector3 &position, const UnkRotation3 &rotation) {
-    boost::weak_ptr<CharInfo> charInfo = fn_800A8B74(UnkManager_80074194::Instance(), playerIndex);
+    boost::weak_ptr<CharInfo> charInfo = PlayerManager::Instance()->GetPlayer(playerIndex);
     fn_800B8000(charInfo, position, rotation);
 }
 
@@ -68,8 +68,7 @@ void fn_800B7EF8(const boost::weak_ptr<CharInfo> &target) {
 }
 
 void fn_800B7E44(int playerIndex) {
-    boost::shared_ptr<CharInfo> charInfo =
-        fn_800A8B74(UnkManager_80074194::Instance(), playerIndex).lock();
+    boost::shared_ptr<CharInfo> charInfo = PlayerManager::Instance()->GetPlayer(playerIndex).lock();
     if (charInfo.get() != 0) {
         charInfo->ReceiveCommand(new Player::ToSuperCommand(true));
     }
