@@ -181,7 +181,10 @@ void UpDownReel::UpdateBody(float dt) {
             m_hangAngles = m_handleRotation;
             m_hangAngles.y += s_halfTurn + m_charInfo->m_rotation.y;
             rider->ReceiveCommand(new Player::TouchHangCommand(
-                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 3, 4));
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
+                Player::TouchHangCommand::HANG_CAN_JUMP |
+                    Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
+                4));
         }
     } else {
         m_handleRotation.y = fn_8012773C(0.0f, m_handleRotation.y, s_returnStep);
@@ -199,7 +202,10 @@ void UpDownReel::OnCollision(ColliDetectArgs &args) {
         if (context.m_found) {
             if (boost::shared_ptr<CharInfo> hit = context.m_hit.lock()) {
                 hit->ReceiveCommand(new Player::TouchHangCommand(
-                    boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 3, 4));
+                    boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
+                    Player::TouchHangCommand::HANG_CAN_JUMP |
+                        Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
+                    4));
             }
 
             m_rideFlags.Set(RIDE_TOUCHED);

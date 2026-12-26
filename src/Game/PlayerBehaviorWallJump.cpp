@@ -1,4 +1,4 @@
-/* Player::Behavior::WallJump (class name from RTTI): player wall-jump behaviour. File name
+/* Player::Behavior::WallJump (class name from RTTI): the player jumps off a wall. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorWallJump.h"
@@ -32,12 +32,12 @@ bool WallJump::CanInitialize(Type::Id, const InitializeArgs &) {
 }
 
 void WallJump::Initialize(Type::Id, const InitializeArgs &args) {
-    const InitializeArgsWallJump *wjArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
-    m_player->m_collisionEventHandler = boost::bind(&WallJump::fn_80092500, this, _1);
+    const InitializeArgsWallJump *jumpArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
+    m_player->m_collisionEventHandler = boost::bind(&WallJump::OnCollision, this, _1);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_WALL_JUMP, 10.0f);
-    m_jumpDir = wjArgs->field_0x14;
+    m_jumpDir = jumpArgs->m_direction;
     field_0x34 = 0;
-    if (fn_80092694(wjArgs->field_0x8, wjArgs->field_0x14)) {
+    if (HasOppositeWall(jumpArgs->m_wallNormal, jumpArgs->m_direction)) {
         m_timer = 4.0f;
         m_player->field_0x18 = m_jumpDir * 200.0f;
         m_player->m_effect->StartBelt(5.0f);
@@ -66,7 +66,7 @@ void WallJump::Update(float dt) {
         m_player->field_0x24 += m_jumpDir * 400.0f;
     } else {
         m_player->field_0x24 += m_jumpDir * 450.0f;
-        if (!fn_800925FC(m_player->m_position, m_player->field_0x18.Normalized() * 113.6f)) {
+        if (!HitsHangWall(m_player->m_position, m_player->field_0x18.Normalized() * 113.6f)) {
             m_timer = 0.0f;
         }
     }
@@ -80,19 +80,19 @@ void WallJump::Update(float dt) {
     }
 }
 
-bool WallJump::fn_80092694(const Vector3 &wallNormal, const Vector3 &jumpDir) {
-    Vector3 dir(jumpDir.Normalized());
+bool WallJump::HasOppositeWall(const Vector3 &wallNormal, const Vector3 &direction) {
+    Vector3 dir(direction.Normalized());
     float scale = 80.0f;
     float dot = Dot(dir, wallNormal);
     dir *= scale * (1.0f / dot);
-    return fn_800925FC(m_player->m_position, dir);
+    return HitsHangWall(m_player->m_position, dir);
 }
 
-bool WallJump::fn_800925FC(const Vector3 &pos, const Vector3 &offset) {
-    Line seg(pos, pos + offset);
+bool WallJump::HitsHangWall(const Vector3 &position, const Vector3 &offset) {
+    Line seg(position, position + offset);
 #ifdef SHADOW_MATCHING
-    /* Left uninitialized in the matching build as in the original: when FindLineHit finds no usable
-     * hit, it leaves attr untouched and the bit test below reads an indeterminate value. */
+    /* As in the original: without a hit FindLineHit stores nothing, and the test below reads this
+     * uninitialized value. */
     u32 attr;
 #else
     u32 attr = 0;
@@ -104,7 +104,7 @@ bool WallJump::fn_800925FC(const Vector3 &pos, const Vector3 &offset) {
     return false;
 }
 
-void WallJump::fn_80092500(CollisionEventArgs &event) {
+void WallJump::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     UnkProbeHit_8001E9BC *hit = result->GetHit();
     u32 attr = result->GetRangeAttr();

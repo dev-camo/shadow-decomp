@@ -13,12 +13,9 @@ class CharInfo;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsSomethingHang (class name from RTTI name at 0x804B1C00 / record
- * at 0x805E4610 in USA (GUPE8P), with Player::Behavior::InitializeArgs as its only base): the
- * arguments for SomethingHang, 0x1C bytes. Its constructor (0x8009BE98) passes 0xF to the base
- * constructor, copies target to 0x8, and stores position, angles and flags at 0x10, 0x14 and 0x18;
- * its destructor is at 0x8009BE28. Parameter and member names are inferred from
- * Player::TouchHangCommand::fn_801D9CFC (0x8009BD80) and Player::Behavior::SomethingHang. */
+/* Player::Behavior::InitializeArgsSomethingHang (class name from RTTI): the arguments for
+ * SomethingHang, 0x1C bytes. TouchHangCommand builds them from its own members. The names of the
+ * members are inferred. */
 class InitializeArgsSomethingHang : public InitializeArgs {
   public:
     InitializeArgsSomethingHang(const boost::weak_ptr<CharInfo> &target, const Vector3 *position,
@@ -30,75 +27,50 @@ class InitializeArgsSomethingHang : public InitializeArgs {
     /* 0x08 */ boost::weak_ptr<CharInfo> m_target;
     /* 0x10 */ const Vector3 *m_position;
     /* 0x14 */ const UnkRotation3 *m_angles;
-    /* 0x18 */ u32 m_flags;
+    /* 0x18 */ u32 m_flags; /* TouchHangCommand::HangFlag */
 };
 CHECK_SIZEOF(InitializeArgsSomethingHang, 0x1C);
 
-/* Player::Behavior::SomethingHang (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the player hang-on-object behaviour (0x34 bytes). Parameter, member and helper names are
- * inferred. */
+/* Player::Behavior::SomethingHang (class name from RTTI): the player hangs on an object that
+ * carries it, for example a coaster or a rocket, 0x34 bytes. The names of its functions and members
+ * are inferred. */
 class SomethingHang : public Behavior {
   public:
     SomethingHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~SomethingHang();
-    /* Returns false when m_player->m_hangWaitTime > 0.0f or the status bit HoldObject is set; true
-     * otherwise. m_player must be non-null (unchecked). */
+    /* False for a short time after the player has let go (m_hangWaitTime) and while it holds an
+     * object. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters SomethingHang: copies target, borrowed m_position/m_angles pointers and m_flags from
-     * args (static_cast to InitializeArgsSomethingHang, unchecked), resets m_blendTimer to 0.1f,
-     * sets the status bits NoChaosPower, Hang and KeepRotation and clears OnGround, plays
-     * STATE_HANG (blend 2.0f), zeroes m_player->field_0x18, and when m_target has not expired sends
-     * RideCommand to the locked target (target must lock to a non-null CharInfo, unchecked). The
-     * pointees of m_position and m_angles must stay live while SomethingHang is active (unchecked).
-     * m_player and m_player->m_motion must be non-null (unchecked). */
+    /* args: InitializeArgsSomethingHang. Stops the player, plays STATE_HANG (blend 2.0f) and sends
+     * the object a RideCommand. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits SomethingHang: clears the status bits NoChaosPower, Hang and KeepRotation and resets
-     * the abilities Jump and UseWeapon; when m_target has not expired, locks m_target (must lock to
-     * a non-null CharInfo, unchecked), sends CancelCommand when nextId is Type::Damage or
-     * Type::Dead, and sends LeaveCommand; then sets m_player->m_hangWaitTime to 0.25f. m_player
-     * must be non-null (unchecked). */
+    /* Also sends the object a LeaveCommand, and before it a CancelCommand when the player is hurt
+     * (Damage) or dies (Dead). */
     virtual void Finalize(Type::Id nextId);
-    /* Handles commands while m_target has not expired:
-     * - 1 (AccelerateInputCommand, static_cast unchecked): if m_target locks non-null, forwards a
-     *   new AccelerateInputCommand with the same vector and arg 4.
-     * - 0x106 (Player::StartActionCommand): when (m_flags & 4) == 0, requests Fall via
-     *   m_player->m_executer->ChangeBehavior (the executer can decline) and marks the command as
-     *   received.
-     * - 0x112 (Player::TouchHangCommand, static_cast unchecked): updates m_target if its locked
-     *   pointer differs, replaces borrowed m_position/m_angles pointers and m_flags, and marks the
-     *   command as received.
-     * command, m_player, and m_player->m_executer (on command 0x106 with (m_flags & 4) == 0) must
-     * be non-null (unchecked). */
+    /* - AccelerateInputCommand (1): passes the input on to the object.
+     * - StartActionCommand (0x106): requests Fall, unless HANG_NO_LET_GO is set.
+     * - TouchHangCommand (0x112): takes over its object, place and flags. */
     virtual void OnCommand(CharCommand *command);
-    /* If m_target has expired, requests Fall and returns immediately. Otherwise sets the ability
-     * Jump when m_flags bit 0 is set and UseWeapon when m_flags bit 1 is set (clear bits leave
-     * those abilities unchanged; Finalize resets them on exit), counts m_blendTimer down by dt when
-     * m_blendTimer > 0.0f (clamping to 0.0f and sending UseCommand to the locked target when it
-     * reaches <= 0.0f; target must lock non-null, unchecked), calls fn_8008E16C(dt), and when
-     * !fn_8000A950(dt) updates m_player->field_0x18 to (m_player->m_position -
-     * m_player->m_previousPosition) / dt. m_player, m_player->m_executer (when expired), and
-     * borrowed m_position/m_angles must be live (unchecked). */
+    /* Requests Fall when the object no longer exists. Otherwise the player moves along with it, and
+     * the object receives a UseCommand once the player is at its place. */
     virtual void Update(float dt);
 
-    /* Allocates a SomethingHang for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Returns the local hang offset rotated by *m_angles (YXZ order). m_angles must be non-null
-     * (unchecked). */
-    Vector3 fn_8008E2C8() const;
-    /* Moves m_player->m_position and m_player->m_rotation toward *m_position - fn_8008E2C8() and
-     * *m_angles, snapping when m_blendTimer == 0.0f or blending by min(dt / m_blendTimer, 1.0f).
-     * m_player, m_position and m_angles must be non-null (unchecked). */
-    void fn_8008E16C(float dt);
+    /* Returns the way from the player's position to its hands, turned by *m_angles. */
+    Vector3 GetHangOffset() const;
+    /* Moves the player so that its hands are at *m_position, smoothly for the first 0.1 seconds,
+     * and gives it the rotation *m_angles. */
+    void MoveToHangPosition(float dt);
 
-    /* 0x1C */ boost::weak_ptr<CharInfo> m_target;
-    /* 0x24 */ const Vector3 *m_position;
-    /* 0x28 */ const UnkRotation3 *m_angles;
-    /* 0x2C */ float m_blendTimer;
-    /* 0x30 */ u32 m_flags;
+    /* 0x1C */ boost::weak_ptr<CharInfo> m_target; /* the object */
+    /* 0x24 */ const Vector3 *m_position;          /* of the hands; belongs to the object */
+    /* 0x28 */ const UnkRotation3 *m_angles;       /* of the player; belongs to the object */
+    /* 0x2C */ float m_blendTimer;                 /* seconds until the player is at its place */
+    /* 0x30 */ u32 m_flags;                        /* TouchHangCommand::HangFlag */
 };
 CHECK_SIZEOF(SomethingHang, 0x34);
 

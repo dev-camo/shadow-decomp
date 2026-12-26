@@ -396,8 +396,10 @@ void Helicopter::UpdateTilt(float dt) {
 }
 
 void Helicopter::SendTouchHang(boost::shared_ptr<CharInfo> rider) {
-    rider->ReceiveCommand(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                       &m_hangPosition, &m_hangAngles, 3, 4));
+    rider->ReceiveCommand(new Player::TouchHangCommand(
+        boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
+        Player::TouchHangCommand::HANG_CAN_JUMP | Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
+        4));
 }
 
 void Helicopter::OnCollisionBarA(ColliDetectArgs &args) {

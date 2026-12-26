@@ -1,6 +1,6 @@
-/* Player::Behavior::SomethingHang (class name from RTTI): player hang-on-object behaviour. File
- * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Player::Behavior::SomethingHang (class name from RTTI): the player hangs on an object that
+ * carries it. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorSomethingHang.h"
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
@@ -16,7 +16,7 @@ namespace Behavior {
 
 static const char *s_name = "SomethingHang";
 
-/* The hang offsets, upwards and forwards (names inferred). */
+/* The place of the hands relative to the player, up and forward (names inferred). */
 static const float s_hangOffsetY = MetersToUnits(0.6f);
 static const float s_hangOffsetZ = MetersToUnits(0.05f);
 
@@ -85,7 +85,7 @@ void SomethingHang::OnCommand(CharCommand *command) {
         break;
     }
     case 0x106:
-        if ((m_flags & 4) == 0) {
+        if ((m_flags & TouchHangCommand::HANG_NO_LET_GO) == 0) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
@@ -95,9 +95,9 @@ void SomethingHang::OnCommand(CharCommand *command) {
         if (m_target.lock() != hangCmd->m_target.lock()) {
             m_target = hangCmd->m_target;
         }
-        m_position = hangCmd->field_0x1C;
-        m_angles = hangCmd->field_0x20;
-        m_flags = hangCmd->field_0x24;
+        m_position = hangCmd->m_position;
+        m_angles = hangCmd->m_angles;
+        m_flags = hangCmd->m_hangFlags;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -109,10 +109,10 @@ void SomethingHang::Update(float dt) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
-    if ((m_flags & 1) != 0) {
+    if ((m_flags & TouchHangCommand::HANG_CAN_JUMP) != 0) {
         m_player->m_abilities.Set(PlayerAbility::Jump);
     }
-    if ((m_flags & 2) != 0) {
+    if ((m_flags & TouchHangCommand::HANG_CAN_USE_WEAPON) != 0) {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     }
     if (m_blendTimer > 0.0f) {
@@ -123,13 +123,13 @@ void SomethingHang::Update(float dt) {
             target->ReceiveCommand(new UseCommand(m_player->m_self));
         }
     }
-    fn_8008E16C(dt);
+    MoveToHangPosition(dt);
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
 }
 
-Vector3 SomethingHang::fn_8008E2C8() const {
+Vector3 SomethingHang::GetHangOffset() const {
     Matrix34 matrix;
     matrix = lbl_805E0720;
     matrix.RotateY(m_angles->y);
@@ -138,8 +138,8 @@ Vector3 SomethingHang::fn_8008E2C8() const {
     return matrix * Vector3(0.0f, s_hangOffsetY, -s_hangOffsetZ);
 }
 
-void SomethingHang::fn_8008E16C(float dt) {
-    Vector3 targetPos = *m_position - fn_8008E2C8();
+void SomethingHang::MoveToHangPosition(float dt) {
+    Vector3 targetPos = *m_position - GetHangOffset();
     if (m_blendTimer == 0.0f) {
         m_player->m_position = targetPos;
         m_player->m_rotation = *m_angles;

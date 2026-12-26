@@ -74,9 +74,10 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const
     m_model->RequestMotion(2);
 
     if (boost::shared_ptr<CharInfo> info = m_rider.lock()) {
-        info->ReceiveCommand(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                          &m_charInfo->m_position,
-                                                          &m_charInfo->m_rotation, 3, 4));
+        info->ReceiveCommand(new Player::TouchHangCommand(
+            boost::weak_ptr<CharInfo>(m_charInfo), &m_charInfo->m_position, &m_charInfo->m_rotation,
+            Player::TouchHangCommand::HANG_CAN_JUMP | Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
+            4));
     }
 
     UpdateModelMatrix();
@@ -101,9 +102,12 @@ void Parachute::Update(float dt) {
 
     if (!m_stateFlags.Test(FLAG_RELEASED)) {
         if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
-            rider->ReceiveCommand(new Player::TouchHangCommand(
-                boost::weak_ptr<CharInfo>(m_charInfo), &m_charInfo->m_position,
-                &m_charInfo->m_rotation, 3, 4));
+            rider->ReceiveCommand(
+                new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
+                                             &m_charInfo->m_position, &m_charInfo->m_rotation,
+                                             Player::TouchHangCommand::HANG_CAN_JUMP |
+                                                 Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
+                                             4));
         }
     }
 

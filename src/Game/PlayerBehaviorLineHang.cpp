@@ -1,6 +1,6 @@
-/* Player::Behavior::LineHang (class name from RTTI): LineHang behaviour. File name inferred from
- * the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::LineHang (class name from RTTI): the player hangs on a line and moves along it.
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/PlayerBehaviorLineHang.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -24,11 +24,12 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-/* Hang offsets (names inferred). */
-const float s_mode0UpOffset = MetersToUnits(0.6f);
-const float s_mode0ForwardOffset = MetersToUnits(0.05f);
-const float s_mode1UpOffset = MetersToUnits(0.4f);
-const float s_mode1ForwardOffset = MetersToUnits(0.0f);
+/* The place of the hands relative to the player on a horizontal and on a vertical line (names
+ * inferred). */
+const float s_horizontalUpOffset = MetersToUnits(0.6f);
+const float s_horizontalForwardOffset = MetersToUnits(0.05f);
+const float s_verticalUpOffset = MetersToUnits(0.4f);
+const float s_verticalForwardOffset = MetersToUnits(0.0f);
 
 } // namespace
 
@@ -54,9 +55,9 @@ bool LineHang::CanInitialize(Type::Id, const InitializeArgs &args) {
     if (!fn_8040FB88(seg.get(), &m_player->m_position)) {
         return false;
     }
-    int mode = fn_8008ABC8(hangArgs.m_line);
+    int mode = GetHangMode(hangArgs.m_line);
     Vector3 closest(fn_8040FC3C(seg.get(), &m_player->m_position));
-    if (mode == 0) {
+    if (mode == MODE_HORIZONTAL) {
         if (Dot(closest - m_player->m_position, m_player->m_worldUp) > 0.0f) {
             return true;
         }
@@ -89,8 +90,8 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_player->m_status.Reset(PlayerStatus::Stream);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-    m_mode = fn_8008ABC8(m_line);
-    if (m_mode == 0) {
+    m_mode = GetHangMode(m_line);
+    if (m_mode == MODE_HORIZONTAL) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_HANG, 2.0f);
     } else {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_VERTICAL_HANG, 2.0f);
@@ -98,15 +99,15 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     }
     m_player->field_0x18.Clear();
     if (previousId == Type::Stream) {
-        fn_8008ACCC();
+        EnterStream();
     }
-    m_gravity = m_player->m_up;
+    m_streamUp = m_player->m_up;
     if (!m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
         target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
     }
     m_blendTimer = 0.1f;
-    fn_8008A838();
+    UpdateAnchor();
     m_player->m_sound->PlaySound(0x14);
     fn_8034DF48(0xA, m_player->field_0x54);
 }
@@ -140,9 +141,9 @@ void LineHang::OnCommand(CharCommand *command) {
     case 6: {
         AccelerateCommand *accelCmd = static_cast<AccelerateCommand *>(command);
         if (IsNearZero(accelCmd->m_acceleration)) {
-            m_gravity = m_player->m_worldUp;
+            m_streamUp = m_player->m_worldUp;
         } else {
-            m_gravity = -accelCmd->m_acceleration.Normalized();
+            m_streamUp = -accelCmd->m_acceleration.Normalized();
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -155,8 +156,8 @@ void LineHang::OnCommand(CharCommand *command) {
         break;
     case 0x106:
         switch (m_mode) {
-        case 1:
-            m_flags.Set(2);
+        case MODE_VERTICAL:
+            m_flags.Set(FLAG_ACTION_HELD);
             break;
         default:
             if (m_player->m_status.Test(PlayerStatus::Stream)) {
@@ -169,7 +170,7 @@ void LineHang::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x107:
-        m_flags.Reset(2);
+        m_flags.Reset(FLAG_ACTION_HELD);
         break;
     case 0x111: {
         TouchLineCommand *touchCmd = static_cast<TouchLineCommand *>(command);
@@ -182,9 +183,9 @@ void LineHang::OnCommand(CharCommand *command) {
     case 0x122: {
         StreamCommand *streamCmd = static_cast<StreamCommand *>(command);
         if (streamCmd->m_arg0 != 0) {
-            fn_8008ACCC();
+            EnterStream();
         } else {
-            fn_8008AC84();
+            LeaveStream();
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -193,13 +194,13 @@ void LineHang::OnCommand(CharCommand *command) {
 }
 
 void LineHang::Update(float dt) {
-    fn_8008A838();
+    UpdateAnchor();
     switch (m_mode) {
-    case 0:
-        fn_8008AF08(dt);
+    case MODE_HORIZONTAL:
+        UpdateHorizontalHang(dt);
         break;
-    case 1:
-        fn_8008AD14(dt);
+    case MODE_VERTICAL:
+        UpdateVerticalHang(dt);
         break;
     }
     if (!fn_8000A950(dt)) {
@@ -207,9 +208,9 @@ void LineHang::Update(float dt) {
     }
 }
 
-void LineHang::fn_8008AF08(float dt) {
+void LineHang::UpdateHorizontalHang(float dt) {
     if (m_player->m_status.Test(PlayerStatus::Stream)) {
-        m_player->m_up = m_gravity;
+        m_player->m_up = m_streamUp;
         if (m_player->m_motion->GetMotionState() != PlayerMotion::STATE_STREAM_HANG) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_STREAM_HANG, 10.0f);
         }
@@ -219,7 +220,7 @@ void LineHang::fn_8008AF08(float dt) {
         }
     }
     AlignToNormal(m_player, m_player->m_up);
-    fn_8008A65C(dt);
+    MoveToHangPosition(dt);
     if (!m_player->m_status.Test(PlayerStatus::Stream) &&
         m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->m_inputVector.LengthSquared() > 0.25f) {
@@ -234,23 +235,23 @@ void LineHang::fn_8008AF08(float dt) {
     }
 }
 
-void LineHang::fn_8008AD14(float dt) {
-    fn_8008A65C(dt);
+void LineHang::UpdateVerticalHang(float dt) {
+    MoveToHangPosition(dt);
     if ((m_player->m_status.Test(PlayerStatus::HasInput) &&
          m_player->m_inputVector.LengthSquared() > 0.25f) ||
-        m_flags.Test(2)) {
-        Vector3 inputDir(GetCameraForward(m_player));
+        m_flags.Test(FLAG_ACTION_HELD)) {
+        Vector3 cameraForward(GetCameraForward(m_player));
         /* The original ignores the result of this call (USA (GUPE8P) 0x8008ADA0). */
-        m_player->m_inputVector.Dot(inputDir);
+        m_player->m_inputVector.Dot(cameraForward);
         if (m_player->m_inputVector.z < -0.5f) {
             m_player->m_motion->SetMotionParameter(1.0f);
-        } else if (m_player->m_inputVector.z > 0.5f || m_flags.Test(2)) {
-            if (m_flags.Test(0) && m_flags.Test(1)) {
+        } else if (m_player->m_inputVector.z > 0.5f || m_flags.Test(FLAG_ACTION_HELD)) {
+            if (m_flags.Test(FLAG_AT_LOWER_END) && m_flags.Test(FLAG_CAN_LET_GO)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             } else {
                 m_player->m_motion->SetMotionParameter(-1.0f);
-                m_flags.Reset(1);
-                if (!m_flags.Test(0)) {
+                m_flags.Reset(FLAG_CAN_LET_GO);
+                if (!m_flags.Test(FLAG_AT_LOWER_END)) {
                     AudioManager::Instance()->Play(0x3007, 0, this, SE_OPTION_RENEW, 0, 5);
                 }
             }
@@ -258,49 +259,49 @@ void LineHang::fn_8008AD14(float dt) {
         if (fn_8000A980(m_player->m_inputVector.x) > 0.5f) {
             m_player->m_rotation.y -= 4.5f * dt * m_player->m_inputVector.x;
         }
-    } else if (m_flags.Test(0)) {
-        m_flags.Set(1);
+    } else if (m_flags.Test(FLAG_AT_LOWER_END)) {
+        m_flags.Set(FLAG_CAN_LET_GO);
     }
 }
 
-void LineHang::fn_8008ACCC() {
+void LineHang::EnterStream() {
     m_player->m_status.Set(PlayerStatus::KeepUpVector);
     m_player->m_status.Set(PlayerStatus::Stream);
 }
 
-void LineHang::fn_8008AC84() {
+void LineHang::LeaveStream() {
     m_player->m_status.Reset(PlayerStatus::KeepUpVector);
     m_player->m_status.Reset(PlayerStatus::Stream);
 }
 
-int LineHang::fn_8008ABC8(const boost::weak_ptr<Line> &line) {
+int LineHang::GetHangMode(const boost::weak_ptr<Line> &line) {
     boost::shared_ptr<Line> seg = line.lock();
     if (seg.get() != 0) {
         Vector3 dir((seg->start - seg->end).Normalized());
-        if (fn_8000A980(Dot(dir, m_player->m_worldUp)) > 0.5f) {
-            return 1;
+        if (fn_8000A980(Dot(dir, m_player->m_worldUp)) > 0.5f /* cos(60 degrees) */) {
+            return MODE_VERTICAL;
         }
     }
-    return 0;
+    return MODE_HORIZONTAL;
 }
 
-void LineHang::fn_8008A838() {
+void LineHang::UpdateAnchor() {
     boost::shared_ptr<Line> seg = m_line.lock();
     if (seg.get() != 0) {
-        Vector3 targetPos(m_player->m_position + fn_8008A75C());
-        m_anchorPos = fn_8040FC3C(seg.get(), &targetPos);
-        Vector3 endPt;
+        Vector3 handPos(m_player->m_position + GetHangOffset());
+        m_anchorPos = fn_8040FC3C(seg.get(), &handPos);
+        Vector3 lowerEnd;
         if (Dot(seg->start - seg->end, m_player->m_normal) >= 0.0f) {
-            endPt = seg->end;
+            lowerEnd = seg->end;
         } else {
-            endPt = seg->start;
+            lowerEnd = seg->start;
         }
-        if (DistanceSquared(m_anchorPos, endPt) < 0.01f) {
-            m_flags.Set(0);
+        if (DistanceSquared(m_anchorPos, lowerEnd) < 0.01f) {
+            m_flags.Set(FLAG_AT_LOWER_END);
         } else {
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_AT_LOWER_END);
         }
-        if (m_mode == 0) {
+        if (m_mode == MODE_HORIZONTAL) {
             Vector3 lineDir(seg->end - seg->start);
             Vector3 side(Cross(lineDir, m_player->m_up).Normalized());
             if (Dot(side, m_player->GetForward()) < 0.0f) {
@@ -313,23 +314,18 @@ void LineHang::fn_8008A838() {
     }
 }
 
-Vector3 LineHang::fn_8008A75C() {
-    /* Matching workaround: calls m_player.operator->() instead of m_player.get() because the
-     * original calls shared_ptr<PlayerBase>::operator->() (USA (GUPE8P) 0x8008A784, 0x8008A7D8) as
-     * a member call on m_player (m_player->GetForward()); m_player.get() emits an extra out-of-line
-     * shared_ptr<PlayerBase>::get() copy. Revisit if PlayerBase::GetForward becomes a PlayerBase
-     * member. */
-    if (m_mode == 0) {
-        return m_player->m_smoothNormal * s_mode0UpOffset +
-               m_player->GetForward() * s_mode0ForwardOffset;
+Vector3 LineHang::GetHangOffset() {
+    if (m_mode == MODE_HORIZONTAL) {
+        return m_player->m_smoothNormal * s_horizontalUpOffset +
+               m_player->GetForward() * s_horizontalForwardOffset;
     }
-    return m_player->m_smoothNormal * s_mode1UpOffset +
-           m_player->GetForward() * s_mode1ForwardOffset;
+    return m_player->m_smoothNormal * s_verticalUpOffset +
+           m_player->GetForward() * s_verticalForwardOffset;
 }
 
-void LineHang::fn_8008A65C(float dt) {
+void LineHang::MoveToHangPosition(float dt) {
     Vector3 targetPos;
-    targetPos = m_anchorPos - fn_8008A75C();
+    targetPos = m_anchorPos - GetHangOffset();
     if (m_blendTimer <= 0.0f) {
         m_blendTimer = 0.0f;
         m_player->m_position = targetPos;

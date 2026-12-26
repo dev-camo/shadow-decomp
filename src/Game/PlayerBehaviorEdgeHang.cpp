@@ -1,6 +1,6 @@
-/* Player::Behavior::EdgeHang (class name from RTTI): player edge-hang and ledge-climb behaviour.
- * File name inferred from the class. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+/* Player::Behavior::EdgeHang (class name from RTTI): the player hangs on an edge and climbs up or
+ * lets go. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorEdgeHang.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliMoveArgs.h"
@@ -22,9 +22,10 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-/* Hang offsets (names inferred). */
+/* The place of the player relative to the edge, up and away from the wall (names inferred). */
 const float s_hangUpOffset = MetersToUnits(-0.64f);
 const float s_hangNormalOffset = MetersToUnits(0.025f);
+/* Added to the player's radius to give the length of the wall probe (name inferred). */
 const float s_probeExtraDist = MetersToUnits(0.4f);
 
 } // namespace
@@ -42,13 +43,13 @@ EdgeHang::~EdgeHang() {}
 void EdgeHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
-        m_action = 1;
+        m_action = ACTION_CLIMB;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x105:
         break;
     case 0x106:
-        m_action = 2;
+        m_action = ACTION_LET_GO;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -70,17 +71,17 @@ void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x18.Clear();
     m_player->m_motion->SetMotion(PlayerMotion::STATE_EDGE_HANG, 0.0f);
-    m_mode = 0;
-    m_subState = 0;
-    m_action = 0;
+    m_mode = MODE_HANG;
+    m_step = 0;
+    m_action = ACTION_NONE;
     m_restTime = 0.8f;
-    m_edgePos = edgeArgs->field_0x8;
-    m_edgeNormal = edgeArgs->field_0x14;
-    m_edgeInfo = edgeArgs->field_0x20;
+    m_edgePos = edgeArgs->m_position;
+    m_edgeNormal = edgeArgs->m_normal;
+    m_edgeInfo = edgeArgs->m_charInfo;
     {
         CharaColliMoveRecord record;
         record.Set(m_edgeInfo);
-        m_player->SetMoveCallback(boost::bind(&EdgeHang::fn_8007F228, this, _1));
+        m_player->SetMoveCallback(boost::bind(&EdgeHang::OnCharaColliMove, this, _1));
         m_player->SetMoveRecord(record);
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
@@ -99,57 +100,57 @@ void EdgeHang::Finalize(Type::Id) {
 
 void EdgeHang::Update(float dt) {
     switch (m_mode) {
-    case 0:
-        fn_8007F52C(dt);
+    case MODE_HANG:
+        UpdateHang(dt);
         break;
-    case 1:
-        fn_8007F318(dt);
+    case MODE_CLIMB:
+        UpdateClimb(dt);
         break;
     }
 }
 
 void EdgeHang::PrintDebug() {}
 
-void EdgeHang::fn_8007F52C(float dt) {
-    switch (m_subState) {
+void EdgeHang::UpdateHang(float dt) {
+    switch (m_step) {
     case 0:
         m_restTime -= dt;
         if (m_restTime < 0.0f) {
-            m_subState++;
+            m_step++;
         }
         break;
     case 1:
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
             case DIRECTION_FRONT:
-                m_action = 1;
+                m_action = ACTION_CLIMB;
                 break;
             case DIRECTION_BACK:
-                m_action = 2;
+                m_action = ACTION_LET_GO;
                 break;
             }
         }
         break;
     }
-    if (!fn_8007F058()) {
-        m_action = 2;
+    if (!IsWallInFront()) {
+        m_action = ACTION_LET_GO;
     }
     switch (m_action) {
-    case 1:
-        m_mode = 1;
-        m_subState = 0;
+    case ACTION_CLIMB:
+        m_mode = MODE_CLIMB;
+        m_step = 0;
         break;
-    case 2:
+    case ACTION_LET_GO:
         m_player->field_0x18 = -m_player->GetForward() * 50.0f;
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         break;
     }
-    fn_8007F11C(dt);
+    MoveToHangPosition(dt);
     m_player->UpdatePosition();
 }
 
-void EdgeHang::fn_8007F318(float dt) {
-    switch (m_subState) {
+void EdgeHang::UpdateClimb(float dt) {
+    switch (m_step) {
     case 0:
         m_player->m_status.Reset(PlayerStatus::OwnMoveRecord);
         m_player->ResetMoveCallback();
@@ -158,22 +159,19 @@ void EdgeHang::fn_8007F318(float dt) {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
         m_passedUpTime = 0.0f;
-        m_subState++;
+        m_step++;
         break;
     case 1:
         if (IsPlayerFalling(m_player)) {
-            m_subState++;
+            m_step++;
         }
         break;
     case 2:
-        /* Matching workaround: call operator->() explicitly so MWCC emits the same out-of-line
-         * shared_ptr<PlayerBase>::operator->() call as the original (USA (GUPE8P) 0x8007F41C);
-         * m_player.get() emits a separate weak get() copy that shifts the unit by 8 bytes. */
         m_player->field_0x24 += m_player->GetForward() * 220.0f;
         break;
     }
     m_player->UpdatePosition();
-    if (m_subState >= 2) {
+    if (m_step >= 2) {
         MoveWithCollision(m_player, 0);
     }
     m_passedUpTime += dt;
@@ -186,7 +184,7 @@ void EdgeHang::fn_8007F318(float dt) {
     }
 }
 
-void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
+void EdgeHang::OnCharaColliMove(CharaColliMoveArgs &args) {
     Matrix34 mat(Matrix34::Translation(args.m_currentPose.m_position));
     mat = fn_8040FFBC(mat, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
     mat = fn_8040FEBC(&mat, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
@@ -196,7 +194,7 @@ void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
     args.m_owner->m_position = mat * args.m_owner->m_position;
 }
 
-void EdgeHang::fn_8007F11C(float dt) {
+void EdgeHang::MoveToHangPosition(float dt) {
     Vector3 targetPos;
     targetPos = (m_edgePos + m_player->m_up * s_hangUpOffset) + m_edgeNormal * s_hangNormalOffset;
     float t = 15.0f * dt;
@@ -205,7 +203,7 @@ void EdgeHang::fn_8007F11C(float dt) {
     TurnToDirection(m_player, -m_edgeNormal, 6.5f * dt);
 }
 
-bool EdgeHang::fn_8007F058() {
+bool EdgeHang::IsWallInFront() {
     Line seg;
     seg.start = m_player->m_position;
     seg.end =

@@ -149,8 +149,9 @@ class Helicopter : public Gadget {
      * the x angle to 16 degrees times the part's length divided by 60, clamped to 0 to 1. */
     void UpdateTilt(float dt);
     /* Sends rider a Player::TouchHangCommand with this gadget's character info, the hang position
-     * and the hang angles (and 3 and 4). The command is null when its allocation fails; the
-     * send happens either way. rider is passed by value: the callers copy it into a temporary. */
+     * and the hang angles; rider can jump off and shoot. The command is null when its allocation
+     * fails; the send happens either way. rider is passed by value: the callers copy it into a
+     * temporary. */
     void SendTouchHang(boost::shared_ptr<CharInfo> rider);
     /* The handle targets' callbacks: OnCollision for bar A or bar B. */
     void OnCollisionBarA(ColliDetectArgs &args);
