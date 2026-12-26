@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CaptureCage.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
@@ -38,24 +39,22 @@ const char *CaptureCage::s_name = "CaptureCage";
 
 } // namespace CaptureCage
 
-/* What the hit callback needs (placeholder name): the cage's position on input, and the nearest
- * character info found so far, its squared distance and whether there is one on output. */
-struct UnkHitContext_800F36E0 {
-    UnkHitContext_800F36E0() : m_distanceSquared(100000000.0f), m_found(false) {}
+/* What SelectNearest needs (name inferred): the cage's position on input, and the nearest enemy
+ * found so far, its squared distance and whether there is one on output. */
+struct CaptureCageHitContext {
+    CaptureCageHitContext() : m_distanceSquared(100000000.0f), m_found(false) {}
 
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_nearest;
     /* 0x14 */ float m_distanceSquared;
     /* 0x18 */ bool m_found;
 };
-CHECK_SIZEOF(UnkHitContext_800F36E0, 0x1C);
+CHECK_SIZEOF(CaptureCageHitContext, 0x1C);
 
-/* The callback that fn_8015B70C calls for the character infos of the collision results: when the
- * hit's squared distance from the context's position is smaller than the context's distance (false
- * for NaN), stores the hit, its squared distance and true in the context; a null context does
- * nothing. */
-static void fn_800F48A8(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_800F36E0 *context = static_cast<UnkHitContext_800F36E0 *>(arg);
+/* Stores an enemy that touches the cage in the context when it is nearer than the ones before (name
+ * inferred). */
+static void SelectNearest(boost::shared_ptr<CharInfo> hit, void *arg) {
+    CaptureCageHitContext *context = static_cast<CaptureCageHitContext *>(arg);
 
     if (context != 0) {
         const Vector3 &offset = context->m_position - hit->m_position;
@@ -240,10 +239,10 @@ void CaptureCage::OnCollision(ColliDetectArgs &args) {
         return;
     }
 
-    UnkHitContext_800F36E0 context;
+    CaptureCageHitContext context;
 
     context.m_position = m_charInfo->m_position;
-    fn_8015B70C(&args, fn_800F48A8, &context, CharInfo::CATEGORY_ENEMY);
+    ForEachHitOfCategory(args, SelectNearest, &context, CharInfo::CATEGORY_ENEMY);
 
     if (context.m_found) {
         m_captured = context.m_nearest;

@@ -8,6 +8,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
@@ -116,10 +117,10 @@ class Chao {
     /* Shows a motion of the model, blending from the one shown before when blend is set (name
      * inferred). */
     void SetMotion(const ChaoMotion *motion, bool blend);
-    /* The attack object's callback (behaviour inferred). When fn_8015D4E4 accepts the attacker and
-     * the Chao is not in state 2 or 3, it stores 1 in the parameter's word at 0x54 and switches to
-     * state 2 and its motion; the first such attack also passes the attacker to AddScore with
-     * SCORE_PARK_CHAO and plays a sound. Otherwise it stores 8 in that word. */
+    /* The attack object's callback (behaviour inferred). An attack of a player or NPC on a Chao
+     * that is not in state 2 or 3 is answered with 1 (the parameter's word at 0x54) and switches
+     * the Chao to state 2 and its motion; the first such attack also passes the attacker to
+     * AddScore with SCORE_PARK_CHAO and plays a sound. Every other attack is answered with 8. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ ChaoHolder *m_holder;
@@ -242,7 +243,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
 Chao::~Chao() {}
 
 void Chao::Update(float dt) {
-    if (fn_8015D2EC(m_probe->GetHits())) {
+    if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
         if (!m_touched) {
             if (m_holder->GetParams()->type == 1) {
                 if (m_state != 1 && m_state != 2) {
@@ -457,14 +458,14 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
 }
 
 void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (fn_8015D4E4(&param) && m_state != 3 && m_state != 2) {
+    if (IsAttackedByPlayerOrNpc(param) && m_state != 3 && m_state != 2) {
         param.field_0x54 = 1;
         m_state = 2;
         SetMotion(&m_entry->motions[2], false);
 
         if (!m_data->m_flags.Test(1)) {
             {
-                boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+                boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_PARK_CHAO);

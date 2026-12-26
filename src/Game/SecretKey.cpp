@@ -7,6 +7,7 @@
  * from the boost headers. */
 #include "Game/SecretKey.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
@@ -146,7 +147,7 @@ void SecretKey::UpdateModelMatrix() {
 }
 
 void SecretKey::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015AC84(args)) {
+    if (IsTouchedByPlayer(args)) {
         m_state = STATE_TAKEN;
     }
 }

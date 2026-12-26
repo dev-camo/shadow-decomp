@@ -8,6 +8,7 @@
  * .rodata (alphabetical order would reverse them). */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GiantLantern.h"
 #include "Game/CharInfo.h"
@@ -202,7 +203,7 @@ void GiantLantern::UpdatePositions() {
 }
 
 void GiantLantern::OnAttack(AttackCallbackParam &param) {
-    if (!m_data->m_flags.Test(0) && fn_8015D4E4(&param)) {
+    if (!m_data->m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
 
         if (attack.get() != 0 && (attack->field_0x40 & 0x400) != 0) {

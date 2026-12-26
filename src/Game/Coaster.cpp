@@ -20,6 +20,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -626,7 +627,7 @@ void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
 
 void Coaster::OnCollision(ColliDetectArgs &args) {
     if (m_state == 0 || m_state == 3) {
-        if (fn_8015D2EC(args.m_hits)) {
+        if (IsTouchedByPlayerCharacter(args.m_hits)) {
             boost::shared_ptr<CharInfo> character =
                 PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 

@@ -14,6 +14,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
@@ -378,7 +379,7 @@ void FallBuilding::UpdateModelMatrix() {
 }
 
 void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (m_state == 0 && !m_flags.Test(0) && fn_8015D4E4(&param)) {
+    if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
 
         if (attack.get() != 0 && (attack->field_0x40 & 0x10) != 0) {

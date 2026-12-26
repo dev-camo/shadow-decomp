@@ -10,6 +10,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
@@ -121,7 +122,7 @@ void Elevator::UpdateBody(float dt) {
                                                SE_OPTION_POSITION);
             } else {
                 AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
-                                               lbl_805F4A80);
+                                               g_loopSoundCount);
             }
         } else {
             m_charInfo->m_position.y += dt * (30.0f * m_params.speed);
@@ -134,7 +135,7 @@ void Elevator::UpdateBody(float dt) {
                                                SE_OPTION_POSITION);
             } else {
                 AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
-                                               lbl_805F4A80);
+                                               g_loopSoundCount);
             }
         }
         UpdateModelMatrix();
@@ -152,7 +153,7 @@ void Elevator::UpdateBody(float dt) {
                                                SE_OPTION_POSITION);
             } else {
                 AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
-                                               lbl_805F4A80);
+                                               g_loopSoundCount);
             }
         } else {
             m_charInfo->m_position.y -= dt * (30.0f * m_params.speed);
@@ -164,7 +165,7 @@ void Elevator::UpdateBody(float dt) {
                                                SE_OPTION_POSITION);
             } else {
                 AudioManager::Instance()->Play(m_loopSound, 0, this, SE_OPTION_RENEW, 0,
-                                               lbl_805F4A80);
+                                               g_loopSoundCount);
             }
         }
         UpdateModelMatrix();
@@ -292,7 +293,7 @@ void Elevator::ReleaseModel() {
 }
 
 void Elevator::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015AC84(args)) {
+    if (IsTouchedByPlayer(args)) {
         m_hitFlags.Set(FLAG_TOUCHED);
     }
 }

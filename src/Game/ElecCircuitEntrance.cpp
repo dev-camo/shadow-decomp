@@ -14,6 +14,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharCommand.h"
+#include "Game/GadgetCallback.h"
 #include "Game/PlayerCommands.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -40,8 +41,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 class ElecCircuitEntrance;
 
-/* What the contact callback receives: the gadget's character info and the gadget itself
- * (name inferred). */
+/* What OnHitChar receives (name inferred): the gadget's character info and the gadget itself. */
 struct ElecCircuitEntranceHitContext {
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ ElecCircuitEntrance *m_owner;
@@ -88,8 +88,11 @@ const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
  * inferred). */
 static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
-/* The callback that fn_8015AA84 calls for each character info in the collision results (name
- * inferred). */
+/* The touch of a player itself (ID_PLAYER), not of its option or vehicle (name inferred). A player
+ * that field_0x44 holds is ignored, and one that is in an electric circuit is only stored there.
+ * Any other player is sent into the circuit along the path nearest to the gadget
+ * (Player::ElectricCircuitCommand), and the switch of the gadget's com id is turned on; without a
+ * path nothing happens. */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
@@ -185,7 +188,7 @@ void ElecCircuitEntrance::OnCollision(ColliDetectArgs &args) {
 
     context.m_charInfo = m_charInfo;
     context.m_owner = this;
-    fn_8015AA84(&args, OnHitChar, &context);
+    ForEachPlayerHit(args, OnHitChar, &context);
 }
 
 void ElecCircuitEntrance::OnCollisionEnd(ColliDetectArgs &args) {

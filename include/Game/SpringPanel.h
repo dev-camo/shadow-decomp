@@ -21,15 +21,13 @@ struct SpringPanelParams {
 CHECK_SIZEOF(SpringPanelParams, 0x8);
 
 /* SpringPanel (class name from RTTI; the gadget's descriptor is "ELEC_SPRING"): a spring of the
- * SPRINGPANEL.BIN model. For each character info that fn_8015AA84 takes from the hits passed to the
- * model's collision callback, and only when the panel's character info has not expired (checked
- * for each character), the hit callback sends the character commands that take its control for a
- * time, place it at m_position, give it the panel's y rotation and launch it along the panel's y
- * axis turned by its x and z rotations, with a speed that the parameter "level" selects. The
- * colour of its "mat" part cycles with the fractional part of a global float (behaviour inferred).
- * Command ids 0x1A and 0x1B sent to its character info clear and set bit 0 of the Target's flag
- * word (meaning unknown). Member names, the names of the non-virtual methods and the parameters'
- * pointer and reference spellings are inferred. */
+ * SPRINGPANEL.BIN model. Each player that touches the model is sent commands that take its control
+ * for a time, place it at m_position, give it the panel's y rotation and launch it along the
+ * panel's y axis turned by its x and z rotations, with a speed that the parameter "level" selects.
+ * The colour of its "mat" part cycles with the fractional part of a global float (behaviour
+ * inferred). Command ids 0x1A and 0x1B sent to its character info clear and set bit 0 of the
+ * Target's flag word (meaning unknown). Member names, the names of the non-virtual methods and the
+ * parameters' pointer and reference spellings are inferred. */
 class SpringPanel : public Gadget {
   public:
     SpringPanel(Task *parent, SetAdapter *owner);
@@ -63,9 +61,9 @@ class SpringPanel : public Gadget {
     /* The command handler of the character info: command id 0x1A clears bit 0 of the Target's
      * flag word and 0x1B sets it (name inferred; the meaning of the ids is unknown). */
     void OnCommand(CharCommand &command);
-    /* The model's collision callback: passes the hits to fn_8015AA84 with the hit callback, then
-     * calls the model's DisableCollisionCallbacks with 1.0 when the hit callback launched a
-     * character and the model pointer is non-null (name inferred). */
+    /* The model's collision callback: launches the players that touch the panel (LaunchChar), then
+     * calls the model's DisableCollisionCallbacks with 1.0 when it launched one and the model
+     * pointer is non-null (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;

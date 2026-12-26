@@ -42,9 +42,9 @@ class PoisonGas : public Gadget {
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
     void UpdatePositions();
-    /* The handle target's callback for the probe's hits (name inferred): passes them to
-     * fn_8015B004 with the hit callback, and moves the gadget to state 2, whatever its state, when
-     * the hit callback ran for at least one character info. */
+    /* The handle target's callback for the probe's hits (name inferred): when players or NPCs are
+     * in the gas, adds a score for each (AddTouchScore) and moves the gadget to state 2, whatever
+     * its state. */
     void OnCollision(ColliDetectArgs &args);
     /* Clears the effect's active flag while the effect exists (name inferred). */
     void StopEffect();

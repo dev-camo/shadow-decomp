@@ -40,13 +40,13 @@ CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
 
 /* SetItem::ItemBox (class name from the RTTI of boost's checked_deleter<SetItem::ItemBox>, which
  * owns it through shared pointers): an item box holding one of the items in s_itemNames, with the
- * model 0xD7, a character info whose command handler reacts to commands 0x14, 0x1A and 0x1B, a
- * draw layer that draws the item's icon and a Target. A box of type 10 (Roulette) cycles through
- * items 0-8 while m_state is 2 (see Update). While bit 0 of m_flags is set and m_state is 1 or 2,
- * a qualifying character info that touches the box, or the owner of an accepted attack on it, has
- * the item shown requested for it through fn_8010DE60 (see OnCollision and OnAttack for the
- * conditions); a VacuumCommand makes a VacuumItemBox for the item instead (see OnCommand).
- * Behaviour inferred; member names and method names are inferred from the code. */
+ * model 0xD7, a character info whose command handler reacts to commands 0x14, 0x1A and 0x1B, a draw
+ * layer that draws the item's icon and a Target. A box of type 10 (Roulette) cycles through items
+ * 0-8 while m_state is 2 (see Update). While bit 0 of m_flags is set and m_state is 1 or 2, a
+ * player or NPC that touches the box, or the owner of an accepted attack on it, is given the item
+ * shown (GiveItem; see OnCollision and OnAttack for the conditions); a VacuumCommand makes a
+ * VacuumItemBox for the item instead (see OnCommand). Behaviour inferred; member names and method
+ * names are inferred from the code. */
 class ItemBox {
   public:
     /* delay goes to m_delay (see Update). */
@@ -76,16 +76,14 @@ class ItemBox {
      * character info's position and rotation to the icon, clears the icon's timer and moves the
      * Target (when there is one) to the position (name inferred). */
     void UpdateModels();
-    /* The model's collision callback (name inferred): while bit 0 of m_flags is set and m_state
-     * is 1 or 2, passes fn_8010DE60 and a context with the item shown to fn_8015B004, which calls
-     * it for each hit whose collision object and character info still exist and whose character
-     * info's IsPlayerOrNpc is true. The first such call requests the item and sets the context's
-     * done, which makes the later calls do nothing; when done is set, m_state becomes 3. */
+    /* The model's collision callback (name inferred): while bit 0 of m_flags is set and m_state is
+     * 1 or 2, gives the item shown to the first player or NPC that touches the box
+     * (ForEachPlayerOrNpcHit, GiveItem), and m_state becomes 3. */
     void OnCollision(ColliDetectArgs &args);
     /* The attack callback (name inferred): sets the parameter's word at 0x54 to 5; then, while bit
      * 0 of m_flags is set and m_state is 1 or 2, when the attack object and its owner still exist
      * and the owner takes items (CharInfo::CanGetItem), requests the item shown for the owner
-     * (fn_8010DE60) and sets m_state and the parameter's word to 3. */
+     * (GiveItem) and sets m_state and the parameter's word to 3. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Loads the icon model of the item shown, or clears both icon models when the item has none
      * (name inferred). */
@@ -145,7 +143,7 @@ class VacuumItemBox : public VacuumObject {
      * object's position and rotation and advances it by dt. */
     virtual void Update(float dt);
     /* Locks GetOwner's weak pointer and, when it is not null, passes that character info and a
-     * context with the object's position (GetPosition) and m_item to fn_8010DE60. */
+     * context with the object's position (GetPosition) and m_item to GiveItem. */
     virtual void OnArrived();
 
     /* 0x08 */ s32 m_item;

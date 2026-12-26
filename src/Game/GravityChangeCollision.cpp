@@ -8,6 +8,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -93,7 +94,7 @@ void GravityChangeCollision::Create(SetAdapter *owner) {
 }
 
 void GravityChangeCollision::UpdateBody(float dt) {
-    if (fn_8015D2EC(m_probe->GetHits())) {
+    if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
         m_hitFlags.Set(0);
     }
     if (m_hitFlags.Test(0)) {

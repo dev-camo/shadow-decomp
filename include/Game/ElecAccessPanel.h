@@ -43,8 +43,8 @@ class ElecAccessPanel : public Gadget {
     /* Places the model at the character info's position and y rotation, and the object 34 units
      * above that position (name inferred). */
     void UpdateModelMatrix();
-    /* The model's collision callback: passes the hits to fn_8015AA84 with the hit callback and
-     * the address of a pointer to the panel (name inferred). */
+    /* The model's collision callback: the touch of a player activates the panel (OnHitChar; name
+     * inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* Moves the panel to state 1 with m_timer 0: calls the part callback with 1 for the model's
      * parts, sets the colour of the material setting "mat" to 0, stores 3 in the owner's

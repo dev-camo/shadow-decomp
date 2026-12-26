@@ -7,11 +7,11 @@
  * come from the boost headers. */
 #include "Game/CityChaosEmerald.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -78,7 +78,7 @@ void CityChaosEmerald::UpdateModelMatrix() {
 }
 
 void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015D2EC(args.m_hits)) {
+    if (IsTouchedByPlayerCharacter(args.m_hits)) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);

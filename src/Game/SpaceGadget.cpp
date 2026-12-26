@@ -6,6 +6,7 @@
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/SpaceGadget.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
@@ -139,7 +140,7 @@ void SpaceGadget::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
         if (m_health < 0.0f || fn_8000A950(m_health)) {
             param.field_0x54 = 3;
 
-            boost::shared_ptr<CharInfo> attacker(fn_8015D570(&param));
+            boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_STAGE_BREAK_OBJ);

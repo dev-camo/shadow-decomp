@@ -10,6 +10,7 @@
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/Ring.h"
 #include <cmath>
@@ -42,15 +43,15 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace RegularRing {
 
-/* What the hit callback needs to know (placeholder name): whether the ring's bit 2 is set (the
- * ghost argument of IsTouched), and whether a call of the callback passed its CanGetItem test. */
-struct UnkRingHitContext_80113AE8 {
-    UnkRingHitContext_80113AE8() : m_ghost(false), m_hit(false) {}
+/* What GiveRing needs (name inferred): whether the ring's bit 2 is set (the ghost argument of
+ * IsTouched), and, as output, whether a character that takes items touches the ring. */
+struct HitContext {
+    HitContext() : m_ghost(false), m_hit(false) {}
 
     /* 0x0 */ bool m_ghost;
     /* 0x1 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkRingHitContext_80113AE8, 0x2);
+CHECK_SIZEOF(HitContext, 0x2);
 
 UnkRingElement_8011464C::UnkRingElement_8011464C()
     : m_phase(0.0f), field_0x28(0.0f), field_0x2C(0.0f), m_clump(0), m_ghostClump(0),
@@ -89,15 +90,12 @@ void UnkRingElement_8011464C::Suspend(float time) {
     }
 }
 
-/* The callback that fn_8015B004 calls for each hit whose collision object and character info still
- * exist and whose character info's IsPlayerOrNpc returns true. For a character info whose
- * CanGetItem also returns true, and only when a context was passed, it requests an item for the
- * character info (fn_8015F6EC with 0, 1 and 0, which sends a new command to its handler, a null one
- * when the allocation fails), passes it to AddScore with SCORE_RING and tries to play sound 0xE00B
- * (AudioManager::PlayRing), unless m_ghost is set or m_hit is already set (an earlier call for the
- * same probe got there first); then it sets m_hit. arg is the hit context that IsTouched passes. */
-static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkRingHitContext_80113AE8 *context = static_cast<UnkRingHitContext_80113AE8 *>(arg);
+/* Gives the ring to a player or NPC that touches it and takes items (name inferred): unless m_ghost
+ * is set, or m_hit by an earlier call for the same probe, sends the character a
+ * Player::GetItemCommand (fn_8015F6EC with 0, 1 and 0), passes it to AddScore with SCORE_RING and
+ * plays the sound of a ring (AudioManager::PlayRing with 0xE00B). Then sets m_hit. */
+static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit->CanGetItem() && context != 0) {
         if (!context->m_ghost && !context->m_hit) {
@@ -218,10 +216,10 @@ void Ring::ReadOwner(SetAdapter *owner) {
 }
 
 bool Ring::IsTouched(ColliDetectArgs &args, bool ghost) {
-    UnkRingHitContext_80113AE8 context;
+    HitContext context;
 
     context.m_ghost = ghost;
-    fn_8015B004(&args, fn_8011445C, &context);
+    ForEachPlayerOrNpcHit(args, GiveRing, &context);
     return context.m_hit;
 }
 

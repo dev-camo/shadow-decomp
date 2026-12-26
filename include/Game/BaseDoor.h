@@ -21,12 +21,11 @@ namespace Door {
  * 1000 above it (m_motionModel), which plays the opening and closing motions. Only one of them is
  * shown at a time (ShowModels). Its parameters have the names, order and layout of the DOOR
  * gadget's, so it uses SetDoorParams. A key door (type 1) waits until the switch of its com id is
- * on (SwitchManager) and then opens for good; a normal door starts opening in an update in which
- * fn_8015AC84 accepts one of its box probe's hits (see OnCollision; bit 0 of m_flags), and once it
- * is open, it starts closing in the first update without an accepted hit, even while hits that
- * fn_8015AC84 rejects remain. Member names, method names and the method signatures (argument and
- * return types, const qualifiers) are inferred from the code, except OnCollision's type, which the
- * RTTI of its boost::bind callback gives. */
+ * on (SwitchManager) and then opens for good; a normal door starts opening in an update in which a
+ * player is in its box probe (see OnCollision; bit 0 of m_flags), and once it is open, it starts
+ * closing in the first update without one. Member names, method names and the method signatures
+ * (argument and return types, const qualifiers) are inferred from the code, except OnCollision's
+ * type, which the RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
@@ -93,10 +92,8 @@ class SetBaseDoor : public Gadget {
      * EnableMotionYMove is called again after m_motionModel is loaded. The models are used without
      * null checks. */
     void LoadModels(int index);
-    /* The collision callback of the box probe: sets bit 0 of m_flags when fn_8015AC84 accepts one
-     * of the hits in args, that is, a hit whose probe target and character info are still alive
-     * and for which a virtual predicate of that character info is true (0x8015AD90). Rejected hits
-     * leave the bit unchanged. */
+    /* The collision callback of the box probe: sets bit 0 of m_flags when a player is in the
+     * box. */
     void OnCollision(ColliDetectArgs &args);
     /* When both models exist, places them at the character info, turned about the y axis by the
      * character info's rotation. The name, and the method not being const, are inferred: the

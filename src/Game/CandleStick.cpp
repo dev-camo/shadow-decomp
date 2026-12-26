@@ -9,6 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
@@ -287,7 +288,7 @@ void CandleStick::UpdateModelMatrix() {
 void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (!m_data->m_flags.Test(1) && fn_8015D4E4(&param)) {
+    if (!m_data->m_flags.Test(1) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
 
         if (attack.get() != 0 && (attack->field_0x40 & 0x400) != 0) {
@@ -304,7 +305,7 @@ void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
             if (!m_flags.Test(0)) {
                 m_flags.Set(0);
 
-                boost::shared_ptr<CharInfo> attacker(fn_8015D570(&param));
+                boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);

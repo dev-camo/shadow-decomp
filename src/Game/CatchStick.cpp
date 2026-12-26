@@ -14,6 +14,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
@@ -28,24 +29,20 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* What the probe callback passes to fn_8015AE44 (placeholder name). */
-struct UnkHitContext_800F4B60 {
+/* What SendTouchLine needs (name inferred): the gadget's character info and its line. */
+struct CatchStickHitContext {
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x8 */ boost::weak_ptr<Line> m_line;
 };
-CHECK_SIZEOF(UnkHitContext_800F4B60, 0x10);
+CHECK_SIZEOF(CatchStickHitContext, 0x10);
 
-/* The hit callback that OnCollision passes to fn_8015AE44. When there is a character info and a
- * context and the character info is a Player::PlayerBase, it passes the character info's
- * ReceiveCommand a new Player::TouchLineCommand (a request; the pointer is null when the allocation
- * fails, and it is passed all the same) with the gadget's character info and line, unless the
- * player's segment is too far from the line: the segment runs between the vectors at 0xC of
- * PlayerBase::GetHistoryRecord's results for 0 and 1, or is the first point alone when the length
- * of their difference is < 0.1 (a NaN length takes the segment), and the test is a squared distance
- * > 144 (more than 12; a NaN distance sends the command). When the line has expired, the distance
- * test is skipped and the command is still sent (behaviour inferred). */
-static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_800F4B60 *context = static_cast<UnkHitContext_800F4B60 *>(arg);
+/* Sends a player that touches the stick a Player::TouchLineCommand with the gadget's character info
+ * and line (name inferred), unless the player's last movement was more than 12 away from the line.
+ * The movement runs between the positions of its history records 0 and 1; when they are less than
+ * 0.1 apart, the position of record 0 counts alone. When the line has expired, the command is sent
+ * without this test. */
+static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
+    CatchStickHitContext *context = static_cast<CatchStickHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
@@ -80,11 +77,11 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-/* Matching workaround: s_name is defined after the hit callback. The original's .sdata has the
- * RTTI records of CharInfo, Player::PlayerObject and Player::PlayerBase, which the hit callback's
- * dynamic_cast creates, before s_name, and its .rodata has their names before "CatchStick";
- * defined before the hit callback, s_name and its string come first. Revisit when the original
- * order of definitions in this file is known. */
+/* Matching workaround: s_name is defined after SendTouchLine. The original's .sdata has the RTTI
+ * records of CharInfo, Player::PlayerObject and Player::PlayerBase, which SendTouchLine's
+ * dynamic_cast creates, before s_name, and its .rodata has their names before "CatchStick"; defined
+ * before SendTouchLine, s_name and its string come first. Revisit when the original order of
+ * definitions in this file is known. */
 const char *CatchStick::s_name = "CatchStick";
 
 CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
@@ -146,11 +143,11 @@ void CatchStick::UpdateLine() {
 void CatchStick::OnCommand(CharCommand &command) {}
 
 void CatchStick::OnCollision(GadgetColliDetectArgs &args) {
-    UnkHitContext_800F4B60 context;
+    CatchStickHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_line = m_line;
-    fn_8015AE44(&args, fn_800F5FAC, &context);
+    ForEachPlayerCharacterHit(args, SendTouchLine, &context);
 }
 
 extern "C" void fn_800F4B5C(void) {}

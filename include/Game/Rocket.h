@@ -19,12 +19,11 @@ class ColliDetectArgs;
 namespace Rocket {
 
 /* Rocket::Rocket (class name from the RTTI strings of its bound callbacks and of its
- * sp_counted_base_impl; it has no RTTI record of its own): the rocket that a RocketBase builds
- * and a RocketTask flies. It has a character info of its own ("Rocket") and the "rocket" and
- * "area" nodes of ROCKET.BIN. Behaviour inferred from the code:
- * - In STATE_WAITING with FLAG_TOUCHED clear, the first character info that fn_8015AE44 passes
- *   to the hit callback (only those whose IsPlayerCharacter returns true) is, when its weak pointer
- *   still locks, sent a Player::TouchHangCommand and made the rider (see OnCollision).
+ * sp_counted_base_impl; it has no RTTI record of its own): the rocket that a RocketBase builds and
+ * a RocketTask flies. It has a character info of its own ("Rocket") and the "rocket" and "area"
+ * nodes of ROCKET.BIN. Behaviour inferred from the code:
+ * - In STATE_WAITING with FLAG_TOUCHED clear, the first player that touches the rocket is sent a
+ *   Player::TouchHangCommand and made the rider (see OnCollision).
  * - The first command 11 (a RideCommand in other handlers) sets FLAG_BOARDED and, when the base's
  *   character info still exists, sends it a UseCommand (see OnCommand). The base accepts that
  *   command only in its STATE_READY, where it hands the rocket to a new RocketTask (none when the
@@ -114,13 +113,10 @@ class Rocket {
      * square of the "distance" parameter, so a negative distance gives the same threshold as its
      * absolute value. */
     bool Move();
-    /* The model's collision callback. Only in STATE_WAITING and while FLAG_TOUCHED is clear: passes
-     * the hits to fn_8015AE44, which calls fn_80116FEC only for hits whose collision object and
-     * character info still exist and whose character info's IsPlayerCharacter returns true (USA
-     * (GUPE8P) 0x8015AF50-0x8015AF94); fn_80116FEC keeps the first non-null one. When there is one
-     * and its weak pointer still locks, sends it a TouchHangCommand with the hang position and
-     * angles (a null command when the allocation at 0x80115AC4 fails), then makes it the rider and
-     * sets FLAG_TOUCHED in either case. */
+    /* The model's collision callback. Only in STATE_WAITING and while FLAG_TOUCHED is clear: sends
+     * the first player that touches the rocket (ForEachPlayerCharacterHit, StoreChar) a
+     * TouchHangCommand with the hang position and angles, makes it the rider and sets
+     * FLAG_TOUCHED. */
     void OnCollision(ColliDetectArgs &args);
 
     /* Matching workaround: these inline members stand for unknown original accessors. Called

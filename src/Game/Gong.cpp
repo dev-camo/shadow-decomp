@@ -14,6 +14,7 @@
  * inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/Gong.h"
 /* Before the CSD headers: std::map has to be known first for the original order of the functions
  * that the two kinds of maps bring into this file. */
@@ -40,12 +41,12 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* What the hit callbacks need to know about the gadget (placeholder name): the handle that
- * remembers the characters already dealt with, the gadget's character info, its parameters, the
- * point the characters are launched from, copies of its hit count and flags, and, as output,
- * whether anybody was hit. */
-struct UnkHitContext_801373F4 {
-    UnkHitContext_801373F4() : m_params(0), m_hitCount(0), m_flags(0), m_hit(false) {}
+/* What LaunchFromModel1 and LaunchFromModel2 need to know about the gadget (name inferred): the
+ * handle that remembers the characters already dealt with, the gadget's character info, its
+ * parameters, the point the characters are launched from, copies of its hit count and flags, and,
+ * as output, whether anybody was launched. */
+struct GongHitContext {
+    GongHitContext() : m_params(0), m_hitCount(0), m_flags(0), m_hit(false) {}
 
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
@@ -55,22 +56,22 @@ struct UnkHitContext_801373F4 {
     /* 0x24 */ u32 m_flags;
     /* 0x28 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkHitContext_801373F4, 0x2C);
+CHECK_SIZEOF(GongHitContext, 0x2C);
 
 static const char *s_modelFileName = "GONG.BIN";
 
 const char *Gong::Gong::s_name = "Gong";
 
-/* The hit callback of model 1: takes a character that has not been dealt with out of control and
- * launches it from 5 above the context's point along the gadget's up direction. The speed is 560
- * once the model has hit before. Otherwise it is 670 times the ratio of the character's speed (the
- * length of its velocity) to the "speed" parameter, capped at 1, scaled by 1 within a horizontal
- * distance of 5 from the gadget, by 0.4 from a distance of 50 and by 0.4 + (0.6 - distance / 50) in
- * between (0.9 just beyond 5, falling towards 0 near 50), and raised to 560 when below it. The
- * comparisons leave a NaN unchanged: a zero character speed with a zero "speed" parameter gives a
- * NaN ratio and so a NaN speed. */
-static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_801373F4 *context = static_cast<UnkHitContext_801373F4 *>(arg);
+/* Launches a player that touches model 1 (name inferred), unless the player has been dealt with:
+ * takes its control and launches it from 5 above the context's point along the gadget's up
+ * direction. The speed is 560 once the model has hit before. Otherwise it is 670 times the ratio of
+ * the character's speed (the length of its velocity) to the "speed" parameter, capped at 1, scaled
+ * by 1 within a horizontal distance of 5 from the gadget, by 0.4 from a distance of 50 and by 0.4 +
+ * (0.6 - distance / 50) in between (0.9 just beyond 5, falling towards 0 near 50), and raised to
+ * 560 when below it. The comparisons leave a NaN unchanged: a zero character speed with a zero
+ * "speed" parameter gives a NaN ratio and so a NaN speed. */
+static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
+    GongHitContext *context = static_cast<GongHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> gongInfo = context->m_charInfo.lock();
 
     if (gongInfo.get() == 0) {
@@ -144,11 +145,12 @@ static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
     context->m_hit = true;
 }
 
-/* The hit callback of model 2: takes the first character it is called with out of control and
+/* Launches the first player or NPC that touches model 2 (name inferred): takes its control and
  * launches it straight up from the context's point. The first time (bit 0 of the context's flags
- * clear) it also gives that character an item and starts a GongCSD task. */
-static void fn_801380C0(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_801373F4 *context = static_cast<UnkHitContext_801373F4 *>(arg);
+ * clear) it also gives the character 50 rings (fn_8015F6EC with 0, 50 and 0) and starts a GongCSD
+ * task. */
+static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
+    GongHitContext *context = static_cast<GongHitContext *>(arg);
 
     if (context != 0 && !context->m_hit) {
         boost::shared_ptr<GadgetCharInfo> gongInfo = context->m_charInfo.lock();
@@ -286,14 +288,14 @@ void Gong::UpdateModelMatrix() {
 }
 
 void Gong::OnModel1Collision(ColliDetectArgs &args) {
-    UnkHitContext_801373F4 context;
+    GongHitContext context;
 
     context.m_handle = m_handle;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
     context.m_position = m_charInfo->m_position;
     context.m_hitCount = m_hitCount;
-    fn_8015AA84(&args, fn_80138338, &context);
+    ForEachPlayerHit(args, LaunchFromModel1, &context);
 
     if (context.m_hit) {
         if (m_model1.get() != 0) {
@@ -305,14 +307,14 @@ void Gong::OnModel1Collision(ColliDetectArgs &args) {
 }
 
 void Gong::OnModel2Collision(ColliDetectArgs &args) {
-    UnkHitContext_801373F4 context;
+    GongHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
     context.m_flags = m_flags;
     context.m_position = m_charInfo->m_position;
     context.m_position.y += 300.0f;
-    fn_8015B004(&args, fn_801380C0, &context);
+    ForEachPlayerOrNpcHit(args, LaunchFromModel2, &context);
 
     if (context.m_hit) {
         if (m_model2.get() != 0) {

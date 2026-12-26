@@ -13,10 +13,10 @@ class CharCommand;
 /* CatchStick (class name from RTTI; the gadget's descriptor is "CATCHSTICK"): a character info
  * whose command handler does nothing, a probe made by fn_800C78D4 with half of the "length"
  * parameter and 2 as its two floats, and a line of length "length" through the character info's
- * position along its own z axis. The probe's collision callback sends the players that its hits
- * pass on a Player::TouchLineCommand with the gadget's character info and line unless they are
- * more than 12 from the line (see the hit callback in CatchStick.cpp; behaviour inferred).
- * Method and member names are inferred. */
+ * position along its own z axis. The probe's collision callback sends each player that touches the
+ * probe a Player::TouchLineCommand with the gadget's character info and line, unless the player's
+ * last movement was more than 12 away from the line (see SendTouchLine in CatchStick.cpp; behaviour
+ * inferred). Method and member names are inferred. */
 class CatchStick : public Gadget {
   public:
     CatchStick(Task *parent, SetAdapter *owner);
@@ -42,10 +42,8 @@ class CatchStick : public Gadget {
     void UpdateLine();
     /* The character info's command handler; it does nothing. */
     void OnCommand(CharCommand &command);
-    /* The probe's collision callback: passes the hits to fn_8015AE44 with the hit callback of
-     * CatchStick.cpp and a context holding weak pointers to the character info and the line.
-     * fn_8015AE44 calls the hit callback only for hits whose collision object and character info
-     * still lock and whose character info's IsPlayerCharacter returns true. */
+    /* The probe's collision callback: sends the players that touch the stick a
+     * Player::TouchLineCommand (ForEachPlayerCharacterHit, SendTouchLine). */
     void OnCollision(GadgetColliDetectArgs &args);
 
     static const char *s_name;

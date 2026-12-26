@@ -15,6 +15,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/HintRing.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -219,7 +220,7 @@ void HintRing::SetHintRing::CreateTarget() {
 
 void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
     if (m_flags.Test(0)) {
-        if (m_flags.Test(1) ? fn_8015B1C4(args) : fn_8015AC84(args)) {
+        if (m_flags.Test(1) ? IsTouchedByPlayerOrNpc(args) : IsTouchedByPlayer(args)) {
             m_flags.Set(3);
 
             if (!m_flags.Test(5) && !m_flags.Test(4)) {

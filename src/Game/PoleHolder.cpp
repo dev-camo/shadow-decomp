@@ -11,6 +11,7 @@
  * inline functions behind that data are found (see TNumEdit.h). */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/PoleHolder.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -237,7 +238,7 @@ void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
         if (!m_pole->IsStoneRemovalQueued(m_index)) {
             /* The attacker's pointer is released before Break(), as in the original. */
             {
-                boost::shared_ptr<CharInfo> attacker(fn_8015D570(&param));
+                boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_CANYON_STONE_POLE);

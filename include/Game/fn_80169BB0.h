@@ -29,11 +29,11 @@ boost::weak_ptr<Vibration::RequestHandle> fn_80169BB0(const boost::weak_ptr<Char
  * here, though its exact place before it is inferred. */
 boost::weak_ptr<Vibration::RequestHandle> fn_8034DD24(int kind, float totalDuration,
                                                       const Vector3 *position, int pad);
-/* Requests a one-shot vibration (MODE_ONCE) of the given kind on pad (PAD_ALL for every active
- * pad) and returns a weak pointer to its handle (behaviour inferred). fn_80169BB0 passes its kind
- * and 0 and returns the result to its caller; GravityChangeZone passes 5 and -2 when a character
- * touches its zone, and SpringPanel's hit callback passes 5 and -2 when it launches a character;
- * both discard the result. */
+/* Requests a one-shot vibration (MODE_ONCE) of the given kind on pad (PAD_ALL for every active pad)
+ * and returns a weak pointer to its handle (behaviour inferred). fn_80169BB0 passes its kind and 0
+ * and returns the result to its caller; GravityChangeZone passes 5 and -2 when a character touches
+ * its zone, and SpringPanel's LaunchChar passes 5 and -2 when it launches a character; both discard
+ * the result. */
 boost::weak_ptr<Vibration::RequestHandle> fn_8034DF48(int kind, int pad);
 /* Requests a looping vibration (MODE_LOOP) of the given kind at position on pad (PAD_ALL for every
  * active pad) and returns a weak pointer to its handle (behaviour inferred from its body and its

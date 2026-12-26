@@ -6,6 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/EffectElement.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
@@ -253,7 +254,7 @@ void SetWatchCamera::UpdateProbe() {
 }
 
 void SetWatchCamera::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015AC84(args)) {
+    if (IsTouchedByPlayer(args)) {
         if (!m_flags.Test(2)) {
             StartCamera();
             if (m_model.get() != 0) {

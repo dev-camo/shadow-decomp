@@ -72,9 +72,8 @@ class EggLastMechFeverRing : public Task {
      *   (SetPosition) to the position when it exists. */
     virtual void Update(float dt);
 
-    /* Passes args to fn_8015B004 with the hit callback; true when the callback ran for a
-     * character info whose IsPlayerOrNpc (tested by fn_8015B004) and CanGetItem both returned
-     * true. */
+    /* Gives the ring to the first player or NPC of args that takes items (GiveRing); true when
+     * there was one. */
     bool IsTouched(ColliDetectArgs &args);
     /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,
      * turned by the y rotation, when there is a clump and a sphere of radius 5 there is in the

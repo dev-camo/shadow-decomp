@@ -32,24 +32,23 @@ CHECK_SIZEOF(UpDownReelParams, 0x10);
 
 /* UpDownReel::UpDownReel (class name from RTTI; the gadget's descriptor is "UD_REEL"): a reel with
  * a rope and a handle that a character hangs on. Behaviour inferred from the code:
- * - While neither RIDE_RIDDEN nor RIDE_TOUCHED is set, the collision callback of the probe at the
- *   handle passes its hits to fn_8015AE44; if fn_8015AE44 called its callback at least once, the
- *   last character the callback stored is sent a Player::TouchHangCommand (when it still exists),
- *   RIDE_TOUCHED is set, RIDE_RELEASED is cleared and the rider is forgotten.
+ * - While neither RIDE_RIDDEN nor RIDE_TOUCHED is set, a player that touches the probe at the
+ *   handle (the last one of several) is sent a Player::TouchHangCommand, RIDE_TOUCHED is set,
+ *   RIDE_RELEASED is cleared and the rider is forgotten.
  * - A RideCommand (id 11) in STATE_WAITING records its rider and sets RIDE_RIDDEN; when "length"
  *   minus "pos" is above 0 it starts STATE_SHORTENING, below 0 STATE_LENGTHENING, each with sound
- *   0x1000; otherwise the state stays. The two states move the rope length by 0.18 per update
- *   until it reaches "pos", then set it to "pos", switch to STATE_ARRIVED and stop the sound.
+ *   0x1000; otherwise the state stays. The two states move the rope length by 0.18 per update until
+ *   it reaches "pos", then set it to "pos", switch to STATE_ARRIVED and stop the sound.
  * - While RIDE_RIDDEN is set and RIDE_RELEASED is not, each update sends the rider, when it still
  *   exists, a TouchHangCommand with the hang position and angles.
  * - Input commands (id 1) turn the handle's y angle towards the input's yaw relative to the reel,
  *   by at most 2 degrees each; updates without RIDE_RIDDEN turn it back towards 0 by at most 4
  *   degrees.
  * - Command id 12 sets RIDE_RELEASED and STATE_WAITING and stops the sound. The next update that
- *   finds both RIDE_RIDDEN and RIDE_RELEASED set calls Launch unless RIDE_NO_LAUNCH (command id
- *   15) is set, then clears RIDE_RIDDEN and RIDE_RELEASED, forgets the rider and suspends the
- *   probe for 1.0 (when there is a handle). Launch acts only while the rider still exists, and a
- *   RideCommand accepted before that update clears RIDE_RELEASED again.
+ *   finds both RIDE_RIDDEN and RIDE_RELEASED set calls Launch unless RIDE_NO_LAUNCH (command id 15)
+ *   is set, then clears RIDE_RIDDEN and RIDE_RELEASED, forgets the rider and suspends the probe for
+ *   1.0 (when there is a handle). Launch acts only while the rider still exists, and a RideCommand
+ *   accepted before that update clears RIDE_RELEASED again.
  * Method and member names marked "(name inferred)" or described here are not original, and the
  * parameters' pointer, reference and const spellings are inferred. */
 class UpDownReel : public Gadget {
@@ -97,13 +96,13 @@ class UpDownReel : public Gadget {
         /* Set by a RideCommand in STATE_WAITING; cleared after a release. */
         RIDE_RIDDEN = 0,
         /* Set by command id 12; cleared by a RideCommand in STATE_WAITING, by the probe callback
-         * when fn_8015AE44 called its callback and after a release. */
+         * when a player touches the handle and after a release. */
         RIDE_RELEASED = 1,
         /* Set by command id 15; cleared by a RideCommand in STATE_WAITING. While it is set, a
          * release does not launch the rider. */
         RIDE_NO_LAUNCH = 2,
-        /* Set by the probe callback when fn_8015AE44 called its callback; cleared at the start of
-         * every update. */
+        /* Set by the probe callback when a player touches the handle; cleared at the start of every
+         * update. */
         RIDE_TOUCHED = 3
     };
 

@@ -38,23 +38,23 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
 
 /* BAGunShip::BAGunShip (class name from RTTI; the gadget's descriptor is "BA GUNSHIP"): a gadget
  * that shows the BAGUNSHIP.BIN model. Once the switch of its com id reports 1 (at once when the com
- * id is not positive) it waits for a hit on its probe for which fn_8015AC84 is true, then starts
- * the opening motion. When that motion ends it enters state 4 if bit 2 of m_gunFlags is set
- * ("second" <= 0) and state 3 otherwise, with m_timer set to "second". Each update in state 3 first
- * subtracts the time from m_timer; once m_timer <= 0 it starts the closing motion (state 5) and
- * skips the shot check in that update (a NaN "second" never closes). Otherwise in state 3, and on
- * every update in state 4, when "attack" is set it calls Shoot once the shot timer is <= 0 and
- * restarts the timer at the "interval" that Shoot returns; a shot needs the model's muzzle frame
- * (see Shoot). ReadOwner sets the shot timer to "interval"; in every state the update subtracts the
- * time from it and sets it to 0 only when the result is < 0 (a NaN stays). Some attacks take health
- * from it in states 3 and 4 (see OnAttack). When the closing motion ends it only sets state 7 and
- * clears bit 3 of m_gunFlags; the next UpdateBody calls Gadget::Deactivate and sets the finished
- * flag (bit 0 of m_flags). After OnAttack has set state 6, the state switch of UpdateBody calls
- * StartCrashEffect, passes weapon kind 0x10 to SpawnScatteringWeapon and kind 3 to fn_80169B80,
- * calls Gadget::Deactivate and sets the finished flag. It also drives a SetGenerator::Manager
- * built from "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are
- * skipped while its pointer is null. Behaviour inferred; method names marked "(name inferred)" and
- * the parameters' pointer and reference spellings are not original. */
+ * id is not positive) it waits until a player touches its probe, then starts the opening motion.
+ * When that motion ends it enters state 4 if bit 2 of m_gunFlags is set ("second" <= 0) and state 3
+ * otherwise, with m_timer set to "second". Each update in state 3 first subtracts the time from
+ * m_timer; once m_timer <= 0 it starts the closing motion (state 5) and skips the shot check in
+ * that update (a NaN "second" never closes). Otherwise in state 3, and on every update in state 4,
+ * when "attack" is set it calls Shoot once the shot timer is <= 0 and restarts the timer at the
+ * "interval" that Shoot returns; a shot needs the model's muzzle frame (see Shoot). ReadOwner sets
+ * the shot timer to "interval"; in every state the update subtracts the time from it and sets it to
+ * 0 only when the result is < 0 (a NaN stays). Some attacks take health from it in states 3 and 4
+ * (see OnAttack). When the closing motion ends it only sets state 7 and clears bit 3 of m_gunFlags;
+ * the next UpdateBody calls Gadget::Deactivate and sets the finished flag (bit 0 of m_flags). After
+ * OnAttack has set state 6, the state switch of UpdateBody calls StartCrashEffect, passes weapon
+ * kind 0x10 to SpawnScatteringWeapon and kind 3 to fn_80169B80, calls Gadget::Deactivate and sets
+ * the finished flag. It also drives a SetGenerator::Manager built from "ComId", "num" and "delay",
+ * rebuilt on every update in state 0; the calls on it are skipped while its pointer is null.
+ * Behaviour inferred; method names marked "(name inferred)" and the parameters' pointer and
+ * reference spellings are not original. */
 class BAGunShip : public Gadget {
   public:
     BAGunShip(Task *parent, SetAdapter *owner);
@@ -86,8 +86,8 @@ class BAGunShip : public Gadget {
      * object's owner, if it can be locked, is passed to AddScore with SCORE_DOOM_BA_GUN_SHIP, and
      * sound 0x7932 is passed to AudioManager::Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The collision callback of m_handle (name inferred): in state 2, a hit for which fn_8015AC84
-     * is true sets m_timer to 1 and the state to 1 and starts the opening motion. */
+    /* The collision callback of m_handle (name inferred): in state 2, the touch of a player sets
+     * m_timer to 1 and the state to 1 and starts the opening motion. */
     void OnHit(ColliDetectArgs &args);
     /* When the DM0000GUNSHIPBRK.DFF clump is loaded, fills an effect parameter block for the
      * character info and that clump, with the y of the effect's rotation taken from the angles

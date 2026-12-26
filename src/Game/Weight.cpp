@@ -12,6 +12,7 @@
  * real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/Weight.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
@@ -54,24 +55,23 @@ const char *Weight::s_name = "Weight";
 
 } // namespace Weight
 
-/* What the press probe's hit callback needs to know about the weight (placeholder name). */
-struct UnkHitContext_8012ADA4 {
-    UnkHitContext_8012ADA4() : m_height(0.0f), m_caught(false) {}
+/* What CatchChar needs to know about the weight (name inferred). */
+struct WeightHitContext {
+    WeightHitContext() : m_height(0.0f), m_caught(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ float m_height;                     /* the height of the owner's position */
     /* 0x0C */ boost::weak_ptr<CharInfo> m_target; /* the last character caught */
     /* 0x14 */ bool m_caught;
 };
-CHECK_SIZEOF(UnkHitContext_8012ADA4, 0x18);
+CHECK_SIZEOF(WeightHitContext, 0x18);
 
-/* The callback that fn_8015AA84 calls for the character infos it takes from the press probe's hits.
- * When the weight's character info still exists and hit is not null, it sends hit, in this order, a
- * SetPositionCommand to its own x and z one unit above the owner's height, a DamageCommand of 1.0,
- * a Player::StartExternalControlCommand and a ClrVelocityCommand (a failed allocation passes null
- * to the command call), and records hit as the last character caught. */
-static void fn_8012C544(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8012ADA4 *context = static_cast<UnkHitContext_8012ADA4 *>(arg);
+/* Catches a player under the falling weight (name inferred): while the weight's character info
+ * still exists, sends the player, in this order, a SetPositionCommand to its own x and z one unit
+ * above the owner's height, a DamageCommand of 1.0, a Player::StartExternalControlCommand and a
+ * ClrVelocityCommand, and stores it as the last player caught. */
+static void CatchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    WeightHitContext *context = static_cast<WeightHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> weightInfo = context->m_charInfo.lock();
 
     if (weightInfo.get() == 0) {
@@ -350,7 +350,7 @@ void Weight::ApplyScale() {
 
 void Weight::OnPressCollision(ColliDetectArgs &args) {
     if (m_state == STATE_FALL) {
-        UnkHitContext_8012ADA4 context;
+        WeightHitContext context;
 
         context.m_charInfo = m_charInfo;
 
@@ -358,7 +358,7 @@ void Weight::OnPressCollision(ColliDetectArgs &args) {
 
         m_owner->GetPosition(&position);
         context.m_height = position.y;
-        fn_8015AA84(&args, fn_8012C544, &context);
+        ForEachPlayerHit(args, CatchChar, &context);
 
         if (context.m_caught) {
             m_holdFlags.Set(0);
@@ -368,7 +368,7 @@ void Weight::OnPressCollision(ColliDetectArgs &args) {
 }
 
 void Weight::OnTriggerCollision(ColliDetectArgs &args) {
-    if (m_params.type == 1 && m_state == STATE_TOP_WAIT && fn_8015AC84(args)) {
+    if (m_params.type == 1 && m_state == STATE_TOP_WAIT && IsTouchedByPlayer(args)) {
         m_state = STATE_FALL;
     }
 }

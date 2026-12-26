@@ -30,20 +30,17 @@ struct PowerDeviceCageParams {
 CHECK_SIZEOF(PowerDeviceCageParams, 0x4);
 
 /* PowerDeviceCage (class name from RTTI; the gadget's descriptor is "POWER_DEVICE_CAGE"): the
- * gadget of the POWERDEVICECAGE.BIN model, with two states, 0 and 1. In state 0 the model's
- * collision callback passes the hits to fn_8015AA84, which calls the hit callback only for the hits
- * whose collision object and character info still lock and whose character info's IsPlayer
- * (vtable offset 0x28) returns true; the hit callback sets bit 0 of m_flags. The next update that
- * finds the bit in state 0 switches the gadget to state 1 and sets m_triggered in the owner's
- * PowerDeviceCageSetState; the constructor starts a gadget in state 1 when that flag is set. The
- * attack callback's result is 5 on every path. Member names, and the method names marked "(name
- * inferred)", are not original; the parameters' pointer, reference and const spellings are
- * inferred. */
+ * gadget of the POWERDEVICECAGE.BIN model, with two states, 0 and 1. In state 0 the touch of a
+ * player sets bit 0 of m_flags. The next update that finds the bit in state 0 switches the gadget
+ * to state 1 and sets m_triggered in the owner's PowerDeviceCageSetState; the constructor starts a
+ * gadget in state 1 when that flag is set. The attack callback's result is 5 on every path. Member
+ * names, and the method names marked "(name inferred)", are not original; the parameters' pointer,
+ * reference and const spellings are inferred. */
 class PowerDeviceCage : public Gadget {
   public:
     PowerDeviceCage(Task *parent, SetAdapter *owner);
     virtual ~PowerDeviceCage();
-    /* In state 0, when the hit callback has set bit 0 of m_flags: switches to state 1, sets
+    /* In state 0, when a player has touched the cage (bit 0 of m_flags): switches to state 1, sets
      * m_triggered in the owner's PowerDeviceCageSetState and clears the bit. Then, in every state,
      * places the model and passes dt to its Update and, when there is one, to m_target's
      * fn_8016761C. */
@@ -72,13 +69,12 @@ class PowerDeviceCage : public Gadget {
     /* Leaves state 0 or 1; other values do nothing (name inferred). State 1 calls the model's
      * ReleaseAllMotions, releases m_target and stops m_state1Sound; state 0 stops m_state0Sound. */
     void ExitState(int state);
-    /* The model's collision callback: in state 0, passes the hits to fn_8015AA84 with the hit
-     * callback and the gadget as its context (name inferred). */
+    /* The model's collision callback: in state 0, the touch of a player sets bit 0 of m_flags (name
+     * inferred). */
     void OnCollision(ColliDetectArgs &args);
-    /* The attack object's callback (name inferred): when fn_8015D4E4 returns true, the attack
-     * object can be locked and bit 0x2 of its word at 0x40 is clear, passes sound 0x733C and the
-     * character info's position to AudioManager::Play. The result (param's word at 0x54) is 5 on
-     * every path. */
+    /* The attack object's callback (name inferred): an attack of a player or NPC whose attack
+     * object has bit 0x2 of its word at 0x40 clear plays sound 0x733C at the character info's
+     * position. The result (param's word at 0x54) is 5 on every path. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -91,7 +87,8 @@ class PowerDeviceCage : public Gadget {
     /* Created when state 0 is entered, released when state 1 is entered. */
     /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object;
     /* 0x50 */ s32 m_state; /* 0 or 1 */
-    /* Bit 0: set by the hit callback, cleared by the update that switches to state 1. */
+    /* Bit 0: a player has touched the cage; set by OnHitChar, cleared by the update that switches
+     * to state 1. */
     /* 0x54 */ UnkBitFlags_80014E04 m_flags;
     /* 0x58 */ PowerDeviceCageParams m_params;
     /* 0x5C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */

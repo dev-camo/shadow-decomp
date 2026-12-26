@@ -11,6 +11,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/GadgetCharCollision.h"
@@ -212,7 +213,7 @@ bool SetDoor::IsTouched() {
             ColliDetectArgs args;
 
             args.m_hits = hits;
-            return fn_8015AC84(args);
+            return IsTouchedByPlayer(args);
         }
     }
     return false;

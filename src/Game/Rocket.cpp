@@ -11,6 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Parachute.h"
 #include "Game/PlayerCommands.h"
@@ -31,21 +32,19 @@ namespace Rocket {
 const char *RocketTask::s_name = "RocketTask";
 const char *RocketBase::s_name = "RocketBase";
 
-/* What OnCollision passes to fn_8015AE44 (placeholder name): the hit callback below stores the
- * first character info it is called with in m_hit and sets m_found. */
-struct UnkHitContext_80115C28 {
-    UnkHitContext_80115C28() : m_found(false) {}
+/* What StoreChar fills in (name inferred): the first player that touches the rocket, and whether
+ * there is one. */
+struct HitContext {
+    HitContext() : m_found(false) {}
 
     /* 0x0 */ boost::weak_ptr<CharInfo> m_hit;
     /* 0x8 */ bool m_found;
 };
-CHECK_SIZEOF(UnkHitContext_80115C28, 0xC);
+CHECK_SIZEOF(HitContext, 0xC);
 
-/* The callback that fn_8015AE44 calls for each character info in the hits (placeholder name): when
- * there is a context that has not found a character yet and the character info is not null, it
- * stores the character info and sets m_found. */
-static void fn_80116FEC(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80115C28 *context = static_cast<UnkHitContext_80115C28 *>(arg);
+/* Stores the first player that touches the rocket in the context (name inferred). */
+static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (context != 0 && !context->m_found && hit.get() != 0) {
         context->m_hit = hit;
@@ -221,9 +220,9 @@ bool Rocket::Move() {
 
 void Rocket::OnCollision(ColliDetectArgs &args) {
     if (m_state == STATE_WAITING && !m_flags.Test(FLAG_TOUCHED)) {
-        UnkHitContext_80115C28 context;
+        HitContext context;
 
-        fn_8015AE44(&args, fn_80116FEC, &context);
+        ForEachPlayerCharacterHit(args, StoreChar, &context);
 
         if (context.m_found) {
             if (boost::shared_ptr<CharInfo> hit = context.m_hit.lock()) {

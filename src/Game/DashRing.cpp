@@ -7,6 +7,7 @@
 #include "Game/DashRing.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
@@ -20,29 +21,29 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* What the hit callback needs to know about the ring (placeholder name): the object that
- * remembers the characters already dealt with, the ring's character info and its parameters.
- * The callback sets m_hit when it launches a character; nothing in this file reads it. */
-struct UnkHitContext_8010021C {
-    UnkHitContext_8010021C() : m_params(0), m_hit(false) {}
+/* What LaunchChar needs to know about the ring (name inferred): the object that remembers the
+ * characters already dealt with, the ring's character info and its parameters. LaunchChar sets
+ * m_hit when it launches a character; nothing in this file reads it. */
+struct DashRingHitContext {
+    DashRingHitContext() : m_params(0), m_hit(false) {}
 
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const DashRing::DashRingParams *m_params;
     /* 0x14 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkHitContext_8010021C, 0x18);
+CHECK_SIZEOF(DashRingHitContext, 0x18);
 
 /* Launch speeds for the levels 0 to 15; a level in between is interpolated (name inferred). */
 static const float s_launchSpeeds[16] = {400.0f,  600.0f,  800.0f,  1000.0f, 1200.0f, 1400.0f,
                                          1600.0f, 1800.0f, 2000.0f, 2200.0f, 2400.0f, 2600.0f,
                                          2800.0f, 3000.0f, 3200.0f, 3400.0f};
 
-/* The callback that fn_8015B004 calls for each character info in the collision results: sends a
- * character that has not been dealt with the commands that take its control, place it at the ring
- * and launch it along the ring's direction. arg is the hit context that OnCollision passes. */
-static void fn_80100CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8010021C *context = static_cast<UnkHitContext_8010021C *>(arg);
+/* Launches a player or NPC that touches the ring (name inferred), unless the character has been
+ * dealt with: sends it the commands that take its control for a time, place it at the ring and
+ * launch it along the ring's direction. */
+static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    DashRingHitContext *context = static_cast<DashRingHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> ringInfo = context->m_charInfo.lock();
 
     if (ringInfo.get() == 0) {
@@ -177,12 +178,12 @@ void DashRing::UpdateModelMatrix() {
 }
 
 void DashRing::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_8010021C context;
+    DashRingHitContext context;
 
     context.m_handle = m_handle;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
-    fn_8015B004(&args, fn_80100CBC, &context);
+    ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 }
 
 } // namespace DashRing

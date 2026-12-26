@@ -2313,7 +2313,7 @@ Game/Gadget.cpp:
 	.sdata      start:0x805E6598 end:0x805E65B0
 	.sdata2     start:0x805F4A70 end:0x805F4A80
 
-Game/fn_8015AA84.cpp:
+Game/GadgetCallback.cpp:
 	.text       start:0x8015AA84 end:0x8015B8C4
 	.sdata2     start:0x805F4A80 end:0x805F4A88
 
@@ -2332,7 +2332,7 @@ Game/GadgetCharInfo.cpp:
 	.sdata      start:0x805E65D8 end:0x805E6600
 	.sbss       start:0x805EF1D8 end:0x805EF1E0
 
-Game/fn_8015D2EC.cpp:
+Game/GadgetCollision.cpp:
 	.text       start:0x8015D2EC end:0x8015D6AC
 
 Game/GadgetCommand.cpp:

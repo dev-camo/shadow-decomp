@@ -63,8 +63,4 @@ class Gadget : public Task {
 };
 CHECK_SIZEOF(Gadget, 0x30);
 
-/* The value 2 (fn_8015AA84.cpp; name and meaning unknown), which the ELEVATOR gadget passes to
- * AudioManager::Play as the count. */
-extern const s16 lbl_805F4A80;
-
 #endif

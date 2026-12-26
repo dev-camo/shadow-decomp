@@ -8,6 +8,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
@@ -155,7 +156,7 @@ void Cream::Create(SetAdapter *owner) {
 }
 
 void Cream::UpdateBody(float dt) {
-    if (fn_8015D2EC(m_probe->GetHits())) {
+    if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
         if (!m_touched) {
             if (m_state == 0 || m_state == 4) {
                 if (m_data->m_flags.Test(0)) {
@@ -259,7 +260,7 @@ void Cream::SetMotion(int motion) {
 }
 
 void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (fn_8015D4E4(&param) && m_state != 4 && m_state != 3) {
+    if (IsAttackedByPlayerOrNpc(param) && m_state != 4 && m_state != 3) {
         param.field_0x54 = 1;
         m_state = 3;
         m_model->RequestMotion(0, 4);
@@ -267,7 +268,7 @@ void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
 
         if (!m_data->m_flags.Test(1)) {
             {
-                boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+                boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_PARK_CREAM);

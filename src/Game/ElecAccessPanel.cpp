@@ -15,6 +15,7 @@
 #include "Game/ElecAccessPanel.h"
 #include "Game/CharInfo.h"
 #include "Game/ColorARGB.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
@@ -41,9 +42,8 @@ const char *ElecAccessPanel::s_name = "ElecAccessPanel";
  * when userData is not null and objRpClumpForAllAtomicsToHide otherwise. */
 static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData);
 
-/* The hit callback passed to fn_8015AA84 by OnCollision (name inferred). arg is the address of
- * the panel pointer that OnCollision passes. Unless the state of the panel's com id is 1, sets it
- * to 1 and activates the panel. */
+/* The touch of a player (name inferred): unless the state of the panel's com id is 1, sets it to 1
+ * and activates the panel. arg is the address of the panel pointer that OnCollision passes. */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecAccessPanel **panel = static_cast<ElecAccessPanel **>(arg);
 
@@ -215,7 +215,7 @@ void ElecAccessPanel::Activate() {
 void ElecAccessPanel::OnCollision(ColliDetectArgs &args) {
     ElecAccessPanel *panel = this;
 
-    fn_8015AA84(&args, OnHitChar, &panel);
+    ForEachPlayerHit(args, OnHitChar, &panel);
 }
 
 void ElecAccessPanel::Initialize() {

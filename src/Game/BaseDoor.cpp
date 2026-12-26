@@ -8,6 +8,7 @@
 #include "Game/BaseDoor.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -230,7 +231,7 @@ void SetBaseDoor::UpdateModelMatrix() {
 }
 
 void SetBaseDoor::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015AC84(args)) {
+    if (IsTouchedByPlayer(args)) {
         m_flags.Set(0);
     }
 }

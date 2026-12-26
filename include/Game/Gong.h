@@ -23,7 +23,7 @@ namespace Gong {
 struct GongParams {
     GongParams() : speed(0.0f) {}
 
-    /* 0x0 */ float speed; /* model 1's hit callback divides the character's speed by it */
+    /* 0x0 */ float speed; /* LaunchFromModel1 divides the character's speed by it */
 };
 CHECK_SIZEOF(GongParams, 0x4);
 
@@ -47,8 +47,9 @@ class Gong : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the three models at the character info's world matrix when all three exist. */
     void UpdateModelMatrix();
-    /* The collision callbacks of models 1 and 2: they pass the hits to the hit callbacks with a
-     * hit context. */
+    /* The collision callbacks of models 1 and 2: launch the players that touch model 1
+     * (LaunchFromModel1) or the first player or NPC that touches model 2 (LaunchFromModel2), and
+     * play a motion of the model when they launched one. */
     void OnModel1Collision(ColliDetectArgs &args);
     void OnModel2Collision(ColliDetectArgs &args);
 

@@ -107,12 +107,11 @@ CHECK_SIZEOF(RingState, 0x14);
  * (the "num" parameter) placed at the character info, along a line, around a circle or, for the
  * descriptor's "parabola" type, along a line with a sine-shaped offset along x (the "type"
  * parameter). The rings are drawn by a draw layer named "SetRing", and each has a Target and a
- * probe sphere. A ring is collected when its probe has hits and fn_8015B004 passes the hit
- * callback a character info whose IsPlayerOrNpc returns true and for which the callback's
- * CanGetItem test also returns true, or when a command (ids 0x14 and 0xD) names its target. With
- * "ghost" equal to 1, a collected ring stays, is drawn with a second clump and is suspended for a
- * while; with any other value it is removed. The owner keeps a RingState with the rings that are
- * left (behaviour inferred). Method and member names marked "(name inferred)" are not original. */
+ * probe sphere. A ring is collected when a player or NPC that takes items (CharInfo::CanGetItem)
+ * touches its probe, or when a command (ids 0x14 and 0xD) names its target. With "ghost" equal to
+ * 1, a collected ring stays, is drawn with a second clump and is suspended for a while; with any
+ * other value it is removed. The owner keeps a RingState with the rings that are left (behaviour
+ * inferred). Method and member names marked "(name inferred)" are not original. */
 class Ring : public Gadget {
   public:
     Ring(Task *parent, SetAdapter *owner);
@@ -155,11 +154,10 @@ class Ring : public Gadget {
     /* Places the rings that are there by params.type and turns each to the character info's y
      * rotation; does nothing while there are no rings (name inferred). */
     void PlaceRings(const RingParams &params);
-    /* Collects each ring with a probe whose hits include a character info for which both
-     * IsPlayerOrNpc (tested by fn_8015B004) and CanGetItem (tested by the hit callback) return
-     * true: in ghost mode (m_params.ghost == 1) the ring gets bit 2, Suspend(1.0f) and the
-     * target flag word 8; otherwise its probe and target are released, bit 1 is cleared and
-     * fn_8015D794 gets its position and 0x8A (name inferred). */
+    /* Collects each ring whose probe is touched by a player or NPC that takes items (IsTouched): in
+     * ghost mode (m_params.ghost == 1) the ring gets bit 2, Suspend(1.0f) and the target flag word
+     * 8; otherwise its probe and target are released, bit 1 is cleared and fn_8015D794 gets its
+     * position and 0x8A (name inferred). */
     void CollectTouchedRings();
     /* Moves each ring's target and probe to the ring's position (name inferred). */
     void UpdatePositions();
@@ -169,9 +167,8 @@ class Ring : public Gadget {
      * each ring that is there and has a target (names inferred). */
     void ClearTargetFlags();
     void SetTargetFlags();
-    /* Passes args to fn_8015B004 with the hit callback; true when fn_8015B004 called the
-     * callback (only for a character info whose IsPlayerOrNpc returns true) and the callback's
-     * CanGetItem test passed (name inferred). */
+    /* Gives the ring to the first player or NPC of args that takes items (GiveRing), or nothing
+     * when ghost is set, and returns whether there was one (name inferred). */
     bool IsTouched(ColliDetectArgs &args, bool ghost);
     /* The character info's command handler (name inferred). */
     void OnCommand(CharCommand &command);

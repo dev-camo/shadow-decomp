@@ -8,6 +8,7 @@
 #include "Game/JumpBoard.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
@@ -22,18 +23,18 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* What the hit callback needs to know about the board (placeholder name): the object that remembers
- * the characters already dealt with, the board's character info and its parameters, and, as
- * output, whether anybody was hit (JumpBoard's OnCollision does not read it). */
-struct UnkHitContext_8010E598 {
-    UnkHitContext_8010E598() : m_params(0), m_hit(false) {}
+/* What LaunchChar needs to know about the board (name inferred): the object that remembers the
+ * characters already dealt with, the board's character info and its parameters, and, as output,
+ * whether anybody was launched (JumpBoard's OnCollision does not read it). */
+struct JumpBoardHitContext {
+    JumpBoardHitContext() : m_params(0), m_hit(false) {}
 
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const JumpBoardParams *m_params;
     /* 0x14 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkHitContext_8010E598, 0x18);
+CHECK_SIZEOF(JumpBoardHitContext, 0x18);
 
 /* Launch speeds for the levels 0 to 15; the level in between is interpolated (name inferred). */
 static const float s_launchSpeeds[16] = {600.0f,  900.0f,  1200.0f, 1500.0f, 1800.0f, 2100.0f,
@@ -45,11 +46,10 @@ static const float s_launchSpeeds[16] = {600.0f,  900.0f,  1200.0f, 1500.0f, 180
 static const float s_accelerationScales[16] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
                                                1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f};
 
-/* The callback that fn_8015B004 calls for each character info in the collision results: sends a
- * character that has not been dealt with the commands that place it above the board and launch
- * it. */
-static void fn_8010F028(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8010E598 *context = static_cast<UnkHitContext_8010E598 *>(arg);
+/* Launches a player or NPC that touches the board (name inferred), unless the character has been
+ * dealt with: sends it the commands that place it above the board and launch it. */
+static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    JumpBoardHitContext *context = static_cast<JumpBoardHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> boardInfo = context->m_charInfo.lock();
 
     if (boardInfo.get() == 0) {
@@ -197,12 +197,12 @@ void JumpBoard::UpdateModelMatrix() {
 }
 
 void JumpBoard::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_8010E598 context;
+    JumpBoardHitContext context;
 
     context.m_handle = m_handle;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
-    fn_8015B004(&args, fn_8010F028, &context);
+    ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 }
 
 } // namespace JumpBoard

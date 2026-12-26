@@ -130,21 +130,7 @@ CHECK_OFFSETOF(GadgetCharCollision, m_flags, 0x2C);
 CHECK_OFFSETOF(GadgetCharCollision, field_0x34, 0x34);
 CHECK_SIZEOF(GadgetCharCollision, 0x40);
 
-/* What the walks below that take a callback call for each character info they take from the hits
- * (name inferred). context is the pointer the caller passed to the walk, forwarded unchanged
- * without being read; each callback interprets it as its caller intends, or ignores it. */
-typedef void (*ColliHitCallback)(boost::shared_ptr<CharInfo> hit, void *context);
-
 extern "C" {
-/* Calls callback with the character infos taken from the hits of args whose IsPlayer (vtable
- * offset 0x28) returns true, passing context through (behaviour inferred). Only hits whose
- * collision object and character info still lock are tested, and callback runs only when it is
- * not null. */
-void fn_8015AA84(ColliDetectArgs *args, ColliHitCallback callback, void *context);
-/* Calls callback with each character info taken from the hits of args whose IsPlayerCharacter
- * reports true, passing context through (behaviour inferred; fn_8015AA84 makes the same walk, with
- * the same lock and null-callback conditions, with IsPlayer). */
-void fn_8015AE44(ColliDetectArgs *args, ColliHitCallback callback, void *context);
 /* Wraps a probe in a new GadgetCharCollision (behaviour inferred). */
 boost::shared_ptr<GadgetCharCollision>
 fn_8015B8C4(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
@@ -161,34 +147,6 @@ void fn_8015BE9C(GadgetCharCollision *target, float dt);
 /* Makes target ignore the character infos with this category and id (behaviour from its body): the
  * Fan gadget ignores the internal option of a player, the WatchCamera the NPCs. */
 void fn_8015BDC4(GadgetCharCollision *target, CharInfo::Category category, CharInfo::Id id);
-/* True when one of the hits of args whose collision object and character info still lock belongs
- * to a character info whose IsPlayer reports true (behaviour inferred; the counterpart of
- * fn_8015D2EC in UnkWorld_80021B08.h for the next virtual function, taking the collision
- * callback's arguments). */
-bool fn_8015AC84(ColliDetectArgs &args);
-/* The same as fn_8015AC84 except for the filter: true when one of the hits belongs to a character
- * info whose IsPlayerOrNpc (vtable offset 0x18) reports true (behaviour inferred). */
-bool fn_8015B1C4(ColliDetectArgs &args);
-/* The same as fn_8015AA84 except for the filter: callback runs only for the character infos whose
- * IsPlayerOrNpc (vtable offset 0x18) returns true, where fn_8015AA84 tests IsPlayer (0x28); what
- * that function reports is not recovered (behaviour inferred; the CircusBall, DashPanel, DashRing,
- * JumpBoard, LongSpring and Spring gadgets pass their hit callbacks to it). */
-void fn_8015B004(ColliDetectArgs *args, ColliHitCallback callback, void *context);
-/* The same as fn_8015B004 except for the filter: callback runs only for the hits whose collision
- * object and character info still lock and whose character info's CanRecover (vtable offset
- * 0x2C) returns true, and only when callback is not null (behaviour inferred from its body; the
- * HEALING_UNIT gadget's blast passes its hit callback to it). */
-void fn_8015B384(ColliDetectArgs *args, ColliHitCallback callback, void *context);
-/* True when one of the hits of args whose collision object and character info still lock belongs to
- * a character info with this category and id; no virtual filter function is tested (behaviour
- * inferred from its body). The reference is inferred. */
-bool fn_8015B544(ColliDetectArgs &args, CharInfo::Category category, CharInfo::Id id);
-/* For each hit of args whose collision object and character info still lock, calls callback (when
- * it is not null) with that character info and context if the character info is of this category;
- * no virtual filter function is tested (behaviour inferred from its body; the CAGE gadget passes
- * CATEGORY_GADGET and the CAPTURE_CAGE gadget CATEGORY_ENEMY). The void return is inferred. */
-void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, void *context,
-                 CharInfo::Category category);
 }
 
 #endif

@@ -3,6 +3,7 @@
  * functions last-defined first). */
 #include "Game/MonsterControl.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterCharInfo.h"
@@ -78,7 +79,7 @@ void MonsterControl::UpdateProbe() {
 }
 
 void MonsterControl::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015D2EC(args.m_hits)) {
+    if (IsTouchedByPlayerCharacter(args.m_hits)) {
         UnkCharInfoNode_801DCB14 *node =
             fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_MONSTER);
 

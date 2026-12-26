@@ -12,6 +12,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/FireRing.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AudioManager.h"
 #include "Game/PlayerUtility.h"
@@ -31,19 +32,20 @@ namespace FireRing {
 
 const char *FireRing::s_name = "FireRing";
 
-/* What the probe callbacks pass to fn_8015AE44 (placeholder name): fn_80136884 stores the
- * character it is called with and sets m_found. */
-struct UnkHitContext_80135444 {
-    UnkHitContext_80135444() : m_found(false) {}
+/* What StoreChar fills in (name inferred): the player that touches the probe, and whether there is
+ * one. */
+struct HitContext {
+    HitContext() : m_found(false) {}
 
     /* 0x0 */ boost::weak_ptr<CharInfo> m_hit;
     /* 0x8 */ bool m_found;
 };
-CHECK_SIZEOF(UnkHitContext_80135444, 0xC);
+CHECK_SIZEOF(HitContext, 0xC);
 
-/* The callback that fn_8015AE44 calls for each character info in the hits (placeholder name). */
-static void fn_80136884(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80135444 *context = static_cast<UnkHitContext_80135444 *>(arg);
+/* Stores a player that touches the probe in the context; the last one of several stays (name
+ * inferred). */
+static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (context != 0) {
         context->m_hit = hit;
@@ -210,9 +212,9 @@ void FireRing::OnAttack(AttackCallbackParam &param) {
 }
 
 void FireRing::OnHitA(ColliDetectArgs &args) {
-    UnkHitContext_80135444 context;
+    HitContext context;
 
-    fn_8015AE44(&args, fn_80136884, &context);
+    ForEachPlayerCharacterHit(args, StoreChar, &context);
 
     if (context.m_found) {
         if (m_passFlags.Test(2)) {
@@ -229,9 +231,9 @@ void FireRing::OnHitA(ColliDetectArgs &args) {
 }
 
 void FireRing::OnHitB(ColliDetectArgs &args) {
-    UnkHitContext_80135444 context;
+    HitContext context;
 
-    fn_8015AE44(&args, fn_80136884, &context);
+    ForEachPlayerCharacterHit(args, StoreChar, &context);
 
     if (context.m_found) {
         if (m_passFlags.Test(2)) {

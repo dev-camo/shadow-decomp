@@ -46,8 +46,7 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  * with "appear" 0 it becomes state 3 once that switch is on; in state 3 it calls Gadget::Deactivate
  * and sets Task flag 0x01. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when
  * there is a handle target. The "Start", "Goal" and "Off" callbacks act only in state 2 and only
- * when fn_8015D3E8 reports true for the hits (one of them has a character info that still exists
- * and whose IsPlayerOrNpc reports true), then move the gadget to state 3; the "Not Available"
+ * when a player or NPC touches the probe, then move the gadget to state 3; the "Not Available"
  * callback does nothing. Behaviour inferred; method names marked "(name inferred)" are not
  * original. */
 class SetCollision : public Gadget {
@@ -78,15 +77,15 @@ class SetCollision : public Gadget {
     /* The handle target's callback for kind 1 ("Not Available"); it does nothing (name
      * inferred). */
     void OnCollisionNotAvailable(ColliDetectArgs &args);
-    /* The callback for kind 2 ("Start"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * turns the switch of "Id" on and moves the gadget to state 3 (name inferred). */
+    /* The callback for kind 2 ("Start"): in state 2, when a player or NPC touches the probe, turns
+     * the switch of "Id" on and moves the gadget to state 3 (name inferred). */
     void OnCollisionStart(ColliDetectArgs &args);
-    /* The callback for kind 11 ("Goal"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * passes StageAction::Goal and false to fn_80175EEC with UnkManager_80074470 and moves the
-     * gadget to state 3 (name inferred). */
+    /* The callback for kind 11 ("Goal"): in state 2, when a player or NPC touches the probe, passes
+     * StageAction::Goal and false to fn_80175EEC with UnkManager_80074470 and moves the gadget to
+     * state 3 (name inferred). */
     void OnCollisionGoal(ColliDetectArgs &args);
-    /* The callback for kind 12 ("Off"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * turns the switch of "Id" off and moves the gadget to state 3 (name inferred). */
+    /* The callback for kind 12 ("Off"): in state 2, when a player or NPC touches the probe, turns
+     * the switch of "Id" off and moves the gadget to state 3 (name inferred). */
     void OnCollisionOff(ColliDetectArgs &args);
 
     static const char *s_name;

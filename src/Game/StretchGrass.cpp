@@ -16,6 +16,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/StretchGrass.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
@@ -59,19 +60,19 @@ static const float s_launchSpeeds[8] = {2000.0f, 2200.0f, 2400.0f, 2600.0f,
 /* Half a turn, added to the y angle of the launch angles. */
 static const float s_halfTurn = DegreesToRadians(180.0f);
 
-/* The state of the grass that last took a character (inferred): set by the hit callback, cleared
+/* The state of the grass that last took a character (inferred): set by CatchOrLaunchChar, cleared
  * by the descriptor's first hook. Only that grass is drawn with its morph clump. */
 static StretchGrass::StretchGrassState *s_activeState;
 
-/* What the hit callback needs to know about the grass (placeholder name). */
-struct UnkHitContext_8014C108 {
+/* What CatchOrLaunchChar needs to know about the grass (name inferred). */
+struct StretchGrassHitContext {
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ const StretchGrass::StretchGrassParams *m_params;
     /* 0x0C */ StretchGrass::StretchGrassState *m_state;
     /* 0x10 */ const Vector3 *m_launchPosition;
     /* 0x14 */ const UnkRotation3 *m_launchAngles;
 };
-CHECK_SIZEOF(UnkHitContext_8014C108, 0x18);
+CHECK_SIZEOF(StretchGrassHitContext, 0x18);
 
 /* The atomic callback of OnDraw (placeholder name): sets every delta morph target weight of the
  * atomic to the value that data points to, and the radius of its bounding sphere to 500. */
@@ -96,12 +97,11 @@ static RpAtomic *fn_8014D7F8(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-/* The callback that fn_8015AE44 calls for each character info in the collision results. A waiting
- * grass starts to stretch and takes the character's control; a grass that springs back launches
- * the character once, from its tip, at the speed of its level and along its direction turned by
- * "angle" about the x axis. */
-static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8014C108 *context = static_cast<UnkHitContext_8014C108 *>(arg);
+/* The touch of a player (name inferred). A waiting grass starts to stretch and takes the player's
+ * control; a grass that springs back launches the player once, from its tip, at the speed of its
+ * level and along its direction turned by "angle" about the x axis. */
+static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    StretchGrassHitContext *context = static_cast<StretchGrassHitContext *>(arg);
 
     if (context == 0) {
         return;
@@ -300,14 +300,14 @@ void SetStretchGrass::UpdateBody(float dt) {
             args.m_hits = hits;
             args.field_0x4 = 0;
 
-            UnkHitContext_8014C108 context;
+            StretchGrassHitContext context;
 
             context.m_charInfo = m_charInfo;
             context.m_params = &m_params;
             context.m_state = &m_state;
             context.m_launchPosition = &m_launchPosition;
             context.m_launchAngles = &m_launchAngles;
-            fn_8015AE44(&args, fn_8014D324, &context);
+            ForEachPlayerCharacterHit(args, CatchOrLaunchChar, &context);
         }
     }
 }

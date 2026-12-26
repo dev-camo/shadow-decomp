@@ -54,7 +54,7 @@ class ElecBarSub {
     /* The character info's command handler: a RideCommand (id 11) stores its rider in m_rider,
      * command id 12 releases it (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The probe's collision callback: passes each character info it hits to the hit callback with
+    /* The probe's collision callback: for each player that touches the bar calls SendTouchLine with
      * the bar's character info and line (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 

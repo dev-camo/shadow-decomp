@@ -15,6 +15,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -50,40 +51,37 @@ const char *SetItemBoxTask::s_name = "SetItemBoxTask";
 
 } // namespace SetItem
 
-/* fn_8010DE60's first argument to fn_8015F6EC for each item type 0-9 (Ring5, Ring10 and Ring20
- * share 0 and differ in the count; name inferred). */
+/* GiveItem's first argument to fn_8015F6EC for each item type 0-9 (Ring5, Ring10 and Ring20 share 0
+ * and differ in the count; name inferred). */
 static const s32 s_getItemIds[] = {0, 0, 0, 1, 2, 3, 4, 9, 6, 5};
 
-/* What each item type 0-9 is worth: fn_8010DE60's argument to AddScore (name inferred). */
+/* What each item type 0-9 is worth: GiveItem's argument to AddScore (name inferred). */
 static const ScoreId s_scoreIds[] = {
     SCORE_ITEM_BOX_RING_5, SCORE_ITEM_BOX_RING_10, SCORE_ITEM_BOX_RING_20, SCORE_ITEM_BOX_OTHER,
     SCORE_ITEM_BOX_OTHER,  SCORE_ITEM_BOX_OTHER,   SCORE_ITEM_BOX_OTHER,   SCORE_ITEM_BOX_BLANK,
     SCORE_ITEM_BOX_OTHER,  SCORE_ITEM_BOX_OTHER};
 
-/* The context of fn_8010DE60 (placeholder name: the binary does not name it). Its constructor
- * (0x8010B648) clears item and done. */
-struct GiveItemContext {
-    GiveItemContext() : item(0), done(false) {}
+/* What GiveItem needs (name inferred). Its constructor (0x8010B648) clears item and done. */
+struct ItemBoxHitContext {
+    ItemBoxHitContext() : item(0), done(false) {}
 
     /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
     /* 0x0C */ s32 item;
-    /* Set by fn_8010DE60 once it has processed an item request; it does not mean that the
-     * character received the item. */
+    /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
 };
-CHECK_SIZEOF(GiveItemContext, 0x14);
+CHECK_SIZEOF(ItemBoxHitContext, 0x14);
 
-/* Requests the item for a character info (placeholder name): the callback that fn_8015B004 calls
- * for each qualifying hit in the collision results (see ItemBox::OnCollision), also called directly
- * with a single character info. Unless context's done is set, it passes the item's s_getItemIds
- * entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to fn_8015F6EC, the item's
- * s_scoreIds entry to AddScore, the context's position and 0xA9 to fn_8015D794 (an effect) and the
- * sound 0xE01C to AudioManager::Play; then, when the character info's IsPlayerCharacter is true and
- * IsPlayerOnGround is false, it sends it a Player::HomingJumpCommand with a zero vector; then it
- * sets done, whether or not the command's allocation succeeded and whatever the callees did with
- * the request (behaviour inferred). */
-static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
-    GiveItemContext *give = static_cast<GiveItemContext *>(context);
+/* Gives the context's item to a character (name inferred): the callback for the players and NPCs
+ * that touch the box, also called directly for the character that attacks it (OnAttack) or draws it
+ * in with the vacuum (VacuumItemBox::OnArrived). Unless the context's done is set, sends the
+ * character a Player::GetItemCommand (fn_8015F6EC) with the item's s_getItemIds entry and a count
+ * (5, 10 or 20 for items 0, 1 and 2, 1 for the others), passes the item's s_scoreIds entry to
+ * AddScore, starts the effect 0xA9 at the context's position and plays sound 0xE01C. A player that
+ * is not on the ground is also sent a Player::HomingJumpCommand with a zero vector. Then sets
+ * done. */
+static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
+    ItemBoxHitContext *give = static_cast<ItemBoxHitContext *>(context);
 
     if (!give->done) {
         int count = 1;
@@ -225,11 +223,11 @@ void ItemBox::UpdateModels() {
 
 void ItemBox::OnCollision(ColliDetectArgs &args) {
     if (m_flags.Test(0) && (m_state == 1 || m_state == 2)) {
-        GiveItemContext context;
+        ItemBoxHitContext context;
 
         context.position = m_charInfo->m_position;
         context.item = m_icon.m_item;
-        fn_8015B004(&args, fn_8010DE60, &context);
+        ForEachPlayerOrNpcHit(args, GiveItem, &context);
 
         if (context.done) {
             m_state = 3;
@@ -246,11 +244,11 @@ void ItemBox::OnAttack(AttackCallbackParam &param) {
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 if (attacker->CanGetItem()) {
-                    GiveItemContext context;
+                    ItemBoxHitContext context;
 
                     context.position = m_charInfo->m_position;
                     context.item = m_icon.m_item;
-                    fn_8010DE60(attacker, &context);
+                    GiveItem(attacker, &context);
                     m_state = 3;
                     param.field_0x54 = 3;
                 }
@@ -492,14 +490,14 @@ void VacuumItemBox::OnArrived() {
     boost::shared_ptr<CharInfo> charInfo = GetOwner().lock();
 
     if (charInfo.get() != 0) {
-        GiveItemContext context;
+        ItemBoxHitContext context;
 
         context.position = GetPosition();
         context.item = m_item;
         /* The context's constructor has already cleared done, but the original stores 0 to it
          * again here (0x8010B608); without this store the function is 8 bytes shorter. */
         context.done = false;
-        fn_8010DE60(charInfo, &context);
+        GiveItem(charInfo, &context);
     }
 }
 

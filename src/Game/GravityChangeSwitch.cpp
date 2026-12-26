@@ -8,13 +8,13 @@
 #include "Game/GravityChangeSwitch.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -167,7 +167,7 @@ void GravityChangeSwitch::SetState(int state) {
 }
 
 void GravityChangeSwitch::OnCollision(ColliDetectArgs &args) {
-    if (fn_8015D2EC(args.m_hits)) {
+    if (IsTouchedByPlayerCharacter(args.m_hits)) {
         m_hitFlags.Set(0);
     }
 }

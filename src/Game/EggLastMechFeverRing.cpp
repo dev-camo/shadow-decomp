@@ -11,6 +11,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/GadgetCommand.h"
 #include "Game/ScatteringRing.h"
@@ -31,27 +32,23 @@
 
 namespace EggLastMechFeverRing {
 
-/* What the hit callback needs to know (placeholder name): whether a call of the callback got as far
- * as fn_8015F6EC.
+/* What GiveRing needs (name inferred): whether the ring has been given to a character.
  * Matching workaround: the constructor is an inferred inline member, of which no copy is known.
  * Like ScatteringRing's IsTouched, whose context has one, IsTouched stays a call in Update (USA
  * (GUPE8P) 0x80357D80), which the compiler does only to a function that contains a call that could
  * be expanded as well. Revisit when a release with a copy turns up. */
-struct UnkHitContext_80357CC4 {
-    UnkHitContext_80357CC4() : hit(false) {}
+struct HitContext {
+    HitContext() : hit(false) {}
 
     /* 0x0 */ bool hit;
 };
-CHECK_SIZEOF(UnkHitContext_80357CC4, 0x1);
+CHECK_SIZEOF(HitContext, 0x1);
 
-/* Hit callback (name inferred) that fn_8015B004 calls for each hit whose collision object and
- * character info still exist and whose character info's IsPlayerOrNpc returns true. For a character
- * info whose CanGetItem also returns true, and only when a context was passed and its hit flag is
- * still clear (no earlier call for the same probe got there first), it passes the character info to
- * fn_8015F6EC with 0, 1 and 0 and to AddScore with SCORE_RING, and sets the hit flag. arg is the
- * hit context that IsTouched passes. */
-static void OnRingHit(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80357CC4 *context = static_cast<UnkHitContext_80357CC4 *>(arg);
+/* Gives the ring to a player or NPC that touches it and takes items (name inferred), once per call
+ * of IsTouched: sends the character a Player::GetItemCommand (fn_8015F6EC with 0, 1 and 0), passes
+ * it to AddScore with SCORE_RING and sets the hit flag. */
+static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit->CanGetItem() && context != 0 && !context->hit) {
         fn_8015F6EC(hit, 0, 1, 0);
@@ -150,9 +147,9 @@ void EggLastMechFeverRing::Update(float dt) {
 }
 
 bool EggLastMechFeverRing::IsTouched(ColliDetectArgs &args) {
-    UnkHitContext_80357CC4 context;
+    HitContext context;
 
-    fn_8015B004(&args, OnRingHit, &context);
+    ForEachPlayerOrNpcHit(args, GiveRing, &context);
     return context.hit;
 }
 

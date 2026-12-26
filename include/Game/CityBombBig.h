@@ -74,8 +74,8 @@ class CityBombBig : public Gadget {
      * parameter's field_0x54; in state 1 it stores 1 there instead, subtracts the parameter's
      * m_damage from the health and copies its field_0x24 to its field_0x40. When the health is then
      * below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless bit 0 of m_stateFlags is
-     * already set, passes the character info that fn_8015D570 returns for the parameter to
-     * AddScore with SCORE_CITY_BIG_BOMB when it is not null, and sets the bit. */
+     * already set, passes the attacker (GetAttacker), when there is one, to AddScore with
+     * SCORE_CITY_BIG_BOMB, and sets the bit. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

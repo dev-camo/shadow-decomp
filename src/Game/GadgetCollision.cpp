@@ -1,15 +1,18 @@
+/* Helpers of the gadgets for the hits of a probe, for attacks and for the world's collision. File
+ * name inferred from the contents and from the place in the link, where the gadget files stand in
+ * alphabetical order; this one lies between GadgetCharInfo.cpp and GadgetCommand.cpp. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/GadgetCollision.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkWorld_80021B08.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* Collision-hit, attacker-lookup and segment-probe helpers (placeholder file name; original TU name
- * unknown). Behaviour of all five functions is inferred from their bodies and callers. */
-
-extern "C" {
-
-bool fn_8015D61C(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
+bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     bool found = false;
     Line segment(start, end);
     CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, 8, 0, 0);
@@ -25,19 +28,17 @@ bool fn_8015D61C(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     return found;
 }
 
-boost::shared_ptr<CharInfo>
-fn_8015D570(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
+boost::shared_ptr<CharInfo> GetAttacker(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> result;
-    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack(
-        param->field_0x0.lock());
+    boost::shared_ptr<CharaColliAttack> attack(param.field_0x0.lock());
     if (attack.get() != NULL) {
         result = attack->m_owner.lock();
     }
     return result;
 }
 
-bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
-    boost::shared_ptr<CharInfo> attacker(fn_8015D570(param));
+bool IsAttackedByPlayerOrNpc(AttackCallbackParam &param) {
+    boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
     if (attacker.get() != NULL && (attacker->GetId() == CharInfo::ID_PLAYER ||
                                    attacker->GetId() == CharInfo::ID_INTERNAL_OPTION ||
                                    attacker->GetId() == CharInfo::ID_EXTERNAL_OPTION)) {
@@ -46,7 +47,7 @@ bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     return false;
 }
 
-bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits) {
+bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
@@ -59,7 +60,7 @@ bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits) {
     return false;
 }
 
-bool fn_8015D2EC(SonicteamUSA::System::Collision::CollisionResultList *hits) {
+bool IsTouchedByPlayerCharacter(CollisionResultList *hits) {
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
@@ -71,5 +72,3 @@ bool fn_8015D2EC(SonicteamUSA::System::Collision::CollisionResultList *hits) {
     }
     return false;
 }
-
-} // extern "C"

@@ -7,6 +7,7 @@
 #include "Game/DefenseShield.h"
 
 #include "Game/CharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
@@ -194,7 +195,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
         if (m_setState->m_health < 0.0f || fn_8000A950(m_setState->m_health)) {
             param.field_0x54 = 3;
 
-            boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+            boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_ARK_DEFENSE_SHIELD);

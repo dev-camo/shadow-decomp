@@ -75,15 +75,15 @@ class SetHintRing : public Gadget {
      * Target exists afterwards, its m_range is set to "range", converted from metres (name
      * inferred). */
     void CreateTarget();
-    /* The model's collision callback (name inferred). Only while bit 0 of the flags is set: a hit
-     * is tested with fn_8015B1C4 when bit 1 is set and with fn_8015AC84 otherwise. A hit sets bit
-     * 3; when bits 5 and 4 are both clear it also sets the message id to 0 and requests the message
-     * "Message Id" through UnkManager_80109D64::EntryMessage with the branch "Brunch", or, when
-     * that is negative, with the branch 0, 1 or 2 equal to the word at 0x20 of MissionManager (for
-     * any other value of that word no request is made and the message id stays 0). Then, unless the
-     * message id is -1, it calls AudioManager::Play for sound 0xE01B (which returns 0 and does
-     * nothing more when its lookup returns null), sets bit 5 and moves to state 2; this also
-     * happens when no request was made. */
+    /* The model's collision callback (name inferred). Only while bit 0 of the flags is set: the
+     * touch of a player, or of an NPC while bit 1 is set, sets bit 3; when bits 5 and 4 are both
+     * clear it also sets the message id to 0 and requests the message "Message Id" through
+     * UnkManager_80109D64::EntryMessage with the branch "Brunch", or, when that is negative, with
+     * the branch 0, 1 or 2 equal to the word at 0x20 of MissionManager (for any other value of that
+     * word no request is made and the message id stays 0). Then, unless the message id is -1, it
+     * calls AudioManager::Play for sound 0xE01B (which returns 0 and does nothing more when its
+     * lookup returns null), sets bit 5 and moves to state 2; this also happens when no request was
+     * made. */
     void OnCollision(ColliDetectArgs &args);
     /* The draw layer's callback (name inferred): see the class comment. */
     void OnDraw(RednerDrawArgs &args);

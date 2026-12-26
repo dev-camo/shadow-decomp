@@ -11,6 +11,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
@@ -153,22 +154,20 @@ GadgetTypeInfo lbl_8052A6E8 = {
     "ELEC_BAR", fn_80152434, fn_80152430, ElecBar::Create, 0, 0, 0x7D3, 1, 0, 10, s_paramInfo,
 };
 
-/* What the hit callback receives (placeholder name). */
-struct UnkHitContext_80150BA8 {
+/* What SendTouchLine needs (name inferred): the bar's character info and its line. */
+struct ElecBarHitContext {
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x8 */ boost::weak_ptr<Line> m_line;
 };
-CHECK_SIZEOF(UnkHitContext_80150BA8, 0x10);
+CHECK_SIZEOF(ElecBarHitContext, 0x10);
 
-/* The bars' hit callback: passes the ReceiveCommand of a player that is not in the state
- * IsPlayerUnderExternalControl tests a new Player::TouchLineCommand with the bar's character info
- * and line (a request; the pointer is null when the allocation fails, and it is passed all the
- * same), unless the player's segment (the vectors at 0xC of PlayerBase::GetHistoryRecord's results
- * for 0 and 1, or the first point alone when they are less than 0.1 apart) is more than 12 from the
- * bar's line (squared distance above 144). When the bar's line has expired, the distance test is
- * skipped and the command is still sent (behaviour inferred). */
-static void fn_80152164(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80150BA8 *context = static_cast<UnkHitContext_80150BA8 *>(arg);
+/* Sends a player that touches the bar a Player::TouchLineCommand with the bar's character info and
+ * line (name inferred), unless the player is under external control or its last movement was more
+ * than 12 away from the line. The movement runs between the positions of its history records 0 and
+ * 1; when they are less than 0.1 apart, the position of record 0 counts alone. When the line has
+ * expired, the command is sent without this test. */
+static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
+    ElecBarHitContext *context = static_cast<ElecBarHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0 && !IsPlayerUnderExternalControl(hit)) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
@@ -386,9 +385,9 @@ void ElecBarSub::OnCommand(CharCommand &command) {
 }
 
 void ElecBarSub::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_80150BA8 context;
+    ElecBarHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_line = m_line;
-    fn_8015AA84(&args, fn_80152164, &context);
+    ForEachPlayerHit(args, SendTouchLine, &context);
 }

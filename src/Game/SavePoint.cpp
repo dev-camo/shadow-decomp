@@ -11,6 +11,7 @@
  * their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/SavePoint.h"
 #include "Game/BASwitch.h"
 #include "Game/CharCommandUnit.h"
@@ -53,16 +54,16 @@ using Sonicteam::System::Singleton;
  * inferred). */
 static const float s_saveHeight = MetersToUnits(1.0f);
 
-/* What the hit callback needs to know about the gadget (placeholder name): its character info and
- * its "priority" parameter, and, as output, whether the callback saved. */
-struct UnkSaveContext_80118F68 {
-    UnkSaveContext_80118F68() : m_priority(0), m_saved(false) {}
+/* What SaveStage needs to know about the gadget (name inferred): its character info and its
+ * "priority" parameter, and, as output, whether the stage has been saved. */
+struct SavePointHitContext {
+    SavePointHitContext() : m_priority(0), m_saved(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ const s32 *m_priority;
     /* 0x0C */ bool m_saved;
 };
-CHECK_SIZEOF(UnkSaveContext_80118F68, 0x10);
+CHECK_SIZEOF(SavePointHitContext, 0x10);
 
 namespace SavePoint {
 
@@ -87,20 +88,17 @@ void PauseWatch::Update(float dt) {
 
 } // namespace SavePoint
 
-/* The callback that fn_8015AA84 calls for a character info it takes from the hits. Only infos whose
- * IsPlayer (vtable offset 0x28, called at 0x8015ABA4) returns true reach it; for the others
- * fn_8015AA84 skips the call (0x8015ABAC). It does nothing when there is no context or the
- * context's m_saved is set. While the gadget's character info is alive, it transforms the point (0,
- * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
- * gadget's rotation and the "priority" parameter to SavePoints::Save, and passes sound 0xE013 to
- * AudioManager::Play even when SavePoints::Save rejects the index. Whether or not that info is
- * alive, it then calls NpcManager::Save and fn_8016DFF8 for their managers, SetManager::Save,
- * EnemyManager::Save and SwitchManager::Save. It passes the character to fn_8015F6EC with 6, 1
- * and 1 when player 0 has 100 rings or more, with 0, 20 and 1 for 50 or more and with 0, 10 and 1
- * for 0 or more (nothing for a negative count). Last it calls
- * BASwitch::SaveSwitches and sets m_saved (behaviour inferred). */
-static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkSaveContext_80118F68 *context = static_cast<UnkSaveContext_80118F68 *>(arg);
+/* Saves the stage at the touch of a player (name inferred), once per call of OnCollision (m_saved):
+ * - While the gadget's character info is alive, saves the point s_saveHeight above it (along its
+ *   own up direction), its rotation and the "priority" parameter with SavePoints::Save, and plays
+ *   sound 0xE013, also when SavePoints::Save rejects the index.
+ * - Lets the managers save: NpcManager, MissionManager (fn_8016DFF8), SetManager, EnemyManager and
+ *   SwitchManager.
+ * - Gives the player item 6 (fn_8015F6EC) for 100 rings or more, 20 rings for 50 or more and 10
+ *   rings for fewer (nothing for a negative number); the rings counted are those of player 0.
+ * - Calls BASwitch::SaveSwitches. */
+static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
+    SavePointHitContext *context = static_cast<SavePointHitContext *>(arg);
 
     if (context != 0 && !context->m_saved) {
         if (boost::shared_ptr<GadgetCharInfo> info = context->m_charInfo.lock()) {
@@ -270,11 +268,11 @@ void SavePoint::UpdateModelMatrix() {
 
 void SavePoint::OnCollision(ColliDetectArgs &args) {
     if (m_state == 1) {
-        UnkSaveContext_80118F68 context;
+        SavePointHitContext context;
 
         context.m_charInfo = m_charInfo;
         context.m_priority = &m_priority;
-        fn_8015AA84(&args, fn_80118F68, &context);
+        ForEachPlayerHit(args, SaveStage, &context);
 
         if (context.m_saved) {
             if (m_secondModel.get() == 0) {

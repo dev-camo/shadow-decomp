@@ -11,6 +11,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionControl.h"
@@ -302,7 +303,7 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
             fn_8015D93C(&effect);
 
             {
-                boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+                boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);

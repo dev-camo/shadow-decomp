@@ -19,9 +19,9 @@ struct MonsterControlParams {
 CHECK_SIZEOF(MonsterControlParams, 0x10);
 
 /* MonsterControl (class name from RTTI; the gadget's descriptor has the same name): a box probe
- * sized by the three length parameters. When fn_8015D2EC reports a hit in the probe's results, the gadget passes its kind parameter to
- * the Monster gadget's character info, which then calls DisableCollision (behaviour inferred).
- * Method names marked "(name inferred)" are not original. */
+ * sized by the three length parameters. When a player is in it, the gadget passes its kind
+ * parameter to the Monster gadget's character info, which then calls DisableCollision (behaviour
+ * inferred). Method names marked "(name inferred)" are not original. */
 class MonsterControl : public Gadget {
   public:
     MonsterControl(Task *parent, SetAdapter *owner);

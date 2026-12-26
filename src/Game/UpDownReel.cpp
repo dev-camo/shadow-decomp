@@ -11,6 +11,7 @@
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/UpDownReel.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
@@ -43,25 +44,24 @@ static const float s_halfTurn = DegreesToRadians(180.0f);
 
 const char *UpDownReel::s_name = "UpDownReel";
 
-/* What the probe callback passes to fn_8015AE44 (placeholder name). The probe callback fills in
- * m_charInfo and m_line; the hit callback below stores the character it is called with in m_hit
- * and sets m_found. */
-struct UnkHitContext_80127F44 {
-    UnkHitContext_80127F44() : m_found(false) {}
+/* What the probe callback passes to StoreChar (name inferred). The probe callback fills in
+ * m_charInfo and m_line, which StoreChar does not read; StoreChar stores the player in m_hit and
+ * sets m_found. */
+struct HitContext {
+    HitContext() : m_found(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ boost::weak_ptr<Line> m_line;
     /* 0x10 */ boost::weak_ptr<CharInfo> m_hit;
     /* 0x18 */ bool m_found;
 };
-CHECK_SIZEOF(UnkHitContext_80127F44, 0x1C);
+CHECK_SIZEOF(HitContext, 0x1C);
 
-/* The callback that fn_8015AE44 calls for each character info in the hits (placeholder name): when
- * there is a character info and a context, stores the character info in m_hit; it sets m_found
- * without testing the context. The context test before the store is in the original's code
- * (without it the function is 18 words long instead of 20). */
-static void fn_801291F0(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80127F44 *context = static_cast<UnkHitContext_80127F44 *>(arg);
+/* Stores a player that touches the handle in the context; the last one of several stays (name
+ * inferred). The context test before the store is in the original's code (without it the function
+ * is 18 words long instead of 20), but m_found is set without it. */
+static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit.get() != 0 && context != 0) {
         context->m_hit = hit;
@@ -193,11 +193,11 @@ void UpDownReel::UpdateBody(float dt) {
 
 void UpDownReel::OnCollision(ColliDetectArgs &args) {
     if (!m_rideFlags.Test(RIDE_RIDDEN) && !m_rideFlags.Test(RIDE_TOUCHED)) {
-        UnkHitContext_80127F44 context;
+        HitContext context;
 
         context.m_charInfo = m_charInfo;
         context.m_line = m_line;
-        fn_8015AE44(&args, fn_801291F0, &context);
+        ForEachPlayerCharacterHit(args, StoreChar, &context);
 
         if (context.m_found) {
             if (boost::shared_ptr<CharInfo> hit = context.m_hit.lock()) {

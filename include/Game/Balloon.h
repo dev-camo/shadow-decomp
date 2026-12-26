@@ -79,19 +79,15 @@ class Balloon : public Gadget {
      * and turned about y by the character info's y rotation; then, when there is a Target, moves it
      * to the character info's position. */
     void UpdateModels();
-    /* The model's collision callback: whatever m_state is, passes the hits to fn_8015AA84 with the
-     * give-item callback (fn_800E8438) and a context holding the character info's position and
-     * the "item" parameter. fn_8015AA84 calls the callback for each character info it takes from
-     * the hits whose collision object and character info still exist and whose IsPlayer
-     * returns true; the first such call processes the item request and sets the context's done,
-     * which makes the later calls do nothing. When done is set, m_state becomes STATE_DONE. */
+    /* The model's collision callback: gives the "item" to the first player that touches the balloon
+     * (ForEachPlayerHit, GiveItem), whatever m_state is, and sets STATE_DONE. */
     void OnCollision(ColliDetectArgs &args);
-    /* The attack callback of the model's attack object "col". In the three moving states: when
-     * the attack object exists and its word at 0x40 has neither bit 0x40 nor bit 0x200 set, the
+    /* The attack callback of the model's attack object "col". In the three moving states: when the
+     * attack object exists and its word at 0x40 has neither bit 0x40 nor bit 0x200 set, the
      * parameter's word at 0x54 becomes 5 and nothing else happens. Otherwise that word becomes 3;
-     * then, when the attack object and its owner still exist, the owner is passed to the give-item
-     * callback with the character info's position and the "item" parameter; and m_state becomes
-     * STATE_DONE whether or not that happened. In every other state the word at 0x54 becomes 5. */
+     * then, when the attack object and its owner still exist, the owner is given the "item"
+     * (GiveItem), and m_state becomes STATE_DONE whether or not that happened. In every other state
+     * the word at 0x54 becomes 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Only command 0x14 (a VacuumCommand) is handled: when
      * there is a model, it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon
@@ -133,8 +129,8 @@ class VacuumBalloon : public VacuumObject {
      * startup) and t is GetProgress clamped to [0, 1], and advances the model by
      * dt. */
     virtual void Update(float dt);
-    /* Locks GetOwner's weak pointer and, when it is not null, passes that character info and a
-     * context with the object's position (GetPosition) and m_item to the give-item callback. */
+    /* Gives m_item to the character info of GetOwner while that exists (GiveItem, with the object's
+     * position). */
     virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
