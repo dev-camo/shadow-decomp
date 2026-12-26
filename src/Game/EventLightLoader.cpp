@@ -17,7 +17,7 @@
  * SetFrame call Update, all of them in the PS2 release (SLUS-21261) as well. */
 #pragma dont_inline on
 
-/* Global .sdata2 string literal also referenced by TPjsEventActionScene::fn_80170EC4. */
+/* Global .sdata2 string literal also referenced by TPjsEventActionScene::IsSnnFile. */
 const char kSnnExtension[] = ".SNN";
 
 EventLightLoader::EventLightLoader() {

@@ -146,7 +146,7 @@ void GoalAction::fn_8017458C() {
             fn_8017786C();
             UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
             msgMgr->field_0x2C = 0;
-            UnkObject_801723E0::Instance()->fn_8017430C(eventId);
+            UnkObject_801723E0::Instance()->StartEvent(eventId);
             AudioManager::Instance()->SetMute();
             g_gameState.displayFlags.isShown[0] = 0;
             fn_800C0358();
@@ -156,7 +156,7 @@ void GoalAction::fn_8017458C() {
         TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0) {
             if (ev->m_state == TPjsEventActionManager::STATE_PLAY) {
-                ev->fn_80172F48(true);
+                ev->SetScenePaused(true);
                 m_state = 2;
                 m_waitFrames = 0;
             }
@@ -173,7 +173,7 @@ void GoalAction::fn_8017458C() {
             if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
                 TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
-                    ev->fn_80172F48(false);
+                    ev->SetScenePaused(false);
                 }
                 fn_80173834(0.0f, 1);
                 m_state = 3;
@@ -281,7 +281,7 @@ void GoalAction::fn_8017458C() {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_timer == 0) {
                 g_gameState.sequence.canSkipEvent = true;
-                UnkObject_801723E0::Instance()->fn_801742E0();
+                UnkObject_801723E0::Instance()->RequestSkip();
                 fn_80177FA4(Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance());
@@ -336,7 +336,7 @@ void GoalAction::fn_8017458C() {
                 }
             }
             g_gameState.sequence.canSkipEvent = true;
-            UnkObject_801723E0::Instance()->fn_801742E0();
+            UnkObject_801723E0::Instance()->RequestSkip();
             fn_80204D00();
             switch (g_gameState.buildSettings.rom) {
             case ROM_ALPHA:

@@ -53,7 +53,7 @@ bool UnkSceneTableB_80170C58::fn_80172248(TOneFile *archive, int index) {
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
         fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
     } else {
-        UnkObject_801723E0::Instance()->fn_80174250(
+        UnkObject_801723E0::Instance()->LogMessage(
             "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり", name);
         return false;
     }

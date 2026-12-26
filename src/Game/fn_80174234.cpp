@@ -3,11 +3,11 @@
  *
  * Why it is a file of its own: in the PS2 release (SLUS-21261) these functions stand in the same
  * order (0x37F460-0x37F69F), but in front of TPjsEventFolder.cpp (0x37F700), while
- * TPjsEventActionManager.cpp starts behind that file (0x37F800). fn_801743BC calls the folder's
+ * TPjsEventActionManager.cpp starts behind that file (0x37F800). Initialize calls the folder's
  * constructor, which the compiler expands within one file, and the members of UnkBitFlagArray<256>,
  * which it writes at the end of a file's code, stand between the two files. The North American Xbox
  * release repeats the constant 0.0001f once per source file, in front of the data that the file's
- * code uses: one copy (0x46D9F4) stands in front of the text that fn_8017430C formats there, the
+ * code uses: one copy (0x46D9F4) stands in front of the text that StartEvent formats there, the
  * next one (0x46DA34) in front of the folder's vtable.
  *
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
@@ -20,7 +20,7 @@
 #include <cstdarg>
 #include <cstdio>
 
-void UnkObject_801723E0::fn_801743BC() {
+void UnkObject_801723E0::Initialize() {
     field_0x4 = new TPjsEventFolder(TaskManager::Instance()->GetTaskRoot(3));
     field_0x0 = 0;
     field_0x8 = true;
@@ -28,7 +28,7 @@ void UnkObject_801723E0::fn_801743BC() {
 
 void UnkObject_801723E0::fn_801743B8() {}
 
-void UnkObject_801723E0::fn_8017430C(int eventId) {
+void UnkObject_801723E0::StartEvent(int eventId) {
     if (field_0x4 != 0) {
         field_0x0 = new TPjsEventActionManager(field_0x4, eventId);
     }
@@ -44,13 +44,13 @@ void UnkObject_801723E0::fn_8017430C(int eventId) {
     }
 }
 
-void UnkObject_801723E0::fn_801742E0() {
+void UnkObject_801723E0::RequestSkip() {
     if (field_0x0 != 0) {
-        field_0x0->fn_801738C4();
+        field_0x0->RequestSkip();
     }
 }
 
-void UnkObject_801723E0::fn_80174250(const char *format, ...) {
+void UnkObject_801723E0::LogMessage(const char *format, ...) {
     char message[0x100];
     va_list args;
     va_start(args, format);

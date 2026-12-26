@@ -272,7 +272,7 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor);
 void fn_80170298(PackEntry *motions, UnkActor_80170A9C *actor);
 
 /* ".SNB" (placeholder name; defined in the camera track's file, which passes it to
- * nFileName::CheckFileExt in fn_80171DEC; the scene tests names against it in fn_80170F2C). */
+ * nFileName::CheckFileExt in fn_80171DEC; the scene tests names against it in IsSnbFile). */
 extern const char lbl_805F4C60[];
 /* Two angles in degrees (58 and 44) that the camera track converts and passes to its camera mode
  * (fn_80171BA0); defined in Game/fn_80172560.cpp, the file of its .sdata position. */
@@ -281,7 +281,8 @@ extern float lbl_805E6838[2];
  * and a null pointer (defined in Game/fn_80172560.cpp). */
 extern const char *lbl_805E6830[2];
 
-/* The archive read callback of fn_801717BC: gives the scene (user) LOAD_STATE_LOAD_ONE_FINISH. */
+/* The archive read callback of StartLoadArchive: gives the scene (user)
+ * LOAD_STATE_LOAD_ONE_FINISH. */
 void fn_801716E0(void *user);
 
 /* The archive callback of the scene track (user): stores the .SNB file (data) and its camera
@@ -289,8 +290,8 @@ void fn_801716E0(void *user);
 void fn_80171B54(void *data, void *user);
 
 /* Archive callbacks of the scene's loading (user is the scene): fn_80171580 stores the texture
- * dictionary (data) and sets its filter mode, fn_80171544 registers the effect data (data) and
- * stores the node. */
+ * dictionary (data) and sets its filter mode, fn_80171544 registers the texture animation data
+ * (data) and stores the node. */
 void fn_80171580(void *data, void *user);
 void fn_80171544(void *data, void *user);
 

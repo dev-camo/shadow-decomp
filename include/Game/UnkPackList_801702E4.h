@@ -29,8 +29,8 @@ class UnkPackList_801702E4 {
     /* Destroys the list (defined out of line with the event scene code, USA 0x80170350). */
     ~UnkPackList_801702E4();
 
-    /* Does nothing; fn_80173908 calls it on the instance and passes nothing else (name unknown,
-     * kept as a placeholder; the empty parameter list and the void return are inferred). */
+    /* Does nothing; ScanScenes calls it on the instance and passes nothing else (name unknown, kept
+     * as a placeholder; the empty parameter list and the void return are inferred). */
     void fn_802DFC78();
     /* Returns the text after the first "EBN" anywhere in name (strstr), or name itself when it
      * has none (name inferred). name must be a valid string. A member: its callers pass the

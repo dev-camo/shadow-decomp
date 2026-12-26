@@ -76,7 +76,7 @@ void ShowAction::fn_8017458C() {
             eventId = 0x3B6;
             break;
         }
-        UnkObject_801723E0::Instance()->fn_8017430C(eventId);
+        UnkObject_801723E0::Instance()->StartEvent(eventId);
         UnkObject_801723E0::Instance()->GetManager()->SetPlayer(0);
         m_state = 1;
         m_sceneStarted = false;
@@ -122,7 +122,7 @@ void ShowAction::fn_8017458C() {
                 eventId = 0x3B6;
                 break;
             }
-            UnkObject_801723E0::Instance()->fn_8017430C(eventId);
+            UnkObject_801723E0::Instance()->StartEvent(eventId);
             UnkObject_801723E0::Instance()->GetManager()->SetPlayer(1);
             m_state = 2;
             m_sceneStarted = false;

@@ -1,7 +1,7 @@
 /* TPjsEventActionManager (class name from RTTI), the task that runs an event (USA (GUPE8P)
  * 0x80172F48-0x80173C70). File name inferred from the class. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). Function names are placeholders
- * unless stated.
+ * order (deferred inlining emits functions last-defined first). Method names are inferred from the
+ * implementations and callers.
  *
  * Matching workaround: EffectLauncher.h, FrameRotationAxes.h and TNumEdit.h come first, for data
  * that no code here reads: .rodata starts with the zero templates of ToRwV3d.h and of
@@ -51,7 +51,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     SetManager::Instance()->Suspend();
     fn_80172EE8();
     s_eventId = eventId;
-    fn_80173908();
+    ScanScenes();
     UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
@@ -84,7 +84,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328474();
     UnkObject_801723E0::Instance()->field_0x0 = 0;
-    fn_801738E4();
+    ReleasePacks();
     if (!field_0x50 || !g_gameState.sequence.keepBgm) {
         AudioManager::Instance()->StopBGM();
         AudioManager::Instance()->StopSubBGM();
@@ -105,7 +105,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     }
 }
 
-void TPjsEventActionManager::fn_80173908() {
+void TPjsEventActionManager::ScanScenes() {
     m_slot = 0;
     m_state = STATE_INIT;
     field_0x30 = 0.0f;
@@ -126,11 +126,11 @@ void TPjsEventActionManager::fn_80173908() {
     }
 }
 
-void TPjsEventActionManager::fn_801738E4() {
+void TPjsEventActionManager::ReleasePacks() {
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->ReleaseAll();
 }
 
-void TPjsEventActionManager::fn_801738C4() {
+void TPjsEventActionManager::RequestSkip() {
     if (g_gameState.sequence.canSkipEvent) {
         field_0x34 = true;
     }
@@ -153,7 +153,7 @@ void TPjsEventActionManager::Update(float) {
         TPjsEventActionFade::Stop();
         fn_80173878(1.0f, 0, 1);
         if (s_scenes[(m_slot + 1) % 2] == 0 ||
-            s_scenes[fn_80172F80()]->m_loadState ==
+            s_scenes[GetNextSlot()]->m_loadState ==
                 TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
             if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Finish();
@@ -169,14 +169,14 @@ void TPjsEventActionManager::Update(float) {
         if (s_scenes[m_slot] == 0 || field_0x54[i] != s_scenes[m_slot]->field_0x28) {
             if (s_scenes[(m_slot + 1) % 2] != 0 &&
                 field_0x54[i] == s_scenes[(m_slot + 1) % 2]->field_0x28) {
-                fn_80172F80();
+                GetNextSlot();
             }
         }
     }
 
     switch (m_state) {
     case STATE_INIT:
-        if (fn_80172F9C(field_0x54[field_0x88++], 0)) {
+        if (CreateScene(field_0x54[field_0x88++], 0)) {
             m_state = STATE_INIT_WAIT;
             field_0x40 = 2;
             field_0x48 = 0;
@@ -240,13 +240,13 @@ void TPjsEventActionManager::Update(float) {
         }
         m_state = STATE_CREATE_NEXT_SCENE;
         fn_80173834(0.0f, 1);
-        s_scenes[m_slot]->fn_801712F4(true);
+        s_scenes[m_slot]->SetVisible(true);
         s_scenes[m_slot]->field_0x68 = false;
         break;
     }
     case STATE_CREATE_NEXT_SCENE:
         if (field_0x88 < field_0x84) {
-            fn_80172F9C(field_0x54[field_0x88++], -1);
+            CreateScene(field_0x54[field_0x88++], -1);
         }
         m_state = STATE_PLAY;
         break;
@@ -255,7 +255,7 @@ void TPjsEventActionManager::Update(float) {
             m_state = STATE_FINISH;
             break;
         }
-        if (s_scenes[m_slot]->fn_80171124()) {
+        if (s_scenes[m_slot]->IsFinished()) {
             TPjsEventActionScene *next = s_scenes[(m_slot + 1) % 2];
             if (next != 0 &&
                 next->m_loadState != TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
@@ -271,7 +271,7 @@ void TPjsEventActionManager::Update(float) {
             if (s_scenes[m_slot] != 0) {
                 s_scenes[m_slot]->field_0x2C = field_0x30;
                 s_sceneId = s_scenes[m_slot]->field_0x28;
-                s_scenes[m_slot]->fn_801712F4(true);
+                s_scenes[m_slot]->SetVisible(true);
                 s_scenes[m_slot]->field_0x68 = false;
                 field_0x30 = s_scenes[m_slot]->field_0x30;
                 if (s_scenes[m_slot]->m_loadState ==
@@ -333,7 +333,7 @@ void TPjsEventActionManager::Update(float) {
     }
 }
 
-bool TPjsEventActionManager::fn_80172F9C(int sceneId, int slot) {
+bool TPjsEventActionManager::CreateScene(int sceneId, int slot) {
     if (slot < 0) {
         slot = (m_slot + 1) % 2;
     }
@@ -345,7 +345,7 @@ bool TPjsEventActionManager::fn_80172F9C(int sceneId, int slot) {
     return false;
 }
 
-int TPjsEventActionManager::fn_80172F80() {
+int TPjsEventActionManager::GetNextSlot() {
     return (GetSlot() + 1) % 2;
 }
 
@@ -364,12 +364,12 @@ bool TPjsEventActionManager::IsBattleEvent() {
     }
 }
 
-void TPjsEventActionManager::fn_80172F48(bool arg0) {
+void TPjsEventActionManager::SetScenePaused(bool paused) {
     TPjsEventActionScene *scene = s_scenes[m_slot];
     if (scene == 0) {
         return;
     }
-    if (arg0) {
+    if (paused) {
         scene->field_0x68 = true;
     } else {
         scene->field_0x68 = false;

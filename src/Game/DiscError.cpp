@@ -567,7 +567,7 @@ void ShutdownDiscErrorDisplay(void) {
 s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     bool waiting = true;
     bool moviePaused = false;
-    bool eventPaused = false;
+    bool eventSkipped = false;
     s32 language;
     s32 shownStatus;
     s32 status;
@@ -602,8 +602,8 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
             fn_8003636C();
             moviePaused = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
-            UnkObject_801723E0::Instance()->fn_801742E0();
-            eventPaused = true;
+            UnkObject_801723E0::Instance()->RequestSkip();
+            eventSkipped = true;
         }
         AdvReal::StaffRoll::StaffRollTask::RequestSkip();
     }
@@ -642,7 +642,7 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     if (AudioManager::Instance()->m_audio != 0) {
         if (moviePaused) {
             fn_80036244();
-        } else if (!eventPaused && music[0] != '\0') {
+        } else if (!eventSkipped && music[0] != '\0') {
             AudioManager::Instance()->PlayBGM(music);
         }
     }

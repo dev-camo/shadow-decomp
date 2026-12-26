@@ -10,7 +10,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "layout_check.h"
 
-/* TPjsEventActionManager (class name from RTTI): the 0x90-byte task that fn_8017430C creates
+/* TPjsEventActionManager (class name from RTTI): the 0x90-byte task that StartEvent creates
  * (USA 0x80174330-0x80174350). Its RTTI base list names Task and then TPjsEventActionData, both at
  * offset 0, which is what the compiler writes when the empty class is the first base and Task the
  * second. Its vtable (USA 0x8052BA7C) has Task's two slots; its constructor is at USA
@@ -54,7 +54,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     virtual void Update(float dt);
 
     /* The slot of the running scene. Matching workaround: an inferred inline function (name and
-     * const inferred, no copy known). fn_80172F80, which uses it, stays a call in Update (USA
+     * const inferred, no copy known). GetNextSlot, which uses it, stays a call in Update (USA
      * (GUPE8P) 0x80173118 and 0x801731C8), where this compiler expands a function of that size
      * unless it contains a call that could be expanded as well. The PS2 release (SLUS-21261) has
      * the same two calls (0x380248, 0x3802F4). Revisit when a copy of the function is found. */
@@ -86,20 +86,21 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     }
 
     /* Sets or clears field_0x68 of the running scene, if there is one, which stops the scene or
-     * lets it go on (USA 0x80172F48). */
-    void fn_80172F48(bool arg0);
-    /* Returns the slot that the running scene does not use (USA 0x80172F80). */
-    int fn_80172F80();
+     * lets it go on (USA 0x80172F48; name inferred). */
+    void SetScenePaused(bool paused);
+    /* Returns the slot that the running scene does not use (USA 0x80172F80; name inferred). */
+    int GetNextSlot();
     /* Creates scene sceneId in slot (the slot not in use when slot is negative) unless the slot is
-     * taken, and returns whether it did (USA 0x80172F9C). */
-    bool fn_80172F9C(int sceneId, int slot);
-    /* Sets field_0x34 when g_gameState.sequence.canSkipEvent is set (USA 0x801738C4). */
-    void fn_801738C4();
-    /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4). */
-    void fn_801738E4();
+     * taken, and returns whether it did (USA 0x80172F9C; name inferred). */
+    bool CreateScene(int sceneId, int slot);
+    /* Sets field_0x34 when g_gameState.sequence.canSkipEvent is set (USA 0x801738C4; name
+     * inferred). */
+    void RequestSkip();
+    /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4; name inferred). */
+    void ReleasePacks();
     /* Resets the scene list and the state, then lists which of the scene files A to L of the event
-     * exist; with none, the state becomes STATE_FINISH (USA 0x80173908). */
-    void fn_80173908();
+     * exist; with none, the state becomes STATE_FINISH (USA 0x80173908; name inferred). */
+    void ScanScenes();
     /* Whether the event plays sng_Battle1.adx or sng_Battle2.adx, by player, and not a song of its
      * own (name inferred from these songs): 950 and the even numbers from 970 to 978, with which
      * StageAction::ShowAction presents the two players of a battle, and 951. The North American
@@ -112,8 +113,11 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* 0x2C */ s32 m_slot;
     /* The frame (of s_frame) at which the running scene ends and the next one starts. */
     /* 0x30 */ float field_0x30;
-    /* Set by fn_801738C4 when g_gameState.sequence.canSkipEvent is set; StageTriggerEventTask's
-     * Update starts its fade only while it is clear (meaning unknown). */
+    /* Set by RequestSkip when g_gameState.sequence.canSkipEvent is set, and by Update on Start,
+     * near the end of the last scene, or in STATE_WAIT_FOR_NEXT_SCENE once the awaited scene has
+     * loaded. While set in STATE_PLAY, Update ends the event (at once when s_eventId < 1000,
+     * otherwise once the screen is covered and no next scene is loading); StageTriggerEventTask's
+     * Update starts its fade only while it is clear. */
     /* 0x34 */ bool field_0x34;
     /* 0x35 */ u8 field_0x35[0x38 - 0x35];
     /* g_gameState.frameTime.frameInterval when the manager started, put back when it ends. */
@@ -328,18 +332,18 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     enum LoadState {
         /* Nothing sets it. In the prototype it is the state before the archive is requested. */
         LOAD_STATE_NONE = 0,
-        /* The archive has still to be requested (fn_801717BC). */
+        /* The archive has still to be requested (StartLoadArchive). */
         LOAD_STATE_START = 1,
         LOAD_STATE_LOADING_ONE = 2,
-        /* fn_801715C8 requests the textures next. */
+        /* LoadTextures requests the textures and texture animations next. */
         LOAD_STATE_LOAD_ONE_FINISH = 3,
         LOAD_STATE_LOADING_TXD = 4,
-        /* fn_80171378 requests the other parts next. */
+        /* LoadSceneEntries requests the other parts next. */
         LOAD_STATE_LOAD_TXD_FINISH = 5,
         LOAD_STATE_LOADING_SCENE = 6,
         LOAD_STATE_LOAD_SCENE_FINISH = 7,
-        /* The archive had not loaded when its entries were to be requested (fn_801715C8,
-         * fn_80171378). */
+        /* The archive had not loaded when its entries were to be requested (LoadTextures,
+         * LoadSceneEntries). */
         LOAD_STATE_ERROR = 8
     };
     /* The texts of the load states (name inferred). The North American Xbox release has the table
@@ -351,49 +355,50 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
 
     /* Scene number scene of the running event (0 is scene A) under parent. */
     TPjsEventActionScene(Task *parent, int scene);
-    /* Releases the parts, the scene's loading and the effect nodes. */
+    /* Releases the parts, the scene's loading and the texture animation nodes. */
     virtual ~TPjsEventActionScene();
 
     static const char *s_name;
     /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (nFileName::CheckFileExt); they
-     * read nothing of the scene. */
-    bool fn_80170DF8(const char *name);
-    bool fn_80170E5C(const char *name);
-    bool fn_80170EC4(const char *name);
-    bool fn_80170F2C(const char *name);
-    bool fn_80170F94(const char *name);
+     * read nothing of the scene (names inferred). */
+    bool IsAdbFile(const char *name);
+    bool IsCenFile(const char *name);
+    bool IsSnnFile(const char *name);
+    bool IsSnbFile(const char *name);
+    bool IsTxdFile(const char *name);
     /* Takes the next step of the scene's loading when the one before it has ended. Once every part
-     * has loaded, stores the end time of the camera motion in field_0x30. */
-    void fn_80170FF8();
+     * has loaded, stores the end time of the camera motion in field_0x30 (name inferred). */
+    void UpdateLoad();
     /* Task::Update override (slot 3 of the vtable): per-frame update by dt seconds. While loading
-     * it runs fn_80170FF8; once ready (and unless field_0x68 is set) it advances the event time and
+     * it runs UpdateLoad; once ready (and unless field_0x68 is set) it advances the event time and
      * updates every part of the scene. */
     virtual void Update(float dt);
     /* In LOAD_STATE_START, starts reading the scene's archive (fn_801716E0 is called when the read
      * ends). When the event has a next scene, the archive gets a buffer that is large enough for
      * either. Returns false while its allocation from HEAP_ETC (AllocateMemory) fails; from the
-     * 30th failure on it also tries HEAP_EVENT. */
-    bool fn_801717BC();
+     * 30th failure on it also tries HEAP_EVENT (name inferred). */
+    bool StartLoadArchive();
     /* In LOAD_STATE_LOAD_ONE_FINISH, requests the archive's .TXD entries (fn_80171580) and .ADB
-     * entries (fn_80171544). In another state, or without the archive, sets LOAD_STATE_ERROR and
-     * returns false. */
-    bool fn_801715C8();
-    /* Hides the scene and releases its effect node, texture dictionary and archive. */
-    void fn_801716EC();
+     * texture animation entries (fn_80171544). In another state, or without the archive, sets
+     * LOAD_STATE_ERROR and returns false (name inferred). */
+    bool LoadTextures();
+    /* Hides the scene and releases its texture animation node, texture dictionary and archive
+     * (name inferred). */
+    void UnloadResources();
     /* In LOAD_STATE_LOAD_TXD_FINISH, requests every entry from index 2 on, except the .TXD entries,
      * from the part that loads its kind. In another state, or without the archive, sets
-     * LOAD_STATE_ERROR and returns false. */
-    bool fn_80171378();
-    /* Shows or hides the scene's actor tables when visible changes; the third table only follows
-     * while field_0x3C is not negative (USA 0x801712F4). */
-    void fn_801712F4(bool visible);
+     * LOAD_STATE_ERROR and returns false (name inferred). */
+    bool LoadSceneEntries();
+    /* Shows or hides the scene's actor tables when visible changes; the third table follows when
+     * field_0x3C >= 0 and is hidden otherwise (USA 0x801712F4; name inferred). */
+    void SetVisible(bool visible);
     /* Whether the scene has loaded, runs (field_0x68 is clear) and its camera motion has ended
-     * (USA 0x80171124). */
-    bool fn_80171124();
+     * (USA 0x80171124; name inferred). */
+    bool IsFinished();
     /* For every actor of the first two tables that has a frame with id frameId, starts effect
      * effectId at the frame's matrix when start is set; the effect handle is dropped (USA
-     * 0x80170C58). */
-    void fn_80170C58(int frameId, bool start, u32 effectId);
+     * 0x80170C58; name inferred). */
+    void SpawnFrameEffect(int frameId, bool start, u32 effectId);
 
     /* The scene number (a letter code) the manager compares with its list. */
     /* 0x28 */ s32 field_0x28;
@@ -406,15 +411,15 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x34 */ float field_0x34;
     /* 0x38 */ float field_0x38;
     /* 0x3C */ float field_0x3C;
-    /* The archive path, event\eventNNNN_sceneX.one (fn_801717BC). */
+    /* The archive path, event\eventNNNN_sceneX.one (StartLoadArchive). */
     /* 0x40 */ char field_0x40[0x20];
     /* 0x60 */ LoadState m_loadState;
     /* The event archive while it is open; released once it has no pending reads. */
     /* 0x64 */ TOneFile *field_0x64;
     /* While it is set, Update does not advance the scene once it has loaded. The manager's
-     * fn_80172F48 and Update set and clear it. */
+     * SetScenePaused and Update set and clear it. */
     /* 0x68 */ bool field_0x68;
-    /* The visibility fn_801712F4 last applied. */
+    /* The visibility SetVisible last applied. */
     /* 0x69 */ bool field_0x69;
     /* 0x6A */ u8 field_0x6A[0x6C - 0x6A];
     /* The archive buffer size: the larger of this scene's and the next scene's archive, rounded
@@ -430,12 +435,12 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x78 */ UnkCenFile_80329514 m_center;
     /* 0x180 */ UnkSceneTrack_80171B38 m_camera;
     /* 0x1E0 */ EventLightLoader m_light;
-    /* The actor tables (fn_80170C58 reads the actors of the first two). */
+    /* The actor tables (SpawnFrameEffect reads the actors of the first two). */
     /* 0x234 */ UnkSceneTableA_80170C58 m_player;
     /* 0x1040 */ UnkSceneTableB_80170C58 m_object;
     /* 0x164C */ UnkSceneTableB_80170C58 m_asobi;
-    /* The node the scene's actors attach their main clumps' effects to (fn_8017066C); may be
-     * null. */
+    /* The texture animation node the scene's actors attach to their main clumps (fn_8017066C); may
+     * be null. */
     /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
     /* 0x1C5C */ u8 field_0x1C5C[0x1C60 - 0x1C5C];
 };
@@ -453,26 +458,27 @@ class UnkObject_801723E0 : public Sonicteam::System::Singleton<UnkObject_801723E
         return field_0x0 != 0 ? field_0x0 : 0;
     }
 
-    /* Formats a message into a local buffer and drops it (USA 0x80174250). The North American Xbox
-     * release passes the buffer to its debug output, an empty function there (0x226AA0,
-     * 0xE53B0). */
-    void fn_80174250(const char *format, ...);
-    /* Calls fn_801738C4 for the manager, if there is one (USA 0x801742E0). */
-    void fn_801742E0();
-    /* Creates the manager for event eventId under the folder task, if there is one, and records the
-     * event's movie as watched (USA 0x8017430C). */
-    void fn_8017430C(int eventId);
+    /* Formats a message into a local buffer and drops it (USA 0x80174250; name inferred). The North
+     * American Xbox release passes the buffer to its debug output, an empty function there
+     * (0x226AA0, 0xE53B0). */
+    void LogMessage(const char *format, ...);
+    /* Calls RequestSkip for the manager, if there is one (USA 0x801742E0; name inferred). */
+    void RequestSkip();
+    /* Creates the manager for event eventId under the folder task, if there is one, and if eventId
+     * maps to a movie bit records it as watched (USA 0x8017430C; name inferred). */
+    void StartEvent(int eventId);
     /* Does nothing; StageManager::stageFinalize calls it (USA 0x801743B8). */
     void fn_801743B8();
-    /* Creates the folder task on task root 3 and resets the other two members;
-     * StageManager::stageInitialize calls it (USA 0x801743BC; see Game/TPjsEventFolder.h). */
-    void fn_801743BC();
+    /* Creates the folder task on task root 3, clears field_0x0 and sets field_0x8 to true;
+     * StageManager::stageInitialize calls it (USA 0x801743BC; name inferred; see
+     * Game/TPjsEventFolder.h). */
+    void Initialize();
 
-    /* fn_8017430C stores the manager it creates here. */
+    /* StartEvent stores the manager it creates here. */
     /* 0x00 */ TPjsEventActionManager *field_0x0;
-    /* The parent task fn_8017430C creates the manager under; no manager is created while null. */
+    /* The parent task StartEvent creates the manager under; no manager is created while null. */
     /* 0x04 */ Task *field_0x4;
-    /* fn_8017430C sets it when the event's movie had not been watched before (meaning inferred). */
+    /* StartEvent sets it when the event's movie had not been watched before (meaning inferred). */
     /* 0x08 */ bool field_0x8;
 };
 /* Checks only the mapped prefix, not the object's size. */
