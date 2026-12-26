@@ -218,8 +218,8 @@ void Parachute::OnCommand(CharCommand &command) {
 
 } // namespace Parachute
 
-extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
-                            UnkRotation3 *angles) {
+void CreateParachute(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
+                     UnkRotation3 *angles) {
     /* The parent has a variable of its own: the original keeps the pointer in a scratch register
      * across the load of the allocation size (USA (GUPE8P) 0x80292A8C-0x80292A94); written as the
      * constructor's argument, the function is one instruction shorter (measured). */

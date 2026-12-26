@@ -11,7 +11,7 @@
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80238A78.h"
+#include "Game/VacuumRing.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -42,7 +42,7 @@ class Ring : public VacuumObject {
 
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
     /* 0x10 */ RpClump *m_clump;
-    /* Passed by fn_80238A78's caller; OnArrived passes the collector to AddScore when it is
+    /* Passed by CreateVacuumRing's caller; OnArrived passes the collector to AddScore when it is
      * set (meaning inferred). */
     /* 0x14 */ bool field_0x14;
 };
@@ -108,7 +108,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 } // namespace
 
 /* The callers pass the command of a VacuumCommand (id 0x14), so the downcast is unchecked. */
-extern "C" void fn_80238A78(CharCommand *command, const Vector3 *position,
-                            const UnkRotation3 *rotation, bool arg3) {
+void CreateVacuumRing(CharCommand *command, const Vector3 *position, const UnkRotation3 *rotation,
+                      bool arg3) {
     CreateRing(static_cast<VacuumCommand *>(command), position, rotation, arg3);
 }

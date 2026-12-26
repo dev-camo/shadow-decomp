@@ -183,8 +183,8 @@ void ChaosSpear::StopEffect() {
 } // namespace ChaosSpear
 } // namespace Weapon
 
-extern "C" boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear>
-fn_802F0740(const boost::weak_ptr<CharInfo> &owner) {
+boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear>
+CreateChaosSpear(const boost::weak_ptr<CharInfo> &owner) {
     return boost::shared_ptr<Weapon::ChaosSpear::ChaosSpear>(
         new Weapon::ChaosSpear::ChaosSpear(owner));
 }

@@ -30,7 +30,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80238A78.h"
+#include "Game/VacuumRing.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -489,11 +489,11 @@ void Ring::OnDraw(RednerDrawArgs &args) {
  * locks to the target of a ring that is there collects the first such ring and returns. When
  * m_params.ghost == 1 the ring gets bit 2, Suspend(1.0f) runs and its target's flag word becomes 8;
  * otherwise its probe and target are released and its bit 1 is cleared. A VacuumCommand then passes
- * the command, the ring's position and rotation and 1 to fn_80238A78. A UseCommand requests an item
- * for the character info in m_user (fn_8015F6EC with 0, 1 and 0) and passes it to AddScore with
- * SCORE_RING when m_user still locks; when ghost == 1 it does so only if the ring's bit 2 was clear
- * before. Bit 1 of the command's flags is set only when a ring is collected; other command ids are
- * ignored. */
+ * the command, the ring's position and rotation and 1 to CreateVacuumRing. A UseCommand requests an
+ * item for the character info in m_user (fn_8015F6EC with 0, 1 and 0) and passes it to AddScore
+ * with SCORE_RING when m_user still locks; when ghost == 1 it does so only if the ring's bit 2 was
+ * clear before. Bit 1 of the command's flags is set only when a ring is collected; other command
+ * ids are ignored. */
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
@@ -511,7 +511,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Take();
                 }
 
-                fn_80238A78(&command, &m_rings[i].m_position, &m_rings[i].m_rotation, 1);
+                CreateVacuumRing(&command, &m_rings[i].m_position, &m_rings[i].m_rotation, 1);
                 command.m_flags |= CharCommand::FLAG_RECEIVED;
                 return;
             }

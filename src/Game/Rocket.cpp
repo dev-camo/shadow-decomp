@@ -128,7 +128,7 @@ void Rocket::Update(float dt) {
             m_state = STATE_ARRIVED;
             m_timer = 5.0f;
             UpdateModelMatrix();
-            fn_80292A64(m_rider, &m_hangPosition, &m_hangAngles);
+            CreateParachute(m_rider, &m_hangPosition, &m_hangAngles);
 
             if (boost::shared_ptr<CharInfo> base = m_owner.lock()) {
                 base->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));

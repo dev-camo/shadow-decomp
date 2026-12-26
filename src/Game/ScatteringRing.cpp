@@ -25,7 +25,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80238A78.h"
+#include "Game/VacuumRing.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -282,7 +282,7 @@ void ScatteringRing::OnCommand(CharCommand &command) {
          * component at a time. */
         UnkRotation3 rotation(m_param.rotation.x, m_param.rotation.y, m_param.rotation.z);
 
-        fn_80238A78(&command, &m_param.position, &rotation, m_param.field_0x34);
+        CreateVacuumRing(&command, &m_param.position, &rotation, m_param.field_0x34);
         Finish();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
