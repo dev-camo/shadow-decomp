@@ -227,13 +227,13 @@ void SpinDash::fn_8008ED8C(float dt) {
 void SpinDash::fn_8008ED2C() {
     fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 5);
+    m_player->m_attack->Start(Attack::KIND_DASH);
 }
 
 void SpinDash::fn_8008ECDC() {
     fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
 }
 
 bool SpinDash::fn_8008EC40(bool lower) {

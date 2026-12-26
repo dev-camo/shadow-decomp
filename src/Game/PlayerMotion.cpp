@@ -225,11 +225,12 @@ void PlayerMotion::StartMotionPair() {
 
 } // namespace Player
 
-/* The accessed prefix of the payload of motion event 0xD000; field names remain unknown. */
+/* What motion event 0xD000 says about an attack, as far as it is known (names inferred). The PS2
+ * release (SLUS-21261) reads each of the first two members as one byte. */
 struct AttackEventPayload {
-    /* 0x0 */ int part;
+    /* 0x0 */ Player::Attack::Part part;
     /* 0x4 */ int field_0x4;
-    /* 0x8 */ u8 field_0x8[4]; /* Unrecovered storage. */
+    /* 0x8 */ u8 field_0x8[4];
     /* 0xC */ float damage;
 };
 CHECK_SIZEOF(AttackEventPayload, 0x10);
@@ -278,10 +279,10 @@ void PlayerMotion::DispatchMotionEvents() {
     }
     if (m_owner->m_attack != 0 && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
         if (attackEvent != 0) {
-            fn_80077974(m_owner->m_attack, attackEvent->part, attackEvent->field_0x4,
-                        attackEvent->damage);
+            m_owner->m_attack->Start(attackEvent->part, attackEvent->field_0x4,
+                                     attackEvent->damage);
         } else {
-            fn_8007792C(m_owner->m_attack);
+            m_owner->m_attack->End();
         }
     }
     if (m_owner->m_status.Test(PlayerStatus::HasWeapon) &&

@@ -135,7 +135,7 @@ void Fall::fn_80080784() {
 void Fall::fn_800806D0() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-        fn_80077950(m_player->m_attack, 4);
+        m_player->m_attack->Start(Attack::KIND_JUMP);
         m_effect = fn_800A2814(m_player->m_effect, &m_effectMatrix,
                                lbl_804F1834[m_player->GetCharacter()].field_0x1C);
         fn_80080784();
@@ -145,7 +145,7 @@ void Fall::fn_800806D0() {
 void Fall::fn_80080628() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        fn_8007792C(m_player->m_attack);
+        m_player->m_attack->End();
         if (!m_effect.expired()) {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
             m_effect.reset();

@@ -35,45 +35,47 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 
 namespace {
 
-/* Parameters for each attack kind (inferred; 12 entries in s_attackParams). */
+/* How the player attacks (names inferred). */
 struct AttackParam {
+    /* The node that the collision follows, and its radius. */
     /* 0x00 */ PlayerMotion::Node node;
     /* 0x04 */ float radius;
-    /* 0x08 */ int flags;
-    /* 0x0C */ float power;
+    /* What the attack counts as (CharaColliAttack::field_0x40), and its damage. */
+    /* 0x08 */ int kindFlags;
+    /* 0x0C */ float damage;
     /* Which of the player's options is the owner of the collision. */
     /* 0x10 */ PlayerOptions::Index optionIndex;
 };
 CHECK_SIZEOF(AttackParam, 0x14);
 
-static AttackParam s_attackParams[12] = {
-    {PlayerMotion::NODE_LEFT_HAND, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_RIGHT_HAND, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_LEFT_TOE, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_RIGHT_TOE, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_EFFECT, MetersToUnits(0.7f), 2, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.7f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 8, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_HEAD, MetersToUnits(1.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_EXTRA_1, MetersToUnits(0.8f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 16, 12.0f, PlayerOptions::OPTION_EXTERNAL},
-    {PlayerMotion::NODE_BODY, MetersToUnits(10.0f), 512, 2.0f, PlayerOptions::OPTION_EXTERNAL},
+/* The attacks in the order of Player::Attack::Kind (name inferred). */
+static AttackParam s_attackParams[Player::Attack::KIND_MAX] = {
+    {PlayerMotion::NODE_LEFT_HAND, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_RIGHT_HAND, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_LEFT_TOE, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_RIGHT_TOE, MetersToUnits(0.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_EFFECT, MetersToUnits(0.7f), 0x2, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.7f), 0x4, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 0x4, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 0x8, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_HEAD, MetersToUnits(1.5f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_EXTRA_1, MetersToUnits(0.8f), 0x1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 0x10, 12.0f, PlayerOptions::OPTION_EXTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(10.0f), 0x200, 2.0f, PlayerOptions::OPTION_EXTERNAL},
 };
 
 } // namespace
 
 namespace Player {
 
-/* Player::AttackImpl (class name from bound callback RTTI): owns the active attack probe, weak
- * references to its CharaColliAttack and optional EffectElement, the current attack kind, the hit
- * callback, and the active power value. */
+/* Player::AttackImpl (class name from the RTTI of its bound callbacks): the attack that runs. An
+ * attack runs as long as m_colli exists. */
 class AttackImpl {
   public:
     explicit AttackImpl(const boost::shared_ptr<PlayerBase> &player);
     ~AttackImpl();
     void Update();
-    void Start(int kind);
+    void Start(Attack::Kind kind);
     void End();
     void SetRadius(float radius);
     void SetCallback(const AttackCallback &callback);
@@ -85,20 +87,21 @@ class AttackImpl {
     void DestroyCollision();
     void SetCollisionPosition(const Vector3 *position);
 
-    /* Matching workaround: inline setter keeps boost::scoped_ptr<AttackImpl>::operator-> out of
-     * line in fn_80077974 (USA (GUPE8P) 0x80077900); a direct member store expands operator-> in
-     * place. Accessor name is inferred; revisit when the original interface is identified. */
-    void SetPower(float power) {
-        m_power = power;
+    /* Matching workaround: this inline setter keeps scoped_ptr<AttackImpl>'s operator-> (USA
+     * (GUPE8P) 0x80077900) out of line in Attack::Start(Part, int, float); a direct store to
+     * m_damage expands it in place. The name is inferred; revisit when the original interface is
+     * identified. */
+    void SetDamage(float damage) {
+        m_damage = damage;
     }
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x08 */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x10 */ boost::weak_ptr<CharaColliAttack> m_attack;
     /* 0x18 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
-    /* 0x20 */ int m_kind;
+    /* 0x20 */ Attack::Kind m_kind;
     /* 0x24 */ CallbackHolder<void, AttackCallbackParam &> m_callback;
-    /* 0x30 */ float m_power;
+    /* 0x30 */ float m_damage;
 };
 CHECK_SIZEOF(AttackImpl, 0x34);
 
@@ -112,7 +115,7 @@ void AttackImpl::Update() {
     UpdateTransform();
 }
 
-void AttackImpl::Start(int kind) {
+void AttackImpl::Start(Attack::Kind kind) {
     if (!m_colli || m_kind != kind) {
         m_kind = kind;
         CreateCollision();
@@ -140,7 +143,7 @@ void AttackImpl::ClearCallback() {
 }
 
 void AttackImpl::OnHitBefore(AttackCallbackParam &param) {
-    param.m_damage = m_power;
+    param.m_damage = m_damage;
     param.field_0x34 = (param.field_0x18 - m_player->m_position).Normalized();
 }
 
@@ -188,10 +191,10 @@ void AttackImpl::CreateCollision() {
                 boost::static_pointer_cast<CharaColliBaseCharInfo>(prevColli);
             attack->fn_80054C6C(prevCharInfo->GetAttack());
         }
-        attack->fn_80054DD0(3, param.power, param.flags,
+        attack->fn_80054DD0(3, param.damage, param.kindFlags,
                             boost::bind(&AttackImpl::OnHitBefore, this, _1),
                             boost::bind(&AttackImpl::OnHitAfter, this, _1));
-        m_power = param.power;
+        m_damage = param.damage;
         attack->fn_800532F8(m_player->m_charaColli->GetAttack());
     }
     m_player->m_charaColli->SetAttacking(true);
@@ -221,82 +224,78 @@ void AttackImpl::SetCollisionPosition(const Vector3 *position) {
 }
 
 Attack::Attack(Task *parent, const boost::shared_ptr<PlayerBase> &player)
-    : Task(parent), field_0x28(new AttackImpl(player)) {
+    : Task(parent), m_impl(new AttackImpl(player)) {
     m_name = "Attack";
-    field_0x28->m_player->m_attack = this;
+    m_impl->m_player->m_attack = this;
 }
 
 Attack::~Attack() {
-    field_0x28->m_player->m_attack = NULL;
+    m_impl->m_player->m_attack = NULL;
 }
 
 void Attack::Update(float dt) {
     (void)dt;
-    field_0x28->Update();
+    m_impl->Update();
 }
 
-} // namespace Player
-
-extern "C" {
-
-void fn_80077974(Player::Attack *attack, int arg0, int arg1, float arg2) {
+void Attack::Start(Part part, int arg1, float damage) {
     (void)arg1;
-    int kind;
-    switch (arg0) {
-    case 0:
-        kind = 0;
+    Kind kind;
+    switch (part) {
+    case PART_LEFT_HAND:
+        kind = KIND_LEFT_HAND;
         break;
-    case 1:
-        kind = 1;
+    case PART_RIGHT_HAND:
+        kind = KIND_RIGHT_HAND;
         break;
-    case 2:
-        kind = 2;
+    case PART_LEFT_FOOT:
+        kind = KIND_LEFT_FOOT;
         break;
-    case 3:
-        kind = 3;
+    case PART_RIGHT_FOOT:
+        kind = KIND_RIGHT_FOOT;
         break;
-    case 5:
-        kind = 8;
+    case PART_HEAD:
+        kind = KIND_HEAD;
         break;
-    case 6:
-        kind = 9;
+    case PART_EXTRA:
+        kind = KIND_EXTRA_PART;
         break;
     default:
-        kind = 4;
+        kind = KIND_JUMP;
         break;
     }
-    attack->field_0x28->Start(kind);
-    attack->field_0x28->SetPower(arg2);
+    m_impl->Start(kind);
+    m_impl->SetDamage(damage);
 }
 
-void fn_80077950(Player::Attack *attack, int arg0) {
-    attack->field_0x28->Start(arg0);
+void Attack::Start(Kind kind) {
+    m_impl->Start(kind);
 }
 
-void fn_8007792C(Player::Attack *attack) {
-    attack->field_0x28->End();
+void Attack::End() {
+    m_impl->End();
 }
 
-void fn_80077908(Player::Attack *attack, float arg0) {
-    attack->field_0x28->SetRadius(arg0);
+void Attack::SetRadius(float radius) {
+    m_impl->SetRadius(radius);
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The copy of
- * scoped_ptr<AttackImpl>'s operator-> (USA (GUPE8P) 0x80077900) stands behind fn_800778DC, but the
- * first remaining function that calls it is fn_80077974. The compiler puts such a copy behind the
- * first function that calls it, so there was one here; what else it did is not known. The PS2
- * release (SLUS-21261) has the copy at the same place (0x3816C0). Revisit if a build that keeps the
- * function turns up. */
-void UnkDeadStripped_80077900(Player::Attack *attack, float power) {
-    attack->field_0x28->SetPower(power);
+ * scoped_ptr<AttackImpl>'s operator-> (USA (GUPE8P) 0x80077900) stands behind SetCallback, but the
+ * first remaining function that calls it is Start(Part, int, float). The compiler puts such a copy
+ * behind the first function that calls it, so there was one here; what else it did is not known.
+ * The PS2 release (SLUS-21261) has the copy at the same place (0x3816C0). Revisit if a build that
+ * keeps the function turns up. */
+void UnkDeadStripped_80077900(Attack *attack, float damage) {
+    attack->m_impl->SetDamage(damage);
 }
 
-void fn_800778DC(Player::Attack *attack, const AttackCallback &callback) {
-    attack->field_0x28->SetCallback(callback);
+void Attack::SetCallback(const AttackCallback &callback) {
+    m_impl->SetCallback(callback);
 }
 
-void fn_800778B8(Player::Attack *attack) {
-    attack->field_0x28->ClearCallback();
+void Attack::ClearCallback() {
+    m_impl->ClearCallback();
 }
 
-} // extern "C"
+} // namespace Player
