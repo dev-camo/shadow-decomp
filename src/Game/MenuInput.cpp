@@ -14,22 +14,22 @@ static const int s_sets[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
 bool IsMenuButtonPressed(MenuButton button, u32 pad) {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        return fn_80356260(s_sets[button], pad);
+        return IsButtonSetTriggered(s_sets[button], pad);
     }
     return false;
 }
 
 bool IsMenuButtonRepeated(MenuButton button, u32 pad) {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        return fn_80356190(s_sets[button], pad);
+        return IsButtonSetRepeated(s_sets[button], pad);
     }
     return false;
 }
 
 int GetLastDecidePad() {
-    return fn_803560C0();
+    return GetLastButtonSet1Pad();
 }
 
 bool UsesJapaneseButtons() {
-    return fn_803560B8();
+    return IsJapaneseButtonLayout();
 }

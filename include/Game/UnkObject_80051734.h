@@ -47,12 +47,14 @@ class UnkObject_80051734 {
         return field_0x28[pad].field_0x10.y;
     }
 
-    /* Whether all buttons of mask are newly pressed on the pad, or all of its bits in 0x3C0 or in
-     * 0x3C0000 (name inferred). In the North American Xbox release it is a function of its own
-     * (0x59F70), which that of SaveMessageState::UpdateInput calls (0x2A5EC9 and 0x2A5F15). Here
-     * every use has it expanded: the bool result shows at USA (GUPE8P) 0x802E5384 and 0x802E5438 in
-     * SaveMessageState::UpdateInput, and in fn_80356260 (0x80356298, 0x80356318), fn_80349800
-     * (0x8034985C to 0x803498B8) and fn_803560C8 (0x803560FC to 0x80356158). */
+    /* Whether all buttons of mask are newly pressed on the pad (field_0x28[pad].field_0x8), or all
+     * of its bits in 0x3C0 or in 0x3C0000 (name inferred). In the North American Xbox release it
+     * is a function of its own (0x59F70), which that of SaveMessageState::UpdateInput calls
+     * (0x2A5EC9 and 0x2A5F15). Here every use has it expanded: the bool result shows at USA
+     * (GUPE8P) 0x802E5384 and 0x802E5438 in SaveMessageState::UpdateInput, and in
+     * IsButtonSetTriggered (0x80356298, 0x80356318) and fn_80349800 (0x8034985C to 0x803498B8).
+     * IsButtonSetHeld (0x803560FC to 0x80356158) applies the same mask logic in place against the
+     * held word field_0x28[pad].flags at offset 0x0 instead of field_0x8. */
     bool TestPadMask(u32 pad, u32 mask) const {
         u32 padState = field_0x28[pad].field_0x8;
         if ((mask & padState) == mask) {

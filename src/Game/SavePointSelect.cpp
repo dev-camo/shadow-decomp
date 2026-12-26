@@ -309,13 +309,13 @@ void SavePointSelectImpl::Update(float dt) {
 }
 
 /* Reads the buttons: A on another save point confirms it, A on the current one or B cancels, and
- * the left and right buttons (sets 5 and 6 of fn_80356260; meaning inferred) move the selection
- * over the enabled entries. Once confirmed or cancelled (or once saving is blocked), every icon
- * plays its closing motion and the screen goes to state 3. */
+ * the left and right buttons (sets 5 and 6 of IsButtonSetTriggered; meaning inferred) move the
+ * selection over the enabled entries. Once confirmed or cancelled (or once saving is blocked),
+ * every icon plays its closing motion and the screen goes to state 3. */
 void SavePointSelectImpl::UpdateInput(float dt) {
     int previous = m_selection;
 
-    if (fn_80356260(1, 4)) {
+    if (IsButtonSetTriggered(1, 4)) {
         if (m_entries[m_selection].m_id == m_currentSavePoint) {
             m_flags.Set(3);
             AudioManager::Instance()->Play(0xE004, 0, 0);
@@ -323,13 +323,13 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             m_flags.Set(2);
             AudioManager::Instance()->Play(0xE003, 0, 0);
         }
-    } else if (fn_80356260(2, 4)) {
+    } else if (IsButtonSetTriggered(2, 4)) {
         m_flags.Set(3);
         AudioManager::Instance()->Play(0xE004, 0, 0);
-    } else if (fn_80356260(6, 4)) {
+    } else if (IsButtonSetTriggered(6, 4)) {
         m_selection++;
         SkipDisabled(1);
-    } else if (fn_80356260(5, 4)) {
+    } else if (IsButtonSetTriggered(5, 4)) {
         m_selection--;
         SkipDisabled(-1);
     }

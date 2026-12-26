@@ -578,7 +578,7 @@ void ResultTask::Update(float dt) {
         break;
     case 4:
         m_timer -= dt;
-        if (m_timer <= 0.0f || fn_80356260(1, 4)) {
+        if (m_timer <= 0.0f || IsButtonSetTriggered(1, 4)) {
             m_state = 5;
         }
         if (field_0xB8 < 0.0f) {
