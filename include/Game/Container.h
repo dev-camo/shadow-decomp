@@ -95,7 +95,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Builds the PickupBase with 4 and calls SetName with "ContainerNormal". */
+    /* Builds the PickupBase with ID_CONTAINER and calls SetName with "ContainerNormal". */
     ContainerNormal();
     virtual ~ContainerNormal();
 
@@ -106,11 +106,12 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
-     * m_charInfo (PickupCharInfo(4)), installs OnCommand as its command unit's handler, creates its
-     * target (fn_801E4160 with 0x80 and 30), calls its SetName with "ContainerNormal", stores 4 in
-     * its word at 0x5C and installs OnSetGrabPosition as its grab position handler; then loads the
-     * model of m_params.model (LoadModel), enters STATE_START and calls SetTransform with
-     * m_charInfo's position and rotation. None of the pointers is tested for null. */
+     * m_charInfo (a PickupCharInfo with ID_CONTAINER), installs OnCommand as its command unit's
+     * handler, creates its target (fn_801E4160 with 0x80 and 30), calls its SetName with
+     * "ContainerNormal", sets its category to CATEGORY_GADGET and installs OnSetGrabPosition as its
+     * grab position handler; then loads the model of m_params.model (LoadModel), enters STATE_START
+     * and calls SetTransform with m_charInfo's position and rotation. None of the pointers is
+     * tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BROKEN,
      * which the state switch below then handles in the same update), then advances the model when

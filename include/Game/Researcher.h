@@ -16,7 +16,7 @@
  * overrides fn_80073634. */
 class ResearcherCharInfo : public GadgetCharInfo {
   public:
-    ResearcherCharInfo(int arg0) : GadgetCharInfo(arg0) {}
+    ResearcherCharInfo(Id id) : GadgetCharInfo(id) {}
 
     /* Returns true, where CharInfo's implementation returns false (the meaning is unknown). */
     virtual bool fn_80073634() {

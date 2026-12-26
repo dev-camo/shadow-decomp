@@ -19,7 +19,8 @@ const char *ElecRollHexa::s_name = "ElecRollHexa";
 ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_rotateSpeed, 4);
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecRollHexa");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET, "ElecRollHexa");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLHEXA.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);

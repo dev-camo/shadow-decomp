@@ -26,8 +26,8 @@ class TornadoCollision : public Task {
     /* Creates the task under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Offers charInfo to each tornado character info (word at 0x50, the constructor argument, equal
-     * to 0x2A) until one accepts it for this task's com id (name inferred). */
+    /* Offers charInfo to the character info of each tornado (ID_TORNADO) until one accepts it for
+     * this task's com id (name inferred). */
     bool AddToTornado(boost::shared_ptr<CharInfo> charInfo);
     /* Offers the characters that the probe touches to the tornado (name inferred). The float is
      * the time step that Update passes; the function does not use it. */
@@ -112,16 +112,16 @@ void TornadoCollision::ProcessHits(float) {
                     WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
                 if (charInfo.get() != 0) {
-                    /* Only a character info whose word at 0x5C is 1 or 2 and whose word at 0x50
-                     * (the constructor argument) is 1 is offered, and not while the status bit
-                     * ChaosControl is set. */
-                    if (charInfo->field_0x5C == 1 || charInfo->field_0x5C == 2) {
-                        if (charInfo->field_0x50 == 1) {
-                            /* The original checks field_0x50 == 1 a second time before casting to
+                    /* Only players and NPCs are offered, not their options (these have other ids),
+                     * and not while the status bit ChaosControl is set. */
+                    if (charInfo->m_category == CharInfo::CATEGORY_PLAYER ||
+                        charInfo->m_category == CharInfo::CATEGORY_NPC) {
+                        if (charInfo->m_id == CharInfo::ID_PLAYER) {
+                            /* The original checks the id a second time before casting to
                              * Player::Player (emitting two consecutive bne instructions on cr0,
-                             * skipping AddToTornado on the first and jumping straight to it on
-                             * the second). */
-                            if (charInfo->field_0x50 == 1) {
+                             * skipping AddToTornado on the first and jumping straight to it on the
+                             * second). */
+                            if (charInfo->m_id == CharInfo::ID_PLAYER) {
                                 boost::shared_ptr<Player::Player> player =
                                     boost::static_pointer_cast<Player::Player>(charInfo);
 
@@ -139,7 +139,8 @@ void TornadoCollision::ProcessHits(float) {
 }
 
 bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
-    UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x2A);
+    UnkCharInfoNode_801DCB14 *node =
+        fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_TORNADO);
 
     while (node != 0) {
         boost::shared_ptr<TornadoCharInfo> tornadoInfo =

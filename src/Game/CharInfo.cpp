@@ -7,18 +7,18 @@ boost::shared_ptr<CharInfo> lbl_805EF980;
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
-CharInfo::CharInfo(int arg0) {
+CharInfo::CharInfo(Id id) {
     m_rotateOrder = 0;
     std::strcpy(m_name, "");
     field_0x4C = 0;
-    field_0x50 = arg0;
+    m_id = id;
     m_userID = -1;
     m_nodeIndex = -1;
     m_position.Clear();
     m_velocity.Clear();
     m_acceleration.Clear();
     fn_8040E970(&m_rotation);
-    field_0x5C = 0;
+    m_category = CATEGORY_NONE;
     m_weaponKind = 0;
     m_frameTime = &g_gameState.frameTime.character;
 }

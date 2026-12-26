@@ -40,11 +40,11 @@ namespace Bomb {
 
 const char *BombBlast::s_name = "BombBlast";
 
-Bomb::Bomb() : PickupBase(0xE) {
+Bomb::Bomb() : PickupBase(ID_BOMB) {
     SetName("Bomb");
 }
 
-Bomb::Bomb(const boost::weak_ptr<CharInfo> &owner) : PickupBase(0xE), m_owner(owner) {
+Bomb::Bomb(const boost::weak_ptr<CharInfo> &owner) : PickupBase(ID_BOMB), m_owner(owner) {
     SetName("Bomb");
 }
 
@@ -62,12 +62,12 @@ void Bomb::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
-    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(0xE));
+    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_BOMB));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Bomb::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x880, 30.0f);
     m_charInfo->SetName("Bomb");
-    m_charInfo->SetField0x5C(4);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler =
         PickupCharInfo::SetGrabPositionHandler(boost::bind(&Bomb::OnSetGrabPosition, this, _1));
 

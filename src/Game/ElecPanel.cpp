@@ -45,7 +45,7 @@ const char *ElecPanel::s_name = "ElecPanel";
 ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x20, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_MOVABLE, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     if (m_type == 0) {
@@ -243,7 +243,8 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
         /* A player still standing on the panel restarts the pause after a colour change. */
         for (found = field_0x94.begin(); found != field_0x94.end(); found++) {
             boost::shared_ptr<CharInfo> info(*found);
-            if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
+            if (info && info->m_id == CharInfo::ID_PLAYER &&
+                info->m_category == CharInfo::CATEGORY_PLAYER) {
                 field_0x88 = 0.3333f;
             }
         }
@@ -252,7 +253,8 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
         for (hit = args.m_hits->Begin(); hit != args.m_hits->End(); hit++) {
             boost::shared_ptr<CharInfo> info(
                 WorldSingleton::Instance()->fn_800C4568(hit.node->GetTarget()));
-            if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
+            if (info && info->m_id == CharInfo::ID_PLAYER &&
+                info->m_category == CharInfo::CATEGORY_PLAYER) {
                 if (field_0x88 == 0.0f) {
                     found = field_0x94.find(boost::weak_ptr<CharInfo>(info));
                     if (found == field_0x94.end() && !field_0x90) {
@@ -306,7 +308,7 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
         boost::shared_ptr<CharaColliAttack> attack(param.field_0x0);
         if (attack && (attack->field_0x40 & 0xBC0)) {
             boost::shared_ptr<CharInfo> attacker(attack->m_owner);
-            if (attacker && attacker->field_0x5C == 1) {
+            if (attacker && attacker->m_category == CharInfo::CATEGORY_PLAYER) {
                 found = field_0x94.find(boost::weak_ptr<CharInfo>(attacker));
                 if (found == field_0x94.end()) {
                     if (!field_0x90 && !riddenByPlayer) {

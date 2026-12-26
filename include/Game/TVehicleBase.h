@@ -61,8 +61,8 @@ CHECK_SIZEOF(UnkHitArgs_801B6348, 0x4);
  * GetPosition are inferred, and so are the parameter spellings. */
 class TVehicleBase : public CharInfo {
   public:
-    /* Passes 0x33 to CharInfo's constructor and kind to the constructor of the object at 0x98,
-     * and sets the word at 0x5C to 6 and m_rotateOrder to 2. */
+    /* Passes ID_VEHICLE to CharInfo's constructor and kind to the constructor of the object at
+     * 0x98, and sets the category to CATEGORY_VEHICLE and m_rotateOrder to 2. */
     explicit TVehicleBase(int kind);
     virtual ~TVehicleBase();
     /* Passes the command to the object at 0x98 (0x801B6B2C). */

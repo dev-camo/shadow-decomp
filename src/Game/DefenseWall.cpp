@@ -37,7 +37,7 @@ const char *SetDefenseWall::s_name = "SetDefenseWall";
 
 SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x7E, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_WALL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CONCRETEDOOR.BIN");

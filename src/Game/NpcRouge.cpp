@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcRouge::Create() {
     return npc;
 }
 
-NpcRouge::NpcRouge() : Npc(2, CHARACTER_ROUGE, s_name, MISSION_HERO) {
+NpcRouge::NpcRouge() : Npc(CATEGORY_NPC, CHARACTER_ROUGE, s_name, MISSION_HERO) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

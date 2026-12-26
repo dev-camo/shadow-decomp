@@ -55,8 +55,8 @@ void Diablon::CreateTasks(Task *parent) {
     m_executer->CreateParts();
 }
 
-Diablon::Diablon() : CharInfo(0xAC) {
-    field_0x5C = 3;
+Diablon::Diablon() : CharInfo(ID_DIABLON) {
+    m_category = CATEGORY_ENEMY;
     m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     m_controller = 0;
     m_executer = 0;

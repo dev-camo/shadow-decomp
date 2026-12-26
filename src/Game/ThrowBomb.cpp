@@ -567,7 +567,7 @@ void ThrowBombImpl::Sweep(float dt) {
                     if (colli != 0 && !colli->GetOwner().expired()) {
                         boost::shared_ptr<CharInfo> charInfo = colli->GetOwner().lock();
 
-                        if (charInfo->field_0x50 == 0x98) {
+                        if (charInfo->m_id == CharInfo::ID_THROW_BOMB) {
                             charInfo->m_velocity.x -= m_charInfo->m_velocity.x;
                             charInfo->m_velocity.z -= m_charInfo->m_velocity.z;
                         }
@@ -735,12 +735,12 @@ void ThrowBombImpl::SetupModel(int kind) {
 }
 
 void ThrowBombImpl::CreateCharInfo() {
-    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(0x98));
+    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(CharInfo::ID_THROW_BOMB));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ThrowBombImpl::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
     m_charInfo->SetName("ThrowBomb");
-    m_charInfo->SetField0x5C(4);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 2;
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ThrowBombImpl::OnSetGrabPosition, this, _1));

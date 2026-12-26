@@ -81,7 +81,7 @@ static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
 GravitySignBoard::GravitySignBoard(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_flags(0), m_timer(0.0f) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x69, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GRAVITY_SIGN_BOARD, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYSIGNBOARD.BIN");

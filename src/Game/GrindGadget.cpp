@@ -61,7 +61,7 @@ const char *GrindGadget::s_name = "GrindGadget";
 GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), field_0x40(1), m_pathFlags(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x63, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GRIND_GADGET, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRINDGADGET.BIN");
     m_model->CreateModel(0, 0);

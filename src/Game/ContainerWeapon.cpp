@@ -32,7 +32,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace Container {
 
-ContainerWeapon::ContainerWeapon() : PickupBase(4) {
+ContainerWeapon::ContainerWeapon() : PickupBase(ID_CONTAINER) {
     SetName("ContainerWeapon");
 }
 
@@ -42,12 +42,12 @@ void ContainerWeapon::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
-    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(4));
+    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_CONTAINER));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerWeapon::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
     m_charInfo->SetName("ContainerWeapon");
-    m_charInfo->SetField0x5C(4);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerWeapon::OnSetGrabPosition, this, _1));
 

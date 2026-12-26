@@ -29,7 +29,8 @@ const char *GunBuilding::s_name = "GunBuilding";
 
 GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x93, 4, "GunBuilding");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_GUN_BUILDING, CharInfo::CATEGORY_GADGET, "GunBuilding");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNBUILDING.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("GunBuilding", boost::weak_ptr<CharInfo>(m_charInfo));

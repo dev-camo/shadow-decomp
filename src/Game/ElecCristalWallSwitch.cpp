@@ -49,7 +49,8 @@ const char *ElecCristalWallSwitch::s_name = "ElecCristalWallSwitch";
 ElecCristalWallSwitch::ElecCristalWallSwitch(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x59, 4, "ElecCristalWallSwitch");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
+                                      "ElecCristalWallSwitch");
     CopyFromOwner(m_owner);
 }
 

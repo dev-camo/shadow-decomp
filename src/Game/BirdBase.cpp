@@ -731,10 +731,9 @@ void BirdBase::CheckNoInput() {
                 boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
                 boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
                 if (charInfo) {
-                    /* SetCollision kind 10 ("NoInput", character type 0x74) blocks steering
-                     * input. */
-                    switch (charInfo->GetField0x50()) {
-                    case 0x74:
+                    /* SetCollision kind 10 ("NoInput") blocks steering input. */
+                    switch (charInfo->GetId()) {
+                    case CharInfo::ID_NO_INPUT:
                         m_flags.Set(FLAG_NO_INPUT);
                         break;
                     }

@@ -51,7 +51,7 @@ const char *BDTrue::s_name = "BDTrue";
 
 BDTrue::BDTrue(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x8C, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BD_TRUE, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);

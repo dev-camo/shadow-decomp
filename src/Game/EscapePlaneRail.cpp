@@ -72,7 +72,7 @@ const char *EscapePlaneRail::s_name = "EscapePlaneRail";
 
 EscapePlaneRail::EscapePlaneRail(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x81, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ESCAPE_PLANE_RAIL, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);

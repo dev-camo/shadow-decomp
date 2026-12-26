@@ -64,7 +64,7 @@ SetBKTank::SetBKTank() : m_health(350.0f) {}
 SetBKTank::~SetBKTank() {}
 
 void SetBKTank::Initialize() {
-    m_charInfo = fn_8015CB88(0x91, 4, "SetBKTank");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BK_TANK, CharInfo::CATEGORY_GADGET, "SetBKTank");
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
     m_charInfo->m_rotateOrder = 1;
 

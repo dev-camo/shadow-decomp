@@ -53,7 +53,7 @@ static void fn_80136884(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x1A, 4, "FireRing");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FIRE, CharInfo::CATEGORY_GADGET, "FireRing");
     ReadOwner(m_owner);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FIRERING.BIN");

@@ -53,7 +53,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_tracking(false) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x2F, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_STONE_STATUE, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 1;
 
     if (owner->m_adapterState == 0) {

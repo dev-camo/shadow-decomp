@@ -25,7 +25,7 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_kind(0) {
     m_name = s_name;
     owner->GetParams(&m_kind, sizeof(m_kind));
-    m_charInfo = fn_8015CD90(4, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CONTAINER, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerUnbreak::OnCommand, this, _1));

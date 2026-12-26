@@ -10,7 +10,7 @@ UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matri
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
-    if (owner.get() != 0 && owner->field_0x5C == 1) {
+    if (owner.get() != 0 && owner->m_category == CharInfo::CATEGORY_PLAYER) {
         side = 0;
     } else {
         side = 1;
@@ -24,7 +24,7 @@ UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matri
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
-    if (owner.get() != 0 && owner->field_0x5C == 1) {
+    if (owner.get() != 0 && owner->m_category == CharInfo::CATEGORY_PLAYER) {
         side = 0;
     } else {
         side = 1;
@@ -44,7 +44,7 @@ UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matri
     Vector3 dir((target - pos).Normalized());
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
-    if (owner.get() != 0 && owner->field_0x5C == 1) {
+    if (owner.get() != 0 && owner->m_category == CharInfo::CATEGORY_PLAYER) {
         side = 0;
     } else {
         side = 1;
@@ -66,7 +66,7 @@ UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matri
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
-    if (owner.get() != 0 && owner->field_0x5C == 1) {
+    if (owner.get() != 0 && owner->m_category == CharInfo::CATEGORY_PLAYER) {
         side = 0;
         velocity = owner->m_velocity;
     } else {

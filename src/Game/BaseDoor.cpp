@@ -34,7 +34,7 @@ const char *SetBaseDoor::s_name = "SetBaseDoor";
 SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CD90(0x22, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DOOR, CharInfo::CATEGORY_GADGET);
     m_modelIndex = m_params.model;
     LoadModels(m_modelIndex);
     ShowModels(0);

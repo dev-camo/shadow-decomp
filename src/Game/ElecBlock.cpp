@@ -26,7 +26,8 @@ static Vector3 lbl_80580150(86.5f, 195.0f, 86.5f);
 ElecBlock::ElecBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(0x56, 4, "ElecBlock");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_BARRIER, CharInfo::CATEGORY_GADGET, "ElecBlock");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BIGBLOCK.BIN");
     m_loadedBlockType = m_params.blockType;
     m_model->CreateModel(m_loadedBlockType, 0);

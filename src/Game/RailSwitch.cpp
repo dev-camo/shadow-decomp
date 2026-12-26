@@ -38,7 +38,7 @@ const char *SetRailSwitch::s_name = "SetRailSwitch";
 
 SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x82, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_RAIL_SWITCH, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
@@ -156,7 +156,8 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
         fn_80169B80(9, &m_charInfo->m_position);
         AudioManager::Instance()->Play(0x7835, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
-        UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x80);
+        UnkCharInfoNode_801DCB14 *node =
+            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
                 charInfo->ReceiveCommand(new SwitchCommand(m_params.route));

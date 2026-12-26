@@ -33,14 +33,14 @@ namespace CaptureCage {
  * it bind requests, and a release request when it breaks (behaviour inferred); names inferred.
  *
  * The model's collision callback does nothing while FLAG_BROKEN or FLAG_CAPTURED of m_stateFlags is
- * set. Otherwise it passes fn_800F48A8 to fn_8015B70C with 3, so that the callback sees the
- * character infos of the hits whose collision object and character info still lock and whose
- * character info's word at 0x5C is 3 (as described at fn_8015B70C); of those it selects the one
- * whose squared distance from the cage's position is the smallest, counting only squared distances
- * below 1e8 (each must be strictly smaller than the best so far; NaN never is). When it found one,
- * it replaces m_captured with it (a weak reference; any later call can replace it again) and, if
- * m_captured still locks, sends it a new BindCommand holding the cage's character info (a request;
- * a null command when the allocation fails).
+ * set. Otherwise it passes fn_800F48A8 to fn_8015B70C with CATEGORY_ENEMY, so that the callback
+ * sees the character infos of the hits whose collision object and character info still lock and
+ * whose character info is of that category (as described at fn_8015B70C); of those it selects the
+ * one whose squared distance from the cage's position is the smallest, counting only squared
+ * distances below 1e8 (each must be strictly smaller than the best so far; NaN never is). When it
+ * found one, it replaces m_captured with it (a weak reference; any later call can replace it again)
+ * and, if m_captured still locks, sends it a new BindCommand holding the cage's character info (a
+ * request; a null command when the allocation fails).
  *
  * The attack callback of the attack object of model part 0 (set only when the constructor could
  * attach the character info to part 0 and the attack object locks) first sets the parameter's word

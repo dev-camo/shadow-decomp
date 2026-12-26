@@ -21,7 +21,8 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
     : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(0x3E, 4, s_name);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_COMMAND_COLLISION, CharInfo::CATEGORY_GADGET, s_name);
 
     {
         Vector3 size = s_defaultBoxSize;

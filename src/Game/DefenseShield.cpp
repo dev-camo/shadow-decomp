@@ -28,7 +28,7 @@ const char *DefenseShield::s_name = "DefenseShield";
 DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_setState(0), m_state(0), m_flags(0), m_comId(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x60, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SHIELD, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_object = fn_801E72DC(0xA800);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");

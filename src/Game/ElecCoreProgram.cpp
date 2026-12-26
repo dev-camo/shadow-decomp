@@ -63,7 +63,8 @@ static inline float Interpolate(float t, float from, float to, float t0, float t
 
 ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(5, 4, "ElecCoreProgram");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "ElecCoreProgram");
 
     m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
     m_object2->SetFarDistance(1200.0f);

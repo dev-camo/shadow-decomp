@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcMaria::Create() {
     return npc;
 }
 
-NpcMaria::NpcMaria() : Npc(2, CHARACTER_MARIA, s_name, MISSION_HERO) {
+NpcMaria::NpcMaria() : Npc(CATEGORY_NPC, CHARACTER_MARIA, s_name, MISSION_HERO) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

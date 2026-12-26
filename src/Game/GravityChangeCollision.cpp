@@ -68,7 +68,8 @@ const char *GravityChangeCollision::s_name = "GravityChangeCollision";
 GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x68, 4);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_GRAVITY_CHANGE_COLLISION, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
     Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);

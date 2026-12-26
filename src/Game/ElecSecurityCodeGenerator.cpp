@@ -26,7 +26,8 @@ ElecSecurityCodeGenerator::ElecSecurityCodeGenerator(Task *parent, SetAdapter *o
     : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(0x57, 4, "ElecSecurityCodeGenerator");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_SECURITY_CODE, CharInfo::CATEGORY_GADGET,
+                                      "ElecSecurityCodeGenerator");
     m_loadedType = m_params.type;
     m_model = 0;
     CopyFromOwner(m_owner);

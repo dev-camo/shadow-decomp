@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcKnuckles::Create() {
     return npc;
 }
 
-NpcKnuckles::NpcKnuckles() : Npc(2, CHARACTER_KNUCKLES, s_name, MISSION_HERO) {
+NpcKnuckles::NpcKnuckles() : Npc(CATEGORY_NPC, CHARACTER_KNUCKLES, s_name, MISSION_HERO) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

@@ -32,12 +32,13 @@ class HealingBlast : public Task {
     enum State { STATE_START = 0, STATE_RUNNING = 2, STATE_FINISHED = 3 };
 
     /* Builds the Task under parent, sets the task name to s_name, builds the character info
-     * (fn_8015CB88(0x4E, 4, "HealingBlast")) and copies *position to its position. type 0 gives a
-     * probe radius of 20 and effect 0xC5, type 1 a radius of 40 and effect 0x2DA, and any other
-     * value a radius of 0 and effect 0. Creates the sphere probe at the character info's position
-     * (fn_800C7EA8 with 0x40000, 3, 0, an empty owner and lbl_805E07A0), wraps it in the handle
-     * target with OnCollision as its callback, starts the effect at the position with the direction
-     * (0, 1, 0), stores amount, enters STATE_START with the timer at 1 and copies owner. */
+     * (CreateGadgetCharInfo with ID_HEALING_UNIT and "HealingBlast") and copies *position to its
+     * position. type 0 gives a probe radius of 20 and effect 0xC5, type 1 a radius of 40 and effect
+     * 0x2DA, and any other value a radius of 0 and effect 0. Creates the sphere probe at the
+     * character info's position (fn_800C7EA8 with 0x40000, 3, 0, an empty owner and lbl_805E07A0),
+     * wraps it in the handle target with OnCollision as its callback, starts the effect at the
+     * position with the direction (0, 1, 0), stores amount, enters STATE_START with the timer at 1
+     * and copies owner. */
     HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                  int type, float amount);
     /* Clears the effect's active flag while the effect exists, before the members are
@@ -120,8 +121,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Both constructors build the PickupBase with 0x4E and call SetName with "HealingUnit"; the
-     * second also copies owner. */
+    /* Both constructors build the PickupBase with ID_HEALING_UNIT and call SetName with
+     * "HealingUnit"; the second also copies owner. */
     HealingUnit();
     HealingUnit(const boost::weak_ptr<CharInfo> &owner);
     /* When the owner still exists (its weak pointer locks), sends it a new UseCommand naming
@@ -133,12 +134,12 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * model pointer is not null places the model at position, turned about the y axis by the
      * rotation's y. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
-    /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo
-     * (PickupCharInfo(0x4E)), installs OnCommand as its command unit's handler, creates its target
-     * (fn_801E4160 with 0x80 and 30), calls its SetName with "HealingUnit" and installs
-     * OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN and
-     * calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the pointers
-     * is tested for null. */
+    /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
+     * PickupCharInfo with ID_HEALING_UNIT), installs OnCommand as its command unit's handler,
+     * creates its target (fn_801E4160 with 0x80 and 30), calls its SetName with "HealingUnit" and
+     * installs OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN
+     * and calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the
+     * pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set, then advances the model when the model
      * pointer is not null, then the state:

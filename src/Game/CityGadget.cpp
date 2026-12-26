@@ -46,7 +46,7 @@ CityGadget::CityGadget(Task *parent, SetAdapter *owner)
     }
 
     m_data = static_cast<CityGadgetState *>(owner->m_adapterState);
-    m_charInfo = fn_8015CD90(0x52, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CITY_GADGET, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CITYGADGET.BIN");
     SetupModel();

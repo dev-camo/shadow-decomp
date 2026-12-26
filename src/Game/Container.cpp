@@ -37,7 +37,7 @@ static float s_angle = DegreesToRadians(45.0f);
 
 namespace Container {
 
-ContainerNormal::ContainerNormal() : PickupBase(4) {
+ContainerNormal::ContainerNormal() : PickupBase(ID_CONTAINER) {
     SetName("ContainerNormal");
 }
 
@@ -48,12 +48,12 @@ void ContainerNormal::Initialize(SetAdapter *owner) {
     m_sweepFlags.Set(1);
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(4));
+    m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_CONTAINER));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerNormal::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
     m_charInfo->SetName("ContainerNormal");
-    m_charInfo->SetField0x5C(4);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerNormal::OnSetGrabPosition, this, _1));
 

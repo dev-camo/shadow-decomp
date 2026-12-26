@@ -31,7 +31,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 namespace Fruit {
 
 FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
-    m_charInfo = fn_8015CB88(0x75, 4, "Fruit");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FRUIT, CharInfo::CATEGORY_GADGET, "Fruit");
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD3);
     m_model->CreateModel(0, 0);
 

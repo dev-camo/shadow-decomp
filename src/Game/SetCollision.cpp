@@ -34,7 +34,7 @@ SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
     m_state = 0;
-    m_charInfo = fn_8015CB88(0, 4, "SetCollision");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_NONE, CharInfo::CATEGORY_GADGET, "SetCollision");
     CreateCollision();
     CopyFromOwner(owner);
 
@@ -106,8 +106,8 @@ void SetCollision::CreateCollision() {
 
     boost::shared_ptr<CharaColliBase> probe;
     int flags = 0;
-    int arg = 7;           /* passed after the flags (meaning unknown) */
-    s32 charInfoValue = 0; /* stored at 0x50 of the character info */
+    int arg = 7; /* passed after the flags (meaning unknown) */
+    CharInfo::Id charInfoId = CharInfo::ID_NONE;
 
     switch (m_params.kind) {
     case 0:
@@ -132,32 +132,32 @@ void SetCollision::CreateCollision() {
     case 5:
         flags = 0x40100;
         arg = 10;
-        charInfoValue = 0x6F;
+        charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_ON;
         break;
     case 6:
         flags = 0x40100;
         arg = 10;
-        charInfoValue = 0x70;
+        charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_OFF;
         break;
     case 7:
         flags = 0x40100;
         arg = 10;
-        charInfoValue = 0x71;
+        charInfoId = CharInfo::ID_CHAOS_CONTROL_STOP;
         break;
     case 8:
         flags = 0x40100;
         arg = 10;
-        charInfoValue = 0x72;
+        charInfoId = CharInfo::ID_FLY_END;
         break;
     case 9:
         flags = 0x40100;
         arg = 10;
-        charInfoValue = 0x73;
+        charInfoId = CharInfo::ID_LAUNCH_CONTINUE;
         break;
     case 10:
         flags = 0x40100;
         arg = 10;
-        charInfoValue = 0x74;
+        charInfoId = CharInfo::ID_NO_INPUT;
         break;
     }
 
@@ -177,7 +177,7 @@ void SetCollision::CreateCollision() {
     }
 
     if (m_charInfo.get() != 0) {
-        m_charInfo->SetField0x50(charInfoValue);
+        m_charInfo->SetId(charInfoId);
     }
 
     m_handle = fn_8015B8C4(probe);

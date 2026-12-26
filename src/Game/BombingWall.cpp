@@ -30,7 +30,7 @@ const char *BombingWall::s_name = "BombingWall";
 
 BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x5B, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BOMBING_WALL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BOMBINGWALL.BIN");
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);

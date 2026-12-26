@@ -39,7 +39,7 @@ const char *GoalRing::s_name = "GoalRing";
 
 GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_color(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(7, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GOAL_RING, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(m_owner);
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "GOALRING.BIN");
     m_shownColor = m_color;

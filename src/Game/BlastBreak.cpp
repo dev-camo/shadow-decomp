@@ -26,7 +26,8 @@ const char *BlastBreak::s_name = "BlastBreak";
 
 BlastBreak::BlastBreak(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(4, 4, "BlastBreak");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_CONTAINER, CharInfo::CATEGORY_GADGET, "BlastBreak");
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "BLASTBREAK.BIN");
     m_model->CreateModel(0, 0);
 

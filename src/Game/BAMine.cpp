@@ -39,7 +39,7 @@ const char *BAMine::s_name = "BAMine";
 
 BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x8E, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BA_MINE, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BAMine::OnCommand, this, _1));

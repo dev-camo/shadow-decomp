@@ -83,7 +83,7 @@ void WeaponVacuumBase::StartVacuum() {
     m_flags.Set(0);
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
-    if (owner && owner->field_0x5C != 1) {
+    if (owner && owner->m_category != CharInfo::CATEGORY_PLAYER) {
         m_flags.Set(1);
     }
 }
@@ -129,7 +129,7 @@ boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
     /* The cone is 60 degrees wide on each side (cosine 0.5) while bit 1 of m_flags is set,
      * otherwise 30 degrees (cosine 0.866025). */
     if (m_flags.Test(1)) {
-        searchList->KeepField0x5C(1);
+        searchList->KeepCategory(CharInfo::CATEGORY_PLAYER);
         searchList->KeepInCone(position, direction, 0.5f);
     } else {
         searchList->KeepInCone(position, direction, 0.866025f);

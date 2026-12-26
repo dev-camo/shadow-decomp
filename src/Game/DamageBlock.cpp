@@ -14,7 +14,7 @@ const char *DamageBlock::s_name = "DamageBlock";
 DamageBlock::DamageBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_kind, sizeof(m_kind));
-    m_charInfo = fn_8015CD90(0x21, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DAMAGE_BLOCK, CharInfo::CATEGORY_GADGET);
     m_modelIndex = m_kind;
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "DAMAGEBLOCK.BIN");

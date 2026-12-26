@@ -65,9 +65,9 @@ namespace Vehicle {
 
 GunLift::GunLift(int kind, int vehicleKind)
     : TVehicleBase(vehicleKind), m_kind(kind), m_speeds(&s_speeds[kind]) {
-    /* The base constructor has stored 6 in field_0x5C and 2 in m_rotateOrder; the original stores 6
-     * again and replaces the 2 with 1. */
-    field_0x5C = 6;
+    /* The base constructor has set the same category, and m_rotateOrder to 2; the original sets the
+     * category again and replaces the 2 with 1. */
+    m_category = CATEGORY_VEHICLE;
     m_rotateOrder = 1;
 }
 
@@ -95,11 +95,11 @@ void GunLift::fn_801B634C() {
     m_liftFlags.Clear();
     fn_801B6504(1.0f);
 
-    m_liftInfo = fn_8015CD90(0x5E, 4);
+    m_liftInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
     m_liftInfo->m_rotateOrder = 1;
-    m_turretInfo = fn_8015CD90(0x5E, 4);
+    m_turretInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
     m_turretInfo->m_rotateOrder = 1;
-    m_gunInfo = fn_8015CD90(0x5E, 4);
+    m_gunInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
     m_gunInfo->m_rotateOrder = 2;
 
     m_liftModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");

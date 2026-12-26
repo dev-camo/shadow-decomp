@@ -158,7 +158,8 @@ const char *CircusBall::s_name = "CircusBall";
 
 CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x41, 4, "CircusBall");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_CIRCUS_BALL, CharInfo::CATEGORY_GADGET, "CircusBall");
     ReadOwner(m_owner);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));

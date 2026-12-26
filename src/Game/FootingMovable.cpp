@@ -55,7 +55,7 @@ const char *FootingMovable::s_name = "FootingMovable";
 FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x20, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_MOVABLE, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingMovable::OnCommand, this, _1));

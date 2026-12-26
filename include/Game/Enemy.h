@@ -115,7 +115,7 @@ class Enemy : public EnemyParamObjBase,
         return m_boundary.fn_801A68C0(position);
     }
 
-    /* 0x1C */ int field_0x1C;            /* the kind's CharInfo type: 0x99 plus the kind */
+    /* 0x1C */ CharInfo::Id m_charInfoId; /* for the kind (name inferred) */
     /* 0x20 */ UnkEnemyKind m_kind;       /* name inferred */
     /* 0x24 */ ResourceKey m_resourceKey; /* the kind's data file (name inferred) */
     /* 0x28 */ int m_registrationId;      /* from EnemyManager::Register (name inferred) */

@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcVector::Create() {
     return npc;
 }
 
-NpcVector::NpcVector() : Npc(2, CHARACTER_VECTOR, s_name, MISSION_HERO) {
+NpcVector::NpcVector() : Npc(CATEGORY_NPC, CHARACTER_VECTOR, s_name, MISSION_HERO) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

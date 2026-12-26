@@ -38,7 +38,7 @@ const char *Stick::s_name = "Stick";
 
 Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x45, 4, "Stick");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_STICK, CharInfo::CATEGORY_GADGET, "Stick");
     ReadOwner(m_owner);
 
     m_loadedModel = m_params.model;

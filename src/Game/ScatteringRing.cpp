@@ -120,7 +120,7 @@ const char *ScatteringRing::s_name = "ScatteringRing";
 ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
-    m_charInfo = fn_8015CD90(0x26, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_RING, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ScatteringRing::OnCommand, this, _1));

@@ -125,7 +125,7 @@ CandleStick::CandleStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     }
 
     m_data = dynamic_cast<CandleStickSetState *>(owner->m_adapterState);
-    m_charInfo = fn_8015CD90(0x4C, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CANDLE_STICK, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CANDLESTICK.BIN");
     ApplyState();

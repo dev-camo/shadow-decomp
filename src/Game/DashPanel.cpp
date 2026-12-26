@@ -123,7 +123,7 @@ const char *DashPanel::s_name = "DashPanel";
 
 DashPanel::DashPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(6, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DASH_PANEL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD0);
     m_model->CreateModel(0, 0);

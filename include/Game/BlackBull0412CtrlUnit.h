@@ -91,7 +91,7 @@ CHECK_SIZEOF(UnkBlackBullParams_80232D90, 0x88);
 class BlackBullVarParam : public BossVarParam {
   public:
     BlackBullVarParam() {
-        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xA8));
+        m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_BLACK_BULL));
         field_0x16C = -31.0f;
         field_0x170 = 1;
         field_0x171 = 1;

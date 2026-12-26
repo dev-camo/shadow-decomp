@@ -129,8 +129,8 @@ class Bomb : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Both constructors build the PickupBase with 0xE and call SetName with "Bomb"; the second also
-     * copies owner. */
+    /* Both constructors build the PickupBase with ID_BOMB and call SetName with "Bomb"; the second
+     * also copies owner. */
     Bomb();
     Bomb(const boost::weak_ptr<CharInfo> &owner);
     /* When the owner still exists (its weak pointer locks), sends it a new UseCommand naming
@@ -142,15 +142,16 @@ class Bomb : public GadgetPickup::PickupBase {
      * the model pointer is not null, places the model at position, turned about the y, x and z
      * axes by the rotation. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
-    /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo
-     * (PickupCharInfo(0xE)), installs OnCommand as its command unit's handler, creates its target
-     * (fn_801E4160 with 0x880 and 30), calls its SetName with "Bomb", stores 4 in its word at 0x5C
-     * and installs OnSetGrabPosition as its grab position handler; loads the model from BOMB.BIN
-     * and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and m_charInfo;
-     * when the attack object of the model's entry 0 locks, clears its byte at 0x54, sets its byte
-     * at 0x55 and installs OnAttack as its second callback. Then enters STATE_START, clears m_comId
-     * and calls SetTransform with m_charInfo's position and rotation. The attack object is used
-     * only when its weak pointer locks; none of the other pointers is tested for null. */
+    /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
+     * PickupCharInfo with ID_BOMB), installs OnCommand as its command unit's handler, creates its
+     * target (fn_801E4160 with 0x880 and 30), calls its SetName with "Bomb", sets its category to
+     * CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler; loads the model
+     * from BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
+     * m_charInfo; when the attack object of the model's entry 0 locks, clears its byte at 0x54,
+     * sets its byte at 0x55 and installs OnAttack as its second callback. Then enters STATE_START,
+     * clears m_comId and calls SetTransform with m_charInfo's position and rotation. The attack
+     * object is used only when its weak pointer locks; none of the other pointers is tested for
+     * null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST, which
      * the state switch below then handles in the same update), then advances the model when the

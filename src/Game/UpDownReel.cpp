@@ -72,7 +72,7 @@ static void fn_801291F0(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x18, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_UP_DOWN_REEL, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&UpDownReel::OnCommand, this, _1));

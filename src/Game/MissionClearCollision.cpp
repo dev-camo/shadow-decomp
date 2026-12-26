@@ -30,7 +30,8 @@ static const float s_objectHeight = MetersToUnits(4.0f);
 MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x85, 4);
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_MISSION_CLEAR_COLLISION, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
     if (m_params.type != MISSION_NORMAL) {

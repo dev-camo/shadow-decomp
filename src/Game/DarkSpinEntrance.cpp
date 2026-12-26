@@ -23,10 +23,12 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
     m_name = s_name;
     owner->GetParams(&m_radius, sizeof(m_radius));
 
-    /* The original calls fn_8015CB88 twice with the same arguments. It keeps the first result in
-     * this local until the constructor returns, and nothing reads it. */
-    boost::shared_ptr<GadgetCharInfo> charInfo = fn_8015CB88(0x86, 4, "DarkSpinEntrance");
-    m_charInfo = fn_8015CB88(0x86, 4, "DarkSpinEntrance");
+    /* The original calls CreateGadgetCharInfo twice with the same arguments. It keeps the first
+     * result in this local until the constructor returns, and nothing reads it. */
+    boost::shared_ptr<GadgetCharInfo> charInfo = CreateGadgetCharInfo(
+        CharInfo::ID_DARK_SPIN_ENTRANCE, CharInfo::CATEGORY_GADGET, "DarkSpinEntrance");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DARK_SPIN_ENTRANCE, CharInfo::CATEGORY_GADGET,
+                                      "DarkSpinEntrance");
     m_charInfo->m_rotateOrder = 2;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(

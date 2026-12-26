@@ -53,7 +53,8 @@ static Vector3 lbl_80584590(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
 ElecCircuitExit::ElecCircuitExit(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x59, 4, "ElecCircuitExit");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
+                                      "ElecCircuitExit");
     CopyFromOwner(m_owner);
 }
 

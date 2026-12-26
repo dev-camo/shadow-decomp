@@ -76,7 +76,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Builds the PickupBase with 4, zeroes m_params and calls SetName with "ContainerHard". */
+    /* Builds the PickupBase with ID_CONTAINER, zeroes m_params and calls SetName with
+     * "ContainerHard". */
     ContainerHard();
     virtual ~ContainerHard();
 

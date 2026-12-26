@@ -116,7 +116,7 @@ Ring::Ring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_rings = 0;
     m_count = 0;
-    m_charInfo = fn_8015CD90(0x26, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_RING, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Ring::OnCommand, this, _1));

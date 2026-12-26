@@ -89,13 +89,13 @@ class SetHintCollision : public Gadget {
      * (SetAdapter::GetParams); then sets the state 0 and clears m_hintFlags, which re-arms
      * OnCollision. */
     void CopyFromOwner(SetAdapter *owner);
-    /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), stores 0 at 0x50
-     * of the character info when there is one, wraps the probe in a new handle target, binds
-     * OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires "form"
-     * in 0-2 (the descriptor's range; other values leave the probe empty) and a live handle and
-     * probe from fn_8015B8C4, which are used without checks. The callback holds this gadget as a
-     * raw pointer: the handle target must not call it after the gadget is destroyed (the gadget
-     * owns the handle through m_handle). */
+    /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), sets the id of the
+     * character info to ID_NONE when there is one, wraps the probe in a new handle target, binds
+     * OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires "form" in
+     * 0-2 (the descriptor's range; other values leave the probe empty) and a live handle and probe
+     * from fn_8015B8C4, which are used without checks. The callback holds this gadget as a raw
+     * pointer: the handle target must not call it after the gadget is destroyed (the gadget owns
+     * the handle through m_handle). */
     void CreateCollision();
 
     static const char *s_name;

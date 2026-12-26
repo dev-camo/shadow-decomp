@@ -76,12 +76,12 @@ void Finalize() {}
 
 } // namespace EggBalloonColi
 
-/* The callback of the gadget's CommandCollision (name inferred), as in BKTankColi.cpp. It acts on
- * a hit that fn_8015AC84 accepts, or one of a character info whose word at 0x5C is 4 and whose
- * word at 0x50 is 0x3D (fn_8015B544). Every such hit sets bit 0 of the CommandCollision's flags.
- * When the shared table also has a character info whose word at 0x50 is 0x3F (the
- * EggBalloonController::Controller's) and its weak pointer is still live, that character info is
- * sent a command chosen by the parameter "type" (0 to 8; other types send nothing). */
+/* The callback of the gadget's CommandCollision (name inferred), as in BKTankColi.cpp. It acts on a
+ * hit that fn_8015AC84 accepts, or one of the balloon (ID_EGG_BALLOON, fn_8015B544). Every such hit
+ * sets bit 0 of the CommandCollision's flags. When the shared table also has a character info with
+ * ID_EGG_BALLOON_CONTROLLER (that of an EggBalloonController::Controller) and its weak pointer is
+ * still live, that character info is sent a command chosen by the parameter "type" (0 to 8; other
+ * types send nothing). */
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
@@ -90,10 +90,11 @@ static void OnCollision(CommandCollision::Args &args) {
     bool hit = fn_8015AC84(*detectArgs);
 
     if (!hit) {
-        hit = fn_8015B544(*detectArgs, 4, 0x3D);
+        hit = fn_8015B544(*detectArgs, CharInfo::CATEGORY_GADGET, CharInfo::ID_EGG_BALLOON);
     }
     if (hit) {
-        UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x3F);
+        UnkCharInfoNode_801DCB14 *node =
+            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_EGG_BALLOON_CONTROLLER);
 
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {

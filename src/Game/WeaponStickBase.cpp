@@ -83,8 +83,8 @@ class WeaponStickBaseImpl {
     /* 0x40 */ int m_hitCount;
     /* 0x44 */ float m_scale;    /* the model stretch: 1 at rest, 1.5 while attacking */
     /* 0x48 */ float field_0x48; /* the constructor's arg1, passed on to the attack object */
-    /* 0x4C */ int field_0x4C;   /* passed to fn_800C5D74: 3 or 6 by the owner's kind */
-    /* 0x50 */ int field_0x50;   /* passed to the attack object: 3 or 4 by the owner's kind */
+    /* 0x4C */ int field_0x4C;   /* passed to fn_800C5D74: 3 for a player's stick, else 6 */
+    /* 0x50 */ int field_0x50;   /* passed to the attack object: 3 for a player's stick, else 4 */
 };
 CHECK_SIZEOF(Weapon::WeaponStickBaseImpl, 0x54);
 
@@ -96,7 +96,7 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
 
     boost::shared_ptr<CharInfo> charInfo(owner.lock());
 
-    if (charInfo.get() != 0 && charInfo->field_0x5C == 1) {
+    if (charInfo.get() != 0 && charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
         field_0x4C = 3;
         field_0x50 = 3;
     } else {
@@ -128,7 +128,7 @@ void WeaponStickBaseImpl::Update(float dt) {
 
     boost::shared_ptr<CharInfo> charInfo(m_stick->GetOwner().lock());
 
-    if (charInfo.get() != 0 && charInfo->field_0x5C == 1) {
+    if (charInfo.get() != 0 && charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
         if (attacked) {
             if (m_scale < 1.5f) {
                 m_scale += 0.5f * dt / 0.1f;

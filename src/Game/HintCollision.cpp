@@ -36,7 +36,7 @@ const char *SetHintCollision::s_name = "SetHintCollision";
 SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(0, 4, "SetHintColli");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_NONE, CharInfo::CATEGORY_GADGET, "SetHintColli");
     CreateCollision();
     CopyFromOwner(owner);
     CreateTarget();
@@ -141,7 +141,7 @@ void SetHintCollision::CreateCollision() {
     }
 
     if (m_charInfo.get() != 0) {
-        m_charInfo->SetField0x50(0);
+        m_charInfo->SetId(CharInfo::ID_NONE);
     }
 
     m_handle = fn_8015B8C4(probe);

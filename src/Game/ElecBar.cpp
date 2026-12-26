@@ -204,7 +204,8 @@ static void fn_80152164(boost::shared_ptr<CharInfo> hit, void *arg) {
 }
 
 ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
-    m_charInfo = fn_8015CB88(0x38, 4, "ElecBar");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_CATCH_STICK, CharInfo::CATEGORY_GADGET, "ElecBar");
     m_charInfo->m_position = m_parent->m_position;
     m_charInfo->m_rotation = m_parent->m_rotation;
 

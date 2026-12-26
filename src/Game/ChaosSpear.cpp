@@ -76,10 +76,10 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     direction = RotateY(direction, rotation.y);
 
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
-    /* The block's arg2: 0 when the owner locks and its field_0x5C is 1, else 1 (as in
+    /* The block's arg2: 0 when the owner locks and is of CATEGORY_PLAYER, else 1 (as in
      * fn_80069424). */
     int arg2;
-    if (charInfo.get() != 0 && charInfo->field_0x5C == 1) {
+    if (charInfo.get() != 0 && charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
         arg2 = 0;
     } else {
         arg2 = 1;

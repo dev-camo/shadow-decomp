@@ -4,7 +4,7 @@
  * AccelerateCommand along the fan's axis scaled by the parameter "power" (for an upward fan, less
  * the higher it is above the fan; none once the fan's own character info has expired), and, when
  * IsPlayerInStream is false for the character info nearest to the fan, every character info its
- * probe touches whose word at 0x50 is 1 is sent a ClrVelocityCommand and a Player::StreamCommand
+ * probe touches that has ID_PLAYER is sent a ClrVelocityCommand and a Player::StreamCommand
  * (m_target keeps the last one) that UpdateBody ends again. Each command is a request: the pointer
  * passed is null when its allocation fails (behaviour inferred). File name inferred from the
  * namespace. Method names marked "(name inferred)" are not original. Definitions are in reverse
@@ -92,14 +92,14 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
     context->m_target = hit;
 }
 
-/* The hit callback that starts a character's stream: for a character info whose word at 0x50 is 1,
- * passes its ReceiveCommand a new ClrVelocityCommand, then a new Player::StreamCommand (each null
- * when its allocation fails), then sets m_hit and m_target whether or not the allocations succeeded
+/* The hit callback that starts a character's stream: for a character info with ID_PLAYER, passes
+ * its ReceiveCommand a new ClrVelocityCommand, then a new Player::StreamCommand (each null when its
+ * allocation fails), then sets m_hit and m_target whether or not the allocations succeeded
  * (behaviour inferred). */
 static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80103098 *context = static_cast<UnkHitContext_80103098 *>(arg);
 
-    if (context != 0 && hit->field_0x50 == 1) {
+    if (context != 0 && hit->m_id == CharInfo::ID_PLAYER) {
         hit->ReceiveCommand(new ClrVelocityCommand(4));
         hit->ReceiveCommand(new Player::StreamCommand(true, 4));
         context->m_hit = true;
@@ -109,7 +109,7 @@ static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 Fan::Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x10, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FAN, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
     m_model = CreateGadgetModelInfo(modelKey, s_modelFileName);
@@ -369,7 +369,7 @@ void Fan::CreateProbe() {
     }
     }
 
-    fn_8015BDC4(m_handle.get(), 1, 2);
+    fn_8015BDC4(m_handle.get(), CharInfo::CATEGORY_PLAYER, CharInfo::ID_INTERNAL_OPTION);
 }
 
 void Fan::UpdateRunning(float dt) {

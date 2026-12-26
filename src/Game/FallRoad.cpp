@@ -22,7 +22,8 @@ const char *FallRoad::s_name = "FallRoad";
 FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_height, sizeof(m_height));
-    m_charInfo = fn_8015CB88(0x95, 4, "FallRoad");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_FALL_ROAD, CharInfo::CATEGORY_GADGET, "FallRoad");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FALLROAD.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);

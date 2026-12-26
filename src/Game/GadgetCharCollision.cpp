@@ -67,10 +67,11 @@ extern "C" void fn_8015BE64(GadgetCharCollision *target) {
     }
 }
 
-extern "C" void fn_8015BDC4(GadgetCharCollision *target, int arg0, int arg1) {
-    std::pair<s32, s32> type;
-    type.first = arg0;
-    type.second = arg1;
+extern "C" void fn_8015BDC4(GadgetCharCollision *target, CharInfo::Category category,
+                            CharInfo::Id id) {
+    std::pair<CharInfo::Category, CharInfo::Id> type;
+    type.first = category;
+    type.second = id;
     target->field_0x34.push_back(type);
 }
 
@@ -85,20 +86,10 @@ extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hi
             ownerRef = WorldSingleton::Instance()->fn_800C4568(probe);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 bool ignored = false;
-                std::vector<std::pair<s32, s32> >::iterator it = target->field_0x34.begin();
+                std::vector<std::pair<CharInfo::Category, CharInfo::Id> >::iterator it =
+                    target->field_0x34.begin();
                 for (; it != target->field_0x34.end(); it++) {
-                    /* The locals are int, the parameter type of fn_8015BDC4, which adds the pairs.
-                     * Matching workaround: with these locals and the two accessors the original's
-                     * loads and registers come out (USA (GUPE8P) 0x8015BC4C-0x8015BC64); with s32
-                     * locals six words differ, and with only one of the accessors three.
-                     * Revisit when the original accessors at 0x5C and 0x50 are identified (see
-                     * CharInfo.h). */
-                    const int first = it->first;
-                    if (charInfo->GetField0x5C() != first) {
-                        continue;
-                    }
-                    const int second = it->second;
-                    if (charInfo->GetField0x50() == second) {
+                    if (charInfo->GetCategory() == it->first && charInfo->GetId() == it->second) {
                         ignored = true;
                     }
                 }

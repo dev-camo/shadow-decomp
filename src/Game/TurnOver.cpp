@@ -39,7 +39,8 @@ namespace TurnOver {
 TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey,
                            const char *fileName)
     : Gadget(parent, owner) {
-    m_charInfo = fn_8015CB88(0x25, 4, "TurnOver");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_TURN_OVER, CharInfo::CATEGORY_GADGET, "TurnOver");
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&TurnOverTask::OnCommand, this, _1));
@@ -362,7 +363,7 @@ void TurnOverTask::fn_80125F1C(AttackCallbackParam &param) {
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
 
-        if (attacker.get() != 0 && attacker->field_0x5C == 1) {
+        if (attacker.get() != 0 && attacker->m_category == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
             /* Matching workaround: the explicit return gives this path its own copy of the two
              * smart pointers' destructor calls and a branch to the epilogue, as in the original

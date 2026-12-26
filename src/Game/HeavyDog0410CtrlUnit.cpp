@@ -108,7 +108,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
         }
     }
 
-    m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xA9));
+    m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
 
     UnkWorld_80021B08 *probeWorld = WorldSingleton::Instance();
     m_probe = probeWorld->fn_800C7EA8(m_position, 0.25f, 0x80, 4, 0, m_charInfo, lbl_805E07A0);

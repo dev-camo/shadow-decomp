@@ -46,12 +46,12 @@ static bool HasNoFlags(TargetEntry entry, u32 mask) {
     return !entry->lock()->TestFlags(mask);
 }
 
-/* True when the target's character info has expired or its word at 0x5C differs from value. */
-static bool IsOtherField0x5C(TargetEntry entry, s32 value) {
+/* True when the target's character info has expired or is of another category. */
+static bool IsOtherCategory(TargetEntry entry, CharInfo::Category category) {
     boost::shared_ptr<Target> target = entry->lock();
     boost::shared_ptr<CharInfo> info = target->m_info.lock();
     if (info) {
-        return info->GetField0x5C() != value;
+        return info->GetCategory() != category;
     }
     return true;
 }
@@ -155,8 +155,8 @@ void TargetSearchList::KeepFlags(u32 mask) {
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(HasNoFlags, _1, mask));
 }
 
-void TargetSearchList::KeepField0x5C(s32 value) {
-    m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsOtherField0x5C, _1, value));
+void TargetSearchList::KeepCategory(CharInfo::Category category) {
+    m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsOtherCategory, _1, category));
 }
 
 void TargetSearchList::KeepInCone(const Vector3 &position, const Vector3 &direction, float limit) {

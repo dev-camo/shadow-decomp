@@ -69,12 +69,12 @@ FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_alpha(1.0f), m_alpha2(1.0f), m_state(0) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(0x6B, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_BREAK, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingBreak::OnCommand, this, _1));
 
-    m_charInfo2 = fn_8015CD90(0x6C, 4);
+    m_charInfo2 = CreateGadgetCharInfo(CharInfo::ID_FOOTING_BREAK_2, CharInfo::CATEGORY_GADGET);
     m_charInfo2->PrepareReceiveCommand();
     m_charInfo2->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingBreak::OnCommand2, this, _1));

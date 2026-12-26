@@ -57,7 +57,8 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x59, 4, "ElecAccessPanel");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
+                                      "ElecAccessPanel");
     ReadOwner(owner);
 
     if (owner->m_adapterState == 0) {

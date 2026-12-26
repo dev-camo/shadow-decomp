@@ -33,7 +33,8 @@ static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData)
 
 ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x56, 4, "ElecBomb");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_BARRIER, CharInfo::CATEGORY_GADGET, "ElecBomb");
     ReadOwner(owner);
 
     if (owner->m_adapterState == 0) {

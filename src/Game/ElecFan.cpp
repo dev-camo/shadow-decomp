@@ -36,7 +36,7 @@ const char *ElecFan::s_name = "ElecFan";
 ElecFan::ElecFan(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CD90(0x10, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FAN, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(m_owner);
 }
 

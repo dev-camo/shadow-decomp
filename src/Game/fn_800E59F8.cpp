@@ -19,7 +19,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CD90(0x77, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ORNAMENT, CharInfo::CATEGORY_GADGET);
     field_0x50 = m_params.model;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, fileName);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(

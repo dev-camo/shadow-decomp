@@ -26,7 +26,7 @@ namespace GadgetPickup {
  * and const spellings are inferred too. */
 class PickupBase : public GadgetCharInfo {
   public:
-    PickupBase(int arg0) : GadgetCharInfo(arg0) {}
+    PickupBase(Id id) : GadgetCharInfo(id) {}
     virtual ~PickupBase() {}
 
     /* Copies position to the character info's position and rotation to its rotation (0x801689FC,

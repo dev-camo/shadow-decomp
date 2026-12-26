@@ -385,7 +385,7 @@ void PierrotBall::OnHitBefore(AttackCallbackParam &param) {
     }
     if (m_owner->fn_801A8494()) {
         boost::shared_ptr<CharInfo> target = param.field_0x8.lock()->m_owner.lock();
-        if (target && target->field_0x5C == 1) {
+        if (target && target->m_category == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
         }
     }

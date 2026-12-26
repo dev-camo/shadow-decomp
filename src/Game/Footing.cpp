@@ -14,7 +14,7 @@ const char *Footing::s_name = "Footing";
 Footing::Footing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_modelParam, sizeof(m_modelParam));
-    m_charInfo = fn_8015CD90(4, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CONTAINER, CharInfo::CATEGORY_GADGET);
     m_modelIndex = m_modelParam;
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTING.BIN");

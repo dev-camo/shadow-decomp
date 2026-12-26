@@ -35,7 +35,7 @@ static const float s_targetRange = MetersToUnits(4.0f);
 
 Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x1A, 4, "Fire");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FIRE, CharInfo::CATEGORY_GADGET, "Fire");
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Fire::OnCommand, this, _1));

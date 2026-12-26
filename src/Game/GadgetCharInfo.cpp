@@ -5,9 +5,9 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 
-GadgetCharInfo::GadgetCharInfo(int arg0) : CharInfo(arg0), m_commandUnit() {
+GadgetCharInfo::GadgetCharInfo(Id id) : CharInfo(id), m_commandUnit() {
     m_rotateOrder = 2;
-    field_0x5C = 4;
+    m_category = CATEGORY_GADGET;
 }
 
 GadgetCharInfo::~GadgetCharInfo() {}
@@ -52,23 +52,25 @@ void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix) {
     }
 }
 
-boost::shared_ptr<GadgetCharInfo> fn_8015CE20(int arg0) {
+boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id) {
     boost::shared_ptr<GadgetCharInfo> info =
-        boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(arg0));
+        boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(id));
     return info;
 }
 
-boost::shared_ptr<GadgetCharInfo> fn_8015CD90(int arg0, int arg1) {
+boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id,
+                                                       CharInfo::Category category) {
     boost::shared_ptr<GadgetCharInfo> info =
-        boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(arg0));
-    info->SetField0x5C(arg1);
+        boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(id));
+    info->SetCategory(category);
     return info;
 }
 
-boost::shared_ptr<GadgetCharInfo> fn_8015CB88(int arg0, int arg1, const char *name) {
+boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id, CharInfo::Category category,
+                                                       const char *name) {
     boost::shared_ptr<GadgetCharInfo> info =
-        boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(arg0));
-    info->SetField0x5C(arg1);
+        boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(id));
+    info->SetCategory(category);
     info->SetName(name);
     return info;
 }

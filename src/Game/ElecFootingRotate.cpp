@@ -96,12 +96,13 @@ class ElecFootingRotate : public Gadget {
 CHECK_SIZEOF(ElecFootingRotate, 0x58);
 
 /* m_holder's m_params.objNum is not zero here: CreateObjs creates footings only for indices below
- * it. The character info and the model that fn_8015CD90 and CreateGadgetModelInfo return are used
- * without a null test, here and in Update and Reset; only UpdateModelMatrix tests the model. */
+ * it. The character info and the model that CreateGadgetCharInfo and CreateGadgetModelInfo return
+ * are used without a null test, here and in Update and Reset; only UpdateModelMatrix tests the
+ * model. */
 ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate *holder, u32 index)
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
-    m_charInfo = fn_8015CD90(0x20, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_MOVABLE, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = 2;
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGROTATE.BIN");

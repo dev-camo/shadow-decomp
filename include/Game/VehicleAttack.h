@@ -59,9 +59,9 @@ class UnkVehicleAttack_801B4EBC {
     fn_801B4DAC(const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> &probe);
     /* Stores character for the hit filter (0x801B4DD0). When param's attack object and its owner
      * still lock and character is not null, the filter stores 8 in param's word at 0x54 and does
-     * not call the third callback if the owner's m_userID equals character's or the owner's word at
-     * 0x5C is 2; otherwise it calls the third callback when one is set. Every caller passes its
-     * vehicle; character must stay live, or be null, while the filter can run. */
+     * not call the third callback if the owner's m_userID equals character's or the owner is an NPC
+     * (CATEGORY_NPC); otherwise it calls the third callback when one is set. Every caller passes
+     * its vehicle; character must stay live, or be null, while the filter can run. */
     void fn_801B4DD0(CharInfo *character);
     /* Returns the implementation object (0x801B4C44; name inferred). */
     Vehicle::AttackImpl *GetImpl() const;

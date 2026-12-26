@@ -3,7 +3,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/Target.h"
 
-PickupCharInfo::PickupCharInfo(int arg0) : CharInfo(arg0) {
+PickupCharInfo::PickupCharInfo(Id id) : CharInfo(id) {
     m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
 }
 

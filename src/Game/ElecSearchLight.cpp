@@ -74,7 +74,8 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_charInfo = fn_8015CB88(5, 4, "ElecSearchLight");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "ElecSearchLight");
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ElecSearchLight::OnCommand, this, _1));

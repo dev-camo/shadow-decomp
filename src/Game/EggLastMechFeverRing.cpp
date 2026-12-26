@@ -66,7 +66,7 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
     : Task(parent) {
     m_name = s_name;
     m_param = param;
-    m_charInfo = fn_8015CD90(0x26, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_RING, CharInfo::CATEGORY_GADGET);
     m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
                                 "EggLastMechFeverRing");
     m_layer->m_drawCallback =

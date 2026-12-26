@@ -41,7 +41,8 @@ const char *ElecSmallPillar::s_name = "ElecSmallPillar";
 
 ElecSmallPillar::ElecSmallPillar(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallPillar");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET,
+                                      "ElecSmallPillar");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLPILLAR.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);

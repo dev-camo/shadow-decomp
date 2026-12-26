@@ -46,7 +46,7 @@ static const float s_objectDistance = MetersToUnits(0.75f);
 ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_attackFlags(0) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x64, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ARK_CANNON, CharInfo::CATEGORY_GADGET);
     InitFromOwner(owner);
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
     m_objects.reserve(kObjectCount);

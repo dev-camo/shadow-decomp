@@ -146,7 +146,7 @@ class BirdBase : public TVehicleBase {
         FLAG_LIMIT_ANGLES = 6,    /* clamp pitch/yaw to maxPitchDeg/maxYawDeg */
         FLAG_AUTO_LEVEL = 7,      /* level orientation toward neutral */
         FLAG_DESTROY_ON_HIT = 8,  /* transition to STATE_DESTROYED on world collision */
-        FLAG_NO_INPUT = 9,        /* steering blocked by a SetCollision "NoInput" area (0x74) */
+        FLAG_NO_INPUT = 9,        /* steering blocked by a SetCollision "NoInput" area */
         FLAG_ON_PATH = 10         /* path-relative flight active */
     };
 
@@ -170,7 +170,7 @@ class BirdBase : public TVehicleBase {
 
   private:
     /* Sets FLAG_NO_INPUT while m_vehicleAttack's body probe touches a SetCollision "NoInput" area
-     * (character type 0x74). */
+     * (CharInfo::ID_NO_INPUT). */
     void CheckNoInput();
     /* Turns the vehicle from m_steerInput, levels it out (FLAG_AUTO_LEVEL) and limits pitch and
      * yaw (FLAG_LIMIT_ANGLES), relative to the path frame while FLAG_ON_PATH is set. */

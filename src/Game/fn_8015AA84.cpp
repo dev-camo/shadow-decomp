@@ -22,7 +22,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 const s16 lbl_805F4A80 = 2;
 
 extern "C" void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, void *context,
-                            s32 value) {
+                            CharInfo::Category category) {
     CollisionResultList *hits = args->m_hits;
     UnkProbeIterator_80027374 iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
@@ -33,7 +33,7 @@ extern "C" void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, vo
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (value == charInfo->field_0x5C && callback != 0) {
+                if (category == charInfo->m_category && callback != 0) {
                     callback(charInfo, context);
                 }
             }
@@ -41,7 +41,7 @@ extern "C" void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, vo
     }
 }
 
-extern "C" bool fn_8015B544(ColliDetectArgs &args, s32 arg1, s32 arg2) {
+extern "C" bool fn_8015B544(ColliDetectArgs &args, CharInfo::Category category, CharInfo::Id id) {
     CollisionResultList *hits = args.m_hits;
     UnkProbeIterator_80027374 iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
@@ -52,7 +52,7 @@ extern "C" bool fn_8015B544(ColliDetectArgs &args, s32 arg1, s32 arg2) {
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (arg1 == charInfo->field_0x5C && arg2 == charInfo->field_0x50) {
+                if (category == charInfo->m_category && id == charInfo->m_id) {
                     return true;
                 }
             }

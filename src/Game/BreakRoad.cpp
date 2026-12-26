@@ -30,7 +30,8 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     /* Assumes the owner holds a valid 4-byte parameter block; otherwise SetAdapter::GetParams flags
      * the owner, skips the copy and m_roadType stays unset. */
     owner->GetParams(&m_roadType, sizeof(m_roadType));
-    m_charInfo = fn_8015CB88(0x94, 4, "BreakRoad");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_BREAK_ROAD, CharInfo::CATEGORY_GADGET, "BreakRoad");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BREAKROAD.BIN");
 
     m_modelType = m_roadType;

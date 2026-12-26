@@ -259,7 +259,7 @@ const char *SetGenerator::s_name = "SetGenerator";
 
 SetGenerator::SetGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x88, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SET_GENERATOR, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 }
 

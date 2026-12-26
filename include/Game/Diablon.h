@@ -148,8 +148,8 @@ CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xE4);
  * character info. Create allocates 0xD4 bytes. */
 class Diablon : public CharInfo {
   public:
-    /* Constructs CharInfo with 0xAC, stores 3 in its word at 0x5C, creates the command unit and
-     * clears m_controller, m_executer, m_effect and m_params. */
+    /* Constructs CharInfo with ID_DIABLON, sets the category to CATEGORY_ENEMY, creates the command
+     * unit and clears m_controller, m_executer, m_effect and m_params. */
     Diablon();
     /* Its vtable (0x80558C54) replaces the destructor (0x802D97EC) and ReceiveCommand
      * (0x802D976C) and keeps CharInfo's other slots. */

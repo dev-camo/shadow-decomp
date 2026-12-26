@@ -47,7 +47,7 @@ static const float s_riseLimit = MetersToUnits(40.0f);
 
 BackDrop::BackDrop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x6A, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BACK_DROP, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BACKDROP.BIN");
     m_model->CreateModel(0, 0);

@@ -60,7 +60,7 @@ void BlockChange::ProcessHits(float) {
                  * lock's own test. */
                 CharInfo *info = charInfo.get();
 
-                if (info != 0 && info->field_0x5C == 1) {
+                if (info != 0 && info->m_category == CharInfo::CATEGORY_PLAYER) {
                     Player::Player *player = dynamic_cast<Player::Player *>(info);
 
                     if (player != 0 && player->m_userID >= 0) {

@@ -252,7 +252,7 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_towings.reserve(2);
 
     m_charInfo = boost::shared_ptr<TornadoCharInfo>(new TornadoCharInfo(this));
-    m_charInfo->SetField0x5C(4);
+    m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
     ReadOwner(owner);

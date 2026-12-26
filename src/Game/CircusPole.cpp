@@ -65,7 +65,8 @@ const char *CircusPole::s_name = "CircusPole";
 
 CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CB88(0x42, 4, "CircusPole");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_CIRCUS_POLE, CharInfo::CATEGORY_GADGET, "CircusPole");
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CIRCUSPOLE.BIN");
     m_model->CreateModel(0, 0);

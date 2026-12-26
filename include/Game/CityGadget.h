@@ -64,8 +64,8 @@ class CityGadget : public Gadget {
   public:
     /* Creates the owner's CityGadgetState when the owner has none (SetAdapter::SetState) and keeps
      * the owner's state object in m_data without a type check, then builds the character info
-     * (fn_8015CD90 with 0x52 and 4), reads the owner, loads CITYGADGET.BIN and sets up, places and
-     * scales the model. */
+     * (CreateGadgetCharInfo with ID_CITY_GADGET), reads the owner, loads CITYGADGET.BIN and sets
+     * up, places and scales the model. */
     CityGadget(Task *parent, SetAdapter *owner);
     virtual ~CityGadget();
     /* STATE_BREAKING: passes an effect parameter block for the character info (with the resource

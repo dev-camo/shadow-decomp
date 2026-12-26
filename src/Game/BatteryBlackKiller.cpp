@@ -46,7 +46,7 @@ namespace Vehicle {
 
 BatteryBlackKiller::BatteryBlackKiller(int kind)
     : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
-    field_0x5C = 4;
+    m_category = CATEGORY_GADGET;
     m_damageTimer = 0.0f;
     m_cameraFrame = 0;
 }

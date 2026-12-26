@@ -64,7 +64,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     }
 
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
-    m_charInfo = fn_8015CD90(0x4D, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GIANT_LANTERN, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_probe =
         WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 30.0f, 0x40100, 7, 0, lbl_805E07A0);

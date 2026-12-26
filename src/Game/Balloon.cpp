@@ -106,7 +106,7 @@ namespace Balloon {
 Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
-    m_charInfo = fn_8015CD90(8, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BALLOON, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Balloon::OnCommand, this, _1));

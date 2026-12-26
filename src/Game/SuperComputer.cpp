@@ -39,7 +39,7 @@ const char *SetSuperComputer::s_name = "SetSuperComputer";
 
 SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x79, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SUPER_COMPUTER, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(

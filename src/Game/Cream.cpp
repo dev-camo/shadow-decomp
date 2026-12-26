@@ -111,7 +111,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     }
 
     m_data = dynamic_cast<CreamSetState *>(owner->m_adapterState);
-    m_charInfo = fn_8015CD90(0x3B, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CREAM, CharInfo::CATEGORY_GADGET);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CREAM.BIN");
     m_model->CreateModel(0, 0);
 

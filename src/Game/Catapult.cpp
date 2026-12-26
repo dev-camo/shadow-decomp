@@ -92,7 +92,7 @@ const char *Catapult::s_name = "Catapult";
 
 Catapult::Catapult(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x36, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CATAPULT, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
@@ -233,7 +233,7 @@ void Catapult::OnCommand(CharCommand &command) {
             m_flags.Set(1);
             m_state = 2;
             m_model->RequestMotion(m_modelIndex, 1);
-            m_charInfo->SetField0x50(0x37);
+            m_charInfo->SetId(CharInfo::ID_CATAPULT_RIDDEN);
             AudioManager::Instance()->Play(0x7548, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
@@ -245,8 +245,7 @@ void Catapult::OnCommand(CharCommand &command) {
             m_model->EnableCollisionCallbacks();
             m_model->RequestMotion(m_modelIndex, 2);
             m_flags.Reset(1);
-            /* back to the value that the constructor's fn_8015CD90 call gave the character info */
-            m_charInfo->SetField0x50(0x36);
+            m_charInfo->SetId(CharInfo::ID_CATAPULT);
         }
         break;
 
@@ -255,7 +254,7 @@ void Catapult::OnCommand(CharCommand &command) {
             m_user = static_cast<UseCommand &>(command).m_user;
             m_flags.Set(0);
             m_flags.Reset(1);
-            m_charInfo->SetField0x50(0x36);
+            m_charInfo->SetId(CharInfo::ID_CATAPULT);
             AudioManager::Instance()->Play(0x7549, 0, 0);
         }
         break;

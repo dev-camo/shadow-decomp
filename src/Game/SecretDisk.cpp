@@ -30,7 +30,7 @@ const char *SecretDisk::s_name = "SecretDisk";
 
 SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x40, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SECRET_DISK, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);

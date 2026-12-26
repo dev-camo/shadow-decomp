@@ -30,9 +30,9 @@
 
 namespace Player {
 
-PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
-    : PlayerObject(1), m_input(new PlayerInput()) {
-    field_0x5C = arg0;
+PlayerBase::PlayerBase(Category category, UnkCharacterId character, const char *name)
+    : PlayerObject(ID_PLAYER), m_input(new PlayerInput()) {
+    m_category = category;
     SetName(name);
     m_character = character;
     m_rotateOrder = 2;

@@ -46,8 +46,9 @@ class AttackCallbackParam {
     /* The CityBombSmall, CityBombBig and CityGadget gadgets' attack callbacks copy field_0x24 to
      * field_0x40 (meaning unknown). */
     /* 0x24 */ Vector3 field_0x24;
-    /* The TurnOver gadget's first callback stores 1 here when the attack object of field_0x8
-     * and that object's owner both still exist and the owner's word at 0x5C is 1. */
+    /* The TurnOver gadget's first callback stores 1 here when the attack object of field_0x8 and
+     * that object's owner both still exist and the owner's category is
+     * CharInfo::CATEGORY_PLAYER. */
     /* 0x30 */ u8 field_0x30;
     /* 0x31 */ u8 field_0x31[0x34 - 0x31];
     /* The stick stores field_0x18 minus its owner's position here; GiantLantern stores

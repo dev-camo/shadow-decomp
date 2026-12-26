@@ -27,7 +27,8 @@ const char *ElecBarrier::s_name = "ElecBarrier";
 ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_barrierType, sizeof(m_barrierType));
-    m_charInfo = fn_8015CB88(0x56, 4, "ElecBarrier");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_ELEC_BARRIER, CharInfo::CATEGORY_GADGET, "ElecBarrier");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BARRIER.BIN");
     m_modelType = m_barrierType;
     m_model->CreateModel(m_modelType, 0);

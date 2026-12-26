@@ -59,7 +59,8 @@ static bool fn_802937E4(const UnkProbeFilterRecord *record) {
 Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
                      UnkRotation3 *angles)
     : Task(parent), m_rider(rider), m_state(STATE_OPENING) {
-    m_charInfo = fn_8015CB88(0x89, 4, "Parachute");
+    m_charInfo =
+        CreateGadgetCharInfo(CharInfo::ID_PARACHUTE, CharInfo::CATEGORY_GADGET, "Parachute");
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Parachute::OnCommand, this, _1));

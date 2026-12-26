@@ -11,13 +11,13 @@
 #include <cmath>
 
 /* Original RTTI name, with CharInfo as its only base: the character info of an enemy
- * (Enemy::m_charInfo). Its constructor (0x801A0280; fn_801A0030 allocates 0xBC bytes for it)
- * installs the vtable at 0x38 and initialises every member from 0x64 through 0xB8, and its
+ * (Enemy::m_charInfo). Its constructor (0x801A0280; CreateEnemyCharInfo allocates 0xBC bytes for
+ * it) installs the vtable at 0x38 and initialises every member from 0x64 through 0xB8, and its
  * destructor (0x801A0218) releases the shared pointer at 0x64. The meanings of the members from
  * 0x78 are unknown. */
 class EnemyCharInfo : public CharInfo {
   public:
-    EnemyCharInfo(int arg0);
+    EnemyCharInfo(Id id);
     virtual ~EnemyCharInfo();
     /* The overrides in EnemyCharInfo's vtable (0x8019FF24 and 0x8019FD5C), named after the slots
      * they replace. */
@@ -112,8 +112,7 @@ CHECK_OFFSETOF(EnemyCharInfo, field_0xB4, 0xB4);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xB8, 0xB8);
 CHECK_SIZEOF(EnemyCharInfo, 0xBC);
 
-/* Returns a new EnemyCharInfo built with arg0 (0x801A0030; behaviour from its body, name a
- * placeholder). */
-extern "C" boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0);
+/* Creates the character info of an enemy (0x801A0030; name inferred). */
+boost::shared_ptr<EnemyCharInfo> CreateEnemyCharInfo(CharInfo::Id id);
 
 #endif

@@ -38,7 +38,7 @@ const char *SetDoor::s_name = "SetDoor";
 
 SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x22, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DOOR, CharInfo::CATEGORY_GADGET);
 }
 
 SetDoor::~SetDoor() {

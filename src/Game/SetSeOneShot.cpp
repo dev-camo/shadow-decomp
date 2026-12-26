@@ -25,7 +25,7 @@ const char *SetSeOneShot::s_name = "SetSeOneShot";
 
 SetSeOneShot::SetSeOneShot(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    m_charInfo = fn_8015CD90(0x97, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SET_SE_ONE_SHOT, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     CreateCollision();
 }

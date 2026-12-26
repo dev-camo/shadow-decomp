@@ -42,7 +42,8 @@ const char *ElecCristalWall::s_name = "ElecCristalWall";
 ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_charInfo = fn_8015CB88(0x58, 4, "ElecCristalWall");
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT, CharInfo::CATEGORY_GADGET,
+                                      "ElecCristalWall");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "WALL.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting("mat");

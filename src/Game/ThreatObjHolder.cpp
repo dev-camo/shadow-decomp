@@ -159,7 +159,7 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(hold
     m_health = 2.0f;
     m_recordValue = -1;
     m_modelEntry = &ThreatObjHolder::s_modelTable->models[m_holder->GetParams()->modelType];
-    m_charInfo = fn_8015CD90(0x44, 4);
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_THREAT_OBJ_HOLDER, CharInfo::CATEGORY_GADGET);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN");
     m_model->CreateModel(m_holder->GetParams()->modelType, 0);
     m_model->Hide();
