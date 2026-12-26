@@ -119,7 +119,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
             if ((record->field_0x8 & 4) == 0) {
-                fn_800AD298(CHARACTER_SHADOW, 0, 0);
+                Player::Shadow::Spawn(CHARACTER_SHADOW, 0, 0);
             } else {
                 UnkCharacterId char0 = g_gameState.sequence.characters[0];
                 UnkCharacterId char1 = g_gameState.sequence.characters[1];
@@ -129,8 +129,8 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
                 if (char1 > CHARACTER_2P_CANNON_GREEN || char1 < CHARACTER_SHADOW) {
                     char1 = CHARACTER_SHADOW;
                 }
-                fn_800AD298(char0, 0, 0);
-                fn_800AD298(char1, 1, 1);
+                Player::Shadow::Spawn(char0, 0, 0);
+                Player::Shadow::Spawn(char1, 1, 1);
             }
             fn_80176E84(spawnPlayers);
         }

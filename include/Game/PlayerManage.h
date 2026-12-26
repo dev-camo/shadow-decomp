@@ -13,8 +13,8 @@ class Player;
 }
 
 /* The ids of the first and of the second player (names inferred), for PlayerManager::GetPlayer:
- * fn_800AD298, which creates them, stores what PlayerManager::Register gave them. They are 0 and 1
- * before that. */
+ * Player::Shadow::Spawn, which creates them, stores what PlayerManager::Register gave them. They
+ * are 0 and 1 before that. */
 extern s32 g_player1Id;
 extern s32 g_player2Id;
 

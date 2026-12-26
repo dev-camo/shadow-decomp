@@ -257,10 +257,9 @@ Vector3 PlayerTarget::TransformToWorld(const Vector3 &vector) {
     return m_owner->m_smoothNormalMatrix * RotateY(rotated, m_owner->m_rotation.y);
 }
 
+PlayerTargetBase *CreateTarget(const boost::shared_ptr<PlayerBase> &owner) {
+    return new PlayerTarget(owner);
+}
+
 } // namespace Shadow
 } // namespace Player
-
-extern "C" Player::PlayerTargetBase *
-fn_800B66A0(const boost::shared_ptr<Player::PlayerBase> &owner) {
-    return new Player::Shadow::PlayerTarget(owner);
-}

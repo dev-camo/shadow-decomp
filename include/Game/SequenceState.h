@@ -52,7 +52,7 @@ struct SequenceState {
     /* 0x68 */ s32 firstPlayerWins;
     /* 0x6C */ s32 secondPlayerWins;
     /* The characters of the two players in a stage for two: TStageInitalizeTask passes them to
-     * fn_800AD298 when bit 0x4 of the current stage record's field_0x8 is set and takes
+     * Player::Shadow::Spawn when bit 0x4 of the current stage record's field_0x8 is set and takes
      * CHARACTER_SHADOW for a value outside CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN;
      * StageAction::Result2PAction indexes them by GameState::roundWinner. */
     /* 0x70 */ UnkCharacterId characters[2];

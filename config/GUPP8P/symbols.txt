@@ -6492,9 +6492,9 @@ bind<PQ312SonicteamUSA6System13JointPathData,Q26Player8PathImpl,RQ312SonicteamUS
 __ct__Q35boost3_bi251bind_t<PQ312SonicteamUSA6System13JointPathData,Q35boost4_mfi109mf1<PQ312SonicteamUSA6System13JointPathData,Q26Player8PathImpl,RQ312SonicteamUSA6System19BranchCallBackParam>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ26Player8PathImpl>,Q25boost6arg<1>>>FQ35boost4_mfi109mf1<PQ312SonicteamUSA6System13JointPathData,Q26Player8PathImpl,RQ312SonicteamUSA6System19BranchCallBackParam>RCQ35boost3_bi63list2<Q35boost3_bi26value<PQ26Player8PathImpl>,Q25boost6arg<1>> = .text:0x800AD604; // type:function size:0x50 scope:weak
 __ct__Q35boost3_bi63list2<Q35boost3_bi26value<PQ26Player8PathImpl>,Q25boost6arg<1>>FQ35boost3_bi26value<PQ26Player8PathImpl>Q25boost6arg<1> = .text:0x800AD654; // type:function size:0x14 scope:weak
 __sinit_PlayerPath_cpp = .text:0x800AD668; // type:function size:0x18 scope:local
-fn_800AD298 = .text:0x800AD680; // type:function size:0xC0
-fn_800AD358 = .text:0x800AD740; // type:function size:0x50
-fn_800AD3A8 = .text:0x800AD790; // type:function size:0x50
+Spawn__Q26Player6ShadowF14UnkCharacterIdii = .text:0x800AD680; // type:function size:0xC0
+ReleaseResources__Q26Player6ShadowF14UnkCharacterId = .text:0x800AD740; // type:function size:0x50
+AddRefResources__Q26Player6ShadowF14UnkCharacterId = .text:0x800AD790; // type:function size:0x50
 Initialize__Q26Player12PlayerShadowFv = .text:0x800AD7E0; // type:function size:0x950
 __ct<Q26Weapon16WeaponCannonBase>__Q25boost33shared_ptr<Q26Weapon10WeaponBase>FRCQ25boost39shared_ptr<Q26Weapon16WeaponCannonBase> = .text:0x800AE130; // type:function size:0x40 scope:local
 __dt__Q25boost39shared_ptr<Q26Weapon16WeaponCannonBase>Fv = .text:0x800AE170; // type:function size:0x50 scope:weak
@@ -6619,7 +6619,7 @@ AttachToWorld__Q46Player6Shadow36@unnamed@PlayerShadowMotionHand_cpp@8HandPartFv
 CollectClump__Q46Player6Shadow36@unnamed@PlayerShadowMotionHand_cpp@8HandPartFRQ23std32vector<Pv,Q23std13allocator<Pv>> = .text:0x800B125C; // type:function size:0x38 scope:local
 Update__Q46Player6Shadow36@unnamed@PlayerShadowMotionHand_cpp@8HandPartFiPCQ26Player16PlayerMotionNodePCf = .text:0x800B1294; // type:function size:0x1B0 scope:local
 Destroy__Q46Player6Shadow36@unnamed@PlayerShadowMotionHand_cpp@8HandPartFv = .text:0x800B1444; // type:function size:0x70 scope:local
-fn_800B10CC = .text:0x800B14B4; // type:function size:0x50
+CreateMotion__Q26Player6ShadowFP4TaskRCQ25boost33shared_ptr<Q26Player10PlayerBase>RCQ36Player6Shadow15MotionResources = .text:0x800B14B4; // type:function size:0x50
 __dt__Q36Player6Shadow8IKTargetFv = .text:0x800B1504; // type:function size:0x50
 __dt__41CallbackHolder<v,RQ26Player11IKEventArgs>Fv = .text:0x800B1554; // type:function size:0x4C scope:weak
 __dt__Q25boost79function1<v,RQ26Player11IKEventArgs,Q23std34allocator<Q25boost13function_base>>Fv = .text:0x800B15A0; // type:function size:0x48 scope:weak
@@ -6751,7 +6751,7 @@ __ct__Q36Player6Shadow13MotionEyeImplFRCQ25boost33shared_ptr<Q26Player10PlayerBa
 CollectClumps__Q36Player6Shadow12MotionEyelidFRQ23std32vector<Pv,Q23std13allocator<Pv>> = .text:0x800B66E0; // type:function size:0x44
 Update__Q36Player6Shadow12MotionEyelidFf = .text:0x800B6724; // type:function size:0x214
 __ct__Q36Player6Shadow12MotionEyelidFRCQ25boost33shared_ptr<Q26Player10PlayerBase>PQ26Player16PlayerMotionNodeP13MaterialParamRCQ36Player6Shadow15MotionResources = .text:0x800B6938; // type:function size:0x150
-fn_800B66A0 = .text:0x800B6A88; // type:function size:0x48
+CreateTarget__Q26Player6ShadowFRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x800B6A88; // type:function size:0x48
 TransformToWorld__Q36Player6Shadow12PlayerTargetFRC7Vector3 = .text:0x800B6AD0; // type:function size:0xCC
 GetNearestTarget__Q36Player6Shadow12PlayerTargetFv = .text:0x800B6B9C; // type:function size:0x28
 GetWeaponTarget__Q36Player6Shadow12PlayerTargetFv = .text:0x800B6BC4; // type:function size:0x28

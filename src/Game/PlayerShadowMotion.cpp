@@ -1704,10 +1704,10 @@ IKTarget::IKTarget() {
 
 IKTarget::~IKTarget() {}
 
+void CreateMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
+                  const MotionResources &resources) {
+    new ShadowMotion(parent, owner, resources);
+}
+
 } // namespace Shadow
 } // namespace Player
-
-void fn_800B10CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &owner,
-                 const Player::Shadow::MotionResources &resources) {
-    new Player::Shadow::ShadowMotion(parent, owner, resources);
-}

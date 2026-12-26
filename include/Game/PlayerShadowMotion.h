@@ -190,14 +190,11 @@ CHECK_OFFSETOF(ShadowMotion, m_ikTargets, 0x490);
 CHECK_OFFSETOF(ShadowMotion, m_motionHand, 0x7E0);
 CHECK_OFFSETOF(ShadowMotion, m_resources, 0x7EC);
 
+/* Creates the motion of a player (name inferred). */
+void CreateMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
+                  const MotionResources &resources);
+
 } // namespace Shadow
 } // namespace Player
-
-extern "C" {
-/* Creates a Player::Shadow::ShadowMotion (placeholder name). Player::PlayerShadow's constructor
- * calls it at 0x800ADAF4 and overwrites r3 at 0x800ADAF8 without using a result. */
-void fn_800B10CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &owner,
-                 const Player::Shadow::MotionResources &resources);
-}
 
 #endif

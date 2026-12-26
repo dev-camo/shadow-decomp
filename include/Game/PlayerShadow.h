@@ -16,32 +16,40 @@ class WeaponGunBase;
 
 namespace Player {
 
-/* Player::PlayerShadow (class name from RTTI, with Player::Player as its direct base): 0x29C
- * bytes, no additional data members beyond Player::Player. Manages Shadow's resource references,
- * CSD project setup/teardown, and task/controller/executer/motion/weapon initialization. Member
- * name Create is inferred. */
+/* Player::PlayerShadow (class name from RTTI): a player who is Shadow or one of the characters of
+ * the two-player game, 0x29C bytes. It has no data members of its own. */
 class PlayerShadow : public Player {
   public:
-    PlayerShadow(UnkCharacterId charId);
+    /* The constructor takes the resources of the character (Shadow::AddRefResources) and creates
+     * the project of the arrow over the vehicles (VehicleArrow). The destructor undoes both. */
+    PlayerShadow(UnkCharacterId character);
     virtual ~PlayerShadow();
+
+    /* Creates the tasks and the other parts of the player. */
     virtual void Initialize();
 
-    /* Allocates a PlayerShadow, stores its weak self-reference at m_self, and calls Initialize()
-     * (name inferred). */
-    static boost::shared_ptr<Player> Create(UnkCharacterId charId);
+    /* Creates a player and initializes it (name inferred). */
+    static boost::shared_ptr<Player> Create(UnkCharacterId character);
 };
 CHECK_SIZEOF(PlayerShadow, 0x29C);
 
+namespace Shadow {
+
+/* The names of these functions are inferred. */
+
+/* Creates a player for user (0 or 1), registers it with PlayerManager and stores its id in
+ * g_player1Id or g_player2Id. Nothing reads the last argument; the callers pass user again. */
+void Spawn(UnkCharacterId character, int user, int unused);
+
+/* Every character needs the archive of Shadow, for the motions, and its own. AddRefResources takes
+ * a reference on both, and ReleaseResources gives them back. */
+void AddRefResources(UnkCharacterId character);
+void ReleaseResources(UnkCharacterId character);
+
+} // namespace Shadow
 } // namespace Player
 
 extern "C" {
-/* Creates and registers a PlayerShadow for charId and playerIdx (0 or 1; callers pass playerIdx
- * as unk, which the body does not read). */
-void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk);
-/* Adds resource references for KIND_SHADOW and CharacterResourceManager::GetKind(charId). */
-void fn_800AD3A8(UnkCharacterId charId);
-/* Releases resource references for KIND_SHADOW and CharacterResourceManager::GetKind(charId). */
-void fn_800AD358(UnkCharacterId charId);
 /* Allocates and wraps a 0x44-byte WeaponGunBase subclass (USA (GUPE8P) 0x8034FED4). */
 boost::shared_ptr<Weapon::WeaponGunBase>
 fn_8034FED4(const boost::weak_ptr<CharInfo> &arg0, const boost::weak_ptr<Player::PlayerBase> &arg1);
