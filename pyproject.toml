@@ -46,3 +46,52 @@ include_dirs = [
 ]
 # The USA matching build's configuration.
 defines = ["__MWERKS__", "__PPCGEKKO__", "BUILD_VERSION=0", "VERSION_GUPE8P", "NDEBUG=1", "SHADOW_MATCHING"]
+
+# Settings for tools/portable.py, which compiles the sources without SHADOW_MATCHING.
+[tool.portable]
+# The game and its libraries, without the console's SDK, C library and runtime.
+paths = ["src/Game", "src/CRI", "src/rw"]
+# Files that need the original compiler's PowerPC assembly and intrinsics.
+exclude = [
+    "src/CRI/cftyp422_ppc.c",
+    "src/CRI/dct_fsri.c",
+    "src/CRI/mpv_lib.c",
+    "src/CRI/mpv_mc.c",
+    "src/CRI/mpv_mcy.c",
+    "src/CRI/mpv_umc.c",
+    "src/CRI/uty_ppc.c",
+    "src/CRI/uty_tmr.c",
+    "src/rw/fn_804448B8.c",
+    "src/rw/plugin/matfx/gcn/nbtGen.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_cc_cs_nr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_cc_cs_ppr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_cc_ppm.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_cc_pps_nr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_cc_pps_ppr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_nc_cs_nr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_nc_cs_ppr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_nc_ppm.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_nc_pps_nr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcn_nc_pps_ppr.c",
+    "src/rw/plugin/ptank/gcn/ptankgcnrender.c",
+    "src/rw/plugin/skin2/gcn/skingcn.c",
+    "src/rw/plugin/skin2/gcn/skingcnasm.c",
+    "src/rw/plugin/skin2/gcn/skinmatrixblend.c",
+    "src/rw/world/pipe/p2/gcn/gcmorph.c",
+]
+flags = [
+    "--target=powerpc-linux-gnu",
+    "-fsyntax-only",
+    "-w",
+    "-DNDEBUG=1",
+    "-Iinclude",
+    # For critical_regions.h, which the toolchain lacks. All other headers of the C library are the
+    # toolchain's.
+    "-idirafter",
+    "src/PowerPC_EABI_Support",
+    "-idirafter",
+    "src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
+]
+c_flags = ["-std=gnu99"]
+# The sources are C++03, but the toolchain's <cstdint> needs C++11.
+cxx_flags = ["-std=gnu++11", "-Wno-c++11-narrowing"]

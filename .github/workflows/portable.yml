@@ -1,0 +1,40 @@
+name: Portable build
+
+# Run once per pull request, and once more when it is merged.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older, unfinished run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: compile (${{ matrix.version }})
+    # Needs no game files, so it runs on the stock runner, which has Clang.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [GUPE8P, GUPJ8P, GUPP8P]
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    # Clang uses the headers of its C and C++ libraries.
+    - name: Install a PowerPC toolchain
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends g++-powerpc-linux-gnu
+
+    # Compiles the files in [tool.portable] without SHADOW_MATCHING.
+    - name: Compile with Clang
+      run: python3 tools/portable.py --version ${{ matrix.version }}
