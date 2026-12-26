@@ -187,7 +187,7 @@ void VacuumObject::Update(float dt) {
     }
 }
 
-void VacuumObject::Shoot(const Vector3 *target) {}
+void VacuumObject::Shoot(const Vector3 *velocity) {}
 
 void VacuumObject::OnArrived() {}
 
@@ -229,7 +229,7 @@ Matrix34 *VacuumObject::GetMatrix() {
 
 Matrix34 VacuumObject::GetDefaultTargetMatrix() {
     if (!m_impl->m_weapon.expired()) {
-        return *m_impl->m_weapon.lock()->fn_80277620();
+        return *m_impl->m_weapon.lock()->GetMuzzleMatrix();
     } else if (!m_impl->m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> charInfo = m_impl->m_charInfo.lock();
         return fn_8040FFBC(Matrix34::Translation(charInfo->m_position), &charInfo->m_rotation,
@@ -272,12 +272,12 @@ VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object
         case 0:
             break;
         case 1:
-            weapon->fn_80239E94(1);
-            weapon->fn_80239C9C(m_object->m_impl->field_0x14);
+            weapon->AddVacuumingObjectCount(1);
+            weapon->OnStartVacuumObject(m_object->m_impl->field_0x14);
             break;
         case 2:
-            weapon->fn_80239C28(m_object);
-            weapon->fn_80239C9C(m_object->m_impl->field_0x14);
+            weapon->SetHeldObject(m_object);
+            weapon->OnStartVacuumObject(m_object->m_impl->field_0x14);
             break;
         }
     }
@@ -291,12 +291,12 @@ VacuumObjectTask::~VacuumObjectTask() {
         case 0:
             break;
         case 1:
-            weapon->fn_80239E94(-1);
-            weapon->fn_80239C8C(m_object->m_impl->field_0x14);
+            weapon->AddVacuumingObjectCount(-1);
+            weapon->OnEndVacuumObject(m_object->m_impl->field_0x14);
             break;
         case 2:
-            weapon->fn_80239C28(boost::weak_ptr<VacuumObject>());
-            weapon->fn_80239C8C(m_object->m_impl->field_0x14);
+            weapon->SetHeldObject(boost::weak_ptr<VacuumObject>());
+            weapon->OnEndVacuumObject(m_object->m_impl->field_0x14);
             break;
         }
     }

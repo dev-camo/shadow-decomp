@@ -3,10 +3,11 @@
  * "@unnamed@WeaponSpecialVacuumEgg_cpp@::VacuumEggItem"). Method and member names are inferred
  * where not placeholders. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
- * Requirements (unchecked): VacuumEgg::StartEffect, fn_80277620, UpdateScale, fn_80239C8C (when
- * owner locks), and Update (when charInfo->field_0x5C == 1) require non-null field_0x1C with valid
- * frame 0/1 matrices; VacuumEggItem::fn_8005BBEC requires non-null m_model; locked m_effect
- * shared_ptrs are dereferenced without a null check after !m_effect.expired(). */
+ * Requirements (unchecked): VacuumEgg::StartEffect, GetMuzzleMatrix, UpdateScale,
+ * OnEndVacuumObject (when owner locks), and Update (when charInfo->field_0x5C == 1) require
+ * non-null field_0x1C with valid frame 0/1 matrices; VacuumEggItem::fn_8005BBEC requires non-null
+ * m_model; locked m_effect shared_ptrs are dereferenced without a null check after
+ * !m_effect.expired(). */
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
@@ -37,7 +38,7 @@ static const float s_vacuumRadius = MetersToUnits(20.0f);
  * Matching workaround: an inferred function (name inferred), of which no copy is known. Two places
  * show it. CalcFillStep (USA (GUPE8P) 0x80277FF4) stays a call in its own file (0x802773B0 and
  * 0x802775FC), which the compiler does only to a function that contains a call that could be
- * expanded as well. And fn_80239C8C calls the inline getter GetKind (0x802776A4), which the
+ * expanded as well. And OnEndVacuumObject calls the inline getter GetKind (0x802776A4), which the
  * compiler expands unless the call is an argument of an expanded function; with the switch written
  * out there, 93 of its 107 words differ. Revisit when a release with a copy turns up. */
 static void GetCapacity(int kind, int *capacity, int *itemCount) {
@@ -77,12 +78,12 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     virtual bool fn_8005C0DC() {
         return true;
     }
-    virtual void fn_80239CEC();
-    virtual void fn_80239CAC();
-    virtual void fn_80239C8C(int count);
-    virtual void fn_80239A34(const Vector3 *position);
-    virtual const Matrix34 *fn_80277620();
-    virtual void fn_80225CA0(int count);
+    virtual void StartVacuum();
+    virtual void StopVacuum();
+    virtual void OnEndVacuumObject(int count);
+    virtual void Shoot(const Vector3 *velocity);
+    virtual const Matrix34 *GetMuzzleMatrix();
+    virtual void SyncAmmo(int count);
 
     void UpdateScale();
     void StartEffect();
@@ -169,8 +170,8 @@ void VacuumEgg::Update(float dt) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
 
-    if (field_0x38.Test(0) && !fn_80239E5C() && m_cooldown <= 0.0f) {
-        boost::weak_ptr<Target> targetWeak = fn_80239604(s_vacuumRadius);
+    if (m_flags.Test(0) && !HasHeldObject() && m_cooldown <= 0.0f) {
+        boost::weak_ptr<Target> targetWeak = FindVacuumTarget(s_vacuumRadius);
 
         if (m_cooldown > 0.0f) {
             m_cooldown = Max(m_cooldown - dt, 0.0f);
@@ -201,7 +202,7 @@ void VacuumEgg::Update(float dt) {
                 } else {
                     boost::shared_ptr<Weapon::WeaponVacuumBase> self =
                         boost::static_pointer_cast<Weapon::WeaponVacuumBase>(field_0x4.lock());
-                    int flag = field_0x38.Test(2) ? 0 : 1;
+                    int flag = m_flags.Test(2) ? 0 : 1;
                     charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
                                           boost::weak_ptr<Weapon::WeaponVacuumBase>(self), flag));
@@ -234,22 +235,22 @@ void VacuumEgg::fn_8005CF38() {
     m_hidden = true;
 }
 
-void VacuumEgg::fn_80239CEC() {
-    Weapon::WeaponVacuumBase::fn_80239CEC();
+void VacuumEgg::StartVacuum() {
+    Weapon::WeaponVacuumBase::StartVacuum();
     StartEffect();
     m_cooldown = 0.0f;
     m_soundHandle.Stop();
     m_soundHandle = PlayLoopFollowing(0xE02A, &m_muzzlePos, this);
 }
 
-void VacuumEgg::fn_80239CAC() {
-    Weapon::WeaponVacuumBase::fn_80239CAC();
+void VacuumEgg::StopVacuum() {
+    Weapon::WeaponVacuumBase::StopVacuum();
     StopEffect();
     m_soundHandle.Stop();
 }
 
-void VacuumEgg::fn_80239C8C(int count) {
-    Weapon::WeaponVacuumBase::fn_80239C8C(count);
+void VacuumEgg::OnEndVacuumObject(int count) {
+    Weapon::WeaponVacuumBase::OnEndVacuumObject(count);
     AudioManager::Instance()->Play(0xE02B, &m_muzzlePos, 0, SE_OPTION_POSITION);
 
     int capacity;
@@ -272,15 +273,15 @@ void VacuumEgg::fn_80239C8C(int count) {
     UpdateScale();
 }
 
-void VacuumEgg::fn_80239A34(const Vector3 *position) {
-    Weapon::WeaponVacuumBase::fn_80239A34(position);
+void VacuumEgg::Shoot(const Vector3 *velocity) {
+    Weapon::WeaponVacuumBase::Shoot(velocity);
 }
 
-const Matrix34 *VacuumEgg::fn_80277620() {
+const Matrix34 *VacuumEgg::GetMuzzleMatrix() {
     return field_0x1C->GetFrameMatrix(0);
 }
 
-void VacuumEgg::fn_80225CA0(int count) {
+void VacuumEgg::SyncAmmo(int count) {
     m_count = CalcFillStep(m_kind, count);
     UpdateScale();
 }

@@ -66,7 +66,7 @@ void Container::Update(float dt) {
     }
 }
 
-void Container::Shoot(const Vector3 *target) {
+void Container::Shoot(const Vector3 *velocity) {
     GetFlags()->Set(1);
 
     Matrix34 matrix;
@@ -79,7 +79,7 @@ void Container::Shoot(const Vector3 *target) {
     fn_800494F8(&angles, &matrix);
 
     fn_8027B3E8(GetOwner(), m_model, m_modelIndex, m_select, m_value, GetPosition(), &angles,
-                target, m_scoreId, lbl_805EFEE8, s_scale);
+                velocity, m_scoreId, lbl_805EFEE8, s_scale);
 }
 
 Matrix34 Container::GetTargetMatrix() {

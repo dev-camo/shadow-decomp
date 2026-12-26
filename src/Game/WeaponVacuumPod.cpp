@@ -3,19 +3,20 @@
  * order (deferred inlining emits functions last-defined first).
  *
  * Preconditions (unchecked):
- * - Update, fn_80239CEC, fn_80239CAC, fn_80277620, StartEffect, and PlayShootEffects require
+ * - Update, StartVacuum, StopVacuum, GetMuzzleMatrix, StartEffect, and PlayShootEffects require
  *   non-null field_0x1C with a valid frame 0 matrix (field_0x1C->GetFrameMatrix(0)).
  * - m_muzzlePos is default-constructed with unset components and populated by Update; Update must
- *   populate m_muzzlePos before any sound path (fn_80239CEC, fn_80239C8C, PlayShootEffects) reads
- *   or binds it. fn_80239CEC passes &m_muzzlePos to PlayLoopFollowing, which borrows it for the
- *   looping sound until m_soundHandle.Stop() removes the handle (called by fn_80239CAC, fn_80239CEC
- *   before re-binding, and ~VacuumPod).
- * - fn_80239C8C and PlayShootEffects require a live sound manager from AudioManager::Instance().
+ *   populate m_muzzlePos before any sound path (StartVacuum, OnEndVacuumObject, PlayShootEffects)
+ *   reads or binds it. StartVacuum passes &m_muzzlePos to PlayLoopFollowing, which borrows it for
+ *   the looping sound until m_soundHandle.Stop() removes the handle (called by StopVacuum,
+ *   StartVacuum before re-binding, and ~VacuumPod).
+ * - OnEndVacuumObject and PlayShootEffects require a live sound manager from
+ *   AudioManager::Instance().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or
  *   g_gameState.frameTime.playTimeScale when expired).
- * - In Update, a non-expired targetWeak from fn_80239604 must not expire before lock(), and any
- *   non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
+ * - In Update, a non-expired targetWeak from FindVacuumTarget must not expire before lock(), and
+ *   any non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
  *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).
  * - Locked m_effect shared_ptrs in Update, StartEffect, StopEffect, and ~VacuumPod are dereferenced
  *   without a null check after !m_effect.expired(). */
@@ -49,11 +50,11 @@ class VacuumPod : public WeaponVacuumBase {
     virtual void Update(float dt);
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
-    virtual void fn_80239CEC();
-    virtual void fn_80239CAC();
-    virtual void fn_80239C8C(int count);
-    virtual void fn_80239A34(const Vector3 *position);
-    virtual const Matrix34 *fn_80277620();
+    virtual void StartVacuum();
+    virtual void StopVacuum();
+    virtual void OnEndVacuumObject(int count);
+    virtual void Shoot(const Vector3 *velocity);
+    virtual const Matrix34 *GetMuzzleMatrix();
 
     void StartEffect();
     void StopEffect();
@@ -140,8 +141,8 @@ void VacuumPod::Update(float dt) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
 
-    if (field_0x38.Test(0) && !fn_80239E5C() && m_cooldown <= 0.0f) {
-        boost::weak_ptr<Target> targetWeak = fn_80239604(s_vacuumRadius);
+    if (m_flags.Test(0) && !HasHeldObject() && m_cooldown <= 0.0f) {
+        boost::weak_ptr<Target> targetWeak = FindVacuumTarget(s_vacuumRadius);
         if (!targetWeak.expired()) {
             boost::shared_ptr<Target> target = targetWeak.lock();
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
@@ -167,7 +168,7 @@ void VacuumPod::Update(float dt) {
                 } else {
                     boost::shared_ptr<WeaponVacuumBase> self =
                         boost::static_pointer_cast<WeaponVacuumBase>(field_0x4.lock());
-                    int flag = field_0x38.Test(2) ? 0 : 1;
+                    int flag = m_flags.Test(2) ? 0 : 1;
                     charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
                                           boost::weak_ptr<WeaponVacuumBase>(self), flag));
@@ -200,8 +201,8 @@ void VacuumPod::fn_8005CF38() {
     m_hidden = true;
 }
 
-void VacuumPod::fn_80239CEC() {
-    WeaponVacuumBase::fn_80239CEC();
+void VacuumPod::StartVacuum() {
+    WeaponVacuumBase::StartVacuum();
     StartEffect();
     m_cooldown = 0.0f;
     field_0x1C->fn_80063258(2);
@@ -209,24 +210,24 @@ void VacuumPod::fn_80239CEC() {
     m_soundHandle = PlayLoopFollowing(0x2024, &m_muzzlePos, this);
 }
 
-void VacuumPod::fn_80239CAC() {
-    WeaponVacuumBase::fn_80239CAC();
+void VacuumPod::StopVacuum() {
+    WeaponVacuumBase::StopVacuum();
     StopEffect();
     field_0x1C->fn_80063258(0);
     m_soundHandle.Stop();
 }
 
-void VacuumPod::fn_80239C8C(int count) {
-    WeaponVacuumBase::fn_80239C8C(count);
+void VacuumPod::OnEndVacuumObject(int count) {
+    WeaponVacuumBase::OnEndVacuumObject(count);
     AudioManager::Instance()->Play(0x2025, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 
-void VacuumPod::fn_80239A34(const Vector3 *position) {
-    WeaponVacuumBase::fn_80239A34(position);
+void VacuumPod::Shoot(const Vector3 *velocity) {
+    WeaponVacuumBase::Shoot(velocity);
     PlayShootEffects();
 }
 
-const Matrix34 *VacuumPod::fn_80277620() {
+const Matrix34 *VacuumPod::GetMuzzleMatrix() {
     return field_0x1C->GetFrameMatrix(0);
 }
 

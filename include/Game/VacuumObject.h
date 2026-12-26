@@ -52,16 +52,16 @@ class VacuumObject {
      * VacuumObjectTask::Update when flag bit 0 is set for kinds 0 and 1, right before Finish();
      * subclasses override it to deliver their effect on arrival (VacuumCityBombSmall's override is
      * empty). */
-    virtual void Shoot(const Vector3 *target);
+    virtual void Shoot(const Vector3 *velocity);
     virtual void OnArrived();
     /* Returns whether the pull source is still live (name inferred): true while m_impl->m_weapon
      * or m_impl->m_charInfo has not expired. VacuumObjectTask finishes when this returns false. */
     virtual bool IsValid();
     /* Returns the target matrix through GetDefaultTargetMatrix (name inferred): while the weapon
-     * has not expired, the matrix that its virtual function at vtable offset 0x44 returns;
-     * otherwise, while m_charInfo has not expired, a transform matrix built from that character
-     * info; when both have expired it returns without writing the result in matching builds
-     * (0x80237F90; portable builds return identity lbl_805E0720). */
+     * has not expired, the matrix that its GetMuzzleMatrix virtual function returns; otherwise,
+     * while m_charInfo has not expired, a transform matrix built from that character info; when
+     * both have expired it returns without writing the result in matching builds (0x80237F90;
+     * portable builds return identity lbl_805E0720). */
     virtual Matrix34 GetTargetMatrix();
 
     /* Returns m_charInfo while live, else the weapon's owner while the weapon is live, else empty

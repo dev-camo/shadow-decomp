@@ -35,7 +35,7 @@ class EnemyWeapon {
     /* Stores value as the alpha of m_materialParam, which fn_801AB754 passes to the weapon's
      * model. */
     void fn_801AA8E4(float value);
-    /* When the weapon is a Weapon::WeaponVacuumBase, call its fn_80239CAC and fn_80239CEC. */
+    /* When the weapon is a Weapon::WeaponVacuumBase, call its StopVacuum and StartVacuum. */
     void fn_801AA8EC();
     void fn_801AA9E8();
     /* Returns IsAttacking of the weapon when it is a Weapon::WeaponStickBase, otherwise false. */
