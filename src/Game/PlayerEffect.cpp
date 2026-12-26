@@ -5,6 +5,7 @@
  * names come from RTTI; the names of the members (m_*), of the file's tables (s_*), of
  * CameraDemo::OnSwitch and OnUpdate and of Awake::End and Belt::Stop are inferred from their use. */
 #include "Game/PlayerEffect.h"
+#include "Game/GroundRecord.h"
 #include "Game/fn_801D3838.h"
 #include "Game/CameraModeUser.h"
 #include "Game/EffectElement.h"
@@ -1284,7 +1285,7 @@ void EffectImpl::fn_800A30C8() {
 
 void EffectImpl::fn_800A2FC8(int type) {
     if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->IsHidden()) {
-        UnkPlayerRecord_800A2FC8 *record = m_player->m_ground;
+        GroundRecord *record = m_player->m_ground;
         int sound = -1;
         switch (type) {
         case 4:

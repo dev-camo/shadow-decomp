@@ -5,6 +5,7 @@
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerHistory.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"

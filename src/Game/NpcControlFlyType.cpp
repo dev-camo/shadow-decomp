@@ -7,6 +7,7 @@
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerHistory.h"
 #include "Game/fn_801F42C8.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -37,9 +38,9 @@ namespace {
  *   fn_80073708; SendMoveCommands calls m_npc's fn_80073708 (0x801F32D4), which reads the state
  *   (0x80073718).
  * - When SendMoveCommands sends the AccelerateCommand, the followed player's m_history must be
- *   live: the pointer is loaded (0x801F33B0) and passed to fn_800A82C8 (0x801F33B4), which returns
- *   a record of the history's array at 0x4, and the vector at 0x24 of that record goes to
- *   Vector3::Difference (0x801F33CC). */
+ *   live: the pointer is loaded (0x801F33B0) and passed to PlayerHistory::GetRecord (0x801F33B4),
+ *   which returns a record of the history's array at 0x4, and the acceleration of that record goes
+ *   to Vector3::Difference (0x801F33CC). */
 class NpcFlyType : public ControlBase {
   public:
     NpcFlyType(const boost::shared_ptr<PlayerBase> &player);
@@ -135,12 +136,12 @@ void NpcFlyType::UpdateTargetPoint() {
 
 /* Sends the commands (name inferred). When the dot product of the followed player's forward
  * direction (PlayerBase::GetForward) with the normalised direction from the NPC to that player is
- * above 0.26, it sends an AccelerateCommand with the vector at 0x24 of the followed player's newest
- * history record (fn_800A82C8 with 0) minus the followed player's m_gravity, scaled by the fourth
- * root of (dot - 0.26) / 0.74 clamped to [0, 1]. Then it sends an AccelerateInputCommand with the
- * normalised direction from the NPC to the point, scaled by the distance over 20 when the distance
- * is below 20, and by 0.25 when the followed player is nearer to the NPC than m_radius. Both
- * commands are sent with 4 and are null when their allocation fails. */
+ * above 0.26, it sends an AccelerateCommand with the acceleration in the followed player's newest
+ * history record minus the followed player's m_gravity, scaled by the fourth root of (dot - 0.26) /
+ * 0.74 clamped to [0, 1]. Then it sends an AccelerateInputCommand with the normalised direction
+ * from the NPC to the point, scaled by the distance over 20 when the distance is below 20, and by
+ * 0.25 when the followed player is nearer to the NPC than m_radius. Both commands are sent with 4
+ * and are null when their allocation fails. */
 void NpcFlyType::SendMoveCommands() {
     if (m_npc->fn_80073708()) {
         boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
@@ -151,7 +152,7 @@ void NpcFlyType::SendMoveCommands() {
                 float scale = (facing - 0.26f) / 0.74f;
                 scale = Clamp(scale, 0.0f, 1.0f);
                 scale = pow(scale, 0.25);
-                UnkPlayerRecord_80078CEC *record = followed->m_history->fn_800A82C8(0);
+                Player::PlayerHistoryRecord *record = followed->m_history->GetRecord(0);
                 Vector3 delta = record->acceleration - followed->m_gravity;
                 m_player->ReceiveCommand(new AccelerateCommand(delta * scale, 4));
             }

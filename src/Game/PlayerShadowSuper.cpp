@@ -123,7 +123,8 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
     }
     m_player->SetUnlimitedBullet(true);
     {
-        boost::weak_ptr<CharInfo> owner = m_player->m_options->fn_800AADA4(1);
+        boost::weak_ptr<CharInfo> owner =
+            m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
 #ifdef SHADOW_MATCHING
         m_player->m_weapon->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(fn_802F0740(owner)),
                                         999);

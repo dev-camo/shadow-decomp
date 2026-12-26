@@ -8,6 +8,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerInput.h"
 /* Nothing here uses the task group. The file's .sbss starts with its instance pointer (USA (GUPE8P)
  * 0x805EE558), so the original file includes the class (see Game/Singleton.h). */
 #include "Game/UnkTaskGroup_801D0A78.h"
@@ -68,13 +69,13 @@ void Bukuu::Update(float dt) {
         m_flags.Set(0);
     }
 
-    UnkObject_80079F8C *object = m_player->GetInput();
+    PlayerInput *input = m_player->GetInput();
     Vector3 move;
-    move.x = MetersToUnits(object->m_stick.x);
-    move.z = MetersToUnits(object->m_stick.y);
+    move.x = MetersToUnits(input->m_stick.x);
+    move.z = MetersToUnits(input->m_stick.y);
     move.y = 0.0f;
-    move.y += MetersToUnits((object->m_buttons & 0x80) ? 1.0f : 0.0f);
-    move.y -= MetersToUnits((object->m_buttons & 0x10) ? 1.0f : 0.0f);
+    move.y += MetersToUnits((input->m_buttons & PlayerInput::BUTTON_CHAOS_POWER) ? 1.0f : 0.0f);
+    move.y -= MetersToUnits((input->m_buttons & PlayerInput::BUTTON_JUMP) ? 1.0f : 0.0f);
     move = fn_80093DD0(m_player, move);
     move *= 60.0f * dt;
     m_player->ReceiveCommand(new SetPositionCommand(m_player->m_position + move, 2));

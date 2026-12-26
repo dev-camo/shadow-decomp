@@ -1,10 +1,9 @@
-/* Player::PlayerCharaColliImpl and player collision helpers
- * (USA (GUPE8P) 0x800959B0..0x80099658, Japan (GUPJ8P) 0x80095C64..0x800999E8,
- * PAL (GUPP8P) 0x80095CA0..0x80099A24).
- * Class name Player::PlayerCharaColliImpl is from the original RTTI/bind type name; internal
- * helper and static names (FilterCallback, SweepSphere, CheckGroundEffect, ResolveOverlap,
- * s_depeneMargin, s_edgeCliffThreshold) are inferred. Definitions are ordered in reverse address
- * order for MWCC -inline deferred. */
+/* Player::PlayerCharaColli, its implementation and player collision helpers (USA (GUPE8P)
+ * 0x800959B0..0x80099658, Japan (GUPJ8P) 0x80095C64..0x800999E8, PAL (GUPP8P)
+ * 0x80095CA0..0x80099A24). Class name Player::PlayerCharaColliImpl is from the original RTTI/bind
+ * type name; internal helper and static names (FilterCallback, SweepSphere, CheckGroundEffect,
+ * ResolveOverlap, s_depeneMargin, s_edgeCliffThreshold) are inferred. Definitions are ordered in
+ * reverse address order for MWCC -inline deferred. */
 
 /* Included first: this compiler emits a file's template functions in the order in which it read
  * them, and the original has bind (USA 0x80099248) before the list's choose_insert (0x80099328). */
@@ -15,9 +14,11 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerBehaviorWallHang.h"
@@ -115,7 +116,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     filter.field_0x4 = excludeMask;
     filter.player = player;
     if (player && player->m_charaColli != NULL) {
-        filter.ignored.push_back(fn_800959E0(player->m_charaColli));
+        filter.ignored.push_back(player->m_charaColli->GetCollision());
     }
     if (ignored != NULL) {
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
@@ -418,7 +419,7 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     filter.field_0x4 = excludeMask;
     filter.player = player;
     if (player && player->m_charaColli != NULL) {
-        filter.ignored.push_back(fn_800959E0(player->m_charaColli));
+        filter.ignored.push_back(player->m_charaColli->GetCollision());
     }
     if (ignored != NULL) {
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
@@ -699,24 +700,24 @@ class PlayerCharaColliImpl {
     explicit PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player);
     ~PlayerCharaColliImpl();
 
-    void fn_800965A4();
-    void fn_80096570();
-    void fn_800964BC(bool enable);
-    int fn_8009643C();
-    void fn_80096008();
-    void fn_80095FE4(const boost::weak_ptr<CharInfo> &info);
-    void fn_80095FC0();
-    boost::weak_ptr<CharInfo> fn_80095F9C();
-    boost::shared_ptr<CharaColliBase> fn_80095F78();
-    boost::weak_ptr<CharaColliAttack> fn_80095F54();
-    void fn_80095C24(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void Enable();
+    void Disable();
+    void SetAttacking(bool attacking);
+    int GetDefense();
+    void Update();
+    void SetTouchFilter(const boost::weak_ptr<CharInfo> &info);
+    void ClearTouchFilter();
+    boost::weak_ptr<CharInfo> GetTouchedCharInfo();
+    boost::shared_ptr<CharaColliBase> GetCollision();
+    boost::weak_ptr<CharaColliAttack> GetAttack();
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
-    /* 0x08 */ boost::weak_ptr<CharInfo> field_0x8;
-    /* 0x10 */ boost::weak_ptr<CharInfo> field_0x10;
-    /* 0x18 */ boost::shared_ptr<CharaColliBase> field_0x18;
-    /* 0x20 */ boost::weak_ptr<CharaColliAttack> field_0x20;
-    /* fn_800964BC counts it up and down. The North American Xbox release prints "attack_count"
+    /* 0x08 */ boost::weak_ptr<CharInfo> m_touchedCharInfo;
+    /* 0x10 */ boost::weak_ptr<CharInfo> m_touchFilter;
+    /* 0x18 */ boost::shared_ptr<CharaColliBase> m_collision;
+    /* 0x20 */ boost::weak_ptr<CharaColliAttack> m_attack;
+    /* SetAttacking counts it up and down. The North American Xbox release prints "attack_count"
      * there when it has become negative (0x818B0, USA (GUPE8P) 0x800964BC). */
     /* 0x28 */ int m_attackCount;
 };
@@ -725,35 +726,35 @@ CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_attackCount(0) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    field_0x18 =
+    m_collision =
         world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0, m_player,
                            lbl_805E07A0, lbl_805E07B8, 0, 10.0f, 1.1f * m_player->GetRadius());
-    field_0x20 = world->fn_800C4374(field_0x18);
-    boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
+    m_attack = world->fn_800C4374(m_collision);
+    boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
-        attack->fn_80096B64(0, boost::bind(&PlayerCharaColliImpl::fn_80095C24, this, _1));
+        attack->fn_80096B64(0, boost::bind(&PlayerCharaColliImpl::OnDamage, this, _1));
     }
-    fn_80096570();
+    Disable();
 }
 
 PlayerCharaColliImpl::~PlayerCharaColliImpl() {
-    if (field_0x18) {
-        WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
+    if (m_collision) {
+        WorldSingleton::Instance()->fn_800C78B0(&m_collision);
     }
 }
 
-void PlayerCharaColliImpl::fn_800965A4() {
-    field_0x18->UnkSlot1(-1);
+void PlayerCharaColliImpl::Enable() {
+    m_collision->UnkSlot1(-1);
 }
 
-void PlayerCharaColliImpl::fn_80096570() {
-    field_0x18->UnkSlot2(-1);
+void PlayerCharaColliImpl::Disable() {
+    m_collision->UnkSlot2(-1);
 }
 
-void PlayerCharaColliImpl::fn_800964BC(bool enable) {
-    boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
+void PlayerCharaColliImpl::SetAttacking(bool attacking) {
+    boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
-        if (enable) {
+        if (attacking) {
             m_attackCount++;
         } else {
             m_attackCount--;
@@ -766,15 +767,15 @@ void PlayerCharaColliImpl::fn_800964BC(bool enable) {
     }
 }
 
-int PlayerCharaColliImpl::fn_8009643C() {
-    boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
+int PlayerCharaColliImpl::GetDefense() {
+    boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
         return attack->field_0x3C;
     }
     return 0;
 }
 
-void PlayerCharaColliImpl::fn_80096008() {
+void PlayerCharaColliImpl::Update() {
     m_player->m_touchFlags.Reset(PlayerTouch::ChaosControlCancelOff);
     m_player->m_touchFlags.Reset(PlayerTouch::ChaosControlCancelOn);
     m_player->m_touchFlags.Reset(PlayerTouch::ChaosControlStop);
@@ -784,15 +785,15 @@ void PlayerCharaColliImpl::fn_80096008() {
     float bestDistSq;
     float radius;
     {
-        CollisionResultList *hitList = field_0x18->GetHits();
+        CollisionResultList *hitList = m_collision->GetHits();
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
-        boost::shared_ptr<CharInfo> filterInfo = field_0x10.lock();
-        field_0x8.reset();
+        boost::shared_ptr<CharInfo> filterInfo = m_touchFilter.lock();
+        m_touchedCharInfo.reset();
 
         for (UnkProbeIterator_80027374 it(hitList->Begin()); it != hitList->End(); it++) {
             boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
             boost::shared_ptr<CharInfo> info = world->fn_800C4568(colliWeak).lock();
-            if (info && !m_player->m_options->fn_80095EC4(info)) {
+            if (info && !m_player->m_options->Contains(info)) {
                 switch (info->GetField0x50()) {
                 case 0x6F:
                     m_player->m_touchFlags.Set(PlayerTouch::ChaosControlCancelOn);
@@ -814,17 +815,17 @@ void PlayerCharaColliImpl::fn_80096008() {
                 default:
                     if (filterInfo) {
                         if (filterInfo == info) {
-                            field_0x8 = info;
+                            m_touchedCharInfo = info;
                         }
                     } else {
                         float distSq = DistanceSquared(info->m_position, m_player->m_position);
-                        if (field_0x8.expired() || bestDistSq > distSq) {
+                        if (m_touchedCharInfo.expired() || bestDistSq > distSq) {
                             switch (info->GetField0x50()) {
                             case 0x1B:
                             case 0x33:
                             case 0x34:
                             case 0x86:
-                                field_0x8 = info;
+                                m_touchedCharInfo = info;
                                 bestDistSq = distSq;
                                 break;
                             }
@@ -840,39 +841,38 @@ void PlayerCharaColliImpl::fn_80096008() {
     Vector3 delta(m_player->m_position - m_player->m_previousPosition);
     Vector2 angles = fn_8040F760(delta);
     UnkRotation3 rot(angles, 0.0f);
-    field_0x18->SetPosition(midPos);
-    field_0x18->SetRotation(rot);
+    m_collision->SetPosition(midPos);
+    m_collision->SetRotation(rot);
     radius = m_player->m_radius;
-    field_0x18->SetSize(1.1f * radius, -2, 0.0f, delta.Length() / 2.0f);
+    m_collision->SetSize(1.1f * radius, -2, 0.0f, delta.Length() / 2.0f);
 }
 
-void PlayerCharaColliImpl::fn_80095FE4(const boost::weak_ptr<CharInfo> &info) {
-    field_0x10 = info;
+void PlayerCharaColliImpl::SetTouchFilter(const boost::weak_ptr<CharInfo> &info) {
+    m_touchFilter = info;
 }
 
-void PlayerCharaColliImpl::fn_80095FC0() {
-    field_0x10.reset();
+void PlayerCharaColliImpl::ClearTouchFilter() {
+    m_touchFilter.reset();
 }
 
-boost::weak_ptr<CharInfo> PlayerCharaColliImpl::fn_80095F9C() {
-    return field_0x8;
+boost::weak_ptr<CharInfo> PlayerCharaColliImpl::GetTouchedCharInfo() {
+    return m_touchedCharInfo;
 }
 
-boost::shared_ptr<CharaColliBase> PlayerCharaColliImpl::fn_80095F78() {
-    return field_0x18;
+boost::shared_ptr<CharaColliBase> PlayerCharaColliImpl::GetCollision() {
+    return m_collision;
 }
 
-boost::weak_ptr<CharaColliAttack> PlayerCharaColliImpl::fn_80095F54() {
-    return field_0x20;
+boost::weak_ptr<CharaColliAttack> PlayerCharaColliImpl::GetAttack() {
+    return m_attack;
 }
 
-void PlayerCharaColliImpl::fn_80095C24(
-    SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attacker = param.field_0x0.lock();
     if (attacker) {
         boost::shared_ptr<CharInfo> owner = attacker->m_owner.lock();
         if (owner) {
-            if (owner == m_player || m_player->m_options->fn_80095EC4(owner)) {
+            if (owner == m_player || m_player->m_options->Contains(owner)) {
                 param.field_0x54 = 8;
                 return;
             }
@@ -894,7 +894,7 @@ void PlayerCharaColliImpl::fn_80095C24(
                 }
                 /* fall through */
             default:
-                if (fn_8009643C() == 2 && attacker->field_0x38 == 3) {
+                if (GetDefense() == 2 && attacker->field_0x38 == 3) {
                     param.field_0x54 = 5;
                     return;
                 }
@@ -917,47 +917,45 @@ void PlayerCharaColliImpl::fn_80095C24(
     param.field_0x54 = 1;
 }
 
+PlayerCharaColli::PlayerCharaColli(const boost::shared_ptr<PlayerBase> &player)
+    : m_impl(new PlayerCharaColliImpl(player)) {}
+
+PlayerCharaColli::~PlayerCharaColli() {}
+
+void PlayerCharaColli::Enable() {
+    m_impl->Enable();
+}
+
+void PlayerCharaColli::Disable() {
+    m_impl->Disable();
+}
+
+void PlayerCharaColli::SetAttacking(bool attacking) {
+    m_impl->SetAttacking(attacking);
+}
+
+void PlayerCharaColli::Update() {
+    m_impl->Update();
+}
+
+void PlayerCharaColli::SetTouchFilter(const boost::weak_ptr<CharInfo> &info) {
+    m_impl->SetTouchFilter(info);
+}
+
+void PlayerCharaColli::ClearTouchFilter() {
+    m_impl->ClearTouchFilter();
+}
+
+boost::weak_ptr<CharInfo> PlayerCharaColli::GetTouchedCharInfo() {
+    return m_impl->GetTouchedCharInfo();
+}
+
+boost::shared_ptr<CharaColliBase> PlayerCharaColli::GetCollision() {
+    return m_impl->GetCollision();
+}
+
+boost::weak_ptr<CharaColliAttack> PlayerCharaColli::GetAttack() {
+    return m_impl->GetAttack();
+}
+
 } // namespace Player
-
-UnkObject_80095BD4::UnkObject_80095BD4(const boost::shared_ptr<Player::PlayerBase> &player)
-    : m_impl(new Player::PlayerCharaColliImpl(player)) {}
-
-UnkObject_80095BD4::~UnkObject_80095BD4() {}
-
-extern "C" void fn_80095AF4(UnkObject_80095BD4 *object) {
-    object->m_impl->fn_800965A4();
-}
-
-extern "C" void fn_80095AD0(UnkObject_80095BD4 *object) {
-    object->m_impl->fn_80096570();
-}
-
-extern "C" void fn_80095AAC(UnkObject_80095BD4 *object, bool enable) {
-    object->m_impl->fn_800964BC(enable);
-}
-
-extern "C" void fn_80095A88(UnkObject_80095BD4 *object) {
-    object->m_impl->fn_80096008();
-}
-
-extern "C" void fn_80095A64(UnkObject_80095BD4 *object, const boost::weak_ptr<CharInfo> &info) {
-    object->m_impl->fn_80095FE4(info);
-}
-
-extern "C" void fn_80095A40(UnkObject_80095BD4 *object) {
-    object->m_impl->fn_80095FC0();
-}
-
-extern "C" boost::weak_ptr<CharInfo> fn_80095A10(UnkObject_80095BD4 *object) {
-    return object->m_impl->fn_80095F9C();
-}
-
-extern "C" boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800959E0(UnkObject_80095BD4 *object) {
-    return object->m_impl->fn_80095F78();
-}
-
-extern "C" boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_800959B0(UnkObject_80095BD4 *object) {
-    return object->m_impl->fn_80095F54();
-}

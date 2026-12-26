@@ -73,12 +73,12 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
         m_player->m_executer->fn_800A7F14(InitializeArgs(0));
         return;
     }
-    boost::weak_ptr<CharInfo> opt0 = m_player->m_options->fn_800AADA4(0);
+    boost::weak_ptr<CharInfo> opt0 = m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
     if (!vehicle->fn_801B67CC(opt0)) {
         m_player->m_executer->fn_800A7F14(InitializeArgs(0));
         return;
     }
-    boost::weak_ptr<CharInfo> opt1 = m_player->m_options->fn_800AADA4(1);
+    boost::weak_ptr<CharInfo> opt1 = m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
     vehicle->fn_801B66F4(opt1);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
@@ -258,7 +258,8 @@ void DriveVehicle::fn_8007DDA4() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->fn_801B6254();
-        boost::weak_ptr<CharInfo> opt0 = m_player->m_options->fn_800AADA4(0);
+        boost::weak_ptr<CharInfo> opt0 =
+            m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
         vehicle->fn_801B6718(opt0);
         vehicle->SetMaterialParam(0);
         m_vehicle.reset();

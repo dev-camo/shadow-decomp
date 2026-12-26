@@ -14,6 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerHistory.h"
 #include "Game/SharedConstants.h"
 #include "Game/Task.h"
 #include "Game/Player.h"

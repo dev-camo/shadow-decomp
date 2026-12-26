@@ -175,7 +175,7 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
  * without a null check; and when PlayerBase::IsHidden() remains false at the end of the update,
- * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
+ * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its isFound immediately. */
 /* Update calls this only in state 1. Unless the owner's first PlayerBase::IsHidden check returns
  * early, it ends by calling UpdateClumpUVAnim with dt and -1.0f for every model whose clump is
  * non-null. */

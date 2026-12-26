@@ -123,18 +123,14 @@ void ExternalOption::fn_801DC97C(CharCommand *command) {
     command->fn_801D9CFC(m_player);
 }
 
-} // namespace Player
-
-UnkPlayerOptions_800AAF64::UnkPlayerOptions_800AAF64(
-    const boost::shared_ptr<Player::PlayerBase> &player)
-    : m_player(player) {
-    m_options[0] = boost::shared_ptr<CharInfo>(new Player::InternalOption(m_player, 2));
-    m_options[1] = boost::shared_ptr<CharInfo>(new Player::ExternalOption(m_player, 3));
+PlayerOptions::PlayerOptions(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
+    m_options[OPTION_INTERNAL] = boost::shared_ptr<CharInfo>(new InternalOption(m_player, 2));
+    m_options[OPTION_EXTERNAL] = boost::shared_ptr<CharInfo>(new ExternalOption(m_player, 3));
 }
 
-UnkPlayerOptions_800AAF64::~UnkPlayerOptions_800AAF64() {}
+PlayerOptions::~PlayerOptions() {}
 
-void UnkPlayerOptions_800AAF64::fn_800AAE14() {
+void PlayerOptions::Update() {
     for (int i = 0; i < 2; i++) {
         boost::shared_ptr<CharInfo> option(m_options[i]);
         option->m_position = m_player->m_position;
@@ -146,12 +142,14 @@ void UnkPlayerOptions_800AAF64::fn_800AAE14() {
     }
 }
 
-boost::weak_ptr<CharInfo> UnkPlayerOptions_800AAF64::fn_800AADA4(int index) {
+boost::weak_ptr<CharInfo> PlayerOptions::GetOption(Index index) {
     return m_options[index];
 }
 
-void UnkPlayerOptions_800AAF64::fn_800AAD44(int arg0) {
+void PlayerOptions::SetUser(int user) {
     for (int i = 0; i < 2; i++) {
-        m_options[i]->fn_8007A4CC(arg0);
+        m_options[i]->fn_8007A4CC(user);
     }
 }
+
+} // namespace Player

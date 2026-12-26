@@ -6,7 +6,9 @@
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/UnkActor_800740E4.h"
@@ -89,10 +91,10 @@ bool Executer::fn_800A7EEC(int id) {
 /* Runs one update with the float that the player's pointer at 0x60 refers to: fn_800A72E4, the
  * player's UpdateInvincibleTime, fn_800A7700, the normalisation of the player's vector at 0xB8 when
  * its length is greater than 1, the current behaviour's Update, fn_800A750C, and then the player's
- * updates: its record ring (PlayerBase::AddHistoryRecord), the object at 0x248 (fn_80095AD0 while
- * the status bit NoCollision is set, fn_80095AF4 otherwise, then fn_80095A88), slot 1 of the object
- * at 0x24C and the options at 0x254. It then clears the vectors at 0x24 and 0xB8 and the status bit
- * HasInput, copies the position to 0xD0 and calls PlayerBase::UpdateCameraAlpha. */
+ * updates: its history (PlayerBase::AddHistoryRecord), its collision, which is disabled while the
+ * status bit NoCollision is set and enabled otherwise, its target and its options. It then clears
+ * the vectors at 0x24 and 0xB8 and the status bit HasInput, copies the position to 0xD0 and calls
+ * PlayerBase::UpdateCameraAlpha. */
 void Executer::fn_800A7D78() {
     float dt = *m_player->field_0x60;
 
@@ -110,13 +112,13 @@ void Executer::fn_800A7D78() {
 
     m_player->AddHistoryRecord();
     if (m_player->m_status.Test(PlayerStatus::NoCollision)) {
-        fn_80095AD0(m_player->m_charaColli);
+        m_player->m_charaColli->Disable();
     } else {
-        fn_80095AF4(m_player->m_charaColli);
+        m_player->m_charaColli->Enable();
     }
-    fn_80095A88(m_player->m_charaColli);
+    m_player->m_charaColli->Update();
     m_player->m_target->Update();
-    m_player->m_options->fn_800AAE14();
+    m_player->m_options->Update();
 
     m_player->field_0x24.Clear();
     m_player->m_inputVector.Clear();

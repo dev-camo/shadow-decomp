@@ -2,6 +2,7 @@
 #define GAME_BOSSCTRLUNIT_H
 
 #include "Game/CameraModeUser.h"
+#include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -179,7 +180,7 @@ class BossCtrlUnit_Shadow : public BossCtrlUnit {
 
     /* The shadow size passed to fn_802DE99C (meaning inferred). */
     /* 0x0C */ float field_0xC;
-    /* 0x10 */ UnkPlayerRecord_800A2FC8 field_0x10;
+    /* 0x10 */ GroundRecord field_0x10;
 };
 CHECK_SIZEOF(BossCtrlUnit_Shadow, 0x38);
 

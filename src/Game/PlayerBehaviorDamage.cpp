@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorDamage.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
@@ -33,7 +34,7 @@ void Damage::Initialize(int, const InitializeArgs &args) {
     m_player->DropHeldObject();
     m_player->m_status.Set(PlayerStatus::Damage);
     m_player->m_status.Set(PlayerStatus::NoTarget);
-    fn_80095AD0(m_player->m_charaColli);
+    m_player->m_charaColli->Disable();
 
     if (!(damageArgs.field_0x8.x * damageArgs.field_0x8.x +
               damageArgs.field_0x8.y * damageArgs.field_0x8.y +

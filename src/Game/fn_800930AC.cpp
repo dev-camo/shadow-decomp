@@ -1,6 +1,7 @@
 /* Player movement, orientation, and ground-probe helpers (USA (GUPE8P) 0x800930AC..0x80094088).
  * Definitions are ordered in reverse address order for MWCC -inline deferred. */
 #include "Game/CameraModeUser.h"
+#include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
@@ -180,7 +181,7 @@ void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt) 
 
 } // extern "C"
 
-UnkPlayerRecord_800A2FC8::UnkPlayerRecord_800A2FC8() {
+GroundRecord::GroundRecord() {
     position.Clear();
     normal = Vector3(0.0f, 1.0f, 0.0f);
     attribute = 0;
@@ -191,8 +192,8 @@ UnkPlayerRecord_800A2FC8::UnkPlayerRecord_800A2FC8() {
 
 extern "C" {
 
-void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Vector3 &position,
-                 const Vector3 &direction, UnkContainer_80097D98 *ignored) {
+void fn_800935B4(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
+                 UnkContainer_80097D98 *ignored) {
     Line seg(position, position + direction);
     float dist =
         fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &record->position, &record->normal,
@@ -253,7 +254,7 @@ void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player) {
 }
 
 float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player) {
-    UnkPlayerRecord_800A2FC8 *record = player->m_ground;
+    GroundRecord *record = player->m_ground;
     float factor;
     if (record->isFound) {
         factor = fn_8000A980(Dot(player->field_0x18, record->normal)) / lbl_805EE504;

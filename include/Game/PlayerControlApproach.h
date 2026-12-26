@@ -38,11 +38,10 @@ class Approach : public ControlBase {
     Approach(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Approach();
     /* Takes the action and the target from args, which must be an InitializeArgsApproach (a
-     * reference cast). When the target still exists, copies the target's weak pointer to its
-     * character info to m_targetInfo and passes it to fn_80095A64 of the player's m_charaColli.
-     * Clears m_time. */
+     * reference cast). When the target still exists, stores the target's character info in
+     * m_targetInfo and as the touch filter of the player's m_charaColli. Clears m_time. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Calls fn_80095A40 for the player's m_charaColli. */
+    /* Clears the touch filter of the player's m_charaColli. */
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
 

@@ -7,6 +7,7 @@
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerInput.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"

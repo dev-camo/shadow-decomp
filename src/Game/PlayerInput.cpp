@@ -1,29 +1,28 @@
-/* Player input-state mapping and vector updates. The original filename and the input-state
- * class name are unknown. */
+/* Player::PlayerInput: the sticks and buttons of a user's pad (class and file name inferred). */
+#include "Game/PlayerInput.h"
 #include "Game/MinMax.h"
-#include "Game/PlayerBase.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040D8DC.h"
 
-/* The masks that the constructor copies to 0x2C. The update sets bit n of the word at 0x18 when
- * the entry's flags share a bit with mask n. */
-static const u32 lbl_804B2B30[22] = {
+namespace Player {
+
+/* The pad's buttons for each bit of m_buttons. */
+static const u32 s_buttonMasks[22] = {
     0x400, 0x400, 0x2,  0x1,   0x1,   0x2,  0x8, 0x10,   0x2000, 0x100,  0x80,
     0x200, 0x40,  0x80, 0x100, 0x200, 0x20, 0x4, 0x1000, 0x2000, 0x4000, 0x8000,
 };
 
-UnkObject_80079F8C::UnkObject_80079F8C()
+PlayerInput::PlayerInput()
     : m_pad(0), m_padIndex(-1), m_buttons(0), m_buttonsUp(0), m_pressed(0), m_released(0),
       m_idleTime(0.0f) {
     for (int i = 0; i < 22; ++i) {
-        m_buttonMasks[i] = lbl_804B2B30[i];
+        m_buttonMasks[i] = s_buttonMasks[i];
     }
 }
 
-UnkObject_80079F8C::~UnkObject_80079F8C() {}
+PlayerInput::~PlayerInput() {}
 
-/* index must be 0 or 1. Only the resulting entry number is range-checked. */
-void UnkObject_80079F8C::fn_800A871C(int index) {
+void PlayerInput::SetUser(int index) {
     const UnkObject_80051734 *mapping = UnkObjectSingleton_80051734::Instance();
     m_padIndex = mapping->field_0x11C[index];
 
@@ -34,7 +33,7 @@ void UnkObject_80079F8C::fn_800A871C(int index) {
     }
 }
 
-void UnkObject_80079F8C::fn_800A85B0(float dt) {
+void PlayerInput::Update(float dt) {
     m_idleTime += dt;
     m_idleTime = Min(m_idleTime, 1000.0f);
     m_previousButtons = m_buttons;
@@ -61,9 +60,8 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
         if (m_subStick.LengthSquared() > 1.0f) {
             m_subStick.Normalize();
         }
-        /* Any mapped flag, or a first vector whose squared length is not below 0.0001f, resets
-         * the float at 0x84. The original branches on the less-than result alone; >= would add
-         * a cror. */
+        /* The stick counts as moved unless its squared length is below 0.0001f. The original
+         * branches on the result of that comparison alone; >= would add a cror. */
         if (m_buttons != 0 || !(m_stick.x * m_stick.x + m_stick.y * m_stick.y < 0.0001f)) {
             m_idleTime = 0.0f;
         }
@@ -76,3 +74,5 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
     m_pressed = m_buttons & ~m_previousButtons;
     m_released = m_previousButtons & ~m_buttons;
 }
+
+} // namespace Player

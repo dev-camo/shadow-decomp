@@ -5,6 +5,7 @@
  * above the ground point, turns it to the ground's normal and flattens it (y scale 0).
  * Definitions are in reverse address order (the compiler emits functions last-defined first). */
 #include "Game/EffectKage.h"
+#include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
 #include "Game/Render.h"
@@ -165,7 +166,7 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
 }
 
 /* object must be non-null. */
-void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value) {
+void fn_803563D0(GroundRecord *object, float value) {
     if (object->isFound) {
         fn_80356400(object->position, object->normal, value);
     }

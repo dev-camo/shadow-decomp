@@ -198,7 +198,7 @@ boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo)
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo.lock());
         if (player.get() != 0) {
-            return player->m_options->fn_800AADA4(1);
+            return player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL);
         }
     }
     return boost::weak_ptr<CharInfo>();

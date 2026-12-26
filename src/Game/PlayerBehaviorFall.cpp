@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorFall.h"
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
+#include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
@@ -108,7 +109,7 @@ void Fall::Update(float dt) {
         }
     }
 
-    UnkPlayerRecord_800A2FC8 *record = m_player->m_ground;
+    GroundRecord *record = m_player->m_ground;
     if (record->isFound && (record->attribute & 1) &&
         Dot(record->normal, m_player->field_0x18) < 0.0f &&
         record->distance < fn_8009325C(m_player)) {

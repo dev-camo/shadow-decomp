@@ -11,11 +11,11 @@
 namespace Player {
 class PlayerBase;
 }
-struct UnkPlayerRecord_800A2FC8;
+struct GroundRecord;
 
 /* Passes object and value on to fn_803563D0, which queues the shadow that object describes
  * (behaviour from its body). BossCtrlUnit_Shadow::Update calls it. */
-extern "C" void fn_802DE99C(UnkPlayerRecord_800A2FC8 *object, float value);
+extern "C" void fn_802DE99C(GroundRecord *object, float value);
 
 namespace Test {
 

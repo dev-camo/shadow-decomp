@@ -5,9 +5,11 @@
 #include "Game/PlayerActingInput.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerControlCommands.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/WeaponBase.h"
@@ -55,9 +57,9 @@ ControllerImpl::ControllerImpl(const boost::shared_ptr<PlayerBase> &player) : m_
 
 ControllerImpl::~ControllerImpl() {}
 
-/* Passes dt to fn_800A85B0 for the player's input, and the float that the player's pointer at 0x60
- * refers to to fn_8009EF64; then calls fn_8009EED0 and fn_8009EDB0. When fn_8009F29C returns true,
- * sends the player a SetLoopPathCommand with the handle when fn_800ABB48 returns 1 for it, or a
+/* Updates the player's input with dt, and passes the float that the player's pointer at 0x60 refers
+ * to to fn_8009EF64; then calls fn_8009EED0 and fn_8009EDB0. When fn_8009F29C returns true, sends
+ * the player a SetLoopPathCommand with the handle when fn_800ABB48 returns 1 for it, or a
  * GrindCommand with the handle when it returns 2 or 3. Sends a CancelUseWeaponCommand when the
  * ability UseWeapon is clear, the status bit UseWeapon is set and fn_8009F234 returns true (each
  * command with 2; a command is null when its allocation fails). Finally calls the current control's
@@ -66,7 +68,7 @@ ControllerImpl::~ControllerImpl() {}
 void ControllerImpl::Update(float dt) {
     float delta = *m_player->field_0x60;
 
-    m_player->GetInput()->fn_800A85B0(dt);
+    m_player->GetInput()->Update(dt);
     fn_8009EF64(delta);
     fn_8009EED0();
     fn_8009EDB0();
@@ -179,14 +181,15 @@ bool ControllerImpl::fn_8009F234() {
 /* Counts down by delta each of the player's times at 0x8C, 0x94, 0x98 and 0x9C that is greater than
  * 0.0f, stopping at 0 (the first two are set to 0 when they fall below it, the last two when they
  * reach it or fall below it), with one exception: the time at 0x98 is not counted down while the
- * character info that fn_80095A10 gives for the player's object at 0x248 has 0x34 in its word at
- * 0x50. When the time at 0x8C is not greater than 0.0f and the status bit IgnoreInputForTime is
- * set, clears that bit and calls PlayerBase::EndIgnoreInput; likewise for 0x94 with
- * IgnoreAccelForTime and PlayerBase::EndIgnoreAccel. The touch flag NoInput sets IgnoreInputInArea
- * and calls PlayerBase::StartIgnoreInput when that bit is clear; without it a set IgnoreInputInArea
- * is cleared and PlayerBase::EndIgnoreInput called. When fn_800B7B58 returns true or OnGround is
- * set, a set IgnoreInputUntilFall is cleared with a call of PlayerBase::EndIgnoreInput and a set
- * IgnoreAccelUntilFall with a call of PlayerBase::EndIgnoreAccel. */
+ * player touches a character info with 0x34 in its word at 0x50 (see
+ * PlayerCharaColli::GetTouchedCharInfo). When the time at 0x8C is not greater than 0.0f and the
+ * status bit IgnoreInputForTime is set, clears that bit and calls PlayerBase::EndIgnoreInput;
+ * likewise for 0x94 with IgnoreAccelForTime and PlayerBase::EndIgnoreAccel. The touch flag NoInput
+ * sets IgnoreInputInArea and calls PlayerBase::StartIgnoreInput when that bit is clear; without it
+ * a set IgnoreInputInArea is cleared and PlayerBase::EndIgnoreInput called. When fn_800B7B58
+ * returns true or OnGround is set, a set IgnoreInputUntilFall is cleared with a call of
+ * PlayerBase::EndIgnoreInput and a set IgnoreAccelUntilFall with a call of
+ * PlayerBase::EndIgnoreAccel. */
 void ControllerImpl::fn_8009EF64(float delta) {
     if (m_player->m_ignoreInputTime > 0.0f) {
         m_player->m_ignoreInputTime -= delta;
@@ -231,7 +234,7 @@ void ControllerImpl::fn_8009EF64(float delta) {
 
     {
         int type = 0;
-        boost::shared_ptr<CharInfo> info = fn_80095A10(m_player->m_charaColli).lock();
+        boost::shared_ptr<CharInfo> info = m_player->m_charaColli->GetTouchedCharInfo().lock();
         if (info.get() != 0) {
             type = info->field_0x50;
         }

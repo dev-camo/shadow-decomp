@@ -2,6 +2,8 @@
  * (Player::PlayerBase at 0x804AF698, Player::PlayerObject at 0x804AF6B8). Definitions are ordered
  * in reverse address order for MWCC -inline deferred. */
 #include "Game/PlayerBase.h"
+#include "Game/GroundRecord.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCharaColliMove.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
@@ -10,6 +12,8 @@
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
+#include "Game/PlayerHistory.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/PlayerTargetBase.h"
@@ -26,7 +30,7 @@
 namespace Player {
 
 PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
-    : PlayerObject(1), m_input(new UnkObject_80079F8C()) {
+    : PlayerObject(1), m_input(new PlayerInput()) {
     field_0x5C = arg0;
     fn_801DC984(name);
     m_character = character;
@@ -70,7 +74,7 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     m_watchTask = NULL;
     m_rootTask = NULL;
     m_radius = 0.0f;
-    m_ground = new UnkPlayerRecord_800A2FC8();
+    m_ground = new GroundRecord();
     m_invincibleTime = 0.0f;
     for (int i = 0; i < 2; ++i) {
         m_ignoreCameraTransparentCounts[i] = 0;
@@ -99,8 +103,8 @@ PlayerBase::~PlayerBase() {
 }
 
 void PlayerBase::Initialize() {
-    m_history = new UnkPlayerHistory_800A83D0(this);
-    m_options = new UnkPlayerOptions_800AAF64(m_self.lock());
+    m_history = new PlayerHistory(this);
+    m_options = new PlayerOptions(m_self.lock());
 }
 
 void PlayerBase::ReceiveCommand(CharCommand *command) {
@@ -114,7 +118,7 @@ void PlayerBase::fn_801DC97C(CharCommand *command) {
 void PlayerBase::fn_8007A4CC(int arg0) {
     field_0x54 = arg0;
     if (m_options != NULL) {
-        m_options->fn_800AAD44(arg0);
+        m_options->SetUser(arg0);
     }
 }
 
@@ -327,52 +331,52 @@ void PlayerBase::UpdateCameraAlpha() {
 
 void PlayerBase::SetMoveCallback(const CharaColliMoveCallback &callback) {
     if (m_charaColliMove != NULL) {
-        m_charaColliMove->fn_800949E4(callback);
+        m_charaColliMove->SetCallback(callback);
     }
 }
 
 void PlayerBase::ResetMoveCallback() {
     if (m_charaColliMove != NULL) {
-        m_charaColliMove->fn_800946BC();
+        m_charaColliMove->ResetCallback();
     }
 }
 
 void PlayerBase::SetMoveRecord(const CharaColliMoveRecord &record) {
     if (m_charaColliMove != NULL) {
-        m_charaColliMove->fn_8009414C(record);
+        m_charaColliMove->SetRecord(record);
     }
 }
 
 void PlayerBase::ClearMoveRecord() {
     if (m_charaColliMove != NULL) {
-        m_charaColliMove->fn_80094104();
+        m_charaColliMove->ClearRecord();
     }
 }
 
 CharaColliMoveRecord *PlayerBase::GetMoveRecord() const {
     if (m_charaColliMove != NULL) {
-        return m_charaColliMove->fn_800940F8();
+        return m_charaColliMove->GetRecord();
     }
     return NULL;
 }
 
 Vector3 PlayerBase::GetRideVelocity() const {
     if (m_charaColliMove != NULL) {
-        return m_charaColliMove->fn_800940D0();
+        return m_charaColliMove->GetVelocity();
     }
     return lbl_805E07A0;
 }
 
 void PlayerBase::AddHistoryRecord() {
-    m_history->fn_800A82EC();
+    m_history->AddRecord();
 }
 
 void PlayerBase::AddHistoryCommand() {
-    m_history->fn_800A82E8();
+    m_history->AddCommand();
 }
 
-UnkPlayerRecord_80078CEC *PlayerBase::GetHistoryRecord(int pos) {
-    return m_history->fn_800A82C8(pos);
+PlayerHistoryRecord *PlayerBase::GetHistoryRecord(int pos) {
+    return m_history->GetRecord(pos);
 }
 
 int PlayerBase::GetResourceKey() {

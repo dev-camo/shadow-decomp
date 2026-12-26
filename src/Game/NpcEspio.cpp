@@ -9,11 +9,13 @@
 #include "Game/NpcTarget.h"
 #include "Game/NpcWatch.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCharaColliMove.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
+#include "Game/PlayerInput.h"
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
 #include "Game/TaskManager.h"
@@ -83,13 +85,13 @@ void NpcEspio::Initialize() {
 
     m_target = new NpcTarget(npc);
     new Controller(m_watchTask, npc);
-    fn_80094088(m_rootTask, npc);
+    CharaColliMove::Create(m_rootTask, npc);
     fn_80072030(m_rootTask, npc);
     CreateMotion(m_rootTask, npc);
     new Attack(m_rootTask, npc);
     new Effect(m_rootTask, npc);
     CreateSound(m_rootTask, npc);
-    m_charaColli = new UnkObject_80095BD4(npc);
+    m_charaColli = new PlayerCharaColli(npc);
     m_controller->fn_8009EBC8(SonicType::CreateControlFactory(npc));
     m_executer->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
@@ -104,7 +106,7 @@ boost::weak_ptr<CharInfo> Spawn() {
     if (npc) {
         NpcManager::Instance()->Register(npc);
         npc->m_controller->fn_8009EBA4(Control::InitializeArgs(2));
-        npc->GetInput()->fn_800A871C(1);
+        npc->GetInput()->SetUser(1);
     }
     return npc;
 }

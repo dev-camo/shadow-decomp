@@ -83,9 +83,9 @@ class WallHang : public Behavior {
      * sets m_state = 2, m_hangTimer = 1.0f, plays motion 0x13 or 0x14 with blend 10.0f), or state 2
      * (adds forward * 500.0f to field_0x24, calls PlayerBase::UpdatePosition, assigns m_up =
      * m_wallNormal, calls fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets
-     * m_wallHitCount = 0); calls fn_80091640 when m_ground->field_0x24 is set and
-     * m_ground->field_0x20 < 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player,
-     * 0). m_player, m_executer, m_motion and m_ground must be non-null (unchecked). */
+     * m_wallHitCount = 0); calls fn_80091640 when m_ground->isFound is set and m_ground->distance <
+     * 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player, 0). m_player, m_executer,
+     * m_motion and m_ground must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void fn_80076CA4();
 
