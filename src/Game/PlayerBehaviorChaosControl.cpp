@@ -3,6 +3,7 @@
  * functions last-defined first). */
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/fn_801D3838.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
@@ -74,7 +75,7 @@ bool ChaosControl::CanInitialize(Type::Id previousId, const InitializeArgs &) {
         if (m_path.SearchChaosControlPath(m_player)) {
             Vector3 pos;
             m_path.GetTransform(&pos, 0, 0);
-            if (fn_80097050(&pos)) {
+            if (CanStartChaosControl(pos)) {
                 return true;
             }
         }
@@ -189,7 +190,7 @@ void ChaosControl::Update(float dt) {
     }
     if (m_flags.Test(3)) {
         m_player->UpdatePosition();
-        fn_8009728C(m_player, 0);
+        MoveWithCollision(m_player, 0);
         return;
     }
     if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlCancelOn)) {

@@ -50,12 +50,13 @@ class LightDash : public Behavior {
      * through targets (sending a UseCommand to each target's owner if live and searching for the
      * next target via fn_80089A4C(); if m_target expires, restores dir = m_dir, requests Fall and
      * breaks out of the loop, still updating position/rotation/collision below). Updates
-     * m_position, m_rotation (GetFacingRotation), collision (fn_8009728C) and clears the status bit
-     * OnGround. In Japan (GUPJ8P) and PAL (GUPP8P), if squared displacement from m_previousPosition
-     * to m_position is below s_stuckDist^2, accumulates m_stuckTimer by dt and requests Fall once >
-     * 1.0f (returning early); otherwise resets m_stuckTimer to 0.0f. m_player, m_player->m_executer
-     * (on transition requests), m_player->m_target (in fn_80089A4C) and m_target.lock() inside the
-     * advance loop after !m_target.expired() must be non-null (unchecked). */
+     * m_position, m_rotation (GetFacingRotation), collision (MoveWithCollision) and clears the
+     * status bit OnGround. In Japan (GUPJ8P) and PAL (GUPP8P), if squared displacement from
+     * m_previousPosition to m_position is below s_stuckDist^2, accumulates m_stuckTimer by dt and
+     * requests Fall once > 1.0f (returning early); otherwise resets m_stuckTimer to 0.0f. m_player,
+     * m_player->m_executer (on transition requests), m_player->m_target (in fn_80089A4C) and
+     * m_target.lock() inside the advance loop after !m_target.expired() must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();
@@ -71,7 +72,7 @@ class LightDash : public Behavior {
      * active (flag bit 0 set) and closer than s_searchRange; otherwise returns an empty weak_ptr.
      * m_player and m_player->m_target must be non-null (unchecked). */
     boost::weak_ptr<Target> fn_80089A4C(const Vector3 &pos, const Vector3 &dir);
-    /* Tests the segment from m_player->m_position to m_targetPos with fn_800979E8 (mask 0x1A93,
+    /* Tests the segment from m_player->m_position to m_targetPos with FindLineHit (mask 0x1A93,
      * flags 0x40000, mode 2). Returns true if no hit (distance <= 0.0f) or if the hit collision
      * object has not expired and its field_0x4 is 4 or 5 (colli.lock() must be non-null when
      * !colli.expired(), unchecked); false otherwise. m_player must be non-null (unchecked). */

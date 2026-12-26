@@ -8,6 +8,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -117,7 +118,7 @@ void Sliding::fn_8008DA84(float dt) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_slowFrames++;
     }
@@ -137,7 +138,7 @@ void Sliding::fn_8008DA10(float) {
         m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
     }
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 void Sliding::fn_8008D9B0() {
@@ -173,7 +174,7 @@ bool Sliding::fn_8008D8C4(bool lower) {
 }
 
 bool Sliding::fn_8008D888() {
-    return fn_80096D3C(m_player, 2.0f * m_savedRadius - m_player->m_radius);
+    return HasHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
 void Sliding::PrintDebug() {}

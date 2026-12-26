@@ -1,10 +1,10 @@
 #ifndef GAME_VEHICLECHARACOLLI_H
 #define GAME_VEHICLECHARACOLLI_H
 
+#include "Game/CharaColliList.h"
 #include "Game/CollisionEffect.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -43,7 +43,7 @@ class VehicleCharaColli {
      * Game/VehicleCharaColli.cpp), not whether the final position is on ground (USA (GUPE8P)
      * 0x80333590). */
     bool Move(Vector3 *position, Vector3 *movement, bool checkLanding,
-              const UnkContainer_80097D98 *ignored);
+              const CharaColliList *ignored);
     /* Turns the collision effect on or off for later moves (USA (GUPE8P) 0x80333700). */
     void SetEffectEnabled(bool enabled);
     /* Advances m_effect by dt (USA (GUPE8P) 0x80333708). */

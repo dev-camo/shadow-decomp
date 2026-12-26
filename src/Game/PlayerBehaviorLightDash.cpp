@@ -7,6 +7,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -15,7 +16,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
-#include "Game/fn_800979E8.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
@@ -144,7 +144,7 @@ void LightDash::Update(float dt) {
     Vector3 side = Cross(dir, m_player->m_normal).Normalized();
     Vector3 up = Cross(side, dir).Normalized();
     m_player->m_rotation = GetFacingRotation(m_player, dir, up);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
 
 #if !defined(VERSION_GUPE8P)
@@ -179,7 +179,7 @@ boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3
 bool LightDash::fn_80089764() {
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> colli;
     Line seg(m_player->m_position, m_targetPos);
-    if (fn_800979E8(m_player, 0, 0, &colli, 0, 0, &seg, 0, 0x1A93, 0x40000, 2) <= 0.0f) {
+    if (FindLineHit(m_player, 0, 0, &colli, 0, 0, seg, 0, 0x1A93, 0x40000, 2) <= 0.0f) {
         return true;
     }
     if (!colli.expired()) {

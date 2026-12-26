@@ -36,9 +36,9 @@ class Idle : public Behavior {
      * m_player->m_motion (when command->m_type == 0x132) must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Does nothing when the status bit Loaded2 is clear. Otherwise calls m_player->UpdatePosition()
-     * and fn_8009728C(m_player, 0), sets the status bit StandStill iff CanStandStill(m_player) is
-     * true, HasInput is clear, m_player->field_0x18 has squared length < 0.0001f, and OnGround is
-     * set (clearing StandStill otherwise), and then requests Fall via
+     * and MoveWithCollision(m_player, 0), sets the status bit StandStill iff
+     * CanStandStill(m_player) is true, HasInput is clear, m_player->field_0x18 has squared length <
+     * 0.0001f, and OnGround is set (clearing StandStill otherwise), and then requests Fall via
      * Executer::ChangeBehavior(InitializeArgs(Type::Fall)) when OnGround is clear, or Ground via
      * Executer::ChangeBehavior(InitializeArgsGround(false)) when
      * Vector3::LengthSquared(m_player->field_0x18) > 25.0f or HasInput is set (in either case the

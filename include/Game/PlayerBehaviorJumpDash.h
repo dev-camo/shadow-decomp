@@ -43,9 +43,9 @@ class JumpDash : public Behavior {
      * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_state
      * when it drops below 0.0f and otherwise adding forward * 430.0f to field_0x24. Always adds
      * m_inputVector * 220.0f to field_0x24, runs PlayerBase::UpdatePosition,
-     * TurnToMoveDirection(m_player, 6.5f * dt), and fn_8009728C(m_player, 0), decrements m_timer by
-     * dt, requests Fall when m_timer <= 0.0f, and requests Landing when the status bit OnGround is
-     * set (the executer may decline either). m_player and m_executer must be non-null
+     * TurnToMoveDirection(m_player, 6.5f * dt), and MoveWithCollision(m_player, 0), decrements
+     * m_timer by dt, requests Fall when m_timer <= 0.0f, and requests Landing when the status bit
+     * OnGround is set (the executer may decline either). m_player and m_executer must be non-null
      * (unchecked). */
     virtual void Update(float dt);
 
@@ -56,10 +56,10 @@ class JumpDash : public Behavior {
 
   private:
     /* Collision callback bound to m_player->m_collisionEventHandler: when the lower 28 bits of
-     * event.field_0x8->GetRangeFlags() clear lbl_805E4518 and share a bit with lbl_805E4514,
-     * requests WallHang via InitializeArgsWallHang(normal, event.field_0xC); otherwise (or if
-     * WallHang is declined) requests Fall. event.field_0x8, its hit, m_player and m_executer must
-     * be non-null (unchecked). */
+     * event.field_0x8->GetRangeFlags() clear g_noWallHangAttribute and share a bit with
+     * g_wallHangAttribute, requests WallHang via InitializeArgsWallHang(normal, event.field_0xC);
+     * otherwise (or if WallHang is declined) requests Fall. event.field_0x8, its hit, m_player and
+     * m_executer must be non-null (unchecked). */
     void fn_800880F8(CollisionEventArgs &event);
 
     /* 0x1C */ int m_state;

@@ -15,12 +15,11 @@ class CharInfo;
 namespace Player {
 namespace Behavior {
 
-/* Global collision attribute masks defined in PlayerBehaviorWallHang.cpp (USA (GUPE8P)
- * 0x805E4514 = 2 and 0x805E4518 = 0x200; Japan (GUPJ8P) 0x805E4B34/0x805E4B38; PAL (GUPP8P)
- * 0x805E55D4/0x805E55D8; placeholder names). lbl_805E4514 is tested by WallHang::fn_80091528 and
- * other collision checks; lbl_805E4518 is tested by WallJump and other collision checks. */
-extern u32 lbl_805E4514;
-extern u32 lbl_805E4518;
+/* The collision attributes for hanging on a wall (names inferred). The player hangs only on walls
+ * that have the first (2) and, coming from JumpDash or WallJump, not the second (0x200). During the
+ * run along a wall, walls with the first also count as ground. */
+extern u32 g_wallHangAttribute;
+extern u32 g_noWallHangAttribute;
 
 /* Player::Behavior::InitializeArgsWallHang (class name from RTTI at USA (GUPE8P) 0x804B1124, with
  * Player::Behavior::InitializeArgs as its only base): arguments for WallHang, 0x1C bytes.
@@ -83,8 +82,8 @@ class WallHang : public Behavior {
      * (adds forward * 500.0f to field_0x24, calls PlayerBase::UpdatePosition, assigns m_up =
      * m_wallNormal, calls fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets
      * m_wallHitCount = 0); calls fn_80091640 when m_ground->isFound is set and m_ground->distance <
-     * 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player, 0). m_player, m_executer,
-     * m_motion and m_ground must be non-null (unchecked). */
+     * 10.0f; sets the status bit OnGround and calls MoveWithCollision(m_player, 0). m_player,
+     * m_executer, m_motion and m_ground must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void PrintDebug();
 
@@ -98,9 +97,9 @@ class WallHang : public Behavior {
     void fn_800913C8(const Vector3 &normal);
     /* Collision callback bound to m_player->m_collisionEventHandler in state 1; updates
      * m_wallNormal from the hit's normal, calls fn_800913C8, and increments m_wallHitCount when the
-     * low 28 bits of result->GetRangeFlags() share a bit with lbl_805E4514. */
+     * low 28 bits of result->GetRangeFlags() share a bit with g_wallHangAttribute. */
     void fn_80091528(CollisionEventArgs &event);
-    /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->m_radius using fn_800979A0
+    /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->m_radius using GetHitDistance
      * (mask 0x1A93, arg4 0x40000, arg5 2); returns !(distance < 0.0f). */
     bool fn_80091598();
     /* Sets m_player->field_0x18 = m_wallNormal * 50.0f and requests Fall via

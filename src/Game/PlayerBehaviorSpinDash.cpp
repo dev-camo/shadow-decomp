@@ -9,6 +9,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -107,7 +108,7 @@ void SpinDash::Update(float dt) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect = m_effect.lock();
@@ -256,12 +257,12 @@ bool SpinDash::fn_8008EC40(bool lower) {
 }
 
 bool SpinDash::fn_8008EC04() {
-    return fn_80096D3C(m_player, 2.0f * m_savedRadius - m_player->m_radius);
+    return HasHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
 #if !defined(VERSION_GUPE8P)
 bool SpinDash::fn_8008EDB4() {
-    return fn_80096FF0(m_player, 2.0f * m_savedRadius - m_player->m_radius);
+    return HasVerticalHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 #endif
 

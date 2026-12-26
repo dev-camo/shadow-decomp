@@ -3,13 +3,13 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first,
  * as in Game/fn_8026EE9C.cpp). */
 #include "Game/MetersToUnits.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_800979E8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -298,7 +298,7 @@ bool fn_801BFB70(const Line &segment) {
     Vector3 point;
     Vector3 normal;
 
-    fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &point, &normal, 0, &attribute, &kind,
-                &segment, 0, 0x20, 0x40000, 2);
+    FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &point, &normal, 0, &attribute, &kind,
+                segment, 0, 0x20, 0x40000, 2);
     return (attribute >> 5) & 1;
 }

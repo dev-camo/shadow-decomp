@@ -5,6 +5,7 @@
 #include "Game/CharCommand.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -137,7 +138,7 @@ void AirAttack::Update(float dt) {
         return;
     }
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 void AirAttack::fn_8007A5B8(float dt) {

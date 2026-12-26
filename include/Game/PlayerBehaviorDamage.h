@@ -47,8 +47,8 @@ class Damage : public Behavior {
      *   fn_800A9E1C(m_player) is true, advances to m_state = 2, m_subState = 0.
      * - 2: runs fn_8007C9F4().
      * Other states do nothing in the dispatch. Always runs m_player->UpdatePosition() and
-     * fn_8009728C(m_player, 0) afterwards (even if a transition request succeeded; the executer
-     * keeps a shared pointer to the running behaviour across Update()). m_player,
+     * MoveWithCollision(m_player, 0) afterwards (even if a transition request succeeded; the
+     * executer keeps a shared pointer to the running behaviour across Update()). m_player,
      * m_player->m_executer (when a transition is requested), and m_player->m_motion (in state 2
      * sub-state 0) must be non-null (unchecked). */
     virtual void Update(float dt);

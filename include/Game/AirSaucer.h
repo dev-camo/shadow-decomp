@@ -3,6 +3,7 @@
 
 #include "Game/AirSaucerPathFollower.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CharaColliList.h"
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
@@ -12,7 +13,6 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/WeaponModel.h"
 #include "Game/VehicleAttack.h"
-#include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"

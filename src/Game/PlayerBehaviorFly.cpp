@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorFly.h"
 #include "Game/Npc.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerMotion.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -38,7 +39,7 @@ void Fly::Update(float dt) {
     m_player->m_status.Set(PlayerStatus::OnGround);
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 
     UnkRotation3 rot = m_player->m_rotation;
     if (m_player->field_0x18.LengthSquared() >= 40000.0f) {

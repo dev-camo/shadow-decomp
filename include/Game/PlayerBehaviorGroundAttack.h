@@ -41,8 +41,8 @@ class GroundAttack : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* When m_comboStep <= 2, adds m_player->m_inputVector * 400.0f to m_player->field_0x24 and
      * calls TurnToMoveDirection(m_player, 2.0f * dt). Runs m_player->UpdatePosition() and
-     * fn_8009728C(m_player, 0), then checks m_flags bit 1 (if bit 2 is clear, requests SpinDash
-     * when m_comboStep == 1, bit 3 is set and bit 4 is clear, else requests Ground via
+     * MoveWithCollision(m_player, 0), then checks m_flags bit 1 (if bit 2 is clear, requests
+     * SpinDash when m_comboStep == 1, bit 3 is set and bit 4 is clear, else requests Ground via
      * InitializeArgsGround(false), and returns; if bit 2 is set, increments m_comboStep and resets
      * bits 2 and 1). Next requests Idle when m_flags bit 4 is set and the status bit HasWeapon is
      * clear; clears the status bits OnGround and Gravity when m_comboStep > 2 and the status bit

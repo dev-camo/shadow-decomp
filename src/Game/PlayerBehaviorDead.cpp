@@ -5,6 +5,7 @@
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
@@ -98,7 +99,7 @@ void Dead::Update(float) {
         }
     }
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> element(m_effect.lock());
         element->SetBasePosition(m_player->m_position);

@@ -1,11 +1,10 @@
-/* Player::CharaColliMove (USA (GUPE8P) 0x80094088..0x800959B0).
- * Definitions are ordered in reverse address order for MWCC -inline deferred.
- * Matching workaround: fn_800979E8.h (<list>) is included before PlayerCharaColliMove.h
+/* Player::CharaColliMove (USA (GUPE8P) 0x80094088..0x800959B0). Definitions are ordered in reverse
+ * address order for MWCC -inline deferred.
+ * Matching workaround: CharaColliList.h (<list>) is included before PlayerCharaColliMove.h
  * (boost/function.hpp) so MWCC emits std::list's out-of-class template members before
- * boost::function1::operator() (0x8009593C).
- */
+ * boost::function1::operator() (0x8009593C). */
 // clang-format off
-#include "Game/fn_800979E8.h"
+#include "Game/CharaColliList.h"
 #include "Game/PlayerCharaColliMove.h"
 // clang-format on
 
@@ -13,6 +12,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -38,11 +38,11 @@ void DefaultCallback(CharaColliMoveArgs &args) {
 
     boost::shared_ptr<PlayerBase> player = boost::static_pointer_cast<PlayerBase>(args.m_owner);
     PlayerStatusFlags savedStatus = player->m_status;
-    UnkContainer_80097D98 ignored;
+    CharaColliList ignored;
     if (args.m_record != NULL && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
-    fn_8009728C(player, &ignored);
+    MoveWithCollision(player, &ignored);
     player->m_previousPosition = args.m_owner->m_position;
     player->m_status = savedStatus;
 }

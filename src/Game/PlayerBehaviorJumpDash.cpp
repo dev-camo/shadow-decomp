@@ -6,6 +6,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorWallHang.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -85,7 +86,7 @@ void JumpDash::Update(float dt) {
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
     TurnToMoveDirection(m_player, 6.5f * dt);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     m_timer -= dt;
     if (m_timer <= 0.0f) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
@@ -98,7 +99,7 @@ void JumpDash::Update(float dt) {
 void JumpDash::fn_800880F8(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     u32 attr = result->GetRangeAttr();
-    if ((attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
+    if ((attr & g_noWallHangAttribute) == 0 && (attr & g_wallHangAttribute) != 0) {
         Vector3 normal(result->GetHit()->GetFaceNormal());
         if (m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC))) {
             return;

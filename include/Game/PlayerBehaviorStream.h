@@ -28,8 +28,8 @@ class Stream : public Behavior {
      * m_player->m_executer (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Adds m_player->m_inputVector * 220.0f to m_player->field_0x24 via Vector3::Add, calls
-     * m_player->UpdatePosition(), clears the status bit OnGround, and calls fn_8009728C(m_player,
-     * 0). m_player must be non-null (unchecked). */
+     * m_player->UpdatePosition(), clears the status bit OnGround, and calls
+     * MoveWithCollision(m_player, 0). m_player must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Stream for the player and constructs it when allocation succeeds (name

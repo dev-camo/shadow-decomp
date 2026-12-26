@@ -53,12 +53,12 @@ class SpinDash : public Behavior {
      * (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Dispatches on m_state (0: fn_8008F1AC, 1: fn_8008F044, 2: fn_8008ED8C), runs
-     * m_player->UpdatePosition() and fn_8009728C(m_player, 0), and when m_effect has not expired
-     * updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When m_state ==
-     * 2, if the velocity component parallel to m_normal exceeds the perpendicular component and
-     * fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above it, requests
-     * Fall (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL (GUPP8P), still
-     * in state 2, if the status bit HasInput is set and squared displacement from
+     * m_player->UpdatePosition() and MoveWithCollision(m_player, 0), and when m_effect has not
+     * expired updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When
+     * m_state == 2, if the velocity component parallel to m_normal exceeds the perpendicular
+     * component and fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above
+     * it, requests Fall (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL
+     * (GUPP8P), still in state 2, if the status bit HasInput is set and squared displacement from
      * m_player->m_previousPosition to m_player->m_position is below 0.25f (s_stuckDist^2),
      * increments m_stuckTimer by dt and, once m_stuckTimer >= 0.1f and fn_8008EDB4() succeeds,
      * calls fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the executer may
@@ -109,12 +109,12 @@ class SpinDash : public Behavior {
     /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward
      * m_savedRadius (when false) by s_radiusStep; returns true when the target is reached. */
     bool fn_8008EC40(bool lower);
-    /* Checks overhead clearance via fn_80096D3C(m_player, 2.0f * m_savedRadius -
+    /* Checks overhead clearance via HasHeadroom(m_player, 2.0f * m_savedRadius -
      * m_player->m_radius). */
     bool fn_8008EC04();
 #if !defined(VERSION_GUPE8P)
-    /* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check via fn_80096FF0(m_player,
-     * 2.0f * m_savedRadius - m_player->m_radius). */
+    /* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check via
+     * HasVerticalHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius). */
     bool fn_8008EDB4();
 #endif
 

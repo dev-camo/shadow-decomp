@@ -1,8 +1,8 @@
 #ifndef GAME_PLAYERCALC_H
 #define GAME_PLAYERCALC_H
 
+#include "Game/CharaColliList.h"
 #include "Game/PlayerStatus.h"
-#include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 
@@ -62,7 +62,7 @@ void MovePlayer(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
  * in record. The collisions in ignored do not count; it may be null. When there is no ground, only
  * isFound and distance change. */
 void FindGround(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
-                UnkContainer_80097D98 *ignored);
+                const CharaColliList *ignored);
 
 /* Returns the rotation that turns (0, 1, 0) onto the direction of up, about the x axis when the two
  * are parallel. */

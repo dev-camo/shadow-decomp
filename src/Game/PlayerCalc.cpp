@@ -8,12 +8,12 @@
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_8004962C.h"
-#include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -189,10 +189,10 @@ GroundRecord::GroundRecord() {
 }
 
 void FindGround(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
-                UnkContainer_80097D98 *ignored) {
+                const CharaColliList *ignored) {
     Line segment(position, position + direction);
-    float distance = fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &record->position,
-                                 &record->normal, NULL, &record->attribute, &record->kind, &segment,
+    float distance = FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &record->position,
+                                 &record->normal, NULL, &record->attribute, &record->kind, segment,
                                  ignored, 0x1A93, 0x40000, 0xC);
     if (distance < 0.0f) {
         record->isFound = false;

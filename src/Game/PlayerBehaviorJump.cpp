@@ -8,6 +8,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -259,7 +260,7 @@ void Jump::Update(float dt) {
     }
     m_player->UpdatePosition();
     if (!m_flags.Test(5)) {
-        fn_8009728C(m_player, 0);
+        MoveWithCollision(m_player, 0);
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround) && m_noLandFrames == 0) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));

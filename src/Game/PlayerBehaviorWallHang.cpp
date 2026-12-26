@@ -5,6 +5,7 @@
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -14,7 +15,6 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8004962C.h"
-#include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;
@@ -23,8 +23,8 @@ namespace Player {
 namespace Behavior {
 
 static const char *s_name = "WallHang";
-u32 lbl_805E4514 = 2;
-u32 lbl_805E4518 = 0x200;
+u32 g_wallHangAttribute = 2;
+u32 g_noWallHangAttribute = 0x200;
 
 /* Added to the player's m_radius to give the length of the wall probe (name inferred). */
 static const float s_wallCheckOffset = MetersToUnits(0.4f);
@@ -184,7 +184,7 @@ void WallHang::Update(float dt) {
         fn_80091640();
     }
     m_player->m_status.Set(PlayerStatus::OnGround);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 void WallHang::PrintDebug() {}
@@ -198,13 +198,13 @@ bool WallHang::fn_80091598() {
     Line seg;
     seg.start = m_player->m_position;
     seg.end = m_player->m_position - m_wallNormal * (s_wallCheckOffset + m_player->GetRadius());
-    return !(fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
+    return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
 }
 
 void WallHang::fn_80091528(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     u32 attr = result->GetRangeAttr();
-    if (attr & lbl_805E4514) {
+    if (attr & g_wallHangAttribute) {
         m_wallNormal = result->GetHit()->GetFaceNormal();
         fn_800913C8(m_wallNormal);
         m_wallHitCount++;

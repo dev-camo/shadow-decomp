@@ -7,6 +7,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorHomingJump.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -16,7 +17,6 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8004962C.h"
-#include "Game/fn_800979E8.h"
 #include "Game/fn_802285A0.h"
 #include "boost/bind.hpp"
 
@@ -99,7 +99,7 @@ void HomingAttack::Update(float dt) {
     m_player->field_0x24 += forward * 1000.0f;
     m_player->field_0x18 = forward * m_player->field_0x18.Length();
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 void HomingAttack::fn_80085344(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
