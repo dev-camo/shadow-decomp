@@ -303,9 +303,9 @@ void PowerDeviceNaked::EnterState(int state) {
 
         m_coreModel->RequestMotion(0);
         m_object->SetFlags(1);
-        m_object2 = fn_802B4254(MISSION_HERO, 0);
-        fn_802B4498(m_object2.get(), s_object2FarDistance);
-        fn_802B4510(m_object2.get(), 1);
+        m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
+        m_object2->SetFarDistance(s_object2FarDistance);
+        m_object2->SetVisible(true);
         UpdateModelMatrix();
         m_sound = PlayLoopAt(0x7339, &m_charInfo->m_position, this);
         m_target = fn_80166AF4();
@@ -363,7 +363,7 @@ void PowerDeviceNaked::UpdateModelMatrix() {
             Vector3 above(0.0f, s_object2Height, 0.0f);
 
             const Vector3 &object2Position = above + m_charInfo->m_position;
-            fn_802B44C8(m_object2.get(), &object2Position);
+            m_object2->SetPosition(object2Position);
         }
     }
 }

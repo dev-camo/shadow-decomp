@@ -13,14 +13,14 @@
 #include "layout_check.h"
 
 /* ElecCoreProgram (class name from RTTI; the gadget's descriptor is "ELEC_CORE"): the core of the
- * electric circuit area, shown with the CORE.BIN model, a second object (fn_802B4254) and a Target.
- * Five of its parts (ids 3 to 7) keep spinning; while it waits, its "mat1" material pulses. An
- * attack while it waits and no hit is being shown takes one of its 16 hits and flashes its "mat2"
- * material; otherwise the colour of "mat2" shows how many hits are left. When the last hit is
- * taken, its materials fade over one second while two of its parts change scale: part 0 first
- * shrinks from 1.0 to 0.1 times its size over 0.2 seconds and then grows, and part 8 grows from 1
- * times its size, along curves that reach 30 and 200 times the size at one second. The time is
- * tested before it is advanced, so the last scaling can evaluate the curves past one second and
+ * electric circuit area, shown with the CORE.BIN model, a second object (GiMissionTarget::Create)
+ * and a Target. Five of its parts (ids 3 to 7) keep spinning; while it waits, its "mat1" material
+ * pulses. An attack while it waits and no hit is being shown takes one of its 16 hits and flashes
+ * its "mat2" material; otherwise the colour of "mat2" shows how many hits are left. When the last
+ * hit is taken, its materials fade over one second while two of its parts change scale: part 0
+ * first shrinks from 1.0 to 0.1 times its size over 0.2 seconds and then grows, and part 8 grows
+ * from 1 times its size, along curves that reach 30 and 200 times the size at one second. The time
+ * is tested before it is advanced, so the last scaling can evaluate the curves past one second and
  * overshoot those values. After that second, if the mission that fn_800740E4 returns for 0 exists
  * and its word at 0xC is not 1, it sets that mission's byte at 0x14 and calls fn_8016B2A4 on it;
  * then, whether or not it did so, it creates the object of kind 9 at its position (fn_8034DE08) and

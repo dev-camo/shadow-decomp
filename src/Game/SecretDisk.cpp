@@ -40,8 +40,8 @@ SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
     m_model->RequestMotion(0, 1);
-    m_object = fn_802B4254(MISSION_HERO, 0);
-    fn_802B4510(m_object.get(), 1);
+    m_object = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_object->SetVisible(true);
     UpdateModelMatrix();
 }
 
@@ -111,7 +111,7 @@ void SecretDisk::UpdateModelMatrix() {
     if (m_object.get() != 0) {
         Vector3 objectPosition = m_charInfo->m_position;
         objectPosition.y += s_objectHeight;
-        fn_802B44C8(m_object.get(), &objectPosition);
+        m_object->SetPosition(objectPosition);
     }
 }
 

@@ -211,14 +211,14 @@ void PowerDeviceCage::EnterState(int state) {
 
     case 0: {
         m_state0Sound = PlayLoopAt(0x7338, &m_charInfo->m_position, this);
-        m_object = fn_802B4254(MISSION_DARK, 0);
-        fn_802B4498(m_object.get(), s_objectFarDistance);
-        fn_802B4510(m_object.get(), 1);
+        m_object = GiMissionTarget::Create(MISSION_DARK, 0);
+        m_object->SetFarDistance(s_objectFarDistance);
+        m_object->SetVisible(true);
 
         Vector3 above(0.0f, s_objectHeight, 0.0f);
 
         const Vector3 &objectPosition = above + m_charInfo->m_position;
-        fn_802B44C8(m_object.get(), &objectPosition);
+        m_object->SetPosition(objectPosition);
         break;
     }
     }

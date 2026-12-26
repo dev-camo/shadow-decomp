@@ -15,13 +15,14 @@
 
 namespace SuperComputer {
 
-/* SuperComputer::SetSuperComputer (class name from RTTI): a gadget, in the namespace SuperComputer,
- * that shows the SUPERCOMPUTER.BIN model with a second object (fn_802B4254) and a Target above it.
- * An attack subtracts its damage from a health of 50. Below 37.5, 25 and 12.5 the gadget enters
- * damage stages 0 to 2; at 0 or below it enters stage 3, which starts the crash effect
- * (StartCrashEffect) and switches to the wreck model. On the next update it calls AddCount(1, 0) on
- * the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer, turns the switch
- * of the owner's com id on (SwitchManager::SetStateAndKeep), passes its owner on through
+/* SuperComputer::SetSuperComputer (class name from RTTI): a gadget, in the namespace
+ * SuperComputer, that shows the SUPERCOMPUTER.BIN model with a second object
+ * (GiMissionTarget::Create) and a Target above it. An attack subtracts its damage from a health of
+ * 50. Below 37.5, 25 and 12.5 the gadget enters damage stages 0 to 2; at 0 or below it enters stage
+ * 3, which starts the crash effect (StartCrashEffect) and switches to the wreck model. On the next
+ * update it calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a
+ * non-null pointer, turns the switch of the owner's com id on (SwitchManager::SetStateAndKeep),
+ * passes its owner on through
  * Gadget::DeactivateAndKeepState and hands the Target to fn_801E7108 (behaviour inferred). Method
  * and member names are inferred. */
 class SetSuperComputer : public Gadget {

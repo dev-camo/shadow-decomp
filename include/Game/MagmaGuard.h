@@ -15,12 +15,13 @@ namespace MagmaGuard {
 
 /* MagmaGuard::SetMagmaGuard (class name from RTTI; the gadget's descriptor is "MAGMA GUARD"): a
  * gadget, in the namespace MagmaGuard, that shows the MAGMAGUARD.BIN model with a second object
- * (fn_802B4254) above it. An attack subtracts its damage from a health of 12; when the health falls
- * to 10.8, 6 and 0 or below, the part target (m_target) is passed the selectors 1, 2 and 3 through
- * PlayRefExternal (the last two after the previous selector through fn_80166E20). Once the health
- * is used up, the next update turns the switch of the gadget's com id on (SwitchManager), calls
- * AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer,
- * and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner; a gadget whose owner has that flag starts
+ * (GiMissionTarget::Create) above it. An attack subtracts its damage from a health of 12; when the
+ * health falls to 10.8, 6 and 0 or below, the part target (m_target) is passed the selectors 1, 2
+ * and 3 through PlayRefExternal (the last two after the previous selector through fn_80166E20).
+ * Once the health is used up, the next update turns the switch of the gadget's com id on
+ * (SwitchManager), calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it
+ * locks to a non-null pointer, and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner; a gadget
+ * whose owner has that flag starts
  * destroyed (behaviour inferred). Method and member names are inferred. */
 class SetMagmaGuard : public Gadget {
   public:

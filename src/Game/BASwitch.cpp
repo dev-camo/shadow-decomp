@@ -48,8 +48,8 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CopyFromOwner(owner);
     SetupModels();
 
-    m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4510(m_object2.get(), 1);
+    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_object2->SetVisible(true);
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
     if (IsSwitchRecordOn(m_comId)) {
@@ -136,7 +136,7 @@ void BASwitch::UpdateModelMatrix() {
     if (m_object2.get() != 0) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_object2Height;
-        fn_802B44C8(m_object2.get(), &position);
+        m_object2->SetPosition(position);
     }
 
     if (m_object.get() != 0) {

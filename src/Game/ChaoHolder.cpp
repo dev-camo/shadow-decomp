@@ -209,9 +209,9 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
                 m_state = 0;
             }
 
-            m_object2 = fn_802B4254(MISSION_HERO, 0);
-            fn_802B4498(m_object2.get(), s_object2FarDistance);
-            fn_802B4510(m_object2.get(), 1);
+            m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
+            m_object2->SetFarDistance(s_object2FarDistance);
+            m_object2->SetVisible(true);
         }
     } else {
         if (m_data->m_flags.Test(1)) {
@@ -423,7 +423,7 @@ void Chao::UpdateModelMatrix() {
         Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &object2Position = above + m_charInfo->m_position;
-        fn_802B44C8(m_object2.get(), &object2Position);
+        m_object2->SetPosition(object2Position);
     }
 }
 

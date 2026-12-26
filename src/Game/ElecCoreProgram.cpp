@@ -65,9 +65,9 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     m_name = s_name;
     m_charInfo = fn_8015CB88(5, 4, "ElecCoreProgram");
 
-    m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4498(m_object2.get(), 1200.0f);
-    fn_802B4510(m_object2.get(), 1);
+    m_object2 = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_object2->SetFarDistance(1200.0f);
+    m_object2->SetVisible(true);
 
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
@@ -274,7 +274,7 @@ void ElecCoreProgram::UpdateModelMatrix() {
         Vector3 offset(0.0f, 34.0f, 0.0f);
 
         const Vector3 &position = offset + m_charInfo->m_position;
-        fn_802B44C8(m_object2.get(), &position);
+        m_object2->SetPosition(position);
     }
 }
 

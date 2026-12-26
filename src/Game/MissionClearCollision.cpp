@@ -34,13 +34,13 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     CopyFromOwner(owner);
 
     if (m_params.type != MISSION_NORMAL) {
-        m_object = fn_802B4254(m_params.type, 0);
-        fn_802B4510(m_object.get(), 1);
+        m_object = GiMissionTarget::Create(m_params.type, 0);
+        m_object->SetVisible(true);
 
         Vector3 offset(0.0f, s_objectHeight, 0.0f);
 
         const Vector3 &position = m_charInfo->m_position + offset;
-        fn_802B44C8(m_object.get(), &position);
+        m_object->SetPosition(position);
     }
 }
 

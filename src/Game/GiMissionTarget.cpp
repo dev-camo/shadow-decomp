@@ -25,8 +25,8 @@
 
 using SonicteamUSA::System::Camera::Transform3DTo2D;
 
-/* The shared models of the dark and the hero mission, which every target copies; fn_802B4194 loads
- * them and fn_802B4124 releases them. */
+/* The shared models of the dark and the hero mission, which every target copies; LoadModel loads
+ * them and UnloadModels releases them. */
 static RpClump *s_models[2] = {0, 0};
 
 /* The marker itself: a copy of its mission's shared model, drawn facing the camera through a draw
@@ -44,6 +44,9 @@ class GiMissionTargetImpl {
      * renders it. */
     void OnDraw(RednerDrawArgs &args);
 
+    /* Out-of-line copy at USA (GUPE8P) 0x802B44EC (name inferred, matching GiHPGaugeEnemyImpl):
+     * MWCC leaves this inline member out of line because its body calls inline Vector3::operator=.
+     */
     void SetPosition(const Vector3 &position) {
         m_position = position;
     }
@@ -52,7 +55,7 @@ class GiMissionTargetImpl {
     /* 0x04 */ RwFrame *m_frame;
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
     /* 0x10 */ int m_upsideDown;
-    /* 0x14 */ u8 m_visible;
+    /* 0x14 */ bool m_visible;
     /* 0x18 */ int m_mission;
     /* 0x1C */ float m_nearDistance; /* the target is not drawn below this depth */
     /* 0x20 */ float m_farDistance;  /* nor above this one */
@@ -64,7 +67,7 @@ CHECK_SIZEOF(GiMissionTargetImpl, 0x34);
 GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     m_upsideDown = upsideDown;
     m_mission = mission;
-    m_visible = 0;
+    m_visible = false;
     m_nearDistance = 40.0f;
     m_farDistance = 200.0f;
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
@@ -74,8 +77,8 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     m_frame = 0;
     m_materialParam = 0;
 
-    /* Only the dark and the hero mission have a model, and fn_802B4254 creates targets only for
-     * them. */
+    /* Only the dark and the hero mission have a model, and GiMissionTarget::Create creates targets
+     * only for them. */
     //! @bug For any other mission the original tests source without setting it (USA (GUPE8P)
     //! 0x802B4DF8 compares r31, the caller's value, with zero). Portable builds set it to null.
     RpClump *source;
@@ -172,30 +175,30 @@ GiMissionTarget::GiMissionTarget(int mission, int upsideDown)
 
 GiMissionTarget::~GiMissionTarget() {}
 
-extern "C" u8 fn_802B4548(GiMissionTarget *object) {
-    return fn_802B4490(object)->m_visible;
+bool GiMissionTarget::IsVisible() const {
+    return GetImpl()->m_visible;
 }
 
-extern "C" u8 fn_802B4510(GiMissionTarget *object, u8 visible) {
-    GiMissionTargetImpl *impl = fn_802B4490(object);
-    u8 previous = impl->m_visible;
+bool GiMissionTarget::SetVisible(bool visible) {
+    GiMissionTargetImpl *impl = GetImpl();
+    bool previous = impl->m_visible;
     impl->m_visible = visible;
     return previous;
 }
 
-extern "C" void fn_802B44C8(GiMissionTarget *object, const Vector3 *position) {
-    object->m_impl->SetPosition(*position);
+void GiMissionTarget::SetPosition(const Vector3 &position) {
+    m_impl->SetPosition(position);
 }
 
-extern "C" void fn_802B4498(GiMissionTarget *object, float farDistance) {
-    fn_802B4490(object)->m_farDistance = farDistance;
+void GiMissionTarget::SetFarDistance(float farDistance) {
+    GetImpl()->m_farDistance = farDistance;
 }
 
-extern "C" GiMissionTargetImpl *fn_802B4490(GiMissionTarget *object) {
-    return object->m_impl.get();
+GiMissionTargetImpl *GiMissionTarget::GetImpl() const {
+    return m_impl.get();
 }
 
-extern "C" boost::shared_ptr<GiMissionTarget> fn_802B4254(int mission, int upsideDown) {
+boost::shared_ptr<GiMissionTarget> GiMissionTarget::Create(int mission, int upsideDown) {
     if (mission == MISSION_HERO || mission == MISSION_DARK) {
         boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(mission, upsideDown));
 
@@ -208,7 +211,7 @@ extern "C" boost::shared_ptr<GiMissionTarget> fn_802B4254(int mission, int upsid
 /* The files of the shared models, in the order of s_models. */
 static const char *s_modelFiles[2] = {"common/mtargetr.dff", "common/mtargetb.dff"};
 
-extern "C" void fn_802B4194(int mission) {
+void GiMissionTarget::LoadModel(int mission) {
     int index;
     if (mission == MISSION_DARK) {
         index = 0;
@@ -230,7 +233,7 @@ extern "C" void fn_802B4194(int mission) {
     }
 }
 
-extern "C" void fn_802B4124(void) {
+void GiMissionTarget::UnloadModels() {
     for (int i = 0; i < 2; ++i) {
         if (s_models[i] != 0) {
             RpWorld *world = RpClumpGetWorld(s_models[i]);

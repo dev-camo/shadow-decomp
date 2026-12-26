@@ -41,13 +41,13 @@ CHECK_SIZEOF(DefenseSystemSetState, 0xC);
 
 /* DefenseSystem (class name from RTTI; the gadget's descriptor is "DEFENSE_SYSTEM"): a gadget that
  * shows the DEFENSESYSTEM.BIN model turning about its z axis, with a Target at its position, four
- * more Targets around it and a second object (fn_802B4254) that the constructor places above the
- * gadget's position (ResetFromOwner does not move it). Its state and health are stored in a
- * DefenseSystemSetState that the owner holds. Outside the destroyed state, attacks subtract their
- * damage from the health, 50 at first, and OnAttack queues the transitions in m_attackFlags: the
- * destruction flag when the health is below zero or nearly zero (fn_8000A950); otherwise, in the
- * intact state with no destruction queued, the damage flag when it is below 10 or nearly equal to
- * 10 (fn_801C455C). UpdateBody acts on them when it next runs (Gadget::Update skips it once
+ * more Targets around it and a second object (GiMissionTarget::Create) that the constructor places
+ * above the gadget's position (ResetFromOwner does not move it). Its state and health are stored
+ * in a DefenseSystemSetState that the owner holds. Outside the destroyed state, attacks subtract
+ * their damage from the health, 50 at first, and OnAttack queues the transitions in m_attackFlags:
+ * the destruction flag when the health is below zero or nearly zero (fn_8000A950); otherwise, in
+ * the intact state with no destruction queued, the damage flag when it is below 10 or nearly equal
+ * to 10 (fn_801C455C). UpdateBody acts on them when it next runs (Gadget::Update skips it once
  * IsFinished is true). It tests the destruction flag first and clears both flags there, so a hit
  * that uses up the health before the body runs skips the damaged stage. For damage it shows the
  * first break model and enters the damaged state. For destruction it shows the second break model,

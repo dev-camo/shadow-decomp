@@ -45,9 +45,10 @@ struct UnkFleetConfig_80522CC8 {
     /* 0x22 */ u16 m_fireSoundId; /* played when a cannon fires (name inferred) */
     /* 0x24 */ u16 m_destroySoundId;      /* played when the fleet is destroyed (name inferred) */
     /* 0x28 */ const Vector3 *field_0x28; /* mission target offset in the model's space */
-    /* Far distance of the mission target (fn_802B4498): 1000 plus |field_0x28->z|. */
+    /* Far distance of the mission target (GiMissionTarget::SetFarDistance):
+     * 1000 plus |field_0x28->z|. */
     /* 0x2C */ float m_targetFarDistance;
-    /* 0x30 */ int m_targetUpsideDown; /* passed to fn_802B4254 */
+    /* 0x30 */ int m_targetUpsideDown; /* passed to GiMissionTarget::Create */
 };
 CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
 

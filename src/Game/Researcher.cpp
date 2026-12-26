@@ -52,14 +52,14 @@ Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
 
-    m_object2 = fn_802B4254(MISSION_HERO, 0);
-    fn_802B4498(m_object2.get(), s_object2FarDistance);
-    fn_802B4510(m_object2.get(), 1);
+    m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_object2->SetFarDistance(s_object2FarDistance);
+    m_object2->SetVisible(true);
 
     Vector3 above(0.0f, s_object2Height, 0.0f);
     const Vector3 &position = m_charInfo->m_position + above;
 
-    fn_802B44C8(m_object2.get(), &position);
+    m_object2->SetPosition(position);
 
     SetupModel();
 }

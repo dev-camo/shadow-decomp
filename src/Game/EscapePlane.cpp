@@ -75,8 +75,8 @@ void SetEscapePlane::Initialize() {
 
     FindFrames();
 
-    field_0x24 = fn_802B4254(MISSION_DARK, 1);
-    fn_802B4510(field_0x24.get(), 1);
+    field_0x24 = GiMissionTarget::Create(MISSION_DARK, 1);
+    field_0x24->SetVisible(true);
 
     UpdateModelMatrix();
 
@@ -218,7 +218,7 @@ void SetEscapePlane::UpdateModelMatrix() {
         Vector3 position(m_charInfo->m_position);
 
         position.y += s_objectHeight;
-        fn_802B44C8(field_0x24.get(), &position);
+        field_0x24->SetPosition(position);
     }
 }
 

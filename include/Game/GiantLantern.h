@@ -20,9 +20,9 @@ class GiantLanternSetState;
  * attack whose flag word has bit 0x400 lights the lantern. Once lit it starts an effect at its
  * position, plays the sounds 0x7431 and 0x7430, sets the state of its com id, calls AddCount(1, 0)
  * on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer, calls
- * SetAdapter::KeepState on its owner and drops the object (fn_802B4254) that it shows above itself
- * while unlit (behaviour inferred). Method and member names are inferred unless they are
- * placeholders. */
+ * SetAdapter::KeepState on its owner and drops the object (GiMissionTarget::Create) that it shows
+ * above itself while unlit (behaviour inferred). Method and member names are inferred unless they
+ * are placeholders. */
 class GiantLantern : public Gadget {
   public:
     GiantLantern(Task *parent, SetAdapter *owner);
