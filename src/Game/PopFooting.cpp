@@ -36,6 +36,10 @@ class SetPopFooting : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests POPFOOTING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -227,11 +231,11 @@ void SetPopFooting::UpdateCharInfoPosition() {
 
 } // namespace PopFooting
 
-extern "C" void fn_8022BC84(void) {
+void PopFooting::SetPopFooting::Initialize() {
     RequestResource("POPFOOTING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8022BC80(void) {}
+void PopFooting::SetPopFooting::Finalize() {}
 
 void PopFooting::SetPopFooting::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -248,8 +252,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_80546BA0 = {
     "POP FOOTING",
-    fn_8022BC84,
-    fn_8022BC80,
+    PopFooting::SetPopFooting::Initialize,
+    PopFooting::SetPopFooting::Finalize,
     PopFooting::SetPopFooting::Create,
     0,
     0,

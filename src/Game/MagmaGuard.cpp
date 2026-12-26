@@ -210,11 +210,11 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
 
 } // namespace MagmaGuard
 
-extern "C" void fn_8022AD78(void) {
+void MagmaGuard::SetMagmaGuard::Initialize() {
     RequestResource("MAGMAGUARD.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8022AD74(void) {}
+void MagmaGuard::SetMagmaGuard::Finalize() {}
 
 void MagmaGuard::SetMagmaGuard::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -224,8 +224,8 @@ void MagmaGuard::SetMagmaGuard::Create(SetAdapter *owner) {
 
 GadgetTypeInfo lbl_80546A9C = {
     "MAGMA GUARD",
-    fn_8022AD78,
-    fn_8022AD74,
+    MagmaGuard::SetMagmaGuard::Initialize,
+    MagmaGuard::SetMagmaGuard::Finalize,
     MagmaGuard::SetMagmaGuard::Create,
     0,
     0,

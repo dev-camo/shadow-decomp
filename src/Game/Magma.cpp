@@ -133,11 +133,11 @@ bool SetMagma::UpdateMove(float dt) {
 
 } // namespace Magma
 
-extern "C" void fn_8027B968(void) {
+void Magma::SetMagma::Initialize() {
     RequestResource("MAGMA.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8027B964(void) {}
+void Magma::SetMagma::Finalize() {}
 
 void Magma::SetMagma::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -153,5 +153,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8054DC60 = {
-    "MAGMA", fn_8027B968, fn_8027B964, Magma::SetMagma::Create, 0, 0, 0x1839, 1, 0, 10, s_paramInfo,
+    "MAGMA",
+    Magma::SetMagma::Initialize,
+    Magma::SetMagma::Finalize,
+    Magma::SetMagma::Create,
+    0,
+    0,
+    0x1839,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

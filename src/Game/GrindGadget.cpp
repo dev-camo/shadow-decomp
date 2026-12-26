@@ -1,6 +1,6 @@
 /* GrindGadget (class name from RTTI): a gadget that shows the GRINDGADGET.BIN model and, from the
  * first update, sets up a PathCtrl for its character info with one of two PTB files that the gadget
- * type's initialize hook (fn_80228348) selects by the stage (g_gameState.currentStage.stageIndex;
+ * type's initialize hook (Initialize) selects by the stage (g_gameState.currentStage.stageIndex;
  * behaviour inferred). File name inferred from the class. Method names marked "(name
  * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
@@ -28,6 +28,10 @@ class GrindGadget : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Selects the stage's PTB file and requests GRINDGADGET.BIN and that file (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -72,7 +76,7 @@ GrindGadget::~GrindGadget() {
     }
 }
 
-extern "C" void fn_80228348(void) {
+void GrindGadget::Initialize() {
     const s32 stage = g_gameState.currentStage.stageIndex;
     s_file = stage == 13 ? &s_fileB : &s_fileA;
 
@@ -80,7 +84,7 @@ extern "C" void fn_80228348(void) {
     RequestResource(*s_file, REQUEST_FILE);
 }
 
-extern "C" void fn_80228344(void) {}
+void GrindGadget::Finalize() {}
 
 void GrindGadget::Create(SetAdapter *owner) {
     new GrindGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -128,5 +132,15 @@ void GrindGadget::UpdateModelMatrix() {
 }
 
 GadgetTypeInfo lbl_80546700 = {
-    "GRINDGADGET", fn_80228348, fn_80228344, GrindGadget::Create, 0, 0, 0x138D, 1, 0, 10, 0,
+    "GRINDGADGET",
+    GrindGadget::Initialize,
+    GrindGadget::Finalize,
+    GrindGadget::Create,
+    0,
+    0,
+    0x138D,
+    1,
+    0,
+    10,
+    0,
 };

@@ -41,6 +41,10 @@ class HintController : public Gadget {
     /* Empty. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Loads stg<stage>/stg<stage>_hint.bin and builds its entry table (name inferred). */
+    static void Initialize();
+    /* Deletes the hint table, frees the loaded file and clears the entries (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 

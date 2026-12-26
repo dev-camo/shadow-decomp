@@ -22,6 +22,10 @@ class Sample : public Task {
      * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true. */
     virtual void Update(float dt);
 
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the task under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -34,9 +38,9 @@ CHECK_SIZEOF(Sample, 0x38);
 
 const char *Sample::s_name = "Sample";
 
-extern "C" void fn_802DF6AC(void) {}
+void Sample::Initialize() {}
 
-extern "C" void fn_802DF6A8(void) {}
+void Sample::Finalize() {}
 
 void Sample::Create(SetAdapter *owner) {
     new Sample(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -71,8 +75,8 @@ void Sample::Update(float dt) {
     }
 }
 
-/* The label callback of the last parameter: no label (behaviour from its body). */
-static const char *fn_802DF4D8(UnkParamCursor_800CBC20 *cursor) {
+/* The label callback of the last parameter; returns null (name inferred). */
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     return 0;
 }
 
@@ -92,10 +96,11 @@ static GadgetParamInfo s_paramInfo[] = {
     {1, "Sint32", 10, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {1, "Sint32", 11, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {1, "Sint32", 12, 0, 100, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "Sint32", 13, 0, 100, 0.0f, 0.0f, 0.0f, fn_802DF4D8, 0},
+    {1, "Sint32", 13, 0, 100, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {0},
 };
 
 GadgetTypeInfo lbl_805591D0 = {
-    "Sample", fn_802DF6AC, fn_802DF6A8, Sample::Create, 0, 0, 0x2586, 1, 0, 10, s_paramInfo,
+    "Sample", Sample::Initialize, Sample::Finalize, Sample::Create, 0, 0, 0x2586, 1, 0,
+    10,       s_paramInfo,
 };

@@ -21,6 +21,10 @@ class TestNakazawa : public Task {
     virtual ~TestNakazawa();
     virtual void Update(float dt);
 
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the task under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -102,14 +106,24 @@ void TestNakazawa::Update(float dt) {
     }
 }
 
-extern "C" void fn_802DF708(void) {}
+void TestNakazawa::Initialize() {}
 
-extern "C" void fn_802DF704(void) {}
+void TestNakazawa::Finalize() {}
 
 void TestNakazawa::Create(SetAdapter *owner) {
     new TestNakazawa(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80559210 = {
-    "TESTNAKAZAWA", fn_802DF708, fn_802DF704, TestNakazawa::Create, 0, 0, 0x2587, 1, 0, 10, 0,
+    "TESTNAKAZAWA",
+    TestNakazawa::Initialize,
+    TestNakazawa::Finalize,
+    TestNakazawa::Create,
+    0,
+    0,
+    0x2587,
+    1,
+    0,
+    10,
+    0,
 };

@@ -185,11 +185,11 @@ void SuctionPillar::OnCommand(CharCommand &command) {
 
 } // namespace SuctionPillar
 
-extern "C" void fn_80304120(void) {
+void SuctionPillar::SuctionPillar::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_8030411C(void) {}
+void SuctionPillar::SuctionPillar::Finalize() {}
 
 void SuctionPillar::SuctionPillar::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -199,8 +199,8 @@ void SuctionPillar::SuctionPillar::Create(SetAdapter *owner) {
 
 GadgetTypeInfo lbl_8055AF34 = {
     "SUCTION PILLAR",
-    fn_80304120,
-    fn_8030411C,
+    SuctionPillar::SuctionPillar::Initialize,
+    SuctionPillar::SuctionPillar::Finalize,
     SuctionPillar::SuctionPillar::Create,
     0,
     0,
