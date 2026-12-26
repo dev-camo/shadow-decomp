@@ -68,12 +68,12 @@ class SetHintCollision : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* The handle target's callback, a one-shot message request: unless bit 1 of m_hintFlags is set,
-     * when fn_8015B1C4 (bit 0 of m_hintFlags set) or fn_8015AC84 (bit 0 clear) reports true for the
-     * hits, it requests "Message Id" with "Brunch" through UnkManager_80109D64::EntryMessage, or
-     * with a negative "Brunch" with the branch that the mission manager's field_0x20 holds (0-2;
-     * for other values it requests nothing). UnkManager_80109D64::EntryMessage's result is ignored,
-     * so a request that fails (-1) still counts. Either way it then sets bit 1 of m_hintFlags and
-     * the state 3, which consumes the activation; CopyFromOwner clears bit 1 again. */
+     * when a player touches the probe, or an NPC while bit 0 of m_hintFlags is set, it requests
+     * "Message Id" with "Brunch" through UnkManager_80109D64::EntryMessage, or with a negative
+     * "Brunch" with the branch that the mission manager's field_0x20 holds (0-2; for other values
+     * it requests nothing). UnkManager_80109D64::EntryMessage's result is ignored, so a request
+     * that fails (-1) still counts. Either way it then sets bit 1 of m_hintFlags and the state 3,
+     * which consumes the activation; CopyFromOwner clears bit 1 again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets bit 0 of m_hintFlags; then creates a Target (fn_801E72DC) whose
      * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for
@@ -106,8 +106,9 @@ class SetHintCollision : public Gadget {
     /* 0x48 */ SetHintCollisionParams m_params;
     /* 0 after construction, 1 waiting for m_comId, 2 active, 3 finishing (inferred). */
     /* 0x70 */ s32 m_state;
-    /* 0x74 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
-    /* Bit 0: the hit test is fn_8015B1C4 instead of fn_8015AC84; bit 1: the message played. */
+    /* The owner's com id (SetAdapter::GetComId). */
+    /* 0x74 */ s32 m_comId;
+    /* Bit 0: NPCs count as well as players; bit 1: the message played. */
     /* 0x78 */ UnkBitFlags_80014E04 m_hintFlags;
     /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */
 };

@@ -31,9 +31,9 @@ CHECK_SIZEOF(MonsterParams, 0x10);
  * from the length of its previous displacement: the step moves towards the target speed multiplied
  * by the current dt, by at most the acceleration (the deceleration when the step shrinks)
  * multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its target object
- * and the sound player. An attack with bit 0x10 of the attack object's word at 0x40, from an
- * attacker that fn_8015D4E4 accepts, finishes it (behaviour inferred). Method names marked "(name
- * inferred)" are not original; all member names are inferred. */
+ * and the sound player. An attack of a player or NPC with bit 0x10 of the attack object's word at
+ * 0x40 finishes it (behaviour inferred). Method names marked "(name inferred)" are not original;
+ * all member names are inferred. */
 class Monster : public Gadget {
   public:
     Monster(Task *parent, SetAdapter *owner);

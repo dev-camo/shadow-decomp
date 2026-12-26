@@ -40,8 +40,8 @@ class DashPanel : public Gadget {
     /* Places the model at the character info with its rotation about the y, x and z axes (name
      * inferred). */
     void UpdateModelMatrix();
-    /* The model's collision callback: passes the hits to fn_8015B004 with the hit callback and a
-     * hit context (name inferred). */
+    /* The model's collision callback: launches the players and NPCs that touch the panel
+     * (LaunchChar; name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;

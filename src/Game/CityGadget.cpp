@@ -8,6 +8,7 @@
 #include "Game/CityGadget.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
@@ -192,7 +193,7 @@ void CityGadget::OnAttack(AttackCallbackParam &param) {
             if (m_health < 0.0f || fn_8000A950(m_health)) {
                 param.field_0x54 = 3;
 
-                boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+                boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }

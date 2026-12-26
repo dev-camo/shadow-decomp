@@ -10,6 +10,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetWeapon.h"
@@ -240,7 +241,7 @@ void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
     if (state->m_health < 0.0001f) {
         if (fn_8004EAC0(this)) {
             {
-                boost::shared_ptr<CharInfo> attacker(fn_8015D570(&param));
+                boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_CANYON_STONE_STATUE);

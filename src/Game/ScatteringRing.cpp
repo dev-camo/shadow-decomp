@@ -10,6 +10,7 @@
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/TNumEdit.h"
 #include "Game/ScatteringRing.h"
@@ -47,15 +48,15 @@ const float lbl_805F3CB8 = 1.5f;
 
 namespace ScatteringRing {
 
-/* What the hit callback needs to know (placeholder name): whether a call of the callback got as
- * far as fn_8015F6EC, and the ring's field_0x34. */
-struct UnkHitContext_8011A04C {
-    UnkHitContext_8011A04C() : hit(false), field_0x1(false) {}
+/* What GiveRing needs (name inferred): whether the ring has been given to a character, and the
+ * ring's field_0x34. */
+struct HitContext {
+    HitContext() : hit(false), field_0x1(false) {}
 
     /* 0x0 */ bool hit;
     /* 0x1 */ bool field_0x1;
 };
-CHECK_SIZEOF(UnkHitContext_8011A04C, 0x2);
+CHECK_SIZEOF(HitContext, 0x2);
 
 void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     UnkRingParams_8011B170 param;
@@ -94,15 +95,11 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     AudioManager::Instance()->Play(0xE00C, 0, 0);
 }
 
-/* The callback that fn_8015B004 calls for each hit whose collision object and character info still
- * exist and whose character info's IsPlayerOrNpc returns true. For a character info whose
- * CanGetItem also returns true, and only when a context was passed and its hit flag is still clear
- * (no earlier call for the same probe got there first), it passes the character info to fn_8015F6EC
- * with 0, 1 and 0 (which sends a new command to its handler, a null one when the allocation fails),
- * passes it to AddScore with SCORE_RING when field_0x1 is set, and sets the hit flag. arg is the
- * hit context that IsTouched passes. */
-static void fn_8011B184(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8011A04C *context = static_cast<UnkHitContext_8011A04C *>(arg);
+/* Gives the ring to a player or NPC that touches it and takes items (name inferred), once per call
+ * of IsTouched: sends the character a Player::GetItemCommand (fn_8015F6EC with 0, 1 and 0), passes
+ * it to AddScore with SCORE_RING when field_0x1 is set, and sets the hit flag. */
+static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit->CanGetItem() && context != 0 && !context->hit) {
         fn_8015F6EC(hit, 0, 1, 0);
@@ -216,10 +213,10 @@ void ScatteringRing::Update(float dt) {
 }
 
 bool ScatteringRing::IsTouched(ColliDetectArgs &args) {
-    UnkHitContext_8011A04C context;
+    HitContext context;
 
     context.field_0x1 = m_param.field_0x34;
-    fn_8015B004(&args, fn_8011B184, &context);
+    ForEachPlayerOrNpcHit(args, GiveRing, &context);
     return context.hit;
 }
 

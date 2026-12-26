@@ -11,6 +11,7 @@
  * would reverse them). Revisit when the original include order is known. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/RollCircle.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -172,7 +173,7 @@ void RollCircleObj::OnAttack(AttackCallbackParam &param) {
     if (healths[m_index] < 0.0001f) {
         if (!m_holder->IsQueued(m_index)) {
             {
-                boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+                boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_CANYON_TORNADO_OBJ);

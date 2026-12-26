@@ -274,17 +274,6 @@ typedef Sonicteam::System::Singleton<UnkWorld_80021B08,
     WorldSingleton;
 
 extern "C" {
-/* True when one of the probe hits in the list is a character info whose virtual function at
- * vtable offset 0x24 reports true (behaviour inferred). */
-bool fn_8015D2EC(SonicteamUSA::System::Collision::CollisionResultList *hits);
-/* The same walk as fn_8015D2EC with another filter: true when one of the probe hits in the list
- * belongs to a character info that still exists (its weak pointer locks) and whose IsPlayerOrNpc
- * (vtable offset 0x18) reports true; false for a null list or when no hit does (behaviour and the
- * bool result inferred: the callers test the low byte). */
-bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits);
-/* Tests the segment from start to end against the world; when it meets something, stores the
- * point in hit (unless hit is null) and returns true (behaviour inferred from its body). */
-bool fn_8015D61C(Vector3 *hit, const Vector3 &start, const Vector3 &end);
 /* Clips motion, the movement of a point at offset from the centre of a sphere of the given radius,
  * so that the point stops at the sphere's surface (behaviour inferred from its body). When offset
  * already lies within the radius (its squared length at most the squared radius plus 0.001) it

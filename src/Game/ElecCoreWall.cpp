@@ -19,6 +19,7 @@
  * them are found. */
 #include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/GadgetCallback.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecCoreWall.h"
@@ -41,7 +42,7 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* What the hit callback receives (name inferred). */
+/* What OnHitChar receives (name inferred). */
 struct ElecCoreWallHitContext {
     /* 0x0 */ ElecCoreWall *m_owner;
 };
@@ -52,8 +53,7 @@ const char *ElecCoreWall::s_name = "ElecCoreWall";
 /* The angle between neighbouring copies of a clump: a 32nd of a turn. */
 static float s_angleStep = 2.0f * lbl_805FAD38 / 32.0f;
 
-/* The callback that fn_8015AA84 calls for each character info in the collision results, with the
- * context of OnCollision: sets the gadget's state to STATE_FORWARD. */
+/* The touch of a player: starts STATE_FORWARD (name inferred). */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCoreWallHitContext *context = static_cast<ElecCoreWallHitContext *>(arg);
 
@@ -256,7 +256,7 @@ void ElecCoreWall::OnCollision(ColliDetectArgs &args) {
     ElecCoreWallHitContext context;
 
     context.m_owner = this;
-    fn_8015AA84(&args, OnHitChar, &context);
+    ForEachPlayerHit(args, OnHitChar, &context);
 }
 
 void ElecCoreWall::OnCollisionEnd(ColliDetectArgs &args) {

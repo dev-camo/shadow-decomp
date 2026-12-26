@@ -114,12 +114,12 @@ struct SetWatchCameraParams {
 CHECK_SIZEOF(SetWatchCameraParams, 0x3C);
 
 /* WatchCamera::SetWatchCamera (class name from RTTI; the gadget's descriptor is "WATCH CAMERA"): a
- * security camera (behaviour inferred). While its collision box has hits that fn_8015AC84 accepts,
- * the gadget runs a camera mode at its position that looks at the look position, shows the monitor
- * model instead of its own and moves the sight around. While bit 2 of the flags is set, the camera
- * stops in the first update without such hits. ResetFromOwner clears that bit (ReadOwner) without
- * withdrawing the request or releasing the camera mode, so a camera that is running then is not
- * stopped by that check, and the next accepted hits call StartCamera again, which creates another
+ * security camera (behaviour inferred). While a player is in its collision box, the gadget runs a
+ * camera mode at its position that looks at the look position, shows the monitor model instead of
+ * its own and moves the sight around. While bit 2 of the flags is set, the camera stops in the
+ * first update without one. ResetFromOwner clears that bit (ReadOwner) without withdrawing the
+ * request or releasing the camera mode, so a camera that is running then is not stopped by that
+ * check, and the next player in the box makes it call StartCamera again, which creates another
  * camera mode and asks fn_801CED24 for another request (registered only when its manager lookup
  * succeeds) without withdrawing the earlier request. Once CanSeeTarget has returned true in each
  * update until the 2-second timer is at most 0 (a false result returns to searching), the gadget
@@ -154,9 +154,9 @@ class SetWatchCamera : public Gadget {
      * position, the angles converted to radians, and the size (passed with -2, as RainEffect
      * passes its size). */
     void UpdateProbe();
-    /* The handle target's callback: when fn_8015AC84 accepts the hits, starts the camera unless
-     * bit 2 of the flags is set (then also hides the model when there is one, sets state 2, clears
-     * bit 0 and sets bit 2), and sets bit 1 (touched in this update). */
+    /* The handle target's callback: when a player is in the box, starts the camera unless bit 2 of
+     * the flags is set (then also hides the model when there is one, sets state 2, clears bit 0 and
+     * sets bit 2), and sets bit 1 (touched in this update). */
     void OnCollision(ColliDetectArgs &args);
     /* Creates the camera mode with OnCameraUpdate as its callback, keeps the weak pointer that
      * fn_801CED24 returns for it (empty when no request was registered), and shows the monitor and

@@ -15,6 +15,7 @@
 #include "Game/ElecSearchLight.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
@@ -47,19 +48,18 @@ static ColorARGB s_fadeColor0(0x00, 0x00, 0x00, 0x00);
 static ColorARGB s_fadeColor1(0xFF, 0xFF, 0x33, 0x00);
 static ColorARGB s_fadeColor2(0xFF, 0xFF, 0xFF, 0xFF);
 
-/* What OnCollision passes with the hits (placeholder name): the gadget's character info and its
- * parameters. The callback below reads neither. */
-struct UnkHitContext_801543A8 {
-    UnkHitContext_801543A8() : m_params(0) {}
+/* What OnCollision passes to OnHitChar, which reads neither (name inferred): the gadget's character
+ * info and its parameters. */
+struct ElecSearchLightHitContext {
+    ElecSearchLightHitContext() : m_params(0) {}
 
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x8 */ const ElecSearchLightParams *m_params;
 };
-CHECK_SIZEOF(UnkHitContext_801543A8, 0xC);
+CHECK_SIZEOF(ElecSearchLightHitContext, 0xC);
 
-/* The callback that fn_8015AA84 calls for each character info in the collision results
- * (placeholder name): it does nothing. */
-static void fn_80156018(boost::shared_ptr<CharInfo> hit, void *context) {}
+/* The touch of a player: does nothing (name inferred). */
+static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *context) {}
 
 const char *ElecSearchLight::s_name = "ElecSearchLight";
 
@@ -327,11 +327,11 @@ void ElecSearchLight::UpdateModelMatrix() {
 }
 
 void ElecSearchLight::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_801543A8 context;
+    ElecSearchLightHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
-    fn_8015AA84(&args, fn_80156018, &context);
+    ForEachPlayerHit(args, OnHitChar, &context);
 }
 
 void ElecSearchLight::OnCommand(CharCommand &command) {}

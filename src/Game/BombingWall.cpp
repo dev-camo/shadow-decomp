@@ -6,6 +6,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SwitchManager.h"
@@ -159,7 +160,7 @@ void BombingWall::OnAttack(AttackCallbackParam &param) {
         if (attack.get() != 0 && (attack->field_0x40 & 0x200)) {
             param.field_0x54 = 3;
 
-            boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+            boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_STAGE_BREAK_OBJ_HARD);

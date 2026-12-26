@@ -2,12 +2,11 @@
  * descriptor is "ENERGY_CORE"): an energy core placed as a gadget and one created at run time. Both
  * own an EnergyCore::EnergyCore (named after the class in the bound callback's RTTI string), which
  * holds a sphere probe of radius 10 around its character info and an effect (0xAD or 0xB1 by type).
- * For the first character info in the probe's hits that passes fn_8015AA84's virtual test, the
- * core requests item 7 or 8 (by type) through fn_8015F6EC once and marks itself touched whatever
- * the request's result; its owner then ends, the placed one after playing effect 0x2A1 or 0x2A5
- * (by type) at its position (behaviour inferred). File name inferred from the namespace. Method
- * names marked "(name inferred)" are not original. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first).
+ * The first player in the probe is given item 7 or 8 (by type), and the core marks itself touched;
+ * its owner then ends, the placed one after playing effect 0x2A1 or 0x2A5 (by type) at its position
+ * (behaviour inferred). File name inferred from the namespace. Method names marked "(name
+ * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first).
  *
  * The probe's collision callback is a boost::function object built with
  * boost::bind(&EnergyCore::OnCollision, this, _1); its manager, invoker and copy functions come
@@ -15,6 +14,7 @@
 #include "Game/EnergyCore.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
@@ -60,9 +60,9 @@ class EnergyCore {
     void fn_801018C8();
     /* Ends the effect (name inferred). */
     void StopEffect();
-    /* The handle target's callback while its probe has hits: passes the hits to fn_8015AA84 with
-     * fn_801020B0 and sets bit 0 of m_flags (touched) once the callback has requested an item for
-     * one of them; whether the item was delivered is not checked (name inferred). */
+    /* The handle target's callback while its probe has hits: gives the item to the first player
+     * (ForEachPlayerHit, GiveItem) and sets bit 0 of m_flags (touched) once that is done (name
+     * inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     /* Whether bit 0 of m_flags is set, that is, whether a hit has led to an item request (name
@@ -79,21 +79,20 @@ class EnergyCore {
 };
 CHECK_SIZEOF(EnergyCore, 0x20);
 
-/* What the hit callback receives (placeholder name). */
-struct UnkHitContext_801016FC {
-    UnkHitContext_801016FC() : m_type(0), m_given(false) {}
+/* What GiveItem needs (name inferred). */
+struct HitContext {
+    HitContext() : m_type(0), m_given(false) {}
 
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x8 */ s32 m_type;
-    /* 0xC */ bool m_given; /* set after the first item request, whatever its result */
+    /* 0xC */ bool m_given; /* set by GiveItem */
 };
-CHECK_SIZEOF(UnkHitContext_801016FC, 0x10);
+CHECK_SIZEOF(HitContext, 0x10);
 
-/* The callback that fn_8015AA84 calls for the character infos in the hits that pass its virtual
- * test (USA 0x8015ABA4): requests the type's item for the first one through fn_8015F6EC and then
- * sets m_given without checking the result (behaviour inferred). */
-static void fn_801020B0(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_801016FC *context = static_cast<UnkHitContext_801016FC *>(arg);
+/* Gives the item of the core's type to the first player in the probe (name inferred): sends it a
+ * Player::GetItemCommand (fn_8015F6EC) and sets m_given. */
+static void GiveItem(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (context != 0 && !context->m_given) {
         fn_8015F6EC(hit, s_itemIds[context->m_type], g_gaugeMax, 0);
@@ -153,11 +152,11 @@ void EnergyCore::StopEffect() {
 }
 
 void EnergyCore::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_801016FC context;
+    HitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_type = m_type;
-    fn_8015AA84(&args, fn_801020B0, &context);
+    ForEachPlayerHit(args, GiveItem, &context);
 
     if (context.m_given) {
         m_flags.Set(0);

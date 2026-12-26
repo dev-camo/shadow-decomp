@@ -406,7 +406,7 @@ CHECK_SIZEOF(PressGroundCommand, 0x14);
 
 /* The command with the id 0x101. Its destructor (0x8009DBB4) and vtable are defined elsewhere; the
  * constructor passes 0x101 and its argument to the base constructor and is defined in the class:
- * its only copy (0x80100030) follows the DashPanel gadget's hit callback, the first of its three
+ * its only copy (0x80100030) follows the DashPanel gadget's LaunchChar, the first of its three
  * callers in the link. The Spring gadget sends it with 4 to the character it launches. */
 class CancelBehaviorCommand : public PlayerCommand {
   public:
@@ -419,10 +419,10 @@ CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
  * destructor and the vtable are elsewhere. The first constructor below passes 0x12B and the
  * priority to the base constructor, copies target to 0x14 and stores the two vector pointers and
  * arg3. It is defined in the class: its only copy (0x8014D730) sits among the functions that the
- * NOBI_KUSA gadget's file instantiates where its hit callback first uses them. That gadget sends it
- * with the point and the angles it carries the character at (meaning inferred from that use).
- * Passing target by value is inferred, as for TouchHangCommand. The second constructor (0x8009E8D8,
- * also defined in the class) passes 0x12B and the priority to the base constructor,
+ * NOBI_KUSA gadget's file instantiates where its CatchOrLaunchChar first uses them. That gadget
+ * sends it with the point and the angles it carries the character at (meaning inferred from that
+ * use). Passing target by value is inferred, as for TouchHangCommand. The second constructor
+ * (0x8009E8D8, also defined in the class) passes 0x12B and the priority to the base constructor,
  * default-constructs the weak pointer at 0x14, zeroes the words at 0x1C and 0x20 and stores arg0 at
  * 0x24. The ELEC_LIGHT gadget sends it with 0 and 2 to the character info it catches and
  * Player::EndExternalControlCommand when it lets it go (meanings inferred from the names). */
@@ -575,7 +575,7 @@ CHECK_SIZEOF(EndExternalControlCommand, 0x14);
 /* The constructor at 0x8010DFD0 passes 0x10B as the command id and the priority to the base
  * constructor and copy-constructs the vector at 0x14. The vector is taken by const reference
  * (inferred): the ELEC_LIGHT gadget builds it into an argument temporary after the allocation. The
- * constructor is defined in the class: its only copy is emitted after fn_8010DE60 of the item box's
+ * constructor is defined in the class: its only copy is emitted after GiveItem of the item box's
  * file, the first function in the link to construct one, and the ELEC_LIGHT gadget calls that copy.
  * It is not expanded at its uses because its body calls the vector's inline copy constructor. */
 class HomingJumpCommand : public PlayerCommand {
@@ -614,7 +614,7 @@ namespace Player {
  * movement comes near their line (meaning inferred from those uses). The constructor passes 0x111
  * as the command id and the priority to the base constructor and copies the two weak pointers to
  * 0x14 and 0x1C. It is defined in the class: its only copy (0x800F618C) follows the CATCHSTICK
- * gadget's hit callback, the first of its two callers in the link. Passing the weak pointers by
+ * gadget's SendTouchLine, the first of its two callers in the link. Passing the weak pointers by
  * value follows the bars' call, which constructs a temporary for each. */
 class TouchLineCommand : public PlayerCommand {
   public:

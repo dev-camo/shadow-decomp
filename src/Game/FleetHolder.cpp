@@ -16,6 +16,7 @@
  * includes through RangeBase.h, and of EffectLauncher.h, which UnkEffectParams_8015F0B8.h includes.
  * Revisit when the original inline functions behind that data are found. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
@@ -477,7 +478,7 @@ void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackP
     param.field_0x54 = 1;
     if (data->m_cannonHealth[m_index] < 0.0001f) {
         if (!m_fleet->fn_800CC39C(m_index)) {
-            m_fleet->DamageCallback(12.0f, fn_8015D570(&param));
+            m_fleet->DamageCallback(12.0f, GetAttacker(param));
             m_fleet->fn_800CC330(m_index);
         }
         param.field_0x54 = 3;
@@ -719,7 +720,7 @@ bool EggFleet::fn_800CCBBC() {
 
 void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 1;
-    DamageCallback(param.m_damage, fn_8015D570(&param));
+    DamageCallback(param.m_damage, GetAttacker(param));
     if (field_0x38.Test(1)) {
         param.field_0x54 = 3;
     }

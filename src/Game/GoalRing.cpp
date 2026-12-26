@@ -7,6 +7,7 @@
 #include "Game/GoalRing.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectLauncher.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
@@ -21,10 +22,9 @@
 /* The colour effect id of each colour, -1 for none (name inferred). */
 static const s32 s_colorEffectIds[] = {0x2BB, 0x2B5, 0x2BE, 0x2C1, 0x2B8, 0x2B2, 0x2AF, -1};
 
-/* The callback that fn_8015AA84 calls for each character info in the collision results (placeholder
- * name). context is the address of OnCollision's flag: sets it and passes MissionManager to
- * fn_8016DA34 (behaviour inferred). */
-static void fn_80106F48(boost::shared_ptr<CharInfo> hit, void *context) {
+/* The touch of a player completes the goal mission (fn_8016DA34; name inferred). context is the
+ * address of OnCollision's flag, which it sets. */
+static void CompleteMission(boost::shared_ptr<CharInfo> hit, void *context) {
     bool *touched = static_cast<bool *>(context);
 
     if (touched != 0) {
@@ -149,7 +149,7 @@ void GoalRing::UpdatePositions() {
 void GoalRing::OnCollision(ColliDetectArgs &args) {
     bool touched = false;
 
-    fn_8015AA84(&args, fn_80106F48, &touched);
+    ForEachPlayerHit(args, CompleteMission, &touched);
 
     if (touched) {
         if (m_model.get() != 0) {

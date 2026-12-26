@@ -6,6 +6,7 @@
  * from the boost headers. */
 #include "Game/SecretDisk.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -116,7 +117,7 @@ void SecretDisk::UpdateModelMatrix() {
 }
 
 void SecretDisk::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 1 && fn_8015AC84(args)) {
+    if (m_state == 1 && IsTouchedByPlayer(args)) {
         m_state = 2;
     }
 }

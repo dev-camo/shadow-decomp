@@ -10,6 +10,7 @@
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/PoisonGas.h"
 #include "Game/CharCommandUnit.h"
@@ -26,21 +27,19 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* What the hit callback receives (placeholder name): the gas's character info, which the callback
- * does not read, and, as output, whether the callback ran for any character info. */
-struct UnkHitContext_80110974 {
-    UnkHitContext_80110974() : m_hit(false) {}
+/* What AddTouchScore receives (name inferred): the gas's character info, which it does not read,
+ * and, as output, whether anybody is in the gas. */
+struct PoisonGasHitContext {
+    PoisonGasHitContext() : m_hit(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkHitContext_80110974, 0xC);
+CHECK_SIZEOF(PoisonGasHitContext, 0xC);
 
-/* The callback that fn_8015B004 calls for the character infos in the collision results that pass
- * its filter (their IsPlayerOrNpc, vtable offset 0x18, returns true): when the context is not null,
- * passes the character info to AddScore with SCORE_BK_GAS_TOUCH and records the hit. */
-static void fn_80111E10(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80110974 *context = static_cast<UnkHitContext_80110974 *>(arg);
+/* Adds the score of a player or NPC in the gas, SCORE_BK_GAS_TOUCH (name inferred). */
+static void AddTouchScore(boost::shared_ptr<CharInfo> hit, void *arg) {
+    PoisonGasHitContext *context = static_cast<PoisonGasHitContext *>(arg);
 
     if (context != 0) {
         AddScore(hit, SCORE_BK_GAS_TOUCH);
@@ -135,10 +134,10 @@ void PoisonGas::UpdatePositions() {
 }
 
 void PoisonGas::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_80110974 context;
+    PoisonGasHitContext context;
 
     context.m_charInfo = m_charInfo;
-    fn_8015B004(&args, fn_80111E10, &context);
+    ForEachPlayerOrNpcHit(args, AddTouchScore, &context);
 
     if (context.m_hit) {
         m_state = 2;

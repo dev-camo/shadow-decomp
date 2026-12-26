@@ -15,6 +15,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecCircuitColli.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerUtility.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -27,8 +28,7 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* What the hit callback receives: the gadget's character info and the gadget itself (name
- * inferred). */
+/* What OnHitChar receives (name inferred): the gadget's character info and the gadget itself. */
 struct ElecCircuitColliHitContext {
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ ElecCircuitColli *m_owner;
@@ -40,8 +40,8 @@ const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 /* The half extents of the box probe (fn_800C7C34's halfExtents), built at startup. */
 static Vector3 lbl_80585778(100.0f, 100.0f, 45.0f);
 
-/* The callback that fn_8015AA84 calls for each character info in the collision results, with the
- * context of OnCollision. */
+/* The touch of a player: when the player is not in an electric circuit (IsPlayerInElectricCircuit),
+ * passes 0x202 and -1 to the probe's UnkSlot20 (name inferred). */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitColliHitContext *context = static_cast<ElecCircuitColliHitContext *>(arg);
 
@@ -100,7 +100,7 @@ void ElecCircuitColli::OnCollision(ColliDetectArgs &args) {
 
     context.m_charInfo = m_charInfo;
     context.m_owner = this;
-    fn_8015AA84(&args, OnHitChar, &context);
+    ForEachPlayerHit(args, OnHitChar, &context);
 }
 
 void ElecCircuitColli::OnCollisionEnd(ColliDetectArgs &args) {

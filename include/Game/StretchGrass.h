@@ -30,7 +30,7 @@ struct StretchGrassParams {
 };
 CHECK_SIZEOF(StretchGrassParams, 0x14);
 
-/* The moving part of the gadget (name inferred): the hit callback and the draw callback reach it
+/* The moving part of the gadget (name inferred): CatchOrLaunchChar and the draw callback reach it
  * through pointers. Its constructor (0x8014D2EC) clears every member. */
 struct StretchGrassState {
     StretchGrassState()

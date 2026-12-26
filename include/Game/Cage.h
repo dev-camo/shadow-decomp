@@ -27,10 +27,8 @@ namespace Cage {
  * inferred.
  *
  * The model's collision callback reads the switch of m_comId (SwitchManager) at each call: while it
- * is off, every character info that fn_8015B70C passes on (the hits whose collision object and
- * character info still lock and whose character info's category is CATEGORY_GADGET) is sent a new
- * BindCommand holding the cage's character info; once it is on, a ReleaseCommand instead. The
- * commands are requests (a null command when the allocation fails).
+ * is off, every gadget that touches the cage is sent a BindCommand with the cage's character info;
+ * once it is on, a ReleaseCommand instead (BindOrRelease).
  *
  * Each update first advances the model when there is one (GadgetModelInfo::Update, which can run
  * the collision callback), then, in state 0 only, once the switch is on: sets state 2; when there

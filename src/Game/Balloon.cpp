@@ -19,6 +19,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MinMax.h"
@@ -41,8 +42,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * (fn_800E6AC8) adds it to the resource requests (name inferred). */
 static const int kBalloonModelId = 0xC2;
 
-/* The give-item callback's first argument to fn_8015F6EC for each item 0-7 (Ring5, Ring10 and
- * Ring20 share 0 and differ in the count; name inferred). */
+/* GiveItem's first argument to fn_8015F6EC for each item 0-7 (Ring5, Ring10 and Ring20 share 0 and
+ * differ in the count; name inferred). */
 static const s32 s_getItemIds[] = {0, 0, 0, 1, 2, 3, 4, 9};
 
 /* The scale the VacuumBalloon's model shrinks to (name inferred), set at startup by this file's
@@ -55,32 +56,27 @@ const char *Balloon::s_name = "Balloon";
 
 } // namespace Balloon
 
-/* The give-item callback's context (placeholder name: the binary does not name it). Its
- * constructor (0x800E67B0) clears item and done. The context of the ITEM_BOX gadget's give-item
- * callback has the same layout, and its constructor (0x8010B648) is a separate, byte-identical
- * copy. Separate copies do not show whether the original had one class or two, so their original
- * relationship is unknown; each file keeps its own placeholder type. */
-struct UnkItemContext_800E67B0 {
-    UnkItemContext_800E67B0() : item(0), done(false) {}
+/* What GiveItem needs (name inferred). The ITEM_BOX gadget has a context of the same layout with a
+ * constructor of its own (0x800E67B0 here, 0x8010B648 there), so the original had two classes: the
+ * linker keeps only one copy of a function that two files define under the same name. */
+struct BalloonHitContext {
+    BalloonHitContext() : item(0), done(false) {}
 
     /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
     /* 0x0C */ s32 item;
-    /* Set by fn_800E8438 once it has processed an item request; it does not mean that the
-     * character received the item. */
+    /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
 };
-CHECK_SIZEOF(UnkItemContext_800E67B0, 0x14);
+CHECK_SIZEOF(BalloonHitContext, 0x14);
 
-/* The give-item callback (placeholder name): the callback that fn_8015AA84 calls for each
- * qualifying character info of the collision results (see Balloon::OnCollision), also called
- * directly with a single character info. Unless context's done is set, it passes the item's
- * s_getItemIds entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to
- * fn_8015F6EC, which sends the character info a Player::GetItemCommand (a null command when its
- * allocation fails), the context's position and 0xA9 to fn_8015D794 (an effect) and the sound
- * 0xE01D to AudioManager::Play; then it sets done, whatever the callees did with the request
- * (behaviour inferred). */
-static void fn_800E8438(boost::shared_ptr<CharInfo> hit, void *context) {
-    UnkItemContext_800E67B0 *give = static_cast<UnkItemContext_800E67B0 *>(context);
+/* Gives the context's item to a character (name inferred): the callback for the players that touch
+ * the balloon, also called directly for the character that attacks it (OnAttack) or draws it in
+ * with the vacuum (VacuumBalloon::OnArrived). Unless the context's done is set, sends the character
+ * a Player::GetItemCommand (fn_8015F6EC) with the item's s_getItemIds entry and a count (5, 10 or
+ * 20 for items 0, 1 and 2, 1 for the others), starts the effect 0xA9 at the context's position,
+ * plays sound 0xE01D and sets done. */
+static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
+    BalloonHitContext *give = static_cast<BalloonHitContext *>(context);
 
     if (!give->done) {
         int count = 1;
@@ -266,11 +262,11 @@ void Balloon::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Balloon::OnCollision(ColliDetectArgs &args) {
-    UnkItemContext_800E67B0 context;
+    BalloonHitContext context;
 
     context.position = m_charInfo->m_position;
     context.item = m_params.item;
-    fn_8015AA84(&args, fn_800E8438, &context);
+    ForEachPlayerHit(args, GiveItem, &context);
 
     if (context.done) {
         m_state = STATE_DONE;
@@ -297,11 +293,11 @@ void Balloon::OnAttack(AttackCallbackParam &param) {
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                    UnkItemContext_800E67B0 context;
+                    BalloonHitContext context;
 
                     context.position = m_charInfo->m_position;
                     context.item = m_params.item;
-                    fn_800E8438(attacker, &context);
+                    GiveItem(attacker, &context);
                 }
             }
         }
@@ -448,7 +444,7 @@ void VacuumBalloon::OnArrived() {
     boost::shared_ptr<CharInfo> charInfo = GetOwner().lock();
 
     if (charInfo.get() != 0) {
-        UnkItemContext_800E67B0 context;
+        BalloonHitContext context;
 
         context.position = GetPosition();
         context.item = m_item;
@@ -456,7 +452,7 @@ void VacuumBalloon::OnArrived() {
          * original stores 0 to it again here (0x800E6770); without this store the function is 8
          * bytes shorter. Revisit if the original context type is found. */
         context.done = false;
-        fn_800E8438(charInfo, &context);
+        GiveItem(charInfo, &context);
     }
 }
 

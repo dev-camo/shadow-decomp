@@ -6,6 +6,7 @@
  * boost headers. */
 #include "Game/Cage.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SwitchManager.h"
@@ -26,22 +27,20 @@ static Vector3 s_size(10.0f, 12.5f, 10.0f);
  * is on: one for entry 0 and one for entry 1 (name inferred). */
 static Vector3 s_switchedSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
 
-/* What the hit callback needs to know (placeholder name): the cage's character info and which
- * command to send, 0 for a BindCommand and 1 for a ReleaseCommand. */
-struct UnkHitContext_800F22BC {
-    UnkHitContext_800F22BC() : m_command(0) {}
+/* What BindOrRelease needs (name inferred): the cage's character info and which command to send, 0
+ * for a BindCommand and 1 for a ReleaseCommand. */
+struct CageHitContext {
+    CageHitContext() : m_command(0) {}
 
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x8 */ s32 m_command;
 };
-CHECK_SIZEOF(UnkHitContext_800F22BC, 0xC);
+CHECK_SIZEOF(CageHitContext, 0xC);
 
-/* The callback that fn_8015B70C calls for the character infos of the collision results: passes the
- * character info's ReceiveCommand a new BindCommand (m_command 0) or ReleaseCommand (m_command 1)
- * holding the cage's character info (a null command when the allocation fails; the call still
- * happens); any other value, or a null context, sends nothing. */
-static void fn_800F3070(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_800F22BC *context = static_cast<UnkHitContext_800F22BC *>(arg);
+/* Sends a gadget that touches the cage a BindCommand or a ReleaseCommand, as the context says, with
+ * the cage's character info (name inferred). */
+static void BindOrRelease(boost::shared_ptr<CharInfo> hit, void *arg) {
+    CageHitContext *context = static_cast<CageHitContext *>(arg);
 
     if (context == 0) {
         return;
@@ -213,20 +212,20 @@ void Cage::UpdateModelMatrix() {
     }
 }
 
-/* The original builds a context and calls fn_8015B70C separately in each branch (two stack
+/* The original builds a context and calls ForEachHitOfCategory separately in each branch (two stack
  * contexts, two calls); one shared context compiles 15 words shorter. */
 void Cage::OnCollision(ColliDetectArgs &args) {
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
-        UnkHitContext_800F22BC context;
+        CageHitContext context;
 
         context.m_charInfo = m_charInfo;
-        fn_8015B70C(&args, fn_800F3070, &context, CharInfo::CATEGORY_GADGET);
+        ForEachHitOfCategory(args, BindOrRelease, &context, CharInfo::CATEGORY_GADGET);
     } else {
-        UnkHitContext_800F22BC context;
+        CageHitContext context;
 
         context.m_charInfo = m_charInfo;
         context.m_command = 1;
-        fn_8015B70C(&args, fn_800F3070, &context, CharInfo::CATEGORY_GADGET);
+        ForEachHitOfCategory(args, BindOrRelease, &context, CharInfo::CATEGORY_GADGET);
     }
 }
 

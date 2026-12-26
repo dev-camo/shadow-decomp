@@ -61,8 +61,8 @@ struct UnkRingParams_8011B170 {
      * qualifying hit and GetGroundHeight returns 0 (Create stores 6). */
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of resource 0x7C, drawn at the ring's position */
-    /* Passed to fn_80238A78 as its last argument by OnCommand, and the hit callback passes the
-     * character info to AddScore only when it is true. */
+    /* Passed to fn_80238A78 as its last argument by OnCommand, and GiveRing passes the character
+     * info to AddScore only when it is true. */
     /* 0x34 */ bool field_0x34;
 };
 CHECK_SIZEOF(UnkRingParams_8011B170, 0x38);
@@ -127,9 +127,8 @@ class ScatteringRing : public Task {
      * inferred; the function does not use the object it is called on; the reference spelling is
      * inferred). */
     float GetGroundHeight(const Vector3 &position);
-    /* Passes args to fn_8015B004 with the hit callback; true when the callback ran for a
-     * character info whose IsPlayerOrNpc (tested by fn_8015B004) and CanGetItem both returned
-     * true (name inferred). */
+    /* Gives the ring to the first player or NPC of args that takes items (GiveRing) and returns
+     * whether there was one (name inferred). */
     bool IsTouched(ColliDetectArgs &args);
     /* The character info's command handler: for a command with the id 0x14 it passes the
      * command, the position, a copy of the rotation and field_0x34 to fn_80238A78, sets Task flag

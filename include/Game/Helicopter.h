@@ -173,7 +173,7 @@ class Helicopter : public Gadget {
     /* The attack callback. Reports 5 unless the attack object still exists with bit 1 (0x2) of its
      * word at 0x40 clear: then it reports 1 and, unless STATE_DESTROYED is already set, subtracts
      * the callback parameter's m_damage from the health; when the health is then below 0 or
-     * fn_8000A950 reports it as 0, it reports 3, passes the attacker (fn_8015D570), when there is
+     * fn_8000A950 reports it as 0, it reports 3, passes the attacker (GetAttacker), when there is
      * one, to AddScore with SCORE_CITY_HELICOPTER and sets STATE_DESTROYED. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

@@ -11,6 +11,7 @@
  * their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/SpringPanel.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -33,18 +34,17 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* What the hit callback needs to know about the panel (placeholder name): its character info,
- * its parameters and the position the character is placed at, and, as output, whether the
- * callback launched a character. */
-struct UnkHitContext_801590DC {
-    UnkHitContext_801590DC() : m_params(0), m_position(0), m_hit(false) {}
+/* What LaunchChar needs to know about the panel (name inferred): its character info, its parameters
+ * and the position the player is placed at, and, as output, whether one was launched. */
+struct SpringPanelHitContext {
+    SpringPanelHitContext() : m_params(0), m_position(0), m_hit(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ const SpringPanelParams *m_params;
     /* 0x0C */ const Vector3 *m_position;
     /* 0x10 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkHitContext_801590DC, 0x14);
+CHECK_SIZEOF(SpringPanelHitContext, 0x14);
 
 /* Launch speeds for the levels 0 to 15; the level in between is interpolated (name inferred). */
 static const float s_launchSpeeds[16] = {150.0f,  300.0f,  450.0f,  600.0f,  750.0f,  900.0f,
@@ -56,16 +56,12 @@ static ColorARGB s_cycleColor0(0xFF, 0x33, 0x00, 0x00);
 static ColorARGB s_cycleColor1(0xFF, 0x7F, 0x00, 0x00);
 static ColorARGB s_cycleColor2(0xFF, 0x99, 0x33, 0x00);
 
-/* The callback that fn_8015AA84 calls for each character info it takes from the hits. When the
- * panel's character info has expired it returns at once; otherwise it sends the character the
- * commands that take its control, place it, turn it and launch it, then sets m_hit. Each command
- * is allocated and passed to the character's ReceiveCommand; a failed allocation passes a null
- * pointer, and m_hit is set all the same. The level is not range-checked: its integer part
- * (truncated toward zero) indexes the table, and the speed is interpolated towards the next entry
- * only when that index is less than 15 (a signed compare, so a negative index is interpolated
- * too). */
-static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_801590DC *context = static_cast<UnkHitContext_801590DC *>(arg);
+/* Launches a player that touches the panel (name inferred): unless the panel's character info has
+ * expired, sends the player the commands that take its control for a time, place it, turn it and
+ * launch it. The integer part of "level" is the index of the speed, which is interpolated towards
+ * the next one only below index 15; the level is not range-checked. */
+static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    SpringPanelHitContext *context = static_cast<SpringPanelHitContext *>(arg);
 
     boost::shared_ptr<GadgetCharInfo> panelInfo = context->m_charInfo.lock();
 
@@ -232,12 +228,12 @@ void SpringPanel::UpdateModelMatrix() {
 }
 
 void SpringPanel::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_801590DC context;
+    SpringPanelHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
     context.m_position = &m_position;
-    fn_8015AA84(&args, fn_8015A260, &context);
+    ForEachPlayerHit(args, LaunchChar, &context);
 
     if (context.m_hit && m_model != 0) {
         m_model->DisableCollisionCallbacks(1.0f);

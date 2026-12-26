@@ -10,6 +10,7 @@
  * in SetCollision.cpp. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/HintCollision.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -211,9 +212,9 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 
     bool hit;
     if (m_hintFlags.Test(0)) {
-        hit = fn_8015B1C4(args);
+        hit = IsTouchedByPlayerOrNpc(args);
     } else {
-        hit = fn_8015AC84(args);
+        hit = IsTouchedByPlayer(args);
     }
 
     if (hit) {

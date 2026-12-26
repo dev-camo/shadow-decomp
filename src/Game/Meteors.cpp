@@ -18,6 +18,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Meteors.h"
 #include "Game/MetersToUnits.h"
@@ -310,7 +311,7 @@ void Meteors::OnAttack(AttackCallbackParam &param) {
         if (m_health < 0.0f || fn_8000A950(m_health)) {
             param.field_0x54 = 3;
 
-            boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+            boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
             if (attacker.get() != 0) {
                 AddScore(attacker, SCORE_ARK_METEOR_SMALL);
             }

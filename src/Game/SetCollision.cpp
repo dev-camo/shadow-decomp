@@ -10,6 +10,7 @@
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/SetCollision.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
@@ -216,21 +217,21 @@ void SetCollision::CopyFromOwner(SetAdapter *owner) {
 void SetCollision::OnCollisionNotAvailable(ColliDetectArgs &args) {}
 
 void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
-    if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
+    if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
         SwitchManager::Instance()->SetState(m_params.id, 1);
         m_state = 3;
     }
 }
 
 void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
-    if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
+    if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
         m_state = 3;
     }
 }
 
 void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
-    if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
+    if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
         SwitchManager::Instance()->SetState(m_params.id, 0);
         m_state = 3;
     }

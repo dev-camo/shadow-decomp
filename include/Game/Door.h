@@ -76,7 +76,7 @@ class SetDoor : public Gadget {
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();
-    /* True when the box probe has hits for which fn_8015AC84 is true (name inferred). */
+    /* True while a player is in the box probe (name inferred). */
     bool IsTouched();
     /* The character info's command handler: a SetTransparentCommand (id 0x17) passes its alpha to
      * the model's SetOpacity when it is below 1 and calls the model's ResetOpacity otherwise, and

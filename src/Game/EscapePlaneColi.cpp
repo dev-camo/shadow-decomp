@@ -11,6 +11,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/CommandCollision.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
@@ -70,16 +71,16 @@ void Finalize() {}
 
 } // namespace EscapePlaneColi
 
-/* The callback of the gadget's CommandCollision (name inferred). When the collision has a hit that
- * fn_8015AC84 accepts, or one of the plane (ID_ESCAPE_PLANE, fn_8015B544), it looks up the first
- * character info in the shared table with ID_ESCAPE_PLANE_CONTROLLER (that of an
- * EscapePlaneController::Controller). When there is such an entry and its character info still
- * exists, it sends that one a command chosen by the parameter "type": 0 a
- * GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with the fifth parameter, 2
- * an AccelerateCommand with the vector (sixth parameter, 0, 0) and 3 a SetPositionCommand with the
- * vector (fifth parameter, sixth parameter, 0); other types send nothing. Whether or not a command
- * was sent, it then sets bit 0 of the CommandCollision's flags, and the CommandCollision does not
- * call it while that bit is set. Without such a hit it does nothing. */
+/* The callback of the gadget's CommandCollision (name inferred). When a player or the plane
+ * (ID_ESCAPE_PLANE) touches the collision, it looks up the first character info in the shared table
+ * with ID_ESCAPE_PLANE_CONTROLLER (that of an EscapePlaneController::Controller). When there is
+ * such an entry and its character info still exists, it sends that one a command chosen by the
+ * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
+ * the fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, 0) and 3 a
+ * SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types send
+ * nothing. Whether or not a command was sent, it then sets bit 0 of the CommandCollision's flags,
+ * and the CommandCollision does not call it while that bit is set. Without such a touch it does
+ * nothing. */
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
@@ -87,10 +88,10 @@ static void OnCollision(CommandCollision::Args &args) {
 
     /* The second test is made only when the first fails, and one comparison then tests the result
      * of whichever call was last (0x8025E534-0x8025E554). */
-    bool hit = fn_8015AC84(*detectArgs);
+    bool hit = IsTouchedByPlayer(*detectArgs);
 
     if (!hit) {
-        hit = fn_8015B544(*detectArgs, CharInfo::CATEGORY_GADGET, CharInfo::ID_ESCAPE_PLANE);
+        hit = IsTouchedBy(*detectArgs, CharInfo::CATEGORY_GADGET, CharInfo::ID_ESCAPE_PLANE);
     }
     if (hit) {
         UnkCharInfoNode_801DCB14 *node =

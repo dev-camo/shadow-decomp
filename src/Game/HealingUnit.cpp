@@ -8,6 +8,7 @@
 #include "Game/HealingUnit.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -30,17 +31,16 @@ namespace HealingUnit {
 
 const char *HealingBlast::s_name = "HealingBlast";
 
-/* What HealingBlast::OnCollision passes to fn_8015B384 for the hit callback (placeholder name): the
- * blast's owner and amount, for the RecoverCommands that the hit callback sends. The original has
- * weak out-of-line copies of its constructor (0x801075DC, which also sets the amount to 0) and
+/* What SendRecover needs (name inferred): the blast's owner and amount. The original has weak
+ * out-of-line copies of its constructor (0x801075DC, which also sets the amount to 0) and
  * destructor (0x80107590), hence the user-declared constructor. */
-struct UnkHitContext_8010750C {
-    UnkHitContext_8010750C() : m_amount(0.0f) {}
+struct HitContext {
+    HitContext() : m_amount(0.0f) {}
 
     /* 0x0 */ boost::weak_ptr<CharInfo> m_owner;
     /* 0x8 */ float m_amount;
 };
-CHECK_SIZEOF(UnkHitContext_8010750C, 0xC);
+CHECK_SIZEOF(HitContext, 0xC);
 
 HealingUnit::HealingUnit() : PickupBase(ID_HEALING_UNIT) {
     SetName("HealingUnit");
@@ -273,11 +273,10 @@ void HealingUnit::UpdateMotion(float dt) {
     m_charInfo->m_acceleration.Clear();
 }
 
-/* The hit callback of HealingBlast::OnCollision (placeholder name): when the context is not null,
- * sends the character info a new RecoverCommand with the context's owner and amount (null when
- * its allocation fails; sent either way). */
-static void fn_80107EAC(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8010750C *context = static_cast<UnkHitContext_8010750C *>(arg);
+/* Sends an object in the blast a RecoverCommand with the blast's owner and amount (name
+ * inferred). */
+static void SendRecover(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (context != 0) {
         hit->ReceiveCommand(new RecoverCommand(context->m_owner, context->m_amount));
@@ -351,11 +350,11 @@ void HealingBlast::Update(float dt) {
 }
 
 void HealingBlast::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_8010750C context;
+    HitContext context;
 
     context.m_owner = m_owner;
     context.m_amount = m_amount;
-    fn_8015B384(&args, fn_80107EAC, &context);
+    ForEachRecoverableHit(args, SendRecover, &context);
     m_handle->SetFlags(2);
 }
 

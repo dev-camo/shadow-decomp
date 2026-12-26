@@ -12,6 +12,8 @@
  * real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCallback.h"
+#include "Game/GadgetCollision.h"
 #include "Game/PowerDeviceCage.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -45,11 +47,9 @@ static const float s_objectFarDistance = MetersToUnits(20.0f);
 
 const char *PowerDeviceCage::s_name = "PowerDeviceCage";
 
-/* The callback that fn_8015AA84 calls for each hit whose collision object and character info still
- * lock and whose character info's IsPlayer returns true (placeholder name). context is the
- * gadget that OnCollision passes; when it is not null, sets bit 0 of its m_flags (behaviour
- * inferred). */
-static void fn_800D3488(boost::shared_ptr<CharInfo> hit, void *context) {
+/* The touch of a player: sets bit 0 of the m_flags of the cage, which OnCollision passes as the
+ * context (name inferred). */
+static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *context) {
     PowerDeviceCage *cage = static_cast<PowerDeviceCage *>(context);
 
     if (cage != 0) {
@@ -244,12 +244,12 @@ void PowerDeviceCage::UpdateModelMatrix() {
 
 void PowerDeviceCage::OnCollision(ColliDetectArgs &args) {
     if (m_state == 0) {
-        fn_8015AA84(&args, fn_800D3488, this);
+        ForEachPlayerHit(args, OnHitChar, this);
     }
 }
 
 void PowerDeviceCage::OnAttack(AttackCallbackParam &param) {
-    if (fn_8015D4E4(&param)) {
+    if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
 
         if (attack.get() != 0 && !(attack->field_0x40 & 2)) {

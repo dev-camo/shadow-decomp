@@ -17,6 +17,7 @@
 #include "Game/Fan.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
@@ -43,25 +44,24 @@ namespace Fan {
 static const char *s_modelFileName = "FAN.BIN";
 const char *Fan::s_name = "Fan";
 
-/* What the hit callbacks receive (placeholder name). */
-struct UnkHitContext_80103098 {
-    UnkHitContext_80103098() : m_params(0), m_hit(false) {}
+/* What StartStream and BlowChar need (name inferred). */
+struct HitContext {
+    HitContext() : m_params(0), m_hit(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x08 */ boost::weak_ptr<CharInfo> m_target; /* the last character info sent a command */
+    /* 0x08 */ boost::weak_ptr<CharInfo> m_target; /* the last player sent a command */
     /* 0x10 */ FanParams *m_params;
     /* 0x14 */ bool m_hit; /* set when the callback sent a command */
 };
-CHECK_SIZEOF(UnkHitContext_80103098, 0x18);
+CHECK_SIZEOF(HitContext, 0x18);
 
-/* The hit callback while the fan runs: returns at once when the fan's character info has
- * expired; otherwise passes the character info's ReceiveCommand a new AccelerateCommand (null when
- * the allocation fails) along the fan's axis scaled by the parameter "power", for an upward fan
- * also by (top - height) / top, where height is the character's height above the fan (at least 0)
- * and top is twice "Z" plus 5 times the cosine of g_gameState.clock.totalTime, then sets
- * m_hit and m_target whether or not the allocation succeeded (behaviour inferred). */
-static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80103098 *context = static_cast<UnkHitContext_80103098 *>(arg);
+/* Blows a player along the fan's axis (name inferred), unless the fan's character info has expired:
+ * sends it an AccelerateCommand along the axis scaled by the parameter "power", for an upward fan
+ * also by (top - height) / top, where height is the player's height above the fan (at least 0) and
+ * top is twice "Z" plus 5 times the cosine of g_gameState.clock.totalTime. Then sets m_hit and
+ * m_target. */
+static void BlowChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> charInfo(context->m_charInfo.lock());
 
     if (charInfo.get() == 0) {
@@ -92,12 +92,10 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
     context->m_target = hit;
 }
 
-/* The hit callback that starts a character's stream: for a character info with ID_PLAYER, passes
- * its ReceiveCommand a new ClrVelocityCommand, then a new Player::StreamCommand (each null when its
- * allocation fails), then sets m_hit and m_target whether or not the allocations succeeded
- * (behaviour inferred). */
-static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_80103098 *context = static_cast<UnkHitContext_80103098 *>(arg);
+/* Starts the stream of a player itself (ID_PLAYER), not of its option or vehicle (name inferred):
+ * sends it a ClrVelocityCommand and a Player::StreamCommand, then sets m_hit and m_target. */
+static void StartStream(boost::shared_ptr<CharInfo> hit, void *arg) {
+    HitContext *context = static_cast<HitContext *>(arg);
 
     if (context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
         hit->ReceiveCommand(new ClrVelocityCommand(4));
@@ -304,11 +302,11 @@ void Fan::OnCollision(ColliDetectArgs &args) {
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
         if (target.get() != 0 && !IsPlayerInStream(target)) {
-            UnkHitContext_80103098 context;
+            HitContext context;
 
             context.m_charInfo = m_charInfo;
             context.m_params = &m_params;
-            fn_8015AA84(&args, fn_80103C4C, &context);
+            ForEachPlayerHit(args, StartStream, &context);
 
             if (context.m_hit) {
                 m_target = context.m_target;
@@ -317,11 +315,11 @@ void Fan::OnCollision(ColliDetectArgs &args) {
     }
 
     if (m_state.Test(2)) {
-        UnkHitContext_80103098 context;
+        HitContext context;
 
         context.m_charInfo = m_charInfo;
         context.m_params = &m_params;
-        fn_8015AA84(&args, fn_80103D44, &context);
+        ForEachPlayerHit(args, BlowChar, &context);
 
         if (context.m_hit) {
             m_state.Set(0);

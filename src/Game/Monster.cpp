@@ -3,6 +3,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Monster.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterControl.h"
@@ -342,7 +343,7 @@ void Monster::OnControl(int kind) {
 }
 
 void Monster::OnAttack(AttackCallbackParam &param) {
-    if (fn_8015D4E4(&param)) {
+    if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
 
         if (attack.get() != 0 && (attack->field_0x40 & 0x10)) {

@@ -55,10 +55,10 @@ class Elevator : public Gadget {
 
     /* The bits of m_hitFlags (name inferred). */
     enum Flag {
-        /* Set by OnCollision for a hit for which fn_8015AC84 is true; cleared at the start of
-         * every update, before the model and the target object are advanced and the state runs.
-         * STATE_WAITING enters STATE_TO_DESTINATION instead of STATE_AT_START when it is set as
-         * the switch reports 1. */
+        /* Set by OnCollision when a player touches the elevator; cleared at the start of every
+         * update, before the model and the target object are advanced and the state runs.
+         * STATE_WAITING enters STATE_TO_DESTINATION instead of STATE_AT_START when it is set as the
+         * switch reports 1. */
         FLAG_TOUCHED = 0
     };
 
@@ -117,7 +117,7 @@ class Elevator : public Gadget {
     /* Calls the model's DisableAllCollisionSettings and DeleteAllModels without testing the model
      * pointer and releases the crash info. */
     void ReleaseModel();
-    /* The model's collision callback: sets FLAG_TOUCHED when fn_8015AC84 is true for the hits. */
+    /* The model's collision callback: sets FLAG_TOUCHED when a player touches the elevator. */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;

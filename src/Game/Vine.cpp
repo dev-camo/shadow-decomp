@@ -19,6 +19,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/Vine.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -620,7 +621,7 @@ void FireBall::Update(float dt) {
         Vector3 hit;
 
         Vector3 end = m_charInfo->m_position + m_param.m_velocity;
-        if (fn_8015D61C(&hit, m_charInfo->m_position, end)) {
+        if (ProbeSegment(&hit, m_charInfo->m_position, end)) {
             m_charInfo->m_position = hit;
             m_state = 2;
         } else {

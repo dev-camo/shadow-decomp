@@ -29,18 +29,13 @@ CHECK_SIZEOF(CaptureCageParams, 0xC);
 namespace CaptureCage {
 
 /* CaptureCage::CaptureCage (class name from RTTI; the gadget's descriptor is "CAPTURE_CAGE"): a
- * cage of the CAPTURECAGE.BIN model that selects the nearest eligible touching character and sends
- * it bind requests, and a release request when it breaks (behaviour inferred); names inferred.
+ * cage of the CAPTURECAGE.BIN model that binds the nearest enemy that touches it and releases it
+ * when the cage breaks (behaviour inferred); names inferred.
  *
  * The model's collision callback does nothing while FLAG_BROKEN or FLAG_CAPTURED of m_stateFlags is
- * set. Otherwise it passes fn_800F48A8 to fn_8015B70C with CATEGORY_ENEMY, so that the callback
- * sees the character infos of the hits whose collision object and character info still lock and
- * whose character info is of that category (as described at fn_8015B70C); of those it selects the
- * one whose squared distance from the cage's position is the smallest, counting only squared
- * distances below 1e8 (each must be strictly smaller than the best so far; NaN never is). When it
- * found one, it replaces m_captured with it (a weak reference; any later call can replace it again)
- * and, if m_captured still locks, sends it a new BindCommand holding the cage's character info (a
- * request; a null command when the allocation fails).
+ * set. Otherwise it selects the nearest of the enemies that touch the cage (SelectNearest), stores
+ * it in m_captured, which any later call can replace again, and sends it a BindCommand with the
+ * cage's character info.
  *
  * The attack callback of the attack object of model part 0 (set only when the constructor could
  * attach the character info to part 0 and the attack object locks) first sets the parameter's word
@@ -56,14 +51,13 @@ namespace CaptureCage {
  * on the next update) calls the model's DisableAllCollisionSettings and DeleteAllModels, starts the
  * crash effect, passes 1 and 0 to the model's CreateModel, attempts to attach the character info to
  * part 1 (EnableCollisionSetting, result ignored), places the model, sets m_timer to 10 and enters
- * STATE_CRASHING; then, unless m_captured has expired, sends the character info that m_captured
- * still locks to (if any) a new ReleaseCommand holding the cage's character info (a request, as for
- * the BindCommand), resets m_captured and clears FLAG_CAPTURED; in either case it sets FLAG_BROKEN.
- * STATE_CRASHING subtracts dt from m_timer; then, while FLAG_BLINKING is clear, once m_timer <= 2
- * it makes the model blink (StartBlink) and sets FLAG_BLINKING (nothing in this file clears it);
- * then, once m_timer <= 0, it enters STATE_DONE (both tests are false for NaN). STATE_DONE calls
- * Gadget::Deactivate and sets Task flag 0x01 on every update. The STATE_BREAKING and STATE_CRASHING
- * code uses the model without testing for one.
+ * STATE_CRASHING; then, unless m_captured has expired, sends the enemy a ReleaseCommand with the
+ * cage's character info, resets m_captured and clears FLAG_CAPTURED; in either case it sets
+ * FLAG_BROKEN. STATE_CRASHING subtracts dt from m_timer; then, while FLAG_BLINKING is clear, once
+ * m_timer <= 2 it makes the model blink (StartBlink) and sets FLAG_BLINKING (nothing in this file
+ * clears it); then, once m_timer <= 0, it enters STATE_DONE (both tests are false for NaN).
+ * STATE_DONE calls Gadget::Deactivate and sets Task flag 0x01 on every update. The STATE_BREAKING
+ * and STATE_CRASHING code uses the model without testing for one.
  *
  * CopyFromOwner enters STATE_START and sets m_health to 5 and m_timer to 0; it does not touch
  * m_stateFlags or m_captured. Nothing in this file sets FLAG_CAPTURED. */

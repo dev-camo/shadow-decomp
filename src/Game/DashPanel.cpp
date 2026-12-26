@@ -7,6 +7,7 @@
 #include "Game/DashPanel.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
@@ -20,18 +21,18 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* What the hit callback needs to know about the panel (placeholder name): the object that
- * remembers the characters already dealt with, the panel's character info and its parameters.
- * The callback sets m_hit when it launches a character; nothing in this file reads it. */
-struct UnkHitContext_800FF074 {
-    UnkHitContext_800FF074() : m_params(0), m_hit(false) {}
+/* What LaunchChar needs to know about the panel (name inferred): the object that remembers the
+ * characters already dealt with, the panel's character info and its parameters. LaunchChar sets
+ * m_hit when it launches a character; nothing in this file reads it. */
+struct DashPanelHitContext {
+    DashPanelHitContext() : m_params(0), m_hit(false) {}
 
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const DashPanel::DashPanelParams *m_params;
     /* 0x14 */ bool m_hit;
 };
-CHECK_SIZEOF(UnkHitContext_800FF074, 0x18);
+CHECK_SIZEOF(DashPanelHitContext, 0x18);
 
 /* Launch speeds for the levels 0 to 15; a level in between is interpolated (name inferred). */
 static const float s_launchSpeeds[16] = {300.0f,  600.0f,  900.0f,  1200.0f, 1500.0f, 1800.0f,
@@ -42,11 +43,11 @@ static const float s_launchSpeeds[16] = {300.0f,  600.0f,  900.0f,  1200.0f, 150
 static const float s_pushFactors[16] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
                                         1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f};
 
-/* The callback that fn_8015B004 calls for each character info in the collision results: sends a
- * character that has not been dealt with the commands that place it on the panel and launch it
- * along the panel's direction. arg is the hit context that OnCollision passes. */
-static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_800FF074 *context = static_cast<UnkHitContext_800FF074 *>(arg);
+/* Launches a player or NPC that touches the panel (name inferred), unless the character has been
+ * dealt with: sends it the commands that place it on the panel and launch it along the panel's
+ * direction. */
+static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    DashPanelHitContext *context = static_cast<DashPanelHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> panelInfo = context->m_charInfo.lock();
 
     if (panelInfo.get() == 0) {
@@ -194,12 +195,12 @@ void DashPanel::UpdateModelMatrix() {
 }
 
 void DashPanel::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_800FF074 context;
+    DashPanelHitContext context;
 
     context.m_handle = m_handle;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
-    fn_8015B004(&args, fn_800FFB70, &context);
+    ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 }
 
 } // namespace DashPanel

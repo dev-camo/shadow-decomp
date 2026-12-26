@@ -10,6 +10,7 @@
 #include "Game/ColorARGB.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCollision.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -391,7 +392,7 @@ void PowerDeviceNaked::ApplyDamageLevel() {
 }
 
 void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
-    if (m_state == 0 && !m_flags.Test(0) && fn_8015D4E4(&param)) {
+    if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
 
         if (attack.get() != 0 && !(attack->field_0x40 & 2)) {
@@ -406,7 +407,7 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
                 m_flags.Set(0);
                 m_flags.Reset(1);
 
-                boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
+                boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_CANYON_POWER_DEVICE);

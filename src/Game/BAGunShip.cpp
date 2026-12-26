@@ -13,6 +13,7 @@
 #include "Game/BAGunShip.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
@@ -344,7 +345,7 @@ void BAGunShip::UpdateModelMatrix() {
 }
 
 void BAGunShip::OnHit(ColliDetectArgs &args) {
-    if (m_state == 2 && fn_8015AC84(args)) {
+    if (m_state == 2 && IsTouchedByPlayer(args)) {
         m_timer = 1.0f;
         m_state = 1;
         m_model->RequestMotion(0, 1);

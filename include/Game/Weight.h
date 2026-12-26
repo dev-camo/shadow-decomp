@@ -40,28 +40,25 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * is <= 0 (a NaN timer never ends). At the bottom it tries to play sound 0x1019, waits "intv
  * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a "Piston"
  * weight (type 0) counts that wait down and drops when it ends, and a "Fall" weight (type 1), whose
- * wait at the top is not counted down, drops when its trigger probe's collision callback runs while
- * it waits there and fn_8015AC84 finds a hit belonging to a character info whose IsPlayer
- * returns true. ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE
- * (an empty case of the update) when "height" <= 0. From STATE_START with "sw" 0, the first update
- * starts the wait at the top with that timer of 0 (when no pause has started before it), so a
- * Piston weight switches to falling at the second update when that update's dt is >= 0 (a negative
- * or NaN dt keeps it waiting) and no pause starts in between. From STATE_START with "sw" not 0, the
- * first update puts the weight at the bottom, where it waits until the switch of its com id is on
+ * wait at the top is not counted down, drops when a player touches its trigger probe while it waits
+ * there. ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE (an empty
+ * case of the update) when "height" <= 0. From STATE_START with "sw" 0, the first update starts the
+ * wait at the top with that timer of 0 (when no pause has started before it), so a Piston weight
+ * switches to falling at the second update when that update's dt is >= 0 (a negative or NaN dt
+ * keeps it waiting) and no pause starts in between. From STATE_START with "sw" not 0, the first
+ * update puts the weight at the bottom, where it waits until the switch of its com id is on
  * (SwitchManager); its bottom wait then starts with a timer of 0 and ends under the same
  * conditions. With "sw" 1, a weight that is back at the top while the switch is off waits for that
- * instead, and its wait at the top then starts with a timer of 0. While it falls, the press probe's
- * collision callback has fn_8015AA84 pass the character infos it takes from the hits to a callback.
- * While the weight's own character info exists, that callback sends each character commands that
- * place it at its own x and z one unit above the owner's height, a DamageCommand of 1.0, a command
- * that starts external control and one that clears its velocity. A failed allocation passes a null
- * command. Only the last character caught is kept. When the weight is back at the top with the
- * caught flag set, it tries to send that character a Player::EndExternalControlCommand if the
- * character still exists (a failed allocation passes a null command), and clears the caught flag
- * either way. Outside the pause, an attack whose attack object exists and has bit 1 of its word at
- * 0x40 set gets 5 in the parameter's word at 0x54 and leaves the health unchanged. Any other attack
- * gets 1 there and subtracts its damage from the health, which ReadOwner sets to 10. When the
- * health is then <= 0 (a NaN is not), the callback saves the current state, switches to
+ * instead, and its wait at the top then starts with a timer of 0. While it falls, each player that
+ * touches the press probe is sent commands that place it at its own x and z one unit above the
+ * owner's height, a DamageCommand of 1.0, a command that starts external control and one that
+ * clears its velocity (CatchChar). Only the last one caught is kept. When the weight is back at the
+ * top with the caught flag set, it tries to send that character a Player::EndExternalControlCommand
+ * if the character still exists (a failed allocation passes a null command), and clears the caught
+ * flag either way. Outside the pause, an attack whose attack object exists and has bit 1 of its
+ * word at 0x40 set gets 5 in the parameter's word at 0x54 and leaves the health unchanged. Any
+ * other attack gets 1 there and subtracts its damage from the health, which ReadOwner sets to 10.
+ * When the health is then <= 0 (a NaN is not), the callback saves the current state, switches to
  * STATE_PAUSED with the timer at "intv damage(sec)" and refills the health. The following updates
  * count the pause down. When its timer runs out the saved state comes back, with its wait restarted
  * only if it is the top or bottom wait. During the pause every attack gets 5. Method and member
@@ -115,8 +112,7 @@ class Weight : public Gadget {
      * bit 0 of m_holdFlags and keeps the last character caught in m_target. */
     void OnPressCollision(ColliDetectArgs &args);
     /* The trigger probe's collision callback: a "Fall" weight (type 1) waiting at the top
-     * (STATE_TOP_WAIT) starts to fall when fn_8015AC84 finds a hit belonging to a character info
-     * whose IsPlayer returns true. */
+     * (STATE_TOP_WAIT) starts to fall when a player touches the probe. */
     void OnTriggerCollision(ColliDetectArgs &args);
 
     static const char *s_name;

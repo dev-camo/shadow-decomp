@@ -20,14 +20,14 @@ struct GravityChangeSwitchParams {
 CHECK_SIZEOF(GravityChangeSwitchParams, 0x4);
 
 /* GravityChangeSwitch (class name from RTTI): a gadget with a switch model
- * (GRAVITYCHANGESWITCH.BIN). An update that finds bit 0 of m_hitFlags set (OnCollision sets it
- * when fn_8015D2EC accepts the model's collision hits) tries to start effect 0xE at the gadget
- * (only when the previous effect has expired), passes the index in GRAVITY to
- * SetStageGravityDirection (which sets the stage's gravity direction when its state object
- * exists), tries to play sound 0x773B, passes 5 and -2 to fn_8034DF48 and, when the gadget has a
- * com id, sets that id's state to 1; that update leaves the state as it is. Every other update
- * puts the gadget in state 2 while GetStageGravityDirection returns the index in GRAVITY and in
- * state 1 while it does not (behaviour inferred). Method and member names are inferred. */
+ * (GRAVITYCHANGESWITCH.BIN). An update that finds bit 0 of m_hitFlags set (OnCollision sets it when
+ * a player touches the model) tries to start effect 0xE at the gadget (only when the previous
+ * effect has expired), passes the index in GRAVITY to SetStageGravityDirection (which sets the
+ * stage's gravity direction when its state object exists), tries to play sound 0x773B, passes 5 and
+ * -2 to fn_8034DF48 and, when the gadget has a com id, sets that id's state to 1; that update
+ * leaves the state as it is. Every other update puts the gadget in state 2 while
+ * GetStageGravityDirection returns the index in GRAVITY and in state 1 while it does not (behaviour
+ * inferred). Method and member names are inferred. */
 class GravityChangeSwitch : public Gadget {
   public:
     GravityChangeSwitch(Task *parent, SetAdapter *owner);
@@ -60,7 +60,7 @@ class GravityChangeSwitch : public Gadget {
      * DisableCollisionCallbacks and sets or clears bit 0 of the target object's flags. Stores the
      * state in every case (name inferred). */
     void SetState(int state);
-    /* The model's collision callback: sets bit 0 of m_hitFlags when fn_8015D2EC accepts the hits
+    /* The model's collision callback: sets bit 0 of m_hitFlags when a player touches the switch
      * (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
