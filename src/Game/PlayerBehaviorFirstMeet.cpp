@@ -1,6 +1,6 @@
-/* Player::Behavior::FirstMeet (class name from RTTI): the NPC behaviour that plays a camera motion
- * when the NPC is first met. File name inferred from the class. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+/* Player::Behavior::FirstMeet (class name from RTTI): a camera motion shows an NPC when the player
+ * meets its character for the first time. File name inferred from the class. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorFirstMeet.h"
 #include "Game/Npc.h"
 #include "Game/NpcNameDisplay.h"
@@ -18,9 +18,8 @@ namespace Behavior {
 
 namespace {
 
-/* The camera motion of the demo by the NPC's character; a negative entry has none, and the 2-player
- * characters use motion 0. StartCamera indexes the table without a range check (see the class
- * comment). */
+/* The camera motion of the demo by the NPC's character (name inferred). A negative entry means that
+ * the character has none. The characters of the 2-player mode have motion 0. */
 const int s_firstMeetMotions[20] = {-1,  0xA, 0xC, 0x8, 0xA, 0x6, 0x6, 0xA,
                                     0xC, 0xA, 0xC, 0xD, 0x6, -1,  -1};
 

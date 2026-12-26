@@ -13,79 +13,82 @@
 
 class CharCommand;
 
-extern "C" {
-/* Marks the command as received for the types 0x2-0x6, 0x101, 0x10B, 0x10D, 0x111-0x112,
- * 0x121-0x122, 0x129-0x12C, 0x12E, 0x131, and 0x134 (defined in PlayerBehaviorChaosControl.cpp).
- * command must be non-null (unchecked). */
-void fn_8007C810(CharCommand *command);
-}
-
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::ChaosControl (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the Chaos Control behaviour (0x3C bytes). m_mode, m_flags and m_time have their names from
- * the debug display of the E3 2005 prototype (G9SJ8P, 0x800969F0), which labels them "Mode", "flag"
- * and "time"; the other names are inferred. */
+/* Marks some commands as received, so that they have no effect during a Chaos power. They would
+ * move the player or change its behaviour or its motion. ChaosBlast calls it too (name
+ * inferred). */
+void IgnoreCommandDuringChaosPower(CharCommand *command);
+
+/* Player::Behavior::ChaosControl (class name from RTTI): the player's Chaos Control, 0x3C bytes.
+ * The player flies through the stage along a path (Path::KIND_CHAOS_CONTROL). In a stage with
+ * chaosControlSlowsTime it starts the slow motion instead. m_mode, m_flags and m_time have their
+ * names from the debug display of the E3 2005 prototype (G9SJ8P, 0x800969F0), which labels them
+ * "Mode", "flag" and "time"; the other names are inferred. */
 class ChaosControl : public Behavior {
   public:
-    /* Leaves m_mode, m_speed and m_time uninitialized; Initialize() must run before Update(). */
+    enum Mode {
+        MODE_START = 0,
+        MODE_CHARGE, /* until FLAG_CHARGED is set */
+        MODE_MOVE,   /* along the path */
+        MODE_END,
+        MODE_SLOW_TIME /* the only mode with FLAG_SLOW_TIME; until FLAG_CHARGED is set */
+    };
+    enum Flag {
+        FLAG_NO_CANCEL = 0, /* the player has touched ChaosControlCancelOff, see PlayerTouch */
+        FLAG_CANCEL,        /* the player wants to stop, or the hero gauge is empty */
+        FLAG_CHARGED,       /* the motion event 0x5000 has come */
+        FLAG_SLOW_TIME      /* there is no path; Finalize starts the slow motion */
+    };
+
     ChaosControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosControl();
-    /* Returns false if previousId == Type::ChaosControl or the status bit Slow is set. Otherwise,
-     * if the status bit NoChaosPower is clear, clears m_flags, sets m_flags bit 3 and returns true
-     * when g_gameState.currentStage.chaosControlSlowsTime is non-zero, or searches m_path
-     * (Path::SearchChaosControlPath) and tests its start position via CanStartChaosControl. When
-     * rejected after the check of the status bit Slow, plays sound 0x1B on m_player->m_sound and
-     * returns false. m_player and m_sound must be non-null (unchecked). */
+    /* False after ChaosControl itself and while the status bit Slow is set. In a stage with
+     * chaosControlSlowsTime sets FLAG_SLOW_TIME. Elsewhere there has to be a path
+     * (Path::SearchChaosControlPath) that the player can start on (CanStartChaosControl). Without
+     * one, and while the status bit NoChaosPower is set, plays the player's sound 0x1B and returns
+     * false. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters ChaosControl: sets the status bits KeepRotation and ChaosControl and resets OnGround,
-     * calls m_player->SetInvincible(true) and g_gameState.currentStage.SetChaosControlActive(true),
-     * plays STATE_CHAOS_CONTROL (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
-     * m_player->m_motionEventHandler (Finalize() must clear it before ChaosControl is destroyed),
-     * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_time, and enters state 4
-     * (with fn_801D3888(2)) when m_flags bit 3 is set or turns the blending of m_path's directions
-     * on (Path::SetRotationBlend) and enters state 0 (with fn_801D3888(1)) otherwise. Also starts
-     * the camera work CAMERA_DEMO_CHAOS_CONTROL (Effect::StartCameraDemo) and calls
-     * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
-     * be non-null (unchecked). */
+    /* Stops the player and plays STATE_CHAOS_CONTROL (blend 0.0f), the jingle 1, or 2 with
+     * FLAG_SLOW_TIME, and the camera work CAMERA_DEMO_CHAOS_CONTROL. Until Finalize the player is
+     * invincible, and its own camera never makes it transparent (SetIgnoreCameraTranparent). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
-     * calls m_player->SetInvincible(false), g_gameState.currentStage.SetChaosControlActive(false),
-     * m_player->m_motionEventHandler.Clear(), m_attack->End(), fn_8034DB60(m_effect),
-     * Effect::StartSlow when bit 3 of m_flags is set or else Effect::StopChaosControl, and
-     * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
-     * must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Forwards command to fn_8007C810; if the command is not marked as received yet and
-     * command->m_type == 0x106, sets m_flags bit 1 and marks the command as received. command must
-     * be non-null (unchecked). */
+    /* Calls IgnoreCommandDuringChaosPower. StartActionCommand (0x106) sets FLAG_CANCEL. */
     virtual void OnCommand(CharCommand *command);
-    /* Advances ChaosControl through states 0-4. m_player and referenced sub-tasks must be non-null
-     * (unchecked). */
+    /* Requests Fall when there is neither FLAG_SLOW_TIME nor a path for Chaos Control. Runs the
+     * mode:
+     * - MODE_CHARGE: when FLAG_CHARGED is set, starts the attack KIND_CHAOS_CONTROL, the effect and
+     *   the vibration.
+     * - MODE_MOVE brings m_speed closer to s_maxSpeed and moves the player along the path. This
+     *   empties a full hero gauge in about 4.5 seconds.
+     * - MODE_END plays the sound 0x1C and requests Fall.
+     * - MODE_SLOW_TIME accelerates the player upwards and requests Fall when FLAG_CHARGED is set.
+     *
+     * The flight ends at the end of the path, where the player touches ChaosControlStop, and with
+     * FLAG_CANCEL. This flag does not count during the first two seconds of the flight and while
+     * FLAG_NO_CANCEL is set. */
     virtual void Update(float dt);
-    /* Empty override of Behavior::PrintDebug. */
+    /* Empty. */
     virtual void PrintDebug();
 
-    /* Allocates a ChaosControl for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 2 when
-     * event.eventId == 0x5000. */
-    void fn_8007BA24(MotionEventArgs &event);
-    /* Samples position, forward and up from m_path (Path::GetTransform) and updates
-     * m_player->m_position and m_player->m_rotation (via fn_8040F364). */
-    void fn_8007B9AC(float dt);
+    /* The player's m_motionEventHandler: the motion event 0x5000 sets FLAG_CHARGED. */
+    void OnMotionEvent(MotionEventArgs &event);
+    /* Takes the player's position and rotation from its place on the path. */
+    void UpdateTransform(float dt);
 
-    /* 0x1C */ int m_mode;
-    /* 0x20 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x1C */ int m_mode;                   /* Mode */
+    /* 0x20 */ UnkBitFlags_80014E04 m_flags; /* Flag */
     /* 0x24 */ Path m_path;
-    /* 0x2C */ float m_speed;
-    /* 0x30 */ float m_time;
-    /* 0x34 */ boost::weak_ptr<Vibration::RequestHandle> m_effect;
+    /* 0x2C */ float m_speed; /* units a second */
+    /* 0x30 */ float m_time;  /* seconds of the flight */
+    /* 0x34 */ boost::weak_ptr<Vibration::RequestHandle> m_vibration;
 };
 CHECK_SIZEOF(ChaosControl, 0x3C);
 

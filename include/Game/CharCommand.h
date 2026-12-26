@@ -43,10 +43,10 @@ class CharCommand {
 
     /* Sets FLAG_RECEIVED (name inferred from the text named there).
      * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
-     * fn_8007C810, which only sets this bit for some of the types, stays a call in the same file's
-     * Player::Behavior::ChaosControl::OnCommand (USA (GUPE8P) 0x8007BF2C), which the compiler does
-     * only to a function that contains a call that could be expanded as well. Revisit when a
-     * release with a copy turns up. */
+     * Player::Behavior::IgnoreCommandDuringChaosPower, which only sets this bit for some of the
+     * types, stays a call in the same file's ChaosControl::OnCommand (USA (GUPE8P) 0x8007BF2C). The
+     * compiler does that only to a function that contains a call that could be expanded as well.
+     * Revisit when a release with a copy turns up. */
     void SetReceived() {
         m_flags |= FLAG_RECEIVED;
     }

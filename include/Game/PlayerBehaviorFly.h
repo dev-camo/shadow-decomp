@@ -14,34 +14,33 @@ class Npc;
 
 namespace Behavior {
 
-/* Player::Behavior::Fly (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * NPC fly behaviour. Its constructor stores the dynamic_pointer_cast of m_player to
- * Player::Npc::Npc at 0x1C. Member name and parameter names are inferred. */
+/* Player::Behavior::Fly (class name from RTTI): an NPC flies, 0x24 bytes. Its id is Type::Idle,
+ * because FlyTypeBehaviorFactory makes it in the place of Idle. The name of its member is
+ * inferred. */
 class Fly : public Behavior {
   public:
     Fly(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Fly();
-    /* Returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Sets the status bit KeepRotation and plays STATE_IDLE (blend 5.0f) (unchecked non-null
-     * m_player and m_motion). */
+    /* Plays STATE_IDLE (blend 5.0f). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Clears the status bit KeepRotation (unchecked non-null m_player). */
     virtual void Finalize(Type::Id nextId);
-    /* Empty override. */
+    /* Empty. */
     virtual void OnCommand(CharCommand *command);
-    /* Applies acceleration from m_inputVector, updates movement flags and rotation toward velocity
-     * or the NPC's target player, and sets the motion playback rate from speed (unchecked non-null
-     * m_player and m_motion). */
+    /* Accelerates the NPC along its input vector. From 200 units a second on it turns into the
+     * direction in which it flies, below that to the character that it follows. The parameter of
+     * its motion grows from 0 to 3 with its speed. */
     virtual void Update(float dt);
 
-    /* Allocates a Fly for the player and constructs it when allocation succeeds (name inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
-    /* 0x1C */ boost::shared_ptr<Npc::Npc> m_npc;
+  private:
+    /* 0x1C */ boost::shared_ptr<Npc::Npc> m_npc; /* the same character as m_player */
 };
 CHECK_SIZEOF(Fly, 0x24);
 

@@ -13,66 +13,50 @@ class CharCommand;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::ChaosBlast (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the Chaos Blast behaviour (0x2C bytes). Parameter, helper and private member names are
- * inferred. */
+/* Player::Behavior::ChaosBlast (class name from RTTI): the player's Chaos Blast, 0x2C bytes. The
+ * names of its functions, members and enumerators are inferred. */
 class ChaosBlast : public Behavior {
   public:
-    /* Leaves m_mode, m_radius and m_timer uninitialized; Initialize() must run before
-     * Update(). */
+    enum Mode {
+        MODE_START = 0,
+        MODE_CHARGE, /* until FLAG_CHARGED is set */
+        MODE_BLAST,
+        MODE_END /* after the end of the motion */
+    };
+    enum Flag { FLAG_CHARGED = 0 /* the motion event 0x5000 has come */ };
+
     ChaosBlast(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosBlast();
-    /* Returns true when the status bit NoChaosPower is clear; otherwise plays sound 0x1B on
-     * m_player->m_sound and returns false. m_player and m_sound must be non-null (unchecked). */
+    /* False while the status bit NoChaosPower is set. The player's sound 0x1B plays then. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters ChaosBlast: resets the status bit OnGround, sets the status bit ChaosBlast, calls
-     * m_player->SetInvincible(true), plays STATE_CHAOS_BLAST (blend 0.0f), installs fn_8007ACA8
-     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
-     * before ChaosBlast is destroyed), starts the camera work CAMERA_DEMO_CHAOS_BLAST
-     * (Effect::StartCameraDemo), zeros m_player->field_0x18 via Vector3::Clear, sets m_mode = 0,
-     * clears m_flags, calls fn_801D3888(0), calls fn_8034DE74(7, m_player->field_0x54, 3.0f), and
-     * calls m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true). m_player and
-     * referenced sub-tasks must be non-null (unchecked). */
+    /* Stops the player and plays STATE_CHAOS_BLAST (blend 0.0f), the jingle 0 and the camera work
+     * CAMERA_DEMO_CHAOS_BLAST. Until Finalize the player is invincible, and its own camera never
+     * makes it transparent (SetIgnoreCameraTranparent). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits ChaosBlast: resets the status bits ChaosBlast and BehaviorAttack, calls
-     * m_player->SetInvincible(false), ends the attack, clears m_player->m_motionEventHandler, stops
-     * the shake of camera unit 0, calls fn_801D3838(0), and calls
-     * m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false). m_player and referenced
-     * sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Forwards command to fn_8007C810. command must be non-null (unchecked). */
+    /* Only calls IgnoreCommandDuringChaosPower. */
     virtual void OnCommand(CharCommand *command);
-    /* Advances ChaosBlast through states 0-3:
-     * - 0: creates effect 0x25 and sets m_mode = 1.
-     * - 1: while m_flags bit 0 is clear, adds m_player->GetUp() * 12.5f to field_0x24. Once it is
-     *   set, zeros field_0x18, creates effect 0x45, sets the status bit BehaviorAttack, starts the
-     *   attack KIND_CHAOS_BLAST, sets m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0
-     *   without a time limit (amplitude 2.0f, frequency 15.0f), takes 10000 off the dark gauge, and
-     *   sets m_mode = 2.
-     * - 2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
-     *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to Attack::SetRadius.
-     * - 3: requests Fall via m_player->m_executer->ChangeBehavior and returns without stepping
-     *   movement/collision.
-     *
-     * In the other states it then runs PlayerBase::UpdatePosition and MoveWithCollision(m_player,
-     * 0), and sets m_mode = 3 when IsMotionEnd(m_player) succeeds. m_player and referenced
-     * sub-tasks must be non-null (unchecked). */
+    /* Runs the mode:
+     * - MODE_START launches the effect 0x25.
+     * - MODE_CHARGE accelerates the player upwards. When FLAG_CHARGED is set, it launches the
+     *   effect 0x45, starts the attack KIND_CHAOS_BLAST, shakes the camera and takes 10000 from the
+     *   dark gauge.
+     * - MODE_BLAST lets the attack's radius grow for 1.5 seconds.
+     * - MODE_END requests Fall. */
     virtual void Update(float dt);
 
-    /* Allocates a ChaosBlast for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
-     * event.eventId == 0x5000. */
-    void fn_8007ACA8(MotionEventArgs &event);
+    /* The player's m_motionEventHandler: the motion event 0x5000 sets FLAG_CHARGED. */
+    void OnMotionEvent(MotionEventArgs &event);
 
-    /* 0x1C */ int m_mode;
-    /* 0x20 */ UnkBitFlags_80014E04 m_flags;
-    /* 0x24 */ float m_radius;
-    /* 0x28 */ float m_timer;
+    /* 0x1C */ int m_mode;                   /* Mode */
+    /* 0x20 */ UnkBitFlags_80014E04 m_flags; /* Flag */
+    /* 0x24 */ float m_radius;               /* of the attack */
+    /* 0x28 */ float m_timer;                /* seconds of MODE_BLAST, at most 1.5 */
 };
 CHECK_SIZEOF(ChaosBlast, 0x2C);
 

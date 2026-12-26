@@ -8,71 +8,47 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Damage (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * player damage/knockback behaviour (0x28 bytes). Parameter, helper, and private member names are
- * inferred. */
+/* Player::Behavior::Damage (class name from RTTI): the player is hit and flies back, 0x28 bytes.
+ * The names of its functions, members and enumerators are inferred. */
 class Damage : public Behavior {
   public:
-    /* Leaves m_mode, m_subState, and m_timer uninitialized; Initialize() must run before
-     * Update(). */
+    enum Mode {
+        MODE_START = 0,
+        MODE_KNOCKED_BACK, /* until the end of the motion */
+        MODE_RECOVER
+    };
+
     Damage(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Damage();
-    /* Always returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Damage: args must be an InitializeArgsDamage (converted with a reference dynamic_cast;
-     * no other type is handled). Calls m_player->DropHeldObject(), sets the status bits Damage and
-     * NoTarget, disables m_player->m_charaColli, and unless the squared length of args' vector is
-     * below 0.0001f calls TurnToDirection(m_player, -vector, 1.0f). With the status bit SuperFlight
-     * set it plays STATE_SUPER_DAMAGE (blend 5.0f), clears the status bit OnGround and sets
-     * velocity to PlayerBase::GetForward * -s_flag25KnockbackSpeed; otherwise it sets the status
-     * bit Gravity, plays STATE_DAMAGE (blend 5.0f), clears the status bit OnGround, sets velocity
-     * to PlayerBase::GetUp * 100.0f - PlayerBase::GetForward * 100.0f and calls
-     * ScatterRings(m_player, 10). Then plays sound 0xF on m_player->m_sound, calls fn_8034DF48(4,
-     * m_player->field_0x54) and discards the returned weak_ptr, and resets m_mode = 0, m_subState
-     * = 0 and m_timer = 0.0f (required before Update() reads them). m_player, m_player->m_motion,
-     * m_player->m_sound and m_player->m_charaColli must be non-null (unchecked); the preconditions
-     * of ScatterRings apply on the path without the status bit SuperFlight. */
+    /* args: InitializeArgsDamage. The player drops what it holds, turns towards the place that the
+     * hit came from, unless the direction in args is zero, and flies back. In a super flight (the
+     * status bit SuperFlight) it plays STATE_SUPER_DAMAGE. Otherwise it plays STATE_DAMAGE, also
+     * flies up and loses up to ten rings (ScatterRings). Both motions have the blend 5.0f. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Damage: clears the status bits Gravity, Damage and NoTarget, and calls
-     * m_player->SetInvincibleTime(2.0f). m_player must be non-null (unchecked). */
+    /* The player stays invincible for two more seconds. */
     virtual void Finalize(Type::Id nextId);
-    /* Empty override. */
+    /* Empty. */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_mode, m_subState, and m_timer before the first
-     * call. Adds dt to m_timer and dispatches m_mode:
-     * - 0: advances to m_mode = 1, m_subState = 0.
-     * - 1: if neither the status bit SuperFlight nor the status bit OnGround is set and m_timer >=
-     *   1.5f, requests Fall via Executer::ChangeBehavior and skips the IsMotionEnd check
-     *   (regardless of whether the executer accepts or declines); otherwise, when
-     *   IsMotionEnd(m_player) is true, advances to m_mode = 2, m_subState = 0.
-     * - 2: runs fn_8007C9F4().
-     * Other states do nothing in the dispatch. Always runs m_player->UpdatePosition() and
-     * MoveWithCollision(m_player, 0) afterwards (even if a transition request succeeded; the
-     * executer keeps a shared pointer to the running behaviour across Update()). m_player,
-     * m_player->m_executer (when a transition is requested), and m_player->m_motion (in state 2
-     * sub-state 0) must be non-null (unchecked). */
+    /* Runs the mode. In MODE_KNOCKED_BACK requests Fall when the player is still in the air after
+     * 1.5 seconds, except in a super flight. */
     virtual void Update(float dt);
 
-    /* Allocates a Damage for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* State 2 update: if the status bit SuperFlight is set, requests Super and does nothing else
-     * (regardless of whether the executer accepts or declines; if it declines, m_mode stays 2 and
-     * the next Update() repeats the request). Otherwise calls m_player->SetInvincibleTime(2.0f) and
-     * dispatches m_subState:
-     * - 0: clears the status bit OnGround, adds m_up * 130.0f to field_0x18 (and adds
-     *   m_player->GetRideVelocity() when its dot product with field_0x18 is >= 0.0f), plays
-     *   STATE_SPIN (blend 15.0f), and increments m_subState to 1.
-     * - 1: when IsPlayerFalling(m_player) or the status bit OnGround is set, requests Fall (the
-     *   executer can decline, leaving Damage active) and increments m_subState to 2. */
-    void fn_8007C9F4();
+    /* MODE_RECOVER. In a super flight requests Super. Otherwise the player stays invincible and
+     * jumps up with STATE_SPIN (blend 15.0f). The velocity of the ground that moves it is added
+     * (GetRideVelocity), unless that points against its own. When it falls or is on the ground,
+     * requests Fall. */
+    void UpdateRecovery();
 
-    /* 0x1C */ int m_mode;
-    /* 0x20 */ int m_subState;
-    /* 0x24 */ float m_timer;
+    /* 0x1C */ int m_mode;    /* Mode */
+    /* 0x20 */ int m_step;    /* of UpdateRecovery: 0 jumps, 1 waits, 2 has requested Fall */
+    /* 0x24 */ float m_timer; /* seconds since Initialize */
 };
 CHECK_SIZEOF(Damage, 0x28);
 
