@@ -89,11 +89,12 @@ extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
 }
 
 extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
-    /* Original behavior (USA (GUPE8P) 0x8019B0F8): mtx is default-constructed on the stack with
-     * uninitialized elements and passed directly to fn_8001E070 (which multiplies into mtx rather
-     * than initializing it to identity) before transforming forward. Preserved as in the original
-     * bytes rather than zero-initializing or identity-initializing mtx. */
     Matrix34 mtx;
+    //! @bug The original rotates an uninitialized matrix before transforming the forward
+    //! vector. Portable builds start with the identity matrix.
+#ifndef SHADOW_MATCHING
+    mtx.SetIdentity();
+#endif
     Vector3 forward(0.0f, 0.0f, -1.0f);
     fn_8001E070(&mtx, rotation, 2);
     forward = mtx * forward;
