@@ -199,11 +199,13 @@ static void DecrementerExceptionCallback(register __OSException exception,
         OSLoadContext(context);
     }
 
+    // cppcheck-suppress nullPointerRedundantCheck ; OSLoadContext does not return
     if (time < alarm->fire) {
         SetTimer(alarm);
         OSLoadContext(context);
     }
 
+    // cppcheck-suppress nullPointerRedundantCheck ; OSLoadContext does not return
     next = alarm->next;
     AlarmQueue.head = next;
     if (next == 0) {

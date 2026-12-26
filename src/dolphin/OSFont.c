@@ -2,6 +2,7 @@
 // The following functions are not present as separate functions in this game's DOL; their bodies
 // are unverified unless they are inlined into a function that is present: OSGetFontWidth,
 // OSSetFontEncode, OSSetFontWidth.
+// cppcheck-suppress-file returnDanglingLifetime ; ParseString returns a place in the caller's text
 #include <dolphin.h>
 #include <dolphin/os.h>
 

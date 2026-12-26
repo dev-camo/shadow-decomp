@@ -38,8 +38,10 @@ void gcaxSndInitWork(void *buffer, u32 size) {
     OSReport("AX SDLIB: allocated (%d)\n", size);
     lbl_805F1400 = memory;
     g_gcaxSndWork = (GcaxWork *)(((u32)memory + 31) & ~31);
+    /* cppcheck-suppress-begin nullPointerRedundantCheck ; the loop above never ends */
     g_gcaxSndWork->active = 0;
     g_gcaxSndWork->inCallback = 0;
+    /* cppcheck-suppress-end nullPointerRedundantCheck */
     OSRestoreInterrupts(enabled);
 
     memset(g_gcaxSndWork, 0, sizeof(GcaxWork));

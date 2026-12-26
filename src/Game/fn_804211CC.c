@@ -164,6 +164,7 @@ unsigned int MotionAramAlloc(unsigned int size) {
     }
 
     /* Original behaviour: the end of the area is tested with the unaligned size. */
+    /* cppcheck-suppress nullPointerRedundantCheck ; the list is never empty here */
     if (block->address + block->size + size <= g_motionAramBase + ARAM_AREA_SIZE) {
         /* Original behaviour: no null check before reading the address. */
         return NewAramBlock(block, alignedSize)->address;

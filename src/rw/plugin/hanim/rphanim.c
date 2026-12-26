@@ -221,6 +221,7 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt
         pHierarchy = RwFreeListAlloc(RpHAnimAtomicGlobals.HAnimFreeList, rwMEMHINT_HANIM);
         /* (sic) clears the hierarchy before the check for a failed allocation, as the original
          * does */
+        /* cppcheck-suppress nullPointerRedundantCheck ; (sic) see above */
         memset(pHierarchy, 0, sizeof(RpHAnimHierarchy));
         if (pHierarchy != NULL) {
             pHierarchy->currentAnim = RtAnimInterpolatorCreate(numNodes, maxInterpKeyFrameSize);

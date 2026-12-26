@@ -163,8 +163,9 @@ u32 DBQueryData(void) {
         interrupts = OSDisableInterrupts();
         CheckMailBox();
     }
-    // This SDK build restores interrupts even when the mailbox check was skipped (with an unset
-    // value); the original code branches straight to this call.
+    //! @bug This SDK build restores interrupts even when the mailbox check was skipped (with an
+    //! unset value); the original code branches straight to this call.
+    // cppcheck-suppress uninitvar
     OSRestoreInterrupts(interrupts);
     return RecvDataLeng;
 }
@@ -290,6 +291,7 @@ static BOOL DBGEXIImm(void *buffer, s32 bytecounter, u32 write) {
         writeOutValue = 0;
         for (i = 0; i < bytecounter; i++) {
             u8 *temp = ((u8 *)buffer) + i;
+            // cppcheck-suppress shiftNegativeLHS ; at most four bytes
             writeOutValue |= *temp << ((3 - i) << 3);
         }
         __EXIRegs[14] = writeOutValue;
@@ -302,6 +304,7 @@ static BOOL DBGEXIImm(void *buffer, s32 bytecounter, u32 write) {
         writeOutValue = __EXIRegs[14];
         tempPointer = buffer;
         for (i = 0; i < bytecounter; i++) {
+            // cppcheck-suppress shiftNegativeLHS ; at most four bytes
             *tempPointer++ = writeOutValue >> ((3 - i) << 3);
         }
     }

@@ -89,6 +89,7 @@ double x;
                 return x; /* return x with inexact if x!=0*/
         } else
             t = x * x;
+        /* cppcheck-suppress uninitvar ; huge + x is always above one */
         p = t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 + t * pS5)))));
         q = one + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)));
         w = p / q;

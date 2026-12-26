@@ -198,6 +198,8 @@ DSError HandleOpenFileSupportRequest(const char *path, u8 replyError, u32 *fileH
             tempBuffer = TRKGetBuffer(bufferId2);
         }
 
+        //! @bug tempBuffer is not set when the request failed.
+        // cppcheck-suppress uninitvar
         *ioResult = *(u32 *)(tempBuffer->data + 0x10);
         *fileHandle = *(u32 *)(tempBuffer->data + 0x8);
         TRKReleaseBuffer(bufferId2);

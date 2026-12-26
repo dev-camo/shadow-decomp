@@ -134,6 +134,7 @@ RpLight *RpLightStreamRead(RwStream *stream) {
         light->color.red = lite.red;
         light->color.green = lite.green;
         light->color.blue = lite.blue;
+        /* cppcheck-suppress oppositeInnerCondition ; (sic) such a version is refused above */
         if (version < rwSTREAMLIGHTCONEVERSION) {
             /* older streams store the tangent of the cone angle */
             RwReal TanAngle2 = lite.minusCosAngle * lite.minusCosAngle;

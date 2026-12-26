@@ -1,3 +1,4 @@
+/* cppcheck-suppress-file identicalInnerCondition ; the difference that is tested is the result */
 #include <cstring>
 #include <errno.h>
 #include <printf.h>
@@ -316,6 +317,7 @@ char *strtok(char *str, const char *set) {
 
 char *strstr(const char *str, const char *pat) {
     unsigned char *s1 = (unsigned char *)str - 1;
+    /* cppcheck-suppress nullPointerArithmeticRedundantCheck ; (sic) before the test of pat */
     unsigned char *p1 = (unsigned char *)pat - 1;
     unsigned long firstc, c1, c2;
 
