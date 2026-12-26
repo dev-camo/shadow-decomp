@@ -152,7 +152,7 @@ void MotionSub::Update(float dt) {
     m_impl->PlaceModels();
 }
 
-void MotionSub::fn_8034F728() {}
+void MotionSub::UpdateModels() {}
 
 void MotionSub::CollectClumps(std::vector<void *> &objects) {
     m_impl->CollectClumps(objects);

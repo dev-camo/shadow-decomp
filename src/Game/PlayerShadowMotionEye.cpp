@@ -1,3 +1,6 @@
+/* Player::Shadow::MotionEye (class name and Task base from RTTI): the models of Shadow's eyes and
+ * eyelids. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerShadowMotionEye.h"
 
 #include "Game/PlayerBase.h"
@@ -17,17 +20,18 @@
 namespace Player {
 namespace Shadow {
 
-/* Eyelid blink animation subobject owned by UnkMotionEyeImpl_800B623C (0x2C bytes; placeholder
- * name, 0x800B6550 constructs it). Loads up to 5 eyelid clumps from resources.eyelids,
- * clones and registers each in its RenderWare world (initially hidden via
- * objRpClumpForAllAtomicsToHide), and cycles frames 0 -> 4 -> 0 every 0.025 s after a 2.0 s open
- * wait when mode is 0 and not hidden. */
-class UnkMotionEyeBlink_800B6550 {
+/* The eyelids of MotionEye, 0x2C bytes (name inferred). Each of their frames is a model of its own,
+ * and all of them stay in their RenderWare worlds; only the current one is shown. */
+class MotionEyelid {
   public:
-    UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
-                               PlayerMotionNode *headNode, MaterialParam *parameters,
-                               const MotionResources &resources);
-    ~UnkMotionEyeBlink_800B6550() {
+    enum Mode {
+        MODE_BLINK, /* closes the eyes for a moment every two seconds */
+        MODE_FIXED  /* keeps the frame; nothing sets this mode */
+    };
+
+    MotionEyelid(const boost::shared_ptr<PlayerBase> &owner, PlayerMotionNode *headNode,
+                 MaterialParam *parameters, const MotionResources &resources);
+    ~MotionEyelid() {
         for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
             if (m_clumps[i] != 0) {
                 RpWorld *world = RpClumpGetWorld(m_clumps[i]);
@@ -40,7 +44,8 @@ class UnkMotionEyeBlink_800B6550 {
     }
 
     void Update(float dt);
-    void CollectObjects(std::vector<void *> &objects);
+    void CollectClumps(std::vector<void *> &objects);
+    void UpdateBlink(float dt);
 
     void Hide() {
         if (m_clumps[m_frame] != 0) {
@@ -56,56 +61,46 @@ class UnkMotionEyeBlink_800B6550 {
         m_hidden = false;
     }
 
-    int GetFrame() const {
-        return m_frame;
-    }
-
-  public:
     /* 0x00 */ PlayerMotionNode *m_headNode;
     /* 0x04 */ RpClump *m_clumps[MotionResources::EYELID_FRAME_MAX];
-    /* 0x18 */ int m_mode;
-    /* 0x1C */ int m_phase;
+    /* 0x18 */ Mode m_mode;
+    /* 0x1C */ int m_phase; /* of the blinking */
     /* 0x20 */ float m_timer;
     /* 0x24 */ int m_frame;
     /* 0x28 */ bool m_hidden;
 };
-CHECK_SIZEOF(UnkMotionEyeBlink_800B6550, 0x2C);
+CHECK_SIZEOF(MotionEyelid, 0x2C);
 
-/* Private implementation of Player::Shadow::MotionEye (0x90 bytes; placeholder name, 0x800B623C
- * constructs it). Owns up to 2 eye clumps loaded from resources.eyes and the eyelid
- * blink subobject m_blink. */
-class UnkMotionEyeImpl_800B623C {
+/* See PlayerShadowMotionEye.h, which describes what the functions of MotionEye do with these
+ * members (names inferred). */
+class MotionEyeImpl {
   public:
-    UnkMotionEyeImpl_800B623C(const boost::shared_ptr<PlayerBase> &owner,
-                              const MotionResources &resources);
-    ~UnkMotionEyeImpl_800B623C();
+    MotionEyeImpl(const boost::shared_ptr<PlayerBase> &owner, const MotionResources &resources);
+    ~MotionEyeImpl();
 
     void Update();
-    void CollectObjects(std::vector<void *> &objects);
+    void CollectClumps(std::vector<void *> &objects);
     void Show();
     void Hide();
     void LoadResources();
     void ReleaseClumps();
 
-    int GetBlinkFrame() const {
-        return m_blink->m_frame;
+    int GetEyelidFrame() const {
+        return m_eyelid->m_frame;
     }
 
   private:
-    /* 0x00 */ UnkMotionEyeBlink_800B6550 *m_blink;
+    /* 0x00 */ MotionEyelid *m_eyelid;
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_owner;
     /* 0x0C */ PlayerMotionNode *m_headNode;
     /* 0x10 */ RpClump *m_eyeClumps[MotionResources::EYE_MAX];
     /* 0x18 */ MotionResources m_resources;
 };
-CHECK_SIZEOF(UnkMotionEyeImpl_800B623C, 0x90);
+CHECK_SIZEOF(MotionEyeImpl, 0x90);
 
-UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
-                                                       PlayerMotionNode *headNode,
-                                                       MaterialParam *parameters,
-                                                       const MotionResources &resources)
-    : m_mode(0), m_phase(0), m_timer(0.0f), m_frame(0), m_hidden(false) {
-    (void)owner;
+MotionEyelid::MotionEyelid(const boost::shared_ptr<PlayerBase> &owner, PlayerMotionNode *headNode,
+                           MaterialParam *parameters, const MotionResources &resources)
+    : m_mode(MODE_BLINK), m_phase(0), m_timer(0.0f), m_frame(0), m_hidden(false) {
     m_headNode = headNode;
     ResourceManager *manager = ResourceManager::Instance();
     for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
@@ -131,52 +126,12 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
     }
 }
 
-void UnkMotionEyeBlink_800B6550::Update(float dt) {
+void MotionEyelid::Update(float dt) {
     switch (m_mode) {
-    case 0: {
-        int nextFrame = m_frame;
-        if (!m_hidden) {
-            m_timer += dt;
-            switch (m_phase) {
-            case 0:
-                if (m_timer >= 2.0f) {
-                    m_timer -= 2.0f;
-                    m_phase++;
-                }
-                break;
-            case 1:
-                if (m_timer >= 0.025f) {
-                    m_timer -= 0.025f;
-                    nextFrame++;
-                    if (nextFrame >= 5) {
-                        nextFrame = 4;
-                        m_phase++;
-                    }
-                }
-                break;
-            case 2:
-                if (m_timer >= 0.025f) {
-                    m_timer -= 0.025f;
-                    nextFrame--;
-                    if (nextFrame <= 0) {
-                        m_phase = nextFrame = 0;
-                    }
-                }
-                break;
-            }
-            if (m_frame != nextFrame) {
-                if (m_clumps[m_frame] != 0) {
-                    objRpClumpForAllAtomicsToHide(m_clumps[m_frame]);
-                }
-                m_frame = nextFrame;
-                if (m_clumps[m_frame] != 0) {
-                    objRpClumpForAllAtomicsToRender(m_clumps[m_frame]);
-                }
-            }
-        }
+    case MODE_BLINK:
+        UpdateBlink(dt);
         break;
-    }
-    case 1:
+    case MODE_FIXED:
         break;
     }
     if (m_clumps[m_frame] != 0) {
@@ -186,32 +141,75 @@ void UnkMotionEyeBlink_800B6550::Update(float dt) {
     }
 }
 
-void UnkMotionEyeBlink_800B6550::CollectObjects(std::vector<void *> &objects) {
+void MotionEyelid::CollectClumps(std::vector<void *> &objects) {
     void *clump = m_clumps[m_frame];
     if (clump != 0) {
         objects.push_back(clump);
     }
 }
 
-UnkMotionEyeImpl_800B623C::UnkMotionEyeImpl_800B623C(const boost::shared_ptr<PlayerBase> &owner,
-                                                     const MotionResources &resources)
-    : m_blink(0), m_owner(owner), m_resources(resources) {
+void MotionEyelid::UpdateBlink(float dt) {
+    int nextFrame = m_frame;
+    if (!m_hidden) {
+        m_timer += dt;
+        switch (m_phase) {
+        case 0: /* open */
+            if (m_timer >= 2.0f) {
+                m_timer -= 2.0f;
+                m_phase++;
+            }
+            break;
+        case 1: /* closes */
+            if (m_timer >= 0.025f) {
+                m_timer -= 0.025f;
+                nextFrame++;
+                if (nextFrame >= MotionResources::EYELID_FRAME_MAX) {
+                    nextFrame = MotionResources::EYELID_FRAME_MAX - 1;
+                    m_phase++;
+                }
+            }
+            break;
+        case 2: /* opens again */
+            if (m_timer >= 0.025f) {
+                m_timer -= 0.025f;
+                nextFrame--;
+                if (nextFrame <= 0) {
+                    m_phase = nextFrame = 0;
+                }
+            }
+            break;
+        }
+        if (m_frame != nextFrame) {
+            if (m_clumps[m_frame] != 0) {
+                objRpClumpForAllAtomicsToHide(m_clumps[m_frame]);
+            }
+            m_frame = nextFrame;
+            if (m_clumps[m_frame] != 0) {
+                objRpClumpForAllAtomicsToRender(m_clumps[m_frame]);
+            }
+        }
+    }
+}
+
+MotionEyeImpl::MotionEyeImpl(const boost::shared_ptr<PlayerBase> &owner,
+                             const MotionResources &resources)
+    : m_eyelid(0), m_owner(owner), m_resources(resources) {
     if (m_owner->m_motion != 0) {
         PlayerMotion *motion = m_owner->m_motion;
-        m_blink = new UnkMotionEyeBlink_800B6550(m_owner, motion->GetNode(PlayerMotion::NODE_HEAD),
-                                                 motion->GetMaterialParam(), m_resources);
+        m_eyelid = new MotionEyelid(m_owner, motion->GetNode(PlayerMotion::NODE_HEAD),
+                                    motion->GetMaterialParam(), m_resources);
     }
     m_eyeClumps[0] = 0;
     m_eyeClumps[1] = 0;
     LoadResources();
 }
 
-UnkMotionEyeImpl_800B623C::~UnkMotionEyeImpl_800B623C() {
+MotionEyeImpl::~MotionEyeImpl() {
     ReleaseClumps();
-    delete m_blink;
+    delete m_eyelid;
 }
 
-void UnkMotionEyeImpl_800B623C::Update() {
+void MotionEyeImpl::Update() {
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
             RwFrame *frame = static_cast<RwFrame *>(m_eyeClumps[i]->object.parent);
@@ -219,16 +217,16 @@ void UnkMotionEyeImpl_800B623C::Update() {
             RwFrameUpdateObjects(frame);
         }
     }
-    m_blink->Update(*m_owner->field_0x60);
+    m_eyelid->Update(*m_owner->field_0x60);
 }
 
-void UnkMotionEyeImpl_800B623C::CollectObjects(std::vector<void *> &objects) {
+void MotionEyeImpl::CollectClumps(std::vector<void *> &objects) {
     objects.push_back(m_eyeClumps[0]);
     objects.push_back(m_eyeClumps[1]);
-    m_blink->CollectObjects(objects);
+    m_eyelid->CollectClumps(objects);
 }
 
-void UnkMotionEyeImpl_800B623C::Show() {
+void MotionEyeImpl::Show() {
     LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
@@ -239,10 +237,10 @@ void UnkMotionEyeImpl_800B623C::Show() {
             }
         }
     }
-    m_blink->Show();
+    m_eyelid->Show();
 }
 
-void UnkMotionEyeImpl_800B623C::Hide() {
+void MotionEyeImpl::Hide() {
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
             RpWorld *world = RpClumpGetWorld(m_eyeClumps[i]);
@@ -251,10 +249,10 @@ void UnkMotionEyeImpl_800B623C::Hide() {
             }
         }
     }
-    m_blink->Hide();
+    m_eyelid->Hide();
 }
 
-void UnkMotionEyeImpl_800B623C::LoadResources() {
+void MotionEyeImpl::LoadResources() {
     int i;
     if (m_owner->m_motion != 0) {
         PlayerMotion *motion = m_owner->m_motion;
@@ -276,7 +274,7 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
     Show();
 }
 
-void UnkMotionEyeImpl_800B623C::ReleaseClumps() {
+void MotionEyeImpl::ReleaseClumps() {
     Hide();
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
@@ -288,33 +286,32 @@ void UnkMotionEyeImpl_800B623C::ReleaseClumps() {
 
 MotionEye::MotionEye(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                      const MotionResources &resources)
-    : Task(parent), m_impl(new UnkMotionEyeImpl_800B623C(owner, resources)) {
+    : Task(parent), m_impl(new MotionEyeImpl(owner, resources)) {
     m_name = "MotionEye";
 }
 
 MotionEye::~MotionEye() {}
 
-void MotionEye::Update(float dt) {
-    (void)dt;
+void MotionEye::Update(float) {
     m_impl->Update();
 }
 
-void MotionEye::fn_800B5C30() {}
+void MotionEye::UpdateModels() {}
 
-void MotionEye::fn_800B5C0C(std::vector<void *> &objects) {
-    m_impl->CollectObjects(objects);
+void MotionEye::CollectClumps(std::vector<void *> &objects) {
+    m_impl->CollectClumps(objects);
 }
 
-void MotionEye::fn_800B5BE8() {
+void MotionEye::Show() {
     m_impl->Show();
 }
 
-void MotionEye::fn_800B5BC4() {
+void MotionEye::Hide() {
     m_impl->Hide();
 }
 
-int MotionEye::fn_800B5B90() {
-    return m_impl->GetBlinkFrame();
+int MotionEye::GetEyelidFrame() {
+    return m_impl->GetEyelidFrame();
 }
 
 } // namespace Shadow

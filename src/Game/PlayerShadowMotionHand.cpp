@@ -1,11 +1,12 @@
-/* Player::Shadow::MotionHand (class name and Task base from RTTI) and its private implementation
- * object UnkMotionHandImpl_800B0C3C. File name inferred from the class. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* Player::Shadow::MotionHand (class name and Task base from RTTI): the models of Shadow's hands and
+ * their motions. File name inferred from the class. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadowMotionHand.h"
 #include "Game/AngleConversion.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerShadowMotion.h"
+#include "Game/PlayerShadowMotionId.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/ToRwMatrix.h"
@@ -25,42 +26,72 @@ namespace Shadow {
 
 namespace {
 
-/* Hand model DFF name and bone-pack index (-1 when the model has no motion play work; names
- * inferred). */
+/* The file of a hand's model, and which of the two skeletons it has: 0 for lte.bon, 1 for rte.bon,
+ * or -1 for a hand that does not move (names inferred). Only bonIndex is used. */
 struct HandModelInfo {
     /* 0x0 */ const char *name;
     /* 0x4 */ s32 bonIndex;
 };
 CHECK_SIZEOF(HandModelInfo, 0x8);
 
-/* Motion IDs (1-based offset from field_0x230BaseId, or -1 for none) for the left and right hands and
- * the next state index to enter when the motion finishes (names inferred). */
-struct HandMotionEntry {
-    /* 0x0 */ s32 motionIds[2];
-    /* 0x8 */ s32 nextState;
+/* What belongs to a MotionHand::State: the motions of the left and the right hand (MotionId, -1 for
+ * none) and the state that follows when they have ended. A state that follows itself repeats its
+ * motions. (Names inferred.) */
+struct HandMotionState {
+    /* 0x0 */ s32 motions[2];
+    /* 0x8 */ MotionHand::State nextState;
 };
-CHECK_SIZEOF(HandMotionEntry, 0xC);
+CHECK_SIZEOF(HandMotionState, 0xC);
 
 static const HandModelInfo s_handModelInfo[HAND_MODEL_MAX] = {
     {"SHADOW_HAND_L.DFF", 0},      {"SHADOW_HAND_R.DFF", 1},    {"SHADOW_HAND_GUN.DFF", -1},
     {"SHADOW_HAND_SWORD.DFF", -1}, {"SHADOW_HAND_BAR.DFF", -1},
 };
 
-static const HandMotionEntry s_handMotionTable[15] = {
-    {-1, -1, 0},     {0x10, 0x22, 1}, {0x11, 0x23, 2},  {0x12, 0x24, 2},  {0x04, 0x16, 0},
-    {0x0C, 0x1E, 5}, {0x05, 0x17, 5}, {0x0A, 0x1C, 7},  {0x06, 0x18, 7},  {0x0E, 0x20, 9},
-    {0x0F, 0x21, 9}, {0x01, 0x13, 0}, {0x02, 0x14, 13}, {0x03, 0x15, 13}, {0x12, 0x24, 14},
+static const HandMotionState s_handMotionStates[MotionHand::STATE_MAX] = {
+    /* STATE_NONE */
+    {{-1, -1}, MotionHand::STATE_NONE},
+    /* STATE_FIST */
+    {{MOTION_LTE_GOO, MOTION_RTE_GOO}, MotionHand::STATE_FIST},
+    /* STATE_IDLE */
+    {{MOTION_LTE_IDLE, MOTION_RTE_IDLE}, MotionHand::STATE_IDLE},
+    /* STATE_IDLE_B */
+    {{MOTION_LTE_IDLE_B, MOTION_RTE_IDLE_B}, MotionHand::STATE_IDLE},
+    /* STATE_ATTACK */
+    {{MOTION_LTE_ATC, MOTION_RTE_ATC}, MotionHand::STATE_NONE},
+    /* STATE_HANG */
+    {{MOTION_LTE_BRA_IDLE, MOTION_RTE_BRA_IDLE}, MotionHand::STATE_HANG},
+    /* STATE_HANG_START */
+    {{MOTION_LTE_BRA_A, MOTION_RTE_BRA_A}, MotionHand::STATE_HANG},
+    /* STATE_VERTICAL_HANG */
+    {{MOTION_LTE_BRA_H_IDLE, MOTION_RTE_BRA_H_IDLE}, MotionHand::STATE_VERTICAL_HANG},
+    /* STATE_VERTICAL_HANG_START */
+    {{MOTION_LTE_BRA_H_A, MOTION_RTE_BRA_H_A}, MotionHand::STATE_VERTICAL_HANG},
+    /* STATE_TURN_OVER */
+    {{MOTION_LTE_FLIP_IDLE, MOTION_RTE_FLIP_IDLE}, MotionHand::STATE_TURN_OVER},
+    /* STATE_TURN_OVER_START */
+    {{MOTION_LTE_FLIP_UP, MOTION_RTE_FLIP_UP}, MotionHand::STATE_TURN_OVER},
+    /* STATE_CHAOS_BLAST */
+    {{MOTION_LTE_CB, MOTION_RTE_CB}, MotionHand::STATE_NONE},
+    /* STATE_CHAOS_CONTROL_START */
+    {{MOTION_LTE_CC_A, MOTION_RTE_CC_A}, MotionHand::STATE_CHAOS_CONTROL},
+    /* STATE_CHAOS_CONTROL */
+    {{MOTION_LTE_CC_B, MOTION_RTE_CC_B}, MotionHand::STATE_CHAOS_CONTROL},
+    /* STATE_EXTERNAL */
+    {{MOTION_LTE_IDLE_B, MOTION_RTE_IDLE_B}, MotionHand::STATE_EXTERNAL},
 };
 
 /* The models of the left and the right hand of each pair. */
-static const s32 s_handPairModelIndices[4][2] = {
+static const s32 s_handPairs[4][2] = {
     {HAND_MODEL_LEFT, HAND_MODEL_RIGHT},
     {HAND_MODEL_GUN, HAND_MODEL_RIGHT},
     {HAND_MODEL_SWORD, HAND_MODEL_RIGHT},
     {HAND_MODEL_BAR, HAND_MODEL_RIGHT},
 };
 
-/* One hand (left or right) within a hand pair (placeholder layout; names inferred). */
+/* A hand of a pair (names inferred). Only a hand that has motions has a motion control and a
+ * binding. Update moves the model to the hand of the body and steps the motion, if there is one. It
+ * returns true when the motion has reached its end. */
 struct HandPart {
     HandPart() : m_motionBinding(0), m_clump(0), m_playWork(0) {}
     ~HandPart() {}
@@ -145,52 +176,53 @@ void HandPart::AttachToWorld() {
 
 } // namespace
 
-class UnkMotionHandImpl_800B0C3C {
+/* See PlayerShadowMotionHand.h, which describes what the functions of MotionHand do with these
+ * members (names inferred). */
+class MotionHandImpl {
   public:
-    UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<PlayerBase> &owner,
-                               const MotionResources &resources);
-    ~UnkMotionHandImpl_800B0C3C();
+    MotionHandImpl(const boost::shared_ptr<PlayerBase> &owner, const MotionResources &resources);
+    ~MotionHandImpl();
 
-    void SetMotion(int state, float blendFrames) {
-        if (m_targetMotion != state) {
-            m_targetMotion = state;
-            m_requestedMotion = state;
+    void SetMotion(MotionHand::State state, float blendFrames) {
+        if (m_requestedState != state) {
+            m_requestedState = state;
+            m_nextState = state;
             m_blendFrames = blendFrames;
         }
     }
     void SetRequestedFrame(float frame) {
         m_requestedFrame = frame;
     }
-    void GetPlayWorks(_stMtnPlayWork *&first, _stMtnPlayWork *&second) {
-        first = m_playWorks[HAND_MODEL_LEFT];
-        second = m_playWorks[HAND_MODEL_RIGHT];
+    void GetPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
+        left = m_playWorks[HAND_MODEL_LEFT];
+        right = m_playWorks[HAND_MODEL_RIGHT];
     }
     Matrix34 *FindNodeMatrix(int nodeId) {
         for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
             if (m_playWorks[i] != 0) {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWorks[i], nodeId);
                 if (transform != 0) {
-                    return reinterpret_cast<Matrix34 *>(transform);
+                    return &transform->matrix;
                 }
             }
         }
         return 0;
     }
 
-    void Step();
+    void UpdateModels();
     void CollectClumps(std::vector<void *> &objects);
-    void SelectPair(int pairIndex);
+    void SelectPair(int pair);
     u16 GetMotionId(s32 id) const {
         if (id < 0) {
             return 0xFFFF;
         }
-        return static_cast<u16>((m_motionBaseId - 1) + id);
+        return static_cast<u16>((m_firstMotionId - 1) + id);
     }
-    void ApplyExternal(const UnkModelCommand_804CD558 &args, float arg1);
+    void SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames);
     void ApplyExternalMotion(u16 leftId, u16 rightId) {
-        m_requestedMotion = 14;
-        m_targetMotion = 14;
-        m_currentMotion = m_requestedMotion;
+        m_nextState = MotionHand::STATE_EXTERNAL;
+        m_requestedState = MotionHand::STATE_EXTERNAL;
+        m_currentState = m_nextState;
 
         stMtnRequestSingleMotion(m_pairs[0][0].m_playWork, leftId);
         stMtnRequestSingleMotion(m_pairs[0][1].m_playWork, rightId);
@@ -205,30 +237,30 @@ class UnkMotionHandImpl_800B0C3C {
             }
         }
     }
-    void AttachActivePair();
-    void DetachActivePair();
+    void Show();
+    void Hide();
     void ApplyPendingMotion();
     void LoadResources();
     void ReleaseResources();
 
     /* 0x000 */ boost::shared_ptr<PlayerBase> m_owner;
-    /* 0x008 */ s32 m_requestedMotion;
-    /* 0x00C */ s32 m_targetMotion;
-    /* 0x010 */ s32 m_currentMotion;
-    /* 0x014 */ float m_requestedFrame;
+    /* 0x008 */ MotionHand::State m_nextState;      /* begins in the next step */
+    /* 0x00C */ MotionHand::State m_requestedState; /* what was asked for last */
+    /* 0x010 */ MotionHand::State m_currentState;   /* whose motions play */
+    /* 0x014 */ float m_requestedFrame;             /* -1 for none */
     /* 0x018 */ float m_blendFrames;
-    /* 0x01C */ u32 m_motionBaseId;
+    /* 0x01C */ u32 m_firstMotionId; /* the motions are numbered from 1 */
     /* 0x020 */ MotionResources m_resources;
     /* 0x098 */ HandPart *m_activePair;
     /* 0x09C */ HandPart m_pairs[4][2];
     /* 0x0FC */ RpClump *m_clumps[HAND_MODEL_MAX];
     /* 0x110 */ _stMtnPlayWork *m_playWorks[HAND_MODEL_MAX];
 };
-CHECK_SIZEOF(UnkMotionHandImpl_800B0C3C, 0x124);
+CHECK_SIZEOF(MotionHandImpl, 0x124);
 
-UnkMotionHandImpl_800B0C3C::UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<PlayerBase> &owner,
-                                                       const MotionResources &resources)
-    : m_owner(owner), m_requestedFrame(-1.0f), m_blendFrames(0.0f), m_motionBaseId(0),
+MotionHandImpl::MotionHandImpl(const boost::shared_ptr<PlayerBase> &owner,
+                               const MotionResources &resources)
+    : m_owner(owner), m_requestedFrame(-1.0f), m_blendFrames(0.0f), m_firstMotionId(0),
       m_resources(resources), m_activePair(0) {
     for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
         m_playWorks[i] = 0;
@@ -237,16 +269,16 @@ UnkMotionHandImpl_800B0C3C::UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<P
 
     LoadResources();
     SelectPair(0);
-    m_targetMotion = 15;
-    m_currentMotion = 15;
-    SetMotion(0, 0.0f);
+    m_requestedState = MotionHand::STATE_MAX;
+    m_currentState = MotionHand::STATE_MAX;
+    SetMotion(MotionHand::STATE_NONE, 0.0f);
 }
 
-UnkMotionHandImpl_800B0C3C::~UnkMotionHandImpl_800B0C3C() {
+MotionHandImpl::~MotionHandImpl() {
     ReleaseResources();
 }
 
-void UnkMotionHandImpl_800B0C3C::Step() {
+void MotionHandImpl::UpdateModels() {
     if (m_activePair == 0) {
         return;
     }
@@ -273,11 +305,11 @@ void UnkMotionHandImpl_800B0C3C::Step() {
 
     m_requestedFrame = -1.0f;
     if (finished) {
-        m_requestedMotion = s_handMotionTable[m_currentMotion].nextState;
+        m_nextState = s_handMotionStates[m_currentState].nextState;
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::CollectClumps(std::vector<void *> &objects) {
+void MotionHandImpl::CollectClumps(std::vector<void *> &objects) {
     if (m_activePair != 0) {
         for (int i = 0; i < 2; i++) {
             m_activePair[i].CollectClump(objects);
@@ -285,8 +317,8 @@ void UnkMotionHandImpl_800B0C3C::CollectClumps(std::vector<void *> &objects) {
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::SelectPair(int pairIndex) {
-    HandPart *nextPair = m_pairs[pairIndex];
+void MotionHandImpl::SelectPair(int pair) {
+    HandPart *nextPair = m_pairs[pair];
     if (m_activePair == nextPair) {
         return;
     }
@@ -316,31 +348,30 @@ void UnkMotionHandImpl_800B0C3C::SelectPair(int pairIndex) {
     }
 
     if (m_owner->IsHidden()) {
-        DetachActivePair();
+        Hide();
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::ApplyExternal(const UnkModelCommand_804CD558 &args, float arg1) {
-    (void)arg1;
-    ApplyExternalMotion(static_cast<u16>(args.field_0x4), static_cast<u16>(args.field_0x8));
+void MotionHandImpl::SetExternalMotion(const UnkModelCommand_804CD558 &motion, float) {
+    ApplyExternalMotion(static_cast<u16>(motion.field_0x4), static_cast<u16>(motion.field_0x8));
 }
 
-void UnkMotionHandImpl_800B0C3C::AttachActivePair() {
+void MotionHandImpl::Show() {
     if (m_activePair != 0) {
         m_activePair[0].AttachToWorld();
         m_activePair[1].AttachToWorld();
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::DetachActivePair() {
+void MotionHandImpl::Hide() {
     if (m_activePair != 0) {
         m_activePair[0].DetachFromWorld();
         m_activePair[1].DetachFromWorld();
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
-    if (m_currentMotion == m_requestedMotion) {
+void MotionHandImpl::ApplyPendingMotion() {
+    if (m_currentState == m_nextState) {
         return;
     }
 
@@ -352,36 +383,36 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
                 stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
             }
 
-            stMtnRequestSingleMotion(
-                part.m_playWork, GetMotionId(s_handMotionTable[m_requestedMotion].motionIds[i]));
+            stMtnRequestSingleMotion(part.m_playWork,
+                                     GetMotionId(s_handMotionStates[m_nextState].motions[i]));
             stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
             stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
-            if (m_requestedMotion == s_handMotionTable[m_requestedMotion].nextState) {
+            if (m_nextState == s_handMotionStates[m_nextState].nextState) {
                 stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
             }
         }
     }
 
-    m_currentMotion = m_requestedMotion;
+    m_currentState = m_nextState;
     m_blendFrames = 0.0f;
 }
 
-void UnkMotionHandImpl_800B0C3C::LoadResources() {
+void MotionHandImpl::LoadResources() {
     u32 bonIds[2];
-    ResourceManager *resMgr = ResourceManager::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     m_owner->GetResourceKey();
 
     bonIds[0] = PackFindEntryIdByPath("lte.bon");
     bonIds[1] = PackFindEntryIdByPath("rte.bon");
 
-    m_motionBaseId =
-        resMgr->GetMotionId(m_resources.motions.resourceKey, m_resources.motions.index);
+    m_firstMotionId =
+        manager->GetMotionId(m_resources.motions.resourceKey, m_resources.motions.index);
 
     for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
         m_playWorks[i] = 0;
         if (m_resources.hands[i].index >= 0) {
             m_clumps[i] = static_cast<RpClump *>(
-                resMgr->GetData(m_resources.hands[i].resourceKey, m_resources.hands[i].index));
+                manager->GetData(m_resources.hands[i].resourceKey, m_resources.hands[i].index));
         }
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
@@ -398,8 +429,8 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
     for (int p = 0; p < 4; p++) {
         for (int s = 0; s < 2; s++) {
             HandPart &part = m_pairs[p][s];
-            s32 modelIdx = s_handPairModelIndices[p][s];
-            part.Set(m_clumps[modelIdx], m_playWorks[modelIdx]);
+            s32 model = s_handPairs[p][s];
+            part.Set(m_clumps[model], m_playWorks[model]);
             if (part.m_clump != 0 && part.m_playWork != 0) {
                 part.m_motionBinding = new MotionBinding(part.m_clump, part.m_playWork);
             } else {
@@ -409,7 +440,7 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
     }
 }
 
-void UnkMotionHandImpl_800B0C3C::ReleaseResources() {
+void MotionHandImpl::ReleaseResources() {
     for (int p = 0; p < 4; p++) {
         for (int s = 0; s < 2; s++) {
             m_pairs[p][s].Destroy();
@@ -434,54 +465,52 @@ void UnkMotionHandImpl_800B0C3C::ReleaseResources() {
 
 MotionHand::MotionHand(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
                        const MotionResources &resources)
-    : Task(parent), m_impl(new UnkMotionHandImpl_800B0C3C(owner, resources)) {
+    : Task(parent), m_impl(new MotionHandImpl(owner, resources)) {
     m_name = "MotionHand";
 }
 
 MotionHand::~MotionHand() {}
 
-void MotionHand::Update(float dt) {
-    (void)dt;
+void MotionHand::Update(float) {}
+
+void MotionHand::UpdateModels() {
+    m_impl->UpdateModels();
 }
 
-void MotionHand::fn_800B01E4() {
-    m_impl->Step();
-}
-
-void MotionHand::fn_800B01C0(std::vector<void *> &objects) {
+void MotionHand::CollectClumps(std::vector<void *> &objects) {
     m_impl->CollectClumps(objects);
 }
 
-void MotionHand::fn_800B019C(int arg0) {
-    m_impl->SelectPair(arg0);
+void MotionHand::SelectPair(int pair) {
+    m_impl->SelectPair(pair);
 }
 
-void MotionHand::fn_800B0148(int arg0, float arg1) {
-    m_impl->SetMotion(arg0, arg1);
+void MotionHand::SetMotion(State state, float blendFrames) {
+    m_impl->SetMotion(state, blendFrames);
 }
 
-void MotionHand::fn_800B0124(const UnkModelCommand_804CD558 &arg0, float arg1) {
-    m_impl->ApplyExternal(arg0, arg1);
+void MotionHand::SetExternalMotion(const UnkModelCommand_804CD558 &motion, float blendFrames) {
+    m_impl->SetExternalMotion(motion, blendFrames);
 }
 
-void MotionHand::fn_800B00F0(float arg0) {
-    m_impl->SetRequestedFrame(arg0);
+void MotionHand::SetRequestedFrame(float frame) {
+    m_impl->SetRequestedFrame(frame);
 }
 
-Matrix34 *MotionHand::fn_800B0084(int nodeId) {
+Matrix34 *MotionHand::FindNodeMatrix(int nodeId) {
     return m_impl.get()->FindNodeMatrix(nodeId);
 }
 
-void MotionHand::fn_800B0038(_stMtnPlayWork *&first, _stMtnPlayWork *&second) {
-    m_impl->GetPlayWorks(first, second);
+void MotionHand::GetPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
+    m_impl->GetPlayWorks(left, right);
 }
 
-void MotionHand::fn_800B0014() {
-    m_impl->AttachActivePair();
+void MotionHand::Show() {
+    m_impl->Show();
 }
 
-void MotionHand::fn_800AFFF0() {
-    m_impl->DetachActivePair();
+void MotionHand::Hide() {
+    m_impl->Hide();
 }
 
 } // namespace Shadow
