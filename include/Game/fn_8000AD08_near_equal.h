@@ -3,13 +3,17 @@
 
 #include "Game/fn_8040_vector_types.h"
 
-/* Whether the squared length of v is below 0.0001 (name inferred).
- * Matching workaround: an inline helper inferred from fn_8000AD08's copy (USA 0x8000AD08), which
- * calls the out-of-line operator- copy (0x8000AD64) and computes the squared length in place
- * after it. This compiler keeps the operator out of line only for an argument of an inline call
- * that is the whole result; written in place, the operator is expanded into a Vector3::Difference
- * call. The same helper is in StageCameraManager.cpp and PlayerBehaviorIdle.cpp. Revisit when the
- * original vector helper is identified. */
+/* Whether v is zero or nearly so: its squared length is below 0.0001 (name inferred).
+ * Matching workaround: an inline function whose use is inferred from three places. There the
+ * original calls an operator out of line right before the test, which this compiler does only when
+ * the result is an argument of an inline call that is the whole condition or return value; with the
+ * test written in place it expands the operator:
+ * - fn_8000AD08's copy (USA (GUPE8P) 0x8000AD08) calls the copy of operator- (0x8000AD64),
+ * - Player::Behavior::Idle::Update calls shared_ptr<PlayerBase>'s operator-> (0x80086CAC),
+ * - StageCameraManager's UpdateSlotTimer calls shared_ptr<CharInfo>'s operator-> (0x801CAA58, copy
+ *   at 0x80096434).
+ *
+ * Revisit when the original function is known. */
 inline bool IsNearZero(const Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
 }

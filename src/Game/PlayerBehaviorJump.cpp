@@ -14,6 +14,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -67,10 +68,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::LightDash);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_mode = MODE_START;
-    if (jumpArgs->m_direction.x * jumpArgs->m_direction.x +
-            jumpArgs->m_direction.y * jumpArgs->m_direction.y +
-            jumpArgs->m_direction.z * jumpArgs->m_direction.z <
-        0.0001f) {
+    if (IsNearZero(jumpArgs->m_direction)) {
         m_jumpDir = m_player->GetUp();
     } else {
         m_jumpDir = jumpArgs->m_direction;
@@ -136,10 +134,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_flags.Reset(FLAG_HOLD);
         m_flags.Set(FLAG_NO_COLLISION);
         m_player->m_status.Set(PlayerStatus::NoCollision);
-        if (jumpArgs->m_direction.x * jumpArgs->m_direction.x +
-                jumpArgs->m_direction.y * jumpArgs->m_direction.y +
-                jumpArgs->m_direction.z * jumpArgs->m_direction.z <
-            0.0001f) {
+        if (IsNearZero(jumpArgs->m_direction)) {
             m_jumpDir = m_player->m_worldUp;
         }
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;

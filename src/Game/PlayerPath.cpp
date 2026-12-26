@@ -9,6 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -225,7 +226,7 @@ PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *jo
     SonicteamUSA::System::JointPathData *best = 0;
     float bestDot = -100.0f;
     Vector3 inputDir = m_player->m_inputVector;
-    if (inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z < 0.0001f) {
+    if (IsNearZero(inputDir)) {
         inputDir = Vector3(0.0f, 0.0f, 1.0f);
     } else {
         Vector2 angles = fn_8040F664(m_forward);

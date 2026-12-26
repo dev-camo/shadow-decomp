@@ -16,6 +16,7 @@
 #include "Game/MissionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/NpcMessage.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -147,9 +148,7 @@ void Executer::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
-        if (!(input->m_vector.x * input->m_vector.x + input->m_vector.y * input->m_vector.y +
-                  input->m_vector.z * input->m_vector.z <
-              1e-4f)) {
+        if (!IsNearZero(input->m_vector)) {
             m_player->m_status.Set(PlayerStatus::HasInput);
             Vector3 vector(input->m_vector);
             m_player->m_inputVector += vector;

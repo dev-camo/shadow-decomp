@@ -16,6 +16,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "boost/bind.hpp"
 
 namespace Player {
@@ -34,7 +35,7 @@ static const char *s_name = "Grind";
 static Vector3 fn_800829E8(const Vector3 &from, const Vector3 &to, float maxAngle) {
     Vector3 axis;
     axis = Cross(from, to);
-    if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
+    if (IsNearZero(axis)) {
         return to;
     }
     float angle = fn_8040F8FC(&from, &to);

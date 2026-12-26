@@ -19,6 +19,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/MotionUtility.h"
 #include "Game/SafeAcos.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
@@ -292,8 +293,7 @@ void Ground::fn_800831D8(float dt) {
     MoveWithCollision(m_player, 0);
 
     if (m_loopPath.IsValid()) {
-        if (!(inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z <
-              0.0001f)) {
+        if (!IsNearZero(inputDir)) {
             TurnToDirection(m_player, inputDir, 15.0f * dt);
         }
     } else {

@@ -10,6 +10,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -39,10 +40,7 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::NoTarget);
     m_player->m_charaColli->Disable();
 
-    if (!(damageArgs.field_0x8.x * damageArgs.field_0x8.x +
-              damageArgs.field_0x8.y * damageArgs.field_0x8.y +
-              damageArgs.field_0x8.z * damageArgs.field_0x8.z <
-          0.0001f)) {
+    if (!IsNearZero(damageArgs.field_0x8)) {
         TurnToDirection(m_player, -damageArgs.field_0x8, 1.0f);
     }
 

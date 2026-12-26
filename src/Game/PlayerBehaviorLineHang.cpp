@@ -13,6 +13,7 @@
 #include "Game/PlayerHistory.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -138,10 +139,7 @@ void LineHang::OnCommand(CharCommand *command) {
         break;
     case 6: {
         AccelerateCommand *accelCmd = static_cast<AccelerateCommand *>(command);
-        if (accelCmd->m_acceleration.x * accelCmd->m_acceleration.x +
-                accelCmd->m_acceleration.y * accelCmd->m_acceleration.y +
-                accelCmd->m_acceleration.z * accelCmd->m_acceleration.z <
-            0.0001f) {
+        if (IsNearZero(accelCmd->m_acceleration)) {
             m_gravity = m_player->m_worldUp;
         } else {
             m_gravity = -accelCmd->m_acceleration.Normalized();

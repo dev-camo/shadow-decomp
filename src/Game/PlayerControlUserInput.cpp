@@ -27,6 +27,7 @@
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/HideDistantNpc.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -131,8 +132,7 @@ void UserInput::Update(float dt) {
     }
 
     Vector3 moveDir = fn_800A13C4(input);
-    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) &&
-        !(moveDir.x * moveDir.x + moveDir.y * moveDir.y + moveDir.z * moveDir.z < 0.0001f)) {
+    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) && !IsNearZero(moveDir)) {
         m_player->ReceiveCommand(new AccelerateInputCommand(moveDir, 1));
     }
 

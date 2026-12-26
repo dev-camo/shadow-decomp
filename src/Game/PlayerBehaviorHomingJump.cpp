@@ -8,6 +8,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_80169BB0.h"
 
 namespace Player {
@@ -28,8 +29,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsHomingJump &homingArgs =
         dynamic_cast<const InitializeArgsHomingJump &>(args);
     Vector3 direction(homingArgs.m_direction);
-    if (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
-        0.0001f) {
+    if (IsNearZero(direction)) {
         direction = m_player->m_worldUp;
     }
     if (homingArgs.m_isHighJump) {
