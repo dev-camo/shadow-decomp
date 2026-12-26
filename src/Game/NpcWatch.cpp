@@ -44,8 +44,8 @@ void Watch::Update(float) {
     }
 }
 
-} // namespace NpcWatch
-
-Task *fn_80075E30(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc) {
-    return new NpcWatch::Watch(parent, npc);
+Task *Create(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc) {
+    return new Watch(parent, npc);
 }
+
+} // namespace NpcWatch

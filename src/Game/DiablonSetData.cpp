@@ -1,16 +1,17 @@
-/* The gadget that places the Diablon boss (descriptor name "Diablon"). Its task, the unnamed
- * class DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1
- * are ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC,
- * which it stores in the boss's field_0x78 (not m_target at 0x70) and sends ShowCommand(0, 4).
- * The descriptor's first hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a
- * reference to PJS launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty)
- * and adds a reference to CharacterResourceManager::KIND_SONIC. The second hook releases the
- * resource key and both references; launcher 1 stays live while other references remain
- * (behaviour inferred). The file name comes from the RTTI name
- * "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also keeps the weak copies of the
- * boost::weak_ptr<Boss::Diablon::Diablon> and boost::shared_ptr<Boss::Diablon::Diablon> members
- * it uses. Method names marked "(name inferred)" are not original. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* The gadget that places the Diablon boss (descriptor name "Diablon"). Its task, the unnamed class
+ * DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1 are
+ * ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC, which
+ * it stores in the boss's field_0x78 (not m_target at 0x70) and lets appear. The descriptor's first
+ * hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a reference to PJS
+ * launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty) and adds a reference
+ * to CharacterResourceManager::KIND_SONIC. The second hook releases the resource key and both
+ * references; launcher 1 stays live while other references remain (behaviour inferred). The file
+ * name comes from the RTTI name "@unnamed@DiablonSetData_cpp@::DiablonSet". This file also keeps
+ * the weak copies of the boost::weak_ptr<Boss::Diablon::Diablon> and
+ * boost::shared_ptr<Boss::Diablon::Diablon> members it uses. Method names marked "(name inferred)"
+ * are not original. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+#include "Game/BossSonic.h"
 #include "Game/CharInfo.h"
 #include "Game/Diablon.h"
 #include "Game/DiablonController.h"
@@ -18,7 +19,6 @@
 #include "Game/EffectLauncher.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/Task.h"
@@ -69,9 +69,9 @@ class DiablonSet : public Gadget {
      * check (name inferred). */
     void CreateDiablon();
     /* When no character 13 exists, creates a BossSonic NPC for the boss, makes it the boss's
-     * field_0x78 and sends it ShowCommand(0, 4). The boss and the new NPC are dereferenced
-     * without a check, so both must exist; the command is sent even when its allocation fails
-     * (name inferred). */
+     * field_0x78 and lets it appear with a ShowCommand. The boss and the new NPC are dereferenced
+     * without a check, so both must exist; the command is sent even when its allocation fails (name
+     * inferred). */
     void CreateBossSonic();
 
     /* 0x30 */ s32 m_state;
@@ -130,9 +130,10 @@ void DiablonSet::CreateBossSonic() {
     boost::weak_ptr<CharInfo> character = NpcManager::Instance()->GetNpc(CHARACTER_BOSS_SONIC);
 
     if (character.expired()) {
-        boost::shared_ptr<CharInfo> sonic = fn_80293C98(m_diablon.lock()).lock();
+        boost::shared_ptr<CharInfo> sonic = Player::Npc::BossSonic::Spawn(m_diablon.lock()).lock();
         m_diablon.lock()->field_0x78 = sonic;
-        sonic->ReceiveCommand(new Player::Npc::ShowCommand(0, 4));
+        sonic->ReceiveCommand(
+            new Player::Npc::ShowCommand(Player::Npc::ShowCommand::REASON_PLACED, 4));
     }
 }
 

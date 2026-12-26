@@ -83,7 +83,7 @@ NpcEggMonitor::~NpcEggMonitor() {}
 void NpcEggMonitor::Initialize() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(m_self.lock());
 
-    m_watchTask = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
+    m_watchTask = NpcWatch::Create(TaskManager::Instance()->GetTaskRoot(7), npc);
     m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
     m_rootTask->m_name = s_name;
     CreatePlayerWaitTask(m_watchTask, m_self);

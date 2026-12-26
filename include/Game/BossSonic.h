@@ -4,8 +4,10 @@
 #include "Game/PlayerTargetBase.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+class CharInfo;
 class Target;
 class Task;
 
@@ -49,6 +51,10 @@ Executer *CreateExecuter(Task *parent, const boost::shared_ptr<Npc> &npc,
 boost::shared_ptr<Control::Factory>
 CreateControlFactory(const boost::shared_ptr<Npc> &npc,
                      const boost::shared_ptr<BossSonicWork> &work);
+/* Creates Boss Sonic, registers it with NpcManager, starts its control Npc and gives its input the
+ * pad of user 1. Returns its character info (name inferred). partner is the boss at whose side it
+ * fights, Diablon. The allocation is unchecked, as in the Spawn functions of the other NPCs. */
+boost::weak_ptr<CharInfo> Spawn(const boost::shared_ptr<CharInfo> &partner);
 } // namespace BossSonic
 
 /* Player::Npc::BossSonicTarget (class name from RTTI): the target object of Boss Sonic, 0x1C

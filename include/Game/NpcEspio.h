@@ -9,8 +9,8 @@ namespace Player {
 namespace Npc {
 namespace Espio {
 
-/* Creates the Espio non-player character, registers it and returns its character info
- * (name inferred; fn_80076218 calls it for CHARACTER_ESPIO). The allocation is unchecked: when it
+/* Creates the Espio non-player character, registers it and returns its character info (name
+ * inferred; Player::Npc::Spawn calls it for CHARACTER_ESPIO). The allocation is unchecked: when it
  * fails, the creation reads through a null pointer before the result could be tested. */
 boost::weak_ptr<CharInfo> Spawn();
 
