@@ -141,7 +141,7 @@ static void fn_800B1680(_stMtnCallbackParam *data);
 static void fn_800B1648(_stMtnCallbackParam *data);
 
 ShadowMotion::ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
-                           const UnkMotionResources_800B0D3C &resources)
+                           const MotionResources &resources)
     : PlayerMotion(parent, owner), field_0x458(0), field_0x7EC(resources) {
     m_motionBinding = 0;
     field_0x460 = 0;
@@ -428,11 +428,11 @@ void ShadowMotion::fn_800B44B4() {
     ResourceManager *manager = ResourceManager::Instance();
     m_owner->GetResourceKey();
     unsigned int boneId =
-        manager->GetBoneId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
+        manager->GetBoneId(field_0x7EC.bones.resourceKey, field_0x7EC.bones.index);
     m_firstMotionId =
-        manager->GetMotionId(field_0x7EC.field_0x68.field_0x0, field_0x7EC.field_0x68.field_0x4);
+        manager->GetMotionId(field_0x7EC.motions.resourceKey, field_0x7EC.motions.index);
     RpClump *clump = static_cast<RpClump *>(
-        manager->GetData(field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
+        manager->GetData(field_0x7EC.body.resourceKey, field_0x7EC.body.index));
     if (clump != 0) {
         clump = RpClumpClone(clump);
         LandManager *worlds = LandManager::Instance();
@@ -1610,6 +1610,6 @@ UnkIKRecord_800B1264::~UnkIKRecord_800B1264() {}
 } // namespace Player
 
 void fn_800B10CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &owner,
-                 const Player::Shadow::UnkMotionResources_800B0D3C &resources) {
+                 const Player::Shadow::MotionResources &resources) {
     new Player::Shadow::ShadowMotion(parent, owner, resources);
 }

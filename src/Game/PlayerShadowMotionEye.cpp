@@ -18,7 +18,7 @@ namespace Player {
 namespace Shadow {
 
 /* Eyelid blink animation subobject owned by UnkMotionEyeImpl_800B623C (0x2C bytes; placeholder
- * name, 0x800B6550 constructs it). Loads up to 5 eyelid clumps from resources.field_0x30[0..4],
+ * name, 0x800B6550 constructs it). Loads up to 5 eyelid clumps from resources.eyelids,
  * clones and registers each in its RenderWare world (initially hidden via
  * objRpClumpForAllAtomicsToHide), and cycles frames 0 -> 4 -> 0 every 0.025 s after a 2.0 s open
  * wait when mode is 0 and not hidden. */
@@ -26,9 +26,9 @@ class UnkMotionEyeBlink_800B6550 {
   public:
     UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
                                PlayerMotionNode *headNode, MaterialParam *parameters,
-                               const UnkMotionResources_800B0D3C &resources);
+                               const MotionResources &resources);
     ~UnkMotionEyeBlink_800B6550() {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
             if (m_clumps[i] != 0) {
                 RpWorld *world = RpClumpGetWorld(m_clumps[i]);
                 if (world != 0) {
@@ -62,7 +62,7 @@ class UnkMotionEyeBlink_800B6550 {
 
   public:
     /* 0x00 */ PlayerMotionNode *m_headNode;
-    /* 0x04 */ RpClump *m_clumps[5];
+    /* 0x04 */ RpClump *m_clumps[MotionResources::EYELID_FRAME_MAX];
     /* 0x18 */ int m_mode;
     /* 0x1C */ int m_phase;
     /* 0x20 */ float m_timer;
@@ -72,12 +72,12 @@ class UnkMotionEyeBlink_800B6550 {
 CHECK_SIZEOF(UnkMotionEyeBlink_800B6550, 0x2C);
 
 /* Private implementation of Player::Shadow::MotionEye (0x90 bytes; placeholder name, 0x800B623C
- * constructs it). Owns up to 2 eye clumps loaded from resources.field_0x58[0..1] and the eyelid
+ * constructs it). Owns up to 2 eye clumps loaded from resources.eyes and the eyelid
  * blink subobject m_blink. */
 class UnkMotionEyeImpl_800B623C {
   public:
     UnkMotionEyeImpl_800B623C(const boost::shared_ptr<PlayerBase> &owner,
-                              const UnkMotionResources_800B0D3C &resources);
+                              const MotionResources &resources);
     ~UnkMotionEyeImpl_800B623C();
 
     void Update();
@@ -95,29 +95,29 @@ class UnkMotionEyeImpl_800B623C {
     /* 0x00 */ UnkMotionEyeBlink_800B6550 *m_blink;
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_owner;
     /* 0x0C */ PlayerMotionNode *m_headNode;
-    /* 0x10 */ RpClump *m_eyeClumps[2];
-    /* 0x18 */ UnkMotionResources_800B0D3C m_resources;
+    /* 0x10 */ RpClump *m_eyeClumps[MotionResources::EYE_MAX];
+    /* 0x18 */ MotionResources m_resources;
 };
 CHECK_SIZEOF(UnkMotionEyeImpl_800B623C, 0x90);
 
 UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
                                                        PlayerMotionNode *headNode,
                                                        MaterialParam *parameters,
-                                                       const UnkMotionResources_800B0D3C &resources)
+                                                       const MotionResources &resources)
     : m_mode(0), m_phase(0), m_timer(0.0f), m_frame(0), m_hidden(false) {
     (void)owner;
     m_headNode = headNode;
     ResourceManager *manager = ResourceManager::Instance();
-    for (int i = 0; i < 5; i++) {
-        if (resources.field_0x30[i].field_0x4 >= 0) {
-            m_clumps[i] = static_cast<RpClump *>(manager->GetData(
-                resources.field_0x30[i].field_0x0, resources.field_0x30[i].field_0x4));
+    for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
+        if (resources.eyelids[i].index >= 0) {
+            m_clumps[i] = static_cast<RpClump *>(
+                manager->GetData(resources.eyelids[i].resourceKey, resources.eyelids[i].index));
         } else {
             m_clumps[i] = 0;
         }
     }
     LandManager *worlds = LandManager::Instance();
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
@@ -194,7 +194,7 @@ void UnkMotionEyeBlink_800B6550::CollectObjects(std::vector<void *> &objects) {
 }
 
 UnkMotionEyeImpl_800B623C::UnkMotionEyeImpl_800B623C(const boost::shared_ptr<PlayerBase> &owner,
-                                                     const UnkMotionResources_800B0D3C &resources)
+                                                     const MotionResources &resources)
     : m_blink(0), m_owner(owner), m_resources(resources) {
     if (m_owner->m_motion != 0) {
         PlayerMotion *motion = m_owner->m_motion;
@@ -212,7 +212,7 @@ UnkMotionEyeImpl_800B623C::~UnkMotionEyeImpl_800B623C() {
 }
 
 void UnkMotionEyeImpl_800B623C::Update() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
             RwFrame *frame = static_cast<RwFrame *>(m_eyeClumps[i]->object.parent);
             frame->modelling = ToRwMatrix(*m_headNode->matrix);
@@ -230,7 +230,7 @@ void UnkMotionEyeImpl_800B623C::CollectObjects(std::vector<void *> &objects) {
 
 void UnkMotionEyeImpl_800B623C::Show() {
     LandManager *worlds = LandManager::Instance();
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_eyeClumps[i]));
             RpWorld *world = worlds->GetWorld(index);
@@ -243,7 +243,7 @@ void UnkMotionEyeImpl_800B623C::Show() {
 }
 
 void UnkMotionEyeImpl_800B623C::Hide() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
             RpWorld *world = RpClumpGetWorld(m_eyeClumps[i]);
             if (world != 0) {
@@ -260,13 +260,13 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
         PlayerMotion *motion = m_owner->m_motion;
         m_headNode = motion->GetNode(PlayerMotion::NODE_HEAD);
         ResourceManager *manager = ResourceManager::Instance();
-        for (i = 0; i < 2; i++) {
-            if (m_resources.field_0x58[i].field_0x4 >= 0) {
-                m_eyeClumps[i] = static_cast<RpClump *>(manager->GetData(
-                    m_resources.field_0x58[i].field_0x0, m_resources.field_0x58[i].field_0x4));
+        for (i = 0; i < MotionResources::EYE_MAX; i++) {
+            if (m_resources.eyes[i].index >= 0) {
+                m_eyeClumps[i] = static_cast<RpClump *>(
+                    manager->GetData(m_resources.eyes[i].resourceKey, m_resources.eyes[i].index));
             }
         }
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < MotionResources::EYE_MAX; i++) {
             if (m_eyeClumps[i] != 0) {
                 m_eyeClumps[i] = RpClumpClone(m_eyeClumps[i]);
                 SetClumpMaterialParam(m_eyeClumps[i], motion->GetMaterialParam());
@@ -278,7 +278,7 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
 
 void UnkMotionEyeImpl_800B623C::ReleaseClumps() {
     Hide();
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MotionResources::EYE_MAX; i++) {
         if (m_eyeClumps[i] != 0) {
             RpClumpDestroy(m_eyeClumps[i]);
             m_eyeClumps[i] = 0;
@@ -287,7 +287,7 @@ void UnkMotionEyeImpl_800B623C::ReleaseClumps() {
 }
 
 MotionEye::MotionEye(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
-                     const UnkMotionResources_800B0D3C &resources)
+                     const MotionResources &resources)
     : Task(parent), m_impl(new UnkMotionEyeImpl_800B623C(owner, resources)) {
     m_name = "MotionEye";
 }

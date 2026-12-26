@@ -83,64 +83,67 @@ void PlayerShadow::Initialize() {
     CharaColliMove::Create(m_rootTask, selfBase);
     Shadow::CreateExecuter(m_rootTask, selfBase);
 
-    Shadow::UnkMotionResources_800B0D3C resources;
-    resources.field_0x68 = Shadow::UnkResourceKey_800B0D3C(commonResKey, 0x1B);
-    resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(commonResKey, 0x1A);
+    Shadow::MotionResources resources;
+    resources.motions = Shadow::ResourceFile(commonResKey, 27); /* SHADOW.MTP */
+    resources.bones = Shadow::ResourceFile(commonResKey, 26);   /* SH.BON */
 
+    /* The files of the character's archive, whose numbers start at 2. Those of Shadow are called
+     * SHADOW_BODY.DFF, SHADOW_HAND_L.DFF, SHADOW_EYE_L.DFF, SHADOW_MABUTA01.DFF (a frame of the
+     * eyelids) and so on, and those of the others similarly. */
     switch (m_character) {
     case CHARACTER_2P_YELLOW:
-        resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
-        resources.field_0x8[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 5);
-        resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
-        resources.field_0x8[2] = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
-        resources.field_0x8[3] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
-        resources.field_0x8[4] = Shadow::UnkResourceKey_800B0D3C(charResKey, 3);
-        resources.field_0x30[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 8);
-        resources.field_0x30[2] = Shadow::UnkResourceKey_800B0D3C(charResKey, 9);
-        resources.field_0x30[3] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
-        resources.field_0x30[4] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xB);
+        resources.body = Shadow::ResourceFile(charResKey, 2);
+        resources.hands[Shadow::HAND_MODEL_LEFT] = Shadow::ResourceFile(charResKey, 5);
+        resources.hands[Shadow::HAND_MODEL_RIGHT] = Shadow::ResourceFile(charResKey, 6);
+        resources.hands[Shadow::HAND_MODEL_GUN] = Shadow::ResourceFile(charResKey, 4);
+        resources.hands[Shadow::HAND_MODEL_SWORD] = Shadow::ResourceFile(charResKey, 7);
+        resources.hands[Shadow::HAND_MODEL_BAR] = Shadow::ResourceFile(charResKey, 3);
+        resources.eyelids[1] = Shadow::ResourceFile(charResKey, 8);
+        resources.eyelids[2] = Shadow::ResourceFile(charResKey, 9);
+        resources.eyelids[3] = Shadow::ResourceFile(charResKey, 10);
+        resources.eyelids[4] = Shadow::ResourceFile(charResKey, 11);
         break;
     case CHARACTER_2P_GUN_PINK:
-        resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
-        resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
-        resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
-        resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
-        resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
+        resources.body = Shadow::ResourceFile(charResKey, 4);
+        resources.hands[Shadow::HAND_MODEL_RIGHT] = Shadow::ResourceFile(charResKey, 10);
+        resources.eyes[0] = Shadow::ResourceFile(charResKey, 6);
+        resources.eyes[1] = Shadow::ResourceFile(charResKey, 7);
+        resources.bones = Shadow::ResourceFile(charResKey, 2);
         break;
     case CHARACTER_2P_GUN_BLUE:
-        resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
-        resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
-        resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
-        resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
-        resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
+        resources.body = Shadow::ResourceFile(charResKey, 4);
+        resources.hands[Shadow::HAND_MODEL_RIGHT] = Shadow::ResourceFile(charResKey, 10);
+        resources.eyes[0] = Shadow::ResourceFile(charResKey, 6);
+        resources.eyes[1] = Shadow::ResourceFile(charResKey, 7);
+        resources.bones = Shadow::ResourceFile(charResKey, 2);
         break;
     case CHARACTER_2P_CANNON_ORANGE:
-        resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
-        resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 9);
-        resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
-        resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
-        resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
+        resources.body = Shadow::ResourceFile(charResKey, 4);
+        resources.hands[Shadow::HAND_MODEL_RIGHT] = Shadow::ResourceFile(charResKey, 9);
+        resources.eyes[0] = Shadow::ResourceFile(charResKey, 6);
+        resources.eyes[1] = Shadow::ResourceFile(charResKey, 7);
+        resources.bones = Shadow::ResourceFile(charResKey, 2);
         break;
     case CHARACTER_2P_CANNON_GREEN:
-        resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
-        resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 9);
-        resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
-        resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
-        resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
+        resources.body = Shadow::ResourceFile(charResKey, 4);
+        resources.hands[Shadow::HAND_MODEL_RIGHT] = Shadow::ResourceFile(charResKey, 9);
+        resources.eyes[0] = Shadow::ResourceFile(charResKey, 6);
+        resources.eyes[1] = Shadow::ResourceFile(charResKey, 7);
+        resources.bones = Shadow::ResourceFile(charResKey, 2);
         break;
     default:
-        resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 9);
-        resources.field_0x8[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x10);
-        resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x11);
-        resources.field_0x8[2] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xF);
-        resources.field_0x8[3] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x12);
-        resources.field_0x8[4] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xE);
-        resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
-        resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xB);
-        resources.field_0x30[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x13);
-        resources.field_0x30[2] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x14);
-        resources.field_0x30[3] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x15);
-        resources.field_0x30[4] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0x16);
+        resources.body = Shadow::ResourceFile(charResKey, 9);
+        resources.hands[Shadow::HAND_MODEL_LEFT] = Shadow::ResourceFile(charResKey, 16);
+        resources.hands[Shadow::HAND_MODEL_RIGHT] = Shadow::ResourceFile(charResKey, 17);
+        resources.hands[Shadow::HAND_MODEL_GUN] = Shadow::ResourceFile(charResKey, 15);
+        resources.hands[Shadow::HAND_MODEL_SWORD] = Shadow::ResourceFile(charResKey, 18);
+        resources.hands[Shadow::HAND_MODEL_BAR] = Shadow::ResourceFile(charResKey, 14);
+        resources.eyes[0] = Shadow::ResourceFile(charResKey, 10);
+        resources.eyes[1] = Shadow::ResourceFile(charResKey, 11);
+        resources.eyelids[1] = Shadow::ResourceFile(charResKey, 19);
+        resources.eyelids[2] = Shadow::ResourceFile(charResKey, 20);
+        resources.eyelids[3] = Shadow::ResourceFile(charResKey, 21);
+        resources.eyelids[4] = Shadow::ResourceFile(charResKey, 22);
         break;
     }
 
