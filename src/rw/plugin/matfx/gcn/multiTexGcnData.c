@@ -129,6 +129,10 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
     binConfig.numTexMtx = config->numTexMtx;
     binConfig.numIndMtx = config->numIndMtx;
     binConfig.numIndStages = config->numIndStages;
+    //! @bug The original writes the last byte of the header without setting it.
+#ifndef SHADOW_MATCHING
+    binConfig.pad = 0;
+#endif
     binConfig.blending = ((config->srcBlend & 0xF) << 4) | (config->destBlend & 0xF);
     memcpy(binConfig.kreg, config->kreg, sizeof(binConfig.kreg));
     memcpy(binConfig.reg, config->reg, sizeof(binConfig.reg));
