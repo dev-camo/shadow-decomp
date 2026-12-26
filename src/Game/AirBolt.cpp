@@ -63,7 +63,7 @@ void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
         if (rotation != 0) {
             Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
             Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
-            *rotation = fn_8040F5F4(&forward, &up, ROTATE_ORDER_ZXY);
+            *rotation = ForwardUpToRotation(&forward, &up, ROTATE_ORDER_ZXY);
         }
     }
 }

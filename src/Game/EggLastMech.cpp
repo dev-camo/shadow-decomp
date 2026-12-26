@@ -395,7 +395,7 @@ void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
  * (fn_8040EA90(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
  * param.field_0x14 is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and
  * passes 0x7F36. Then, when param.field_0x54 is 1, it takes the damage (ApplyDamage) and passes
- * 0x225, param.field_0x18 and the angles of param.field_0x40 (fn_8003B9E8) to fn_801D2AFC; for any
+ * 0x225, param.field_0x18 and the angles of param.field_0x40 (GetAngleXY) to fn_801D2AFC; for any
  * other value it sets param.field_0x54 to 5. m_effectController is used without a test. */
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.field_0x14 before Vector3::Scale. */
@@ -416,7 +416,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
     if (param.field_0x54 == 1) {
         ApplyDamage(param);
         Vector3 angles(lbl_805E07A0);
-        fn_8003B9E8(param.field_0x40, &angles.x, &angles.y);
+        GetAngleXY(param.field_0x40, &angles.x, &angles.y);
         fn_801D2AFC(0, param.field_0x18, &angles, 0x225, &GetFrameTime()->scale);
     } else {
         param.field_0x54 = 5;

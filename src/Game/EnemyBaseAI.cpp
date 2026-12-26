@@ -227,7 +227,7 @@ const Vector3 *Unk8019F85C::fn_8019F65C() {
 bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float yaw = std::atan2(-direction->x, -direction->z);
     float limit = field_0x8 * field_0x4->field_0x20;
-    float step = fn_8000A980(0.5f * fn_8040E99C(fn_8017C684(field_0x0)->y - yaw));
+    float step = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
     step = step > minimum ? step : minimum;
@@ -240,15 +240,15 @@ bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
 }
 
 bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
-    UnkRotation2 angles = fn_8040F760(*direction);
+    UnkRotation2 angles = ForwardToAngles(*direction);
     if (angles.x > DegreesToRadians(45.0f)) {
         angles.x = DegreesToRadians(45.0f);
     } else if (angles.x < DegreesToRadians(-45.0f)) {
         angles.x = DegreesToRadians(-45.0f);
     }
     float limit = field_0x8 * field_0x4->field_0x20;
-    float pitchStep = fn_8000A980(0.5f * fn_8040E99C(fn_8017C684(field_0x0)->x - angles.x));
-    float yawStep = fn_8000A980(0.5f * fn_8040E99C(fn_8017C684(field_0x0)->y - angles.y));
+    float pitchStep = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->x - angles.x));
+    float yawStep = fn_8000A980(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
     float minimum = DegreesToRadians(1.0f);
     pitchStep = pitchStep > minimum ? pitchStep : minimum;

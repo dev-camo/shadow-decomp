@@ -30,10 +30,10 @@ class CEnemyVacuumObject : public VacuumObject {
     virtual void SetRotation(const UnkRotation3 *rotation);
     /* Advances the base object by dt, then gives VacuumObject's SetRotation a rotation that depends
      * on t, the result of GetProgress(), as in VacuumContainer's Container: m_rotation when t <= 0,
-     * the rotation that fn_8040F364 makes from m_forward and m_up turned by the matrix when t >= 1,
-     * and fn_8040F16C's blend of the two otherwise. m_spinX and m_spinZ advance by t * dt times
-     * s_turnRateX and lbl_805EFEE8 (each wrapped by fn_8040E99C) and are added to the x and z
-     * angles. Then the model is placed (UpdateModelMatrix) and, when there is one, its
+     * the rotation that ForwardUpToRotationZXY makes from m_forward and m_up turned by the matrix
+     * when t >= 1, and SlerpRotation's blend of the two otherwise. m_spinX and m_spinZ advance by
+     * t * dt times s_turnRateX and lbl_805EFEE8 (each wrapped by NormalizeAngle) and are added to
+     * the x and z angles. Then the model is placed (UpdateModelMatrix) and, when there is one, its
      * alpha is raised by 2 * dt towards 1 and it is updated with dt. */
     virtual void Update(float dt);
     /* Sets bit 1 of the flags returned by GetFlags() and throws the model out from the position,
@@ -92,8 +92,8 @@ void CEnemyVacuumObject::Update(float dt) {
 
     float progress = GetProgress();
     Matrix34 *matrix = GetMatrix();
-    UnkRotation3 targetRotation =
-        fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
+    UnkRotation3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
+                                                         matrix->TransformDirection(m_up));
     UnkRotation3 rotation;
 
     /* As in Container, the first test is not chained to the second, so the rotation it stores is
@@ -104,13 +104,13 @@ void CEnemyVacuumObject::Update(float dt) {
     if (progress >= 1.0f) {
         rotation = targetRotation;
     } else {
-        rotation = fn_8040F16C(&m_rotation, &targetRotation, ROTATE_ORDER_ZXY, progress);
+        rotation = SlerpRotation(&m_rotation, &targetRotation, ROTATE_ORDER_ZXY, progress);
     }
 
     float turn = progress * dt;
 
-    m_spinX = fn_8040E99C(m_spinX + s_turnRateX * turn);
-    m_spinZ = fn_8040E99C(m_spinZ + lbl_805EFEE8 * turn);
+    m_spinX = NormalizeAngle(m_spinX + s_turnRateX * turn);
+    m_spinZ = NormalizeAngle(m_spinZ + lbl_805EFEE8 * turn);
     rotation.x += m_spinX;
     rotation.z += m_spinZ;
     VacuumObject::SetRotation(&rotation);

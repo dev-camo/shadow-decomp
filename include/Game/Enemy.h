@@ -162,7 +162,7 @@ inline float fn_8017C3B0(Enemy *enemy) {
 UnkRotation3 *fn_8017C684(Enemy *enemy);
 Vector3 *fn_8017C690(Enemy *enemy);
 /* Returns the address of m_charInfo's m_rotateOrder (0x80193714, behaviour from its body), which
- * FlyerCommonBase::fn_80193460 passes to fn_8040F16C. */
+ * FlyerCommonBase::fn_80193460 passes to SlerpRotation. */
 RotateOrder *fn_80193714(Enemy *enemy);
 /* Returns a copy of field_0x38 (behaviour from its body). */
 inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
@@ -234,7 +234,7 @@ void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
 /* Returns the length of the enemy's position (fn_8017C690) minus target with the y component
  * replaced by 0.0f (behaviour from its body). */
 float fn_8019B298(Enemy *enemy, const Vector3 *target);
-/* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
+/* Stores in field_0x84 the pitch and yaw that ForwardToAngles gives for direction, and 0.0f. */
 void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
 /* Copies the goal angles to field_0x84. In the original, the transformed forward vector
  * stored in field_0x78 also depends on the initial contents of the stack matrix. */
@@ -243,7 +243,7 @@ void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
  * EnemyStatusCommon::fn_801A8020 passes the result of a negation directly, without a copy. */
 float fn_8019B1D8(Enemy *enemy, const Vector3 &direction);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (std::atan2 of
- * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
+ * its x and z), wrapped by NormalizeAngle (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Vector3 *direction);
 /* Returns the squared length (Vector3::LengthSquared) of the enemy's position (fn_8017C690) minus
  * point (behaviour from its body). */

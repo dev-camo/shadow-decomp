@@ -475,7 +475,7 @@ void ElecSearchLight::StartBreakEffect() {
 void ElecSearchLight::TurnToTarget(float dt) {
     Vector3 direction = m_charInfo->m_position - m_target->m_position;
     UnkRotation3 angles = lbl_805E07B8;
-    fn_8003B9E8(direction, &angles.x, &angles.y);
+    GetAngleXY(direction, &angles.x, &angles.y);
 
     Matrix34 matrix(lbl_805E0720);
 

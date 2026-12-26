@@ -78,7 +78,7 @@ void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix) {
                            matrix->values[1][1] * cosine - matrix->values[0][1] * sine);
 }
 
-float fn_8004924C(float from, float to, float a, float b) {
+float InterDivAngF(float from, float to, float a, float b) {
     float difference = to - from;
     if (difference < -lbl_805FAD38) {
         difference += 2.0f * lbl_805FAD38;

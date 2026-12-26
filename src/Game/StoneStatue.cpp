@@ -214,7 +214,7 @@ void StoneStatue::TurnToCharacter(float dt) {
         facing.Normalize();
         Vector3 axis = Cross(facing, forward);
 
-        float angle = fn_8040F8FC(&facing, &forward);
+        float angle = AngleBetween(&facing, &forward);
         float maxTurn = dt * DegreesToRadians(40.0f);
 
         if (fn_8000A980(angle) < DegreesToRadians(5.0f)) {

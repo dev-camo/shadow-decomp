@@ -277,7 +277,7 @@ bool ShadowWeapon::HasAmmo() {
 void ShadowWeapon::UpdateWeaponTransform() {
     PlayerMotionNode *node = m_owner->m_motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
     Vector3 position(node->position);
-    UnkRotation3 rotation = fn_8040F364(node->forward, node->up);
+    UnkRotation3 rotation = ForwardUpToRotationZXY(node->forward, node->up);
     m_weapon->fn_8005CFF0(&position, &rotation);
 }
 

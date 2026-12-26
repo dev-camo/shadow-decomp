@@ -370,8 +370,8 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Enter() {
 }
 
 void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
-    fn_8017C684(m_ai->m_enemy)->x = fn_8040F314(fn_8017C684(m_ai->m_enemy)->x, 0.0f, 0.5f);
-    fn_8017C684(m_ai->m_enemy)->z = fn_8040F314(fn_8017C684(m_ai->m_enemy)->z, 0.0f, 0.5f);
+    fn_8017C684(m_ai->m_enemy)->x = LerpAngle(fn_8017C684(m_ai->m_enemy)->x, 0.0f, 0.5f);
+    fn_8017C684(m_ai->m_enemy)->z = LerpAngle(fn_8017C684(m_ai->m_enemy)->z, 0.0f, 0.5f);
     if (m_ai->m_enemy->m_status->fn_8017B6F8() == EggShadowAndroid::MOTION_JUMP &&
         m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8019B4C8(), true);

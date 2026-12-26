@@ -159,7 +159,7 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
     }
 
     m_motion.position = params.field_0x10;
-    m_motion.rotation = fn_800576CC(fn_8040F760(-params.field_0x1C));
+    m_motion.rotation = AnglesToRotation(ForwardToAngles(-params.field_0x1C));
 
     float fwdSpeed = Dot(params.field_0x28, params.field_0x1C.Normalized());
     float extraSpeed = 0.0f;
@@ -231,7 +231,7 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
     }
 
     next.position = motion.position + motion.velocity * dt;
-    next.rotation = fn_800576CC(fn_8040F760(-motion.velocity));
+    next.rotation = AnglesToRotation(ForwardToAngles(-motion.velocity));
     return next;
 }
 

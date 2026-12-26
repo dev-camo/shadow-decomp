@@ -92,7 +92,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 forwardTurned = matrix * Vector3(0.0f, 0.0f, -1.0f);
 
     hit->ReceiveCommand(
-        new SetAngleCommand(fn_8040F364(forwardTurned, upTurned), ROTATE_ORDER_ZXY, 4));
+        new SetAngleCommand(ForwardUpToRotationZXY(forwardTurned, upTurned), ROTATE_ORDER_ZXY, 4));
 
     float level = context->m_params->level;
     int index = (int)level;

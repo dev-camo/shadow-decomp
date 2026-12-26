@@ -52,7 +52,7 @@ void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
         forward = matrix->TransformDirection(forward);
         Vector3 up(0.0f, -1.0f, 0.0f);
         up = matrix->TransformDirection(up);
-        m_rotation = fn_8040F364(forward, up);
+        m_rotation = ForwardUpToRotationZXY(forward, up);
     }
 }
 
@@ -63,7 +63,7 @@ void EnemyWeapon::fn_801AB590(Matrix34 *matrix) {
         forward = matrix->TransformDirection(forward);
         Vector3 up(0.0f, 1.0f, 0.0f);
         up = matrix->TransformDirection(up);
-        m_rotation = fn_8040F364(forward, up);
+        m_rotation = ForwardUpToRotationZXY(forward, up);
     }
 }
 

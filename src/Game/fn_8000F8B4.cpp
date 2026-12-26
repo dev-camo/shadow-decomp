@@ -133,7 +133,7 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
         up.z = sine * upY + cosine * upZ;
     }
     up = matrix->TransformDirection(up);
-    angles = fn_8040F364(direction, up);
+    angles = ForwardUpToRotationZXY(direction, up);
     mode->SetPoints(start, end);
     mode->SetAngles(angles);
 }

@@ -248,8 +248,8 @@ void EnemyAIState_BkWingLargeAI_DeadToAirWing::Enter() {
 }
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::Update() {
-    fn_8017C684(m_ai->m_enemy)->x = fn_8040F314(fn_8017C684(m_ai->m_enemy)->x, 0.0f, 0.5f);
-    fn_8017C684(m_ai->m_enemy)->z = fn_8040F314(fn_8017C684(m_ai->m_enemy)->z, 0.0f, 0.5f);
+    fn_8017C684(m_ai->m_enemy)->x = LerpAngle(fn_8017C684(m_ai->m_enemy)->x, 0.0f, 0.5f);
+    fn_8017C684(m_ai->m_enemy)->z = LerpAngle(fn_8017C684(m_ai->m_enemy)->z, 0.0f, 0.5f);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->fn_801811C4();
         m_ai->m_enemy->m_set->fn_80180BE4();

@@ -154,7 +154,7 @@ void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *di
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             Vector3 rotation = lbl_805E07A0;
-            fn_8003B9E8(-*direction, &rotation.x, &rotation.y);
+            GetAngleXY(-*direction, &rotation.x, &rotation.y);
             effect->SetBasePosition(*position);
             effect->SetBaseRotation(rotation);
             effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
@@ -205,7 +205,7 @@ void CollisionEffectImpl::PlayContinuous(const Vector3 *position, const Vector3 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Vector3 rotation = lbl_805E07A0;
-        fn_8003B9E8(-*direction, &rotation.x, &rotation.y);
+        GetAngleXY(-*direction, &rotation.x, &rotation.y);
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(rotation);
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);

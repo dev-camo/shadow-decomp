@@ -27,7 +27,7 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
  * first element of fn_80051734's object, it places the start point at the target plus field_0xAC
  * and:
  * - turns it about the target at the same distance: to the pitch and yaw of the start point minus
- *   the target (fn_8003B9E8) plus twice element.field_0x20 and element.field_0x1C, as degrees, with
+ *   the target (GetAngleXY) plus twice element.field_0x20 and element.field_0x1C, as degrees, with
  *   the pitch at least -89.9 degrees;
  * - clamps its height over the target to 0 to 60;
  * - stores in the mode the start point and, as the end point, the start point minus its horizontal
@@ -55,7 +55,7 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
         Vector3 offset(start - target);
         UnkRotation3 angles;
 
-        fn_8003B9E8(offset, &angles.x, &angles.y);
+        GetAngleXY(offset, &angles.x, &angles.y);
 
         float pitch = angles.x + DegreesToRadians(2.0f * turnX);
         float yaw = angles.y + DegreesToRadians(2.0f * turnY);

@@ -316,7 +316,7 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
         fn_8040F990(NULL, &flatMotion, motion, field_0x18->field_0x30);
         fn_8040F990(NULL, &flatView, view, field_0x18->field_0x30);
 
-        float angle = fn_8040F8FC(&flatMotion, &flatView);
+        float angle = AngleBetween(&flatMotion, &flatView);
 
         if (angle > DegreesToRadians(125.0f)) {
             float weight = (angle - DegreesToRadians(125.0f)) / DegreesToRadians(40.0f);
@@ -622,7 +622,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
                 Vector3 axis;
 
                 fn_801C48D8(&axis, &offset, normal);
-                float angle = fn_8040F8FC(&axis, &field_0x100);
+                float angle = AngleBetween(&axis, &field_0x100);
 
                 if (angle > DegreesToRadians(105.0f)) {
                     field_0x10C = 0.0f;

@@ -23,8 +23,8 @@ class ElecSecurityCodeGenerator;
 class ElecSecurityCode {
   public:
     /* The generator passes 0 as splitSide; a code that splits passes 1 and 2. rotation is a
-     * reference: a splitting code passes fn_8040F760's result temporary directly, evaluated after
-     * the allocation. */
+     * reference: a splitting code passes ForwardToAngles's result temporary directly, evaluated
+     * after the allocation. */
     ElecSecurityCode(s32 type, const Vector3 &position, ElecSecurityCodeGenerator *generator,
                      const UnkRotation2 &rotation, s32 splitSide);
     ~ElecSecurityCode();

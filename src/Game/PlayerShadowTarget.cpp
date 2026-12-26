@@ -162,7 +162,7 @@ Vector3 PlayerTarget::Impl::UpdateAimDirection(const Vector3 &targetPos) {
     }
 
     m_localAimDir = m_owner->GetLocalDirection(desiredDir + m_owner->m_position);
-    m_aimRotation = fn_800576CC(fn_8040F760(m_localAimDir));
+    m_aimRotation = AnglesToRotation(ForwardToAngles(m_localAimDir));
 
     return m_owner->m_position + desiredDir * dist;
 }

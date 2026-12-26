@@ -89,7 +89,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 front = matrix * Vector3(0.0f, 0.0f, -1.0f);
     Vector3 top = matrix * Vector3(0.0f, 1.0f, 0.0f);
-    UnkRotation3 angles = fn_8040F5F4(&front, &top, ROTATE_ORDER_ZXY);
+    UnkRotation3 angles = ForwardUpToRotation(&front, &top, ROTATE_ORDER_ZXY);
     hit->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
 
     /* The launch direction points 3 degrees down from the panel's forward direction. */

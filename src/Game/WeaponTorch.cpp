@@ -245,7 +245,7 @@ void Torch::UpdateCollision() {
 
         Vector3 step = m_tip - m_lastTip;
         float halfLength = 0.5f * step.Length();
-        UnkRotation3 rotation = fn_8040F7F8(&step);
+        UnkRotation3 rotation = ZAxisToRotation(&step);
         m_colli->SetPosition((m_tip + m_lastTip) * 0.5f);
         m_colli->SetRotation(rotation);
         m_colli->SetSize(s_flameRadius, static_cast<u32>(-2), halfLength, halfLength);

@@ -38,8 +38,8 @@ void Container::Update(float dt) {
 
     float progress = GetProgress();
     Matrix34 *matrix = GetMatrix();
-    UnkRotation3 targetRotation =
-        fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
+    UnkRotation3 targetRotation = ForwardUpToRotationZXY(matrix->TransformDirection(m_forward),
+                                                         matrix->TransformDirection(m_up));
     UnkRotation3 rotation;
 
     /* As in the original, the first test is not chained to the second, so the rotation it
@@ -50,7 +50,7 @@ void Container::Update(float dt) {
     if (progress >= 1.0f) {
         rotation = targetRotation;
     } else {
-        rotation = fn_8040F16C(&m_rotation, &targetRotation, ROTATE_ORDER_ZXY, progress);
+        rotation = SlerpRotation(&m_rotation, &targetRotation, ROTATE_ORDER_ZXY, progress);
     }
     SetRotation(&rotation);
 
@@ -58,7 +58,7 @@ void Container::Update(float dt) {
 
     speed = Clamp(speed, 0.0f, 1.0f);
     m_spin += dt * (lbl_805EFEE8 * speed);
-    m_spin = fn_8040E9D8(m_spin);
+    m_spin = NormalizeAnglePositive(m_spin);
 
     UpdateModelMatrix();
     if (m_model.get() != 0) {

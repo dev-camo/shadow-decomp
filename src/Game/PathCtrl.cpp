@@ -41,9 +41,9 @@ UnkRotation3 PathCtrl::GetRotation(u8 blend, int unused) {
     } else if (blend) {
         UnkRotation3 from = data->field_0x24->points[field_0x8].rotation;
         UnkRotation3 to = data->field_0x24->points[field_0x8 + 1].rotation;
-        rotation.x = fn_8004924C(from.x, to.x, field_0xC, 1.0f - field_0xC);
-        rotation.y = fn_8004924C(from.y, to.y, field_0xC, 1.0f - field_0xC);
-        rotation.z = fn_8004924C(from.z, to.z, field_0xC, 1.0f - field_0xC);
+        rotation.x = InterDivAngF(from.x, to.x, field_0xC, 1.0f - field_0xC);
+        rotation.y = InterDivAngF(from.y, to.y, field_0xC, 1.0f - field_0xC);
+        rotation.z = InterDivAngF(from.z, to.z, field_0xC, 1.0f - field_0xC);
     } else {
         rotation = data->field_0x24->points[field_0x8].rotation;
     }

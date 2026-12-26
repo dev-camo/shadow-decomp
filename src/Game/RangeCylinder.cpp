@@ -15,7 +15,6 @@
 #include "Game/ToRwV3d.h"
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/fn_80031568.h"
-#include "Game/fn_8003B8F4.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -360,7 +359,7 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
      * has a root. */
     float pitch;
     float roll;
-    fn_8003B8F4(delta, &pitch, &roll);
+    GetAngleXZ(delta, &pitch, &roll);
     Vector3 direction(RotateZ(*delta, -roll));
     Vector3 position(RotateZ(*start, -roll));
     position.z -= capZ;

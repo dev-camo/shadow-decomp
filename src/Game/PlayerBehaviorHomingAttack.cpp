@@ -126,7 +126,7 @@ void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackP
 /* Returns current turned towards target by the shorter way, by maxStep at most. The angles are in
  * radians (name inferred). */
 static float StepAngle(float current, float target, float maxStep) {
-    float diff = fn_8040E99C(target - current);
+    float diff = NormalizeAngle(target - current);
     if (fn_8000A980(diff) <= maxStep) {
         return target;
     }
@@ -149,12 +149,12 @@ void HomingAttack::TurnToTarget(float dt) {
         (m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position).Normalized());
     Vector3 targetRight(Cross(toTarget, m_player->m_normal).Normalized());
     Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
-    UnkRotation3 targetRotation = fn_8040F364(toTarget, targetUp);
+    UnkRotation3 targetRotation = ForwardUpToRotationZXY(toTarget, targetUp);
 
     Vector3 forward(m_player->GetForward());
     Vector3 currentRight(Cross(forward, m_player->m_normal).Normalized());
     Vector3 currentUp(Cross(currentRight, forward).Normalized());
-    UnkRotation3 currentRotation = fn_8040F364(forward, currentUp);
+    UnkRotation3 currentRotation = ForwardUpToRotationZXY(forward, currentUp);
 
     UnkRotation3 newRotation;
     newRotation.x = StepAngle(currentRotation.x, targetRotation.x, m_turnRate * dt);

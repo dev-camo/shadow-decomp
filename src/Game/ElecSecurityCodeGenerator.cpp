@@ -56,7 +56,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
              * operator-> functions and operator- here. Naming the result of Vector3::Normalized
              * makes the compiler inline all three. */
             UnkRotation2 rotation =
-                fn_8040F760((nearest->m_position - m_charInfo->m_position).Normalized());
+                ForwardToAngles((nearest->m_position - m_charInfo->m_position).Normalized());
 
             m_codes.push_back(
                 new ElecSecurityCode(m_loadedType, m_charInfo->m_position, this, rotation, 0));

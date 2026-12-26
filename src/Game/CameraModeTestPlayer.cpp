@@ -22,7 +22,7 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
  * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for the
  * first element of fn_80051734's object:
  * - turns the start point about the target at the same distance: to the pitch and yaw of the start
- *   point minus the target (fn_8003B9E8) plus twice element.field_0x20 and element.field_0x1C, as
+ *   point minus the target (GetAngleXY) plus twice element.field_0x20 and element.field_0x1C, as
  *   degrees, with the pitch at least -89.9 degrees;
  * - clamps the start point's height over the target to 0 to 2 metres, and its horizontal distance
  *   from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that
@@ -43,7 +43,7 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
         Vector3 offset(start - target);
         UnkRotation3 angles;
 
-        fn_8003B9E8(offset, &angles.x, &angles.y);
+        GetAngleXY(offset, &angles.x, &angles.y);
 
         float pitch = angles.x + DegreesToRadians(2.0f * turnX);
         float yaw = angles.y + DegreesToRadians(2.0f * turnY);

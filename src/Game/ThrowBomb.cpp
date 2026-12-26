@@ -577,7 +577,7 @@ void ThrowBombImpl::Sweep(float dt) {
 
             Vector3 axis = Cross(tangentVelocity, -normal);
 
-            m_spin = fn_8040F268(&m_spin, &axis, 0.6f);
+            m_spin = LerpVector(&m_spin, &axis, 0.6f);
             motion = tangentTravel + -normalTravel;
         }
 

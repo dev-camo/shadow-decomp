@@ -189,7 +189,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
         Vector3 direction(local.Normalized());
-        angles = fn_8040F760(direction);
+        angles = ForwardToAngles(direction);
         float limit = 30.0f * (lbl_805FAD38 / 180.0f);
         if (angles.x > limit) {
             angles.x = limit;
@@ -204,9 +204,9 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
         }
     }
     soldier->m_armAngles.x =
-        fn_8040F314(soldier->m_armAngles.x, angles.x, 0.1f * fn_8018F860(soldier));
+        LerpAngle(soldier->m_armAngles.x, angles.x, 0.1f * fn_8018F860(soldier));
     soldier->m_armAngles.y =
-        fn_8040F314(soldier->m_armAngles.y, angles.y, 0.1f * fn_8018F860(soldier));
+        LerpAngle(soldier->m_armAngles.y, angles.y, 0.1f * fn_8018F860(soldier));
     Matrix34 turn;
     turn.SetIdentity();
     turn.RotateY(soldier->m_armAngles.y + fn_8017C684(soldier)->y);

@@ -35,8 +35,8 @@ class BossRootTask : public Task {
 
     /* Copies the owner's position and rotation into the character info of the variables
      * (SetAdapter::GetPosition, SetAdapter::GetRotation) and passes each of the three angles
-     * through fn_8040E99C (name inferred). It does not test m_owner. Update's call to it is in the
-     * branch that never runs; the Init of each recovered boss file calls it without a test. */
+     * through NormalizeAngle (name inferred). It does not test m_owner. Update's call to it is in
+     * the branch that never runs; the Init of each recovered boss file calls it without a test. */
     void ReadOwner();
 
     /* The class name the constructor stores in m_name (name inferred). */

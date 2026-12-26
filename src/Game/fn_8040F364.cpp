@@ -54,7 +54,7 @@ UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
 
         rotatedForward = matrix * Vector3(0.0f, 0.0f, -1.0f);
 
-        return fn_8040F364(rotatedForward, rotatedUp);
+        return ForwardUpToRotationZXY(rotatedForward, rotatedUp);
     }
     case ROTATE_ORDER_XYZ:
     case ROTATE_ORDER_YXZ:
@@ -224,7 +224,7 @@ void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vecto
     }
 }
 
-float fn_8040F8FC(const Vector3 *a, const Vector3 *b) {
+float AngleBetween(const Vector3 *a, const Vector3 *b) {
     Vector3 normalizedA = a->Normalized();
     Vector3 normalizedB = b->Normalized();
 
@@ -237,7 +237,7 @@ float fn_8040F8FC(const Vector3 *a, const Vector3 *b) {
     return std::acos(cosine);
 }
 
-UnkRotation3 fn_8040F7F8(const Vector3 *direction) {
+UnkRotation3 ZAxisToRotation(const Vector3 *direction) {
     UnkRotation3 rotation;
     rotation.y = std::atan2(direction->x, direction->z);
     float reference;
@@ -255,7 +255,7 @@ UnkRotation3 fn_8040F7F8(const Vector3 *direction) {
     return rotation;
 }
 
-UnkRotation2 fn_8040F760(const Vector3 &direction) {
+UnkRotation2 ForwardToAngles(const Vector3 &direction) {
     UnkRotation2 rotation;
     float horizontalLength = std::sqrt(direction.x * direction.x + direction.z * direction.z);
     float yaw = std::atan2(-direction.x, -direction.z);
@@ -265,7 +265,7 @@ UnkRotation2 fn_8040F760(const Vector3 &direction) {
     return rotation;
 }
 
-UnkRotation2 fn_8040F664(const Vector3 &direction) {
+UnkRotation2 ZAxisToAngles(const Vector3 &direction) {
     UnkRotation2 rotation;
     float yaw = std::atan2(direction.x, direction.z);
     float pitch;
@@ -285,18 +285,18 @@ UnkRotation2 fn_8040F664(const Vector3 &direction) {
     return rotation;
 }
 
-UnkRotation3 fn_8040F5F4(const Vector3 *forward, const Vector3 *up, RotateOrder order) {
+UnkRotation3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order) {
     switch (order) {
     case ROTATE_ORDER_XYZ:
-        return fn_8040F450(forward, up);
+        return ForwardUpToRotationXYZ(forward, up);
     case ROTATE_ORDER_ZXY:
-        return fn_8040F364(*forward, *up);
+        return ForwardUpToRotationZXY(*forward, *up);
     default:
         return UnkRotation3(0.0f, 0.0f, 0.0f);
     }
 }
 
-UnkRotation3 fn_8040F450(const Vector3 *forward, const Vector3 *up) {
+UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
     UnkRotation3 rotation;
     Vector3 cross;
     Vector3 upCopy;
@@ -327,7 +327,7 @@ UnkRotation3 fn_8040F450(const Vector3 *forward, const Vector3 *up) {
     return rotation;
 }
 
-UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up) {
+UnkRotation3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up) {
     UnkRotation3 rotation;
     float horizontalLength = std::sqrt(forward.x * forward.x + forward.z * forward.z);
     float yaw = std::atan2(-forward.x, -forward.z);

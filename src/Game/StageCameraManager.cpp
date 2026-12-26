@@ -475,13 +475,13 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
                 b = entryDirection;
                 a.x = 0.0f;
                 b.x = 0.0f;
-                float angleX = fn_8040F8FC(&a, &b);
+                float angleX = AngleBetween(&a, &b);
 
                 a = slotDirection;
                 b = entryDirection;
                 a.y = 0.0f;
                 b.y = 0.0f;
-                float angleY = fn_8040F8FC(&a, &b);
+                float angleY = AngleBetween(&a, &b);
 
                 float limit = DegreesToRadians(20.0f);
                 if (angleX < limit && angleY < limit) {

@@ -284,7 +284,7 @@ bool EnemyDispCommon::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
  * sounds and effect depend on the enemy kind as in fn_801834D4 (behaviour from the body). */
 void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
     Vector3 angles(0.0f, 0.0f, 0.0f);
-    fn_8003B9E8(direction, &angles.x, &angles.y);
+    GetAngleXY(direction, &angles.x, &angles.y);
     switch (m_enemy->m_parameter->GetGroup()) {
     case ENEMY_GROUP_GUN:
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {

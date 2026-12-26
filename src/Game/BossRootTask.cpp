@@ -69,7 +69,7 @@ void BossRootTask::Update(float dt) {
 void BossRootTask::ReadOwner() {
     m_owner->GetPosition(&m_param->m_charInfo->m_position);
     m_owner->GetRotation(&m_param->m_charInfo->m_rotation);
-    m_param->m_charInfo->m_rotation.x = fn_8040E99C(m_param->m_charInfo->m_rotation.x);
-    m_param->m_charInfo->m_rotation.y = fn_8040E99C(m_param->m_charInfo->m_rotation.y);
-    m_param->m_charInfo->m_rotation.z = fn_8040E99C(m_param->m_charInfo->m_rotation.z);
+    m_param->m_charInfo->m_rotation.x = NormalizeAngle(m_param->m_charInfo->m_rotation.x);
+    m_param->m_charInfo->m_rotation.y = NormalizeAngle(m_param->m_charInfo->m_rotation.y);
+    m_param->m_charInfo->m_rotation.z = NormalizeAngle(m_param->m_charInfo->m_rotation.z);
 }

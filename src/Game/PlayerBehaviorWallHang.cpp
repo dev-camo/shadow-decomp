@@ -225,7 +225,7 @@ void WallHang::AlignToWall(const Vector3 &normal) {
         up = -up;
     }
     m_hangSide = Dot(Cross(tangent, up), normal) < 0.0f ? SIDE_RIGHT : SIDE_LEFT;
-    float rotY = fn_8040F364(tangent, up).y;
+    float rotY = ForwardUpToRotationZXY(tangent, up).y;
     m_player->m_rotation.y = rotY;
     m_player->m_normal = up;
 }

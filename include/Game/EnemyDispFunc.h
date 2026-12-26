@@ -62,7 +62,7 @@ class EnemyDispFunc {
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event); // 0x44
     // 0x48. The two vectors are inferred from EnemyStatusCommon::fn_801A8020, which passes the
     // attack parameter's vectors at 0x18 and 0x34; EnemyDispCommon's override passes the second
-    // to fn_8003B9E8 as a direction. The parameter names are inferred.
+    // to GetAngleXY as a direction. The parameter names are inferred.
     virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction);
     // 0x4C; defined in the class: the DOL keeps the BkWormAI file's copy (0x801834D4, USA), which
     // follows its first caller there.

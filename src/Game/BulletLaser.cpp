@@ -198,7 +198,7 @@ void Laser::Update(float dt) {
             m_motion = next;
             UpdateEffect();
 
-            next.rotation = fn_800576CC(fn_8040F760(-next.velocity));
+            next.rotation = AnglesToRotation(ForwardToAngles(-next.velocity));
             StartEffect(s_types[m_type].effectId);
 
             if (hit.field_0x35) {

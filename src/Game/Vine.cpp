@@ -223,7 +223,7 @@ void Vine::UpdateModelMatrix() {
             float pitch;
 
             direction = m_targetPosition - m_charInfo->m_position;
-            fn_8003B9E8(direction, &pitch, &yaw);
+            GetAngleXY(direction, &pitch, &yaw);
             yaw += s_halfTurn;
             m_charInfo->m_rotation.y = fn_8012773C(yaw, m_charInfo->m_rotation.y, s_turnStep);
         } else {
@@ -231,7 +231,7 @@ void Vine::UpdateModelMatrix() {
             float pitch;
 
             direction = m_targetPosition - m_charInfo->m_position;
-            fn_8003B9E8(direction, &pitch, &yaw);
+            GetAngleXY(direction, &pitch, &yaw);
             m_charInfo->m_rotation.y = fn_8012773C(yaw, m_charInfo->m_rotation.y, s_turnStep);
         }
     }

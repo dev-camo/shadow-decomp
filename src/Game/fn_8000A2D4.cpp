@@ -95,7 +95,7 @@ Matrix34 UnkCameraModePoints_8000AA70::GetViewMatrix() const {
 UnkRotation3 UnkCameraModePoints_8000AA70::GetAngles() const {
     Vector3 direction(GetDirection());
     direction.Normalize();
-    const UnkRotation2 &angles = fn_8040F760(direction);
+    const UnkRotation2 &angles = ForwardToAngles(direction);
     return UnkRotation3(angles.x, angles.y, m_roll);
 }
 

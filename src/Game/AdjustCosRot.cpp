@@ -37,7 +37,7 @@ static Vector3 RotateLerp(const Vector3 &from, const Vector3 &to, float t, const
 
     fn_8040F990(&fromParallel, &fromPerpendicular, from, axis);
     fn_8040F990(&toParallel, &toPerpendicular, to, axis);
-    parallel = fn_8040F268(&fromParallel, &toParallel, t);
+    parallel = LerpVector(&fromParallel, &toParallel, t);
 
     float fromLength = fromPerpendicular.Length();
     float length = fromLength + (toPerpendicular.Length() - fromLength) * t;
@@ -49,7 +49,7 @@ static Vector3 RotateLerp(const Vector3 &from, const Vector3 &to, float t, const
             rotationAxis = axis;
         }
         rotationAxis.Normalize();
-        float angle = fn_8040F8FC(&fromPerpendicular, &toPerpendicular);
+        float angle = AngleBetween(&fromPerpendicular, &toPerpendicular);
         perpendicular = fn_8040FD8C(rotationAxis, angle * t) * fromPerpendicular;
         perpendicular *= length;
     } else {

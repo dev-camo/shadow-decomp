@@ -1,14 +1,14 @@
 /* Geometry helpers: polynomial roots, direction angles and segment distances (original file name
  * unknown; the functions share one .sdata2 literal pool, USA (GUPE8P) 0x805F1AD8 to 0x805F1B20).
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). Names and behaviour are inferred from the bodies. */
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
+ * Names and behaviour are inferred from the bodies, except the names of GetAngleXY and GetAngleXZ
+ * (see Game/fn_8040_vector_types.h). */
 #include <cmath>
 
 #include "Game/CubeRoot.h"
 #include "Game/SharedConstants.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8003B8F4.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -288,7 +288,7 @@ bool fn_8003BADC(const Line *segment, const Plane *plane, Vector3 *hit) {
     return false;
 }
 
-extern "C" void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw) {
+void GetAngleXY(const Vector3 &direction, float *pitch, float *yaw) {
     float yawAngle = std::atan2(direction.x, direction.z);
     *yaw = yawAngle;
 
@@ -307,7 +307,7 @@ extern "C" void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw) 
     *pitch = angle;
 }
 
-void fn_8003B8F4(const Vector3 *direction, float *pitch, float *roll) {
+void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
     float rollAngle = std::atan2(-direction->x, direction->y);
     *roll = rollAngle;
 

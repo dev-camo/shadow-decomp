@@ -138,7 +138,7 @@ void Beam::StartBeam() {
 void Beam::UpdateMatrix() {
     m_matrix = Matrix34::Translation(m_position);
 
-    UnkRotation3 angles = fn_8040F7F8(&m_direction);
+    UnkRotation3 angles = ZAxisToRotation(&m_direction);
     m_matrix.RotateY(angles.y);
     m_matrix.RotateX(angles.x);
     m_matrix.Scale(1.0f, 1.0f, m_length / s_baseLength);

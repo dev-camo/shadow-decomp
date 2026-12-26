@@ -166,9 +166,9 @@ CHECK_SIZEOF(UseCommand, 0x24);
 /* Sets the rotation of the character info (inferred from the name): the constructor at 0x800B81F8
  * passes 3 as the command id and its last argument to the base constructor, copies the vector to
  * 0x14 and stores order at 0x20. The vector is taken by const reference (inferred): the Spring
- * gadget builds it into an argument temporary after the allocation, from fn_8040F364's result. The
- * DashPanel and DashRing gadgets pass the angles that fn_8040F5F4 returns for ROTATE_ORDER_ZXY and
- * that order, which the Spring gadget passes as well. */
+ * gadget builds it into an argument temporary after the allocation, from ForwardUpToRotationZXY's
+ * result. The DashPanel and DashRing gadgets pass the angles that ForwardUpToRotation returns for
+ * ROTATE_ORDER_ZXY and that order, which the Spring gadget passes as well. */
 class SetAngleCommand : public CharCommand {
   public:
     SetAngleCommand(const UnkRotation3 &angles, RotateOrder order, int priority);

@@ -332,7 +332,7 @@ void Tornado::UpdateModelMatrix() {
         UnkRotation3 angles;
         toPoint.y = 0.0f;
         toPoint.Normalize();
-        fn_8003B9E8(toPoint, &angles.x, &angles.y);
+        GetAngleXY(toPoint, &angles.x, &angles.y);
 
         Matrix34 matrix;
         matrix = lbl_805E0720;

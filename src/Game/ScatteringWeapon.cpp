@@ -89,7 +89,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
     } else {
         axis.Normalize();
     }
-    m_targetRotation = fn_800576CC(fn_8040F760(axis));
+    m_targetRotation = AnglesToRotation(ForwardToAngles(axis));
 }
 
 Impl::~Impl() {}
@@ -142,7 +142,7 @@ void Impl::Move(float dt) {
 void Impl::Turn(float dt) {
     float step = 4.0f * dt;
     step = Min(step, 1.0f);
-    m_rotation = fn_8040F16C(&m_rotation, &m_targetRotation, ROTATE_ORDER_ZXY, step);
+    m_rotation = SlerpRotation(&m_rotation, &m_targetRotation, ROTATE_ORDER_ZXY, step);
 }
 
 /* Requires m_item to be set (reads its field_0xC without a null check). */

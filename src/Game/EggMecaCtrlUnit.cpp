@@ -895,7 +895,7 @@ void EggMecaCtrlUnit_Laser::AimAtTarget() {
     target.y -= 5.0f;
     Vector3 direction(target - m_origin);
     m_roll = 0.0f;
-    fn_8003B9E8(direction, &m_pitch, &m_yaw);
+    GetAngleXY(direction, &m_pitch, &m_yaw);
     if (m_index == 0) {
         m_sweep = DegreesToRadians(m_eggMecaParam->m_params.laserYawSweep);
         m_yaw -= 0.5f * m_sweep;
@@ -1280,23 +1280,23 @@ void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
     }
 }
 
-/* IntegrateDistance for an angle: the same drag integration, passing the angle to fn_8040E99C
- * (which returns it wrapped to [-pi, pi]) after each step.
- * //! @bug Both branches discard the wrapped angle that fn_8040E99C returns, so the angle is never
- * wrapped. */
+/* IntegrateDistance for an angle: the same drag integration, passing the angle to NormalizeAngle
+ * (which returns it wrapped to [-pi, pi]) after each step. */
+//! @bug Both branches discard the wrapped angle that NormalizeAngle returns, so the angle is never
+//! wrapped.
 void EggMecaCtrlUnit_RollUpper::IntegrateAngle(float &angle, float &velocity,
                                                const float &acceleration, float drag,
                                                float duration) {
     if (drag <= 0.0f) {
         angle = angle + velocity * duration + duration * (acceleration * duration) / 2.0f;
-        fn_8040E99C(angle);
+        NormalizeAngle(angle);
         velocity = velocity + acceleration * duration;
     } else {
         float decay = 1.0f / powf(2.7182817f, drag * duration);
         float inverseDrag = 1.0f / drag;
         angle = angle + acceleration * inverseDrag * duration +
                 (drag * velocity - acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
-        fn_8040E99C(angle);
+        NormalizeAngle(angle);
         velocity = acceleration * inverseDrag + (velocity - acceleration * inverseDrag) * decay;
     }
 }
