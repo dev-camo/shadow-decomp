@@ -1025,7 +1025,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
                 return false;
             }
 
-            unsigned int boneId = fn_804106C0(motionInfo->boneName);
+            unsigned int boneId = PackFindEntryIdByName(motionInfo->boneName);
             const char *extension = strchr(motionInfo->motionFile, '.');
             bool isMotionPack;
             if (extension != 0 && strncmp(extension, ".MTP", 4) == 0) {
@@ -1038,7 +1038,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
                 motionId =
                     ResourceManager::Instance()->GetMotionId(m_resourceKey, motionInfo->motionFile);
             } else {
-                motionId = fn_80412738(motionInfo->motionName);
+                motionId = MotionResourceFindIdByName(motionInfo->motionName);
             }
 
             _stMtnPlayWork *playWork = stMtnCreatePlayWork(boneId, 1);
@@ -1128,7 +1128,7 @@ bool GadgetModelInfo::RequestMotionAtEnd(int id, int number) {
             u16 motionId = number + it->motionId - 1;
             stMtnRequestSingleMotion(it->playWork.get(), motionId);
             MotionRange range;
-            fn_804125F4(&range, motionId);
+            MotionResourceGetRange(&range, motionId);
             stMtnRequestCurrentFrame(it->playWork.get(), 0, range.endFrame);
             return true;
         }

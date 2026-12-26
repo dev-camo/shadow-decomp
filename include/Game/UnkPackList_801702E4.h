@@ -6,8 +6,8 @@
 #include <vector>
 #include "layout_check.h"
 
-/* An entry of UnkPackList_801702E4: the id of a pack that fn_804109C4 registered. The member is
- * declared int although fn_804109C4 returns unsigned int: ReleaseAll's zero test (USA 0x802DFBF0)
+/* An entry of UnkPackList_801702E4: the id of a pack that PackLoadEntry registered. The member is
+ * declared int although PackLoadEntry returns unsigned int: ReleaseAll's zero test (USA 0x802DFBF0)
  * is cmpwi, and an unsigned member compiles to cmplwi there. The test gives the same result for
  * either type. */
 struct UnkPackListEntry_801702E4 {
@@ -36,13 +36,13 @@ class UnkPackList_801702E4 {
      * has none (name inferred). name must be a valid string. A member: its callers pass the
      * instance and the name, although it reads nothing of the instance. */
     const char *SkipEbn(const char *name);
-    /* Registers entry with fn_804109C4 (release callback FreeMemory), appends the returned id and
+    /* Registers entry with PackLoadEntry (release callback FreeMemory), appends the returned id and
      * returns it (name inferred; the caller at USA 0x801702C0 stores the result, and the int return
      * type is inferred from the entry's member). entry is passed on unchecked. When the list must
      * grow past the allocator's limit, or the allocation fails, the library prints its message and
      * calls abort. */
     int Add(PackEntry *entry);
-    /* Passes every nonzero id to fn_804107EC and empties the list, erasing the first entry each
+    /* Passes every nonzero id to PackUnload and empties the list, erasing the first entry each
      * time (name inferred). The storage is kept. */
     void ReleaseAll();
 

@@ -316,11 +316,11 @@ void PlayerMotion::SetMotionProgress(float progress) {
     MotionRange range;
     if (m_currentMotions[1] >= 0) {
         for (int i = 0; i < 2; ++i) {
-            fn_804125F4(&range, static_cast<unsigned short>(m_currentMotions[1 - i]));
+            MotionResourceGetRange(&range, static_cast<unsigned short>(m_currentMotions[1 - i]));
             stMtnRequestCurrentFrame(
                 m_playWork, i, progress * (range.endFrame - range.startFrame) + range.startFrame);
         }
-    } else if (fn_804125F4(&range, static_cast<unsigned short>(m_currentMotions[0]))) {
+    } else if (MotionResourceGetRange(&range, static_cast<unsigned short>(m_currentMotions[0]))) {
         stMtnRequestCurrentFrame(m_playWork, 0,
                                  progress * (range.endFrame - range.startFrame) + range.startFrame);
     }
@@ -334,8 +334,8 @@ float PlayerMotion::CalcFrameSpeed() {
         /* A failed lookup leaves its range untouched; both original calls are unchecked. */
         MotionRange range0;
         MotionRange range1;
-        fn_804125F4(&range1, static_cast<unsigned short>(m_currentMotions[1]));
-        fn_804125F4(&range0, static_cast<unsigned short>(m_currentMotions[0]));
+        MotionResourceGetRange(&range1, static_cast<unsigned short>(m_currentMotions[1]));
+        MotionResourceGetRange(&range0, static_cast<unsigned short>(m_currentMotions[0]));
         float length0 = range0.endFrame - range0.startFrame;
         float length1 = range1.endFrame - range1.startFrame;
         float ratio = length0 / length1;

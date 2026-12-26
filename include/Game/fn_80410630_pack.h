@@ -29,8 +29,8 @@ typedef struct PackNode {
 } PackNode;
 CHECK_SIZEOF(PackNode, 0x70);
 
-/* The part of an entry that fn_804106FC returns for an id. Its callers read value04 as a 16-bit
- * value, value08 as a float and find the entry's root node at 0x2C. */
+/* The part of an entry that PackFindEntryInfo returns for an id. Its callers read value04 as a
+ * 16-bit value, value08 as a float and find the entry's root node at 0x2C. */
 typedef struct PackEntryInfo {
     /* 0x00 */ unsigned int id;
     /* 0x04 */ unsigned short value04;
@@ -57,7 +57,7 @@ typedef union PackEntriesLink {
 CHECK_SIZEOF(PackEntriesLink, 0x4);
 
 /* The header of a pack: the loader links it into a list of the loaded packs. For a single entry
- * without a pack header, fn_804109C4 allocates the header; a pack that fn_804108F0 loads from a
+ * without a pack header, PackLoadEntry allocates the header; a pack that PackLoadFile loads from a
  * file has its header at the start of the file. */
 typedef struct PackFile {
     /* 0x00 */ int entryCount;
@@ -75,19 +75,19 @@ CHECK_SIZEOF(PackFile, 0x20);
 extern "C" {
 #endif
 
-unsigned int fn_80410630(const char *path);
-unsigned int fn_80410684(const char *name);
-unsigned int fn_804106C0(const char *name);
-PackEntryInfo *fn_804106FC(unsigned int id);
-void fn_80410774(void);
-void fn_804107C0(int arg0, int arg1, int arg2, int arg3);
-void fn_804107EC(unsigned int id);
-unsigned int fn_804108F0(void *file, void (*release)(void *));
-unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *));
-int fn_80410A4C(PackFile *pack);
-int fn_80410BB4(char *name, const char *path);
-void fn_80410C7C(PackEntry *entry, PackNode *node);
-void fn_80410D40(PackEntry *entry, PackNode *node);
+unsigned int PackFindEntryIdByPath(const char *path);
+unsigned int PackFindNodeIdByName(const char *name);
+unsigned int PackFindEntryIdByName(const char *name);
+PackEntryInfo *PackFindEntryInfo(unsigned int id);
+void PackShutdown(void);
+void PackInit(int arg0, int arg1, int arg2, int arg3);
+void PackUnload(unsigned int id);
+unsigned int PackLoadFile(void *file, void (*release)(void *));
+unsigned int PackLoadEntry(PackEntry *entry, void (*release)(void *));
+int PackRegisterFile(PackFile *pack);
+int PackExtractBaseName(char *name, const char *path);
+void PackUnregisterNodeTree(PackEntry *entry, PackNode *node);
+void PackRelocateNodeTree(PackEntry *entry, PackNode *node);
 
 #ifdef __cplusplus
 }

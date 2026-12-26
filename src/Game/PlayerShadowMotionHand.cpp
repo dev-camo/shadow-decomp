@@ -371,8 +371,8 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
     ResourceManager *resMgr = ResourceManager::Instance();
     m_owner->GetResourceKey();
 
-    bonIds[0] = fn_80410630("lte.bon");
-    bonIds[1] = fn_80410630("rte.bon");
+    bonIds[0] = PackFindEntryIdByPath("lte.bon");
+    bonIds[1] = PackFindEntryIdByPath("rte.bon");
 
     m_motionBaseId =
         resMgr->GetMotionId(m_resources.field_0x68.field_0x0, m_resources.field_0x68.field_0x4);

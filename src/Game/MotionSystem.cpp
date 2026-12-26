@@ -32,14 +32,14 @@ MotionSystem::MotionSystem() {
     MotionSetAllocatorHooks(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
     MotionSetMatrixStack(new MatrixStack(100));
     MotionLibStartup();
-    fn_804107C0(0x80, 0xA00, 0x100, 0x1400);
+    PackInit(0x80, 0xA00, 0x100, 0x1400);
     MotionSetAllocatorHooks(AllocateEtcMemory, AllocateClearedEtcMemory, ReleaseMemory);
     MotionSetByteOrder(1);
 }
 
 MotionSystem::~MotionSystem() {
     MotionSetAllocatorHooks(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
-    fn_80410774();
+    PackShutdown();
     MotionLibShutdown();
     delete g_motionMatrixStack;
     MotionSetMatrixStack(0);

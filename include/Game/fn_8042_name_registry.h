@@ -49,11 +49,13 @@ void MotionLibStartup(void);
 void MotionAramShutdown(void);
 void MotionAramStartup(void);
 
-/* Reads size bytes from ARAM into main memory (the 32-byte aligned copy that fn_80413318 makes). */
+/* Reads size bytes from ARAM into main memory (the 32-byte aligned copy that
+ * MotionResourceAcquireInstance makes). */
 void MotionAramRead(void *destination, unsigned int aramAddress, int size);
-/* Writes size bytes from main memory to ARAM (the block that fn_80413538 builds). */
+/* Writes size bytes from main memory to ARAM (the block that MotionResourceMoveGroupToAram builds).
+ */
 void MotionAramWrite(unsigned int aramAddress, const void *source, int size);
-/* Releases the ARAM block that starts at an address (called by fn_804129D4). */
+/* Releases the ARAM block that starts at an address (called by MotionResourceUnloadGroup). */
 void MotionAramFree(unsigned int aramAddress);
 /* Allocates an ARAM block of the given size (rounded up to 32 bytes) and returns its address, or
  * 0. */

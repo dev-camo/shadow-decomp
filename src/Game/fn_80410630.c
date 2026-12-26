@@ -12,17 +12,17 @@
 /* The uninitialised globals are laid out last-defined first, so they are listed from the highest
  * address down: the registry of node names, the registry of entry names and the list of loaded
  * packs. */
-NameRegistry *lbl_805F1390;
-NameRegistry *lbl_805F138C;
-PackFile *lbl_805F1388;
+NameRegistry *g_packNodeNameRegistry;
+NameRegistry *g_packEntryNameRegistry;
+PackFile *g_packFileList;
 
 /* Returns the id of the entry that the last component of the path names, or 0. */
-unsigned int fn_80410630(const char *path) {
+unsigned int PackFindEntryIdByPath(const char *path) {
     char name[32];
 
-    if (fn_80410BB4(name, path)) {
-        if (lbl_805F138C != 0) {
-            return NameRegistryFind(lbl_805F138C, name);
+    if (PackExtractBaseName(name, path)) {
+        if (g_packEntryNameRegistry != 0) {
+            return NameRegistryFind(g_packEntryNameRegistry, name);
         }
         return 0;
     }
@@ -30,16 +30,16 @@ unsigned int fn_80410630(const char *path) {
 }
 
 /* Look up the id registered for a node name and for an entry name. */
-unsigned int fn_80410684(const char *name) {
-    if (lbl_805F1390 != 0) {
-        return NameRegistryFind(lbl_805F1390, name);
+unsigned int PackFindNodeIdByName(const char *name) {
+    if (g_packNodeNameRegistry != 0) {
+        return NameRegistryFind(g_packNodeNameRegistry, name);
     }
     return 0;
 }
 
-unsigned int fn_804106C0(const char *name) {
-    if (lbl_805F138C != 0) {
-        return NameRegistryFind(lbl_805F138C, name);
+unsigned int PackFindEntryIdByName(const char *name) {
+    if (g_packEntryNameRegistry != 0) {
+        return NameRegistryFind(g_packEntryNameRegistry, name);
     }
     return 0;
 }
@@ -54,10 +54,10 @@ unsigned int fn_804106C0(const char *name) {
 
 /* Returns the entry with the given id, or 0 (the helper name is inferred). */
 static inline PackEntry *FindEntry(unsigned int id) {
-    PackFile *pack = lbl_805F1388;
+    PackFile *pack = g_packFileList;
 
     /* The original returns early on an empty list before the loop, which tests the head again
-     * (fn_804106FC+0x04: cmplwi, bne, li r4,0 and a branch to the end). */
+     * (PackFindEntryInfo+0x04: cmplwi, bne, li r4,0 and a branch to the end). */
     if (pack == 0) {
         return 0;
     }
@@ -76,7 +76,7 @@ static inline PackEntry *FindEntry(unsigned int id) {
 }
 
 /* Returns the information of the entry with the given id, or 0. */
-PackEntryInfo *fn_804106FC(unsigned int id) {
+PackEntryInfo *PackFindEntryInfo(unsigned int id) {
     PackEntry *found = FindEntry(id);
 
     if (found != 0) {
@@ -86,52 +86,52 @@ PackEntryInfo *fn_804106FC(unsigned int id) {
 }
 
 /* Destroys the two name registries. */
-void fn_80410774(void) {
-    if (lbl_805F138C != 0) {
-        NameRegistryDestroy(lbl_805F138C);
-        lbl_805F138C = 0;
+void PackShutdown(void) {
+    if (g_packEntryNameRegistry != 0) {
+        NameRegistryDestroy(g_packEntryNameRegistry);
+        g_packEntryNameRegistry = 0;
     }
-    if (lbl_805F1390 != 0) {
-        NameRegistryDestroy(lbl_805F1390);
-        lbl_805F1390 = 0;
+    if (g_packNodeNameRegistry != 0) {
+        NameRegistryDestroy(g_packNodeNameRegistry);
+        g_packNodeNameRegistry = 0;
     }
 }
 
 /* Creates the two name registries. The game's only caller passes four values that this function
  * does not use. */
-void fn_804107C0(int arg0, int arg1, int arg2, int arg3) {
-    lbl_805F138C = NameRegistryCreate();
-    lbl_805F1390 = NameRegistryCreate();
+void PackInit(int arg0, int arg1, int arg2, int arg3) {
+    g_packEntryNameRegistry = NameRegistryCreate();
+    g_packNodeNameRegistry = NameRegistryCreate();
 }
 
 /* Unloads the pack with the given id: unlists it, drops the registrations of its entries and nodes
  * and hands the pack to its release function (the data when the header was allocated by
- * fn_804109C4, otherwise the pack itself). */
-void fn_804107EC(unsigned int id) {
+ * PackLoadEntry, otherwise the pack itself). */
+void PackUnload(unsigned int id) {
     int index;
     PackFile *pack;
     PackEntry *entry;
     PackFile *previous;
     void (*release)(void *);
 
-    if (lbl_805F1388 == 0) {
+    if (g_packFileList == 0) {
         return;
     }
 
     previous = 0;
-    pack = lbl_805F1388;
+    pack = g_packFileList;
     while (pack != 0) {
         if (pack->id == id) {
             if (previous != 0) {
                 previous->next = pack->next;
             } else {
-                lbl_805F1388 = pack->next;
+                g_packFileList = pack->next;
             }
 
             entry = pack->entries.entries;
             for (index = 0; index < pack->entryCount; index++) {
-                fn_80410C7C(entry, (PackNode *)(entry + 1));
-                NameRegistryRelease(lbl_805F138C, entry->info.name, entry->info.id);
+                PackUnregisterNodeTree(entry, (PackNode *)(entry + 1));
+                NameRegistryRelease(g_packEntryNameRegistry, entry->info.name, entry->info.id);
                 entry = NEXT_ENTRY(entry);
             }
 
@@ -152,7 +152,7 @@ void fn_804107EC(unsigned int id) {
 }
 
 /* Loads a pack file, whose header is at its start; returns the id of the pack, or 0. */
-unsigned int fn_804108F0(void *file, void (*release)(void *)) {
+unsigned int PackLoadFile(void *file, void (*release)(void *)) {
     PackFile *pack = file;
 
     if (pack == 0) {
@@ -168,7 +168,7 @@ unsigned int fn_804108F0(void *file, void (*release)(void *)) {
     pack->entries.entries = (PackEntry *)(pack->entries.offset + (unsigned int)pack);
     pack->release = release;
 
-    if (fn_80410A4C(pack)) {
+    if (PackRegisterFile(pack)) {
         return pack->id;
     }
     return 0;
@@ -176,7 +176,7 @@ unsigned int fn_804108F0(void *file, void (*release)(void *)) {
 
 /* Loads one entry that has no pack header, allocating a header for it; returns the id of the pack,
  * or 0. */
-unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *)) {
+unsigned int PackLoadEntry(PackEntry *entry, void (*release)(void *)) {
     PackFile *pack = MotionCalloc(1, sizeof(PackFile));
 
     pack->entryCount = 1;
@@ -187,7 +187,7 @@ unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *)) {
     pack->release = release;
     pack->entries.entries = entry;
 
-    if (!fn_80410A4C(pack)) {
+    if (!PackRegisterFile(pack)) {
         MotionFree(pack);
         return 0;
     }
@@ -210,7 +210,7 @@ static inline int FixEntryHeader(PackEntry *entry) {
 
 /* Registers the entries of a pack and their nodes, then appends the pack to the list of loaded
  * packs. Returns 0 when an entry is invalid or none could be registered. */
-int fn_80410A4C(PackFile *pack) {
+int PackRegisterFile(PackFile *pack) {
     int index;
     PackEntry *entry = pack->entries.entries;
 
@@ -219,33 +219,33 @@ int fn_80410A4C(PackFile *pack) {
         if (!FixEntryHeader(entry)) {
             return 0;
         }
-        entry->info.id = NameRegistryRegister(lbl_805F138C, entry->info.name);
+        entry->info.id = NameRegistryRegister(g_packEntryNameRegistry, entry->info.name);
         if (entry->info.id != 0) {
             pack->id = entry->info.id;
         }
-        fn_80410D40(entry, (PackNode *)(entry + 1));
+        PackRelocateNodeTree(entry, (PackNode *)(entry + 1));
         entry = NEXT_ENTRY(entry);
     }
     if (pack->id == 0) {
         return 0;
     }
 
-    if (lbl_805F1388 != 0) {
-        PackFile *last = lbl_805F1388;
+    if (g_packFileList != 0) {
+        PackFile *last = g_packFileList;
 
         while (last->next != 0) {
             last = last->next;
         }
         last->next = pack;
     } else {
-        lbl_805F1388 = pack;
+        g_packFileList = pack;
     }
     return 1;
 }
 
 /* Copies the last component of the path, up to its first '.' and its first '_', into name when
  * that is shorter than the 32 bytes of name, and returns whether it did. */
-int fn_80410BB4(char *name, const char *path) {
+int PackExtractBaseName(char *name, const char *path) {
     char buffer[256];
     const char *separator = "/";
     char *p;
@@ -272,13 +272,13 @@ int fn_80410BB4(char *name, const char *path) {
     }
 
     /* Matching workaround: the scratch pointer p, which held the strstr results, is pointed at
-     * buffer for the last two calls. The target keeps both the strstr result of the loop
-     * (mr. r31,r3) and buffer's address (addi r31,r1,8) in the same callee-saved register. The
-     * natural forms all differ: naming buffer in the calls recomputes the address at each call
-     * and makes fn_80410BB4 one word short; a separate pointer to buffer differs too (declared up
+     * buffer for the last two calls. The target keeps both the strstr result of the loop (mr.
+     * r31,r3) and buffer's address (addi r31,r1,8) in the same callee-saved register. The natural
+     * forms all differ: naming buffer in the calls recomputes the address at each call and makes
+     * PackExtractBaseName one word short; a separate pointer to buffer differs too (declared up
      * front it changes the code from object offset 0x5A0 on, assigned here it takes another
-     * register); an inline helper taking name and buffer recomputes the address (addi r3,r1,8
-     * and addi r4,r1,8) at each use. Revisit when the original's local layout is found. */
+     * register); an inline helper taking name and buffer recomputes the address (addi r3,r1,8 and
+     * addi r4,r1,8) at each use. Revisit when the original's local layout is found. */
     p = buffer;
     if (strlen(p) < 32) {
         strcpy(name, p);
@@ -288,19 +288,19 @@ int fn_80410BB4(char *name, const char *path) {
 }
 
 /* Drops the registrations of a node and of its descendants. The first parameter is not used. */
-void fn_80410C7C(PackEntry *entry, PackNode *node) {
-    NameRegistryRelease(lbl_805F1390, node->name, node->id);
+void PackUnregisterNodeTree(PackEntry *entry, PackNode *node) {
+    NameRegistryRelease(g_packNodeNameRegistry, node->name, node->id);
     if (node->first.node != 0) {
-        fn_80410C7C(entry, node->first.node);
+        PackUnregisterNodeTree(entry, node->first.node);
     }
     if (node->second.node != 0) {
-        fn_80410C7C(entry, node->second.node);
+        PackUnregisterNodeTree(entry, node->second.node);
     }
 }
 
 /* Fixes the byte order of a node, registers its name and does the same for its descendants, whose
  * links it relocates on the way. */
-void fn_80410D40(PackEntry *entry, PackNode *node) {
+void PackRelocateNodeTree(PackEntry *entry, PackNode *node) {
     if (NEEDS_BYTE_SWAP(entry->byteOrderFlag)) {
         MotionSwapBytes32(&node->id, &node->id, 1);
         MotionSwapBytes16(&node->values[0], &node->values[0], 1);
@@ -314,14 +314,14 @@ void fn_80410D40(PackEntry *entry, PackNode *node) {
         MotionSwapBytes32(&node->first, &node->first, 1);
         MotionSwapBytes32(&node->second, &node->second, 1);
     }
-    NameRegistryRegisterWithId(lbl_805F1390, node->name, node->id);
+    NameRegistryRegisterWithId(g_packNodeNameRegistry, node->name, node->id);
 
     if (node->first.offset != 0) {
         node->first.node = (PackNode *)(node->first.offset + (unsigned int)entry);
-        fn_80410D40(entry, node->first.node);
+        PackRelocateNodeTree(entry, node->first.node);
     }
     if (node->second.offset != 0) {
         node->second.node = (PackNode *)(node->second.offset + (unsigned int)entry);
-        fn_80410D40(entry, node->second.node);
+        PackRelocateNodeTree(entry, node->second.node);
     }
 }

@@ -40,7 +40,7 @@ struct UnkActorClone_80170A9C {
     /* 0x10 */ char field_0x10[0x2C];
     /* 0x3C */ _stMtnPlayWork *field_0x3C;
     /* 0x40 */ MotionBinding *motionBinding;
-    /* Motion data per cut, released to fn_80412BFC once registered. */
+    /* Motion data per cut, released to MotionResourceLoadItem once registered. */
     /* 0x44 */ void *field_0x44[12];
     /* The load state of each cut's motion data (0 none, 1 loading; meanings inferred). */
     /* 0x74 */ s32 field_0x74[12];

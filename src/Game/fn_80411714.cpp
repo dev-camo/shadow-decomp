@@ -32,10 +32,10 @@ struct AramResourceGroup {
 };
 CHECK_SIZEOF(AramResourceGroup, 0x1C);
 
-/* A window record (flag 0x8000) applies between two frames. A frame record (0x4000)
- * applies at one frame. A negative window endpoint stands for the corresponding endpoint
- * of the item's range. fn_80412D7C swaps only the first two 16-bit words of a window and
- * the first word of a frame, even though both formats store frame numbers as floats. */
+/* A window record (flag 0x8000) applies between two frames. A frame record (0x4000) applies at one
+ * frame. A negative window endpoint stands for the corresponding endpoint of the item's range.
+ * MotionResourceRelocateGroup swaps only the first two 16-bit words of a window and the first word
+ * of a frame, even though both formats store frame numbers as floats. */
 struct ResourceWindowRecord {
     /* 0x00 */ ResourceRecord header;
     /* 0x04 */ float startFrame;
@@ -54,12 +54,13 @@ static inline void AdvanceRecord(ResourceRecord *&record, unsigned short size) {
 }
 
 /* Matching workaround: use a signed ID for the range test. Using the unsigned short
- * directly adds a branch and return at fn_804124DC+0x118. An int parameter moves the
+ * directly adds a branch and return at MotionResourceNextBlock+0x118. An int parameter moves the
  * masked ID from r4 to r3. Revisit when the original ID types are known. */
 static inline ResourceItem *FindItem(unsigned short id) {
     ResourceGroup *group = s_groupHead;
 
-    /* As in FindEntry, the original checks the head before the loop (fn_80412820+0x20). */
+    /* As in FindEntry, the original checks the head before the loop (MotionResourceGetName+0x20).
+     */
     if (group == 0) {
         return 0;
     }
@@ -177,7 +178,7 @@ static inline void AlignTransferSize(int &size) {
 
 /* Fixes the byte order of the data and returns whether it is valid: it has a supported version and
  * the three lowest flags set. */
-int fn_804139B4(ResourceData *data) {
+int MotionResourceValidateData(ResourceData *data) {
     int valid = 1;
 
     if (!FixDataHeader(data)) {
@@ -198,7 +199,7 @@ int fn_804139B4(ResourceData *data) {
 /* Move the items to one ARAM block and replace the group in the list. The new group keeps
  * the address and length of each part so a reader can copy one item back to main memory.
  * On failure the original group stays in the list. */
-ResourceGroup *fn_80413538(ResourceGroup *group) {
+ResourceGroup *MotionResourceMoveGroupToAram(ResourceGroup *group) {
     unsigned int dataOffset;
     AramResourceGroup *converted;
     ResourceSource *sources;
@@ -350,7 +351,7 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
 
 /* Acquire a reference to an item in ARAM. The first reference copies the name, data and
  * optional event records into one allocation in main memory. */
-void fn_80413318(unsigned short id) {
+void MotionResourceAcquireInstance(unsigned short id) {
     unsigned int recordsOffset;
     ResourceGroup *group = s_groupHead;
 
@@ -443,13 +444,13 @@ void fn_80413318(unsigned short id) {
 }
 
 /* Drops one reference to the copy of an id's item. */
-void fn_80413240(unsigned short id) {
+void MotionResourceReleaseInstance(unsigned short id) {
     ReleaseInstance(id);
 }
 
 /* Register a group and resolve each item's pack ID by name. A zero first ID requests
  * the first available range. Return zero if registration fails. */
-unsigned short fn_80413058(ResourceGroup *group) {
+unsigned short MotionResourceRegisterGroup(ResourceGroup *group) {
     ResourceGroup *last;
     ResourceGroup *other;
     int index;
@@ -509,9 +510,9 @@ unsigned short fn_80413058(ResourceGroup *group) {
     }
 
     for (index = 0; index < group->count; index++) {
-        group->items[index].data->entryId = fn_804106C0(group->items[index].data->name);
+        group->items[index].data->entryId = PackFindEntryIdByName(group->items[index].data->name);
     }
-    return fn_80413538(group)->firstId;
+    return MotionResourceMoveGroupToAram(group)->firstId;
 }
 
 /* The original swaps only the leading halfwords of a window or frame payload. */
@@ -530,8 +531,8 @@ static inline void SwapRecordChain(ResourceRecord *record) {
 }
 
 /* Relocate a group in place. The 32-bit file offsets occupy the slots that become pointers.
- * On hosts with wider pointers, fn_80412B74 expands the table separately. */
-void fn_80412D7C(ResourceGroup *group) {
+ * On hosts with wider pointers, MotionResourceLoadGroup expands the table separately. */
+void MotionResourceRelocateGroup(ResourceGroup *group) {
     int index;
     int swap = 0;
 
@@ -571,7 +572,8 @@ void fn_80412D7C(ResourceGroup *group) {
 
 /* Loads one block of data as a group of a single item, named like the last component of the path
  * up to its first '.'. Returns the id of the item, or 0 when the data is not valid. */
-unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *), int assignId) {
+unsigned short MotionResourceLoadItem(void *data, const char *path, void (*release)(void *),
+                                      int assignId) {
     const char *separator = "/";
     const char *position;
     ResourceGroup *group;
@@ -579,7 +581,7 @@ unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *)
     const char *name;
     unsigned short id;
 
-    if (!fn_804139B4(static_cast<ResourceData *>(data))) {
+    if (!MotionResourceValidateData(static_cast<ResourceData *>(data))) {
         if (release != 0) {
             release(data);
         }
@@ -615,7 +617,7 @@ unsigned short fn_80412BFC(void *data, const char *path, void (*release)(void *)
         group->firstId = 0;
     }
 
-    id = fn_80413058(group);
+    id = MotionResourceRegisterGroup(group);
     if (id == 0) {
         if (release != 0) {
             release(data);
@@ -695,7 +697,7 @@ static ResourceGroup *ExpandGroupImage(void *image, void (*release)(void *)) {
 /* Loads a file image whose header is a group; returns the first id of the group, or 0. A true
  * assignId makes the group take the first free ids instead of the ones in the file. The image is
  * handed to its release function when the group cannot be listed. */
-unsigned short fn_80412B74(void *image, void (*release)(void *), int assignId) {
+unsigned short MotionResourceLoadGroup(void *image, void (*release)(void *), int assignId) {
     ResourceGroup *group = static_cast<ResourceGroup *>(image);
     unsigned short id;
 
@@ -715,14 +717,14 @@ unsigned short fn_80412B74(void *image, void (*release)(void *), int assignId) {
     image = group;
     release = ReleaseExpandedGroup;
 #else
-    fn_80412D7C(group);
+    MotionResourceRelocateGroup(group);
 #endif
     group->release = release;
     if (assignId) {
         group->firstId = 0;
     }
 
-    id = fn_80413058(group);
+    id = MotionResourceRegisterGroup(group);
     if (id == 0 && release != 0) {
         release(image);
     }
@@ -731,9 +733,9 @@ unsigned short fn_80412B74(void *image, void (*release)(void *), int assignId) {
 
 /* Unloads the group whose first id is the given one: unlists it, releases the ARAM block and frees
  * the copies of a group with copies (forgetting the current ids in its range), and hands the group
- * to its release function (the data of its item when fn_80412BFC allocated the group, otherwise
- * the group itself). */
-void fn_804129D4(unsigned short id) {
+ * to its release function (the data of its item when MotionResourceLoadItem allocated the group,
+ * otherwise the group itself). */
+void MotionResourceUnloadGroup(unsigned short id) {
     ResourceGroup *group;
     ResourceGroup *previous;
 
@@ -794,7 +796,7 @@ void fn_804129D4(unsigned short id) {
 }
 
 /* Returns the data of an id's item, or 0. */
-ResourceData *fn_80412920(unsigned short id) {
+ResourceData *MotionResourceGetData(unsigned short id) {
     ResourceItem *item = FindItem(id);
 
     if (item != 0) {
@@ -805,13 +807,13 @@ ResourceData *fn_80412920(unsigned short id) {
 
 /* Returns a copy of the name of an id's item in a buffer that the next call overwrites. It makes,
  * or adds a reference to, the copy of an item in ARAM and does not drop it. */
-const char *fn_80412820(unsigned short id) {
+const char *MotionResourceGetName(unsigned short id) {
     static char nameBuffer[256];
 
     const char *name = 0;
     ResourceItem *item;
 
-    fn_80413318(id);
+    MotionResourceAcquireInstance(id);
     item = FindItem(id);
     if (item != 0) {
         name = item->name;
@@ -824,7 +826,7 @@ const char *fn_80412820(unsigned short id) {
 }
 
 /* Returns the id of the item with the given name, or 0. */
-unsigned short fn_80412738(const char *name) {
+unsigned short MotionResourceFindIdByName(const char *name) {
     int index;
     ResourceGroup *group;
 
@@ -837,7 +839,7 @@ unsigned short fn_80412738(const char *name) {
     for (group = s_groupHead; group != 0; group = group->next) {
         for (index = 0; index < group->count; index++) {
             if (group->hasInstances) {
-                if (std::strcmp(name, fn_80412820(group->firstId + index)) == 0) {
+                if (std::strcmp(name, MotionResourceGetName(group->firstId + index)) == 0) {
                     return index + group->firstId;
                 }
             } else {
@@ -852,12 +854,12 @@ unsigned short fn_80412738(const char *name) {
 
 /* Sets the start and current frames from the value at 0x10 and the end frame from 0x12.
  * Leaves the speed unchanged and returns whether the item has data. */
-int fn_804125F4(MotionRange *range, unsigned short id) {
+int MotionResourceGetRange(MotionRange *range, unsigned short id) {
     ResourceData *data;
     int found = 0;
 
-    fn_80413318(id);
-    data = fn_80412920(id);
+    MotionResourceAcquireInstance(id);
+    data = MotionResourceGetData(id);
     if (data != 0) {
         found = 1;
         range->startFrame = range->currentFrame = data->unknown10;
@@ -869,7 +871,7 @@ int fn_804125F4(MotionRange *range, unsigned short id) {
 
 /* Steps through the blocks of an item's data: with an id it returns the first block, with 0 the one
  * that follows the block returned last. Returns 0 at the end. */
-ResourceBlock *fn_804124DC(unsigned short id) {
+ResourceBlock *MotionResourceNextBlock(unsigned short id) {
     static ResourceBlock *currentBlock = 0;
 
     if (id != 0) {
@@ -892,12 +894,12 @@ ResourceBlock *fn_804124DC(unsigned short id) {
 }
 
 /* Returns the entry id of the data of an id's item (0 for an id without an item). */
-unsigned int fn_804123DC(unsigned short id) {
+unsigned int MotionResourceGetEntryId(unsigned short id) {
     ResourceData *data;
     unsigned int entryId = 0;
 
-    fn_80413318(id);
-    data = fn_80412920(id);
+    MotionResourceAcquireInstance(id);
+    data = MotionResourceGetData(id);
     if (data != 0) {
         entryId = data->entryId;
     }
@@ -919,10 +921,10 @@ static inline void WindowBounds(const ResourceWindowRecord *window, const Motion
     }
 }
 
-/* Like fn_80411818, with a separate cursor and an event ID filter. Copy the next matching
- * record's payload when both the payload and destination exist. */
-int fn_80411DEC(unsigned short motionId, unsigned short eventId, const MotionRange *range,
-                void *destination, int stopped) {
+/* Like MotionResourceNextEvent, with a separate cursor and an event ID filter. Copy the next
+ * matching record's payload when both the payload and destination exist. */
+int MotionResourceFindEvent(unsigned short motionId, unsigned short eventId,
+                            const MotionRange *range, void *destination, int stopped) {
     static ResourceRecord *nextRecord;
     static MotionRange itemRange;
 
@@ -934,10 +936,10 @@ int fn_80411DEC(unsigned short motionId, unsigned short eventId, const MotionRan
         ResourceItem *item;
 
         nextRecord = 0;
-        fn_80413318(motionId);
+        MotionResourceAcquireInstance(motionId);
         item = FindItem(motionId);
         if (item != 0) {
-            fn_804125F4(&itemRange, motionId);
+            MotionResourceGetRange(&itemRange, motionId);
             nextRecord = item->records;
             ReleaseInstance(s_queryMotionId);
             s_queryMotionId = motionId;
@@ -1082,8 +1084,8 @@ int fn_80411DEC(unsigned short motionId, unsigned short eventId, const MotionRan
  * when the current frame lies within 0.0001 of it), any other record always. Returns 0 at the end
  * of the chain, or at a window or frame record when there is no range; it then forgets its
  * position and drops the copy of the item. */
-int fn_80411818(unsigned short motionId, unsigned short *eventId, const MotionRange *range,
-                void **payload, int stopped) {
+int MotionResourceNextEvent(unsigned short motionId, unsigned short *eventId,
+                            const MotionRange *range, void **payload, int stopped) {
     static ResourceRecord *nextRecord;
     static MotionRange itemRange;
 
@@ -1095,10 +1097,10 @@ int fn_80411818(unsigned short motionId, unsigned short *eventId, const MotionRa
         ResourceItem *item;
 
         nextRecord = 0;
-        fn_80413318(motionId);
+        MotionResourceAcquireInstance(motionId);
         item = FindItem(motionId);
         if (item != 0) {
-            fn_804125F4(&itemRange, motionId);
+            MotionResourceGetRange(&itemRange, motionId);
             nextRecord = item->records;
             ReleaseInstance(s_enumeratedMotionId);
             s_enumeratedMotionId = motionId;
@@ -1229,7 +1231,7 @@ int fn_80411818(unsigned short motionId, unsigned short *eventId, const MotionRa
 }
 
 /* Frees the copies of every group and forgets the current ids that lie in a group with copies. */
-void fn_80411714(void) {
+void MotionResourceReleaseAllInstances(void) {
     ResourceGroup *group;
 
     for (group = s_groupHead; group != 0; group = group->next) {

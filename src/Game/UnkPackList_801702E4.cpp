@@ -23,7 +23,7 @@ void UnkPackList_801702E4::ReleaseAll() {
 
     while (it != m_entries.end()) {
         if (it->id != 0) {
-            fn_804107EC(it->id);
+            PackUnload(it->id);
         }
         it = m_entries.erase(it);
     }
@@ -32,7 +32,7 @@ void UnkPackList_801702E4::ReleaseAll() {
 int UnkPackList_801702E4::Add(PackEntry *entry) {
     UnkPackListEntry_801702E4 item;
 
-    item.id = fn_804109C4(entry, FreeMemory);
+    item.id = PackLoadEntry(entry, FreeMemory);
     m_entries.push_back(item);
     return item.id;
 }
