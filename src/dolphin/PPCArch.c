@@ -1,3 +1,4 @@
+// cppcheck-suppress-file missingReturn ; the assembly functions return through r3
 // Dolphin SDK base library: PowerPC special-register accessors.
 // 22 global functions of this file are not present as separate functions in this game's DOL; their
 // bodies are unverified unless they are inlined into a function that is present. The global
