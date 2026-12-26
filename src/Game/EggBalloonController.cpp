@@ -123,7 +123,7 @@ bool UnkPathCtrl_80274C84::Update(boost::weak_ptr<CharInfo> charInfo) {
         }
         m_path.MoveToLinkStart();
         return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            &m_path, 0, &info->m_position, m_distance, &info->m_rotation, 1);
+            &m_path, m_distance, 0, &info->m_position, &info->m_rotation, 1);
     }
     return false;
 }

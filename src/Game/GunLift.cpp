@@ -301,8 +301,8 @@ void GunLift::Update(float dt) {
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->cruiseSpeed);
         }
 
-        if (UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, 0, &m_liftInfo->m_position, m_speed * dt, 0, 0)) {
+        if (UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, m_speed * dt, 0,
+                                                                  &m_liftInfo->m_position, 0, 0)) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(3)) {
@@ -412,7 +412,7 @@ static bool fn_8031675C(const UnkPathFilterRecord_8001CDA0 *record) {
 }
 
 void GunLift::SetUpPath(const Vector3 *position) {
-    UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, 0.0f, position, &lbl_805E07A0, 0,
+    UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, position, 0.0f, &lbl_805E07A0, 0,
                                                          fn_8031675C, 0);
 
     if (m_path.IsValid()) {

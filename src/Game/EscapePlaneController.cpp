@@ -110,7 +110,7 @@ UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &char
     ResetRoutes();
     SetupPath();
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-        UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0, &info->m_position, 0.0f,
+        UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
                                                               &info->m_rotation, 0);
         info->m_rotation.y += s_yawOffset;
     }
@@ -129,7 +129,7 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
         m_path.MoveToLinkStart();
         Vector3 position;
         UnkRotation3 rotation;
-        UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0, &position, m_distance,
+        UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &position,
                                                               &rotation, 0);
         m_targetYaw = rotation.y + s_yawOffset;
         return true;
@@ -141,8 +141,8 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (m_flags.Test(2)) {
             m_path.MoveToLinkStart();
-            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0, &info->m_position,
-                                                                  m_distance, &info->m_rotation, 0);
+            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+                &m_path, m_distance, 0, &info->m_position, &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
             m_targetYaw = info->m_rotation.y;
             m_flags.Reset(2);
@@ -154,7 +154,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             }
             UnkRotation3 rotation;
             return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, 0, &info->m_position, 0.0f, &rotation, 0);
+                &m_path, 0.0f, 0, &info->m_position, &rotation, 0);
         } else {
             if (!fn_80169CD0()) {
                 if (m_targetSpeed > m_speed) {
@@ -173,7 +173,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             m_path.MoveToLinkStart();
             UnkRotation3 rotation;
             bool ended = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, 0, &info->m_position, m_distance, &rotation, 0);
+                &m_path, m_distance, 0, &info->m_position, &rotation, 0);
             rotation.y += s_yawOffset;
             if (fn_8000A980(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(1);
@@ -207,8 +207,8 @@ bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) 
     } else {
         m_flags.Reset(1);
         if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0, &info->m_position,
-                                                                  0.0f, &info->m_rotation, 0);
+            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+                &m_path, 0.0f, 0, &info->m_position, &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
         }
     }
