@@ -1,6 +1,7 @@
 /* RenderWare particle tank plugin (plugin ID 0x12F): the atomic plugin data, tank creation with
  * its stream layouts, the tank's render callback, and stream locking. */
 #include "rw/rpptank.h"
+#include <stdint.h>
 #include <string.h>
 
 #define rwMEMHINT_PTANK (rwMEMHINTDUR_EVENT | rpID_PTANKPLUGIN)
@@ -118,7 +119,7 @@ static RwBool rpPTankAStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
     /* 16 bytes of slack to align the streams */
     data = RwMalloc(size + 16, rwMEMHINT_PTANK);
     if (data != NULL) {
-        alignedData = (RwUInt8 *)(((RwUInt32)data + 15) & ~15);
+        alignedData = (RwUInt8 *)(((uintptr_t)data + 15) & ~(uintptr_t)15);
         tmpSize = 0;
 
         if (gotPosition == TRUE) {
@@ -254,7 +255,7 @@ static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
     /* 16 bytes of slack to align the structures */
     data = RwMalloc(size * ptankGlobal->maxPCount + 16, rwMEMHINTDUR_EVENT);
     if (data != NULL) {
-        alignedData = (RwUInt8 *)(((RwUInt32)data + 15) & ~15);
+        alignedData = (RwUInt8 *)(((uintptr_t)data + 15) & ~(uintptr_t)15);
         tmpSize = 0;
 
         if (gotPosition == TRUE) {
