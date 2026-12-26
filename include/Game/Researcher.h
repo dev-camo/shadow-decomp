@@ -49,6 +49,10 @@ class Researcher : public Gadget {
 
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests RESEARCHER.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and parameters and clears m_timer (name inferred). */
     void ReadOwner(SetAdapter *owner);

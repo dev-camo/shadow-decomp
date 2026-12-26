@@ -285,11 +285,11 @@ void ElecFireWall::ShowBreakEffect() {
     AudioManager::Instance()->Play(0x723E, 0, 0);
 }
 
-extern "C" void fn_801F6634(void) {
+void ElecFireWall::Initialize() {
     RequestResource("FIREWALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801F6630(void) {}
+void ElecFireWall::Finalize() {}
 
 void ElecFireWall::Create(SetAdapter *owner) {
     new ElecFireWall(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -305,6 +305,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_80542218 = {
-    "ELEC_FIREWALL", fn_801F6634, fn_801F6630, ElecFireWall::Create, 0, 0, 0x7DF, 1, 0, 10,
+    "ELEC_FIREWALL",
+    ElecFireWall::Initialize,
+    ElecFireWall::Finalize,
+    ElecFireWall::Create,
+    0,
+    0,
+    0x7DF,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

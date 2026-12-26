@@ -41,11 +41,11 @@ BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
 BombingWall::~BombingWall() {}
 
-extern "C" void fn_80314EEC(void) {
+void BombingWall::Initialize() {
     RequestResource("BOMBINGWALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80314EE8(void) {}
+void BombingWall::Finalize() {}
 
 void BombingWall::Create(SetAdapter *owner) {
     new BombingWall(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -178,6 +178,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055BEF4 = {
-    "BombingWall", fn_80314EEC, fn_80314EE8, BombingWall::Create, 0, 0, 0x1004, 1, 0, 10,
+    "BombingWall",
+    BombingWall::Initialize,
+    BombingWall::Finalize,
+    BombingWall::Create,
+    0,
+    0,
+    0x1004,
+    1,
+    0,
+    10,
     s_paramInfo,
 };
