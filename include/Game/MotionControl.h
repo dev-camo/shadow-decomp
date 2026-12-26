@@ -58,31 +58,33 @@ enum {
 #define MOTION_PLAYER_STATE_4 0x4
 
 /* The bits that stMtnControlWorkFlag sets for the flags PLACE, MIRROR, LOOP and NOTMOVE. They last
- * until fn_804175C8 clears the state at the end of the step. */
-/* The same as MOTION_PLAYER_NOTMOVE (fn_80418044). */
+ * until MotionFinalizeStep clears the state at the end of the step. */
+/* The same as MOTION_PLAYER_NOTMOVE (MotionUpdateTransforms). */
 #define MOTION_PLAYER_PLACE 0x400
-/* A motion that starts is mirrored unless it is a mirrored one by itself (fn_80419D5C). */
+/* A motion that starts is mirrored unless it is a mirrored one by itself
+ * (MotionStartRequestedMotion). */
 #define MOTION_PLAYER_REQUEST_MIRROR 0x800
 /* The player keeps its MOTION_PLAYER_LOOP or MOTION_PLAYER_NOTMOVE when its motion changes. */
 #define MOTION_PLAYER_LOOP_CHANGED 0x1000
 #define MOTION_PLAYER_NOTMOVE_CHANGED 0x4000
-/* Set by stMtnRequestNodeBlendRatio together with MOTION_PLAYER_REQUESTED after fn_8041CFB0
- * (meaning unknown). */
+/* Set by stMtnRequestNodeBlendRatio together with MOTION_PLAYER_REQUESTED after
+ * MotionRequestNodeBlendRatio (meaning unknown). */
 #define MOTION_PLAYER_STATE_2000 0x2000
 /* Set by stMtnRequestMotion (see MOTION_PLAYER_REQUEST_MOTION). */
 #define MOTION_PLAYER_STATE_8000 0x8000
 
 /* Bits of MotionPlayer.flags (stMtnGetEvent and stMtnGetEventData read them to prepare a range). */
-/* The movement of the motion's root is taken out again (fn_80418044). */
+/* The movement of the motion's root is taken out again (MotionUpdateTransforms). */
 #define MOTION_PLAYER_NOTMOVE 0x1
-/* The motion starts again when it reaches its end (fn_80418A4C). */
+/* The motion starts again when it reaches its end (MotionAdvancePlayers). */
 #define MOTION_PLAYER_LOOP 0x2
 /* stMtnGetEvent, stMtnGetEventData, stMtnGetMotionId and stMtnGetRange use a player only when this
  * bit is set, and UpdatePlayers copies the current frame of the range to MotionPlayer.unknown12C
- * only when it is still set after fn_8041AB3C (meaning inferred). stMtnDestroyPlayWork gives the
- * motion of every listed player that has it back to the resource functions. */
+ * only when it is still set after MotionSyncBlendRequest (meaning inferred). stMtnDestroyPlayWork
+ * gives the motion of every listed player that has it back to the resource functions. */
 #define MOTION_PLAYER_ACTIVE 0x4
-/* The motion is mirrored: fn_804188A0 also runs the second callback of each track of the player. */
+/* The motion is mirrored: after running the non-null first callbacks across the player's tracks,
+ * MotionEvaluateTracks runs a second pass calling each track's non-null second callback. */
 #define MOTION_PLAYER_MIRROR 0x8
 /* Additional player flag bits (original names unknown). */
 #define MOTION_PLAYER_FLAG_10 0x10
@@ -96,30 +98,31 @@ enum {
 /* The speed of the range is replaced by 0. */
 #define MOTION_PLAYER_ZERO_SPEED 0x20000
 /* The current frame reached the limit that the speed moves towards (endFrame for a non-negative
- * speed, startFrame otherwise), also when a looping motion starts again there (fn_80418A4C). Unless
- * MOTION_PLAYER_ZERO_SPEED is set, the speed of the range then becomes currentFrame - unknown12C;
- * with MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in its own direction instead, when
- * MotionPlayer.unknown12C is within that distance of the limit. */
+ * speed, startFrame otherwise), also when a looping motion starts again there
+ * (MotionAdvancePlayers). Unless MOTION_PLAYER_ZERO_SPEED is set, the speed of the range then
+ * becomes currentFrame - unknown12C; with MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in
+ * its own direction instead, when MotionPlayer.unknown12C is within that distance of the limit. */
 #define MOTION_PLAYER_FLAG_400000 0x400000
 
 /* Bits of _stMtnPlayWork.flags. */
-/* The root of the motion moves in y as well (fn_80418A4C, fn_80418044, fn_804175C8). */
+/* The root of the motion moves in y as well (MotionAdvancePlayers, MotionUpdateTransforms,
+ * MotionFinalizeStep). */
 #define MOTION_CONTROL_Y_MOVE 0x1
-/* fn_804186A0 calculates the matrix of the root node only. */
+/* MotionEvaluateNodes calculates the matrix of the root node only. */
 #define MOTION_CONTROL_CALCMAT_SKIP 0x2
-/* fn_804175C8 combines the movements of the motions in a blend of the type TRANS. */
+/* MotionFinalizeStep combines the movements of the motions in a blend of the type TRANS. */
 #define MOTION_CONTROL_REFLECT_LASTMOVED 0x4
-/* Makes fn_804188A0 truncate the current frame of the range it hands to fn_8041575C to a whole
- * number. */
+/* Makes MotionEvaluateTracks truncate the current frame of the range it hands to fn_8041575C to a
+ * whole number. */
 #define MOTION_CONTROL_WHOLE_FRAMES 0x8
 /* Changes the player that stMtnPrepareBlendWithTarget takes (described there). */
 #define MOTION_CONTROL_PUSH_ALL 0x1000000
 
 /* The distance within which stMtnGetEvent and stMtnGetEventData treat unknown12C as being at a
  * limit, and the amount by which they then grow the speed (one .sdata2 constant, 0.0001f, serves
- * both). fn_8041AD94 compares speeds, and the product of two speeds, with the same value: a speed
- * below it counts as not moving forwards and one above its negation as not moving backwards
- * (inferred). */
+ * both). MotionApplyRangeRequest compares speeds, and the product of two speeds, with the same
+ * value: a speed below it counts as not moving forwards and one above its negation as not moving
+ * backwards (inferred). */
 #define MOTION_LIMIT_EPSILON 0.0001f
 
 /* A vector followed by a word that this code does not use (only the 0x10 stride is known). */
@@ -160,10 +163,10 @@ typedef struct MotionNodeEntry {
 CHECK_SIZEOF(MotionNodeEntry, 0x20);
 
 /* The node callback receives the current matrix, its registered argument, and the pack node ID
- * (field names inferred from the call in fn_804186A0). The struct's name comes from the DOL's RTTI
- * string for MotionCallbackContainer's binding (boost::_mfi::mf1<void, MotionCallbackContainer,
- * _stMtnCallbackParam &>): DispatchMotionCallback passes its data to the callback that holds such
- * a binding (USA (GUPE8P) 0x80306F20..0x80306F68). */
+ * (field names inferred from the call in MotionEvaluateNodes). The struct's name comes from the
+ * DOL's RTTI string for MotionCallbackContainer's binding (boost::_mfi::mf1<void,
+ * MotionCallbackContainer, _stMtnCallbackParam &>): DispatchMotionCallback passes its data to the
+ * callback that holds such a binding (USA (GUPE8P) 0x80306F20..0x80306F68). */
 typedef struct _stMtnCallbackParam {
     /* 0x00 */ Matrix34 *matrix;
     /* 0x04 */ void *argument;
@@ -175,11 +178,11 @@ typedef void (*MotionNodeCallback)(_stMtnCallbackParam *data);
 
 /* A node of the tree of a control: the functions that search or walk the tree follow its two child
  * links recursively. Its definition is the node of the pack that the tree is built from
- * (fn_8041B980 starts at the root node of the pack entry and fn_8041BE30 stores each pack node here
- * while it follows the links of the pack nodes); the functions here read its id, and stMtnTranslate
- * compares values[0] with 1 and tests the low three bits of values[1] (MOTION_NODE_SCALED_TRACK).
- * The flags of the node select its steps (see MotionNodeStep), with the bits of values[1] that
- * select the tracks. */
+ * (MotionCreatePlayWorkFromPack starts at the root node of the pack entry and MotionInitNodes
+ * stores each pack node here while it follows the links of the pack nodes); the functions here
+ * read its id, and stMtnTranslate compares values[0] with 1 and tests the low three bits of
+ * values[1] (MOTION_NODE_SCALED_TRACK). The flags of the node select its steps (see
+ * MotionNodeStep), with the bits of values[1] that select the tracks. */
 typedef struct MotionNode {
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ unsigned char unknown04[4];
@@ -216,7 +219,8 @@ typedef enum MotionBlendType {
     ST_MTN_BLEND_TYPE_NONE = 3
 } MotionBlendType;
 
-/* The values of a blend that a player keeps. fn_8041B980 allocates 0x2C bytes for each player. */
+/* The values of a blend that a player keeps. MotionCreatePlayWorkFromPack allocates 0x2C bytes for
+ * each player. */
 typedef struct MotionBlend {
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ MotionBlendType typeFirst;
@@ -232,9 +236,11 @@ typedef struct MotionBlend {
 CHECK_OFFSETOF(MotionBlend, speed, 0x1C);
 CHECK_SIZEOF(MotionBlend, 0x2C);
 
-/* A node of the chain of tracks of a player: two callbacks, the link to the next node, and the
- * data of the track, which follows the node. fn_804188A0 runs the first callback of every node,
- * and the second one as well when the player has MOTION_PLAYER_MIRROR. */
+/* A node of the chain of tracks of a player: two optional callbacks, the link to the next node,
+ * and the data of the track, which follows the node. MotionEvaluateTracks walks the chain once to
+ * call every non-null first callback and, when the player has MOTION_PLAYER_MIRROR, walks it a
+ * second time to call every non-null second callback (null slots are skipped, such as vector
+ * tracks or tracks cleared by MotionLinkMirrorTracks). */
 typedef struct MotionTrackNode {
     /* 0x00 */ void (*first)(void *data);
     /* 0x04 */ void (*second)(void *data);
@@ -282,7 +288,7 @@ CHECK_SIZEOF(MotionPlayerList, 0x10);
 /* The control. The original names it _stMtnPlayWork: the code at 0x80160DA4 wraps the result of
  * stMtnCreatePlayWork in a shared_ptr with the deleter stMtnDestroyPlayWork, and the RTTI of that
  * shared_ptr's count names "boost::detail::sp_counted_base_impl<_stMtnPlayWork *, void
- * (*)(_stMtnPlayWork *)>"; fn_8041B980 reports "Cannot get PlayWork.\n". */
+ * (*)(_stMtnPlayWork *)>"; MotionCreatePlayWorkFromPack reports "Cannot get PlayWork.\n". */
 typedef struct _stMtnPlayWork {
     /* 0x00 */ int transformCount;
     /* 0x04 */ MotionTransform *transforms;
@@ -333,8 +339,8 @@ typedef struct MotionAngles {
 } MotionAngles;
 CHECK_SIZEOF(MotionAngles, 0xC);
 
-/* Selected by fn_804188A0 from the direction of the playback: the evaluators of a curve cursor
- * (two that return a float and one that returns two). */
+/* Selected by MotionEvaluateTracks from the direction of the playback: the evaluators of a curve
+ * cursor (two that return a float and one that returns two). */
 typedef float (*MotionCurveEvaluator)(MotionKeyCursor *cursor);
 typedef void (*MotionCurveBothEvaluator)(float *value, float *slope, MotionKeyCursor *cursor);
 
@@ -358,12 +364,12 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
 #define MOTION_AXIS_REFLECT_Z 0x20
 
 /* Three tracks keep the options, at 0x10 or 0x14; two of them have curves that use them. The track
- * creator fn_8041C854 stores there the pack node whose values[1] selects the tracks it creates,
- * and steps 0xF0 bytes past either curve track node (the node and 0xE0 bytes of data). */
+ * creator MotionInitTracks stores there the pack node whose values[1] selects the tracks it
+ * creates, and steps 0xF0 bytes past either curve track node (the node and 0xE0 bytes of data). */
 
-/* The bits of values[1] for which fn_8041C854 creates the track of MotionEvalScaledVectorTrack and
- * MotionMirrorScaledVectorTrack (MotionScaledVectorTrack) and the track of
- * MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack
+/* The bits of values[1] for which MotionInitTracks creates the track of
+ * MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (MotionScaledVectorTrack) and the
+ * track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack
  * (MotionReflectedVectorTrack). Bit 0x40 (MOTION_NODE_TRACK_40) takes precedence over the
  * reflected-track bits: it selects the track of the empty MotionEvalEmptyTrack and
  * MotionMirrorEmptyTrack instead. The groups 0x400 and 0x380 select further steps of a node (see
@@ -374,18 +380,19 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
 #define MOTION_NODE_TRACK_380 0x380
 #define MOTION_NODE_TRACK_400 0x400
 
-/* The mirror of a node (names inferred): for a node with bit 0x8000 of values[3], fn_8041C2E0
- * copies the name of the node, replaces the "l" of its first "_l" with "r" and looks up the node of
- * that name. In the node's scaled track, and in its reflected track unless either node has bit
- * 0x40 of values[1], it stores the mirror node (mirrorOptions) and the mirror's corresponding track
- * node (mirrorTrackNode, whose data follows it), installs MotionSwapMirrorScaledVectorTrack
- * (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected) as the second callback of the track
- * and clears the second callback of the mirror's track node. Those callbacks use the mirror's track
- * only when the mirror node has a track of the same kind. */
+/* The mirror of a node (names inferred): for a node with bit 0x8000 of values[3],
+ * MotionLinkMirrorTracks copies the name of the node, replaces the "l" of its first "_l" with "r"
+ * and looks up the node of that name. In the node's scaled track, and in its reflected track
+ * unless either node has bit 0x40 of values[1], it stores the mirror node (mirrorOptions) and the
+ * mirror's corresponding track node (mirrorTrackNode, whose data follows it), installs
+ * MotionSwapMirrorScaledVectorTrack (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected)
+ * as the second callback of the track and clears the second callback of the mirror's track node.
+ * Those callbacks use the mirror's track only when the mirror node has a track of the same
+ * kind. */
 
-/* The track of MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (name after
- * MotionEvalScaledVectorTrack): a factor at 0x10 that scales the vector when it is positive, and
- * the options that MotionMirrorScaledVectorTrack negates the vector by at 0x14. */
+/* The track of MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (name inferred): a
+ * factor at 0x10 that scales the vector when it is positive, and the options that
+ * MotionMirrorScaledVectorTrack negates the vector by at 0x14. */
 typedef struct MotionScaledVectorTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
@@ -398,10 +405,10 @@ typedef struct MotionScaledVectorTrack {
 CHECK_OFFSETOF(MotionScaledVectorTrack, options, 0x14);
 CHECK_SIZEOF(MotionScaledVectorTrack, 0xE0);
 
-/* The track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack (name after
- * MotionMirrorReflectedVectorTrack): the options that MotionMirrorReflectedVectorTrack reflects
- * the vector by at 0x10. fn_8041C854 also stores the options at 0x10 for the track of the empty
- * MotionEvalEmptyTrack and MotionMirrorEmptyTrack. */
+/* The track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack (name
+ * inferred): the options that MotionMirrorReflectedVectorTrack reflects the vector by at 0x10.
+ * MotionInitTracks also stores the options at 0x10 for the track of the empty MotionEvalEmptyTrack
+ * and MotionMirrorEmptyTrack. */
 typedef struct MotionReflectedVectorTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
@@ -445,15 +452,16 @@ typedef struct MotionDynamicStepData {
 } MotionDynamicStepData;
 CHECK_SIZEOF(MotionDynamicStepData, 0x10);
 
-/* A step of a node (partial layout, names inferred): fn_804186A0 runs the callback of every step
- * of a node on the data that follows the header of the step, at 0x08. The flags of the node say
- * which steps the node has, in this order: a step for MOTION_NODE_TRACK_400, then always three
- * steps for the bits MOTION_NODE_SCALED_TRACK, MOTION_NODE_TRACK_40 or MOTION_NODE_REFLECTED_TRACK,
- * and MOTION_NODE_TRACK_380. A step selected by its bits has one track for each player at 0x10: a
- * MotionScaledVectorTrack for MOTION_NODE_SCALED_TRACK, a MotionReflectedVectorTrack for
- * MOTION_NODE_TRACK_40 or MOTION_NODE_REFLECTED_TRACK and a MotionVectorTrack for
- * MOTION_NODE_TRACK_400 and MOTION_NODE_TRACK_380. fn_8041AFCC and fn_8041B6FC skip the step of
- * MOTION_NODE_TRACK_40. */
+/* A step of a node (partial layout, names inferred): MotionEvaluateNodes walks a node's steps and
+ * calls each non-null apply callback on the data that follows the header of the step, at 0x08
+ * (null apply slots are skipped, such as an unassigned type-4 translation step). The flags of the
+ * node say which steps the node has, in this order: a step for MOTION_NODE_TRACK_400, then always
+ * three steps for the bits MOTION_NODE_SCALED_TRACK, MOTION_NODE_TRACK_40 or
+ * MOTION_NODE_REFLECTED_TRACK, and MOTION_NODE_TRACK_380. A step selected by its bits has one
+ * track for each player at 0x10: a MotionScaledVectorTrack for MOTION_NODE_SCALED_TRACK, a
+ * MotionReflectedVectorTrack for MOTION_NODE_TRACK_40 or MOTION_NODE_REFLECTED_TRACK and a
+ * MotionVectorTrack for MOTION_NODE_TRACK_400 and MOTION_NODE_TRACK_380. MotionResetNodeCurves and
+ * MotionResetPlayerTracks skip the step of MOTION_NODE_TRACK_40. */
 typedef struct MotionNodeStep {
     /* 0x00 */ void (*apply)(void *data);
     /* 0x04 */ struct MotionNodeStep *next;
@@ -500,44 +508,47 @@ CHECK_SIZEOF(MotionReflectedTrackStorage, 0xF0);
 
 extern "C" {
 
-/* The prototypes are inferred from the callers. */
-void fn_80418044(_stMtnPlayWork *control);
-void fn_804186A0(_stMtnPlayWork *control, MotionNode *node);
-void fn_804175C8(_stMtnPlayWork *control);
-void fn_804188A0(_stMtnPlayWork *control);
-void fn_80418A4C(_stMtnPlayWork *control);
-void fn_804192EC(_stMtnPlayWork *control);
-void fn_804194B8(MotionNode *node);
-void fn_8041966C(MotionNode *node);
-void fn_804198E4(_stMtnPlayWork *control, int playerIndex);
-void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset);
-void fn_80419D5C(_stMtnPlayWork *control, int playerIndex);
-void fn_80419F5C(_stMtnPlayWork *control);
-void fn_8041A440(_stMtnPlayWork *control);
-void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node);
-void fn_8041AB3C(_stMtnPlayWork *control, int index);
-void fn_8041AFCC(MotionNode *node, int playerIndex);
-void fn_8041B6FC(MotionNode *node, int playerIndex);
-_stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount);
-void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
-                 MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
-                 MotionTrackNode **tracks, PackNode *definition);
-void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
-                 MotionTrackNode *firstTrack);
-PackNode *fn_8041C5A8(PackNode *node, MotionTrackNode **track, unsigned int id);
-void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node);
-int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, float factor,
-                float offset);
-int fn_8041D1A0(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback, void *argument);
-MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId);
+/* Internal helpers of MotionControl.cpp (names and prototypes inferred from their implementations
+ * and callers). */
+void MotionUpdateTransforms(_stMtnPlayWork *control);
+void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node);
+void MotionFinalizeStep(_stMtnPlayWork *control);
+void MotionEvaluateTracks(_stMtnPlayWork *control);
+void MotionAdvancePlayers(_stMtnPlayWork *control);
+void MotionApplyPlayerRequests(_stMtnPlayWork *control);
+void MotionInstallBlendSteps(MotionNode *node);
+void MotionInstallSingleSteps(MotionNode *node);
+void MotionSyncBlendRootOffset(_stMtnPlayWork *control, int playerIndex);
+void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset);
+void MotionStartRequestedMotion(_stMtnPlayWork *control, int playerIndex);
+void MotionProcessBlendTransitions(_stMtnPlayWork *control);
+void MotionCaptureBlendSnapshot(_stMtnPlayWork *control);
+void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node);
+void MotionSyncBlendRequest(_stMtnPlayWork *control, int index);
+void MotionResetNodeCurves(MotionNode *node, int playerIndex);
+void MotionResetPlayerTracks(MotionNode *node, int playerIndex);
+_stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCount);
+void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
+                     MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
+                     MotionTrackNode **tracks, PackNode *definition);
+void MotionLinkMirrorTracks(PackNode *node, PackNode *root, MotionTrackNode **track,
+                            MotionTrackNode *firstTrack);
+PackNode *MotionFindPackNodeAndTrack(PackNode *node, MotionTrackNode **track, unsigned int id);
+void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *node);
+int MotionRequestNodeBlendRatio(const MotionNode *node, int playerIndex, unsigned int nodeId,
+                                float factor, float offset);
+int MotionSetNodeCallback(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback,
+                          void *argument);
+MotionTransform *MotionFindNodeTransform(const MotionNode *node, unsigned int nodeId);
 
-/* The functions that MotionBlendMatrixRotation calls, defined in Game/fn_80420724.cpp (behaviour
- * inferred): the rotation of a matrix as a quaternion, the interpolation of two quaternions
- * (t = 0 gives b and t = 1 gives a; it always returns 1, which the caller ignores), and the
+/* The functions that MotionBlendMatrixRotation calls, defined in Game/fn_80420724.cpp (names and
+ * behaviour inferred): the rotation of a matrix as a quaternion, spherical linear interpolation
+ * from the rotation of b (t = 0) to the rotation of a (t = 1, yielding -a when their dot product
+ * is negative to take the shorter arc; it always returns 1, which the caller ignores), and the
  * rotation matrix of a quaternion. */
-void fn_804208EC(Quat *quaternion, const Matrix34 *matrix);
-int fn_80420724(Quat *result, const Quat *a, const Quat *b, float t);
-void fn_80420B60(Matrix34 *matrix, const Quat *quaternion);
+void MotionMatrixToQuat(Quat *quaternion, const Matrix34 *matrix);
+int MotionQuatSlerp(Quat *result, const Quat *a, const Quat *b, float t);
+void MotionQuatToMatrix(Matrix34 *matrix, const Quat *quaternion);
 
 int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action);
 int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, int target,
@@ -577,23 +588,24 @@ void stMtnSetRotationMatrix(_stMtnPlayWork *control, const Matrix34 *matrix);
 void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *position,
                                  const Vector3 *rotation, int rotationOrder);
 
-int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, float lastFrame);
-void fn_8041AED0(_stMtnPlayWork *control, int playerIndex);
-void fn_8041AF1C(MotionNode *node, int playerIndex);
-int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionId);
-void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
-                 unsigned short motionId, float scale);
+int MotionApplyRangeRequest(MotionRange *range, MotionRange *request, float firstFrame,
+                            float lastFrame);
+void MotionResetPlayerCurves(_stMtnPlayWork *control, int playerIndex);
+void MotionResetTreeCurves(MotionNode *node, int playerIndex);
+int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short motionId);
+void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
+                            unsigned short motionId, float scale);
 void stMtnDestroyPlayWork(_stMtnPlayWork *control);
 _stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount);
-void fn_8041CA78(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
-                 PackNode *node);
-/* fn_8041CC18, fn_8041CD6C and fn_8041CE74 walk the tree below (and including) a node and change
- * only the entries of its nodes, not the nodes. fn_8041D448 returns the node of an id in that tree,
- * or null. */
-void fn_8041CC18(const MotionNode *node, int playerIndex);
-void fn_8041CD6C(const MotionNode *node, int playerIndex);
-void fn_8041CE74(const MotionNode *node, int playerIndex);
-MotionNode *fn_8041D448(MotionNode *node, unsigned int nodeId);
+void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
+                         PackNode *node);
+/* MotionResetNodeBlendRatios, MotionResetRequestedNodeBlendRatios and MotionApplyNodeBlendRatios
+ * walk the tree below (and including) a node and change only the entries of its nodes, not the
+ * nodes. MotionFindNode returns the node of an id in that tree, or null. */
+void MotionResetNodeBlendRatios(const MotionNode *node, int playerIndex);
+void MotionResetRequestedNodeBlendRatios(const MotionNode *node, int playerIndex);
+void MotionApplyNodeBlendRatios(const MotionNode *node, int playerIndex);
+MotionNode *MotionFindNode(MotionNode *node, unsigned int nodeId);
 
 /* Node step, track evaluation/mirror, and matrix blend helpers internal to MotionControl.cpp
  * (all names inferred from their implementations). */
@@ -618,8 +630,8 @@ void MotionStepSingleStaticScale(void *data);
 void MotionStepSingleStaticRotate(void *data);
 void MotionStepSingleStaticTranslate(void *data);
 /* The empty callbacks ignore their data: MotionStepEmpty is the callback of a step without tracks
- * (fn_8041BE30 installs it in place of MotionStepSingleStaticRotate for a node whose values[4] is
- * 6); MotionMirrorEmptyTrack and MotionEvalEmptyTrack sit in track slots. */
+ * (MotionInitNodes installs it in place of MotionStepSingleStaticRotate for a node whose values[4]
+ * is 6); MotionMirrorEmptyTrack and MotionEvalEmptyTrack sit in track slots. */
 void MotionStepEmpty(void *data);
 void MotionMirrorEmptyTrack(void *data);
 void MotionSwapMirrorReflectedVectorTrack(void *data);

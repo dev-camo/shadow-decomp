@@ -1,8 +1,8 @@
 /* Quaternion helpers of the library code at 0x80410630-0x8042166C: the interpolation of two
  * quaternions, the rotation of a matrix as a quaternion and the rotation matrix of a quaternion
- * (the unit's original file name is unknown). Names stay fn_ placeholders; descriptions of
- * behaviour are inferred from the code. MWCC emits these definitions in reverse
- * order with deferred inlining (see configure.py). */
+ * (the unit's original file name is unknown). Names and descriptions of behaviour are inferred from
+ * the code. MWCC emits these definitions in reverse order with deferred inlining (see
+ * configure.py). */
 #include <cmath>
 
 #include "Game/MotionControl.h"
@@ -14,7 +14,7 @@ extern const float twice;
 
 extern "C" {
 
-void fn_80420B60(Matrix34 *matrix, const Quat *quaternion) {
+void MotionQuatToMatrix(Matrix34 *matrix, const Quat *quaternion) {
     float x = quaternion->x;
     float y = quaternion->y;
     float z = quaternion->z;
@@ -44,7 +44,7 @@ void fn_80420B60(Matrix34 *matrix, const Quat *quaternion) {
     matrix->values[0][3] = zero;
 }
 
-void fn_804208EC(Quat *quaternion, const Matrix34 *matrix) {
+void MotionMatrixToQuat(Quat *quaternion, const Matrix34 *matrix) {
     const float (*m)[4] = matrix->values;
 
     if (1.0f + (m[0][0] + m[1][1] + m[2][2]) < 1.0f) {
@@ -90,7 +90,7 @@ void fn_804208EC(Quat *quaternion, const Matrix34 *matrix) {
     }
 }
 
-int fn_80420724(Quat *result, const Quat *a, const Quat *b, float t) {
+int MotionQuatSlerp(Quat *result, const Quat *a, const Quat *b, float t) {
     // The components are read once; the original keeps them in registers across the sin calls.
     float ax = a->x;
     float ay = a->y;

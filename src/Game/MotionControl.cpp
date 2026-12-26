@@ -18,8 +18,8 @@
 /* The factor that is applied to the speed of a range (see stMtnSetSpeedFactor). */
 static float s_speedFactor = 1.0f;
 
-/* The curve evaluators for the direction of the playback, selected by fn_804188A0 and
- * fn_80419BA8. Only the first is called. */
+/* The curve evaluators for the direction of the playback, selected by MotionEvaluateTracks and
+ * MotionEvalRootTrack. Only the first is called. */
 static MotionCurveEvaluator s_evaluateValue;
 static MotionCurveEvaluator s_evaluateSlope;
 static MotionCurveBothEvaluator s_evaluateValueAndSlope;
@@ -28,10 +28,10 @@ static MotionCurveBothEvaluator s_evaluateValueAndSlope;
  * last entry is the matrix that the first of them is blended with. */
 static Matrix34 s_matrices[5];
 
-/* The work of the blending callbacks (see MotionStepBlendMatrixDynamicTranslate), of fn_8041A440
- * and of fn_804175C8, by the index of the player: the blended values so far, whether the player
- * waits, is done and has a blended value, and its ratio. fn_8041B980 creates at most four
- * players. */
+/* The work of the blending callbacks (see MotionStepBlendMatrixDynamicTranslate), of
+ * MotionCaptureBlendSnapshot and of MotionFinalizeStep, by the index of the player: the blended
+ * values so far, whether the player waits, is done and has a blended value, and its ratio.
+ * MotionCreatePlayWorkFromPack creates at most four players. */
 static Matrix34 s_blendedMatrices[4];
 static Vector3 s_blendedVectors[4];
 static int s_isWaiting[4];
@@ -63,10 +63,10 @@ void MotionBlendMatrixRotation(Matrix34 *result, const Matrix34 *a, const Matrix
     Quat rotationB;
     Quat rotationA;
 
-    fn_804208EC(&rotationA, a);
-    fn_804208EC(&rotationB, b);
-    fn_80420724(&blended, &rotationA, &rotationB, t);
-    fn_80420B60(result, &blended);
+    MotionMatrixToQuat(&rotationA, a);
+    MotionMatrixToQuat(&rotationB, b);
+    MotionQuatSlerp(&blended, &rotationA, &rotationB, t);
+    MotionQuatToMatrix(result, &blended);
     fn_8041116C(result, result);
 }
 
@@ -445,11 +445,11 @@ void MotionStepBlendMatrixStaticScale(void *data) {
     }
 }
 
-/* The callbacks from here to MotionStepBlendDynamicPreScale, which fn_804194B8 installs for steps
- * with tracks, combine the values that the listed players have for the step and apply the result
- * to the matrix on the stack (behaviour inferred). MotionStepBlendDynamicPreScale and
- * MotionStepBlendDynamicScale do so with a scale, MotionStepBlendDynamicRotate with a rotation and
- * MotionStepBlendDynamicTranslate with a translation. A node with 1 in values[0] and a bit of
+/* The callbacks from here to MotionStepBlendDynamicPreScale, which MotionInstallBlendSteps
+ * installs for steps with tracks, combine the values that the listed players have for the step and
+ * apply the result to the matrix on the stack (behaviour inferred). MotionStepBlendDynamicPreScale
+ * and MotionStepBlendDynamicScale do so with a scale, MotionStepBlendDynamicRotate with a rotation
+ * and MotionStepBlendDynamicTranslate with a translation. A node with 1 in values[0] and a bit of
  * MOTION_NODE_SCALED_TRACK in values[1] gets the other four: MotionStepBlendMatrixDynamicPreScale
  * and MotionStepBlendMatrixDynamicScale also scale the matrices of the players in s_matrices;
  * MotionStepBlendMatrixDynamicTranslate and MotionStepBlendMatrixDynamicRotate first move or turn
@@ -459,11 +459,11 @@ void MotionStepBlendMatrixStaticScale(void *data) {
  * The value of a player goes into the value of the player that its unknown0C names, or into the
  * result when that is -1. With MOTION_BLEND_FLAG_1 it is blended with what is there, by its ratio
  * in s_ratios; the first listed player is blended with the value in the state of the step, or in
- * the last entry of s_matrices, instead. Without the flag it replaces what is there. A player waits
- * (s_isWaiting) while a later one in the list still has to go into it; behind a waiting player,
- * those with -1 in unknown0C wait as well. The passes repeat until none has to wait. s_isDone marks
- * the players that are done, s_hasBlended those with a value in the work array (s_blendedVectors or
- * s_blendedMatrices). */
+ * the last entry of s_matrices, instead. Without the flag it replaces what is there. A player
+ * waits (s_isWaiting) while a later one in the list still has to go into it; behind a waiting
+ * player, those with -1 in unknown0C wait as well. The passes repeat until none has to wait.
+ * s_isDone marks the players that are done, s_hasBlended those with a value in the work array
+ * (s_blendedVectors or s_blendedMatrices). */
 void MotionStepBlendMatrixDynamicTranslate(void *data) {
     int i;
     int j;
@@ -1387,20 +1387,20 @@ void MotionStepBlendDynamicPreScale(void *data) {
     }
 }
 
-MotionNode *fn_8041D448(MotionNode *node, unsigned int nodeId) {
+MotionNode *MotionFindNode(MotionNode *node, unsigned int nodeId) {
     MotionNode *found;
 
     if (nodeId == node->definition->id) {
         return node;
     }
     if (node->first != 0) {
-        found = fn_8041D448(node->first, nodeId);
+        found = MotionFindNode(node->first, nodeId);
         if (found != 0) {
             return found;
         }
     }
     if (node->second != 0) {
-        found = fn_8041D448(node->second, nodeId);
+        found = MotionFindNode(node->second, nodeId);
         if (found != 0) {
             return found;
         }
@@ -1435,20 +1435,20 @@ static MotionPlayer *FindPlayer(_stMtnPlayWork *control, int id) {
     return &control->players[index];
 }
 
-MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId) {
+MotionTransform *MotionFindNodeTransform(const MotionNode *node, unsigned int nodeId) {
     MotionTransform *transform;
 
     if (nodeId == node->definition->id) {
         return node->transform;
     }
     if (node->first != 0) {
-        transform = fn_8041D31C(node->first, nodeId);
+        transform = MotionFindNodeTransform(node->first, nodeId);
         if (transform != 0) {
             return transform;
         }
     }
     if (node->second != 0) {
-        transform = fn_8041D31C(node->second, nodeId);
+        transform = MotionFindNodeTransform(node->second, nodeId);
         if (transform != 0) {
             return transform;
         }
@@ -1456,28 +1456,28 @@ MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId) {
     return 0;
 }
 
-int fn_8041D1A0(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback,
-                void *argument) {
+int MotionSetNodeCallback(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback,
+                          void *argument) {
     if (nodeId == node->definition->id) {
         node->callback = callback;
         node->callbackArgument = argument;
         return 1;
     }
     if (node->first != 0) {
-        if (fn_8041D1A0(node->first, nodeId, callback, argument)) {
+        if (MotionSetNodeCallback(node->first, nodeId, callback, argument)) {
             return 1;
         }
     }
     if (node->second != 0) {
-        if (fn_8041D1A0(node->second, nodeId, callback, argument)) {
+        if (MotionSetNodeCallback(node->second, nodeId, callback, argument)) {
             return 1;
         }
     }
     return 0;
 }
 
-int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, float factor,
-                float offset) {
+int MotionRequestNodeBlendRatio(const MotionNode *node, int playerIndex, unsigned int nodeId,
+                                float factor, float offset) {
     if (nodeId == node->definition->id) {
         node->entries[playerIndex].requestedRatioFactor = factor;
         node->entries[playerIndex].requestedRatioOffset = offset;
@@ -1485,12 +1485,12 @@ int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, fl
         return 1;
     }
     if (node->first != 0) {
-        if (fn_8041CFB0(node->first, playerIndex, nodeId, factor, offset)) {
+        if (MotionRequestNodeBlendRatio(node->first, playerIndex, nodeId, factor, offset)) {
             return 1;
         }
     }
     if (node->second != 0) {
-        if (fn_8041CFB0(node->second, playerIndex, nodeId, factor, offset)) {
+        if (MotionRequestNodeBlendRatio(node->second, playerIndex, nodeId, factor, offset)) {
             return 1;
         }
     }
@@ -1499,35 +1499,35 @@ int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, fl
 
 /* Where a player's entry has a request for its ratio, puts the requested factor and offset to use,
  * in every node of the tree below (and including) a node. */
-void fn_8041CE74(const MotionNode *node, int playerIndex) {
+void MotionApplyNodeBlendRatios(const MotionNode *node, int playerIndex) {
     if (node->entries[playerIndex].isRatioRequested != 0) {
         node->entries[playerIndex].isRatioChanged = 1;
         node->entries[playerIndex].ratioFactor = node->entries[playerIndex].requestedRatioFactor;
         node->entries[playerIndex].ratioOffset = node->entries[playerIndex].requestedRatioOffset;
     }
     if (node->first != 0) {
-        fn_8041CE74(node->first, playerIndex);
+        MotionApplyNodeBlendRatios(node->first, playerIndex);
     }
     if (node->second != 0) {
-        fn_8041CE74(node->second, playerIndex);
+        MotionApplyNodeBlendRatios(node->second, playerIndex);
     }
 }
 
-/* Resets only the requests of the entries (see fn_8041CC18). */
-void fn_8041CD6C(const MotionNode *node, int playerIndex) {
+/* Resets only the requests of the entries (see MotionResetNodeBlendRatios). */
+void MotionResetRequestedNodeBlendRatios(const MotionNode *node, int playerIndex) {
     node->entries[playerIndex].isRatioRequested = 0;
     node->entries[playerIndex].requestedRatioFactor = 1.0f;
     node->entries[playerIndex].requestedRatioOffset = 0.0f;
     if (node->first != 0) {
-        fn_8041CD6C(node->first, playerIndex);
+        MotionResetRequestedNodeBlendRatios(node->first, playerIndex);
     }
     if (node->second != 0) {
-        fn_8041CD6C(node->second, playerIndex);
+        MotionResetRequestedNodeBlendRatios(node->second, playerIndex);
     }
 }
 
 /* Resets the entries of a player in every node of the tree below (and including) a node. */
-void fn_8041CC18(const MotionNode *node, int playerIndex) {
+void MotionResetNodeBlendRatios(const MotionNode *node, int playerIndex) {
     node->entries[playerIndex].isRatioChanged = 0;
     node->entries[playerIndex].isRatioRequested = 0;
     node->entries[playerIndex].ratioFactor = 1.0f;
@@ -1535,23 +1535,23 @@ void fn_8041CC18(const MotionNode *node, int playerIndex) {
     node->entries[playerIndex].requestedRatioFactor = 1.0f;
     node->entries[playerIndex].requestedRatioOffset = 0.0f;
     if (node->first != 0) {
-        fn_8041CC18(node->first, playerIndex);
+        MotionResetNodeBlendRatios(node->first, playerIndex);
     }
     if (node->second != 0) {
-        fn_8041CC18(node->second, playerIndex);
+        MotionResetNodeBlendRatios(node->second, playerIndex);
     }
 }
 
-/* Adds up the sizes of the tree that fn_8041B980 builds (with fn_8041BE30) from the pack nodes
- * below (and including) a node (behaviour inferred): the bytes of the track nodes with their data,
- * the bytes of the nodes with their steps, and the number of nodes that get a transform. In
- * fn_8041BE30 a node takes 0x34 bytes and each step an 8-byte header (callback and link) and its
- * data: two words and an 8-byte track for each player for a step with tracks (three more words
- * for the scaled step of a node whose values[0] is 4), one word for a step without. The first 0x3C
- * bytes are the node and the header of the step of MOTION_NODE_TRACK_400, counted even without
- * that step. Nodes whose values[0] is 3 or 4 always get a transform. */
-void fn_8041CA78(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
-                 PackNode *node) {
+/* Adds up the sizes of the tree that MotionCreatePlayWorkFromPack builds (with MotionInitNodes)
+ * from the pack nodes below (and including) a node (behaviour inferred): the bytes of the track
+ * nodes with their data, the bytes of the nodes with their steps, and the number of nodes that get
+ * a transform. In MotionInitNodes a node takes 0x34 bytes and each step an 8-byte header (callback
+ * and link) and its data: two words and an 8-byte track for each player for a step with tracks
+ * (three more words for the scaled step of a node whose values[0] is 4), one word for a step
+ * without. The first 0x3C bytes are the node and the header of the step of MOTION_NODE_TRACK_400,
+ * counted even without that step. Nodes whose values[0] is 3 or 4 always get a transform. */
+void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
+                         PackNode *node) {
     int bytes;
     int tracks = 0;
 
@@ -1602,14 +1602,14 @@ void fn_8041CA78(int *trackBytes, int *nodeBytes, int *transformCount, int playe
     *nodeBytes += bytes;
 
     if (node->first.node != 0) {
-        fn_8041CA78(trackBytes, nodeBytes, transformCount, playerCount, node->first.node);
+        MotionCalcTreeSizes(trackBytes, nodeBytes, transformCount, playerCount, node->first.node);
     }
     if (node->second.node != 0) {
-        fn_8041CA78(trackBytes, nodeBytes, transformCount, playerCount, node->second.node);
+        MotionCalcTreeSizes(trackBytes, nodeBytes, transformCount, playerCount, node->second.node);
     }
 }
 
-void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node) {
+void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *node) {
     if (node->values[1] & MOTION_NODE_TRACK_400) {
         (*next)->first = MotionEvalReciprocalVectorTrack;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
@@ -1666,14 +1666,14 @@ void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node)
         *next = nextTrack;
     }
     if (node->first.node != 0) {
-        fn_8041C854(next, last, node->first.node);
+        MotionInitTracks(next, last, node->first.node);
     }
     if (node->second.node != 0) {
-        fn_8041C854(next, last, node->second.node);
+        MotionInitTracks(next, last, node->second.node);
     }
 }
 
-PackNode *fn_8041C5A8(PackNode *node, MotionTrackNode **track, unsigned int id) {
+PackNode *MotionFindPackNodeAndTrack(PackNode *node, MotionTrackNode **track, unsigned int id) {
     if (id == node->id) {
         return node;
     }
@@ -1692,13 +1692,13 @@ PackNode *fn_8041C5A8(PackNode *node, MotionTrackNode **track, unsigned int id) 
         *track = (*track)->next;
     }
     if (node->first.node != 0) {
-        PackNode *result = fn_8041C5A8(node->first.node, track, id);
+        PackNode *result = MotionFindPackNodeAndTrack(node->first.node, track, id);
         if (result != 0) {
             return result;
         }
     }
     if (node->second.node != 0) {
-        PackNode *result = fn_8041C5A8(node->second.node, track, id);
+        PackNode *result = MotionFindPackNodeAndTrack(node->second.node, track, id);
         if (result != 0) {
             return result;
         }
@@ -1706,8 +1706,8 @@ PackNode *fn_8041C5A8(PackNode *node, MotionTrackNode **track, unsigned int id) 
     return 0;
 }
 
-void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
-                 MotionTrackNode *firstTrack) {
+void MotionLinkMirrorTracks(PackNode *node, PackNode *root, MotionTrackNode **track,
+                            MotionTrackNode *firstTrack) {
     if (node->values[3] & 0x8000) {
         char name[sizeof(node->name)];
         strcpy(name, node->name);
@@ -1717,7 +1717,7 @@ void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
         marker[1] = 'r';
         unsigned int id = fn_80410684(name);
         MotionTrackNode *mirrorTrack = firstTrack;
-        PackNode *mirror = fn_8041C5A8(root, &mirrorTrack, id);
+        PackNode *mirror = MotionFindPackNodeAndTrack(root, &mirrorTrack, id);
         if (mirror != 0) {
             if (node->values[1] & MOTION_NODE_TRACK_400) {
                 *track = (*track)->next;
@@ -1784,10 +1784,10 @@ void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
         }
     }
     if (node->first.node != 0) {
-        fn_8041C2E0(node->first.node, root, track, firstTrack);
+        MotionLinkMirrorTracks(node->first.node, root, track, firstTrack);
     }
     if (node->second.node != 0) {
-        fn_8041C2E0(node->second.node, root, track, firstTrack);
+        MotionLinkMirrorTracks(node->second.node, root, track, firstTrack);
     }
 }
 
@@ -1800,14 +1800,14 @@ static void CreateTracks(MotionTrackNode *tracks, PackNode *root) {
     if (tracks == 0) {
         return;
     }
-    fn_8041C854(&tracks, &last, root);
+    MotionInitTracks(&tracks, &last, root);
     tracks = first;
-    fn_8041C2E0(root, root, &tracks, first);
+    MotionLinkMirrorTracks(root, root, &tracks, first);
 }
 
-void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
-                 MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
-                 MotionTrackNode **tracks, PackNode *definition) {
+void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
+                     MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
+                     MotionTrackNode **tracks, PackNode *definition) {
     MotionNode *node = *nextNode;
     int i;
 
@@ -1967,13 +1967,13 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
     *nextNode = (MotionNode *)work;
     if (definition->first.node != 0) {
         node->first = *nextNode;
-        fn_8041BE30(control, nextNode, blends, nextEntries, nextTransform, tracks,
-                    definition->first.node);
+        MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
+                        definition->first.node);
     }
     if (definition->second.node != 0) {
         node->second = *nextNode;
-        fn_8041BE30(control, nextNode, blends, nextEntries, nextTransform, tracks,
-                    definition->second.node);
+        MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
+                        definition->second.node);
     }
 }
 
@@ -1988,10 +1988,10 @@ static void CreateNodes(_stMtnPlayWork *control, MotionBlend *blends, MotionNode
     for (int i = 0; i < control->playerList.count; i++) {
         tracks[i] = control->players[i].tracks;
     }
-    fn_8041BE30(control, &nextNode, blends, &entries, &nextTransform, tracks, root);
+    MotionInitNodes(control, &nextNode, blends, &entries, &nextTransform, tracks, root);
 }
 
-_stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
+_stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCount) {
     int trackBytes = 0;
     int nodeBytes = 0;
     int transformCount = 0;
@@ -2003,7 +2003,7 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
     } else if (playerCount > 4) {
         playerCount = 4;
     }
-    fn_8041CA78(&trackBytes, &nodeBytes, &transformCount, playerCount, root);
+    MotionCalcTreeSizes(&trackBytes, &nodeBytes, &transformCount, playerCount, root);
     /* The original counts a MotionTransform as two matrices and a vector (0x8041B9F4 and
      * 0x8041B9F8). */
     unsigned int bytes = sizeof(_stMtnPlayWork) + transformCount * sizeof(Matrix34) * 2 +
@@ -2082,14 +2082,14 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
     }
     lbl_805F13A8->Pop();
     for (i = 0; i < playerCount; i++) {
-        fn_8041CC18(control->rootNode, i);
+        MotionResetNodeBlendRatios(control->rootNode, i);
     }
     return control;
 }
 
-/* Looks up the pack entry of an id and passes it to fn_8041B980, which reports "Cannot get
- * PlayWork.\n" (behaviour inferred); reports an error and returns null when the entry is missing
- * or is not of bone type 0xFF. */
+/* Looks up the pack entry of an id and passes it to MotionCreatePlayWorkFromPack, which reports
+ * "Cannot get PlayWork.\n" (behaviour inferred); reports an error and returns null when the entry
+ * is missing or is not of bone type 0xFF. */
 _stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount) {
     PackEntryInfo *info = fn_804106FC(id);
     _stMtnPlayWork *control;
@@ -2104,7 +2104,7 @@ _stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount) {
         printf("Illegal bonetype.\n");
         return 0;
     }
-    control = fn_8041B980(info, playerCount);
+    control = MotionCreatePlayWorkFromPack(info, playerCount);
     return control;
 }
 
@@ -2133,7 +2133,7 @@ void stMtnDestroyPlayWork(_stMtnPlayWork *control) {
  * sets the vector of the track of MOTION_NODE_TRACK_400 to 1 and the vectors of the other tracks to
  * rows 0, 1 and 2 of the node's definition (all four values of row 1, the fourth into unknown0C),
  * and runs fn_80413E10 on all their curves. */
-void fn_8041B6FC(MotionNode *node, int playerIndex) {
+void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
     MotionVectorTrack *vector;
     MotionScaledVectorTrack *scaled;
@@ -2184,16 +2184,16 @@ void fn_8041B6FC(MotionNode *node, int playerIndex) {
         fn_80413E10(&curves[2]);
     }
     if (node->first != 0) {
-        fn_8041B6FC(node->first, playerIndex);
+        MotionResetPlayerTracks(node->first, playerIndex);
     }
     if (node->second != 0) {
-        fn_8041B6FC(node->second, playerIndex);
+        MotionResetPlayerTracks(node->second, playerIndex);
     }
 }
 
-void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
-                 unsigned short motionId, float scale) {
-    MotionNode *node = fn_8041D448(control->rootNode, definition->id);
+void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
+                            unsigned short motionId, float scale) {
+    MotionNode *node = MotionFindNode(control->rootNode, definition->id);
     MotionNodeStep *step = 0;
     MotionVectorTrack *vector;
     MotionScaledVectorTrack *scaled;
@@ -2337,21 +2337,21 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
         }
     }
     if (definition->first.node != 0) {
-        fn_8041B2BC(control, definition->first.node, playerIndex, motionId, scale);
+        MotionBindMotionCurves(control, definition->first.node, playerIndex, motionId, scale);
     }
     if (definition->second.node != 0) {
-        fn_8041B2BC(control, definition->second.node, playerIndex, motionId, scale);
+        MotionBindMotionCurves(control, definition->second.node, playerIndex, motionId, scale);
     }
 }
 
-int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionId) {
+int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short motionId) {
     PackEntryInfo *info;
     PackNode *root;
     unsigned int id;
     MotionRange *range = &control->players[playerIndex].range;
     float scale = -1.0f;
 
-    fn_8041B6FC(control->rootNode, playerIndex);
+    MotionResetPlayerTracks(control->rootNode, playerIndex);
     if (!fn_804125F4(range, motionId)) {
         control->players[playerIndex].firstFrame = 0.0f;
         control->players[playerIndex].lastFrame = 1.0f;
@@ -2370,13 +2370,13 @@ int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionI
         fn_8000A980(control->info->value08) > MOTION_LIMIT_EPSILON) {
         scale = control->info->value08 / info->value08;
     }
-    fn_8041B2BC(control, root, playerIndex, motionId, scale);
+    MotionBindMotionCurves(control, root, playerIndex, motionId, scale);
     return 1;
 }
 
 /* Runs fn_80413B30 on the curves whose position is set, of the tracks of a player in the steps of
  * a node. */
-void fn_8041AFCC(MotionNode *node, int playerIndex) {
+void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
     MotionStepTrack *track;
     MotionKeyCursor *curves;
@@ -2442,22 +2442,22 @@ void fn_8041AFCC(MotionNode *node, int playerIndex) {
     }
 }
 
-/* Runs fn_8041AFCC for every node of the tree below (and including) a node. */
-void fn_8041AF1C(MotionNode *node, int playerIndex) {
-    fn_8041AFCC(node, playerIndex);
+/* Runs MotionResetNodeCurves for every node of the tree below (and including) a node. */
+void MotionResetTreeCurves(MotionNode *node, int playerIndex) {
+    MotionResetNodeCurves(node, playerIndex);
     if (node->first != 0) {
-        fn_8041AF1C(node->first, playerIndex);
+        MotionResetTreeCurves(node->first, playerIndex);
     }
     if (node->second != 0) {
-        fn_8041AF1C(node->second, playerIndex);
+        MotionResetTreeCurves(node->second, playerIndex);
     }
 }
 
-/* Hands the range of a player to the curve state and runs fn_8041AFCC for every node of the
- * tree. */
-void fn_8041AED0(_stMtnPlayWork *control, int playerIndex) {
+/* Hands the range of a player to the curve state and runs MotionResetNodeCurves for every node of
+ * the tree. */
+void MotionResetPlayerCurves(_stMtnPlayWork *control, int playerIndex) {
     fn_8041575C(&control->players[playerIndex].range);
-    fn_8041AF1C(control->rootNode, playerIndex);
+    MotionResetTreeCurves(control->rootNode, playerIndex);
 }
 
 /* Applies a requested range to a range (behaviour inferred): always the speed; the start and end
@@ -2469,9 +2469,10 @@ void fn_8041AED0(_stMtnPlayWork *control, int playerIndex) {
  * start with a speed below MOTION_LIMIT_EPSILON or to the end with a speed above
  * -MOTION_LIMIT_EPSILON, and when a requested current frame lies after the old one with a speed
  * below MOTION_LIMIT_EPSILON or before it with a speed above -MOTION_LIMIT_EPSILON. Its caller
- * fn_804192EC sets bit 0x40000 of MotionPlayer.flags for 0x1 and MOTION_PLAYER_ZERO_SPEED for
- * 0x10. */
-int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, float lastFrame) {
+ * MotionApplyPlayerRequests sets bit 0x40000 of MotionPlayer.flags for 0x1 and
+ * MOTION_PLAYER_ZERO_SPEED for 0x10. */
+int MotionApplyRangeRequest(MotionRange *range, MotionRange *request, float firstFrame,
+                            float lastFrame) {
     int result = 0;
     float speed;
     float startFrame;
@@ -2541,7 +2542,7 @@ int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, floa
     return result;
 }
 
-void fn_8041AB3C(_stMtnPlayWork *control, int index) {
+void MotionSyncBlendRequest(_stMtnPlayWork *control, int index) {
     MotionBlendType type = ST_MTN_BLEND_TYPE_NONE;
     MotionPlayer *player = &control->players[index];
     if (control->playerList.count == 1) {
@@ -2580,7 +2581,7 @@ void fn_8041AB3C(_stMtnPlayWork *control, int index) {
                 firstFrame = player->firstFrame;
                 lastFrame = player->lastFrame;
             }
-            fn_8041AD94(&range, &player->requestedRange, firstFrame, lastFrame);
+            MotionApplyRangeRequest(&range, &player->requestedRange, firstFrame, lastFrame);
 
             if (other->requestedMotionId != 0) {
                 fn_804125F4(&otherRange, other->requestedMotionId);
@@ -2598,7 +2599,7 @@ void fn_8041AB3C(_stMtnPlayWork *control, int index) {
             if (other->stateFlags &
                 (MOTION_PLAYER_REQUEST_SPEED | MOTION_PLAYER_REQUEST_START_FRAME |
                  MOTION_PLAYER_REQUEST_END_FRAME | MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
-                fn_8041AD94(&otherRange, &other->requestedRange, firstFrame, lastFrame);
+                MotionApplyRangeRequest(&otherRange, &other->requestedRange, firstFrame, lastFrame);
             }
             /* Unordered durations also propagate pending requests. */
             if (!(range.endFrame - range.startFrame < MOTION_LIMIT_EPSILON)) {
@@ -2623,7 +2624,7 @@ void fn_8041AB3C(_stMtnPlayWork *control, int index) {
     }
 }
 
-void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
+void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
     MotionNodeStep *step = node->steps;
     int changedRatios = 0;
     int useInverse = 0;
@@ -2696,7 +2697,7 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
         }
     }
     if (node->first != 0) {
-        fn_8041A83C(control, node->first);
+        MotionCaptureNodeStates(control, node->first);
     }
     if (changedRatios) {
         for (int i = 0; i < control->playerList.count; i++) {
@@ -2708,11 +2709,11 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
         }
     }
     if (node->second != 0) {
-        fn_8041A83C(control, node->second);
+        MotionCaptureNodeStates(control, node->second);
     }
 }
 
-void fn_8041A440(_stMtnPlayWork *control) {
+void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
     int playerCount = control->playerList.count;
     int i;
     int j;
@@ -2828,12 +2829,12 @@ void fn_8041A440(_stMtnPlayWork *control) {
     }
     lbl_805F13A8->Push();
     *lbl_805F13A8->GetTop() = control->unknown30;
-    fn_8041A83C(control, control->rootNode);
+    MotionCaptureNodeStates(control, control->rootNode);
     lbl_805F13A8->Pop();
     control->playerList.count = playerCount;
 }
 
-void fn_80419F5C(_stMtnPlayWork *control) {
+void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
     int i;
     int j;
     int k;
@@ -2849,7 +2850,7 @@ void fn_80419F5C(_stMtnPlayWork *control) {
         }
         player = &control->players[index];
         if (player->blend->flags & MOTION_BLEND_FLAG_2) {
-            fn_8041A440(control);
+            MotionCaptureBlendSnapshot(control);
             for (j = 0, position = -1; j < control->playerList.count * 2; j++) {
                 listedIndex = control->playerList.listedIndices[j];
                 if (listedIndex == -1) {
@@ -2879,7 +2880,7 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                         }
                         control->players[listedIndex].flags &= ~MOTION_PLAYER_ACTIVE;
                         if (control->players[listedIndex].flags & MOTION_PLAYER_FLAG_10) {
-                            fn_8041CC18(control->rootNode, listedIndex);
+                            MotionResetNodeBlendRatios(control->rootNode, listedIndex);
                             control->players[listedIndex].flags &= ~MOTION_PLAYER_FLAG_10;
                         }
                         if (control->players[listedIndex].motionId != 0) {
@@ -2951,7 +2952,7 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                             }
                             control->players[listedIndex].flags &= ~MOTION_PLAYER_ACTIVE;
                             if (control->players[listedIndex].flags & MOTION_PLAYER_FLAG_10) {
-                                fn_8041CC18(control->rootNode, listedIndex);
+                                MotionResetNodeBlendRatios(control->rootNode, listedIndex);
                                 control->players[listedIndex].flags &= ~MOTION_PLAYER_FLAG_10;
                             }
                             if (control->players[listedIndex].motionId != 0) {
@@ -2987,8 +2988,8 @@ void fn_80419F5C(_stMtnPlayWork *control) {
 }
 
 /* Clears bits 16 to 23 of the flags of a control, steps each listed player (the list ends at -1)
- * and runs fn_80419F5C (name inferred; 0x183D30 in the PS2 release and 0x36E2F0 in the Xbox
- * release). */
+ * and runs MotionProcessBlendTransitions (name inferred; 0x183D30 in the PS2 release and 0x36E2F0
+ * in the Xbox release). */
 static void UpdatePlayers(_stMtnPlayWork *control) {
     control->flags &= ~0x00FF0000;
     for (int i = 0; i < control->playerList.count; i++) {
@@ -2999,16 +3000,16 @@ static void UpdatePlayers(_stMtnPlayWork *control) {
         }
         MotionPlayer *player = &control->players[index];
         player->flags &= 0xFFFF;
-        fn_8041AB3C(control, index);
+        MotionSyncBlendRequest(control, index);
         if (!(player->flags & MOTION_PLAYER_ACTIVE)) {
             continue;
         }
         player->unknown12C = player->range.currentFrame;
     }
-    fn_80419F5C(control);
+    MotionProcessBlendTransitions(control);
 }
 
-void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
+void MotionStartRequestedMotion(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
     fn_80413318(player->requestedMotionId);
@@ -3033,7 +3034,7 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
     player->flags |= MOTION_PLAYER_ZERO_SPEED;
     player->flags |= MOTION_PLAYER_FLAG_80000;
     player->flags |= MOTION_PLAYER_FLAG_1000000;
-    if (!fn_8041B170(control, playerIndex, player->requestedMotionId)) {
+    if (!MotionBindMotion(control, playerIndex, player->requestedMotionId)) {
         fn_80413240(player->requestedMotionId);
         player->motionId = 0;
     } else {
@@ -3080,7 +3081,7 @@ static void ApplyRequestedRange(MotionPlayer *player) {
     if (!(player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
         requested->currentFrame = -1.0f;
     }
-    int result = fn_8041AD94(range, requested, player->firstFrame, player->lastFrame);
+    int result = MotionApplyRangeRequest(range, requested, player->firstFrame, player->lastFrame);
     if (result & 0x1) {
         player->flags |= MOTION_PLAYER_FLAG_40000;
     }
@@ -3089,7 +3090,7 @@ static void ApplyRequestedRange(MotionPlayer *player) {
     }
 }
 
-void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
+void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
     MotionKeyCursor *curves = track->curves;
 
@@ -3136,7 +3137,7 @@ void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int 
     }
 }
 
-void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
+void MotionSyncBlendRootOffset(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
     switch (player->blend->typeSecond) {
@@ -3155,8 +3156,8 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                                       ((otherRange->currentFrame - otherRange->startFrame) /
                                        (otherRange->endFrame - otherRange->startFrame));
                 if (other->flags & MOTION_PLAYER_FLAG_80000) {
-                    fn_80419BA8(&other->unknownD0.value, other, otherRange, 0);
-                    fn_80419BA8(&player->unknownD0.value, player, &range, 0);
+                    MotionEvalRootTrack(&other->unknownD0.value, other, otherRange, 0);
+                    MotionEvalRootTrack(&player->unknownD0.value, player, &range, 0);
                     if ((other->flags & MOTION_PLAYER_NOTMOVE) ||
                         (other->stateFlags & MOTION_PLAYER_PLACE)) {
                         player->unknownB0.value = other->unknownB0.value;
@@ -3178,9 +3179,9 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                 } else {
                     lbl_805F13A8->Push();
                     *lbl_805F13A8->GetTop() = other->unknown00;
-                    fn_80419BA8(&offset, other, &other->range, 0);
+                    MotionEvalRootTrack(&offset, other, &other->range, 0);
                     lbl_805F13A8->GetTop()->Translate(offset);
-                    fn_80419BA8(&player->unknownD0.value, player, &range, 0);
+                    MotionEvalRootTrack(&player->unknownD0.value, player, &range, 0);
                     offset.x = -player->unknownD0.value.x;
                     offset.y = -player->unknownD0.value.y;
                     offset.z = -player->unknownD0.value.z;
@@ -3198,7 +3199,7 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
     }
 }
 
-void fn_8041966C(MotionNode *node) {
+void MotionInstallSingleSteps(MotionNode *node) {
     MotionNodeStep *step = node->steps;
     if (node->flags & MOTION_NODE_TRACK_400) {
         step->apply = MotionStepSingleDynamicScale;
@@ -3224,14 +3225,14 @@ void fn_8041966C(MotionNode *node) {
         step->apply = MotionStepSingleStaticScale;
     }
     if (node->first != 0) {
-        fn_8041966C(node->first);
+        MotionInstallSingleSteps(node->first);
     }
     if (node->second != 0) {
-        fn_8041966C(node->second);
+        MotionInstallSingleSteps(node->second);
     }
 }
 
-void fn_804194B8(MotionNode *node) {
+void MotionInstallBlendSteps(MotionNode *node) {
     MotionNodeStep *step = node->steps;
     if (node->definition->values[0] == 1 &&
         (node->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
@@ -3284,14 +3285,14 @@ void fn_804194B8(MotionNode *node) {
         }
     }
     if (node->first != 0) {
-        fn_804194B8(node->first);
+        MotionInstallBlendSteps(node->first);
     }
     if (node->second != 0) {
-        fn_804194B8(node->second);
+        MotionInstallBlendSteps(node->second);
     }
 }
 
-void fn_804192EC(_stMtnPlayWork *control) {
+void MotionApplyPlayerRequests(_stMtnPlayWork *control) {
     int i;
     int changedMotion = 0;
     int changedBlend = 0;
@@ -3304,7 +3305,7 @@ void fn_804192EC(_stMtnPlayWork *control) {
         MotionPlayer *player = &control->players[index];
         if (player->stateFlags & MOTION_PLAYER_REQUESTED) {
             if (player->requestedMotionId != 0) {
-                fn_80419D5C(control, index);
+                MotionStartRequestedMotion(control, index);
                 if (player->blend->flags & MOTION_BLEND_FLAG_1) {
                     changedBlend = 1;
                 }
@@ -3317,26 +3318,26 @@ void fn_804192EC(_stMtnPlayWork *control) {
                     ApplyRequestedRange(player);
                 }
                 if (player->stateFlags & MOTION_PLAYER_STATE_2000) {
-                    fn_8041CE74(control->rootNode, index);
+                    MotionApplyNodeBlendRatios(control->rootNode, index);
                     player->flags |= MOTION_PLAYER_FLAG_10;
                 }
                 if (player->flags & MOTION_PLAYER_FLAG_10000) {
-                    fn_80419BA8(&player->unknownD0.value, player, &player->range, 0);
+                    MotionEvalRootTrack(&player->unknownD0.value, player, &player->range, 0);
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                        fn_804198E4(control, index);
+                        MotionSyncBlendRootOffset(control, index);
                     }
                 }
             }
         }
     }
     if (changedBlend) {
-        fn_804194B8(control->rootNode);
+        MotionInstallBlendSteps(control->rootNode);
     } else if (changedMotion) {
-        fn_8041966C(control->rootNode);
+        MotionInstallSingleSteps(control->rootNode);
     }
 }
 
-void fn_80418A4C(_stMtnPlayWork *control) {
+void MotionAdvancePlayers(_stMtnPlayWork *control) {
     MotionRange copy;
     Vector3 end;
     Vector3 start;
@@ -3388,7 +3389,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 control->players[listedIndex].flags &= ~MOTION_PLAYER_LOOP;
                                 control->players[listedIndex].flags &= ~MOTION_PLAYER_ACTIVE;
                                 if (control->players[listedIndex].flags & MOTION_PLAYER_FLAG_10) {
-                                    fn_8041CC18(control->rootNode, listedIndex);
+                                    MotionResetNodeBlendRatios(control->rootNode, listedIndex);
                                     control->players[listedIndex].flags &= ~MOTION_PLAYER_FLAG_10;
                                 }
                                 if (control->players[listedIndex].motionId != 0) {
@@ -3419,7 +3420,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     }
                     i = 0;
                     if (control->playerList.listedIndices[1] == -1) {
-                        fn_8041966C(control->rootNode);
+                        MotionInstallSingleSteps(control->rootNode);
                     }
                 }
                 break;
@@ -3495,9 +3496,9 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                             (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
                             copy = *range;
                             copy.currentFrame = copy.endFrame;
-                            fn_80419BA8(&end, player, &copy, resetCurves);
+                            MotionEvalRootTrack(&end, player, &copy, resetCurves);
                             copy.currentFrame = copy.startFrame;
-                            fn_80419BA8(&start, player, &copy, 1);
+                            MotionEvalRootTrack(&start, player, &copy, 1);
                             offset = end - start;
                             if (!(control->flags & MOTION_CONTROL_Y_MOVE)) {
                                 offset.y = 0.0f;
@@ -3525,9 +3526,9 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                             (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
                             copy = *range;
                             copy.currentFrame = copy.startFrame;
-                            fn_80419BA8(&start, player, &copy, resetCurves);
+                            MotionEvalRootTrack(&start, player, &copy, resetCurves);
                             copy.currentFrame = copy.endFrame;
-                            fn_80419BA8(&end, player, &copy, 1);
+                            MotionEvalRootTrack(&end, player, &copy, 1);
                             offset = start - end;
                             if (!(control->flags & MOTION_CONTROL_Y_MOVE)) {
                                 offset.y = 0.0f;
@@ -3563,7 +3564,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
             }
         }
         if (resetCurves) {
-            fn_8041AED0(control, index);
+            MotionResetPlayerCurves(control, index);
         }
     }
 }
@@ -3571,7 +3572,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
 /* For each listed active player: selects the curve evaluators for the direction of its speed,
  * hands its range to the curve state (with the current frame truncated to a whole number when the
  * control has MOTION_CONTROL_WHOLE_FRAMES) and runs the callbacks of the tracks of the player. */
-void fn_804188A0(_stMtnPlayWork *control) {
+void MotionEvaluateTracks(_stMtnPlayWork *control) {
     int i;
     MotionPlayer *player;
     MotionTrackNode *track;
@@ -3619,7 +3620,7 @@ void fn_804188A0(_stMtnPlayWork *control) {
     }
 }
 
-void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
+void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
     int changedRatios = 0;
     MotionNodeStep *step = node->steps;
     float ratios[4];
@@ -3666,7 +3667,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
         }
     } else {
         if (node->first != 0) {
-            fn_804186A0(control, node->first);
+            MotionEvaluateNodes(control, node->first);
         }
         if (changedRatios) {
             for (int i = 0; i < control->playerList.count; i++) {
@@ -3679,12 +3680,12 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
         }
         if (node->second != 0) {
             lbl_805F13A8->Pop();
-            fn_804186A0(control, node->second);
+            MotionEvaluateNodes(control, node->second);
         }
     }
 }
 
-void fn_80418044(_stMtnPlayWork *control) {
+void MotionUpdateTransforms(_stMtnPlayWork *control) {
     lbl_805F13A8->GetTop()->Translate(control->position.value);
     lbl_805F13A8->GetTop()->Multiply(control->matrix);
     if (control->rootNode->definition->values[0] == 1 &&
@@ -3828,10 +3829,10 @@ void fn_80418044(_stMtnPlayWork *control) {
         }
         s_ratios[index] = control->players[index].blend->ratioSecond;
     }
-    fn_804186A0(control, control->rootNode);
+    MotionEvaluateNodes(control, control->rootNode);
 }
 
-void fn_804175C8(_stMtnPlayWork *control) {
+void MotionFinalizeStep(_stMtnPlayWork *control) {
     int combineOffsets = 0;
     int i;
     int listedIndex;
@@ -4098,7 +4099,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         player->requestedRange.speed = player->range.speed;
         player->requestedRange.currentFrame = -1.0f;
         if (player->stateFlags & MOTION_PLAYER_STATE_2000) {
-            fn_8041CD6C(control->rootNode, i);
+            MotionResetRequestedNodeBlendRatios(control->rootNode, i);
         }
         player->stateFlags = 0;
     }
@@ -4786,7 +4787,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
             player->stateFlags &= ~MOTION_PLAYER_NOTMOVE_CHANGED;
             player->stateFlags &= ~MOTION_PLAYER_LOOP_CHANGED;
             if (player->flags & MOTION_PLAYER_FLAG_10) {
-                fn_8041CC18(control->rootNode, index);
+                MotionResetNodeBlendRatios(control->rootNode, index);
                 player->flags &= ~MOTION_PLAYER_FLAG_10;
             }
             if (player->motionId != 0) {
@@ -4843,7 +4844,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
                     player->stateFlags &= ~MOTION_PLAYER_NOTMOVE_CHANGED;
                     player->stateFlags &= ~MOTION_PLAYER_LOOP_CHANGED;
                     if (player->flags & MOTION_PLAYER_FLAG_10) {
-                        fn_8041CC18(control->rootNode, listedIndex);
+                        MotionResetNodeBlendRatios(control->rootNode, listedIndex);
                         player->flags &= ~MOTION_PLAYER_FLAG_10;
                     }
                     if (player->motionId != 0) {
@@ -4942,9 +4943,9 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     }
 }
 
-/* Requests a factor and an offset for the blend ratio of one node: fn_8041CFB0 stores them in the
- * entry of the player for the node with that id. Sets MOTION_PLAYER_REQUESTED and
- * MOTION_PLAYER_STATE_2000 in the state of the player. */
+/* Requests a factor and an offset for the blend ratio of one node: MotionRequestNodeBlendRatio
+ * stores them in the entry of the player for the node with that id. Sets MOTION_PLAYER_REQUESTED
+ * and MOTION_PLAYER_STATE_2000 in the state of the player. */
 void stMtnRequestNodeBlendRatio(_stMtnPlayWork *control, int id, unsigned int nodeId, float factor,
                                 float offset) {
     MotionPlayer *player;
@@ -4952,8 +4953,8 @@ void stMtnRequestNodeBlendRatio(_stMtnPlayWork *control, int id, unsigned int no
     if (control != 0) {
         player = FindPlayer(control, id);
         if (player != 0) {
-            fn_8041CFB0(control->rootNode, control->playerList.playerIndexOfId[id], nodeId, factor,
-                        offset);
+            MotionRequestNodeBlendRatio(control->rootNode, control->playerList.playerIndexOfId[id],
+                                        nodeId, factor, offset);
             player->stateFlags |= MOTION_PLAYER_REQUESTED;
             player->stateFlags |= MOTION_PLAYER_STATE_2000;
         }
@@ -4971,18 +4972,18 @@ void stMtnUpdatePlayWork(_stMtnPlayWork *control) {
     lbl_805F13A8->Push();
     lbl_805F13A8->GetTop()->SetIdentity();
     UpdatePlayers(control);
-    fn_804192EC(control);
-    fn_80418A4C(control);
-    fn_804188A0(control);
-    fn_80418044(control);
-    fn_804175C8(control);
+    MotionApplyPlayerRequests(control);
+    MotionAdvancePlayers(control);
+    MotionEvaluateTracks(control);
+    MotionUpdateTransforms(control);
+    MotionFinalizeStep(control);
     lbl_805F13A8->Pop();
 }
 
 /* The transform of the node with an id in the tree of a control, or null. */
 MotionTransform *stMtnGetNodeTransform(_stMtnPlayWork *control, unsigned int nodeId) {
     if (control != 0) {
-        return fn_8041D31C(control->rootNode, nodeId);
+        return MotionFindNodeTransform(control->rootNode, nodeId);
     }
     return 0;
 }
@@ -5198,7 +5199,7 @@ int stMtnGetPlayerCount(_stMtnPlayWork *control) {
 int stMtnSetNodeCallback(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback callback,
                          void *argument) {
     if (control != 0) {
-        return fn_8041D1A0(control->rootNode, nodeId, callback, argument);
+        return MotionSetNodeCallback(control->rootNode, nodeId, callback, argument);
     }
     return 0;
 }

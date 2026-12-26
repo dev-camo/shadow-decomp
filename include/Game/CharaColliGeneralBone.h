@@ -39,7 +39,7 @@ class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
      * and fills it by walking the whole range list, so that count must fit in a u16 and match the
      * list. UnkSlot34 walks the array alongside m_ranges, so the list must keep the length and
      * order it had in the constructor. A non-null motion must have valid root and node definitions:
-     * fn_8041D31C reads the first node's definition before it tests the children. */
+     * MotionFindNodeTransform reads the first node's definition before it tests the children. */
     /* 0x6C */ MotionTransform **m_transforms;
 };
 CHECK_OFFSETOF(CharaColliGeneralBone, m_transforms, 0x6C);
