@@ -11,9 +11,10 @@ namespace System {
 
 EffectElement::EffectElement(UnkEffectElementData *definition, EffectLaunchInfo *info,
                              EffectManager *manager)
-    : field_0x4(0), field_0x5(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f), m_timeScale(1.0f),
-      m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager), field_0x30(0),
-      m_definition(definition), m_matrixSource(0), m_translationSource(0), m_rotationSource(0) {
+    : m_loopDepth(0), m_stoppedLoopDepth(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f),
+      m_timeScale(1.0f), m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager),
+      m_renderGroup(0), m_definition(definition), m_matrixSource(0), m_translationSource(0),
+      m_rotationSource(0) {
     m_transform = lbl_805E0720;
     m_baseTransform = lbl_805E0720;
     m_previousTranslation.Set(0.0f, 0.0f, 0.0f);
@@ -372,7 +373,7 @@ void EffectManager::Render(int group) {
 
     if (field_0x24 != 0) {
         while (current.get() != 0) {
-            if (group == current->field_0x30) {
+            if (group == current->m_renderGroup) {
                 if (!current->HasFlags(ELEMENT_FLAG_8)) {
                     current->SetFlags(ELEMENT_FLAG_8);
                     current->Render();
@@ -385,7 +386,7 @@ void EffectManager::Render(int group) {
         }
     } else {
         while (current.get() != 0) {
-            if (group == current->field_0x30) {
+            if (group == current->m_renderGroup) {
                 current->Render();
             }
             current = current->m_renderNext;

@@ -188,17 +188,17 @@ void EffectShimmer::ParseCommands() {
         case COMMAND_LOOP_START:
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
             stride = sizeof(EffectLoopStartData);
-            ++field_0x4;
-            if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
-                ++field_0x5;
+            ++m_loopDepth;
+            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+                ++m_stoppedLoopDepth;
             }
             break;
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
-            if (field_0x5 != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
-                if (field_0x5 != 0) {
-                    --field_0x5;
+                if (m_stoppedLoopDepth != 0) {
+                    --m_stoppedLoopDepth;
                 }
             } else {
                 command =
@@ -209,7 +209,7 @@ void EffectShimmer::ParseCommands() {
                 stride = sizeof(EffectLoopStartData);
             } else {
                 stride = sizeof(EffectCommandData);
-                --field_0x4;
+                --m_loopDepth;
             }
             break;
         }

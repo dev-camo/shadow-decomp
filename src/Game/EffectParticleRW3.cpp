@@ -72,7 +72,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         break;
     case 3:
-        /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets field_0x30 = 4). */
+        /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets m_renderGroup = 4). */
         break;
     }
     if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {

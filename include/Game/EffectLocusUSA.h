@@ -8,9 +8,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Original RTTI name. Extends EffectLocusRW3 with saved field_0x30 state at 0x17C (written by
- * Update when m_commandFlags bits 1 and 2 are set, and restored when bit 1 is set, bit 2 is clear,
- * and field_0x30 == 5). */
+/* Original RTTI name. Extends EffectLocusRW3 with saved m_renderGroup state in m_savedRenderGroup
+ * (name inferred; written by Update when m_commandFlags bits 1 and 2 are set, and restored when
+ * bit 1 is set, bit 2 is clear, and m_renderGroup == 5). */
 class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
   public:
     /* Requires non-null definition when m_flags bit 0 is set after base construction. */
@@ -20,7 +20,7 @@ class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
     virtual ~EffectLocusUSA() {}
     virtual void Update(float dt);
 
-    /* 0x17C */ int field_0x17C;
+    /* 0x17C */ int m_savedRenderGroup;
 };
 CHECK_SIZEOF(EffectLocusUSA, 0x180);
 
