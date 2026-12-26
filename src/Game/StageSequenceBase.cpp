@@ -8,10 +8,10 @@ StageSequenceBase::StageSequenceBase() {}
 
 StageSequenceBase::~StageSequenceBase() {}
 
-bool StageSequenceBase::UnkSlot1() {
+bool StageSequenceBase::Update() {
     return false;
 }
 
-void StageSequenceBase::UnkSlot2() {}
+void StageSequenceBase::RequestExit() {}
 
 } // namespace StageSequence

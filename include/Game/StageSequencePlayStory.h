@@ -34,9 +34,9 @@ namespace PlayStory {
  *   0..2 (Impl::Impl() assigns m_prevStageId and m_nextStageId only for modes 0, 1, and 2, and
  *   state 0 reads them immediately). In continue mode (field_0x04 == 1), story->field_0x0 must be
  *   in 1..0x17 and both indexed stage records must be in 0..0x3A.
- * - UnkSlot2() dereferences m_impl and m_stage directly without null checks, even though
- *   construction and several transitions leave m_stage empty; callers may invoke UnkSlot2() only
- *   while m_stage holds a live stage, movie, route display, or staffroll.
+ * - RequestExit() dereferences m_impl and m_stage directly without null checks, even though
+ *   construction and several transitions leave m_stage empty; callers may invoke RequestExit()
+ *   only while m_stage holds a live stage, movie, route display, or staffroll.
  * - AdvanceStage requires g_gameState.currentStage.stageIndex in 0..0x3A and any non-(-2) next
  *   stage index in 0..0x3A.
  * - SelectStaffroll requires UnkObject_800BB74C::Instance() non-null and routeId in 0..325 when
@@ -54,8 +54,8 @@ class Phase : public StageSequenceBase {
   public:
     Phase();
     virtual ~Phase();
-    virtual bool UnkSlot1();
-    virtual void UnkSlot2();
+    virtual bool Update();
+    virtual void RequestExit();
 
   private:
     struct Impl;

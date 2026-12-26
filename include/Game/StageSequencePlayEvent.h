@@ -15,17 +15,17 @@ class Phase : public StageSequenceBase {
   public:
     struct Impl;
 
-    /* Allocates the 0x8-byte Impl (storing null on allocation failure). UnkSlot1() and UnkSlot2()
+    /* Allocates the 0x8-byte Impl (storing null on allocation failure). Update() and RequestExit()
      * dereference m_impl and its owned StageManager without null checks, so both allocations must
      * succeed before polling this phase. */
     Phase();
     virtual ~Phase();
     /* Polls m_impl's StageManager and returns true only while StageManager::UnkSlot1() returns 1
      * (requires m_impl and its StageManager to be non-null). */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
      * StageManager to be non-null). */
-    virtual void UnkSlot2();
+    virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
 };

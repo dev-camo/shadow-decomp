@@ -23,14 +23,14 @@ class Phase : public StageSequenceBase {
      * trailing NUL, requiring each filename to be at most 61 bytes), creates a render layer under
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows) via CreateRender (requires
      * RenderLevelManager::Instance() and the returned layer to be non-null), and binds
-     * phaseImpl::Draw to that layer's draw callback. UnkSlot1() and UnkSlot2() dereference m_impl
+     * phaseImpl::Draw to that layer's draw callback. Update() and RequestExit() dereference m_impl
      * without null checks, and the bound draw callback holds a raw pointer to phaseImpl that
      * remains live until m_layer is released in ~phaseImpl() (so no external owner may keep the
      * layer or callback alive past ~Phase()). */
     Phase();
     virtual ~Phase();
     /* Drives the 2-state movie test phase:
-     * - If m_isFinished is set (via UnkSlot2), resets m_stage and returns false.
+     * - If m_isFinished is set (via RequestExit), resets m_stage and returns false.
      * - state 0 (menu): polls pad 0's trigger word
      *   (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x8; requires
      *   UnkObjectSingleton_80051734::Instance() non-null): bit 0x40 decrements selection (clamped
@@ -46,10 +46,10 @@ class Phase : public StageSequenceBase {
      * - state 1 (playing): polls m_stage->UnkSlot1() (requires m_stage non-null); when it returns
      *   anything other than 1, resets m_stage and returns to state 0. Returns true.
      * - Any other state returns false. */
-    virtual bool UnkSlot1();
-    /* Sets phaseImpl::m_isFinished to true so the next UnkSlot1() resets m_stage and ends the
-     * phase. Requires m_impl to be non-null. */
-    virtual void UnkSlot2();
+    virtual bool Update();
+    /* Sets phaseImpl::m_isFinished to true so the next Update() resets m_stage and ends the phase.
+     * Requires m_impl to be non-null. */
+    virtual void RequestExit();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

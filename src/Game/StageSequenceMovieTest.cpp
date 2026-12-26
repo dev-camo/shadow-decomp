@@ -30,7 +30,7 @@ class phaseImpl {
     void Draw(RednerDrawArgs &args);
     void DrawMovieStat(const char *label, s32 value, int row); /* name inferred */
     bool Update();
-    void Finish() {
+    void RequestExit() {
         m_isFinished = true;
     }
 
@@ -190,12 +190,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
+bool Phase::Update() {
     return m_impl->Update();
 }
 
-void Phase::UnkSlot2() {
-    m_impl->Finish();
+void Phase::RequestExit() {
+    m_impl->RequestExit();
 }
 
 } // namespace MovieTest

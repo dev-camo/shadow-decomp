@@ -21,8 +21,9 @@ class Phase : public StageSequenceBase {
      * stage index as u32 against 23 (resetting index and lives to 0 when the saved index is < 0
      * or >= 23); any other mode leaves the stage index untouched and requires it to be in 0..22
      * before indexing the 23-stage table unchecked. Then creates the initial StageManager.
-     * UnkSlot1() and UnkSlot2() dereference m_impl (and its owned stage session in states 0/1 and
-     * UnkSlot2) without null checks, so those allocations must succeed before polling this phase. */
+     * Update() and RequestExit() dereference m_impl (and its owned stage session in states 0/1 and
+     * RequestExit) without null checks, so those allocations must succeed before polling this
+     * phase. */
     Phase();
     virtual ~Phase();
     /* Drives the 4-state Expert Mode sequence:
@@ -45,10 +46,10 @@ class Phase : public StageSequenceBase {
      * RenderLevelManager::Instance() to be live on staffroll completion, SaveMessageManager's inner
      * object to be non-null during states 1 and 2, and any non-null m_saveTask plus its inner
      * object to stay live until state 2 completes and marks it finished. */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Calls StageBase::Base::UnkSlot2() on m_impl's active stage session (requires m_impl and its
      * stage session to be non-null). */
-    virtual void UnkSlot2();
+    virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
 };

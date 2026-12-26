@@ -13,8 +13,8 @@ namespace PlayOnce {
 struct Phase::Impl {
     Impl();
     ~Impl();
-    bool UnkSlot1();
-    void UnkSlot2();
+    bool Update();
+    void RequestExit();
 
     /* 0x0 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
 };
@@ -28,7 +28,7 @@ Phase::Impl::Impl()
 
 Phase::Impl::~Impl() {}
 
-bool Phase::Impl::UnkSlot1() {
+bool Phase::Impl::Update() {
     if (m_stage->UnkSlot1() == 1) {
         return true;
     } else {
@@ -36,7 +36,7 @@ bool Phase::Impl::UnkSlot1() {
     }
 }
 
-void Phase::Impl::UnkSlot2() {
+void Phase::Impl::RequestExit() {
     m_stage->UnkSlot2();
 }
 
@@ -44,12 +44,12 @@ Phase::Phase() : m_impl(new Impl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-void Phase::UnkSlot2() {
-    m_impl->UnkSlot2();
+void Phase::RequestExit() {
+    m_impl->RequestExit();
 }
 
 } // namespace PlayOnce
