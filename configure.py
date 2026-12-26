@@ -1437,7 +1437,7 @@ config.libs = [
             Object(Matching, "Game/FallRoad.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakRoad.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBuilding.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8032BAE0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiscError.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SavePointSelect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ProgressiveSel.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC

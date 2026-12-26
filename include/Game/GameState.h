@@ -114,8 +114,8 @@ struct GameState {
     /* 0x80 */ bool isFirstTitle;
     /* Init clears it; nothing else uses it. */
     /* 0x81 */ u8 field_0x81;
-    /* The console may be reset: fn_801E1EB8 passes the opposite to fn_8032BB78 in every frame and
-     * sets the flag again. The save cycles clear it while they use the memory card. */
+    /* The console may be reset: fn_801E1EB8 passes the opposite to HandleResetButton in every
+     * frame and sets the flag again. The save cycles clear it while they use the memory card. */
     /* 0x82 */ bool canReset;
     /* Nothing uses this byte. */
     /* 0x83 */ u8 field_0x83;

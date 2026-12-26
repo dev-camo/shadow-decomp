@@ -48,7 +48,7 @@
 #include "Game/LandManager.h"
 #include "Game/RsFramework.h"
 #include "Game/Vibration.h"
-#include "Game/fn_8032BAE0.h"
+#include "Game/DiscError.h"
 #include "Game/PalSel.h"
 #include "Game/fn_803560C8.h"
 #include "Game/MotionControl.h"
@@ -271,7 +271,7 @@ bool fn_801E21E4(void) {
  *
  * Original behaviour: when UnkSlot3 returns false, the function loops forever. */
 bool fn_801E1EB8(void) {
-    fn_8032BB78(!g_gameState.canReset);
+    HandleResetButton(!g_gameState.canReset);
     g_gameState.canReset = true;
 
     if (!l_started) {

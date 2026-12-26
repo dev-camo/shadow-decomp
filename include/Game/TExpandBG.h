@@ -11,9 +11,9 @@
 typedef void (*ExpandCallback)(int size, void *arg);
 
 /* A thread that expands compressed data in the background (class name from RTTI; it registers as
- * "Expanding"). Its single step waits on fn_8032BAE0's queue when there is one, expands m_source
- * into m_destination with Expand2 and posts a TExpandNotice that calls the callback on the
- * game's task thread. Defined in Game/TExpandBG.cpp. */
+ * "Expanding"). Its single step waits on GetDiscErrorThreadQueue's queue when there is one,
+ * expands m_source into m_destination with Expand2 and posts a TExpandNotice that calls the
+ * callback on the game's task thread. Defined in Game/TExpandBG.cpp. */
 class TExpandBG : public SonicteamUSA::System::Thread {
   public:
     TExpandBG(u8 *source, u8 *destination, ExpandCallback callback, void *arg);

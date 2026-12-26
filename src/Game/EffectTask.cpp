@@ -8,7 +8,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_8032BAE0.h"
+#include "Game/DiscError.h"
 #include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/TaskManager.h"
 
@@ -377,7 +377,7 @@ EffectDeleteResourceTask::EffectDeleteResourceTask()
 
 EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
     void *buffer = AllocateMemory(poolSize, HEAP_EVENT);
-    g_unk805F0B88 = buffer;
+    g_effectPoolBuffer = buffer;
     System::EffectSystem::GetInstance()->Init(buffer, poolSize);
     EffectManagerPJS::Instance()->CreateScreenRasters();
     EffectManagerPJS::Instance()->CreateGlare(0);

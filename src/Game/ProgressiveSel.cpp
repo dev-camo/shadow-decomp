@@ -6,7 +6,7 @@
  * shown in UTF-8 comments. */
 #include "Game/ProgressiveSel.h"
 #include "Game/RsFramework.h"
-#include "Game/fn_8032BAE0.h"
+#include "Game/DiscError.h"
 #include "Game/fn_8040D8DC.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
@@ -111,9 +111,9 @@ BOOL ProgressiveSel::Run() {
     if (!m_skipQuestion) {
         m_fontEncode = OSGetFontEncode();
         m_screenReady = TRUE;
-        if (fn_8032C190()) {
+        if (InitDiscErrorDisplay()) {
             while (Update()) {
-                fn_8032BB78(false);
+                HandleResetButton(false);
                 if (m_state == STATE_QUESTION) {
                     DrawQuestion();
                 } else if (m_state == STATE_RESULT) {
@@ -122,7 +122,7 @@ BOOL ProgressiveSel::Run() {
             }
         }
         if (m_screenReady) {
-            fn_8032C0F4();
+            ShutdownDiscErrorDisplay();
             m_screenReady = FALSE;
         }
     } else {
@@ -207,7 +207,7 @@ BOOL ProgressiveSel::Update() {
  * drawing setup around it when it is in place. */
 void ProgressiveSel::SwitchVideoMode() {
     if (m_screenReady) {
-        fn_8032C0F4();
+        ShutdownDiscErrorDisplay();
     }
     RwEngineStop();
     RwEngineClose();
@@ -222,9 +222,9 @@ void ProgressiveSel::SwitchVideoMode() {
     RwEngineOpen(m_openParams);
     RwEngineStart();
     if (m_screenReady) {
-        fn_8032C190();
+        InitDiscErrorDisplay();
     }
-    fn_8032BAF8();
+    InstallResetPreRetraceCallback();
     SISetSamplingRate(0);
 }
 
@@ -256,8 +256,8 @@ void ProgressiveSel::DrawQuestion() {
     u32 yesColor;
     u32 noColor;
 
-    fn_8032CC84();
-    fn_8032C8CC(question, white, 0, -70);
+    InvalidateDiscErrorCache();
+    DrawDiscErrorText(question, white, 0, -70);
     if (m_selection == SELECTION_NO) {
         yesColor = white;
         noColor = yellow;
@@ -265,9 +265,9 @@ void ProgressiveSel::DrawQuestion() {
         yesColor = yellow;
         noColor = white;
     }
-    fn_8032C8CC(yesText, yesColor, -100, 50);
-    fn_8032C8CC(noText, noColor, 100, 50);
-    fn_8032CC30();
+    DrawDiscErrorText(yesText, yesColor, -100, 50);
+    DrawDiscErrorText(noText, noColor, 100, 50);
+    PresentDiscErrorFrame();
 }
 
 /* Draws the mode the screen was set to. */
@@ -291,12 +291,12 @@ void ProgressiveSel::DrawResult() {
     u32 white = 0xFFFFFF00 | alpha;
     const char *text;
 
-    fn_8032CC84();
+    InvalidateDiscErrorCache();
     if (m_selection == SELECTION_NO) {
         text = interlaced[m_fontEncode];
     } else {
         text = progressive[m_fontEncode];
     }
-    fn_8032C8CC(text, white, 0, 0);
-    fn_8032CC30();
+    DrawDiscErrorText(text, white, 0, 0);
+    PresentDiscErrorFrame();
 }

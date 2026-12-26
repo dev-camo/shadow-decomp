@@ -47,9 +47,9 @@ CHECK_SIZEOF(Thread, 0x330);
 } // namespace SonicteamUSA
 
 extern "C" {
-/* Returns the thread queue at USA 0x805F0BBC when the flag at 0x805F0BB0 is set, otherwise null
- * (behaviour from its body; the threads sleep on it before they start their work). */
-OSThreadQueue *fn_8032BAE0(void);
+/* Returns the disc-error wait queue when the disc-error screen is active, otherwise null
+ * (behaviour from its body; background threads sleep on it before starting work; name inferred). */
+OSThreadQueue *GetDiscErrorThreadQueue(void);
 }
 
 #endif

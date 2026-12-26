@@ -41,7 +41,7 @@ struct FrameTime {
      * maxFrameCount. */
     /* 0x00 */ s32 frameCount;
     /* UpdateFrameTime waits until this many frame periods have passed since the previous frame: 1,
-     * 2 during an event (TPjsEventActionManager) and 0 before a reset (fn_8032BB78). */
+     * 2 during an event (TPjsEventActionManager) and 0 before a reset (HandleResetButton). */
     /* 0x04 */ s32 frameInterval;
     /* UpdateFrameTime does not wait. NowLoading and TMovieManager set it. */
     /* 0x08 */ bool noFrameWait;
