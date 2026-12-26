@@ -231,8 +231,8 @@ class PlayerBase : public PlayerObject {
     /* Return (0, 1, 0) and (0, 0, -1) turned by TransformDirection. */
     Vector3 GetUp();
     Vector3 GetForward();
-    /* Moves the player on by one frame without regard to the collision (fn_800936F4). The
-     * behaviours call it before fn_8009728C. m_self must be set (unchecked). */
+    /* Moves the player on by one frame without regard to the collision (MovePlayer). The behaviours
+     * call it before fn_8009728C. m_self must be set (unchecked). */
     void UpdatePosition();
     /* Looks for the ground from the player's feet down to 300 units below and stores what it finds
      * in m_ground. */
@@ -310,9 +310,9 @@ class PlayerBase : public PlayerObject {
      * it, and Game/NpcControlRestartFollow.cpp copies it from the player that the NPC follows. */
     /* 0x0E8 */ Vector3 m_worldUp;
     /* The player's up vector: m_worldUp, or m_normal while the status bit UpFollowsGround is set
-     * and the player can stand still on the ground (fn_8009330C). The executer's UpdateGravity sets
-     * it and the five members after it at the start of an update; while the status bit KeepUpVector
-     * is set, it leaves this one as it is. */
+     * and the player can stand still on the ground (CanStandStill). The executer's UpdateGravity
+     * sets it and the five members after it at the start of an update; while the status bit
+     * KeepUpVector is set, it leaves this one as it is. */
     /* 0x0F4 */ Vector3 m_up;
     /* The acceleration by the gravity, or the zero vector while the status bit Gravity is clear.
      * With the ability StickToGround it points against m_normal, except while the player runs along
@@ -323,7 +323,7 @@ class PlayerBase : public PlayerObject {
     /* 0x11C */ Matrix34 m_upMatrix;
     /* 0x14C */ Matrix34 m_inverseUpMatrix;
     /* A normal that follows m_normal, by at most 15 degrees and a fifth of the angle between the
-     * two at a time (fn_8009339C), with its rotation and its matrix. The motion task turns the
+     * two at a time (AlignToNormal), with its rotation and its matrix. The motion task turns the
      * character's model by this matrix. */
     /* 0x17C */ Vector3 m_smoothNormal;
     /* 0x188 */ Quat m_smoothNormalQuat;
@@ -439,28 +439,6 @@ extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Exe
 /* Player functions that Player::Behavior::Super calls. Their names, the void returns and the
  * const qualifiers are not known (inferred); the behaviour comes from their bodies. */
 extern "C" {
-/* Returns GetForward's vector when the word at 0x54 of the player is -1. Otherwise it takes the
- * camera manager's GetDirection for that word, normalises it, crosses the vector at 0x1C8 with it,
- * crosses that result with the vector at 0x1C8 again and returns the normalised result. */
-Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Stores in the player's float at 0x10 (the y component of CharInfo::m_rotation) what
- * fn_8040F314 returns for it, for an angle that it derives from direction through the matrix at
- * 0x1E4 (Matrix34::Inverse, Matrix34::TransformPoint, fn_8003B9E8) and for rate, which it first
- * replaces with the float at 0x805F29B0 (USA, GUPE8P) when rate is greater. */
-void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
-                 float rate);
-/* When the status bit HasInput is set, calls fn_80093BA0 with a copy of the vector at 0xB8 and
- * rate; otherwise takes the part of the vector at 0x18 that is perpendicular to the vector at 0x1C8
- * (fn_8040F990) and calls fn_80093BA0 with it and rate unless its squared length is less than the
- * square of the float at 0x805E4598 (10.0f). */
-void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate);
-/* Computes a target rotation from the player and two direction vectors (signature inferred from
- * Player::Behavior::Launch::Update). player must be non-null (unchecked). */
-UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &arg1,
-                         const Vector3 &arg2);
-/* Returns 0 to 3 for the direction relative to the player; Player::Shadow::ShadowMotion picks a
- * motion by the result (behaviour inferred from that use). */
-int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *direction);
 /* Starts by resetting the player's touch flags Loop and NoCliffCheck; the rest of its 0x714 bytes
  * is not described here. */
 void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
@@ -488,17 +466,6 @@ boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo)
 bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
 }
 
-/* Player functions that Game/PlayerEffect.cpp and Player::Control::Bukuu call (names, the void and
- * bool returns, the bool parameters, fn_80093DD0's by-value result and the parameter and pointer
- * types are inferred; the behaviour comes from their bodies). */
-extern "C" {
-/* Returns vector rotated about the y axis (RotateY) by an angle that it computes from a direction
- * transformed by the inverse (Matrix34::Inverse) of the player's matrix at 0x1E4 when the ability
- * StickToGround is set, or of the one at 0x11C otherwise (how the direction is chosen is not
- * described here). */
-Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector);
-}
-
 /* Player functions that the state of the Player::Controller task calls (behaviour from their
  * bodies; names unknown, the void results inferred). */
 extern "C" {
@@ -510,12 +477,6 @@ bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
  * plays sound 0x17 on player->m_sound (defined in Game/fn_800B75DC.cpp). player and (when holding a
  * pickup) player->m_sound must be non-null (unchecked). */
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Returns a float derived from player->m_ground: when it has found the ground, fn_8000A980 of the
- * dot product of player->field_0x18 and the record's normal divided by the float at 0x805EE504,
- * otherwise the constant at 0x805F29A4; either way multiplied by the float at 0x805EE500 (USA
- * (GUPE8P) addresses; behaviour from its body, meaning unknown). player and player->m_ground must
- * be non-null (unchecked). */
-float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Searches around player for a hold point (Player::Behavior::Fall then requests EdgeHang with the
  * results); returns whether one was found and then fills out0, out1 and target (meaning of the
  * outputs inferred only from that use). offsets->x is added to player->m_radius to scale
@@ -530,53 +491,6 @@ bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target
  * at the player's position when count > 0, and passes -count to PlayerStageStatus::AddRings. player
  * must be non-null (unchecked). Defined in Game/fn_800B75DC.cpp. */
 void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count);
-}
-
-/* Player functions that Player::Executer and Player::Shadow::ShadowExecuter call (names, the void
- * returns and the parameter types are inferred; the behaviour comes from their bodies). */
-extern "C" {
-/* Sets the player's vector at 0xF4 to the vector at 0x1C8 when fn_8009330C returns true for the
- * player and to the vector at 0xE8 otherwise. */
-void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Returns false when the status bit HasInput is set; otherwise returns whether the dot product of
- * player->m_worldUp and player->m_normal exceeds std::cos of the slope threshold angle. player must
- * be non-null (unchecked). */
-bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Updates player orientation/basis from vec (behaviour and signature inferred from
- * Player::Behavior::ExternalControl::Update). player and vec must be non-null (unchecked). */
-void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec);
-/* Returns the quaternion of the rotation that turns the vector (0, 1, 0) onto the direction of
- * vector (about the x axis when the two are parallel). */
-Quat fn_800934FC(const Vector3 &vector);
-/* Behaviour not established (USA (GUPE8P) 0x800930AC): it splits the vector from arg1 to arg0
- * along the direction of arg2 (fn_8040F990) and builds its result from the parts, arg2's length
- * and t. Vehicle::AirSaucer passes its position twice, a direction scaled by -100 and its timer
- * divided by 0.5 (0x801B0298). The by-value result and the const references are inferred:
- * AirSaucer passes a temporary as arg2 and assigns the result. */
-Vector3 fn_800930AC(const Vector3 &arg0, const Vector3 &arg1, const Vector3 &arg2, float t);
-/* Looks for the ground from position to position + direction and stores it in record: tests that
- * segment against the world with fn_800979E8 (mask 0x1A93), without the collisions in ignored. When
- * nothing is hit, only isFound and distance change (USA (GUPE8P) 0x800935B4; behaviour from its
- * body). The const references are inferred: Vehicle::AirSaucer passes a temporary direction. */
-void fn_800935B4(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
-                 UnkContainer_80097D98 *ignored);
-/* Advances position and velocity by acceleration over dt with the damping factor damping, with a
- * separate formula when damping is 0 or less (USA (GUPE8P) 0x800938CC; behaviour inferred from its
- * body, which calls pow in the damped case). Vehicle::AirSaucer passes its own position and the
- * parts of its velocity and of its acceleration that are perpendicular to its up vector
- * (0x801B0C60). */
-void fn_800938CC(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float damping,
-                 float dt);
-/* Moves position by velocity and acceleration over dt, along up and across it separately unless one
- * of the status bits OnGround, Sliding, SpinDash and AirAttack selects a single step (behaviour
- * from its body in Game/fn_800930AC.cpp). up is a reference (inferred):
- * EggShadowAndroid::UpdatePosition passes a temporary vector. */
-void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
-                 const Vector3 &up, const Player::PlayerStatusFlags *status, float dt);
-/* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */
-void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
-/* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */
-void fn_80094070(void);
 }
 
 #endif

@@ -13,6 +13,7 @@
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 /* Matching workaround: nothing in this file uses the player manager. The first copy of its instance
  * pointer (USA (GUPE8P) 0x805EE2E8) and that of the default parameters (0x805EE2F0, see
  * Game/NpcControlNoControl.cpp) stand between the .sbss of Game/WeaponStickBase.cpp and that of
@@ -324,23 +325,23 @@ void MotionImpl::PreUpdateSpeedBlend() {
 
 /* Precondition: m_owner must be non-null. In phase 0, projects m_owner->field_0x18 onto
  * m_owner->m_up, normalises the perpendicular component, and selects motion 21, 29 or 28 (relative
- * to field_0x3E0) from fn_80093C60. In phase 1, once fn_800A9E1C(m_owner) returns true, switches to
- * motion 23 with blend time 10.0f. */
+ * to field_0x3E0) from GetRelativeDirection. In phase 1, once fn_800A9E1C(m_owner) returns true,
+ * switches to motion 23 with blend time 10.0f. */
 void MotionImpl::PreUpdateDirectionalJump() {
     switch (field_0x450) {
     case 0: {
         Vector3 dir;
         fn_8040F990(0, &dir, m_owner->field_0x18, m_owner->m_up);
         dir.Normalize();
-        switch (fn_80093C60(m_owner, &dir)) {
-        case 0:
-        case 3:
+        switch (GetRelativeDirection(m_owner, dir)) {
+        case DIRECTION_FRONT:
+        case DIRECTION_BACK:
             field_0x420[0] = 21 + (field_0x3E0 - 1);
             break;
-        case 1:
+        case DIRECTION_RIGHT:
             field_0x420[0] = 29 + (field_0x3E0 - 1);
             break;
-        case 2:
+        case DIRECTION_LEFT:
             field_0x420[0] = 28 + (field_0x3E0 - 1);
             break;
         }

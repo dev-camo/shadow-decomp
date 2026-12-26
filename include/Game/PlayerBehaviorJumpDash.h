@@ -25,8 +25,8 @@ class JumpDash : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters JumpDash: sets the status bit JumpDash and resets the status bit
      * IgnoreSearchPathUntilLeft. When the status bit SuperFlight is set, sets the ability
-     * UseWeapon, plays motion 0x2C (blend 5.0f), and calls fn_80093AF8(m_player, 1.0f) when the
-     * status bit HasInput is set; otherwise sets the status bit Gravity, plays motion 6 (blend
+     * UseWeapon, plays motion 0x2C (blend 5.0f), and calls TurnToMoveDirection(m_player, 1.0f) when
+     * the status bit HasInput is set; otherwise sets the status bit Gravity, plays motion 6 (blend
      * 5.0f), and installs fn_800880F8 bound to a raw this pointer as
      * m_player->m_collisionEventHandler (Finalize() must clear it before JumpDash is destroyed).
      * Always sets m_state = 0, plays sound 4 on m_sound, starts trail effect 5.0f on m_effect, sets
@@ -42,10 +42,11 @@ class JumpDash : public Behavior {
      * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_state
      * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_state
      * when it drops below 0.0f and otherwise adding forward * 430.0f to field_0x24. Always adds
-     * m_inputVector * 220.0f to field_0x24, runs PlayerBase::UpdatePosition, fn_80093AF8(m_player,
-     * 6.5f * dt), and fn_8009728C(m_player, 0), decrements m_timer by dt, requests Fall when
-     * m_timer <= 0.0f, and requests Landing when the status bit OnGround is set (the executer may
-     * decline either). m_player and m_executer must be non-null (unchecked). */
+     * m_inputVector * 220.0f to field_0x24, runs PlayerBase::UpdatePosition,
+     * TurnToMoveDirection(m_player, 6.5f * dt), and fn_8009728C(m_player, 0), decrements m_timer by
+     * dt, requests Fall when m_timer <= 0.0f, and requests Landing when the status bit OnGround is
+     * set (the executer may decline either). m_player and m_executer must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a JumpDash for the player and constructs it when allocation succeeds (name

@@ -65,10 +65,10 @@ class Launch : public Behavior {
      * regardless of the executer's result. Only frames that reach this tail without requesting a
      * transition run the motion and rotation updates: enables motion mode when
      * m_player->m_motion->fn_800AA640() is true; when m_flags bit 0 is set, calls
-     * fn_80093AF8(m_player, 12.0f * dt) if the status bit HasInput is set; otherwise computes up
-     * from m_player->GetUp() (substituting m_player->GetForward() when dot(up, forward) < -0.998f,
-     * or its negation when dot(up, forward) > 0.998f) and blends m_player->m_rotation toward
-     * fn_80093D34(m_player, forward, up) at rate 12.0f * dt via fn_8040F16C. m_player,
+     * TurnToMoveDirection(m_player, 12.0f * dt) if the status bit HasInput is set; otherwise
+     * computes up from m_player->GetUp() (substituting m_player->GetForward() when dot(up, forward)
+     * < -0.998f, or its negation when dot(up, forward) > 0.998f) and blends m_player->m_rotation
+     * toward GetFacingRotation(m_player, forward, up) at rate 12.0f * dt via fn_8040F16C. m_player,
      * m_player->m_motion, and m_player->m_executer (when a transition is requested) must be
      * non-null (unchecked). */
     virtual void Update(float dt);

@@ -6,6 +6,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorHomingJump.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -164,7 +165,7 @@ void HomingAttack::fn_80084EB0(float dt) {
     Vector3 newUp(0.0f, 1.0f, 0.0f);
     newForward = fn_80410098(newForward, &newRot, 2);
     newUp = fn_80410098(newUp, &newRot, 2);
-    m_player->m_rotation = fn_80093D34(m_player, newForward, newUp);
+    m_player->m_rotation = GetFacingRotation(m_player, newForward, newUp);
 }
 
 void HomingAttack::fn_80084E5C(CollisionEventArgs &args) {

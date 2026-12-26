@@ -5,6 +5,7 @@
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
@@ -49,11 +50,11 @@ void PlayerTargetBase::Update() {
         m_owner->m_status.Test(PlayerStatus::HasInput)) {
         float speed = m_owner->m_inputVector.Length();
         targetAngle = s_maxLeanAngle * Min(speed, 1.0f);
-        switch (fn_80093C60(m_owner, &m_owner->m_inputVector)) {
-        case 1:
+        switch (GetRelativeDirection(m_owner, m_owner->m_inputVector)) {
+        case DIRECTION_RIGHT:
             targetAngle = -targetAngle;
             break;
-        case 2:
+        case DIRECTION_LEFT:
             break;
         }
     }

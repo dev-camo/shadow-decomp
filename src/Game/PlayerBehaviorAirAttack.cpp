@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorAirAttack.h"
 #include "Game/CharCommand.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -103,7 +104,7 @@ void AirAttack::Update(float dt) {
         m_state = 4;
         break;
     case 4:
-        fn_80093AF8(m_player, 2.0f * dt);
+        TurnToMoveDirection(m_player, 2.0f * dt);
         if (m_player->m_weapon->UnkSlot17()) {
             m_player->m_motion->fn_800AA7B8(1.0f);
         }
@@ -123,7 +124,7 @@ void AirAttack::Update(float dt) {
         m_state = 7;
         break;
     case 7:
-        fn_80093AF8(m_player, 2.0f * dt);
+        TurnToMoveDirection(m_player, 2.0f * dt);
         if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
             m_state = 5;
@@ -141,9 +142,9 @@ void AirAttack::Update(float dt) {
 
 void AirAttack::fn_8007A5B8(float dt) {
     if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
-        fn_80093BA0(m_player, fn_80093FC0(m_player), 2.0f * dt);
+        TurnToDirection(m_player, GetCameraForward(m_player), 2.0f * dt);
     } else {
-        fn_80093AF8(m_player, 2.0f * dt);
+        TurnToMoveDirection(m_player, 2.0f * dt);
     }
 }
 

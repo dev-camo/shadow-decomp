@@ -84,21 +84,21 @@ class SpinDash : public Behavior {
     /* State 1 (charging): increments m_chargeTimer by dt; when > 10.0f requests Idle via
      * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle)) (Japan/PAL return
      * immediately from this helper even if the request fails, whereas USA continues and can still
-     * steer or launch; Update() continues in all three regions). Calls fn_80093AF8(m_player, 2.0f *
-     * dt), and when m_released is set launches the dash (sets the status bit SpinDash, calls
-     * fn_8008ED2C(), sets m_dashTimer = 2.0f * min(m_chargeTimer, 1.0f), sets velocity to forward *
-     * (850.0f * charge + 150.0f), plays sound 0xD, triggers vibration 1, clears the status bit
-     * UpFollowsGround and sets m_state = 2). */
+     * steer or launch; Update() continues in all three regions). Calls
+     * TurnToMoveDirection(m_player, 2.0f * dt), and when m_released is set launches the dash (sets
+     * the status bit SpinDash, calls fn_8008ED2C(), sets m_dashTimer = 2.0f * min(m_chargeTimer,
+     * 1.0f), sets velocity to forward * (850.0f * charge + 150.0f), plays sound 0xD, triggers
+     * vibration 1, clears the status bit UpFollowsGround and sets m_state = 2). */
     void fn_8008F044(float dt);
     /* State 2 (dashing): if the status bit HasInput is set, saves m_player->m_rotation, calls
-     * fn_80093AF8(m_player, 2.0f * dt) and rotates m_player->field_0x18 from the saved rotation
-     * into the updated rotation; otherwise calls fn_80093BA0(m_player, m_player->field_0x18, 2.0f *
-     * dt). Removes any non-negative component of field_0x18 along m_normal, counts m_dashTimer down
-     * by dt, and when m_dashTimer <= 0.0f or speed^2 < 22500.0f either calls fn_8008ECDC() and
-     * requests Ground (InitializeArgsGround(false), which the executer may decline) when
-     * fn_800A9E1C(m_player) and fn_8008EC04() succeed, or normalizes field_0x18 via
-     * Vector3::Normalized and multiplies by 150.0f (which can increase a low speed, or yields zero
-     * below the normalization threshold) and resets m_dashTimer to 0.0f. */
+     * TurnToMoveDirection(m_player, 2.0f * dt) and rotates m_player->field_0x18 from the saved
+     * rotation into the updated rotation; otherwise calls TurnToDirection(m_player,
+     * m_player->field_0x18, 2.0f * dt). Removes any non-negative component of field_0x18 along
+     * m_normal, counts m_dashTimer down by dt, and when m_dashTimer <= 0.0f or speed^2 < 22500.0f
+     * either calls fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the
+     * executer may decline) when fn_800A9E1C(m_player) and fn_8008EC04() succeed, or normalizes
+     * field_0x18 via Vector3::Normalized and multiplies by 150.0f (which can increase a low speed,
+     * or yields zero below the normalization threshold) and resets m_dashTimer to 0.0f. */
     void fn_8008ED8C(float dt);
     /* Starts the dash trail effect (fn_800A2D54), sets the status bit BehaviorAttack and starts
      * attack 5. */

@@ -3,6 +3,7 @@
  * in reverse address order for MWCC -inline deferred. */
 #include "Game/PlayerBase.h"
 #include "Game/GroundRecord.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCharaColliMove.h"
 #include "Game/CharCommand.h"
@@ -124,7 +125,7 @@ void PlayerBase::fn_8007A4CC(int arg0) {
 
 void PlayerBase::UpdateGround() {
     Vector3 pos((m_position - m_smoothNormal * m_radius) + m_worldUp);
-    fn_800935B4(m_ground, pos, m_worldUp * -300.0f, NULL);
+    FindGround(m_ground, pos, m_worldUp * -300.0f, NULL);
 }
 
 bool PlayerBase::IsDamageFatal() {
@@ -145,7 +146,7 @@ bool PlayerBase::IsDamageFatal() {
 }
 
 void PlayerBase::UpdatePosition() {
-    fn_800936F4(m_self.lock(), *field_0x60);
+    MovePlayer(m_self.lock(), *field_0x60);
 }
 
 Vector3 PlayerBase::GetForward() {

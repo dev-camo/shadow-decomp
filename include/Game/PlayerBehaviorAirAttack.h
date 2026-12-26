@@ -40,14 +40,14 @@ class AirAttack : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Dispatches on m_state (0: requests Fall when fn_800A9E1C succeeds; 2: calls fn_8007A5B8,
      * resets m_timer to 0.3f and calls fn_800AA7B8(1.0f) when UnkSlot17() returns true, and
-     * requests Fall when m_timer <= 0.0f; 3: sets m_state = 4; 4: calls fn_80093AF8(m_player, 2.0f
-     * * dt), calls fn_800AA7B8(1.0f) when UnkSlot17() returns true, and sets m_timer = 0.125f and
-     * m_state = 5 when UnkSlot16() returns false; 5: decrements m_timer and requests Fall when
-     * m_timer <= 0.0f; 6: sets m_state = 7; 7: calls fn_80093AF8(m_player, 2.0f * dt) and sets
-     * m_timer = 0.125f and m_state = 5 when UnkSlot16() returns false). Exits to Fall when
-     * m_hasWeapon is true and the status bit HasWeapon is clear; otherwise calls
-     * PlayerBase::UpdatePosition and fn_8009728C(m_player, 0). m_player and referenced sub-tasks
-     * must be non-null (unchecked). */
+     * requests Fall when m_timer <= 0.0f; 3: sets m_state = 4; 4: calls
+     * TurnToMoveDirection(m_player, 2.0f * dt), calls fn_800AA7B8(1.0f) when UnkSlot17() returns
+     * true, and sets m_timer = 0.125f and m_state = 5 when UnkSlot16() returns false; 5: decrements
+     * m_timer and requests Fall when m_timer <= 0.0f; 6: sets m_state = 7; 7: calls
+     * TurnToMoveDirection(m_player, 2.0f * dt) and sets m_timer = 0.125f and m_state = 5 when
+     * UnkSlot16() returns false). Exits to Fall when m_hasWeapon is true and the status bit
+     * HasWeapon is clear; otherwise calls PlayerBase::UpdatePosition and fn_8009728C(m_player, 0).
+     * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void PrintDebug();
 
@@ -55,8 +55,8 @@ class AirAttack : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Turns the player toward fn_80093FC0's direction via fn_80093BA0 when the status bit
-     * ParallelMove is set, or calls fn_80093AF8 otherwise, at rate 2.0f * dt. */
+    /* Turns the player toward GetCameraForward's direction via TurnToDirection when the status bit
+     * ParallelMove is set, or calls TurnToMoveDirection otherwise, at rate 2.0f * dt. */
     void fn_8007A5B8(float dt);
 
     /* 0x1C */ int m_state;

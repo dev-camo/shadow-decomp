@@ -50,7 +50,7 @@ class LightDash : public Behavior {
      * through targets (sending a UseCommand to each target's owner if live and searching for the
      * next target via fn_80089A4C(); if m_target expires, restores dir = m_dir, requests Fall and
      * breaks out of the loop, still updating position/rotation/collision below). Updates
-     * m_position, m_rotation (fn_80093D34), collision (fn_8009728C) and clears the status bit
+     * m_position, m_rotation (GetFacingRotation), collision (fn_8009728C) and clears the status bit
      * OnGround. In Japan (GUPJ8P) and PAL (GUPP8P), if squared displacement from m_previousPosition
      * to m_position is below s_stuckDist^2, accumulates m_stuckTimer by dt and requests Fall once >
      * 1.0f (returning early); otherwise resets m_stuckTimer to 0.0f. m_player, m_player->m_executer

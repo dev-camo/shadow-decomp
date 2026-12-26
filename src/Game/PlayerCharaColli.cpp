@@ -18,6 +18,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerBehaviorChaosControl.h"
@@ -590,7 +591,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     if (player->m_status.Test(Player::PlayerStatus::KeepGroundNormal)) {
         groundNormal = player->m_normal;
     }
-    fn_8009339C(player, &groundNormal);
+    AlignToNormal(player, groundNormal);
     if (!player->m_status.Test(Player::PlayerStatus::OwnMoveRecord) && !fn_80096E20(NULL, player)) {
         player->SetMoveRecord(moveRecord);
     }

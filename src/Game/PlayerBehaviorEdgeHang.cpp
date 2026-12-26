@@ -7,6 +7,7 @@
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
@@ -118,11 +119,11 @@ void EdgeHang::fn_8007F52C(float dt) {
         break;
     case 1:
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-            switch (fn_80093C60(m_player, &m_player->m_inputVector)) {
-            case 0:
+            switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
+            case DIRECTION_FRONT:
                 m_action = 1;
                 break;
-            case 3:
+            case DIRECTION_BACK:
                 m_action = 2;
                 break;
             }
@@ -200,7 +201,7 @@ void EdgeHang::fn_8007F11C(float dt) {
     float t = 15.0f * dt;
     float blend = t < 1.0f ? t : 1.0f;
     m_player->m_position += (targetPos - m_player->m_position) * blend;
-    fn_80093BA0(m_player, -m_edgeNormal, 6.5f * dt);
+    TurnToDirection(m_player, -m_edgeNormal, 6.5f * dt);
 }
 
 bool EdgeHang::fn_8007F058() {

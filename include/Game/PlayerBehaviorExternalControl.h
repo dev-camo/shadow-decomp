@@ -70,7 +70,7 @@ class ExternalControl : public Behavior {
      * *m_rotPtr to m_player->m_rotation when (m_controlFlags & 0x8) != 0 (each enabled pointer must
      * be non-null and its storage must survive controller expiry and any further Update() calls,
      * since controller expiry only sets m_flags bit 0 before these reads and an executer decline
-     * leaves ExternalControl active, unchecked). Calls fn_8009339C(m_player, &m_player->m_up); if
+     * leaves ExternalControl active, unchecked). Calls AlignToNormal(m_player, &m_player->m_up); if
      * bit 0 of m_flags is set, requests Fall via
      * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall)) (the executer can decline,
      * leaving ExternalControl active). m_player and m_player->m_executer (when bit 0 of m_flags is

@@ -2,6 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorChaosControl.h"
+#include "Game/PlayerCalc.h"
 #include "Game/fn_801D3838.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
@@ -210,7 +211,7 @@ void ChaosControl::Update(float dt) {
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
-    fn_8009339C(m_player, &m_player->m_up);
+    AlignToNormal(m_player, m_player->m_up);
 }
 
 void ChaosControl::fn_8007BA24(MotionEventArgs &event) {

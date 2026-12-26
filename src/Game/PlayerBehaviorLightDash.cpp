@@ -6,6 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -142,7 +143,7 @@ void LightDash::Update(float dt) {
     m_player->m_position = pos + dir * step;
     Vector3 side = Cross(dir, m_player->m_normal).Normalized();
     Vector3 up = Cross(side, dir).Normalized();
-    m_player->m_rotation = fn_80093D34(m_player, dir, up);
+    m_player->m_rotation = GetFacingRotation(m_player, dir, up);
     fn_8009728C(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
 

@@ -8,6 +8,7 @@
 #include "Game/Npc.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerController.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
@@ -145,7 +146,7 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
     for (int i = 0; i < 4; i++) {
         Vector3 cand = fn_8006DA60(m_player->m_self, i);
         GroundRecord rec;
-        fn_800935B4(&rec, cand, m_npc->m_worldUp * -50.0f, NULL);
+        FindGround(&rec, cand, m_npc->m_worldUp * -50.0f, NULL);
         if (rec.isFound != 0) {
             Line seg(target->m_position, cand);
             CollisionResult *hit =

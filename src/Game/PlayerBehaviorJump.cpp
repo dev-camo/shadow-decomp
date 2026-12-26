@@ -7,6 +7,7 @@
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -88,27 +89,27 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         Vector3 horizVel;
         fn_8040F990(0, &horizVel, m_player->field_0x18, m_player->m_up);
         horizVel.Normalize();
-        switch (fn_80093C60(m_player, &horizVel)) {
-        case 0:
+        switch (GetRelativeDirection(m_player, horizVel)) {
+        case DIRECTION_FRONT:
             m_player->m_motion->fn_8006CB7C(5, 2.0f);
             m_flags.Set(0);
             break;
-        case 3:
+        case DIRECTION_BACK:
             m_player->m_motion->fn_8006CB7C(7, 2.0f);
             break;
-        case 1:
+        case DIRECTION_RIGHT:
             m_player->m_motion->fn_8006CB7C(7, 2.0f);
             break;
-        case 2:
+        case DIRECTION_LEFT:
             m_player->m_motion->fn_8006CB7C(7, 2.0f);
             break;
         }
         m_jumpDir = horizVel + m_player->m_up * 1.0f;
         m_jumpDir.Normalize();
         m_flags.Set(2);
-        /* Original stores fn_80093FC0(m_player) and immediately overwrites it with
+        /* Original stores GetCameraForward(m_player) and immediately overwrites it with
          * m_player->GetForward(). */
-        m_facing = fn_80093FC0(m_player);
+        m_facing = GetCameraForward(m_player);
         m_facing = m_player->GetForward();
         m_player->m_sound->PlaySound(2);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
@@ -250,11 +251,11 @@ void Jump::Update(float dt) {
         float gravity = m_player->m_status.Test(PlayerStatus::HoldObject) ? 110.0f : 220.0f;
         m_player->field_0x24 += m_player->m_inputVector * gravity;
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-            fn_80093AF8(m_player, 6.5f * dt);
+            TurnToMoveDirection(m_player, 6.5f * dt);
         }
     }
     if (m_flags.Test(2)) {
-        fn_80093BA0(m_player, m_facing, 6.5f * dt);
+        TurnToDirection(m_player, m_facing, 6.5f * dt);
     }
     m_player->UpdatePosition();
     if (!m_flags.Test(5)) {

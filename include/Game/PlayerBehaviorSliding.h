@@ -65,7 +65,7 @@ class Sliding : public Behavior {
 
   private:
     /* State 0 update (sliding): lowers the radius, steers velocity with player rotation or
-     * fn_80093BA0, updates physics, and either transitions to state 1 (when m_slowFrames > 0,
+     * TurnToDirection, updates physics, and either transitions to state 1 (when m_slowFrames > 0,
      * speed^2 < 22500.0f, and fn_8008D888() is true) or clamps velocity to 150.0f. */
     void fn_8008DA84(float dt);
     /* State 1 update (standing up): raises the radius toward m_savedRadius; when complete,

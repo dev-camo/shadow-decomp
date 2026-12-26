@@ -6,6 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerMotion.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
@@ -91,10 +92,11 @@ void Super::UpdateWaitLoaded() {
  *   offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is longer
  *   than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
  * - Calls PlayerBase::UpdatePosition, clears the status bit OnGround and calls fn_8009728C with 0.
- * - When ParallelMove is set: sets field_0x28 to 15 and passes fn_80093FC0's vector and field_0x28
- *   * dt to fn_80093BA0. Otherwise field_0x28 is 4 while the squared length of the vector at 0x18
- *   is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 * (length - 300) /
- *   -150; then, only when HasInput is set, it passes field_0x28 * dt to fn_80093AF8. */
+ * - When ParallelMove is set: sets field_0x28 to 15 and passes GetCameraForward's vector and
+ *   field_0x28 * dt to TurnToDirection. Otherwise field_0x28 is 4 while the squared length of the
+ *   vector at 0x18 is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 *
+ *   (length - 300) / -150; then, only when HasInput is set, it passes field_0x28 * dt to
+ *   TurnToMoveDirection. */
 void Super::UpdateActive(float dt) {
     /* The original compares m_subState with beq and b, which a switch with one case produces
      * (an if gives a single bne). */
@@ -138,7 +140,7 @@ void Super::UpdateActive(float dt) {
 
     if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         field_0x28 = 15.0f;
-        fn_80093BA0(m_player, fn_80093FC0(m_player), field_0x28 * dt);
+        TurnToDirection(m_player, GetCameraForward(m_player), field_0x28 * dt);
     } else {
         float speedSquared = m_player->field_0x18.LengthSquared();
         if (speedSquared <= 22500.0f) {
@@ -151,7 +153,7 @@ void Super::UpdateActive(float dt) {
         }
 
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-            fn_80093AF8(m_player, field_0x28 * dt);
+            TurnToMoveDirection(m_player, field_0x28 * dt);
         }
     }
 }

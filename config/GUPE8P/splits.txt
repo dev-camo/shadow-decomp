@@ -1098,7 +1098,7 @@ Game/PlayerBehaviorWallJump.cpp:
 	.sbss       start:0x805EE4F0 end:0x805EE500
 	.sdata2     start:0x805F2968 end:0x805F29A0
 
-Game/fn_800930AC.cpp:
+Game/PlayerCalc.cpp:
 	.text       start:0x800930AC end:0x80094088
 	.ctors      start:0x804A9CDC end:0x804A9CE0
 	.sdata      start:0x805E4580 end:0x805E45A0

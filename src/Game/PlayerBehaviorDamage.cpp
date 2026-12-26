@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorDamage.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -41,7 +42,7 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
               damageArgs.field_0x8.y * damageArgs.field_0x8.y +
               damageArgs.field_0x8.z * damageArgs.field_0x8.z <
           0.0001f)) {
-        fn_80093BA0(m_player, -damageArgs.field_0x8, 1.0f);
+        TurnToDirection(m_player, -damageArgs.field_0x8, 1.0f);
     }
 
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {

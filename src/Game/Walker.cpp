@@ -22,6 +22,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
@@ -257,7 +258,7 @@ void Walker::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        fn_800935B4(&field_0xAC, m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
+        FindGround(&field_0xAC, m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
         field_0x104.Reset(7);
     }
     fn_803563D0(&field_0xAC, 8.0f);

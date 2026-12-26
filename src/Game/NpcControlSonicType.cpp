@@ -11,6 +11,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/NpcManage.h"
 #include "Game/Player.h"
@@ -677,7 +678,7 @@ void NpcSonicType::fn_8006E014(float dt) {
                 Vector3 accel(rec->acceleration - target->m_gravity);
                 accel *= t;
                 m_npc->ReceiveCommand(new AccelerateCommand(accel, 4));
-                fn_80093BA0(m_npc, accel.Normalized(), 10.0f * dt);
+                TurnToDirection(m_npc, accel.Normalized(), 10.0f * dt);
             } else {
                 m_npc->ReceiveCommand(new AccelerateInputCommand(rec->inputVector, 4));
             }

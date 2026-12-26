@@ -51,18 +51,18 @@ class Fall : public Behavior {
     /* Requires Initialize() to have initialized m_timer before the first call. Adds m_inputVector
      * times 220.0f to m_player->field_0x24. Unless m_blockCheck is set and one of its blocks is
      * still loading, releases m_blockCheck, runs PlayerBase::UpdatePosition and, when the status
-     * bit HasInput is set and the status bit ParallelMove is not, fn_80093AF8(m_player, 15.0f *
-     * dt). Then runs fn_8009728C(m_player, 0), refreshes m_effectMatrix (fn_80080784) and subtracts
-     * dt from m_timer. Once m_timer reaches 0.0f it stays at 0.0f and every update calls
+     * bit HasInput is set and the status bit ParallelMove is not, TurnToMoveDirection(m_player,
+     * 15.0f * dt). Then runs fn_8009728C(m_player, 0), refreshes m_effectMatrix (fn_80080784) and
+     * subtracts dt from m_timer. Once m_timer reaches 0.0f it stays at 0.0f and every update calls
      * fn_80097EB0; when that finds a hold point, Update() requests EdgeHang
      * (InitializeArgsEdgeHang) and returns at once, whether the executer accepts or declines.
      * Otherwise, while m_effect is live, mirrors m_player->IsHidden() onto its ELEMENT_FLAG_8; then
      * requests Landing either when the record at m_player->m_ground is active (byte 0x24 and bit 0
      * of the word at 0x18), its vector at 0xC points against m_player->field_0x18 and its float at
-     * 0x20 is below fn_8009325C(m_player), or when the status bit OnGround is set. Each request can
-     * be declined, leaving Fall active. m_player, m_player->m_executer (when a request is made),
-     * m_player->m_motion and m_player->m_ground must be non-null (unchecked); m_effect must stay
-     * live between its expiry check and lock(). */
+     * 0x20 is below GetLandingDistance(m_player), or when the status bit OnGround is set. Each
+     * request can be declined, leaving Fall active. m_player, m_player->m_executer (when a request
+     * is made), m_player->m_motion and m_player->m_ground must be non-null (unchecked); m_effect
+     * must stay live between its expiry check and lock(). */
     virtual void Update(float dt);
 
     /* Allocates a Fall for the player and constructs it when allocation succeeds (name

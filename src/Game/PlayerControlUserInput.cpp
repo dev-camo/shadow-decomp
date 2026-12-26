@@ -6,6 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControlCommands.h"
@@ -291,7 +292,7 @@ Vector3 UserInput::fn_800A13C4(const PlayerInput *input) {
         dir.z = input->m_stick.y;
     }
     if (!m_player->m_status.Test(PlayerStatus::InputWithoutCamera)) {
-        dir = fn_80093DD0(m_player, dir);
+        dir = RotateByCamera(m_player, dir);
     }
     if (dir.LengthSquared() > 1.0f) {
         dir.Normalize();

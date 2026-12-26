@@ -6,6 +6,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerInput.h"
@@ -235,7 +236,7 @@ void Executer::OnCommand(CharCommand *command) {
  * m_inverseUpMatrix), then the gravity, and adds the gravity to the acceleration (0x24).
  *
  * The up vector stays as it is while the status bit KeepUpVector is set. With UpFollowsGround it
- * follows the ground (fn_800932B4), otherwise it is m_worldUp.
+ * follows the ground (UpdateUpVector), otherwise it is m_worldUp.
  *
  * There is gravity only while the status bit Gravity is set: 320 in the air, 800 on the ground, and
  * next to none while the player stands still (StandStill). It points against the up vector or, with
@@ -243,13 +244,13 @@ void Executer::OnCommand(CharCommand *command) {
 void Executer::UpdateGravity() {
     if (!m_player->m_status.Test(PlayerStatus::KeepUpVector)) {
         if (m_player->m_status.Test(PlayerStatus::UpFollowsGround)) {
-            fn_800932B4(m_player);
+            UpdateUpVector(m_player);
         } else {
             m_player->m_up = m_player->m_worldUp;
         }
     }
 
-    m_player->m_upQuat = fn_800934FC(m_player->m_up);
+    m_player->m_upQuat = UpToQuaternion(m_player->m_up);
     m_player->m_upMatrix = Matrix34::Rotation(m_player->m_upQuat);
     m_player->m_inverseUpMatrix = m_player->m_upMatrix.Inverse();
     m_player->m_gravity.Clear();

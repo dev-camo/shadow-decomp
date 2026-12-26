@@ -14,6 +14,7 @@
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/TestEffBelt.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
@@ -474,8 +475,8 @@ void EggShadowAndroid::UpdatePosition() {
         status.Set(Player::PlayerStatus::AirAttack);
     }
     *fn_8029C750(this) += Vector3(0.0f, -320.0f, 0.0f);
-    fn_80093728(fn_8017C690(this), fn_8028F324(this), fn_8029C750(this), Vector3(0.0f, 1.0f, 0.0f),
-                &status, fn_8017C3B0(this));
+    IntegratePlayerMotion(fn_8017C690(this), fn_8028F324(this), *fn_8029C750(this),
+                          Vector3(0.0f, 1.0f, 0.0f), status, fn_8017C3B0(this));
     fn_8029C750(this)->Clear();
 }
 
