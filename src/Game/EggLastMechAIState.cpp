@@ -366,8 +366,8 @@ void Flee::Execute(EggLastMech *mech) {
 
     Vector3 destination;
     Vector3 direction;
-    //! @bug SampleNextPoint returns without writing either vector when its fn_80018150 call fails
-    //! (USA (GUPE8P) 0x8032D568), and the code below reads both.
+    //! @bug SampleNextPoint returns without writing either vector when its FindNearestOnLink call
+    //! fails (USA (GUPE8P) 0x8032D568), and the code below reads both.
     /* Matching workaround: the original leaves both unset. Builds without SHADOW_MATCHING start
      * from zero vectors. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING
@@ -429,8 +429,8 @@ void Pursuit::Execute(EggLastMech *mech) {
 
     Vector3 destination;
     Vector3 direction;
-    //! @bug SampleNextPoint returns without writing either vector when its fn_80018150 call fails
-    //! (USA (GUPE8P) 0x8032D568), and the code below reads both.
+    //! @bug SampleNextPoint returns without writing either vector when its FindNearestOnLink call
+    //! fails (USA (GUPE8P) 0x8032D568), and the code below reads both.
     /* Matching workaround: the original leaves both unset. Builds without SHADOW_MATCHING start
      * from zero vectors. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING

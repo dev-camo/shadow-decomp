@@ -37,10 +37,10 @@ SonicteamUSA::System::UnkPathLink_80017E2C::~UnkPathLink_80017E2C() {
     UnkPathManager_8001B494::Instance()->m_links.remove(this);
 }
 
-bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(boost::shared_ptr<PathData> path) {
+bool SonicteamUSA::System::UnkPathLink_80017E2C::TryJoinPath(boost::shared_ptr<PathData> path) {
     const UnkPathPoints_80016AAC *points = path->field_0x24;
-    const RwV3d *first = &path->fn_8001974C(0)->position;
-    const RwV3d *last = &path->fn_8001974C(points->count - 1)->position;
+    const RwV3d *first = &path->GetPoint(0)->position;
+    const RwV3d *last = &path->GetPoint(points->count - 1)->position;
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
          it++) {
         if (path.get() != it->get()) {
@@ -53,33 +53,33 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(boost::shared_ptr<P
              * when the original's form is known. */
             points = other->field_0x24;
             if (!other->field_0x51) {
-                const RwV3d *start = &other->fn_8001974C(0)->position;
+                const RwV3d *start = &other->GetPoint(0)->position;
                 if ((start->x - first->x) * (start->x - first->x) +
                         (start->y - first->y) * (start->y - first->y) +
                         (start->z - first->z) * (start->z - first->z) <=
                     1.0f) {
-                    fn_8001A830(other, path, true, true);
+                    JoinPaths(other, path, true, true);
                 }
                 if ((start->x - last->x) * (start->x - last->x) +
                         (start->y - last->y) * (start->y - last->y) +
                         (start->z - last->z) * (start->z - last->z) <=
                     1.0f) {
-                    fn_8001A830(other, path, true, false);
+                    JoinPaths(other, path, true, false);
                 }
             }
             if (!other->field_0x52) {
-                const RwV3d *end = &other->fn_8001974C(points->count - 1)->position;
+                const RwV3d *end = &other->GetPoint(points->count - 1)->position;
                 if ((end->x - first->x) * (end->x - first->x) +
                         (end->y - first->y) * (end->y - first->y) +
                         (end->z - first->z) * (end->z - first->z) <=
                     1.0f) {
-                    fn_8001A830(other, path, false, false);
+                    JoinPaths(other, path, false, false);
                 }
                 if ((end->x - last->x) * (end->x - last->x) +
                         (end->y - last->y) * (end->y - last->y) +
                         (end->z - last->z) * (end->z - last->z) <=
                     1.0f) {
-                    fn_8001A830(other, path, false, true);
+                    JoinPaths(other, path, false, true);
                 }
             }
         }
@@ -87,20 +87,20 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(boost::shared_ptr<P
     return path->field_0x34.size() > 0 || path->field_0x40.size() > 0;
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<PathData> from,
-                                                             boost::shared_ptr<PathData> to,
-                                                             bool fromStart, bool toStart) {
+void SonicteamUSA::System::UnkPathLink_80017E2C::JoinPaths(boost::shared_ptr<PathData> from,
+                                                           boost::shared_ptr<PathData> to,
+                                                           bool fromStart, bool reversed) {
     if (fromStart) {
         if (from->field_0x34.size() > 0) {
             field_0x38 = 1;
         }
         bool toLinked = to->field_0x34.size() > 0 || to->field_0x40.size() > 0;
-        if (toStart) {
-            to->field_0x34.fn_8001AE40(from, true, toStart);
-            from->field_0x34.fn_8001AE40(to, true, toStart);
+        if (reversed) {
+            to->field_0x34.AddJoint(from, true, reversed);
+            from->field_0x34.AddJoint(to, true, reversed);
         } else {
-            to->field_0x40.fn_8001AE40(from, true, false);
-            from->field_0x34.fn_8001AE40(to, false, false);
+            to->field_0x40.AddJoint(from, true, false);
+            from->field_0x34.AddJoint(to, false, false);
         }
         if (toLinked) {
             UnkPathLink_80017E2C *other = to->field_0x4C;
@@ -131,16 +131,14 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
             field_0x38 = 1;
         }
         bool toLinked = to->field_0x34.size() > 0 || to->field_0x40.size() > 0;
-        /* Original behaviour (USA 0x8001A830, Japan 0x8001A830, PAL 0x8001A830): unlike the
-         * fromStart branch above, the !fromStart branch appends to to->field_0x40 when toStart
-         * is true and to->field_0x34 when toStart is false (unexplained whether an original
-         * quirk or whether field_0x34/field_0x40 are not simply start/end lists). */
-        if (toStart) {
-            to->field_0x40.fn_8001AE40(from, false, toStart);
-            from->field_0x40.fn_8001AE40(to, false, toStart);
+        /* When reversed is true, both paths join at their end (field_0x40); when false, from's end
+         * joins to's start (field_0x34). */
+        if (reversed) {
+            to->field_0x40.AddJoint(from, false, reversed);
+            from->field_0x40.AddJoint(to, false, reversed);
         } else {
-            to->field_0x34.fn_8001AE40(from, false, false);
-            from->field_0x40.fn_8001AE40(to, true, false);
+            to->field_0x34.AddJoint(from, false, false);
+            from->field_0x40.AddJoint(to, true, false);
         }
         if (toLinked) {
             UnkPathLink_80017E2C *other = to->field_0x4C;
@@ -187,14 +185,15 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
     }
 }
 
-bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, const Vector3 *pos,
-                                                             const Vector3 *dir, int *outDir,
-                                                             float radius) {
+bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path,
+                                                                  const Vector3 *pos,
+                                                                  const Vector3 *dir, int *outDir,
+                                                                  float radius) {
     using namespace SonicteamUSA::System;
     boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
     int bestSegment = 0;
-    UnkPathLink_80017E2C *link = path->fn_80017DBC();
+    UnkPathLink_80017E2C *link = path->GetLink();
     /* -1 means no limit: the limit then shrinks to each closer hit. */
     float limit = radius * radius;
     if (limit == 0.0f) {
@@ -324,7 +323,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
     return false;
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A058() {
+void SonicteamUSA::System::UnkPathLink_80017E2C::UpdateStartDistances() {
     float distance = 0.0f;
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
          it++) {
@@ -334,30 +333,30 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A058() {
     }
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019E2C() {
+void SonicteamUSA::System::UnkPathLink_80017E2C::UpdateJointRotations() {
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
          it++) {
         boost::shared_ptr<PathData> data = *it;
         std::list<JointPathData>::iterator joint;
         for (joint = data->field_0x34.begin(); joint != data->field_0x34.end(); joint++) {
-            fn_80019AFC(data, *joint, true);
+            ComputeJointRotation(data, *joint, true);
         }
         for (joint = data->field_0x40.begin(); joint != data->field_0x40.end(); joint++) {
-            fn_80019AFC(data, *joint, false);
+            ComputeJointRotation(data, *joint, false);
         }
     }
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(boost::shared_ptr<PathData> data,
-                                                             JointPathData &joint, bool atStart) {
+void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
+    boost::shared_ptr<PathData> data, JointPathData &joint, bool atStart) {
     PathCtrl path;
     path.m_data = data;
     if (atStart) {
-        path.fn_8001725C(0, true);
+        path.SetTravelSegmentIndex(0, true);
     } else {
-        path.fn_8001725C(data->GetPointCount() - 1, true);
+        path.SetTravelSegmentIndex(data->GetPointCount() - 1, true);
     }
-    UnkRotation3 from = path.fn_80018434(0, 0);
+    UnkRotation3 from = path.GetRotation(0, 0);
     if (!atStart) {
         /* Seen from the path's end the heading is turned round, kept within -pi to pi. */
         from.y += lbl_805FAD38;
@@ -369,11 +368,11 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(boost::shared_ptr<P
     path.field_0xC = 0.0f;
     u8 reversed = !atStart;
     if (reversed ^ joint.field_0x15) {
-        path.fn_8001725C(0, true);
+        path.SetTravelSegmentIndex(0, true);
     } else {
-        path.fn_8001725C(path.m_data.lock()->GetPointCount() - 1, true);
+        path.SetTravelSegmentIndex(path.m_data.lock()->GetPointCount() - 1, true);
     }
-    UnkRotation3 to = path.fn_80018434(0, 0);
+    UnkRotation3 to = path.GetRotation(0, 0);
     if (reversed ^ joint.field_0x15) {
         to.y += lbl_805FAD38;
         if (to.y > lbl_805FAD38) {
@@ -406,8 +405,7 @@ SonicteamUSA::System::PathData::~PathData() {
     }
 }
 
-SonicteamUSA::System::UnkPathPoint_8001974C *
-SonicteamUSA::System::PathData::fn_8001974C(int index) {
+SonicteamUSA::System::UnkPathPoint_8001974C *SonicteamUSA::System::PathData::GetPoint(int index) {
     int count = GetPointCount();
     if (index >= 0 && index < count) {
         return &field_0x24->points[index];
@@ -415,7 +413,7 @@ SonicteamUSA::System::PathData::fn_8001974C(int index) {
     return 0;
 }
 
-void SonicteamUSA::System::PathData::fn_80019684() {
+void SonicteamUSA::System::PathData::BuildCumulativeDistances() {
     field_0x28.assign(GetPointCount(), 0.0f);
     float distance = 0.0f;
     for (int i = 0; i < GetPointCount(); i++) {
@@ -506,23 +504,23 @@ void *SonicteamUSA::System::PathData::operator new(size_t size) {
     return AllocateMemory(size, HEAP_ETC);
 }
 
-u32 SonicteamUSA::System::JointPathData::fn_80019320() const {
+u32 SonicteamUSA::System::JointPathData::GetFlags() const {
     return m_data.expired() ? 0 : m_data.lock()->field_0x0;
 }
 
-void fn_80018F1C(SonicteamUSA::System::JointPathData *joint, SonicteamUSA::System::PathCtrl *path,
-                 int *outDir) {
+void AttachPathToJoint(SonicteamUSA::System::JointPathData *joint,
+                       SonicteamUSA::System::PathCtrl *path, int *outDir) {
     using namespace SonicteamUSA::System;
     PathCtrl target;
     target.m_data = joint->m_data;
     if (joint->field_0x14) {
-        target.fn_8001725C(0, true);
+        target.SetTravelSegmentIndex(0, true);
         *outDir = 0;
     } else {
         if (joint->m_data.expired()) {
             return;
         }
-        target.fn_8001725C(joint->m_data.lock()->GetPointCount() - 1, true);
+        target.SetTravelSegmentIndex(joint->m_data.lock()->GetPointCount() - 1, true);
         *outDir = 1;
     }
     *path = target;

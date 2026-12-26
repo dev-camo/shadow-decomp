@@ -42,28 +42,27 @@ CHECK_SIZEOF(FootingMovableParams, 0x28);
 /* FootingMovable::FootingMovable (class name from RTTI; the gadget's descriptor is "MOVE_FOOTING"):
  * a footing of FOOTINGMOVABLE.BIN that moves by its "type" (behaviour inferred):
  * - Types 0, 4 and 6 ("normal") place it on the line from its start to the start plus the offset
- *   (X, Y, Z), at half the offset's length times 1 - cos of an angle in degrees: at the start for
- *   0 and 360, at the offset for 180. The direction (for types 0 and 4 computed as (start +
- *   offset) - start) goes through Vector3::Normalized, which returns the zero vector for a length
- *   below 1e-6; such a footing stays at its start at every angle. Type 0 adds "acc" to the angle at
- *   every update, type 4 derives it from a sync time, type 6 adds dt * 20 * "acc" and pauses at 180
- *   and 360.
- * - Types 1 and 5 ("path") place it along the path "path id" (fn_8001C91C) at the same half cosine
- *   of half the value fn_800183D8 returns for the path (its length, inferred). Type 2 ("loop
- *   path") places it along the path at a distance that grows by "acc" * dt per update and loses
- *   the value fn_800183D8 returns whenever fn_8001C91C reports the end.
- * - Type 3 ("one way") places it at the start plus a fraction of the offset. The fraction starts
- *   at 0; every update adds 0.001 * "spd" * dt to it and sets it to 1 when it is then above 1
- *   (there is no lower limit). With "spd" 0, the default, the footing stays at its start.
- * For types 0 and 1, "spd" only sets the start: their start states (type 1's once fn_8001C7B4
- * finds the path) set the angle to g_gameState.clock.stageFrameCount modulo the rounded "spd",
- * or to 0 unless "spd" >= 0.5 (so also for NaN) (purpose unknown).
- * Type 3 waits for the switch of its com id, types 0 and 6 do when the id is > 0. While "pause
- * damage" is > 0, some attacks on the model's attack object stop it for that many seconds. Only
- * ResetFromOwner binds that attack callback (after a change of the "model" parameter); the
- * constructor never does, so a gadget that is only constructed ignores attacks.
- * Method, member and constant names are inferred, and so are the parameters' pointer, reference
- * and const spellings. */
+ *   (X, Y, Z), at half the offset's length times 1 - cos of an angle in degrees: at the start for 0
+ *   and 360, at the offset for 180. The direction (for types 0 and 4 computed as (start + offset) -
+ *   start) goes through Vector3::Normalized, which returns the zero vector for a length below 1e-6;
+ *   such a footing stays at its start at every angle. Type 0 adds "acc" to the angle at every
+ *   update, type 4 derives it from a sync time, type 6 adds dt * 20 * "acc" and pauses at 180 and
+ *   360.
+ * - Types 1 and 5 ("path") place it along the path "path id" (AdvanceAlongPath) at the same half
+ *   cosine of half the value GetLength returns for the path (its length, inferred). Type 2 ("loop
+ *   path") places it along the path at a distance that grows by "acc" * dt per update and loses the
+ *   value GetLength returns whenever AdvanceAlongPath reports the end.
+ * - Type 3 ("one way") places it at the start plus a fraction of the offset. The fraction starts at
+ *   0; every update adds 0.001 * "spd" * dt to it and sets it to 1 when it is then above 1 (there
+ *   is no lower limit). With "spd" 0, the default, the footing stays at its start. For types 0 and
+ *   1, "spd" only sets the start: their start states (type 1's once SelectPathByNumber finds the
+ *   path) set the angle to g_gameState.clock.stageFrameCount modulo the rounded "spd", or to 0
+ *   unless "spd" >= 0.5 (so also for NaN) (purpose unknown). Type 3 waits for the switch of its com
+ *   id, types 0 and 6 do when the id is > 0. While "pause damage" is > 0, some attacks on the
+ *   model's attack object stop it for that many seconds. Only ResetFromOwner binds that attack
+ *   callback (after a change of the "model" parameter); the constructor never does, so a gadget
+ *   that is only constructed ignores attacks. Method, member and constant names are inferred, and
+ *   so are the parameters' pointer, reference and const spellings. */
 class FootingMovable : public Gadget {
   public:
     /* The values of m_state (names inferred from what each state does). */

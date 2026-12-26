@@ -4,7 +4,7 @@
 #include "Game/UnkPathFollower_801B42E0.h"
 #include <dolphin/types.h>
 
-/* Filter callback for fn_8001CDA0 (requires non-null record). */
+/* Filter callback for FindNearestPath (requires non-null record). */
 static bool fn_801B483C(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x00410000) != 0;
 }
@@ -26,15 +26,15 @@ static void fn_801B4724(Vector3 *forward, Vector3 *up, const UnkRotation3 &rot) 
 UnkPathFollower_801B42E0::Impl::Impl() {}
 
 bool UnkPathFollower_801B42E0::Impl::AttachNearest(const Vector3 &position) {
-    if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, &position, &lbl_805E07A0, 0,
-                                                         fn_801B483C, 0)) {
+    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, 0.0f, &position,
+                                                             &lbl_805E07A0, 0, fn_801B483C, 0)) {
         return Advance(0.0f);
     }
     return false;
 }
 
 bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Vector3 *position) {
-    if (m_path.fn_80018150(position, &lbl_805E07A0, 0, 0.0f)) {
+    if (m_path.FindNearestOnLink(position, &lbl_805E07A0, 0, 0.0f)) {
         return Advance(0.0f);
     }
     return false;
@@ -45,8 +45,8 @@ bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
     UnkRotation3 rot;
     bool finished = false;
     if (m_path.IsValid()) {
-        finished = !pathManager->fn_8001C91C(&m_path, 0, &m_position, distance, &rot, 1);
-        if (!finished && m_path.fn_80018030()) {
+        finished = !pathManager->AdvanceAlongPath(&m_path, 0, &m_position, distance, &rot, 1);
+        if (!finished && m_path.IsAtStart()) {
             finished = true;
         }
         fn_801B4724(&m_forward, &m_up, rot);

@@ -20,13 +20,13 @@ class AirSaucerPathFollower {
      * be null (AirSaucer passes null for two of them at USA (GUPE8P) 0x801B187C). */
     void GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) const;
     /* Moves along the attached path by distance and recomputes the pose. Returns false when no
-     * path is attached or when fn_8001C91C reports the end of the path, and true while the
+     * path is attached or when AdvanceAlongPath reports the end of the path, and true while the
      * follower is still on it (AirSaucer keeps updating its pose while this is true). */
     bool Advance(float distance);
     /* Attaches to the nearest path near position along direction whose record has bit 0x200 or
      * 0x80000 set. Returns false when none is found, otherwise the result of Advance(0.0f), so a
      * false result can still leave the follower attached. Both pointers must be valid: they are
-     * passed on to fn_8001CDA0 without a null test. */
+     * passed on to FindNearestPath without a null test. */
     bool AttachNearest(const Vector3 *position, const Vector3 *direction);
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;

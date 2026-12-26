@@ -31,11 +31,11 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
     fn_801A6648();
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
-    pathManager->fn_8001DB08(resource, position, rotation, 2, &m_path,
-                             selectLocalRecord ? Plane(lbl_805E07A0, Vector3(1.0f, zero, zero))
-                                               : lbl_80570B50);
-    m_path.fn_80018304();
-    field_0x58 = m_path.fn_800183D8();
+    pathManager->LoadTransformedPath(
+        resource, position, rotation, 2, &m_path,
+        selectLocalRecord ? Plane(lbl_805E07A0, Vector3(1.0f, zero, zero)) : lbl_80570B50);
+    m_path.MoveToLinkStart();
+    field_0x58 = m_path.GetLength();
     if (reversed == 0) {
         field_0x5C = 0;
     } else {
@@ -47,7 +47,7 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
 
 void Unk801A6844::fn_801A6648() {
     if (m_path.IsValid()) {
-        UnkPathManager_8001B494::Instance()->fn_8001E2DC(&m_path);
+        UnkPathManager_8001B494::Instance()->RemovePath(&m_path);
     }
 }
 
@@ -55,12 +55,12 @@ bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *r
     bool result = false;
     if (m_path.IsValid()) {
         if (field_0x5C == 0) {
-            m_path.fn_80018304();
+            m_path.MoveToLinkStart();
         } else {
-            m_path.fn_800181BC();
+            m_path.MoveToLinkEnd();
         }
-        result = UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, field_0x5C, position,
-                                                                  distance, rotation, 1);
+        result = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+            &m_path, field_0x5C, position, distance, rotation, 1);
         if (rotation != 0) {
             Matrix34 matrix;
             matrix.SetIdentity();
