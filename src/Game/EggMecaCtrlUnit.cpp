@@ -532,7 +532,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 
     if (g_gameState.currentStage.stageId == 411) {
         source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 15));
-        UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("IronBall"), source);
+        UnkRegistry_8010A458::Instance()->Register("IronBall", source);
         if (source != 0) {
             m_auraClump = RpClumpClone(source);
         }
@@ -557,7 +557,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 }
 
 EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
-    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("IronBall"));
+    UnkRegistry_8010A458::Instance()->Unregister("IronBall");
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
@@ -1395,7 +1395,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
-    UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("Aura"), source);
+    UnkRegistry_8010A458::Instance()->Register("Aura", source);
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -1417,7 +1417,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
 }
 
 EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
-    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("Aura"));
+    UnkRegistry_8010A458::Instance()->Unregister("Aura");
     if (m_motionBinding != 0) {
         delete m_motionBinding;
         m_motionBinding = 0;

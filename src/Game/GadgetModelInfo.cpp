@@ -481,8 +481,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
             static_cast<RpClump *>(resources->GetData(m_resourceKey, part.partInfo->clumpFile));
         if (part.partInfo->uvAnimFile != 0) {
             part.uvAnimFile = part.partInfo->uvAnimFile;
-            UnkRegistry_8010A458::Instance()->fn_801EB660(std::string(part.partInfo->uvAnimFile),
-                                                          part.clump);
+            UnkRegistry_8010A458::Instance()->Register(part.partInfo->uvAnimFile, part.clump);
         } else {
             part.uvAnimFile = 0;
         }
@@ -575,7 +574,7 @@ void GadgetModelInfo::DeleteAllModels() {
     Detach();
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
         if (it->uvAnimFile != 0) {
-            UnkRegistry_8010A458::Instance()->fn_801EB550(std::string(it->uvAnimFile));
+            UnkRegistry_8010A458::Instance()->Unregister(it->uvAnimFile);
         }
         if (it->clump != 0) {
             RpClumpForAllAtomics(it->clump, ClearAtomicMaterialState, 0);
