@@ -68,8 +68,8 @@ class EnemyWeapon {
      * fn_801AB650, as the matrix does. They do nothing for a null matrix. */
     void fn_801AB590(Matrix34 *matrix);
     void fn_801AB650(Matrix34 *matrix);
-    /* Sets the position to the matrix's translation and the rotation to fn_800494F8's angles of
-     * the matrix; nothing for a null matrix. */
+    /* Sets the position to the matrix's translation and the rotation to GetRotZXY's angles of the
+     * matrix; nothing for a null matrix. */
     void fn_801AB710(Matrix34 *matrix);
     /* Releases the weapon, creates the one of weaponKind for the owner (fn_8005BBF4) and, when it
      * has a model, passes m_materialParam to that model (WeaponModel::SetMaterialParam). weaponKind

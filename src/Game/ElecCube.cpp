@@ -123,7 +123,7 @@ void ElecCube::UpdateModelMatrix() {
 
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
-        fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
+        RotateMatrix(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
         matrix.Scale(m_scale, m_scale, m_scale);
         m_model->SetMatrix(&matrix);
     }

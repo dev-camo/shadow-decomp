@@ -218,7 +218,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             m_model->DisableAllCollisionSettings();
 
             UnkRotation3 angles;
-            fn_800494F8(&angles, &m_grabMatrix);
+            GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xAC * field_0xA8;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,

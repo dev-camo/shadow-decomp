@@ -43,6 +43,54 @@ struct Line {
 } // namespace Sonicteam
 CHECK_SIZEOF(Sonicteam::System::Geometry::Line, 0x18);
 
+/* Rotations by the three angles of an UnkRotation3, in radians. A RotateOrder says about which axis
+ * they turn a vector first, second and last; a matrix is multiplied by the three rotations in the
+ * opposite order. Pointers must be non-null (unchecked). The names are inferred, except those of
+ * the three GetRot functions. */
+
+/* Multiplies the matrix by the rotation. */
+void RotateMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
+/* Sets the matrix to the rotation, with a zero translation. */
+void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
+/* Returns the matrix multiplied by the rotation.
+ *
+ * The result by value and the const reference are inferred (the body passes matrix directly to
+ * Matrix34::Copy without a null check, and Vehicle::BirdBase::AirBolt::UpdateWeaponMatrices at USA
+ * (GUPE8P) 0x802CC4BC passes Matrix34::Translation's temporary directly as matrix). In that
+ * release, 12 of its 13 call sites pass a stack slot for the result and copy it with Matrix34::Copy
+ * right after the call, for example Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and
+ * 0x802F0B3C; the thirteenth (0x80237FDC) passes on the result pointer it was given. In
+ * UpdateMatrix and in Katana's RequestBullet (0x80275E50) the slot lies below the slot of
+ * Matrix34::Translation's result from the statement before, which is where this compiler puts the
+ * temporary of a later statement. */
+Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order);
+/* Returns the matrix multiplied by the inverse of the rotation. The result by value is inferred, as
+ * for GetRotatedMatrix: Vehicle::AirSaucer::fn_801B0CD4 (USA (GUPE8P) 0x801B0D34) passes a stack
+ * slot below the slots of the two matrix temporaries before it and copies it with Matrix34::Copy
+ * (0x801B0D40). */
+Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rotation,
+                                 RotateOrder order);
+/* Returns the vector turned by the rotation. The reference is inferred (the code is that of a
+ * pointer parameter): Boss::Camera's LamborghiniImpl::UpdatePoints passes a vector built for the
+ * call, at r1+0x90 below its named locals (USA (GUPE8P) 0x8031A668-0x8031A694). A named vector is
+ * placed among them instead and moves the other locals' stack offsets (measured); the instructions
+ * are otherwise the same. */
+Vector3 RotateVector(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order);
+/* Returns the rotation as a quaternion. The result by value is inferred: fn_8040F16C,
+ * ThrowBombImpl::UpdateFlying, and PierrotBall::Update place the result in a call temporary's stack
+ * slot below named locals and pass it straight to Quat's copy constructor. */
+Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order);
+/* Returns the angles of the quaternion's rotation for ROTATE_ORDER_ZXY, and zero angles for the
+ * other two orders. The const reference is inferred: with it, fn_8040F16C passes the result of
+ * Quat::Slerp straight through and compiles to the original's argument order. */
+UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order);
+/* Store the angles of the matrix's rotation for ROTATE_ORDER_ZXY, ROTATE_ORDER_YXZ and
+ * ROTATE_ORDER_XYZ. The names are those of three functions in an unstripped PS2 binary of Sonic
+ * Heroes, which do the same for an RwMatrix and three integer angles. */
+void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix);
+void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix);
+void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix);
+
 extern "C" {
 
 /* A zero vector that the startup code at 0x8040EA64 stores (together with a 2D one at 0x805E07B0);
@@ -53,22 +101,10 @@ extern UnkRotation3 lbl_805E07B8;
 void fn_8040E970(UnkRotation3 *vector);
 /* Sets both components to the float at USA (GUPE8P) 0x8051A4E8, 0.0f (behaviour from its body). */
 void fn_8040E988(Vector2 *vector);
-/* Multiplies the matrix by the rotation that turns a vector by the three angles in the given order
- * (behaviour from its body). */
-void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
-/* Sets the matrix to the rotation by the three angles in the given order; fn_8001E070 multiplies it
- * onto an existing matrix (behaviour from its body). */
-void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
 /* Matrix helpers below 0x80050000 called by game units (descriptions inferred from the callers). */
-/* Stores the angles of the matrix's rotation in angles (fn_800494F8), and the same angles in the
- * order the rotation vector of a character info uses (fn_800493C4). */
-void fn_800494F8(UnkRotation3 *angles, const Matrix34 *matrix);
-void fn_800493C4(UnkRotation3 *angles, const Matrix34 *matrix);
 /* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
  * Requires non-null translation and matrix. */
 void fn_80049690(Vector3 *translation, const Matrix34 *matrix);
-/* Matrix-to-angle sibling with a different rotation order (description inferred). */
-void fn_80049290(UnkRotation3 *angles, const Matrix34 *matrix);
 /* Blends angles using the wrapped difference and relative weights (description inferred). */
 float fn_8004924C(float from, float to, float a, float b);
 /* Returns the value that divides the range between from and to in the ratio a to b: fn_8004924C for
@@ -93,15 +129,6 @@ inline float InterpolateByRatio(float from, float to, float a, float b) {
  * the order in which they turn a vector. */
 /* Wraps an angle in radians into the range -pi to pi (behaviour inferred). */
 float fn_8040E99C(float angle);
-/* Converts a rotation vector to a quaternion, and a quaternion to a rotation vector (behaviour
- * inferred; the second returns the zero vector for every order except ROTATE_ORDER_ZXY). The
- * by-value quaternion result is inferred: fn_8040F16C, ThrowBombImpl::UpdateFlying, and
- * PierrotBall::Update place the result in a call temporary's stack slot below named locals and pass
- * it straight to Quat's copy constructor. */
-Quat fn_804102F4(const UnkRotation3 *rotation, RotateOrder order);
-/* The const reference is inferred: with it, fn_8040F16C passes the result of Quat::Slerp straight
- * through and compiles to the original's argument order. */
-UnkRotation3 fn_80410204(const Quat &quaternion, RotateOrder order);
 /* Interpolation of the segment in fn_8040EFA4.cpp: matrices through quaternions with a linear
  * translation, rotation vectors through quaternions, positions linearly, and angles the shorter
  * way round. The matrix interpolation returns its result by value (inferred; the code is that of
@@ -126,9 +153,8 @@ inline float fn_80181F18(float a, float b) {
 /* Wraps an angle in radians by one turn: the fractional part (fn_8040EA40) of angle / (2 * pi)
  * times 2 * pi, plus 2 * pi when that is negative (behaviour from its body). */
 float fn_8040E9D8(float angle);
-/* Functions defined in fn_8040F364.cpp (descriptions inferred; fn_8040FB88 is declared below,
- * after this block, as it returns bool, and fn_80410098 below for C++ only, as it takes a
- * reference). */
+/* Functions defined in fn_8040F364.cpp (descriptions inferred; fn_8040FB88 is declared below, after
+ * this block, as it returns bool). */
 /* Rotation vector of a forward and an up direction, in the order ROTATE_ORDER_ZXY (fn_8040F364,
  * declared below for C++ only, as it takes references) and ROTATE_ORDER_XYZ (fn_8040F450), and the
  * one of them that order selects (fn_8040F5F4; ROTATE_ORDER_YXZ gives the zero vector). They return
@@ -154,11 +180,6 @@ Vector3 fn_8040FB08(const Matrix34 *matrix);
 Vector3 fn_8040FC3C(const Sonicteam::System::Geometry::Line *segment, const Vector3 *point);
 Vector3 fn_8040FC78(float *fraction, const Sonicteam::System::Geometry::Line *segment,
                     const Vector3 *point);
-/* Returns the matrix rotated by the inverse of a rotation vector. The by-value result is inferred,
- * as for fn_8040FFBC below: Vehicle::AirSaucer::fn_801B0CD4 (USA (GUPE8P) 0x801B0D34) passes a
- * stack slot below the slots of the two matrix temporaries before it and copies it with
- * Matrix34::Copy (0x801B0D40). */
-Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order);
 /* A segment helper outside fn_8040F364.cpp: the distance from point to the closest point of the
  * segment, which it also stores in closest unless that is null (the square root of fn_8003C660;
  * behaviour from its body). */
@@ -191,14 +212,6 @@ extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
  * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
  * sp+0x60. */
 extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
-
-/* Returns the vector rotated by a rotation vector in the given order (behaviour inferred). The
- * reference is inferred (the code is that of a pointer parameter): Boss::Camera's
- * LamborghiniImpl::UpdatePoints passes a vector built for the call, at r1+0x90 below its named
- * locals (USA (GUPE8P) 0x8031A668-0x8031A694). A named vector is placed among them instead and
- * moves the other locals' stack offsets (measured); the instructions are otherwise the same. */
-extern "C" Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation,
-                               RotateOrder order);
 
 /* The rotation vector of a forward and an up direction in the order ROTATE_ORDER_ZXY (see
  * fn_8040F5F4 above). The references are inferred from VacuumContainer::Container::Update, which
@@ -290,19 +303,6 @@ extern "C" float fn_8003BC14(const Sonicteam::System::Geometry::Line *a,
  * reference (inferred): Vehicle::AirSaucer's turn helper passes the temporary that
  * Vector3::Normalized returns straight to it (USA (GUPE8P) 0x801B2A7C). */
 extern "C" Matrix34 fn_8040FD8C(const Vector3 &axis, float angle);
-
-/* Returns the matrix rotated by a rotation vector in the given order. The by-value result and const
- * reference on matrix are inferred (the body passes matrix directly to Matrix34::Copy without a
- * null check, and Vehicle::BirdBase::AirBolt::UpdateWeaponMatrices at USA 0x802CC4BC passes
- * Matrix34::Translation's temporary directly as matrix). In USA (GUPE8P) 12 of its 13 call sites
- * pass a stack slot for the result and copy it with Matrix34::Copy right after the call, for
- * example Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and 0x802F0B3C; the
- * thirteenth (0x80237FDC) passes on the result pointer it was given. In UpdateMatrix and in
- * Katana's RequestBullet (0x80275E50) the slot lies below the slot of Matrix34::Translation's
- * result from the statement before, which is where this compiler puts the temporary of a later
- * statement. */
-extern "C" Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation,
-                                RotateOrder order);
 
 /* Writes the translation column of the matrix from a vector (see fn_8040FAA0 above). The const
  * reference is inferred (the code is that of a pointer parameter): Player::Shadow::ShadowMotion

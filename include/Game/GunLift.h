@@ -56,9 +56,9 @@ class GunLift : public TVehicleBase {
     /* Sets up m_path at position (rotation is not used) and places the parts with
      * UpdateMatrices(0.0f). */
     virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
-    /* Copies the translation and the angles (fn_800493C4) of frame 10 of part 1 of the turret
-     * model to the non-null arguments. The matrix starts as the identity, and fn_80169EF0 leaves it
-     * so when the part, the frame or the frame's matrix is missing; the identity's translation and
+    /* Copies the translation and the angles (GetRotYXZ) of frame 10 of part 1 of the turret model
+     * to the non-null arguments. The matrix starts as the identity, and fn_80169EF0 leaves it so
+     * when the part, the frame or the frame's matrix is missing; the identity's translation and
      * angles are then copied. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Clears the angles, the speed, the shot timer and the lift flags, passes 1.0f to

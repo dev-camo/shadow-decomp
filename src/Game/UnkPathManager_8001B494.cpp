@@ -51,8 +51,7 @@ void UnkPathManager_8001B494::LoadPaths(UnkPathPoints_80016AAC **pointsList) {
     }
 }
 
-/* Rotation-order helper (behaviour inferred). */
-extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
+void RotateMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
     switch (order) {
     case ROTATE_ORDER_XYZ:
         if (rotation->z != 0.0f) {
@@ -108,7 +107,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
     Matrix34 reflection;
     Matrix34 flip;
     Matrix34 placement = Matrix34::Translation(*position);
-    fn_8001E070(&placement, &rotation, rotateOrder);
+    RotateMatrix(&placement, &rotation, rotateOrder);
     bool hasMirror = mirror.normal.x != lbl_805E07A0.x || mirror.normal.y != lbl_805E07A0.y ||
                      mirror.normal.z != lbl_805E07A0.z;
     if (hasMirror) {
@@ -132,13 +131,13 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
     }
     for (int i = 0; i < points->count; i++, source++, destination++) {
         Matrix34 transform;
-        fn_800193B8(&transform, &source->rotation, ROTATE_ORDER_YXZ);
+        SetRotationMatrix(&transform, &source->rotation, ROTATE_ORDER_YXZ);
         transform = placement * Matrix34::Translation(fn_800169F8(&source->position)) * transform;
         destination->position = ToRwV3d(fn_800496F8(transform));
         if (mirrored) {
             transform *= flip;
         }
-        fn_800493C4(&destination->rotation, &transform);
+        GetRotYXZ(&destination->rotation, &transform);
         if (mirrored) {
             destination->rotation.y += lbl_805FAD38;
             if (destination->rotation.y > lbl_805FAD38) {

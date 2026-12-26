@@ -229,7 +229,7 @@ void Bomb::OnCommand(CharCommand &command) {
             field_0xA0 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
+            GetRotZXY(&m_charInfo->m_rotation, &m_grabMatrix);
 
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));

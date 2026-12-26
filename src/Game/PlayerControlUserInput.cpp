@@ -495,8 +495,8 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         case CharInfo::ID_DARK_SPIN_ENTRANCE:
             if (!m_player->m_status.Test(PlayerStatus::Hang) &&
                 !m_player->m_status.Test(PlayerStatus::HoldObject)) {
-                Vector3 worldDir = fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &nearChar->m_rotation,
-                                               nearChar->m_rotateOrder);
+                Vector3 worldDir = RotateVector(Vector3(0.0f, 0.0f, -1.0f), &nearChar->m_rotation,
+                                                nearChar->m_rotateOrder);
                 Path path;
                 if (path.SearchAt(m_player, m_player->m_position, worldDir, 40.0f, true) ==
                     Path::KIND_DARK_SPIN) {

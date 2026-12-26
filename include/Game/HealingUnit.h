@@ -187,7 +187,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
      *   field_0x90, set field_0x8C to -320 units, reset m_charInfo's acceleration with
      *   Vector3::Clear and set its velocity to the grab matrix's rotation applied to (0, 100, -80)
      *   for a throw or (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the
-     *   grab matrix (fn_800494F8) before the velocity. Both enter STATE_FLYING and set
+     *   grab matrix (GetRotZXY) before the velocity. Both enter STATE_FLYING and set
      *   FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
      *   passes the command, the model, 1 and the unit's own position and rotation to fn_8033F0F8,

@@ -987,7 +987,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     Vector3 position(0.0f, 0.0f, 50.0f);
     position = m_beamMatrix * position;
     UnkRotation3 angles;
-    fn_80049290(&angles, &m_matrix);
+    GetRotXYZ(&angles, &m_matrix);
     /* The original does not test the probe here; Init must have created it. */
     m_probe->SetPosition(position);
     m_probe->SetRotation(angles);

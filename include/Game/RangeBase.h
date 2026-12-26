@@ -50,9 +50,9 @@ class RangeBase {
     /* Returns a vector by value: CharaColliBody's UnkSlot31 adds its length to the float at 0x10,
      * and the base implementation of slot 21 compares its components with 0.0f. */
     virtual Vector3 UnkSlot1() = 0;
-    /* The range's rotation angles: RangeBox returns its box's rotation (0x80029520) and passes
-     * it to fn_8001E070 as a rotation (0x8002B710), and RangeTriangle returns the zero rotation
-     * at 0x805E07B8 (0x80035DCC). The base implementation of slot 21 tests each angle. */
+    /* The range's rotation angles: RangeBox returns its box's rotation (0x80029520) and passes it
+     * to RotateMatrix as a rotation (0x8002B710), and RangeTriangle returns the zero rotation at
+     * 0x805E07B8 (0x80035DCC). The base implementation of slot 21 tests each angle. */
     virtual const UnkRotation3 *UnkSlot2() = 0;
     /* The order of slot 2's angles (name inferred): RangeBox returns its box's. ROTATE_ORDER_XYZ in
      * this class (0x80028C94). */
@@ -179,21 +179,22 @@ CHECK_OFFSETOF(RangeBase, flags, 0x1C);
 CHECK_OFFSETOF(RangeBase, field_0x24, 0x24);
 CHECK_SIZEOF(RangeBase, 0x2C);
 
-/* The angles of matrix's rotation in the given order, through the three angle helpers, or zero for
- * any other value (placeholder name). The range files call it out of line: the copy is kept in
- * RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule (0x8002DCF0) and the range after it
- * (0x80030B44) call it too. matrix must be non-null, unchecked. */
-inline UnkRotation3 fn_80029418(const Matrix34 *matrix, RotateOrder order) {
+/* Returns the angles of the matrix's rotation for the given order (GetRotXYZ, GetRotYXZ or
+ * GetRotZXY), and zero angles for any other value (name inferred). The range files call it out of
+ * line: the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule
+ * (0x8002DCF0) and the range after it (0x80030B44) call it too. matrix must be non-null,
+ * unchecked. */
+inline UnkRotation3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
     UnkRotation3 angles;
     switch (order) {
     case ROTATE_ORDER_XYZ:
-        fn_80049290(&angles, matrix);
+        GetRotXYZ(&angles, matrix);
         break;
     case ROTATE_ORDER_YXZ:
-        fn_800493C4(&angles, matrix);
+        GetRotYXZ(&angles, matrix);
         break;
     case ROTATE_ORDER_ZXY:
-        fn_800494F8(&angles, matrix);
+        GetRotZXY(&angles, matrix);
         break;
     }
     return angles;

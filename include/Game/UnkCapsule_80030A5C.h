@@ -12,7 +12,7 @@
  * layout of UnkCylinder_80034854 but its own constructor. SonicteamUSA::System::DebugDispCapsule
  * keeps one and draws it with the half length along z and the radius across x and y; the collision
  * world's fn_800C799C and fn_800C78D4 build their probes from it. order belongs to the rotation:
- * RangeCapsule passes both to fn_8001E070. The float names are inferred. */
+ * RangeCapsule passes both to RotateMatrix. The float names are inferred. */
 struct UnkCapsule_80030A5C {
     UnkCapsule_80030A5C(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
                         float halfLength, float radius);

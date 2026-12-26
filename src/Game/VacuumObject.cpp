@@ -232,8 +232,8 @@ Matrix34 VacuumObject::GetDefaultTargetMatrix() {
         return *m_impl->m_weapon.lock()->GetMuzzleMatrix();
     } else if (!m_impl->m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> charInfo = m_impl->m_charInfo.lock();
-        return fn_8040FFBC(Matrix34::Translation(charInfo->m_position), &charInfo->m_rotation,
-                           charInfo->m_rotateOrder);
+        return GetRotatedMatrix(Matrix34::Translation(charInfo->m_position), &charInfo->m_rotation,
+                                charInfo->m_rotateOrder);
     }
     //! @bug When both the weapon and the character info have expired, the function returns
     //! without writing its result, and the callers copy whatever the result holds.

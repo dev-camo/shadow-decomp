@@ -76,7 +76,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
 
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
             fn_80049690(&m_charInfo->m_position, &matrix);
-            fn_800493C4(&m_charInfo->m_rotation, &matrix);
+            GetRotYXZ(&m_charInfo->m_rotation, &matrix);
         }
     } else if (m_pole->m_holder->GetParams()->type != 0) {
         Vector3 move = *(m_pole->GetRollVelocity());

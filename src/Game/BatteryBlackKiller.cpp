@@ -357,7 +357,7 @@ void BatteryBlackKiller::SendStartJump() {
     boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
     if (character) {
-        Matrix34 matrix = fn_8040FFBC(lbl_805E0720, &m_rotation, m_rotateOrder);
+        Matrix34 matrix = GetRotatedMatrix(lbl_805E0720, &m_rotation, m_rotateOrder);
 
         matrix.RotateY(m_angles.y);
 

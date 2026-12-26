@@ -40,7 +40,7 @@ void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection)
     if (outDirection != 0) {
         Matrix34 matrix;
         matrix.SetIdentity();
-        fn_8001E070(&matrix, &rotation, ROTATE_ORDER_YXZ);
+        RotateMatrix(&matrix, &rotation, ROTATE_ORDER_YXZ);
         *outDirection = matrix * Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
     }
 }

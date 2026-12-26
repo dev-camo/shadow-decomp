@@ -35,10 +35,10 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, Rotat
         return *to;
     }
 
-    Quat fromRotation(fn_804102F4(from, order));
-    Quat toRotation(fn_804102F4(to, order));
+    Quat fromRotation(RotationToQuat(from, order));
+    Quat toRotation(RotationToQuat(to, order));
 
-    return fn_80410204(Quat::Slerp(fromRotation, toRotation, t), order);
+    return QuatToRotation(Quat::Slerp(fromRotation, toRotation, t), order);
 }
 
 /* Interpolates a rotation matrix from one to another by t (0 to 1): the rotations through

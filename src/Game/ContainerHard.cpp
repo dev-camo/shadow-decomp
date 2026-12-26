@@ -206,7 +206,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
             UnkRotation3 angles;
-            fn_800494F8(&angles, &m_grabMatrix);
+            GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB8 * field_0xB4;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,

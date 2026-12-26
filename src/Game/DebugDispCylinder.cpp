@@ -25,7 +25,7 @@ void DebugDispCylinder::Render(const Vector3 &center, float halfLength, float ra
                                const UnkRotation3 &rotation, const ColorARGB &color,
                                RotateOrder order) {
     Matrix34 matrix = Matrix34::Translation(center);
-    fn_8001E070(&matrix, &rotation, order);
+    RotateMatrix(&matrix, &rotation, order);
     float diameter = 2.0f * radius;
     matrix.Scale(diameter, diameter, 2.0f * halfLength);
 

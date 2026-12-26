@@ -21,7 +21,7 @@ void DebugDispBox::Draw() {
 void DebugDispBox::Render(const Vector3 &center, const Vector3 &halfSize,
                           const UnkRotation3 &rotation, const ColorARGB &color, RotateOrder order) {
     Matrix34 matrix = Matrix34::Translation(center);
-    fn_8001E070(&matrix, &rotation, order);
+    RotateMatrix(&matrix, &rotation, order);
     matrix.Scale(2.0f * halfSize.x, 2.0f * halfSize.y, 2.0f * halfSize.z);
 
     /* Declared const: without it the clump is loaded into another register and copied (one

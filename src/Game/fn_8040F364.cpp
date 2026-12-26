@@ -1,9 +1,9 @@
-/* Rotation and segment helpers (the unit's original file name is unknown): rotation vectors
- * (angles about the x, y and z axes) from direction vectors, the angle between two vectors, the
- * projection of a vector, the closest point on a segment, axis-angle matrices, and the conversions
- * between rotation vectors, matrices and quaternions. Function names stay fn_ placeholders;
- * descriptions of behaviour are inferred from the code. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* Rotation and segment helpers (the unit's original file name is unknown): rotation vectors (angles
+ * about the x, y and z axes) from direction vectors, the angle between two vectors, the projection
+ * of a vector, the closest point on a segment, axis-angle matrices, and the conversions between
+ * rotation vectors, matrices and quaternions. The names and the descriptions of behaviour are
+ * inferred from the code. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include <cmath>
 
 #include "Game/SharedConstants.h"
@@ -13,9 +13,7 @@
 
 using Sonicteam::System::Geometry::Line;
 
-extern "C" {
-
-Quat fn_804102F4(const UnkRotation3 *rotation, RotateOrder order) {
+Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 matrix;
     matrix = lbl_805E0720;
 
@@ -45,7 +43,7 @@ Quat fn_804102F4(const UnkRotation3 *rotation, RotateOrder order) {
 
 /* Every order except ROTATE_ORDER_ZXY gives the zero vector; the cases of the other two are empty
  * in the original. */
-UnkRotation3 fn_80410204(const Quat &quaternion, RotateOrder order) {
+UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
     Matrix34 matrix(Matrix34::Rotation(quaternion));
 
     switch (order) {
@@ -65,7 +63,7 @@ UnkRotation3 fn_80410204(const Quat &quaternion, RotateOrder order) {
     return UnkRotation3(0.0f, 0.0f, 0.0f);
 }
 
-Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order) {
+Vector3 RotateVector(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order) {
     Vector3 rotated = vector;
 
     switch (order) {
@@ -92,7 +90,7 @@ Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, RotateO
     return rotated;
 }
 
-Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order) {
+Matrix34 GetRotatedMatrix(const Matrix34 &matrix, const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 rotated;
     rotated = matrix;
 
@@ -117,7 +115,8 @@ Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, Rotat
     return rotated;
 }
 
-Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
+Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rotation,
+                                 RotateOrder order) {
     Matrix34 rotated;
     rotated = *matrix;
 
@@ -342,5 +341,4 @@ UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up) {
     rotation.y = yaw;
     rotation.z = roll;
     return rotation;
-}
 }

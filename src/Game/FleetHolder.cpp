@@ -406,7 +406,7 @@ void EggCannon::fn_800CEA8C() {
         yaw.RotateY(m_yaw);
         m_baseMatrix = m_baseMatrix * yaw;
         fn_80049690(&m_baseInfo->m_position, &m_baseMatrix);
-        fn_800493C4(&m_baseInfo->m_rotation, &m_baseMatrix);
+        GetRotYXZ(&m_baseInfo->m_rotation, &m_baseMatrix);
         m_baseModel->SetMatrix(&m_baseMatrix);
     }
 }
@@ -436,7 +436,7 @@ void EggCannon::fn_800CE858() {
         pitch.RotateX(m_pitch);
         m_barrelMatrix = m_barrelMatrix * pitch;
         fn_80049690(&m_barrelInfo->m_position, &m_barrelMatrix);
-        fn_800493C4(&m_barrelInfo->m_rotation, &m_barrelMatrix);
+        GetRotYXZ(&m_barrelInfo->m_rotation, &m_barrelMatrix);
         m_barrelModel->SetMatrix(&m_barrelMatrix);
     }
     if (m_target) {

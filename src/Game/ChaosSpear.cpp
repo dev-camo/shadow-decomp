@@ -161,7 +161,7 @@ void ChaosSpear::UpdateMatrix() {
         m_matrix = Matrix34::Translation(charInfo->m_position);
 
         m_matrix =
-            fn_8040FFBC(m_matrix, &charInfo->m_rotation, fn_801DBD00(charInfo->m_rotateOrder));
+            GetRotatedMatrix(m_matrix, &charInfo->m_rotation, fn_801DBD00(charInfo->m_rotateOrder));
     }
 }
 

@@ -549,7 +549,7 @@ void Coaster::BuildMatrices() {
     m_matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
         UnkRotation3 angles;
-        fn_800494F8(&angles, &m_matrix);
+        GetRotZXY(&angles, &m_matrix);
         m_matrix = lbl_805E0720;
         m_matrix.RotateY(angles.y);
     }
@@ -568,7 +568,7 @@ void Coaster::BuildMatrices() {
         m_matrix2 = rotation * m_matrix2;
     }
 
-    fn_800493C4(&m_charInfo->m_rotation, &m_matrix);
+    GetRotYXZ(&m_charInfo->m_rotation, &m_matrix);
 
     Matrix34 translation = lbl_805E0720;
     translation.Translate(m_charInfo->m_position);
@@ -594,7 +594,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
         UnkRotation3 angles;
-        fn_800494F8(&angles, &matrix);
+        GetRotZXY(&angles, &matrix);
         matrix = lbl_805E0720;
         matrix.RotateY(angles.y);
     }
@@ -618,7 +618,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
-    fn_800494F8(&m_angles, &m_matrix2);
+    GetRotZXY(&m_angles, &m_matrix2);
     hit->ReceiveCommand(new Player::TouchHangCommand(
         boost::weak_ptr<CharInfo>(m_charInfo), &m_position, &m_angles,
         Player::TouchHangCommand::HANG_CAN_JUMP | Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
@@ -709,7 +709,7 @@ void Coaster::OnCommand(CharCommand &command) {
             matrix.RotateY(m_rotation.y);
             if (s_stage->field_0x10) {
                 UnkRotation3 angles;
-                fn_800494F8(&angles, &matrix);
+                GetRotZXY(&angles, &matrix);
                 matrix = lbl_805E0720;
                 matrix.RotateY(angles.y);
             }

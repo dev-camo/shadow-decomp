@@ -597,9 +597,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
 
 void RangeBox::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, RotateOrder order) {
     m_world = Matrix34::Translation(*position);
-    fn_8001E070(&m_world, rotation, order);
+    RotateMatrix(&m_world, rotation, order);
     m_world *= Matrix34::Translation(UnkSlot1());
-    fn_8001E070(&m_world, UnkSlot2(), GetRotateOrder());
+    RotateMatrix(&m_world, UnkSlot2(), GetRotateOrder());
     field_0x4.x = m_world.At(0, 3);
     field_0x4.y = m_world.At(1, 3);
     field_0x4.z = m_world.At(2, 3);
@@ -608,7 +608,7 @@ void RangeBox::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, 
 
 void RangeBox::UnkSlot19(const Matrix34 *matrix) {
     m_world = *matrix * Matrix34::Translation(UnkSlot1());
-    fn_8001E070(&m_world, UnkSlot2(), GetRotateOrder());
+    RotateMatrix(&m_world, UnkSlot2(), GetRotateOrder());
     field_0x4.x = m_world.At(0, 3);
     field_0x4.y = m_world.At(1, 3);
     field_0x4.z = m_world.At(2, 3);
@@ -1111,9 +1111,9 @@ UnkRotation3 RangeBox::UnkSlot0() {
     if (!field_0x24.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
         owner->UnkSlot29();
-        return fn_80029418(&m_world, owner->GetRotateOrder());
+        return MatrixToRotation(&m_world, owner->GetRotateOrder());
     }
-    return fn_80029418(&m_world, m_box.m_order);
+    return MatrixToRotation(&m_world, m_box.m_order);
 }
 
 } // namespace Range

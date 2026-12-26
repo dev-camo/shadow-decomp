@@ -64,8 +64,8 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             info->m_rotation = m_angles;
         } else {
             /* Converts the angles from this command's rotate order to the character info's. */
-            Quat converted(fn_804102F4(&m_angles, m_order));
-            info->m_rotation = fn_80410204(converted, fn_801DBD00(info->m_rotateOrder));
+            Quat converted(RotationToQuat(&m_angles, m_order));
+            info->m_rotation = QuatToRotation(converted, fn_801DBD00(info->m_rotateOrder));
         }
         m_flags |= FLAG_RECEIVED;
     }

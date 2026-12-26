@@ -182,7 +182,7 @@ static void AimGun(_stMtnCallbackParam *data) {
     bigfoot->m_gunAngles.z = fn_8012773C(0.0f, bigfoot->m_gunAngles.z, rate);
     Matrix34 turn;
     turn.SetIdentity();
-    fn_8001E070(&turn, &bigfoot->m_gunAngles, ROTATE_ORDER_YXZ);
+    RotateMatrix(&turn, &bigfoot->m_gunAngles, ROTATE_ORDER_YXZ);
     node *= turn;
     Matrix34ToMotionMatrix(data->matrix, &node);
 }

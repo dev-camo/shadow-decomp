@@ -141,7 +141,7 @@ const int lbl_804C8A68[9] = {0, 31, 8, 9, 15, 26, 24, 11, 10};
 
 Matrix34 fn_8018F870(const UnkRotation3 *rotation, RotateOrder order) {
     Matrix34 matrix;
-    fn_800193B8(&matrix, rotation, order);
+    SetRotationMatrix(&matrix, rotation, order);
     return matrix;
 }
 

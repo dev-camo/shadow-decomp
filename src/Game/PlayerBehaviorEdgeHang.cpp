@@ -186,8 +186,8 @@ void EdgeHang::UpdateClimb(float dt) {
 
 void EdgeHang::OnCharaColliMove(CharaColliMoveArgs &args) {
     Matrix34 mat(Matrix34::Translation(args.m_currentPose.m_position));
-    mat = fn_8040FFBC(mat, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
-    mat = fn_8040FEBC(&mat, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
+    mat = GetRotatedMatrix(mat, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
+    mat = GetInverseRotatedMatrix(&mat, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
     mat.Translate(-args.m_prevPose.m_position);
     m_edgePos = mat * m_edgePos;
     m_edgeNormal = mat.TransformDirection(m_edgeNormal);

@@ -76,7 +76,7 @@ void Container::Shoot(const Vector3 *velocity) {
 
     UnkRotation3 angles;
 
-    fn_800494F8(&angles, &matrix);
+    GetRotZXY(&angles, &matrix);
 
     fn_8027B3E8(GetOwner(), m_model, m_modelIndex, m_select, m_value, GetPosition(), &angles,
                 velocity, m_scoreId, lbl_805EFEE8, s_scale);
