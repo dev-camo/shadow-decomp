@@ -28,7 +28,7 @@ DarkSpin::DarkSpin(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 DarkSpin::~DarkSpin() {}
 
-bool DarkSpin::fn_802EB530(int, const InitializeArgs &) {
+bool DarkSpin::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -52,7 +52,7 @@ void DarkSpin::Initialize(int, const InitializeArgs &args) {
     m_state = 0;
 }
 
-void DarkSpin::fn_802EB454(int) {
+void DarkSpin::Finalize(int) {
     m_player->EndIgnoreInput();
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
@@ -66,7 +66,7 @@ void DarkSpin::fn_802EB454(int) {
     fn_8007D080();
 }
 
-void DarkSpin::fn_80072420(CharCommand *) {}
+void DarkSpin::OnCommand(CharCommand *) {}
 
 void DarkSpin::Update(float dt) {
     switch (m_state) {
@@ -89,7 +89,7 @@ void DarkSpin::Update(float dt) {
         m_player->m_sound->PlaySound(0x1F);
         m_sound.Stop();
         fn_8007D080();
-        m_player->m_executer->fn_800A7F14(InitializeArgsJump(up));
+        m_player->m_executer->ChangeBehavior(InitializeArgsJump(up));
         return;
     }
     }
@@ -136,16 +136,15 @@ void DarkSpin::fn_8007D080() {
     }
 }
 
-void DarkSpin::fn_80076CA4() {}
+void DarkSpin::PrintDebug() {}
 
 Behavior *DarkSpin::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new DarkSpin(player);
 }
 
-void DarkSpin::fn_8007D030(const boost::shared_ptr<PlayerBase> &) {}
+void DarkSpin::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_darkSpinBehaviorDesc = {DarkSpin::Create, DarkSpin::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFACC = {
-    Player::Behavior::DarkSpin::Create, Player::Behavior::DarkSpin::fn_8007D030, 0};

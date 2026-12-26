@@ -34,7 +34,7 @@ FirstMeet::FirstMeet(const boost::shared_ptr<PlayerBase> &player) : Behavior(pla
 
 FirstMeet::~FirstMeet() {}
 
-bool FirstMeet::fn_802EB530(int, const InitializeArgs &) {
+bool FirstMeet::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -42,11 +42,11 @@ void FirstMeet::Initialize(int, const InitializeArgs &) {
     m_demoStarted = false;
 }
 
-void FirstMeet::fn_802EB454(int) {
+void FirstMeet::Finalize(int) {
     EndDemo();
 }
 
-void FirstMeet::fn_80072420(CharCommand *) {}
+void FirstMeet::OnCommand(CharCommand *) {}
 
 void FirstMeet::Update(float dt) {
     if (!m_demoStarted && CanStartDemo()) {
@@ -57,7 +57,7 @@ void FirstMeet::Update(float dt) {
     m_speed = 60.0f * dt;
     if (m_demoStarted) {
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         }
     }
 }
@@ -132,12 +132,9 @@ Behavior *FirstMeet::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new FirstMeet(player);
 }
 
+void FirstMeet::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_firstMeetBehaviorDesc = {FirstMeet::Create, FirstMeet::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_801FBEB4(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804EC024 = {
-    Player::Behavior::FirstMeet::Create, fn_801FBEB4, 0};

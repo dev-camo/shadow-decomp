@@ -32,8 +32,8 @@ namespace Player {
  * (0x8009E0C4) follows Player::Control::Approach's Update, its only caller, which passes its own
  * weak pointer member and 2. When fn_8009CC30 gives a player for the receiver, the handler
  * (0x8009AF40) passes a Player::Behavior::InitializeArgsTurnOver that it builds from the weak
- * pointer to fn_800A7F14 of the player's executer and marks the command as received. The member's
- * name is inferred. */
+ * pointer to Executer::ChangeBehavior of the player's executer and marks the command as received.
+ * The member's name is inferred. */
 class TurnOverCommand : public PlayerCommand {
   public:
     TurnOverCommand(const boost::weak_ptr<Target> &target, int priority)
@@ -64,8 +64,8 @@ CHECK_SIZEOF(PickupObjectCommand, 0x1C);
  * (0x8009D7EC) and the vtable are elsewhere. The constructor passes 0x10D and the priority to the
  * base constructor and copies the handle to 0x14. Its only copy (0x8009F7E4) follows
  * CancelUseWeaponCommand's, after the update of the Player::Controller file's state, its only
- * caller, which sends it with the state's handle and 2 when fn_8009F29C returns true and
- * fn_800ABB48 returns 2 or 3 for that handle. The member's name is inferred. */
+ * caller, which sends it with the state's handle and 2 when ControllerImpl::SearchPath returns true
+ * and fn_800ABB48 returns 2 or 3 for that handle. The member's name is inferred. */
 class GrindCommand : public PlayerCommand {
   public:
     GrindCommand(const UnkHandle_800ABCE8 &handle, int priority)
@@ -80,8 +80,8 @@ CHECK_SIZEOF(GrindCommand, 0x1C);
  * (0x8009D858) and the vtable are elsewhere. The constructor passes 0x10C and the priority to the
  * base constructor and copies the handle to 0x14. Its only copy (0x8009F834) follows
  * GrindCommand's, after the same update, its only caller, which sends it with the state's handle
- * and 2 when fn_8009F29C returns true and fn_800ABB48 returns 1 for that handle. The member's name
- * is inferred. */
+ * and 2 when ControllerImpl::SearchPath returns true and fn_800ABB48 returns 1 for that handle. The
+ * member's name is inferred. */
 class SetLoopPathCommand : public PlayerCommand {
   public:
     SetLoopPathCommand(const UnkHandle_800ABCE8 &handle, int priority)

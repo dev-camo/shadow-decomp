@@ -21,13 +21,13 @@
  * (called at 0x801F432C), fn_8007382C (0x801F4350), fn_80073708 (0x801F435C) and, on the path
  * without the follow, fn_80073964 (0x801F4454) read it, and on the follow path fn_8007363C
  * (0x801F4370) copies the weak pointer at 0x1C of it. When the followed player is out of range, the
- * NPC's controller must be live (loaded at 0x801F43E0 and passed to fn_8009EBA4 at 0x801F43E4,
- * which also uses the controller's implementation pointer untested). When fn_80073708 returns
- * false, the camera manager must have its unit 0: GetUnit's lookup (vector::at at 0x8000DFD0)
- * checks the index against the number of units and aborts when it is out of range, but nothing
- * tests the shared pointer stored there, and GetStart (called at 0x801F4434) returns the address 8
- * bytes into the unit (0x80010270) without a null test, where DistanceSquared (0x801F4440) reads
- * the vector. */
+ * NPC's controller must be live (loaded at 0x801F43E0 and passed to Controller::ChangeControl at
+ * 0x801F43E4, which also uses the controller's implementation pointer untested). When fn_80073708
+ * returns false, the camera manager must have its unit 0: GetUnit's lookup (vector::at at
+ * 0x8000DFD0) checks the index against the number of units and aborts when it is out of range, but
+ * nothing tests the shared pointer stored there, and GetStart (called at 0x801F4434) returns the
+ * address 8 bytes into the unit (0x80010270) without a null test, where DistanceSquared
+ * (0x801F4440) reads the vector. */
 extern "C" bool fn_801F42C8(const boost::weak_ptr<Player::PlayerBase> &player,
                             const Vector3 &position);
 

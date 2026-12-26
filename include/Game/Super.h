@@ -25,16 +25,16 @@ class Super : public Behavior {
     Super(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Super();
     /* Returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Calls CharacterResourceManager::AddRef for KIND_SUPER_SHADOW, sets the abilities
      * HomingAttack, UseWeapon and WaitTalking, clears m_accel and field_0x28 and sets
      * STATE_WAIT_LOADED. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Calls CharacterResourceManager::Release for KIND_SUPER_SHADOW and resets the abilities
      * HomingAttack, UseWeapon and WaitTalking. */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Marks the command as received only in STATE_WAIT_LOADED. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Runs UpdateWaitLoaded in STATE_WAIT_LOADED and UpdateActive in STATE_ACTIVE; any other value
      * does nothing. */
     virtual void Update(float dt);
@@ -42,6 +42,7 @@ class Super : public Behavior {
     /* Allocates a Super for the player and constructs it only when the allocation succeeds;
      * returns the result, which is null when it fails (name inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     /* Sets m_accel to 250 + 150 * factor, where factor is the length of the player's vector at
      * 0x18 divided by 750, replaced by 1 unless it is less than 1. */
@@ -74,11 +75,9 @@ class Super : public Behavior {
 };
 CHECK_SIZEOF(Super, 0x2C);
 
+extern const BehaviorDesc g_superBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Super's behaviour record, the one that entry 0x22 of the table at 0x80521CC8 (USA, GUPE8P)
- * points to (placeholder name). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_80507B50;
 
 #endif

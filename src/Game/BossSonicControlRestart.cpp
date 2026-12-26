@@ -52,11 +52,11 @@ class ControlRestart : public ControlBase {
     /* Sets bit 2 on the NPC via fn_80073964. Neither argument is read. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     /* When npc->fn_80073908() >= 1.0f, calls fn_800B8000(npc->m_self, SelectRestartPosition(), zero
      * rotation) (skipped internally if m_self does not resolve to a Player::PlayerBase; requires a
      * live m_executer when it does), then unconditionally clears bit 2 (fn_8007393C) and calls
-     * npc->m_controller->fn_8009EBA4(InitializeArgs(2)) (ignoring its return value). The argument
+     * npc->m_controller->ChangeControl(InitializeArgs(2)) (ignoring its return value). The argument
      * is not read. */
     virtual void Update(float dt);
 
@@ -85,14 +85,14 @@ void ControlRestart::Initialize(int, const InitializeArgs &) {
     npc->fn_80073964();
 }
 
-void ControlRestart::fn_8009E17C(int) {}
+void ControlRestart::Finalize(int) {}
 
 void ControlRestart::Update(float) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     if (npc->fn_80073908() >= 1.0f) {
         fn_800B8000(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
         npc->fn_8007393C();
-        npc->m_controller->fn_8009EBA4(InitializeArgs(2));
+        npc->m_controller->ChangeControl(InitializeArgs(2));
     }
 }
 

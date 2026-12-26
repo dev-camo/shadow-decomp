@@ -23,9 +23,9 @@ WallJump::WallJump(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 WallJump::~WallJump() {}
 
-void WallJump::fn_80072420(CharCommand *) {}
+void WallJump::OnCommand(CharCommand *) {}
 
-bool WallJump::fn_802EB530(int, const InitializeArgs &) {
+bool WallJump::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -47,7 +47,7 @@ void WallJump::Initialize(int, const InitializeArgs &args) {
     m_player->m_sound->PlaySound(3);
 }
 
-void WallJump::fn_802EB454(int) {
+void WallJump::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_collisionEventHandler.Clear();
@@ -57,7 +57,7 @@ void WallJump::fn_802EB454(int) {
 void WallJump::Update(float dt) {
     m_timer -= dt;
     if (m_timer < 0.0f) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::Gravity)) {
@@ -74,7 +74,7 @@ void WallJump::Update(float dt) {
     m_prevVel = m_player->field_0x18;
     fn_8009728C(m_player, 0);
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
     }
 }
 
@@ -112,9 +112,9 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & lbl_805E4518) == 0 &&
         (attr & lbl_805E4514) != 0) {
         Vector3 normal(hit->GetFaceNormal());
-        m_player->m_executer->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
+        m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC));
     } else {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
     }
 }
 
@@ -122,13 +122,9 @@ Behavior *WallJump::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new WallJump(player);
 }
 
-void WallJump::fn_800924B4(const boost::shared_ptr<PlayerBase> &) {}
+void WallJump::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_wallJumpBehaviorDesc = {WallJump::Create, WallJump::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B13DC = {
-    &Player::Behavior::WallJump::Create,
-    &Player::Behavior::WallJump::fn_800924B4,
-    0,
-};

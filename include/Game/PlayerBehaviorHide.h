@@ -17,13 +17,13 @@ class Hide : public Behavior {
     Hide(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Hide();
     /* Returns true when previousId is not 0x23 (Hide's own id). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Sets the status bits Hidden and NoCollision (unchecked non-null m_player). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears the status bits Hidden and NoCollision (unchecked non-null m_player). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Empty override. */
     virtual void Update(float dt);
 
@@ -35,10 +35,9 @@ class Hide : public Behavior {
 };
 CHECK_SIZEOF(Hide, 0x1C);
 
+extern const BehaviorDesc g_hideBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Hide's behaviour record (placeholder name, USA GUPE8P address 0x804D30E8). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804D30E8;
 
 #endif

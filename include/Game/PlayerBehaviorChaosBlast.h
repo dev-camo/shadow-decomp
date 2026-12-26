@@ -24,10 +24,10 @@ class ChaosBlast : public Behavior {
     virtual ~ChaosBlast();
     /* Returns true when the status bit NoChaosPower is clear; otherwise plays sound 0x1B on
      * m_player->m_sound and returns false. m_player and m_sound must be non-null (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters ChaosBlast: resets the status bit OnGround, sets the status bit ChaosBlast, calls
      * m_player->SetInvincible(true), plays motion 0x24 (blend 0.0f), installs fn_8007ACA8 bound to
-     * a raw this pointer as m_player->m_motionEventHandler (fn_802EB454() must clear it before
+     * a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it before
      * ChaosBlast is destroyed), calls fn_800A2D7C(m_player->m_effect, 0), zeros
      * m_player->field_0x18 via Vector3::Clear, sets m_state = 0, clears m_flags, calls
      * fn_801D3888(0), calls fn_8034DE74(7, m_player->field_0x54, 3.0f), and calls
@@ -39,9 +39,9 @@ class ChaosBlast : public Behavior {
      * m_player->m_motionEventHandler, stops the shake of camera unit 0, calls fn_801D3838(0), and
      * calls m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false). m_player and
      * referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Forwards command to fn_8007C810. command must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances ChaosBlast through states 0-3:
      *   0: spawns effect 0x25 via fn_800A27D4 and sets m_state = 1.
      *   1: while m_flags bit 0 is clear, adds m_player->GetUp() * 12.5f to field_0x24; once
@@ -51,8 +51,8 @@ class ChaosBlast : public Behavior {
      *   m_state = 2.
      *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
      *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->m_attack).
-     *   3: requests behaviour 2 via m_player->m_executer->fn_800A7F14 and returns without stepping
-     *   movement/collision. For states other than 3, runs PlayerBase::UpdatePosition,
+     *   3: requests behaviour 2 via m_player->m_executer->ChangeBehavior and returns without
+     *   stepping movement/collision. For states other than 3, runs PlayerBase::UpdatePosition,
      *   fn_8009728C(m_player, 0), and sets m_state = 3 when fn_800A9E1C(m_player) succeeds.
      *   m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
@@ -60,8 +60,7 @@ class ChaosBlast : public Behavior {
     /* Allocates a ChaosBlast for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty callback stored in the second slot of ChaosBlast's behaviour record (lbl_804AF894). */
-    static void fn_8007AC5C(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
@@ -75,10 +74,9 @@ class ChaosBlast : public Behavior {
 };
 CHECK_SIZEOF(ChaosBlast, 0x2C);
 
+extern const BehaviorDesc g_chaosBlastBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* ChaosBlast's behaviour record (placeholder name, USA (GUPE8P) address 0x804AF894). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF894;
 
 #endif

@@ -27,7 +27,7 @@ Fall::Fall(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_nam
 
 Fall::~Fall() {}
 
-bool Fall::fn_802EB530(int, const InitializeArgs &) {
+bool Fall::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -64,7 +64,7 @@ void Fall::Initialize(int previousId, const InitializeArgs &) {
     }
 }
 
-void Fall::fn_802EB454(int) {
+void Fall::Finalize(int) {
     fn_80080628();
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_abilities.Reset(PlayerAbility::LightDash);
@@ -73,7 +73,7 @@ void Fall::fn_802EB454(int) {
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
 }
 
-void Fall::fn_80072420(CharCommand *) {}
+void Fall::OnCommand(CharCommand *) {}
 
 void Fall::Update(float dt) {
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
@@ -96,7 +96,7 @@ void Fall::Update(float dt) {
         boost::weak_ptr<CharInfo> target;
         Vector2 offsets(s_edgeSearchOffsetX, s_edgeSearchOffsetY);
         if (fn_80097EB0(&out0, &out1, &target, m_player, &offsets)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgsEdgeHang(out0, out1, target));
+            m_player->m_executer->ChangeBehavior(InitializeArgsEdgeHang(out0, out1, target));
             return;
         }
     }
@@ -113,11 +113,11 @@ void Fall::Update(float dt) {
     if (record->isFound && (record->attribute & 1) &&
         Dot(record->normal, m_player->field_0x18) < 0.0f &&
         record->distance < fn_8009325C(m_player)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
     }
 }
 
@@ -153,12 +153,9 @@ Behavior *Fall::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Fall(player);
 }
 
+void Fall::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_fallBehaviorDesc = {Fall::Create, Fall::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_800805DC(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFDD0 = {Player::Behavior::Fall::Create,
-                                                                   fn_800805DC, 0};

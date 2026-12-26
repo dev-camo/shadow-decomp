@@ -15,18 +15,18 @@ class Stream : public Behavior {
     Stream(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Stream();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Stream: plays motion 0x27 with blend 0.0f, sets the status bit Stream, and calls
      * m_player->DropHeldObject(). m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Stream: clears the status bit Stream. m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* For command type 0x122 (Player::StreamCommand, static_cast unchecked): when
      * StreamCommand::m_arg0 == 0, requests behaviour 2 via
-     * m_player->m_executer->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
+     * m_player->m_executer->ChangeBehavior(InitializeArgs(2)) (the executer can decline, leaving
      * Stream active); always marks the command as received. command, m_player, and
      * m_player->m_executer (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Adds m_player->m_inputVector * 220.0f to m_player->field_0x24 via Vector3::Add, calls
      * m_player->UpdatePosition(), clears the status bit OnGround, and calls fn_8009728C(m_player,
      * 0). m_player must be non-null (unchecked). */
@@ -35,13 +35,13 @@ class Stream : public Behavior {
     /* Allocates a Stream for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 };
 CHECK_SIZEOF(Stream, 0x1C);
 
+extern const BehaviorDesc g_streamBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Stream's behaviour record (placeholder name, USA GUPE8P address 0x804B0DF8). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0DF8;
 
 #endif

@@ -4,9 +4,13 @@
 #include "Game/PlayerControl.h"
 #include "boost/shared_ptr.hpp"
 
-/* Allocates the control of Game/NpcControlNoControl.cpp (NpcNoControl, in that file's unnamed
- * namespace) for player and constructs it only when the allocation succeeds; returns the result,
- * which is null when it fails (behaviour from its body; the original name is unknown). */
-Player::Control::ControlBase *fn_8006D150(const boost::shared_ptr<Player::PlayerBase> &player);
+namespace Player {
+namespace Npc {
+
+/* Returns a new NpcNoControl (Game/NpcControlNoControl.cpp) for the player (name inferred). */
+Control::ControlBase *CreateNoControl(const boost::shared_ptr<PlayerBase> &player);
+
+} // namespace Npc
+} // namespace Player
 
 #endif

@@ -46,7 +46,7 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Vector3 &positio
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
     if (player.get() != 0) {
-        player->m_executer->fn_800A7F14(Player::Behavior::InitializeArgs(0));
+        player->m_executer->ChangeBehavior(Player::Behavior::InitializeArgs(0));
         player->ReceiveCommand(new ClrVelocityCommand(0));
         player->ReceiveCommand(new SetPositionCommand(position, 0));
         player->ReceiveCommand(new SetAngleCommand(rotation, 2, 0));

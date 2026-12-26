@@ -13,7 +13,7 @@ Landing::Landing(const boost::shared_ptr<PlayerBase> &player) : Behavior(player,
 
 Landing::~Landing() {}
 
-bool Landing::fn_802EB530(int, const InitializeArgs &) {
+bool Landing::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -28,7 +28,7 @@ void Landing::Initialize(int, const InitializeArgs &) {
     m_landed = false;
 }
 
-void Landing::fn_802EB454(int) {
+void Landing::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -41,7 +41,7 @@ void Landing::Update(float dt) {
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         return;
     }
 
@@ -57,7 +57,7 @@ void Landing::Update(float dt) {
         m_player->m_abilities.Set(PlayerAbility::Jump);
         if ((m_timer <= 0.0f && m_player->field_0x18.LengthSquared() > 2500.0f) ||
             m_player->m_status.Test(PlayerStatus::HasInput)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+            m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         }
     }
 }
@@ -66,8 +66,7 @@ Behavior *Landing::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Landing(player);
 }
 
+const BehaviorDesc g_landingBehaviorDesc = {Landing::Create, 0, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0858 = {
-    Player::Behavior::Landing::Create, 0, 0};

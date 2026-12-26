@@ -36,7 +36,7 @@ EdgeHang::EdgeHang(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 EdgeHang::~EdgeHang() {}
 
-void EdgeHang::fn_80072420(CharCommand *command) {
+void EdgeHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         m_action = 1;
@@ -51,7 +51,7 @@ void EdgeHang::fn_80072420(CharCommand *command) {
     }
 }
 
-bool EdgeHang::fn_802EB530(int, const InitializeArgs &) {
+bool EdgeHang::CanInitialize(int, const InitializeArgs &) {
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         return false;
     }
@@ -85,7 +85,7 @@ void EdgeHang::Initialize(int, const InitializeArgs &args) {
     fn_8034DF48(10, m_player->field_0x54);
 }
 
-void EdgeHang::fn_802EB454(int) {
+void EdgeHang::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Hang);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -105,7 +105,7 @@ void EdgeHang::Update(float dt) {
     }
 }
 
-void EdgeHang::fn_80076CA4() {}
+void EdgeHang::PrintDebug() {}
 
 void EdgeHang::fn_8007F52C(float dt) {
     switch (m_subState) {
@@ -138,7 +138,7 @@ void EdgeHang::fn_8007F52C(float dt) {
         break;
     case 2:
         m_player->field_0x18 = -m_player->GetForward() * 50.0f;
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         break;
     }
     fn_8007F11C(dt);
@@ -175,11 +175,11 @@ void EdgeHang::fn_8007F318(float dt) {
     }
     m_climbTimer += dt;
     if (m_climbTimer > 1.0f) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
     }
 }
 
@@ -214,10 +214,9 @@ Behavior *EdgeHang::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new EdgeHang(player);
 }
 
-void EdgeHang::fn_8007F00C(const boost::shared_ptr<PlayerBase> &) {}
+void EdgeHang::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_edgeHangBehaviorDesc = {EdgeHang::Create, EdgeHang::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFCBC = {
-    Player::Behavior::EdgeHang::Create, Player::Behavior::EdgeHang::fn_8007F00C, 0};

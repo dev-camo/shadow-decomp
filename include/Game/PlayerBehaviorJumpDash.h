@@ -22,13 +22,13 @@ class JumpDash : public Behavior {
     /* Returns field_0x9 of the character's record in lbl_804F1834 when the ability HomingAttack is
      * set, and false otherwise. m_player must be non-null and its character in bounds
      * (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters JumpDash: sets the status bit JumpDash and resets the status bit
      * IgnoreSearchPathUntilLeft. When the status bit SuperFlight is set, sets the ability
      * UseWeapon, plays motion 0x2C (blend 5.0f), and calls fn_80093AF8(m_player, 1.0f) when the
      * status bit HasInput is set; otherwise sets the status bit Gravity, plays motion 6 (blend
      * 5.0f), and installs fn_800880F8 bound to a raw this pointer as
-     * m_player->m_collisionEventHandler (fn_802EB454() must clear it before JumpDash is destroyed).
+     * m_player->m_collisionEventHandler (Finalize() must clear it before JumpDash is destroyed).
      * Always sets m_state = 0, plays sound 4 on m_sound, starts trail effect 5.0f on m_effect, sets
      * the status bit BehaviorAttack, and starts attack 5 on m_attack. m_player and referenced
      * sub-tasks must be non-null (unchecked). */
@@ -37,7 +37,7 @@ class JumpDash : public Behavior {
      * UseWeapon, clears m_player->m_collisionEventHandler, stops the trail effect on m_effect, and
      * stops the attack on m_attack. m_player and referenced sub-tasks must be non-null
      * (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Steps JumpDash using the player's forward vector (PlayerBase::GetForward): state 0 seeds
      * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_state
      * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_state
@@ -51,8 +51,7 @@ class JumpDash : public Behavior {
     /* Allocates a JumpDash for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty callback stored in the second slot of JumpDash's behaviour record (lbl_804B07A4). */
-    static void fn_800880AC(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Collision callback bound to m_player->m_collisionEventHandler: when the lower 28 bits of
@@ -68,10 +67,9 @@ class JumpDash : public Behavior {
 };
 CHECK_SIZEOF(JumpDash, 0x28);
 
+extern const BehaviorDesc g_jumpDashBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* JumpDash's behaviour record (placeholder name, USA (GUPE8P) address 0x804B07A4). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B07A4;
 
 #endif

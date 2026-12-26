@@ -4,7 +4,7 @@
 /* The characters, in the order of the names that fn_802285D4 returns; the enumerators follow those
  * names (type and enumerator names inferred). The original has an enum here: the functions that
  * index lbl_804F1834 by PlayerObject::GetCharacter load the character before the table's address
- * (Player::Behavior::HomingAttack::fn_802EB530, for example), and GC/2.7 does that for an enum
+ * (Player::Behavior::HomingAttack::CanInitialize, for example), and GC/2.7 does that for an enum
  * index and not for an int. */
 enum UnkCharacterId {
     CHARACTER_NONE, /* "---" */

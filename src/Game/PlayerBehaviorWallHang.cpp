@@ -43,7 +43,7 @@ WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
 
 WallHang::~WallHang() {}
 
-bool WallHang::fn_802EB530(int, const InitializeArgs &) {
+bool WallHang::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -69,7 +69,7 @@ void WallHang::Initialize(int, const InitializeArgs &args) {
     fn_8034DF48(10, m_player->field_0x54);
 }
 
-void WallHang::fn_802EB454(int) {
+void WallHang::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::WallRun);
     m_player->m_status.Reset(PlayerStatus::WallHang);
@@ -81,7 +81,7 @@ void WallHang::fn_802EB454(int) {
     m_player->ClearMoveRecord();
 }
 
-void WallHang::fn_80072420(CharCommand *command) {
+void WallHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (m_lockTimer <= 0.0f) {
@@ -94,7 +94,7 @@ void WallHang::fn_80072420(CharCommand *command) {
                         new WallJumpCommand(m_player->m_self, m_player->m_position));
                 }
             }
-            m_player->m_executer->fn_800A7F14(InitializeArgsWallJump(m_wallNormal, jumpDir));
+            m_player->m_executer->ChangeBehavior(InitializeArgsWallJump(m_wallNormal, jumpDir));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -187,11 +187,11 @@ void WallHang::Update(float dt) {
     fn_8009728C(m_player, 0);
 }
 
-void WallHang::fn_80076CA4() {}
+void WallHang::PrintDebug() {}
 
 void WallHang::fn_80091640() {
     m_player->field_0x18 = m_wallNormal * 50.0f;
-    m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+    m_player->m_executer->ChangeBehavior(InitializeArgs(2));
 }
 
 bool WallHang::fn_80091598() {
@@ -259,13 +259,9 @@ Behavior *WallHang::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new WallHang(player);
 }
 
-void WallHang::Init(const boost::shared_ptr<PlayerBase> &) {}
+void WallHang::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_wallHangBehaviorDesc = {WallHang::Create, WallHang::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B1234 = {
-    &Player::Behavior::WallHang::Create,
-    &Player::Behavior::WallHang::Init,
-    0,
-};

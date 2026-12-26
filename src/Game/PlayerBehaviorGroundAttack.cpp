@@ -21,7 +21,7 @@ GroundAttack::GroundAttack(const boost::shared_ptr<PlayerBase> &player)
 
 GroundAttack::~GroundAttack() {}
 
-bool GroundAttack::fn_802EB530(int, const InitializeArgs &) {
+bool GroundAttack::CanInitialize(int, const InitializeArgs &) {
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->m_weapon->UnkSlot6() != Weapon::Type::Stick) {
         return false;
@@ -48,7 +48,7 @@ void GroundAttack::Initialize(int, const InitializeArgs &) {
     m_player->m_motionEventHandler = boost::bind(&GroundAttack::fn_80084108, this, _1);
 }
 
-void GroundAttack::fn_802EB454(int) {
+void GroundAttack::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
@@ -56,7 +56,7 @@ void GroundAttack::fn_802EB454(int) {
     m_player->field_0x18 += m_player->m_rootMove * 60.0f;
 }
 
-void GroundAttack::fn_80072420(CharCommand *command) {
+void GroundAttack::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
@@ -81,9 +81,9 @@ void GroundAttack::Update(float dt) {
     if (m_flags.Test(1)) {
         if (!m_flags.Test(2)) {
             if (m_comboStep == 1 && m_flags.Test(3) && !m_flags.Test(4)) {
-                m_player->m_executer->fn_800A7F14(InitializeArgs(0x12));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(0x12));
             } else {
-                m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+                m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
             }
             return;
         }
@@ -92,24 +92,24 @@ void GroundAttack::Update(float dt) {
         m_flags.Reset(1);
     }
     if (m_flags.Test(4) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         return;
     }
     if (m_comboStep > 2 && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->m_status.Reset(PlayerStatus::Gravity);
     } else if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     if (m_flags.Test(0)) {
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->m_status.Reset(PlayerStatus::Gravity);
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
         return;
     }
     if (fn_800A9E1C(m_player)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
         return;
     }
 }
@@ -129,18 +129,16 @@ void GroundAttack::fn_80084108(MotionEventArgs &event) {
     }
 }
 
-void GroundAttack::fn_80076CA4() {}
+void GroundAttack::PrintDebug() {}
 
 Behavior *GroundAttack::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new GroundAttack(player);
 }
 
+void GroundAttack::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_groundAttackBehaviorDesc = {GroundAttack::Create,
+                                                 GroundAttack::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_800840B8(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B011C = {
-    Player::Behavior::GroundAttack::Create, fn_800840B8, 0};

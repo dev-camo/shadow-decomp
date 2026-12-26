@@ -26,27 +26,27 @@ class ControllerImpl {
     ControllerImpl(const boost::shared_ptr<PlayerBase> &player);
     ~ControllerImpl();
     void Update(float dt);
-    void fn_8009F574(const boost::shared_ptr<Control::Factory> &factory);
-    bool fn_8009F398(const Control::InitializeArgs &args);
-    bool fn_8009F29C();
-    bool fn_8009F234();
-    void fn_8009EF64(float delta);
-    void fn_8009EED0();
-    void fn_8009EDB0();
+    void SetFactory(const boost::shared_ptr<Control::Factory> &factory);
+    bool ChangeControl(const Control::InitializeArgs &args);
+    bool SearchPath();
+    bool HasShootingWeapon();
+    void UpdateTimers(float delta);
+    void UpdateDamage();
+    void UpdateDeath();
 
     /* Returns m_handle (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor.
-     * Controller::fn_8009EB50 calls the scoped pointer's operator-> out of line (USA (GUPE8P)
-     * 0x8009EB60; its copy is at 0x8009EB78) and adds 0x10 to the result, which this compiler
-     * does here when the operator supplies the object of an expanded inline call;
-     * `return &m_impl->m_handle` expands the operator in place (measured). Revisit when the
-     * original accessor is identified. */
+     * Controller::GetPathHandle calls the scoped pointer's operator-> out of line (USA (GUPE8P)
+     * 0x8009EB60; its copy is at 0x8009EB78) and adds 0x10 to the result, which this compiler does
+     * here when the operator supplies the object of an expanded inline call; `return
+     * &m_impl->m_handle` expands the operator in place (measured). Revisit when the original
+     * accessor is identified. */
     UnkHandle_800ABCE8 *GetHandle() {
         return &m_handle;
     }
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
-    /* The current control: fn_8009F398 replaces it, and Update calls its Update. */
+    /* The current control: ChangeControl replaces it, and Update calls its Update. */
     /* 0x08 */ boost::shared_ptr<Control::ControlBase> m_control;
     /* 0x10 */ UnkHandle_800ABCE8 m_handle;
     /* 0x18 */ boost::shared_ptr<Control::Factory> m_factory;
@@ -58,22 +58,22 @@ ControllerImpl::ControllerImpl(const boost::shared_ptr<PlayerBase> &player) : m_
 ControllerImpl::~ControllerImpl() {}
 
 /* Updates the player's input with dt, and passes the float that the player's pointer at 0x60 refers
- * to to fn_8009EF64; then calls fn_8009EED0 and fn_8009EDB0. When fn_8009F29C returns true, sends
+ * to to UpdateTimers; then calls UpdateDamage and UpdateDeath. When SearchPath returns true, sends
  * the player a SetLoopPathCommand with the handle when fn_800ABB48 returns 1 for it, or a
  * GrindCommand with the handle when it returns 2 or 3. Sends a CancelUseWeaponCommand when the
- * ability UseWeapon is clear, the status bit UseWeapon is set and fn_8009F234 returns true (each
- * command with 2; a command is null when its allocation fails). Finally calls the current control's
- * Update, if there is one, with the same float as fn_8009EF64, through a copy of the shared
- * pointer. */
+ * ability UseWeapon is clear, the status bit UseWeapon is set and HasShootingWeapon returns true
+ * (each command with 2; a command is null when its allocation fails). Finally calls the current
+ * control's Update, if there is one, with the same float as UpdateTimers, through a copy of the
+ * shared pointer. */
 void ControllerImpl::Update(float dt) {
     float delta = *m_player->field_0x60;
 
     m_player->GetInput()->Update(dt);
-    fn_8009EF64(delta);
-    fn_8009EED0();
-    fn_8009EDB0();
+    UpdateTimers(delta);
+    UpdateDamage();
+    UpdateDeath();
 
-    if (fn_8009F29C()) {
+    if (SearchPath()) {
         switch (fn_800ABB48(&m_handle)) {
         case 1:
             m_player->ReceiveCommand(new SetLoopPathCommand(m_handle, 2));
@@ -86,7 +86,7 @@ void ControllerImpl::Update(float dt) {
     }
 
     if (!m_player->m_abilities.Test(PlayerAbility::UseWeapon) &&
-        m_player->m_status.Test(PlayerStatus::UseWeapon) && fn_8009F234()) {
+        m_player->m_status.Test(PlayerStatus::UseWeapon) && HasShootingWeapon()) {
         m_player->ReceiveCommand(new CancelUseWeaponCommand(2));
     }
 
@@ -96,21 +96,21 @@ void ControllerImpl::Update(float dt) {
     }
 }
 
-void ControllerImpl::fn_8009F574(const boost::shared_ptr<Control::Factory> &factory) {
+void ControllerImpl::SetFactory(const boost::shared_ptr<Control::Factory> &factory) {
     m_factory = factory;
 }
 
-/* Makes the control that the factory returns for the id of args the current one. A current
- * control, if there is one, is first given that id through its fn_8009E17C and released; the new
- * control, if there is one, is then given the id of the control it replaces (0 when there was
- * none) and args through its Initialize. Always returns true. */
-bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
+/* Makes the control that the factory returns for the id of args the current one. A current control,
+ * if there is one, is first given that id through its Finalize and released; the new control, if
+ * there is one, is then given the id of the control it replaces (0 when there was none) and args
+ * through its Initialize. Always returns true. */
+bool ControllerImpl::ChangeControl(const Control::InitializeArgs &args) {
     int previousId = 0;
-    boost::shared_ptr<Control::ControlBase> control = m_factory->fn_800AECC8(args.m_id);
+    boost::shared_ptr<Control::ControlBase> control = m_factory->Create(args.m_id);
 
     if (m_control.get() != 0) {
         previousId = m_control->m_id;
-        m_control->fn_8009E17C(args.m_id);
+        m_control->Finalize(args.m_id);
         m_control.reset();
     }
 
@@ -123,11 +123,11 @@ bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The copy constructor of
- * the control's shared pointer (USA (GUPE8P) 0x8009F358) stands ahead of fn_8009F398, which calls
- * it, and behind fn_8009F29C, which does not. The compiler puts an inline function's copy behind
- * the first function that calls it, and it generates a file's last function first, so there was a
+ * the control's shared pointer (USA (GUPE8P) 0x8009F358) stands ahead of ChangeControl, which calls
+ * it, and behind SearchPath, which does not. The compiler puts an inline function's copy behind the
+ * first function that calls it, and it generates a file's last function first, so there was a
  * function here that called the copy constructor. It did not call the pointer's destructor, whose
- * copy (0x8009F524) stands behind fn_8009F398, so it probably returned a shared pointer to a
+ * copy (0x8009F524) stands behind ChangeControl, so it probably returned a shared pointer to a
  * control by value. The class has only one, so that is what this returns. Revisit if a build that
  * keeps the function turns up. */
 boost::shared_ptr<Control::ControlBase> UnkDeadStripped_8009F358(ControllerImpl *impl) {
@@ -138,7 +138,7 @@ boost::shared_ptr<Control::ControlBase> UnkDeadStripped_8009F358(ControllerImpl 
  * for the handle and the player, and returns false. Otherwise, when IgnoreSearchPath is set, passes
  * the handle to fn_8007684C and returns false; when it is clear, returns whether fn_800ABBD8
  * returns 1, 2, 3 or 4. */
-bool ControllerImpl::fn_8009F29C() {
+bool ControllerImpl::SearchPath() {
     if (m_player->m_status.Test(PlayerStatus::IgnoreSearchPathUntilLeft)) {
         if (fn_800ABBD8(&m_handle, m_player) == 0) {
             m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
@@ -161,7 +161,7 @@ bool ControllerImpl::fn_8009F29C() {
     return false;
 }
 
-bool ControllerImpl::fn_8009F234() {
+bool ControllerImpl::HasShootingWeapon() {
     WeaponBase *weapon = m_player->m_weapon;
 
     if (weapon != 0) {
@@ -190,7 +190,7 @@ bool ControllerImpl::fn_8009F234() {
  * returns true or OnGround is set, a set IgnoreInputUntilFall is cleared with a call of
  * PlayerBase::EndIgnoreInput and a set IgnoreAccelUntilFall with a call of
  * PlayerBase::EndIgnoreAccel. */
-void ControllerImpl::fn_8009EF64(float delta) {
+void ControllerImpl::UpdateTimers(float delta) {
     if (m_player->m_ignoreInputTime > 0.0f) {
         m_player->m_ignoreInputTime -= delta;
         if (m_player->m_ignoreInputTime < 0.0f) {
@@ -257,7 +257,7 @@ void ControllerImpl::fn_8009EF64(float delta) {
 
 /* When the touch flag Damage is set, resets it and sends the player a DamageCommand with 10.0f and
  * 4 (null when its allocation fails). */
-void ControllerImpl::fn_8009EED0() {
+void ControllerImpl::UpdateDamage() {
     bool damaged = false;
 
     if (m_player->m_touchFlags.Test(PlayerTouch::Damage)) {
@@ -273,7 +273,7 @@ void ControllerImpl::fn_8009EED0() {
 /* When the touch flag Dead is set, resets it and clears the status bit FallDead; when the touch
  * flag FallDead is set, resets it and sets the status bit. When either was set, sends the player a
  * DeadCommand with 4 (null when its allocation fails). */
-void ControllerImpl::fn_8009EDB0() {
+void ControllerImpl::UpdateDeath() {
     bool changed = false;
 
     if (m_player->m_touchFlags.Test(PlayerTouch::Dead)) {
@@ -307,25 +307,25 @@ void Controller::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void Controller::fn_8009EBEC() {
+void Controller::CancelActing() {
     for (Task *task = m_child; task != 0; task = task->m_next) {
-        fn_80077360(task);
+        CancelAccelerateInput(task);
     }
 }
 
-void Controller::fn_8009EBC8(const boost::shared_ptr<Control::Factory> &factory) {
-    m_impl->fn_8009F574(factory);
+void Controller::SetFactory(const boost::shared_ptr<Control::Factory> &factory) {
+    m_impl->SetFactory(factory);
 }
 
-bool Controller::fn_8009EBA4(const Control::InitializeArgs &args) {
-    return m_impl->fn_8009F398(args);
+bool Controller::ChangeControl(const Control::InitializeArgs &args) {
+    return m_impl->ChangeControl(args);
 }
 
-bool Controller::fn_8009EB80() {
-    return m_impl->fn_8009F234();
+bool Controller::HasShootingWeapon() {
+    return m_impl->HasShootingWeapon();
 }
 
-UnkHandle_800ABCE8 *Controller::fn_8009EB50() {
+UnkHandle_800ABCE8 *Controller::GetPathHandle() {
     return m_impl->GetHandle();
 }
 

@@ -13,7 +13,7 @@ ShadowControl::ShadowControl(const boost::shared_ptr<PlayerBase> &player) : m_pl
 
 ShadowControl::~ShadowControl() {}
 
-boost::shared_ptr<Control::ControlBase> ShadowControl::fn_800AECC8(int id) {
+boost::shared_ptr<Control::ControlBase> ShadowControl::Create(int id) {
     boost::shared_ptr<Control::ControlBase> result;
     switch (id) {
     case 0:
@@ -30,7 +30,7 @@ boost::shared_ptr<Control::ControlBase> ShadowControl::fn_800AECC8(int id) {
 }
 
 boost::shared_ptr<Control::Factory>
-ShadowControl::Create(const boost::shared_ptr<PlayerBase> &player) {
+CreateControlFactory(const boost::shared_ptr<PlayerBase> &player) {
     return boost::shared_ptr<Control::Factory>(new ShadowControl(player));
 }
 

@@ -12,12 +12,12 @@ class CharCommand;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgs (class name from RTTI): what Player::Executer's fn_800A7F14 is
- * given to change the player's behaviour, 8 bytes. Its vtable (0x8051FDF8 in USA (GUPE8P)) holds
+/* Player::Behavior::InitializeArgs (class name from RTTI): what Player::Executer's ChangeBehavior
+ * is given to change the player's behaviour, 8 bytes. Its vtable (0x8051FDF8 in USA (GUPE8P)) holds
  * only the destructor (0x80072328). The constructor and the destructor are defined in the class
  * (inferred), as Player::Control::InitializeArgs's are: the callers store the vtable and the id
- * themselves. m_id is the id of the behaviour to change to (name inferred): fn_800A7F14 passes it
- * to the factory's Create. */
+ * themselves. m_id is the id of the behaviour to change to (name inferred):
+ * Executer::ChangeBehavior passes it to the factory's Create. */
 class InitializeArgs {
   public:
     InitializeArgs(int id) : m_id(id) {}
@@ -77,9 +77,8 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
 
 /* Player::Behavior::Behavior (class name from RTTI): the base of the player behaviours (Super,
  * Ground, Jump and the other Player::Behavior classes), 0x1C bytes. Its constructor (0x80076C3C),
- * destructor (0x80076B38), fn_80072420 (0x80072420), and fn_80076CA4 (0x80076CA4) are defined in
- * the class (inferred from their weak emission and vtable placement in
- * PlayerBehaviorElectricCircuit).
+ * destructor (0x80076B38), OnCommand (0x80072420), and PrintDebug (0x80076CA4) are defined in the
+ * class (inferred from their weak emission and vtable placement in PlayerBehaviorElectricCircuit).
  *
  * Its vtable (0x80520030) leaves slots 1, 2, 3 and 5 pure. Slots 1 and 3 are named after
  * Player::Behavior::Super's implementations and the others after their own implementations; their
@@ -87,34 +86,34 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  * North American Xbox release, which prints "WallJump: initialisation parameters invalid", in
  * Japanese, when the arguments are not of the behaviour's own class (0x748E0, USA (GUPE8P)
  * 0x80092C14; EdgeHang, ExternalControl, Jump and WallHang have the same check). Player::Executer's
- * fn_800A7F14 calls slot 1 of a new behaviour with the m_id of the current one (0x25 when there is
- * none) and the arguments, and changes to the new behaviour only when it returns true; it then
- * calls slot 3 of the current behaviour with the new behaviour's m_id and Initialize of the new one
- * with the same two arguments as slot 1. The executer's destructor calls slot 3 with 0x25. The
- * parameter types are inferred from those calls; Super's implementations read none of them. The
- * parameter of fn_80072420 is inferred from Super's override, which marks the command as received;
- * the base implementation is empty. Update's name is inferred: Super's implementation runs its
- * per-state update with the float. */
+ * Executer::ChangeBehavior calls slot 1 of a new behaviour with the m_id of the current one (0x25
+ * when there is none) and the arguments, and changes to the new behaviour only when it returns
+ * true; it then calls slot 3 of the current behaviour with the new behaviour's m_id and Initialize
+ * of the new one with the same two arguments as slot 1. The executer's destructor calls slot 3 with
+ * 0x25. The parameter types are inferred from those calls; Super's implementations read none of
+ * them. The parameter of OnCommand is inferred from Super's override, which marks the command as
+ * received; the base implementation is empty. Update's name is inferred: Super's implementation
+ * runs its per-state update with the float. */
 class Behavior {
   public:
     /* Stores the shared pointer, the name and the id at 0x4, 0xC and 0x10 and clears the weak
      * pointer at 0x14. Super passes its own name, "Super", and 0x22, the index of its record in
      * the table of pointers to behaviour records at 0x80521CC8 (USA, GUPE8P). */
     Behavior(const boost::shared_ptr<PlayerBase> &player, const char *name, int id)
-        : m_player(player), m_name(name), m_id(id), field_0x14() {}
+        : m_player(player), m_name(name), m_id(id), m_self() {}
     virtual ~Behavior() {}
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args) = 0;
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args) = 0;
     virtual void Initialize(int previousId, const InitializeArgs &args) = 0;
-    virtual void fn_802EB454(int nextId) = 0;
-    virtual void fn_80072420(CharCommand *) {}
+    virtual void Finalize(int nextId) = 0;
+    virtual void OnCommand(CharCommand *) {}
     virtual void Update(float dt) = 0;
-    virtual void fn_80076CA4() {}
+    virtual void PrintDebug() {}
 
     /* Assigns the weak pointer at 0x14 (name inferred from the member's placeholder). Its callers
      * call the copy at 0x800AE5D8 (USA, GUPE8P), which follows the first of them,
      * Player::Shadow::ShadowBehavior::Create. */
-    void SetField0x14(const boost::weak_ptr<Behavior> &value) {
-        field_0x14 = value;
+    void SetSelf(const boost::weak_ptr<Behavior> &self) {
+        m_self = self;
     }
 
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
@@ -122,24 +121,21 @@ class Behavior {
     /* 0x10 */ int m_id;
     /* Player::Shadow::ShadowBehavior::Create points it at the behaviour itself: it assigns the
      * shared pointer that owns the new behaviour. */
-    /* 0x14 */ boost::weak_ptr<Behavior> field_0x14;
+    /* 0x14 */ boost::weak_ptr<Behavior> m_self;
 };
 CHECK_SIZEOF(Behavior, 0x1C);
 
-/* A behaviour record (placeholder name). The table at 0x80521CC8 (USA, GUPE8P) holds a pointer to
- * the record of each of the 35 behaviour ids, followed by two null pointers. create returns a new
- * behaviour for the player. Player::Shadow::ShadowBehavior's constructor calls field_0x4 and its
- * destructor field_0x8 of each record, skipping null records and null function pointers, with the
- * address of its shared pointer to the player, which it also passes to create. Their parameter
- * type is inferred from create's and their void results from the unused results. field_0x4 is an
- * empty function in 29 records and null in six (ids 3, 4, 21, 22, 31 and 32); field_0x8 is null in
- * all 35. */
-struct UnkBehaviorRecord_80521CC8 {
+/* The descriptor that each behaviour's file defines for the tables of the behaviour factories (type
+ * and member names inferred). create returns a new behaviour for the player. A factory calls
+ * onFactoryCreate of every descriptor in its table when it is created and onFactoryDestroy when it
+ * is destroyed, each with its player. All the OnFactoryCreate functions are empty, and no
+ * descriptor has an onFactoryDestroy. */
+struct BehaviorDesc {
     /* 0x0 */ Behavior *(*create)(const boost::shared_ptr<PlayerBase> &player);
-    /* 0x4 */ void (*field_0x4)(const boost::shared_ptr<PlayerBase> &player);
-    /* 0x8 */ void (*field_0x8)(const boost::shared_ptr<PlayerBase> &player);
+    /* 0x4 */ void (*onFactoryCreate)(const boost::shared_ptr<PlayerBase> &player);
+    /* 0x8 */ void (*onFactoryDestroy)(const boost::shared_ptr<PlayerBase> &player);
 };
-CHECK_SIZEOF(UnkBehaviorRecord_80521CC8, 0xC);
+CHECK_SIZEOF(BehaviorDesc, 0xC);
 
 /* Player::Behavior::Factory (class name from RTTI): the interface that creates a player's
  * behaviours. Its vtable (0x80521D78 in USA, GUPE8P) has the destructor and one pure slot;

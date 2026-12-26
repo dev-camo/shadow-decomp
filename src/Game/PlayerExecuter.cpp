@@ -22,22 +22,22 @@
 
 namespace Player {
 
-/* Player::WaitTalkingCommand (class name from RTTI, with CharCommand and Player::PlayerCommand
- * as its bases): the command with the id 0x132, which fn_800A72E4 sends. It adds no members and
- * overrides no virtual function, and its destructor is the implicit one: the original's
- * (0x800A826C in USA (GUPE8P)) is at the end of this file's code. The constructor is defined in
- * the class: its only copy (0x800A7488) follows fn_800A72E4, its only caller. Player::Executer's
- * command handler answers the command with a call of CallMessageWaitTalking or
- * CallMessageWaitTalkingNpc (Game/NpcMessage.h). */
+/* Player::WaitTalkingCommand (class name from RTTI, with CharCommand and Player::PlayerCommand as
+ * its bases): the command with the id 0x132, which UpdateWaitTalking sends. It adds no members and
+ * overrides no virtual function, and its destructor is the implicit one: the original's (0x800A826C
+ * in USA (GUPE8P)) is at the end of this file's code. The constructor is defined in the class: its
+ * only copy (0x800A7488) follows UpdateWaitTalking, its only caller. Player::Executer's command
+ * handler answers the command with a call of CallMessageWaitTalking or CallMessageWaitTalkingNpc
+ * (Game/NpcMessage.h). */
 class WaitTalkingCommand : public PlayerCommand {
   public:
     WaitTalkingCommand() : PlayerCommand(0x132, 4) {}
 };
 CHECK_SIZEOF(WaitTalkingCommand, 0x14);
 
-/* The id that fn_800A7F14 passes to a new behaviour as the previous one when there is no
- * current behaviour, and that the destructor passes to the current behaviour as the next one
- * (name inferred). */
+/* The id that ChangeBehavior passes to a new behaviour as the previous one when there is no current
+ * behaviour, and that the destructor passes to the current behaviour as the next one (name
+ * inferred). */
 static const int kNoBehavior = 0x25;
 
 Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
@@ -49,16 +49,16 @@ Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
 
 Executer::~Executer() {
     if (m_behavior.get() != 0) {
-        m_behavior->fn_802EB454(kNoBehavior);
+        m_behavior->Finalize(kNoBehavior);
     }
     m_player->m_executer = 0;
 }
 
-void Executer::fn_800A8078(const boost::shared_ptr<Behavior::Factory> &factory) {
+void Executer::SetFactory(const boost::shared_ptr<Behavior::Factory> &factory) {
     m_factory = factory;
 }
 
-bool Executer::fn_800A7F14(const Behavior::InitializeArgs &args) {
+bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
     int previousId;
     if (m_behavior.get() != 0) {
         previousId = m_behavior->m_id;
@@ -68,9 +68,9 @@ bool Executer::fn_800A7F14(const Behavior::InitializeArgs &args) {
 
     boost::shared_ptr<Behavior::Behavior> behavior = m_factory->Create(args.m_id);
     field_0x48 = 10.0f;
-    if (behavior.get() != 0 && behavior->fn_802EB530(previousId, args)) {
+    if (behavior.get() != 0 && behavior->CanInitialize(previousId, args)) {
         if (m_behavior.get() != 0) {
-            m_behavior->fn_802EB454(behavior->m_id);
+            m_behavior->Finalize(behavior->m_id);
         }
         m_behavior = behavior;
         if (m_behavior.get() != 0) {
@@ -81,26 +81,26 @@ bool Executer::fn_800A7F14(const Behavior::InitializeArgs &args) {
     return false;
 }
 
-bool Executer::fn_800A7EEC(int id) {
+bool Executer::IsBehavior(int id) {
     if (m_behavior.get() != 0 && id == m_behavior->m_id) {
         return true;
     }
     return false;
 }
 
-/* Runs one update with the float that the player's pointer at 0x60 refers to: fn_800A72E4, the
- * player's UpdateInvincibleTime, fn_800A7700, the normalisation of the player's vector at 0xB8 when
- * its length is greater than 1, the current behaviour's Update, fn_800A750C, and then the player's
- * updates: its history (PlayerBase::AddHistoryRecord), its collision, which is disabled while the
- * status bit NoCollision is set and enabled otherwise, its target and its options. It then clears
- * the vectors at 0x24 and 0xB8 and the status bit HasInput, copies the position to 0xD0 and calls
- * PlayerBase::UpdateCameraAlpha. */
-void Executer::fn_800A7D78() {
+/* Runs one update with the float that the player's pointer at 0x60 refers to: UpdateWaitTalking,
+ * the player's UpdateInvincibleTime, UpdateGravity, the normalisation of the player's vector at
+ * 0xB8 when its length is greater than 1, the current behaviour's Update, UpdateRotation, and then
+ * the player's updates: its history (PlayerBase::AddHistoryRecord), its collision, which is
+ * disabled while the status bit NoCollision is set and enabled otherwise, its target and its
+ * options. It then clears the vectors at 0x24 and 0xB8 and the status bit HasInput, copies the
+ * position to 0xD0 and calls PlayerBase::UpdateCameraAlpha. */
+void Executer::UpdatePlayer() {
     float dt = *m_player->field_0x60;
 
-    fn_800A72E4(dt);
+    UpdateWaitTalking(dt);
     m_player->UpdateInvincibleTime(dt);
-    fn_800A7700();
+    UpdateGravity();
     if (m_player->m_inputVector.LengthSquared() > 1.0f) {
         m_player->m_inputVector.Normalize();
     }
@@ -108,7 +108,7 @@ void Executer::fn_800A7D78() {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
         behavior->Update(dt);
     }
-    fn_800A750C(dt);
+    UpdateRotation(dt);
 
     m_player->AddHistoryRecord();
     if (m_player->m_status.Test(PlayerStatus::NoCollision)) {
@@ -150,7 +150,7 @@ void Executer::fn_800A7D78() {
  * - 0x132 (Player::WaitTalkingCommand): calls CallMessageWaitTalking when the player's word at 0x5C
  *   is 1 and otherwise CallMessageWaitTalkingNpc with a weak pointer to the player, passing 0.005
  *   to either as the chance with which it requests message 441 instead of a randomly chosen one. */
-void Executer::fn_800A78FC(CharCommand *command) {
+void Executer::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
@@ -246,7 +246,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
  * vector to s times the vector at 0x1C8 (WallRun clear and the ability StickToGround set) or at
  * 0xF4, where s is -0.0625 (StandStill set), otherwise -800 (OnGround set), otherwise -320, and
  * adds it to CharInfo's vector at 0x24. */
-void Executer::fn_800A7700() {
+void Executer::UpdateGravity() {
     if (!m_player->m_status.Test(PlayerStatus::KeepUpVector)) {
         if (m_player->m_status.Test(PlayerStatus::UpFollowsGround)) {
             fn_800932B4(m_player);
@@ -286,7 +286,7 @@ void Executer::fn_800A7700() {
  * gives, turned by the inverse of the matrix at 0x11C and negated unless the dot product is
  * negative, with the vector at 0xF4 as the up direction. Then, in every case, wraps the three
  * angles into the range -pi to pi (fn_8040E99C). */
-void Executer::fn_800A750C(float dt) {
+void Executer::UpdateRotation(float dt) {
     if (!m_player->m_status.Test(PlayerStatus::KeepRotation)) {
         UnkRotation3 target;
         const Vector3 &direction = m_player->GetForward();
@@ -322,7 +322,7 @@ void Executer::fn_800A750C(float dt) {
  * selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is clear, to
  * the character that NpcManager::GetNpc returns for the id from NpcManager::GetActiveCharacter when
  * that character still exists. */
-void Executer::fn_800A72E4(float dt) {
+void Executer::UpdateWaitTalking(float dt) {
     if (m_player->field_0x54 == -1) {
         return;
     }

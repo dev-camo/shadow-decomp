@@ -4,9 +4,15 @@
 #include "Game/PlayerControl.h"
 #include "boost/shared_ptr.hpp"
 
-/* Allocates the control of Game/NpcControlSonicType.cpp (NpcSonicType, in that file's unnamed
- * namespace) for player and constructs it only when the allocation succeeds; returns the result,
- * which is null when it fails (behaviour from its body; the original name is unknown). */
-Player::Control::ControlBase *fn_8006DE34(const boost::shared_ptr<Player::PlayerBase> &player);
+namespace Player {
+namespace Npc {
+namespace SonicType {
+
+/* Returns a new NpcSonicType (Game/NpcControlSonicType.cpp) for the player (name inferred). */
+Control::ControlBase *CreateControl(const boost::shared_ptr<PlayerBase> &player);
+
+} // namespace SonicType
+} // namespace Npc
+} // namespace Player
 
 #endif

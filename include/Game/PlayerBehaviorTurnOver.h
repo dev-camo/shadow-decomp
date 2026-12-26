@@ -42,12 +42,12 @@ class TurnOver : public Behavior {
     /* dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast on mismatch).
      * Returns false when turnArgs.m_target has expired or its locked Target's m_info has expired
      * (m_target.lock() must be non-null when !expired(), unchecked); true otherwise. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters TurnOver: dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast
      * on mismatch), sets the ability Jump, requests motion state 0x1C with argument 5.0f via
      * m_player->m_motion->fn_8006CB7C, installs fn_80090698 bound to a raw this pointer as
-     * m_player->m_motionEventHandler (fn_802EB454() must clear it before TurnOver is destroyed),
-     * locks turnArgs.m_target and stores its m_info.lock() into m_targetInfo (both
+     * m_player->m_motionEventHandler (Finalize() must clear it before TurnOver is destroyed), locks
+     * turnArgs.m_target and stores its m_info.lock() into m_targetInfo (both
      * turnArgs.m_target.lock() and m_player->m_motion must be non-null, unchecked), calls
      * fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0. m_player must be
      * non-null (unchecked). */
@@ -55,28 +55,29 @@ class TurnOver : public Behavior {
     /* Exits TurnOver: resets the ability Jump, clears m_player->m_motionEventHandler, calls
      * fn_800903D8() to send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo.
      * m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles commands:
      * - 0x104: if m_flags bit 3 is set, marks the command as received.
      * - 0x106 / 0x11C: sets m_flags bit 3 and marks the command as received.
      * command must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* If m_flags bit 1 is set, sets m_flags bit 4 when fn_800A9E1C(m_player) succeeds. Otherwise
      * sets m_flags bit 4 if m_targetInfo has expired; else locks m_targetInfo and dispatches on
      * m_state (0: advances m_state when fn_800A9E1C succeeds; 1: when m_flags bit 3 is set, calls
      * fn_800904FC(), calls m_player->m_motion->fn_800AA7B8(1.0f) and advances m_state; 2: sets
      * m_flags bit 4 when fn_800A9E1C succeeds), and if m_flags bit 2 is set calls fn_800903D8() and
      * sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests behaviour 0 via
-     * m_player->m_executer->fn_800A7F14 (the executer can decline). m_player, m_player->m_motion
+     * m_player->m_executer->ChangeBehavior (the executer can decline). m_player, m_player->m_motion
      * (state 1 with m_flags bit 3) and m_player->m_executer (m_flags bit 4) must be non-null
      * (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates a TurnOver for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
@@ -97,10 +98,9 @@ class TurnOver : public Behavior {
 };
 CHECK_SIZEOF(TurnOver, 0x2C);
 
+extern const BehaviorDesc g_turnOverBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* TurnOver's behaviour record (placeholder name, USA (GUPE8P) address 0x804B10B8). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B10B8;
 
 #endif

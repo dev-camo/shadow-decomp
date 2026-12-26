@@ -25,14 +25,14 @@ namespace Npc {
 namespace FlyType {
 
 /* Makes a flying NPC's controls: id 0 the user-input control, 2 the flying NPC control
- * (CreateControl), 3 the no-control control (fn_8006D150), 4 the restart control (fn_8006D268)
- * and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a null control. Member
- * names are inferred. */
+ * (CreateControl), 3 the no-control control (CreateNoControl), 4 the restart control
+ * (CreateRestartFollow) and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a
+ * null control. Member names are inferred. */
 class FlyTypeControlFactory : public Factory {
   public:
     FlyTypeControlFactory(const boost::shared_ptr<Npc> &npc);
     virtual ~FlyTypeControlFactory();
-    virtual boost::shared_ptr<ControlBase> fn_800AECC8(int id);
+    virtual boost::shared_ptr<ControlBase> Create(int id);
 
     /* 0x4 */ boost::shared_ptr<Npc> m_npc;
 };
@@ -42,7 +42,7 @@ FlyTypeControlFactory::FlyTypeControlFactory(const boost::shared_ptr<Npc> &npc) 
 
 FlyTypeControlFactory::~FlyTypeControlFactory() {}
 
-boost::shared_ptr<ControlBase> FlyTypeControlFactory::fn_800AECC8(int id) {
+boost::shared_ptr<ControlBase> FlyTypeControlFactory::Create(int id) {
     boost::shared_ptr<ControlBase> control;
     switch (id) {
     case 0:
@@ -52,10 +52,10 @@ boost::shared_ptr<ControlBase> FlyTypeControlFactory::fn_800AECC8(int id) {
         control = boost::shared_ptr<ControlBase>(CreateControl(m_npc));
         break;
     case 3:
-        control = boost::shared_ptr<ControlBase>(fn_8006D150(m_npc));
+        control = boost::shared_ptr<ControlBase>(CreateNoControl(m_npc));
         break;
     case 4:
-        control = boost::shared_ptr<ControlBase>(fn_8006D268(m_npc));
+        control = boost::shared_ptr<ControlBase>(CreateRestartFollow(m_npc));
         break;
     case 5:
         control = boost::shared_ptr<ControlBase>(Bukuu::Create(m_npc));

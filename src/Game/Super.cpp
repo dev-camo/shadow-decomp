@@ -31,7 +31,7 @@ Super::Super(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_n
 
 Super::~Super() {}
 
-bool Super::fn_802EB530(int, const InitializeArgs &) {
+bool Super::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -45,14 +45,14 @@ void Super::Initialize(int, const InitializeArgs &) {
     SetState(STATE_WAIT_LOADED);
 }
 
-void Super::fn_802EB454(int) {
+void Super::Finalize(int) {
     CharacterResourceManagerSingleton::Instance()->Release(kSuperManagerEntry);
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_abilities.Reset(PlayerAbility::WaitTalking);
 }
 
-void Super::fn_80072420(CharCommand *command) {
+void Super::OnCommand(CharCommand *command) {
     if (m_state == STATE_WAIT_LOADED) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
     }
@@ -166,13 +166,9 @@ Behavior *Super::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Super(player);
 }
 
+void Super::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_superBehaviorDesc = {Super::Create, Super::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). The parameter is the one that
- * Player::Shadow::ShadowBehavior's constructor passes to each record's second function when it is
- * not null; the void result is inferred (that caller ignores it). */
-extern "C" void fn_802EB014(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_80507B50 = {Player::Behavior::Super::Create,
-                                                                   fn_802EB014, 0};

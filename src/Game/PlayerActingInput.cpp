@@ -109,13 +109,17 @@ void AccelerateInput::ReleaseIgnoreInput() {
 
 } // namespace
 
-extern "C" Task *fn_800773A4(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
-                             const Vector3 &direction, float duration) {
+namespace Player {
+
+Task *CreateAccelerateInput(Task *parent, const boost::weak_ptr<PlayerBase> &player,
+                            const Vector3 &direction, float duration) {
     return new AccelerateInput(parent, player, direction, duration);
 }
 
-extern "C" void fn_80077360(Task *task) {
+void CancelAccelerateInput(Task *task) {
     if (AccelerateInput *input = dynamic_cast<AccelerateInput *>(task)) {
         input->Finish();
     }
 }
+
+} // namespace Player

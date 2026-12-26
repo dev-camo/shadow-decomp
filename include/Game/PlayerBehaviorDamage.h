@@ -18,7 +18,7 @@ class Damage : public Behavior {
     Damage(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Damage();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Damage: args must be an InitializeArgsDamage (converted with a reference dynamic_cast;
      * no other type is handled). Calls m_player->DropHeldObject(), sets the status bits Damage and
      * NoTarget, disables m_player->m_charaColli, and unless the squared length of args' vector is
@@ -35,15 +35,15 @@ class Damage : public Behavior {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Damage: clears the status bits Gravity, Damage and NoTarget, and calls
      * m_player->SetInvincibleTime(2.0f). m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_state, m_subState, and m_timer before the first
      * call. Adds dt to m_timer and dispatches m_state:
      * - 0: advances to m_state = 1, m_subState = 0.
      * - 1: if neither the status bit SuperFlight nor the status bit OnGround is set and m_timer >=
-     *   1.5f, requests behaviour 2 (InitializeArgs(2)) via fn_800A7F14 and skips the fn_800A9E1C
-     *   check (regardless of whether the executer accepts or declines); otherwise, when
+     *   1.5f, requests behaviour 2 (InitializeArgs(2)) via Executer::ChangeBehavior and skips the
+     *   fn_800A9E1C check (regardless of whether the executer accepts or declines); otherwise, when
      *   fn_800A9E1C(m_player) is true, advances to m_state = 2, m_subState = 0.
      * - 2: runs fn_8007C9F4().
      * Other states do nothing in the dispatch. Always runs m_player->UpdatePosition() and
@@ -56,6 +56,7 @@ class Damage : public Behavior {
     /* Allocates a Damage for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* State 2 update: if the status bit SuperFlight is set, requests behaviour 0x22
@@ -76,10 +77,9 @@ class Damage : public Behavior {
 };
 CHECK_SIZEOF(Damage, 0x28);
 
+extern const BehaviorDesc g_damageBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Damage's behaviour record (placeholder name, USA GUPE8P address 0x804AFA7C). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFA7C;
 
 #endif

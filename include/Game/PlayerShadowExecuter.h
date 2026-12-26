@@ -14,47 +14,45 @@ namespace Shadow {
 
 /* Player::Shadow::ShadowExecuter (class name from RTTI, with Task and Player::Executer as its
  * bases): Shadow's executer, 0x58 bytes. Its constructor names the task "ShadowExecuter" and makes
- * fn_800AF53C the handler of the player's command unit (m_commandUnit). Its Update runs Shadow's
- * own checks and then Player::Executer's fn_800A7D78. The method names are placeholders. */
+ * OnCommand the handler of the player's command unit (m_commandUnit). Its Update runs Shadow's own
+ * checks and then Player::Executer's UpdatePlayer. The method names are placeholders. */
 class ShadowExecuter : public Executer {
   public:
     ShadowExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~ShadowExecuter();
-    /* Calls fn_800AF480, fn_800AF3D0, fn_800AF2BC, fn_800AF224 and Player::Executer's
-     * fn_800A7D78, in that order; dt is not read. */
+    /* Calls UpdateHeldObject, UpdateAwake, UpdateSuper, UpdateSlow and Player::Executer's
+     * Executer::UpdatePlayer, in that order; dt is not read. */
     virtual void Update(float dt);
 
     /* The command handler (see the definition). */
-    void fn_800AF53C(CharCommand &command);
+    void OnCommand(CharCommand &command);
     /* Calls slot 15 (PlayerBase::ClearHeldObject) of the player, cast to Player::Player, when its
      * status bit HoldObject is set and the weak pointer that its slot 17
      * (PlayerBase::GetHeldObject) returns has expired. */
-    void fn_800AF480();
+    void UpdateHeldObject();
     /* Unless the status bit Drive, DarkAwake or HeroAwake is set, calls the player's effect task's
      * fn_800A2C00 when the dark gauge is full, and otherwise fn_800A2BD8 when the hero gauge is. */
-    void fn_800AF3D0();
+    void UpdateAwake();
     /* See the definition. */
-    void fn_800AF2BC();
+    void UpdateSuper();
     /* When the status bit Slow is set, calls the player's effect task's fn_800A29E4 when the hero
      * gauge is empty or HeroAwake is clear. */
-    void fn_800AF224();
+    void UpdateSlow();
 
-    /* fn_800AF2BC adds the float that the player's pointer at 0x60 refers to and takes 1 off when
+    /* UpdateSuper adds the float that the player's pointer at 0x60 refers to and takes 1 off when
      * it reaches 1; the constructor clears it. */
-    /* 0x50 */ float field_0x50;
+    /* 0x50 */ float m_superTime;
     /* 0x54 */ u8 field_0x54[0x58 - 0x54];
 };
 CHECK_SIZEOF(ShadowExecuter, 0x58);
 
-} // namespace Shadow
-} // namespace Player
-
-extern "C" {
 /* Creates a Player::Shadow::ShadowExecuter for player under parent and returns it (placeholder
  * name; the result type is inferred: its only caller, a virtual function of Player::PlayerShadow
  * (USA (GUPE8P) 0x800AD3F8), ignores it, as the executer stores itself in the player's
  * m_executer). */
-Player::Executer *fn_800AF1D4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-}
+Executer *CreateExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player);
+
+} // namespace Shadow
+} // namespace Player
 
 #endif

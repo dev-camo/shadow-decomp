@@ -39,11 +39,11 @@ CHECK_SIZEOF(InitializeArgsExternalControl, 0x1C);
 class ExternalControl : public Behavior {
   public:
     /* Leaves m_posPtr, m_rotPtr, and m_controlFlags uninitialized; Initialize() must run before
-     * Update() or fn_802EB454(). */
+     * Update() or Finalize(). */
     ExternalControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ExternalControl();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters ExternalControl: dynamic_casts &args to const InitializeArgsExternalControl *
      * (unchecked non-null), copies field_0x8/0x10/0x14/0x18 into m_controller, m_posPtr, m_rotPtr,
      * and m_controlFlags, clears m_flags, sets the status bit ExternalControl and clears the status
@@ -61,10 +61,10 @@ class ExternalControl : public Behavior {
      * non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the
      * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
      * shared_ptr keeps it live across dispatch). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* For command type 0x12C, sets bit 0 of m_flags (requesting exit on the next Update()) and
      * marks the command as received. command must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_posPtr, m_rotPtr, and m_controlFlags before the
      * first call. When (m_controlFlags & 0x2) != 0 and m_controller.expired(), sets bit 0 of
      * m_flags. Copies *m_posPtr to m_player->m_position when (m_controlFlags & 0x4) != 0 and
@@ -73,12 +73,12 @@ class ExternalControl : public Behavior {
      * since controller expiry only sets m_flags bit 0 before these reads and an executer decline
      * leaves ExternalControl active, unchecked). Calls fn_8009339C(m_player, &m_player->m_up); if
      * bit 0 of m_flags is set, requests behaviour 2 via
-     * m_player->m_executer->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
+     * m_player->m_executer->ChangeBehavior(InitializeArgs(2)) (the executer can decline, leaving
      * ExternalControl active). m_player and m_player->m_executer (when bit 0 of m_flags is set)
      * must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates an ExternalControl for the player and constructs it when allocation succeeds (name
      * inferred). */
@@ -93,10 +93,9 @@ class ExternalControl : public Behavior {
 };
 CHECK_SIZEOF(ExternalControl, 0x34);
 
+extern const BehaviorDesc g_externalControlBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* ExternalControl's behaviour record (placeholder name, USA GUPE8P address 0x804AFD74). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFD74;
 
 #endif

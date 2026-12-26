@@ -60,7 +60,7 @@ ChaosControl::ChaosControl(const boost::shared_ptr<PlayerBase> &player)
 
 ChaosControl::~ChaosControl() {}
 
-bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
+bool ChaosControl::CanInitialize(int previousId, const InitializeArgs &) {
     if (previousId == 0x1D || m_player->m_status.Test(PlayerStatus::Slow)) {
         return false;
     }
@@ -105,7 +105,7 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
-void ChaosControl::fn_802EB454(int) {
+void ChaosControl::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::ChaosControl);
     m_player->SetInvincible(false);
@@ -122,7 +122,7 @@ void ChaosControl::fn_802EB454(int) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
 }
 
-void ChaosControl::fn_80072420(CharCommand *command) {
+void ChaosControl::OnCommand(CharCommand *command) {
     fn_8007C810(command);
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
         switch (command->m_type) {
@@ -136,7 +136,7 @@ void ChaosControl::fn_80072420(CharCommand *command) {
 
 void ChaosControl::Update(float dt) {
     if (!m_flags.Test(3) && fn_800ABB48(&m_handle) != 5) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     StageStatus *stageStatus = StageStatus::Instance();
@@ -171,7 +171,7 @@ void ChaosControl::Update(float dt) {
     }
     case 3:
         m_player->m_sound->PlaySound(0x1C);
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         fn_8034DB60(m_effect);
         break;
     case 4:
@@ -181,7 +181,7 @@ void ChaosControl::Update(float dt) {
          * becomes a member function on PlayerBase. */
         m_player->field_0x24 += m_player->GetUp() * 12.5f;
         if (m_flags.Test(2)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
         break;
@@ -228,16 +228,16 @@ void ChaosControl::fn_8007B9AC(float) {
     m_player->m_rotation = fn_8040F364(forward, up);
 }
 
-void ChaosControl::fn_80076CA4() {}
+void ChaosControl::PrintDebug() {}
 
 Behavior *ChaosControl::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new ChaosControl(player);
 }
 
-void ChaosControl::fn_8007B95C(const boost::shared_ptr<PlayerBase> &) {}
+void ChaosControl::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_chaosControlBehaviorDesc = {ChaosControl::Create,
+                                                 ChaosControl::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF9CC = {
-    Player::Behavior::ChaosControl::Create, Player::Behavior::ChaosControl::fn_8007B95C, 0};

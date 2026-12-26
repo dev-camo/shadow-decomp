@@ -39,7 +39,7 @@ LineHang::LineHang(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 
 LineHang::~LineHang() {}
 
-bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
+bool LineHang::CanInitialize(int, const InitializeArgs &args) {
     const InitializeArgsLineHang &hangArgs = static_cast<const InitializeArgsLineHang &>(args);
     if (m_player->m_hangWaitTime > 0.0f) {
         return false;
@@ -108,7 +108,7 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
     fn_8034DF48(0xA, m_player->field_0x54);
 }
 
-void LineHang::fn_802EB454(int) {
+void LineHang::Finalize(int) {
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
@@ -123,7 +123,7 @@ void LineHang::fn_802EB454(int) {
     m_player->m_hangWaitTime = 0.5f;
 }
 
-void LineHang::fn_80072420(CharCommand *command) {
+void LineHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1:
         if (!m_charInfo.expired()) {
@@ -149,7 +149,7 @@ void LineHang::fn_80072420(CharCommand *command) {
     }
     case 0x104:
         if (m_player->m_status.Test(PlayerStatus::Stream)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(0x18));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(0x18));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -160,9 +160,9 @@ void LineHang::fn_80072420(CharCommand *command) {
             break;
         default:
             if (m_player->m_status.Test(PlayerStatus::Stream)) {
-                m_player->m_executer->fn_800A7F14(InitializeArgs(0x18));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(0x18));
             } else {
-                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             }
             break;
         }
@@ -246,7 +246,7 @@ void LineHang::fn_8008AD14(float dt) {
             m_player->m_motion->fn_800AA7B8(1.0f);
         } else if (m_player->m_inputVector.z > 0.5f || m_flags.Test(2)) {
             if (m_flags.Test(0) && m_flags.Test(1)) {
-                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             } else {
                 m_player->m_motion->fn_800AA7B8(-1.0f);
                 m_flags.Reset(1);
@@ -342,16 +342,15 @@ void LineHang::fn_8008A65C(float dt) {
     fn_80093BA0(m_player, m_facing, 6.5f * dt);
 }
 
-void LineHang::fn_80076CA4() {}
+void LineHang::PrintDebug() {}
 
 Behavior *LineHang::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new LineHang(player);
 }
 
-void LineHang::fn_8008A60C(const boost::shared_ptr<PlayerBase> &) {}
+void LineHang::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_lineHangBehaviorDesc = {LineHang::Create, LineHang::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0944 = {
-    Player::Behavior::LineHang::Create, Player::Behavior::LineHang::fn_8008A60C, 0};

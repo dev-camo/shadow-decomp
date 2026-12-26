@@ -38,7 +38,7 @@ ElectricCircuit::ElectricCircuit(const boost::shared_ptr<PlayerBase> &player)
 
 ElectricCircuit::~ElectricCircuit() {}
 
-bool ElectricCircuit::fn_802EB530(int, const InitializeArgs &) {
+bool ElectricCircuit::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -88,7 +88,7 @@ extern "C" void fn_8007684C(UnkHandle_800ABCE8 *handle) {
 namespace Player {
 namespace Behavior {
 
-void ElectricCircuit::fn_802EB454(int) {
+void ElectricCircuit::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::ElectricCircuit);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
@@ -101,13 +101,13 @@ void ElectricCircuit::fn_802EB454(int) {
     fn_8034DF48(5, -2);
 }
 
-void ElectricCircuit::fn_80072420(CharCommand *command) {
+void ElectricCircuit::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 7:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime)) {
             if (m_player->IsDamageFatal()) {
-                m_player->m_executer->fn_800A7F14(InitializeArgs(0x1F));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(0x1F));
             } else {
                 fn_800B7D48(m_player, 10);
                 m_player->SetInvincibleTime(2.0f);
@@ -134,7 +134,7 @@ void ElectricCircuit::Update(float dt) {
     case 2: {
         Vector3 dir;
         dir = m_player->field_0x18.Normalized();
-        m_player->m_executer->fn_800A7F14(InitializeArgsJump(dir));
+        m_player->m_executer->ChangeBehavior(InitializeArgsJump(dir));
         float speed = m_player->field_0x18.Length();
         if (speed != 0.0f) {
             m_player->field_0x18 *= s_exitSpeed / speed;
@@ -177,19 +177,16 @@ void ElectricCircuit::fn_80076318(float) {
     m_player->m_rotation = fn_8040F364(m_forward, m_up);
 }
 
-void ElectricCircuit::fn_80076CA4() {}
+void ElectricCircuit::PrintDebug() {}
 
 Behavior *ElectricCircuit::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new ElectricCircuit(player);
 }
 
-void ElectricCircuit::fn_800762C8(const boost::shared_ptr<PlayerBase> &) {}
+void ElectricCircuit::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_electricCircuitBehaviorDesc = {ElectricCircuit::Create,
+                                                    ElectricCircuit::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF420 = {
-    &Player::Behavior::ElectricCircuit::Create,
-    &Player::Behavior::ElectricCircuit::fn_800762C8,
-    0,
-};

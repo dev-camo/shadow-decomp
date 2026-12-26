@@ -44,7 +44,7 @@ class SomethingHang : public Behavior {
     virtual ~SomethingHang();
     /* Returns false when m_player->m_hangWaitTime > 0.0f or the status bit HoldObject is set; true
      * otherwise. m_player must be non-null (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters SomethingHang: copies target, borrowed m_position/m_angles pointers and m_flags from
      * args (static_cast to InitializeArgsSomethingHang, unchecked), resets m_blendTimer to 0.1f,
      * sets the status bits NoChaosPower, Hang and KeepRotation and clears OnGround, requests motion
@@ -59,23 +59,23 @@ class SomethingHang : public Behavior {
      * a non-null CharInfo, unchecked), sends CancelCommand when nextId is 0x1E or 0x1F, and sends
      * LeaveCommand; then sets m_player->m_hangWaitTime to 0.25f. m_player must be non-null
      * (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles commands while m_target has not expired:
      * - 1 (AccelerateInputCommand, static_cast unchecked): if m_target locks non-null, forwards a
      *   new AccelerateInputCommand with the same vector and arg 4.
      * - 0x106 (Player::StartActionCommand): when (m_flags & 4) == 0, requests behaviour 2 via
-     *   m_player->m_executer->fn_800A7F14 (the executer can decline) and marks the command as
+     *   m_player->m_executer->ChangeBehavior (the executer can decline) and marks the command as
      *   received.
      * - 0x112 (Player::TouchHangCommand, static_cast unchecked): updates m_target if its locked
      *   pointer differs, replaces borrowed m_position/m_angles pointers and m_flags, and marks the
      *   command as received.
      * command, m_player, and m_player->m_executer (on command 0x106 with (m_flags & 4) == 0) must
      * be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* If m_target has expired, requests behaviour 2 and returns immediately. Otherwise sets the
      * ability Jump when m_flags bit 0 is set and UseWeapon when m_flags bit 1 is set (clear bits
-     * leave those abilities unchanged; fn_802EB454 resets them on exit), counts m_blendTimer down
-     * by dt when m_blendTimer > 0.0f (clamping to 0.0f and sending UseCommand to the locked target
+     * leave those abilities unchanged; Finalize resets them on exit), counts m_blendTimer down by
+     * dt when m_blendTimer > 0.0f (clamping to 0.0f and sending UseCommand to the locked target
      * when it reaches <= 0.0f; target must lock non-null, unchecked), calls fn_8008E16C(dt), and
      * when !fn_8000A950(dt) updates m_player->field_0x18 to (m_player->m_position -
      * m_player->m_previousPosition) / dt. m_player, m_player->m_executer (when expired), and
@@ -85,6 +85,7 @@ class SomethingHang : public Behavior {
     /* Allocates a SomethingHang for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Returns the local hang offset rotated by *m_angles (YXZ order). m_angles must be non-null
@@ -103,10 +104,9 @@ class SomethingHang : public Behavior {
 };
 CHECK_SIZEOF(SomethingHang, 0x34);
 
+extern const BehaviorDesc g_somethingHangBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* SomethingHang's behaviour record (placeholder name, USA (GUPE8P) address 0x804B0D60). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D60;
 
 #endif

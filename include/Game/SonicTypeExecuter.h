@@ -16,8 +16,8 @@ namespace SonicType {
 
 /* Player::Npc::SonicType::SonicTypeExecuter (class name from RTTI, with Task and Player::Executer
  * as its bases): the executer of a SonicType NPC, 0x58 bytes. Its constructor names the task
- * "Npc::SonicTypeExecuter" and installs fn_80072080 as the handler of the player's command unit
- * (m_commandUnit). Its Update calls the NPC's fn_80073AD0 and then Player::Executer's fn_800A7D78.
+ * "Npc::SonicTypeExecuter" and installs OnCommand as the handler of the player's command unit
+ * (m_commandUnit). Its Update calls the NPC's fn_80073AD0 and then Player::Executer's UpdatePlayer.
  * The method names are placeholders.
  *
  * The executer tests none of the following (addresses are USA (GUPE8P) ones): the NPC must be live,
@@ -28,19 +28,19 @@ namespace SonicType {
  * (0x80072220) when the status bits Invincible and InvincibleForTime are clear.
  *
  * The handler is registered with a raw this: the constructor assigns a boost::function bound to
- * this and fn_80072080 to the function object at 0x4 of the NPC's command unit (call at
- * 0x80072988). Neither the destructor (0x80072548) nor Player::Executer's removes it, so commands
- * must stop reaching the unit, or its handler must be replaced, before the executer is destroyed;
- * otherwise the unit calls a destroyed executer. */
+ * this and OnCommand to the function object at 0x4 of the NPC's command unit (call at 0x80072988).
+ * Neither the destructor (0x80072548) nor Player::Executer's removes it, so commands must stop
+ * reaching the unit, or its handler must be replaced, before the executer is destroyed; otherwise
+ * the unit calls a destroyed executer. */
 class SonicTypeExecuter : public Executer {
   public:
     SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc);
     virtual ~SonicTypeExecuter();
-    /* Calls the NPC's fn_80073AD0 and Player::Executer's fn_800A7D78; dt is not read. */
+    /* Calls the NPC's fn_80073AD0 and Player::Executer's UpdatePlayer; dt is not read. */
     virtual void Update(float dt);
 
     /* The command handler (see the definition). */
-    void fn_80072080(CharCommand &command);
+    void OnCommand(CharCommand &command);
 
     /* The NPC that the constructor is given (the same object as m_player). */
     /* 0x50 */ boost::shared_ptr<Npc> m_npc;

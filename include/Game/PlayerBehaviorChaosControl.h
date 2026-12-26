@@ -20,7 +20,7 @@ extern "C" {
  * command must be non-null (unchecked). */
 void fn_8007C810(CharCommand *command);
 /* Tests whether position is valid for starting Chaos Control (signature inferred from
- * Player::Behavior::ChaosControl::fn_802EB530). */
+ * Player::Behavior::ChaosControl::CanInitialize). */
 bool fn_80097050(const Vector3 *position);
 }
 
@@ -41,16 +41,16 @@ class ChaosControl : public Behavior {
      * and tests its start position via fn_80097050. When rejected after the check of the status bit
      * Slow, plays sound 0x1B on m_player->m_sound and returns false. m_player and m_sound must be
      * non-null (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters ChaosControl: sets the status bits KeepRotation and ChaosControl and resets OnGround,
      * calls m_player->SetInvincible(true) and g_gameState.currentStage.SetChaosControlActive(true),
      * plays motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
-     * m_player->m_motionEventHandler (fn_802EB454() must clear it before ChaosControl is
-     * destroyed), zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and
-     * enters state 4 (with fn_801D3888(2)) when m_flags bit 3 is set or configures m_handle via
-     * fn_800ABAA4(true) and enters state 0 (with fn_801D3888(1)) otherwise. Also calls
-     * fn_800A2D7C(m_effect, 1) and m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player
-     * and referenced sub-tasks must be non-null (unchecked). */
+     * m_player->m_motionEventHandler (Finalize() must clear it before ChaosControl is destroyed),
+     * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4
+     * (with fn_801D3888(2)) when m_flags bit 3 is set or configures m_handle via fn_800ABAA4(true)
+     * and enters state 0 (with fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(m_effect, 1) and
+     * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
+     * be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
      * calls m_player->SetInvincible(false), g_gameState.currentStage.SetChaosControlActive(false),
@@ -58,23 +58,21 @@ class ChaosControl : public Behavior {
      * fn_800A2A08/fn_800A2A30(m_effect) by m_flags bit 3, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Forwards command to fn_8007C810; if the command is not marked as received yet and
      * command->m_type == 0x106, sets m_flags bit 1 and marks the command as received. command must
      * be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances ChaosControl through states 0-4. m_player and referenced sub-tasks must be non-null
      * (unchecked). */
     virtual void Update(float dt);
-    /* Empty override of Behavior::fn_80076CA4. */
-    virtual void fn_80076CA4();
+    /* Empty override of Behavior::PrintDebug. */
+    virtual void PrintDebug();
 
     /* Allocates a ChaosControl for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty callback stored in the second slot of ChaosControl's behaviour record
-     * (lbl_804AF9CC). */
-    static void fn_8007B95C(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 2 when
@@ -93,10 +91,9 @@ class ChaosControl : public Behavior {
 };
 CHECK_SIZEOF(ChaosControl, 0x3C);
 
+extern const BehaviorDesc g_chaosControlBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* ChaosControl's behaviour record (placeholder name, USA (GUPE8P) address 0x804AF9CC). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF9CC;
 
 #endif

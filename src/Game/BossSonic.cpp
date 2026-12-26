@@ -119,8 +119,8 @@ void BossSonic::Initialize() {
     new Effect(m_rootTask, npc);
     Sonic::CreateSound(m_rootTask, npc);
     m_charaColli = new PlayerCharaColli(npc);
-    m_controller->fn_8009EBC8(CreateControlFactory(npc, m_work));
-    m_executer->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
+    m_controller->SetFactory(CreateControlFactory(npc, m_work));
+    m_executer->SetFactory(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
     fn_80073770(0.0f);
 }
@@ -136,7 +136,7 @@ boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &charact
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::BossSonic::BossSonic::Create(character);
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->m_controller->fn_8009EBA4(Player::Control::InitializeArgs(2));
+        npc->m_controller->ChangeControl(Player::Control::InitializeArgs(2));
         npc->GetInput()->SetUser(1);
     }
     return npc;

@@ -14,15 +14,15 @@ namespace Behavior {
 class Sliding : public Behavior {
   public:
     /* Leaves m_savedRadius, m_state, and m_slowFrames uninitialized; Initialize() must run before
-     * Update() or fn_802EB454(). */
+     * Update() or Finalize(). */
     Sliding(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Sliding();
     /* Returns previousId != 0x7 (rejects re-entering Sliding from itself). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Sliding: sets the status bits Gravity and Sliding and the ability Jump, plays motion 8
      * (blend 10.0f) with playback rate 1.0f, saves m_player->m_radius into m_savedRadius, resets
-     * m_state = 0 and m_slowFrames = 0 (required before Update()/fn_802EB454() read them), plays
-     * sound 9 on m_player->m_sound, and activates the slide effect/attack (fn_8008D9B0). m_player,
+     * m_state = 0 and m_slowFrames = 0 (required before Update()/Finalize() read them), plays sound
+     * 9 on m_player->m_sound, and activates the slide effect/attack (fn_8008D9B0). m_player,
      * m_player->m_motion, m_player->m_attack, m_player->m_effect, and m_player->m_sound must be
      * non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
@@ -30,17 +30,18 @@ class Sliding : public Behavior {
      * the status bits Gravity and Sliding, resets the ability Jump, restores m_player->m_radius =
      * m_savedRadius, and stops the slide effect/attack (fn_8008D960). m_player, m_player->m_attack,
      * and m_player->m_effect must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Requires Initialize() to have initialized m_savedRadius before handling command 0x104 or
      * 0x113.
      * - Command 0x104: if fn_8008D888() returns true, builds normalized (PlayerBase::GetUp * 2.0f -
-     *   PlayerBase::GetForward) and requests Jump via fn_800A7F14(InitializeArgsJump(dir)) (the
-     *   executer can decline, leaving Sliding active); always marks the command as received.
+     *   PlayerBase::GetForward) and requests Jump via
+     *   Executer::ChangeBehavior(InitializeArgsJump(dir)) (the executer can decline, leaving
+     *   Sliding active); always marks the command as received.
      * - Command 0x113: if fn_8008D888() returns false, plays sound 0 on m_player->m_sound and marks
      *   the command as received.
      * command, m_player, m_player->m_executer (on 0x104 when fn_8008D888() is true), and
      * m_player->m_sound (on 0x113 when fn_8008D888() is false) must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_savedRadius, m_state, and m_slowFrames before the
      * first call. Dispatches state 0 (fn_8008DA84) or state 1 (fn_8008DA10), then mirrors the
      * status bit OnGround onto the ability Jump and projects m_player->field_0x18 onto
@@ -55,11 +56,12 @@ class Sliding : public Behavior {
      * sub-pointers used by fn_8008DA84/fn_8008DA10 must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates a Sliding for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* State 0 update (sliding): lowers the radius, steers velocity with player rotation or
@@ -92,10 +94,9 @@ class Sliding : public Behavior {
 };
 CHECK_SIZEOF(Sliding, 0x28);
 
+extern const BehaviorDesc g_slidingBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Sliding's behaviour record (placeholder name, USA GUPE8P address 0x804B0D08). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D08;
 
 #endif

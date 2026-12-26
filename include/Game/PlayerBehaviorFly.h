@@ -22,14 +22,14 @@ class Fly : public Behavior {
     Fly(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Fly();
     /* Returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Sets the status bit KeepRotation and calls m_player->m_motion->fn_8006CB7C with 0 and 5.0f
      * (unchecked non-null m_player and m_motion). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears the status bit KeepRotation (unchecked non-null m_player). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Applies acceleration from m_inputVector, updates movement flags and rotation toward velocity
      * or the NPC's target player, and sets the motion playback rate from speed (unchecked non-null
      * m_player and m_motion; on the lower-speed branch when m_npc is non-null, fn_8007363C()
@@ -39,6 +39,7 @@ class Fly : public Behavior {
 
     /* Allocates a Fly for the player and constructs it when allocation succeeds (name inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
@@ -46,10 +47,9 @@ class Fly : public Behavior {
 };
 CHECK_SIZEOF(Fly, 0x24);
 
+extern const BehaviorDesc g_flyBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Fly's behaviour record (placeholder name, USA GUPE8P address 0x804D30A8). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804D30A8;
 
 #endif

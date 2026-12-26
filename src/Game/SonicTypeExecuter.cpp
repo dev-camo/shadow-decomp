@@ -4,7 +4,7 @@
  * first).
  *
  * The player's command handler is a boost::function object built with
- * boost::bind(&SonicTypeExecuter::fn_80072080, this, _1); its manager, invoker and copy functions
+ * boost::bind(&SonicTypeExecuter::OnCommand, this, _1); its manager, invoker and copy functions
  * come from the boost headers. */
 #include "Game/SonicTypeExecuter.h"
 #include "Game/CharCommand.h"
@@ -23,14 +23,14 @@ SonicTypeExecuter::SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> 
     : Executer(parent, npc), m_npc(npc) {
     m_name = "Npc::SonicTypeExecuter";
     m_player->m_commandUnit->m_handler =
-        CharCommandHandler(boost::bind(&SonicTypeExecuter::fn_80072080, this, _1));
+        CharCommandHandler(boost::bind(&SonicTypeExecuter::OnCommand, this, _1));
 }
 
 SonicTypeExecuter::~SonicTypeExecuter() {}
 
 void SonicTypeExecuter::Update(float) {
     m_npc->fn_80073AD0();
-    fn_800A7D78();
+    UpdatePlayer();
 }
 
 /* Handles a command in steps, returning before each step after the first when the command is marked
@@ -38,17 +38,17 @@ void SonicTypeExecuter::Update(float) {
  * - for every command except ids 1 and 6 it first calls PlayerBase::AddHistoryCommand for the
  *   player, and for id 0x11B, when the weak pointer that the NPC's fn_8007363C returns has not
  *   expired, it calls the command's fn_801D9CFC with that pointer and marks it;
- * - the current behaviour's fn_80072420, when there is a current behaviour;
- * - Player::Executer's fn_800A78FC;
- * - ids 7, 8, 0x101 and 0x108 mark the command: id 7 (DamageCommand) first passes fn_800A7F14
+ * - the current behaviour's OnCommand, when there is a current behaviour;
+ * - Player::Executer's OnCommand;
+ * - ids 7, 8, 0x101 and 0x108 mark the command: id 7 (DamageCommand) first passes ChangeBehavior
  *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when the status bits
  *   Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E; id 0x108 passes
- *   fn_800A7F14 InitializeArgs(6);
+ *   ChangeBehavior InitializeArgs(6);
  * - the command's fn_801D9CFC with the player's m_self.
  * A command with id 7 that passes the flag and behaviour-id checks must be a DamageCommand or
  * derived from it: the handler casts it with a reference dynamic_cast (__dynamic_cast with its
  * reference flag, called at USA (GUPE8P) 0x80072244) whose result it uses without a test. */
-void SonicTypeExecuter::fn_80072080(CharCommand &command) {
+void SonicTypeExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         m_player->AddHistoryCommand();
     }
@@ -66,13 +66,13 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
 
     if (m_behavior.get() != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
-        behavior->fn_80072420(&command);
+        behavior->OnCommand(&command);
     }
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
-    fn_800A78FC(&command);
+    Executer::OnCommand(&command);
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
@@ -85,7 +85,7 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
             DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
-            fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
+            ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -93,7 +93,7 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x108:
-        fn_800A7F14(Behavior::InitializeArgs(6));
+        ChangeBehavior(Behavior::InitializeArgs(6));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -109,10 +109,10 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
     }
 }
 
+Executer *CreateExecuter(Task *parent, const boost::shared_ptr<Npc> &npc) {
+    return new SonicTypeExecuter(parent, npc);
+}
+
 } // namespace SonicType
 } // namespace Npc
 } // namespace Player
-
-Player::Executer *fn_80072030(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc) {
-    return new Player::Npc::SonicType::SonicTypeExecuter(parent, npc);
-}

@@ -22,7 +22,7 @@ namespace Npc {
 namespace BossSonic {
 
 /* Makes Boss Sonic's controls for the character npc and the shared work: ids 0 and 2 make the AI
- * control (CreateControlAI), 3 the no-control control (fn_8006D150), 4 the restart control
+ * control (CreateControlAI), 3 the no-control control (CreateNoControl), 4 the restart control
  * (CreateControlRestart) and 5 Player::Control::Bukuu. Other ids, and failed allocations, give a
  * null control. Member names are inferred. */
 class SonicTypeControl : public Factory {
@@ -30,7 +30,7 @@ class SonicTypeControl : public Factory {
     SonicTypeControl(const boost::shared_ptr<Npc> &npc,
                      const boost::shared_ptr<BossSonicWork> &work);
     virtual ~SonicTypeControl();
-    virtual boost::shared_ptr<ControlBase> fn_800AECC8(int id);
+    virtual boost::shared_ptr<ControlBase> Create(int id);
 
     /* 0x04 */ boost::shared_ptr<Npc> m_npc;
     /* 0x0C */ boost::shared_ptr<BossSonicWork> m_work;
@@ -43,7 +43,7 @@ SonicTypeControl::SonicTypeControl(const boost::shared_ptr<Npc> &npc,
 
 SonicTypeControl::~SonicTypeControl() {}
 
-boost::shared_ptr<ControlBase> SonicTypeControl::fn_800AECC8(int id) {
+boost::shared_ptr<ControlBase> SonicTypeControl::Create(int id) {
     boost::shared_ptr<ControlBase> control;
     switch (id) {
     case 0:
@@ -53,7 +53,7 @@ boost::shared_ptr<ControlBase> SonicTypeControl::fn_800AECC8(int id) {
         control = boost::shared_ptr<ControlBase>(CreateControlAI(m_npc, m_work));
         break;
     case 3:
-        control = boost::shared_ptr<ControlBase>(fn_8006D150(m_npc));
+        control = boost::shared_ptr<ControlBase>(CreateNoControl(m_npc));
         break;
     case 4:
         control = boost::shared_ptr<ControlBase>(CreateControlRestart(m_work));

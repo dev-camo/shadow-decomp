@@ -18,7 +18,7 @@ Fly::Fly(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name,
 
 Fly::~Fly() {}
 
-bool Fly::fn_802EB530(int, const InitializeArgs &) {
+bool Fly::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -27,11 +27,11 @@ void Fly::Initialize(int, const InitializeArgs &) {
     m_player->m_motion->fn_8006CB7C(0, 5.0f);
 }
 
-void Fly::fn_802EB454(int) {
+void Fly::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
 }
 
-void Fly::fn_80072420(CharCommand *) {}
+void Fly::OnCommand(CharCommand *) {}
 
 void Fly::Update(float dt) {
     m_player->field_0x24 += m_player->m_inputVector * 1200.0f;
@@ -77,12 +77,9 @@ Behavior *Fly::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Fly(player);
 }
 
+void Fly::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_flyBehaviorDesc = {Fly::Create, Fly::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_801F2C6C(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804D30A8 = {Player::Behavior::Fly::Create,
-                                                                   fn_801F2C6C, 0};

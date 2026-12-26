@@ -86,26 +86,26 @@ void NpcOmega::Initialize() {
     m_target = new NpcTarget(npc);
     new Controller(m_watchTask, npc);
     CharaColliMove::Create(m_rootTask, npc);
-    fn_80072030(m_rootTask, npc);
+    SonicType::CreateExecuter(m_rootTask, npc);
     CreateMotion(m_rootTask, npc);
     new Attack(m_rootTask, npc);
     new Effect(m_rootTask, npc);
     CreateSound(m_rootTask, npc);
     m_charaColli = new PlayerCharaColli(npc);
-    m_controller->fn_8009EBC8(SonicType::CreateControlFactory(npc));
-    m_executer->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
+    m_controller->SetFactory(SonicType::CreateControlFactory(npc));
+    m_executer->SetFactory(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
 }
 
 /* Only when Create returns a non-null pointer, the NPC is passed to NpcManager::Register with the
  * character manager, its controller is asked for control 2 and its input is given index 1. The
- * controller's fn_8009F398 asks its factory for the control with that id and installs it only when
- * the factory returns one, so the request does not guarantee a change of control. */
+ * controller's ChangeControl asks its factory for the control with that id and installs it only
+ * when the factory returns one, so the request does not guarantee a change of control. */
 boost::weak_ptr<CharInfo> Spawn() {
     boost::shared_ptr<Npc> npc = NpcOmega::Create();
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->m_controller->fn_8009EBA4(Control::InitializeArgs(2));
+        npc->m_controller->ChangeControl(Control::InitializeArgs(2));
         npc->GetInput()->SetUser(1);
     }
     return npc;

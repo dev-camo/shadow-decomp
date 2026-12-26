@@ -23,7 +23,7 @@ class Ground : public Behavior {
     Ground(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ground();
     /* Returns true unconditionally. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Ground from args (static_cast to InitializeArgsGround): refreshes acceleration bounds
      * via fn_80082CC8(), sets m_accel to m_accelMax when args.field_0x8 is set or calls
      * fn_80082C48() otherwise, resets m_state/m_subState, updates flags, enables PlayerMotion via
@@ -33,11 +33,11 @@ class Ground : public Behavior {
     /* Exits Ground: clears flags, disables PlayerMotion via fn_800AA700(false) when non-null,
      * releases m_loopPath via fn_80082D4C(), and calls fn_800A2C98(m_effect). m_player and
      * m_player->m_effect must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks the command as
      * received and starts loop path via fn_80082D9C when player flags permit) and motion switches
      * 0x124 / 0x125. command, m_player, and m_player->m_motion must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances Ground movement (with weapon weight scaling when carrying a weapon), dispatches
      * state updates, updates speed flags, and transitions to Ottotto (id 4), Fall (id 2), or
      * Idle (id 0). m_player and referenced sub-tasks must be non-null (unchecked). */
@@ -46,8 +46,7 @@ class Ground : public Behavior {
     /* Allocates a Ground for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty callback stored in the second slot of Ground's behaviour record (lbl_804B0000). */
-    static void fn_80082BFC(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     void fn_800831D8(float dt);
@@ -73,10 +72,9 @@ class Ground : public Behavior {
 };
 CHECK_SIZEOF(Ground, 0x40);
 
+extern const BehaviorDesc g_groundBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Behaviour table record for Ground (USA (GUPE8P) 0x804B0000). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0000;
 
 #endif

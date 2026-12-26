@@ -37,7 +37,7 @@ class ElectricCircuit : public Behavior {
     ElectricCircuit(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ElectricCircuit();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters ElectricCircuit: args must be an InitializeArgsElectricCircuit (static_cast); calls
      * m_player->DropHeldObject(), copies field_0x8 into m_handle and configures it via fn_800ABAA4,
      * seeds m_speed and m_up from the player, sets the status bits ElectricCircuit,
@@ -49,12 +49,12 @@ class ElectricCircuit : public Behavior {
      * and KeepRotation, resets m_handle, zeroes player pitch and roll via DegreesToRadians(0.0f),
      * and calls Effect::StopElectric and fn_8034DF48(5, -2). m_player and its m_effect must be
      * non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles command id 7: when the status bits Invincible and InvincibleForTime are both clear,
      * requests behaviour 0x1F if m_player->IsDamageFatal() is true, otherwise calls
      * fn_800B7D48(m_player, 10) and m_player->SetInvincibleTime(2.0f); always marks the command as
      * received for id 7. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
      * along m_handle via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when
      * finished; 2: request Jump with normalized velocity and rescale velocity to 250 units a second
@@ -62,13 +62,12 @@ class ElectricCircuit : public Behavior {
      * m_executer must be non-null when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates an ElectricCircuit for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty behaviour-record init callback (field_0x4 of lbl_804AF420). */
-    static void fn_800762C8(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
     static const char *s_name;
 
@@ -88,10 +87,9 @@ class ElectricCircuit : public Behavior {
 };
 CHECK_SIZEOF(ElectricCircuit, 0x44);
 
+extern const BehaviorDesc g_electricCircuitBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* ElectricCircuit's behaviour record (placeholder name, USA GUPE8P address 0x804AF420). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF420;
 
 #endif

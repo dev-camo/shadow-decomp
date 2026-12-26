@@ -23,7 +23,7 @@ class AirAttack : public Behavior {
     explicit AirAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~AirAttack();
     /* Returns true when previousId != 0x1A. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Resets m_state = 0, sets the status bit AirAttack and the abilities Attack and UseWeapon,
      * dispatches on m_weapon->UnkSlot6() when the status bit HasWeapon is set (categories 1/2/6 ->
      * motion 0x23, UnkSlot8, m_timer = 0.3f, m_state = 2; category 3 -> motion 0x23, UnkSlot8,
@@ -34,10 +34,10 @@ class AirAttack : public Behavior {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears the status bit AirAttack and the abilities Attack and UseWeapon, and calls fn_800A2CE4
      * with m_effect. m_player and m_effect must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Marks the command as received for command types 0x102 and 0x103. command must be non-null
      * (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Dispatches on m_state (0: requests behaviour 2 when fn_800A9E1C succeeds; 2: calls
      * fn_8007A5B8, resets m_timer to 0.3f and calls fn_800AA7B8(1.0f) when UnkSlot17() returns
      * true, and requests behaviour 2 when m_timer <= 0.0f; 3: sets m_state = 4; 4: calls
@@ -49,11 +49,10 @@ class AirAttack : public Behavior {
      * HasWeapon is clear; otherwise calls PlayerBase::UpdatePosition and fn_8009728C(m_player, 0).
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
-    /* Behaviour factory callbacks registered in lbl_804AF784 (USA (GUPE8P) 0x804AF784). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    static void Init(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Turns the player toward fn_80093FC0's direction via fn_80093BA0 when the status bit
@@ -66,9 +65,9 @@ class AirAttack : public Behavior {
 };
 CHECK_SIZEOF(AirAttack, 0x28);
 
+extern const BehaviorDesc g_airAttackBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784;
 
 #endif

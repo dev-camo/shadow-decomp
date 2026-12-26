@@ -25,7 +25,7 @@ Idle::Idle(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_nam
 
 Idle::~Idle() {}
 
-void Idle::fn_80072420(CharCommand *command) {
+void Idle::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x132:
         m_idleCount++;
@@ -40,7 +40,7 @@ void Idle::fn_80072420(CharCommand *command) {
     }
 }
 
-bool Idle::fn_802EB530(int, const InitializeArgs &) {
+bool Idle::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -59,7 +59,7 @@ void Idle::Initialize(int, const InitializeArgs &) {
     m_idleCount = 0;
 }
 
-void Idle::fn_802EB454(int) {
+void Idle::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_status.Reset(PlayerStatus::StandStill);
@@ -88,13 +88,13 @@ void Idle::Update(float) {
     }
 
     if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
 
     if (m_player->field_0x18.LengthSquared() > 25.0f ||
         m_player->m_status.Test(PlayerStatus::HasInput)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
+        m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
     }
 }
 
@@ -102,12 +102,9 @@ Behavior *Idle::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Idle(player);
 }
 
+void Idle::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_idleBehaviorDesc = {Idle::Create, Idle::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_80086BF4(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0518 = {Player::Behavior::Idle::Create,
-                                                                   fn_80086BF4, 0};

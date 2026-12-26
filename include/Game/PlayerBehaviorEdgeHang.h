@@ -46,7 +46,7 @@ class EdgeHang : public Behavior {
     /* Returns false when the status bit HoldObject is set or when m_player->m_ground is active
      * (byte 0x24) with field_0x20 < 20.0f; otherwise returns true. m_player and m_ground must be
      * non-null (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters EdgeHang from args (dynamic_cast to InitializeArgsEdgeHang, unchecked): sets flags,
      * zeroes velocity, starts motion 0xD, copies edge position/normal/info, binds fn_8007F228 as
      * the CharaColliMove callback, registers the move record, and triggers effect/sound. m_player
@@ -54,19 +54,18 @@ class EdgeHang : public Behavior {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits EdgeHang: clears hang/collision flags and unregisters the CharaColliMove callback and
      * record. m_player must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles command 0x104 (climb, m_action = 1) and 0x106 (drop, m_action = 2), marking each
      * handled; ignores 0x105. command must be non-null (unchecked). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Dispatches to fn_8007F52C (state 0, hanging) or fn_8007F318 (state 1, climbing). */
     virtual void Update(float dt);
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates an EdgeHang for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
-    /* Empty callback stored in the second slot of EdgeHang's behaviour record (lbl_804AFCBC). */
-    static void fn_8007F00C(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     void fn_8007F52C(float dt);
@@ -86,10 +85,9 @@ class EdgeHang : public Behavior {
 };
 CHECK_SIZEOF(EdgeHang, 0x50);
 
+extern const BehaviorDesc g_edgeHangBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Behaviour table record for EdgeHang (USA (GUPE8P) 0x804AFCBC). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFCBC;
 
 #endif

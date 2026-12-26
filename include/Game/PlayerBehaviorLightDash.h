@@ -18,14 +18,14 @@ namespace Behavior {
  * (GUPJ8P) and PAL (GUPP8P)). Parameter, helper and private member names are inferred. */
 class LightDash : public Behavior {
   public:
-    /* Leaves m_dir, m_targetPos, m_dist and (in Japan/PAL) m_stuckTimer uninitialized;
-     * Initialize() must run before Update() or fn_802EB454(). */
+    /* Leaves m_dir, m_targetPos, m_dist and (in Japan/PAL) m_stuckTimer uninitialized; Initialize()
+     * must run before Update() or Finalize(). */
     LightDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LightDash();
     /* Returns true when the ability LightDash is set and m_player->m_target->GetNearestTarget()
      * locks a live Target with flag bit 0x8 set. m_player and m_player->m_target (when the ability
      * is set) must be non-null (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters LightDash: clears the status bits OnGround and IgnoreSearchPathUntilLeft, sets the
      * status bits KeepRotation, KeepGroundNormal and BehaviorAttack, copies m_worldUp to m_normal,
      * requests motion state 6 with argument 0.0f via m_player->m_motion->fn_8006CB7C, starts trail
@@ -40,9 +40,9 @@ class LightDash : public Behavior {
      * stops trail effect via fn_800A2D30 and attack via fn_8007792C, scales m_player->field_0x18 by
      * 0.5f * (m_dist / s_searchRange) + 0.5f, and stops m_sound. m_player, m_player->m_attack and
      * m_player->m_effect must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances along the chain of targets: updates velocity along the unit direction to
      * m_targetPos, checks clearance via fn_80089764() (requesting behaviour 2 and returning early
      * if blocked; the executer may decline), steps player position via
@@ -59,11 +59,12 @@ class LightDash : public Behavior {
      * after !m_target.expired() must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Allocates a LightDash for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Searches from one unit along dir from pos in a 45-degree cone via
@@ -94,10 +95,9 @@ CHECK_SIZEOF(LightDash, 0x60);
 CHECK_SIZEOF(LightDash, 0x5C);
 #endif
 
+extern const BehaviorDesc g_lightDashBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* LightDash's behaviour record (placeholder name, USA (GUPE8P) address 0x804B08F4). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08F4;
 
 #endif

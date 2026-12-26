@@ -43,7 +43,7 @@ Jump::Jump(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_nam
 
 Jump::~Jump() {}
 
-void Jump::fn_80072420(CharCommand *command) {
+void Jump::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x105:
         m_flags.Reset(4);
@@ -53,7 +53,7 @@ void Jump::fn_80072420(CharCommand *command) {
     }
 }
 
-bool Jump::fn_802EB530(int, const InitializeArgs &) {
+bool Jump::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -182,7 +182,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
     }
 }
 
-void Jump::fn_802EB454(int) {
+void Jump::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Jump);
     m_player->m_abilities.Reset(PlayerAbility::LightDash);
@@ -233,13 +233,13 @@ void Jump::Update(float dt) {
         if (fn_800B7B58(m_player)) {
             m_state++;
             if (m_flags.Test(3)) {
-                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
                 return;
             }
         }
         break;
     case 4:
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     if (m_flags.Test(5) && fn_800B7B58(m_player)) {
@@ -261,7 +261,7 @@ void Jump::Update(float dt) {
         fn_8009728C(m_player, 0);
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround) && m_noLandFrames == 0) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
         return;
     }
     --m_noLandFrames;
@@ -290,16 +290,15 @@ void Jump::fn_80087128() {
     }
 }
 
-void Jump::fn_80076CA4() {}
+void Jump::PrintDebug() {}
 
 Behavior *Jump::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new Jump(player);
 }
 
-void Jump::fn_800870D8(const boost::shared_ptr<PlayerBase> &) {}
+void Jump::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_jumpBehaviorDesc = {Jump::Create, Jump::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0694 = {
-    Player::Behavior::Jump::Create, Player::Behavior::Jump::fn_800870D8, 0};

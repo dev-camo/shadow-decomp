@@ -15,7 +15,7 @@ namespace Player {
  * player's behaviours, 0x50 bytes. Its constructor stores the task in the player's m_executer and
  * its destructor clears that. It holds the current behaviour and the factory that makes the
  * behaviours (Player::Shadow::ShadowBehavior for Shadow). It does not override Task's Update:
- * derived executers call fn_800A7D78 from their own. The method names are placeholders, and the
+ * derived executers call UpdatePlayer from their own. The method names are placeholders, and the
  * member names are inferred. */
 class Executer : public Task {
   public:
@@ -23,7 +23,7 @@ class Executer : public Task {
     virtual ~Executer();
 
     /* Assigns factory to m_factory. */
-    void fn_800A8078(const boost::shared_ptr<Behavior::Factory> &factory);
+    void SetFactory(const boost::shared_ptr<Behavior::Factory> &factory);
     /* m_factory must already be set and the id of args valid for it: the factory is called
      * without a null check (0x800A7F44-0x800A7F54), and Shadow's factory uses the id as a table
      * index without a range check. Asks m_factory for the behaviour of that id and sets field_0x48
@@ -31,30 +31,30 @@ class Executer : public Task {
      * Behavior), calls slot 3 of the current behaviour (when there is one), makes the new one
      * current, calls its slot 2 and returns true; otherwise returns false and keeps the current
      * behaviour. */
-    bool fn_800A7F14(const Behavior::InitializeArgs &args);
+    bool ChangeBehavior(const Behavior::InitializeArgs &args);
     /* True when there is a current behaviour and its m_id is id. */
-    bool fn_800A7EEC(int id);
+    bool IsBehavior(int id);
     /* The update that derived executers call (see the definition). */
-    void fn_800A7D78();
+    void UpdatePlayer();
     /* Handles the commands sent to the player (see the definition). */
-    void fn_800A78FC(CharCommand *command);
+    void OnCommand(CharCommand *command);
     /* Updates the player's up vector with its rotation and matrices (m_up to m_inverseUpMatrix),
      * m_gravity and field_0x24 (see the definition). */
-    void fn_800A7700();
+    void UpdateGravity();
     /* Turns the player's rotation towards a target rotation (see the definition). */
-    void fn_800A750C(float dt);
+    void UpdateRotation(float dt);
     /* Counts down field_0x48 and sends a Player::WaitTalkingCommand when it runs out (see the
      * definition). */
-    void fn_800A72E4(float dt);
+    void UpdateWaitTalking(float dt);
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ boost::shared_ptr<Behavior::Behavior> m_behavior;
     /* 0x38 */ boost::shared_ptr<Behavior::Factory> m_factory;
     /* 0x40 */ u8 field_0x40[0x48 - 0x40];
-    /* The constructor and fn_800A7F14 set it to 10; fn_800A72E4 counts it down from 20 between
-     * the Player::WaitTalkingCommands that it sends. */
+    /* The constructor and ChangeBehavior set it to 10; UpdateWaitTalking counts it down from 20
+     * between the Player::WaitTalkingCommands that it sends. */
     /* 0x48 */ float field_0x48;
-    /* fn_800A72E4 increments it for each Player::WaitTalkingCommand that it sends. */
+    /* UpdateWaitTalking increments it for each Player::WaitTalkingCommand that it sends. */
     /* 0x4C */ int field_0x4C;
 
   private:

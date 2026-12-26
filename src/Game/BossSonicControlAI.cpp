@@ -60,7 +60,7 @@ class ControlAI : public ControlBase {
     /* No-op. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     virtual void Update(float dt);
 
     /* Turns towards the work's target (ACTION_IDLE; name inferred): when the horizontal direction
@@ -116,7 +116,7 @@ ControlAI::~ControlAI() {}
 
 void ControlAI::Initialize(int, const InitializeArgs &) {}
 
-void ControlAI::fn_8009E17C(int) {}
+void ControlAI::Finalize(int) {}
 
 void ControlAI::Update(float dt) {
     if (!g_gameState.currentStage.IsStopped()) {
@@ -153,7 +153,7 @@ void ControlAI::Update(float dt) {
                 break;
             }
             if (m_npc->m_position.y <= -100.0f) {
-                m_npc->m_controller->fn_8009EBA4(InitializeArgs(4));
+                m_npc->m_controller->ChangeControl(InitializeArgs(4));
             }
         }
     }

@@ -36,7 +36,7 @@ class PlayerInput {
      * and a stick longer than 1 is shortened to that length. Without a pad nothing is down. */
     void Update(float dt);
 
-    /* Matching workaround: inferred from the order of the loads in Executer::fn_800A72E4 and
+    /* Matching workaround: inferred from the order of the loads in Executer::UpdateWaitTalking and
      * NpcSonicType::Update. Both load m_idleTime after the constant 0; reading the member directly
      * reverses that. Revisit if an out-of-line accessor of the input is identified. */
     float GetIdleTime() const {

@@ -15,7 +15,7 @@ ExternalControl::ExternalControl(const boost::shared_ptr<PlayerBase> &player)
 
 ExternalControl::~ExternalControl() {}
 
-void ExternalControl::fn_80072420(CharCommand *command) {
+void ExternalControl::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x12C:
         m_flags.Set(0);
@@ -24,7 +24,7 @@ void ExternalControl::fn_80072420(CharCommand *command) {
     }
 }
 
-bool ExternalControl::fn_802EB530(int, const InitializeArgs &) {
+bool ExternalControl::CanInitialize(int, const InitializeArgs &) {
     return true;
 }
 
@@ -47,7 +47,7 @@ void ExternalControl::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void ExternalControl::fn_802EB454(int) {
+void ExternalControl::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::ExternalControl);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     if ((m_controlFlags & 0x2) != 0 && !m_controller.expired()) {
@@ -68,18 +68,17 @@ void ExternalControl::Update(float) {
     }
     fn_8009339C(m_player, &m_player->m_up);
     if (m_flags.Test(0)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
     }
 }
 
-void ExternalControl::fn_80076CA4() {}
+void ExternalControl::PrintDebug() {}
 
 Behavior *ExternalControl::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new ExternalControl(player);
 }
 
+const BehaviorDesc g_externalControlBehaviorDesc = {ExternalControl::Create, 0, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFD74 = {
-    Player::Behavior::ExternalControl::Create, 0, 0};

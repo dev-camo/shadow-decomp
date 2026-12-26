@@ -82,7 +82,7 @@ class NpcRestartFollow : public ControlBase {
     NpcRestartFollow(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcRestartFollow();
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    virtual void fn_8009E17C(int nextId);
+    virtual void Finalize(int nextId);
     virtual void Update(float dt);
 
     bool fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos);
@@ -109,7 +109,7 @@ void NpcRestartFollow::Initialize(int, const InitializeArgs &) {
     m_npc->fn_80073964();
 }
 
-void NpcRestartFollow::fn_8009E17C(int) {}
+void NpcRestartFollow::Finalize(int) {}
 
 void NpcRestartFollow::Update(float) {
     if (m_npc->fn_80073908() >= 1.0f) {
@@ -162,16 +162,22 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
 }
 
 void NpcRestartFollow::fn_8006D360() {
-    m_npc->m_controller->fn_8009EBA4(InitializeArgs(2));
+    m_npc->m_controller->ChangeControl(InitializeArgs(2));
 }
 
 void NpcRestartFollow::fn_8006D2B0() {
     m_npc->fn_8007393C();
-    m_npc->m_controller->fn_8009EBA4(InitializeArgs(2));
+    m_npc->m_controller->ChangeControl(InitializeArgs(2));
 }
 
 } // namespace
 
-ControlBase *fn_8006D268(const boost::shared_ptr<PlayerBase> &player) {
+namespace Player {
+namespace Npc {
+
+Control::ControlBase *CreateRestartFollow(const boost::shared_ptr<PlayerBase> &player) {
     return new NpcRestartFollow(player);
 }
+
+} // namespace Npc
+} // namespace Player

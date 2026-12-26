@@ -20,7 +20,7 @@ AirAttack::AirAttack(const boost::shared_ptr<PlayerBase> &player)
 
 AirAttack::~AirAttack() {}
 
-bool AirAttack::fn_802EB530(int previousId, const InitializeArgs &) {
+bool AirAttack::CanInitialize(int previousId, const InitializeArgs &) {
     return previousId != 0x1A;
 }
 
@@ -61,14 +61,14 @@ void AirAttack::Initialize(int, const InitializeArgs &) {
     fn_800A2D08(m_player->m_effect);
 }
 
-void AirAttack::fn_802EB454(int) {
+void AirAttack::Finalize(int) {
     m_player->m_status.Reset(PlayerStatus::AirAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     fn_800A2CE4(m_player->m_effect);
 }
 
-void AirAttack::fn_80072420(CharCommand *command) {
+void AirAttack::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -83,7 +83,7 @@ void AirAttack::Update(float dt) {
     switch (m_state) {
     case 0:
         if (fn_800A9E1C(m_player)) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
         break;
@@ -95,7 +95,7 @@ void AirAttack::Update(float dt) {
         }
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
         break;
@@ -115,7 +115,7 @@ void AirAttack::Update(float dt) {
     case 5:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             return;
         }
         break;
@@ -132,7 +132,7 @@ void AirAttack::Update(float dt) {
     }
 
     if (m_hasWeapon && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     m_player->UpdatePosition();
@@ -147,19 +147,15 @@ void AirAttack::fn_8007A5B8(float dt) {
     }
 }
 
-void AirAttack::fn_80076CA4() {}
+void AirAttack::PrintDebug() {}
 
 Behavior *AirAttack::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new AirAttack(player);
 }
 
-void AirAttack::Init(const boost::shared_ptr<PlayerBase> &) {}
+void AirAttack::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_airAttackBehaviorDesc = {AirAttack::Create, AirAttack::OnFactoryCreate, 0};
 
 } // namespace Behavior
 } // namespace Player
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AF784 = {
-    &Player::Behavior::AirAttack::Create,
-    &Player::Behavior::AirAttack::Init,
-    0,
-};

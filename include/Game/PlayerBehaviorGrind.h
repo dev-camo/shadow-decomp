@@ -41,7 +41,7 @@ class Grind : public Behavior {
      * unchecked) to be above the rail plane, requires dot(velocity, up) <= 0.01f, and requires
      * squared distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
      * (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_handle to
      * m_rail, enables rail attachment via fn_800ABAA4(&m_rail, true), initializes m_speed from
      * player velocity magnitude, clears m_flags and sets bit 0, zeroes m_offset, copies player up
@@ -56,14 +56,14 @@ class Grind : public Behavior {
      * IgnoreSearchPathUntilLeft, releases m_rail via fn_8007684C, zeroes player pitch and roll,
      * clears the motion-event callback, calls fn_800AA700(false), and notifies Player::Effect via
      * fn_800A2C4C. m_player and referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Handles commands during Grind (command must be non-null, unchecked): marks the handled
      * commands as received (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when the
      * status bit HoldObject is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3
      * (SetAngleCommand) when fn_8007646C(&m_rail) is true copies m_angles to player rotation and
      * refreshes m_rail/m_forward, and marks it as received either way; 4 (ClrVelocityCommand)
      * zeroes m_speed; 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Advances along m_rail by m_speed * dt (requests behaviour 2 and returns if m_rail is empty or
      * fn_800ABB14 fails), dispatches on m_state (0: plays motion 0x15 and falls through to 1; 1:
      * sends DamageCommand(1.0f, 4) if rail type == 3, handles landing/jump/switch/attack/throw
@@ -73,14 +73,14 @@ class Grind : public Behavior {
      * m_flags, and updates grind spark effect via fn_800A2C28. m_player and referenced sub-tasks
      * must be non-null (unchecked). */
     virtual void Update(float dt);
-    virtual void fn_80076CA4();
+    virtual void PrintDebug();
 
     /* Motion-event callback (name inferred from address): event 0xD003 sets m_flags bit 1; event
      * 0x5000 sets bit 6 for arg 1 or bit 7 for arg 3. */
     void fn_800816F0(MotionEventArgs &args);
 
-    /* Factory function registered in lbl_804AFF64. */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* Searches for an adjacent grind rail on the local +X side (outDir = 1) or -X side (outDir = 2)
@@ -123,9 +123,9 @@ CHECK_OFFSETOF(Grind, m_speed, 0x64);
 CHECK_OFFSETOF(Grind, m_flags, 0x68);
 CHECK_OFFSETOF(Grind, m_state, 0x6C);
 
+extern const BehaviorDesc g_grindBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804AFF64;
 
 #endif

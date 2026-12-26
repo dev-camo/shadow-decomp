@@ -32,7 +32,7 @@ class Launch : public Behavior {
     Launch(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Launch();
     /* Always returns true. */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
     /* Enters Launch: clears m_flags, stores the normalized m_player->field_0x18 in m_launchDir
      * (required before Update() reads it), static_casts args to const InitializeArgsLaunch &
      * (caller must pass InitializeArgsLaunch, unchecked), sets m_flags bit 0 when (field_0x8 & 0x1)
@@ -52,30 +52,31 @@ class Launch : public Behavior {
      * set resets the ability HomingAttack (unless nextId == 2), clears the status bit
      * BehaviorAttack, and calls fn_8007792C(m_player->m_attack). m_player, m_player->m_motion, and
      * m_player->m_attack (when m_flags bit 0 is set) must be non-null (unchecked). */
-    virtual void fn_802EB454(int nextId);
+    virtual void Finalize(int nextId);
     /* Empty command-handler override. */
-    virtual void fn_80072420(CharCommand *command);
+    virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_launchDir before the first call. Adds
      * m_player->m_inputVector * 220.0f to m_player->field_0x24 via Vector3::Add, calls
      * m_player->UpdatePosition() and fn_8009728C(m_player, 0). When the touch flag LaunchContinue
      * is set, sets the status bit AimWithBody; otherwise, if the dot product of normalized
      * m_player->field_0x18 and m_launchDir is <= cos(45 deg), requests behaviour 2 via
-     * fn_800A7F14(InitializeArgs(2)) and returns immediately regardless of whether the executer
-     * accepts or declines; else if the status bit OnGround is set, requests behaviour 3 via
-     * fn_800A7F14(InitializeArgs(3)) and returns immediately regardless of the executer's result.
-     * Only frames that reach this tail without requesting a transition run the motion and rotation
-     * updates: enables motion mode when m_player->m_motion->fn_800AA640() is true; when m_flags bit
-     * 0 is set, calls fn_80093AF8(m_player, 12.0f * dt) if the status bit HasInput is set;
-     * otherwise computes up from m_player->GetUp() (substituting m_player->GetForward() when
-     * dot(up, forward) < -0.998f, or its negation when dot(up, forward) > 0.998f) and blends
-     * m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate 12.0f * dt via
-     * fn_8040F16C. m_player, m_player->m_motion, and m_player->m_executer (when a transition is
-     * requested) must be non-null (unchecked). */
+     * Executer::ChangeBehavior(InitializeArgs(2)) and returns immediately regardless of whether the
+     * executer accepts or declines; else if the status bit OnGround is set, requests behaviour 3
+     * via Executer::ChangeBehavior(InitializeArgs(3)) and returns immediately regardless of the
+     * executer's result. Only frames that reach this tail without requesting a transition run the
+     * motion and rotation updates: enables motion mode when m_player->m_motion->fn_800AA640() is
+     * true; when m_flags bit 0 is set, calls fn_80093AF8(m_player, 12.0f * dt) if the status bit
+     * HasInput is set; otherwise computes up from m_player->GetUp() (substituting
+     * m_player->GetForward() when dot(up, forward) < -0.998f, or its negation when dot(up, forward)
+     * > 0.998f) and blends m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate
+     * 12.0f * dt via fn_8040F16C. m_player, m_player->m_motion, and m_player->m_executer (when a
+     * transition is requested) must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Launch for the player and constructs it when allocation succeeds (name
      * inferred). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
+    static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
@@ -83,10 +84,9 @@ class Launch : public Behavior {
 };
 CHECK_SIZEOF(Launch, 0x2C);
 
+extern const BehaviorDesc g_launchBehaviorDesc;
+
 } // namespace Behavior
 } // namespace Player
-
-/* Launch's behaviour record (placeholder name, USA GUPE8P address 0x804B08A0). */
-extern const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B08A0;
 
 #endif

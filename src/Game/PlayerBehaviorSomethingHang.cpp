@@ -25,7 +25,7 @@ SomethingHang::SomethingHang(const boost::shared_ptr<PlayerBase> &player)
 
 SomethingHang::~SomethingHang() {}
 
-bool SomethingHang::fn_802EB530(int, const InitializeArgs &) {
+bool SomethingHang::CanInitialize(int, const InitializeArgs &) {
     if (m_player->m_hangWaitTime > 0.0f) {
         return false;
     }
@@ -52,7 +52,7 @@ void SomethingHang::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void SomethingHang::fn_802EB454(int nextId) {
+void SomethingHang::Finalize(int nextId) {
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
     m_player->m_status.Reset(PlayerStatus::Hang);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -71,7 +71,7 @@ void SomethingHang::fn_802EB454(int nextId) {
     m_player->m_hangWaitTime = 0.25f;
 }
 
-void SomethingHang::fn_80072420(CharCommand *command) {
+void SomethingHang::OnCommand(CharCommand *command) {
     if (m_target.expired()) {
         return;
     }
@@ -86,7 +86,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
     }
     case 0x106:
         if ((m_flags & 4) == 0) {
-            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -106,7 +106,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
 
 void SomethingHang::Update(float dt) {
     if (m_target.expired()) {
-        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
         return;
     }
     if ((m_flags & 1) != 0) {
@@ -156,12 +156,10 @@ Behavior *SomethingHang::Create(const boost::shared_ptr<PlayerBase> &player) {
     return new SomethingHang(player);
 }
 
+void SomethingHang::OnFactoryCreate(const boost::shared_ptr<PlayerBase> &) {}
+
+const BehaviorDesc g_somethingHangBehaviorDesc = {SomethingHang::Create,
+                                                  SomethingHang::OnFactoryCreate, 0};
+
 } // namespace Behavior
 } // namespace Player
-
-/* The record's second function, an empty function (only blr). Parameter and void return follow
- * UnkBehaviorRecord_80521CC8::field_0x4. */
-extern "C" void fn_8008E120(const boost::shared_ptr<Player::PlayerBase> &) {}
-
-const Player::Behavior::UnkBehaviorRecord_80521CC8 lbl_804B0D60 = {
-    Player::Behavior::SomethingHang::Create, fn_8008E120, 0};

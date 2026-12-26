@@ -85,7 +85,7 @@ struct CurrentStage {
      * the original has an enum of the stages here. */
     /* 0x04 */ s32 stageIndex;
     /* A copy of isBoss. While it is set, Chaos Control starts the slow motion instead of moving the
-     * player along the path (ChaosControl::fn_802EB530). */
+     * player along the path (ChaosControl::CanInitialize). */
     /* 0x08 */ bool chaosControlSlowsTime;
     /* A stage with a boss. */
     /* 0x09 */ bool isBoss;
@@ -95,8 +95,8 @@ struct CurrentStage {
     /* 0x0B */ bool isLastBoss;
     /* A stage that only shows events: TGameInfomation creates no displays in it. */
     /* 0x0C */ bool isEvent;
-    /* Players cannot die while it is set (Dead::fn_802EB530): TPauseManager sets it while the pause
-     * menu is open and GoalAction while it runs. */
+    /* Players cannot die while it is set (Dead::CanInitialize): TPauseManager sets it while the
+     * pause menu is open and GoalAction while it runs. */
     /* 0x0D */ bool isDeathDisabled;
     /* The total of the stage's result: ResultTask stores it and GoalAction compares it with the
      * high score. */
