@@ -43,7 +43,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 namespace RegularRing {
 
 /* What the hit callback needs to know (placeholder name): whether the ring's bit 2 is set (the
- * ghost argument of IsTouched), and whether a call of the callback passed its fn_80078B34 test. */
+ * ghost argument of IsTouched), and whether a call of the callback passed its CanGetItem test. */
 struct UnkRingHitContext_80113AE8 {
     UnkRingHitContext_80113AE8() : m_ghost(false), m_hit(false) {}
 
@@ -90,16 +90,16 @@ void UnkRingElement_8011464C::Suspend(float time) {
 }
 
 /* The callback that fn_8015B004 calls for each hit whose collision object and character info still
- * exist and whose character info's fn_80078B2C returns true. For a character info whose fn_80078B34
- * also returns true, and only when a context was passed, it requests an item for the character info
- * (fn_8015F6EC with 0, 1 and 0, which sends a new command to its handler, a null one when the
- * allocation fails), passes it to AddScore with SCORE_RING and tries to play sound 0xE00B
+ * exist and whose character info's IsPlayerOrNpc returns true. For a character info whose
+ * CanGetItem also returns true, and only when a context was passed, it requests an item for the
+ * character info (fn_8015F6EC with 0, 1 and 0, which sends a new command to its handler, a null one
+ * when the allocation fails), passes it to AddScore with SCORE_RING and tries to play sound 0xE00B
  * (AudioManager::PlayRing), unless m_ghost is set or m_hit is already set (an earlier call for the
  * same probe got there first); then it sets m_hit. arg is the hit context that IsTouched passes. */
 static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkRingHitContext_80113AE8 *context = static_cast<UnkRingHitContext_80113AE8 *>(arg);
 
-    if (hit->fn_80078B34() && context != 0) {
+    if (hit->CanGetItem() && context != 0) {
         if (!context->m_ghost && !context->m_hit) {
             fn_8015F6EC(hit, 0, 1, 0);
             AddScore(hit, SCORE_RING);

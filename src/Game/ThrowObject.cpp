@@ -216,7 +216,7 @@ ThrowObject::ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Vector3 &
     m_impl->m_range = range;
     m_impl->SetDirection(velocity);
 
-    if (!owner.expired() && owner.lock()->fn_80078B44()) {
+    if (!owner.expired() && owner.lock()->IsPlayerCharacter()) {
         m_impl->CreateAttack(GetExternalOption(owner));
     } else {
         m_impl->CreateAttack(owner);

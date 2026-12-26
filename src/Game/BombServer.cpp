@@ -63,7 +63,7 @@ void BombServer::UpdateBody(float dt) {
                     WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
                 if (charInfo.get() != 0) {
-                    if (charInfo->fn_80078B2C()) {
+                    if (charInfo->IsPlayerOrNpc()) {
                         clear = false;
                         break;
                     }

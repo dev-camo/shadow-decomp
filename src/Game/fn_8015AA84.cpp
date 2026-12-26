@@ -72,7 +72,7 @@ extern "C" void fn_8015B384(ColliDetectArgs *args, ColliHitCallback callback, vo
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->fn_80073634() && callback != 0) {
+                if (charInfo->CanRecover() && callback != 0) {
                     callback(charInfo, context);
                 }
             }
@@ -91,7 +91,7 @@ extern "C" bool fn_8015B1C4(ColliDetectArgs &args) {
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->fn_80078B2C()) {
+                if (charInfo->IsPlayerOrNpc()) {
                     return true;
                 }
             }
@@ -111,7 +111,7 @@ extern "C" void fn_8015B004(ColliDetectArgs *args, ColliHitCallback callback, vo
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->fn_80078B2C() && callback != 0) {
+                if (charInfo->IsPlayerOrNpc() && callback != 0) {
                     callback(charInfo, context);
                 }
             }
@@ -130,7 +130,7 @@ extern "C" void fn_8015AE44(ColliDetectArgs *args, ColliHitCallback callback, vo
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->fn_80078B44() && callback != 0) {
+                if (charInfo->IsPlayerCharacter() && callback != 0) {
                     callback(charInfo, context);
                 }
             }
@@ -149,7 +149,7 @@ extern "C" bool fn_8015AC84(ColliDetectArgs &args) {
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->fn_80078B4C()) {
+                if (charInfo->IsPlayer()) {
                     return true;
                 }
             }
@@ -169,7 +169,7 @@ extern "C" void fn_8015AA84(ColliDetectArgs *args, ColliHitCallback callback, vo
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->fn_80078B4C() && callback != 0) {
+                if (charInfo->IsPlayer() && callback != 0) {
                     callback(charInfo, context);
                 }
             }

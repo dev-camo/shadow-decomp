@@ -20,11 +20,11 @@ class Player : public PlayerBase {
   public:
     Player(UnkCharacterId charId, const char *name);
     virtual ~Player();
-    virtual bool fn_80078B2C();
-    virtual bool fn_80078B34();
-    virtual bool fn_80078B3C();
-    virtual bool fn_80078B44();
-    virtual bool fn_80078B4C();
+    virtual bool IsPlayerOrNpc();
+    virtual bool CanGetItem();
+    virtual bool IsPlayerOrNpcCharacter();
+    virtual bool IsPlayerCharacter();
+    virtual bool IsPlayer();
     virtual void Show();
     virtual void Hide();
     virtual bool IsHidden();

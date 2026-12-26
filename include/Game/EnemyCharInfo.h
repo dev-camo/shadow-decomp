@@ -22,7 +22,7 @@ class EnemyCharInfo : public CharInfo {
     /* The overrides in EnemyCharInfo's vtable (0x8019FF24 and 0x8019FD5C), named after the slots
      * they replace. */
     virtual void ReceiveCommand(CharCommand *command);
-    virtual bool fn_80073634();
+    virtual bool CanRecover();
 
     /* Creates a CharCommandUnit in field_0x64 and assigns handler to its handler (0x8019FD64;
      * behaviour from its body, name a placeholder; the const reference is inferred). */

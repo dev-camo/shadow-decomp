@@ -62,6 +62,6 @@ void EnemyCharInfo::fn_8019FD64(const CharCommandHandler &handler) {
     field_0x64->m_handler = handler;
 }
 
-bool EnemyCharInfo::fn_80073634() {
+bool EnemyCharInfo::CanRecover() {
     return true;
 }

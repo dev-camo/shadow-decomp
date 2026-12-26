@@ -46,7 +46,7 @@ static const float s_objectFarDistance = MetersToUnits(20.0f);
 const char *PowerDeviceCage::s_name = "PowerDeviceCage";
 
 /* The callback that fn_8015AA84 calls for each hit whose collision object and character info still
- * lock and whose character info's fn_80078B4C returns true (placeholder name). context is the
+ * lock and whose character info's IsPlayer returns true (placeholder name). context is the
  * gadget that OnCollision passes; when it is not null, sets bit 0 of its m_flags (behaviour
  * inferred). */
 static void fn_800D3488(boost::shared_ptr<CharInfo> hit, void *context) {

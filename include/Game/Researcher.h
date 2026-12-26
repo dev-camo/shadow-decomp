@@ -13,13 +13,13 @@
 
 /* ResearcherCharInfo (class name from RTTI, with CharInfo and GadgetCharInfo as its bases): the
  * character info that the Researcher gadget creates for itself. It adds no members; it only
- * overrides fn_80073634. */
+ * overrides CanRecover. */
 class ResearcherCharInfo : public GadgetCharInfo {
   public:
     ResearcherCharInfo(Id id) : GadgetCharInfo(id) {}
 
-    /* Returns true, where CharInfo's implementation returns false (the meaning is unknown). */
-    virtual bool fn_80073634() {
+    /* True: the gadget takes a RecoverCommand (id 16, see OnCommand). */
+    virtual bool CanRecover() {
         return true;
     }
 };

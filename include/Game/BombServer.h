@@ -17,12 +17,12 @@ struct BombServerParams {
 CHECK_SIZEOF(BombServerParams, 0x4);
 
 /* BombServer (class name from RTTI; the gadget's descriptor is "BombServer"): a dispenser that
- * hands out a Bomb (type 0) or a HealingUnit (type 1), the classes that the two spawn functions
- * it calls construct (names from RTTI). A command with the id 0xD starts a round while it is idle
- * or finishing one; its timer then runs down only while no Bomb or HealingUnit, and no character
- * info whose fn_80078B2C returns true, is in its probe sphere, after which it spawns the item and
- * returns to idle (behaviour inferred). Member names and the names of the non-virtual methods are
- * inferred from the code. */
+ * hands out a Bomb (type 0) or a HealingUnit (type 1), the classes that the two spawn functions it
+ * calls construct (names from RTTI). A command with the id 0xD starts a round while it is idle or
+ * finishing one; its timer then runs down only while no Bomb, HealingUnit, player or NPC
+ * (CharInfo::IsPlayerOrNpc) is in its probe sphere, after which it spawns the item and returns to
+ * idle (behaviour inferred). Member names and the names of the non-virtual methods are inferred
+ * from the code. */
 class BombServer : public Gadget {
   public:
     BombServer(Task *parent, SetAdapter *owner);

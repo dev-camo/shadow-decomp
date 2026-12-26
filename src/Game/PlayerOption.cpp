@@ -12,27 +12,27 @@ namespace Player {
 
 /* A character info that holds a shared pointer to a player (class name from RTTI). Its constructor
  * copies the player's category, name and character. It passes the commands that it is sent on to
- * the player. Its first three queries return true and the last two return whether the player's
- * category is CATEGORY_PLAYER. */
+ * the player. IsPlayerOrNpc, CanGetItem and IsPlayerOrNpcCharacter are true, IsPlayerCharacter and
+ * IsPlayer when the player's category is CATEGORY_PLAYER. */
 class InternalOption : public PlayerObject {
   public:
     InternalOption(const boost::shared_ptr<PlayerBase> &player, Id id);
     virtual ~InternalOption();
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
-    virtual bool fn_80078B2C() {
+    virtual bool IsPlayerOrNpc() {
         return true;
     }
-    virtual bool fn_80078B34() {
+    virtual bool CanGetItem() {
         return true;
     }
-    virtual bool fn_80078B3C() {
+    virtual bool IsPlayerOrNpcCharacter() {
         return true;
     }
-    virtual bool fn_80078B44() {
+    virtual bool IsPlayerCharacter() {
         return m_player->GetCategory() == CharInfo::CATEGORY_PLAYER;
     }
-    virtual bool fn_80078B4C() {
+    virtual bool IsPlayer() {
         return m_player->GetCategory() == CharInfo::CATEGORY_PLAYER;
     }
 
@@ -40,29 +40,28 @@ class InternalOption : public PlayerObject {
 };
 CHECK_SIZEOF(InternalOption, 0x70);
 
-/* A second character info of the same shape (class name from RTTI). It differs from
- * InternalOption in fn_801DC97C, which calls the command's fn_801D9CFC with a weak pointer to
- * the player where InternalOption passes the command on, and in its queries: only the second
- * returns true. */
+/* A second character info of the same shape (class name from RTTI). It differs from InternalOption
+ * in fn_801DC97C, which calls the command's fn_801D9CFC with a weak pointer to the player where
+ * InternalOption passes the command on, and in the queries of CharInfo: only CanGetItem is true. */
 class ExternalOption : public PlayerObject {
   public:
     ExternalOption(const boost::shared_ptr<PlayerBase> &player, Id id);
     virtual ~ExternalOption();
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
-    virtual bool fn_80078B2C() {
+    virtual bool IsPlayerOrNpc() {
         return false;
     }
-    virtual bool fn_80078B34() {
+    virtual bool CanGetItem() {
         return true;
     }
-    virtual bool fn_80078B3C() {
+    virtual bool IsPlayerOrNpcCharacter() {
         return false;
     }
-    virtual bool fn_80078B44() {
+    virtual bool IsPlayerCharacter() {
         return false;
     }
-    virtual bool fn_80078B4C() {
+    virtual bool IsPlayer() {
         return false;
     }
 

@@ -41,7 +41,7 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a "Piston"
  * weight (type 0) counts that wait down and drops when it ends, and a "Fall" weight (type 1), whose
  * wait at the top is not counted down, drops when its trigger probe's collision callback runs while
- * it waits there and fn_8015AC84 finds a hit belonging to a character info whose fn_80078B4C
+ * it waits there and fn_8015AC84 finds a hit belonging to a character info whose IsPlayer
  * returns true. ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE
  * (an empty case of the update) when "height" <= 0. From STATE_START with "sw" 0, the first update
  * starts the wait at the top with that timer of 0 (when no pause has started before it), so a
@@ -116,7 +116,7 @@ class Weight : public Gadget {
     void OnPressCollision(ColliDetectArgs &args);
     /* The trigger probe's collision callback: a "Fall" weight (type 1) waiting at the top
      * (STATE_TOP_WAIT) starts to fall when fn_8015AC84 finds a hit belonging to a character info
-     * whose fn_80078B4C returns true. */
+     * whose IsPlayer returns true. */
     void OnTriggerCollision(ColliDetectArgs &args);
 
     static const char *s_name;

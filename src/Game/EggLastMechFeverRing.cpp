@@ -45,15 +45,15 @@ struct UnkHitContext_80357CC4 {
 CHECK_SIZEOF(UnkHitContext_80357CC4, 0x1);
 
 /* Hit callback (name inferred) that fn_8015B004 calls for each hit whose collision object and
- * character info still exist and whose character info's fn_80078B2C returns true. For a character
- * info whose fn_80078B34 also returns true, and only when a context was passed and its hit flag is
+ * character info still exist and whose character info's IsPlayerOrNpc returns true. For a character
+ * info whose CanGetItem also returns true, and only when a context was passed and its hit flag is
  * still clear (no earlier call for the same probe got there first), it passes the character info to
  * fn_8015F6EC with 0, 1 and 0 and to AddScore with SCORE_RING, and sets the hit flag. arg is the
  * hit context that IsTouched passes. */
 static void OnRingHit(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80357CC4 *context = static_cast<UnkHitContext_80357CC4 *>(arg);
 
-    if (hit->fn_80078B34() && context != 0 && !context->hit) {
+    if (hit->CanGetItem() && context != 0 && !context->hit) {
         fn_8015F6EC(hit, 0, 1, 0);
         AddScore(hit, SCORE_RING);
         context->hit = true;

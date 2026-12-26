@@ -47,7 +47,7 @@ void SetSeLoop::UpdateBody(float dt) {
             boost::shared_ptr<CharInfo> charInfo =
                 WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
-            if (charInfo.get() != 0 && charInfo->fn_80078B4C()) {
+            if (charInfo.get() != 0 && charInfo->IsPlayer()) {
                 if (m_params.type == 0) {
                     /* The distance fraction: 0 at the centre of a sphere or on the middle
                      * plane of a box or cylinder, 1 at the radius or at either end of the axis

@@ -53,7 +53,7 @@ class HealingBlast : public Task {
     /* The handle target's callback for the probe's hits. Passes them to fn_8015B384 with the hit
      * callback (fn_80107EAC) and a context holding m_owner and m_amount: fn_8015B384 calls the hit
      * callback only for the hits whose collision object and character info still lock and whose
-     * character info's fn_80073634 returns true, and the hit callback, which tests only that the
+     * character info's CanRecover returns true, and the hit callback, which tests only that the
      * context is not null, sends each of them a new RecoverCommand with the owner and the amount (a
      * request; the command is null when its allocation fails, and it is sent either way). Then sets
      * bit 1 of the handle target's flags, after which fn_8015BE9C no longer passes the probe's hits

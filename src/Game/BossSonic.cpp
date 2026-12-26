@@ -42,13 +42,13 @@ class BossSonic : public Npc {
   public:
     BossSonic();
     virtual ~BossSonic();
-    virtual bool fn_80078B2C() {
+    virtual bool IsPlayerOrNpc() {
         return false;
     }
-    virtual bool fn_80078B34() {
+    virtual bool CanGetItem() {
         return false;
     }
-    virtual bool fn_80078B3C() {
+    virtual bool IsPlayerOrNpcCharacter() {
         return false;
     }
     /* Creates the NPC's tasks and passes the NPC and its work to them (slot name kept from

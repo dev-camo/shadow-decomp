@@ -78,7 +78,7 @@ CHECK_SIZEOF(GiveItemContext, 0x14);
  * with a single character info. Unless context's done is set, it passes the item's s_getItemIds
  * entry and a count (5, 10 or 20 for items 0, 1 and 2, 1 for the others) to fn_8015F6EC, the item's
  * s_scoreIds entry to AddScore, the context's position and 0xA9 to fn_8015D794 (an effect) and the
- * sound 0xE01C to AudioManager::Play; then, when the character info's fn_80078B44 is true and
+ * sound 0xE01C to AudioManager::Play; then, when the character info's IsPlayerCharacter is true and
  * IsPlayerOnGround is false, it sends it a Player::HomingJumpCommand with a zero vector; then it
  * sets done, whether or not the command's allocation succeeded and whatever the callees did with
  * the request (behaviour inferred). */
@@ -101,7 +101,7 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
         fn_8015D794(&give->position, 0xA9);
         AudioManager::Instance()->Play(0xE01C, 0, 0);
 
-        if (hit->fn_80078B44() && !IsPlayerOnGround(hit)) {
+        if (hit->IsPlayerCharacter() && !IsPlayerOnGround(hit)) {
             Vector3 zero(0.0f, 0.0f, 0.0f);
             hit->ReceiveCommand(new Player::HomingJumpCommand(zero, 4));
         }
@@ -245,7 +245,7 @@ void ItemBox::OnAttack(AttackCallbackParam &param) {
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                if (attacker->fn_80078B34()) {
+                if (attacker->CanGetItem()) {
                     GiveItemContext context;
 
                     context.position = m_charInfo->m_position;
