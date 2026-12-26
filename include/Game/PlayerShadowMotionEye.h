@@ -12,7 +12,7 @@ class PlayerBase;
 
 namespace Shadow {
 
-struct UnkMotionResources_800B0D3C;
+struct MotionResources;
 /* The 0x90-byte implementation object owned by MotionEye (0x800B623C constructs it; type name
  * unknown). */
 class UnkMotionEyeImpl_800B623C;
@@ -24,12 +24,12 @@ class UnkMotionEyeImpl_800B623C;
  * implementation and eyelid subobject allocations must succeed (the constructor calls LoadResources
  * -> Show, which dereferences the eyelid subobject without a null check, and all forwarding methods
  * dereference m_impl and its eyelid subobject without null checks), and for any non-null eyelid
- * source clump in resources.field_0x30[0..4], RpClumpClone must succeed because the eyelid
+ * source clump in resources.eyelids, RpClumpClone must succeed because the eyelid
  * subobject constructor queries the clone's world index without a null check. */
 class MotionEye : public Task {
   public:
     MotionEye(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
-              const UnkMotionResources_800B0D3C &resources);
+              const MotionResources &resources);
 
     /* Returns the active eyelid frame index (0..4) from the eyelid subobject (behaviour from body;
      * used by ShadowMotion at 0x800B4B00). */

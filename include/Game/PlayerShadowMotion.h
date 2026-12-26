@@ -22,34 +22,42 @@ class MotionHand;
 class MotionEye;
 class MotionSub;
 
-/* A key and an index for the resource lookups ResourceManager::GetData,
- * ResourceManager::GetMotionId and ResourceManager::GetBoneId (placeholder names). Its default
- * constructor (USA (GUPE8P) 0x800ADF18) sets both fields to -1, and its two-argument constructor
- * (0x800ADE6C) stores (a, b). */
-struct UnkResourceKey_800B0D3C {
-    UnkResourceKey_800B0D3C() : field_0x0(-1), field_0x4(-1) {}
-    UnkResourceKey_800B0D3C(int a, int b) : field_0x0(a), field_0x4(b) {}
+/* A file in an archive: the key of the archive and the number of the file, as the functions of
+ * ResourceManager take them. -1 stands for no file. (Names inferred.) */
+struct ResourceFile {
+    ResourceFile() : resourceKey(-1), index(-1) {}
+    ResourceFile(int key, int file) : resourceKey(key), index(file) {}
 
-    /* 0x0 */ int field_0x0;
-    /* 0x4 */ int field_0x4;
+    /* 0x0 */ int resourceKey;
+    /* 0x4 */ int index;
 };
-CHECK_SIZEOF(UnkResourceKey_800B0D3C, 0x8);
+CHECK_SIZEOF(ResourceFile, 0x8);
 
-/* The resource keys of Shadow's motion tasks (placeholder name): Player::PlayerShadow builds them
- * and passes them to the factory of ShadowMotion, which copies them and passes them on to
- * MotionHand and MotionEye. The grouping into members follows the loops of the copy constructor at
- * USA (GUPE8P) 0x800B0D3C and MotionEye's indexed lookup over field_0x58[2] (0x800B5E4C);
- * ShadowMotion reads the model (field_0x0), the first motion (field_0x68) and the bones
- * (field_0x70). */
-struct UnkMotionResources_800B0D3C {
-    /* 0x00 */ UnkResourceKey_800B0D3C field_0x0;
-    /* 0x08 */ UnkResourceKey_800B0D3C field_0x8[5];
-    /* 0x30 */ UnkResourceKey_800B0D3C field_0x30[5];
-    /* 0x58 */ UnkResourceKey_800B0D3C field_0x58[2];
-    /* 0x68 */ UnkResourceKey_800B0D3C field_0x68;
-    /* 0x70 */ UnkResourceKey_800B0D3C field_0x70;
+/* The models of the hands (names inferred, after the files). GUN, SWORD and BAR are left hands with
+ * the grip for such a thing. */
+enum HandModel {
+    HAND_MODEL_LEFT,
+    HAND_MODEL_RIGHT,
+    HAND_MODEL_GUN,
+    HAND_MODEL_SWORD,
+    HAND_MODEL_BAR,
+    HAND_MODEL_MAX
 };
-CHECK_SIZEOF(UnkMotionResources_800B0D3C, 0x78);
+
+/* The files that ShadowMotion, MotionHand and MotionEye need (names inferred). PlayerShadow fills
+ * in those of its character. */
+struct MotionResources {
+    enum { EYE_MAX = 2, EYELID_FRAME_MAX = 5 };
+
+    /* 0x00 */ ResourceFile body;
+    /* 0x08 */ ResourceFile hands[HAND_MODEL_MAX];
+    /* The frames of the eyelids from open to closed. The first one has no file. */
+    /* 0x30 */ ResourceFile eyelids[EYELID_FRAME_MAX];
+    /* 0x58 */ ResourceFile eyes[EYE_MAX]; /* left, right */
+    /* 0x68 */ ResourceFile motions;       /* of the body and the hands */
+    /* 0x70 */ ResourceFile bones;         /* of the body */
+};
+CHECK_SIZEOF(MotionResources, 0x78);
 
 /* An IK target of ShadowMotion (placeholder name): three joint matrices that the IK solvers
  * compute, the target matrix, the callback that supplies a target position instead, whether the
@@ -90,7 +98,7 @@ class ShadowMotion : public PlayerMotion {
     typedef void (ShadowMotion::*StateFunction)();
 
     ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
-                 const UnkMotionResources_800B0D3C &resources);
+                 const MotionResources &resources);
     virtual ~ShadowMotion();
     virtual void Update(float dt);
     virtual void SetMotion(State state, float blendFrames);
@@ -153,7 +161,7 @@ class ShadowMotion : public PlayerMotion {
     /* 0x7E0 */ MotionHand *field_0x7E0;
     /* 0x7E4 */ MotionEye *field_0x7E4;
     /* 0x7E8 */ MotionSub *m_motionSub;
-    /* 0x7EC */ UnkMotionResources_800B0D3C field_0x7EC;
+    /* 0x7EC */ MotionResources field_0x7EC;
     /* 0x864 */ u8 field_0x864[4]; /* Unrecovered storage. */
 };
 CHECK_SIZEOF(ShadowMotion, 0x868);
@@ -171,7 +179,7 @@ extern "C" {
 /* Creates a Player::Shadow::ShadowMotion (placeholder name). Player::PlayerShadow's constructor
  * calls it at 0x800ADAF4 and overwrites r3 at 0x800ADAF8 without using a result. */
 void fn_800B10CC(Task *parent, const boost::shared_ptr<Player::PlayerBase> &owner,
-                 const Player::Shadow::UnkMotionResources_800B0D3C &resources);
+                 const Player::Shadow::MotionResources &resources);
 }
 
 #endif

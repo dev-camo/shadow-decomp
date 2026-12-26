@@ -16,7 +16,7 @@ class PlayerBase;
 
 namespace Shadow {
 
-struct UnkMotionResources_800B0D3C;
+struct MotionResources;
 /* The 0x124-byte implementation object owned by MotionHand (0x800B0C3C constructs it; type name
  * unknown). */
 class UnkMotionHandImpl_800B0C3C;
@@ -29,7 +29,7 @@ class UnkMotionHandImpl_800B0C3C;
 class MotionHand : public Task {
   public:
     MotionHand(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
-               const UnkMotionResources_800B0D3C &resources);
+               const MotionResources &resources);
 
     /* Removes the active hand pair's clumps from their RenderWare worlds (behaviour inferred). */
     void fn_800AFFF0();

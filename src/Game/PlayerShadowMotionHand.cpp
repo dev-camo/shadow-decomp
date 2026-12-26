@@ -41,7 +41,7 @@ struct HandMotionEntry {
 };
 CHECK_SIZEOF(HandMotionEntry, 0xC);
 
-static const HandModelInfo s_handModelInfo[5] = {
+static const HandModelInfo s_handModelInfo[HAND_MODEL_MAX] = {
     {"SHADOW_HAND_L.DFF", 0},      {"SHADOW_HAND_R.DFF", 1},    {"SHADOW_HAND_GUN.DFF", -1},
     {"SHADOW_HAND_SWORD.DFF", -1}, {"SHADOW_HAND_BAR.DFF", -1},
 };
@@ -52,12 +52,12 @@ static const HandMotionEntry s_handMotionTable[15] = {
     {0x0F, 0x21, 9}, {0x01, 0x13, 0}, {0x02, 0x14, 13}, {0x03, 0x15, 13}, {0x12, 0x24, 14},
 };
 
-/* Model indices into m_clumps/m_playWorks for each of the 4 hand pairs (left, right). */
+/* The models of the left and the right hand of each pair. */
 static const s32 s_handPairModelIndices[4][2] = {
-    {0, 1},
-    {2, 1},
-    {3, 1},
-    {4, 1},
+    {HAND_MODEL_LEFT, HAND_MODEL_RIGHT},
+    {HAND_MODEL_GUN, HAND_MODEL_RIGHT},
+    {HAND_MODEL_SWORD, HAND_MODEL_RIGHT},
+    {HAND_MODEL_BAR, HAND_MODEL_RIGHT},
 };
 
 /* One hand (left or right) within a hand pair (placeholder layout; names inferred). */
@@ -148,7 +148,7 @@ void HandPart::AttachToWorld() {
 class UnkMotionHandImpl_800B0C3C {
   public:
     UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<PlayerBase> &owner,
-                               const UnkMotionResources_800B0D3C &resources);
+                               const MotionResources &resources);
     ~UnkMotionHandImpl_800B0C3C();
 
     void SetMotion(int state, float blendFrames) {
@@ -162,11 +162,11 @@ class UnkMotionHandImpl_800B0C3C {
         m_requestedFrame = frame;
     }
     void GetPlayWorks(_stMtnPlayWork *&first, _stMtnPlayWork *&second) {
-        first = m_playWorks[0];
-        second = m_playWorks[1];
+        first = m_playWorks[HAND_MODEL_LEFT];
+        second = m_playWorks[HAND_MODEL_RIGHT];
     }
     Matrix34 *FindNodeMatrix(int nodeId) {
-        for (u32 i = 0; i < 5; i++) {
+        for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
             if (m_playWorks[i] != 0) {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWorks[i], nodeId);
                 if (transform != 0) {
@@ -218,19 +218,19 @@ class UnkMotionHandImpl_800B0C3C {
     /* 0x014 */ float m_requestedFrame;
     /* 0x018 */ float m_blendFrames;
     /* 0x01C */ u32 m_motionBaseId;
-    /* 0x020 */ UnkMotionResources_800B0D3C m_resources;
+    /* 0x020 */ MotionResources m_resources;
     /* 0x098 */ HandPart *m_activePair;
     /* 0x09C */ HandPart m_pairs[4][2];
-    /* 0x0FC */ RpClump *m_clumps[5];
-    /* 0x110 */ _stMtnPlayWork *m_playWorks[5];
+    /* 0x0FC */ RpClump *m_clumps[HAND_MODEL_MAX];
+    /* 0x110 */ _stMtnPlayWork *m_playWorks[HAND_MODEL_MAX];
 };
 CHECK_SIZEOF(UnkMotionHandImpl_800B0C3C, 0x124);
 
 UnkMotionHandImpl_800B0C3C::UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<PlayerBase> &owner,
-                                                       const UnkMotionResources_800B0D3C &resources)
+                                                       const MotionResources &resources)
     : m_owner(owner), m_requestedFrame(-1.0f), m_blendFrames(0.0f), m_motionBaseId(0),
       m_resources(resources), m_activePair(0) {
-    for (u32 i = 0; i < 5; i++) {
+    for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
         m_playWorks[i] = 0;
         m_clumps[i] = 0;
     }
@@ -375,13 +375,13 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
     bonIds[1] = PackFindEntryIdByPath("rte.bon");
 
     m_motionBaseId =
-        resMgr->GetMotionId(m_resources.field_0x68.field_0x0, m_resources.field_0x68.field_0x4);
+        resMgr->GetMotionId(m_resources.motions.resourceKey, m_resources.motions.index);
 
-    for (u32 i = 0; i < 5; i++) {
+    for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
         m_playWorks[i] = 0;
-        if (m_resources.field_0x8[i].field_0x4 >= 0) {
-            m_clumps[i] = static_cast<RpClump *>(resMgr->GetData(
-                m_resources.field_0x8[i].field_0x0, m_resources.field_0x8[i].field_0x4));
+        if (m_resources.hands[i].index >= 0) {
+            m_clumps[i] = static_cast<RpClump *>(
+                resMgr->GetData(m_resources.hands[i].resourceKey, m_resources.hands[i].index));
         }
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
@@ -416,7 +416,7 @@ void UnkMotionHandImpl_800B0C3C::ReleaseResources() {
         }
     }
 
-    for (u32 i = 0; i < 5; i++) {
+    for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
         stMtnDestroyPlayWork(m_playWorks[i]);
         m_playWorks[i] = 0;
         if (m_clumps[i] != 0) {
@@ -433,7 +433,7 @@ void UnkMotionHandImpl_800B0C3C::ReleaseResources() {
 }
 
 MotionHand::MotionHand(Task *parent, const boost::shared_ptr<PlayerBase> &owner,
-                       const UnkMotionResources_800B0D3C &resources)
+                       const MotionResources &resources)
     : Task(parent), m_impl(new UnkMotionHandImpl_800B0C3C(owner, resources)) {
     m_name = "MotionHand";
 }
