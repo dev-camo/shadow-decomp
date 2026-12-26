@@ -12,7 +12,7 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     EnemyParamCommon();
     ~EnemyParamCommon();
 
-    virtual int fn_8019B464() const;
+    virtual EnemyGroup GetGroup() const;
     virtual const char *fn_8019B46C() const;
     virtual const char *fn_8019B474() const;
     virtual const char *fn_8019B47C() const;

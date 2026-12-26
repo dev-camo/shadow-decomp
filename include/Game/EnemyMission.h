@@ -2,6 +2,7 @@
 #define GAME_ENEMYMISSION_H
 
 #include "Game/CountMission.h"
+#include "Game/EnemyGroup.h"
 #include "layout_check.h"
 
 namespace Mission {
@@ -12,14 +13,14 @@ namespace Mission {
  * fn_8016AA98 (all defined in EnemyMission.cpp). */
 class EnemyMission : public CountMission {
   public:
-    /* fn_801F3A6C: stores arg2 at 0x58 and passes id, index, arg3, 0, arg4 and 0 to the
-     * CountMission constructor (the parameter types are inferred). */
-    EnemyMission(int id, int index, int arg2, int arg3, int arg4);
+    /* The constructor (USA 0x801F3A6C) passes id, index, arg3, 0, arg4 and 0 to
+     * CountMission. The parameter types and the group member's name are inferred. */
+    EnemyMission(int id, int index, EnemyGroup group, int arg3, int arg4);
     virtual ~EnemyMission();
     virtual int fn_8016AF38();
     virtual void fn_8016AA98();
 
-    /* 0x58 */ int field_0x58;
+    /* 0x58 */ EnemyGroup m_group;
 };
 CHECK_SIZEOF(EnemyMission, 0xA0);
 

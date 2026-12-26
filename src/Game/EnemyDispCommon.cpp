@@ -48,7 +48,7 @@ void EnemyDispCommon::fn_8019B404(const Vector3 &position, UnkRotation3 rotation
 }
 
 /* Builds the model (slot 0x64), places it hidden, installs fn_8019B408 as its motion event
- * callback and creates the HP gauge and, for enemy kinds 0 and 2 in missions that ask for them, the
+ * callback and creates the HP gauge and, for GUN and Black Arms in missions that ask for them, the
  * mission target marker; then reads the shadow size and ratio from the parameters (behaviour from
  * the body). */
 void EnemyDispCommon::fn_8019B3A0() {
@@ -67,11 +67,11 @@ void EnemyDispCommon::fn_8019B3A0() {
     if (field_0x24) {
         field_0x24->SetEnabled(false);
     }
-    if (m_enemy->m_parameter->fn_8019B464() == 0) {
+    if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_GUN) {
         if (fn_8020D1E8() & 1) {
             field_0x2C = GiMissionTarget::Create(MISSION_DARK, 0);
         }
-    } else if (m_enemy->m_parameter->fn_8019B464() == 2) {
+    } else if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_BK) {
         if (fn_8020D1E8() & 4) {
             field_0x2C = GiMissionTarget::Create(MISSION_HERO, 0);
         }
@@ -285,8 +285,8 @@ bool EnemyDispCommon::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
 void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
     Vector3 angles(0.0f, 0.0f, 0.0f);
     fn_8003B9E8(direction, &angles.x, &angles.y);
-    switch (m_enemy->m_parameter->fn_8019B464()) {
-    case 0:
+    switch (m_enemy->m_parameter->GetGroup()) {
+    case ENEMY_GROUP_GUN:
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
                 AudioManager::Instance()->Play(0x6000, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
@@ -303,7 +303,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
             fn_801A1F54(&position, &angles, 0x6A);
         }
         break;
-    case 2:
+    case ENEMY_GROUP_BK:
         if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
             AudioManager::Instance()->Play(0x6004, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         } else {
@@ -311,7 +311,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
         }
         fn_801A1F54(&position, &angles, 0x69);
         break;
-    case 1:
+    case ENEMY_GROUP_EGG:
         if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
             AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         } else {
@@ -322,14 +322,13 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
     }
 }
 
-/* Plays an effect and a sound at the frame that parameter slot 0x3C names, chosen by the enemy
- * kind that parameter slot 0x08 returns (0, 1 or 2) and, for kind 0, by the enemy's kind
- * (behaviour from the body; the kinds' meaning is not recovered). */
+/* The enemy group selects the effect at the center node and the sound at the enemy's
+ * position. GUN soldiers skip both, and Bigfoot uses its own sound. */
 void EnemyDispCommon::fn_801834D4() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        switch (m_enemy->m_parameter->fn_8019B464()) {
-        case 0:
+        switch (m_enemy->m_parameter->GetGroup()) {
+        case ENEMY_GROUP_GUN:
             if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
                 fn_801A1ED8(frame, 0x72);
                 if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
@@ -341,11 +340,11 @@ void EnemyDispCommon::fn_801834D4() {
                 }
             }
             break;
-        case 2:
+        case ENEMY_GROUP_BK:
             AudioManager::Instance()->Play(0x6009, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             fn_801A1ED8(frame, 0x78);
             break;
-        case 1:
+        case ENEMY_GROUP_EGG:
             AudioManager::Instance()->Play(0x6007, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             fn_801A1ED8(frame, 0x72);
             break;

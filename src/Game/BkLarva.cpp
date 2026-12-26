@@ -21,6 +21,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/EnemyDispFunc.h"
+#include "Game/EnemyGroup.h"
 #include "Game/EnemyParamCommon.h"
 #include "Game/EnemyVacuumObject.h"
 #include "Game/GadgetTypeInfo.h"
@@ -413,7 +414,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
                 flags |= EnemyManager::COUNT_BY_PLAYER;
             }
         }
-        EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, 2, flags);
+        EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, ENEMY_GROUP_BK, flags);
         m_generator->m_larvaCount--;
         Finish();
         break;
@@ -471,7 +472,7 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
             }
         }
     }
-    EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, 2, flags);
+    EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, ENEMY_GROUP_BK, flags);
     field_0xCC = 4;
 }
 

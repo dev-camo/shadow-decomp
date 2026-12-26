@@ -333,7 +333,7 @@ void EnemyStatusCommon::UpdateEnemyCounts(int change) {
         flags |= EnemyManager::COUNT_BY_PLAYER;
     }
     SetAdapter *owner = m_enemy->m_set->fn_8017D788();
-    int group = m_enemy->m_parameter->fn_8019B464();
+    EnemyGroup group = m_enemy->m_parameter->GetGroup();
     EnemyManager::Instance()->UpdateCounts(owner, group, flags);
 }
 
@@ -345,18 +345,18 @@ void EnemyStatusCommon::AddKillScore(boost::shared_ptr<CharInfo> &charInfo) {
 }
 
 void EnemyStatusCommon::AddRecoveryScore(const boost::shared_ptr<CharInfo> &charInfo) {
-    switch (m_enemy->m_parameter->fn_8019B464()) {
-    case 0:
+    switch (m_enemy->m_parameter->GetGroup()) {
+    case ENEMY_GROUP_GUN:
         AddScore(charInfo, SCORE_GUN_RECOVERY);
         break;
-    case 1:
+    case ENEMY_GROUP_EGG:
         if (IsEggSpecificStage()) {
             AddScore(charInfo, SCORE_EGG_RECOVERY_SPECIFIC);
         } else {
             AddScore(charInfo, SCORE_EGG_RECOVERY);
         }
         break;
-    case 2:
+    case ENEMY_GROUP_BK:
         AddScore(charInfo, SCORE_BK_RECOVERY);
         break;
     }

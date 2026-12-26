@@ -70,7 +70,7 @@ const char *ShowCommand::fn_801D9CA8() const {
     return "Show";
 }
 
-EnemyDeadByPlayerCommand::EnemyDeadByPlayerCommand(int group, int count)
+EnemyDeadByPlayerCommand::EnemyDeadByPlayerCommand(EnemyGroup group, int count)
     : NpcCommand(0x403, 4), m_group(group), m_count(count) {}
 
 EnemyDeadByPlayerCommand::~EnemyDeadByPlayerCommand() {}

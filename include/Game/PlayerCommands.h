@@ -2,6 +2,7 @@
 #define GAME_PLAYERCOMMANDS_H
 
 #include "Game/CharCommand.h"
+#include "Game/EnemyGroup.h"
 #include "Game/PlayerPath.h"
 #include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
@@ -507,12 +508,12 @@ CHECK_SIZEOF(NpcCommand, 0x14);
  * so far; the command's own description calls the two numbers "Group" and "Count". */
 class EnemyDeadByPlayerCommand : public NpcCommand {
   public:
-    EnemyDeadByPlayerCommand(int group, int count);
+    EnemyDeadByPlayerCommand(EnemyGroup group, int count);
     virtual ~EnemyDeadByPlayerCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80072EE4 */
     virtual std::string fn_801D9CB0() const;                      /* 0x80072E68 */
     virtual const char *fn_801D9CA8() const;                      /* 0x80072ED8 */
-    /* 0x14 */ int m_group;
+    /* 0x14 */ EnemyGroup m_group;
     /* 0x18 */ int m_count;
 };
 CHECK_SIZEOF(EnemyDeadByPlayerCommand, 0x1C);

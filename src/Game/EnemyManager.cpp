@@ -67,14 +67,14 @@ void EnemyManager::Initialize() {
 /* The Xbox beta has this method at 0xC20D0. Its UpdateCounts passes the manager and the
  * adapter's kind at 0xC3217 and 0xC324C. CountEnemies inlines it there and on GameCube.
  * The comparisons with 120 and 140 are signed even though GetKind returns an unsigned short. */
-inline int EnemyManager::GetKindCategory(int kind) {
+inline EnemyGroup EnemyManager::GetKindGroup(int kind) {
     if (kind < 120) {
-        return 0;
+        return ENEMY_GROUP_GUN;
     }
     if (kind < 140) {
-        return 1;
+        return ENEMY_GROUP_EGG;
     }
-    return 2;
+    return ENEMY_GROUP_BK;
 }
 
 void EnemyManager::CountEnemies() {
@@ -90,15 +90,15 @@ void EnemyManager::CountEnemies() {
                     owner->GetParams(&parameters, sizeof parameters);
                     if (parameters.appearType != 5) {
                         ++count;
-                        ++m_totals[0];
+                        ++m_totals[ENEMY_GROUP_GUN];
                     }
                 } else if (kind == 145) {
                     BkLarvaSetData parameters;
                     owner->GetParams(&parameters, sizeof parameters);
-                    m_totals[2] += parameters.num;
+                    m_totals[ENEMY_GROUP_BK] += parameters.num;
                     count += parameters.num;
                 } else {
-                    int group = GetKindCategory(kind);
+                    EnemyGroup group = GetKindGroup(kind);
                     ++count;
                     ++m_totals[group];
                 }
@@ -159,7 +159,7 @@ void EnemyManager::CountRemaining() {
     }
 }
 
-void EnemyManager::CountDead(unsigned int flags, int group) {
+void EnemyManager::CountDead(unsigned int flags, EnemyGroup group) {
     ++m_deadCounts[group];
     if ((flags & COUNT_BY_PLAYER) != 0) {
         ++m_playerKills[group];
@@ -245,7 +245,7 @@ void EnemyManager::Restore() {
     }
 }
 
-void EnemyManager::UpdateCounts(SetAdapter *owner, int group, unsigned int flags) {
+void EnemyManager::UpdateCounts(SetAdapter *owner, EnemyGroup group, unsigned int flags) {
     if (flags == 0) {
         return;
     }
@@ -271,7 +271,7 @@ void EnemyManager::UpdateCounts(SetAdapter *owner, int group, unsigned int flags
     }
 }
 
-int EnemyManager::GetDeadCount(int group) {
+int EnemyManager::GetDeadCount(EnemyGroup group) {
     return m_deadCounts[group];
 }
 

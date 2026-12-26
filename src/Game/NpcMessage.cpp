@@ -169,7 +169,7 @@ void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player
     }
 }
 
-void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, int group,
+void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, EnemyGroup group,
                                   int count) {
     int step = count - 1;
     if (step % 3 == 0) {
@@ -177,23 +177,23 @@ void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc
         UnkCharacterId character = npc->m_character;
         if (character == CHARACTER_MARIA) {
             switch (group) {
-            case 0:
+            case ENEMY_GROUP_GUN:
                 if (g_gameState.currentStage.stageId == 504) {
                     index += 3;
                 }
                 break;
 
-            case 2:
+            case ENEMY_GROUP_BK:
                 index += 6;
                 break;
             }
         } else {
             switch (group) {
-            case 2:
+            case ENEMY_GROUP_BK:
                 index += 3;
                 break;
 
-            case 1:
+            case ENEMY_GROUP_EGG:
                 index += 6;
                 break;
             }

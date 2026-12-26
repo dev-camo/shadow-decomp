@@ -24,19 +24,18 @@ boost::shared_ptr<EnemyTarget> EnemyTarget::Create(Enemy *enemy,
 
 EnemyTarget::EnemyTarget(Enemy *enemy, const UnkEnemyParaEntry_801A6230 *entries)
     : m_enemy(enemy), m_entries(entries), m_count(0) {
-    /* The bit that the value of the parameter interface's slot 0x8 selects; other values select
-     * none. The meaning of the values and of the bits is unknown. The cases are in the order of
-     * the original's code; in numeric order the code for 1 and 2 is placed the other way round. */
+    /* Add the enemy group's bit to the target flags. Keep the case order of the original
+     * code. Numeric order reverses the placement of the Black Arms and Eggman cases. */
     unsigned int flags = 0;
 
-    switch (m_enemy->m_parameter->fn_8019B464()) {
-    case 0:
+    switch (m_enemy->m_parameter->GetGroup()) {
+    case ENEMY_GROUP_GUN:
         flags |= 0x10000;
         break;
-    case 2:
+    case ENEMY_GROUP_BK:
         flags |= 0x20000;
         break;
-    case 1:
+    case ENEMY_GROUP_EGG:
         flags |= 0x40000;
         break;
     }

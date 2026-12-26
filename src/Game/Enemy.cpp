@@ -332,8 +332,8 @@ inline float EnemyMoveFunc::fn_8019B458() {
 }
 inline void EnemyMoveFunc::fn_8019B460() {}
 
-inline int EnemyParaFunc::fn_8019B464() const {
-    return -1;
+inline EnemyGroup EnemyParaFunc::GetGroup() const {
+    return ENEMY_GROUP_NONE;
 }
 inline const char *EnemyParaFunc::fn_8019B46C() const {
     return 0;
