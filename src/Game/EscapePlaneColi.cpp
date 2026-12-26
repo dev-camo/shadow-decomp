@@ -10,12 +10,12 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/CommandCollision.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -72,7 +72,7 @@ void Finalize() {}
 } // namespace EscapePlaneColi
 
 /* The callback of the gadget's CommandCollision (name inferred). When a player or the plane
- * (ID_ESCAPE_PLANE) touches the collision, it looks up the first character info in the shared table
+ * (ID_ESCAPE_PLANE) touches the collision, it looks up the first character info in CharInfoTable
  * with ID_ESCAPE_PLANE_CONTROLLER (that of an EscapePlaneController::Controller). When there is
  * such an entry and its character info still exists, it sends that one a command chosen by the
  * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
@@ -94,8 +94,8 @@ static void OnCollision(CommandCollision::Args &args) {
         hit = IsTouchedBy(*detectArgs, CharInfo::CATEGORY_GADGET, CharInfo::ID_ESCAPE_PLANE);
     }
     if (hit) {
-        UnkCharInfoNode_801DCB14 *node =
-            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
+        CharInfoNode *node =
+            CharInfoTableSingleton::Instance()->Find(CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
 
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {

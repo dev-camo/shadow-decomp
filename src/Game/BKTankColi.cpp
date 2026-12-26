@@ -11,12 +11,12 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/CommandCollision.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -67,8 +67,8 @@ extern "C" void fn_803212AC(void) {}
 
 /* The callback of the gadget's CommandCollision (name of the function unknown). When a player or
  * the BK_TANK gadget (ID_BK_TANK) touches the collision, it looks up the first character info in
- * the shared table with ID_BK_TANK_CONTROLLER (that of a BKTankController::Controller). When there
- * is such an entry and its character info still exists, it sends that one a command chosen by the
+ * CharInfoTable with ID_BK_TANK_CONTROLLER (that of a BKTankController::Controller). When there is
+ * such an entry and its character info still exists, it sends that one a command chosen by the
  * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
  * the fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, fifth parameter)
  * and 3 a SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types
@@ -88,8 +88,8 @@ static void fn_803210B8(CommandCollision::Args &args) {
         hit = IsTouchedBy(*detectArgs, CharInfo::CATEGORY_GADGET, CharInfo::ID_BK_TANK);
     }
     if (hit) {
-        UnkCharInfoNode_801DCB14 *node =
-            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_BK_TANK_CONTROLLER);
+        CharInfoNode *node =
+            CharInfoTableSingleton::Instance()->Find(CharInfo::ID_BK_TANK_CONTROLLER);
 
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {

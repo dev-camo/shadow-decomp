@@ -3613,7 +3613,7 @@ Game/CharInfo.cpp:
 	.sbss       start:0x805EFF88 end:0x805EFF90
 	.sdata2     start:0x805F6538 end:0x805F6540
 
-Game/fn_801DCAF4.cpp:
+Game/CharInfoTable.cpp:
 	.text       start:0x801DCE58 end:0x801DD3A4
 	.sbss2      start:0x805FBB58 end:0x805FBB60
 

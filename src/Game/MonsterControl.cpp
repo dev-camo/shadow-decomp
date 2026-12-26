@@ -3,11 +3,11 @@
  * functions last-defined first). */
 #include "Game/MonsterControl.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterCharInfo.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
@@ -80,8 +80,7 @@ void MonsterControl::UpdateProbe() {
 
 void MonsterControl::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayerCharacter(args.m_hits)) {
-        UnkCharInfoNode_801DCB14 *node =
-            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_MONSTER);
+        CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_MONSTER);
 
         if (node != 0) {
             boost::shared_ptr<MonsterCharInfo> monster =

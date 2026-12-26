@@ -11,13 +11,13 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
+#include "Game/CharInfoTable.h"
 #include "Game/CommandCollision.h"
 #include "Game/EggBalloon.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8040_vector_types.h"
@@ -79,7 +79,7 @@ void Finalize() {}
 
 /* The callback of the gadget's CommandCollision (name inferred), as in BKTankColi.cpp. It acts when
  * a player or the balloon (ID_EGG_BALLOON) touches the collision, and every such touch sets bit 0
- * of the CommandCollision's flags. When the shared table also has a character info with
+ * of the CommandCollision's flags. When CharInfoTable also has a character info with
  * ID_EGG_BALLOON_CONTROLLER (that of an EggBalloonController::Controller) and its weak pointer is
  * still live, that character info is sent a command chosen by the parameter "type" (0 to 8; other
  * types send nothing). */
@@ -94,8 +94,8 @@ static void OnCollision(CommandCollision::Args &args) {
         hit = IsTouchedBy(*detectArgs, CharInfo::CATEGORY_GADGET, CharInfo::ID_EGG_BALLOON);
     }
     if (hit) {
-        UnkCharInfoNode_801DCB14 *node =
-            fn_801DCB14(CharInfoTableSingleton::Instance(), CharInfo::ID_EGG_BALLOON_CONTROLLER);
+        CharInfoNode *node =
+            CharInfoTableSingleton::Instance()->Find(CharInfo::ID_EGG_BALLOON_CONTROLLER);
 
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {

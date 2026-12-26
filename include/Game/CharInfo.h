@@ -16,9 +16,8 @@ class CharCommand;
  * vtable pointer sits at 0x38, after the members declared before the first virtual function. */
 class CharInfo {
   public:
-    /* What sort of object it is. The table of the character infos (UnkCharInfoTable_800DDF20) has a
-     * list for each category. The PS2 release (SLUS-21261) keeps the category and the id in one
-     * byte each (its constructor at 0x2C87C0). */
+    /* What sort of object it is. CharInfoTable has a list for each category. The PS2 release
+     * (SLUS-21261) keeps the category and the id in one byte each (its constructor at 0x2C87C0). */
     enum Category {
         CATEGORY_NONE,
         CATEGORY_PLAYER,
@@ -327,8 +326,8 @@ class CharInfo {
     /* The number of the user who plays the character or drives the vehicle, 0 or 1; -1 for all
      * others. It selects the user's pad, camera and PlayerStageStatus. */
     /* 0x54 */ int m_userID;
-    /* The index of the object's node in the table of character infos
-     * (UnkCharInfoTable_800DDF20::field_0x0); -1 before fn_801DCD8C has added it. */
+    /* The index of the object's entry in CharInfoTable::m_nodes; -1 before CharInfoTable::Add has
+     * put it there. */
     /* 0x58 */ int m_nodeIndex;
     /* 0x5C */ Category m_category;
     /* The length of the frame that counts for the object. The constructor points it at

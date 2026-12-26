@@ -33,11 +33,11 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
  * and 2 to RequestMotion, gives the material the second colour and sets bit 1; when m_on becomes 0,
  * it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
  * attempts to create a vibration request of kind 9 with fn_80169B80 at its character info's
- * position (result discarded) and to play sound 0x7835 there. Last, when fn_801DCB14 finds an entry
- * for 0x80 whose character info still exists, it allocates a SwitchCommand with the route and
- * passes it to that character info's ReceiveCommand; when the allocation fails, the constructor is
- * skipped and ReceiveCommand receives a null pointer (behaviour inferred). Method and member names
- * are inferred. */
+ * position (result discarded) and to play sound 0x7835 there. Last, when CharInfoTable::Find finds
+ * an entry for ID_ESCAPE_PLANE_CONTROLLER whose character info still exists, it allocates a
+ * SwitchCommand with the route and passes it to that character info's ReceiveCommand; when the
+ * allocation fails, the constructor is skipped and ReceiveCommand receives a null pointer
+ * (behaviour inferred). Method and member names are inferred. */
 class SetRailSwitch : public Gadget {
   public:
     SetRailSwitch(Task *parent, SetAdapter *owner);

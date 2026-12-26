@@ -6,11 +6,11 @@
 #include "Game/Tornado.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
+#include "Game/CharInfoTable.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
@@ -253,7 +253,7 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_charInfo = boost::shared_ptr<TornadoCharInfo>(new TornadoCharInfo(this));
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
-    fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Add(m_charInfo);
 
     ReadOwner(owner);
 
@@ -270,7 +270,7 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 Tornado::~Tornado() {
     m_sound.Stop();
-    fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
+    CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 }
 
 void Tornado::UpdateBody(float dt) {

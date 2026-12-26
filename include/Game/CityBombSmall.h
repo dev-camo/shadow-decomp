@@ -34,25 +34,25 @@ class CityBombSmall : public Gadget {
 
     CityBombSmall(Task *parent, SetAdapter *owner);
     virtual ~CityBombSmall();
-    /* STATE_WAITING: when g_gameState.currentStage.stageIndex is 8 and fn_801DCB14 returns an entry
-     * for 0x91, and that entry's character info locks to a non-null pointer, sets FLAG_TRIGGERED
-     * when the length of the character info's position minus that one's (Vector3::Length) is below
-     * m_range. Then it makes the same test with the character info nearest to the position
-     * (PlayerManager::GetNearestPlayer), when that one locks to a non-null pointer. When
-     * FLAG_TRIGGERED is set (by these tests or by OnAttack), it passes 2 to the part target's
-     * PlayExternal, plays sound 0x7131 at the character info's position, enters STATE_COUNTDOWN and
-     * clears the flag. STATE_COUNTDOWN: subtracts dt from m_countdown. When the result is below 0,
-     * or 0 as fn_8000A950 judges it, it calls the model's Hide and DisableAllCollisionSettings and
-     * the part target's fn_80166F88, passes an effect parameter block for the character info (with
-     * the resource that ResourceManager::GetData looks up for RESOURCE_STAGE_GADGET under the name
-     * of the model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the code reads
-     * without a test; the lookup result is null when the resource is absent and is not tested; and
-     * the y coordinate of the position) to fn_8015D93C, passes the position, 1, 7 and 8 to
-     * fn_801DD0BC (a CommonBomb request), plays sound 0x714C there, turns the switch of its com id
-     * on (SwitchManager::SetStateAndKeep), releases m_object2, calls
-     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state it
-     * then advances the model by dt when the model is not null, and the part target when the part
-     * target is not null. */
+    /* STATE_WAITING: when g_gameState.currentStage.stageIndex is 8 and CharInfoTable::Find returns
+     * an entry for ID_BK_TANK, and that entry's character info locks to a non-null pointer, sets
+     * FLAG_TRIGGERED when the length of the character info's position minus that one's
+     * (Vector3::Length) is below m_range. Then it makes the same test with the character info
+     * nearest to the position (PlayerManager::GetNearestPlayer), when that one locks to a non-null
+     * pointer. When FLAG_TRIGGERED is set (by these tests or by OnAttack), it passes 2 to the part
+     * target's PlayExternal, plays sound 0x7131 at the character info's position, enters
+     * STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN: subtracts dt from m_countdown. When the
+     * result is below 0, or 0 as fn_8000A950 judges it, it calls the model's Hide and
+     * DisableAllCollisionSettings and the part target's fn_80166F88, passes an effect parameter
+     * block for the character info (with the resource that ResourceManager::GetData looks up for
+     * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
+     * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
+     * null when the resource is absent and is not tested; and the y coordinate of the position) to
+     * fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays
+     * sound 0x714C there, turns the switch of its com id on (SwitchManager::SetStateAndKeep),
+     * releases m_object2, calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag
+     * 0x01. In every state it then advances the model by dt when the model is not null, and the
+     * part target when the part target is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is not
      * null, it calls the model's UpdateMotion and DrawDebug. */
