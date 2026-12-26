@@ -28914,12 +28914,12 @@ addressof<Q35boost3_bi184bind_t<v,Q35boost4_mfi62mf1<v,Q313StageSequence9MovieTe
 bind<v,Q313StageSequence9MovieTest9phaseImpl,R14RednerDrawArgs,PQ313StageSequence9MovieTest9phaseImpl,Q25boost6arg<1>>__5boostFMQ313StageSequence9MovieTest9phaseImplFPCvPvR14RednerDrawArgs_vPQ313StageSequence9MovieTest9phaseImplQ25boost6arg<1> = .text:0x80330BD0; // type:function size:0x7C scope:weak
 __ct__Q35boost3_bi184bind_t<v,Q35boost4_mfi62mf1<v,Q313StageSequence9MovieTest9phaseImpl,R14RednerDrawArgs>,Q35boost3_bi82list2<Q35boost3_bi45value<PQ313StageSequence9MovieTest9phaseImpl>,Q25boost6arg<1>>>FQ35boost4_mfi62mf1<v,Q313StageSequence9MovieTest9phaseImpl,R14RednerDrawArgs>RCQ35boost3_bi82list2<Q35boost3_bi45value<PQ313StageSequence9MovieTest9phaseImpl>,Q25boost6arg<1>> = .text:0x80330C4C; // type:function size:0x50 scope:weak
 __ct__Q35boost3_bi82list2<Q35boost3_bi45value<PQ313StageSequence9MovieTest9phaseImpl>,Q25boost6arg<1>>FQ35boost3_bi45value<PQ313StageSequence9MovieTest9phaseImpl>Q25boost6arg<1> = .text:0x80330C9C; // type:function size:0x14 scope:weak
-fn_80330CB0 = .text:0x80330CB0; // type:function size:0x8
-fn_80330CB8 = .text:0x80330CB8; // type:function size:0xC
-fn_80330CC4 = .text:0x80330CC4; // type:function size:0x10C
+HasCheckpointFile__15SavePointSelectFv = .text:0x80330CB0; // type:function size:0x8
+Finalize__15SavePointSelectFv = .text:0x80330CB8; // type:function size:0xC
+Initialize__15SavePointSelectFv = .text:0x80330CC4; // type:function size:0x10C
 __dt__Q215SavePointSelect9EventArgsFv = .text:0x80330DD0; // type:function size:0x5C scope:weak
 __ct__Q215SavePointSelect9EventArgsFv = .text:0x80330E2C; // type:function size:0x28 scope:weak
-fn_80330E54__FP10SetAdapterP19SetAdapterEventArgs = .text:0x80330E54; // type:function size:0x58 scope:local
+CountSavePoint__FP10SetAdapterP19SetAdapterEventArgs = .text:0x80330E54; // type:function size:0x58 scope:local
 Update__Q215SavePointSelect19SavePointSelectTaskFf = .text:0x80330EAC; // type:function size:0xD4
 __cl__41CallbackSlot<v,RQ215SavePointSelect4Args>FRQ215SavePointSelect4Args = .text:0x80330F80; // type:function size:0x2C scope:weak
 GetSelectedId__Q215SavePointSelect19SavePointSelectImplCFv = .text:0x80330FAC; // type:function size:0x14 scope:weak

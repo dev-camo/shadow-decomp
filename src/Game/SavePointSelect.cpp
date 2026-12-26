@@ -45,15 +45,15 @@ static const char *s_boxScene = "Box";
 static const char *s_iconScene = "Icons";
 static const char *s_shadowScene = "Shadow";
 
-/* Whether fn_80330CC4 found a CHECKPOINT file for the stage (name inferred). */
+/* Whether SavePointSelect::Initialize found a CHECKPOINT file for the stage (name inferred). */
 static bool s_hasCheckpointFile;
-/* The number of save points fn_80330CC4 counted (name inferred). */
+/* The number of save points SavePointSelect::Initialize counted (name inferred). */
 static int s_savePointCount;
 
 namespace SavePointSelect {
 
 /* SavePointSelect::EventArgs (class name from RTTI, with SetAdapterEventArgs as its only base):
- * the argument of fn_80330E54, which counts the owners of kind 5 in m_count (name inferred). */
+ * the argument of CountSavePoint, which counts the owners of kind 5 in m_count (name inferred). */
 class EventArgs : public SetAdapterEventArgs {
   public:
     EventArgs() : m_count(0) {}
@@ -460,8 +460,8 @@ void SavePointSelectTask::Update(float dt) {
 } // namespace SavePointSelect
 
 /* Counts the owners of kind 5 (save points, inferred from the CHECKPOINT5 to CHECKPOINT8 files that
- * fn_80330CC4 picks by the count). */
-static SetAdapter *fn_80330E54(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
+ * SavePointSelect::Initialize picks by the count; name inferred). */
+static SetAdapter *CountSavePoint(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SavePointSelect::EventArgs *args = static_cast<SavePointSelect::EventArgs *>(baseArgs);
     if (owner != 0 && owner->GetKind() == 5 && args != 0) {
         args->m_count++;
@@ -469,12 +469,12 @@ static SetAdapter *fn_80330E54(SetAdapter *owner, SetAdapterEventArgs *baseArgs)
     return owner;
 }
 
-extern "C" {
+namespace SavePointSelect {
 
-void fn_80330CC4(void) {
-    SavePointSelect::EventArgs args;
+void Initialize() {
+    EventArgs args;
     args.m_comId = 0;
-    SetManager::Instance()->ForEachAdapter(fn_80330E54, &args);
+    SetManager::Instance()->ForEachAdapter(CountSavePoint, &args);
 
     s_hasCheckpointFile = true;
     s_savePointCount = args.m_count;
@@ -497,12 +497,12 @@ void fn_80330CC4(void) {
     }
 }
 
-void fn_80330CB8(void) {
+void Finalize() {
     s_hasCheckpointFile = false;
 }
 
-bool fn_80330CB0(void) {
+bool HasCheckpointFile() {
     return s_hasCheckpointFile;
 }
 
-} // extern "C"
+} // namespace SavePointSelect

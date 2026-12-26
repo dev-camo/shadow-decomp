@@ -197,7 +197,8 @@ void SavePoint::UpdateBody(float dt) {
     case 2:
         if (m_flags.Test(1)) {
             if (CanSave()) {
-                if (fn_80330CB0() && StageStatus::Instance()->m_savePoints.CountSaved() > 0) {
+                if (SavePointSelect::HasCheckpointFile() &&
+                    StageStatus::Instance()->m_savePoints.CountSaved() > 0) {
                     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
@@ -352,11 +353,11 @@ bool SavePoint::CanSave() {
 
 extern "C" void fn_80117468(void) {
     RequestResourceByIndex(0xDC, REQUEST_BIN);
-    fn_80330CC4();
+    SavePointSelect::Initialize();
 }
 
 extern "C" void fn_80117448(void) {
-    fn_80330CB8();
+    SavePointSelect::Finalize();
 }
 
 void SavePoint::SavePoint::Create(SetAdapter *owner) {
