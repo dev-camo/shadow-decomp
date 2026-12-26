@@ -30,10 +30,10 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     PlayerManager::Instance()->HidePlayers();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->field_0x2C = 1;
+    msg->m_drawEnabled = 1;
     UnkManager_80109D64::Instance()->Disable();
     msg = UnkManager_80109D64::Instance();
-    msg->field_0x2D = 1;
+    msg->m_useCutsceneLayout = 1;
 }
 
 FlashbackAction::~FlashbackAction() {
@@ -42,7 +42,7 @@ FlashbackAction::~FlashbackAction() {
     PlayerManager::Instance()->ShowPlayers();
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->field_0x2D = 0;
+    msg->m_useCutsceneLayout = 0;
 }
 
 void FlashbackAction::fn_8017458C() {

@@ -11,7 +11,7 @@ class MessageTask;
 class TMessageDisp;
 
 /* A queued message (placeholder name). id and branch are EntryMessage's arguments, index runs from
- * its last argument up to 35 (name inferred); fn_801FAAC8 compares 1000 times id plus 100 times
+ * its last argument up to 35 (name inferred); IsFinished compares 1000 times id plus 100 times
  * branch with the id it is given. */
 struct UnkMessageRequest_801FAF00 {
     /* 0x0 */ s32 id;
@@ -24,15 +24,16 @@ CHECK_SIZEOF(UnkMessageRequest_801FAF00, 0xC);
  * has no RTTI). Its constructor (0x801FB180) constructs the vector and the weak pointer, then calls
  * 0x801FBDA8 with 0x40, whose error message is "vector::reserve length error". Its destructor
  * (0x80109DD0) only destroys the weak pointer and the vector. The HINTRING gadget passes it to
- * EntryMessage and fn_801FAAC8. */
+ * EntryMessage and IsFinished. */
 class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109D64> {
   public:
     UnkManager_80109D64();
 
-    /* For an id of 0 or more: false when id equals 1000 times the manager's word at 0x14 plus 100
-     * times its word at 0x18, or the same sum of one of its queued records, and true otherwise. For
-     * a negative id: true when fn_801FABD4 returns false (behaviour inferred from its body). */
-    bool fn_801FAAC8(int id);
+    /* For an id of 0 or more: false when id equals 1000 times m_currentId plus 100 times
+     * m_currentBranch, or the same sum of one of the queued records in m_queue, and true otherwise.
+     * For a negative id: returns !m_queue.empty() (name and behaviour inferred; confirmed thiscall
+     * in the North American Xbox release at 0x58860). */
+    bool IsFinished(int id);
     /* Switch the messages off and on again: while Disable has been called more often than Enable,
      * EntryMessageRandom and EntryMessage queue nothing. Bosses and events that are to speak all
      * the same call Enable, EntryMessage and Disable in this order. The North American Xbox release
@@ -57,42 +58,45 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
      * zero of that branch is missing or has lower priority than the current message.
      * An expired weak pointer skips this check. On success it clears the queue and adds
      * indices from index through 35. HINTRING passes the result, 1000 times id plus
-     * 100 times branch, to fn_801FAAC8. The game ignores arg3. */
+     * 100 times branch, to IsFinished. The game ignores arg3. */
     int EntryMessage(int id, int branch, int arg3, int index);
-    /* Marks the manager's MessageTask finished (flag 0x01) and forgets it when there is one, then
-     * resets the manager's weak pointer (behaviour from its body). */
-    void fn_801FAFFC();
-    /* Calls fn_801FAFFC, stores data in the manager's weak pointer, creates a MessageTask in
-     * RenderLevel_SpriteFront and resets the manager's state words (behaviour from its body; the
-     * parameter type follows the weak_ptr copy assignment it calls). */
-    void fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data);
+    /* Marks m_task finished (flag 0x01) and clears it when set, then resets m_messageDisp (name
+     * and behaviour inferred; confirmed thiscall in the North American Xbox release at 0x58840). */
+    void Close();
+    /* Calls Close, stores data in m_messageDisp, creates a MessageTask in RenderLevel_SpriteFront
+     * and resets the manager's state words (name and behaviour inferred; the parameter type follows
+     * the weak_ptr copy assignment it calls). */
+    void Open(const boost::weak_ptr<TMessageDisp> &data);
 
-    /* 0x00 */ std::vector<UnkMessageRequest_801FAF00> field_0x0;
-    /* EntryMessage locks this pointer to check the priority with FindEntry (type inferred). */
-    /* 0x0C */ boost::weak_ptr<TMessageDisp> field_0xC;
-    /* The three words of the record MessageTask shows; -1 in field_0x14 when none is shown.
-     * fn_801FAAC8 compares ids with 1000 times field_0x14 plus 100 times field_0x18. */
-    /* 0x14 */ s32 field_0x14;
-    /* 0x18 */ s32 field_0x18;
-    /* 0x1C */ s32 field_0x1C;
+    /* 0x00 */ std::vector<UnkMessageRequest_801FAF00> m_queue;
+    /* EntryMessage locks this pointer to check the priority with FindEntry (name and type
+     * inferred). */
+    /* 0x0C */ boost::weak_ptr<TMessageDisp> m_messageDisp;
+    /* The three words of the record MessageTask shows; -1 in m_currentId when none is shown.
+     * IsFinished compares ids with 1000 times m_currentId plus 100 times m_currentBranch (names
+     * inferred). */
+    /* 0x14 */ s32 m_currentId;
+    /* 0x18 */ s32 m_currentBranch;
+    /* 0x1C */ s32 m_currentIndex;
     /* The id fn_801FABE4 and MessageTask pass to AudioManager::StopSerif, and MessageTask's last id
-     * for AudioManager::PlaySerif (-1 after fn_801FB0BC). */
-    /* 0x20 */ s32 field_0x20;
+     * for AudioManager::PlaySerif (-1 after Open; name inferred). */
+    /* 0x20 */ s32 m_currentVoiceId;
     /* How often Disable has been called without an Enable; EntryMessageRandom and EntryMessage
      * return -1 when it is not 0 (name inferred). */
     /* 0x24 */ s32 m_disableCount;
-    /* Current priority. EntryMessage rejects an entry with a lower priority. */
-    /* 0x28 */ s32 field_0x28;
-    /* MessageTask and StageAction::FlashbackAction enable drawing here. When the flag
-     * is clear MessageTask uses FindEntry and reads the voice ID directly. */
-    /* 0x2C */ u8 field_0x2C;
-    /* While it is set, MessageTask uses the third row of its placement table (meaning unknown).
-     * StageAction::FlashbackAction::FlashbackAction sets it to 1, and its destructor and
-     * fn_801FB0BC clear it. */
-    /* 0x2D */ u8 field_0x2D;
-    /* The task fn_801FB0BC creates; fn_801FAFFC marks it finished (flag 0x01) and clears this
-     * pointer. */
-    /* 0x30 */ MessageTask *field_0x30;
+    /* Current priority. EntryMessage rejects an entry with a lower priority (name inferred). */
+    /* 0x28 */ s32 m_currentPriority;
+    /* MessageTask, StageAction::EventAction and StageAction::FlashbackAction enable drawing here,
+     * and StageAction::GoalAction clears it. When the flag is clear MessageTask uses FindEntry
+     * and reads the voice ID directly (name inferred). */
+    /* 0x2C */ u8 m_drawEnabled;
+    /* While set, MessageTask uses the third row of its placement table (name inferred).
+     * StageMovie, StageAction::EventAction and StageAction::FlashbackAction set it to 1, and
+     * their destructors and Open clear it. */
+    /* 0x2D */ u8 m_useCutsceneLayout;
+    /* The task Open creates; Close marks it finished (flag 0x01) and clears this pointer (name
+     * inferred). */
+    /* 0x30 */ MessageTask *m_task;
     /* The size is the extent of the static object in .bss (0x8057FA58-0x8057FA90 in the USA build);
      * whether its last bytes are padding is not established. */
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];
@@ -103,12 +107,12 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     UnkManager_80109D64 &operator=(const UnkManager_80109D64 &);
 };
 CHECK_SIZEOF(UnkManager_80109D64, 0x38);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x14, 0x14);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x18, 0x18);
+CHECK_OFFSETOF(UnkManager_80109D64, m_currentId, 0x14);
+CHECK_OFFSETOF(UnkManager_80109D64, m_currentBranch, 0x18);
 CHECK_OFFSETOF(UnkManager_80109D64, m_disableCount, 0x24);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x28, 0x28);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x2C, 0x2C);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x2D, 0x2D);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x30, 0x30);
+CHECK_OFFSETOF(UnkManager_80109D64, m_currentPriority, 0x28);
+CHECK_OFFSETOF(UnkManager_80109D64, m_drawEnabled, 0x2C);
+CHECK_OFFSETOF(UnkManager_80109D64, m_useCutsceneLayout, 0x2D);
+CHECK_OFFSETOF(UnkManager_80109D64, m_task, 0x30);
 
 #endif

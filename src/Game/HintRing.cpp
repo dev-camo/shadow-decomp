@@ -116,7 +116,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         break;
 
     case 2:
-        if (UnkManager_80109D64::Instance()->fn_801FAAC8(m_messageId)) {
+        if (UnkManager_80109D64::Instance()->IsFinished(m_messageId)) {
             m_flags.Set(0);
             m_flags.Reset(5);
             m_state = 1;

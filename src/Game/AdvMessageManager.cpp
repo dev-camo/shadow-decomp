@@ -28,7 +28,7 @@ AdvMessageManager::AdvMessageManager() {}
 
 void AdvMessageManager::Initialize() {
     Load();
-    UnkManager_80109D64::Instance()->fn_801FB0BC(boost::weak_ptr<TMessageDisp>(m_message));
+    UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_message));
     m_scale = 0.04f;
 }
 
@@ -47,7 +47,7 @@ int AdvMessageManager::Load() {
 }
 
 int AdvMessageManager::Unload() {
-    UnkManager_80109D64::Instance()->fn_801FAFFC();
+    UnkManager_80109D64::Instance()->Close();
     m_message.reset();
     return 1;
 }

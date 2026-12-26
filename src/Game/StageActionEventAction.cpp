@@ -41,10 +41,10 @@ EventAction::EventAction() {
     gauges->Lock(HeroDarkGauges::DARK);
 
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->field_0x2C = 1;
+    msg->m_drawEnabled = 1;
     UnkManager_80109D64::Instance()->Disable();
     msg = UnkManager_80109D64::Instance();
-    msg->field_0x2D = 1;
+    msg->m_useCutsceneLayout = 1;
 
     m_savedIsShown = g_gameState.displayFlags.isShown[0];
     g_gameState.displayFlags.isShown[0] = 0;
@@ -60,7 +60,7 @@ EventAction::~EventAction() {
     PlayerManager::Instance()->ShowPlayers();
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->field_0x2D = 0;
+    msg->m_useCutsceneLayout = 0;
     g_gameState.displayFlags.isShown[0] = m_savedIsShown;
 }
 

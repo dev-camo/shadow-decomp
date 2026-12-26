@@ -24,7 +24,7 @@ MessageTask::MessageTask(Task *parent) : Task(parent), m_elapsed(0.0f), m_idChan
     m_name = "MessageTask";
     UnkManager_80109D64::Instance()->fn_801FABE4();
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-    manager->field_0x2C = 1;
+    manager->m_drawEnabled = 1;
     SetUpdateWhilePaused();
 }
 
@@ -46,7 +46,7 @@ void MessageTask::Update(float dt) {
         return;
     }
 
-    if (UnkManager_80109D64::Instance()->field_0x2D) {
+    if (UnkManager_80109D64::Instance()->m_useCutsceneLayout) {
         row = lbl_805426B0;
     } else if (g_gameState.currentStage.isBoss) {
         row = lbl_805426A0;
@@ -64,60 +64,60 @@ void MessageTask::Update(float dt) {
     }
 
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-    boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = manager->m_messageDisp.lock();
 
     if (data.get() != 0) {
         bool started = false;
         s32 voiceId;
 
-        if (manager->field_0x0.empty() && manager->field_0x14 < 0) {
-            UnkManager_80109D64::Instance()->field_0x28 = -1;
+        if (manager->m_queue.empty() && manager->m_currentId < 0) {
+            UnkManager_80109D64::Instance()->m_currentPriority = -1;
             return;
         }
 
-        std::vector<UnkMessageRequest_801FAF00>::iterator request = manager->field_0x0.begin();
+        std::vector<UnkMessageRequest_801FAF00>::iterator request = manager->m_queue.begin();
 
-        if (request != manager->field_0x0.end()) {
+        if (request != manager->m_queue.end()) {
             const MessageEntry *entry =
                 data->FindEntry(request->id, request->branch, request->index);
 
             if (entry != 0) {
-                if (manager->field_0x14 == -1 || m_entry == 0 ||
+                if (manager->m_currentId == -1 || m_entry == 0 ||
                     entry->priority > m_entry->priority ||
-                    (manager->field_0x14 != request->id && entry->priority == m_entry->priority)) {
-                    if (manager->field_0x14 != request->id) {
+                    (manager->m_currentId != request->id && entry->priority == m_entry->priority)) {
+                    if (manager->m_currentId != request->id) {
                         m_idChanged = 1;
                     } else {
                         m_idChanged = 0;
                     }
 
-                    manager->field_0x14 = request->id;
+                    manager->m_currentId = request->id;
                     started = true;
-                    manager->field_0x18 = request->branch;
-                    manager->field_0x1C = request->index;
+                    manager->m_currentBranch = request->branch;
+                    manager->m_currentIndex = request->index;
                     m_elapsed = 0.0f;
-                    manager->field_0x0.erase(request);
+                    manager->m_queue.erase(request);
                 } else if (entry->priority < m_entry->priority) {
-                    manager->field_0x0.erase(request);
+                    manager->m_queue.erase(request);
                 }
             } else {
-                manager->field_0x0.erase(request);
+                manager->m_queue.erase(request);
             }
         }
 
-        if (manager->field_0x14 < 0) {
-            UnkManager_80109D64::Instance()->field_0x28 = -1;
+        if (manager->m_currentId < 0) {
+            UnkManager_80109D64::Instance()->m_currentPriority = -1;
             return;
         }
 
         data->m_fontHeight = m_fontHeight;
 
-        if (manager->field_0x2C) {
-            m_entry = data->DrawMessage(manager->field_0x14, manager->field_0x18,
-                                        manager->field_0x1C, m_x, m_y, &voiceId, m_idChanged);
+        if (manager->m_drawEnabled) {
+            m_entry = data->DrawMessage(manager->m_currentId, manager->m_currentBranch,
+                                        manager->m_currentIndex, m_x, m_y, &voiceId, m_idChanged);
         } else {
-            m_entry =
-                data->FindEntry(manager->field_0x14, manager->field_0x18, manager->field_0x1C);
+            m_entry = data->FindEntry(manager->m_currentId, manager->m_currentBranch,
+                                      manager->m_currentIndex);
             voiceId = m_entry->voiceId;
         }
 
@@ -128,47 +128,47 @@ void MessageTask::Update(float dt) {
                 duration = 180;
             }
 
-            UnkManager_80109D64::Instance()->field_0x28 = m_entry->priority;
+            UnkManager_80109D64::Instance()->m_currentPriority = m_entry->priority;
             m_elapsed += dt;
 
             if (m_elapsed >= duration / 60.0f) {
-                manager->field_0x14 = -1;
+                manager->m_currentId = -1;
             }
 
             if (started && voiceId >= 0) {
-                AudioManager::Instance()->StopSerif(manager->field_0x20);
-                manager->field_0x20 = voiceId;
+                AudioManager::Instance()->StopSerif(manager->m_currentVoiceId);
+                manager->m_currentVoiceId = voiceId;
                 AudioManager::Instance()->PlaySerif(voiceId, -1, -1);
             }
         } else {
-            manager->field_0x14 = -1;
+            manager->m_currentId = -1;
         }
     }
 }
 
 /* Constructs the vector and the weak pointer and reserves room for 64 records. */
 UnkManager_80109D64::UnkManager_80109D64() {
-    field_0x0.reserve(64);
+    m_queue.reserve(64);
 }
 
-void UnkManager_80109D64::fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data) {
-    fn_801FAFFC();
-    field_0xC = data;
-    field_0x30 = new MessageTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
-    field_0x14 = -1;
-    field_0x20 = -1;
+void UnkManager_80109D64::Open(const boost::weak_ptr<TMessageDisp> &data) {
+    Close();
+    m_messageDisp = data;
+    m_task = new MessageTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
+    m_currentId = -1;
+    m_currentVoiceId = -1;
     m_disableCount = 0;
-    field_0x2D = 0;
-    field_0x28 = -1;
+    m_useCutsceneLayout = 0;
+    m_currentPriority = -1;
 }
 
-void UnkManager_80109D64::fn_801FAFFC() {
-    if (field_0x30 != 0) {
-        field_0x30->Finish();
-        field_0x30 = 0;
+void UnkManager_80109D64::Close() {
+    if (m_task != 0) {
+        m_task->Finish();
+        m_task = 0;
     }
 
-    field_0xC.reset();
+    m_messageDisp.reset();
 }
 
 int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
@@ -176,12 +176,12 @@ int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
         return -1;
     }
 
-    boost::shared_ptr<TMessageDisp> data = field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = m_messageDisp.lock();
 
     if (data.get() != 0) {
         const MessageEntry *entry = data->FindEntry(id, branch, 0);
 
-        if (entry == 0 || entry->priority < field_0x28) {
+        if (entry == 0 || entry->priority < m_currentPriority) {
             return -1;
         }
     }
@@ -194,7 +194,7 @@ int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
         request.id = id;
         request.branch = branch;
         request.index = index;
-        field_0x0.push_back(request);
+        m_queue.push_back(request);
     }
 
     return id * 1000 + branch * 100;
@@ -205,7 +205,7 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
         return -1;
     }
 
-    boost::shared_ptr<TMessageDisp> data = field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = m_messageDisp.lock();
     int index;
 
     if (data.get() != 0) {
@@ -225,7 +225,7 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
     if (data.get() != 0) {
         const MessageEntry *entry = data->FindEntry(id, 0, 0);
 
-        if (entry == 0 || entry->priority < field_0x28) {
+        if (entry == 0 || entry->priority < m_currentPriority) {
             return -1;
         }
     }
@@ -236,27 +236,27 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
     request.id = id;
     request.branch = 0;
 
-    field_0x0.push_back(request);
+    m_queue.push_back(request);
     return id * 1000;
 }
 
 void UnkManager_80109D64::fn_801FABE4() {
-    field_0x0.clear();
-    AudioManager::Instance()->StopSerif(field_0x20);
-    field_0x14 = -1;
+    m_queue.clear();
+    AudioManager::Instance()->StopSerif(m_currentVoiceId);
+    m_currentId = -1;
 }
 
-bool UnkManager_80109D64::fn_801FAAC8(int id) {
+bool UnkManager_80109D64::IsFinished(int id) {
     if (id < 0) {
-        return !field_0x0.empty();
+        return !m_queue.empty();
     }
 
-    if (id == field_0x14 * 1000 + field_0x18 * 100) {
+    if (id == m_currentId * 1000 + m_currentBranch * 100) {
         return false;
     }
 
-    for (std::vector<UnkMessageRequest_801FAF00>::iterator request = field_0x0.begin();
-         request != field_0x0.end(); request++) {
+    for (std::vector<UnkMessageRequest_801FAF00>::iterator request = m_queue.begin();
+         request != m_queue.end(); request++) {
         if (id == request->id * 1000 + request->branch * 100) {
             return false;
         }

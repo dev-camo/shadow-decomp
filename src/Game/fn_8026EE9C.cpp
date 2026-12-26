@@ -3,6 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_8026EE9C.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_8000AD08_near_equal.h"
 
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -46,8 +47,7 @@ bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *
         Vector3 left = remaining - (current - previous);
 
         remaining = ClipSphereSlideMotion(velocity, &left, hits, &blocked);
-        if (remaining.x * remaining.x + remaining.y * remaining.y + remaining.z * remaining.z <
-            0.0001f) {
+        if (IsNearZero(remaining)) {
             /* The original stores this, although nothing reads remaining afterwards. */
             remaining = lastRemaining;
             break;

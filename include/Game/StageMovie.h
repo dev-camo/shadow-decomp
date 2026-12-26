@@ -24,13 +24,13 @@ class StageMovie : public StageBase::Base {
      * = 2, m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading
      * "Movie" message data and "event/event%04d.scr"; Draw() requires m_subtitles non-null and any
      * loaded script buffer to contain `count` complete 0x80-byte entries starting at offset 0x188),
-     * calls NowLoading::Hide(), and sets UnkManager_80109D64::Instance()->field_0x2D = 1 (requires
-     * UnkManager_80109D64::Instance() non-null). */
+     * calls NowLoading::Hide(), and sets UnkManager_80109D64::Instance()->m_useCutsceneLayout = 1
+     * (requires UnkManager_80109D64::Instance() non-null). */
     explicit StageMovie(const char *path);
     /* Marks any live TMovieManager finished (m_flags |= 1), clears
-     * UnkManager_80109D64::Instance()->field_0x2D = 0, destroys m_subtitles (freeing any loaded
-     * script and calling UnkManager_80109D64::Instance()->fn_801FAFFC()), and releases m_layer. The
-     * bound draw callback holds a raw StageMovie * and must not outlive ~StageMovie(). */
+     * UnkManager_80109D64::Instance()->m_useCutsceneLayout = 0, destroys m_subtitles (freeing any
+     * loaded script and calling UnkManager_80109D64::Instance()->Close()), and releases m_layer.
+     * The bound draw callback holds a raw StageMovie * and must not outlive ~StageMovie(). */
     virtual ~StageMovie();
     /* Advances movie playback (states 0, 1, 4 return 1; states 2, 3, or any other return 7):
      * - state 0: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId from

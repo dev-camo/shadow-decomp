@@ -13,6 +13,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponItem.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -83,7 +84,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
     Matrix34 matrix(fn_8040FFBC(lbl_805E0720, &m_rotation, 2));
     Vector3 axis(matrix * Vector3(-1.0f, 0.0f, 0.0f));
     fn_8040F990(0, &axis, axis, Vector3(0.0f, 1.0f, 0.0f));
-    if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
+    if (IsNearZero(axis)) {
         axis = Vector3(1.0f, 0.0f, 0.0f);
     } else {
         axis.Normalize();
