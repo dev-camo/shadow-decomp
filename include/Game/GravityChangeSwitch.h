@@ -19,15 +19,15 @@ struct GravityChangeSwitchParams {
 };
 CHECK_SIZEOF(GravityChangeSwitchParams, 0x4);
 
-/* GravityChangeSwitch (class name from RTTI): a gadget with a switch model (GRAVITYCHANGESWITCH.BIN).
- * An update that finds bit 0 of m_hitFlags set (OnCollision sets it when fn_8015D2EC accepts the
- * model's collision hits) tries to start effect 0xE at the gadget (only when the previous effect
- * has expired), passes the index in GRAVITY to fn_80293928 (which sets the stage's gravity
- * direction when its state object exists), tries to play sound 0x773B, passes 5 and -2 to
- * fn_8034DF48 and, when the gadget has a com id, sets that id's state to 1; that update leaves the
- * state as it is. Every other update puts the gadget in state 2 while fn_80293AC8 returns the index
- * in GRAVITY and in state 1 while it does not (behaviour inferred). Method and member names are
- * inferred. */
+/* GravityChangeSwitch (class name from RTTI): a gadget with a switch model
+ * (GRAVITYCHANGESWITCH.BIN). An update that finds bit 0 of m_hitFlags set (OnCollision sets it
+ * when fn_8015D2EC accepts the model's collision hits) tries to start effect 0xE at the gadget
+ * (only when the previous effect has expired), passes the index in GRAVITY to
+ * SetStageGravityDirection (which sets the stage's gravity direction when its state object
+ * exists), tries to play sound 0x773B, passes 5 and -2 to fn_8034DF48 and, when the gadget has a
+ * com id, sets that id's state to 1; that update leaves the state as it is. Every other update
+ * puts the gadget in state 2 while GetStageGravityDirection returns the index in GRAVITY and in
+ * state 1 while it does not (behaviour inferred). Method and member names are inferred. */
 class GravityChangeSwitch : public Gadget {
   public:
     GravityChangeSwitch(Task *parent, SetAdapter *owner);
@@ -35,9 +35,9 @@ class GravityChangeSwitch : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Calls fn_80293B1C and requests GRAVITYCHANGESWITCH.BIN (name inferred). */
+    /* Calls CreateStageGravityState and requests GRAVITYCHANGESWITCH.BIN (name inferred). */
     static void Initialize();
-    /* Calls fn_80293AE4 (name inferred). */
+    /* Calls DestroyStageGravityState (name inferred). */
     static void Finalize();
     /* Allocates the gadget and, when the allocation succeeds, constructs it under task root 11
      * (name inferred). */
@@ -51,9 +51,9 @@ class GravityChangeSwitch : public Gadget {
     /* Places the model at the character info's position with its rotation and moves the target
      * object to that position (name inferred). */
     void UpdateModelMatrix();
-    /* Enters state 2 when fn_80293AC8 (the current gravity index, 0 without its state object)
-     * returns the index in GRAVITY and state 1 otherwise, unless the gadget is already in that
-     * state (name inferred). */
+    /* Enters state 2 when GetStageGravityDirection (the current gravity index, 0 without its state
+     * object) returns the index in GRAVITY and state 1 otherwise, unless the gadget is already in
+     * that state (name inferred). */
     void UpdateState();
     /* Calls the model's DeleteAllModels; then, for state 1 or 2, passes 0 or 1 to the model's
      * CreateModel, places the model, calls the model's EnableCollisionCallbacks or

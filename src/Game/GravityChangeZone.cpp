@@ -78,13 +78,13 @@ GravityChangeZone::~GravityChangeZone() {
 }
 
 void GravityChangeZone::Initialize() {
-    fn_80293B1C();
+    CreateStageGravityState();
     RequestResource("GRAVITYCHANGESWITCH.BIN", REQUEST_BIN);
     RequestResource("GRAVITYCHANGEZONE.BIN", REQUEST_BIN);
 }
 
 void GravityChangeZone::Finalize() {
-    fn_80293AE4();
+    DestroyStageGravityState();
 }
 
 void GravityChangeZone::Create(SetAdapter *owner) {
@@ -103,7 +103,7 @@ void GravityChangeZone::UpdateBody(float dt) {
             m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0xE);
         }
 
-        fn_80293928(m_params.gravity);
+        SetStageGravityDirection(m_params.gravity);
         fn_8034DF48(5, -2);
 
         if (m_comId != 0) {
@@ -154,7 +154,7 @@ void GravityChangeZone::UpdateModelMatrix() {
 }
 
 void GravityChangeZone::UpdateState() {
-    if (fn_80293AC8() == m_params.gravity) {
+    if (GetStageGravityDirection() == m_params.gravity) {
         if (m_state != 2) {
             SetState(2);
         }

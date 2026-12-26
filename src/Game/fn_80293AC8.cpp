@@ -20,7 +20,7 @@ class UnkGravityState_805F0340 {
 };
 CHECK_SIZEOF(UnkGravityState_805F0340, 0x4);
 
-UnkGravityState_805F0340 *lbl_UnkGravityState_805F0340;
+UnkGravityState_805F0340 *g_stageGravityState;
 
 Vector3 lbl_80584360(0.0f, 1.0f, 0.0f);
 
@@ -45,31 +45,31 @@ const Vector3 *GetVector(int direction) {
 } // namespace Utility
 } // namespace Gravity
 
-void fn_80293B1C(void) {
-    if (lbl_UnkGravityState_805F0340 == 0) {
-        lbl_UnkGravityState_805F0340 = new UnkGravityState_805F0340;
+void CreateStageGravityState(void) {
+    if (g_stageGravityState == 0) {
+        g_stageGravityState = new UnkGravityState_805F0340;
     }
 }
 
-void fn_80293AE4(void) {
-    if (lbl_UnkGravityState_805F0340 != 0) {
-        delete lbl_UnkGravityState_805F0340;
-        lbl_UnkGravityState_805F0340 = 0;
+void DestroyStageGravityState(void) {
+    if (g_stageGravityState != 0) {
+        delete g_stageGravityState;
+        g_stageGravityState = 0;
     }
 }
 
-int fn_80293AC8(void) {
-    if (lbl_UnkGravityState_805F0340 != 0) {
-        return lbl_UnkGravityState_805F0340->index;
+int GetStageGravityDirection(void) {
+    if (g_stageGravityState != 0) {
+        return g_stageGravityState->index;
     }
     return 0;
 }
 
-void fn_80293928(int index) {
-    if (lbl_UnkGravityState_805F0340 != 0) {
-        lbl_UnkGravityState_805F0340->index = index;
+void SetStageGravityDirection(int index) {
+    if (g_stageGravityState != 0) {
+        g_stageGravityState->index = index;
 
-        Vector3 direction = s_directions[lbl_UnkGravityState_805F0340->index];
+        Vector3 direction = s_directions[g_stageGravityState->index];
         boost::shared_ptr<CharInfo> player =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 

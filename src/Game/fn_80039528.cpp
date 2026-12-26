@@ -14,8 +14,9 @@ static RwInt32 s_filterMode;
 
 static RwTexture *fn_80039528(RwTexture *texture, void *data);
 
-/* Reads the texture dictionary that stream holds and adds its textures to the cache (fn_802E0658);
- * NULL when stream is NULL or has no texture dictionary chunk (name inferred).
+/* Reads the texture dictionary that stream holds and adds its textures to the cache
+ * (RasterCacheAddTexDictionary); NULL when stream is NULL or has no texture dictionary chunk
+ * (name inferred).
  * Matching workaround: an inferred inline function. After its own test of the stream, fn_80039650
  * sets its result to NULL and tests the stream again (USA (GUPE8P) 0x8003967C..0x80039680), as an
  * expanded function that checks its argument does. Revisit if an out-of-line copy is found. */
@@ -23,9 +24,9 @@ static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
     RwTexDictionary *dictionary = NULL;
     if (stream != NULL && RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
         dictionary = RwTexDictionaryStreamRead(stream);
-        //! @bug A chunk whose read fails gives fn_802E0658 a null dictionary, which it passes to
-        //! RwTexDictionaryForAllTextures without a check.
-        fn_802E0658(dictionary);
+        //! @bug A chunk whose read fails gives RasterCacheAddTexDictionary a null dictionary,
+        //! which it passes to RwTexDictionaryForAllTextures without a check.
+        RasterCacheAddTexDictionary(dictionary);
     }
     return dictionary;
 }

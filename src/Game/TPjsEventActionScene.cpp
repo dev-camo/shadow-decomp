@@ -129,7 +129,7 @@ void TPjsEventActionScene::fn_801716EC() {
         field_0x1C58 = 0;
     }
     if (field_0x74 != 0) {
-        fn_802E0600(field_0x74);
+        RasterCacheDestroyTexDictionary(field_0x74);
     }
     if (field_0x64 != 0) {
         delete field_0x64;

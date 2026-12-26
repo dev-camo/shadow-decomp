@@ -44,9 +44,9 @@ CHECK_SIZEOF(TDestroyManager::Entry, 0xC);
 CHECK_SIZEOF(TDestroyManager, 0x38);
 
 extern "C" {
-/* Destroys txd with fn_802E0600 at once and returns true (behaviour from its body). The callers
- * in LandManager.cpp also pass their file name and line, which this function ignores; the bool
- * return type is inferred. txd must not be null (the callers check). */
+/* Destroys txd with RasterCacheDestroyTexDictionary at once and returns true (behaviour from its
+ * body). The callers in LandManager.cpp also pass their file name and line, which this function
+ * ignores; the bool return type is inferred. txd must not be null (the callers check). */
 bool fn_80043A40(RwTexDictionary *txd, const char *file, int line);
 /* Destroys world with RpWorldDestroy at once and returns true, ignoring file and line, as
  * fn_80043A40 does. world must not be null (the callers check). */

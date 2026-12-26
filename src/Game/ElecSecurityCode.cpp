@@ -209,11 +209,11 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
     return true;
 }
 
-/* The predicate that Move passes to fn_8026EE9C with the character info as the context
- * (placeholder name; behaviour inferred): collision objects that are not the character colliders
- * of a living character info are tested; a character collider is skipped when bit 0x100000 of the
- * record's flags is set, when its owner's word at 0x5C is 1, 2 or 6, or when its owner is the
- * code's own character info. */
+/* The predicate that Move passes to MoveSphereThroughCollision with the character info as the
+ * context (placeholder name; behaviour inferred): collision objects that are not the character
+ * colliders of a living character info are tested; a character collider is skipped when bit
+ * 0x100000 of the record's flags is set, when its owner's word at 0x5C is 1, 2 or 6, or when its
+ * owner is the code's own character info. */
 static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
     CharInfo *owner = 0;
     CharaColliBaseCharInfo *collider = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
@@ -315,8 +315,9 @@ void ElecSecurityCode::Move(float dt) {
     /* The sphere's centre is its radius above the position. */
     start.y += radius;
     m_charInfo->m_position.y += radius;
-    fn_8026EE9C(&m_charInfo->m_position, &start, &m_charInfo->field_0x18, fn_80156BA8,
-                reinterpret_cast<std::intptr_t>(m_charInfo.get()), radius);
+    MoveSphereThroughCollision(&m_charInfo->m_position, &start, &m_charInfo->field_0x18,
+                               fn_80156BA8, reinterpret_cast<std::intptr_t>(m_charInfo.get()),
+                               radius);
     m_charInfo->m_position.y -= radius;
 }
 

@@ -6,8 +6,8 @@
 
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbePredicate predicate,
-                 std::intptr_t context, float radius) {
+bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *motion,
+                                 UnkProbePredicate predicate, std::intptr_t context, float radius) {
     bool blocked = false;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = 0;
@@ -35,7 +35,7 @@ bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbe
 
         current += step;
         if (hits != 0) {
-            Vector3 push = fn_8026EF38(hits);
+            Vector3 push = ComputeSphereCollisionPush(hits);
 
             current += push;
         }
@@ -45,7 +45,7 @@ bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbe
 
         Vector3 left = remaining - (current - previous);
 
-        remaining = fn_8026F0BC(velocity, &left, hits, &blocked);
+        remaining = ClipSphereSlideMotion(velocity, &left, hits, &blocked);
         if (remaining.x * remaining.x + remaining.y * remaining.y + remaining.z * remaining.z <
             0.0001f) {
             /* The original stores this, although nothing reads remaining afterwards. */
@@ -62,8 +62,8 @@ bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbe
     return blocked;
 }
 
-Vector3 fn_8026F0BC(Vector3 *velocity, const Vector3 *motion, CollisionResultList *hits,
-                    bool *blocked) {
+Vector3 ClipSphereSlideMotion(Vector3 *velocity, const Vector3 *motion, CollisionResultList *hits,
+                              bool *blocked) {
     Vector3 result(*motion);
     UnkProbeIterator_80027374 iterator;
 
@@ -82,7 +82,7 @@ Vector3 fn_8026F0BC(Vector3 *velocity, const Vector3 *motion, CollisionResultLis
     return result;
 }
 
-Vector3 fn_8026EF38(CollisionResultList *hits) {
+Vector3 ComputeSphereCollisionPush(CollisionResultList *hits) {
     if (hits == 0 || hits->Size() == 0) {
         return lbl_805E07A0;
     }
@@ -106,11 +106,12 @@ Vector3 fn_8026EF38(CollisionResultList *hits) {
     return push + offset;
 }
 
-bool fn_8026EE9C(Vector3 *position, const Vector3 *start, Vector3 *velocity,
-                 UnkProbePredicate predicate, std::intptr_t context, float radius) {
+bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, Vector3 *velocity,
+                                UnkProbePredicate predicate, std::intptr_t context, float radius) {
     Vector3 current(*start);
     Vector3 motion = *position - *start;
-    bool result = fn_8026F204(velocity, &current, &motion, predicate, context, radius);
+    bool result =
+        SlideSphereThroughCollision(velocity, &current, &motion, predicate, context, radius);
 
     *position = current;
     return result;

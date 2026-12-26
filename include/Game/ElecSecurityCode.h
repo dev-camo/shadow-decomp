@@ -52,8 +52,8 @@ class ElecSecurityCode {
      * above it (name inferred). */
     void UpdateModelMatrix();
     /* Advances the character info's position and velocity (fn_804103E8), then moves a sphere of
-     * the type's radius from the old position to the new one through fn_8026EE9C, with
-     * fn_80156BA8 as the predicate (name inferred). */
+     * the type's radius from the old position to the new one through MoveSphereThroughCollision,
+     * with fn_80156BA8 as the predicate (name inferred). */
     void Move(float dt);
     /* State 0 of a code created by a split: sets the heading 0.85 pi to one side of the direction
      * of the nearest character info, copies that character info's acceleration (field_0x24, role

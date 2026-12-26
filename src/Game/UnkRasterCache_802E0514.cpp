@@ -54,8 +54,8 @@ class UnkRasterCache_802E0514 {
     /* 0x0 */ UnkRasterCacheEntry_802E0514 *m_head;
     /* The number of entries. */
     /* 0x4 */ s32 m_count;
-    /* Dictionaries added with fn_802E0658 minus those released with fn_802E0600 (no reader
-     * known). */
+    /* Dictionaries added with RasterCacheAddTexDictionary minus those released with
+     * RasterCacheDestroyTexDictionary (no reader known). */
     /* 0x8 */ s32 m_dictCount;
 };
 CHECK_SIZEOF(UnkRasterCache_802E0514, 0xC);
@@ -180,9 +180,10 @@ void UnkRasterCache_802E0514::Add(RwTexture *texture) {
     m_count++;
 }
 
-/* The callbacks that fn_802E0658 and fn_802E0600 pass to RwTexDictionaryForAllTextures with the
- * cache as data (names inferred). Each returns the texture, a non-null result that continues the
- * iteration; RemoveTexture returns it after Remove has released it. */
+/* The callbacks that RasterCacheAddTexDictionary and RasterCacheDestroyTexDictionary pass to
+ * RwTexDictionaryForAllTextures with the cache as data (names inferred). Each returns the texture,
+ * a non-null result that continues the iteration; RemoveTexture returns it after Remove has
+ * released it. */
 static RwTexture *AddTexture(RwTexture *texture, void *data) {
     static_cast<UnkRasterCache_802E0514 *>(data)->Add(texture);
     return texture;
@@ -193,14 +194,14 @@ static RwTexture *RemoveTexture(RwTexture *texture, void *data) {
     return texture;
 }
 
-void fn_802E0658(RwTexDictionary *txd) {
+void RasterCacheAddTexDictionary(RwTexDictionary *txd) {
     UnkRasterCache_802E0514 *cache = UnkRasterCacheSingleton::Instance();
 
     RwTexDictionaryForAllTextures(txd, AddTexture, cache);
     cache->m_dictCount++;
 }
 
-void fn_802E0600(RwTexDictionary *txd) {
+void RasterCacheDestroyTexDictionary(RwTexDictionary *txd) {
     UnkRasterCache_802E0514 *cache = UnkRasterCacheSingleton::Instance();
 
     RwTexDictionaryForAllTextures(txd, RemoveTexture, cache);
@@ -208,24 +209,24 @@ void fn_802E0600(RwTexDictionary *txd) {
     cache->m_dictCount--;
 }
 
-void fn_802E05CC(RwTexture *texture) {
+void RasterCacheRemoveTexture(RwTexture *texture) {
     UnkRasterCacheSingleton::Instance()->Remove(texture);
 }
 
-s32 fn_802E05A8(void) {
+s32 RasterCacheGetCount(void) {
     return UnkRasterCacheSingleton::Instance()->m_count;
 }
 
 /* Matching workaround: stand-in for a function the linker stripped from the game (inferred; its
  * body is not the original's). The original places the cache's Instance and Create first in the
- * file, before fn_802E05A8, the last function defined. Measured here: without this function they
- * follow fn_802E05A8; an explicit instantiation of the Singleton at the end of the file does not
- * move them; a function defined last that does not use the singleton leaves them after
- * fn_802E05A8; a function defined last that calls Instance puts them right after itself, and the
- * linker strips it (nothing calls it). A possible source layout is therefore a later-defined
- * function that used the singleton and was stripped; that caller is inferred and kept by
- * decision, since no build keeps it or anything that identifies it (the RC1 build has the same
- * contiguous layout). Revisit when the stripped code is known. */
+ * file, before RasterCacheGetCount, the last function defined. Measured here: without this
+ * function they follow RasterCacheGetCount; an explicit instantiation of the Singleton at the end
+ * of the file does not move them; a function defined last that does not use the singleton leaves
+ * them after RasterCacheGetCount; a function defined last that calls Instance puts them right
+ * after itself, and the linker strips it (nothing calls it). A possible source layout is therefore
+ * a later-defined function that used the singleton and was stripped; that caller is inferred and
+ * kept by decision, since no build keeps it or anything that identifies it (the RC1 build has the
+ * same contiguous layout). Revisit when the stripped code is known. */
 static void UnkRasterCache_Stripped(void) {
     UnkRasterCacheSingleton::Instance();
 }

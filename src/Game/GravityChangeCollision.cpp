@@ -44,7 +44,8 @@ class GravityChangeCollision : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Descriptor hooks (names inferred): Initialize and Finalize set up and tear down the gravity
-     * state (fn_80293B1C / fn_80293AE4); Create spawns the gadget under task root 11. */
+     * state (CreateStageGravityState / DestroyStageGravityState); Create spawns the gadget under
+     * task root 11. */
     static void Initialize();
     static void Finalize();
     static void Create(SetAdapter *owner);
@@ -79,11 +80,11 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
 GravityChangeCollision::~GravityChangeCollision() {}
 
 void GravityChangeCollision::Initialize() {
-    fn_80293B1C();
+    CreateStageGravityState();
 }
 
 void GravityChangeCollision::Finalize() {
-    fn_80293AE4();
+    DestroyStageGravityState();
 }
 
 void GravityChangeCollision::Create(SetAdapter *owner) {
@@ -95,8 +96,8 @@ void GravityChangeCollision::UpdateBody(float dt) {
         m_hitFlags.Set(0);
     }
     if (m_hitFlags.Test(0)) {
-        if (m_params.gravity != fn_80293AC8()) {
-            fn_80293928(m_params.gravity);
+        if (m_params.gravity != GetStageGravityDirection()) {
+            SetStageGravityDirection(m_params.gravity);
         }
         m_hitFlags.Reset(0);
         m_owner->DeactivateUntilOutOfRange();
