@@ -41,15 +41,16 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
  *
  * Bits of m_flags, by their set and clear points (meanings inferred). ReadOwner clears all bits,
  * then sets bit 0. Bit 0: in state 1 UpdateBody clears it when the com id is positive and its
- * switch is on (SwitchManager), and sets it otherwise; in state 2 it sets it when fn_801FAAC8
- * returns true. OnCollision does nothing while bit 0 is clear. Bit 1: CreateTarget sets it, then
- * clears it for any "navi" value outside 0 to 6; it selects OnCollision's hit test. Bit 2: in state
- * 1 UpdateBody sets it when bits 0 and 2 are both clear, and clears it when both are set; only when
- * the model pointer is non-null does it first call the model's Hide (before setting) or Show
- * (before clearing). OnDraw draws only while it is clear. Bit 3: OnCollision sets it on a hit; at
- * the start of each UpdateBody bit 4 takes its value and bit 3 is cleared. Bit 5: set when
- * OnCollision moves to state 2, cleared when UpdateBody leaves state 2. Member names, the names of
- * the non-virtual methods and the parameters' pointer and reference spellings are inferred. */
+ * switch is on (SwitchManager), and sets it otherwise; in state 2 it sets it when
+ * UnkManager_80109D64::IsFinished returns true. OnCollision does nothing while bit 0 is clear. Bit
+ * 1: CreateTarget sets it, then clears it for any "navi" value outside 0 to 6; it selects
+ * OnCollision's hit test. Bit 2: in state 1 UpdateBody sets it when bits 0 and 2 are both clear,
+ * and clears it when both are set; only when the model pointer is non-null does it first call the
+ * model's Hide (before setting) or Show (before clearing). OnDraw draws only while it is clear. Bit
+ * 3: OnCollision sets it on a hit; at the start of each UpdateBody bit 4 takes its value and bit 3
+ * is cleared. Bit 5: set when OnCollision moves to state 2, cleared when UpdateBody leaves state 2.
+ * Member names, the names of the non-virtual methods and the parameters' pointer and reference
+ * spellings are inferred. */
 class SetHintRing : public Gadget {
   public:
     SetHintRing(Task *parent, SetAdapter *owner);
@@ -96,8 +97,8 @@ class SetHintRing : public Gadget {
     /* 0x50 */ SetHintRingParams m_params;
     /* 0 after ReadOwner, 1 idle (the flag and model updates run), 2 from a collision that passes
      * the bit 4 and 5 tests; entered also when no message was requested (message id 0). UpdateBody
-     * moves state 2 to 1 when fn_801FAAC8 returns true for the message id; ReadOwner (also through
-     * ResetFromOwner) sets 0 from any state. */
+     * moves state 2 to 1 when UnkManager_80109D64::IsFinished returns true for the message id;
+     * ReadOwner (also through ResetFromOwner) sets 0 from any state. */
     /* 0x64 */ s32 m_state;
     /* 0 from ReadOwner and before each request, then UnkManager_80109D64::EntryMessage's result
      * when one is made. */

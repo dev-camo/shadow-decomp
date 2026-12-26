@@ -232,7 +232,7 @@ bool StageManager::stageInitialize() {
     char stageName[32];
     sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
     field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
-    UnkManager_80109D64::Instance()->fn_801FB0BC(boost::weak_ptr<TMessageDisp>(field_0x20));
+    UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(field_0x20));
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->SetMessageDisp(
         boost::weak_ptr<TMessageDisp>(field_0x20));
 
@@ -291,7 +291,7 @@ bool StageManager::stageFinalize() {
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()->Close();
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();
-    UnkManager_80109D64::Instance()->fn_801FAFFC();
+    UnkManager_80109D64::Instance()->Close();
     Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
         ->fn_8004FF84();
     fn_800C0388();
@@ -382,7 +382,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_80177C80(void) {
  * into the current StageManager, starts showing it and returns it. Requires a current stage. */
 extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
     if (s_currentStage != 0) {
-        UnkManager_80109D64::Instance()->fn_801FAFFC();
+        UnkManager_80109D64::Instance()->Close();
         s_currentStage->field_0x20.reset();
         if (name != 0) {
             s_currentStage->field_0x20 =
@@ -394,7 +394,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
             s_currentStage->field_0x20 =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
-        UnkManager_80109D64::Instance()->fn_801FB0BC(
+        UnkManager_80109D64::Instance()->Open(
             boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
         Sonicteam::System::Singleton<
             SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
@@ -415,7 +415,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
 extern "C" void fn_8017786C(void) {
     StageManager *manager = s_currentStage;
 
-    UnkManager_80109D64::Instance()->fn_801FAFFC();
+    UnkManager_80109D64::Instance()->Close();
     if (manager->field_0x20) {
         manager->field_0x20.reset();
     }

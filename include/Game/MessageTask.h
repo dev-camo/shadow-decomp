@@ -6,9 +6,9 @@
 
 struct MessageEntry;
 
-/* MessageTask (class name from RTTI, base Task): the task that fn_801FB0BC creates for
- * UnkManager_80109D64. Each update takes the first queued record of the manager, decides whether
- * it replaces the record being shown, shows the current record and ends it after its time. */
+/* MessageTask (class name from RTTI, base Task): the task that UnkManager_80109D64::Open creates.
+ * Each update takes the first queued record of the manager, decides whether it replaces the record
+ * being shown, shows the current record and ends it after its time. */
 class MessageTask : public Task {
   public:
     MessageTask(Task *parent);

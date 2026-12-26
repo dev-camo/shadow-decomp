@@ -30,10 +30,9 @@ class AdvMessageManager {
 
     AdvMessageManager();
     /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when
-     * g_gameState.languageSettings.language changes. Unload calls fn_801FAFFC on
-     * UnkManager_80109D64 and releases m_message; Load replaces m_message with new "Advertise"
-     * message data and passes a weak pointer to it to SaveMessageManager::SetMessageDisp (behaviour
-     * from their bodies). */
+     * g_gameState.languageSettings.language changes. Unload calls Close on UnkManager_80109D64 and
+     * releases m_message; Load replaces m_message with new "Advertise" message data and passes a
+     * weak pointer to it to SaveMessageManager::SetMessageDisp (behaviour from their bodies). */
     int Unload();
     int Load();
     /* Sets the brush at 0x58 of m_message's object to entry colour of s_colours (white, black,
@@ -52,9 +51,8 @@ class AdvMessageManager {
     /* Calls SaveMessageManager::ClearMessageDisp and returns Unload() (AdvReal::AdvFolder's
      * destructor calls it; behaviour from its body). */
     int Finalize();
-    /* Calls Load, passes a weak pointer to the new message data to fn_801FB0BC on
-     * UnkManager_80109D64 and sets m_scale to 0.04 (AdvReal::AdvFolder's constructor calls it;
-     * behaviour from its body). */
+    /* Calls Load, passes a weak pointer to the new message data to Open on UnkManager_80109D64 and
+     * sets m_scale to 0.04 (AdvReal::AdvFolder's constructor calls it; behaviour from its body). */
     void Initialize();
     /* Stores the text scale. Matching workaround: an inferred inline member (name inferred),
      * through which the select menu's DrawInfoPanel stores m_scale. The PS2 release (SLUS-21261)

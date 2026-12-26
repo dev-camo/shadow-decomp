@@ -18,6 +18,7 @@
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -163,8 +164,7 @@ void ThrowObjectImpl::Advance(float dt) {
 }
 
 void ThrowObjectImpl::SetDirection(const Vector3 &direction) {
-    if (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
-        0.0001f) {
+    if (IsNearZero(direction)) {
         return;
     }
 

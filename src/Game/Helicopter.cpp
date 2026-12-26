@@ -25,6 +25,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -341,18 +342,8 @@ void Helicopter::MoveCircle(float dt) {
     }
 }
 
-/* Whether the squared length of vector is below 0.0001 (name inferred).
- * Matching workaround: this inline function stands for an unknown original helper. The original
- * computes this test in place but keeps the character info pointer's operator-> out of line where
- * UpdateTilt reads field_0x18 for it (USA (GUPE8P) 0x802F79C8), as an inline call that takes the
- * vector does; written as an expression on the member, the operator is expanded in place and
- * UpdateTilt is 2 words shorter. Revisit when the original helper is identified. */
-static inline bool IsShort(const Vector3 &vector) {
-    return vector.x * vector.x + vector.y * vector.y + vector.z * vector.z < 0.0001f;
-}
-
 void Helicopter::UpdateTilt(float dt) {
-    if (!IsShort(m_charInfo->field_0x18)) {
+    if (!IsNearZero(m_charInfo->field_0x18)) {
         /* Matching workaround: horizontal is declared before up. The original keeps up at the
          * lower stack offset (0x60, horizontal at 0x6C), which this compiler gives to the
          * later-declared local; declared the other way round, 12 words of UpdateTilt differ (the
@@ -361,7 +352,7 @@ void Helicopter::UpdateTilt(float dt) {
         Vector3 up(0.0f, 1.0f, 0.0f);
 
         fn_8040F990(0, &horizontal, m_charInfo->field_0x18, up);
-        if (!IsShort(horizontal)) {
+        if (!IsNearZero(horizontal)) {
             Vector3 forward(0.0f, 0.0f, 1.0f);
 
             forward = RotateY(forward, m_charInfo->m_rotation.y);
@@ -375,7 +366,7 @@ void Helicopter::UpdateTilt(float dt) {
 
                 Vector3 axis = Cross(forward, horizontal);
 
-                if (IsShort(axis)) {
+                if (IsNearZero(axis)) {
                     axis = up;
                 }
 

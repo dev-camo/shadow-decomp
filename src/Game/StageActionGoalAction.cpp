@@ -145,7 +145,7 @@ void GoalAction::fn_8017458C() {
             }
             fn_8017786C();
             UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
-            msgMgr->field_0x2C = 0;
+            msgMgr->m_drawEnabled = 0;
             UnkObject_801723E0::Instance()->StartEvent(eventId);
             AudioManager::Instance()->SetMute();
             g_gameState.displayFlags.isShown[0] = 0;

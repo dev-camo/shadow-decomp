@@ -63,7 +63,7 @@ CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     m_msgData = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
     if (m_msgData.get() != 0) {
-        UnkManager_80109D64::Instance()->fn_801FB0BC(boost::weak_ptr<TMessageDisp>(m_msgData));
+        UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];
@@ -81,7 +81,7 @@ StageMovie::SubtitlePlayer::~SubtitlePlayer() {
         FreeMemory(m_script);
         m_script = 0;
     }
-    UnkManager_80109D64::Instance()->fn_801FAFFC();
+    UnkManager_80109D64::Instance()->Close();
 }
 
 void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
@@ -105,7 +105,7 @@ StageMovie::StageMovie(const char *path)
     NowLoading::Hide();
     strcpy(m_filename, path);
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->field_0x2D = 1;
+    msg->m_useCutsceneLayout = 1;
 }
 
 StageMovie::~StageMovie() {
@@ -113,7 +113,7 @@ StageMovie::~StageMovie() {
         GetMovieManager()->Finish();
     }
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->field_0x2D = 0;
+    msg->m_useCutsceneLayout = 0;
 }
 
 /* Name inferred; original 8-byte helper at USA 0x802D2D38 called by ~StageMovie and UnkSlot1. */
