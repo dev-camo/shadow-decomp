@@ -169,7 +169,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
 }
 
 float fn_8018F860(Enemy *enemy) {
-    return enemy->m_charInfo.get()->field_0x60[1];
+    return enemy->m_charInfo.get()->m_frameTime->scale;
 }
 
 /* Node 21 is armRu, the right upper arm in SOLDIERBK.BON. The search cylinder

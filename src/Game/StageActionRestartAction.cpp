@@ -35,14 +35,14 @@ RestartAction::RestartAction() : m_state(0), m_timer(0) {
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 1, 1);
     g_gameState.currentStage.SetStopped(true);
-    g_gameState.frameTime.playTimeScale = 0.0f;
+    g_gameState.frameTime.play.scale = 0.0f;
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
 }
 
 RestartAction::~RestartAction() {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
-    g_gameState.frameTime.playTimeScale = 1.0f;
+    g_gameState.frameTime.play.scale = 1.0f;
     g_gameState.clock.ResetStageTime();
 }
 

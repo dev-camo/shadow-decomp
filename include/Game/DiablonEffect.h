@@ -29,11 +29,11 @@ class Effect : public Task {
     virtual ~Effect();
     virtual void Update(float dt);
 
-    /* Asks the launcher (m_launcher) for the effect id, with the float after the one that the
-     * diablon's CharInfo::field_0x60 points to as its time-scale source: the id-only overload
-     * through Launcher::Launch, the matrix overload at matrix through
-     * Launcher::LaunchFollowingMatrix (behaviour from their bodies; names and the pointer
-     * spelling of matrix inferred). The weak pointer may be empty. */
+    /* Asks the launcher (m_launcher) for the effect id, with the scale of the diablon's
+     * CharInfo::m_frameTime as its time-scale source: the id-only overload through
+     * Launcher::Launch, the matrix overload at matrix through Launcher::LaunchFollowingMatrix
+     * (behaviour from their bodies; names and the pointer spelling of matrix inferred). The weak
+     * pointer may be empty. */
     boost::weak_ptr< ::Effect::System::EffectElement> RequestEffect(int id);
     boost::weak_ptr< ::Effect::System::EffectElement> RequestEffect(const Matrix34 *matrix, int id);
 

@@ -153,9 +153,9 @@ TEnemySetTask::~TEnemySetTask() {
 }
 
 /* Updates fade alpha and steps m_enemy->m_set using fn_8017C3B0(m_enemy) rather than dt.
- * fn_8017C3B0 runs before testing m_set->fn_8018EBA0(), so m_enemy, its m_charInfo, that
- * CharInfo's field_0x60 float pointer, and m_enemy->m_set must be live (plus m_enemy->m_status
- * when field_0x2C is non-null). */
+ * fn_8017C3B0 runs before testing m_set->fn_8018EBA0(), so m_enemy, its m_charInfo, that CharInfo's
+ * m_frameTime, and m_enemy->m_set must be live (plus m_enemy->m_status when field_0x2C is
+ * non-null). */
 void TEnemySetTask::Update(float dt) {
     float step = fn_8017C3B0(m_enemy);
     if (m_enemy->m_set->fn_8018EBA0()) {

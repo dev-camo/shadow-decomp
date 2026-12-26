@@ -212,10 +212,10 @@ void Model::CreateClump(const ModelDesc *desc) {
 
 /* Unless FLAG_SYNC_BLEND is set: aborts the blend of player id 0 when FLAG_NODE_BLEND is set,
  * prepares a ST_MTN_BLEND_TYPE_PARA blend and ignores the result, requests motion on player id 0,
- * passes nodeId to stMtnRequestNodeBlendRatio, sets the frame speed to the diablon's speed and
- * sets FLAG_NODE_BLEND. Without a motion player the motion calls do nothing, but FLAG_NODE_BLEND
- * is still set. motion indexes the motion table unchecked: it must be in [0, m_motionCount). The
- * diablon's field_0x60 must point at two readable floats. */
+ * passes nodeId to stMtnRequestNodeBlendRatio, sets the frame speed to the diablon's speed and sets
+ * FLAG_NODE_BLEND. Without a motion player the motion calls do nothing, but FLAG_NODE_BLEND is
+ * still set. motion indexes the motion table unchecked: it must be in [0, m_motionCount). The
+ * diablon's m_frameTime must be readable. */
 void Model::PlayNodeBlend(int motion, int nodeId) {
     if (!m_flags.Test(FLAG_SYNC_BLEND)) {
         if (m_flags.Test(FLAG_NODE_BLEND)) {
@@ -226,7 +226,7 @@ void Model::PlayNodeBlend(int motion, int nodeId) {
         stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         stMtnRequestBlendRatio(m_player, 0, 0.0f);
         stMtnRequestNodeBlendRatio(m_player, 0, nodeId, 0.0f, 1.0f);
-        stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
+        stMtnRequestFrameSpeed(m_player, 0, m_diablon->m_frameTime->scale);
         m_flags.Set(FLAG_NODE_BLEND);
     }
 }
@@ -244,9 +244,9 @@ void Model::PlayBlend(int motion, int blendMotion, float frames) {
     }
 }
 
-/* Moves the clump to the root matrix: an animated clump through its motion player, advanced at
- * the diablon's speed, the others through their root frame. The diablon's field_0x60 must point
- * at two readable floats while there is a motion player. */
+/* Moves the clump to the root matrix: an animated clump through its motion player, advanced at the
+ * diablon's speed, the others through their root frame. The diablon's m_frameTime must be readable
+ * while there is a motion player. */
 void Model::UpdateTransform() {
     if (m_clump != 0 && m_rootMatrix != 0) {
         RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
@@ -254,7 +254,7 @@ void Model::UpdateTransform() {
             Matrix34 matrix;
             Matrix34ToMotionMatrix(&matrix, m_rootMatrix);
             stMtnSetMatrix(m_player, &matrix);
-            stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
+            stMtnRequestFrameSpeed(m_player, 0, m_diablon->m_frameTime->scale);
             stMtnUpdatePlayWork(m_player);
             if (m_motionBinding != 0) {
                 m_motionBinding->Update();

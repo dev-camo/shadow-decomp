@@ -95,10 +95,9 @@ void LaserRifle::Update(float dt) {
  * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
  * non-null field_0x1C with usable frame 0 storage (field_0x1C->GetFrameMatrix(0)) and a live audio
  * manager (AudioManager::Play). The effect that fn_8005E418 creates borrows its time-scale float
- * from fn_8005E4B8(m_owner): for a live owner, the float 4 bytes into the object that the word at
- * 0x60 of the owner's character info points to; for an expired owner,
- * g_gameState.frameTime.playTimeScale. Nothing keeps that object alive, so its float must stay
- * valid for as long as the effect is updated. */
+ * from fn_8005E4B8(m_owner): for a live owner, the scale of its CharInfo::m_frameTime; for an
+ * expired owner, g_gameState.frameTime.play.scale. Nothing keeps that storage alive, so it must
+ * stay valid for as long as the effect is updated. */
 float LaserRifle::Shoot(const Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;

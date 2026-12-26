@@ -24,18 +24,19 @@ static const float s_vacuumRadius = MetersToUnits(4.0f);
  * non-expired Target is found (even if its CharInfo has expired). */
 class MagnetEffect : public Task {
   public:
-    /* Requires player and player->field_0x60 to be non-null whenever Update() runs (both are
+    /* Requires player and player->m_frameTime to be non-null whenever Update() runs (both are
      * dereferenced without null checks). */
     MagnetEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
     virtual ~MagnetEffect();
 
-    /* Ignores the Task::Update dt parameter and steps m_cooldown using *m_player->field_0x60.
-     * Requires m_player and m_player->field_0x60 to be non-null; when m_cooldown <= 0.0f, also
-     * requires fn_80060058() and its CreateSearchList() result to be non-null, requires registered
-     * targets to be live when CreateSearchList() builds the list and entries inspected by
-     * KeepInRange/KeepFlags/FindNearest to stay live through filtering, and assumes any non-expired
-     * Target returned by FindTarget() locks to a non-null pointer. Passes the new VacuumCommand (or
-     * null if CharCommand::operator new fails) directly to info->ReceiveCommand. */
+    /* Ignores the Task::Update dt parameter and steps m_cooldown by the time of the player's
+     * m_frameTime. Requires m_player and m_player->m_frameTime to be non-null; when m_cooldown <=
+     * 0.0f, also requires fn_80060058() and its CreateSearchList() result to be non-null, requires
+     * registered targets to be live when CreateSearchList() builds the list and entries inspected
+     * by KeepInRange/KeepFlags/FindNearest to stay live through filtering, and assumes any
+     * non-expired Target returned by FindTarget() locks to a non-null pointer. Passes the new
+     * VacuumCommand (or null if CharCommand::operator new fails) directly to
+     * info->ReceiveCommand. */
     virtual void Update(float /*dt*/);
 
   private:
@@ -59,7 +60,7 @@ MagnetEffect::MagnetEffect(Task *parent, const boost::shared_ptr<Player::PlayerB
 MagnetEffect::~MagnetEffect() {}
 
 void MagnetEffect::Update(float /*dt*/) {
-    float dt = *m_player->field_0x60;
+    float dt = m_player->m_frameTime->time;
     if (m_cooldown > 0.0f) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
@@ -89,7 +90,7 @@ boost::weak_ptr<Target> MagnetEffect::FindTarget() const {
 
 /* Factory for MagnetEffect (name inferred; USA (GUPE8P) 0x8034064C). Allocates and attaches a new
  * MagnetEffect task under parent; caller owns the task via the Task tree (returns null on
- * allocation failure). Requires player and player->field_0x60 to be non-null before the task is
+ * allocation failure). Requires player and player->m_frameTime to be non-null before the task is
  * updated. */
 namespace Player {
 Task *CreateBarrierMagnetEffect(Task *parent, const boost::shared_ptr<PlayerBase> &player) {

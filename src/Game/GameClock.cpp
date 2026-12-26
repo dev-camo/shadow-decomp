@@ -24,9 +24,9 @@ void GameClock::Update(u8 paused) {
 
     /* The global's frame time; stageTime holds while play is stopped. */
     if (!g_gameState.currentStage.IsStopped()) {
-        stageTime += g_gameState.frameTime.characterFrameTime;
+        stageTime += g_gameState.frameTime.character.time;
     }
-    totalTime += g_gameState.frameTime.characterFrameTime;
+    totalTime += g_gameState.frameTime.character.time;
 
     if (timeLimit > 0.0f) {
         remainingTime = timeLimit - stageTime;

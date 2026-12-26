@@ -62,7 +62,7 @@ void PlayerTargetBase::Update() {
         }
     }
 
-    float step = s_sideAngleRate * (*m_owner->field_0x60);
+    float step = s_sideAngleRate * m_owner->m_frameTime->time;
     m_sideAngle = Clamp(targetAngle, m_sideAngle - step, m_sideAngle + step);
 }
 

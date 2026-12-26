@@ -37,15 +37,15 @@ class StageMovie : public StageBase::Base {
      *   m_filename without checking sscanf; on fn_80036E78 success requires live save data
      *   UnkObject_800BB74C::Instance(), a live render layer from
      *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack)), and on the
-     *   tracked-movie path EventMovieManager::GetMovieBit(m_eventId) != -1 requires
-     *   0 <= movieBit < 256 for unchecked 256-bit bitset indexing); on success enters state 1
-     *   (fading in via fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001
-     *   (0x3E9); on failure increments m_retryCount and enters state 2 once > 100.
+     *   tracked-movie path EventMovieManager::GetMovieBit(m_eventId) != -1 requires 0 <= movieBit <
+     *   256 for unchecked 256-bit bitset indexing); on success enters state 1 (fading in via
+     *   fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
+     *   increments m_retryCount and enters state 2 once > 100.
      * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
      *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 &
      *   0x400) == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable);
      *   once lbl_805EE0B0 is null, enters state 3 and returns 7.
-     * - state 4: counts down m_fadeDelay by g_gameState.frameTime.characterFrameTime; when <= 0.0f,
+     * - state 4: counts down m_fadeDelay by g_gameState.frameTime.character.time; when <= 0.0f,
      *   calls fn_80173834(0.0f, 1) and enters state 1. */
     virtual int UnkSlot1();
     /* Requests early stop by setting m_forceStop = true (honored on the next state-1 update). */

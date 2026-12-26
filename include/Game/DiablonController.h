@@ -25,8 +25,8 @@ class Controller : public Task {
     Controller(Task *parent, const boost::shared_ptr<Diablon> &diablon);
     /* Preconditions: m_impl and m_impl->m_diablon must be non-null. */
     virtual ~Controller();
-    /* Preconditions: m_impl, m_impl->m_diablon, and m_impl->m_diablon->field_0x60 must be
-     * non-null. Updates desires with *field_0x60 unless play is stopped. */
+    /* Preconditions: m_impl, m_impl->m_diablon, and m_impl->m_diablon->m_frameTime must be
+     * non-null. Updates desires with the boss's frame time instead of dt unless play is stopped. */
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;

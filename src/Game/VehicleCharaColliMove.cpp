@@ -65,8 +65,8 @@ CharaColliMove::Impl::Impl(const boost::shared_ptr<TVehicleBase> &vehicle) : m_v
 
 CharaColliMove::Impl::~Impl() {}
 
-/* m_vehicle->field_0x60 must point to the frame time (TVehicleBase keeps it set); when it is near
- * zero the velocity keeps its cleared value. */
+/* m_vehicle->m_frameTime must not be null (TVehicleBase keeps it set); when its time is near zero
+ * the velocity keeps its cleared value. */
 void CharaColliMove::Impl::Update() {
     m_deltaPos.Clear();
     m_velocity.Clear();
@@ -80,8 +80,8 @@ void CharaColliMove::Impl::Update() {
             m_callback(m_args);
         }
         m_deltaPos = m_vehicle->m_position - prevPos;
-        if (!fn_8000A950(*m_vehicle->field_0x60)) {
-            m_velocity = m_deltaPos * (1.0f / *m_vehicle->field_0x60);
+        if (!fn_8000A950(m_vehicle->m_frameTime->time)) {
+            m_velocity = m_deltaPos * (1.0f / m_vehicle->m_frameTime->time);
         }
     }
 }

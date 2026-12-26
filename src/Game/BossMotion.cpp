@@ -16,7 +16,7 @@
  * resource's value for the table's field_0x8 less the table's field_0xC. Update creates the motion
  * binding once it has the motion and the variables have a clump, passes the character info's
  * position and rotation to the motion, sets the frame speed and the blend speed of each of its
- * players to g_gameState.frameTime.characterTimeScale, updates the motion (stMtnUpdatePlayWork),
+ * players to g_gameState.frameTime.character.scale, updates the motion (stMtnUpdatePlayWork),
  * copies its position back to the character info and passes the variables' field_0x48 to the motion
  * binding (behaviour inferred). */
 class UnkBossMotionImpl_8017A66C {
@@ -80,8 +80,8 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     rotation.z = m_param->m_charInfo->m_rotation.z;
     stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
     for (int i = 0; i < stMtnGetPlayerCount(m_motion); i++) {
-        stMtnRequestFrameSpeed(m_motion, i, g_gameState.frameTime.characterTimeScale);
-        stMtnRequestBlendSpeed(m_motion, i, g_gameState.frameTime.characterTimeScale);
+        stMtnRequestFrameSpeed(m_motion, i, g_gameState.frameTime.character.scale);
+        stMtnRequestBlendSpeed(m_motion, i, g_gameState.frameTime.character.scale);
     }
     stMtnUpdatePlayWork(m_motion);
 
@@ -103,5 +103,5 @@ BossMotion::BossMotion(Task *parent, BossVarParam *param)
 BossMotion::~BossMotion() {}
 
 void BossMotion::Update(float dt) {
-    m_impl->Update(g_gameState.frameTime.characterFrameTime);
+    m_impl->Update(g_gameState.frameTime.character.time);
 }

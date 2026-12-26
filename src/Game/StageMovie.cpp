@@ -158,7 +158,7 @@ int StageMovie::UnkSlot1() {
         break;
 
     case 4:
-        m_fadeDelay -= g_gameState.frameTime.characterFrameTime;
+        m_fadeDelay -= g_gameState.frameTime.character.time;
         if (m_fadeDelay <= 0.0f) {
             fn_80173834(0.0f, 1);
             m_state = 1;

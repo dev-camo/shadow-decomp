@@ -75,7 +75,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         if (playerInfo && IsPlayerDead(playerInfo)) {
             return false;
         }
-        m_timer -= g_gameState.frameTime.characterFrameTime;
+        m_timer -= g_gameState.frameTime.character.time;
         if (m_timer < 0.0f) {
             m_timer = 0.0f;
         }
@@ -139,7 +139,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
                 m_eggMecaParam->m_messageTimer = m_eggMecaParam->m_params.messageInterval;
             }
         } else {
-            param->m_messageTimer -= g_gameState.frameTime.characterFrameTime;
+            param->m_messageTimer -= g_gameState.frameTime.character.time;
             if (m_eggMecaParam->m_messageTimer < 0.0f) {
                 m_eggMecaParam->m_messageTimer = 0.0f;
             }
@@ -344,7 +344,7 @@ class EggMecaModeCtrlUnit_GET_ATK : public EggMecaCtrlUnit {
      * frames left. */
     virtual bool Update(float arg) {
         if (m_eggMecaParam->field_0x18) {
-            m_time += g_gameState.frameTime.playFrameTime;
+            m_time += g_gameState.frameTime.play.time;
             if (m_time > m_eggMecaParam->m_params.hitInvincibleTime &&
                 m_eggMecaParam->m_totalDamage <= m_eggMecaParam->m_params.maxComboDamage) {
                 m_eggMecaParam->field_0x18 = 0;
@@ -434,7 +434,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
         m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
         fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
                     &m_eggMecaParam->m_charInfo->field_0x18, &velocity,
-                    m_eggMecaParam->m_params.dashDrag, g_gameState.frameTime.characterFrameTime);
+                    m_eggMecaParam->m_params.dashDrag, g_gameState.frameTime.character.time);
         CheckDashEnd();
         AudioManager::Instance()->Play(0x7C2F, &m_eggMecaParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
@@ -586,7 +586,7 @@ class EggMecaModeCtrlUnit_ATK_MOVE : public EggMecaCtrlUnit {
 
     /* Requests MODE_WAIT once m_time reaches m_params.attackMoveTime. */
     virtual bool Update(float arg) {
-        m_time += g_gameState.frameTime.characterFrameTime;
+        m_time += g_gameState.frameTime.character.time;
         if (m_time >= m_eggMecaParam->m_params.attackMoveTime) {
             m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_WAIT;
         }
@@ -767,13 +767,12 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                     fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
                                 &m_eggMecaParam->m_charInfo->field_0x18,
                                 &m_eggMecaParam->m_charInfo->field_0x24, 0.0f,
-                                g_gameState.frameTime.characterFrameTime);
+                                g_gameState.frameTime.character.time);
                 }
             }
         } else if (current == (u16)(param->field_0x44 + EggMecaModeCtrlUnit::MOTION_JUMP)) {
             fn_804103E8(&param->m_charInfo->m_position, &param->m_charInfo->field_0x18,
-                        &param->m_charInfo->field_0x24, 0.0f,
-                        g_gameState.frameTime.characterFrameTime);
+                        &param->m_charInfo->field_0x24, 0.0f, g_gameState.frameTime.character.time);
             if (m_eggMecaParam->m_charInfo->m_position.y <= 0.0f) {
                 m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
                 m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
@@ -968,7 +967,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
             MotionTransform *transform = stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, 40);
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
             effect->SetBaseMatrix(matrix);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
     }
     virtual ~EggMecaModeCtrlUnit_DEATH() {

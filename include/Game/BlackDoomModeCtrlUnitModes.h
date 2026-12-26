@@ -178,7 +178,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
             effect = m_effects[i].lock();
             if (effect) {
                 effect->SetTranslationSource(&m_hands[i]);
-                effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+                effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
             }
         }
         m_blackDoomParam->field_0x284 = 0;
@@ -318,7 +318,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
             m_effectPosition = m_blackDoomParam->m_charInfo->m_position;
             m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
             effect->SetTranslationSource(&m_effectPosition);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);

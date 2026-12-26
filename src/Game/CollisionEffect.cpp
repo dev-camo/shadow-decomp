@@ -124,16 +124,16 @@ CollisionEffectImpl::~CollisionEffectImpl() {
     }
 }
 
-/* Stops the effect when no request came since the last call; otherwise sets the effect's time
- * scale to dt divided by g_gameState.frameTime.playFrameTime (a scaled frame time), or to 0 when
- * that field is 0. */
+/* Stops the effect when no request came since the last call; otherwise sets the effect's time scale
+ * to dt divided by g_gameState.frameTime.play.time (a scaled frame time), or to 0 when that field
+ * is 0. */
 void CollisionEffectImpl::Update(float dt) {
     if (m_active && !m_requested) {
         Stop();
     } else {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
-            float frameTime = g_gameState.frameTime.playFrameTime;
+            float frameTime = g_gameState.frameTime.play.time;
             if (frameTime == 0.0f) {
                 effect->SetTimeScale(0.0f);
             } else {

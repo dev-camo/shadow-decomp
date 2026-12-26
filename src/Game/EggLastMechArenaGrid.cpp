@@ -44,10 +44,10 @@ void ArenaGrid::Update() {
                                                              : 3;
         SetCell(i, row + column);
 
-        if (chara->GetField0x60()) {
-            m_cellTime[i] += *chara->GetField0x60();
+        if (chara->GetFrameTime()) {
+            m_cellTime[i] += chara->GetFrameTime()->time;
         } else {
-            m_cellTime[i] += g_gameState.frameTime.playFrameTime;
+            m_cellTime[i] += g_gameState.frameTime.play.time;
         }
     }
 }

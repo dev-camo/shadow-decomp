@@ -64,9 +64,9 @@ class UnkPathCtrl_80274C84 {
     bool NextRoute();
     /* Returns false when charInfo has expired. Otherwise, unless fn_80169CD0 returns true, moves
      * the speed towards the target speed by the scaled frame time
-     * (g_gameState.frameTime.characterFrameTime), not past it, and adds 20 * speed * that time to
-     * the distance; then moves the character info's position and rotation to that distance along
-     * the path with AdvanceAlongPath, whose result it returns. */
+     * (g_gameState.frameTime.character.time), not past it, and adds 20 * speed * that time to the
+     * distance; then moves the character info's position and rotation to that distance along the
+     * path with AdvanceAlongPath, whose result it returns. */
     bool Update(boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 0.5, then sets up the path of the current route:
      * the route's second path number when its switch word is 1, otherwise its first. When that
@@ -109,17 +109,17 @@ bool UnkPathCtrl_80274C84::Update(boost::weak_ptr<CharInfo> charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (!fn_80169CD0()) {
             if (m_targetSpeed > m_speed) {
-                m_speed += g_gameState.frameTime.characterFrameTime;
+                m_speed += g_gameState.frameTime.character.time;
                 if (m_speed > m_targetSpeed) {
                     m_speed = m_targetSpeed;
                 }
             } else if (m_targetSpeed < m_speed) {
-                m_speed -= g_gameState.frameTime.characterFrameTime;
+                m_speed -= g_gameState.frameTime.character.time;
                 if (m_speed < m_targetSpeed) {
                     m_speed = m_targetSpeed;
                 }
             }
-            m_distance += g_gameState.frameTime.characterFrameTime * (20.0f * m_speed);
+            m_distance += g_gameState.frameTime.character.time * (20.0f * m_speed);
         }
         m_path.MoveToLinkStart();
         return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(

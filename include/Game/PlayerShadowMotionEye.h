@@ -42,7 +42,7 @@ class MotionEye : public Task {
 
     virtual ~MotionEye();
     /* Moves the models to the head of the body and lets the eyelids blink. The time comes from the
-     * player (CharInfo::field_0x60), not from dt. */
+     * player (CharInfo::m_frameTime), not from dt. */
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<MotionEyeImpl> m_impl;

@@ -4,6 +4,15 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* A time and the factor that it was multiplied by. The pair is inferred from the users of
+ * CharInfo::m_frameTime, which points at one of the two pairs of FrameTime: they read the time at
+ * 0x0 and the scale at 0x4 (names inferred). */
+struct ScaledTime {
+    /* 0x0 */ float time; /* in seconds, already multiplied by scale */
+    /* 0x4 */ float scale;
+};
+CHECK_SIZEOF(ScaledTime, 0x8);
+
 /* The length of the frames, at 0xC of g_gameState (name inferred): UpdateFrameTime calls Update
  * once a frame. GameState::Init sets it up with Init; maxFrameCount is the last member that Init
  * writes, so the size is 0x2C. */
@@ -23,8 +32,8 @@ struct FrameTime {
     }
     void ResetTimeScales() {
         field_0x24 = 1.0f;
-        playTimeScale = 1.0f;
-        characterTimeScale = 1.0f;
+        play.scale = 1.0f;
+        character.scale = 1.0f;
     }
     void SetMaxFrameCount(s32 count) {
         maxFrameCount = count;
@@ -45,22 +54,20 @@ struct FrameTime {
     /* 0x04 */ s32 frameInterval;
     /* UpdateFrameTime does not wait. NowLoading and TMovieManager set it. */
     /* 0x08 */ bool noFrameWait;
-    /* The length of the frame for the play, scaled by playTimeScale. */
-    /* 0x0C */ float playFrameTime;
-    /* 0 while a stage action such as an event or a restart interrupts the play, otherwise 1. */
-    /* 0x10 */ float playTimeScale;
-    /* The length of the frame for the characters, scaled by characterTimeScale. CharInfo's
-     * constructor points every character at it, and the bosses, some vehicles and the clock use it
-     * too. */
-    /* 0x14 */ float characterFrameTime;
-    /* Below 1 during the slow motion (the Slow task of Player::Effect), otherwise 1. */
-    /* 0x18 */ float characterTimeScale;
-    /* The same value as playFrameTime. Coaster, ElecRollHexa, ElecSearchLight and a mode of
+    /* The length of the frame for the play. The scale is 0 while a stage action such as an event or
+     * a restart interrupts the play, otherwise 1. */
+    /* 0x0C */ ScaledTime play;
+    /* The length of the frame for the characters. The scale is below 1 during the slow motion (the
+     * Slow task of Player::Effect), otherwise 1. CharInfo's constructor points every character at
+     * this pair, and the bosses, some vehicles and the clock use it too; Shadow, whom the slow
+     * motion does not slow down, is pointed at play by PlayerShadow's constructor. */
+    /* 0x14 */ ScaledTime character;
+    /* The same value as play.time. Coaster, ElecRollHexa, ElecSearchLight and a mode of
      * BlackBull0412 read it; why it is there twice is not known. */
     /* 0x1C */ float field_0x1C;
-    /* The same value as characterFrameTime. Nothing reads it. */
+    /* The same value as character.time. Nothing reads it. */
     /* 0x20 */ float field_0x20;
-    /* The same value as characterTimeScale. Nothing reads it. */
+    /* The same value as character.scale. Nothing reads it. */
     /* 0x24 */ float field_0x24;
     /* The most frame periods that one frame may count for: 3, and 60 while a
      * TPjsEventActionManager exists. */

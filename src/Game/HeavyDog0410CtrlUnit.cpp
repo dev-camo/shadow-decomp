@@ -283,7 +283,7 @@ HeavyDog0410CtrlUnit_Dust::HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
         effect->SetTranslationSource(&m_heavyDog0410Param->m_charInfo->m_position);
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
 }
 

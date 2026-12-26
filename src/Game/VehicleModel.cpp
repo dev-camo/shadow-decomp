@@ -199,9 +199,9 @@ void VehicleModel::Impl::Update(float dt) {
     boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
     float speed;
     if (info.get() != 0) {
-        speed = info->field_0x60[1];
+        speed = info->m_frameTime->scale;
     } else {
-        speed = g_gameState.frameTime.characterTimeScale;
+        speed = g_gameState.frameTime.character.scale;
     }
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];

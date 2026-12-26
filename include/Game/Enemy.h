@@ -154,10 +154,9 @@ extern "C" {
  * with the game's inline options this compiler calls an inline function out of line when
  * its body makes a further inline call (here the smart pointers' operator-> and copy
  * constructor). */
-/* Returns the float that the word at 0x60 of the m_charInfo object points to (behaviour from its
- * body). */
+/* Returns the time of the character info's m_frameTime (behaviour from its body). */
 inline float fn_8017C3B0(Enemy *enemy) {
-    return *enemy->m_charInfo->field_0x60;
+    return enemy->m_charInfo->m_frameTime->time;
 }
 UnkRotation3 *fn_8017C684(Enemy *enemy);
 Vector3 *fn_8017C690(Enemy *enemy);
@@ -187,8 +186,8 @@ inline Vector3 *fn_8028F324(Enemy *enemy) {
 inline Vector3 *fn_801A89F0(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x6C;
 }
-/* Returns the second float that the word at 0x60 of the m_charInfo object points to (USA
- * (GUPE8P) 0x8018F860, behaviour from its body). */
+/* Returns the scale of the character info's m_frameTime (USA (GUPE8P) 0x8018F860, behaviour from
+ * its body). */
 float fn_8018F860(Enemy *enemy);
 /* Returns the matrix that fn_800193B8 builds from rotation and order (USA 0x8018F870, behaviour
  * from its body). */

@@ -19,7 +19,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     PlayerManager::Instance()->EndAwake();
     g_gameState.currentStage.SetStopped(true);
 
-    g_gameState.frameTime.playTimeScale = 0.0f;
+    g_gameState.frameTime.play.scale = 0.0f;
     g_gameState.splitScreen.screenMode = 0;
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {
@@ -38,7 +38,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 
 FlashbackAction::~FlashbackAction() {
     AudioManager::Instance()->ReleaseMute();
-    g_gameState.frameTime.playTimeScale = 1.0f;
+    g_gameState.frameTime.play.scale = 1.0f;
     PlayerManager::Instance()->ShowPlayers();
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();

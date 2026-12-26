@@ -64,7 +64,7 @@ ControllerImpl::~ControllerImpl() {}
  * without the ability UseWeapon. The control is held by a second pointer during its Update, because
  * it can change the player's control. */
 void ControllerImpl::Update(float dt) {
-    float delta = *m_player->field_0x60;
+    float delta = m_player->m_frameTime->time;
 
     m_player->GetInput()->Update(dt);
     UpdateTimers(delta);

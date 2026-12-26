@@ -149,11 +149,10 @@ void Executer::CreateParts() {
     Parts::CreateCameraControl(m_impl->m_diablon->m_partsRoot, m_impl->m_diablon);
 }
 
-/* Uses the boss's frame time (the float that field_0x60 points to) instead of dt. Runs the
- * behaviour through a copy of its pointer, so a behaviour change during its Update keeps it alive
- * until the call returns. */
+/* Uses the boss's frame time (m_frameTime) instead of dt. Runs the behaviour through a copy of its
+ * pointer, so a behaviour change during its Update keeps it alive until the call returns. */
 void Executer::Update(float dt) {
-    float frameTime = *m_impl->m_diablon->GetField0x60();
+    float frameTime = m_impl->m_diablon->GetFrameTime()->time;
     m_impl->m_diablon->m_target =
         PlayerManager::Instance()->GetNearestPlayer(&m_impl->m_diablon->m_position);
     if (m_impl->m_behavior) {

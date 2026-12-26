@@ -192,7 +192,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 effect = m_effects[i].lock();
                 if (effect) {
                     effect->SetTranslationSource(&m_points[i]);
-                    effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+                    effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                 }
             }
             field_0x24 = 0;
@@ -287,7 +287,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     effect = m_effects[point].lock();
                     if (effect) {
                         effect->SetTranslationSource(&m_points[point]);
-                        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+                        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                     }
                     m_charging = true;
                 } else if (event->field_0x0 == 2) {
@@ -340,7 +340,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
                 position.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
                 effect->SetBasePosition(position);
-                effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+                effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
             }
             AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
                                            0, SE_OPTION_POSITION);
@@ -422,8 +422,8 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
     rotation.y = m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
     rotation.z = 0.0f;
     stMtnSetPositionAndRotation(field_0x1C, &position, &rotation, 0);
-    stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
-    stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.frameTime.characterTimeScale);
+    stMtnRequestFrameSpeed(field_0x1C, 0, g_gameState.frameTime.character.scale);
+    stMtnRequestBlendSpeed(field_0x1C, 0, g_gameState.frameTime.character.scale);
     stMtnUpdatePlayWork(field_0x1C);
     if (m_motionBinding != NULL) {
         m_motionBinding->Update();

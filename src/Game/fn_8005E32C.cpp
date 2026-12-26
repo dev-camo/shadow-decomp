@@ -17,9 +17,9 @@ void fn_8005E524(void) {}
 const float *fn_8005E4B8(const boost::weak_ptr<CharInfo> &owner) {
     const float *result;
     if (!owner.expired()) {
-        result = owner.lock()->field_0x60 + 1;
+        result = &owner.lock()->m_frameTime->scale;
     } else {
-        result = &g_gameState.frameTime.playTimeScale;
+        result = &g_gameState.frameTime.play.scale;
     }
     return result;
 }

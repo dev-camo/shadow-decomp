@@ -47,7 +47,7 @@ ShadowWeapon::~ShadowWeapon() {
 }
 
 void ShadowWeapon::Update(float) {
-    float dt = *m_owner->field_0x60;
+    float dt = m_owner->m_frameTime->time;
 
     m_flags.Reset(FLAG_FIRED);
     m_flags.Reset(FLAG_MELEE_HIT);

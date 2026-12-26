@@ -141,5 +141,5 @@ BossRender::BossRender(Task *parent, BossVarParam *param)
 BossRender::~BossRender() {}
 
 void BossRender::Update(float dt) {
-    m_impl->Update(g_gameState.frameTime.characterFrameTime);
+    m_impl->Update(g_gameState.frameTime.character.time);
 }

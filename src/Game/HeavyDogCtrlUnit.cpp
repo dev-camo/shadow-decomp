@@ -415,7 +415,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             effect->SetBasePosition(position);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         return false;
     }
@@ -716,7 +716,7 @@ void HeavyDogCtrlUnit_Engine::OnExhaustNode(_stMtnCallbackParam &param) {
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
-            created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            created->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
     }
 }
@@ -742,7 +742,7 @@ void HeavyDogCtrlUnit_Engine::OnBackExhaustNode(_stMtnCallbackParam &param) {
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
-            created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            created->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
     }
 }
@@ -766,7 +766,7 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetBasePosition(*position);
-        effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+        effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_vibration = fn_8034DD9C(8, &m_position, -2);
 }
@@ -1039,7 +1039,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         effect = m_effect.lock();
         if (effect) {
             effect->SetBasePosition(position);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         m_level = level;
     } else if (effect) {
@@ -1054,7 +1054,7 @@ HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam 
     m_position = lbl_805E07A0;
     m_rotation = lbl_805E07A0;
     m_effect =
-        fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &g_gameState.frameTime.characterTimeScale);
+        fn_801D2BEC(0, &m_position, &m_rotation, 0x228, &g_gameState.frameTime.character.scale);
 }
 
 HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {

@@ -79,7 +79,7 @@ class EnemyRender {
     /* Applies m_alpha and updates item frames via Unk801A35AC::fn_801A38E8. */
     void UpdateModel();
     /* Advances the model's motion (dt is passed to Impl::UpdateMotion, which uses
-     * g_gameState.frameTime.characterTimeScale * m_speedScale). */
+     * g_gameState.frameTime.character.scale * m_speedScale). */
     void UpdateMotion(float dt);
     /* Initializes the model without motion control. */
     void Init(int key, const Unk801A35ACDescriptor &parts);

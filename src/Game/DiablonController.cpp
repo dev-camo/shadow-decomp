@@ -63,7 +63,7 @@ Controller::~Controller() {
 
 void Controller::Update(float dt) {
     (void)dt;
-    float step = *m_impl->m_diablon->field_0x60;
+    float step = m_impl->m_diablon->m_frameTime->time;
     if (!g_gameState.currentStage.IsStopped()) {
         m_impl->Update(step);
     }

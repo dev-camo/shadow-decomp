@@ -289,7 +289,7 @@ bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
             Vector3 position(m_blackBull0412Param->m_charInfo->m_position);
             position.y = 0.0f;
             effect->SetBasePosition(position);
-            effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
+            effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         m_blackBull0412Param->field_0x184 = 0;
     }

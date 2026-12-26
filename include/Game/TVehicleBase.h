@@ -89,8 +89,8 @@ class TVehicleBase : public CharInfo {
     /* Called by the vehicle's sweeps for a hit that the vehicle moves into. Empty here
      * (0x801B6348). */
     virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
-    /* Pure. Vehicle::VehicleTask's update (0x801B5B2C) passes the float that the vehicle's
-     * field_0x60 points to (name inferred). */
+    /* Pure. Vehicle::VehicleTask's update (0x801B5B2C) passes the time of the vehicle's m_frameTime
+     * (name inferred). */
     virtual void Update(float dt) = 0;
     /* Sets bit 0 and resets bit 3 of field_0x70, then, unless the character info at 0x80 has
      * expired, passes its word at 0x54 to this vehicle's fn_8007A4CC (0x801B62C4). Slot 0x48 takes
@@ -191,16 +191,16 @@ class TVehicleBase : public CharInfo {
     /* Stores owner in the weak pointer at 0x88 (0x801B66F4). */
     void fn_801B66F4(const boost::weak_ptr<CharInfo> &owner);
     /* When character refers to the same character info as the weak pointer at 0x80, resets both
-     * weak pointers and points field_0x60 at g_gameState.frameTime.characterFrameTime (0x801B6718).
-     * The comparison locks both weak pointers, so when both have expired they compare equal (both
-     * null) and the reset is done too. */
+     * weak pointers and points m_frameTime at g_gameState.frameTime.character (0x801B6718). The
+     * comparison locks both weak pointers, so when both have expired they compare equal (both null)
+     * and the reset is done too. */
     void fn_801B6718(const boost::weak_ptr<CharInfo> &character);
     /* When the weak pointer at 0x80 has expired, stores character in it, resets the one at 0x88,
-     * copies the character's field_0x60 unless character has expired too, and returns true;
-     * otherwise returns false (0x801B67CC). The vehicle then borrows the rider's float: field_0x60
-     * keeps pointing at it when the rider expires, until fn_801B6718 resets it or a later call
-     * replaces it, and Vehicle::VehicleTask's update reads it every frame, so the float must stay
-     * readable until then. */
+     * copies the character's m_frameTime unless character has expired too, and returns true;
+     * otherwise returns false (0x801B67CC). The vehicle then runs on the rider's frame time:
+     * m_frameTime keeps pointing at it when the rider expires, until fn_801B6718 resets it or a
+     * later call replaces it, and Vehicle::VehicleTask's update reads it every frame, so it must
+     * stay readable until then. */
     bool fn_801B67CC(const boost::weak_ptr<CharInfo> &character);
     /* Marks commands as received for the types 0xB, 0xC, 0x101, 0x121, 0x122, 0x12B and 0x12C;
      * then, unless it is marked, passes the command to fn_801DC97C of the character info at 0x80

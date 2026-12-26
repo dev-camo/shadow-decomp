@@ -94,8 +94,8 @@ class Effect : public Task {
 
     /* Each of the next functions creates effect id with launcher 0, the common effects, and returns
      * it. The pointer is empty when no effect was created. The names follow the methods of
-     * Effect::PJS::Launcher (Game/EffectLauncher.h). The time scale is the second float that
-     * field_0x60 of the player points to. CameraDemo multiplies its time step by the same float. */
+     * Effect::PJS::Launcher (Game/EffectLauncher.h). The time scale is that of the player's
+     * m_frameTime. CameraDemo multiplies its time step by it too. */
 
     /* The effect follows the matrix of a node of the player's motion. */
     boost::weak_ptr< ::Effect::System::EffectElement>

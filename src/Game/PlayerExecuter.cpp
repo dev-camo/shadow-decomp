@@ -94,7 +94,7 @@ bool Executer::IsBehavior(Behavior::Type::Id id) {
  * What is collected anew in each frame is cleared at the end: the acceleration (0x24), the input
  * vector and the status bit HasInput. */
 void Executer::UpdatePlayer() {
-    float dt = *m_player->field_0x60;
+    float dt = m_player->m_frameTime->time;
 
     UpdateWaitTalking(dt);
     m_player->UpdateInvincibleTime(dt);

@@ -103,9 +103,9 @@ void EffectController::StartSlot(int slot, EffectMode mode) {
     boost::shared_ptr<Effect::System::EffectElement> element = effect->lock();
     if (!element || element->m_definition->id != setting.id) {
         StopSlot(slot);
-        const float *timeScales = m_mech->GetField0x60();
+        const ScaledTime *frameTime = m_mech->GetFrameTime();
         Matrix34 *matrix = m_mech->GetNodeMatrix(s_frames[slot]);
-        *effect = fn_801D2C28(setting.arg0, matrix, setting.id, timeScales + 1);
+        *effect = fn_801D2C28(setting.arg0, matrix, setting.id, &frameTime->scale);
     }
 }
 

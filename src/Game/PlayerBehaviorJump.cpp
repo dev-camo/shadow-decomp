@@ -158,7 +158,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     }
     Vector3 rideVelocity(m_player->GetRideVelocity());
     if (Dot(rideVelocity, m_player->field_0x18) >= 0.0f) {
-        m_player->m_position += rideVelocity * *m_player->GetField0x60();
+        m_player->m_position += rideVelocity * m_player->GetFrameTime()->time;
         m_player->field_0x18 += rideVelocity;
     }
     m_noLandFrames = 10;

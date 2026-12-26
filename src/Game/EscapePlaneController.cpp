@@ -158,17 +158,17 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
         } else {
             if (!fn_80169CD0()) {
                 if (m_targetSpeed > m_speed) {
-                    m_speed += 5.0f * g_gameState.frameTime.characterFrameTime;
+                    m_speed += 5.0f * g_gameState.frameTime.character.time;
                     if (m_speed > m_targetSpeed) {
                         m_speed = m_targetSpeed;
                     }
                 } else if (m_targetSpeed < m_speed) {
-                    m_speed -= 5.0f * g_gameState.frameTime.characterFrameTime;
+                    m_speed -= 5.0f * g_gameState.frameTime.character.time;
                     if (m_speed < m_targetSpeed) {
                         m_speed = m_targetSpeed;
                     }
                 }
-                m_distance += g_gameState.frameTime.characterFrameTime * MetersToUnits(m_speed);
+                m_distance += g_gameState.frameTime.character.time * MetersToUnits(m_speed);
             }
             m_path.MoveToLinkStart();
             UnkRotation3 rotation;

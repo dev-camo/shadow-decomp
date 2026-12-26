@@ -71,11 +71,10 @@ class RocketLauncher : public WeaponLockonBase {
     static void Initialize8();
 
     /* Plays sound 0x201E at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from AudioManager::Instance()) and spawns effect 0x166 at matrix
-     * through fn_8005E418. When owner is live, fn_8005E418 derives the effect's time-scale float
-     * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
-     * before returning; that float storage must remain valid while the effect is updated (an
-     * expired owner falls back to global storage). */
+     * manager from AudioManager::Instance()) and spawns effect 0x166 at matrix through fn_8005E418.
+     * When owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
+     * source of the effect and releases the owner lock before returning; that storage must remain
+     * valid while the effect is updated (an expired owner falls back to global storage). */
     static void PlayShotEffects(int kind, const Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
     /* Forwards kRocketLauncher4Kind, matrix, and lbl_805EF980 to PlayShotEffects (same matrix and
@@ -84,9 +83,9 @@ class RocketLauncher : public WeaponLockonBase {
 
     /* Triggers model action 0 via fn_80063258 and spawns effect 0x169 at frame 0 through
      * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage. When m_owner is
-     * live, fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of the object
-     * at CharInfo::field_0x60 and releases the owner lock before returning; that float storage must
-     * remain valid while the effect is updated (an expired owner falls back to global storage). */
+     * live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale source of the
+     * effect and releases the owner lock before returning; that storage must remain valid while the
+     * effect is updated (an expired owner falls back to global storage). */
     void PlayBackblastEffects();
 
     static const char *s_name4;

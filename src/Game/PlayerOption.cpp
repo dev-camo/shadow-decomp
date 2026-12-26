@@ -138,7 +138,7 @@ void PlayerOptions::Update() {
         option->field_0x18 = m_player->field_0x18;
         option->field_0x24 = m_player->field_0x24;
         option->m_rotateOrder = m_player->m_rotateOrder;
-        option->SetField0x60(m_player->GetField0x60());
+        option->SetFrameTime(m_player->GetFrameTime());
     }
 }
 

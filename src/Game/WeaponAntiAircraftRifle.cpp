@@ -33,19 +33,19 @@ class AntiAircraftRifle : public WeaponGunBase {
     virtual void Update(float dt);
     /* Fires a bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (with
      * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
-     * range), and advances shot state. Requires a live field_0x1C model with usable frame-0
-     * storage and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 derives
-     * effect 0xDE's time-scale float pointer from offset 0x4 of the object at CharInfo::field_0x60
-     * and releases the owner lock before returning; that float storage must remain valid while the
-     * effect is updated (an expired owner falls back to global storage). */
+     * range), and advances shot state. Requires a live field_0x1C model with usable frame-0 storage
+     * and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of
+     * its CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock
+     * before returning; that storage must remain valid while the effect is updated (an expired
+     * owner falls back to global storage). */
     virtual float Shoot(const Vector3 &arg);
     /* Fires a targeted bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (with
      * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
-     * range), and advances shot state. Requires a live field_0x1C model with usable frame-0
-     * storage and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 derives
-     * effect 0xDE's time-scale float pointer from offset 0x4 of the object at CharInfo::field_0x60
-     * and releases the owner lock before returning; that float storage must remain valid while the
-     * effect is updated (an expired owner falls back to global storage). */
+     * range), and advances shot state. Requires a live field_0x1C model with usable frame-0 storage
+     * and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 makes the scale of
+     * its CharInfo::m_frameTime the time-scale source of effect 0xDE and releases the owner lock
+     * before returning; that storage must remain valid while the effect is updated (an expired
+     * owner falls back to global storage). */
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -54,11 +54,10 @@ class AntiAircraftRifle : public WeaponGunBase {
     static void Initialize();
 
     /* Plays sound 0x200B at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from AudioManager::Instance()) and spawns effect 0x158 at matrix
-     * through fn_8005E418. When owner is live, fn_8005E418 derives the effect's time-scale float
-     * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
-     * before returning; that float storage must remain valid while the effect is updated (an
-     * expired owner falls back to global storage). */
+     * manager from AudioManager::Instance()) and spawns effect 0x158 at matrix through fn_8005E418.
+     * When owner is live, fn_8005E418 makes the scale of its CharInfo::m_frameTime the time-scale
+     * source of the effect and releases the owner lock before returning; that storage must remain
+     * valid while the effect is updated (an expired owner falls back to global storage). */
     static void PlayShotEffects(const Matrix34 *matrix, const boost::weak_ptr<CharInfo> &owner);
     /* Forwards matrix and lbl_805EF980 to PlayShotEffects (same matrix and sound-manager
      * preconditions). */

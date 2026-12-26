@@ -166,7 +166,7 @@ void Event::Enter(EggLastMech *mech, std::intptr_t arg) {
 }
 
 void Event::Execute(EggLastMech *mech) {
-    g_gameState.frameTime.playTimeScale = 1.0f;
+    g_gameState.frameTime.play.scale = 1.0f;
     switch (mech->m_phase) {
     case 0:
         PlayEventCue(mech);

@@ -761,7 +761,7 @@ void Phase::phaseImpl::BuildLines() {
  * line below y 300 also selects its pattern) and out below; then, when the voice timer has run
  * out, plays the first unplayed voice and waits its duration plus 0.5 s (name inferred). */
 void Phase::phaseImpl::UpdateLines() {
-    float frameTime = g_gameState.frameTime.playFrameTime;
+    float frameTime = g_gameState.frameTime.play.time;
     Node *node = m_head;
     while (node != NULL) {
         Node *prev = node->prev;
