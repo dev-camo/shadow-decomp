@@ -20,7 +20,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_random.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
@@ -30,6 +29,7 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -217,15 +217,15 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
         float distance = m_blackDoomParam->field_0x108 * arg;
 
         if (m_blackDoomParam->field_0x118 == 0) {
-            if (fn_8040EE90() < 0.5f) {
+            if (RandomFloat() < 0.5f) {
                 m_blackDoomParam->field_0x118 = -1;
             } else {
                 m_blackDoomParam->field_0x118 = 1;
             }
         }
         if (m_blackDoomParam->field_0x110 == -1) {
-            m_blackDoomParam->field_0x110 = 4.0f * fn_8040EE90();
-            //! @bug fn_8040EE90 can return 1.0f, so the first waypoint index can be 4, one past the
+            m_blackDoomParam->field_0x110 = 4.0f * RandomFloat();
+            //! @bug RandomFloat can return 1.0f, so the first waypoint index can be 4, one past the
             //! end of s_waypoints, which the code below then reads. Builds without
             //! SHADOW_MATCHING cap the index at 3.
 #ifndef SHADOW_MATCHING
@@ -263,9 +263,9 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
                 int choice;
                 if (m_blackDoomParam->field_0x114 != -1) {
-                    choice = 2.0f * fn_8040EE90();
+                    choice = 2.0f * RandomFloat();
                 } else {
-                    choice = 3.0f * fn_8040EE90();
+                    choice = 3.0f * RandomFloat();
                 }
                 int count;
                 int i;

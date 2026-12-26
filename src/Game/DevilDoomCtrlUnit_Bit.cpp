@@ -19,7 +19,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -337,7 +337,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
                  held--, count--) {
                 /* A draw of 1.0f makes pick equal held, so the first such draw misses. held still
                  * drops, so a later draw of 1.0f can release a bit. */
-                int pick = (int)(held * fn_8040EE90());
+                int pick = (int)(held * RandomFloat());
                 for (int slot = 0; slot < 8; slot++) {
                     if (entry->m_slots[slot].m_hold) {
                         if (pick == 0) {
@@ -737,16 +737,16 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_matrix.RotateY(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.y);
     m_matrix.RotateX(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.x);
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.x =
-        DegreesToRadians(180.0f - 360.0f * fn_8040EE90());
+        DegreesToRadians(180.0f - 360.0f * RandomFloat());
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.y =
-        DegreesToRadians(180.0f - 360.0f * fn_8040EE90());
+        DegreesToRadians(180.0f - 360.0f * RandomFloat());
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.z =
-        DegreesToRadians(180.0f - 360.0f * fn_8040EE90());
+        DegreesToRadians(180.0f - 360.0f * RandomFloat());
 
     /* Spins about a random axis. */
-    m_spin.x = 1.0f - 2.0f * fn_8040EE90();
-    m_spin.y = 1.0f - 2.0f * fn_8040EE90();
-    m_spin.z = 1.0f - 2.0f * fn_8040EE90();
+    m_spin.x = 1.0f - 2.0f * RandomFloat();
+    m_spin.y = 1.0f - 2.0f * RandomFloat();
+    m_spin.z = 1.0f - 2.0f * RandomFloat();
     float speed = DegreesToRadians(m_devilDoomParam->m_params.field_0xB4);
     m_spin = m_spin.Normalized() * speed;
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_active = 1;

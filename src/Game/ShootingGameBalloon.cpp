@@ -287,7 +287,7 @@ void BalloonGenerator::Generate(int count) {
         param.m_height = m_params.height;
 
         float speedRange = m_params.maxSpeed - m_params.minSpeed;
-        param.m_speed = speedRange * fn_8040ECF8() + m_params.minSpeed;
+        param.m_speed = speedRange * RandomFloatInclusive() + m_params.minSpeed;
 
         if (m_params.id > 0) {
             param.m_id = m_params.id;

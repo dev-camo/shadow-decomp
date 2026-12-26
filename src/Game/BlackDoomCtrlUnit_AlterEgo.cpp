@@ -8,7 +8,6 @@
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
@@ -16,6 +15,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
+#include "Game/Random.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -197,9 +197,9 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             }
             field_0x24 = 0;
             m_remaining = 2;
-            //! @bug As in BlackDoomModeCtrlUnit_ATK_DISK, fn_8040EE90() can round to 1.0f, giving
+            //! @bug As in BlackDoomModeCtrlUnit_ATK_DISK, RandomFloat() can round to 1.0f, giving
             //! hand 2, past the two hands; builds without SHADOW_MATCHING keep the last hand.
-            m_point = static_cast<int>(2.0f * fn_8040EE90());
+            m_point = static_cast<int>(2.0f * RandomFloat());
 #ifndef SHADOW_MATCHING
             if (m_point > 1) {
                 m_point = 1;
@@ -258,7 +258,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_remaining = 5;
             //! @bug As in BlackDoomModeCtrlUnit_ATK_METEOR, a result of 1.0f gives point 5, past
             //! the five points; builds without SHADOW_MATCHING keep the last point.
-            m_point = static_cast<int>(5.0f * fn_8040EE90());
+            m_point = static_cast<int>(5.0f * RandomFloat());
 #ifndef SHADOW_MATCHING
             if (m_point > 4) {
                 m_point = 4;
@@ -315,7 +315,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &m_points[m_point], &velocity));
             m_remaining--;
             //! @bug As above, a result of 1.0f gives point 5.
-            m_point = static_cast<int>(5.0f * fn_8040EE90());
+            m_point = static_cast<int>(5.0f * RandomFloat());
 #ifndef SHADOW_MATCHING
             if (m_point > 4) {
                 m_point = 4;

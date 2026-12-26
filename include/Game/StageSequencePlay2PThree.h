@@ -15,13 +15,12 @@ class Phase : public StageSequenceBase {
   public:
     struct Impl;
 
-    /* Allocates the 0x1C-byte Impl (storing null on allocation failure) and runs StartSet() for
-     * the initial 3-stage shuffle. Update() and RequestExit() dereference m_impl and its owned
-     * StageManager without null checks, so both allocations must succeed before polling this
-     * phase. Note that StartSet() multiplies fn_8040EE90() by the eligible stage count and
-     * truncates to a target index; if fn_8040EE90() rounds to 1.0f, the scan can reach chosen == 3
-     * and write past available[3] (and read past g_stageSequenceArgs.m_battleThreeStageIds[3] when
-     * i == 0). */
+    /* Allocates the 0x1C-byte Impl (storing null on allocation failure) and runs StartSet() for the
+     * initial 3-stage shuffle. Update() and RequestExit() dereference m_impl and its owned
+     * StageManager without null checks, so both allocations must succeed before polling this phase.
+     * Note that StartSet() multiplies RandomFloat() by the eligible stage count and truncates to a
+     * target index; if RandomFloat() rounds to 1.0f, the scan can reach chosen == 3 and write past
+     * available[3] (and read past g_stageSequenceArgs.m_battleThreeStageIds[3] when i == 0). */
     Phase();
     virtual ~Phase();
     /* Polls m_impl's StageManager: returns true for status 1, false for status 2 or any status
@@ -29,8 +28,8 @@ class Phase : public StageSequenceBase {
      * once all 3 rounds have run) for statuses 3..5, and starts a newly shuffled set for status 6.
      * Requires m_impl and its StageManager to be non-null; when starting a subsequent set,
      * g_gameState.sequence.playedRoundCount must be in 1..3 so m_stageOrder[playedRoundCount - 1]
-     * stays in bounds,
-     * and StartSet() carries the same fn_8040EE90() == 1.0f upper-edge hazard noted on Phase(). */
+     * stays in bounds, and StartSet() carries the same RandomFloat() == 1.0f upper-edge hazard
+     * noted on Phase(). */
     virtual bool Update();
     /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
      * StageManager to be non-null). */

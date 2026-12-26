@@ -36,11 +36,11 @@
 #include "Game/ResourceKey.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/enable_shared_from_this.hpp"
@@ -176,7 +176,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     void Sweep(float dt);
     /* Collects the collision records at the bomb's position into m_contacts. */
     void UpdateContacts();
-    /* A random spin of up to 20 about x and y (fn_8040EC80; the object is not used). */
+    /* A random spin of up to 20 about x and y (RandomRange; the object is not used). */
     Vector3 RandomSpin();
     void SetPosition(const Vector3 &position);
     void SetRotation(const UnkRotation3 &rotation);
@@ -444,7 +444,7 @@ const UnkRotation3 *ThrowBombImpl::GetRotation() {
 }
 
 Vector3 ThrowBombImpl::RandomSpin() {
-    return Vector3(fn_8040EC80(-20.0f, 20.0f), fn_8040EC80(-20.0f, 20.0f), 0.0f);
+    return Vector3(RandomRange(-20.0f, 20.0f), RandomRange(-20.0f, 20.0f), 0.0f);
 }
 
 void ThrowBombImpl::UpdateContacts() {

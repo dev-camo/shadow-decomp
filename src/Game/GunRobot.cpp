@@ -19,11 +19,11 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8040_random.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include <cstring>
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -195,8 +195,8 @@ Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
         position.z += m_setData.pos2.z;
         break;
     case WAIT_ACT_RANDOM_POS: {
-        float radius = fn_8040EC80(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
-        position += RotateY(Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
+        float radius = RandomRange(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
+        position += RotateY(Vector3(radius, 0.0f, 0.0f), RandomRange(0.0f, lbl_805FAD38));
         break;
     }
     }

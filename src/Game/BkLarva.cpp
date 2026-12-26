@@ -46,8 +46,8 @@
 #include "rw/rwcore.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8020D1E8.h"
-#include "Game/fn_8040_random.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -103,7 +103,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_name = s_name;
     m_index = index;
     m_motionIndex = index % 5;
-    m_timer = fn_8040EE90();
+    m_timer = RandomFloat();
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkLarva::fn_8018A6D0, this, _1)));
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
@@ -161,13 +161,13 @@ BkLarva::~BkLarva() {
  * larva takes the generator's rotation and starts at rest (behaviour inferred). */
 void BkLarva::fn_8018B3F0() {
     float range = m_generator->m_setData.appearRange;
-    float distance = range * fn_8040EE90();
+    float distance = range * RandomFloat();
     float height = 0.0f;
     if (m_generator->m_setData.appearType == 1) {
         height = m_generator->m_setData.offsetY;
     }
     Vector3 offset(distance, height, 0.0f);
-    offset = RotateY(offset, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+    offset = RotateY(offset, RandomRange(0.0f, 2.0f * lbl_805FAD38));
     offset = m_generator->m_matrix * offset;
     m_charInfo->m_position = m_generator->m_position + offset;
     m_charInfo->m_rotation = m_generator->m_rotation;
@@ -243,7 +243,7 @@ void BkLarva::Update(float dt) {
         if (m_charInfo->m_position.y < m_generator->m_position.y) {
             m_charInfo->m_position.y = m_generator->m_position.y;
             m_charInfo->m_velocity.y = 0.0f;
-            m_timer = fn_8040EC80(1.0f, 2.0f);
+            m_timer = RandomRange(1.0f, 2.0f);
             field_0x98 = false;
             field_0xCC = STATE_WAIT;
         }
@@ -251,7 +251,7 @@ void BkLarva::Update(float dt) {
     case STATE_WAIT:
         fn_8018A92C();
         if (m_timer < 0.0f) {
-            m_timer = fn_8040EC80(1.0f, 2.0f);
+            m_timer = RandomRange(1.0f, 2.0f);
             if (m_generator->field_0x138) {
                 boost::weak_ptr<CharInfo> player =
                     PlayerManager::Instance()->GetPlayer(g_player1Id);
@@ -264,14 +264,14 @@ void BkLarva::Update(float dt) {
                 direction.y = 0.0f;
                 direction.Normalize();
                 float minSpeed = m_generator->fn_80189600();
-                direction = direction * fn_8040EC80(minSpeed, m_generator->fn_8018B114());
-                direction = RotateY(direction, fn_8040EC80(-10.0f * (lbl_805FAD38 / 180.0f),
+                direction = direction * RandomRange(minSpeed, m_generator->fn_8018B114());
+                direction = RotateY(direction, RandomRange(-10.0f * (lbl_805FAD38 / 180.0f),
                                                            10.0f * (lbl_805FAD38 / 180.0f)));
                 m_charInfo->m_velocity = m_generator->m_matrix * direction;
             } else {
                 float maxSpeed = m_generator->fn_8018B114();
-                Vector3 velocity(fn_8040EC80(m_generator->fn_80189600(), maxSpeed), 0.0f, 0.0f);
-                velocity = RotateY(velocity, lbl_805FAD38 * (2.0f * fn_8040EE90()));
+                Vector3 velocity(RandomRange(m_generator->fn_80189600(), maxSpeed), 0.0f, 0.0f);
+                velocity = RotateY(velocity, lbl_805FAD38 * (2.0f * RandomFloat()));
                 m_charInfo->m_velocity = m_generator->m_matrix * velocity;
             }
             if (m_generator->m_soundCount < 3) {
@@ -284,7 +284,7 @@ void BkLarva::Update(float dt) {
     case STATE_MOVE:
         fn_8018A92C();
         if (m_timer < 0.0f) {
-            m_timer = fn_8040EC80(0.5f, 1.0f);
+            m_timer = RandomRange(0.5f, 1.0f);
             m_charInfo->m_velocity.Clear();
             if (field_0xA8.m_owner != 0) {
                 m_generator->m_soundCount--;
@@ -301,8 +301,8 @@ void BkLarva::Update(float dt) {
         if (m_missionTarget) {
             m_missionTarget->SetVisible(false);
         }
-        m_spinX = lbl_805FAD38 * (2.0f * (1.0f + fn_8040EE90()));
-        m_spinZ = lbl_805FAD38 * (0.2f * (fn_8040EE90() - 0.5f));
+        m_spinX = lbl_805FAD38 * (2.0f * (1.0f + RandomFloat()));
+        m_spinZ = lbl_805FAD38 * (0.2f * (RandomFloat() - 0.5f));
         m_generator->m_larvaCount--;
         field_0xCC = STATE_SPIN;
         break;
@@ -454,7 +454,7 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     }
     m_charInfo->m_velocity = velocity;
     m_charInfo->m_rotation.y = std::atan2(param.field_0x34.x, param.field_0x34.z);
-    if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
+    if (static_cast<int>(2.0f * RandomFloat()) != 0) {
         AudioManager::Instance()->Play(0x6004, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
         AudioManager::Instance()->Play(0x6005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -496,7 +496,7 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
             _stMtnPlayWork *work = stMtnCreatePlayWork(boneId, 1);
             if (work != 0) {
                 stMtnRequestCurrentFrame(work, 0, 12.0f * i);
-                stMtnRequestFrameSpeed(work, 0, 1.0f + (0.2f * fn_8040EE90() - 0.1f));
+                stMtnRequestFrameSpeed(work, 0, 1.0f + (0.2f * RandomFloat() - 0.1f));
                 stMtnRequestSingleMotion(work, motion);
                 s_motions[i] = work;
             }

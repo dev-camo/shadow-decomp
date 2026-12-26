@@ -4,7 +4,7 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/GameState.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -64,11 +64,11 @@ void Phase::Impl::RequestExit() {
     m_stage->UnkSlot2();
 }
 
-/* Shuffles the three 2P stages into m_stageOrder (excluding the previous set's last stage from
- * slot 0 when !m_isFirstSet) and starts round 0. Preserves the original unchecked upper edge:
- * fn_8040EE90() can round to 1.0f, in which case pick equals the eligible count and the scan
- * exits with chosen == 3, writing past available[3] (and reading past m_battleThreeStageIds[3] for
- * i == 0). */
+/* Shuffles the three 2P stages into m_stageOrder (excluding the previous set's last stage from slot
+ * 0 when !m_isFirstSet) and starts round 0. Preserves the original unchecked upper edge:
+ * RandomFloat() can round to 1.0f, in which case pick equals the eligible count and the scan exits
+ * with chosen == 3, writing past available[3] (and reading past m_battleThreeStageIds[3] when i is
+ * 0). */
 void Phase::Impl::StartSet() {
     bool available[3];
     for (int i = 0; i < 3; ++i) {
@@ -80,7 +80,7 @@ void Phase::Impl::StartSet() {
         int chosen;
         int count;
         if (i == 0 && !m_isFirstSet) {
-            pick = static_cast<int>(2.0f * fn_8040EE90());
+            pick = static_cast<int>(2.0f * RandomFloat());
             chosen = 0;
             count = 0;
             for (; chosen < 3; ++chosen) {
@@ -93,7 +93,7 @@ void Phase::Impl::StartSet() {
                 }
             }
         } else {
-            pick = static_cast<int>(static_cast<float>(3 - i) * fn_8040EE90());
+            pick = static_cast<int>(static_cast<float>(3 - i) * RandomFloat());
             chosen = 0;
             count = 0;
             for (; chosen < 3; ++chosen) {

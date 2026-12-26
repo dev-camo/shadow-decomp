@@ -88,7 +88,7 @@ class ElecCristalWall : public Gadget {
     /* (0, 0, -75) turned about the x and y axes by the "AppearAngle" parameters */
     /* 0x58 */ Vector3 m_appearOffset;
     /* 0x64 */ UnkRotation3 m_appearRotation; /* pi or -pi about each axis, at random */
-    /* The constructor picks one of the three orders at random with fn_8040EA90(3), and leaves the
+    /* The constructor picks one of the three orders at random with RandomInt(3), and leaves the
      * member unset when the function returns 3, which it can when its float rounds to 1. */
     /* 0x70 */ RotateOrder m_rotateOrder;
     /* 0x74 */ Vector3 m_position;

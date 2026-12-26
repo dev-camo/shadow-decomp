@@ -27,7 +27,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
@@ -99,16 +99,16 @@ static UnkPsychoObjectKind_8055C9C0 s_kinds[14] = {
 
 /* Matching workaround: expand the product at all four call sites. An inline
  * function grows the stack frame. Revisit if the original random index API is found. */
-//! @bug fn_8040EE90 can return 1.0f: it rounds a 32-bit fraction to float, and the top values round
+//! @bug RandomFloat can return 1.0f: it rounds a 32-bit fraction to float, and the top values round
 //! up to one. The index is then count, which in the control's Update picks the first kind of the
 //! next category (past the last kind for category 3) or walks past the end of the list that it
 //! shuffles.
 #ifdef SHADOW_MATCHING
-#define RANDOM_INDEX(count) ((int)((count) * fn_8040EE90()))
+#define RANDOM_INDEX(count) ((int)((count) * RandomFloat()))
 #else
 /* Builds without SHADOW_MATCHING cap the index at count - 1. */
 static int RandomIndex(int count) {
-    int index = (int)(count * fn_8040EE90());
+    int index = (int)(count * RandomFloat());
     if (index >= count) {
         index = count - 1;
     }
@@ -347,26 +347,26 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_passChecked = 0;
 
     m_height = (m_devilDoomParam->m_params.field_0x50 - m_devilDoomParam->m_params.field_0x4C) *
-                   fn_8040EE90() +
+                   RandomFloat() +
                m_devilDoomParam->m_params.field_0x4C;
     m_radius = (m_devilDoomParam->m_params.field_0x58 - m_devilDoomParam->m_params.field_0x54) *
-                   fn_8040EE90() +
+                   RandomFloat() +
                m_devilDoomParam->m_params.field_0x54;
     m_health = s_kinds[m_link.m_kind].m_health;
 
-    m_rotation.x = fn_8040EE90() * DegreesToRadians(360.0f);
-    m_rotation.y = fn_8040EE90() * DegreesToRadians(360.0f);
-    m_rotation.z = fn_8040EE90() * DegreesToRadians(360.0f);
-    m_spin.x = fn_8040EE90() * DegreesToRadians(360.0f);
-    m_spin.y = fn_8040EE90() * DegreesToRadians(360.0f);
-    m_spin.z = fn_8040EE90() * DegreesToRadians(360.0f);
+    m_rotation.x = RandomFloat() * DegreesToRadians(360.0f);
+    m_rotation.y = RandomFloat() * DegreesToRadians(360.0f);
+    m_rotation.z = RandomFloat() * DegreesToRadians(360.0f);
+    m_spin.x = RandomFloat() * DegreesToRadians(360.0f);
+    m_spin.y = RandomFloat() * DegreesToRadians(360.0f);
+    m_spin.z = RandomFloat() * DegreesToRadians(360.0f);
     m_spin = m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x5C);
     m_spinAcceleration = lbl_805E07A0;
 
     m_bobPeriod = m_devilDoomParam->m_params.field_0x60;
     m_bobHeight = m_devilDoomParam->m_params.field_0x64;
     m_time = 0.0f;
-    m_bobPhase = m_bobPeriod * fn_8040EE90();
+    m_bobPhase = m_bobPeriod * RandomFloat();
 
     m_delay = 0.0f;
     if (s_kinds[m_link.m_kind].m_category == 0) {
@@ -495,7 +495,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         m_position = GetOrbitPosition();
         m_position.y =
             (m_devilDoomParam->m_params.field_0x44 - m_devilDoomParam->m_params.field_0x40) *
-                fn_8040EE90() +
+                RandomFloat() +
             m_devilDoomParam->m_params.field_0x40;
 
         void *collision =
@@ -523,7 +523,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
 
         m_velocity = lbl_805E07A0;
-        m_velocity.y = m_devilDoomParam->m_params.field_0x48 * fn_8040EE90();
+        m_velocity.y = m_devilDoomParam->m_params.field_0x48 * RandomFloat();
         m_link.m_state = 1;
         break;
     }

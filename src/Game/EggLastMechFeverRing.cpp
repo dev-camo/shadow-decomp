@@ -19,8 +19,8 @@
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -203,10 +203,10 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
      * first assigned, the two swap places. Revisit if the original form of these locals is
      * identified. */
     Vector3 velocity;
-    float outward = 30.0f * fn_8040EC80(0.3f, 1.0f);
-    float upward = 80.0f * fn_8040EC80(1.5f, 2.0f);
+    float outward = 30.0f * RandomRange(0.3f, 1.0f);
+    float upward = 80.0f * RandomRange(1.5f, 2.0f);
     Vector3 speed(0.0f, upward, outward);
-    float yaw = DegreesToRadians(360.0f * fn_8040EE90());
+    float yaw = DegreesToRadians(360.0f * RandomFloat());
     Matrix34 matrix;
 
     matrix = lbl_805E0720;
@@ -215,7 +215,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
 
     matrix.SetIdentity();
-    matrix.RotateY(DegreesToRadians(360.0f * fn_8040EE90()));
+    matrix.RotateY(DegreesToRadians(360.0f * RandomFloat()));
     matrix.RotateY(yaw);
 
     velocity = matrix * speed;

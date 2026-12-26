@@ -6,8 +6,8 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/Random.h"
 #include "Game/Target.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -66,7 +66,7 @@ template <class T> void RandomSampling<T>::Add(T value) {
     if (++m_count <= m_size) {
         m_values[m_count - 1] = value;
     } else {
-        int index = m_count * fn_8040EE90();
+        int index = m_count * RandomFloat();
 
         if (index < m_size) {
             m_values[index] = value;
@@ -80,7 +80,7 @@ template <class T> T RandomSampling<T>::Pop() {
 
 template <class T> void RandomSampling<T>::Shuffle() {
     for (int i = 0; i < m_size; i++) {
-        int other = m_size * fn_8040EE90();
+        int other = m_size * RandomFloat();
         T value = m_values[i];
 
         m_values[i] = m_values[other];

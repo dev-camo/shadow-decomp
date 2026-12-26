@@ -5,7 +5,7 @@
  * file's code. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/EggLastMech.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 
 namespace EggLastMech {
 
@@ -74,8 +74,8 @@ void SlotManager::ChooseMarks() {
                 count++;
             }
         }
-        u32 index = fn_8040EA90(count);
-        //! @bug fn_8040EA90 can return count itself (its float rounds up to 1), and the
+        u32 index = RandomInt(count);
+        //! @bug RandomInt can return count itself (its float rounds up to 1), and the
         //! original then reads candidates[count], a slot this loop never set (USA (GUPE8P)
         //! 0x80313D90, Japan (GUPJ8P) 0x80314338, PAL (GUPP8P) 0x803153E0). The value can
         //! later become a shift count or a table index. Portable builds take the last

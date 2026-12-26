@@ -40,10 +40,10 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -129,9 +129,9 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     if (m_owner->m_setData.shapeType == BkChaos::SHAPE_CHIBI) {
         m_state = STATE_FLOAT;
         PlaceAtRandomPosition();
-        m_destination = Vector3(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-        m_destination = RotateY(m_destination, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
-        m_destination.y = fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
+        m_destination = Vector3(RandomRange(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
+        m_destination = RotateY(m_destination, RandomRange(0.0f, 2.0f * lbl_805FAD38));
+        m_destination.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         m_colli->UnkSlot1(-1);
         m_target->SetFlags(1);
         m_model->Show();
@@ -150,10 +150,10 @@ BkChibiChaos::~BkChibiChaos() {
 }
 
 Vector3 BkChibiChaos::GetRandomPosition() {
-    Vector3 position(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-    position = RotateY(position, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+    Vector3 position(RandomRange(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
+    position = RotateY(position, RandomRange(0.0f, 2.0f * lbl_805FAD38));
     position.x += m_owner->Enemy::field_0x48.x;
-    position.y = fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
+    position.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
     position.z += m_owner->Enemy::field_0x48.z;
     return position;
 }
@@ -183,15 +183,15 @@ void BkChibiChaos::Update(float dt) {
     switch (m_state) {
     case STATE_FLOAT: {
         float turn = dt * DegreesToRadians(0.5f);
-        m_destination = RotateY(m_destination, fn_8040EC80(-turn, turn));
+        m_destination = RotateY(m_destination, RandomRange(-turn, turn));
         m_destination.y = 0.8f * m_destination.y +
-                          0.2f * fn_8040EC80(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
+                          0.2f * RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         Vector3 target(m_owner->Enemy::field_0x48);
         target.x += m_destination.x;
         target.y = m_destination.y;
         target.z += m_destination.z;
         m_charInfo->m_acceleration = target - m_charInfo->m_position;
-        m_charInfo->m_acceleration *= fn_8040EC80(0.0f, 1.0f);
+        m_charInfo->m_acceleration *= RandomRange(0.0f, 1.0f);
         for (std::list<BkChibiChaos *>::iterator it = m_owner->m_chibis.begin();
              it != m_owner->m_chibis.end();) {
             BkChibiChaos *other = *it++;

@@ -3,8 +3,8 @@
  * order. */
 #include "Game/SoldierCommonBase.h"
 #include "Game/GunSoldierStateData.h"
+#include "Game/Random.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 
 Vector3 *fn_80198BD8(Enemy *enemy) {
@@ -15,10 +15,10 @@ Vector3 *fn_80198BD8(Enemy *enemy) {
  * axis by a random angle between 0 and pi, plus field_0x48 (behaviour inferred from the callees). */
 void SoldierCommonBase::fn_80198B5C() {
     Vector3 &offset = field_0x288[3].field_0x0;
-    offset.x = fn_8040EC80(-field_0x284, field_0x284);
+    offset.x = RandomRange(-field_0x284, field_0x284);
     offset.y = 0.0f;
     offset.z = 0.0f;
-    offset = RotateY(offset, fn_8040EC80(0.0f, lbl_805FAD38));
+    offset = RotateY(offset, RandomRange(0.0f, lbl_805FAD38));
     offset += *fn_80198BD8(this);
 }
 

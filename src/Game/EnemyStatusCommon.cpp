@@ -11,6 +11,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyTarget.h"
+#include "Game/Random.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/UnkRangeDesc_80037668.h"
@@ -18,7 +19,6 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/fn_801A4430.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/ScoreData.h"
 #include <cmath>
@@ -226,7 +226,7 @@ bool EnemyMotionSequenceModule::fn_800C954C() {
         }
     } else if (flags & 0x4) {
         loopCount = field_0x30;
-        if (loopCount > (int)(fn_8040EA90(4) + 2)) {
+        if (loopCount > (int)(RandomInt(4) + 2)) {
             result = true;
         }
     }

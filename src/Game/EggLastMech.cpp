@@ -45,13 +45,13 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_80209B58.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cstdio>
 #include "Game/RangeBase.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -390,7 +390,7 @@ void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Halves m_velocity. When param.field_0x0 has not expired and the field_0x40 of the attack object
  * it locks to has one of the bits 0xA10 set, sets param.field_0x54 to 1 and passes 0x6002
- * (fn_8040EA90(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
+ * (RandomInt(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
  * param.field_0x14 is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and
  * passes 0x7F36. Then, when param.field_0x54 is 1, it takes the damage (ApplyDamage) and passes
  * 0x225, param.field_0x18 and the angles of param.field_0x40 (GetAngleXY) to fn_801D2AFC; for any
@@ -401,7 +401,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
     m_velocity *= 0.5f;
     if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {
         param.field_0x54 = 1;
-        if (fn_8040EA90(2) != 0) {
+        if (RandomInt(2) != 0) {
             m_effectController->PlaySoundAtMech(0x6002);
         } else {
             m_effectController->PlaySoundAtMech(0x6003);

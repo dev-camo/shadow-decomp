@@ -18,8 +18,8 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -112,16 +112,16 @@ void RainEffect::UpdateBody(float dt) {
         if (m_state == 0) {
             m_model->Show();
             m_sound = PlayLoop(0x733E, this);
-            m_timer = fn_8040EC80(3.0f, 6.0f);
+            m_timer = RandomRange(3.0f, 6.0f);
             m_state = 1;
         } else {
             m_timer -= dt;
 
             if (m_timer < 0.0f) {
                 /* The original uses the index unchecked. If the random float rounds to 1,
-                 * fn_8040EA90(2) returns 2 and the read goes past the two sound IDs. */
-                AudioManager::Instance()->Play(s_sounds[fn_8040EA90(2)], 0, 0);
-                m_timer = fn_8040EC80(3.0f, 6.0f);
+                 * RandomInt(2) returns 2 and the read goes past the two sound IDs. */
+                AudioManager::Instance()->Play(s_sounds[RandomInt(2)], 0, 0);
+                m_timer = RandomRange(3.0f, 6.0f);
             }
         }
     } else if (m_state == 1) {

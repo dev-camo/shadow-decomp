@@ -14,11 +14,11 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -464,7 +464,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             } else if (ratio > 0.5f) {
                 m_devilDoomParam->field_0x14 = 10; /* mode 10: ATK_BIT2 */
             } else if (ratio > 0.25f) {
-                switch (static_cast<int>(2.0f * fn_8040EE90())) {
+                switch (static_cast<int>(2.0f * RandomFloat())) {
                 case 0:
                     m_devilDoomParam->field_0x14 = 10; /* mode 10: ATK_BIT2 */
                     break;
@@ -473,7 +473,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
                     break;
                 }
             } else {
-                switch (static_cast<int>(3.0f * fn_8040EE90())) {
+                switch (static_cast<int>(3.0f * RandomFloat())) {
                 case 0:
                     m_devilDoomParam->field_0x14 = 9; /* mode 9: ATK_BIT1 */
                     break;
@@ -492,7 +492,7 @@ bool DevilDoomModeCtrlUnit_WAIT::Update(float arg) {
             }
             break;
         default:
-            if (fn_8040EE90() < 0.5f) {
+            if (RandomFloat() < 0.5f) {
                 m_devilDoomParam->field_0x1A0 = 1;
             } else {
                 m_devilDoomParam->field_0x1A0 = 2;

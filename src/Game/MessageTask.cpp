@@ -5,11 +5,11 @@
 #include "Game/MessageTask.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
+#include "Game/Random.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TMessageDisp.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8040_random.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -232,7 +232,7 @@ int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
 
     UnkMessageRequest_801FAF00 request;
 
-    request.index = fn_8040EA90(index);
+    request.index = RandomInt(index);
     request.id = id;
     request.branch = 0;
 

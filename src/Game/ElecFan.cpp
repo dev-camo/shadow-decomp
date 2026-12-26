@@ -23,8 +23,8 @@
 #include "Game/RpAtomicMCC.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_801F8040.h"
-#include "Game/fn_8040_random.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -86,7 +86,7 @@ void ElecFan::UpdateBody(float dt) {
     }
 
     if (m_state.Test(2)) {
-        float angle = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
+        float angle = RandomRange(-lbl_805FAD38, lbl_805FAD38);
         Vector3 position;
 
         //! @bug fn_801F8040 sets only x and z. The addition below also reads y, so the draw task

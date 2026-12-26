@@ -23,11 +23,11 @@
 #include "Game/PlayerCommands.h"
 #include "Game/EnemyRender.h"
 #include "Game/GameState.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8012773C.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "boost/bind.hpp"
@@ -583,7 +583,7 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
             }
             if (radius > 0.0f) {
                 result +=
-                    RotateY(Vector3(0.0f, 0.0f, radius), fn_8040EC80(0.0f, fn_8000AB90(360.0f)));
+                    RotateY(Vector3(0.0f, 0.0f, radius), RandomRange(0.0f, fn_8000AB90(360.0f)));
             }
             return result;
         }

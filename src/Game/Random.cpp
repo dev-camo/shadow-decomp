@@ -1,12 +1,11 @@
 /* SonicUSA::System::Random (class name from RTTI): a Mersenne Twister (MT19937) random number
  * generator, the global generator that the game draws from, and the free functions that read it.
- * The original file name is unknown. Names marked "(name inferred)" are not original.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * The file is named after the class. Names marked "(name inferred)" are not original. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include <cmath>
 
 #include <dolphin/types.h>
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "layout_check.h"
 
 namespace SonicUSA {
@@ -97,7 +96,7 @@ Random::Random(u32 seed) {
 
 Random::~Random() {}
 
-float fn_8040EE90(void) {
+float RandomFloat() {
     return s_random.NextFloat();
 }
 
@@ -105,7 +104,7 @@ float Random::NextFloatInclusive() {
     return NextBits() * (1.0 / 4294967295.0);
 }
 
-float fn_8040ECF8(void) {
+float RandomFloatInclusive() {
     return s_random.NextFloatInclusive();
 }
 
@@ -113,7 +112,7 @@ float Random::NextFloat(float min, float max) {
     return min + (max - min) * NextFloat();
 }
 
-float fn_8040EC80(float min, float max) {
+float RandomRange(float min, float max) {
     return s_random.NextFloat(min, max);
 }
 
@@ -125,6 +124,6 @@ u32 Random::NextInt(u32 count) {
     return static_cast<u32>(std::floor(count * NextFloat()));
 }
 
-u32 fn_8040EA90(u32 count) {
+u32 RandomInt(u32 count) {
     return s_random.NextInt(count);
 }

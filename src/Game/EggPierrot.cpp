@@ -33,8 +33,8 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/EnemyManager.h"
 #include "Game/NearZero.h"
+#include "Game/Random.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -124,8 +124,8 @@ void BakudanManager::Update() {
                     Vector3 velocity(0.0f, distance, -distance);
                     float yaw = fn_8017C684(m_owner)->y;
                     velocity =
-                        RotateY(velocity, yaw + DegreesToRadians(fn_8040EC80(-10.0f, 10.0f)));
-                    velocity = RotateX(velocity, DegreesToRadians(fn_8040EC80(-5.0f, 5.0f)));
+                        RotateY(velocity, yaw + DegreesToRadians(RandomRange(-10.0f, 10.0f)));
+                    velocity = RotateX(velocity, DegreesToRadians(RandomRange(-5.0f, 5.0f)));
                     UnkParams_80145B58 params(start, velocity, m_owner->m_setData.bakudanTime,
                                               false);
                     bomb->Launch(&params);

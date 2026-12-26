@@ -2037,7 +2037,7 @@ config.libs = [
             # when the original unit's flags are known.
             Object(
                 Matching,
-                "Game/fn_8040EA90.cpp",
+                "Game/Random.cpp",
                 cflags=cflags_library,
                 extra_cflags=["-sdata 0", "-sdata2 0"],
             ),

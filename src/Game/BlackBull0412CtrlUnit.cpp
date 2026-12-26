@@ -3,8 +3,8 @@
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/BlackBull0412CtrlUnit.h"
+#include "Game/Random.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include <cmath>
@@ -40,7 +40,7 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         }
     } else if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3,
                                     ST_MTN_FLAG_CTRL_READ) != 0) {
-        int roll = static_cast<int>(6.0f * fn_8040EE90());
+        int roll = static_cast<int>(6.0f * RandomFloat());
         switch (roll) {
         case 0:
             targetOffset = 7;

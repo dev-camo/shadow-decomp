@@ -10,7 +10,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/GunSoldier.h"
 #include "Game/GameState.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 #include <cmath>
@@ -366,14 +366,14 @@ void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
     } else {
         m_ai->m_enemy->m_status->fn_8017B61C(10, true);
     }
-    float time = fn_8040EC80(30.0f, 60.0f);
+    float time = RandomRange(30.0f, 60.0f);
     m_ai->m_timer.Set(time);
 }
 
 void EnemyAIState_GunSoldierAI_Hinshi::Update() {
     m_ai->m_enemy->m_status->fn_8017B7D8(0, 1);
     if (m_ai->m_timer.IsExpired()) {
-        float time = fn_8040EC80(30.0f, 60.0f);
+        float time = RandomRange(30.0f, 60.0f);
         m_ai->m_timer.Set(time);
         fn_8019AA40(m_ai->m_enemy, 0x600F, true);
     }
@@ -406,7 +406,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-            float time = fn_8040EC80(5.0f, 15.0f);
+            float time = RandomRange(5.0f, 15.0f);
             m_ai->m_timer.Set(time);
             m_ai->field_0x24 = 2;
         }

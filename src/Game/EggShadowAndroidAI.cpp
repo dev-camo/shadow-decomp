@@ -15,7 +15,7 @@
 #include "Game/TEnemyAIState.h"
 #include "Game/AudioManager.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -326,15 +326,15 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
-            //! @bug fn_8040EA90 can return its count itself (its float rounds up to 1), and the
+            //! @bug RandomInt can return its count itself (its float rounds up to 1), and the
             //! original then reads the word after the three motions (USA (GUPE8P) 0x8029E004,
             //! Japan (GUPJ8P) 0x8029E41C, PAL (GUPP8P) 0x8029E410).
 #ifdef SHADOW_MATCHING
-            m_ai->m_enemy->m_status->fn_8017B61C(s_homingJumpMotions[fn_8040EA90(3)], true);
+            m_ai->m_enemy->m_status->fn_8017B61C(s_homingJumpMotions[RandomInt(3)], true);
 #else
             /* Builds without SHADOW_MATCHING take the last motion instead. Matching builds keep
              * the original's single expression: a named index changes its registers. */
-            u32 motion = fn_8040EA90(3);
+            u32 motion = RandomInt(3);
             if (motion >= 3) {
                 motion = 2;
             }

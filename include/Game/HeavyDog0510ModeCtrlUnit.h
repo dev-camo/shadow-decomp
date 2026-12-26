@@ -13,10 +13,10 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -115,9 +115,9 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 velocity.y = 0.0f;
                 velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
 
-                Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
+                Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
                 matrix = lbl_805E0720;
-                matrix.RotateY(lbl_805FAD38 * fn_8040EE90());
+                matrix.RotateY(lbl_805FAD38 * RandomFloat());
                 offset = matrix * offset;
                 velocity += offset;
 
@@ -192,9 +192,9 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 velocity.y = 0.0f;
                 velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
 
-                Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
+                Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
                 matrix = lbl_805E0720;
-                matrix.RotateY(lbl_805FAD38 * fn_8040EE90());
+                matrix.RotateY(lbl_805FAD38 * RandomFloat());
                 offset = matrix * offset;
                 velocity += offset;
 
@@ -448,9 +448,9 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
         velocity.y = 0.0f;
         velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
 
-        Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
+        Vector3 offset(m_heavyDog0510Param->field_0x1EC * RandomFloat(), 0.0f, 0.0f);
         matrix = lbl_805E0720;
-        matrix.RotateY(lbl_805FAD38 * fn_8040EE90());
+        matrix.RotateY(lbl_805FAD38 * RandomFloat());
         offset = matrix * offset;
         velocity += offset;
 

@@ -46,11 +46,11 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     void fn_801FABE4();
     /* Queues a message with an index drawn at random. The North American Xbox release prints the
      * function's name with the id (0x59140). Returns -1 at once while the messages are disabled.
-     * Counts consecutive entries in branch zero from index zero. Returns -1 if no display
-     * is available, the count is zero or 36, or entry zero has lower priority than the
-     * current message. Otherwise it queues the index fn_8040EA90 chooses from that count
-     * and returns 1000 times id. The only caller ignores the result and passes 1 for the
-     * unused arg2. The return type is inferred. */
+     * Counts consecutive entries in branch zero from index zero. Returns -1 if no display is
+     * available, the count is zero or 36, or entry zero has lower priority than the current
+     * message. Otherwise it queues the index RandomInt chooses from that count and returns 1000
+     * times id. The only caller ignores the result and passes 1 for the unused arg2. The return
+     * type is inferred. */
     int EntryMessageRandom(int id, int arg2);
     /* Queues a message. The North American Xbox release prints the function's name with the id and
      * the branch (0x59010, where the branch is spelt "brunch"). Returns -1 at once while the

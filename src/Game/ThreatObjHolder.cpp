@@ -25,9 +25,9 @@
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -172,7 +172,7 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(hold
 
     if (soundInfo != 0) {
         m_recordValue = soundInfo->soundId;
-        m_repeatTimer = fn_8040EC80(2.5f, 3.0f);
+        m_repeatTimer = RandomRange(2.5f, 3.0f);
     }
 
     CopyFromOwner(owner);
@@ -238,7 +238,7 @@ void ThreatObj::Update(float dt) {
             if (m_repeatTimer < 0.0f) {
                 AudioManager::Instance()->Play(m_recordValue, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                m_repeatTimer = fn_8040EC80(2.5f, 3.0f);
+                m_repeatTimer = RandomRange(2.5f, 3.0f);
             }
         }
         break;

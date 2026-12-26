@@ -25,11 +25,11 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/NearZero.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -238,7 +238,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
 
     m_object = fn_801E72DC(0x2000);
     UpdateModelMatrix();
-    m_timer = fn_8040EC80(0.5f, 6.0f);
+    m_timer = RandomRange(0.5f, 6.0f);
 }
 
 Chao::~Chao() {}
@@ -300,10 +300,10 @@ void Chao::Update(float dt) {
         m_timer -= dt;
 
         if (m_timer < 0.0f) {
-            u16 sound = s_idleSounds[fn_8040EA90(2)];
+            u16 sound = s_idleSounds[RandomInt(2)];
 
             AudioManager::Instance()->Play(sound, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            m_timer = fn_8040EC80(6.0f, 12.0f);
+            m_timer = RandomRange(6.0f, 12.0f);
         }
         break;
 

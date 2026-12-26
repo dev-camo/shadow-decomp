@@ -10,8 +10,8 @@
  * one of the seven effect files (0x800273E4-0x800288D8). That it is this one is inferred. Revisit
  * if something shows which file it is. */
 #include "Game/CLIGHT.h"
+#include "Game/Random.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_8040_random.h"
 #include <cstring>
 
 namespace SonicteamUSA {
@@ -53,7 +53,7 @@ void EffectSystemUSA::Copy(void *destination, const void *source, unsigned int s
 }
 
 float EffectSystemUSA::Random() {
-    return fn_8040EE90();
+    return RandomFloat();
 }
 
 /* Returns the RenderWare camera of UnkSingleton_8000DCC0. */

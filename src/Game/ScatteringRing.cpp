@@ -23,10 +23,10 @@
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VacuumRing.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -76,7 +76,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
 
     matrix.SetIdentity();
-    matrix.RotateY(DegreesToRadians(360.0f * fn_8040EE90()));
+    matrix.RotateY(DegreesToRadians(360.0f * RandomFloat()));
 
     for (int i = 0; i < num; i++) {
         matrix.RotateY(angleStep);

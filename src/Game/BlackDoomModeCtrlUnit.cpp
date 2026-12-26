@@ -13,7 +13,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
@@ -192,7 +192,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
         m_remaining--;
         //! @bug As in the constructor, a result of 1.0f gives point 5, past m_points; builds
         //! without SHADOW_MATCHING keep the last point.
-        m_point = static_cast<int>(5.0f * fn_8040EE90());
+        m_point = static_cast<int>(5.0f * RandomFloat());
 #ifndef SHADOW_MATCHING
         if (m_point > 4) {
             m_point = 4;
@@ -337,10 +337,10 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                 m_blackDoomParam->field_0x170[1] = 0;
                 m_blackDoomParam->field_0x170[0] = 0;
             }
-            /* fn_8040EE90() can round to 1.0f. Then choice equals available and no attack is
-             * chosen: the boss path below requests mode 0 and the alter-ego path changes no
-             * slot (unchecked in the original). */
-            int choice = static_cast<int>(available * fn_8040EE90());
+            /* RandomFloat() can round to 1.0f. Then choice equals available and no attack is
+             * chosen: the boss path below requests mode 0 and the alter-ego path changes no slot
+             * (unchecked in the original). */
+            int choice = static_cast<int>(available * RandomFloat());
             int skipped;
             int mode = 0;
             for (i = 0, skipped = 0; i < 3; i++) {
