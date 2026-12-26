@@ -168,33 +168,33 @@ void TVehicleBase::ReceiveCommand(CharCommand *command) {
     field_0x98->fn_801B6F9C(command);
 }
 
-bool TVehicleBase::fn_80078B2C() {
+bool TVehicleBase::IsPlayerOrNpc() {
     if (field_0x80.expired()) {
         return false;
     }
-    return field_0x80.lock()->fn_80078B2C();
+    return field_0x80.lock()->IsPlayerOrNpc();
 }
 
-bool TVehicleBase::fn_80078B34() {
+bool TVehicleBase::CanGetItem() {
     if (field_0x80.expired()) {
         return false;
     }
-    return field_0x80.lock()->fn_80078B34();
+    return field_0x80.lock()->CanGetItem();
 }
 
-bool TVehicleBase::fn_80078B3C() {
+bool TVehicleBase::IsPlayerOrNpcCharacter() {
     return false;
 }
 
-bool TVehicleBase::fn_80078B44() {
+bool TVehicleBase::IsPlayerCharacter() {
     return false;
 }
 
-bool TVehicleBase::fn_80078B4C() {
+bool TVehicleBase::IsPlayer() {
     if (field_0x80.expired()) {
         return false;
     }
-    return field_0x80.lock()->fn_80078B4C();
+    return field_0x80.lock()->IsPlayer();
 }
 
 void TVehicleBase::fn_801B6958(const boost::weak_ptr<TVehicleBase> &self) {

@@ -32,19 +32,19 @@ class Npc : public PlayerBase {
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */
-    virtual bool fn_80078B2C() {
+    virtual bool IsPlayerOrNpc() {
         return true;
     }
-    virtual bool fn_80078B34() {
+    virtual bool CanGetItem() {
         return true;
     }
-    virtual bool fn_80078B3C() {
+    virtual bool IsPlayerOrNpcCharacter() {
         return true;
     }
-    virtual bool fn_80078B44() {
+    virtual bool IsPlayerCharacter() {
         return false;
     }
-    virtual bool fn_80078B4C() {
+    virtual bool IsPlayer() {
         return false;
     }
     /* Show and Hide change a flag of the NPC. IsHidden also returns true once the NPC has

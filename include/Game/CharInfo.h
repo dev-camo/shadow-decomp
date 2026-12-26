@@ -216,9 +216,7 @@ class CharInfo {
     /* The category starts as CATEGORY_NONE; the derived classes and the factories set it. */
     CharInfo(Id id);
     virtual ~CharInfo();
-    /* The remaining virtual functions are named after their implementations in CharInfo's vtable
-     * (0x8053D540), in slot order, except SetUserID and ReceiveCommand. The purpose of the others
-     * is unknown.
+    /* The remaining virtual functions stand in the order of CharInfo's vtable (0x8053D540).
      *
      * ReceiveCommand is what every sender calls with a new command; the overrides pass it on to a
      * command unit or delete it. Its name is inferred from GadgetCharInfo::PrepareReceiveCommand,
@@ -229,25 +227,33 @@ class CharInfo {
     }
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
-    /* CharInfo's implementations return 0; the overrides return 0, 1 or another character info's
-     * result. The callers of all but fn_80078B3C (none found) test only the low byte of the
-     * result, so bool is inferred. */
-    virtual bool fn_80078B2C() {
+    /* What the object is and what it can do, mostly for the gadgets that it touches (names
+     * inferred; bool because the callers test only the low byte of the result). A vehicle answers
+     * IsPlayerOrNpc, CanGetItem and IsPlayer for its rider. For Boss Sonic all six are false. */
+
+    /* A player, an NPC or the internal option of one of them. */
+    virtual bool IsPlayerOrNpc() {
         return false;
     }
-    virtual bool fn_80078B34() {
+    /* Takes rings and items: the same objects and the external options. */
+    virtual bool CanGetItem() {
         return false;
     }
-    virtual bool fn_80078B3C() {
+    /* As IsPlayerOrNpc, but false for every vehicle. Nothing calls it. */
+    virtual bool IsPlayerOrNpcCharacter() {
         return false;
     }
-    virtual bool fn_80078B44() {
+    /* As IsPlayer, but false for every vehicle. */
+    virtual bool IsPlayerCharacter() {
         return false;
     }
-    virtual bool fn_80078B4C() {
+    /* A player or its internal option. */
+    virtual bool IsPlayer() {
         return false;
     }
-    virtual bool fn_80073634() {
+    /* Takes a RecoverCommand, which the blast of a HealingUnit sends: the enemies and the
+     * Researcher gadget. */
+    virtual bool CanRecover() {
         return false;
     }
 

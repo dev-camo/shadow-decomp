@@ -136,14 +136,14 @@ CHECK_SIZEOF(GadgetCharCollision, 0x40);
 typedef void (*ColliHitCallback)(boost::shared_ptr<CharInfo> hit, void *context);
 
 extern "C" {
-/* Calls callback with the character infos taken from the hits of args whose fn_80078B4C (vtable
+/* Calls callback with the character infos taken from the hits of args whose IsPlayer (vtable
  * offset 0x28) returns true, passing context through (behaviour inferred). Only hits whose
  * collision object and character info still lock are tested, and callback runs only when it is
  * not null. */
 void fn_8015AA84(ColliDetectArgs *args, ColliHitCallback callback, void *context);
-/* Calls callback with each character info taken from the hits of args whose fn_80078B44 reports
- * true, passing context through (behaviour inferred; fn_8015AA84 makes the same walk, with the
- * same lock and null-callback conditions, with fn_80078B4C). */
+/* Calls callback with each character info taken from the hits of args whose IsPlayerCharacter
+ * reports true, passing context through (behaviour inferred; fn_8015AA84 makes the same walk, with
+ * the same lock and null-callback conditions, with IsPlayer). */
 void fn_8015AE44(ColliDetectArgs *args, ColliHitCallback callback, void *context);
 /* Wraps a probe in a new GadgetCharCollision (behaviour inferred). */
 boost::shared_ptr<GadgetCharCollision>
@@ -162,20 +162,20 @@ void fn_8015BE9C(GadgetCharCollision *target, float dt);
  * Fan gadget ignores the internal option of a player, the WatchCamera the NPCs. */
 void fn_8015BDC4(GadgetCharCollision *target, CharInfo::Category category, CharInfo::Id id);
 /* True when one of the hits of args whose collision object and character info still lock belongs
- * to a character info whose fn_80078B4C reports true (behaviour inferred; the counterpart of
+ * to a character info whose IsPlayer reports true (behaviour inferred; the counterpart of
  * fn_8015D2EC in UnkWorld_80021B08.h for the next virtual function, taking the collision
  * callback's arguments). */
 bool fn_8015AC84(ColliDetectArgs &args);
 /* The same as fn_8015AC84 except for the filter: true when one of the hits belongs to a character
- * info whose fn_80078B2C (vtable offset 0x18) reports true (behaviour inferred). */
+ * info whose IsPlayerOrNpc (vtable offset 0x18) reports true (behaviour inferred). */
 bool fn_8015B1C4(ColliDetectArgs &args);
 /* The same as fn_8015AA84 except for the filter: callback runs only for the character infos whose
- * fn_80078B2C (vtable offset 0x18) returns true, where fn_8015AA84 tests fn_80078B4C (0x28); what
+ * IsPlayerOrNpc (vtable offset 0x18) returns true, where fn_8015AA84 tests IsPlayer (0x28); what
  * that function reports is not recovered (behaviour inferred; the CircusBall, DashPanel, DashRing,
  * JumpBoard, LongSpring and Spring gadgets pass their hit callbacks to it). */
 void fn_8015B004(ColliDetectArgs *args, ColliHitCallback callback, void *context);
 /* The same as fn_8015B004 except for the filter: callback runs only for the hits whose collision
- * object and character info still lock and whose character info's fn_80073634 (vtable offset
+ * object and character info still lock and whose character info's CanRecover (vtable offset
  * 0x2C) returns true, and only when callback is not null (behaviour inferred from its body; the
  * HEALING_UNIT gadget's blast passes its hit callback to it). */
 void fn_8015B384(ColliDetectArgs *args, ColliHitCallback callback, void *context);

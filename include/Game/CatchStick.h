@@ -45,7 +45,7 @@ class CatchStick : public Gadget {
     /* The probe's collision callback: passes the hits to fn_8015AE44 with the hit callback of
      * CatchStick.cpp and a context holding weak pointers to the character info and the line.
      * fn_8015AE44 calls the hit callback only for hits whose collision object and character info
-     * still lock and whose character info's fn_80078B44 returns true. */
+     * still lock and whose character info's IsPlayerCharacter returns true. */
     void OnCollision(GadgetColliDetectArgs &args);
 
     static const char *s_name;

@@ -37,7 +37,7 @@ struct UnkHitContext_80110974 {
 CHECK_SIZEOF(UnkHitContext_80110974, 0xC);
 
 /* The callback that fn_8015B004 calls for the character infos in the collision results that pass
- * its filter (their fn_80078B2C, vtable offset 0x18, returns true): when the context is not null,
+ * its filter (their IsPlayerOrNpc, vtable offset 0x18, returns true): when the context is not null,
  * passes the character info to AddScore with SCORE_BK_GAS_TOUCH and records the hit. */
 static void fn_80111E10(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80110974 *context = static_cast<UnkHitContext_80110974 *>(arg);

@@ -52,7 +52,7 @@ void SetSeOneShot::UpdateBody(float dt) {
                 boost::shared_ptr<CharInfo> charInfo =
                     WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
-                if (charInfo.get() != 0 && charInfo->fn_80078B4C()) {
+                if (charInfo.get() != 0 && charInfo->IsPlayer()) {
                     if (m_params.type == 1) {
                         if (!m_played) {
                             AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position,

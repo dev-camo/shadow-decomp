@@ -47,7 +47,7 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  * and sets Task flag 0x01. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when
  * there is a handle target. The "Start", "Goal" and "Off" callbacks act only in state 2 and only
  * when fn_8015D3E8 reports true for the hits (one of them has a character info that still exists
- * and whose fn_80078B2C reports true), then move the gadget to state 3; the "Not Available"
+ * and whose IsPlayerOrNpc reports true), then move the gadget to state 3; the "Not Available"
  * callback does nothing. Behaviour inferred; method names marked "(name inferred)" are not
  * original. */
 class SetCollision : public Gadget {

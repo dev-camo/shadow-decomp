@@ -95,7 +95,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
 
     UnkManager_80009548::Instance()->StartShake(-1.0f, 12.0f, 10.0f, 0);
 
-    if (charInfo->fn_80078B44()) {
+    if (charInfo->IsPlayerCharacter()) {
         m_effect = fn_8034DEE4(7, -2);
     }
 

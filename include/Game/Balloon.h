@@ -82,7 +82,7 @@ class Balloon : public Gadget {
     /* The model's collision callback: whatever m_state is, passes the hits to fn_8015AA84 with the
      * give-item callback (fn_800E8438) and a context holding the character info's position and
      * the "item" parameter. fn_8015AA84 calls the callback for each character info it takes from
-     * the hits whose collision object and character info still exist and whose fn_80078B4C
+     * the hits whose collision object and character info still exist and whose IsPlayer
      * returns true; the first such call processes the item request and sets the context's done,
      * which makes the later calls do nothing. When done is set, m_state becomes STATE_DONE. */
     void OnCollision(ColliDetectArgs &args);

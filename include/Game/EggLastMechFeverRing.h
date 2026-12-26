@@ -73,7 +73,7 @@ class EggLastMechFeverRing : public Task {
     virtual void Update(float dt);
 
     /* Passes args to fn_8015B004 with the hit callback; true when the callback ran for a
-     * character info whose fn_80078B2C (tested by fn_8015B004) and fn_80078B34 both returned
+     * character info whose IsPlayerOrNpc (tested by fn_8015B004) and CanGetItem both returned
      * true. */
     bool IsTouched(ColliDetectArgs &args);
     /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,

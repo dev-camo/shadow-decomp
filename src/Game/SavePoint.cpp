@@ -88,7 +88,7 @@ void PauseWatch::Update(float dt) {
 } // namespace SavePoint
 
 /* The callback that fn_8015AA84 calls for a character info it takes from the hits. Only infos whose
- * fn_80078B4C (vtable offset 0x28, called at 0x8015ABA4) returns true reach it; for the others
+ * IsPlayer (vtable offset 0x28, called at 0x8015ABA4) returns true reach it; for the others
  * fn_8015AA84 skips the call (0x8015ABAC). It does nothing when there is no context or the
  * context's m_saved is set. While the gadget's character info is alive, it transforms the point (0,
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the

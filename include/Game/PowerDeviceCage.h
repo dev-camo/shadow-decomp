@@ -32,7 +32,7 @@ CHECK_SIZEOF(PowerDeviceCageParams, 0x4);
 /* PowerDeviceCage (class name from RTTI; the gadget's descriptor is "POWER_DEVICE_CAGE"): the
  * gadget of the POWERDEVICECAGE.BIN model, with two states, 0 and 1. In state 0 the model's
  * collision callback passes the hits to fn_8015AA84, which calls the hit callback only for the hits
- * whose collision object and character info still lock and whose character info's fn_80078B4C
+ * whose collision object and character info still lock and whose character info's IsPlayer
  * (vtable offset 0x28) returns true; the hit callback sets bit 0 of m_flags. The next update that
  * finds the bit in state 0 switches the gadget to state 1 and sets m_triggered in the owner's
  * PowerDeviceCageSetState; the constructor starts a gadget in state 1 when that flag is set. The

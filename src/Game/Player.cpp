@@ -61,23 +61,23 @@ boost::weak_ptr<PickupCharInfo> Player::GetHeldObject() {
     return m_heldObject;
 }
 
-bool Player::fn_80078B4C() {
+bool Player::IsPlayer() {
     return true;
 }
 
-bool Player::fn_80078B44() {
+bool Player::IsPlayerCharacter() {
     return true;
 }
 
-bool Player::fn_80078B3C() {
+bool Player::IsPlayerOrNpcCharacter() {
     return true;
 }
 
-bool Player::fn_80078B34() {
+bool Player::CanGetItem() {
     return true;
 }
 
-bool Player::fn_80078B2C() {
+bool Player::IsPlayerOrNpc() {
     return true;
 }
 

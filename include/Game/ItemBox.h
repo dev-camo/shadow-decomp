@@ -79,13 +79,13 @@ class ItemBox {
     /* The model's collision callback (name inferred): while bit 0 of m_flags is set and m_state
      * is 1 or 2, passes fn_8010DE60 and a context with the item shown to fn_8015B004, which calls
      * it for each hit whose collision object and character info still exist and whose character
-     * info's fn_80078B2C is true. The first such call requests the item and sets the context's
+     * info's IsPlayerOrNpc is true. The first such call requests the item and sets the context's
      * done, which makes the later calls do nothing; when done is set, m_state becomes 3. */
     void OnCollision(ColliDetectArgs &args);
     /* The attack callback (name inferred): sets the parameter's word at 0x54 to 5; then, while bit
      * 0 of m_flags is set and m_state is 1 or 2, when the attack object and its owner still exist
-     * and the owner's fn_80078B34 is true, requests the item shown for the owner (fn_8010DE60) and
-     * sets m_state and the parameter's word to 3. */
+     * and the owner takes items (CharInfo::CanGetItem), requests the item shown for the owner
+     * (fn_8010DE60) and sets m_state and the parameter's word to 3. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Loads the icon model of the item shown, or clears both icon models when the item has none
      * (name inferred). */

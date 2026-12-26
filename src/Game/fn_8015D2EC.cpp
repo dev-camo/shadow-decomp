@@ -51,7 +51,7 @@ bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
                 WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
-            if (info.get() != NULL && info->fn_80078B2C()) {
+            if (info.get() != NULL && info->IsPlayerOrNpc()) {
                 return true;
             }
         }
@@ -64,7 +64,7 @@ bool fn_8015D2EC(SonicteamUSA::System::Collision::CollisionResultList *hits) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
                 WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
-            if (info.get() != NULL && info->fn_80078B44()) {
+            if (info.get() != NULL && info->IsPlayerCharacter()) {
                 return true;
             }
         }
