@@ -388,6 +388,12 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
     seg.start -= verticalMotion;
 
     Vector3 topNormal;
+    //! @bug The original tests topNormal before it knows whether there was a hit, and without one
+    //! nothing has set it (USA (GUPE8P) 0x80097FE0-0x80098010). The result is false either way.
+    //! Builds without SHADOW_MATCHING start with zero.
+#ifndef SHADOW_MATCHING
+    topNormal.Clear();
+#endif
     float topDist =
         FindLineHit(player, NULL, &topNormal, NULL, NULL, NULL, seg, NULL, 1, 0x40000, 2);
     if (Dot(topNormal, up) < 0.866f) {
@@ -546,6 +552,12 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
         downOffset = upDir * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
+        //! @bug The original computes downOffset from hitPoint also when the line has hit nothing
+        //! and hitPoint is not set (USA (GUPE8P) 0x80097620-0x8009766C). Nothing uses downOffset
+        //! then. Builds without SHADOW_MATCHING start with the end of the line.
+#ifndef SHADOW_MATCHING
+        hitPoint = seg.end;
+#endif
         float dist = FindLineHit(player, &hitPoint, NULL, NULL, NULL, NULL, seg, NULL, includeMask,
                                  0x40000, 2);
         downOffset = hitPoint - pos;
