@@ -36,7 +36,7 @@ class EffectShimmer : public EffectElement {
     /* 0x118 */ Vector3 m_amplitude;
     /* 0x124 */ Vector3 m_cycle;
     /* 0x130 */ Vector3 m_waveLength;
-    /* Radial wave cycle limit (0 loops indefinitely). */
+    /* Radial wave cycle limit (type 1 only; 0 loops indefinitely). */
     /* 0x13C */ int m_repetitions;
     /* 0x140 */ int m_alpha;
     /* 0x144 */ UnkEffectShimmerData *m_parameters;

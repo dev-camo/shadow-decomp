@@ -46,8 +46,8 @@ bool EffCmdSingleExec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -101,8 +101,8 @@ bool EffCmdVector2Exec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -157,8 +157,8 @@ bool EffCmdVector3Exec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -221,8 +221,8 @@ bool EffCmdPtnAnimExec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -324,8 +324,8 @@ bool EffCmd3DSclExec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -382,8 +382,8 @@ bool EffCmd2DSclExec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -481,8 +481,8 @@ bool EffCmdMatColorExec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -557,8 +557,8 @@ bool EffCmdMatAlphaExec::Update(float deltaTime) {
         }
         return false;
     }
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         return true;
     }
     m_elapsed += deltaTime;
@@ -602,8 +602,8 @@ bool EffCmdWaitExec::Update(float deltaTime) {
             return false;
         }
     } else {
-        if (m_started == 0) {
-            m_started = 1;
+        if (!m_started) {
+            m_started = true;
             return true;
         }
         m_elapsed += deltaTime;
@@ -766,8 +766,8 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
         child->ClearFlags(ELEMENT_FLAG_4);
     }
     child->SetTimeScale(m_parent->GetTimeScale());
-    if (m_started == 0) {
-        m_started = 1;
+    if (!m_started) {
+        m_started = true;
         m_transform = parent->m_transform;
         m_transform.Translate(m_translation);
         m_transform.RotateZ(m_rotation.z);

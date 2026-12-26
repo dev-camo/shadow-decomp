@@ -255,7 +255,7 @@ void Start::Enter(EggLastMech *mech, std::intptr_t arg) {
 
 void Start::Execute(EggLastMech *mech) {
     if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
-        fn_8035367C("csdFiles/BChara_EDealer", "bchara", "open");
+        CreateCsdOneShot("csdFiles/BChara_EDealer", "bchara", "open");
         mech->ChangeState(Event::Instance(), EVENT_START);
         EggLastMech::ShowMessage(MESSAGE_CLEAR);
     }

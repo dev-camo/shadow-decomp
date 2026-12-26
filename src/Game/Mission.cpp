@@ -117,9 +117,9 @@ void Mission::fn_8016AF4C() {
         const Language language = g_gameState.languageSettings.language;
         sprintf(file, "CsdFiles/MissionFailed%s", g_languageSuffixes[language]);
         if (m_type == MISSION_HERO) {
-            fn_8035367C(file, "mf", "Hero");
+            CreateCsdOneShot(file, "mf", "Hero");
         } else if (m_type == MISSION_DARK) {
-            fn_8035367C(file, "mf", "Dark");
+            CreateCsdOneShot(file, "mf", "Dark");
         }
         AudioManager::Instance()->Play(0x1028, 0, 0);
     }

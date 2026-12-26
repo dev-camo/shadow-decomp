@@ -219,7 +219,7 @@ void Event::StartEvent() {
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
     case 0:
-        fn_8035367C("CSDFiles/BChara_SandD", "bchara", "open");
+        CreateCsdOneShot("CSDFiles/BChara_SandD", "bchara", "open");
         manager->EntryMessage(m_diablon->m_params->field_0x90, 0, 0, 0);
         break;
     case 1: {

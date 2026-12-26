@@ -80,7 +80,7 @@ CHECK_SIZEOF(CsdOneShot, 0x138);
 
 static FileRequest s_fileRequest; /* name inferred; USA 0x80585898 */
 
-CsdOneShot *fn_8035367C(const char *file, const char *scene, const char *motion) {
+CsdOneShot *CreateCsdOneShot(const char *file, const char *scene, const char *motion) {
     const char *path = TCsdSystem::Instance()->fn_800423B8(file, 0);
     FileManager *mgr = FileManager::Instance();
     if (mgr->m_exists(path)) {
