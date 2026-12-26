@@ -107,6 +107,7 @@ RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32
                                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
     RwPluginRegEntry *entry;
     RwInt32 newStructSize;
+    const RwInt32 alignmentMask = sizeof(void *) - 1;
 
     if (toolkitRegEntries == NULL) {
         return -1;
@@ -150,7 +151,9 @@ RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32
         }
     }
 
-    newStructSize = reg->sizeOfStruct + ((size + 3) & ~3);
+    /* Each registry starts with the size of an object containing pointers. Pad each plugin
+     * so the next one can also hold a pointer. */
+    newStructSize = reg->sizeOfStruct + ((size + alignmentMask) & ~alignmentMask);
 
     if (reg->maxSizeOfStruct != 0 && newStructSize > reg->maxSizeOfStruct) {
         return -1;

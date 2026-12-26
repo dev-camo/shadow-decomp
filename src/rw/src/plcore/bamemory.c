@@ -1,6 +1,8 @@
 /* RenderWare free lists, which allocate fixed size entries in blocks, and the engine's memory
  * functions. */
 #include "rw/rwcore.h"
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -19,6 +21,10 @@
 
 /* value rounded up to a multiple of alignment, which is a power of two */
 #define rwFREELISTALIGN(value, alignment) (((value) + ((alignment) - 1)) & ~((alignment) - 1))
+
+/* Round a byte pointer down, keeping the mask as wide as the address. */
+#define rwFREELISTALIGNDOWN(ptr, alignment)                                                        \
+    ((RwUInt8 *)((uintptr_t)(ptr) & ~((uintptr_t)(alignment) - 1)))
 
 /* A block's bitmap follows its link */
 #define rwFREELISTBLOCKBITMAP(block) ((RwUInt8 *)(block) + sizeof(RwLLLink))
@@ -84,6 +90,10 @@ static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, 
     }
     if (alignment == 0) {
         alignment = rwFREELISTDEFAULTALIGNMENT;
+    } else if (sizeof(void *) > 4 && alignment == 4) {
+        /* Many lists request four bytes for entries that contain pointers. A short bitmap
+         * can leave the first entry aligned to just four bytes. */
+        alignment = sizeof(void *);
     }
 
     if (freeList == NULL) {
@@ -206,7 +216,7 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
                         heap[i] = heap[i] | mask;
                         aligned =
                             rwFREELISTBLOCKBITMAP(link) + heapEntries + freeList->alignment - 1;
-                        aligned = (RwUInt8 *)((RwUInt32)aligned & ~(freeList->alignment - 1));
+                        aligned = rwFREELISTALIGNDOWN(aligned, freeList->alignment);
                         dataBlock = aligned;
                         freeEntry = (RwUInt8 *)dataBlock + ((i << 3) + j) * freeList->entrySize;
                         break;
@@ -239,7 +249,7 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
         rwLinkListAddLLLink(&freeList->blockList, link);
         *rwFREELISTBLOCKBITMAP(link) = 0x80;
         aligned = rwFREELISTBLOCKBITMAP(link) + heapEntries + freeList->alignment - 1;
-        aligned = (RwUInt8 *)((RwUInt32)aligned & ~(freeList->alignment - 1));
+        aligned = rwFREELISTALIGNDOWN(aligned, freeList->alignment);
         freeEntry = aligned;
     }
     return freeEntry;
@@ -274,9 +284,10 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry) {
         /* The entries start here before alignment; the index below is taken from this address */
         dataBlock = rwFREELISTBLOCKBITMAP(link) + heapEntries;
 
-        if ((RwUInt8 *)entry >= (RwUInt8 *)dataBlock &&
-            (RwUInt8 *)entry <=
-                (RwUInt8 *)dataBlock + freeList->entriesPerBlock * freeList->entrySize) {
+        /* The entry can belong to another block. Compare addresses across allocations. */
+        if ((uintptr_t)entry >= (uintptr_t)dataBlock &&
+            (uintptr_t)entry <=
+                (uintptr_t)dataBlock + freeList->entriesPerBlock * freeList->entrySize) {
             entryIndex = ((RwUInt8 *)entry - (RwUInt8 *)dataBlock) / freeList->entrySize;
             heapElement = entryIndex >> 3;
             mask = (RwUInt8)(0x80 >> (entryIndex - (heapElement << 3)));
@@ -338,7 +349,7 @@ RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*fpCallBack)(void *
 
                         aligned =
                             rwFREELISTBLOCKBITMAP(link) + heapEntries + freeList->alignment - 1;
-                        aligned = (RwUInt8 *)((RwUInt32)aligned & ~(freeList->alignment - 1));
+                        aligned = rwFREELISTALIGNDOWN(aligned, freeList->alignment);
                         entry = aligned + ((i << 3) + j) * freeList->entrySize;
                         fpCallBack(entry, pData);
                     }
