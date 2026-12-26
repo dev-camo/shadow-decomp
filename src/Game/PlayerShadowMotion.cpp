@@ -187,7 +187,7 @@ void ShadowMotion::fn_8006CB7C(int arg0, float arg1) {
         field_0x460 = state->field_0xC->field_0x0;
         field_0x46C = state->field_0xC->field_0xC;
         field_0x450 = 0;
-        m_owner->field_0xB4.Clear();
+        m_owner->m_motionWorkFlags.Clear();
         if (field_0x7E0 != 0) {
             field_0x7E0->fn_800B0148(state->field_0x8, field_0x430);
         }
@@ -220,8 +220,8 @@ void ShadowMotion::UnkSlot13() {
         if (m_motionSub != 0) {
             m_motionSub->Show();
         }
-        if (m_owner->field_0x238 != 0) {
-            m_owner->field_0x238->UnkSlot14();
+        if (m_owner->m_weapon != 0) {
+            m_owner->m_weapon->UnkSlot14();
         }
     }
 }
@@ -241,8 +241,8 @@ void ShadowMotion::UnkSlot14() {
         if (m_motionSub != 0) {
             m_motionSub->Hide();
         }
-        if (m_owner->field_0x238 != 0) {
-            m_owner->field_0x238->UnkSlot13();
+        if (m_owner->m_weapon != 0) {
+            m_owner->m_weapon->UnkSlot13();
         }
     }
 }
@@ -310,7 +310,7 @@ int ShadowMotion::fn_800AA740() {
  * mode with state 0x30 (behaviour inferred). */
 void ShadowMotion::fn_800B4B44() {
     ResourceManager *manager = ResourceManager::Instance();
-    int key = m_owner->fn_80078C4C();
+    int key = m_owner->GetResourceKey();
     if (manager->GetLoadState(key) == Resource::LOAD_FINISHED) {
         fn_800B44B4();
         field_0x7E0 = new MotionHand(this, m_owner, field_0x7EC);
@@ -331,7 +331,7 @@ void ShadowMotion::fn_800B4B44() {
 void ShadowMotion::fn_800B4804(float dt) {
     field_0x60.Reset(2);
     if (field_0x3E8 != 0) {
-        field_0xA0 = m_owner->field_0x198;
+        field_0xA0 = m_owner->m_smoothNormalMatrix;
         field_0xA0.RotateY(m_owner->m_rotation.y);
         field_0xA0.RotateX(m_owner->m_rotation.x);
         field_0xA0.RotateZ(m_owner->m_rotation.z);
@@ -372,10 +372,10 @@ void ShadowMotion::fn_800B4804(float dt) {
         if (field_0x48C) {
             Vector3 position;
             stMtnGetPosition(field_0x3E8, &position);
-            m_owner->field_0xC4 = position - offset - m_owner->m_position;
+            m_owner->m_rootMove = position - offset - m_owner->m_position;
             m_owner->m_position = position - offset;
         } else {
-            m_owner->field_0xC4.Clear();
+            m_owner->m_rootMove.Clear();
         }
         fn_800AA0D4();
         if (field_0x46C) {
@@ -388,18 +388,18 @@ void ShadowMotion::fn_800B4804(float dt) {
         m_motionSub->fn_8034F728();
     }
     fn_800A9E48();
-    m_owner->fn_80079860();
+    m_owner->UpdateGround();
     if (!m_owner->m_status.Test(PlayerStatus::Hidden) &&
         !m_owner->m_status.Test(PlayerStatus::InVehicle)) {
-        fn_803563D0(m_owner->field_0x278, 4.0f);
+        fn_803563D0(m_owner->m_ground, 4.0f);
     }
 }
 
-/* Calls UnkSlot13, or UnkSlot14 while the owner's fn_80073A20 is true and, while the status bit
+/* Calls UnkSlot13, or UnkSlot14 while the owner's IsHidden is true and, while the status bit
  * InvincibleForTime is set, on every other call (behaviour from the code). */
 void ShadowMotion::fn_800B4754() {
     bool slot13 = true;
-    if (m_owner->fn_80073A20()) {
+    if (m_owner->IsHidden()) {
         slot13 = false;
     }
     if (m_owner->m_status.Test(PlayerStatus::InvincibleForTime)) {
@@ -425,7 +425,7 @@ void ShadowMotion::fn_800B4754() {
  * removes it from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
     ResourceManager *manager = ResourceManager::Instance();
-    m_owner->fn_80078C4C();
+    m_owner->GetResourceKey();
     unsigned int boneId =
         manager->GetBoneId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
     field_0x3E0 =
@@ -533,7 +533,7 @@ void ShadowMotion::fn_800B42A8(IKEventArgs &args) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, args.field_0x0->matrix);
     Vector3 target;
-    target = m_owner->fn_80079628(lbl_80576928);
+    target = m_owner->TransformDirection(lbl_80576928);
     target += fn_8040FB08(&matrix);
     *args.field_0x4 = target;
 }
@@ -581,7 +581,7 @@ void ShadowMotion::fn_800B3AAC() {
     case 1: {
         int motion = 0x67;
         if (m_owner->m_status.Test(PlayerStatus::HasWeapon)) {
-            switch (m_owner->field_0x238->UnkSlot6()) {
+            switch (m_owner->m_weapon->UnkSlot6()) {
             case Weapon::Type::Stick:
                 motion = 0x69;
                 break;
@@ -599,8 +599,8 @@ void ShadowMotion::fn_800B3AAC() {
             field_0x450 = 1;
         }
     case 3:
-        if (m_owner->field_0x238 != 0 && m_owner->field_0x238->UnkSlot17()) {
-            if (fn_8005B904(m_owner->field_0x238->UnkSlot5()) > 0.7f) {
+        if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
+            if (fn_8005B904(m_owner->m_weapon->UnkSlot5()) > 0.7f) {
                 field_0x420[0] = field_0x3E0 + 0x4A;
             } else {
                 field_0x420[0] = field_0x3E0 + 0x4B;
@@ -693,9 +693,9 @@ void ShadowMotion::fn_800B38C8() {
 }
 
 void ShadowMotion::fn_800B36F8() {
-    Vector3 forward(m_owner->fn_800796DC());
+    Vector3 forward(m_owner->GetForward());
     Vector3 up(m_owner->field_0x18.Normalized());
-    Vector3 side(Cross(m_owner->field_0x1C8, up).Normalized());
+    Vector3 side(Cross(m_owner->m_normal, up).Normalized());
     float dot = Dot(forward, up);
     int first;
     int second;
@@ -750,7 +750,7 @@ void ShadowMotion::fn_800B3624() {
             field_0x420[0] = field_0x3E0 + 0x6D;
             field_0x420[1] = field_0x3E0 + 0x75;
         }
-        Vector3 forward(m_owner->fn_800796DC());
+        Vector3 forward(m_owner->GetForward());
         field_0x448 = Dot(forward, m_owner->field_0x18) / 700.0f;
         if (field_0x448 > 1.0f) {
             field_0x448 = 1.0f;
@@ -769,8 +769,8 @@ void ShadowMotion::fn_800B3538() {
             break;
         }
     case 1: {
-        UnkPlayerRecord_800A2FC8 *object = m_owner->field_0x278;
-        if (!object->field_0x24 || object->field_0x20 >= lbl_805EE5E4) {
+        UnkPlayerRecord_800A2FC8 *object = m_owner->m_ground;
+        if (!object->isFound || object->distance >= lbl_805EE5E4) {
             field_0x420[0] = field_0x3E0 + 0x71;
             field_0x450 = 500;
         } else {
@@ -807,7 +807,7 @@ void ShadowMotion::fn_800B33D8() {
     switch (field_0x450) {
     case 0: {
         Vector3 direction;
-        fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->field_0xF4);
+        fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_up);
         direction.Normalize();
         switch (fn_80093C60(m_owner, &direction)) {
         case 0:
@@ -858,7 +858,7 @@ void ShadowMotion::fn_800B32B4() {
     switch (field_0x450) {
     case 1:
         if (field_0x440[0] == field_0x420[0] && fn_800A9E1C(m_owner)) {
-            m_owner->field_0xB4.Reset(3);
+            m_owner->m_motionWorkFlags.Reset(3);
             field_0x420[0] = field_0x3E0 + 0x70;
             field_0x420[1] = -1;
             field_0x430 = 0.0f;
@@ -1039,7 +1039,7 @@ void ShadowMotion::fn_800B2D38() {
         }
         break;
     case 2:
-        m_owner->field_0xB4.Reset(3);
+        m_owner->m_motionWorkFlags.Reset(3);
         if (field_0x438 != 0.0f) {
             if (field_0x438 > 0.0f) {
                 motion = 0x50;
@@ -1120,13 +1120,13 @@ void ShadowMotion::fn_800B2A84() {
     switch (field_0x450) {
     case 0:
         if (fn_800A9E1C(m_owner)) {
-            m_owner->field_0xB4.Reset(3);
+            m_owner->m_motionWorkFlags.Reset(3);
             field_0x420[0] = field_0x3E0 + 0x43;
             field_0x450++;
         }
         break;
     case 1:
-        m_owner->field_0xB4.Reset(3);
+        m_owner->m_motionWorkFlags.Reset(3);
         if (m_owner->m_status.Test(PlayerStatus::OnGround)) {
             field_0x420[0] = field_0x3E0 + 0x44;
             field_0x450++;
@@ -1147,7 +1147,7 @@ void ShadowMotion::fn_800B2A18() {
 
 void ShadowMotion::fn_800B2844() {
     Vector3 direction;
-    fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->field_0x1C8);
+    fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_normal);
     float length = direction.Length();
     if (length <= 15.0f) {
         field_0x450 = 0;
@@ -1160,8 +1160,8 @@ void ShadowMotion::fn_800B2844() {
         field_0x420[1] = -1;
     } else {
         direction.Normalize();
-        Vector3 forward(m_owner->fn_800796DC());
-        Vector3 side(Cross(m_owner->field_0x1C8, direction).Normalized());
+        Vector3 forward(m_owner->GetForward());
+        Vector3 side(Cross(m_owner->m_normal, direction).Normalized());
         float dot = Dot(forward, direction);
         field_0x448 = 1.0f - fn_8000A980(dot);
         int first;
@@ -1230,7 +1230,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         }
         if (index == 1) {
             Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
-            frame *= motion->m_owner->field_0x198;
+            frame *= motion->m_owner->m_smoothNormalMatrix;
             frame.RotateZ(motion->m_owner->m_rotation.z);
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
@@ -1239,7 +1239,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
                                       &record.field_0x0[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
         } else {
             Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
-            frame *= motion->m_owner->field_0x198;
+            frame *= motion->m_owner->m_smoothNormalMatrix;
             frame.RotateZ(motion->m_owner->m_rotation.z);
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
@@ -1257,7 +1257,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
     } else {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
+        Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1290,7 +1290,7 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
     } else {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
+        Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1323,7 +1323,7 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
         Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[2], record.field_0xD0);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
-        Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
+        Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
@@ -1405,9 +1405,9 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
             Vector3 up;
             Vector3 forward;
             Vector3 side;
-            Vector3 target(motion->m_owner->field_0x24C->GetSmoothedAimPos());
+            Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
             forward = (position - target).Normalized();
-            up = -motion->m_owner->field_0x24C->TransformToWorld(Vector3(0.0f, 1.0f, 0.0f));
+            up = -motion->m_owner->m_target->TransformToWorld(Vector3(0.0f, 1.0f, 0.0f));
             side = Cross(up, forward);
             up = Cross(forward, side).Normalized();
             UnkRotation3 rotation = fn_8040F364(forward, up);
@@ -1431,7 +1431,7 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     if (!motion->m_owner->m_status.Test(PlayerStatus::HoldObject)) {
         return;
     }
-    if (motion->m_owner->fn_80073604().expired()) {
+    if (motion->m_owner->GetHeldObject().expired()) {
         return;
     }
     Matrix34 matrix;
@@ -1440,9 +1440,9 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
     if (motion->field_0x490[0].field_0xD0 > 0.0f) {
         Vector3 axis;
-        axis = -motion->m_owner->fn_80079698();
+        axis = -motion->m_owner->GetUp();
         Vector3 forward;
-        forward = motion->m_owner->fn_800796DC();
+        forward = motion->m_owner->GetForward();
         Vector3 up;
         up = Cross(axis, forward);
         axis = Cross(forward, up).Normalized();
@@ -1456,11 +1456,11 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     }
     fn_8040FA20(&matrix, position);
     Matrix34ToMotionMatrix(data->matrix, &matrix);
-    boost::shared_ptr<PickupCharInfo> held = motion->m_owner->fn_80073604().lock();
+    boost::shared_ptr<PickupCharInfo> held = motion->m_owner->GetHeldObject().lock();
     Vector3 axis;
-    axis = motion->m_owner->fn_80079698();
+    axis = motion->m_owner->GetUp();
     Vector3 forward;
-    forward = motion->m_owner->fn_800796DC();
+    forward = motion->m_owner->GetForward();
     UnkRotation3 rotation = fn_8040F364(forward, axis);
     Matrix34 frame = Matrix34::Translation(position);
     frame.RotateY(rotation.y);
@@ -1540,11 +1540,11 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     MotionMatrixToMatrix34(&matrix, data->matrix);
     Quat target;
     float rate;
-    if (motion->field_0x60.Test(1) && motion->m_owner->field_0x24C->HasAimPos()) {
+    if (motion->field_0x60.Test(1) && motion->m_owner->m_target->HasAimPos()) {
         Vector3 local;
         Vector3 direction;
         Vector3 position;
-        position = motion->m_owner->field_0x24C->GetAimPos();
+        position = motion->m_owner->m_target->GetAimPos();
         local = matrix.Inverse() * position;
         direction = local.Normalized();
         angles = fn_8040F760(direction);

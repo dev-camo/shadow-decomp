@@ -74,12 +74,13 @@ static Vector3 TransformOffsetXZ(const boost::shared_ptr<CharInfo> &base, const 
     return position;
 }
 
-/* Returns the candidate that lies furthest along the Npc's facing direction (fn_800796DC), or the
- * zero vector when none beats a dot product of -2 (name and behaviour inferred). count must be at
- * least 1: the loop tests it only after the first candidate. */
+/* Returns the candidate that lies furthest along the Npc's facing direction
+ * (PlayerBase::GetForward), or the zero vector when none beats a dot product of -2 (name and
+ * behaviour inferred). count must be at least 1: the loop tests it only after the first
+ * candidate. */
 static Vector3 SelectForwardCandidate(const boost::shared_ptr<Npc> &npc, const Vector3 *candidates,
                                       int count) {
-    Vector3 forward(npc->fn_800796DC());
+    Vector3 forward(npc->GetForward());
     const Vector3 *best = 0;
     float bestDot = -2.0f;
     do {

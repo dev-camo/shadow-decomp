@@ -51,11 +51,11 @@ class BossSonic : public Npc {
     }
     /* Creates the NPC's tasks and passes the NPC and its work to them (slot name kept from
      * PlayerBase). */
-    virtual void fn_80079AB0();
+    virtual void Initialize();
 
-    /* Allocates the boss, points its weak pointer at 0x260 at it and gives it partner (name
-     * inferred). The allocation is unchecked: the shared pointer takes a null pointer when it
-     * fails, and the next statement then reads through it. */
+    /* Allocates the boss, points its m_self at it and gives it partner (name inferred). The
+     * allocation is unchecked: the shared pointer takes a null pointer when it fails, and the next
+     * statement then reads through it. */
     static boost::shared_ptr<Npc> Create(const boost::shared_ptr<CharInfo> &partner);
 
     /* Creates the work for self, stores partner in it and creates the tasks (name inferred).
@@ -71,7 +71,7 @@ CHECK_SIZEOF(BossSonic, 0x29C);
 
 boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &partner) {
     boost::shared_ptr<BossSonic> boss = boost::shared_ptr<BossSonic>(new BossSonic);
-    boss->field_0x260 = boss;
+    boss->m_self = boss;
     boss->Initialize(boss, partner);
     return boss;
 }
@@ -89,36 +89,36 @@ void BossSonic::Initialize(const boost::shared_ptr<BossSonic> &self,
                            const boost::shared_ptr<CharInfo> &partner) {
     m_work = boost::shared_ptr<BossSonicWork>(new BossSonicWork(self));
     m_work->m_partner = partner;
-    fn_80079AB0();
+    Initialize();
 }
 
 /* As NpcSonic's, with Boss Sonic's target, executer and control factory; the executer and the
- * control factory also receive the work. The boss must be owned by a shared pointer and its weak
- * pointer at 0x260 must refer to it (Create sets it), and m_work must be set (Initialize creates
- * it first). The named task must be
- * allocated, because its name is stored at once, and the controller and the executer must have
- * registered themselves at 0x224 and 0x22C, because the factory setters at the end call them. */
-void BossSonic::fn_80079AB0() {
-    boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(field_0x260.lock());
+ * control factory also receive the work. The boss must be owned by a shared pointer and its m_self
+ * must refer to it (Create sets it), and m_work must be set (Initialize creates it first). The
+ * named task must be allocated, because its name is stored at once, and the controller and the
+ * executer must have registered themselves in m_controller and m_executer, because the factory
+ * setters at the end call them. */
+void BossSonic::Initialize() {
+    boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(m_self.lock());
 
-    field_0x268 = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
-    field_0x26C = new Task(TaskManager::Instance()->GetTaskRoot(13));
-    field_0x26C->m_name = s_name;
-    fn_800B8310(field_0x268, field_0x260);
+    m_watchTask = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
+    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
+    m_rootTask->m_name = s_name;
+    fn_800B8310(m_watchTask, m_self);
 
-    PlayerBase::fn_80079AB0();
+    PlayerBase::Initialize();
 
-    field_0x24C = new BossSonicTarget(npc);
-    new Controller(field_0x268, npc);
-    fn_80094088(field_0x26C, npc);
-    CreateExecuter(field_0x26C, npc, m_work);
-    Sonic::CreateMotion(field_0x26C, npc);
-    new Attack(field_0x26C, npc);
-    new Effect(field_0x26C, npc);
-    Sonic::CreateSound(field_0x26C, npc);
-    field_0x248 = new UnkObject_80095BD4(npc);
-    field_0x224->fn_8009EBC8(CreateControlFactory(npc, m_work));
-    field_0x22C->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
+    m_target = new BossSonicTarget(npc);
+    new Controller(m_watchTask, npc);
+    fn_80094088(m_rootTask, npc);
+    CreateExecuter(m_rootTask, npc, m_work);
+    Sonic::CreateMotion(m_rootTask, npc);
+    new Attack(m_rootTask, npc);
+    new Effect(m_rootTask, npc);
+    Sonic::CreateSound(m_rootTask, npc);
+    m_charaColli = new UnkObject_80095BD4(npc);
+    m_controller->fn_8009EBC8(CreateControlFactory(npc, m_work));
+    m_executer->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
     fn_80073770(0.0f);
 }
@@ -134,7 +134,7 @@ boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &charact
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::BossSonic::BossSonic::Create(character);
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->field_0x224->fn_8009EBA4(Player::Control::InitializeArgs(2));
+        npc->m_controller->fn_8009EBA4(Player::Control::InitializeArgs(2));
         npc->GetInput()->fn_800A871C(1);
     }
     return npc;

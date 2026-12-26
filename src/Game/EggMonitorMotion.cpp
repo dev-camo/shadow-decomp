@@ -154,7 +154,7 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     m_preUpdateFn = entry->functions->preUpdate;
     m_postUpdateFn = entry->functions->postUpdate;
     field_0x450 = 0;
-    m_npcOwner->field_0xB4.Clear();
+    m_npcOwner->m_motionWorkFlags.Clear();
 }
 
 /* While bit 2 of field_0x60 is set, adds the clump of each model; null models and null clumps
@@ -174,15 +174,15 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
- * without a null check; and when fn_80073A20() remains false at the end of the update,
- * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
- * immediately. */
-/* Update calls this only in state 1. Unless the owner's first fn_80073A20 check returns early, it
- * ends by calling UpdateClumpUVAnim with dt and -1.0f for every model whose clump is non-null. */
+ * without a null check; and when PlayerBase::IsHidden() remains false at the end of the update,
+ * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
+/* Update calls this only in state 1. Unless the owner's first PlayerBase::IsHidden check returns
+ * early, it ends by calling UpdateClumpUVAnim with dt and -1.0f for every model whose clump is
+ * non-null. */
 void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
     UpdateVisibility();
-    if (m_npcOwner->fn_80073A20()) {
+    if (m_npcOwner->IsHidden()) {
         return;
     }
 
@@ -216,9 +216,9 @@ void MotionImpl::UpdateMotion(float dt) {
         }
     }
 
-    m_npcOwner->fn_80079860();
-    if (!m_npcOwner->fn_80073A20()) {
-        fn_803563D0(m_npcOwner->field_0x278, 2.0f);
+    m_npcOwner->UpdateGround();
+    if (!m_npcOwner->IsHidden()) {
+        fn_803563D0(m_npcOwner->m_ground, 2.0f);
     }
 
     for (int i = 0; i < 5; i++) {
@@ -288,7 +288,7 @@ void MotionImpl::UnkSlot14() {
  * it itself. */
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
-    int key = m_npcOwner->fn_80078C4C();
+    int key = m_npcOwner->GetResourceKey();
     unsigned int boneId = res->GetBoneId(key, 11);
     field_0x3E0 = res->GetMotionId(key, 12);
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);

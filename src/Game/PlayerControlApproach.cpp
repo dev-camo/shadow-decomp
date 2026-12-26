@@ -27,13 +27,13 @@ void Approach::Initialize(int, const InitializeArgs &args) {
     boost::shared_ptr<Target> target = m_target.lock();
     if (target.get() != 0) {
         m_targetInfo = target->m_info;
-        fn_80095A64(m_player->field_0x248, m_targetInfo);
+        fn_80095A64(m_player->m_charaColli, m_targetInfo);
     }
     m_time = 0.0f;
 }
 
 void Approach::fn_8009E17C(int) {
-    fn_80095A40(m_player->field_0x248);
+    fn_80095A40(m_player->m_charaColli);
 }
 
 /* Ends, by asking the player's controller for the control with id 0, when the target or its
@@ -42,19 +42,19 @@ void Approach::fn_8009E17C(int) {
  * that the target gives for that position (fn_801E73EC), clears its y, normalises it
  * (Vector3::Normalize) and sends the player an AccelerateInputCommand with half of it (the command
  * is null when its allocation fails). When the dot product of the normalised vector and the
- * player's vector from fn_800796DC is at least 0.966 and the character info that fn_80095A10 gives
- * for the player's object at 0x248 is the target's, it sends the command of m_action, if any, and
- * ends in the same way. */
+ * player's vector from PlayerBase::GetForward is at least 0.966 and the character info that
+ * fn_80095A10 gives for the player's m_charaColli is the target's, it sends the command of
+ * m_action, if any, and ends in the same way. */
 void Approach::Update(float dt) {
     if (m_target.expired() || m_targetInfo.expired() ||
         !m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
+        m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
         return;
     }
 
     m_time += dt;
     if (m_time >= 1.0f) {
-        m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
+        m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
         return;
     }
 
@@ -64,12 +64,12 @@ void Approach::Update(float dt) {
     Vector3 direction = target->fn_801E73EC(&m_player->m_position) - m_player->m_position;
     direction.y = 0.0f;
     direction.Normalize();
-    float dot = Dot(direction, m_player->fn_800796DC());
+    float dot = Dot(direction, m_player->GetForward());
     direction *= 0.5f;
     m_player->ReceiveCommand(new AccelerateInputCommand(direction, 1));
 
     if (dot >= 0.966f) {
-        boost::shared_ptr<CharInfo> info = fn_80095A10(m_player->field_0x248).lock();
+        boost::shared_ptr<CharInfo> info = fn_80095A10(m_player->m_charaColli).lock();
         if (info == targetInfo) {
             switch (m_action) {
             case 1:
@@ -79,7 +79,7 @@ void Approach::Update(float dt) {
                 m_player->ReceiveCommand(new TurnOverCommand(m_target, 2));
                 break;
             }
-            m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
+            m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
             return;
         }
     }

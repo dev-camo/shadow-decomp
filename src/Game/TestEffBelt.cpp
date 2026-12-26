@@ -172,7 +172,7 @@ void EffBeltImpl::AddPoint(const Vector3 &position) {
 bool EffBeltImpl::UpdateFade() {
     if (!m_player.expired()) {
         boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
-        m_visible = !player->fn_80073A20();
+        m_visible = !player->IsHidden();
     }
     if (m_stopping) {
         ColorARGB step(8, 0, 0, 0);

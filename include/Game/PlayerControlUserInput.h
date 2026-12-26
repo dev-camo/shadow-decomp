@@ -70,7 +70,7 @@ class UserInput : public ControlBase {
     bool fn_800A1664(const boost::weak_ptr<Target> &target);
     /* Returns true when parallel-move input (button bit 0x100) is held and allowed. */
     bool fn_800A18B0(const UnkObject_80079F8C *input);
-    /* Returns false and requests control id 2 when idle timer (input->field_0x84) >= 10.0f;
+    /* Returns false and requests control id 2 when the idle time (input->m_idleTime) is >= 10.0f;
      * otherwise returns true. */
     bool fn_800A191C();
 

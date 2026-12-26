@@ -40,7 +40,7 @@ LineHang::~LineHang() {}
 
 bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
     const InitializeArgsLineHang &hangArgs = static_cast<const InitializeArgsLineHang &>(args);
-    if (m_player->field_0x9C > 0.0f) {
+    if (m_player->m_hangWaitTime > 0.0f) {
         return false;
     }
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
@@ -53,17 +53,17 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
     int mode = fn_8008ABC8(hangArgs.m_line);
     Vector3 closest(fn_8040FC3C(seg.get(), &m_player->m_position));
     if (mode == 0) {
-        if (Dot(closest - m_player->m_position, m_player->field_0xE8) > 0.0f) {
+        if (Dot(closest - m_player->m_position, m_player->m_worldUp) > 0.0f) {
             return true;
         }
     } else {
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             return false;
         }
-        Vector3 forward(m_player->fn_800796DC());
+        Vector3 forward(m_player->GetForward());
         if (Dot(closest - (m_player->m_position + forward * -1.0f), forward) < 0.0f) {
-            UnkPlayerRecord_80078CEC *rec = m_player->fn_80078CEC(1);
-            if (Dot(closest - (rec->field_0xC + forward * -1.0f), forward) < 0.0f) {
+            UnkPlayerRecord_80078CEC *rec = m_player->GetHistoryRecord(1);
+            if (Dot(closest - (rec->position + forward * -1.0f), forward) < 0.0f) {
                 return false;
             }
         }
@@ -87,23 +87,23 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_mode = fn_8008ABC8(m_line);
     if (m_mode == 0) {
-        m_player->field_0x230->fn_8006CB7C(0xE, 2.0f);
+        m_player->m_motion->fn_8006CB7C(0xE, 2.0f);
     } else {
-        m_player->field_0x230->fn_8006CB7C(0xF, 2.0f);
+        m_player->m_motion->fn_8006CB7C(0xF, 2.0f);
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
     m_player->field_0x18.Clear();
     if (previousId == 0x18) {
         fn_8008ACCC();
     }
-    m_gravity = m_player->field_0xF4;
+    m_gravity = m_player->m_up;
     if (!m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
         target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
     }
     m_blendTimer = 0.1f;
     fn_8008A838();
-    m_player->field_0x240->PlaySound(0x14);
+    m_player->m_sound->PlaySound(0x14);
     fn_8034DF48(0xA, m_player->field_0x54);
 }
 
@@ -119,7 +119,7 @@ void LineHang::fn_802EB454(int) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
         target->ReceiveCommand(new LeaveCommand(m_player, m_player->m_position));
     }
-    m_player->field_0x9C = 0.5f;
+    m_player->m_hangWaitTime = 0.5f;
 }
 
 void LineHang::fn_80072420(CharCommand *command) {
@@ -139,7 +139,7 @@ void LineHang::fn_80072420(CharCommand *command) {
                 accelCmd->m_acceleration.y * accelCmd->m_acceleration.y +
                 accelCmd->m_acceleration.z * accelCmd->m_acceleration.z <
             0.0001f) {
-            m_gravity = m_player->field_0xE8;
+            m_gravity = m_player->m_worldUp;
         } else {
             m_gravity = -accelCmd->m_acceleration.Normalized();
         }
@@ -148,7 +148,7 @@ void LineHang::fn_80072420(CharCommand *command) {
     }
     case 0x104:
         if (m_player->m_status.Test(PlayerStatus::Stream)) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(0x18));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -159,9 +159,9 @@ void LineHang::fn_80072420(CharCommand *command) {
             break;
         default:
             if (m_player->m_status.Test(PlayerStatus::Stream)) {
-                m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
+                m_player->m_executer->fn_800A7F14(InitializeArgs(0x18));
             } else {
-                m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             }
             break;
         }
@@ -202,32 +202,32 @@ void LineHang::Update(float dt) {
         break;
     }
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
+        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
 }
 
 void LineHang::fn_8008AF08(float dt) {
     if (m_player->m_status.Test(PlayerStatus::Stream)) {
-        m_player->field_0xF4 = m_gravity;
-        if (m_player->field_0x230->fn_800AA7B0() != 0x28) {
-            m_player->field_0x230->fn_8006CB7C(0x28, 10.0f);
+        m_player->m_up = m_gravity;
+        if (m_player->m_motion->fn_800AA7B0() != 0x28) {
+            m_player->m_motion->fn_8006CB7C(0x28, 10.0f);
         }
     } else {
-        if (m_player->field_0x230->fn_800AA7B0() != 0xE) {
-            m_player->field_0x230->fn_8006CB7C(0xE, 10.0f);
+        if (m_player->m_motion->fn_800AA7B0() != 0xE) {
+            m_player->m_motion->fn_8006CB7C(0xE, 10.0f);
         }
     }
-    fn_8009339C(m_player, &m_player->field_0xF4);
+    fn_8009339C(m_player, &m_player->m_up);
     fn_8008A65C(dt);
     if (!m_player->m_status.Test(PlayerStatus::Stream) &&
         m_player->m_status.Test(PlayerStatus::HasInput) &&
-        m_player->field_0xB8.LengthSquared() > 0.25f) {
-        switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
+        m_player->m_inputVector.LengthSquared() > 0.25f) {
+        switch (fn_80093C60(m_player, &m_player->m_inputVector)) {
         case 1:
-            m_player->field_0x230->fn_800AA7B8(1.0f);
+            m_player->m_motion->fn_800AA7B8(1.0f);
             break;
         case 2:
-            m_player->field_0x230->fn_800AA7B8(-1.0f);
+            m_player->m_motion->fn_800AA7B8(-1.0f);
             break;
         }
     }
@@ -236,26 +236,26 @@ void LineHang::fn_8008AF08(float dt) {
 void LineHang::fn_8008AD14(float dt) {
     fn_8008A65C(dt);
     if ((m_player->m_status.Test(PlayerStatus::HasInput) &&
-         m_player->field_0xB8.LengthSquared() > 0.25f) ||
+         m_player->m_inputVector.LengthSquared() > 0.25f) ||
         m_flags.Test(2)) {
         Vector3 inputDir(fn_80093FC0(m_player));
         /* The original ignores the result of this call (USA (GUPE8P) 0x8008ADA0). */
-        m_player->field_0xB8.Dot(inputDir);
-        if (m_player->field_0xB8.z < -0.5f) {
-            m_player->field_0x230->fn_800AA7B8(1.0f);
-        } else if (m_player->field_0xB8.z > 0.5f || m_flags.Test(2)) {
+        m_player->m_inputVector.Dot(inputDir);
+        if (m_player->m_inputVector.z < -0.5f) {
+            m_player->m_motion->fn_800AA7B8(1.0f);
+        } else if (m_player->m_inputVector.z > 0.5f || m_flags.Test(2)) {
             if (m_flags.Test(0) && m_flags.Test(1)) {
-                m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             } else {
-                m_player->field_0x230->fn_800AA7B8(-1.0f);
+                m_player->m_motion->fn_800AA7B8(-1.0f);
                 m_flags.Reset(1);
                 if (!m_flags.Test(0)) {
                     AudioManager::Instance()->Play(0x3007, 0, this, SE_OPTION_RENEW, 0, 5);
                 }
             }
         }
-        if (fn_8000A980(m_player->field_0xB8.x) > 0.5f) {
-            m_player->m_rotation.y -= 4.5f * dt * m_player->field_0xB8.x;
+        if (fn_8000A980(m_player->m_inputVector.x) > 0.5f) {
+            m_player->m_rotation.y -= 4.5f * dt * m_player->m_inputVector.x;
         }
     } else if (m_flags.Test(0)) {
         m_flags.Set(1);
@@ -276,7 +276,7 @@ int LineHang::fn_8008ABC8(const boost::weak_ptr<Line> &line) {
     boost::shared_ptr<Line> seg = line.lock();
     if (seg.get() != 0) {
         Vector3 dir((seg->start - seg->end).Normalized());
-        if (fn_8000A980(Dot(dir, m_player->field_0xE8)) > 0.5f) {
+        if (fn_8000A980(Dot(dir, m_player->m_worldUp)) > 0.5f) {
             return 1;
         }
     }
@@ -289,7 +289,7 @@ void LineHang::fn_8008A838() {
         Vector3 targetPos(m_player->m_position + fn_8008A75C());
         m_anchorPos = fn_8040FC3C(seg.get(), &targetPos);
         Vector3 endPt;
-        if (Dot(seg->start - seg->end, m_player->field_0x1C8) >= 0.0f) {
+        if (Dot(seg->start - seg->end, m_player->m_normal) >= 0.0f) {
             endPt = seg->end;
         } else {
             endPt = seg->start;
@@ -301,28 +301,29 @@ void LineHang::fn_8008A838() {
         }
         if (m_mode == 0) {
             Vector3 lineDir(seg->end - seg->start);
-            Vector3 side(Cross(lineDir, m_player->field_0xF4).Normalized());
-            if (Dot(side, m_player->fn_800796DC()) < 0.0f) {
+            Vector3 side(Cross(lineDir, m_player->m_up).Normalized());
+            if (Dot(side, m_player->GetForward()) < 0.0f) {
                 side = -side;
             }
             m_facing = side;
         } else {
-            m_facing = m_player->fn_800796DC();
+            m_facing = m_player->GetForward();
         }
     }
 }
 
 Vector3 LineHang::fn_8008A75C() {
     /* Matching workaround: calls m_player.operator->() instead of m_player.get() because the
-     * original calls shared_ptr<PlayerBase>::operator->() (USA (GUPE8P) 0x8008A784, 0x8008A7D8)
-     * as a member call on m_player (m_player->fn_800796DC()); m_player.get() emits an extra
-     * out-of-line shared_ptr<PlayerBase>::get() copy. Revisit if fn_800796DC becomes a
-     * PlayerBase member. */
+     * original calls shared_ptr<PlayerBase>::operator->() (USA (GUPE8P) 0x8008A784, 0x8008A7D8) as
+     * a member call on m_player (m_player->GetForward()); m_player.get() emits an extra out-of-line
+     * shared_ptr<PlayerBase>::get() copy. Revisit if PlayerBase::GetForward becomes a PlayerBase
+     * member. */
     if (m_mode == 0) {
-        return m_player->field_0x17C * s_mode0UpOffset +
-               m_player->fn_800796DC() * s_mode0ForwardOffset;
+        return m_player->m_smoothNormal * s_mode0UpOffset +
+               m_player->GetForward() * s_mode0ForwardOffset;
     }
-    return m_player->field_0x17C * s_mode1UpOffset + m_player->fn_800796DC() * s_mode1ForwardOffset;
+    return m_player->m_smoothNormal * s_mode1UpOffset +
+           m_player->GetForward() * s_mode1ForwardOffset;
 }
 
 void LineHang::fn_8008A65C(float dt) {

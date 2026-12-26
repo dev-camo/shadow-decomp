@@ -80,7 +80,7 @@ void ElecFan::UpdateBody(float dt) {
             Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(target.get());
 
             if (player != 0) {
-                target->ReceiveCommand(new AccelerateCommand(player->field_0xE8 * -30.0f, 4));
+                target->ReceiveCommand(new AccelerateCommand(player->m_worldUp * -30.0f, 4));
             }
         }
     }

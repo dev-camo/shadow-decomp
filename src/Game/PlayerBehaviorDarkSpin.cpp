@@ -37,8 +37,8 @@ void DarkSpin::Initialize(int, const InitializeArgs &args) {
     fn_80076A58(&m_handle, darkSpinArgs.field_0x8);
     fn_800ABAA4(&m_handle, true);
     m_speed = m_player->field_0x18.Length();
-    m_up = m_player->fn_80079698();
-    m_player->fn_8007922C();
+    m_up = m_player->GetUp();
+    m_player->StartIgnoreInput();
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::NoChaosPower);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
@@ -46,14 +46,14 @@ void DarkSpin::Initialize(int, const InitializeArgs &args) {
 #if !defined(VERSION_GUPE8P)
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
 #endif
-    m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
-    m_player->field_0x240->PlaySound(0x1D);
-    m_sound = m_player->field_0x240->PlayLoopSound(0x1E, this);
+    m_player->m_motion->fn_8006CB7C(0xC, 0.0f);
+    m_player->m_sound->PlaySound(0x1D);
+    m_sound = m_player->m_sound->PlayLoopSound(0x1E, this);
     m_state = 0;
 }
 
 void DarkSpin::fn_802EB454(int) {
-    m_player->fn_800791BC();
+    m_player->EndIgnoreInput();
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPathUntilLeft);
@@ -84,18 +84,18 @@ void DarkSpin::Update(float dt) {
         if (fn_8007646C(&m_handle)) {
             fn_800ABAE8(&m_handle, 0, 0, &up);
         } else {
-            up = m_player->fn_80079698();
+            up = m_player->GetUp();
         }
-        m_player->field_0x240->PlaySound(0x1F);
+        m_player->m_sound->PlaySound(0x1F);
         m_sound.Stop();
         fn_8007D080();
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(up));
+        m_player->m_executer->fn_800A7F14(InitializeArgsJump(up));
         return;
     }
     }
 
     if (!m_effect.expired()) {
-        if (m_player->fn_80073A20()) {
+        if (m_player->IsHidden()) {
             m_effect.lock()->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
@@ -111,7 +111,7 @@ bool DarkSpin::fn_8007D1DC(float dt) {
         return false;
     }
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
+        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     return true;
 }
@@ -125,7 +125,7 @@ void DarkSpin::fn_8007D164(float) {
 
 void DarkSpin::fn_8007D0FC() {
     if (m_effect.expired()) {
-        m_effect = fn_800A2854(m_player->field_0x23C, 0, 0x5E);
+        m_effect = fn_800A2854(m_player->m_effect, 0, 0x5E);
     }
 }
 

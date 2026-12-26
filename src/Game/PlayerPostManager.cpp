@@ -57,21 +57,21 @@ void UpdateCameraTargets() {
                 boost::dynamic_pointer_cast<PlayerBase>(character);
 
             PJSCameraTargetInfo info;
-            if (player->field_0x258.expired()) {
+            if (player->m_vehicle.expired()) {
                 info.m_cameraTargetPos = player->m_position;
                 info.field_0xC = player->field_0x18;
             } else {
-                boost::shared_ptr<Vehicle::TVehicleBase> vehicle = player->field_0x258.lock();
+                boost::shared_ptr<Vehicle::TVehicleBase> vehicle = player->m_vehicle.lock();
                 info.m_cameraTargetPos = vehicle->m_position;
                 info.field_0xC = vehicle->field_0x18;
             }
-            info.field_0x18 = player->fn_80079698();
-            info.field_0x24 = player->fn_800796DC();
-            info.field_0x30 = player->field_0xE8;
+            info.field_0x18 = player->GetUp();
+            info.field_0x24 = player->GetForward();
+            info.field_0x30 = player->m_worldUp;
             info.m_playerStatus = player->m_status;
             if (!g_gameState.currentStage.IsStopped() &&
                 !player->m_status.Test(Player::PlayerStatus::IgnoreInput)) {
-                info.field_0x4C = player->GetInput()->field_0x8;
+                info.field_0x4C = player->GetInput()->m_subStick;
             }
             /* Matching workaround: the manager is named before the call because the original
              * loads the player's word at 0x54 after Instance returns; with the call written

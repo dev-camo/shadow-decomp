@@ -114,8 +114,8 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     filter.field_0x0 = includeMask;
     filter.field_0x4 = excludeMask;
     filter.player = player;
-    if (player && player->field_0x248 != NULL) {
-        filter.ignored.push_back(fn_800959E0(player->field_0x248));
+    if (player && player->m_charaColli != NULL) {
+        filter.ignored.push_back(fn_800959E0(player->m_charaColli));
     }
     if (ignored != NULL) {
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
@@ -170,7 +170,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 }
                 if (Dot(hitNormal, player->field_0x18) <= 0.0f) {
                     if (!player->m_status.Test(Player::PlayerStatus::OnGround) &&
-                        Dot(player->field_0x18, player->field_0xE8) < 0.0f) {
+                        Dot(player->field_0x18, player->m_worldUp) < 0.0f) {
                         float speed = player->field_0x18.Length();
                         if (!fn_8000A950(speed)) {
                             fn_8040F990(NULL, &player->field_0x18, player->field_0x18, hitNormal);
@@ -194,7 +194,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 }
                 u32 attr = node->GetRangeAttr();
                 if (!stopped && (attr & normalMask) != 0 &&
-                    Dot(hitFaceNormal, player->field_0x1C8) >= 0.17364818f) {
+                    Dot(hitFaceNormal, player->m_normal) >= 0.17364818f) {
                     *outNormal += hitFaceNormal;
                     normalCount += 1.0f;
                 }
@@ -222,12 +222,12 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 if (outMoveRecord != NULL && !hitCharInfo.expired()) {
                     outMoveRecord->Set(hitCharInfo, node->GetTarget(), node->field_0xC);
                 }
-                if (player->field_0x68) {
+                if (player->m_collisionEventHandler) {
                     Player::CollisionEventArgs args;
                     args.field_0x0 = player;
                     args.field_0x8 = node;
                     args.field_0xC = hitCharInfo;
-                    player->field_0x68(args);
+                    player->m_collisionEventHandler(args);
                 }
             }
             if (pushCount > 1.0f) {
@@ -279,14 +279,14 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
     u32 attr = 0;
     u32 kind = 0;
     Line seg;
-    seg.start = *position + player->field_0x1C8 * (player->GetRadius() - 0.1f);
-    seg.end = *position - player->field_0x1C8 * (player->GetRadius() - 0.1f);
+    seg.start = *position + player->m_normal * (player->GetRadius() - 0.1f);
+    seg.end = *position - player->m_normal * (player->GetRadius() - 0.1f);
     Vector3 hitPoint;
     Vector3 hitNormal;
     float dist = fn_800979E8(player, &hitPoint, &hitNormal, NULL, &attr, &kind, &seg, NULL, 0x24,
                              0x40000, 2);
     if (dist <= 0.0f) {
-        seg.start = player->field_0xD0;
+        seg.start = player->m_previousPosition;
         seg.end = *position;
         if (!IsNearZero(seg.start - seg.end)) {
             dist = fn_800979E8(player, &hitPoint, &hitNormal, NULL, &attr, &kind, &seg, NULL, 0x24,
@@ -300,8 +300,8 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
         if ((attr & 0x20) != 0) {
             player->m_touchFlags.Set(Player::PlayerTouch::FallDead);
         }
-        if (player->field_0x23C != NULL) {
-            fn_800A299C(player->field_0x23C, kind, &hitPoint, &hitNormal);
+        if (player->m_effect != NULL) {
+            fn_800A299C(player->m_effect, kind, &hitPoint, &hitNormal);
         }
     }
 }
@@ -365,13 +365,13 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
                             const boost::shared_ptr<Player::PlayerBase> &player,
                             const Vector2 *offsets) {
     Line seg;
-    Vector3 forward(player->fn_800796DC());
-    Vector3 up(player->field_0xE8);
+    Vector3 forward(player->GetForward());
+    Vector3 up(player->m_worldUp);
     seg.end = player->m_position + forward * (offsets->x + player->GetRadius());
     seg.start = seg.end + up * offsets->y;
 
     Vector3 movePerp;
-    fn_8040F990(&movePerp, NULL, player->m_position - player->field_0xD0, up);
+    fn_8040F990(&movePerp, NULL, player->m_position - player->m_previousPosition, up);
     seg.start -= movePerp;
 
     Vector3 topNormal;
@@ -417,8 +417,8 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     filter.field_0x0 = includeMask;
     filter.field_0x4 = excludeMask;
     filter.player = player;
-    if (player && player->field_0x248 != NULL) {
-        filter.ignored.push_back(fn_800959E0(player->field_0x248));
+    if (player && player->m_charaColli != NULL) {
+        filter.ignored.push_back(fn_800959E0(player->m_charaColli));
     }
     if (ignored != NULL) {
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
@@ -470,8 +470,8 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     player->m_touchFlags.Reset(Player::PlayerTouch::Loop);
     player->m_touchFlags.Reset(Player::PlayerTouch::NoCliffCheck);
 
-    Vector3 pos(player->field_0xD0);
-    Vector3 motion(player->m_position - player->field_0xD0);
+    Vector3 pos(player->m_previousPosition);
+    Vector3 motion(player->m_position - player->m_previousPosition);
     Vector3 lastMotion;
     Vector3 groundNormal;
     groundNormal.x = 0.0f;
@@ -497,19 +497,19 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     bool hit = SweepSphere(&groundNormal, normalMask, includeMask, 0x40000, player, &pos, &motion,
                            ignored, &lastMotion, NULL, 8);
     if (hit) {
-        if (Dot(groundNormal, player->field_0x1C8) >= 0.17364818f &&
+        if (Dot(groundNormal, player->m_normal) >= 0.17364818f &&
             Dot(groundNormal, motion) <= 0.0f) {
             grounded = true;
         } else {
-            groundNormal = player->field_0xF4;
+            groundNormal = player->m_up;
         }
     } else {
-        groundNormal = player->field_0xF4;
+        groundNormal = player->m_up;
     }
 
     if (player->m_status.Test(Player::PlayerStatus::WallRun)) {
         Vector3 downOffset;
-        downOffset = player->field_0xF4 * -(motion.Length() + 2.37f * player->GetRadius());
+        downOffset = player->m_up * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
         if (fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask, 0x40000,
@@ -527,7 +527,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         }
     } else {
         Vector3 upDir;
-        upDir = player->field_0x1C8;
+        upDir = player->m_normal;
         Vector3 downOffset;
         downOffset = upDir * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
@@ -568,7 +568,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             Vector3 snapNormal(groundNormal);
             if (SweepSphere(&snapNormal, normalMask, includeMask, 0x40000, player, &snapPos,
                             &downOffset, NULL, NULL, &moveRecord, 1) &&
-                Dot(snapNormal, player->field_0x1C8) >= 0.17364818f) {
+                Dot(snapNormal, player->m_normal) >= 0.17364818f) {
                 pos = snapPos;
                 groundNormal = snapNormal;
                 grounded = true;
@@ -587,11 +587,11 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         player->m_status.Reset(Player::PlayerStatus::OnGround);
     }
     if (player->m_status.Test(Player::PlayerStatus::KeepGroundNormal)) {
-        groundNormal = player->field_0x1C8;
+        groundNormal = player->m_normal;
     }
     fn_8009339C(player, &groundNormal);
     if (!player->m_status.Test(Player::PlayerStatus::OwnMoveRecord) && !fn_80096E20(NULL, player)) {
-        player->fn_80078E00(moveRecord);
+        player->SetMoveRecord(moveRecord);
     }
 }
 
@@ -633,7 +633,7 @@ extern "C" bool fn_80097050(const Vector3 *position) {
 
 extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player) {
     Line seg;
-    if (!player->field_0x22C->fn_800A7EEC(1)) {
+    if (!player->m_executer->fn_800A7EEC(1)) {
         return false;
     }
     if (player->m_status.Test(Player::PlayerStatus::IgnoreAccel)) {
@@ -642,13 +642,12 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     if (player->m_touchFlags.Test(Player::PlayerTouch::NoCliffCheck)) {
         return false;
     }
-    player->fn_80079860();
-    if (!player->field_0x278->field_0x24 ||
-        player->field_0x278->field_0x20 >= s_edgeCliffThreshold) {
+    player->UpdateGround();
+    if (!player->m_ground->isFound || player->m_ground->distance >= s_edgeCliffThreshold) {
         if (player->field_0x18.LengthSquared() > 10000.0f) {
-            Vector3 down(player->field_0xF4 * -(0.2f + player->GetRadius()));
+            Vector3 down(player->m_up * -(0.2f + player->GetRadius()));
             seg.start = player->m_position + down;
-            seg.end = player->field_0xD0 + down;
+            seg.end = player->m_previousPosition + down;
             float dist =
                 fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
             if (dist > 0.0f) {
@@ -672,7 +671,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
 extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
     Line seg;
     seg.start = player->m_position;
-    seg.end = player->m_position + player->fn_80079698() * height;
+    seg.end = player->m_position + player->GetUp() * height;
     float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
     if (dist < 0.0f || dist > height) {
         return true;
@@ -684,7 +683,7 @@ extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player,
 extern "C" bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
     Line seg;
     seg.start = player->m_position;
-    seg.end = player->m_position + player->field_0xE8 * height;
+    seg.end = player->m_position + player->m_worldUp * height;
     float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
     if (dist < 0.0f || dist > height) {
         return true;
@@ -793,7 +792,7 @@ void PlayerCharaColliImpl::fn_80096008() {
         for (UnkProbeIterator_80027374 it(hitList->Begin()); it != hitList->End(); it++) {
             boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
             boost::shared_ptr<CharInfo> info = world->fn_800C4568(colliWeak).lock();
-            if (info && !m_player->field_0x254->fn_80095EC4(info)) {
+            if (info && !m_player->m_options->fn_80095EC4(info)) {
                 switch (info->GetField0x50()) {
                 case 0x6F:
                     m_player->m_touchFlags.Set(PlayerTouch::ChaosControlCancelOn);
@@ -837,8 +836,8 @@ void PlayerCharaColliImpl::fn_80096008() {
         }
     }
 
-    Vector3 midPos((m_player->m_position + m_player->field_0xD0) * 0.5f);
-    Vector3 delta(m_player->m_position - m_player->field_0xD0);
+    Vector3 midPos((m_player->m_position + m_player->m_previousPosition) * 0.5f);
+    Vector3 delta(m_player->m_position - m_player->m_previousPosition);
     Vector2 angles = fn_8040F760(delta);
     UnkRotation3 rot(angles, 0.0f);
     field_0x18->SetPosition(midPos);
@@ -873,7 +872,7 @@ void PlayerCharaColliImpl::fn_80095C24(
     if (attacker) {
         boost::shared_ptr<CharInfo> owner = attacker->m_owner.lock();
         if (owner) {
-            if (owner == m_player || m_player->field_0x254->fn_80095EC4(owner)) {
+            if (owner == m_player || m_player->m_options->fn_80095EC4(owner)) {
                 param.field_0x54 = 8;
                 return;
             }
@@ -921,44 +920,44 @@ void PlayerCharaColliImpl::fn_80095C24(
 } // namespace Player
 
 UnkObject_80095BD4::UnkObject_80095BD4(const boost::shared_ptr<Player::PlayerBase> &player)
-    : field_0x0(new Player::PlayerCharaColliImpl(player)) {}
+    : m_impl(new Player::PlayerCharaColliImpl(player)) {}
 
 UnkObject_80095BD4::~UnkObject_80095BD4() {}
 
 extern "C" void fn_80095AF4(UnkObject_80095BD4 *object) {
-    object->field_0x0->fn_800965A4();
+    object->m_impl->fn_800965A4();
 }
 
 extern "C" void fn_80095AD0(UnkObject_80095BD4 *object) {
-    object->field_0x0->fn_80096570();
+    object->m_impl->fn_80096570();
 }
 
 extern "C" void fn_80095AAC(UnkObject_80095BD4 *object, bool enable) {
-    object->field_0x0->fn_800964BC(enable);
+    object->m_impl->fn_800964BC(enable);
 }
 
 extern "C" void fn_80095A88(UnkObject_80095BD4 *object) {
-    object->field_0x0->fn_80096008();
+    object->m_impl->fn_80096008();
 }
 
 extern "C" void fn_80095A64(UnkObject_80095BD4 *object, const boost::weak_ptr<CharInfo> &info) {
-    object->field_0x0->fn_80095FE4(info);
+    object->m_impl->fn_80095FE4(info);
 }
 
 extern "C" void fn_80095A40(UnkObject_80095BD4 *object) {
-    object->field_0x0->fn_80095FC0();
+    object->m_impl->fn_80095FC0();
 }
 
 extern "C" boost::weak_ptr<CharInfo> fn_80095A10(UnkObject_80095BD4 *object) {
-    return object->field_0x0->fn_80095F9C();
+    return object->m_impl->fn_80095F9C();
 }
 
 extern "C" boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800959E0(UnkObject_80095BD4 *object) {
-    return object->field_0x0->fn_80095F78();
+    return object->m_impl->fn_80095F78();
 }
 
 extern "C" boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
 fn_800959B0(UnkObject_80095BD4 *object) {
-    return object->field_0x0->fn_80095F54();
+    return object->m_impl->fn_80095F54();
 }

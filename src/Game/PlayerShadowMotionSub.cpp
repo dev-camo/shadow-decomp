@@ -58,11 +58,11 @@ CHECK_SIZEOF(MotionSub::Impl, 0x20);
 
 MotionSub::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner, int variant) : m_owner(owner) {
     ResourceManager *resources = ResourceManager::Instance();
-    int key = m_owner->fn_80078C4C();
+    int key = m_owner->GetResourceKey();
     const MotionSubModel *model = s_variantModels[variant];
     for (int i = 0; i < 3; model++, i++) {
         if (model->node < 0xE) {
-            m_nodes[i] = m_owner->field_0x230->fn_800AA760(model->node);
+            m_nodes[i] = m_owner->m_motion->fn_800AA760(model->node);
             m_clumps[i] = static_cast<RpClump *>(resources->GetData(key, model->resource));
         } else {
             m_nodes[i] = 0;
@@ -70,7 +70,7 @@ MotionSub::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner, int variant) :
         }
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
-            SetClumpMaterialParam(m_clumps[i], m_owner->field_0x230->GetMaterialParam());
+            SetClumpMaterialParam(m_clumps[i], m_owner->m_motion->GetMaterialParam());
         }
     }
     AddToWorlds();

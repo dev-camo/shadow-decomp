@@ -117,14 +117,14 @@ void ControlGun::Update(float dt) {
     }
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
-        m_owner->m_owner->field_0x230->fn_800AA640()) {
+        m_owner->m_owner->m_motion->fn_800AA640()) {
         if (m_cooldown == 0.0f && !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
             !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
             AnnounceAttack();
-            Player::PlayerTargetBase *targeting = m_owner->m_owner->field_0x24C;
+            Player::PlayerTargetBase *targeting = m_owner->m_owner->m_target;
             if (targeting && targeting->HasWeaponTarget()) {
                 m_cooldown = m_weapon->ShootAt(m_owner->m_owner->field_0x18,
-                                               m_owner->m_owner->field_0x24C->GetSmoothedAimPos());
+                                               m_owner->m_owner->m_target->GetSmoothedAimPos());
             } else {
                 m_cooldown = m_weapon->Shoot(m_owner->m_owner->field_0x18);
             }
@@ -162,7 +162,7 @@ void ControlGun::Update(float dt) {
 /* Sends an AnnounceAttackCommand(player, 4, 4) to the character of the player's current target,
  * when there is one. */
 void ControlGun::AnnounceAttack() {
-    Player::PlayerTargetBase *targeting = m_owner->m_owner->field_0x24C;
+    Player::PlayerTargetBase *targeting = m_owner->m_owner->m_target;
     if (targeting) {
         boost::weak_ptr<Target> target = targeting->GetWeaponTarget();
         if (!target.expired()) {

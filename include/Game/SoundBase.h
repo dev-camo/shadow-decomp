@@ -49,7 +49,7 @@ CHECK_SIZEOF(SoundTable, 0x8);
 /* Player::SoundBase (class name from RTTI; base Task): the base of a character's sound task.
  * Player::Npc::Sound and Player::Shadow::Sound (class names and bases from RTTI) implement the
  * three pure slots with their own sound tables. The constructor (0x802DBDF0) stores the class name
- * "Sound", copies the player, stores the new task in the word at 0x240 of the player and clears
+ * "Sound", copies the player, stores the new task in the player's m_sound and clears
  * m_variantCounter; the destructor (0x802DBD7C) clears that word of the player again. The method
  * names and m_variantCounter are inferred from the implementations and callers. The size is 0x38:
  * Task's 64-bit member gives the class 8-byte alignment, and both subclasses start their own
@@ -104,11 +104,10 @@ class SoundBase : public Task {
     /* 0x30 */ int m_variantCounter;
 
   private:
-    /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: the constructor stores the task in the word at 0x240 of the player and the
-     * destructor clears that word, so a memberwise copy would leave the player pointing at the
-     * original and either destructor would clear the other's registration. Declared and not
-     * defined. */
+    /* Copying is disabled in this reconstructed interface because the copy contract is unrecovered:
+     * the constructor stores the task in the player's m_sound and the destructor clears that, so a
+     * memberwise copy would leave the player pointing at the original and either destructor would
+     * clear the other's registration. Declared and not defined. */
     SoundBase(const SoundBase &);
     SoundBase &operator=(const SoundBase &);
 };

@@ -62,7 +62,7 @@ void UserInput::fn_8009E17C(int nextId) {
 void UserInput::Update(float dt) {
     (void)dt;
     if (m_player->field_0x5C == 2) {
-        if (fn_801F42C8(m_player->field_0x260, m_player->m_position)) {
+        if (fn_801F42C8(m_player->m_self, m_player->m_position)) {
             return;
         }
         if (!fn_800A191C()) {
@@ -100,31 +100,31 @@ void UserInput::Update(float dt) {
         MissionManager *mgr = MissionManager::Instance();
         MissionType cur = mgr->m_selected;
         MissionType next = cur;
-        if ((input->field_0x20 & 0x200) != 0) {
+        if ((input->m_pressed & 0x200) != 0) {
             next = MISSION_DARK;
         }
-        if ((input->field_0x20 & 0x400) != 0) {
+        if ((input->m_pressed & 0x400) != 0) {
             next = MISSION_NORMAL;
         }
-        if ((input->field_0x20 & 0x800) != 0) {
+        if ((input->m_pressed & 0x800) != 0) {
             next = MISSION_HERO;
         }
         if (next != cur) {
             if (mgr->fn_8016DDC4(next)) {
                 mgr->fn_8016DE3C(next);
             } else {
-                m_player->field_0x240->PlaySound(0);
+                m_player->m_sound->PlaySound(0);
             }
         }
     }
 
-    if ((input->field_0x24 & 0x20) != 0) {
+    if ((input->m_released & 0x20) != 0) {
         m_player->ReceiveCommand(new EndAttackCommand(2));
     }
-    if ((input->field_0x20 & 0x40) != 0) {
+    if ((input->m_pressed & 0x40) != 0) {
         m_player->ReceiveCommand(new StartActionCommand(2));
     }
-    if ((input->field_0x24 & 0x40) != 0) {
+    if ((input->m_released & 0x40) != 0) {
         m_player->ReceiveCommand(new EndActionCommand(2));
     }
 
@@ -145,15 +145,15 @@ void UserInput::Update(float dt) {
 
     bool consumed = false;
     if (cmdB.press != 0) {
-        if ((input->field_0x20 & 0x40) != 0) {
+        if ((input->m_pressed & 0x40) != 0) {
             targetB->ReceiveCommand(cmdB.press);
             if (targetB != m_player) {
                 consumed = true;
 #if !defined(VERSION_GUPE8P)
                 /* Japan (GUPJ8P) and PAL (GUPP8P) only: when the B command sent to another
-                 * character has type 0xD, call fn_800792D4 with 0.25f. */
+                 * character has type 0xD, call PlayerBase::IgnoreInputForTime with 0.25f. */
                 if (cmdB.press->m_type == 0xD) {
-                    m_player->fn_800792D4(0.25f);
+                    m_player->IgnoreInputForTime(0.25f);
                 }
 #endif
             }
@@ -162,14 +162,14 @@ void UserInput::Update(float dt) {
         }
     }
     if (cmdB.release != 0) {
-        if ((input->field_0x24 & 0x40) != 0) {
+        if ((input->m_released & 0x40) != 0) {
             targetB->ReceiveCommand(cmdB.release);
         } else {
             delete cmdB.release;
         }
     }
     if (cmdA.press != 0) {
-        if ((input->field_0x20 & 0x10) != 0 && !consumed) {
+        if ((input->m_pressed & 0x10) != 0 && !consumed) {
             targetA->ReceiveCommand(cmdA.press);
             if (targetA != m_player) {
                 consumed = true;
@@ -179,35 +179,35 @@ void UserInput::Update(float dt) {
         }
     }
     if (cmdA.release != 0) {
-        if ((input->field_0x24 & 0x10) != 0) {
+        if ((input->m_released & 0x10) != 0) {
             targetA->ReceiveCommand(cmdA.release);
         } else {
             delete cmdA.release;
         }
     }
     if (cmdX.press != 0) {
-        if ((input->field_0x20 & 0x20) != 0 && !consumed) {
+        if ((input->m_pressed & 0x20) != 0 && !consumed) {
             m_player->ReceiveCommand(cmdX.press);
         } else {
             delete cmdX.press;
         }
     }
     if (cmdX.release != 0) {
-        if ((input->field_0x24 & 0x20) != 0) {
+        if ((input->m_released & 0x20) != 0) {
             m_player->ReceiveCommand(cmdX.release);
         } else {
             delete cmdX.release;
         }
     }
     if (cmdY.press != 0) {
-        if ((input->field_0x20 & 0x80) != 0 && !consumed) {
+        if ((input->m_pressed & 0x80) != 0 && !consumed) {
             m_player->ReceiveCommand(cmdY.press);
         } else {
             delete cmdY.press;
         }
     }
     if (cmdY.release != 0) {
-        if ((input->field_0x24 & 0x80) != 0) {
+        if ((input->m_released & 0x80) != 0) {
             m_player->ReceiveCommand(cmdY.release);
         } else {
             delete cmdY.release;
@@ -217,7 +217,7 @@ void UserInput::Update(float dt) {
 
 bool UserInput::fn_800A191C() {
     if (m_player->GetInput()->GetIdleTime() >= 10.0f) {
-        m_player->field_0x224->fn_8009EBA4(InitializeArgs(2));
+        m_player->m_controller->fn_8009EBA4(InitializeArgs(2));
         return false;
     }
     return true;
@@ -227,7 +227,7 @@ bool UserInput::fn_800A18B0(const UnkObject_80079F8C *input) {
     if (m_player->field_0x5C == 2) {
         return false;
     }
-    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) && (input->field_0x18 & 0x100) != 0) {
+    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) && (input->m_buttons & 0x100) != 0) {
         return true;
     }
     return false;
@@ -263,7 +263,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     if (!m_player->m_abilities.Test(PlayerAbility::LightDash)) {
         return false;
     }
-    boost::shared_ptr<Target> target = m_player->field_0x24C->GetNearestTarget().lock();
+    boost::shared_ptr<Target> target = m_player->m_target->GetNearestTarget().lock();
     if (target && target->TestFlags(8)) {
         Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
         float distSq = DistanceSquared(targetPos, m_player->m_position);
@@ -283,9 +283,9 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
 Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
     Vector3 dir;
     dir.Clear();
-    if (!fn_8000A950(input->field_0x0.x) || !fn_8000A950(input->field_0x0.y)) {
-        dir.x = input->field_0x0.x;
-        dir.z = input->field_0x0.y;
+    if (!fn_8000A950(input->m_stick.x) || !fn_8000A950(input->m_stick.y)) {
+        dir.x = input->m_stick.x;
+        dir.z = input->m_stick.y;
     }
     if (!m_player->m_status.Test(PlayerStatus::InputWithoutCamera)) {
         dir = fn_80093DD0(m_player, dir);
@@ -294,9 +294,9 @@ Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
         dir.Normalize();
     }
     if (m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
-        dir = m_player->field_0x1E4 * dir;
+        dir = m_player->m_normalMatrix * dir;
     } else {
-        dir = m_player->field_0x11C * dir;
+        dir = m_player->m_upMatrix * dir;
     }
     return dir;
 }
@@ -317,7 +317,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             cmdX->press = new ControlVehicleCommand(6, 2);
             cmdX->release = new ControlVehicleCommand(7, 2);
         } else if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
-                   m_player->field_0x224->fn_8009EB80()) {
+                   m_player->m_controller->fn_8009EB80()) {
             cmdX->press = new StartUseWeaponCommand(2);
             cmdX->release = new EndUseWeaponCommand(2);
         }
@@ -340,8 +340,8 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
 
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         cmdB->press = new ThrowCommand(boost::weak_ptr<PickupCharInfo>(), 2);
-    } else if (fn_800ABB48(m_player->field_0x224->fn_8009EB50()) == 4) {
-        cmdB->press = new DarkSpinCommand(*m_player->field_0x224->fn_8009EB50(), 2);
+    } else if (fn_800ABB48(m_player->m_controller->fn_8009EB50()) == 4) {
+        cmdB->press = new DarkSpinCommand(*m_player->m_controller->fn_8009EB50(), 2);
     } else if (fn_800A14E4(moveDir)) {
         cmdB->press = new LightDashCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {
@@ -352,7 +352,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
 
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->m_abilities.Test(PlayerAbility::UseWeapon) &&
-        m_player->field_0x224->fn_8009EB80()) {
+        m_player->m_controller->fn_8009EB80()) {
         cmdX->press = new StartUseWeaponCommand(2);
         cmdX->release = new EndUseWeaponCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {
@@ -364,7 +364,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
         boost::weak_ptr<Target> target;
         if (lbl_804F1834[m_player->GetCharacter()].field_0x8 != 0) {
-            target = m_player->field_0x24C->FindHomingTarget(moveDir);
+            target = m_player->m_target->FindHomingTarget(moveDir);
         }
         if (fn_800A1664(target)) {
             cmdA->press = new HomingAttackCommand(target, 2);
@@ -380,14 +380,14 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     }
 
     if (m_player->field_0x5C == 1) {
-        boost::weak_ptr<Target> weakTarget = m_player->field_0x24C->GetNearestTarget();
+        boost::weak_ptr<Target> weakTarget = m_player->m_target->GetNearestTarget();
         boost::shared_ptr<Target> target = weakTarget.lock();
         if (!m_player->m_status.Test(PlayerStatus::HoldObject) && target) {
             float range = target->m_range;
             if (range < 0.0f ||
                 range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
                                                 m_player->m_position)) {
-                Vector3 upScaled = m_player->fn_80079698() * m_player->GetRadius();
+                Vector3 upScaled = m_player->GetUp() * m_player->GetRadius();
                 Vector3 bottom = m_player->m_position - upScaled;
                 Vector3 top = m_player->m_position + upScaled * 2.0f;
                 Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
@@ -411,7 +411,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
 
     if (m_player->field_0x5C == 1) {
         s32 kind = 0;
-        boost::shared_ptr<CharInfo> nearChar = fn_80095A10(m_player->field_0x248).lock();
+        boost::shared_ptr<CharInfo> nearChar = fn_80095A10(m_player->m_charaColli).lock();
         if (nearChar) {
             kind = nearChar->field_0x50;
         }
@@ -419,8 +419,8 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         case 0:
             break;
         case 0x1B:
-            nearChar->ReceiveCommand(new UseCommand(m_player->field_0x260));
-            m_player->fn_800792D4(0.25f);
+            nearChar->ReceiveCommand(new UseCommand(m_player->m_self));
+            m_player->IgnoreInputForTime(0.25f);
             if (cmdX->press != 0) {
                 delete cmdX->press;
                 cmdX->press = 0;
@@ -447,11 +447,10 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             }
             return;
         case 0x34:
-            if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) &&
-                m_player->field_0x238 != 0) {
-                if (static_cast<int>(nearChar->field_0x34) == m_player->field_0x238->UnkSlot5() &&
-                    m_player->field_0x238->UnkSlot15()) {
-                    nearChar->ReceiveCommand(new UseCommand(m_player->field_0x260));
+            if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) && m_player->m_weapon != 0) {
+                if (static_cast<int>(nearChar->field_0x34) == m_player->m_weapon->UnkSlot5() &&
+                    m_player->m_weapon->UnkSlot15()) {
+                    nearChar->ReceiveCommand(new UseCommand(m_player->m_self));
                 } else if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                     if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
                         if (cmdB->press != 0) {
@@ -459,9 +458,9 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
                         }
                         cmdB->press = new PickupWeaponCommand(nearChar, 2);
                     }
-                } else if (0.0f == m_player->field_0x98) {
+                } else if (0.0f == m_player->m_pickupWaitTime) {
                     m_player->ReceiveCommand(new PickupWeaponCommand(nearChar, 2));
-                    m_player->field_0x98 = 0.001f;
+                    m_player->m_pickupWaitTime = 0.001f;
                     return;
                 }
             }
@@ -506,7 +505,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     }
 
     if (m_player->field_0x5C == 1) {
-        CharaColliMoveRecord *colliMove = m_player->fn_80078DA0();
+        CharaColliMoveRecord *colliMove = m_player->GetMoveRecord();
         if (colliMove != 0 && colliMove->IsValid()) {
             boost::shared_ptr<CharInfo> rideChar = colliMove->m_charInfo.lock();
             switch (rideChar->GetField0x50()) {
@@ -516,7 +515,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
                     if (cmdB->press != 0) {
                         delete cmdB->press;
                     }
-                    cmdB->press = new UseCommand(m_player->field_0x260);
+                    cmdB->press = new UseCommand(m_player->m_self);
                     targetB = rideChar;
                     m_indicator->SetVisible(true);
                     m_indicator->SetPosition(rideChar->m_position);
@@ -526,7 +525,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
                 if (cmdA->press != 0) {
                     delete cmdA->press;
                 }
-                cmdA->press = new UseCommand(m_player->field_0x260);
+                cmdA->press = new UseCommand(m_player->m_self);
                 targetA = rideChar;
                 break;
             }

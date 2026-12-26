@@ -24,7 +24,7 @@ bool Fly::fn_802EB530(int, const InitializeArgs &) {
 
 void Fly::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    m_player->field_0x230->fn_8006CB7C(0, 5.0f);
+    m_player->m_motion->fn_8006CB7C(0, 5.0f);
 }
 
 void Fly::fn_802EB454(int) {
@@ -34,22 +34,22 @@ void Fly::fn_802EB454(int) {
 void Fly::fn_80072420(CharCommand *) {}
 
 void Fly::Update(float dt) {
-    m_player->field_0x24 += m_player->field_0xB8 * 1200.0f;
+    m_player->field_0x24 += m_player->m_inputVector * 1200.0f;
     m_player->m_status.Set(PlayerStatus::OnGround);
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
     fn_8009728C(m_player, 0);
 
     UnkRotation3 rot = m_player->m_rotation;
     if (m_player->field_0x18.LengthSquared() >= 40000.0f) {
-        rot = fn_8040F364(m_player->field_0x18, m_player->field_0xE8);
+        rot = fn_8040F364(m_player->field_0x18, m_player->m_worldUp);
     } else if (m_npc) {
         boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
         if (target) {
             Vector3 diff(target->m_position - m_npc->m_position);
-            fn_8040F990(0, &diff, diff, target->field_0xE8);
+            fn_8040F990(0, &diff, diff, target->m_worldUp);
             if (diff.LengthSquared() > 25.0f) {
-                Vector3 up(target->field_0xE8);
+                Vector3 up(target->m_worldUp);
                 rot = fn_8040F364(diff.Normalized(), up);
             }
         }
@@ -70,7 +70,7 @@ void Fly::Update(float dt) {
     } else {
         rate = 3.0f;
     }
-    m_player->field_0x230->fn_800AA7B8(rate);
+    m_player->m_motion->fn_800AA7B8(rate);
 }
 
 Behavior *Fly::Create(const boost::shared_ptr<PlayerBase> &player) {

@@ -60,16 +60,16 @@ class MotionHand : public Task {
      * hand motion table without a bounds check). */
     void fn_800B0148(int arg0, float arg1);
     /* Selects active hand pair index arg0, updates world attachment and poses, and detaches them
-     * again when owner->fn_80073A20() returns true (behaviour from body). Preconditions: arg0 must
-     * be in 0..3 (indexed into the 4-entry pair array without a bounds check); when
-     * owner->field_0x230 is non-null, this runs the same pose update as fn_800B01E4, so for any
-     * selected hand without an animation controller whose clump is non-null, the motion record's
-     * matrix pointer and the clump's parent RwFrame must be non-null. */
+     * again when owner->IsHidden() returns true (behaviour from body). Preconditions: arg0 must be
+     * in 0..3 (indexed into the 4-entry pair array without a bounds check); when owner->m_motion is
+     * non-null, this runs the same pose update as fn_800B01E4, so for any selected hand without an
+     * animation controller whose clump is non-null, the motion record's matrix pointer and the
+     * clump's parent RwFrame must be non-null. */
     void fn_800B019C(int arg0);
     /* Appends the active hand pair's non-null clump pointers to objects (behaviour from body). */
     void fn_800B01C0(std::vector<void *> &objects);
     /* Steps the active hand pair's animations and advances state on completion (behaviour from
-     * body). Preconditions when active and owner->field_0x230 is non-null: owner->field_0x60 must
+     * body). Preconditions when active and owner->m_motion is non-null: owner->field_0x60 must
      * point to at least 2 floats (reads index 1 as frame speed); if a nonnegative frame was
      * requested via fn_800B00F0, both active hand play-work pointers must be live (non-null) before
      * stMtnRequestCurrentFrame is called; and for any active hand without an animation controller

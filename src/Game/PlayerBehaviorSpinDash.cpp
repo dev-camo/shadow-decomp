@@ -44,7 +44,7 @@ void SpinDash::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_status.Set(PlayerStatus::Gravity);
-    m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
+    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
     m_player->field_0x18.Clear();
     m_savedRadius = m_player->m_radius;
     m_chargeTimer = 0.0f;
@@ -53,9 +53,8 @@ void SpinDash::Initialize(int, const InitializeArgs &) {
 #endif
     m_state = 0;
     m_released = false;
-    m_sound = m_player->field_0x240->PlayLoopSound(0xC, this);
-    m_effect =
-        fn_800A2794(m_player->field_0x23C, &m_player->m_position, &m_player->m_rotation, 0x31F);
+    m_sound = m_player->m_sound->PlayLoopSound(0xC, this);
+    m_effect = fn_800A2794(m_player->m_effect, &m_player->m_position, &m_player->m_rotation, 0x31F);
 }
 
 void SpinDash::fn_802EB454(int) {
@@ -85,7 +84,7 @@ void SpinDash::fn_80072420(CharCommand *command) {
         break;
     case 0x113:
         if (!fn_8008EC04()) {
-            m_player->field_0x240->PlaySound(0);
+            m_player->m_sound->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -105,14 +104,14 @@ void SpinDash::Update(float dt) {
         break;
     }
 
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
 
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect = m_effect.lock();
-        UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
+        UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
         effect->SetBaseMatrix(*motion->field_0x0);
-        if (m_player->fn_80073A20()) {
+        if (m_player->IsHidden()) {
             effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {
             effect->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
@@ -122,23 +121,23 @@ void SpinDash::Update(float dt) {
     if (m_state == 2) {
         Vector3 perp;
         Vector3 parallel;
-        fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
+        fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->m_normal);
         if (parallel.LengthSquared() > perp.LengthSquared() && fn_8008EC04()) {
             if (parallel.LengthSquared() > s_maxAirSpeed * s_maxAirSpeed) {
                 parallel = parallel.Normalized() * s_maxAirSpeed;
                 m_player->field_0x18 = parallel + perp;
             }
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             return;
         }
 #if !defined(VERSION_GUPE8P)
         if (m_player->m_status.Test(PlayerStatus::HasInput) &&
-            DistanceSquared(m_player->m_position, m_player->field_0xD0) <
+            DistanceSquared(m_player->m_position, m_player->m_previousPosition) <
                 s_stuckDist * s_stuckDist) {
             m_stuckTimer += dt;
             if (m_stuckTimer >= 0.1f && fn_8008EDB4()) {
                 fn_8008ECDC();
-                m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
+                m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
             }
         } else {
             m_stuckTimer = 0.0f;
@@ -162,7 +161,7 @@ void SpinDash::fn_8008F1AC(float) {
 void SpinDash::fn_8008F044(float dt) {
     m_chargeTimer += dt;
     if (m_chargeTimer > 10.0f) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
 #if !defined(VERSION_GUPE8P)
         return;
 #endif
@@ -173,8 +172,8 @@ void SpinDash::fn_8008F044(float dt) {
         m_player->m_status.Set(PlayerStatus::SpinDash);
         fn_8008ED2C();
         m_dashTimer = 2.0f * charge;
-        m_player->field_0x18 = m_player->fn_800796DC() * (850.0f * charge + 150.0f);
-        m_player->field_0x240->PlaySound(0xD);
+        m_player->field_0x18 = m_player->GetForward() * (850.0f * charge + 150.0f);
+        m_player->m_sound->PlaySound(0xD);
         fn_8034DF48(1, m_player->field_0x54);
         m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
         m_state = 2;
@@ -203,9 +202,9 @@ void SpinDash::fn_8008ED8C(float dt) {
         fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
     }
 
-    if (Dot(m_player->field_0x18, m_player->field_0x1C8) >= 0.0f) {
+    if (Dot(m_player->field_0x18, m_player->m_normal) >= 0.0f) {
         PlayerBase *player = m_player.get();
-        Vector3 proj(player->field_0x1C8 * Dot(player->field_0x18, player->field_0x1C8));
+        Vector3 proj(player->m_normal * Dot(player->field_0x18, player->m_normal));
         m_player->field_0x18 -= proj;
     }
 
@@ -214,7 +213,7 @@ void SpinDash::fn_8008ED8C(float dt) {
     if (m_dashTimer <= 0.0f || speedSq < 22500.0f) {
         if (fn_800A9E1C(m_player) && fn_8008EC04()) {
             fn_8008ECDC();
-            m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
+            m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
             m_dashTimer = 0.0f;
@@ -223,15 +222,15 @@ void SpinDash::fn_8008ED8C(float dt) {
 }
 
 void SpinDash::fn_8008ED2C() {
-    fn_800A2D54(m_player->field_0x23C, s_minRadius - MetersToUnits(0.01f));
+    fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 5);
+    fn_80077950(m_player->m_attack, 5);
 }
 
 void SpinDash::fn_8008ECDC() {
-    fn_800A2D30(m_player->field_0x23C);
+    fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
+    fn_8007792C(m_player->m_attack);
 }
 
 bool SpinDash::fn_8008EC40(bool lower) {

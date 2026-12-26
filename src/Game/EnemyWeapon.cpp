@@ -168,8 +168,8 @@ void EnemyWeapon::fn_801AADC0() {
                 if (lockonTarget) {
                     boost::shared_ptr<Player::PlayerBase> player =
                         boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-                    if (player && player->field_0x24C != 0) {
-                        lockonTarget->fn_80061054(player->field_0x24C->GetTarget());
+                    if (player && player->m_target != 0) {
+                        lockonTarget->fn_80061054(player->m_target->GetTarget());
                         lockonTarget->fn_80060F70();
                     }
                 }

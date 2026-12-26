@@ -32,11 +32,11 @@ class Dead : public Behavior {
     /* Enters Dead: notifies player/weapon/effect, sets the status bits Gravity and Dead, plays
      * motion 0x2A and sound 0x10 (OnGround) or 0x11, optionally starts stage-specific effect
      * 0x272/0x276 when FallDead is set, and clears m_requested (required before Update() reads it).
-     * m_player, m_player->field_0x230, m_player->field_0x23C (when Super, or FallDead in a matching
-     * stage, is set), and m_player->field_0x240 must be non-null (unchecked). */
+     * m_player, m_player->m_motion, m_player->m_effect (when Super, or FallDead in a matching
+     * stage, is set), and m_player->m_sound must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits Dead: clears the status bits Gravity, Dead and FallDead and calls fn_800791BC. m_player
-     * must be non-null (unchecked). */
+    /* Exits Dead: clears the status bits Gravity, Dead and FallDead and calls
+     * PlayerBase::EndIgnoreInput. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */

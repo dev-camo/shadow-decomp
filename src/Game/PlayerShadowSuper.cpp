@@ -114,22 +114,22 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
     }
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
-    if (m_player->field_0x230 != 0) {
-        m_player->field_0x230->fn_800AA58C(0.0f);
+    if (m_player->m_motion != 0) {
+        m_player->m_motion->fn_800AA58C(0.0f);
     }
     m_player->m_status.Set(PlayerStatus::Super);
     if (g_gameState.currentStage.stageId == 710) {
         m_player->m_status.Set(PlayerStatus::SuperFlight);
     }
-    m_player->fn_80079334(true);
+    m_player->SetUnlimitedBullet(true);
     {
-        boost::weak_ptr<CharInfo> owner = m_player->field_0x254->fn_800AADA4(1);
+        boost::weak_ptr<CharInfo> owner = m_player->m_options->fn_800AADA4(1);
 #ifdef SHADOW_MATCHING
-        m_player->field_0x238->fn_800ADDD8(
-            boost::shared_ptr<Weapon::WeaponBase>(fn_802F0740(owner)), 999);
+        m_player->m_weapon->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(fn_802F0740(owner)),
+                                        999);
 #else
         boost::shared_ptr<Weapon::WeaponGunBase> weapon(fn_802F0740(owner));
-        m_player->field_0x238->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
+        m_player->m_weapon->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
 #endif
         m_player->m_status.Set(PlayerStatus::WeaponLocked);
     }
@@ -169,11 +169,11 @@ void Super::Impl::WaitForResources() {
             CharacterResourceManager::KIND_SUPER_SHADOW)) {
         Load();
         m_state = STATE_ACTIVE;
-        if (m_player->field_0x230 != 0) {
+        if (m_player->m_motion != 0) {
             ResourceManager *manager = ResourceManager::Instance();
             int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
                 CharacterResourceManager::KIND_SUPER_SHADOW);
-            m_player->field_0x230->field_0x3E4 = manager->GetMotionId(key, 0xE);
+            m_player->m_motion->field_0x3E4 = manager->GetMotionId(key, 0xE);
         }
     }
 }
@@ -181,8 +181,8 @@ void Super::Impl::WaitForResources() {
 void Super::Impl::ResetFade() {
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
-    if (m_player->field_0x230 != 0) {
-        m_player->field_0x230->fn_800AA58C(0.0f);
+    if (m_player->m_motion != 0) {
+        m_player->m_motion->fn_800AA58C(0.0f);
     }
 }
 
@@ -190,8 +190,8 @@ void Super::Impl::FadeOut(float dt) {
     m_fade -= dt / 0.3f;
     m_fade = Max(m_fade, 0.0f);
     m_materialParam.SetAlpha(m_fade);
-    if (m_player->field_0x230 != 0) {
-        m_player->field_0x230->fn_800AA58C(1.0f - m_fade);
+    if (m_player->m_motion != 0) {
+        m_player->m_motion->fn_800AA58C(1.0f - m_fade);
     }
 }
 
@@ -199,12 +199,12 @@ void Super::Impl::Load() {
     ResourceManager *manager = ResourceManager::Instance();
     int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    if (m_player->field_0x230 != 0) {
+    if (m_player->m_motion != 0) {
         _stMtnPlayWork *controls[4];
-        _stMtnPlayWork *control = m_player->field_0x230->fn_800AA758();
+        _stMtnPlayWork *control = m_player->m_motion->fn_800AA758();
         controls[0] = control;
         controls[1] = control;
-        m_player->field_0x230->fn_800AA748(controls[2], controls[3]);
+        m_player->m_motion->fn_800AA748(controls[2], controls[3]);
         for (int i = 0; i < 4; i++) {
             RpClump *clump = static_cast<RpClump *>(manager->GetData(key, s_motionModelIds[i]));
             if (clump != 0 && controls[i] != 0) {
@@ -213,7 +213,7 @@ void Super::Impl::Load() {
                 SetClumpMaterialParam(clump, &m_materialParam);
             }
         }
-        m_record = m_player->field_0x230->fn_800AA760(2);
+        m_record = m_player->m_motion->fn_800AA760(2);
         m_models[0] = static_cast<RpClump *>(manager->GetData(key, 7));
         m_models[1] = static_cast<RpClump *>(manager->GetData(key, 8));
         for (int i = 0; i < 2; i++) {
@@ -285,7 +285,7 @@ void Super::Impl::UpdateModels(float dt) {
             }
         }
         if (!m_hidden) {
-            int index = m_player->field_0x230->fn_800AA740();
+            int index = m_player->m_motion->fn_800AA740();
             if (m_switchIndex != index) {
                 if (m_switchModels[m_switchIndex] != 0) {
                     objRpClumpForAllAtomicsToHide(m_switchModels[m_switchIndex]);
@@ -299,10 +299,10 @@ void Super::Impl::UpdateModels(float dt) {
     }
 }
 
-/* Hides the models while the player's fn_80073A20 returns true and shows them again when it
- * returns false. */
+/* Hides the models while the player's IsHidden returns true and shows them again when it returns
+ * false. */
 void Super::Impl::UpdateVisibility() {
-    if (m_player->fn_80073A20()) {
+    if (m_player->IsHidden()) {
         if (!m_hidden) {
             m_hidden = true;
             for (int i = 0; i < 4; i++) {
@@ -412,10 +412,10 @@ void Super::End() {
     }
     m_impl->m_player->m_status.Reset(PlayerStatus::Super);
     m_impl->m_player->m_status.Reset(PlayerStatus::SuperFlight);
-    m_impl->m_player->fn_80079334(false);
+    m_impl->m_player->SetUnlimitedBullet(false);
     m_impl->m_player->m_status.Reset(PlayerStatus::WeaponLocked);
-    if (m_impl->m_player->field_0x238 != 0) {
-        m_impl->m_player->field_0x238->UnkSlot11();
+    if (m_impl->m_player->m_weapon != 0) {
+        m_impl->m_player->m_weapon->UnkSlot11();
     }
     m_impl->m_state = Impl::STATE_FADE_OUT;
 }

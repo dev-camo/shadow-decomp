@@ -354,8 +354,8 @@ void GunBigfoot::FireMissile() {
             if (character) {
                 boost::shared_ptr<Player::PlayerBase> player =
                     boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-                if (player && player->field_0x24C != 0) {
-                    target->fn_80061054(player->field_0x24C->GetTarget());
+                if (player && player->m_target != 0) {
+                    target->fn_80061054(player->m_target->GetTarget());
                     target->fn_80060F70();
                     AudioManager::Instance()->Play(0x201D, 0, NULL);
                 }

@@ -26,7 +26,7 @@ SomethingHang::SomethingHang(const boost::shared_ptr<PlayerBase> &player)
 SomethingHang::~SomethingHang() {}
 
 bool SomethingHang::fn_802EB530(int, const InitializeArgs &) {
-    if (m_player->field_0x9C > 0.0f) {
+    if (m_player->m_hangWaitTime > 0.0f) {
         return false;
     }
     return !m_player->m_status.Test(PlayerStatus::HoldObject);
@@ -44,7 +44,7 @@ void SomethingHang::Initialize(int, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::Hang);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    m_player->field_0x230->fn_8006CB7C(0xE, 2.0f);
+    m_player->m_motion->fn_8006CB7C(0xE, 2.0f);
     m_player->field_0x18.Clear();
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
@@ -63,12 +63,12 @@ void SomethingHang::fn_802EB454(int nextId) {
         switch (nextId) {
         case 0x1E:
         case 0x1F:
-            target->ReceiveCommand(new CancelCommand(m_player->field_0x260));
+            target->ReceiveCommand(new CancelCommand(m_player->m_self));
             break;
         }
         target->ReceiveCommand(new LeaveCommand(m_player, m_player->m_position));
     }
-    m_player->field_0x9C = 0.25f;
+    m_player->m_hangWaitTime = 0.25f;
 }
 
 void SomethingHang::fn_80072420(CharCommand *command) {
@@ -86,7 +86,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
     }
     case 0x106:
         if ((m_flags & 4) == 0) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -106,7 +106,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
 
 void SomethingHang::Update(float dt) {
     if (m_target.expired()) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
     if ((m_flags & 1) != 0) {
@@ -120,12 +120,12 @@ void SomethingHang::Update(float dt) {
         if (m_blendTimer <= 0.0f) {
             m_blendTimer = 0.0f;
             boost::shared_ptr<CharInfo> target = m_target.lock();
-            target->ReceiveCommand(new UseCommand(m_player->field_0x260));
+            target->ReceiveCommand(new UseCommand(m_player->m_self));
         }
     }
     fn_8008E16C(dt);
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
+        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
 }
 

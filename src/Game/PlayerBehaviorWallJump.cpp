@@ -31,33 +31,33 @@ bool WallJump::fn_802EB530(int, const InitializeArgs &) {
 
 void WallJump::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsWallJump *wjArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
-    m_player->field_0x68 = boost::bind(&WallJump::fn_80092500, this, _1);
-    m_player->field_0x230->fn_8006CB7C(0x10, 10.0f);
+    m_player->m_collisionEventHandler = boost::bind(&WallJump::fn_80092500, this, _1);
+    m_player->m_motion->fn_8006CB7C(0x10, 10.0f);
     m_jumpDir = wjArgs->field_0x14;
     field_0x34 = 0;
     if (fn_80092694(wjArgs->field_0x8, wjArgs->field_0x14)) {
         m_timer = 4.0f;
         m_player->field_0x18 = m_jumpDir * 200.0f;
-        fn_800A2D54(m_player->field_0x23C, 5.0f);
+        fn_800A2D54(m_player->m_effect, 5.0f);
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_timer = 0.75f;
         m_player->field_0x18 = m_jumpDir * 60.0f;
     }
-    m_player->field_0x240->PlaySound(3);
+    m_player->m_sound->PlaySound(3);
 }
 
 void WallJump::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
-    m_player->field_0x68.Clear();
-    fn_800A2D30(m_player->field_0x23C);
+    m_player->m_collisionEventHandler.Clear();
+    fn_800A2D30(m_player->m_effect);
 }
 
 void WallJump::Update(float dt) {
     m_timer -= dt;
     if (m_timer < 0.0f) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::Gravity)) {
@@ -68,13 +68,13 @@ void WallJump::Update(float dt) {
             m_timer = 0.0f;
         }
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::HasInput);
     fn_80093AF8(m_player, 20.0f * dt);
     m_prevVel = m_player->field_0x18;
     fn_8009728C(m_player, 0);
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
     }
 }
 
@@ -112,9 +112,9 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & lbl_805E4518) == 0 &&
         (attr & lbl_805E4514) != 0) {
         Vector3 normal(hit->GetFaceNormal());
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
+        m_player->m_executer->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
     } else {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
     }
 }
 

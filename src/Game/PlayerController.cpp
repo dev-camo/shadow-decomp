@@ -160,7 +160,7 @@ bool ControllerImpl::fn_8009F29C() {
 }
 
 bool ControllerImpl::fn_8009F234() {
-    WeaponBase *weapon = m_player->field_0x238;
+    WeaponBase *weapon = m_player->m_weapon;
 
     if (weapon != 0) {
         switch (weapon->UnkSlot6()) {
@@ -181,72 +181,73 @@ bool ControllerImpl::fn_8009F234() {
  * reach it or fall below it), with one exception: the time at 0x98 is not counted down while the
  * character info that fn_80095A10 gives for the player's object at 0x248 has 0x34 in its word at
  * 0x50. When the time at 0x8C is not greater than 0.0f and the status bit IgnoreInputForTime is
- * set, clears that bit and calls fn_800791BC; likewise for 0x94 with IgnoreAccelForTime and
- * fn_80079074. The touch flag NoInput sets IgnoreInputInArea and calls fn_8007922C when that bit is
- * clear; without it a set IgnoreInputInArea is cleared and fn_800791BC called. When fn_800B7B58
- * returns true or OnGround is set, a set IgnoreInputUntilFall is cleared with a call of fn_800791BC
- * and a set IgnoreAccelUntilFall with a call of fn_80079074. */
+ * set, clears that bit and calls PlayerBase::EndIgnoreInput; likewise for 0x94 with
+ * IgnoreAccelForTime and PlayerBase::EndIgnoreAccel. The touch flag NoInput sets IgnoreInputInArea
+ * and calls PlayerBase::StartIgnoreInput when that bit is clear; without it a set IgnoreInputInArea
+ * is cleared and PlayerBase::EndIgnoreInput called. When fn_800B7B58 returns true or OnGround is
+ * set, a set IgnoreInputUntilFall is cleared with a call of PlayerBase::EndIgnoreInput and a set
+ * IgnoreAccelUntilFall with a call of PlayerBase::EndIgnoreAccel. */
 void ControllerImpl::fn_8009EF64(float delta) {
-    if (m_player->field_0x8C > 0.0f) {
-        m_player->field_0x8C -= delta;
-        if (m_player->field_0x8C < 0.0f) {
-            m_player->field_0x8C = 0.0f;
+    if (m_player->m_ignoreInputTime > 0.0f) {
+        m_player->m_ignoreInputTime -= delta;
+        if (m_player->m_ignoreInputTime < 0.0f) {
+            m_player->m_ignoreInputTime = 0.0f;
         }
     } else if (m_player->m_status.Test(PlayerStatus::IgnoreInputForTime)) {
         m_player->m_status.Reset(PlayerStatus::IgnoreInputForTime);
-        m_player->fn_800791BC();
+        m_player->EndIgnoreInput();
     }
 
     if (m_player->m_touchFlags.Test(PlayerTouch::NoInput)) {
         if (!m_player->m_status.Test(PlayerStatus::IgnoreInputInArea)) {
             m_player->m_status.Set(PlayerStatus::IgnoreInputInArea);
-            m_player->fn_8007922C();
+            m_player->StartIgnoreInput();
         }
     } else if (m_player->m_status.Test(PlayerStatus::IgnoreInputInArea)) {
         m_player->m_status.Reset(PlayerStatus::IgnoreInputInArea);
-        m_player->fn_800791BC();
+        m_player->EndIgnoreInput();
     }
 
-    if (m_player->field_0x94 > 0.0f) {
-        m_player->field_0x94 -= delta;
-        if (m_player->field_0x94 < 0.0f) {
-            m_player->field_0x94 = 0.0f;
+    if (m_player->m_ignoreAccelTime > 0.0f) {
+        m_player->m_ignoreAccelTime -= delta;
+        if (m_player->m_ignoreAccelTime < 0.0f) {
+            m_player->m_ignoreAccelTime = 0.0f;
         }
     } else if (m_player->m_status.Test(PlayerStatus::IgnoreAccelForTime)) {
         m_player->m_status.Reset(PlayerStatus::IgnoreAccelForTime);
-        m_player->fn_80079074();
+        m_player->EndIgnoreAccel();
     }
 
     if (fn_800B7B58(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
         if (m_player->m_status.Test(PlayerStatus::IgnoreInputUntilFall)) {
             m_player->m_status.Reset(PlayerStatus::IgnoreInputUntilFall);
-            m_player->fn_800791BC();
+            m_player->EndIgnoreInput();
         }
         if (m_player->m_status.Test(PlayerStatus::IgnoreAccelUntilFall)) {
             m_player->m_status.Reset(PlayerStatus::IgnoreAccelUntilFall);
-            m_player->fn_80079074();
+            m_player->EndIgnoreAccel();
         }
     }
 
     {
         int type = 0;
-        boost::shared_ptr<CharInfo> info = fn_80095A10(m_player->field_0x248).lock();
+        boost::shared_ptr<CharInfo> info = fn_80095A10(m_player->m_charaColli).lock();
         if (info.get() != 0) {
             type = info->field_0x50;
         }
 
-        if (type != 0x34 && m_player->field_0x98 > 0.0f) {
-            m_player->field_0x98 -= delta;
-            if (m_player->field_0x98 <= 0.0f) {
-                m_player->field_0x98 = 0.0f;
+        if (type != 0x34 && m_player->m_pickupWaitTime > 0.0f) {
+            m_player->m_pickupWaitTime -= delta;
+            if (m_player->m_pickupWaitTime <= 0.0f) {
+                m_player->m_pickupWaitTime = 0.0f;
             }
         }
     }
 
-    if (m_player->field_0x9C > 0.0f) {
-        m_player->field_0x9C -= delta;
-        if (m_player->field_0x9C <= 0.0f) {
-            m_player->field_0x9C = 0.0f;
+    if (m_player->m_hangWaitTime > 0.0f) {
+        m_player->m_hangWaitTime -= delta;
+        if (m_player->m_hangWaitTime <= 0.0f) {
+            m_player->m_hangWaitTime = 0.0f;
         }
     }
 }
@@ -292,11 +293,11 @@ void ControllerImpl::fn_8009EDB0() {
 Controller::Controller(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_impl(new ControllerImpl(player)) {
     m_name = "Controller";
-    m_impl->m_player->field_0x224 = this;
+    m_impl->m_player->m_controller = this;
 }
 
 Controller::~Controller() {
-    m_impl->m_player->field_0x224 = 0;
+    m_impl->m_player->m_controller = 0;
 }
 
 void Controller::Update(float dt) {

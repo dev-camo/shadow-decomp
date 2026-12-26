@@ -35,12 +35,12 @@ void Sliding::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::Sliding);
     m_player->m_abilities.Set(PlayerAbility::Jump);
-    m_player->field_0x230->fn_8006CB7C(8, 10.0f);
-    m_player->field_0x230->fn_800AA7B8(1.0f);
+    m_player->m_motion->fn_8006CB7C(8, 10.0f);
+    m_player->m_motion->fn_800AA7B8(1.0f);
     m_savedRadius = m_player->m_radius;
     m_state = 0;
     m_slowFrames = 0;
-    m_player->field_0x240->PlaySound(9);
+    m_player->m_sound->PlaySound(9);
     fn_8008D9B0();
 }
 
@@ -56,15 +56,15 @@ void Sliding::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (fn_8008D888()) {
-            Vector3 jumpDir(m_player->fn_80079698() * 2.0f - m_player->fn_800796DC());
+            Vector3 jumpDir(m_player->GetUp() * 2.0f - m_player->GetForward());
             jumpDir.Normalize();
-            m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(jumpDir));
+            m_player->m_executer->fn_800A7F14(InitializeArgsJump(jumpDir));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x113:
         if (!fn_8008D888()) {
-            m_player->field_0x240->PlaySound(0);
+            m_player->m_sound->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -89,12 +89,12 @@ void Sliding::Update(float dt) {
 
     Vector3 perp;
     Vector3 parallel;
-    fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
+    fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->m_normal);
     if (parallel.LengthSquared() > perp.LengthSquared()) {
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
+            m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
         } else {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         }
     }
 }
@@ -114,7 +114,7 @@ void Sliding::fn_8008DA84(float dt) {
         fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
     }
 
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_slowFrames++;
@@ -122,7 +122,7 @@ void Sliding::fn_8008DA84(float dt) {
     if (m_slowFrames > 0 && m_player->field_0x18.LengthSquared() < 22500.0f) {
         if (fn_8008D888()) {
             fn_8008D960();
-            m_player->field_0x230->fn_8006CB7C(0, 5.0f);
+            m_player->m_motion->fn_8006CB7C(0, 5.0f);
             m_state = 1;
         } else {
             m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
@@ -132,22 +132,22 @@ void Sliding::fn_8008DA84(float dt) {
 
 void Sliding::fn_8008DA10(float) {
     if (fn_8008D8C4(false)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
+        m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
 }
 
 void Sliding::fn_8008D9B0() {
-    fn_800A2D54(m_player->field_0x23C, s_minRadius - MetersToUnits(0.01f));
+    fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 6);
+    fn_80077950(m_player->m_attack, 6);
 }
 
 void Sliding::fn_8008D960() {
-    fn_800A2D30(m_player->field_0x23C);
+    fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
+    fn_8007792C(m_player->m_attack);
 }
 
 bool Sliding::fn_8008D8C4(bool lower) {

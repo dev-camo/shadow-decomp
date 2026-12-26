@@ -43,7 +43,7 @@ void DefaultCallback(CharaColliMoveArgs &args) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
     fn_8009728C(player, &ignored);
-    player->field_0xD0 = args.m_owner->m_position;
+    player->m_previousPosition = args.m_owner->m_position;
     player->m_status = savedStatus;
 }
 
@@ -95,12 +95,12 @@ void CharaColliMove::Impl::Update() {
 CharaColliMove::CharaColliMove(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_impl(new Impl(player)) {
     m_name = "CharaColliMove";
-    m_impl->m_player->field_0x228 = this;
+    m_impl->m_player->m_charaColliMove = this;
     fn_800946BC();
 }
 
 CharaColliMove::~CharaColliMove() {
-    m_impl->m_player->field_0x228 = NULL;
+    m_impl->m_player->m_charaColliMove = NULL;
 }
 
 void CharaColliMove::Update(float) {

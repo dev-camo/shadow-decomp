@@ -13,10 +13,10 @@ class PlayerBase;
 
 /* The 0x18-byte object that the pointer at 0x254 of a Player::PlayerBase refers to (placeholder
  * name; it has no vtable and so no name in the type records). It holds a shared pointer to the
- * player and two character infos that its constructor creates with it: a Player::InternalOption
- * at index 0 and a Player::ExternalOption at index 1 (class names from RTTI; both are defined in
- * PlayerOption.cpp). PlayerBase's fn_80079AB0 creates it (USA (GUPE8P) 0x80079AE8-0x80079B1C)
- * and the function at 0x80078B54 deletes it (0x80078BF0-0x80078C08). The member functions keep
+ * player and two character infos that its constructor creates with it: a Player::InternalOption at
+ * index 0 and a Player::ExternalOption at index 1 (class names from RTTI; both are defined in
+ * PlayerOption.cpp). PlayerBase's Initialize creates it (USA (GUPE8P) 0x80079AE8-0x80079B1C) and
+ * the function at 0x80078B54 deletes it (0x80078BF0-0x80078C08). The member functions keep
  * placeholder names. */
 class UnkPlayerOptions_800AAF64 {
   public:

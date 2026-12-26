@@ -196,8 +196,8 @@ void UnkMotionEyeBlink_800B6550::CollectObjects(std::vector<void *> &objects) {
 UnkMotionEyeImpl_800B623C::UnkMotionEyeImpl_800B623C(const boost::shared_ptr<PlayerBase> &owner,
                                                      const UnkMotionResources_800B0D3C &resources)
     : m_blink(0), m_owner(owner), m_resources(resources) {
-    if (m_owner->field_0x230 != 0) {
-        PlayerMotion *motion = m_owner->field_0x230;
+    if (m_owner->m_motion != 0) {
+        PlayerMotion *motion = m_owner->m_motion;
         m_blink = new UnkMotionEyeBlink_800B6550(m_owner, motion->fn_800AA760(2),
                                                  motion->GetMaterialParam(), m_resources);
     }
@@ -256,8 +256,8 @@ void UnkMotionEyeImpl_800B623C::Hide() {
 
 void UnkMotionEyeImpl_800B623C::LoadResources() {
     int i;
-    if (m_owner->field_0x230 != 0) {
-        PlayerMotion *motion = m_owner->field_0x230;
+    if (m_owner->m_motion != 0) {
+        PlayerMotion *motion = m_owner->m_motion;
         m_headRecord = motion->fn_800AA760(2);
         ResourceManager *manager = ResourceManager::Instance();
         for (i = 0; i < 2; i++) {

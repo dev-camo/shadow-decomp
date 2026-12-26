@@ -39,20 +39,20 @@ using Player::Npc::BossSonic::Desire::CreateMove;
 
 namespace {
 
-/* ControlAI (class name from RTTI, with Player::Control::ControlBase as its only base): the
- * control with id 2 and name "BossSonicAI", 0x30 bytes. The constructor registers the Move,
- * Attack, CounterAttack and Dodge desires (slots 0 to 3) in the work's desire manager. While
- * active (Update), unless play is stopped (CurrentStage::IsStopped), it picks the work's target
- * and, while both the target and m_partner are live, runs the desires and acts on the state they
- * leave in m_state: ACTION_IDLE turns towards the target, ACTION_MOVE runs to m_moveGoal,
- * ACTION_ATTACK jumps at the target player's own target, ACTION_COUNTER_ATTACK jumps without one
- * and ACTION_DODGE dodges. ACTION_COUNTER_ATTACK and ACTION_DODGE set the state back to
- * ACTION_IDLE; ACTION_ATTACK does so only when the target is a PlayerBase. In the same live case,
- * when the character is at y -100 or lower it requests the restart control (id 4).
+/* ControlAI (class name from RTTI, with Player::Control::ControlBase as its only base): the control
+ * with id 2 and name "BossSonicAI", 0x30 bytes. The constructor registers the Move, Attack,
+ * CounterAttack and Dodge desires (slots 0 to 3) in the work's desire manager. While active
+ * (Update), unless play is stopped (CurrentStage::IsStopped), it picks the work's target and, while
+ * both the target and m_partner are live, runs the desires and acts on the state they leave in
+ * m_state: ACTION_IDLE turns towards the target, ACTION_MOVE runs to m_moveGoal, ACTION_ATTACK
+ * jumps at the target player's own target, ACTION_COUNTER_ATTACK jumps without one and ACTION_DODGE
+ * dodges. ACTION_COUNTER_ATTACK and ACTION_DODGE set the state back to ACTION_IDLE; ACTION_ATTACK
+ * does so only when the target is a PlayerBase. In the same live case, when the character is at y
+ * -100 or lower it requests the restart control (id 4).
  *
  * Unchecked contract: m_npc and m_work are never null, m_work->m_params is set, a target
- * PlayerBase's object at 0x24C is live (ACTION_ATTACK), and the character's controller at 0x224
- * is live (the restart request). */
+ * PlayerBase's m_target is live (ACTION_ATTACK), and the character's controller is live (the
+ * restart request). */
 class ControlAI : public ControlBase {
   public:
     ControlAI(const boost::shared_ptr<Npc> &npc, const boost::shared_ptr<BossSonicWork> &work);
@@ -138,7 +138,7 @@ void ControlAI::Update(float dt) {
                 boost::shared_ptr<PlayerBase> player =
                     boost::dynamic_pointer_cast<PlayerBase>(m_work->m_target.lock());
                 if (player) {
-                    CreateSubControlJump(&m_jump, m_work, player->field_0x24C->GetTarget());
+                    CreateSubControlJump(&m_jump, m_work, player->m_target->GetTarget());
                     m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
                 }
                 break;
@@ -153,7 +153,7 @@ void ControlAI::Update(float dt) {
                 break;
             }
             if (m_npc->m_position.y <= -100.0f) {
-                m_npc->field_0x224->fn_8009EBA4(InitializeArgs(4));
+                m_npc->m_controller->fn_8009EBA4(InitializeArgs(4));
             }
         }
     }
@@ -175,7 +175,7 @@ void ControlAI::FaceTarget(float) {
     if (!m_work->m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         Vector3 toTarget(target->m_position - m_npc->m_position);
-        Vector3 forward(m_npc->fn_800796DC());
+        Vector3 forward(m_npc->GetForward());
         toTarget.y = 0.0f;
         toTarget.Normalize();
         if (Dot(forward, toTarget) < 0.94f) {

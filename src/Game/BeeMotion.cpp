@@ -155,7 +155,7 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     m_preUpdateFn = entry->functions->preUpdate;
     m_postUpdateFn = entry->functions->postUpdate;
     field_0x450 = 0;
-    m_npcOwner->field_0xB4.Clear();
+    m_npcOwner->m_motionWorkFlags.Clear();
     if (m_hand != 0) {
         m_hand->fn_80070CAC(entry->handPair);
     }
@@ -176,13 +176,12 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
- * without a null check; and when fn_80073A20() remains false at the end of the update,
- * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
- * immediately. */
+ * without a null check; and when PlayerBase::IsHidden() remains false at the end of the update,
+ * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
 void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
     UpdateVisibility();
-    if (m_npcOwner->fn_80073A20()) {
+    if (m_npcOwner->IsHidden()) {
         return;
     }
 
@@ -212,9 +211,9 @@ void MotionImpl::UpdateMotion(float dt) {
         }
     }
 
-    m_npcOwner->fn_80079860();
-    if (!m_npcOwner->fn_80073A20()) {
-        fn_803563D0(m_npcOwner->field_0x278, 2.0f);
+    m_npcOwner->UpdateGround();
+    if (!m_npcOwner->IsHidden()) {
+        fn_803563D0(m_npcOwner->m_ground, 2.0f);
     }
 }
 
@@ -325,23 +324,22 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and ResourceManager::Instance() must
- * return a valid resource manager. The hand allocation is unchecked: the set-up call reads through
- * it. The feather allocation is stored as is; the other methods check it. The feather task caches
- * the matrix pointer of record 12 of the owner's registered motion (field_0x230, set by
- * PlayerMotion's constructor; this task unless another motion of the same owner was constructed
- * after it) and its updates dereference that pointer without a check while its model exists (see
- * BeeFeather.cpp). For this task, record 12 is node 1100 (s_nodeIds[12]): SetNodes leaves its
- * matrix null when stMtnGetNodeTransform finds no transform and does not touch the records at all
- * without motion work. So the owner's registered motion must hold a live matrix in record 12 when
- * the feather task is created here, and that matrix must stay valid through the feather task's
- * updates. Setup invariant: whenever field_0x3E8 is created non-null, m_model must also be created
- * non-null before reaching UpdateMotion and UnkSlot3, because UpdateMotion sets bit 2 of field_0x60
- * solely on field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is
- * set. */
+/* Preconditions: m_npcOwner must be non-null and ResourceManager::Instance() must return a valid
+ * resource manager. The hand allocation is unchecked: the set-up call reads through it. The feather
+ * allocation is stored as is; the other methods check it. The feather task caches the matrix
+ * pointer of record 12 of the owner's registered motion (m_motion, set by PlayerMotion's
+ * constructor; this task unless another motion of the same owner was constructed after it) and its
+ * updates dereference that pointer without a check while its model exists (see BeeFeather.cpp). For
+ * this task, record 12 is node 1100 (s_nodeIds[12]): SetNodes leaves its matrix null when
+ * stMtnGetNodeTransform finds no transform and does not touch the records at all without motion
+ * work. So the owner's registered motion must hold a live matrix in record 12 when the feather task
+ * is created here, and that matrix must stay valid through the feather task's updates. Setup
+ * invariant: whenever field_0x3E8 is created non-null, m_model must also be created non-null before
+ * reaching UpdateMotion and UnkSlot3, because UpdateMotion sets bit 2 of field_0x60 solely on
+ * field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set. */
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
-    int key = m_npcOwner->fn_80078C4C();
+    int key = m_npcOwner->GetResourceKey();
     unsigned int boneId = res->GetBoneId(key, 9);
     field_0x3E0 = res->GetMotionId(key, 11);
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);

@@ -41,14 +41,14 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
     m_turnRate = 8.0f;
     m_player->m_status.Set(PlayerStatus::HomingAttack);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
-    m_player->field_0x68 = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
-    m_player->field_0x240->PlaySound(5);
-    fn_800A2D54(m_player->field_0x23C, 5.0f);
+    m_player->m_motion->fn_8006CB7C(0xC, 0.0f);
+    m_player->m_collisionEventHandler = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
+    m_player->m_sound->PlaySound(5);
+    fn_800A2D54(m_player->m_effect, 5.0f);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 7);
-    fn_800778DC(m_player->field_0x234, boost::bind(&HomingAttack::fn_80085344, this, _1));
+    fn_80077950(m_player->m_attack, 7);
+    fn_800778DC(m_player->m_attack, boost::bind(&HomingAttack::fn_80085344, this, _1));
     m_state = 0;
     m_timer = 0.0f;
 }
@@ -57,13 +57,13 @@ void HomingAttack::fn_802EB454(int nextId) {
     m_player->m_status.Reset(PlayerStatus::HomingAttack);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
-    m_player->field_0x68.Clear();
-    fn_800A2D30(m_player->field_0x23C);
+    m_player->m_collisionEventHandler.Clear();
+    fn_800A2D30(m_player->m_effect);
     if (nextId != 9) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        fn_8007792C(m_player->field_0x234);
+        fn_8007792C(m_player->m_attack);
     }
-    fn_800778B8(m_player->field_0x234);
+    fn_800778B8(m_player->m_attack);
 }
 
 void HomingAttack::Update(float dt) {
@@ -71,33 +71,33 @@ void HomingAttack::Update(float dt) {
     case 0:
         break;
     case 1:
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     case 2:
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsHomingJump(m_player->field_0xE8, false));
+        m_player->m_executer->fn_800A7F14(InitializeArgsHomingJump(m_player->m_worldUp, false));
         return;
     case 3:
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsHomingJump(m_player->field_0xE8, true));
+        m_player->m_executer->fn_800A7F14(InitializeArgsHomingJump(m_player->m_worldUp, true));
         return;
     }
 
     m_turnRate += 10.0f * dt;
     if (m_target.expired() || !(m_target.lock()->m_flags & 1)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
 
     m_timer += dt;
     if (m_timer > 10.0f) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
 
     fn_80084EB0(dt);
-    Vector3 forward(m_player->fn_800796DC());
+    Vector3 forward(m_player->GetForward());
     m_player->field_0x24 += forward * 1000.0f;
     m_player->field_0x18 = forward * m_player->field_0x18.Length();
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
 }
 
@@ -146,12 +146,12 @@ void HomingAttack::fn_80085170() {
 void HomingAttack::fn_80084EB0(float dt) {
     Vector3 toTarget(
         (m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position).Normalized());
-    Vector3 targetRight(Cross(toTarget, m_player->field_0x1C8).Normalized());
+    Vector3 targetRight(Cross(toTarget, m_player->m_normal).Normalized());
     Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
     UnkRotation3 targetRot = fn_8040F364(toTarget, targetUp);
 
-    Vector3 forward(m_player->fn_800796DC());
-    Vector3 curRight(Cross(forward, m_player->field_0x1C8).Normalized());
+    Vector3 forward(m_player->GetForward());
+    Vector3 curRight(Cross(forward, m_player->m_normal).Normalized());
     Vector3 curUp(Cross(curRight, forward).Normalized());
     UnkRotation3 curRot = fn_8040F364(forward, curUp);
 

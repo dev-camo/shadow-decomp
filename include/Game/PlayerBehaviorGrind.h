@@ -37,9 +37,9 @@ class Grind : public Behavior {
 
     /* Checks whether the player can enter Grind from args (dynamic_cast to InitializeArgsGrind,
      * unchecked: caller must pass InitializeArgsGrind): queries the rail position/forward/up via
-     * fn_800ABAE8, requires the player (or previous record from player->fn_80078CEC(1), unchecked)
-     * to be above the rail plane, requires dot(velocity, up) <= 0.01f, and requires squared
-     * distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
+     * fn_800ABAE8, requires the player (or previous record from player->GetHistoryRecord(1),
+     * unchecked) to be above the rail plane, requires dot(velocity, up) <= 0.01f, and requires
+     * squared distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
      * (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_handle to
@@ -92,7 +92,7 @@ class Grind : public Behavior {
     /* Updates player position and orientation during a rail switch (m_state == 3). */
     void fn_800813D8(float dt);
     /* Updates m_speed: applies drag when the status bit HasWeapon is set and
-     * m_player->field_0x238->UnkSlot17() is true; then, while PlayerStatus::IgnoreAccel is clear,
+     * m_player->m_weapon->UnkSlot17() is true; then, while PlayerStatus::IgnoreAccel is clear,
      * applies slope acceleration, decays speeds above 360.0f toward 360.0f by 100.0f * dt (not
      * clamped below 360.0f), and enforces a 10.0f lower floor. */
     void fn_8008121C(float dt);

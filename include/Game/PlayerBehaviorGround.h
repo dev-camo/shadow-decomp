@@ -28,15 +28,15 @@ class Ground : public Behavior {
      * via fn_80082CC8(), sets m_accel to m_accelMax when args.field_0x8 is set or calls
      * fn_80082C48() otherwise, resets m_state/m_subState, updates flags, enables PlayerMotion via
      * fn_800AA700(true), plays motion 1 (blend 15.0f), and clears m_loopPath. m_player and
-     * m_player->field_0x230 must be non-null (unchecked). */
+     * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Ground: clears flags, disables PlayerMotion via fn_800AA700(false) when non-null,
-     * releases m_loopPath via fn_80082D4C(), and calls fn_800A2C98(field_0x23C). m_player and
-     * m_player->field_0x23C must be non-null (unchecked). */
+     * releases m_loopPath via fn_80082D4C(), and calls fn_800A2C98(m_effect). m_player and
+     * m_player->m_effect must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks the command as
      * received and starts loop path via fn_80082D9C when player flags permit) and motion switches
-     * 0x124 / 0x125. command, m_player, and m_player->field_0x230 must be non-null (unchecked). */
+     * 0x124 / 0x125. command, m_player, and m_player->m_motion must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances Ground movement (with weapon weight scaling when carrying a weapon), dispatches
      * state updates, updates speed flags, and transitions to Ottotto (id 4), Fall (id 2), or

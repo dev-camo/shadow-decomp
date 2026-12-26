@@ -7,11 +7,11 @@ namespace Player {
 
 WeaponBase::WeaponBase(Task *parent, const boost::shared_ptr<PlayerBase> &owner)
     : Task(parent), m_owner(owner) {
-    m_owner->field_0x238 = this;
+    m_owner->m_weapon = this;
 }
 
 WeaponBase::~WeaponBase() {
-    m_owner->field_0x238 = 0;
+    m_owner->m_weapon = 0;
 }
 
 } // namespace Player

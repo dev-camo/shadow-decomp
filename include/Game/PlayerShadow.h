@@ -24,10 +24,10 @@ class PlayerShadow : public Player {
   public:
     PlayerShadow(UnkCharacterId charId);
     virtual ~PlayerShadow();
-    virtual void fn_80079AB0();
+    virtual void Initialize();
 
-    /* Allocates a PlayerShadow, stores its weak self-reference at field_0x260, and calls
-     * fn_80079AB0() (name inferred). */
+    /* Allocates a PlayerShadow, stores its weak self-reference at m_self, and calls Initialize()
+     * (name inferred). */
     static boost::shared_ptr<Player> Create(UnkCharacterId charId);
 };
 CHECK_SIZEOF(PlayerShadow, 0x29C);

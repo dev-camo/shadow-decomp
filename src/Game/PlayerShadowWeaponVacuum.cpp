@@ -75,7 +75,7 @@ void ControlVacuum::Update(float dt) {
     case 100:
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_state = 0;
-        } else if (m_owner->m_owner->field_0x230->fn_800AA640()) {
+        } else if (m_owner->m_owner->m_motion->fn_800AA640()) {
             m_weapon->fn_80239CEC();
             m_state++;
         }

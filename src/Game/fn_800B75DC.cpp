@@ -4,17 +4,17 @@
  * last-defined first).
  *
  * Preconditions:
- * - fn_800B75DC: when charInfo resolves to a Player::PlayerBase, field_0x254 must be non-null.
+ * - fn_800B75DC: when charInfo resolves to a Player::PlayerBase, m_options must be non-null.
  * - fn_800B7B58, fn_800B7BCC, fn_800B7D48: player must be non-null; fn_800B7BCC also requires
- *   player->field_0x240 to be non-null when a held PickupCharInfo is present.
- * - fn_800B7D48: when the status bit Barrier is set, both player->field_0x23C and its
- *   implementation must be live (fn_800A28EC dereferences both unchecked). On the ring path, count
- *   is capped only from above at the player's rings (no lower clamp at 0); ScatteringRing::Create
- *   is skipped when count <= 0, while PlayerStageStatus::AddRings is still called with -count.
+ *   player->m_sound to be non-null when a held PickupCharInfo is present.
+ * - fn_800B7D48: when the status bit Barrier is set, both player->m_effect and its implementation
+ *   must be live (fn_800A28EC dereferences both unchecked). On the ring path, count is capped only
+ *   from above at the player's rings (no lower clamp at 0); ScatteringRing::Create is skipped when
+ *   count <= 0, while PlayerStageStatus::AddRings is still called with -count.
  * - fn_800B7EF8: checks target.expired() and then dereferences target.lock() without a null test,
  *   so the target must remain live between expired() and lock().
- * - fn_800B8000 (and fn_800B7F88): when target resolves to a Player::PlayerBase, field_0x22C must
- *   be non-null (dereferenced unchecked). */
+ * - fn_800B8000 (and fn_800B7F88): when target resolves to a Player::PlayerBase, m_executer must be
+ *   non-null (dereferenced unchecked). */
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/PickupCharInfo.h"
@@ -46,7 +46,7 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Vector3 &positio
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
     if (player.get() != 0) {
-        player->field_0x22C->fn_800A7F14(Player::Behavior::InitializeArgs(0));
+        player->m_executer->fn_800A7F14(Player::Behavior::InitializeArgs(0));
         player->ReceiveCommand(new ClrVelocityCommand(0));
         player->ReceiveCommand(new SetPositionCommand(position, 0));
         player->ReceiveCommand(new SetAngleCommand(rotation, 2, 0));
@@ -80,7 +80,7 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
         return;
     }
     if (player->m_status.Test(Player::PlayerStatus::Barrier)) {
-        fn_800A28EC(player->field_0x23C);
+        fn_800A28EC(player->m_effect);
         return;
     }
     if (player->m_status.Test(Player::PlayerStatus::Super)) {
@@ -106,11 +106,11 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
 }
 
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player) {
-    boost::shared_ptr<PickupCharInfo> pickup = player->fn_80073604().lock();
+    boost::shared_ptr<PickupCharInfo> pickup = player->GetHeldObject().lock();
     if (pickup.get() != 0) {
-        pickup->ReceiveCommand(new ThrowCommand(player->field_0x260, player->field_0xE8));
-        player->fn_800735FC();
-        player->field_0x240->PlaySound(0x17);
+        pickup->ReceiveCommand(new ThrowCommand(player->m_self, player->m_worldUp));
+        player->ClearHeldObject();
+        player->m_sound->PlaySound(0x17);
     }
 }
 
@@ -118,7 +118,7 @@ bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (player->m_status.Test(Player::PlayerStatus::OnGround)) {
         return false;
     }
-    return !(Dot(player->field_0x18, player->field_0xE8) >= 0.0f);
+    return !(Dot(player->field_0x18, player->m_worldUp) >= 0.0f);
 }
 
 bool fn_800B7AD0(const boost::shared_ptr<CharInfo> &charInfo) {
@@ -198,7 +198,7 @@ boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo)
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo.lock());
         if (player.get() != 0) {
-            return player->field_0x254->fn_800AADA4(1);
+            return player->m_options->fn_800AADA4(1);
         }
     }
     return boost::weak_ptr<CharInfo>();

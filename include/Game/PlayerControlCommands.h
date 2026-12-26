@@ -32,8 +32,8 @@ namespace Player {
  * (0x8009E0C4) follows Player::Control::Approach's Update, its only caller, which passes its own
  * weak pointer member and 2. When fn_8009CC30 gives a player for the receiver, the handler
  * (0x8009AF40) passes a Player::Behavior::InitializeArgsTurnOver that it builds from the weak
- * pointer to fn_800A7F14 of the player's object at 0x22C and marks the command as received. The
- * member's name is inferred. */
+ * pointer to fn_800A7F14 of the player's executer and marks the command as received. The member's
+ * name is inferred. */
 class TurnOverCommand : public PlayerCommand {
   public:
     TurnOverCommand(const boost::weak_ptr<Target> &target, int priority)

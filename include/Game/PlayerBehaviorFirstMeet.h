@@ -35,25 +35,24 @@ namespace Behavior {
  * and m_cameraMode follow the same camera demo in Game/PlayerEffect.cpp; the method names other
  * than the base's and m_demoStarted are inferred from their bodies.
  *
- * Unchecked contracts: m_player, its field_0x22C (Executer) and field_0x230 (PlayerMotion) must be
- * live while the behaviour updates, and UnkManager_80074470::Instance and
- * ResourceManager::Instance must return live objects. The camera code dereferences
- * m_npc without a check, so the player must be a Player::Npc::Npc whenever the demo starts or the
- * camera calls back, and its character must be 0 to 19, the size of the motion table that
- * StartCamera indexes. The demo then passes the same id to fn_80204240 whether or not the table
- * gives a camera motion; when that call creates the name display (no display exists yet), the id
- * must also be 1 to 12, the entries of the display's project table that hold a path. UpdateCamera
- * calls fn_80073814, which reads the NPC's pointer at 0x290 without a check. The motion that
- * ResourceManager::GetCameraMotion returns is not owned: it must stay live while Update
- * and the callbacks read it. StartCamera requests the camera even when fn_80009704 returns an empty
- * mode (it only skips installing the callbacks), and fn_801CED24 reads the mode's word at 0xA0
- * without a check, so the mode must be non-null; the request is registered only when fn_801CED24
- * finds the stage camera manager for that word, and fn_801CEAD4 removes it only when it is still
- * live and that manager is found. The constructor leaves m_demoStarted, m_time and m_speed
- * uninitialised, so Initialize must run before Update (Player::Executer calls it when it changes to
- * the behaviour). The callbacks bind the raw this pointer: the camera mode in m_cameraMode must not
- * call them after the behaviour is destroyed (the destructor only releases the shared pointer and
- * does not withdraw the camera request). */
+ * Unchecked contracts: m_player, its m_executer (Executer) and m_motion (PlayerMotion) must be live
+ * while the behaviour updates, and UnkManager_80074470::Instance and ResourceManager::Instance must
+ * return live objects. The camera code dereferences m_npc without a check, so the player must be a
+ * Player::Npc::Npc whenever the demo starts or the camera calls back, and its character must be 0
+ * to 19, the size of the motion table that StartCamera indexes. The demo then passes the same id to
+ * fn_80204240 whether or not the table gives a camera motion; when that call creates the name
+ * display (no display exists yet), the id must also be 1 to 12, the entries of the display's
+ * project table that hold a path. UpdateCamera calls fn_80073814, which reads the NPC's pointer at
+ * 0x290 without a check. The motion that ResourceManager::GetCameraMotion returns is not owned: it
+ * must stay live while Update and the callbacks read it. StartCamera requests the camera even when
+ * fn_80009704 returns an empty mode (it only skips installing the callbacks), and fn_801CED24 reads
+ * the mode's word at 0xA0 without a check, so the mode must be non-null; the request is registered
+ * only when fn_801CED24 finds the stage camera manager for that word, and fn_801CEAD4 removes it
+ * only when it is still live and that manager is found. The constructor leaves m_demoStarted,
+ * m_time and m_speed uninitialised, so Initialize must run before Update (Player::Executer calls it
+ * when it changes to the behaviour). The callbacks bind the raw this pointer: the camera mode in
+ * m_cameraMode must not call them after the behaviour is destroyed (the destructor only releases
+ * the shared pointer and does not withdraw the camera request). */
 class FirstMeet : public Behavior {
   public:
     FirstMeet(const boost::shared_ptr<PlayerBase> &player);
@@ -67,15 +66,15 @@ class FirstMeet : public Behavior {
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
     /* Starts the demo when it has not started and CanStartDemo returns true, runs the player's
-     * per-frame updates (fn_80079720, fn_8009728C), sets m_speed to 60 * dt and, while the demo
-     * runs, advances m_time with fn_80011B7C; when the motion is null or reaches its end, it
-     * requests behaviour 0 through the Executer's fn_800A7F14, which may refuse it (see the class
-     * comment). */
+     * per-frame updates (PlayerBase::UpdatePosition, fn_8009728C), sets m_speed to 60 * dt and,
+     * while the demo runs, advances m_time with fn_80011B7C; when the motion is null or reaches its
+     * end, it requests behaviour 0 through the Executer's fn_800A7F14, which may refuse it (see the
+     * class comment). */
     virtual void Update(float dt);
 
-    /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the
-     * NPC's position, the matrix at 0x1E4 and its rotation, lowered by fn_80073814 (same as
-     * CameraDemo's fn_800A6DF4; does nothing while m_motion is null). */
+    /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the NPC's
+     * position, m_normalMatrix and rotation, lowered by fn_80073814 (same as CameraDemo's
+     * fn_800A6DF4; does nothing while m_motion is null). */
     void UpdateCamera();
     /* The camera callbacks; both call UpdateCamera (names inferred from the event types). */
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);

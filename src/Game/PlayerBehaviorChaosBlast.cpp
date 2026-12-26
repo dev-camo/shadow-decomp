@@ -49,17 +49,17 @@ bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
     if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
         return true;
     }
-    m_player->field_0x240->PlaySound(0x1B);
+    m_player->m_sound->PlaySound(0x1B);
     return false;
 }
 
 void ChaosBlast::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::ChaosBlast);
-    m_player->fn_8007939C(true);
-    m_player->field_0x230->fn_8006CB7C(0x24, 0.0f);
-    m_player->field_0x74 = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
-    fn_800A2D7C(m_player->field_0x23C, 0);
+    m_player->SetInvincible(true);
+    m_player->m_motion->fn_8006CB7C(0x24, 0.0f);
+    m_player->m_motionEventHandler = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
+    fn_800A2D7C(m_player->m_effect, 0);
     m_player->field_0x18.Clear();
     m_state = 0;
     m_flags.Clear();
@@ -70,10 +70,10 @@ void ChaosBlast::Initialize(int, const InitializeArgs &) {
 
 void ChaosBlast::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::ChaosBlast);
-    m_player->fn_8007939C(false);
+    m_player->SetInvincible(false);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
-    m_player->field_0x74.Clear();
+    fn_8007792C(m_player->m_attack);
+    m_player->m_motionEventHandler.Clear();
     UnkManager_80009548::Instance()->StopShake(0);
     fn_801D3838(0);
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
@@ -86,26 +86,26 @@ void ChaosBlast::fn_80072420(CharCommand *command) {
 void ChaosBlast::Update(float dt) {
     switch (m_state) {
     case 0:
-        fn_800A27D4(m_player->field_0x23C, &m_player->m_position, &m_player->field_0x18, 0x25);
+        fn_800A27D4(m_player->m_effect, &m_player->m_position, &m_player->field_0x18, 0x25);
         m_state = 1;
         break;
     case 1:
         if (m_flags.Test(0)) {
             m_player->field_0x18.Clear();
-            fn_800A27D4(m_player->field_0x23C, &m_player->m_position, &m_player->field_0x18, 0x45);
+            fn_800A27D4(m_player->m_effect, &m_player->m_position, &m_player->field_0x18, 0x45);
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-            fn_80077950(m_player->field_0x234, 0xA);
+            fn_80077950(m_player->m_attack, 0xA);
             m_radius = s_minRadius;
             m_timer = 0.0f;
             UnkManager_80009548::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
             StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::DARK, -10000);
             m_state = 2;
         } else {
-            /* Matching workaround: calls m_player.operator->() explicitly instead of
-             * m_player.get() so the out-of-line boost::shared_ptr<PlayerBase>::operator->() call
-             * before fn_80079698 matches USA (GUPE8P) 0x8007ADFC (.get() inlines to lwz). Revisit
-             * if fn_80079698 becomes a member function on PlayerBase. */
-            m_player->field_0x24 += m_player->fn_80079698() * 12.5f;
+            /* Matching workaround: calls m_player.operator->() explicitly instead of m_player.get()
+             * so the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before
+             * PlayerBase::GetUp matches USA (GUPE8P) 0x8007ADFC (.get() inlines to lwz). Revisit if
+             * PlayerBase::GetUp becomes a member function on PlayerBase. */
+            m_player->field_0x24 += m_player->GetUp() * 12.5f;
         }
         break;
     case 2:
@@ -117,13 +117,13 @@ void ChaosBlast::Update(float dt) {
             float t = fn_8007AF10(m_timer / 1.5f, 0.75f);
             m_radius = t * (s_maxRadius - s_minRadius) + s_minRadius;
         }
-        fn_80077908(m_player->field_0x234, m_radius);
+        fn_80077908(m_player->m_attack, m_radius);
         break;
     case 3:
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_state = 3;

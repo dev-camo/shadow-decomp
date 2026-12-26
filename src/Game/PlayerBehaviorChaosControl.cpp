@@ -78,7 +78,7 @@ bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
             }
         }
     }
-    m_player->field_0x240->PlaySound(0x1B);
+    m_player->m_sound->PlaySound(0x1B);
     return false;
 }
 
@@ -86,10 +86,10 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::ChaosControl);
-    m_player->fn_8007939C(true);
+    m_player->SetInvincible(true);
     g_gameState.currentStage.SetChaosControlActive(true);
-    m_player->field_0x230->fn_8006CB7C(0x25, 0.0f);
-    m_player->field_0x74 = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
+    m_player->m_motion->fn_8006CB7C(0x25, 0.0f);
+    m_player->m_motionEventHandler = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
     m_player->field_0x18.Clear();
     m_speed = 0.0f;
     m_timer = 0.0f;
@@ -101,23 +101,23 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
         m_state = 0;
         fn_801D3888(1);
     }
-    fn_800A2D7C(m_player->field_0x23C, 1);
+    fn_800A2D7C(m_player->m_effect, 1);
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
 void ChaosControl::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::ChaosControl);
-    m_player->fn_8007939C(false);
+    m_player->SetInvincible(false);
     g_gameState.currentStage.SetChaosControlActive(false);
-    m_player->field_0x74.Clear();
+    m_player->m_motionEventHandler.Clear();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
+    fn_8007792C(m_player->m_attack);
     fn_8034DB60(m_effect);
     if (m_flags.Test(3)) {
-        fn_800A2A08(m_player->field_0x23C);
+        fn_800A2A08(m_player->m_effect);
     } else {
-        fn_800A2A30(m_player->field_0x23C);
+        fn_800A2A30(m_player->m_effect);
     }
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
 }
@@ -136,7 +136,7 @@ void ChaosControl::fn_80072420(CharCommand *command) {
 
 void ChaosControl::Update(float dt) {
     if (!m_flags.Test(3) && fn_800ABB48(&m_handle) != 5) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
     StageStatus *stageStatus = StageStatus::Instance();
@@ -147,8 +147,8 @@ void ChaosControl::Update(float dt) {
     case 1:
         if (m_flags.Test(2)) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-            fn_80077950(m_player->field_0x234, 0xB);
-            fn_800A2A54(m_player->field_0x23C);
+            fn_80077950(m_player->m_attack, 0xB);
+            fn_800A2A54(m_player->m_effect);
             m_effect = fn_8034DEE4(8, m_player->field_0x54);
             m_state = 2;
         }
@@ -170,24 +170,24 @@ void ChaosControl::Update(float dt) {
         break;
     }
     case 3:
-        m_player->field_0x240->PlaySound(0x1C);
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_sound->PlaySound(0x1C);
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         fn_8034DB60(m_effect);
         break;
     case 4:
         /* Matching workaround: calls m_player.operator->() explicitly instead of m_player.get() so
-         * the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before fn_80079698
-         * matches USA (GUPE8P) 0x8007BCE4 (.get() inlines to lwz). Revisit if fn_80079698 becomes
-         * a member function on PlayerBase. */
-        m_player->field_0x24 += m_player->fn_80079698() * 12.5f;
+         * the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before PlayerBase::GetUp
+         * matches USA (GUPE8P) 0x8007BCE4 (.get() inlines to lwz). Revisit if PlayerBase::GetUp
+         * becomes a member function on PlayerBase. */
+        m_player->field_0x24 += m_player->GetUp() * 12.5f;
         if (m_flags.Test(2)) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             return;
         }
         break;
     }
     if (m_flags.Test(3)) {
-        m_player->fn_80079720();
+        m_player->UpdatePosition();
         fn_8009728C(m_player, 0);
         return;
     }
@@ -208,9 +208,9 @@ void ChaosControl::Update(float dt) {
     }
     fn_8007B9AC(dt);
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
+        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
-    fn_8009339C(m_player, &m_player->field_0xF4);
+    fn_8009339C(m_player, &m_player->m_up);
 }
 
 void ChaosControl::fn_8007BA24(MotionEventArgs &event) {

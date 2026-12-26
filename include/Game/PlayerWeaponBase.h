@@ -15,15 +15,15 @@ namespace Player {
 
 /* Player::WeaponBase (class name from RTTI, with Task as its only base; not Weapon::WeaponBase of
  * Game/WeaponBase.h): 0x30 bytes. Its only derived class in the RTTI records is
- * Player::Shadow::ShadowWeapon, whose constructor (USA (GUPE8P) 0x8023B5BC) starts its own
- * members at 0x30. The constructor stores the object in the word at 0x238 of its owner and the
- * destructor clears that word.
+ * Player::Shadow::ShadowWeapon, whose constructor (USA (GUPE8P) 0x8023B5BC) starts its own members
+ * at 0x30. The constructor stores the object in its owner's m_weapon and the destructor clears
+ * that.
  *
- * The vtable (0x805223DC, 0x54 bytes) has 19 slots. Slots 1, 2 and 5 to 18 are null there, so
- * they are pure; slot 1 is Task's Update. The UnkSlot names are placeholders. Every signature
- * below is inferred from ShadowWeapon's override of the slot (its vtable is at 0x80547B3C) and
- * from the calls made through the pointer at 0x238 of a PlayerBase; the addresses are USA
- * (GUPE8P). Where the callers use no result and the override sets none, the result is void. */
+ * The vtable (0x805223DC, 0x54 bytes) has 19 slots. Slots 1, 2 and 5 to 18 are null there, so they
+ * are pure; slot 1 is Task's Update. The UnkSlot names are placeholders. Every signature below is
+ * inferred from ShadowWeapon's override of the slot (its vtable is at 0x80547B3C) and from the
+ * calls made through m_weapon of a PlayerBase; the addresses are USA (GUPE8P). Where the callers
+ * use no result and the override sets none, the result is void. */
 class WeaponBase : public Task {
   public:
     WeaponBase(Task *parent, const boost::shared_ptr<PlayerBase> &owner);
@@ -33,18 +33,18 @@ class WeaponBase : public Task {
      * a negative value; the caller at 0x8009B7C0 passes two words and uses no result. */
     virtual void UnkSlot2(int arg0, int arg1) = 0;
     /* Slot 3 (0x800ADDD8) is defined inline here: its weak copy is emitted after
-     * PlayerShadow::fn_80079AB0 in PlayerShadow.cpp and has an empty body. Slot 4
-     * (0x800813B8) is defined inline here: its weak copy is emitted after Grind::fn_8008121C in
+     * PlayerShadow::Initialize in PlayerShadow.cpp and has an empty body. Slot 4 (0x800813B8) is
+     * defined inline here: its weak copy is emitted after Grind::fn_8008121C in
      * PlayerBehaviorGrind.cpp and returns an empty shared_ptr<Weapon::WeaponBase>. The pointer
      * type: 0x800813B8 calls shared_ptr<Weapon::WeaponBase>'s default constructor (0x8005BEDC),
-     * Player::Shadow::ShadowWeapon's override (0x8023B1F0) copies its member at 0x34, whose
-     * object has Weapon::WeaponBase's words at 0x14 and 0x18 (see UnkSlot5), with that type's
-     * copy constructor (0x8005BCA4), and the callers destroy the temporaries with its destructor
+     * Player::Shadow::ShadowWeapon's override (0x8023B1F0) copies its member at 0x34, whose object
+     * has Weapon::WeaponBase's words at 0x14 and 0x18 (see UnkSlot5), with that type's copy
+     * constructor (0x8005BCA4), and the callers destroy the temporaries with its destructor
      * (0x8005BD24). The three callers of slot 3 (0x800ADC70, 0x800ADCDC, 0x8027F11C) pass the
      * address of a temporary shared pointer and 999, and the override (0x8023B214) reads the
      * pointer it holds and tests arg1 for a negative value; a reference is assumed for the
-     * temporary. The callers of slot 4 (0x8008128C, for example) pass only the result address
-     * and the object. */
+     * temporary. The callers of slot 4 (0x8008128C, for example) pass only the result address and
+     * the object. */
     virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1) {
         (void)arg0;
         (void)arg1;

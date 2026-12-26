@@ -52,12 +52,12 @@ void FirstMeet::Update(float dt) {
     if (!m_demoStarted && CanStartDemo()) {
         StartDemo();
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     m_speed = 60.0f * dt;
     if (m_demoStarted) {
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(0));
         }
     }
 }
@@ -73,7 +73,7 @@ bool FirstMeet::CanStartDemo() const {
 void FirstMeet::StartDemo() {
     m_demoStarted = true;
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
-    m_player->field_0x230->fn_8006CB7C(0x2E, 0.0f);
+    m_player->m_motion->fn_8006CB7C(0x2E, 0.0f);
     StartCamera();
     fn_80204240(m_npc->m_character);
 }
@@ -89,7 +89,7 @@ void FirstMeet::EndDemo() {
 
 void FirstMeet::StartCamera() {
     ResourceManager *resources = ResourceManager::Instance();
-    int key = m_npc->fn_80078C4C();
+    int key = m_npc->GetResourceKey();
     int motion = s_firstMeetMotions[m_npc->GetCharacter()];
     if (motion < 0) {
         return;
@@ -119,7 +119,7 @@ void FirstMeet::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEve
 void FirstMeet::UpdateCamera() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_npc->m_position);
-        matrix *= m_npc->field_0x1E4;
+        matrix *= m_npc->m_normalMatrix;
         matrix.RotateY(m_npc->m_rotation.y);
         matrix.RotateX(m_npc->m_rotation.x);
         matrix.RotateZ(m_npc->m_rotation.z);

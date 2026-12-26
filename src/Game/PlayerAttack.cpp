@@ -150,9 +150,9 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
 }
 
 void AttackImpl::UpdateTransform() {
-    if (m_colli && m_player->field_0x230 != NULL) {
+    if (m_colli && m_player->m_motion != NULL) {
         UnkMotionRecord_800AAB74 *record =
-            m_player->field_0x230->fn_800AA760(s_attackParams[m_kind].boneIndex);
+            m_player->m_motion->fn_800AA760(s_attackParams[m_kind].boneIndex);
         SetCollisionPosition(&record->field_0x4);
         if (!m_effect.expired() && record->field_0x0 != NULL) {
             m_effect.lock()->SetBaseMatrix(*record->field_0x0);
@@ -168,9 +168,8 @@ void AttackImpl::CreateCollision() {
     if (m_colli) {
         DestroyCollision();
     }
-    m_colli =
-        world->fn_800C7EA8(lbl_805E07A0, param.radius, 0x40000, 3, 0,
-                           m_player->field_0x254->fn_800AADA4(param.optionIndex), lbl_805E07A0);
+    m_colli = world->fn_800C7EA8(lbl_805E07A0, param.radius, 0x40000, 3, 0,
+                                 m_player->m_options->fn_800AADA4(param.optionIndex), lbl_805E07A0);
     m_colli->SetField0x2C(1);
     m_attack = world->fn_800C4374(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
@@ -184,9 +183,9 @@ void AttackImpl::CreateCollision() {
                             boost::bind(&AttackImpl::OnHitBefore, this, _1),
                             boost::bind(&AttackImpl::OnHitAfter, this, _1));
         m_power = param.power;
-        attack->fn_800532F8(fn_800959B0(m_player->field_0x248));
+        attack->fn_800532F8(fn_800959B0(m_player->m_charaColli));
     }
-    fn_80095AAC(m_player->field_0x248, true);
+    fn_80095AAC(m_player->m_charaColli, true);
     m_player->m_status.Set(PlayerStatus::Attack);
     UpdateTransform();
 }
@@ -195,8 +194,8 @@ void AttackImpl::DestroyCollision() {
     if (m_colli) {
         m_colli.reset();
     }
-    if (m_player->field_0x248 != NULL) {
-        fn_80095AAC(m_player->field_0x248, false);
+    if (m_player->m_charaColli != NULL) {
+        fn_80095AAC(m_player->m_charaColli, false);
     }
     m_player->m_status.Reset(PlayerStatus::Attack);
     if (!m_effect.expired()) {
@@ -215,11 +214,11 @@ void AttackImpl::SetCollisionPosition(const Vector3 *position) {
 Attack::Attack(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), field_0x28(new AttackImpl(player)) {
     m_name = "Attack";
-    field_0x28->m_player->field_0x234 = this;
+    field_0x28->m_player->m_attack = this;
 }
 
 Attack::~Attack() {
-    field_0x28->m_player->field_0x234 = NULL;
+    field_0x28->m_player->m_attack = NULL;
 }
 
 void Attack::Update(float dt) {

@@ -86,11 +86,11 @@ void Super::UpdateWaitLoaded() {
  * - m_accel: UpdateAccel while the status bit HasInput is clear; otherwise 250 when ParallelMove is
  *   set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9; otherwise 250 + 150 *
  *   (dot - 0.766) / (1 - 0.766), where dot is the dot product of the player's facing direction
- *   (fn_800796DC) and that vector normalised, or 250 when dot is below 0.766.
+ *   (PlayerBase::GetForward) and that vector normalised, or 250 when dot is below 0.766.
  * - Adds the vector at 0xB8 times m_accel to the player's vector at 0x24. When the part of the
  *   offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is longer
  *   than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
- * - Calls fn_80079720, clears the status bit OnGround and calls fn_8009728C with 0.
+ * - Calls PlayerBase::UpdatePosition, clears the status bit OnGround and calls fn_8009728C with 0.
  * - When ParallelMove is set: sets field_0x28 to 15 and passes fn_80093FC0's vector and field_0x28
  *   * dt to fn_80093BA0. Otherwise field_0x28 is 4 while the squared length of the vector at 0x18
  *   is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 * (length - 300) /
@@ -100,20 +100,20 @@ void Super::UpdateActive(float dt) {
      * (an if gives a single bne). */
     switch (m_subState) {
     case 0:
-        m_player->field_0x230->fn_8006CB7C(0x2B, 10.0f);
+        m_player->m_motion->fn_8006CB7C(0x2B, 10.0f);
         m_subState++;
         break;
     }
 
-    Vector3 vectorB8(m_player->field_0xB8);
+    Vector3 vectorB8(m_player->m_inputVector);
     if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         UpdateAccel();
     } else if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_accel = 250.0f;
-    } else if (m_player->field_0xB8.LengthSquared() < 0.9f * 0.9f) {
+    } else if (m_player->m_inputVector.LengthSquared() < 0.9f * 0.9f) {
         m_accel = 250.0f;
     } else {
-        float dot = Dot(m_player->fn_800796DC(), vectorB8.Normalized());
+        float dot = Dot(m_player->GetForward(), vectorB8.Normalized());
         float factor;
         if (dot < 0.766f) {
             factor = 0.0f;
@@ -125,14 +125,14 @@ void Super::UpdateActive(float dt) {
 
     m_player->field_0x24 += vectorB8 * m_accel;
 
-    Vector3 offset = m_player->field_0xDC - m_player->m_position;
+    Vector3 offset = m_player->m_lastSetPosition - m_player->m_position;
     Vector3 along;
-    fn_8040F990(&along, 0, offset, m_player->field_0x1C8);
+    fn_8040F990(&along, 0, offset, m_player->m_normal);
     if (along.LengthSquared() > s_offsetLimit * s_offsetLimit) {
         m_player->field_0x24 += along.Normalized() * 25.0f;
     }
 
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
     fn_8009728C(m_player, 0);
 

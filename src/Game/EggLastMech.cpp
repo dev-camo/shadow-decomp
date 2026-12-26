@@ -527,13 +527,13 @@ Vector3 EggLastMech::GetVectorToPlayer() {
 /* The frames that the missiles start from, by shot index. */
 static const int s_shotFrames[6] = {0x13BB, 0x13C5, 0x13BC, 0x13C6, 0x13BD, 0x13C7};
 
-/* Fires a missile through lbl_8051DDDC from the model frame that index selects. For
- * SLOT_SIDE_BOSS the owner is the boss and the lock-on target is the Target that the object at
- * 0x24C of m_player returns (GetTarget), when m_player still exists, is a Player::PlayerBase
- * and has that object. For SLOT_SIDE_PLAYER the owner is what fn_800B75DC returns for m_player
- * and the target is the boss's own Target. Nothing is fired when the owner or the target has
- * expired, or when the LockonTarget allocation fails; a fired shot also passes 0x201E to
- * m_effectController->PlaySoundAtMech (without a test) and sound 0x201D to AudioManager::Play. */
+/* Fires a missile through lbl_8051DDDC from the model frame that index selects. For SLOT_SIDE_BOSS
+ * the owner is the boss and the lock-on target is the Target that m_player's m_target returns
+ * (GetTarget), when m_player still exists, is a Player::PlayerBase and has that object. For
+ * SLOT_SIDE_PLAYER the owner is what fn_800B75DC returns for m_player and the target is the boss's
+ * own Target. Nothing is fired when the owner or the target has expired, or when the LockonTarget
+ * allocation fails; a fired shot also passes 0x201E to m_effectController->PlaySoundAtMech (without
+ * a test) and sound 0x201D to AudioManager::Play. */
 void EggLastMech::FireMissile(SlotSide side, int index) {
     boost::weak_ptr<CharInfo> owner;
     boost::weak_ptr<Target> target;
@@ -542,8 +542,8 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
         boost::shared_ptr<CharInfo> player = GetPlayer().lock();
         boost::shared_ptr<Player::PlayerBase> playerBase =
             boost::dynamic_pointer_cast<Player::PlayerBase>(player);
-        if (playerBase && playerBase->field_0x24C != 0) {
-            target = playerBase->field_0x24C->GetTarget();
+        if (playerBase && playerBase->m_target != 0) {
+            target = playerBase->m_target->GetTarget();
         }
     } else {
         owner = fn_800B75DC(GetPlayer());

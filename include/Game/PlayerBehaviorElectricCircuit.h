@@ -39,27 +39,27 @@ class ElectricCircuit : public Behavior {
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters ElectricCircuit: args must be an InitializeArgsElectricCircuit (static_cast); calls
-     * m_player->fn_80073600(), copies field_0x8 into m_handle and configures it via fn_800ABAA4,
+     * m_player->DropHeldObject(), copies field_0x8 into m_handle and configures it via fn_800ABAA4,
      * seeds m_speed and m_up from the player, sets the status bits ElectricCircuit,
      * IgnoreSearchPath, NoChaosPower and KeepRotation and clears the status bit OnGround, plays
      * motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0. m_player and its
-     * field_0x230 and field_0x23C must be non-null (unchecked). */
+     * m_motion and m_effect must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ElectricCircuit: clears the status bits ElectricCircuit, IgnoreSearchPath, NoChaosPower
      * and KeepRotation, resets m_handle, zeroes player pitch and roll via DegreesToRadians(0.0f),
-     * and calls Effect::StopElectric and fn_8034DF48(5, -2). m_player and its field_0x23C must be
+     * and calls Effect::StopElectric and fn_8034DF48(5, -2). m_player and its m_effect must be
      * non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles command id 7: when the status bits Invincible and InvincibleForTime are both clear,
-     * requests behaviour 0x1F if m_player->fn_80079770() is true, otherwise calls
-     * fn_800B7D48(m_player, 10) and m_player->fn_80079028(2.0f); always marks the command as
+     * requests behaviour 0x1F if m_player->IsDamageFatal() is true, otherwise calls
+     * fn_800B7D48(m_player, 10) and m_player->SetInvincibleTime(2.0f); always marks the command as
      * received for id 7. */
     virtual void fn_80072420(CharCommand *command);
     /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
      * along m_handle via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when
      * finished; 2: request Jump with normalized velocity and rescale velocity to 250 units a second
      * when non-zero). Requires Initialize() to have initialized m_state first; m_player and its
-     * field_0x22C must be non-null when reached (unchecked). */
+     * m_executer must be non-null when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();

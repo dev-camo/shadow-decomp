@@ -17,19 +17,19 @@ class Stream : public Behavior {
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Stream: plays motion 0x27 with blend 0.0f, sets the status bit Stream, and calls
-     * m_player->fn_80073600(). m_player and m_player->field_0x230 must be non-null (unchecked). */
+     * m_player->DropHeldObject(). m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Stream: clears the status bit Stream. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* For command type 0x122 (Player::StreamCommand, static_cast unchecked): when
      * StreamCommand::m_arg0 == 0, requests behaviour 2 via
-     * m_player->field_0x22C->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
+     * m_player->m_executer->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
      * Stream active); always marks the command as received. command, m_player, and
-     * m_player->field_0x22C (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
+     * m_player->m_executer (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Adds m_player->field_0xB8 * 220.0f to m_player->field_0x24 via Vector3::Add, calls
-     * m_player->fn_80079720(), clears the status bit OnGround, and calls fn_8009728C(m_player, 0).
-     * m_player must be non-null (unchecked). */
+    /* Adds m_player->m_inputVector * 220.0f to m_player->field_0x24 via Vector3::Add, calls
+     * m_player->UpdatePosition(), clears the status bit OnGround, and calls fn_8009728C(m_player,
+     * 0). m_player must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Stream for the player and constructs it when allocation succeeds (name

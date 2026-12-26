@@ -10,7 +10,7 @@
 namespace Player {
 
 /* Player::PlayerManageUnit (class name from RTTI): PlayerManager's entry for a player. Its
- * destructor calls the player's fn_80078B54. */
+ * destructor calls the player's Finalize. */
 class PlayerManageUnit {
   public:
     explicit PlayerManageUnit(const boost::shared_ptr<Player> &player);
@@ -49,8 +49,8 @@ class PlayerManager : public Sonicteam::System::Singleton<PlayerManager> {
      * prints "Regist new Player : %d" there. */
     void Register(const boost::shared_ptr<Player::Player> &player);
 
-    /* Call the players' fn_80073AA8 (ShowPlayers), fn_80073A80 (HidePlayers), fn_800794C8
-     * (EndAwake) and fn_80079404 (StopChaosControl). */
+    /* Call the players' PlayerBase::Show (ShowPlayers), PlayerBase::Hide (HidePlayers),
+     * PlayerBase::EndAwake (EndAwake) and PlayerBase::StopChaosControl (StopChaosControl). */
     void ShowPlayers();
     void HidePlayers();
     void EndAwake();

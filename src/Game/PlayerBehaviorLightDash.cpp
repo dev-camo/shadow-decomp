@@ -50,7 +50,7 @@ bool LightDash::fn_802EB530(int, const InitializeArgs &) {
     if (!m_player->m_abilities.Test(PlayerAbility::LightDash)) {
         return false;
     }
-    boost::shared_ptr<Target> target = m_player->field_0x24C->GetNearestTarget().lock();
+    boost::shared_ptr<Target> target = m_player->m_target->GetNearestTarget().lock();
     if (target.get() != 0 && target->TestFlags(8)) {
         return true;
     }
@@ -62,27 +62,27 @@ void LightDash::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
     m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
-    m_player->field_0x1C8 = m_player->field_0xE8;
-    m_player->field_0x230->fn_8006CB7C(6, 0.0f);
-    fn_800A2D54(m_player->field_0x23C, 5.0f);
+    m_player->m_normal = m_player->m_worldUp;
+    m_player->m_motion->fn_8006CB7C(6, 0.0f);
+    fn_800A2D54(m_player->m_effect, 5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 5);
-    m_target = m_player->field_0x24C->GetNearestTarget();
+    fn_80077950(m_player->m_attack, 5);
+    m_target = m_player->m_target->GetNearestTarget();
     m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
     m_dir = (m_targetPos - m_player->m_position).Normalized();
     m_dist = 0.0f;
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
 #endif
-    m_sound = m_player->field_0x240->PlayLoopSound(0xE, this);
+    m_sound = m_player->m_sound->PlayLoopSound(0xE, this);
 }
 
 void LightDash::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
-    fn_800A2D30(m_player->field_0x23C);
+    fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
+    fn_8007792C(m_player->m_attack);
     float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;
     m_player->field_0x18 *= scale;
     m_sound.Stop();
@@ -104,16 +104,16 @@ void LightDash::Update(float dt) {
     m_player->field_0x18 = toTarget * m_player->field_0x18.Length();
 
     if (!fn_80089764()) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
 
-    m_player->fn_80079720();
-    Vector3 pos = m_player->field_0xD0;
+    m_player->UpdatePosition();
+    Vector3 pos = m_player->m_previousPosition;
     float step = Distance(m_player->m_position, pos);
     Vector3 dir = (m_targetPos - m_player->m_position).Normalized();
 
-    if (Dot(dir, m_player->fn_800796DC()) < 0.0f) {
+    if (Dot(dir, m_player->GetForward()) < 0.0f) {
         do {
             if (target.get() != 0) {
                 boost::shared_ptr<CharInfo> owner = target->m_info.lock();
@@ -126,7 +126,7 @@ void LightDash::Update(float dt) {
             m_target = fn_80089A4C(pos, m_dir);
             if (m_target.expired()) {
                 dir = m_dir;
-                m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
                 break;
             }
             target = m_target.lock();
@@ -140,17 +140,18 @@ void LightDash::Update(float dt) {
     }
 
     m_player->m_position = pos + dir * step;
-    Vector3 side = Cross(dir, m_player->field_0x1C8).Normalized();
+    Vector3 side = Cross(dir, m_player->m_normal).Normalized();
     Vector3 up = Cross(side, dir).Normalized();
     m_player->m_rotation = fn_80093D34(m_player, dir, up);
     fn_8009728C(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
 
 #if !defined(VERSION_GUPE8P)
-    if (DistanceSquared(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
+    if (DistanceSquared(m_player->m_position, m_player->m_previousPosition) <
+        s_stuckDist * s_stuckDist) {
         m_stuckTimer += dt;
         if (m_stuckTimer > 1.0f) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             return;
         }
     } else {
@@ -163,8 +164,7 @@ boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3
     float coneLimit = std::cos(45.0f * (lbl_805FAD38 / 180.0f));
     Vector3 origin;
     origin = pos + dir * MetersToUnits(0.1f);
-    boost::weak_ptr<Target> found =
-        m_player->field_0x24C->FindTargetInCone(origin, dir, 8, coneLimit);
+    boost::weak_ptr<Target> found = m_player->m_target->FindTargetInCone(origin, dir, 8, coneLimit);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
         Vector3 targetPos = target->fn_801E73EC(&origin);

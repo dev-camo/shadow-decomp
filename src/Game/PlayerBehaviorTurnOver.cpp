@@ -35,8 +35,8 @@ bool TurnOver::fn_802EB530(int, const InitializeArgs &args) {
 void TurnOver::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     m_player->m_abilities.Set(PlayerAbility::Jump);
-    m_player->field_0x230->fn_8006CB7C(0x1C, 5.0f);
-    m_player->field_0x74 = boost::bind(&TurnOver::fn_80090698, this, _1);
+    m_player->m_motion->fn_8006CB7C(0x1C, 5.0f);
+    m_player->m_motionEventHandler = boost::bind(&TurnOver::fn_80090698, this, _1);
     boost::shared_ptr<Target> target = turnArgs.m_target.lock();
     m_targetInfo = target->m_info.lock();
     fn_800905D0();
@@ -46,7 +46,7 @@ void TurnOver::Initialize(int, const InitializeArgs &args) {
 
 void TurnOver::fn_802EB454(int) {
     m_player->m_abilities.Reset(PlayerAbility::Jump);
-    m_player->field_0x74.Clear();
+    m_player->m_motionEventHandler.Clear();
     if (!m_flags.Test(1)) {
         fn_800903D8();
     }
@@ -86,7 +86,7 @@ void TurnOver::Update(float) {
         case 1:
             if (m_flags.Test(3)) {
                 fn_800904FC();
-                m_player->field_0x230->fn_800AA7B8(1.0f);
+                m_player->m_motion->fn_800AA7B8(1.0f);
                 m_state++;
             }
             break;
@@ -103,7 +103,7 @@ void TurnOver::Update(float) {
     }
 
     if (m_flags.Test(4)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
     }
 }
 
@@ -122,14 +122,14 @@ void TurnOver::fn_80090698(MotionEventArgs &event) {
 void TurnOver::fn_800905D0() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
-        info->ReceiveCommand(new ReadyCommand(m_player->field_0x260));
+        info->ReceiveCommand(new ReadyCommand(m_player->m_self));
     }
 }
 
 void TurnOver::fn_800904FC() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
-        info->ReceiveCommand(new UseCommand(m_player->field_0x260));
+        info->ReceiveCommand(new UseCommand(m_player->m_self));
     }
     m_flags.Set(1);
 }
@@ -137,7 +137,7 @@ void TurnOver::fn_800904FC() {
 void TurnOver::fn_800903D8() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
-        info->ReceiveCommand(new CancelCommand(m_player->field_0x260));
+        info->ReceiveCommand(new CancelCommand(m_player->m_self));
     }
 }
 

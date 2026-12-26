@@ -109,9 +109,9 @@ Vector3 AutoRifle::fn_8005CEF8() {
 float AutoRifle::Shoot(const Vector3 &arg) {
     if (!m_player.expired()) {
         Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->field_0x230->fn_800AA760(kMuzzleNode);
+            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
         Player::UnkMotionRecord_800AAB74 *second =
-            m_player.lock()->field_0x230->fn_800AA760(kRifleSecondNode);
+            m_player.lock()->m_motion->fn_800AA760(kRifleSecondNode);
         {
             const UnkParams_80051D10 &params = fn_80069424(this, muzzle->field_0x0, arg);
             g_bulletGunFactory2.create(&params);
@@ -125,9 +125,9 @@ float AutoRifle::Shoot(const Vector3 &arg) {
 float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     if (!m_player.expired()) {
         Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->field_0x230->fn_800AA760(kMuzzleNode);
+            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
         Player::UnkMotionRecord_800AAB74 *second =
-            m_player.lock()->field_0x230->fn_800AA760(kRifleSecondNode);
+            m_player.lock()->m_motion->fn_800AA760(kRifleSecondNode);
         {
             const UnkParams_80051D10 &params = fn_80069298(this, muzzle->field_0x0, arg, target);
             g_bulletGunFactory2.create(&params);
@@ -166,7 +166,7 @@ Vector3 Bazooka::fn_8005CEF8() {
 float Bazooka::fn_8005E07C() {
     if (!m_player.expired()) {
         Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->field_0x230->fn_800AA760(kMuzzleNode);
+            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
         {
             const UnkParams_80051D10 &params = fn_80069540(this, muzzle->field_0x0);
             g_bulletCannonFactory1.create(&params);
@@ -180,7 +180,7 @@ float Bazooka::fn_8005E07C() {
 UnkResult_80051B58 Bazooka::fn_8005E014() {
     if (!m_player.expired()) {
         Player::UnkMotionRecord_800AAB74 *muzzle =
-            m_player.lock()->field_0x230->fn_800AA760(kMuzzleNode);
+            m_player.lock()->m_motion->fn_800AA760(kMuzzleNode);
         if (muzzle->field_0x0 != 0) {
             return g_bulletCannonFactory1.field_0xC(fn_80069540(this, muzzle->field_0x0), 2.0f);
         }

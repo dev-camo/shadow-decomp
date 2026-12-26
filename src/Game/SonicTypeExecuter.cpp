@@ -22,7 +22,7 @@ namespace SonicType {
 SonicTypeExecuter::SonicTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc)
     : Executer(parent, npc), m_npc(npc) {
     m_name = "Npc::SonicTypeExecuter";
-    m_player->field_0x21C->m_handler =
+    m_player->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SonicTypeExecuter::fn_80072080, this, _1));
 }
 
@@ -35,22 +35,22 @@ void SonicTypeExecuter::Update(float) {
 
 /* Handles a command in steps, returning before each step after the first when the command is marked
  * as received:
- * - for every command except ids 1 and 6 it first calls fn_80078D10 for the player, and for id
- *   0x11B, when the weak pointer that the NPC's fn_8007363C returns has not expired, it calls the
- *   command's fn_801D9CFC with that pointer and marks it;
+ * - for every command except ids 1 and 6 it first calls PlayerBase::AddHistoryCommand for the
+ *   player, and for id 0x11B, when the weak pointer that the NPC's fn_8007363C returns has not
+ *   expired, it calls the command's fn_801D9CFC with that pointer and marks it;
  * - the current behaviour's fn_80072420, when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
  * - ids 7, 8, 0x101 and 0x108 mark the command: id 7 (DamageCommand) first passes fn_800A7F14
  *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when the status bits
  *   Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E; id 0x108 passes
  *   fn_800A7F14 InitializeArgs(6);
- * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
+ * - the command's fn_801D9CFC with the player's m_self.
  * A command with id 7 that passes the flag and behaviour-id checks must be a DamageCommand or
  * derived from it: the handler casts it with a reference dynamic_cast (__dynamic_cast with its
  * reference flag, called at USA (GUPE8P) 0x80072244) whose result it uses without a test. */
 void SonicTypeExecuter::fn_80072080(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
-        m_player->fn_80078D10();
+        m_player->AddHistoryCommand();
     }
     switch (command.m_type) {
     case 0x11B:
@@ -101,7 +101,7 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
         return;
     }
 
-    command.fn_801D9CFC(m_player->field_0x260);
+    command.fn_801D9CFC(m_player->m_self);
     /* Every step is followed by the same test, the last one included (USA (GUPE8P)
      * 0x8007230C-0x80072310), matching FlyTypeExecuter and ShadowExecuter. */
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {

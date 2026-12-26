@@ -52,18 +52,18 @@ class HomingAttack : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies
      * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays motion 0xC, binds
-     * collision and attack callbacks, calls fn_800A2D54(field_0x23C, 5.0f) and
-     * fn_80077950(field_0x234, 7), and resets m_state and m_timer. m_player and referenced
-     * sub-tasks must be non-null (unchecked). */
+     * collision and attack callbacks, calls fn_800A2D54(m_effect, 5.0f) and fn_80077950(m_attack,
+     * 7), and resets m_state and m_timer. m_player and referenced sub-tasks must be non-null
+     * (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits HomingAttack: clears flags and collision callback, calls fn_800A2D30(field_0x23C),
-     * clears the status bit BehaviorAttack and calls fn_8007792C(field_0x234) when nextId != 9
-     * (HomingJump), and clears the attack callback via fn_800778B8. m_player and referenced
-     * sub-tasks must be non-null (unchecked). */
+    /* Exits HomingAttack: clears flags and collision callback, calls fn_800A2D30(m_effect), clears
+     * the status bit BehaviorAttack and calls fn_8007792C(m_attack) when nextId != 9 (HomingJump),
+     * and clears the attack callback via fn_800778B8. m_player and referenced sub-tasks must be
+     * non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Advances homing steering, acceleration, and state transitions (state 1 -> Fall, state 2 ->
      * HomingJump(false), state 3 -> HomingJump(true); expired/inactive target or timer > 10.0f ->
-     * Fall). m_player and m_player->field_0x22C (on transition) must be non-null (unchecked). */
+     * Fall). m_player and m_player->m_executer (on transition) must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a HomingAttack for the player and constructs it when allocation succeeds (name

@@ -202,11 +202,11 @@ class DeadCommand : public CharCommand {
 };
 CHECK_SIZEOF(DeadCommand, 0x14);
 
-/* The command with the id 10. Its constructor (0x801DB71C) passes 10 and 4 to the base
- * constructor, copies a weak pointer to a character info to 0x14 and a vector to 0x1C. The
- * player's wall hang behaviour (0x80091F58) sends it with a weak pointer that fn_800920CC builds
- * from the member at 0x260 of the object its behaviour keeps at 0x4; the BreakWall gadget breaks
- * when it receives it once cracked and keeps that character info. The vector is not read there. */
+/* The command with the id 10. Its constructor (0x801DB71C) passes 10 and 4 to the base constructor,
+ * copies a weak pointer to a character info to 0x14 and a vector to 0x1C. The player's wall hang
+ * behaviour (0x80091F58) sends it with a weak pointer that fn_800920CC builds from its player's
+ * m_self; the BreakWall gadget breaks when it receives it once cracked and keeps that character
+ * info. The vector is not read there. */
 class WallJumpCommand : public CharCommand {
   public:
     /* The const references are inferred. */

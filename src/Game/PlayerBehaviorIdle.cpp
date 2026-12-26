@@ -31,10 +31,10 @@ void Idle::fn_80072420(CharCommand *command) {
         m_idleCount++;
         if (m_idleCount >= 5 && !m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_idleCount = 0;
-            m_player->field_0x230->fn_800AA7B8(-2.0f);
+            m_player->m_motion->fn_800AA7B8(-2.0f);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         } else {
-            m_player->field_0x230->fn_800AA7B8(-1.0f);
+            m_player->m_motion->fn_800AA7B8(-1.0f);
         }
         break;
     }
@@ -54,8 +54,8 @@ void Idle::Initialize(int, const InitializeArgs &) {
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->m_abilities.Set(PlayerAbility::WaitTalking);
-    m_player->field_0x230->fn_800AA700(true);
-    m_player->field_0x230->fn_8006CB7C(0, 5.0f);
+    m_player->m_motion->fn_800AA700(true);
+    m_player->m_motion->fn_8006CB7C(0, 5.0f);
     m_idleCount = 0;
 }
 
@@ -69,7 +69,7 @@ void Idle::fn_802EB454(int) {
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_abilities.Reset(PlayerAbility::WaitTalking);
-    m_player->field_0x230->fn_800AA700(false);
+    m_player->m_motion->fn_800AA700(false);
 }
 
 void Idle::Update(float) {
@@ -77,7 +77,7 @@ void Idle::Update(float) {
         return;
     }
 
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
 
     if (fn_8009330C(m_player) && !m_player->m_status.Test(PlayerStatus::HasInput) &&
@@ -88,13 +88,13 @@ void Idle::Update(float) {
     }
 
     if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
 
     if (m_player->field_0x18.LengthSquared() > 25.0f ||
         m_player->m_status.Test(PlayerStatus::HasInput)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
+        m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
     }
 }
 

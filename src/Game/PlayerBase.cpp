@@ -26,7 +26,7 @@
 namespace Player {
 
 PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
-    : PlayerObject(1), field_0x218(new UnkObject_80079F8C()) {
+    : PlayerObject(1), m_input(new UnkObject_80079F8C()) {
     field_0x5C = arg0;
     fn_801DC984(name);
     m_character = character;
@@ -34,47 +34,47 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     m_invincibleCount = 0;
     m_unlimitedBulletCount = 0;
     m_ignoreInputCount = 0;
-    field_0x8C = 0.0f;
+    m_ignoreInputTime = 0.0f;
     m_ignoreAccelCount = 0;
-    field_0x94 = 0.0f;
-    field_0x98 = 0.0f;
-    field_0x9C = 0.0f;
-    field_0xB8.Clear();
-    field_0xC4.Clear();
-    field_0xD0 = m_position;
+    m_ignoreAccelTime = 0.0f;
+    m_pickupWaitTime = 0.0f;
+    m_hangWaitTime = 0.0f;
+    m_inputVector.Clear();
+    m_rootMove.Clear();
+    m_previousPosition = m_position;
     Vector3 up(0.0f, 1.0f, 0.0f);
-    field_0xE8 = up;
-    field_0xF4 = up;
-    field_0x100.Clear();
-    field_0x11C.SetIdentity();
-    field_0x17C = up;
-    field_0x188.SetIdentity();
-    field_0x198.SetIdentity();
-    field_0x1C8 = field_0x17C;
-    field_0x1D4 = field_0x188;
-    field_0x1E4 = field_0x198;
-    field_0x21C = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
-    field_0x224 = NULL;
-    field_0x228 = NULL;
-    field_0x22C = NULL;
-    field_0x230 = NULL;
-    field_0x234 = NULL;
-    field_0x238 = NULL;
-    field_0x23C = NULL;
-    field_0x240 = NULL;
+    m_worldUp = up;
+    m_up = up;
+    m_gravity.Clear();
+    m_upMatrix.SetIdentity();
+    m_smoothNormal = up;
+    m_smoothNormalQuat.SetIdentity();
+    m_smoothNormalMatrix.SetIdentity();
+    m_normal = m_smoothNormal;
+    m_normalQuat = m_smoothNormalQuat;
+    m_normalMatrix = m_smoothNormalMatrix;
+    m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
+    m_controller = NULL;
+    m_charaColliMove = NULL;
+    m_executer = NULL;
+    m_motion = NULL;
+    m_attack = NULL;
+    m_weapon = NULL;
+    m_effect = NULL;
+    m_sound = NULL;
     field_0x244 = NULL;
-    field_0x248 = NULL;
-    field_0x24C = NULL;
-    field_0x254 = NULL;
-    field_0x250 = NULL;
-    field_0x268 = NULL;
-    field_0x26C = NULL;
+    m_charaColli = NULL;
+    m_target = NULL;
+    m_options = NULL;
+    m_history = NULL;
+    m_watchTask = NULL;
+    m_rootTask = NULL;
     m_radius = 0.0f;
-    field_0x278 = new UnkPlayerRecord_800A2FC8();
-    field_0x27C = 0.0f;
+    m_ground = new UnkPlayerRecord_800A2FC8();
+    m_invincibleTime = 0.0f;
     for (int i = 0; i < 2; ++i) {
-        field_0x280[i] = 0;
-        field_0x288[i] = 1.0f;
+        m_ignoreCameraTransparentCounts[i] = 0;
+        m_cameraAlphas[i] = 1.0f;
     }
     CharacterResourceManagerSingleton::Instance()->AddRef(
         CharacterResourceManager::GetKind(m_character));
@@ -82,13 +82,13 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
 
 PlayerBase::~PlayerBase() {
     fn_80094070();
-    if (field_0x278 != NULL) {
-        delete field_0x278;
-        field_0x278 = NULL;
+    if (m_ground != NULL) {
+        delete m_ground;
+        m_ground = NULL;
     }
-    if (field_0x250 != NULL) {
-        delete field_0x250;
-        field_0x250 = NULL;
+    if (m_history != NULL) {
+        delete m_history;
+        m_history = NULL;
     }
     if (field_0x244 != NULL) {
         delete field_0x244;
@@ -98,32 +98,32 @@ PlayerBase::~PlayerBase() {
         CharacterResourceManager::GetKind(m_character));
 }
 
-void PlayerBase::fn_80079AB0() {
-    field_0x250 = new UnkPlayerHistory_800A83D0(this);
-    field_0x254 = new UnkPlayerOptions_800AAF64(field_0x260.lock());
+void PlayerBase::Initialize() {
+    m_history = new UnkPlayerHistory_800A83D0(this);
+    m_options = new UnkPlayerOptions_800AAF64(m_self.lock());
 }
 
 void PlayerBase::ReceiveCommand(CharCommand *command) {
-    SendCommand(field_0x21C, command);
+    SendCommand(m_commandUnit, command);
 }
 
 void PlayerBase::fn_801DC97C(CharCommand *command) {
-    command->fn_801D9CFC(boost::weak_ptr<CharInfo>(field_0x260));
+    command->fn_801D9CFC(boost::weak_ptr<CharInfo>(m_self));
 }
 
 void PlayerBase::fn_8007A4CC(int arg0) {
     field_0x54 = arg0;
-    if (field_0x254 != NULL) {
-        field_0x254->fn_800AAD44(arg0);
+    if (m_options != NULL) {
+        m_options->fn_800AAD44(arg0);
     }
 }
 
-void PlayerBase::fn_80079860() {
-    Vector3 pos((m_position - field_0x17C * m_radius) + field_0xE8);
-    fn_800935B4(field_0x278, pos, field_0xE8 * -300.0f, NULL);
+void PlayerBase::UpdateGround() {
+    Vector3 pos((m_position - m_smoothNormal * m_radius) + m_worldUp);
+    fn_800935B4(m_ground, pos, m_worldUp * -300.0f, NULL);
 }
 
-bool PlayerBase::fn_80079770() {
+bool PlayerBase::IsDamageFatal() {
     s32 index = field_0x54;
     if (m_status.Test(PlayerStatus::Super)) {
         return false;
@@ -140,54 +140,54 @@ bool PlayerBase::fn_80079770() {
     return false;
 }
 
-void PlayerBase::fn_80079720() {
-    fn_800936F4(field_0x260.lock(), *field_0x60);
+void PlayerBase::UpdatePosition() {
+    fn_800936F4(m_self.lock(), *field_0x60);
 }
 
-Vector3 PlayerBase::fn_800796DC() {
+Vector3 PlayerBase::GetForward() {
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    return fn_80079628(forward);
+    return TransformDirection(forward);
 }
 
-Vector3 PlayerBase::fn_80079698() {
+Vector3 PlayerBase::GetUp() {
     Vector3 up(0.0f, 1.0f, 0.0f);
-    return fn_80079628(up);
+    return TransformDirection(up);
 }
 
-Vector3 PlayerBase::fn_80079628(const Vector3 &offset) {
+Vector3 PlayerBase::TransformDirection(const Vector3 &offset) {
     Matrix34 mtx;
-    mtx = field_0x1E4;
+    mtx = m_normalMatrix;
     mtx.RotateY(m_rotation.y);
     mtx.RotateX(m_rotation.x);
     mtx.RotateZ(m_rotation.z);
     return mtx * offset;
 }
 
-Vector3 PlayerBase::fn_80079508(const Vector3 &target) {
+Vector3 PlayerBase::GetLocalDirection(const Vector3 &target) {
     Vector3 diff(target - m_position);
     float lenSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
     if (lenSq < 0.0001f) {
         return Vector3(0.0f, 0.0f, -1.0f);
     }
-    diff = field_0x1E4.Inverse() * diff;
+    diff = m_normalMatrix.Inverse() * diff;
     diff = RotateY(diff, -m_rotation.y);
     diff = RotateX(diff, -m_rotation.x);
     diff = RotateZ(diff, -m_rotation.z);
     return diff.Normalized();
 }
 
-void PlayerBase::fn_800794C8() {
+void PlayerBase::EndAwake() {
     m_status.Reset(PlayerStatus::DarkAwake);
     m_status.Reset(PlayerStatus::HeroAwake);
 }
 
-void PlayerBase::fn_80079404() {
+void PlayerBase::StopChaosControl() {
     if (m_status.Test(PlayerStatus::ChaosControl) || m_status.Test(PlayerStatus::Slow)) {
         ReceiveCommand(new StartActionCommand(0));
     }
 }
 
-void PlayerBase::fn_8007939C(bool add) {
+void PlayerBase::SetInvincible(bool add) {
     if (add) {
         m_invincibleCount++;
     } else {
@@ -200,7 +200,7 @@ void PlayerBase::fn_8007939C(bool add) {
     }
 }
 
-void PlayerBase::fn_80079334(bool add) {
+void PlayerBase::SetUnlimitedBullet(bool add) {
     if (add) {
         m_unlimitedBulletCount++;
     } else {
@@ -213,88 +213,88 @@ void PlayerBase::fn_80079334(bool add) {
     }
 }
 
-void PlayerBase::fn_800792D4(float duration) {
-    if (field_0x8C < duration) {
-        field_0x8C = duration;
+void PlayerBase::IgnoreInputForTime(float duration) {
+    if (m_ignoreInputTime < duration) {
+        m_ignoreInputTime = duration;
     }
     if (!m_status.Test(PlayerStatus::IgnoreInputForTime)) {
         m_status.Set(PlayerStatus::IgnoreInputForTime);
-        fn_8007922C();
+        StartIgnoreInput();
     }
 }
 
-void PlayerBase::fn_80079284() {
+void PlayerBase::IgnoreInputUntilFall() {
     if (!m_status.Test(PlayerStatus::IgnoreInputUntilFall)) {
         m_status.Set(PlayerStatus::IgnoreInputUntilFall);
-        fn_8007922C();
+        StartIgnoreInput();
     }
 }
 
-void PlayerBase::fn_8007922C() {
+void PlayerBase::StartIgnoreInput() {
     m_ignoreInputCount++;
     m_status.Set(PlayerStatus::IgnoreInput);
-    fn_800790B4();
+    StartIgnoreAccel();
 }
 
-void PlayerBase::fn_800791BC() {
+void PlayerBase::EndIgnoreInput() {
     m_ignoreInputCount--;
     if (m_ignoreInputCount == 0) {
         m_status.Reset(PlayerStatus::IgnoreInput);
     }
-    fn_80079074();
+    EndIgnoreAccel();
 }
 
-void PlayerBase::fn_8007914C(float duration) {
-    if (field_0x94 < duration) {
-        field_0x94 = duration;
+void PlayerBase::IgnoreAccelForTime(float duration) {
+    if (m_ignoreAccelTime < duration) {
+        m_ignoreAccelTime = duration;
     }
     if (!m_status.Test(PlayerStatus::IgnoreAccelForTime)) {
         m_status.Set(PlayerStatus::IgnoreAccelForTime);
-        fn_800790B4();
+        StartIgnoreAccel();
     }
 }
 
-void PlayerBase::fn_800790EC() {
+void PlayerBase::IgnoreAccelUntilFall() {
     if (!m_status.Test(PlayerStatus::IgnoreAccelUntilFall)) {
         m_status.Set(PlayerStatus::IgnoreAccelUntilFall);
-        fn_800790B4();
+        StartIgnoreAccel();
     }
 }
 
-void PlayerBase::fn_800790B4() {
+void PlayerBase::StartIgnoreAccel() {
     m_ignoreAccelCount++;
     m_status.Set(PlayerStatus::IgnoreAccel);
 }
 
-void PlayerBase::fn_80079074() {
+void PlayerBase::EndIgnoreAccel() {
     m_ignoreAccelCount--;
     if (m_ignoreAccelCount == 0) {
         m_status.Reset(PlayerStatus::IgnoreAccel);
     }
 }
 
-void PlayerBase::fn_80079028(float duration) {
-    if (duration >= field_0x27C) {
-        field_0x27C = duration;
+void PlayerBase::SetInvincibleTime(float duration) {
+    if (duration >= m_invincibleTime) {
+        m_invincibleTime = duration;
     }
-    if (field_0x27C > 0.0f) {
+    if (m_invincibleTime > 0.0f) {
         m_status.Set(PlayerStatus::InvincibleForTime);
     }
 }
 
-void PlayerBase::fn_80078FEC() {
-    if (field_0x27C > 0.0f) {
-        field_0x27C = 0.0f;
+void PlayerBase::ClearInvincibleTime() {
+    if (m_invincibleTime > 0.0f) {
+        m_invincibleTime = 0.0f;
         m_status.Reset(PlayerStatus::InvincibleForTime);
     }
 }
 
-void PlayerBase::fn_80078F64(float dt) {
-    if (field_0x27C > 0.0f) {
+void PlayerBase::UpdateInvincibleTime(float dt) {
+    if (m_invincibleTime > 0.0f) {
         m_status.Set(PlayerStatus::InvincibleForTime);
-        field_0x27C -= dt;
-        if (field_0x27C <= 0.0f) {
-            field_0x27C = 0.0f;
+        m_invincibleTime -= dt;
+        if (m_invincibleTime <= 0.0f) {
+            m_invincibleTime = 0.0f;
             m_status.Reset(PlayerStatus::InvincibleForTime);
         }
     }
@@ -302,22 +302,22 @@ void PlayerBase::fn_80078F64(float dt) {
 
 void PlayerBase::SetIgnoreCameraTranparent(int index, bool add) {
     if (add) {
-        field_0x280[index]++;
+        m_ignoreCameraTransparentCounts[index]++;
     } else {
-        field_0x280[index]--;
+        m_ignoreCameraTransparentCounts[index]--;
     }
 }
 
-void PlayerBase::fn_80078F1C(int index, float value) {
-    field_0x288[index] = value;
+void PlayerBase::SetCameraAlpha(int index, float value) {
+    m_cameraAlphas[index] = value;
 }
 
-void PlayerBase::fn_80078E84() {
-    if (field_0x230 != NULL) {
-        MaterialParam *params = field_0x230->GetMaterialParam();
+void PlayerBase::UpdateCameraAlpha() {
+    if (m_motion != NULL) {
+        MaterialParam *params = m_motion->GetMaterialParam();
         for (int i = 0; i < 2; ++i) {
-            float value = field_0x288[i];
-            if (field_0x280[i] > 0) {
+            float value = m_cameraAlphas[i];
+            if (m_ignoreCameraTransparentCounts[i] > 0) {
                 value = 1.0f;
             }
             params->SetAlphaFactor(value, i);
@@ -325,83 +325,83 @@ void PlayerBase::fn_80078E84() {
     }
 }
 
-void PlayerBase::fn_80078E58(const CharaColliMoveCallback &callback) {
-    if (field_0x228 != NULL) {
-        field_0x228->fn_800949E4(callback);
+void PlayerBase::SetMoveCallback(const CharaColliMoveCallback &callback) {
+    if (m_charaColliMove != NULL) {
+        m_charaColliMove->fn_800949E4(callback);
     }
 }
 
-void PlayerBase::fn_80078E2C() {
-    if (field_0x228 != NULL) {
-        field_0x228->fn_800946BC();
+void PlayerBase::ResetMoveCallback() {
+    if (m_charaColliMove != NULL) {
+        m_charaColliMove->fn_800946BC();
     }
 }
 
-void PlayerBase::fn_80078E00(const CharaColliMoveRecord &record) {
-    if (field_0x228 != NULL) {
-        field_0x228->fn_8009414C(record);
+void PlayerBase::SetMoveRecord(const CharaColliMoveRecord &record) {
+    if (m_charaColliMove != NULL) {
+        m_charaColliMove->fn_8009414C(record);
     }
 }
 
-void PlayerBase::fn_80078DD4() {
-    if (field_0x228 != NULL) {
-        field_0x228->fn_80094104();
+void PlayerBase::ClearMoveRecord() {
+    if (m_charaColliMove != NULL) {
+        m_charaColliMove->fn_80094104();
     }
 }
 
-CharaColliMoveRecord *PlayerBase::fn_80078DA0() const {
-    if (field_0x228 != NULL) {
-        return field_0x228->fn_800940F8();
+CharaColliMoveRecord *PlayerBase::GetMoveRecord() const {
+    if (m_charaColliMove != NULL) {
+        return m_charaColliMove->fn_800940F8();
     }
     return NULL;
 }
 
-Vector3 PlayerBase::fn_80078D58() const {
-    if (field_0x228 != NULL) {
-        return field_0x228->fn_800940D0();
+Vector3 PlayerBase::GetRideVelocity() const {
+    if (m_charaColliMove != NULL) {
+        return m_charaColliMove->fn_800940D0();
     }
     return lbl_805E07A0;
 }
 
-void PlayerBase::fn_80078D34() {
-    field_0x250->fn_800A82EC();
+void PlayerBase::AddHistoryRecord() {
+    m_history->fn_800A82EC();
 }
 
-void PlayerBase::fn_80078D10() {
-    field_0x250->fn_800A82E8();
+void PlayerBase::AddHistoryCommand() {
+    m_history->fn_800A82E8();
 }
 
-UnkPlayerRecord_80078CEC *PlayerBase::fn_80078CEC(int pos) {
-    return field_0x250->fn_800A82C8(pos);
+UnkPlayerRecord_80078CEC *PlayerBase::GetHistoryRecord(int pos) {
+    return m_history->fn_800A82C8(pos);
 }
 
-int PlayerBase::fn_80078C4C() {
+int PlayerBase::GetResourceKey() {
     return CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::GetKind(m_character));
 }
 
-void PlayerBase::fn_80078B54() {
-    if (field_0x26C != NULL) {
-        field_0x26C->Finish();
-        field_0x26C = NULL;
+void PlayerBase::Finalize() {
+    if (m_rootTask != NULL) {
+        m_rootTask->Finish();
+        m_rootTask = NULL;
     }
-    if (field_0x268 != NULL) {
-        field_0x268->Finish();
-        field_0x268 = NULL;
+    if (m_watchTask != NULL) {
+        m_watchTask->Finish();
+        m_watchTask = NULL;
     }
-    if (field_0x248 != NULL) {
-        delete field_0x248;
-        field_0x248 = NULL;
+    if (m_charaColli != NULL) {
+        delete m_charaColli;
+        m_charaColli = NULL;
     }
-    if (field_0x24C != NULL) {
-        delete field_0x24C;
-        field_0x24C = NULL;
+    if (m_target != NULL) {
+        delete m_target;
+        m_target = NULL;
     }
-    if (field_0x254 != NULL) {
-        delete field_0x254;
-        field_0x254 = NULL;
+    if (m_options != NULL) {
+        delete m_options;
+        m_options = NULL;
     }
-    field_0x21C->m_handler.Clear();
+    m_commandUnit->m_handler.Clear();
 }
 
 } // namespace Player

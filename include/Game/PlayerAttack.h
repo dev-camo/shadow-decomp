@@ -13,11 +13,11 @@ class PlayerBase;
 
 /* Player::Attack (class name from RTTI, with Task as its base): the player's attack task, 0x30
  * bytes. The constructor (USA (GUPE8P) 0x80077B1C) names the task "Attack", creates AttackImpl at
- * 0x28 from the player and stores the task in the word at 0x234 of the player that the state
- * refers to. The state's allocation is not checked and the player must be live: the registration
- * reads the player through the state. The destructor (0x80077A34) clears that word, then destroys
- * the state through scoped_ptr<AttackImpl>. The scoped_ptr makes the class non-copyable. The word
- * at 0x2C is not recovered. */
+ * 0x28 from the player and stores the task in m_attack of the player that the state refers to. The
+ * state's allocation is not checked and the player must be live: the registration reads the player
+ * through the state. The destructor (0x80077A34) clears that word, then destroys the state through
+ * scoped_ptr<AttackImpl>. The scoped_ptr makes the class non-copyable. The word at 0x2C is not
+ * recovered. */
 class Attack : public Task {
   public:
     Attack(Task *parent, const boost::shared_ptr<PlayerBase> &player);

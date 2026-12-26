@@ -45,21 +45,21 @@ class DarkSpin : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters DarkSpin: args must be an InitializeArgsDarkSpin (static_cast); copies the path
      * handle, starts the loop sound, and initializes m_speed and m_state = 0 (required before
-     * Update() reads m_state). m_player and its field_0x230 (PlayerMotion) and field_0x240
-     * (SoundBase) must be non-null (unchecked). */
+     * Update() reads m_state). m_player and its m_motion (PlayerMotion) and m_sound (SoundBase)
+     * must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits DarkSpin: restores player flags/pitch-roll, releases m_handle, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires Initialize() to have initialized m_state before the first call. Advances the
-     * 3-state DarkSpin loop (0: start effect and move to 1; 1: advance along m_handle and move to
-     * 2 when finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via
-     * fn_800A7F14 -- if the executer declines, m_state remains 2 and a later Update() can repeat
-     * this completion path) and mirrors m_player->fn_80073A20() onto m_effect's ELEMENT_FLAG_8 on
-     * states other than 2. m_player, m_player->field_0x22C, m_player->field_0x23C, and
-     * m_player->field_0x240 must be non-null when reached (unchecked). */
+    /* Requires Initialize() to have initialized m_state before the first call. Advances the 3-state
+     * DarkSpin loop (0: start effect and move to 1; 1: advance along m_handle and move to 2 when
+     * finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via fn_800A7F14 --
+     * if the executer declines, m_state remains 2 and a later Update() can repeat this completion
+     * path) and mirrors m_player->IsHidden() onto m_effect's ELEMENT_FLAG_8 on states other than 2.
+     * m_player, m_player->m_executer, m_player->m_effect, and m_player->m_sound must be non-null
+     * when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();
@@ -78,7 +78,7 @@ class DarkSpin : public Behavior {
     bool fn_8007D1DC(float dt);
     /* Samples position/forward/up from m_handle and writes player position and rotation. */
     void fn_8007D164(float dt);
-    /* Starts effect 0x5E on m_player->field_0x23C if m_effect is expired. */
+    /* Starts effect 0x5E on m_player->m_effect if m_effect is expired. */
     void fn_8007D0FC();
     /* Requests stop on m_effect and resets the weak pointer if not expired. */
     void fn_8007D080();

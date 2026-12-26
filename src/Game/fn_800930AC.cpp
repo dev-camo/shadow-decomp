@@ -43,10 +43,10 @@ Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
         UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
         Vector3 dir = mgr->GetDirection(player->field_0x54);
         dir.Normalize();
-        Vector3 right = Cross(player->field_0x1C8, dir);
-        return Cross(right, player->field_0x1C8).Normalized();
+        Vector3 right = Cross(player->m_normal, dir);
+        return Cross(right, player->m_normal).Normalized();
     }
-    return player->fn_800796DC();
+    return player->GetForward();
 }
 
 Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
@@ -65,12 +65,12 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
     }
     float angle;
     if (player->m_abilities.Test(Player::PlayerAbility::StickToGround)) {
-        Matrix34 inv = player->field_0x1E4.Inverse();
+        Matrix34 inv = player->m_normalMatrix.Inverse();
         dir = inv * dir;
         float offset = 180.0f * (lbl_805FAD38 / 180.0f);
         angle = std::atan2(dir.x, dir.z) - offset;
     } else {
-        Matrix34 inv = player->field_0x11C.Inverse();
+        Matrix34 inv = player->m_upMatrix.Inverse();
         dir = inv * dir;
         float offset = 180.0f * (lbl_805FAD38 / 180.0f);
         angle = std::atan2(dir.x, dir.z) - offset;
@@ -80,21 +80,21 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
 
 UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &arg1,
                          const Vector3 &arg2) {
-    Matrix34 inv = player->field_0x11C.Inverse();
+    Matrix34 inv = player->m_upMatrix.Inverse();
     Vector3 localA = inv * arg1;
     Vector3 localB = inv * arg2;
     return fn_8040F364(localA, localB);
 }
 
 int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *direction) {
-    Vector3 forward = player->fn_800796DC();
+    Vector3 forward = player->GetForward();
     if (Dot(forward, *direction) > 0.707f) {
         return 0;
     }
     if (Dot(forward, *direction) < -0.707f) {
         return 3;
     }
-    Vector3 right = Cross(forward, player->field_0x1C8).Normalized();
+    Vector3 right = Cross(forward, player->m_normal).Normalized();
     if (Dot(*direction, right) > 0.0f) {
         return 1;
     }
@@ -103,7 +103,7 @@ int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vecto
 
 void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
                  float rate) {
-    Vector3 localDir = player->field_0x1E4.Inverse() * direction;
+    Vector3 localDir = player->m_normalMatrix.Inverse() * direction;
     float pitch;
     float yaw;
     fn_8003B9E8(localDir, &pitch, &yaw);
@@ -118,9 +118,9 @@ void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vect
 void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate) {
     Vector3 dir;
     if (player->m_status.Test(Player::PlayerStatus::HasInput)) {
-        dir = player->field_0xB8;
+        dir = player->m_inputVector;
     } else {
-        fn_8040F990(NULL, &dir, player->field_0x18, player->field_0x1C8);
+        fn_8040F990(NULL, &dir, player->field_0x18, player->m_normal);
         if (dir.LengthSquared() < lbl_805E4598 * lbl_805E4598) {
             return;
         }
@@ -174,19 +174,19 @@ void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
 }
 
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt) {
-    fn_80093728(&player->m_position, &player->field_0x18, &player->field_0x24, player->field_0xF4,
+    fn_80093728(&player->m_position, &player->field_0x18, &player->field_0x24, player->m_up,
                 &player->m_status, dt);
 }
 
 } // extern "C"
 
 UnkPlayerRecord_800A2FC8::UnkPlayerRecord_800A2FC8() {
-    field_0x0.Clear();
-    field_0xC = Vector3(0.0f, 1.0f, 0.0f);
-    field_0x18 = 0;
-    field_0x1C = 0;
-    field_0x20 = 10000000.0f;
-    field_0x24 = false;
+    position.Clear();
+    normal = Vector3(0.0f, 1.0f, 0.0f);
+    attribute = 0;
+    kind = 0;
+    distance = 10000000.0f;
+    isFound = false;
 }
 
 extern "C" {
@@ -194,15 +194,15 @@ extern "C" {
 void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Vector3 &position,
                  const Vector3 &direction, UnkContainer_80097D98 *ignored) {
     Line seg(position, position + direction);
-    float dist = fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &record->field_0x0,
-                             &record->field_0xC, NULL, &record->field_0x18, &record->field_0x1C,
-                             &seg, ignored, 0x1A93, 0x40000, 0xC);
+    float dist =
+        fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &record->position, &record->normal,
+                    NULL, &record->attribute, &record->kind, &seg, ignored, 0x1A93, 0x40000, 0xC);
     if (dist < 0.0f) {
-        record->field_0x24 = false;
-        record->field_0x20 = 10000000.0f;
+        record->isFound = false;
+        record->distance = 10000000.0f;
     } else {
-        record->field_0x24 = true;
-        record->field_0x20 = dist;
+        record->isFound = true;
+        record->distance = dist;
     }
 }
 
@@ -220,23 +220,23 @@ Quat fn_800934FC(const Vector3 &vector) {
 }
 
 void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec) {
-    player->field_0x1C8 = *vec;
-    player->field_0x1D4 = fn_800934FC(player->field_0x1C8);
-    player->field_0x1E4 = Matrix34::Rotation(player->field_0x1D4);
-    float angle = SafeAcos(Dot(player->field_0x17C, player->field_0x1C8));
+    player->m_normal = *vec;
+    player->m_normalQuat = fn_800934FC(player->m_normal);
+    player->m_normalMatrix = Matrix34::Rotation(player->m_normalQuat);
+    float angle = SafeAcos(Dot(player->m_smoothNormal, player->m_normal));
     float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
     t = Min(t, 0.2f);
-    player->field_0x188 = Quat::Slerp(player->field_0x188, player->field_0x1D4, t);
-    player->field_0x198 = Matrix34::Rotation(player->field_0x188);
-    player->field_0x17C = player->field_0x198 * Vector3(0.0f, 1.0f, 0.0f);
-    player->field_0x188.Normalize();
-    player->field_0x1D4.Normalize();
+    player->m_smoothNormalQuat = Quat::Slerp(player->m_smoothNormalQuat, player->m_normalQuat, t);
+    player->m_smoothNormalMatrix = Matrix34::Rotation(player->m_smoothNormalQuat);
+    player->m_smoothNormal = player->m_smoothNormalMatrix * Vector3(0.0f, 1.0f, 0.0f);
+    player->m_smoothNormalQuat.Normalize();
+    player->m_normalQuat.Normalize();
 }
 
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player) {
     bool result = false;
     if (!player->m_status.Test(Player::PlayerStatus::HasInput)) {
-        float dot = Dot(player->field_0xE8, player->field_0x1C8);
+        float dot = Dot(player->m_worldUp, player->m_normal);
         if (dot > std::cos(lbl_805E4594 * (lbl_805FAD38 / 180.0f))) {
             result = true;
         }
@@ -246,17 +246,17 @@ bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player) {
 
 void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (fn_8009330C(player)) {
-        player->field_0xF4 = player->field_0x1C8;
+        player->m_up = player->m_normal;
     } else {
-        player->field_0xF4 = player->field_0xE8;
+        player->m_up = player->m_worldUp;
     }
 }
 
 float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player) {
-    UnkPlayerRecord_800A2FC8 *record = player->field_0x278;
+    UnkPlayerRecord_800A2FC8 *record = player->m_ground;
     float factor;
-    if (record->field_0x24) {
-        factor = fn_8000A980(Dot(player->field_0x18, record->field_0xC)) / lbl_805EE504;
+    if (record->isFound) {
+        factor = fn_8000A980(Dot(player->field_0x18, record->normal)) / lbl_805EE504;
     } else {
         factor = 0.0f;
     }

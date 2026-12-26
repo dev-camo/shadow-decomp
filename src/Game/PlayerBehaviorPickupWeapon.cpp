@@ -24,7 +24,7 @@ bool PickupWeapon::fn_802EB530(int previousId, const InitializeArgs &args) {
     if (previousId == 0x16) {
         return false;
     }
-    if (pickupArgs->m_target.expired() && m_player->field_0x238->UnkSlot5() == 0) {
+    if (pickupArgs->m_target.expired() && m_player->m_weapon->UnkSlot5() == 0) {
         return false;
     }
     return true;
@@ -34,29 +34,29 @@ void PickupWeapon::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsPickupWeapon *pickupArgs =
         dynamic_cast<const InitializeArgsPickupWeapon *>(&args);
     if (pickupArgs->m_target.expired()) {
-        m_player->field_0x230->fn_8006CB7C(0x1B, 0.0f);
-        m_player->field_0x230->fn_800AA6C0(false);
+        m_player->m_motion->fn_8006CB7C(0x1B, 0.0f);
+        m_player->m_motion->fn_800AA6C0(false);
         m_state = 1;
         m_target.reset();
     } else {
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->field_0x230->fn_8006CB7C(0x1A, 0.0f);
-            m_player->field_0x230->fn_800AA6C0(false);
-            m_player->field_0x238->UnkSlot11();
+            m_player->m_motion->fn_8006CB7C(0x1A, 0.0f);
+            m_player->m_motion->fn_800AA6C0(false);
+            m_player->m_weapon->UnkSlot11();
             m_state = 0;
         } else {
-            m_player->field_0x230->fn_8006CB7C(0x1A, 0.0f);
+            m_player->m_motion->fn_8006CB7C(0x1A, 0.0f);
             m_state = 0;
         }
         m_target = pickupArgs->m_target;
     }
-    m_player->field_0x74 = boost::bind(&PickupWeapon::fn_8008CCF4, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&PickupWeapon::fn_8008CCF4, this, _1);
     m_eventFired = false;
     m_player->field_0x18.Clear();
 }
 
 void PickupWeapon::fn_802EB454(int) {
-    m_player->field_0x74.Clear();
+    m_player->m_motionEventHandler.Clear();
 }
 
 void PickupWeapon::Update(float) {
@@ -65,32 +65,32 @@ void PickupWeapon::Update(float) {
         case 0: {
             boost::shared_ptr<CharInfo> target = m_target.lock();
             if (target) {
-                target->ReceiveCommand(new UseCommand(m_player->field_0x260));
+                target->ReceiveCommand(new UseCommand(m_player->m_self));
             }
         }
             m_state = 4;
             break;
         case 1:
-            m_player->field_0x238->UnkSlot11();
+            m_player->m_weapon->UnkSlot11();
             m_state = 4;
             break;
         case 2:
-            m_player->field_0x238->UnkSlot11();
+            m_player->m_weapon->UnkSlot11();
             m_state = 3;
             break;
         }
         m_eventFired = false;
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         switch (m_state) {
         case 3:
-            m_player->field_0x230->fn_8006CB7C(0x1A, 0.0f);
+            m_player->m_motion->fn_8006CB7C(0x1A, 0.0f);
             m_state = 0;
             break;
         case 4:
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(0));
             break;
         }
     }

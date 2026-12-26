@@ -32,17 +32,18 @@ class UnkCameraTrigger_801C8AD0 {
      * (SwitchManager), or when its SET_CAMERA_BIT_ONLY_GRAVITY is set and target's vector at 0x30
      * is not close to the direction that Gravity::Utility::GetVector returns for the m_uint of the
      * entry's mode parameters. Otherwise, for RANGE_PLANE, false unless useSegment is true, and
-     * then whether the segment from the vector at 0xC of the player's previous record (fn_80078CEC
-     * with 1) to the player's position touches the probe (fn_800C6174); for any other shape,
-     * whether a sphere of radius 0 at the character's position touches it (fn_800C5878). Unchecked
-     * preconditions: when SET_CAMERA_BIT_ONLY_GRAVITY is set, target must not be null and that
-     * m_uint must be a valid index of Gravity::Utility::GetVector's table (0 through 5); when the
-     * position test is reached, charInfo must not be empty, and for RANGE_PLANE it must hold a
-     * Player::Player (the cast is not checked); for RANGE_PLANE with useSegment true, fn_80078CEC
-     * must also return a live previous record for index 1, because its vector at 0xC is read
-     * without a null check (USA 0x801C8984). The parameter names are inferred. Not const: the
-     * original loads m_data only after the four argument moves; with a const this the compiler
-     * moves that load ahead of them. */
+     * then whether the segment from the vector at 0xC of the player's previous record
+     * (PlayerBase::GetHistoryRecord with 1) to the player's position touches the probe
+     * (fn_800C6174); for any other shape, whether a sphere of radius 0 at the character's position
+     * touches it (fn_800C5878). Unchecked preconditions: when SET_CAMERA_BIT_ONLY_GRAVITY is set,
+     * target must not be null and that m_uint must be a valid index of
+     * Gravity::Utility::GetVector's table (0 through 5); when the position test is reached,
+     * charInfo must not be empty, and for RANGE_PLANE it must hold a Player::Player (the cast is
+     * not checked); for RANGE_PLANE with useSegment true, PlayerBase::GetHistoryRecord must also
+     * return a live previous record for index 1, because its vector at 0xC is read without a null
+     * check (USA 0x801C8984). The parameter names are inferred. Not const: the original loads
+     * m_data only after the four argument moves; with a const this the compiler moves that load
+     * ahead of them. */
     bool CheckHit(boost::shared_ptr<CharInfo> charInfo,
                   const PJSCamera::PJSCameraTargetInfo *target, bool useSegment);
 

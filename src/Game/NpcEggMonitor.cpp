@@ -43,18 +43,18 @@ class NpcEggMonitor : public Npc {
     NpcEggMonitor();
     virtual ~NpcEggMonitor();
     /* Creates the NPC's tasks and passes the NPC to them (slot name kept from PlayerBase). */
-    virtual void fn_80079AB0();
+    virtual void Initialize();
 
-    /* Allocates the NPC, points its weak pointer at 0x260 at it and creates its tasks (name
-     * inferred). The allocation is unchecked: the shared pointer takes a null pointer when it
-     * fails, and the next statement then reads through it. */
+    /* Allocates the NPC, points its m_self at it and creates its tasks (name inferred). The
+     * allocation is unchecked: the shared pointer takes a null pointer when it fails, and the next
+     * statement then reads through it. */
     static boost::shared_ptr<Npc> Create();
 };
 
 boost::shared_ptr<Npc> NpcEggMonitor::Create() {
     boost::shared_ptr<Npc> npc = boost::shared_ptr<Npc>(new NpcEggMonitor);
-    npc->field_0x260 = npc;
-    npc->fn_80079AB0();
+    npc->m_self = npc;
+    npc->Initialize();
     return npc;
 }
 
@@ -69,35 +69,36 @@ NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, MISSION_D
 
 NpcEggMonitor::~NpcEggMonitor() {}
 
-/* The NPC must be owned by a shared pointer and its weak pointer at 0x260 must refer to it (Create
- * sets it), or the cast gives an empty pointer that the task constructors then read. The watch task
- * at 0x268 is created under task root 7 and the named task at 0x26C under root 13. The wait task
- * and the controller are created under the watch task; the collision, executer, motion, attack,
- * effect and sound tasks under the named task. The named task must be allocated, because its name
- * is stored at once, and the controller and the executer must have registered themselves at 0x224
- * and 0x22C, because the factory setters at the end call them. The results of the other creators
- * (the motion and sound creators, for example) are not used. */
-void NpcEggMonitor::fn_80079AB0() {
-    boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(field_0x260.lock());
+/* The NPC must be owned by a shared pointer and its m_self must refer to it (Create sets it), or
+ * the cast gives an empty pointer that the task constructors then read. The watch task
+ * (m_watchTask) is created under task root 7 and the named task (m_rootTask) under root
+ * 13. The wait task and the controller are created under the watch task; the collision, executer,
+ *     motion, attack, effect and sound tasks under the named task. The named task must be
+ *     allocated, because its name is stored at once, and the controller and the executer must have
+ *     registered themselves in m_controller and m_executer, because the factory setters at the end
+ *     call them. The results of the other creators (the motion and sound creators, for example) are
+ *     not used. */
+void NpcEggMonitor::Initialize() {
+    boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(m_self.lock());
 
-    field_0x268 = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
-    field_0x26C = new Task(TaskManager::Instance()->GetTaskRoot(13));
-    field_0x26C->m_name = s_name;
-    fn_800B8310(field_0x268, field_0x260);
+    m_watchTask = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
+    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
+    m_rootTask->m_name = s_name;
+    fn_800B8310(m_watchTask, m_self);
 
-    PlayerBase::fn_80079AB0();
+    PlayerBase::Initialize();
 
-    field_0x24C = new NpcTarget(npc);
-    new Controller(field_0x268, npc);
-    fn_80094088(field_0x26C, npc);
-    FlyType::CreateExecuter(field_0x26C, npc);
-    CreateMotion(field_0x26C, npc);
-    new Attack(field_0x26C, npc);
-    new Effect(field_0x26C, npc);
-    CreateSound(field_0x26C, npc);
-    field_0x248 = new UnkObject_80095BD4(npc);
-    field_0x224->fn_8009EBC8(FlyType::CreateControlFactory(npc));
-    field_0x22C->fn_800A8078(FlyType::CreateBehaviorFactory(npc));
+    m_target = new NpcTarget(npc);
+    new Controller(m_watchTask, npc);
+    fn_80094088(m_rootTask, npc);
+    FlyType::CreateExecuter(m_rootTask, npc);
+    CreateMotion(m_rootTask, npc);
+    new Attack(m_rootTask, npc);
+    new Effect(m_rootTask, npc);
+    CreateSound(m_rootTask, npc);
+    m_charaColli = new UnkObject_80095BD4(npc);
+    m_controller->fn_8009EBC8(FlyType::CreateControlFactory(npc));
+    m_executer->fn_800A8078(FlyType::CreateBehaviorFactory(npc));
     fn_8007398C();
 }
 
@@ -109,7 +110,7 @@ boost::weak_ptr<CharInfo> Spawn() {
     boost::shared_ptr<Npc> npc = NpcEggMonitor::Create();
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(2));
+        npc->m_controller->fn_8009EBA4(Control::InitializeArgs(2));
         npc->GetInput()->fn_800A871C(1);
     }
     return npc;

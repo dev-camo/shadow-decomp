@@ -18,7 +18,7 @@ Throw::~Throw() {}
 
 bool Throw::fn_802EB530(int, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
-    if (throwArgs.m_target.expired() && m_player->fn_80073604().expired()) {
+    if (throwArgs.m_target.expired() && m_player->GetHeldObject().expired()) {
         return false;
     }
     return true;
@@ -27,20 +27,20 @@ bool Throw::fn_802EB530(int, const InitializeArgs &args) {
 void Throw::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
     if (!throwArgs.m_target.expired()) {
-        m_player->fn_800735F8(throwArgs.m_target);
+        m_player->SetHeldObject(throwArgs.m_target);
     }
-    m_player->fn_8007922C();
-    m_player->field_0x230->fn_8006CB7C(0x18, 0.0f);
-    m_player->field_0x74 = boost::bind(&Throw::fn_8008FA9C, this, _1);
+    m_player->StartIgnoreInput();
+    m_player->m_motion->fn_8006CB7C(0x18, 0.0f);
+    m_player->m_motionEventHandler = boost::bind(&Throw::fn_8008FA9C, this, _1);
     m_player->m_status.Reset(PlayerStatus::PickupFinished);
     m_state = 0;
     m_flags.Clear();
 }
 
 void Throw::fn_802EB454(int) {
-    m_player->fn_800735FC();
-    m_player->field_0x74.Clear();
-    m_player->fn_800791BC();
+    m_player->ClearHeldObject();
+    m_player->m_motionEventHandler.Clear();
+    m_player->EndIgnoreInput();
 }
 
 void Throw::fn_80072420(CharCommand *) {}
@@ -56,7 +56,7 @@ void Throw::Update(float) {
     }
     if (fn_800A9E1C(m_player)) {
         fn_800B7BCC(m_player);
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
     }
 }
 

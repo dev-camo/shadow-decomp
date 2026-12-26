@@ -43,27 +43,27 @@ class PickupObject : public Behavior {
      * not dynamic_cast to PickupCharInfo; true otherwise. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters PickupObject: dynamic_casts args to const InitializeArgsPickupObject & (throws
-     * std::bad_cast on mismatch), calls m_player->fn_8007922C(), plays motion 0x19 (blend
-     * 5.0f), installs fn_8008BEE4 bound to a raw this pointer as m_player->field_0x74
+     * std::bad_cast on mismatch), calls m_player->StartIgnoreInput(), plays motion 0x19 (blend
+     * 5.0f), installs fn_8008BEE4 bound to a raw this pointer as m_player->m_motionEventHandler
      * (fn_802EB454() must clear it before PickupObject is destroyed), stores the dynamic_cast
      * PickupCharInfo of pickupArgs.m_target's owner into m_target, clears m_flags, sets m_state =
-     * 0, and registers m_target with m_player->fn_800735F8(). m_player, m_player->field_0x230, and
+     * 0, and registers m_target with m_player->SetHeldObject(). m_player, m_player->m_motion, and
      * pickupArgs.m_target.lock() must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits PickupObject: calls m_player->fn_800791BC(), clears m_player->field_0x74, resets
-     * m_target, and calls m_player->fn_800735FC() when m_flags bit 1 is clear. m_player must be
-     * non-null (unchecked). */
+    /* Exits PickupObject: calls m_player->EndIgnoreInput(), clears m_player->m_motionEventHandler,
+     * resets m_target, and calls m_player->ClearHeldObject() when m_flags bit 1 is clear. m_player
+     * must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles CharCommand types 0xE (sets m_flags bit 1) and 0xF (sets m_flags bit 2) and marks
      * them as received. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* If m_target has expired, sets m_flags bit 3; otherwise locks m_target and dispatches on
      * m_state (0: when m_flags bit 0 is set, allocates a PickupCommand at the player's grab offset
-     * and transfers ownership to target->ReceiveCommand, plays sound 0x16 on m_player->field_0x240,
-     * and increments m_state; 1: when m_flags bit 1 is set, calls fn_8034DF48(6,
-     * m_player->field_0x54) and increments m_state), then sets the status bit PickupFinished and
-     * m_flags bit 3 when fn_800A9E1C(m_player) succeeds. Finally requests behaviour 0 via
-     * m_player->field_0x22C->fn_800A7F14 when m_flags bit 2 or 3 is set (the executer may decline).
+     * and transfers ownership to target->ReceiveCommand, plays sound 0x16 on m_player->m_sound, and
+     * increments m_state; 1: when m_flags bit 1 is set, calls fn_8034DF48(6, m_player->field_0x54)
+     * and increments m_state), then sets the status bit PickupFinished and m_flags bit 3 when
+     * fn_800A9E1C(m_player) succeeds. Finally requests behaviour 0 via
+     * m_player->m_executer->fn_800A7F14 when m_flags bit 2 or 3 is set (the executer may decline).
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
@@ -74,9 +74,9 @@ class PickupObject : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->field_0x74: sets m_flags bit 0 when event.field_0x0
-     * == 0x5000 and *static_cast<const int *>(event.field_0x4) == 1 (event.field_0x4 must be
-     * non-null when field_0x0 == 0x5000, unchecked). */
+    /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
+     * event.field_0x0 == 0x5000 and *static_cast<const int *>(event.field_0x4) == 1
+     * (event.field_0x4 must be non-null when field_0x0 == 0x5000, unchecked). */
     void fn_8008BEE4(MotionEventArgs &event);
 
     /* 0x1C */ boost::weak_ptr<PickupCharInfo> m_target;

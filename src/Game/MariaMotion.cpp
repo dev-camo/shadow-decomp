@@ -171,7 +171,7 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     m_preUpdateFn = entry->functions->preUpdate;
     m_postUpdateFn = entry->functions->postUpdate;
     field_0x450 = 0;
-    m_npcOwner->field_0xB4.Clear();
+    m_npcOwner->m_motionWorkFlags.Clear();
     if (m_hand != 0) {
         m_hand->fn_80070CAC(entry->handPair);
     }
@@ -189,13 +189,12 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
- * without a null check; and when fn_80073A20() remains false at the end of the update,
- * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
- * immediately. */
+ * without a null check; and when PlayerBase::IsHidden() remains false at the end of the update,
+ * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
 void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
     UpdateVisibility();
-    if (m_npcOwner->fn_80073A20()) {
+    if (m_npcOwner->IsHidden()) {
         return;
     }
 
@@ -226,9 +225,9 @@ void MotionImpl::UpdateMotion(float dt) {
         }
     }
 
-    m_npcOwner->fn_80079860();
-    if (!m_npcOwner->fn_80073A20()) {
-        fn_803563D0(m_npcOwner->field_0x278, 4.0f);
+    m_npcOwner->UpdateGround();
+    if (!m_npcOwner->IsHidden()) {
+        fn_803563D0(m_npcOwner->m_ground, 4.0f);
     }
 }
 
@@ -306,16 +305,16 @@ void MotionImpl::PreUpdateSpeedBlend() {
     }
 }
 
-/* Precondition: m_npcOwner must be non-null once the first motion has reached its target. When
- * the motion at 0x440 equals the one requested at 0x420 and fn_800A9E1C returns true, clears
- * bit 3 of the owner's flags at 0xB4, requests motion 15 alone (relative to the base at 0x3E0)
- * and sets 0x430 to 0.0f and 0x43C to 1.0f. */
+/* Precondition: m_npcOwner must be non-null once the first motion has reached its target. When the
+ * motion at 0x440 equals the one requested at 0x420 and fn_800A9E1C returns true, clears bit 3 of
+ * the owner's m_motionWorkFlags, requests motion 15 alone (relative to the base at 0x3E0) and sets
+ * 0x430 to 0.0f and 0x43C to 1.0f. */
 void MotionImpl::PostUpdateSpin() {
     switch (field_0x450) {
     case 0:
         if (field_0x440[0] == field_0x420[0]) {
             if (fn_800A9E1C(m_npcOwner)) {
-                m_npcOwner->field_0xB4.Reset(3);
+                m_npcOwner->m_motionWorkFlags.Reset(3);
                 field_0x420[0] = 15 + (field_0x3E0 - 1);
                 field_0x420[1] = -1;
                 field_0x430 = 0.0f;
@@ -329,18 +328,18 @@ void MotionImpl::PostUpdateSpin() {
 
 /* Precondition: m_npcOwner must be non-null. Requests motion 6 (relative to the base at 0x3E0) once
  * fn_800A9E1C returns true, then motion 7 once the owner's status bit OnGround is set; both steps
- * clear bit 3 of the owner's flags at 0xB4. */
+ * clear bit 3 of the owner's m_motionWorkFlags. */
 void MotionImpl::PostUpdateDamage() {
     switch (field_0x450) {
     case 0:
         if (fn_800A9E1C(m_npcOwner)) {
-            m_npcOwner->field_0xB4.Reset(3);
+            m_npcOwner->m_motionWorkFlags.Reset(3);
             field_0x420[0] = 6 + (field_0x3E0 - 1);
             field_0x450++;
         }
         break;
     case 1:
-        m_npcOwner->field_0xB4.Reset(3);
+        m_npcOwner->m_motionWorkFlags.Reset(3);
         if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
             field_0x420[0] = 7 + (field_0x3E0 - 1);
             field_0x450++;
@@ -384,7 +383,7 @@ void MotionImpl::UnkSlot14() {
  */
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
-    int key = m_npcOwner->fn_80078C4C();
+    int key = m_npcOwner->GetResourceKey();
     unsigned int boneId = res->GetBoneId(key, 8);
     field_0x3E0 = res->GetMotionId(key, 9);
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);

@@ -36,28 +36,28 @@ class Throw : public Behavior {
     /* Leaves m_state uninitialized; Initialize() must run before Update(). */
     Throw(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Throw();
-    /* dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on mismatch).
-     * Returns false when both throwArgs.m_target and m_player->fn_80073604() have expired; true
+    /* dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on mismatch). Returns
+     * false when both throwArgs.m_target and m_player->GetHeldObject() have expired; true
      * otherwise. m_player must be non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Throw: dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on
-     * mismatch); if throwArgs.m_target has not expired, passes it to m_player->fn_800735F8(). Calls
-     * m_player->fn_8007922C(), requests motion state 0x18 with argument 0.0f via
-     * m_player->field_0x230->fn_8006CB7C, installs fn_8008FA9C bound to a raw this pointer as
-     * m_player->field_0x74 (fn_802EB454() must clear it before Throw is destroyed), clears the
-     * status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
-     * m_player->field_0x230 must be non-null (unchecked). */
+     * mismatch); if throwArgs.m_target has not expired, passes it to m_player->SetHeldObject().
+     * Calls m_player->StartIgnoreInput(), requests motion state 0x18 with argument 0.0f via
+     * m_player->m_motion->fn_8006CB7C, installs fn_8008FA9C bound to a raw this pointer as
+     * m_player->m_motionEventHandler (fn_802EB454() must clear it before Throw is destroyed),
+     * clears the status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
+     * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits Throw: calls m_player->fn_800735FC(), clears m_player->field_0x74 and calls
-     * m_player->fn_800791BC(). m_player must be non-null (unchecked). */
+    /* Exits Throw: calls m_player->ClearHeldObject(), clears m_player->m_motionEventHandler and
+     * calls m_player->EndIgnoreInput(). m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
     /* When m_state == 0 and m_flags bit 0 is set, calls fn_800B7BCC(m_player) and increments
      * m_state. When fn_800A9E1C(m_player) succeeds, calls fn_800B7BCC(m_player) and requests
-     * behaviour 0 via m_player->field_0x22C->fn_800A7F14 (the executer can decline). m_player,
-     * m_player->field_0x22C (when fn_800A9E1C succeeds), and m_player->field_0x240 (inside
-     * fn_800B7BCC when a held PickupCharInfo is present) must be non-null (unchecked). */
+     * behaviour 0 via m_player->m_executer->fn_800A7F14 (the executer can decline). m_player,
+     * m_player->m_executer (when fn_800A9E1C succeeds), and m_player->m_sound (inside fn_800B7BCC
+     * when a held PickupCharInfo is present) must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();
@@ -67,9 +67,9 @@ class Throw : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->field_0x74: sets m_flags bit 0 when event.field_0x0
-     * is 0x5000 and *static_cast<const int *>(event.field_0x4) == 3 (event.field_0x4 must be
-     * non-null when field_0x0 == 0x5000, unchecked). */
+    /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
+     * event.field_0x0 is 0x5000 and *static_cast<const int *>(event.field_0x4) == 3
+     * (event.field_0x4 must be non-null when field_0x0 == 0x5000, unchecked). */
     void fn_8008FA9C(MotionEventArgs &event);
 
     /* 0x1C */ int m_state;

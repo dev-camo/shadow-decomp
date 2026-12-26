@@ -13,10 +13,10 @@ static const u32 lbl_804B2B30[22] = {
 };
 
 UnkObject_80079F8C::UnkObject_80079F8C()
-    : field_0x10(0), field_0x14(-1), field_0x18(0), field_0x1C(0), field_0x20(0), field_0x24(0),
-      field_0x84(0.0f) {
+    : m_pad(0), m_padIndex(-1), m_buttons(0), m_buttonsUp(0), m_pressed(0), m_released(0),
+      m_idleTime(0.0f) {
     for (int i = 0; i < 22; ++i) {
-        field_0x2C[i] = lbl_804B2B30[i];
+        m_buttonMasks[i] = lbl_804B2B30[i];
     }
 }
 
@@ -25,54 +25,54 @@ UnkObject_80079F8C::~UnkObject_80079F8C() {}
 /* index must be 0 or 1. Only the resulting entry number is range-checked. */
 void UnkObject_80079F8C::fn_800A871C(int index) {
     const UnkObject_80051734 *mapping = UnkObjectSingleton_80051734::Instance();
-    field_0x14 = mapping->field_0x11C[index];
+    m_padIndex = mapping->field_0x11C[index];
 
-    if (field_0x14 < 2) {
-        field_0x10 = fn_80009208()->fn_8040DB6C(field_0x14);
+    if (m_padIndex < 2) {
+        m_pad = fn_80009208()->fn_8040DB6C(m_padIndex);
     } else {
-        field_0x10 = 0;
+        m_pad = 0;
     }
 }
 
 void UnkObject_80079F8C::fn_800A85B0(float dt) {
-    field_0x84 += dt;
-    field_0x84 = Min(field_0x84, 1000.0f);
-    field_0x28 = field_0x18;
-    field_0x18 = 0;
-    Fn8040DB6CEntry *entry = field_0x10;
+    m_idleTime += dt;
+    m_idleTime = Min(m_idleTime, 1000.0f);
+    m_previousButtons = m_buttons;
+    m_buttons = 0;
+    Fn8040DB6CEntry *entry = m_pad;
     if (entry != 0) {
         u32 flags = entry->state.flags;
-        const u32 *mask = field_0x2C;
+        const u32 *mask = m_buttonMasks;
         u32 bit = 1;
         for (int i = 0; i < 22; ++i) {
             if (flags & *mask) {
-                field_0x18 |= bit;
+                m_buttons |= bit;
             }
             bit <<= 1;
             ++mask;
         }
-        field_0x0.x = entry->state.field_0x10.x;
-        field_0x0.y = entry->state.field_0x10.y;
-        field_0x8.x = entry->state.field_0x1C.x;
-        field_0x8.y = entry->state.field_0x1C.y;
-        if (field_0x0.LengthSquared() > 1.0f) {
-            field_0x0.Normalize();
+        m_stick.x = entry->state.field_0x10.x;
+        m_stick.y = entry->state.field_0x10.y;
+        m_subStick.x = entry->state.field_0x1C.x;
+        m_subStick.y = entry->state.field_0x1C.y;
+        if (m_stick.LengthSquared() > 1.0f) {
+            m_stick.Normalize();
         }
-        if (field_0x8.LengthSquared() > 1.0f) {
-            field_0x8.Normalize();
+        if (m_subStick.LengthSquared() > 1.0f) {
+            m_subStick.Normalize();
         }
         /* Any mapped flag, or a first vector whose squared length is not below 0.0001f, resets
          * the float at 0x84. The original branches on the less-than result alone; >= would add
          * a cror. */
-        if (field_0x18 != 0 || !(field_0x0.x * field_0x0.x + field_0x0.y * field_0x0.y < 0.0001f)) {
-            field_0x84 = 0.0f;
+        if (m_buttons != 0 || !(m_stick.x * m_stick.x + m_stick.y * m_stick.y < 0.0001f)) {
+            m_idleTime = 0.0f;
         }
     } else {
-        field_0x18 = 0;
-        field_0x0.Clear();
-        field_0x8.Clear();
+        m_buttons = 0;
+        m_stick.Clear();
+        m_subStick.Clear();
     }
-    field_0x1C = ~field_0x18;
-    field_0x20 = field_0x18 & ~field_0x28;
-    field_0x24 = field_0x28 & ~field_0x18;
+    m_buttonsUp = ~m_buttons;
+    m_pressed = m_buttons & ~m_previousButtons;
+    m_released = m_previousButtons & ~m_buttons;
 }
