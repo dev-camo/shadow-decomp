@@ -39,7 +39,7 @@ namespace Behavior {
 
 static const char *s_name = "Jump";
 
-Jump::Jump(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 5) {}
+Jump::Jump(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Jump) {}
 
 Jump::~Jump() {}
 
@@ -53,11 +53,11 @@ void Jump::OnCommand(CharCommand *command) {
     }
 }
 
-bool Jump::CanInitialize(int, const InitializeArgs &) {
+bool Jump::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Jump::Initialize(int previousId, const InitializeArgs &args) {
+void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     const InitializeArgsJump *jumpArgs = dynamic_cast<const InitializeArgsJump *>(&args);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::Jump);
@@ -113,13 +113,13 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_player->m_sound->PlaySound(2);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * 200.0f;
-    } else if (previousId == 0x13) {
+    } else if (previousId == Type::DarkSpin) {
         m_flags.Reset(1);
         m_flags.Set(0);
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
-    } else if (previousId == 7) {
+    } else if (previousId == Type::Sliding) {
         m_player->m_motion->fn_8006CB7C(7, 2.0f);
         m_player->field_0x18.Clear();
         m_player->field_0x18 += m_jumpDir * 200.0f;
@@ -128,7 +128,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         m_player->m_sound->PlaySound(2);
-    } else if (previousId == 0x1B) {
+    } else if (previousId == Type::DriveVehicle) {
         m_flags.Reset(1);
         m_flags.Set(0);
         m_holdTimer = 0.0f;
@@ -182,7 +182,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
     }
 }
 
-void Jump::Finalize(int) {
+void Jump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::Jump);
     m_player->m_abilities.Reset(PlayerAbility::LightDash);
@@ -233,13 +233,13 @@ void Jump::Update(float dt) {
         if (fn_800B7B58(m_player)) {
             m_state++;
             if (m_flags.Test(3)) {
-                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
                 return;
             }
         }
         break;
     case 4:
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     if (m_flags.Test(5) && fn_800B7B58(m_player)) {
@@ -261,7 +261,7 @@ void Jump::Update(float dt) {
         fn_8009728C(m_player, 0);
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround) && m_noLandFrames == 0) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
         return;
     }
     --m_noLandFrames;

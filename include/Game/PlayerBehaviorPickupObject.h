@@ -16,13 +16,13 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsPickupObject (class name from RTTI at USA (GUPE8P) 0x804B09E0,
- * with Player::Behavior::InitializeArgs as its only base): the arguments for PickupObject (id
- * 0x15). Only m_target at 0x8 is read here; no constructor, destructor or allocation of this class
- * has been located, so the full extent is unknown. Member name is inferred. */
+ * with Player::Behavior::InitializeArgs as its only base): the arguments for PickupObject. Only
+ * m_target at 0x8 is read here; no constructor, destructor or allocation of this class has been
+ * located, so the full extent is unknown. Member name is inferred. */
 class InitializeArgsPickupObject : public InitializeArgs {
   public:
     InitializeArgsPickupObject(const boost::weak_ptr<Target> &target)
-        : InitializeArgs(0x15), m_target(target) {}
+        : InitializeArgs(Type::PickupObject), m_target(target) {}
     virtual ~InitializeArgsPickupObject() {}
 
     /* 0x08 */ boost::weak_ptr<Target> m_target;
@@ -31,8 +31,8 @@ class InitializeArgsPickupObject : public InitializeArgs {
 CHECK_OFFSETOF(InitializeArgsPickupObject, m_target, 0x08);
 
 /* Player::Behavior::PickupObject (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the player object-pickup behaviour with id 0x15 (0x2C bytes). Parameter, helper and
- * private member names are inferred. */
+ * base): the player object-pickup behaviour (0x2C bytes). Parameter, helper and private member
+ * names are inferred. */
 class PickupObject : public Behavior {
   public:
     /* Leaves m_state uninitialized; Initialize() must run before Update(). */
@@ -41,7 +41,7 @@ class PickupObject : public Behavior {
     /* dynamic_casts args to const InitializeArgsPickupObject & (throws std::bad_cast on mismatch).
      * Returns false when pickupArgs.m_target has expired, or when the target's owner CharInfo does
      * not dynamic_cast to PickupCharInfo; true otherwise. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters PickupObject: dynamic_casts args to const InitializeArgsPickupObject & (throws
      * std::bad_cast on mismatch), calls m_player->StartIgnoreInput(), plays motion 0x19 (blend
      * 5.0f), installs fn_8008BEE4 bound to a raw this pointer as m_player->m_motionEventHandler
@@ -49,11 +49,11 @@ class PickupObject : public Behavior {
      * PickupCharInfo of pickupArgs.m_target's owner into m_target, clears m_flags, sets m_state =
      * 0, and registers m_target with m_player->SetHeldObject(). m_player, m_player->m_motion, and
      * pickupArgs.m_target.lock() must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits PickupObject: calls m_player->EndIgnoreInput(), clears m_player->m_motionEventHandler,
      * resets m_target, and calls m_player->ClearHeldObject() when m_flags bit 1 is clear. m_player
      * must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles CharCommand types 0xE (sets m_flags bit 1) and 0xF (sets m_flags bit 2) and marks
      * them as received. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
@@ -62,7 +62,7 @@ class PickupObject : public Behavior {
      * and transfers ownership to target->ReceiveCommand, plays sound 0x16 on m_player->m_sound, and
      * increments m_state; 1: when m_flags bit 1 is set, calls fn_8034DF48(6, m_player->field_0x54)
      * and increments m_state), then sets the status bit PickupFinished and m_flags bit 3 when
-     * fn_800A9E1C(m_player) succeeds. Finally requests behaviour 0 via
+     * fn_800A9E1C(m_player) succeeds. Finally requests Idle via
      * m_player->m_executer->ChangeBehavior when m_flags bit 2 or 3 is set (the executer may
      * decline). m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);

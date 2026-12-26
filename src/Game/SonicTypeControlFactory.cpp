@@ -32,7 +32,7 @@ class SonicTypeControlFactory : public Factory {
   public:
     SonicTypeControlFactory(const boost::shared_ptr<Npc> &npc);
     virtual ~SonicTypeControlFactory();
-    virtual boost::shared_ptr<ControlBase> Create(int id);
+    virtual boost::shared_ptr<ControlBase> Create(Control::Type::Id id);
 
     /* 0x4 */ boost::shared_ptr<Npc> m_npc;
 };
@@ -42,22 +42,22 @@ SonicTypeControlFactory::SonicTypeControlFactory(const boost::shared_ptr<Npc> &n
 
 SonicTypeControlFactory::~SonicTypeControlFactory() {}
 
-boost::shared_ptr<ControlBase> SonicTypeControlFactory::Create(int id) {
+boost::shared_ptr<ControlBase> SonicTypeControlFactory::Create(Control::Type::Id id) {
     boost::shared_ptr<ControlBase> control;
     switch (id) {
-    case 0:
+    case Control::Type::UserInput:
         control = boost::shared_ptr<ControlBase>(UserInput::Create(m_npc));
         break;
-    case 2:
+    case Control::Type::Npc:
         control = boost::shared_ptr<ControlBase>(CreateControl(m_npc));
         break;
-    case 3:
+    case Control::Type::NoControl:
         control = boost::shared_ptr<ControlBase>(CreateNoControl(m_npc));
         break;
-    case 4:
+    case Control::Type::Restart:
         control = boost::shared_ptr<ControlBase>(CreateRestartFollow(m_npc));
         break;
-    case 5:
+    case Control::Type::Bukuu:
         control = boost::shared_ptr<ControlBase>(Bukuu::Create(m_npc));
         break;
     }

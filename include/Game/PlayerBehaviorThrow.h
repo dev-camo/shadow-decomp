@@ -15,12 +15,12 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::InitializeArgsThrow (class name from RTTI at 0x804B0E40 in USA (GUPE8P), with
- * Player::Behavior::InitializeArgs as its only base): the arguments for Throw (id 0xA), 0x10
- * bytes. Holds a weak_ptr to the PickupCharInfo to throw at 0x8. Member name is inferred. */
+ * Player::Behavior::InitializeArgs as its only base): the arguments for Throw, 0x10 bytes. Holds a
+ * weak_ptr to the PickupCharInfo to throw at 0x8. Member name is inferred. */
 class InitializeArgsThrow : public InitializeArgs {
   public:
     InitializeArgsThrow(const boost::weak_ptr<PickupCharInfo> &target)
-        : InitializeArgs(0xA), m_target(target) {}
+        : InitializeArgs(Type::Throw), m_target(target) {}
     virtual ~InitializeArgsThrow() {}
 
     /* 0x08 */ boost::weak_ptr<PickupCharInfo> m_target;
@@ -28,9 +28,8 @@ class InitializeArgsThrow : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsThrow, 0x10);
 CHECK_OFFSETOF(InitializeArgsThrow, m_target, 0x08);
 
-/* Player::Behavior::Throw (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player throw behaviour with id 0xA (0x24 bytes). Parameter, helper and private member names
- * are inferred. */
+/* Player::Behavior::Throw (class name from RTTI, with Player::Behavior::Behavior as its base): the
+ * player throw behaviour (0x24 bytes). Parameter, helper and private member names are inferred. */
 class Throw : public Behavior {
   public:
     /* Leaves m_state uninitialized; Initialize() must run before Update(). */
@@ -39,7 +38,7 @@ class Throw : public Behavior {
     /* dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on mismatch). Returns
      * false when both throwArgs.m_target and m_player->GetHeldObject() have expired; true
      * otherwise. m_player must be non-null (unchecked). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Throw: dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on
      * mismatch); if throwArgs.m_target has not expired, passes it to m_player->SetHeldObject().
      * Calls m_player->StartIgnoreInput(), requests motion state 0x18 with argument 0.0f via
@@ -47,15 +46,15 @@ class Throw : public Behavior {
      * m_player->m_motionEventHandler (Finalize() must clear it before Throw is destroyed), clears
      * the status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
      * m_player->m_motion must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Throw: calls m_player->ClearHeldObject(), clears m_player->m_motionEventHandler and
      * calls m_player->EndIgnoreInput(). m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* When m_state == 0 and m_flags bit 0 is set, calls fn_800B7BCC(m_player) and increments
-     * m_state. When fn_800A9E1C(m_player) succeeds, calls fn_800B7BCC(m_player) and requests
-     * behaviour 0 via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
+     * m_state. When fn_800A9E1C(m_player) succeeds, calls fn_800B7BCC(m_player) and requests Idle
+     * via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
      * m_player->m_executer (when fn_800A9E1C succeeds), and m_player->m_sound (inside fn_800B7BCC
      * when a held PickupCharInfo is present) must be non-null (unchecked). */
     virtual void Update(float dt);

@@ -19,17 +19,18 @@ namespace Behavior {
 
 static const char *s_name = "WallJump";
 
-WallJump::WallJump(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x10) {}
+WallJump::WallJump(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::WallJump) {}
 
 WallJump::~WallJump() {}
 
 void WallJump::OnCommand(CharCommand *) {}
 
-bool WallJump::CanInitialize(int, const InitializeArgs &) {
+bool WallJump::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void WallJump::Initialize(int, const InitializeArgs &args) {
+void WallJump::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsWallJump *wjArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
     m_player->m_collisionEventHandler = boost::bind(&WallJump::fn_80092500, this, _1);
     m_player->m_motion->fn_8006CB7C(0x10, 10.0f);
@@ -47,7 +48,7 @@ void WallJump::Initialize(int, const InitializeArgs &args) {
     m_player->m_sound->PlaySound(3);
 }
 
-void WallJump::Finalize(int) {
+void WallJump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_collisionEventHandler.Clear();
@@ -57,7 +58,7 @@ void WallJump::Finalize(int) {
 void WallJump::Update(float dt) {
     m_timer -= dt;
     if (m_timer < 0.0f) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::Gravity)) {
@@ -74,7 +75,7 @@ void WallJump::Update(float dt) {
     m_prevVel = m_player->field_0x18;
     fn_8009728C(m_player, 0);
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
     }
 }
 
@@ -114,7 +115,7 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
         Vector3 normal(hit->GetFaceNormal());
         m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC));
     } else {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
     }
 }
 

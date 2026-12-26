@@ -42,13 +42,9 @@
 namespace Player {
 namespace Shadow {
 
-/* The number of entries of the behaviour table (name inferred): the constructor and the
- * destructor of ShadowBehavior visit this many. */
-static const int kBehaviorTableSize = 37;
-
 /* The behaviours' descriptors by id (name inferred). The last two, for Hide and FirstMeet, which
  * only NPCs have, are null. */
-static const Behavior::BehaviorDesc *s_behaviorDescs[kBehaviorTableSize] = {
+static const Behavior::BehaviorDesc *s_behaviorDescs[Behavior::Type::Max] = {
     &Behavior::g_idleBehaviorDesc,
     &Behavior::g_groundBehaviorDesc,
     &Behavior::g_fallBehaviorDesc,
@@ -87,7 +83,7 @@ static const Behavior::BehaviorDesc *s_behaviorDescs[kBehaviorTableSize] = {
 };
 
 ShadowBehavior::ShadowBehavior(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
-    for (int i = 0; i < kBehaviorTableSize; i++) {
+    for (int i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
         if (desc != 0 && desc->onFactoryCreate != 0) {
             desc->onFactoryCreate(m_player);
@@ -96,7 +92,7 @@ ShadowBehavior::ShadowBehavior(const boost::shared_ptr<PlayerBase> &player) : m_
 }
 
 ShadowBehavior::~ShadowBehavior() {
-    for (int i = 0; i < kBehaviorTableSize; i++) {
+    for (int i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
         if (desc != 0 && desc->onFactoryDestroy != 0) {
             desc->onFactoryDestroy(m_player);
@@ -104,14 +100,13 @@ ShadowBehavior::~ShadowBehavior() {
     }
 }
 
-boost::shared_ptr<Behavior::Behavior> ShadowBehavior::Create(int id) {
+boost::shared_ptr<Behavior::Behavior> ShadowBehavior::Create(Behavior::Type::Id id) {
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         switch (id) {
-        case 0:
-        case 2:
-        case 3:
-            /* Player::Behavior::Super's id. */
-            id = 0x22;
+        case Behavior::Type::Idle:
+        case Behavior::Type::Fall:
+        case Behavior::Type::Landing:
+            id = Behavior::Type::Super;
             break;
         }
     }

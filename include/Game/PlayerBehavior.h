@@ -12,6 +12,52 @@ class CharCommand;
 namespace Player {
 namespace Behavior {
 
+/* The ids of the behaviours, named after their classes. They are an enumeration in the original:
+ * the PS2 release (SLUS-21261) keeps them in one byte (Hide's CanInitialize, 0x4AB1E0). Type and Id
+ * are inferred names; the North American Xbox release prints a weapon's type as "Type::Laser". */
+namespace Type {
+enum Id {
+    Idle = 0x0, /* Fly for the flying NPCs */
+    Ground,
+    Fall,
+    Landing,
+    Ottotto,
+    Jump,
+    JumpDash,
+    Sliding,
+    HomingAttack,
+    HomingJump,
+    Throw,
+    TurnOver,
+    EdgeHang,
+    WallHang,
+    LineHang,
+    SomethingHang,
+    WallJump,
+    Grind,
+    SpinDash,
+    DarkSpin,
+    LightDash,
+    PickupObject,
+    PickupWeapon,
+    Launch,
+    Stream,
+    GroundAttack,
+    AirAttack,
+    DriveVehicle,
+    ChaosBlast,
+    ChaosControl,
+    Damage,
+    Dead,
+    ExternalControl,
+    ElectricCircuit,
+    Super,
+    Hide, /* only NPCs have this one and the next */
+    FirstMeet,
+    Max /* also stands for no behaviour */
+};
+} // namespace Type
+
 /* Player::Behavior::InitializeArgs (class name from RTTI): what Player::Executer's ChangeBehavior
  * is given to change the player's behaviour, 8 bytes. Its vtable (0x8051FDF8 in USA (GUPE8P)) holds
  * only the destructor (0x80072328). The constructor and the destructor are defined in the class
@@ -20,10 +66,10 @@ namespace Behavior {
  * Executer::ChangeBehavior passes it to the factory's Create. */
 class InitializeArgs {
   public:
-    InitializeArgs(int id) : m_id(id) {}
+    InitializeArgs(Type::Id id) : m_id(id) {}
     virtual ~InitializeArgs() {}
 
-    /* 0x4 */ int m_id;
+    /* 0x4 */ Type::Id m_id;
 };
 CHECK_SIZEOF(InitializeArgs, 0x8);
 
@@ -37,7 +83,7 @@ CHECK_SIZEOF(InitializeArgs, 0x8);
  * vector at 0x18 of the DamageCommand it handles. */
 class InitializeArgsDamage : public InitializeArgs {
   public:
-    InitializeArgsDamage(const Vector3 &vector) : InitializeArgs(0x1E), field_0x8(vector) {}
+    InitializeArgsDamage(const Vector3 &vector) : InitializeArgs(Type::Damage), field_0x8(vector) {}
     virtual ~InitializeArgsDamage() {}
 
     /* 0x8 */ Vector3 field_0x8;
@@ -52,7 +98,7 @@ CHECK_SIZEOF(InitializeArgsDamage, 0x14);
  * ElectricCircuit and Behavior). */
 class InitializeArgsJump : public InitializeArgs {
   public:
-    InitializeArgsJump(const Vector3 &vector) : InitializeArgs(5), field_0x8(vector) {}
+    InitializeArgsJump(const Vector3 &vector) : InitializeArgs(Type::Jump), field_0x8(vector) {}
     virtual ~InitializeArgsJump() {}
 
     /* 0x8 */ Vector3 field_0x8;
@@ -67,7 +113,7 @@ CHECK_SIZEOF(InitializeArgsJump, 0x14);
 class InitializeArgsWallJump : public InitializeArgs {
   public:
     InitializeArgsWallJump(const Vector3 &arg0, const Vector3 &arg1)
-        : InitializeArgs(0x10), field_0x8(arg0), field_0x14(arg1) {}
+        : InitializeArgs(Type::WallJump), field_0x8(arg0), field_0x14(arg1) {}
     virtual ~InitializeArgsWallJump() {}
 
     /* 0x08 */ Vector3 field_0x8;
@@ -99,12 +145,12 @@ class Behavior {
     /* Stores the shared pointer, the name and the id at 0x4, 0xC and 0x10 and clears the weak
      * pointer at 0x14. Super passes its own name, "Super", and 0x22, the index of its record in
      * the table of pointers to behaviour records at 0x80521CC8 (USA, GUPE8P). */
-    Behavior(const boost::shared_ptr<PlayerBase> &player, const char *name, int id)
+    Behavior(const boost::shared_ptr<PlayerBase> &player, const char *name, Type::Id id)
         : m_player(player), m_name(name), m_id(id), m_self() {}
     virtual ~Behavior() {}
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args) = 0;
-    virtual void Initialize(int previousId, const InitializeArgs &args) = 0;
-    virtual void Finalize(int nextId) = 0;
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args) = 0;
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args) = 0;
+    virtual void Finalize(Type::Id nextId) = 0;
     virtual void OnCommand(CharCommand *) {}
     virtual void Update(float dt) = 0;
     virtual void PrintDebug() {}
@@ -118,7 +164,7 @@ class Behavior {
 
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x0C */ const char *m_name;
-    /* 0x10 */ int m_id;
+    /* 0x10 */ Type::Id m_id;
     /* Player::Shadow::ShadowBehavior::Create points it at the behaviour itself: it assigns the
      * shared pointer that owns the new behaviour. */
     /* 0x14 */ boost::weak_ptr<Behavior> m_self;
@@ -144,7 +190,7 @@ CHECK_SIZEOF(BehaviorDesc, 0xC);
 class Factory {
   public:
     virtual ~Factory() {}
-    virtual boost::shared_ptr<Behavior> Create(int id) = 0;
+    virtual boost::shared_ptr<Behavior> Create(Type::Id id) = 0;
 };
 CHECK_SIZEOF(Factory, 0x4);
 

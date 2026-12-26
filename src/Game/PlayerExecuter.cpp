@@ -35,11 +35,6 @@ class WaitTalkingCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(WaitTalkingCommand, 0x14);
 
-/* The id that ChangeBehavior passes to a new behaviour as the previous one when there is no current
- * behaviour, and that the destructor passes to the current behaviour as the next one (name
- * inferred). */
-static const int kNoBehavior = 0x25;
-
 Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_player(player) {
     m_player->m_executer = this;
@@ -49,7 +44,7 @@ Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
 
 Executer::~Executer() {
     if (m_behavior.get() != 0) {
-        m_behavior->Finalize(kNoBehavior);
+        m_behavior->Finalize(Behavior::Type::Max);
     }
     m_player->m_executer = 0;
 }
@@ -59,11 +54,11 @@ void Executer::SetFactory(const boost::shared_ptr<Behavior::Factory> &factory) {
 }
 
 bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
-    int previousId;
+    Behavior::Type::Id previousId;
     if (m_behavior.get() != 0) {
         previousId = m_behavior->m_id;
     } else {
-        previousId = kNoBehavior;
+        previousId = Behavior::Type::Max;
     }
 
     boost::shared_ptr<Behavior::Behavior> behavior = m_factory->Create(args.m_id);
@@ -81,7 +76,7 @@ bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
     return false;
 }
 
-bool Executer::IsBehavior(int id) {
+bool Executer::IsBehavior(Behavior::Type::Id id) {
     if (m_behavior.get() != 0 && id == m_behavior->m_id) {
         return true;
     }

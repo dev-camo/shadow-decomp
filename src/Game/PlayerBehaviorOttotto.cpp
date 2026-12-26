@@ -10,22 +10,23 @@
 namespace Player {
 namespace Behavior {
 
-Ottotto::Ottotto(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, "Ottotto", 0x4) {}
+Ottotto::Ottotto(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, "Ottotto", Type::Ottotto) {}
 
 Ottotto::~Ottotto() {}
 
-bool Ottotto::CanInitialize(int, const InitializeArgs &) {
+bool Ottotto::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Ottotto::Initialize(int, const InitializeArgs &) {
+void Ottotto::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::OnGround);
     m_player->m_motion->fn_8006CB7C(0xB, 0.0f);
     m_state = 0;
 }
 
-void Ottotto::Finalize(int) {
+void Ottotto::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
 }
 
@@ -40,7 +41,7 @@ void Ottotto::Update(float) {
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 

@@ -17,15 +17,16 @@ namespace Behavior {
 
 static const char *s_name = "Launch";
 
-Launch::Launch(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x17) {}
+Launch::Launch(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::Launch) {}
 
 Launch::~Launch() {}
 
-bool Launch::CanInitialize(int, const InitializeArgs &) {
+bool Launch::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Launch::Initialize(int, const InitializeArgs &args) {
+void Launch::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsLaunch &launchArgs = static_cast<const InitializeArgsLaunch &>(args);
     m_flags.Clear();
     m_launchDir = m_player->field_0x18.Normalized();
@@ -53,14 +54,14 @@ void Launch::Initialize(int, const InitializeArgs &args) {
     }
 }
 
-void Launch::Finalize(int nextId) {
+void Launch::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::AimWithBody);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_motion->fn_800AA700(false);
     if (m_flags.Test(0)) {
-        if (nextId != 2) {
+        if (nextId != Type::Fall) {
             m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
         }
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
@@ -79,11 +80,11 @@ void Launch::Update(float dt) {
     } else {
         float dot = Dot(m_player->field_0x18.Normalized(), m_launchDir);
         if (dot <= std::cos(DegreesToRadians(45.0f))) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
             return;
         }
     }

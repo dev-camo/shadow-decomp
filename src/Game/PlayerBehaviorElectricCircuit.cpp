@@ -34,11 +34,11 @@ namespace Player {
 namespace Behavior {
 
 ElectricCircuit::ElectricCircuit(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x21) {}
+    : Behavior(player, s_name, Type::ElectricCircuit) {}
 
 ElectricCircuit::~ElectricCircuit() {}
 
-bool ElectricCircuit::CanInitialize(int, const InitializeArgs &) {
+bool ElectricCircuit::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
@@ -56,7 +56,7 @@ extern "C" UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHan
 namespace Player {
 namespace Behavior {
 
-void ElectricCircuit::Initialize(int, const InitializeArgs &args) {
+void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsElectricCircuit &ecArgs =
         static_cast<const InitializeArgsElectricCircuit &>(args);
     m_player->DropHeldObject();
@@ -88,7 +88,7 @@ extern "C" void fn_8007684C(UnkHandle_800ABCE8 *handle) {
 namespace Player {
 namespace Behavior {
 
-void ElectricCircuit::Finalize(int) {
+void ElectricCircuit::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::ElectricCircuit);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
@@ -107,7 +107,7 @@ void ElectricCircuit::OnCommand(CharCommand *command) {
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime)) {
             if (m_player->IsDamageFatal()) {
-                m_player->m_executer->ChangeBehavior(InitializeArgs(0x1F));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Dead));
             } else {
                 fn_800B7D48(m_player, 10);
                 m_player->SetInvincibleTime(2.0f);

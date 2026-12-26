@@ -84,9 +84,10 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 7:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
-            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
+            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) &&
+            m_behavior->m_id != Behavior::Type::Damage) {
             if (m_player->IsDamageFatal()) {
-                ChangeBehavior(Behavior::InitializeArgs(0x1F));
+                ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
             } else {
                 DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
                 ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
@@ -95,11 +96,11 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 8:
-        ChangeBehavior(Behavior::InitializeArgs(0x1F));
+        ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x108:
-        ChangeBehavior(Behavior::InitializeArgs(6));
+        ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::JumpDash));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x115:
@@ -179,7 +180,7 @@ void ShadowExecuter::UpdateSuper() {
     }
     if (playerStatus->m_rings.Get() <= 0) {
         if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
-            ChangeBehavior(Behavior::InitializeArgs(0x1F));
+            ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
         } else {
             fn_800A2B44(m_player->m_effect);
         }

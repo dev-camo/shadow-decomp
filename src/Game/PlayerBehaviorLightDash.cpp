@@ -42,11 +42,11 @@ static inline bool IsPassableColli(const SonicteamUSA::System::CharaColli::Chara
 }
 
 LightDash::LightDash(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x14) {}
+    : Behavior(player, s_name, Type::LightDash) {}
 
 LightDash::~LightDash() {}
 
-bool LightDash::CanInitialize(int, const InitializeArgs &) {
+bool LightDash::CanInitialize(Type::Id, const InitializeArgs &) {
     if (!m_player->m_abilities.Test(PlayerAbility::LightDash)) {
         return false;
     }
@@ -57,7 +57,7 @@ bool LightDash::CanInitialize(int, const InitializeArgs &) {
     return false;
 }
 
-void LightDash::Initialize(int, const InitializeArgs &) {
+void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
@@ -77,7 +77,7 @@ void LightDash::Initialize(int, const InitializeArgs &) {
     m_sound = m_player->m_sound->PlayLoopSound(0xE, this);
 }
 
-void LightDash::Finalize(int) {
+void LightDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
     fn_800A2D30(m_player->m_effect);
@@ -104,7 +104,7 @@ void LightDash::Update(float dt) {
     m_player->field_0x18 = toTarget * m_player->field_0x18.Length();
 
     if (!fn_80089764()) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
 
@@ -126,7 +126,7 @@ void LightDash::Update(float dt) {
             m_target = fn_80089A4C(pos, m_dir);
             if (m_target.expired()) {
                 dir = m_dir;
-                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
                 break;
             }
             target = m_target.lock();
@@ -151,7 +151,7 @@ void LightDash::Update(float dt) {
         s_stuckDist * s_stuckDist) {
         m_stuckTimer += dt;
         if (m_stuckTimer > 1.0f) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
     } else {

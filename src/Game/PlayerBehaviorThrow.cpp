@@ -12,11 +12,11 @@ namespace Behavior {
 
 static const char *s_name = "Throw";
 
-Throw::Throw(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0xA) {}
+Throw::Throw(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Throw) {}
 
 Throw::~Throw() {}
 
-bool Throw::CanInitialize(int, const InitializeArgs &args) {
+bool Throw::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
     if (throwArgs.m_target.expired() && m_player->GetHeldObject().expired()) {
         return false;
@@ -24,7 +24,7 @@ bool Throw::CanInitialize(int, const InitializeArgs &args) {
     return true;
 }
 
-void Throw::Initialize(int, const InitializeArgs &args) {
+void Throw::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
     if (!throwArgs.m_target.expired()) {
         m_player->SetHeldObject(throwArgs.m_target);
@@ -37,7 +37,7 @@ void Throw::Initialize(int, const InitializeArgs &args) {
     m_flags.Clear();
 }
 
-void Throw::Finalize(int) {
+void Throw::Finalize(Type::Id) {
     m_player->ClearHeldObject();
     m_player->m_motionEventHandler.Clear();
     m_player->EndIgnoreInput();
@@ -56,7 +56,7 @@ void Throw::Update(float) {
     }
     if (fn_800A9E1C(m_player)) {
         fn_800B7BCC(m_player);
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 

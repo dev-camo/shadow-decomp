@@ -105,7 +105,7 @@ boost::weak_ptr<CharInfo> Spawn() {
     boost::shared_ptr<Npc> npc = NpcRouge::Create();
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->m_controller->ChangeControl(Control::InitializeArgs(2));
+        npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Npc));
         npc->GetInput()->SetUser(1);
     }
     return npc;

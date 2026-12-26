@@ -9,20 +9,20 @@ namespace Behavior {
 
 const char *Hide::s_name = "Hide";
 
-Hide::Hide(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x23) {}
+Hide::Hide(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Hide) {}
 
 Hide::~Hide() {}
 
-bool Hide::CanInitialize(int previousId, const InitializeArgs &) {
-    return previousId != 0x23;
+bool Hide::CanInitialize(Type::Id previousId, const InitializeArgs &) {
+    return previousId != Type::Hide;
 }
 
-void Hide::Initialize(int, const InitializeArgs &) {
+void Hide::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Hidden);
     m_player->m_status.Set(PlayerStatus::NoCollision);
 }
 
-void Hide::Finalize(int) {
+void Hide::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Hidden);
     m_player->m_status.Reset(PlayerStatus::NoCollision);
 }

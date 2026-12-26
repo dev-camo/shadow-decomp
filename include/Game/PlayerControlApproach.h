@@ -23,7 +23,7 @@ namespace Control {
 class InitializeArgsApproach : public InitializeArgs {
   public:
     InitializeArgsApproach(int action, const boost::weak_ptr<Target> &target)
-        : InitializeArgs(1), m_action(action), m_target(target) {}
+        : InitializeArgs(Type::Approach), m_action(action), m_target(target) {}
 
     /* 0x08 */ int m_action;
     /* 0x0C */ boost::weak_ptr<Target> m_target;
@@ -40,9 +40,9 @@ class Approach : public ControlBase {
     /* Takes the action and the target from args, which must be an InitializeArgsApproach (a
      * reference cast). When the target still exists, stores the target's character info in
      * m_targetInfo and as the touch filter of the player's m_charaColli. Clears m_time. */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Clears the touch filter of the player's m_charaColli. */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     virtual void Update(float dt);
 
     /* Allocates an Approach for the player and constructs it only when the allocation succeeds;

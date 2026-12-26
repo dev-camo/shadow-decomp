@@ -18,13 +18,13 @@ class TVehicleBase;
 namespace Player {
 namespace Behavior {
 
-/* InitializeArgs payload for DriveVehicle (id 0x1B). No RTTI string is emitted in DriveVehicle
- * because it casts args with static_cast; class and member names and layout inferred from
+/* InitializeArgs payload for DriveVehicle. No RTTI string is emitted in DriveVehicle because it
+ * casts args with static_cast; class and member names and layout inferred from
  * DriveVehicle::CanInitialize and Initialize. */
 class InitializeArgsDriveVehicle : public InitializeArgs {
   public:
     InitializeArgsDriveVehicle(const boost::weak_ptr<Vehicle::TVehicleBase> &vehicle)
-        : InitializeArgs(0x1B), m_vehicle(vehicle) {}
+        : InitializeArgs(Type::DriveVehicle), m_vehicle(vehicle) {}
     virtual ~InitializeArgsDriveVehicle() {}
 
     /* 0x08 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
@@ -32,8 +32,8 @@ class InitializeArgsDriveVehicle : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsDriveVehicle, 0x10);
 
 /* Player::Behavior::DriveVehicle (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the DriveVehicle behaviour with id 0x1B (0x48 bytes). Parameter, helper and private
- * member names are inferred. */
+ * base): the DriveVehicle behaviour (0x48 bytes). Parameter, helper and private member names are
+ * inferred. */
 class DriveVehicle : public Behavior {
   public:
     /* Leaves m_state, m_timer and m_startPos uninitialized; Initialize() must run before
@@ -42,16 +42,16 @@ class DriveVehicle : public Behavior {
     virtual ~DriveVehicle();
     /* Returns true when the vehicle in args (static_cast to InitializeArgsDriveVehicle, unchecked)
      * is live and its rider weak pointer (fn_801B67C4) has expired. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters DriveVehicle from args (static_cast to InitializeArgsDriveVehicle, unchecked): locks
      * the vehicle, registers player option 0 and 1, stows category-5 weapon, sets driving flags
      * and motion 0xC, records start position/rotation, and updates the HUD vehicle meter. m_player
      * and referenced sub-tasks must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits DriveVehicle: clears driving flags, enables motion update, releases the vehicle via
      * fn_8007DDA4, and clears the vehicle kind of the player's ActionButtons. m_player and what
      * StageStatus::GetPlayer returns for m_player->field_0x54 must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Does nothing once m_vehicle has expired. Otherwise forwards command 0x1
      * (AccelerateInputCommand, marked as received only when forwarded) and 0x15
      * (ControlVehicleCommand, always marked as received) to the vehicle when m_flags bit 1 is set,

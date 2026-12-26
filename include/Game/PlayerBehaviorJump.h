@@ -13,9 +13,8 @@ class CharCommand;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Jump (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the Jump behaviour with id 5 (0x44 bytes). Parameter, helper and private member names are
- * inferred. */
+/* Player::Behavior::Jump (class name from RTTI, with Player::Behavior::Behavior as its base): the
+ * Jump behaviour (0x44 bytes). Parameter, helper and private member names are inferred. */
 class Jump : public Behavior {
   public:
     /* Leaves m_state, m_jumpDir, m_holdTimer, m_facing and m_noLandFrames uninitialized;
@@ -23,15 +22,15 @@ class Jump : public Behavior {
     Jump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Jump();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Jump from args (dynamically cast to InitializeArgsJump, unchecked non-null). Sets
      * jump direction, velocity, motion and attack state according to previousId and player flags.
      * m_player and referenced sub-tasks must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Jump: clears jump/air/attack flags, stops attack via fn_8007792C, and marks the
      * jump-ball effect (m_motion->field_0x28[0]) for removal when still alive. m_player and
      * referenced sub-tasks must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and marking the command
      * as received. command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);

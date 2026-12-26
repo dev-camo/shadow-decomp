@@ -16,11 +16,12 @@ namespace Control {
 
 const char *Approach::s_name = "Approach";
 
-Approach::Approach(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, s_name, 1) {}
+Approach::Approach(const boost::shared_ptr<PlayerBase> &player)
+    : ControlBase(player, s_name, Type::Approach) {}
 
 Approach::~Approach() {}
 
-void Approach::Initialize(int, const InitializeArgs &args) {
+void Approach::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsApproach &approachArgs = dynamic_cast<const InitializeArgsApproach &>(args);
     m_action = approachArgs.m_action;
     m_target = approachArgs.m_target;
@@ -33,7 +34,7 @@ void Approach::Initialize(int, const InitializeArgs &args) {
     m_time = 0.0f;
 }
 
-void Approach::Finalize(int) {
+void Approach::Finalize(Type::Id) {
     m_player->m_charaColli->ClearTouchFilter();
 }
 
@@ -49,13 +50,13 @@ void Approach::Finalize(int) {
 void Approach::Update(float dt) {
     if (m_target.expired() || m_targetInfo.expired() ||
         !m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_controller->ChangeControl(InitializeArgs(0));
+        m_player->m_controller->ChangeControl(InitializeArgs(Type::UserInput));
         return;
     }
 
     m_time += dt;
     if (m_time >= 1.0f) {
-        m_player->m_controller->ChangeControl(InitializeArgs(0));
+        m_player->m_controller->ChangeControl(InitializeArgs(Type::UserInput));
         return;
     }
 
@@ -80,7 +81,7 @@ void Approach::Update(float dt) {
                 m_player->ReceiveCommand(new TurnOverCommand(m_target, 2));
                 break;
             }
-            m_player->m_controller->ChangeControl(InitializeArgs(0));
+            m_player->m_controller->ChangeControl(InitializeArgs(Type::UserInput));
             return;
         }
     }

@@ -17,27 +17,26 @@ class EffectElement;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Dead (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player dead behaviour with id 0x1F (0x28 bytes). Parameter and private member names are
- * inferred. */
+/* Player::Behavior::Dead (class name from RTTI, with Player::Behavior::Behavior as its base): the
+ * player dead behaviour (0x28 bytes). Parameter and private member names are inferred. */
 class Dead : public Behavior {
   public:
     /* Leaves m_requested uninitialized; Initialize() must run before Update(). */
     Dead(const boost::shared_ptr<PlayerBase> &player);
     /* Stops m_effect (via RequestStop) if not expired. */
     virtual ~Dead();
-    /* Returns false if previousId == 0x1F or g_gameState.currentStage.isDeathDisabled is non-zero;
-     * otherwise returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    /* Returns false if previousId == Type::Dead or g_gameState.currentStage.isDeathDisabled is
+     * non-zero; otherwise returns true. */
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Dead: notifies player/weapon/effect, sets the status bits Gravity and Dead, plays
      * motion 0x2A and sound 0x10 (OnGround) or 0x11, optionally starts stage-specific effect
      * 0x272/0x276 when FallDead is set, and clears m_requested (required before Update() reads it).
      * m_player, m_player->m_motion, m_player->m_effect (when Super, or FallDead in a matching
      * stage, is set), and m_player->m_sound must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Dead: clears the status bits Gravity, Dead and FallDead and calls
      * PlayerBase::EndIgnoreInput. m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);

@@ -257,8 +257,8 @@ class NpcSonicType : public ControlBase {
   public:
     NpcSonicType(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcSonicType();
-    virtual void Initialize(int previousId, const InitializeArgs &args);
-    virtual void Finalize(int nextId);
+    virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
+    virtual void Finalize(Player::Control::Type::Id nextId);
     virtual void Update(float dt);
 
     void fn_8006F494(float dt);
@@ -292,7 +292,7 @@ CHECK_SIZEOF(NpcSonicType, 0x58);
 const char *NpcSonicType::s_name = "NpcSonicType";
 
 NpcSonicType::NpcSonicType(const boost::shared_ptr<PlayerBase> &player)
-    : ControlBase(player, s_name, 2) {
+    : ControlBase(player, s_name, Player::Control::Type::Npc) {
     m_npc = boost::dynamic_pointer_cast<Npc>(m_player);
     m_timers.AddZeros(3);
     m_targetKind = 0;
@@ -306,14 +306,14 @@ NpcSonicType::~NpcSonicType() {
     }
 }
 
-void NpcSonicType::Initialize(int, const InitializeArgs &) {
+void NpcSonicType::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
     m_goalPos = m_player->m_position;
     m_anchorPos = m_player->m_position;
     m_flags.Clear();
     m_state = 0;
 }
 
-void NpcSonicType::Finalize(int) {}
+void NpcSonicType::Finalize(Player::Control::Type::Id) {}
 
 void NpcSonicType::Update(float dt) {
     if (fn_801F42C8(m_npc->m_self, m_anchorPos)) {
@@ -323,7 +323,7 @@ void NpcSonicType::Update(float dt) {
         return;
     }
     if (m_npc->fn_80073708() && m_npc->GetInput()->GetIdleTime() == 0.0f) {
-        InitializeArgs args(0);
+        InitializeArgs args(Player::Control::Type::UserInput);
         m_npc->m_controller->ChangeControl(args);
         return;
     }
@@ -500,8 +500,9 @@ void NpcSonicType::fn_8006E984(float) {
             lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
             new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
         }
-        if (m_npc->m_executer->IsBehavior(1) || m_npc->m_executer->IsBehavior(3) ||
-            m_npc->m_executer->IsBehavior(0)) {
+        if (m_npc->m_executer->IsBehavior(Player::Behavior::Type::Ground) ||
+            m_npc->m_executer->IsBehavior(Player::Behavior::Type::Landing) ||
+            m_npc->m_executer->IsBehavior(Player::Behavior::Type::Idle)) {
             if (m_npc->m_character == CHARACTER_MARIA || fn_8040EE90() < 0.5f) {
                 m_flags.Set(3);
             } else {

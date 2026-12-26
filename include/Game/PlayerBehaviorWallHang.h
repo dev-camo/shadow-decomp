@@ -23,14 +23,14 @@ extern u32 lbl_805E4514;
 extern u32 lbl_805E4518;
 
 /* Player::Behavior::InitializeArgsWallHang (class name from RTTI at USA (GUPE8P) 0x804B1124, with
- * Player::Behavior::InitializeArgs as its only base): arguments for WallHang (id 0xD), 0x1C bytes.
+ * Player::Behavior::InitializeArgs as its only base): arguments for WallHang, 0x1C bytes.
  * WallHang::Initialize dynamic_casts &args to this type and reads the vector at 0x8 and the
- * CharInfo weak pointer at 0x14. JumpDash supplies the constructor and implicit destructor
- * (USA 0x80088240 and 0x800881D0). WallJump calls the same copies. */
+ * CharInfo weak pointer at 0x14. JumpDash supplies the constructor and implicit destructor (USA
+ * 0x80088240 and 0x800881D0). WallJump calls the same copies. */
 class InitializeArgsWallHang : public InitializeArgs {
   public:
     InitializeArgsWallHang(const Vector3 &wallNormal, const boost::weak_ptr<CharInfo> &target)
-        : InitializeArgs(0xD), field_0x8(wallNormal), field_0x14(target) {}
+        : InitializeArgs(Type::WallHang), field_0x8(wallNormal), field_0x14(target) {}
 
     /* 0x08 */ Vector3 field_0x8;
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
@@ -40,22 +40,21 @@ CHECK_OFFSETOF(InitializeArgsWallHang, field_0x8, 0x8);
 CHECK_OFFSETOF(InitializeArgsWallHang, field_0x14, 0x14);
 
 /* Player::Behavior::WallHang (class name from RTTI at USA (GUPE8P) 0x804B1240, with
- * Player::Behavior::Behavior as its only base): player wall-hang behaviour (id 0xD), 0x50 bytes.
- * Member names and private helper signatures are inferred from its implementation and vtable
- * (USA (GUPE8P) 0x80520B94). */
+ * Player::Behavior::Behavior as its only base): player wall-hang behaviour, 0x50 bytes. Member
+ * names and private helper signatures are inferred from its implementation and vtable (USA (GUPE8P)
+ * 0x80520B94). */
 class WallHang : public Behavior {
   public:
-    /* Constructs WallHang with name "WallHang" and behaviour id 0xD. Leaves m_state, m_wallNormal,
-     * m_inputDir, m_lockTimer, m_hangTimer, m_wallHitCount and m_side uninitialized in matching
-     * builds, as the original does. Initialize sets m_state, m_wallNormal, m_lockTimer,
-     * m_hangTimer, m_side (via fn_800913C8) and m_wallInfo before Update or OnCommand run, and
-     * Update sets m_inputDir before reading it. m_wallHitCount is read in state 2 before being
-     * reset if fn_80091528 has not fired, so non-matching builds zero-initialize m_wallHitCount
-     * (see SHADOW_MATCHING in PlayerBehaviorWallHang.cpp). */
+    /* Constructs WallHang. Leaves m_state, m_wallNormal, m_inputDir, m_lockTimer, m_hangTimer,
+     * m_wallHitCount and m_side uninitialized in matching builds, as the original does. Initialize
+     * sets m_state, m_wallNormal, m_lockTimer, m_hangTimer, m_side (via fn_800913C8) and m_wallInfo
+     * before Update or OnCommand run, and Update sets m_inputDir before reading it. m_wallHitCount
+     * is read in state 2 before being reset if fn_80091528 has not fired, so non-matching builds
+     * zero-initialize m_wallHitCount (see SHADOW_MATCHING in PlayerBehaviorWallHang.cpp). */
     explicit WallHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~WallHang();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Dynamic-casts &args to const InitializeArgsWallHang * and dereferences the result unchecked
      * (caller must pass an InitializeArgsWallHang), sets the status bits WallHang and
      * KeepGroundNormal and the ability Jump, zeros field_0x18, calls
@@ -64,16 +63,16 @@ class WallHang : public Behavior {
      * PlayerBase::SetMoveRecord and sets the status bit OwnMoveRecord, calls
      * m_sound->PlaySound(0x13), and calls fn_8034DF48(10, m_player->field_0x54) discarding the
      * returned weak_ptr. m_player and m_player->m_sound must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Clears the status bits Gravity, WallRun, WallHang, KeepGroundNormal, KeepUpVector and
      * OwnMoveRecord, resets the ability Jump, clears the callback at m_collisionEventHandler and
      * calls PlayerBase::ClearMoveRecord. m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles command 0x104 (when m_lockTimer <= 0.0f: computes a vector via fn_80091228, sends
      * WallJumpCommand to the locked CharInfo if PlayerBase::GetMoveRecord returns a live record,
-     * and requests behaviour 0x10 via InitializeArgsWallJump; marks the command as received) and
-     * command 0x106 (when m_lockTimer <= 0.0f: calls fn_80091640; marks the command as received).
-     * command, m_player and m_player->m_executer must be non-null (unchecked). */
+     * and requests WallJump via InitializeArgsWallJump; marks the command as received) and command
+     * 0x106 (when m_lockTimer <= 0.0f: calls fn_80091640; marks the command as received). command,
+     * m_player and m_player->m_executer must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Decrements m_lockTimer (clamped at 0.0f) and m_hangTimer (calling fn_80091640 and returning
      * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and dot(input,
@@ -104,7 +103,7 @@ class WallHang : public Behavior {
     /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->m_radius using fn_800979A0
      * (mask 0x1A93, arg4 0x40000, arg5 2); returns !(distance < 0.0f). */
     bool fn_80091598();
-    /* Sets m_player->field_0x18 = m_wallNormal * 50.0f and requests behaviour 2 (Fall) via
+    /* Sets m_player->field_0x18 = m_wallNormal * 50.0f and requests Fall via
      * m_player->m_executer->ChangeBehavior. */
     void fn_80091640();
 

@@ -21,10 +21,11 @@ namespace {
  * control implementation with id 3 and name "NpcNoControl". */
 class NpcNoControl : public ControlBase {
   public:
-    NpcNoControl(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, s_name, 3) {}
+    NpcNoControl(const boost::shared_ptr<PlayerBase> &player)
+        : ControlBase(player, s_name, Player::Control::Type::NoControl) {}
     virtual ~NpcNoControl();
-    virtual void Initialize(int previousId, const InitializeArgs &args);
-    virtual void Finalize(int nextId);
+    virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
+    virtual void Finalize(Player::Control::Type::Id nextId);
     virtual void Update(float dt);
 
     /* "NpcNoControl", passed to ControlBase (name inferred). */
@@ -36,9 +37,9 @@ const char *NpcNoControl::s_name = "NpcNoControl";
 
 NpcNoControl::~NpcNoControl() {}
 
-void NpcNoControl::Initialize(int, const InitializeArgs &) {}
+void NpcNoControl::Initialize(Player::Control::Type::Id, const InitializeArgs &) {}
 
-void NpcNoControl::Finalize(int) {}
+void NpcNoControl::Finalize(Player::Control::Type::Id) {}
 
 void NpcNoControl::Update(float) {}
 

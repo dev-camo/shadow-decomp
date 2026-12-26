@@ -44,20 +44,20 @@ void ShowCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
         switch (field_0x14) {
         case 0:
-            npc->m_controller->ChangeControl(Control::InitializeArgs(2));
+            npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Npc));
             npc->fn_8007393C();
             break;
         case 1:
             if (!npc->fn_80073708() && npc->fn_800736E4()) {
                 npc->fn_80073730(true);
-                npc->m_controller->ChangeControl(Control::InitializeArgs(4));
+                npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Restart));
                 CallMessageShowNpc(boost::weak_ptr<PlayerBase>(npc));
             }
             break;
         case 2:
             if (npc->fn_800736E4()) {
                 npc->fn_80073730(true);
-                npc->m_controller->ChangeControl(Control::InitializeArgs(4));
+                npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Restart));
             }
             break;
         }

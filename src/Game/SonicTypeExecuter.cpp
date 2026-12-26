@@ -83,7 +83,8 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
         break;
     case 7:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
-            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
+            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) &&
+            m_behavior->m_id != Behavior::Type::Damage) {
             DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
             ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
         }
@@ -93,7 +94,7 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x108:
-        ChangeBehavior(Behavior::InitializeArgs(6));
+        ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::JumpDash));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

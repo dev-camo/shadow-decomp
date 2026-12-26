@@ -16,11 +16,12 @@ namespace Behavior {
 
 static const char *s_name = "TurnOver";
 
-TurnOver::TurnOver(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0xB) {}
+TurnOver::TurnOver(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::TurnOver) {}
 
 TurnOver::~TurnOver() {}
 
-bool TurnOver::CanInitialize(int, const InitializeArgs &args) {
+bool TurnOver::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     if (turnArgs.m_target.expired()) {
         return false;
@@ -32,7 +33,7 @@ bool TurnOver::CanInitialize(int, const InitializeArgs &args) {
     return true;
 }
 
-void TurnOver::Initialize(int, const InitializeArgs &args) {
+void TurnOver::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_motion->fn_8006CB7C(0x1C, 5.0f);
@@ -44,7 +45,7 @@ void TurnOver::Initialize(int, const InitializeArgs &args) {
     m_state = 0;
 }
 
-void TurnOver::Finalize(int) {
+void TurnOver::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_motionEventHandler.Clear();
     if (!m_flags.Test(1)) {
@@ -103,7 +104,7 @@ void TurnOver::Update(float) {
     }
 
     if (m_flags.Test(4)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 

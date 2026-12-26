@@ -17,8 +17,8 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::SpinDash (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player spin-dash behaviour with id 0x12 (0x54 bytes in USA (GUPE8P); 0x58 bytes in Japan
- * (GUPJ8P) and PAL (GUPP8P)). Parameter, helper and private member names are inferred. */
+ * the player spin-dash behaviour (0x54 bytes in USA (GUPE8P); 0x58 bytes in Japan (GUPJ8P) and PAL
+ * (GUPP8P)). Parameter, helper and private member names are inferred. */
 class SpinDash : public Behavior {
   public:
     /* Leaves m_state, m_savedRadius, m_chargeTimer, m_dashTimer, m_stuckTimer (Japan/PAL) and
@@ -29,7 +29,7 @@ class SpinDash : public Behavior {
     SpinDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~SpinDash();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters SpinDash: sets the status bits UpFollowsGround and Gravity and the ability Jump,
      * requests motion state 0xC with argument 5.0f via m_player->m_motion->fn_8006CB7C, zeroes
      * m_player->field_0x18, saves m_player->m_radius into m_savedRadius, resets m_chargeTimer to
@@ -37,13 +37,13 @@ class SpinDash : public Behavior {
      * looped sound 0xC on m_player->m_sound into m_sound, and spawns effect 0x31F via fn_800A2794
      * into m_effect. m_player, m_player->m_motion, m_player->m_effect and m_player->m_sound must be
      * non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits SpinDash: clears the status bits UpFollowsGround, Gravity and SpinDash and resets the
      * ability Jump, restores m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops
      * m_sound, and if m_effect has not expired requests it to stop (m_effect must lock non-null,
      * unchecked). m_player, m_player->m_attack and m_player->m_effect must be non-null
      * (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Handles commands:
      * - 0x107: sets m_released to true, stops m_sound and marks the command as received.
      * - 0x104: when !fn_8008EC04(), marks the command as received.
@@ -57,8 +57,8 @@ class SpinDash : public Behavior {
      * updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When m_state ==
      * 2, if the velocity component parallel to m_normal exceeds the perpendicular component and
      * fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above it, requests
-     * behaviour 2 (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL (GUPP8P),
-     * still in state 2, if the status bit HasInput is set and squared displacement from
+     * Fall (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL (GUPP8P), still
+     * in state 2, if the status bit HasInput is set and squared displacement from
      * m_player->m_previousPosition to m_player->m_position is below 0.25f (s_stuckDist^2),
      * increments m_stuckTimer by dt and, once m_stuckTimer >= 0.1f and fn_8008EDB4() succeeds,
      * calls fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the executer may
@@ -81,14 +81,14 @@ class SpinDash : public Behavior {
     /* State 0 (crouching): steps the radius down via fn_8008EC40(true) and advances m_state to 1
      * when it is reached. */
     void fn_8008F1AC(float dt);
-    /* State 1 (charging): increments m_chargeTimer by dt; when > 10.0f requests behaviour 0 via
-     * m_player->m_executer->ChangeBehavior(InitializeArgs(0)) (Japan/PAL return immediately from
-     * this helper even if the request fails, whereas USA continues and can still steer or launch;
-     * Update() continues in all three regions). Calls fn_80093AF8(m_player, 2.0f * dt), and when
-     * m_released is set launches the dash (sets the status bit SpinDash, calls fn_8008ED2C(), sets
-     * m_dashTimer = 2.0f * min(m_chargeTimer, 1.0f), sets velocity to forward * (850.0f * charge +
-     * 150.0f), plays sound 0xD, triggers vibration 1, clears the status bit UpFollowsGround and
-     * sets m_state = 2). */
+    /* State 1 (charging): increments m_chargeTimer by dt; when > 10.0f requests Idle via
+     * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle)) (Japan/PAL return
+     * immediately from this helper even if the request fails, whereas USA continues and can still
+     * steer or launch; Update() continues in all three regions). Calls fn_80093AF8(m_player, 2.0f *
+     * dt), and when m_released is set launches the dash (sets the status bit SpinDash, calls
+     * fn_8008ED2C(), sets m_dashTimer = 2.0f * min(m_chargeTimer, 1.0f), sets velocity to forward *
+     * (850.0f * charge + 150.0f), plays sound 0xD, triggers vibration 1, clears the status bit
+     * UpFollowsGround and sets m_state = 2). */
     void fn_8008F044(float dt);
     /* State 2 (dashing): if the status bit HasInput is set, saves m_player->m_rotation, calls
      * fn_80093AF8(m_player, 2.0f * dt) and rotates m_player->field_0x18 from the saved rotation

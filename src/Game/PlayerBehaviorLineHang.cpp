@@ -35,11 +35,12 @@ namespace Behavior {
 
 static const char *s_name = "LineHang";
 
-LineHang::LineHang(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0xE) {}
+LineHang::LineHang(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::LineHang) {}
 
 LineHang::~LineHang() {}
 
-bool LineHang::CanInitialize(int, const InitializeArgs &args) {
+bool LineHang::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsLineHang &hangArgs = static_cast<const InitializeArgsLineHang &>(args);
     if (m_player->m_hangWaitTime > 0.0f) {
         return false;
@@ -73,7 +74,7 @@ bool LineHang::CanInitialize(int, const InitializeArgs &args) {
     return false;
 }
 
-void LineHang::Initialize(int previousId, const InitializeArgs &args) {
+void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     const InitializeArgsLineHang &hangArgs = static_cast<const InitializeArgsLineHang &>(args);
     m_flags.Clear();
     m_charInfo = hangArgs.m_charInfo;
@@ -94,7 +95,7 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
     m_player->field_0x18.Clear();
-    if (previousId == 0x18) {
+    if (previousId == Type::Stream) {
         fn_8008ACCC();
     }
     m_gravity = m_player->m_up;
@@ -108,7 +109,7 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
     fn_8034DF48(0xA, m_player->field_0x54);
 }
 
-void LineHang::Finalize(int) {
+void LineHang::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);
@@ -149,7 +150,7 @@ void LineHang::OnCommand(CharCommand *command) {
     }
     case 0x104:
         if (m_player->m_status.Test(PlayerStatus::Stream)) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(0x18));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Stream));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -160,9 +161,9 @@ void LineHang::OnCommand(CharCommand *command) {
             break;
         default:
             if (m_player->m_status.Test(PlayerStatus::Stream)) {
-                m_player->m_executer->ChangeBehavior(InitializeArgs(0x18));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Stream));
             } else {
-                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             }
             break;
         }
@@ -246,7 +247,7 @@ void LineHang::fn_8008AD14(float dt) {
             m_player->m_motion->fn_800AA7B8(1.0f);
         } else if (m_player->m_inputVector.z > 0.5f || m_flags.Test(2)) {
             if (m_flags.Test(0) && m_flags.Test(1)) {
-                m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+                m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             } else {
                 m_player->m_motion->fn_800AA7B8(-1.0f);
                 m_flags.Reset(1);

@@ -8,7 +8,7 @@
 namespace Player {
 namespace Control {
 
-ControlBase::ControlBase(const boost::shared_ptr<PlayerBase> &player, const char *name, int id)
+ControlBase::ControlBase(const boost::shared_ptr<PlayerBase> &player, const char *name, Type::Id id)
     : m_player(player), m_name(name), m_id(id) {}
 
 } // namespace Control

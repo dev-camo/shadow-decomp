@@ -9,28 +9,28 @@ namespace Player {
 namespace Behavior {
 
 /* Player::Behavior::Sliding (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player sliding behaviour with id 0x7 (0x28 bytes). Parameter, helper, and private member
- * names are inferred. */
+ * the player sliding behaviour (0x28 bytes). Parameter, helper, and private member names are
+ * inferred. */
 class Sliding : public Behavior {
   public:
     /* Leaves m_savedRadius, m_state, and m_slowFrames uninitialized; Initialize() must run before
      * Update() or Finalize(). */
     Sliding(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Sliding();
-    /* Returns previousId != 0x7 (rejects re-entering Sliding from itself). */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    /* Returns previousId != Type::Sliding (rejects re-entering Sliding from itself). */
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Sliding: sets the status bits Gravity and Sliding and the ability Jump, plays motion 8
      * (blend 10.0f) with playback rate 1.0f, saves m_player->m_radius into m_savedRadius, resets
      * m_state = 0 and m_slowFrames = 0 (required before Update()/Finalize() read them), plays sound
      * 9 on m_player->m_sound, and activates the slide effect/attack (fn_8008D9B0). m_player,
      * m_player->m_motion, m_player->m_attack, m_player->m_effect, and m_player->m_sound must be
      * non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Requires Initialize() to have initialized m_savedRadius before calling. Exits Sliding: clears
      * the status bits Gravity and Sliding, resets the ability Jump, restores m_player->m_radius =
      * m_savedRadius, and stops the slide effect/attack (fn_8008D960). m_player, m_player->m_attack,
      * and m_player->m_effect must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Requires Initialize() to have initialized m_savedRadius before handling command 0x104 or
      * 0x113.
      * - Command 0x104: if fn_8008D888() returns true, builds normalized (PlayerBase::GetUp * 2.0f -
@@ -47,13 +47,13 @@ class Sliding : public Behavior {
      * status bit OnGround onto the ability Jump and projects m_player->field_0x18 onto
      * m_player->m_normal via fn_8040F990; when the parallel component's squared length exceeds the
      * perpendicular component's, requests Ground (InitializeArgsGround(false)) if the status bit
-     * OnGround is set or behaviour 2 (InitializeArgs(2)) otherwise (in either case the executer can
-     * decline, leaving Sliding active). In state 1, once the radius is restored, fn_8008DA10()
-     * requests Ground and returns to this tail, which still runs even when the first request
-     * succeeds (the executer holds a shared pointer to the running behaviour across Update()) and
-     * can therefore issue a second behaviour request in the same frame that supersedes the first;
-     * preserve this order. m_player, m_player->m_executer (when a transition is requested), and
-     * sub-pointers used by fn_8008DA84/fn_8008DA10 must be non-null (unchecked). */
+     * OnGround is set or Fall otherwise (in either case the executer can decline, leaving Sliding
+     * active). In state 1, once the radius is restored, fn_8008DA10() requests Ground and returns
+     * to this tail, which still runs even when the first request succeeds (the executer holds a
+     * shared pointer to the running behaviour across Update()) and can therefore issue a second
+     * behaviour request in the same frame that supersedes the first; preserve this order. m_player,
+     * m_player->m_executer (when a transition is requested), and sub-pointers used by
+     * fn_8008DA84/fn_8008DA10 must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();

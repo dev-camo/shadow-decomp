@@ -16,15 +16,15 @@ namespace Behavior {
 static const char *s_name = "AirAttack";
 
 AirAttack::AirAttack(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x1A) {}
+    : Behavior(player, s_name, Type::AirAttack) {}
 
 AirAttack::~AirAttack() {}
 
-bool AirAttack::CanInitialize(int previousId, const InitializeArgs &) {
-    return previousId != 0x1A;
+bool AirAttack::CanInitialize(Type::Id previousId, const InitializeArgs &) {
+    return previousId != Type::AirAttack;
 }
 
-void AirAttack::Initialize(int, const InitializeArgs &) {
+void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
     m_state = 0;
     m_player->m_status.Set(PlayerStatus::AirAttack);
     m_player->m_abilities.Set(PlayerAbility::Attack);
@@ -61,7 +61,7 @@ void AirAttack::Initialize(int, const InitializeArgs &) {
     fn_800A2D08(m_player->m_effect);
 }
 
-void AirAttack::Finalize(int) {
+void AirAttack::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::AirAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
@@ -83,7 +83,7 @@ void AirAttack::Update(float dt) {
     switch (m_state) {
     case 0:
         if (fn_800A9E1C(m_player)) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;
@@ -95,7 +95,7 @@ void AirAttack::Update(float dt) {
         }
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;
@@ -115,7 +115,7 @@ void AirAttack::Update(float dt) {
     case 5:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;
@@ -132,7 +132,7 @@ void AirAttack::Update(float dt) {
     }
 
     if (m_hasWeapon && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     m_player->UpdatePosition();

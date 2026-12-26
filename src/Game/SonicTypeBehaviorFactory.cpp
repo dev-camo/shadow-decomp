@@ -34,23 +34,23 @@ namespace {
 /* The behaviours a Sonic-type NPC can have (name inferred). Create stops at the entry with id
  * kNpcBehaviorIdEnd; the constructor and destructor visit every entry, that one included. */
 const NpcBehaviorEntry s_behaviors[] = {
-    {0x00, &Player::Behavior::g_idleBehaviorDesc},
-    {0x01, &Player::Behavior::g_groundBehaviorDesc},
-    {0x05, &Player::Behavior::g_jumpBehaviorDesc},
-    {0x06, &Player::Behavior::g_jumpDashBehaviorDesc},
-    {0x02, &Player::Behavior::g_fallBehaviorDesc},
-    {0x03, &Player::Behavior::g_landingBehaviorDesc},
-    {0x04, &Player::Behavior::g_ottottoBehaviorDesc},
-    {0x20, &Player::Behavior::g_externalControlBehaviorDesc},
-    {0x17, &Player::Behavior::g_launchBehaviorDesc},
-    {0x1E, &Player::Behavior::g_damageBehaviorDesc},
-    {0x19, &Player::Behavior::g_groundAttackBehaviorDesc},
-    {0x08, &Player::Behavior::g_homingAttackBehaviorDesc},
-    {0x09, &Player::Behavior::g_homingJumpBehaviorDesc},
-    {0x07, &Player::Behavior::g_slidingBehaviorDesc},
-    {0x23, &Player::Behavior::g_hideBehaviorDesc},
-    {0x24, &Player::Behavior::g_firstMeetBehaviorDesc},
-    {kNpcBehaviorIdEnd, 0},
+    {Player::Behavior::Type::Idle, &Player::Behavior::g_idleBehaviorDesc},
+    {Player::Behavior::Type::Ground, &Player::Behavior::g_groundBehaviorDesc},
+    {Player::Behavior::Type::Jump, &Player::Behavior::g_jumpBehaviorDesc},
+    {Player::Behavior::Type::JumpDash, &Player::Behavior::g_jumpDashBehaviorDesc},
+    {Player::Behavior::Type::Fall, &Player::Behavior::g_fallBehaviorDesc},
+    {Player::Behavior::Type::Landing, &Player::Behavior::g_landingBehaviorDesc},
+    {Player::Behavior::Type::Ottotto, &Player::Behavior::g_ottottoBehaviorDesc},
+    {Player::Behavior::Type::ExternalControl, &Player::Behavior::g_externalControlBehaviorDesc},
+    {Player::Behavior::Type::Launch, &Player::Behavior::g_launchBehaviorDesc},
+    {Player::Behavior::Type::Damage, &Player::Behavior::g_damageBehaviorDesc},
+    {Player::Behavior::Type::GroundAttack, &Player::Behavior::g_groundAttackBehaviorDesc},
+    {Player::Behavior::Type::HomingAttack, &Player::Behavior::g_homingAttackBehaviorDesc},
+    {Player::Behavior::Type::HomingJump, &Player::Behavior::g_homingJumpBehaviorDesc},
+    {Player::Behavior::Type::Sliding, &Player::Behavior::g_slidingBehaviorDesc},
+    {Player::Behavior::Type::Hide, &Player::Behavior::g_hideBehaviorDesc},
+    {Player::Behavior::Type::FirstMeet, &Player::Behavior::g_firstMeetBehaviorDesc},
+    {Player::Behavior::Type::Max, 0},
 };
 
 } // namespace
@@ -70,7 +70,7 @@ class SonicTypeBehaviorFactory : public Behavior::Factory {
      * itself, or an empty pointer when the table has no record for id or the record has no
      * creating function. Unchecked contract: a record's create never returns null, since the
      * result is dereferenced to set that weak pointer. */
-    virtual boost::shared_ptr<Behavior::Behavior> Create(int id);
+    virtual boost::shared_ptr<Behavior::Behavior> Create(Behavior::Type::Id id);
 
     /* 0x4 */ boost::shared_ptr<PlayerBase> m_player;
 };
@@ -100,8 +100,8 @@ SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
  * 0x8029600C, 0xCC bytes). Control: writing the search inline inside `Create` clears the record
  * pointer first and walks a copy of the table pointer (0xD0 bytes). Revisit if the original lookup
  * helper is identified. */
-static inline const BehaviorDesc *FindBehaviorDesc(int id) {
-    for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < kNpcBehaviorIdEnd; entry++) {
+static inline const BehaviorDesc *FindBehaviorDesc(Behavior::Type::Id id) {
+    for (const NpcBehaviorEntry *entry = s_behaviors; entry->id < Behavior::Type::Max; entry++) {
         if (entry->id == id) {
             return entry->desc;
         }
@@ -109,7 +109,7 @@ static inline const BehaviorDesc *FindBehaviorDesc(int id) {
     return 0;
 }
 
-boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(int id) {
+boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(Behavior::Type::Id id) {
     const BehaviorDesc *desc = FindBehaviorDesc(id);
     if (desc != 0 && desc->create != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior(desc->create(m_player));

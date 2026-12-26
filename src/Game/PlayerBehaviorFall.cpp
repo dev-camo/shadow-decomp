@@ -23,27 +23,27 @@ static const char *s_name = "Fall";
 static const float s_edgeSearchOffsetY = MetersToUnits(0.6f);
 static const float s_edgeSearchOffsetX = MetersToUnits(0.3f);
 
-Fall::Fall(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 2) {}
+Fall::Fall(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Fall) {}
 
 Fall::~Fall() {}
 
-bool Fall::CanInitialize(int, const InitializeArgs &) {
+bool Fall::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Fall::Initialize(int previousId, const InitializeArgs &) {
+void Fall::Initialize(Type::Id previousId, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_abilities.Set(PlayerAbility::LightDash);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_timer = 0.5f;
     switch (previousId) {
-    case 9:
+    case Type::HomingJump:
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         m_player->m_abilities.Set(PlayerAbility::Attack);
         fn_800806D0();
         break;
-    case 5:
+    case Type::Jump:
         m_player->m_abilities.Set(PlayerAbility::Attack);
         m_timer = 0.0f;
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
@@ -51,20 +51,20 @@ void Fall::Initialize(int previousId, const InitializeArgs &) {
             fn_800806D0();
         }
         break;
-    case 6:
+    case Type::JumpDash:
         m_timer = 0.0f;
         fn_800806D0();
         break;
-    case 0x1D:
+    case Type::ChaosControl:
         m_blockCheck = TBlockManage::CreateBlockCheck(&m_player->m_position);
         break;
     }
-    if (previousId != 9) {
+    if (previousId != Type::HomingJump) {
         m_player->m_motion->fn_8006CB7C(3, 10.0f);
     }
 }
 
-void Fall::Finalize(int) {
+void Fall::Finalize(Type::Id) {
     fn_80080628();
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_abilities.Reset(PlayerAbility::LightDash);
@@ -113,11 +113,11 @@ void Fall::Update(float dt) {
     if (record->isFound && (record->attribute & 1) &&
         Dot(record->normal, m_player->field_0x18) < 0.0f &&
         record->distance < fn_8009325C(m_player)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(3));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
     }
 }
 

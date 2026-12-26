@@ -153,7 +153,7 @@ void PlayerShadow::Initialize() {
     m_charaColli = new PlayerCharaColli(selfBase);
     m_controller->SetFactory(Shadow::CreateControlFactory(selfBase));
     m_executer->SetFactory(Shadow::CreateBehaviorFactory(selfBase));
-    m_controller->ChangeControl(Control::InitializeArgs(0));
+    m_controller->ChangeControl(Control::InitializeArgs(Control::Type::UserInput));
 
     boost::weak_ptr<CharInfo> option = m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
     m_motion->fn_800AA760(5);

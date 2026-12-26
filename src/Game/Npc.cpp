@@ -77,7 +77,8 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     if (DistanceSquared(self->m_position, target->m_position) > field_0x10 * field_0x10) {
         return false;
     }
-    if (!self->m_executer->IsBehavior(0) && !self->m_executer->IsBehavior(1)) {
+    if (!self->m_executer->IsBehavior(Behavior::Type::Idle) &&
+        !self->m_executer->IsBehavior(Behavior::Type::Ground)) {
         return false;
     }
     if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
@@ -96,12 +97,12 @@ void Npc::fn_80073AD0() {
     {
         boost::shared_ptr<Behavior::Behavior> behavior = fn_80074200(m_executer);
         if (IsHidden()) {
-            if (!behavior || behavior->m_id != 0x23) {
-                m_executer->ChangeBehavior(Behavior::InitializeArgs(0x23));
+            if (!behavior || behavior->m_id != Behavior::Type::Hide) {
+                m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Hide));
             }
         } else {
-            if (!behavior || behavior->m_id == 0x23) {
-                m_executer->ChangeBehavior(Behavior::InitializeArgs(0));
+            if (!behavior || behavior->m_id == Behavior::Type::Hide) {
+                m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Idle));
             }
         }
     }
@@ -142,7 +143,7 @@ void Npc::fn_80073AD0() {
             if (metFlag == 0) {
                 metFlag = 1;
                 if (!g_gameState.currentStage.isBoss) {
-                    m_executer->ChangeBehavior(Behavior::InitializeArgs(0x24));
+                    m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::FirstMeet));
                 }
             }
             field_0x290->field_0x18++;

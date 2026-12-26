@@ -58,9 +58,9 @@ class ControlAI : public ControlBase {
     ControlAI(const boost::shared_ptr<Npc> &npc, const boost::shared_ptr<BossSonicWork> &work);
     virtual ~ControlAI();
     /* No-op. */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Player::Control::Type::Id previousId, const InitializeArgs &args);
     /* No-op. */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Player::Control::Type::Id nextId);
     virtual void Update(float dt);
 
     /* Turns towards the work's target (ACTION_IDLE; name inferred): when the horizontal direction
@@ -99,7 +99,7 @@ const char *ControlAI::s_name = "BossSonicAI";
 
 ControlAI::ControlAI(const boost::shared_ptr<Npc> &npc,
                      const boost::shared_ptr<BossSonicWork> &work)
-    : ControlBase(npc, s_name, 2), m_npc(npc), m_work(work) {
+    : ControlBase(npc, s_name, Player::Control::Type::Npc), m_npc(npc), m_work(work) {
     RegisterDesires();
     field_0x1C = 0;
     m_jump = NULL;
@@ -114,9 +114,9 @@ ControlAI::ControlAI(const boost::shared_ptr<Npc> &npc,
 
 ControlAI::~ControlAI() {}
 
-void ControlAI::Initialize(int, const InitializeArgs &) {}
+void ControlAI::Initialize(Player::Control::Type::Id, const InitializeArgs &) {}
 
-void ControlAI::Finalize(int) {}
+void ControlAI::Finalize(Player::Control::Type::Id) {}
 
 void ControlAI::Update(float dt) {
     if (!g_gameState.currentStage.IsStopped()) {
@@ -153,7 +153,7 @@ void ControlAI::Update(float dt) {
                 break;
             }
             if (m_npc->m_position.y <= -100.0f) {
-                m_npc->m_controller->ChangeControl(InitializeArgs(4));
+                m_npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Restart));
             }
         }
     }

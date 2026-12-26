@@ -24,15 +24,16 @@ namespace Behavior {
 
 const char *DarkSpin::s_name = "DarkSpin";
 
-DarkSpin::DarkSpin(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x13) {}
+DarkSpin::DarkSpin(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::DarkSpin) {}
 
 DarkSpin::~DarkSpin() {}
 
-bool DarkSpin::CanInitialize(int, const InitializeArgs &) {
+bool DarkSpin::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void DarkSpin::Initialize(int, const InitializeArgs &args) {
+void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDarkSpin &darkSpinArgs = static_cast<const InitializeArgsDarkSpin &>(args);
     fn_80076A58(&m_handle, darkSpinArgs.field_0x8);
     fn_800ABAA4(&m_handle, true);
@@ -52,7 +53,7 @@ void DarkSpin::Initialize(int, const InitializeArgs &args) {
     m_state = 0;
 }
 
-void DarkSpin::Finalize(int) {
+void DarkSpin::Finalize(Type::Id) {
     m_player->EndIgnoreInput();
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::NoChaosPower);

@@ -8,23 +8,23 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::Stream (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player stream/fan-blown behaviour with id 0x18 (0x1C bytes). Parameter names are inferred. */
+/* Player::Behavior::Stream (class name from RTTI, with Player::Behavior::Behavior as its base): the
+ * player stream/fan-blown behaviour (0x1C bytes). Parameter names are inferred. */
 class Stream : public Behavior {
   public:
     Stream(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Stream();
     /* Always returns true. */
-    virtual bool CanInitialize(int previousId, const InitializeArgs &args);
+    virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Stream: plays motion 0x27 with blend 0.0f, sets the status bit Stream, and calls
      * m_player->DropHeldObject(). m_player and m_player->m_motion must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Stream: clears the status bit Stream. m_player must be non-null (unchecked). */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* For command type 0x122 (Player::StreamCommand, static_cast unchecked): when
-     * StreamCommand::m_arg0 == 0, requests behaviour 2 via
-     * m_player->m_executer->ChangeBehavior(InitializeArgs(2)) (the executer can decline, leaving
-     * Stream active); always marks the command as received. command, m_player, and
+     * StreamCommand::m_arg0 == 0, requests Fall via
+     * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall)) (the executer can decline,
+     * leaving Stream active); always marks the command as received. command, m_player, and
      * m_player->m_executer (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Adds m_player->m_inputVector * 220.0f to m_player->field_0x24 via Vector3::Add, calls

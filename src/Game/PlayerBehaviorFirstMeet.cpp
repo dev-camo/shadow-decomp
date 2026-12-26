@@ -27,22 +27,23 @@ const int s_firstMeetMotions[20] = {-1,  0xA, 0xC, 0x8, 0xA, 0x6, 0x6, 0xA,
 
 const char *FirstMeet::s_name = "FirstMeet";
 
-FirstMeet::FirstMeet(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x24) {
+FirstMeet::FirstMeet(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, s_name, Type::FirstMeet) {
     m_npc = boost::dynamic_pointer_cast<Npc::Npc>(player);
     m_motion = 0;
 }
 
 FirstMeet::~FirstMeet() {}
 
-bool FirstMeet::CanInitialize(int, const InitializeArgs &) {
+bool FirstMeet::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void FirstMeet::Initialize(int, const InitializeArgs &) {
+void FirstMeet::Initialize(Type::Id, const InitializeArgs &) {
     m_demoStarted = false;
 }
 
-void FirstMeet::Finalize(int) {
+void FirstMeet::Finalize(Type::Id) {
     EndDemo();
 }
 
@@ -57,7 +58,7 @@ void FirstMeet::Update(float dt) {
     m_speed = 60.0f * dt;
     if (m_demoStarted) {
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         }
     }
 }

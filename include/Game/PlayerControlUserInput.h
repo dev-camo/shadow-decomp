@@ -33,9 +33,9 @@ class UserInput : public ControlBase {
     virtual ~UserInput();
     /* Acquires the vehicle arrow via VehicleArrow::Create into m_indicator. Neither argument is
      * read. */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
+    virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* No-op. */
-    virtual void Finalize(int nextId);
+    virtual void Finalize(Type::Id nextId);
     /* Reads player input, updates parallel-move / mission-slot / attack / action / stick / button
      * commands, updates HUD prompts, and dispatches or deletes built commands. */
     virtual void Update(float dt);

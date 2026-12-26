@@ -56,12 +56,12 @@ namespace Behavior {
 static const char *s_name = "ChaosControl";
 
 ChaosControl::ChaosControl(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x1D) {}
+    : Behavior(player, s_name, Type::ChaosControl) {}
 
 ChaosControl::~ChaosControl() {}
 
-bool ChaosControl::CanInitialize(int previousId, const InitializeArgs &) {
-    if (previousId == 0x1D || m_player->m_status.Test(PlayerStatus::Slow)) {
+bool ChaosControl::CanInitialize(Type::Id previousId, const InitializeArgs &) {
+    if (previousId == Type::ChaosControl || m_player->m_status.Test(PlayerStatus::Slow)) {
         return false;
     }
     if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
@@ -82,7 +82,7 @@ bool ChaosControl::CanInitialize(int previousId, const InitializeArgs &) {
     return false;
 }
 
-void ChaosControl::Initialize(int, const InitializeArgs &) {
+void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::ChaosControl);
@@ -105,7 +105,7 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
-void ChaosControl::Finalize(int) {
+void ChaosControl::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::ChaosControl);
     m_player->SetInvincible(false);
@@ -136,7 +136,7 @@ void ChaosControl::OnCommand(CharCommand *command) {
 
 void ChaosControl::Update(float dt) {
     if (!m_flags.Test(3) && fn_800ABB48(&m_handle) != 5) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
     StageStatus *stageStatus = StageStatus::Instance();
@@ -171,7 +171,7 @@ void ChaosControl::Update(float dt) {
     }
     case 3:
         m_player->m_sound->PlaySound(0x1C);
-        m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         fn_8034DB60(m_effect);
         break;
     case 4:
@@ -181,7 +181,7 @@ void ChaosControl::Update(float dt) {
          * becomes a member function on PlayerBase. */
         m_player->field_0x24 += m_player->GetUp() * 12.5f;
         if (m_flags.Test(2)) {
-            m_player->m_executer->ChangeBehavior(InitializeArgs(2));
+            m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;

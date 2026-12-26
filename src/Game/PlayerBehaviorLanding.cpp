@@ -9,15 +9,16 @@
 namespace Player {
 namespace Behavior {
 
-Landing::Landing(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, "Landing", 0x3) {}
+Landing::Landing(const boost::shared_ptr<PlayerBase> &player)
+    : Behavior(player, "Landing", Type::Landing) {}
 
 Landing::~Landing() {}
 
-bool Landing::CanInitialize(int, const InitializeArgs &) {
+bool Landing::CanInitialize(Type::Id, const InitializeArgs &) {
     return true;
 }
 
-void Landing::Initialize(int, const InitializeArgs &) {
+void Landing::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::StickToGround);
@@ -28,7 +29,7 @@ void Landing::Initialize(int, const InitializeArgs &) {
     m_landed = false;
 }
 
-void Landing::Finalize(int) {
+void Landing::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
@@ -41,7 +42,7 @@ void Landing::Update(float dt) {
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
-        m_player->m_executer->ChangeBehavior(InitializeArgs(0));
+        m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
 

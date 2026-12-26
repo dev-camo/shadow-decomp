@@ -105,7 +105,7 @@ void ControllerImpl::SetFactory(const boost::shared_ptr<Control::Factory> &facto
  * there is one, is then given the id of the control it replaces (0 when there was none) and args
  * through its Initialize. Always returns true. */
 bool ControllerImpl::ChangeControl(const Control::InitializeArgs &args) {
-    int previousId = 0;
+    Control::Type::Id previousId = Control::Type::UserInput;
     boost::shared_ptr<Control::ControlBase> control = m_factory->Create(args.m_id);
 
     if (m_control.get() != 0) {
