@@ -338,12 +338,12 @@ int EggPawnBase::fn_8019B4D8() {
     return 15;
 }
 
-int EggPawnBase::fn_8017C70C() const {
+int EggPawnBase::GetDashMotion() const {
     return 4;
 }
 
 float EggPawnBase::fn_80181F04() const {
-    if (fn_8017B6F8() == fn_8017C70C()) {
+    if (fn_8017B6F8() == GetDashMotion()) {
         return 2.0f * EnemyParamCommon::fn_80181F04();
     }
     return EnemyParamCommon::fn_80181F04();
@@ -363,47 +363,47 @@ void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
     m_control->fn_8017C680();
 }
 
-float EggPawnBase::fn_8017C5CC(int index) {
-    return UnkWaitActParam<UnkEggPawnSetData_8017D620>::GetMoveSpeedRatio(m_setData, index);
+float EggPawnBase::GetWaitActMoveSpeedRatio(WaitActPointIndex index) {
+    return WaitActParam<UnkEggPawnSetData_8017D620>::GetMoveSpeedRatio(m_setData, index);
 }
 
-int EggPawnBase::fn_8017C5A8(int index) {
-    return UnkWaitActParam<UnkEggPawnSetData_8017D620>::GetActionType(m_setData, index);
+int EggPawnBase::GetWaitActType(WaitActPointIndex index) {
+    return WaitActParam<UnkEggPawnSetData_8017D620>::GetActionType(m_setData, index);
 }
 
-float EggPawnBase::fn_8017C584(int index) {
-    return UnkWaitActParam<UnkEggPawnSetData_8017D620>::GetActionTime(m_setData, index);
+float EggPawnBase::GetWaitActTime(WaitActPointIndex index) {
+    return WaitActParam<UnkEggPawnSetData_8017D620>::GetActionTime(m_setData, index);
 }
 
-Vector3 EggPawnBase::fn_8017C494(int index) const {
+Vector3 EggPawnBase::GetWaitActPosition(WaitActPointIndex index) const {
     Vector3 position;
     switch (index) {
-    case 0:
+    case WAIT_ACT_POS0:
         position = field_0x48;
         break;
-    case 1:
+    case WAIT_ACT_POS1:
         position = field_0x48;
         position.x += m_setData.pos1.x;
         position.z += m_setData.pos1.z;
         break;
-    case 2:
+    case WAIT_ACT_POS2:
         position = field_0x48;
         position.x += m_setData.pos2.x;
         position.z += m_setData.pos2.z;
         break;
-    case 3:
-        fn_8019B000(this, &position, fn_8017C48C());
+    case WAIT_ACT_RANDOM_POS:
+        fn_8019B000(this, &position, GetRandomMoveRange());
         break;
     }
     return position;
 }
 
-float EggPawnBase::fn_8017C48C() const {
+float EggPawnBase::GetRandomMoveRange() const {
     return m_setData.pos1.actionTime;
 }
 
-int EggPawnBase::fn_8017C3D4(int index) {
-    switch (fn_8017C5A8(index)) {
+int EggPawnBase::GetWaitActMotion(WaitActPointIndex index) {
+    switch (GetWaitActType(index)) {
     case 0:
         return fn_8017E14C();
     case 1:
@@ -414,8 +414,8 @@ int EggPawnBase::fn_8017C3D4(int index) {
     return fn_8017E14C();
 }
 
-int EggPawnBase::fn_8017C3CC() {
-    return m_setData.waitActMoveType;
+WaitActMoveType EggPawnBase::GetWaitActMoveType() {
+    return static_cast<WaitActMoveType>(m_setData.waitActMoveType);
 }
 
 void EggPawnBase::fn_801A7FA0() {
@@ -522,11 +522,10 @@ static char s_label[0x80];
 
 /* Label callback of the WeaponType to Pos2_MoveSpeedRatio entries: labels for the WeaponType and
  * AppearType values (recording the appear type), the entry names of the OffsetPos entries unless
- * the appear type is WAIT_ACT, and otherwise UnkWaitActParam's label for the entry. */
+ * the appear type is WAIT_ACT, and otherwise WaitActParam's label for the entry. */
 extern "C" const char *fn_8017B8F4(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
-    strcpy(s_label,
-           UnkWaitActParam<UnkEggPawnSetData_8017D620>::GetLabel(cursor, s_actionTypeLabels));
+    strcpy(s_label, WaitActParam<UnkEggPawnSetData_8017D620>::GetLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
     case 9:
         s_appearType = cursor->m_value;

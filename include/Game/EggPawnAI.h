@@ -23,7 +23,7 @@ class EggPawnAI : public EnemyWalkerAI {
 
   public:
     // The constructor stores a dynamic_cast of the enemy's display component to EggPawnBase here.
-    /* 0x7C */ EggPawnBase *field_0x7C;
+    /* 0x7C */ EggPawnBase *m_pawn;
 };
 CHECK_SIZEOF(EggPawnAI, 0x84);
 

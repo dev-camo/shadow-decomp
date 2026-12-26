@@ -3,6 +3,7 @@
 
 #include "Game/EnemyBaseAI.h"
 #include "Game/TEnemyAIState.h"
+#include "Game/WaitActTypes.h"
 #include "layout_check.h"
 
 class EnemyWalker;
@@ -21,13 +22,11 @@ class EnemyWalkerAI : public EnemyBaseAI {
     EnemyWalkerAI();
 
   public:
-    /* 0x74 */ EnemyWalker *field_0x74;
-    // Both WaitAction states pass it to field_0x74's fn_8017C584 and fn_8017C3D4, the Moving
-    // state also to fn_8017C494; only the Moving state stores to it (0 to 3). The constructor
-    // (0x8019A5E0-0x8019A660) leaves it unset and Standing's Enter does not touch it, so the
-    // Standing state uses whatever index it already holds; EggPawnAI and GunRobotAI can make
-    // Standing current without passing through Moving.
-    /* 0x78 */ int field_0x78;
+    /* 0x74 */ EnemyWalker *m_walker;
+    // Moving chooses a wait point (0 to 2) or a random destination (3). EggPawn and
+    // GunRobot can enter Standing directly. Neither the original constructor nor
+    // Standing::Enter sets the index.
+    /* 0x78 */ WaitActPointIndex m_waitPointIndex;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI
@@ -36,8 +35,8 @@ class EnemyWalkerAI : public EnemyBaseAI {
     EnemyWalkerAI(const EnemyWalkerAI &);
     EnemyWalkerAI &operator=(const EnemyWalkerAI &);
 };
-CHECK_OFFSETOF(EnemyWalkerAI, field_0x74, 0x74);
-CHECK_OFFSETOF(EnemyWalkerAI, field_0x78, 0x78);
+CHECK_OFFSETOF(EnemyWalkerAI, m_walker, 0x74);
+CHECK_OFFSETOF(EnemyWalkerAI, m_waitPointIndex, 0x78);
 CHECK_SIZEOF(EnemyWalkerAI, 0x80);
 
 /* Original RTTI names: states that the walking enemies' AI classes share. Each has one instance,

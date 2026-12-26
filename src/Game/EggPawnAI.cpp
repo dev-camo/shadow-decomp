@@ -82,15 +82,15 @@ void EnemyAIState_EggPawnAI_WeaponAttack::SetOwner(EnemyBaseAI *ai) {
 }
 
 EggPawnAI::EggPawnAI() {
-    field_0x7C = dynamic_cast<EggPawnBase *>(m_enemy->m_display);
+    m_pawn = dynamic_cast<EggPawnBase *>(m_enemy->m_display);
 }
 
 EggPawnAI::~EggPawnAI() {}
 
 void EggPawnAI::fn_8019D4D8() {
-    switch (field_0x7C->fn_8017C8C4()) {
+    switch (m_pawn->fn_8017C8C4()) {
     case 0:
-        if (field_0x7C->fn_8017C3CC() == 0) {
+        if (m_pawn->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
             field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
         } else {
             field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
@@ -110,7 +110,7 @@ void EggPawnAI::fn_8019D4D8() {
 }
 
 void EggPawnAI::fn_8019D428() {
-    if (field_0x7C->fn_8017C3CC() == 0) {
+    if (m_pawn->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
         field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
@@ -133,7 +133,7 @@ EnemyAIState_EggPawnAI_WeaponAttack *EnemyAIState_EggPawnAI_WeaponAttack::Instan
 }
 
 void EggPawnAI::fn_8019D1C8() {
-    switch (field_0x7C->fn_8017C8BC()) {
+    switch (m_pawn->fn_8017C8BC()) {
     case 0:
         field_0x28.fn_8019F944(EnemyAIState_EggPawnAI_DashAttack::Instance());
         break;
@@ -147,7 +147,7 @@ void EggPawnAI::fn_8019D1C8() {
 }
 
 void EnemyAIState_EggPawnAI_DashAttack::Enter() {
-    if (m_ai->field_0x7C->fn_8017C8B4()) {
+    if (m_ai->m_pawn->fn_8017C8B4()) {
         m_ai->m_enemy->m_status->fn_8017B61C(13, true);
     } else {
         m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -160,7 +160,7 @@ void EnemyAIState_EggPawnAI_DashAttack::Enter() {
 void EnemyAIState_EggPawnAI_DashAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
-        if (m_ai->IsTimeUp() || m_ai->field_0x7C->fn_8019AD0C()) {
+        if (m_ai->IsTimeUp() || m_ai->m_pawn->fn_8019AD0C()) {
             m_ai->SetTimer(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
             m_ai->field_0x24++;
@@ -172,7 +172,7 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
         } else if (m_ai->IsTimeUp()) {
             m_ai->SetTimer(3.0f);
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-            if (m_ai->field_0x7C->fn_8017C8B4()) {
+            if (m_ai->m_pawn->fn_8017C8B4()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             } else {
                 m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -186,7 +186,7 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
 void EnemyAIState_EggPawnAI_DashAttack::Exit() {}
 
 void EnemyAIState_EggPawnAI_TukiAttack::Enter() {
-    if (m_ai->field_0x7C->fn_8017C8B4()) {
+    if (m_ai->m_pawn->fn_8017C8B4()) {
         m_ai->m_enemy->m_status->fn_8017B61C(13, true);
     } else {
         m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -200,7 +200,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->IsTimeUp() || m_ai->field_0x38.fn_8019F710() < 15.0f ||
-            m_ai->field_0x7C->fn_8019AD0C()) {
+            m_ai->m_pawn->fn_8019AD0C()) {
             m_ai->m_enemy->m_status->fn_8017B61C(14, true);
             m_ai->field_0x24++;
         }
@@ -218,7 +218,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
         } else if (m_ai->IsTimeUp()) {
             m_ai->SetTimer(3.0f);
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-            if (m_ai->field_0x7C->fn_8017C8B4()) {
+            if (m_ai->m_pawn->fn_8017C8B4()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             } else {
                 m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -232,7 +232,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
 void EnemyAIState_EggPawnAI_TukiAttack::Exit() {}
 
 void EnemyAIState_EggPawnAI_WeaponAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x7C->fn_8017FA78(), true);
+    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_pawn->fn_8017FA78(), true);
     m_ai->field_0x24 = 0;
 }
 
@@ -240,9 +240,9 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x7C->fn_8017EE98(), true);
+            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_pawn->fn_8017EE98(), true);
             m_ai->m_enemy->fn_8017DE10(
-                fn_8019AADC(m_ai->field_0x7C, fn_8017C690(m_ai->m_enemy), 30.0f));
+                fn_8019AADC(m_ai->m_pawn, fn_8017C690(m_ai->m_enemy), 30.0f));
             m_ai->SetTimer(2.0f);
             m_ai->field_0x24++;
         }
@@ -250,14 +250,14 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
-        } else if (m_ai->field_0x7C->fn_8019AD0C() || m_ai->IsTimeUp()) {
+        } else if (m_ai->m_pawn->fn_8019AD0C() || m_ai->IsTimeUp()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
             m_ai->field_0x24++;
         }
         break;
     case 2:
-        if (m_ai->field_0x7C->fn_8019ABF4()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x7C->fn_8017FA78(), true);
+        if (m_ai->m_pawn->fn_8019ABF4()) {
+            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_pawn->fn_8017FA78(), true);
             m_ai->field_0x24 = 0;
         }
         break;
