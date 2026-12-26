@@ -254,9 +254,9 @@ void SetSecurityLaser::UpdateMotion(float dt) {
         float distance = move.Length();
 
         move = move.Normalized();
-        /* fn_8000AB90 converts degrees to radians as DegreesToRadians does; the original calls it
-         * here and converts the swing's angles below in place. */
-        move *= distance * std::sin(fn_8000AB90(phase));
+        /* ToRadians converts as DegreesToRadians does; the original calls it here and converts the
+         * swing's angles below in place. */
+        move *= distance * std::sin(ToRadians(phase));
         m_charInfo->m_position = m_basePosition + move;
     }
 

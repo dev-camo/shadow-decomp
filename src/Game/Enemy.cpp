@@ -18,6 +18,7 @@
  *   dereferenced unchecked. */
 #include "Game/Enemy.h"
 
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/EnemyDispFunc.h"
@@ -30,7 +31,6 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8012773C.h"
 #include "Game/EnemyManager.h"
 #include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -118,7 +118,7 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
     }
     Vector3 offset(0.0f, 0.0f, RandomRange(0.0f, maxRange));
     *out = enemy->field_0x48;
-    *out += RotateY(offset, RandomRange(0.0f, fn_8000AB90(360.0f)));
+    *out += RotateY(offset, RandomRange(0.0f, ToRadians(360.0f)));
 }
 
 extern "C" bool fn_8019AF04(Enemy *enemy) {
@@ -181,7 +181,7 @@ bool Enemy::fn_8019ABF4() {
     float step = maxStep < halfDiff ? maxStep : halfDiff;
     float minStep = DegreesToRadians(1.0f);
     float turnStep = step > minStep ? step : minStep;
-    float newY = fn_8012773C(field_0x84.y, fn_8017C684(this)->y, turnStep);
+    float newY = AdjustAngle(field_0x84.y, fn_8017C684(this)->y, turnStep);
     fn_8017C684(this)->y = newY;
     float tol = DegreesToRadians(1.0f);
     if (std::fabs(field_0x84.y - fn_8017C684(this)->y) < tol) {

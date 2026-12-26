@@ -77,7 +77,7 @@ const int lbl_804C982C[3] = {6, 7, 8};
 
 /* The second vector BkWormBase passes to fn_801A1F54 with its effects (constructed at startup).
  * Its middle value is 90 degrees converted to radians, so it is probably a set of angles. */
-static Vector3 s_effectAngles(0.0f, fn_8000AB90(90.0f), 0.0f);
+static Vector3 s_effectAngles(0.0f, ToRadians(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     m_enemy = this;

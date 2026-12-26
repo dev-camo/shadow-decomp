@@ -202,7 +202,7 @@ void Balloon::UpdateBody(float dt) {
         float halfLength = 0.5f * offset.Length();
 
         offset = offset.Normalized();
-        offset *= halfLength - halfLength * std::cos(fn_8000AB90(angle));
+        offset *= halfLength - halfLength * std::cos(ToRadians(angle));
         m_charInfo->m_position = offset + origin;
         break;
     }

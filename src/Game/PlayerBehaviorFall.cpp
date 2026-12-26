@@ -129,7 +129,7 @@ void Fall::UpdateEffectMatrix() {
     PlayerMotionNode *node = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
     m_effectMatrix = *node->matrix *
                      Matrix34::Translation(Vector3(0.0f, -m_player->GetRadius(), 0.0f)) *
-                     Matrix34::RotationX(fn_8000AB90(-90.0f));
+                     Matrix34::RotationX(ToRadians(-90.0f));
 }
 
 void Fall::StartAttack() {

@@ -131,7 +131,7 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
     if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
-        fn_800E9CEC(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
+        RotateY(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
         RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
         RpClumpRender(m_clump);
     }
@@ -143,7 +143,7 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
     if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
-        fn_800E9CEC(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
+        RotateY(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
         RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
         RpClumpRender(m_clump);
     }

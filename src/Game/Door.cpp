@@ -477,9 +477,9 @@ void SetMorphDoor::OnDraw(RednerDrawArgs &args) {
     if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
-        fn_80109AF8(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.z);
-        fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, m_charInfo->m_rotation.x);
-        fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, m_charInfo->m_rotation.y);
+        RotateZ(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.z);
+        RotateX(frame, rwCOMBINEPOSTCONCAT, m_charInfo->m_rotation.x);
+        RotateY(frame, rwCOMBINEPOSTCONCAT, m_charInfo->m_rotation.y);
         RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
         RpClumpRender(m_clump);
     }

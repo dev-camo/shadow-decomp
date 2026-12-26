@@ -5,7 +5,8 @@
 
 /* Angle helpers shared by game units. The header name is not original. */
 
-/* Converts degrees to radians (name inferred). */
+/* Converts degrees to radians (name inferred). The PS2 release (SLUS-21261) has a copy at
+ * 0x2B2B40. */
 inline float DegreesToRadians(float degrees) {
     return degrees * (lbl_805FAD38 / 180.0f);
 }
@@ -20,13 +21,11 @@ inline float RadiansToDegrees(float radians) {
     return radians * (180.0f / lbl_805FAD38);
 }
 
-/* Matching workaround: the call to DegreesToRadians is inferred. The first two calls to
- * fn_8000AB90 (0x8000AB40 and 0x8000AB4C) precede its only linked copy. TargetSwitch needs
- * its own discarded copy after UpdatePosition to put 180.0f before 360.0f in .sdata2.
- * Writing the conversion directly here inlines it into UpdatePosition, growing that function
- * from 240 to 248 bytes. It also expands calls in other files. Revisit if the original angle
- * helpers are found. */
-extern "C" inline float fn_8000AB90(float degrees) {
+/* Does the same through DegreesToRadians (name inferred). An inline function whose uses all stay
+ * calls because of the call in it; its only linked copy (USA (GUPE8P) 0x8000AB90) stands behind its
+ * first two calls. The PS2 release expands it and calls the copy of DegreesToRadians instead: 22 of
+ * the 24 functions that call it here do so there as often, and the other two convert in place. */
+inline float ToRadians(float degrees) {
     return DegreesToRadians(degrees);
 }
 

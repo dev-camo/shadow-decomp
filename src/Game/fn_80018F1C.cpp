@@ -396,7 +396,7 @@ void *SonicteamUSA::System::UnkPathLink_80017E2C::operator new(size_t size) {
 
 SonicteamUSA::System::PathData::PathData(const UnkPathPoints_80016AAC *points, u8 ownsPoints)
     : field_0x0(points->field_0xC), field_0x4(points->field_0x1C),
-      boxHigh(fn_800169F8(&points->field_0x10)), boxLow(fn_800169F8(&points->field_0x20)),
+      boxHigh(ToVector3(&points->field_0x10)), boxLow(ToVector3(&points->field_0x20)),
       field_0x24(points), field_0x4C(0), field_0x50(ownsPoints), field_0x51(0), field_0x52(0) {}
 
 SonicteamUSA::System::PathData::~PathData() {

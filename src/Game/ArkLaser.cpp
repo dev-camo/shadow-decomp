@@ -66,7 +66,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKLASER.BIN");
 
-    UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
+    UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
     m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 0.5f * m_params.length, s_radius,
                                                       0x140000, 7, 0, lbl_805E07A0, rotation,

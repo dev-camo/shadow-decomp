@@ -2,6 +2,7 @@
  * original filename unknown. Functions are defined in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/GunBigfoot.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/EnemyCharInfo.h"
@@ -20,7 +21,6 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/ScatteringWeapon.h"
@@ -177,9 +177,9 @@ static void AimGun(_stMtnCallbackParam *data) {
     }
     // The enemy is not tested again here: fn_801919C0 registers the callback with it.
     float rate = fn_8017C3B0(bigfoot);
-    bigfoot->m_gunAngles.y = fn_8012773C(angleY, bigfoot->m_gunAngles.y, rate);
-    bigfoot->m_gunAngles.x = fn_8012773C(angleX, bigfoot->m_gunAngles.x, rate);
-    bigfoot->m_gunAngles.z = fn_8012773C(0.0f, bigfoot->m_gunAngles.z, rate);
+    bigfoot->m_gunAngles.y = AdjustAngle(angleY, bigfoot->m_gunAngles.y, rate);
+    bigfoot->m_gunAngles.x = AdjustAngle(angleX, bigfoot->m_gunAngles.x, rate);
+    bigfoot->m_gunAngles.z = AdjustAngle(0.0f, bigfoot->m_gunAngles.z, rate);
     Matrix34 turn;
     turn.SetIdentity();
     RotateMatrix(&turn, &bigfoot->m_gunAngles, ROTATE_ORDER_YXZ);

@@ -52,7 +52,7 @@ void ElecKyuu::OnDraw(RednerDrawArgs &args) {
         float angleStep = 2.0f * lbl_805FAD38 / 16.0f;
 
         for (int i = 0; i < 16; i++) {
-            fn_800E9CEC(frame, rwCOMBINEREPLACE, i * angleStep + m_charInfo->m_rotation.y);
+            RotateY(frame, rwCOMBINEREPLACE, i * angleStep + m_charInfo->m_rotation.y);
             RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             RpClumpRender(m_clump);
         }

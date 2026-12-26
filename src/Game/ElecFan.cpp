@@ -252,7 +252,7 @@ void ElecFanDraw::OnDraw(RednerDrawArgs &args) {
                           m_position.z};
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
-        fn_800E9CEC(frame, rwCOMBINEREPLACE, m_angle);
+        RotateY(frame, rwCOMBINEREPLACE, m_angle);
         RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         RpClumpRender(m_clump);

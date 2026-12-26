@@ -168,10 +168,10 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         MotionTransform *transform =
             stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, EggMecaCtrlUnit::NODE_LASER0);
         MotionMatrixToRwMatrix(&matrix, &transform->matrix);
-        Vector3 midpoint(fn_800169F8(&matrix.pos));
+        Vector3 midpoint(ToVector3(&matrix.pos));
         transform = stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, EggMecaCtrlUnit::NODE_LASER1);
         MotionMatrixToRwMatrix(&matrix, &transform->matrix);
-        midpoint += fn_800169F8(&matrix.pos);
+        midpoint += ToVector3(&matrix.pos);
         midpoint *= 0.5f;
         Sonicteam::System::Geometry::Line segment(midpoint, m_eggMecaParam->m_targetPosition);
         SonicteamUSA::System::Collision::CollisionResult *hit =

@@ -69,7 +69,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_reelClump = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 
     m_target = fn_801E72DC(0x400);
-    m_target->SetFacingLimit(std::cos(fn_8000AB90(80.0f)));
+    m_target->SetFacingLimit(std::cos(ToRadians(80.0f)));
     m_target->SetFlags(1);
 
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(lbl_805E07A0, 6.0f, 0, 4, 0, lbl_805EE698,

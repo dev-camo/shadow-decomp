@@ -21,9 +21,9 @@
 #include "Game/ToRwV3d.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TVehicleCarMove.h"
+#include "Game/AdjustAngle.h"
 #include "Game/CharaColliBase.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_8012773C.h"
 #include "Game/CollisionEffect.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
@@ -334,23 +334,23 @@ void TVehicleCarMove::fn_801BDFA8() {
     RwMatrix *bodyMatrix = RwMatrixCreate();
     RwV3d position = ToRwV3d(body->m_position);
     RwMatrixTranslate(bodyMatrix, &position, rwCOMBINEREPLACE);
-    fn_801BE830(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.z);
-    fn_801BE7B0(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.x);
-    fn_801BE730(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.y);
+    RotateZ(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.z);
+    RotateX(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.x);
+    RotateY(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.y);
     if (m_index == 3) {
-        fn_801BE830(bodyMatrix, rwCOMBINEPRECONCAT, body->field_0x48);
+        RotateZ(bodyMatrix, rwCOMBINEPRECONCAT, body->field_0x48);
     }
 
     RwMatrix *partMatrix = RwMatrixCreate();
     RwV3d pivot = ToRwV3d(body->field_0x8C.field_0x10);
     RwV3d lift = {0.0f, body->field_0x4C, 0.0f};
-    fn_801BE7B0(partMatrix, rwCOMBINEREPLACE, -body->field_0x6C.field_0xC);
-    fn_801BE830(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x48);
-    fn_801BE7B0(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x44);
+    RotateX(partMatrix, rwCOMBINEREPLACE, -body->field_0x6C.field_0xC);
+    RotateZ(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x48);
+    RotateX(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x44);
     RwMatrixTranslate(partMatrix, &lift, rwCOMBINEPOSTCONCAT);
-    fn_801BE730(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.y);
-    fn_801BE7B0(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.x);
-    fn_801BE830(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.z);
+    RotateY(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.y);
+    RotateX(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.x);
+    RotateZ(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.z);
     RwMatrixTranslate(partMatrix, &pivot, rwCOMBINEPOSTCONCAT);
 
     for (i = 0; i < 3; i++) {
@@ -1184,7 +1184,7 @@ void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
     RwV3d collisionMotion = ToRwV3d(*motion);
     RwV3d collisionOffset = ToRwV3d(offset);
     fn_800245C8(&collisionOffset, &collisionMotion, 0, radius);
-    *motion = fn_800169F8(&collisionMotion);
+    *motion = ToVector3(&collisionMotion);
     sphere->m_center += *motion;
 }
 

@@ -225,7 +225,7 @@ CollisionResult *UnkWorld_80020D40::fn_80021678(RpWorld *rpWorld, const Line *se
         length = Distance(segment->start, segment->end);
     }
     RangeTriangle *range = new RangeTriangle(&lbl_80570C0C, lbl_805EE04C);
-    UnkProbeHitPart_8001E9E8 part(fn_800169F8(&point), *range->fn_80035E2C(), PROBE_HIT_FACE, -1, 1,
+    UnkProbeHitPart_8001E9E8 part(ToVector3(&point), *range->fn_80035E2C(), PROBE_HIT_FACE, -1, 1,
                                   Vector3(0.0f, 0.0f, 0.0f), length * nearest, length * nearest);
     UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, part);
     CollisionResult *result = new CollisionResult(range, hit, 0);
@@ -268,7 +268,7 @@ UnkWorld_80020D40::fn_80021480(RpWorld *rpWorld, const UnkSphere_80021C04 *spher
     step = ToRwV3d(*motion);
     hits = fn_8001EE0C(rpWorld, &bounds, &step, 0, previous, predicate, context, hits, arg8,
                        bounds.radius);
-    *motion = fn_800169F8(&step);
+    *motion = ToVector3(&step);
     return hits;
 }
 
@@ -385,13 +385,13 @@ extern "C" float fn_80020A60(const Vector3 *point, RwV3d start, RwV3d end, Vecto
         float lengthSquared = Dot(direction, direction);
         if (t >= lengthSquared) {
             if (closest != 0) {
-                *closest = fn_800169F8(&end);
+                *closest = ToVector3(&end);
             }
             *kind = PROBE_HIT_CORNER;
             *value = endValue;
-            return DistanceSquared(*point, fn_800169F8(&end));
+            return DistanceSquared(*point, ToVector3(&end));
         }
-        Vector3 nearest(fn_800169F8(&start) + direction * (t / lengthSquared));
+        Vector3 nearest(ToVector3(&start) + direction * (t / lengthSquared));
         if (closest != 0) {
             *closest = nearest;
         }
@@ -400,7 +400,7 @@ extern "C" float fn_80020A60(const Vector3 *point, RwV3d start, RwV3d end, Vecto
         return DistanceSquared(*point, nearest);
     }
     if (closest != 0) {
-        *closest = fn_800169F8(&start);
+        *closest = ToVector3(&start);
     }
     *kind = PROBE_HIT_CORNER;
     *value = startValue;
@@ -450,7 +450,7 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
     fn_800211F0(&edge1, &edge2, &offset, &triangle->normal, &t1, &t2);
 
     Vector3 closest;
-    Vector3 point(fn_800169F8(&intersection->t.sphere.center));
+    Vector3 point(ToVector3(&intersection->t.sphere.center));
     float nearest;
     if (t1 < -0.0001f) {
         if (t2 < -0.0001f) {
@@ -486,7 +486,7 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
                 nearest = std::sqrt(distance2);
             }
         } else {
-            Line edge(fn_800169F8(triangle->vertices[0]), fn_800169F8(triangle->vertices[2]));
+            Line edge(ToVector3(triangle->vertices[0]), ToVector3(triangle->vertices[2]));
             nearest = DistanceToSegment(&point, &edge, &closest);
             kind = PROBE_HIT_EDGE;
             value = 1;
@@ -509,19 +509,19 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
                 nearest = std::sqrt(distance2);
             }
         } else {
-            Line edge(fn_800169F8(triangle->vertices[0]), fn_800169F8(triangle->vertices[1]));
+            Line edge(ToVector3(triangle->vertices[0]), ToVector3(triangle->vertices[1]));
             nearest = DistanceToSegment(&point, &edge, &closest);
             kind = PROBE_HIT_EDGE;
             value = 0;
         }
     } else if (t1 + t2 > 1.0001f) {
-        Line edge(fn_800169F8(triangle->vertices[1]), fn_800169F8(triangle->vertices[2]));
+        Line edge(ToVector3(triangle->vertices[1]), ToVector3(triangle->vertices[2]));
         nearest = DistanceToSegment(&point, &edge, &closest);
         kind = PROBE_HIT_EDGE;
         value = 2;
     } else {
         nearest = std::fabs(depth);
-        closest = point - fn_800169F8(&triangle->normal) * depth;
+        closest = point - ToVector3(&triangle->normal) * depth;
         kind = depth == 0.0f ? PROBE_HIT_COINCIDENT : PROBE_HIT_FACE;
         value = 0;
     }
@@ -731,19 +731,19 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
                 RangeTriangle *range = new RangeTriangle(&collTri, flags);
                 UnkProbeHit_8001E9BC *hit;
                 if (kind == PROBE_HIT_EDGE || kind == PROBE_HIT_CORNER) {
-                    Vector3 point(fn_800169F8(&contact));
+                    Vector3 point(ToVector3(&contact));
                     /* the sphere's centre at the end of motion */
                     Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
                                 sphere->center.z + motion->z);
                     /* the direction from the hit to that centre */
                     UnkProbeHitPart_8001E9E8 part(point, (end - point).Normalized(), kind, index,
-                                                  outside, fn_800169F8(&collTri.normal), distance,
+                                                  outside, ToVector3(&collTri.normal), distance,
                                                   distance - radius);
                     hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
                 } else {
-                    UnkProbeHitPart_8001E9E8 part(
-                        fn_800169F8(&contact), fn_800169F8(&collTri.normal), kind, index, outside,
-                        Vector3(0.0f, 0.0f, 0.0f), distance, distance - radius);
+                    UnkProbeHitPart_8001E9E8 part(ToVector3(&contact), ToVector3(&collTri.normal),
+                                                  kind, index, outside, Vector3(0.0f, 0.0f, 0.0f),
+                                                  distance, distance - radius);
                     hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
                 }
                 CollisionResult *result = new CollisionResult(range, hit, 0);

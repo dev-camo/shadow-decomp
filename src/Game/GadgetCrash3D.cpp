@@ -342,19 +342,19 @@ void TObjEffCrash3DChildObj::fn_8015E734() {
         RwFrameTranslate(frame, &translation, rwCOMBINEREPLACE);
         switch (m_rotateOrder) {
         case ROTATE_ORDER_XYZ:
-            fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
-            fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
-            fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            RotateX(frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            RotateY(frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            RotateZ(frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
         case ROTATE_ORDER_YXZ:
-            fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
-            fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
-            fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            RotateY(frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            RotateX(frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            RotateZ(frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
         case ROTATE_ORDER_ZXY:
-            fn_80109AF8(frame, rwCOMBINEPRECONCAT, m_rotation.z);
-            fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
-            fn_800E9CEC(frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            RotateZ(frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            RotateX(frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            RotateY(frame, rwCOMBINEPRECONCAT, m_rotation.y);
             break;
         }
     }
@@ -612,19 +612,19 @@ void TObjEffCrash3DRChildObj::fn_8015DC68() {
         RwFrameTranslate(m_frame, &vector, rwCOMBINEREPLACE);
         switch (m_rotateOrder) {
         case ROTATE_ORDER_XYZ:
-            fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
-            fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
-            fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            RotateX(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            RotateY(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            RotateZ(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
         case ROTATE_ORDER_YXZ:
-            fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
-            fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
-            fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            RotateY(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            RotateX(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            RotateZ(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
             break;
         case ROTATE_ORDER_ZXY:
-            fn_80109AF8(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
-            fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
-            fn_800E9CEC(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
+            RotateZ(m_frame, rwCOMBINEPRECONCAT, m_rotation.z);
+            RotateX(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
+            RotateY(m_frame, rwCOMBINEPRECONCAT, m_rotation.y);
             break;
         }
         vector.x = m_scale.x;

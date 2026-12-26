@@ -373,7 +373,7 @@ const UnkRotation3 *RangeSphere::UnkSlot2() {
 }
 
 Vector3 RangeSphere::UnkSlot1() {
-    return fn_800169F8(&field_0x2C.m_center);
+    return ToVector3(&field_0x2C.m_center);
 }
 
 UnkRotation3 RangeSphere::UnkSlot0() {

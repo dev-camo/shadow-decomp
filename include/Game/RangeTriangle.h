@@ -39,7 +39,7 @@ class RangeTriangle : public RangeBase {
     /* Copies the triangle's vertices (through its vertex pointers) and normal (0x80036038). */
     RangeTriangle(const RpCollisionTriangle *triangle, u32 flags);
     const Vector3 *fn_80035E2C();
-    /* Vertex index (0 to 2) converted with fn_800169F8 (0x80035F0C; behaviour from its body). */
+    /* Vertex index (0 to 2) converted with ToVector3 (0x80035F0C; behaviour from its body). */
     Vector3 fn_80035F0C(int index);
 
     virtual UnkRotation3 UnkSlot0();

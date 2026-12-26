@@ -655,7 +655,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
         }
     }
     if (field_0xDC.Test(0)) {
-        Matrix34 rotation = GetAxisAngleMatrix(field_0x100, -fn_8000AB90(field_0x10C * dt));
+        Matrix34 rotation = GetAxisAngleMatrix(field_0x100, -ToRadians(field_0x10C * dt));
         Vector3 start(rotation * offset + target->m_cameraTargetPos);
 
         fn_801C4928(&start, &field_0xE8, &field_0x18->field_0x30);

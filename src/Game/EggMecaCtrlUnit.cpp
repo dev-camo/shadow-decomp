@@ -1,6 +1,7 @@
 /* The control units of the Egg Mecha bosses (class names from RTTI). File name inferred from the
  * classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/CameraModeFixLookChar.h"
@@ -40,7 +41,6 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8012773C.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -701,7 +701,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             MotionMatrixToRwMatrix(matrix, &transform->matrix);
             RwFrameUpdateObjects(m_auraFrame);
         }
-        m_eggMecaParam->m_ironBallPosition = fn_800169F8(&matrix->pos);
+        m_eggMecaParam->m_ironBallPosition = ToVector3(&matrix->pos);
 
         if (m_time < m_eggMecaParam->m_params.ironBallFadeTime) {
             m_time += g_gameState.frameTime.character.time;
@@ -883,7 +883,7 @@ void EggMecaCtrlUnit_Laser::UpdateOrigin() {
     MotionTransform *transform =
         stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, m_index == 0 ? NODE_LASER0 : NODE_LASER1);
     MotionMatrixToRwMatrix(&matrix, &transform->matrix);
-    m_origin = fn_800169F8(&matrix.pos);
+    m_origin = ToVector3(&matrix.pos);
 }
 
 /* Aims the beam at a point 5 below m_targetPosition and starts the sweep half of m_sweep to one

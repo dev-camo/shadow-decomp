@@ -1,6 +1,6 @@
 /* The functions of the quaternion (the original file name is unknown). Definitions are in reverse
  * address order, because deferred inlining emits the last one first. */
-#include "Game/fn_80031568.h"
+#include "Game/SineCosine.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
@@ -59,7 +59,7 @@ Quat Quat::FromAxisAngle(const Vector3 &axis, float angle) {
     float sine;
     float cosine;
     Vector3 unitAxis = axis.Normalized();
-    fn_80031568(&sine, &cosine, 0.5f * angle);
+    GetSineCosine(&sine, &cosine, 0.5f * angle);
     return Quat(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
 }
 

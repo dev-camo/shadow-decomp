@@ -26,8 +26,8 @@ RangeTriangle::RangeTriangle()
 /* The range has no owner. The constructor reads triangle and the three vertices it points
  * to without checking for null. */
 RangeTriangle::RangeTriangle(const RpCollisionTriangle *triangle, u32 flags)
-    : RangeBase(-1, fn_800169F8(&triangle->point), flags, 0, g_emptyOwner),
-      field_0x5C(fn_800169F8(&triangle->normal)), field_0x68(1) {
+    : RangeBase(-1, ToVector3(&triangle->point), flags, 0, g_emptyOwner),
+      field_0x5C(ToVector3(&triangle->normal)), field_0x68(1) {
     for (int i = 0; i < 3; i++) {
         /* Matching workaround: this local lets MWCC share the address for the three stores.
          * Direct indexing adds two instructions and moving the pointer above the loop adds
@@ -57,7 +57,7 @@ void RangeTriangle::operator delete(void *pointer) {
 RangeTriangle::~RangeTriangle() {}
 
 Vector3 RangeTriangle::fn_80035F0C(int index) {
-    return fn_800169F8(&field_0x38[index]);
+    return ToVector3(&field_0x38[index]);
 }
 
 /* The triangle's unit normal, computed from its vertices on first use when the constructor did

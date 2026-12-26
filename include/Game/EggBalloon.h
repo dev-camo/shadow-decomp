@@ -95,11 +95,11 @@ class SetEggBalloon : public PathObject {
      * the state, the flags and the angles. */
     virtual void Initialize();
     virtual void UnkSlot3();
-    /* When there is a model, passes it the character info's matrix (fn_8015CEA0). Turns each
-     * frame of m_aimFrames by its angles (y with fn_800E9CEC, x with fn_800E9C64) and applies its
-     * kept matrix after them (RwFrameTransform with 2); the frame pointers are not tested. Moves
-     * field_0x24, when the pointer is not null, to 105 below the character info's position, and
-     * each target whose pointer is not null to the position of the matching m_aimFrames frame. */
+    /* When there is a model, passes it the character info's matrix (fn_8015CEA0). Turns each frame
+     * of m_aimFrames by its angles (y with RotateY, x with RotateX) and applies its kept matrix
+     * after them (RwFrameTransform with 2); the frame pointers are not tested. Moves field_0x24,
+     * when the pointer is not null, to 105 below the character info's position, and each target
+     * whose pointer is not null to the position of the matching m_aimFrames frame. */
     virtual void UpdateModelMatrix();
     /* Whether FLAG_FINISHED is set. */
     virtual bool IsFinished();
@@ -150,7 +150,7 @@ class SetEggBalloon : public PathObject {
      * vector when the weak pointer that PlayerManager::GetNearestPlayer returns for the character
      * info's position is expired) in the space of the sight frame's local-to-world matrix, takes
      * the angles of that direction (ZAxisToRotation), clamps both to -40..40 degrees and moves
-     * m_angles towards them by at most half a degree (fn_8012773C). */
+     * m_angles towards them by at most half a degree (AdjustAngle). */
     void AimAt(int first, int last);
     /* Aims the angles 3-5 (FLAG_AIM_3TO5) or else 0-2 (FLAG_AIM_0TO2); without either flag, moves
      * every angle towards 0 by at most half a degree. Update calls it only when fn_80169CD0

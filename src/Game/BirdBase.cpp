@@ -615,8 +615,8 @@ void BirdBase::UpdateRotation(float dt) {
         }
 
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
-            float yLimit = fn_8000AB90(m_params->maxYawDeg);
-            float xLimit = fn_8000AB90(m_params->maxPitchDeg);
+            float yLimit = ToRadians(m_params->maxYawDeg);
+            float xLimit = ToRadians(m_params->maxPitchDeg);
             UnkRotation2 unused;
             unused.Clear();
             if (m_pathRotation.x > xLimit) {
@@ -690,8 +690,8 @@ void BirdBase::UpdateRotation(float dt) {
         }
 
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
-            float yLimit = fn_8000AB90(m_params->maxYawDeg);
-            float xLimit = fn_8000AB90(m_params->maxPitchDeg);
+            float yLimit = ToRadians(m_params->maxYawDeg);
+            float xLimit = ToRadians(m_params->maxPitchDeg);
             UnkRotation2 correction;
             correction.Clear();
             if (rotation.x > xLimit) {

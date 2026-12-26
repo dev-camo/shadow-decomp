@@ -148,7 +148,7 @@ void FootingMovable::UpdateNormal(float dt) {
 
     direction = direction.Normalized();
     m_angle += m_params.acc;
-    direction *= halfLength - halfLength * std::cos(fn_8000AB90(m_angle));
+    direction *= halfLength - halfLength * std::cos(ToRadians(m_angle));
     m_charInfo->m_position = direction + m_start;
     UpdateModelMatrix();
 }
@@ -266,7 +266,7 @@ void FootingMovable::MoveNormalSync(float time) {
     float halfLength = 0.5f * direction.Length();
 
     direction = direction.Normalized();
-    direction *= halfLength - halfLength * std::cos(fn_8000AB90(m_angle));
+    direction *= halfLength - halfLength * std::cos(ToRadians(m_angle));
     m_charInfo->m_position = direction + m_start;
 }
 
@@ -477,7 +477,7 @@ void FootingMovable::MovePause(float dt) {
         }
     }
 
-    offset *= halfLength - halfLength * std::cos(fn_8000AB90(m_angle));
+    offset *= halfLength - halfLength * std::cos(ToRadians(m_angle));
     m_charInfo->m_position = offset + m_start;
 }
 

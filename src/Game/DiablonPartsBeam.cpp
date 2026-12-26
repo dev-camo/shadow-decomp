@@ -176,7 +176,7 @@ void Beam::Aim() {
     m_axis.Normalize();
 
     Matrix34 rotation =
-        AxisAngleToMatrix(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
+        AxisAngleToMatrix(m_axis, ToRadians(-m_diablon->m_params->field_0x54 / 2.0f));
     m_direction = rotation * m_direction;
 }
 

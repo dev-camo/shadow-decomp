@@ -1055,7 +1055,7 @@ Line RangeBox::UnkSlot22(int index) {
 }
 
 Vector3 RangeBox::fn_8002988C() const {
-    return fn_800169F8(&m_box.m_halfSize);
+    return ToVector3(&m_box.m_halfSize);
 }
 
 Vector3 RangeBox::UnkSlot23(int corner) {
@@ -1098,7 +1098,7 @@ const UnkRotation3 *RangeBox::UnkSlot2() {
 }
 
 Vector3 RangeBox::UnkSlot1() {
-    return fn_800169F8(&m_box.m_center);
+    return ToVector3(&m_box.m_center);
 }
 
 UnkRotation3 RangeBox::UnkSlot0() {

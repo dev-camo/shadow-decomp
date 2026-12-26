@@ -132,7 +132,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
     for (int i = 0; i < points->count; i++, source++, destination++) {
         Matrix34 transform;
         SetRotationMatrix(&transform, &source->rotation, ROTATE_ORDER_YXZ);
-        transform = placement * Matrix34::Translation(fn_800169F8(&source->position)) * transform;
+        transform = placement * Matrix34::Translation(ToVector3(&source->position)) * transform;
         destination->position = ToRwV3d(GetMatrixTranslation(transform));
         if (mirrored) {
             transform *= flip;
