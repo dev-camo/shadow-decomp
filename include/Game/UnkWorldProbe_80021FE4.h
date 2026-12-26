@@ -143,7 +143,7 @@ struct UnkProbeHit_8001E9BC {
     /* Takes a block from UnkProbeHitPool's pool, or, when Take() returns 0, from AllocateMemory (an
      * unchecked null from it is then written through); sets m_poolHeap to whether the block came
      * from the heap, clears the links and returns it (behaviour from its body, 0x8001FC88). */
-    static inline void *operator new(unsigned long size);
+    static inline void *operator new(size_t size);
     /* The pool's blocks (0x8001FEB8). */
     UnkProbeHit_8001E9BC() : m_poolPrev(0), m_poolNext(0), field_0x44(0.0f) {}
     /* Copies info into 0xC and info's float at 0xC into 0x44 (0x8002686C); range is not used (its
@@ -230,7 +230,7 @@ struct CollisionResult {
      * The heap allocation must succeed. It writes the links and hit without a null check
      * (USA (GUPE8P) 0x80026518).
      * Delete unlinks the node and returns it according to bit 0 of m_flags (0x80026430). */
-    static void *operator new(unsigned long size);
+    static void *operator new(size_t size);
     static void operator delete(void *block);
 
     /* Pool storage and end markers. An inline function: its copy (USA (GUPE8P) 0x80027134) stands
@@ -396,7 +396,7 @@ class CollisionResultList {
   public:
     /* Takes a block from UnkResultListPool's pool, or from AllocateMemory when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FADC). */
-    static inline void *operator new(unsigned long size);
+    static inline void *operator new(size_t size);
     /* Delete unlinks the block and returns it to that pool or the heap (0x80027054). */
     static void operator delete(void *block);
     /* Makes a list containing just its end marker (0x800270CC). The allocation must succeed.

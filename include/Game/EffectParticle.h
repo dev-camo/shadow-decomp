@@ -26,7 +26,7 @@ class EffectParticleExecUnit {
     void ParseCommands();
 
     /* The node allocation and constructor-cleanup paths use the allocator's current pool. */
-    static void *operator new(unsigned long size) throw() {
+    static void *operator new(size_t size) throw() {
         return EffectSystem::GetInstance()->AllocFromPool();
     }
     static void operator delete(void *block) {

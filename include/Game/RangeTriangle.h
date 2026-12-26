@@ -29,7 +29,7 @@ class RangeTriangle : public RangeBase {
   public:
     /* Takes a block from RangeTrianglePool's pool, or from AllocateMemory when the pool has none
      * left, the same way as UnkProbeHit_8001E9BC's (0x8001FFA4). */
-    static void *operator new(unsigned long size);
+    static void *operator new(size_t size);
     /* Unlinks the block from its neighbours and gives a pool block back to RangeTrianglePool's free
      * list, or frees a heap block with FreeMemory (0x80035FA0). */
     static void operator delete(void *block);
@@ -94,7 +94,7 @@ typedef Sonicteam::System::Singleton<
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
-inline void *RangeTriangle::operator new(unsigned long size) {
+inline void *RangeTriangle::operator new(size_t size) {
     RangeTriangle *block = 0;
     RangeTrianglePool::Instance()->Take(&block);
     if (block != 0) {

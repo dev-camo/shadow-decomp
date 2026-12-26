@@ -8,7 +8,7 @@
  * Game/UnkObject_8001C5C8.cpp has the pointer to this pool in its .sbss (USA (GUPE8P) 0x805EE034),
  * but not the pointers to the two pools of that header: a file gets the pointer when it includes
  * this function, which names the pool's accessor. */
-inline void *UnkProbeHit_8001E9BC::operator new(unsigned long size) {
+inline void *UnkProbeHit_8001E9BC::operator new(size_t size) {
     UnkProbeHit_8001E9BC *block = 0;
     UnkProbeHitPool::Instance()->Take(&block);
     if (block != 0) {

@@ -1,6 +1,8 @@
 #ifndef GAME_EFFECTPOOL_H
 #define GAME_EFFECTPOOL_H
 
+#include <cstddef>
+
 #include "Game/EffectSystem.h"
 #include "layout_check.h"
 
@@ -15,7 +17,7 @@ struct EffectPool {
     EffectPool(unsigned int payloadSize, int count);
     ~EffectPool();
 
-    static void *operator new(unsigned long size) {
+    static void *operator new(size_t size) {
         return EffectSystem::GetInstance()->Allocate(size);
     }
 

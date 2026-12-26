@@ -7,6 +7,7 @@
  * names of adxf_Close, adxf_CloseAll, adxf_ExecServer, adxf_GetFnameFromPt, adxf_GetFsizeByte,
  * adxf_GetPtStatEx, adxf_LoadPartitionNw, adxf_LoadPtNwEx, adxf_Open, adxf_OpenAfs, adxf_OpenRange,
  * adxf_SetReqRdSct and adxf_Tell. */
+#include <stddef.h>
 #include <string.h>
 
 #include "CRI/adx_f.h"

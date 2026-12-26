@@ -34,7 +34,7 @@ class EffectElement {
     /* Inferred: each new expression in EffectManagerRW3::CreateElement allocates through
      * EffectSystem::GetInstance()->Allocate, and its cleanup uses EffectElement::operator
      * delete. */
-    static void *operator new(unsigned long size) {
+    static void *operator new(size_t size) {
         return EffectSystem::GetInstance()->Allocate(size);
     }
 

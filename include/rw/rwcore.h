@@ -2232,6 +2232,7 @@ RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn);
 RwBool _rwDlCameraEndUpdate(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags);
 RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn);
+RwInt32 _rwDlFindMSB(RwInt32 num);
 RwBool _rwDlRGBToPixel(void *pixelOut, void *colIn, RwInt32 format);
 RwBool _rwDlPixelToRGB(void *rgbOut, void *pixel, RwInt32 format);
 RwBool _rwDlImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 numIn);
