@@ -48,8 +48,8 @@ void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
     fn_800A2D54(m_player->m_effect, 5.0f);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 7);
-    fn_800778DC(m_player->m_attack, boost::bind(&HomingAttack::fn_80085344, this, _1));
+    m_player->m_attack->Start(Attack::KIND_HOMING_ATTACK);
+    m_player->m_attack->SetCallback(boost::bind(&HomingAttack::fn_80085344, this, _1));
     m_state = 0;
     m_timer = 0.0f;
 }
@@ -62,9 +62,9 @@ void HomingAttack::Finalize(Type::Id nextId) {
     fn_800A2D30(m_player->m_effect);
     if (nextId != Type::HomingJump) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        fn_8007792C(m_player->m_attack);
+        m_player->m_attack->End();
     }
-    fn_800778B8(m_player->m_attack);
+    m_player->m_attack->ClearCallback();
 }
 
 void HomingAttack::Update(float dt) {

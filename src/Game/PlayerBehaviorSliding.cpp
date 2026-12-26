@@ -144,13 +144,13 @@ void Sliding::fn_8008DA10(float) {
 void Sliding::fn_8008D9B0() {
     fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 6);
+    m_player->m_attack->Start(Attack::KIND_SLIDING);
 }
 
 void Sliding::fn_8008D960() {
     fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
 }
 
 bool Sliding::fn_8008D8C4(bool lower) {

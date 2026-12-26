@@ -30,13 +30,12 @@ class JumpDash : public Behavior {
      * STATE_JUMP_DASH (blend 5.0f), and installs fn_800880F8 bound to a raw this pointer as
      * m_player->m_collisionEventHandler (Finalize() must clear it before JumpDash is destroyed).
      * Always sets m_state = 0, plays sound 4 on m_sound, starts trail effect 5.0f on m_effect, sets
-     * the status bit BehaviorAttack, and starts attack 5 on m_attack. m_player and referenced
+     * the status bit BehaviorAttack, and starts the attack KIND_DASH. m_player and referenced
      * sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits JumpDash: resets the status bits Gravity, JumpDash and BehaviorAttack and the ability
      * UseWeapon, clears m_player->m_collisionEventHandler, stops the trail effect on m_effect, and
-     * stops the attack on m_attack. m_player and referenced sub-tasks must be non-null
-     * (unchecked). */
+     * ends the attack. m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Steps JumpDash using the player's forward vector (PlayerBase::GetForward): state 0 seeds
      * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_state

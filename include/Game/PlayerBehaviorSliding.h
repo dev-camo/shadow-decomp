@@ -73,12 +73,11 @@ class Sliding : public Behavior {
      * of Sliding::Update(), where the velocity check still runs and may issue a second behaviour
      * request in the same frame that supersedes the first. */
     void fn_8008DA10(float dt);
-    /* Starts the slide trail effect (fn_800A2D54), sets the status bit BehaviorAttack, and
-     * activates attack
-     * 6. */
+    /* Starts the slide trail effect (fn_800A2D54), sets the status bit BehaviorAttack, and starts
+     * the attack KIND_SLIDING. */
     void fn_8008D9B0();
     /* Stops the slide trail effect (fn_800A2D30), clears the status bit BehaviorAttack, and ends
-     * attack. */
+     * the attack. */
     void fn_8008D960();
     /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward
      * m_savedRadius (when lower is false) by s_radiusStep; returns true when the target is

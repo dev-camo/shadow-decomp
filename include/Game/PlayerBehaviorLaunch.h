@@ -38,8 +38,7 @@ class Launch : public Behavior {
      * != 0 and the status bit AimWithBody when (field_0x8 & 0x2) != 0, clears the status bit
      * OnGround, sets the status bits Gravity and KeepRotation, and then:
      * - when m_flags bit 0 is set: plays STATE_SPIN (blend 0.0f), sets the abilities HomingAttack
-     *   and Attack, sets the status bit BehaviorAttack, and calls fn_80077950(m_player->m_attack,
-     *   4);
+     *   and Attack, sets the status bit BehaviorAttack, and starts the attack KIND_JUMP;
      * - otherwise: sets the ability UseWeapon, plays STATE_LAUNCH (blend 0.0f), and when
      *   m_player->field_0x54 != -1 and !g_gameState.currentStage.isTwoPlayer spawns effect 0x5C on
      *   m_player->m_effect (kind 1).
@@ -49,8 +48,8 @@ class Launch : public Behavior {
     /* Exits Launch: clears the status bits Gravity, KeepRotation and AimWithBody, resets the
      * ability UseWeapon, stops the turning of the head to the target, and when m_flags bit 0 is set
      * resets the ability HomingAttack (unless nextId == Type::Fall), clears the status bit
-     * BehaviorAttack, and calls fn_8007792C(m_player->m_attack). m_player, m_player->m_motion, and
-     * m_player->m_attack (when m_flags bit 0 is set) must be non-null (unchecked). */
+     * BehaviorAttack, and ends the attack. m_player, m_player->m_motion, and m_player->m_attack
+     * (when m_flags bit 0 is set) must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Empty command-handler override. */
     virtual void OnCommand(CharCommand *command);

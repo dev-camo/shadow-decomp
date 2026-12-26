@@ -173,7 +173,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_flags.Reset(0);
     }
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 4);
+    m_player->m_attack->Start(Attack::KIND_JUMP);
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
@@ -196,7 +196,7 @@ void Jump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::NoCollision);
     m_player->m_status.Reset(PlayerStatus::KeepTargetPosition);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
     boost::weak_ptr< ::Effect::System::EffectElement> &effect =
         m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];
     if (!effect.expired()) {
