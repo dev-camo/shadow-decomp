@@ -140,7 +140,7 @@ void IntegrateDampedMotion(Vector3 *position, Vector3 *velocity, const Vector3 &
         *position = (*position + *velocity * dt) + ((acceleration * dt) * dt) * 0.5f;
         *velocity = *velocity + acceleration * dt;
     } else {
-        float decay = 1.0f / static_cast<float>(std::pow(2.7182817f, damping * dt));
+        float decay = 1.0f / powf(2.7182817f, damping * dt);
         float invDamping = 1.0f / damping;
         *position =
             (*position + (acceleration * invDamping) * dt) +

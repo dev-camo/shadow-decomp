@@ -4877,7 +4877,7 @@ OnFactoryCreate__Q36Player8Behavior10ChaosBlastFRCQ25boost33shared_ptr<Q26Player
 Create__Q36Player8Behavior10ChaosBlastFRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x8007AD94; // type:function size:0x48
 fn_8007ACA8__Q36Player8Behavior10ChaosBlastFRQ26Player15MotionEventArgs = .text:0x8007ADDC; // type:function size:0x34
 Update__Q36Player8Behavior10ChaosBlastFf = .text:0x8007AE10; // type:function size:0x234
-fn_8007AF10__Q26Player8BehaviorFff = .text:0x8007B044; // type:function size:0x24 scope:local
+pow__3stdFff = .text:0x8007B044; // type:function size:0x24 scope:weak
 OnCommand__Q36Player8Behavior10ChaosBlastFP11CharCommand = .text:0x8007B068; // type:function size:0x24
 Finalize__Q36Player8Behavior10ChaosBlastFQ46Player8Behavior4Type2Id = .text:0x8007B08C; // type:function size:0x90
 Clear__45CallbackHolder<v,RQ26Player15MotionEventArgs>Fv = .text:0x8007B11C; // type:function size:0x30 scope:weak

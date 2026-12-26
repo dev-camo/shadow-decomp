@@ -231,7 +231,7 @@ inline float atan2(float y, float x) {
 }
 
 inline float pow(float x, float y) {
-    return ::pow(x, y);
+    return ::powf(x, y);
 }
 
 inline float pow(float x, int y) {

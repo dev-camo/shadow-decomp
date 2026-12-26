@@ -1209,7 +1209,7 @@ void EggMecaCtrlUnit_Bomb::IntegrateDistance(float &position, float &velocity,
         position = position + velocity * duration + duration * (acceleration * duration) / 2.0f;
         velocity = velocity + acceleration * duration;
     } else {
-        float decay = 1.0f / static_cast<float>(std::pow(2.7182817f, drag * duration));
+        float decay = 1.0f / powf(2.7182817f, drag * duration);
         float inverseDrag = 1.0f / drag;
         position = position + acceleration * inverseDrag * duration +
                    (drag * velocity - acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
@@ -1290,7 +1290,7 @@ void EggMecaCtrlUnit_RollUpper::IntegrateAngle(float &angle, float &velocity,
         fn_8040E99C(angle);
         velocity = velocity + acceleration * duration;
     } else {
-        float decay = 1.0f / static_cast<float>(std::pow(2.7182817f, drag * duration));
+        float decay = 1.0f / powf(2.7182817f, drag * duration);
         float inverseDrag = 1.0f / drag;
         angle = angle + acceleration * inverseDrag * duration +
                 (drag * velocity - acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
