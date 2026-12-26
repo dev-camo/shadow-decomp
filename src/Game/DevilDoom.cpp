@@ -25,13 +25,13 @@
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
-extern "C" void fn_8030CACC(void) {
+void DevilDoom::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/DevilDoomOne.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
-extern "C" void fn_8030CA9C(void) {
+void DevilDoom::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
@@ -129,6 +129,15 @@ void DevilDoom::Init() {
 DevilDoom::~DevilDoom() {}
 
 GadgetTypeInfo lbl_8055B7A4 = {
-    "DEVIL_DOOM", fn_8030CACC, fn_8030CA9C, DevilDoom::Create, fn_8030C568, 0, 0xBE, 2, 0,
-    10,           s_paramInfo,
+    "DEVIL_DOOM",
+    DevilDoom::Initialize,
+    DevilDoom::Finalize,
+    DevilDoom::Create,
+    fn_8030C568,
+    0,
+    0xBE,
+    2,
+    0,
+    10,
+    s_paramInfo,
 };

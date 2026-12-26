@@ -25,13 +25,13 @@
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
-extern "C" void fn_8024F218(void) {
+void HeavyDog0410::Initialize() {
     ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/HeavyDog0410One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
-extern "C" void fn_8024F1E8(void) {
+void HeavyDog0410::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
@@ -144,8 +144,8 @@ HeavyDog0410::~HeavyDog0410() {}
 
 GadgetTypeInfo lbl_80549164 = {
     "HEAVY_DOG_0410",
-    fn_8024F218,
-    fn_8024F1E8,
+    HeavyDog0410::Initialize,
+    HeavyDog0410::Finalize,
     HeavyDog0410::Create,
     fn_8024ECD0,
     0,

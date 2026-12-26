@@ -51,13 +51,13 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-extern "C" void fn_802EA284(void) {
+void EggMeca511::Initialize() {
     ResourceManager::Instance()->Register(RESOURCE_BOSS,
                                           new ResourceOneFile("enemy/boss/EggMecaOne.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
-extern "C" void fn_802EA254(void) {
+void EggMeca511::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
@@ -117,6 +117,15 @@ EggMecaVarParam::~EggMecaVarParam() {}
 EggMeca511::~EggMeca511() {}
 
 GadgetTypeInfo lbl_8055980C = {
-    "EGG_MECA_0511", fn_802EA284, fn_802EA254, EggMeca511::Create, fn_802E9D60, 0, 0xBB, 2, 0, 10,
+    "EGG_MECA_0511",
+    EggMeca511::Initialize,
+    EggMeca511::Finalize,
+    EggMeca511::Create,
+    fn_802E9D60,
+    0,
+    0xBB,
+    2,
+    0,
+    10,
     s_paramInfo,
 };
