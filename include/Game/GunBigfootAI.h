@@ -32,8 +32,8 @@ class GunBigfootAI : public EnemyBaseAI {
     // WaitHovering reverses it when m_hoverSwingOffset passes m_bigfoot->m_setData.offsetY
     // or its negative.
     /* 0x78 */ bool m_hoverSwingDir;
-    // Zero after construction; WaitHovering adds or subtracts 20.0f * field_0x20 from it, as
-    // m_hoverSwingDir selects.
+    // Starts at zero. WaitHovering adds or subtracts 20.0f * m_deltaTime according to
+    // m_hoverSwingDir.
     /* 0x7C */ float m_hoverSwingOffset;
 
   private:

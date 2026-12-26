@@ -122,7 +122,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017FA78(), true);
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f) + Vector3(0.0f, 5.0f, 0.0f));
     fn_8019AA40(m_ai->m_enemy, 0x603D, true);
-    m_ai->SetTimer(3.0f);
+    m_ai->m_timer.Set(3.0f);
     m_ai->field_0x24 = 0;
 }
 
@@ -132,7 +132,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90);
-        if (distance < 2.0f || m_ai->IsTimeUp()) {
+        if (distance < 2.0f || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017E14C(), true);
             if (m_ai->field_0x8C->fn_80183ACC()) {
                 Vector3 position;
@@ -145,11 +145,11 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         }
         *fn_80181F0C(m_ai->m_enemy) +=
             m_ai->field_0x90.Normalized() *
-            fn_80181F18(m_ai->field_0x8C->fn_8019166C() * m_ai->GetField0x20(), distance);
+            fn_80181F18(m_ai->field_0x8C->fn_8019166C() * m_ai->GetDeltaTime(), distance);
         break;
     case 1:
         if (m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90)) {
-            m_ai->SetTimer(3.0f);
+            m_ai->m_timer.Set(3.0f);
             if (m_ai->field_0x8C->fn_80183ACC()) {
                 m_ai->field_0x24 = 2;
             } else {
@@ -160,15 +160,15 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
     case 2:
         *fn_80181F0C(m_ai->m_enemy) += m_ai->field_0x90.Normalized() *
                                        m_ai->m_enemy->m_parameter->fn_80181F04() *
-                                       m_ai->GetField0x20();
+                                       m_ai->GetDeltaTime();
         break;
     case 3:
-        if (distance < 2.0f || m_ai->IsTimeUp()) {
+        if (distance < 2.0f || m_ai->m_timer.IsExpired()) {
             m_ai->fn_8019D428();
         }
         *fn_80181F0C(m_ai->m_enemy) +=
             m_ai->field_0x90.Normalized() *
-            fn_80181F18(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetField0x20(), distance);
+            fn_80181F18(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetDeltaTime(), distance);
         break;
     }
 }
@@ -192,7 +192,7 @@ void EnemyAIState_BkWingSmallAI_MoveOnPath::Update() {
         }
         break;
     }
-    m_ai->field_0x74->fn_80193460(m_ai->GetField0x20());
+    m_ai->field_0x74->fn_80193460(m_ai->GetDeltaTime());
 }
 
 void EnemyAIState_BkWingSmallAI_MoveOnPath::Exit() {}

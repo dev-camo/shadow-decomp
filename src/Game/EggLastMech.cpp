@@ -83,8 +83,6 @@ boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
 EggLastMech::EggLastMech(Task *task)
     : EnemyCharInfo(ID_EGG_LAST_MECH), m_stateMachine(0), m_slotManager(0), m_pathNavigator(0),
       m_camera(0), m_arenaGrid(0), m_effectController(0), m_task(task) {
-    m_timer.m_time = 0.0f;
-    m_timer.m_duration = 0.0f;
     field_0xAC = 700.0f;
     field_0xB4 = 2.0f;
     m_health = 150.0f;
@@ -184,7 +182,7 @@ void EggLastMech::Update(float dt) {
     if (fn_802DFA00()) {
         m_health = 0.0f;
     }
-    m_timer.m_time -= fn_8019FFE0();
+    m_timer.Update(fn_8019FFE0());
     /* Compared in the assignment: as a separate statement the field is loaded again for the test
      * (one more instruction than the original). */
     if ((field_0x114 -= dt) < 0.0f) {

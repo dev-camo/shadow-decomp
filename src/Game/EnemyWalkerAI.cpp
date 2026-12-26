@@ -122,26 +122,26 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
         if (m_ai->m_walker->fn_8019ABF4()) {
             m_ai->field_0x24++;
             float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
-            m_ai->SetTimer(time);
+            m_ai->m_timer.Set(time);
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
         }
         break;
     case 2:
-        if (m_ai->IsTimeUp()) {
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->field_0x24++;
             float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
-            m_ai->SetTimer(time);
+            m_ai->m_timer.Set(time);
             if (m_ai->m_walker->fn_8017B6F8() != m_ai->m_walker->fn_8017E14C()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_walker->fn_8017E14C(), true);
             }
         }
         break;
     case 3:
-        if (m_ai->IsTimeUp()) {
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->field_0x24--;
             float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
-            m_ai->SetTimer(time);
+            m_ai->m_timer.Set(time);
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
         }
@@ -171,11 +171,11 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
     case 0:
         if (m_ai->m_walker->fn_8019ABF4()) {
             m_ai->field_0x24 = 1;
-            m_ai->SetTimer(2.0f);
+            m_ai->m_timer.Set(2.0f);
         }
         break;
     case 1:
-        if (m_ai->m_walker->fn_8019AD0C() || m_ai->IsTimeUp()) {
+        if (m_ai->m_walker->fn_8019AD0C() || m_ai->m_timer.IsExpired()) {
             m_ai->field_0x24 = 2;
             Vector3 forward(0.0f, 0.0f, -1.0f);
             forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
@@ -188,11 +188,11 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->m_walker->GetWaitActMotion(m_ai->m_waitPointIndex), true);
             float time = m_ai->m_walker->GetWaitActTime(m_ai->m_waitPointIndex);
-            m_ai->SetTimer(time);
+            m_ai->m_timer.Set(time);
         }
         break;
     case 3:
-        if (m_ai->IsTimeUp()) {
+        if (m_ai->m_timer.IsExpired()) {
             switch (m_ai->m_walker->GetWaitActMoveType()) {
             case WAIT_ACT_MOVE_LINEAR:
                 if (m_ai->m_waitPointIndex == WAIT_ACT_POS1) {
@@ -228,7 +228,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Exit() {}
 
 void EnemyAIState_EnemyWalkerAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), true);
-    m_ai->SetTimer(1.0f);
+    m_ai->m_timer.Set(1.0f);
 }
 
 void EnemyAIState_EnemyWalkerAI_Caution::Update() {
@@ -236,7 +236,7 @@ void EnemyAIState_EnemyWalkerAI_Caution::Update() {
     m_ai->m_enemy->fn_8019ABF4();
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->fn_8019D428();
-    } else if (m_ai->IsTimeUp()) {
+    } else if (m_ai->m_timer.IsExpired()) {
         m_ai->fn_8019D1C8();
     }
 }
