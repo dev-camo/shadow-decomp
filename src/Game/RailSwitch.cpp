@@ -172,11 +172,11 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
 
 } // namespace RailSwitch
 
-extern "C" void fn_80257A0C(void) {
+void RailSwitch::SetRailSwitch::Initialize() {
     RequestResource("RAILSWITCH.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80257A08(void) {}
+void RailSwitch::SetRailSwitch::Finalize() {}
 
 void RailSwitch::SetRailSwitch::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -191,8 +191,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_80549E24 = {
     "RAIL SWITCH",
-    fn_80257A0C,
-    fn_80257A08,
+    RailSwitch::SetRailSwitch::Initialize,
+    RailSwitch::SetRailSwitch::Finalize,
     RailSwitch::SetRailSwitch::Create,
     0,
     0,

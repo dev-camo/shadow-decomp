@@ -33,11 +33,11 @@ SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
 SpaceGadget::~SpaceGadget() {}
 
-extern "C" void fn_8026B164(void) {
+void SpaceGadget::Initialize() {
     RequestResource("SPACEGADGET.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8026B160(void) {}
+void SpaceGadget::Finalize() {}
 
 void SpaceGadget::Create(SetAdapter *owner) {
     new SpaceGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -159,6 +159,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8054C72C = {
-    "SPACEGADGET", fn_8026B164, fn_8026B160, SpaceGadget::Create, 0, 0, 0x1392, 1, 0, 10,
+    "SPACEGADGET",
+    SpaceGadget::Initialize,
+    SpaceGadget::Finalize,
+    SpaceGadget::Create,
+    0,
+    0,
+    0x1392,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

@@ -94,7 +94,7 @@ void HintController::ReadOwner(SetAdapter *owner) {
  * g_gameState.currentStage.stageId) and, when the file is found, builds the table from it and keeps
  * its first array as the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::initialize). */
-extern "C" void fn_802F2E44(void) {
+void HintController::HintController::Initialize() {
     /* A function-local static: the original has s_format$132 and its guard init$133 in .sbss. */
     static const char *s_format = "stg%04d/stg%04d_hint.bin";
     char path[64];
@@ -115,7 +115,7 @@ extern "C" void fn_802F2E44(void) {
 /* The descriptor's second hook: deletes the table and frees the file when they exist, and clears
  * the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::finalize). */
-extern "C" void fn_802F2DEC(void) {
+void HintController::HintController::Finalize() {
     if (s_table != 0) {
         delete s_table;
         s_table = 0;
@@ -139,8 +139,8 @@ const char *HintController::HintController::s_name = "HintController";
 
 GadgetTypeInfo lbl_80559FC0 = {
     "HINT CONTROLLER",
-    fn_802F2E44,
-    fn_802F2DEC,
+    HintController::HintController::Initialize,
+    HintController::HintController::Finalize,
     HintController::HintController::Create,
     0,
     0x800,

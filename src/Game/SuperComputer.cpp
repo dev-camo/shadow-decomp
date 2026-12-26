@@ -296,11 +296,11 @@ void SetSuperComputer::StartCrashEffect() {
 } // namespace SuperComputer
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
-extern "C" void fn_8022D9F4(void) {
+void SuperComputer::SetSuperComputer::Initialize() {
     RequestResource("SUPERCOMPUTER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8022D9F0(void) {}
+void SuperComputer::SetSuperComputer::Finalize() {}
 
 void SuperComputer::SetSuperComputer::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -310,8 +310,8 @@ void SuperComputer::SetSuperComputer::Create(SetAdapter *owner) {
 
 GadgetTypeInfo lbl_80546EA4 = {
     "SUPER COMPUTER",
-    fn_8022D9F4,
-    fn_8022D9F0,
+    SuperComputer::SetSuperComputer::Initialize,
+    SuperComputer::SetSuperComputer::Finalize,
     SuperComputer::SetSuperComputer::Create,
     0,
     0,

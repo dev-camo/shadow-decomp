@@ -155,16 +155,26 @@ void GunBuilding::ShowBreakEffect() {
     }
 }
 
-extern "C" void fn_8032ADBC(void) {
+void GunBuilding::Initialize() {
     RequestResource("GUNBUILDING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8032ADB8(void) {}
+void GunBuilding::Finalize() {}
 
 void GunBuilding::Create(SetAdapter *owner) {
     new GunBuilding(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8055D0CC = {
-    "GUN_BUILDING", fn_8032ADBC, fn_8032ADB8, GunBuilding::Create, 0, 0, 0x89B, 1, 0, 10, 0,
+    "GUN_BUILDING",
+    GunBuilding::Initialize,
+    GunBuilding::Finalize,
+    GunBuilding::Create,
+    0,
+    0,
+    0x89B,
+    1,
+    0,
+    10,
+    0,
 };

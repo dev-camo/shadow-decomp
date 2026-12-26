@@ -123,11 +123,11 @@ void SecretDisk::OnCollision(ColliDetectArgs &args) {
 
 } // namespace SecretDisk
 
-extern "C" void fn_802F9E44(void) {
+void SecretDisk::SecretDisk::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_802F9E40(void) {}
+void SecretDisk::SecretDisk::Finalize() {}
 
 void SecretDisk::SecretDisk::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -137,8 +137,8 @@ void SecretDisk::SecretDisk::Create(SetAdapter *owner) {
 
 GadgetTypeInfo lbl_8055A5BC = {
     "SECRET DISK",
-    fn_802F9E44,
-    fn_802F9E40,
+    SecretDisk::SecretDisk::Initialize,
+    SecretDisk::SecretDisk::Finalize,
     SecretDisk::SecretDisk::Create,
     0,
     0,
