@@ -16,7 +16,7 @@ class Phase : public StageSequenceBase {
     struct Impl;
 
     /* Allocates the 0x1C-byte Impl (storing null on allocation failure) and runs StartSet() for
-     * the initial 3-stage shuffle. UnkSlot1() and UnkSlot2() dereference m_impl and its owned
+     * the initial 3-stage shuffle. Update() and RequestExit() dereference m_impl and its owned
      * StageManager without null checks, so both allocations must succeed before polling this
      * phase. Note that StartSet() multiplies fn_8040EE90() by the eligible stage count and
      * truncates to a target index; if fn_8040EE90() rounds to 1.0f, the scan can reach chosen == 3
@@ -30,10 +30,10 @@ class Phase : public StageSequenceBase {
      * g_gameState.sequence.playedRoundCount must be in 1..3 so m_stageOrder[playedRoundCount - 1]
      * stays in bounds,
      * and StartSet() carries the same fn_8040EE90() == 1.0f upper-edge hazard noted on Phase(). */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
      * StageManager to be non-null). */
-    virtual void UnkSlot2();
+    virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
 };

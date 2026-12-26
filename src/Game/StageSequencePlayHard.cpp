@@ -25,11 +25,11 @@ namespace PlayHard {
 struct Phase::Impl {
     Impl();
     ~Impl();
-    bool UnkSlot1();
+    bool Update();
     void UpdatePlaying();
     void UpdateStaffroll();
     void UpdateSave();
-    void UnkSlot2();
+    void RequestExit();
 
     /* 0x00 */ s32 m_state; /* name inferred; 0=playing, 1=staffroll, 2=save, 3=done */
     /* 0x04 */ boost::shared_ptr<TMessageDisp> m_saveMessage; /* name inferred */
@@ -68,7 +68,7 @@ Phase::Impl::Impl() : m_saveTask(0) {
 
 Phase::Impl::~Impl() {}
 
-bool Phase::Impl::UnkSlot1() {
+bool Phase::Impl::Update() {
     switch (m_state) {
     case 0:
         UpdatePlaying();
@@ -146,7 +146,7 @@ void Phase::Impl::UpdateSave() {
     }
 }
 
-void Phase::Impl::UnkSlot2() {
+void Phase::Impl::RequestExit() {
     m_stage->UnkSlot2();
 }
 
@@ -154,12 +154,12 @@ Phase::Phase() : m_impl(new Impl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-void Phase::UnkSlot2() {
-    m_impl->UnkSlot2();
+void Phase::RequestExit() {
+    m_impl->RequestExit();
 }
 
 } // namespace PlayHard

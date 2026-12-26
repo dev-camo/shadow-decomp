@@ -23,8 +23,8 @@ namespace PlayFlashback {
 struct Phase::Impl {
     Impl();
     ~Impl();
-    bool UnkSlot1();
-    void UnkSlot2();
+    bool Update();
+    void RequestExit();
     bool BuildQueue();
 
     /* 0x00 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
@@ -42,7 +42,7 @@ Phase::Impl::~Impl() {
     g_gameState.sequence.isFlashback = false;
 }
 
-bool Phase::Impl::UnkSlot1() {
+bool Phase::Impl::Update() {
     if (m_stage.get() != 0 && m_stage->UnkSlot1() == 1) {
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && !m_isCancelling &&
             IsButtonSetTriggered(2, 4)) {
@@ -73,7 +73,7 @@ bool Phase::Impl::UnkSlot1() {
     return false;
 }
 
-void Phase::Impl::UnkSlot2() {
+void Phase::Impl::RequestExit() {
     m_stage->UnkSlot2();
 }
 
@@ -177,12 +177,12 @@ Phase::Phase() : m_impl(new Impl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-void Phase::UnkSlot2() {
-    m_impl->UnkSlot2();
+void Phase::RequestExit() {
+    m_impl->RequestExit();
 }
 
 } // namespace PlayFlashback

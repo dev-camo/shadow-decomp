@@ -15,7 +15,7 @@ class Phase : public StageSequenceBase {
   public:
     struct Impl;
 
-    /* Allocates the 0x8-byte Impl (storing null on allocation failure). UnkSlot1() and UnkSlot2()
+    /* Allocates the 0x8-byte Impl (storing null on allocation failure). Update() and RequestExit()
      * dereference m_impl and its owned StageManager without null checks, so both allocations must
      * succeed before polling this phase. */
     Phase();
@@ -24,10 +24,10 @@ class Phase : public StageSequenceBase {
      * outside 1..6, and recreates the StageManager for lbl_80584720.field_0x0C (resetting the
      * rounds of g_gameState.sequence and roundWinner) and returns true for statuses 3..6. Requires
      * m_impl and its StageManager to be non-null. */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Calls StageManager::UnkSlot2() on m_impl's StageManager (requires m_impl and its
      * StageManager to be non-null). */
-    virtual void UnkSlot2();
+    virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
 };

@@ -21,7 +21,7 @@ class Phase : public StageSequenceBase {
      * in 0..325 (otherwise fn_801E515C leaves routeStages uninitialized), every stage index
      * traversed by the route stays in 0..0x3A (the stage table is indexed unchecked), and the
      * resulting sequence fits in FlashbackQueue's 64-entry capacity (pushed unchecked).
-     * UnkSlot1() and UnkSlot2() dereference m_impl without null checks, so m_impl allocation must
+     * Update() and RequestExit() dereference m_impl without null checks, so m_impl allocation must
      * succeed before polling this phase. */
     Phase();
     virtual ~Phase();
@@ -32,11 +32,11 @@ class Phase : public StageSequenceBase {
      * entries until the queue is exhausted or cancelled. Returns true once a queue entry is found
      * even if allocating the corresponding StageMovie or StageManager fails (leaving the active
      * session null), and false once finished (requires m_impl to be non-null). */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Calls StageBase::Base::UnkSlot2() on m_impl's active stage session without a null check.
      * In addition to m_impl being non-null, requires an active session to have been launched with
-     * a successful allocation before calling UnkSlot2(). */
-    virtual void UnkSlot2();
+     * a successful allocation before calling RequestExit(). */
+    virtual void RequestExit();
 
     /* 0x4 */ boost::scoped_ptr<Impl> m_impl; /* name inferred */
 };

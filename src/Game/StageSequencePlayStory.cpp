@@ -26,12 +26,12 @@ namespace PlayStory {
 struct Phase::Impl {
     Impl();
     ~Impl();
-    bool UnkSlot1();
+    bool Update();
     void QueueTransitionEvents();
     bool UpdatePreEvents();
     bool UpdateRouteDisplay();
     bool UpdatePlaying();
-    void UnkSlot2();
+    void RequestExit();
     bool AdvanceStage(int status);
     bool UpdatePostEvents();
     bool StartSave();
@@ -96,7 +96,7 @@ Phase::Impl::~Impl() {
         ->ClearMessageDisp();
 }
 
-bool Phase::Impl::UnkSlot1() {
+bool Phase::Impl::Update() {
     switch (m_state) {
     case 0:
         QueueTransitionEvents();
@@ -190,7 +190,7 @@ bool Phase::Impl::UpdatePlaying() {
     return false;
 }
 
-void Phase::Impl::UnkSlot2() {
+void Phase::Impl::RequestExit() {
     m_stage->UnkSlot2();
 }
 
@@ -378,12 +378,12 @@ Phase::Phase() : m_impl(new Impl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-void Phase::UnkSlot2() {
-    m_impl->UnkSlot2();
+void Phase::RequestExit() {
+    m_impl->RequestExit();
 }
 
 } // namespace PlayStory

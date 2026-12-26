@@ -75,13 +75,16 @@ namespace StageSequence {
 
 /* StageSequence::Manager (class name from RTTI, base GameSystem): 0x10-byte GameSystem that
  * UnkObject_801E59B8::ChangeMode creates for MODE_STAGESEQUENCE. Tracks the active sequence mode
- * in field_0x4 (initialized to MODE_NONE) and owns the active StageSequenceBase phase in
+ * in m_currentMode (initialized to MODE_NONE) and owns the active StageSequenceBase phase in
  * m_phase. */
 class Manager : public GameSystem {
   public:
     /* The sequence modes. The North American Xbox release prints each change as "StageSequenceMode
      * Change -> " with None, Once, Story, Event, 2POnce, 2PThree, MovieTest, Hard or Flashback
-     * (0x173550); the enumerators are named after these texts. The name of the type is inferred. */
+     * (0x173550); the enumerators are named after these texts. In the PS2 release (SLUS-21261)
+     * the mode is one byte in all three places (constructor 0x5B5E90 and SetNextMode 0x5B5E00
+     * store with sb; GetCurrentMode 0x5B5DF0 loads with lb), matching an enumeration type. The
+     * name of the type is inferred. */
     enum Mode {
         MODE_NONE = -1,
         MODE_ONCE,
@@ -96,31 +99,31 @@ class Manager : public GameSystem {
     Manager();
     virtual ~Manager();
     /* Dispatches on s_nextMode and always returns true. For MODE_NONE, clears m_phase only and
-     * leaves field_0x4 and s_currentMode unchanged. For the modes MODE_ONCE to MODE_FLASHBACK,
-     * clears m_phase, records field_0x4 / s_currentMode / g_gameState.sequence, and replaces
+     * leaves m_currentMode and s_currentMode unchanged. For the modes MODE_ONCE to MODE_FLASHBACK,
+     * clears m_phase, records m_currentMode / s_currentMode / g_gameState.sequence, and replaces
      * m_phase with a newly allocated StageSequence::*::Phase; if that allocation fails, m_phase
      * remains empty even though the mode was recorded and this slot returns true, causing UnkSlot2
      * to return 1 and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves
      * m_phase and the recorded modes unchanged. */
     virtual bool UnkSlot1();
-    /* Returns 0 when m_phase is non-null and m_phase->UnkSlot1() returns true; otherwise returns
+    /* Returns 0 when m_phase is non-null and m_phase->Update() returns true; otherwise returns
      * 1. */
     virtual int UnkSlot2();
     /* Resets s_nextMode to MODE_NONE, requests MODE_ADVERTISE via
      * UnkObject_801E59B8::Instance()->SelectStartMode(), and returns true. */
     virtual bool UnkSlot3();
-    /* Calls m_phase->UnkSlot2() when m_phase is non-null. */
+    /* Calls m_phase->RequestExit() when m_phase is non-null. */
     virtual void UnkSlot4();
 
     /* Sets s_nextMode (USA 0x802CF1DC; name inferred). */
-    static void SetNextMode(s32 mode);
+    static void SetNextMode(Mode mode);
     /* Returns s_currentMode (USA 0x802CF1D4; name inferred). */
-    static s32 GetCurrentMode();
+    static Mode GetCurrentMode();
 
-    static s32 s_nextMode;    /* name inferred; initialized to MODE_NONE */
-    static s32 s_currentMode; /* name inferred; initialized to MODE_NONE */
+    static Mode s_nextMode;    /* name inferred; initialized to MODE_NONE */
+    static Mode s_currentMode; /* name inferred; initialized to MODE_NONE */
 
-    /* 0x4 */ s32 field_0x4;
+    /* 0x4 */ Mode m_currentMode;                           /* name inferred */
     /* 0x8 */ boost::shared_ptr<StageSequenceBase> m_phase; /* name inferred */
 };
 CHECK_SIZEOF(StageSequence::Manager, 0x10);

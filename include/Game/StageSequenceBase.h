@@ -13,10 +13,12 @@ class StageSequenceBase {
   public:
     StageSequenceBase();
     virtual ~StageSequenceBase();
-    /* Returns false in the base implementation (USA 0x802CE0F8). */
-    virtual bool UnkSlot1();
-    /* Empty in the base implementation (USA 0x802CE0F4). */
-    virtual void UnkSlot2();
+    /* Advances the phase one frame, returning true while active and false when finished (name
+     * inferred). Returns false in the base implementation (USA 0x802CE0F8). */
+    virtual bool Update();
+    /* Requests an early exit from the phase (name inferred). Empty in the base implementation
+     * (USA 0x802CE0F4). */
+    virtual void RequestExit();
 };
 CHECK_SIZEOF(StageSequence::StageSequenceBase, 0x4);
 
