@@ -19,6 +19,10 @@ class BackDrop : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests BACKDROP.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -51,18 +55,19 @@ BackDrop::BackDrop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 BackDrop::~BackDrop() {}
 
-extern "C" void fn_8026B59C(void) {
+void BackDrop::Initialize() {
     RequestResource("BACKDROP.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8026B598(void) {}
+void BackDrop::Finalize() {}
 
 void BackDrop::Create(SetAdapter *owner) {
     new BackDrop(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8054C790 = {
-    "BACKDROP", fn_8026B59C, fn_8026B598, BackDrop::Create, 0, 0, 0x189C, 1, 0, 10, 0,
+    "BACKDROP", BackDrop::Initialize, BackDrop::Finalize, BackDrop::Create, 0, 0, 0x189C, 1, 0, 10,
+    0,
 };
 
 void BackDrop::UpdateBody(float dt) {

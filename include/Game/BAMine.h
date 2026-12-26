@@ -61,6 +61,10 @@ class BAMine : public Gadget {
      * from the character info's position to that position plus the offset. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests BAMINE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 

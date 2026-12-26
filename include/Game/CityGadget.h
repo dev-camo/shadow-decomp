@@ -86,6 +86,10 @@ class CityGadget : public Gadget {
      * UpdateMotion and DrawDebug; it does not apply the scale again. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests CITYGADGET.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 

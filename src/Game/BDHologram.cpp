@@ -44,6 +44,10 @@ class BDHologram : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests BDHOLOGRAM.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -159,11 +163,11 @@ void BDHologram::UpdateModelMatrix() {
 
 } // namespace BDHologram
 
-extern "C" void fn_803037AC(void) {
+void BDHologram::BDHologram::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_803037A8(void) {}
+void BDHologram::BDHologram::Finalize() {}
 
 void BDHologram::BDHologram::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -178,6 +182,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055AE58 = {
-    "BD Hologram", fn_803037AC, fn_803037A8, BDHologram::BDHologram::Create, 0, 0, 0x1903, 1, 0, 10,
+    "BD Hologram",
+    BDHologram::BDHologram::Initialize,
+    BDHologram::BDHologram::Finalize,
+    BDHologram::BDHologram::Create,
+    0,
+    0,
+    0x1903,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

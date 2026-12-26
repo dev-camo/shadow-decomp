@@ -89,11 +89,11 @@ FootingBreak::~FootingBreak() {
     m_sound.Stop();
 }
 
-extern "C" void fn_80262DF0(void) {
+void FootingBreak::Initialize() {
     RequestResource("FOOTINGBREAK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80262DEC(void) {}
+void FootingBreak::Finalize() {}
 
 void FootingBreak::Create(SetAdapter *owner) {
     new FootingBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -485,6 +485,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8054BE38 = {
-    "FootingBreak", fn_80262DF0, fn_80262DEC, FootingBreak::Create, 0, 0, 0x189E, 1, 0, 10,
+    "FootingBreak",
+    FootingBreak::Initialize,
+    FootingBreak::Finalize,
+    FootingBreak::Create,
+    0,
+    0,
+    0x189E,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

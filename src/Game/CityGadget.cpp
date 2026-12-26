@@ -56,11 +56,11 @@ CityGadget::CityGadget(Task *parent, SetAdapter *owner)
 
 CityGadget::~CityGadget() {}
 
-extern "C" void fn_802F6F88(void) {
+void CityGadget::Initialize() {
     RequestResource("CITYGADGET.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_802F6F84(void) {}
+void CityGadget::Finalize() {}
 
 void CityGadget::Create(SetAdapter *owner) {
     new CityGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -211,5 +211,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055A314 = {
-    "CITYGADGET", fn_802F6F88, fn_802F6F84, CityGadget::Create, 0, 0, 0xFA4, 1, 0, 10, s_paramInfo,
+    "CITYGADGET",
+    CityGadget::Initialize,
+    CityGadget::Finalize,
+    CityGadget::Create,
+    0,
+    0,
+    0xFA4,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

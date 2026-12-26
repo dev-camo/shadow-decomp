@@ -24,6 +24,10 @@ class BDTrue : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests BDTRUE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -119,11 +123,11 @@ void BDTrue::UpdateModelMatrix() {
 
 } // namespace BDTrue
 
-extern "C" void fn_80303CD0(void) {
+void BDTrue::BDTrue::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_80303CCC(void) {}
+void BDTrue::BDTrue::Finalize() {}
 
 void BDTrue::BDTrue::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -132,5 +136,15 @@ void BDTrue::BDTrue::Create(SetAdapter *owner) {
 }
 
 GadgetTypeInfo lbl_8055AEC0 = {
-    "BD True", fn_80303CD0, fn_80303CCC, BDTrue::BDTrue::Create, 0, 0, 0x1B58, 1, 0, 10, 0,
+    "BD True",
+    BDTrue::BDTrue::Initialize,
+    BDTrue::BDTrue::Finalize,
+    BDTrue::BDTrue::Create,
+    0,
+    0,
+    0x1B58,
+    1,
+    0,
+    10,
+    0,
 };

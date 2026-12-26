@@ -77,13 +77,13 @@ GravityChangeZone::~GravityChangeZone() {
     }
 }
 
-extern "C" void fn_80247FA8(void) {
+void GravityChangeZone::Initialize() {
     fn_80293B1C();
     RequestResource("GRAVITYCHANGESWITCH.BIN", REQUEST_BIN);
     RequestResource("GRAVITYCHANGEZONE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80247F88(void) {
+void GravityChangeZone::Finalize() {
     fn_80293AE4();
 }
 
@@ -197,8 +197,8 @@ static GadgetParamInfo lbl_80548AA4[] = {
 
 GadgetTypeInfo lbl_80548AF4 = {
     "GravityChangeZone",
-    fn_80247FA8,
-    fn_80247F88,
+    GravityChangeZone::Initialize,
+    GravityChangeZone::Finalize,
     GravityChangeZone::Create,
     0,
     0,

@@ -35,6 +35,10 @@ class GravityChangeSwitch : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Calls fn_80293B1C and requests GRAVITYCHANGESWITCH.BIN (name inferred). */
+    static void Initialize();
+    /* Calls fn_80293AE4 (name inferred). */
+    static void Finalize();
     /* Allocates the gadget and, when the allocation succeeds, constructs it under task root 11
      * (name inferred). */
     static void Create(SetAdapter *owner);

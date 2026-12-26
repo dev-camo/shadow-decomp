@@ -39,11 +39,11 @@ BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
 BombServer::~BombServer() {}
 
-extern "C" void fn_803158AC(void) {
+void BombServer::Initialize() {
     RequestResource("BOMBSERVER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_803158A8(void) {}
+void BombServer::Finalize() {}
 
 void BombServer::Create(SetAdapter *owner) {
     new BombServer(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -203,5 +203,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055BFB4 = {
-    "BombServer", fn_803158AC, fn_803158A8, BombServer::Create, 0, 0, 0x1006, 1, 0, 10, s_paramInfo,
+    "BombServer",
+    BombServer::Initialize,
+    BombServer::Finalize,
+    BombServer::Create,
+    0,
+    0,
+    0x1006,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

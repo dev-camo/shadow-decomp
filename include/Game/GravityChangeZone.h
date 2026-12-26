@@ -36,6 +36,11 @@ class GravityChangeZone : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Calls fn_80293B1C and requests GRAVITYCHANGESWITCH.BIN and GRAVITYCHANGEZONE.BIN
+     * (name inferred). */
+    static void Initialize();
+    /* Calls fn_80293AE4 (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 

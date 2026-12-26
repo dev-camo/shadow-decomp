@@ -52,6 +52,10 @@ class CityBombBig : public Gadget {
      * UpdateMotion and DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests CITYBOMBBIG.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
