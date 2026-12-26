@@ -86,15 +86,17 @@ class InitializeArgsDamage : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsDamage, 0x14);
 
 /* Player::Behavior::InitializeArgsJump (class name from RTTI): the arguments for Jump, 0x14 bytes.
- * The constructor (0x8007660C in USA (GUPE8P)) and the destructor (0x800765B0) are defined in the
- * class (inferred): their only copies are among the code of PlayerBehaviorElectricCircuit.cpp, the
- * first file in the link that uses them. */
+ * With the zero vector as the direction the player jumps along its own up vector. The constructor
+ * (0x8007660C in USA (GUPE8P)) and the destructor (0x800765B0) are defined in the class (inferred):
+ * their only copies are among the code of PlayerBehaviorElectricCircuit.cpp, the first file in the
+ * link that uses them. */
 class InitializeArgsJump : public InitializeArgs {
   public:
-    InitializeArgsJump(const Vector3 &vector) : InitializeArgs(Type::Jump), field_0x8(vector) {}
+    InitializeArgsJump(const Vector3 &direction)
+        : InitializeArgs(Type::Jump), m_direction(direction) {}
     virtual ~InitializeArgsJump() {}
 
-    /* 0x8 */ Vector3 field_0x8;
+    /* 0x8 */ Vector3 m_direction; /* name inferred */
 };
 CHECK_SIZEOF(InitializeArgsJump, 0x14);
 
@@ -123,6 +125,18 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  *   only when the behaviour has not marked it as received.
  * - Finalize ends the behaviour, given the id of the next one (Type::Max when there is none).
  * - PrintDebug is empty in every behaviour, and nothing calls it.
+ *
+ * The comments of the derived classes do not repeat what holds for all of them:
+ * - Every change makes a new object. Its constructor leaves the members that the derived class adds
+ *   unset (Ground, FirstMeet and Fly set some of theirs); Initialize sets those that the other
+ *   functions read.
+ * - A behaviour ends by requesting another one (Executer::ChangeBehavior). When the other one
+ *   refuses, the behaviour goes on.
+ * - Initialize sets the status bits and the abilities that the behaviour needs, and Finalize resets
+ *   them.
+ * - args must belong to the behaviour, and the player must have its tasks and parts, such as
+ *   m_executer, m_motion, m_effect, m_sound and m_attack. Neither is checked, with a few
+ *   exceptions.
  *
  * The names of these functions are inferred. Initialize's comes from the class of its arguments and
  * from the North American Xbox release, which prints "WallJump: initialisation parameters invalid",

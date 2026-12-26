@@ -16,11 +16,12 @@ struct UnkCharacterRecord_804F1834 {
     /* 0x00 */ s32 mission;
     /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
     /* 0x04 */ float field_0x4;
-    /* Player::Behavior::HomingAttack::CanInitialize returns this flag directly as bool. */
+    /* The character has the homing attack (Player::Behavior::HomingAttack::CanInitialize). */
     /* 0x08 */ bool field_0x8;
-    /* Player::Behavior::JumpDash::CanInitialize returns this flag directly as bool. */
+    /* The character can dash in the air (Player::Behavior::JumpDash::CanInitialize). */
     /* 0x09 */ bool field_0x9;
-    /* Player::Behavior::Fall shows its trail effect (id field_0x1C) only when this byte is set. */
+    /* The character goes on attacking while it falls after a jump, with the effect field_0x1C
+     * (Player::Behavior::Fall::StartAttack). */
     /* 0x0A */ u8 field_0xA;
     /* Always 0 across all twenty records (together with field_0x8..0xA, four 0/1 bytes). */
     /* 0x0B */ u8 field_0xB;

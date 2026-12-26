@@ -26,10 +26,10 @@ class Ground : public Behavior {
     /* Returns true unconditionally. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Ground from args (static_cast to InitializeArgsGround): refreshes acceleration bounds
-     * via fn_80082CC8(), sets m_accelRatio to m_accelMax when args.field_0x8 is set or calls
-     * fn_80082C48() otherwise, resets m_mode/m_subState, updates flags, lets the head turn to the
-     * target (SetLookAtTarget), plays STATE_RUN (blend 15.0f), and clears m_loopPath. m_player and
-     * m_player->m_motion must be non-null (unchecked). */
+     * via fn_80082CC8(), sets m_accelRatio to m_accelMax when args.m_startsAtMaxAccel is set or
+     * calls fn_80082C48() otherwise, resets m_mode/m_subState, updates flags, lets the head turn to
+     * the target (SetLookAtTarget), plays STATE_RUN (blend 15.0f), and clears m_loopPath. m_player
+     * and m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Ground: clears flags, stops the turning of the head when there is a motion, releases
      * m_loopPath via fn_80082D4C(), and stops the run jet (Effect::StopRunJet). m_player and

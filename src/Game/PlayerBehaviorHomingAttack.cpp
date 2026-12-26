@@ -1,6 +1,6 @@
-/* Player::Behavior::HomingAttack (class name from RTTI): player homing-attack behaviour. File name
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Player::Behavior::HomingAttack (class name from RTTI): the player flies to a target and hits it.
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/PlayerBehaviorHomingAttack.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/Player.h"
@@ -37,20 +37,20 @@ bool HomingAttack::CanInitialize(Type::Id, const InitializeArgs &) {
 void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsHomingAttack *homingArgs =
         dynamic_cast<const InitializeArgsHomingAttack *>(&args);
-    m_target = homingArgs->field_0x8;
-    fn_80085170();
+    m_target = homingArgs->m_target;
+    AnnounceAttack();
     m_turnRate = 8.0f;
     m_player->m_status.Set(PlayerStatus::HomingAttack);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
-    m_player->m_collisionEventHandler = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
+    m_player->m_collisionEventHandler = boost::bind(&HomingAttack::OnCollision, this, _1);
     m_player->m_sound->PlaySound(5);
     m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_HOMING_ATTACK);
-    m_player->m_attack->SetCallback(boost::bind(&HomingAttack::fn_80085344, this, _1));
-    m_mode = 0;
+    m_player->m_attack->SetCallback(boost::bind(&HomingAttack::OnAttackHit, this, _1));
+    m_mode = MODE_ATTACK;
     m_timer = 0.0f;
 }
 
@@ -69,15 +69,15 @@ void HomingAttack::Finalize(Type::Id nextId) {
 
 void HomingAttack::Update(float dt) {
     switch (m_mode) {
-    case 0:
+    case MODE_ATTACK:
         break;
-    case 1:
+    case MODE_FALL:
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
-    case 2:
+    case MODE_REBOUND:
         m_player->m_executer->ChangeBehavior(InitializeArgsHomingJump(m_player->m_worldUp, false));
         return;
-    case 3:
+    case MODE_HIGH_REBOUND:
         m_player->m_executer->ChangeBehavior(InitializeArgsHomingJump(m_player->m_worldUp, true));
         return;
     }
@@ -94,7 +94,7 @@ void HomingAttack::Update(float dt) {
         return;
     }
 
-    fn_80084EB0(dt);
+    TurnToTarget(dt);
     Vector3 forward(m_player->GetForward());
     m_player->field_0x24 += forward * 1000.0f;
     m_player->field_0x18 = forward * m_player->field_0x18.Length();
@@ -102,29 +102,29 @@ void HomingAttack::Update(float dt) {
     MoveWithCollision(m_player, 0);
 }
 
-void HomingAttack::fn_80085344(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> other =
+void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> defender =
         param.field_0x8.lock();
-    if (other->field_0x3C == 2) {
+    if (defender->field_0x3C == 2) {
         boost::shared_ptr<Target> target = m_target.lock();
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.field_0x8.lock();
         if (target.get() != 0 && attack.get() != 0) {
             boost::shared_ptr<CharInfo> targetInfo = target->m_info.lock();
-            boost::shared_ptr<CharInfo> attackInfo = attack->m_owner.lock();
-            if (targetInfo == attackInfo) {
-                m_mode = 3;
+            boost::shared_ptr<CharInfo> defenderInfo = attack->m_owner.lock();
+            if (targetInfo == defenderInfo) {
+                m_mode = MODE_HIGH_REBOUND;
             }
         }
     } else if (param.field_0x54 & 1) {
-        m_mode = 2;
+        m_mode = MODE_REBOUND;
     } else {
-        m_mode = 1;
+        m_mode = MODE_FALL;
     }
 }
 
-/* Steps current angle toward target by at most maxStep radians using wrapped difference (name
- * inferred). */
+/* Returns current turned towards target by the shorter way, by maxStep at most. The angles are in
+ * radians (name inferred). */
 static float StepAngle(float current, float target, float maxStep) {
     float diff = fn_8040E99C(target - current);
     if (fn_8000A980(diff) <= maxStep) {
@@ -134,7 +134,7 @@ static float StepAngle(float current, float target, float maxStep) {
     return current;
 }
 
-void HomingAttack::fn_80085170() {
+void HomingAttack::AnnounceAttack() {
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> targetInfo = m_target.lock()->m_info.lock();
         if (targetInfo.get() != 0) {
@@ -144,36 +144,36 @@ void HomingAttack::fn_80085170() {
     }
 }
 
-void HomingAttack::fn_80084EB0(float dt) {
+void HomingAttack::TurnToTarget(float dt) {
     Vector3 toTarget(
         (m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position).Normalized());
     Vector3 targetRight(Cross(toTarget, m_player->m_normal).Normalized());
     Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
-    UnkRotation3 targetRot = fn_8040F364(toTarget, targetUp);
+    UnkRotation3 targetRotation = fn_8040F364(toTarget, targetUp);
 
     Vector3 forward(m_player->GetForward());
-    Vector3 curRight(Cross(forward, m_player->m_normal).Normalized());
-    Vector3 curUp(Cross(curRight, forward).Normalized());
-    UnkRotation3 curRot = fn_8040F364(forward, curUp);
+    Vector3 currentRight(Cross(forward, m_player->m_normal).Normalized());
+    Vector3 currentUp(Cross(currentRight, forward).Normalized());
+    UnkRotation3 currentRotation = fn_8040F364(forward, currentUp);
 
-    UnkRotation3 newRot;
-    newRot.x = StepAngle(curRot.x, targetRot.x, m_turnRate * dt);
-    newRot.y = StepAngle(curRot.y, targetRot.y, m_turnRate * dt);
-    newRot.z = StepAngle(curRot.z, targetRot.z, m_turnRate * dt);
+    UnkRotation3 newRotation;
+    newRotation.x = StepAngle(currentRotation.x, targetRotation.x, m_turnRate * dt);
+    newRotation.y = StepAngle(currentRotation.y, targetRotation.y, m_turnRate * dt);
+    newRotation.z = StepAngle(currentRotation.z, targetRotation.z, m_turnRate * dt);
 
     Vector3 newForward(0.0f, 0.0f, -1.0f);
     Vector3 newUp(0.0f, 1.0f, 0.0f);
-    newForward = fn_80410098(newForward, &newRot, 2);
-    newUp = fn_80410098(newUp, &newRot, 2);
+    newForward = fn_80410098(newForward, &newRotation, 2);
+    newUp = fn_80410098(newUp, &newRotation, 2);
     m_player->m_rotation = GetFacingRotation(m_player, newForward, newUp);
 }
 
-void HomingAttack::fn_80084E5C(CollisionEventArgs &args) {
+void HomingAttack::OnCollision(CollisionEventArgs &args) {
     if (!Sonicteam::System::Singleton<
              UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance()
              ->fn_800C3ED4(args.result)) {
-        if (m_mode == 0) {
-            m_mode = 1;
+        if (m_mode == MODE_ATTACK) {
+            m_mode = MODE_FALL;
         }
     }
 }

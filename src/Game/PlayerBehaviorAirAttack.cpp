@@ -1,4 +1,4 @@
-/* Player::Behavior::AirAttack (class name from RTTI): player aerial attack behaviour. File name
+/* Player::Behavior::AirAttack (class name from RTTI): the player attacks in the air. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorAirAttack.h"
@@ -27,7 +27,7 @@ bool AirAttack::CanInitialize(Type::Id previousId, const InitializeArgs &) {
 }
 
 void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
-    m_mode = 0;
+    m_mode = MODE_STRIKE;
     m_player->m_status.Set(PlayerStatus::AirAttack);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
@@ -39,12 +39,12 @@ void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
             m_timer = 0.3f;
-            m_mode = 2;
+            m_mode = MODE_SHOOT;
             break;
         case Weapon::Type::Lockon:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
-            m_mode = 3;
+            m_mode = MODE_LOCKON_START;
             break;
         case Weapon::Type::Stick:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_ATTACK_STICK, 0.0f);
@@ -52,7 +52,7 @@ void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
         case Weapon::Type::Vacuum:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
-            m_mode = 6;
+            m_mode = MODE_VACUUM_START;
             break;
         }
         m_hasWeapon = true;
@@ -83,14 +83,14 @@ void AirAttack::OnCommand(CharCommand *command) {
 
 void AirAttack::Update(float dt) {
     switch (m_mode) {
-    case 0:
+    case MODE_STRIKE:
         if (IsMotionEnd(m_player)) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;
-    case 2:
-        fn_8007A5B8(dt);
+    case MODE_SHOOT:
+        UpdateRotation(dt);
         if (m_player->m_weapon->UnkSlot17()) {
             m_player->m_motion->SetMotionParameter(1.0f);
             m_timer = 0.3f;
@@ -101,34 +101,34 @@ void AirAttack::Update(float dt) {
             return;
         }
         break;
-    case 3:
-        m_mode = 4;
+    case MODE_LOCKON_START:
+        m_mode = MODE_LOCKON;
         break;
-    case 4:
+    case MODE_LOCKON:
         TurnToMoveDirection(m_player, 2.0f * dt);
         if (m_player->m_weapon->UnkSlot17()) {
             m_player->m_motion->SetMotionParameter(1.0f);
         }
         if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
-            m_mode = 5;
+            m_mode = MODE_FINISH;
         }
         break;
-    case 5:
+    case MODE_FINISH:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
         break;
-    case 6:
-        m_mode = 7;
+    case MODE_VACUUM_START:
+        m_mode = MODE_VACUUM;
         break;
-    case 7:
+    case MODE_VACUUM:
         TurnToMoveDirection(m_player, 2.0f * dt);
         if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
-            m_mode = 5;
+            m_mode = MODE_FINISH;
         }
         break;
     }
@@ -141,7 +141,7 @@ void AirAttack::Update(float dt) {
     MoveWithCollision(m_player, 0);
 }
 
-void AirAttack::fn_8007A5B8(float dt) {
+void AirAttack::UpdateRotation(float dt) {
     if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         TurnToDirection(m_player, GetCameraForward(m_player), 2.0f * dt);
     } else {

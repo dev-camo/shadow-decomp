@@ -8,57 +8,45 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsGround (class name from RTTI at USA (GUPE8P) 0x804B0180, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for Ground, 0xC bytes. The
- * constructor (0x80084504) and the destructor (0x800844A8) are defined in the class (inferred):
- * their only copies and the vtable are in PlayerBehaviorGroundAttack.cpp, the first file in the
- * link that uses them. */
+/* Player::Behavior::InitializeArgsGround (class name from RTTI): the arguments for Ground, 0xC
+ * bytes. The constructor (0x80084504 in USA (GUPE8P)) and the destructor (0x800844A8) are defined
+ * in the class (inferred): their only copies and the vtable are in PlayerBehaviorGroundAttack.cpp,
+ * the first file in the link that uses them. */
 class InitializeArgsGround : public InitializeArgs {
   public:
-    InitializeArgsGround(bool arg0) : InitializeArgs(Type::Ground), field_0x8(arg0) {}
+    InitializeArgsGround(bool startsAtMaxAccel)
+        : InitializeArgs(Type::Ground), m_startsAtMaxAccel(startsAtMaxAccel) {}
     virtual ~InitializeArgsGround() {}
 
-    /* 0x8 */ bool field_0x8;
+    /* The player accelerates with full strength from the start instead of according to its speed
+     * (name inferred). Every caller passes false. */
+    /* 0x8 */ bool m_startsAtMaxAccel;
 };
 CHECK_SIZEOF(InitializeArgsGround, 0xC);
 
-/* Player::Behavior::Landing (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player landing behaviour (0x24 bytes). Parameter and private member names are inferred. */
+/* Player::Behavior::Landing (class name from RTTI): the player lands after a fall or a jump, 0x24
+ * bytes. The names of its members are inferred. */
 class Landing : public Behavior {
   public:
-    /* Leaves m_timer and m_landed uninitialized; Initialize() must run before Update(). */
     Landing(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Landing();
-    /* Always returns true. */
+    /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Landing: sets the status bits Gravity and UpFollowsGround, resets the ability
-     * StickToGround, sets the abilities SpinDash and UseWeapon, plays STATE_LANDING (blend 5.0f),
-     * and initializes m_timer = 0.1f and m_landed = false (required before Update() reads them).
-     * m_player and m_player->m_motion must be non-null (unchecked). */
+    /* Plays STATE_LANDING (blend 5.0f). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Landing: clears the status bits Gravity and UpFollowsGround and resets the abilities
-     * Jump, SpinDash, Attack and UseWeapon. m_player must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Requires Initialize() to have initialized m_timer and m_landed before the first call. Always
-     * calls m_player->UpdatePosition() and MoveWithCollision(m_player, 0). When
-     * IsMotionEnd(m_player) returns true, requests Idle via
-     * Executer::ChangeBehavior(InitializeArgs(Type::Idle)) and returns (the executer can decline,
-     * leaving Landing active). Otherwise, when the status bit OnGround is set: on the first
-     * grounded update (m_landed == false) sets m_landed = true and zeros m_player->field_0x18 if
-     * the status bit HasInput is clear; decrements m_timer by dt, sets the abilities Attack and
-     * Jump, and requests Ground via Executer::ChangeBehavior(InitializeArgsGround(false)) when
-     * (m_timer <= 0.0f && Vector3::LengthSquared(m_player->field_0x18) > 2500.0f) or the status bit
-     * HasInput is set (the executer can decline, leaving Landing active). m_player and
-     * m_player->m_executer (when a transition is requested) must be non-null (unchecked). */
+    /* Requests Idle when the motion ends. Once the player has reached the ground, it can jump and
+     * attack again, and Ground is requested as soon as there is input, or after a tenth of a second
+     * when the player is faster than 50 units a second. A player without input loses its velocity
+     * when it reaches the ground. */
     virtual void Update(float dt);
 
-    /* Allocates a Landing for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ float m_timer;
-    /* 0x20 */ bool m_landed;
+    /* 0x1C */ float m_timer; /* the rest of the tenth of a second (see Update) */
+    /* 0x20 */ bool m_landed; /* the player has reached the ground */
 };
 CHECK_SIZEOF(Landing, 0x24);
 

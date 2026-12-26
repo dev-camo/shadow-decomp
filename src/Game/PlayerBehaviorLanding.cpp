@@ -1,6 +1,6 @@
-/* Player::Behavior::Landing (class name from RTTI): landing behaviour. File name inferred from
- * the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::Landing (class name from RTTI): the player lands. File name inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"

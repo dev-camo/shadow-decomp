@@ -1,6 +1,6 @@
-/* Player::Behavior::Launch (class name from RTTI): launch behaviour. File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* Player::Behavior::Launch (class name from RTTI): the player flies where a gadget has launched it.
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/PlayerBehaviorLaunch.h"
 #include <cmath>
 #include "Game/AngleConversion.h"
@@ -32,16 +32,16 @@ void Launch::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsLaunch &launchArgs = static_cast<const InitializeArgsLaunch &>(args);
     m_flags.Clear();
     m_launchDir = m_player->field_0x18.Normalized();
-    if ((launchArgs.field_0x8 & 0x1) != 0) {
-        m_flags.Set(0);
+    if ((launchArgs.m_flags & InitializeArgsLaunch::FLAG_ATTACK) != 0) {
+        m_flags.Set(FLAG_ATTACK);
     }
-    if ((launchArgs.field_0x8 & 0x2) != 0) {
+    if ((launchArgs.m_flags & InitializeArgsLaunch::FLAG_AIM_WITH_BODY) != 0) {
         m_player->m_status.Set(PlayerStatus::AimWithBody);
     }
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_ATTACK)) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         m_player->m_abilities.Set(PlayerAbility::Attack);
@@ -62,7 +62,7 @@ void Launch::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::AimWithBody);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_motion->SetLookAtTarget(false);
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_ATTACK)) {
         if (nextId != Type::Fall) {
             m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
         }
@@ -95,7 +95,7 @@ void Launch::Update(float dt) {
         m_player->m_motion->SetLookAtTarget(true);
     }
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_ATTACK)) {
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             TurnToMoveDirection(m_player, 12.0f * dt);
         }
@@ -108,8 +108,8 @@ void Launch::Update(float dt) {
         } else if (dot > 0.998f) {
             up = -m_player->GetForward();
         }
-        UnkRotation3 targetRot = GetFacingRotation(m_player, forward, up);
-        m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &targetRot, 2, 12.0f * dt);
+        UnkRotation3 targetRotation = GetFacingRotation(m_player, forward, up);
+        m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &targetRotation, 2, 12.0f * dt);
     }
 }
 

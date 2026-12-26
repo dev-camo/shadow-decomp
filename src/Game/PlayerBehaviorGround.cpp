@@ -78,7 +78,7 @@ bool Ground::CanInitialize(Type::Id, const InitializeArgs &) {
 
 void Ground::Initialize(Type::Id, const InitializeArgs &args) {
     fn_80082CC8();
-    if (static_cast<const InitializeArgsGround &>(args).field_0x8) {
+    if (static_cast<const InitializeArgsGround &>(args).m_startsAtMaxAccel) {
         m_accelRatio = m_accelMax;
     } else {
         fn_80082C48();
