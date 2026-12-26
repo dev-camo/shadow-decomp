@@ -214,7 +214,7 @@ void ElecFireWall::Integrate(float *position, float *velocity, float acceleratio
         *position = *position + *velocity * duration + duration * accelerationStep / 2.0f;
         *velocity = *velocity + accelerationStep;
     } else {
-        float growth = std::pow(2.7182817f, drag * duration);
+        float growth = powf(2.7182817f, drag * duration);
         float decay = 1.0f / growth;
         float inverseDrag = 1.0f / drag;
 

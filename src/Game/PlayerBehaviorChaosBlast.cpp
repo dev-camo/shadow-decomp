@@ -30,15 +30,6 @@ const float s_maxRadius = MetersToUnits(20.0f);
 namespace Player {
 namespace Behavior {
 
-/* Matching workaround: local stand-in for the out-of-line float wrapper around pow at USA (GUPE8P)
- * 0x8007AF10, which is probably the compiler's out-of-line copy of std::pow(float, float). This
- * project's <cmath> defines std::pow(float, float) to call ::pow directly and inlines it into
- * Update; revisit if <cmath>'s float overloads or inline-level nesting are updated to emit
- * pow__3stdFff out of line without affecting existing callers. */
-static inline float fn_8007AF10(float base, float exponent) {
-    return std::pow(base, exponent);
-}
-
 static const char *s_name = "ChaosBlast";
 
 ChaosBlast::ChaosBlast(const boost::shared_ptr<PlayerBase> &player)
@@ -117,7 +108,7 @@ void ChaosBlast::Update(float dt) {
             m_timer = 1.5f;
         }
         {
-            float t = fn_8007AF10(m_timer / 1.5f, 0.75f);
+            float t = std::pow(m_timer / 1.5f, 0.75f);
             m_radius = t * (s_maxRadius - s_minRadius) + s_minRadius;
         }
         m_player->m_attack->SetRadius(m_radius);

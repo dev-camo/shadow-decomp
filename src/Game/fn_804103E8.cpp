@@ -19,7 +19,7 @@ void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
         *position = *position + *velocity * duration + *acceleration * duration * duration * 0.5f;
         *velocity = *velocity + *acceleration * duration;
     } else {
-        float growth = std::pow(2.7182817f, drag * duration);
+        float growth = powf(2.7182817f, drag * duration);
         float decay = 1.0f / growth;
         float inverseDrag = 1.0f / drag;
 

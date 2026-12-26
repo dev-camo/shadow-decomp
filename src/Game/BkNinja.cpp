@@ -394,8 +394,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         Matrix34 *frame = fn_8019448C(fn_80192B58());
         Vector3 position(fn_8040FB08(frame));
         m_disappearMatrix = Matrix34::Translation(position);
-        m_disappearMatrix.Scale(1.5f * m_disappearRatio + 1.0f,
-                                1.0f - std::pow(m_disappearRatio, 0.4f),
+        m_disappearMatrix.Scale(1.5f * m_disappearRatio + 1.0f, 1.0f - powf(m_disappearRatio, 0.4f),
                                 1.5f * m_disappearRatio + 1.0f);
         m_disappearMatrix.Translate(-position);
     }
