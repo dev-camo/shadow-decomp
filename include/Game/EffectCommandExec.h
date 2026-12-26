@@ -179,7 +179,7 @@ CHECK_SIZEOF(EffectTimedLaunchData, 0x5C);
 class EffectCommandExec {
   public:
     EffectCommandExec(const EffectCommandData *command)
-        : m_command(command), m_prev(0), m_next(0), field_0x10(0) {}
+        : m_command(command), m_prev(0), m_next(0), m_started(0) {}
     virtual ~EffectCommandExec() {}
     /* Advances a command; false removes it from the executor list (name inferred). */
     virtual bool Update(float deltaTime) = 0;
@@ -196,7 +196,9 @@ class EffectCommandExec {
     /* 0x04 */ const EffectCommandData *m_command;
     /* 0x08 */ EffectCommandExec *m_prev;
     /* 0x0C */ EffectCommandExec *m_next;
-    /* 0x10 */ unsigned char field_0x10;
+    /* Cleared on construction and set to 1 on the first Update of timed commands to skip
+     * elapsed advancement on the launch frame (and apply initial launch transforms). */
+    /* 0x10 */ unsigned char m_started;
 };
 CHECK_SIZEOF(EffectCommandExec, 0x14);
 
