@@ -21,10 +21,6 @@ intToPointerCast
 # `(void)0` from disabled assert/debug macros.
 constStatement
 
-# Matched code sometimes falls off the end of a non-void function, and asm
-# functions return through registers.
-missingReturn
-
 # cppcheck can't parse every compiler extension and macro trick. Report these
 # as setup problems with --enable=information instead of failing the check.
 syntaxError

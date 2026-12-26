@@ -76,6 +76,7 @@ static OSResetFunctionInfo GXResetFuncInfo = {__GXShutdown, 0x7F, NULL, NULL};
 
 // clang-format off
 asm BOOL IsWriteGatherBufferEmpty(void) {
+    // cppcheck-suppress missingReturn ; the result is in r3
     sync
     mfspr r3, WPAR
     andi. r3, r3, 1
