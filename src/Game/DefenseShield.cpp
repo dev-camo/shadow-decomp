@@ -215,7 +215,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-GadgetTypeInfo lbl_8054629C = {
+GadgetTypeInfo g_defenseShieldGadgetTypeInfo = {
     "DEFENSE_SHIELD",
     DefenseShield::Initialize,
     DefenseShield::Finalize,

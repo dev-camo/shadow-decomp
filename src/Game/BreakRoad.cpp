@@ -185,7 +185,7 @@ static GadgetParamInfo lbl_8055D008[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8055D058 = {
+GadgetTypeInfo g_breakRoadGadgetTypeInfo = {
     "FALL_HIWAY", BreakRoad::Initialize, BreakRoad::Finalize, BreakRoad::Create, 0, 0, 0x89A, 1, 0,
     10,           lbl_8055D008,
 };

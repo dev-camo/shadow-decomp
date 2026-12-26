@@ -70,7 +70,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_805260A4,                                       /* 0x02D Fruit */
     &lbl_8053E060,                                       /* 0x02E LIGHT_COLI */
     &lbl_805440AC,                                       /* 0x02F HINT COLLISION */
-    &lbl_80557C54,                                       /* 0x030 DebugDebugMissionClearCollision */
+    &g_debugMissionClearCollisionGadgetTypeInfo,         /* 0x030 DebugDebugMissionClearCollision */
     &lbl_80549ED8,                                       /* 0x031 DARKSPINENTRANCE */
     &g_setGeneratorGadgetTypeInfo,                       /* 0x032 SET GENERATOR */
     &lbl_805470EC,                                       /* 0x033 MissionClearCollision */
@@ -151,7 +151,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8052A2F0,                                       /* 0x07E NOBI_KUSA */
     &lbl_80529744,                                       /* 0x07F CATAPULT */
     &lbl_80529AF4,                                       /* 0x080 EGG_BALLOON */
-    &lbl_8054CE54,                                       /* 0x081 E_B_COLI */
+    &g_eggBalloonColiGadgetTypeInfo,                     /* 0x081 E_B_COLI */
     &lbl_8055A5BC,                                       /* 0x082 SECRET DISK */
     &lbl_80523E08,                                       /* 0x083 TORNADO */
     &lbl_80523F50,                                       /* 0x084 TORNADO_COLLI */
@@ -169,7 +169,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_805285D8,                                       /* 0x090 Chao */
     &lbl_80528DEC,                                       /* 0x091 Monster */
     &lbl_80528F9C,                                       /* 0x092 MonsterControl */
-    &lbl_80547948,                                       /* 0x093 GiantLantern */
+    &g_giantLanternGadgetTypeInfo,                       /* 0x093 GiantLantern */
     &lbl_805289AC,                                       /* 0x094 Coaster */
     &lbl_80529404,                                       /* 0x095 ThreatObj */
     &lbl_805291B8,                                       /* 0x096 PARK_BALLOON */
@@ -181,16 +181,16 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80523F9C,                                       /* 0x09C CityChaosEmerald */
     &lbl_805241D8,                                       /* 0x09D FallBuilding */
     &lbl_805240A0,                                       /* 0x09E CityLaser */
-    &lbl_8055A314,                                       /* 0x09F CITYGADGET */
+    &g_cityGadgetGadgetTypeInfo,                         /* 0x09F CITYGADGET */
     &lbl_8055A508,                                       /* 0x0A0 Helicopter */
-    &lbl_8055A070,                                       /* 0x0A1 CITY_BOMB_BIG */
+    &g_cityBombBigGadgetTypeInfo,                        /* 0x0A1 CITY_BOMB_BIG */
     &lbl_8055A180,                                       /* 0x0A2 CITY_BOMB_SMALL */
     &lbl_8055C4F8,                                       /* 0x0A3 BK_TANK */
     &lbl_8055C7A0,                                       /* 0x0A4 BK_TANK_COLI */
     &lbl_8055D0CC,                                       /* 0x0A5 GUN_BUILDING */
-    &lbl_8055D058,                                       /* 0x0A6 FALL_HIWAY */
+    &g_breakRoadGadgetTypeInfo,                          /* 0x0A6 FALL_HIWAY */
     &lbl_8055CF88,                                       /* 0x0A7 FALL_LARGE */
-    &lbl_805422C0,                                       /* 0x0A8 ELEC_CIRCUIT */
+    &g_elecCircuitGadgetTypeInfo,                        /* 0x0A8 ELEC_CIRCUIT */
     &lbl_80542370,                                       /* 0x0A9 ELEC_ENTRANCE */
     &g_elecCircuitExitGadgetTypeInfo,                    /* 0x0AA ELEC_EXIT */
     &lbl_8052A8BC,                                       /* 0x0AB ELEC_LIGHT */
@@ -199,11 +199,11 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8052AAF0,                                       /* 0x0AE ELEC_SECURITY */
     &lbl_8052ACC0,                                       /* 0x0AF ELEC_BIGBLOCK */
     &lbl_805424C4,                                       /* 0x0B0 ELEC_WALL */
-    &lbl_80542578,                                       /* 0x0B1 ELEC_WALLSWITCH */
+    &g_elecCristalWallSwitchGadgetTypeInfo,              /* 0x0B1 ELEC_WALLSWITCH */
     &g_elecBarrierGadgetTypeInfo,                        /* 0x0B2 ELEC_BARRIER */
-    &lbl_80541F94,                                       /* 0x0B3 ELEC_CORE */
+    &g_elecCoreProgramGadgetTypeInfo,                    /* 0x0B3 ELEC_CORE */
     &g_elecBombGadgetTypeInfo,                           /* 0x0B4 ELEC_BOMB */
-    &lbl_80548B70,                                       /* 0x0B5 ELEC_ACCESS */
+    &g_elecAccessPanelGadgetTypeInfo,                    /* 0x0B5 ELEC_ACCESS */
     &lbl_8054C1C0,                                       /* 0x0B6 ELEC_FAN */
     &lbl_8052ADE8,                                       /* 0x0B7 ELEC_SPRING */
     &lbl_80542218,                                       /* 0x0B8 ELEC_FIREWALL */
@@ -213,49 +213,49 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &g_elecSmallPillarGadgetTypeInfo,                    /* 0x0BC ELEC_SMALLPILLAR */
     &g_elecWakkaGadgetTypeInfo,                          /* 0x0BD ELEC_WAKKA */
     &g_elecKyuuGadgetTypeInfo,                           /* 0x0BE ELEC_KYUU */
-    &lbl_8054C2AC,                                       /* 0x0BF ELEC_ROLLHEXA */
+    &g_elecRollHexaGadgetTypeInfo,                       /* 0x0BF ELEC_ROLLHEXA */
     &g_elecCoreWallGadgetTypeInfo,                       /* 0x0C0 ELEC_COREWALL */
     &g_elecFootingRotateGadgetTypeInfo,                  /* 0x0C1 ELEC_FOOTINGROTATE */
     &g_elecCircuitColliGadgetTypeInfo,                   /* 0x0C2 ELEC_CIRCUITCOLLI */
     &lbl_8055BEF4,                                       /* 0x0C3 BombingWall */
     &lbl_8055C1F4,                                       /* 0x0C4 Researcher */
-    &lbl_8055BFB4,                                       /* 0x0C5 BombServer */
+    &g_bombServerGadgetTypeInfo,                         /* 0x0C5 BombServer */
     &lbl_8055C06C,                                       /* 0x0C6 GunLift */
-    &lbl_80546334,                                       /* 0x0C7 DEFENSE_SYSTEM */
-    &lbl_8054629C,                                       /* 0x0C8 DEFENSE_SHIELD */
+    &g_defenseSystemGadgetTypeInfo,                      /* 0x0C7 DEFENSE_SYSTEM */
+    &g_defenseShieldGadgetTypeInfo,                      /* 0x0C8 DEFENSE_SHIELD */
     &lbl_80545BCC,                                       /* 0x0C9 METEOR_L */
     &lbl_80545E40,                                       /* 0x0CA METEOR_S */
     &lbl_80546700,                                       /* 0x0CB GRINDGADGET */
     &lbl_8054669C,                                       /* 0x0CC ARKCANNON */
     &lbl_8054C72C,                                       /* 0x0CD SPACEGADGET */
-    &lbl_80548904,                                       /* 0x0CE GravityChangeSwitch */
-    &lbl_80548AF4,                                       /* 0x0CF GravityChangeZone */
+    &g_gravityChangeSwitchGadgetTypeInfo,                /* 0x0CE GravityChangeSwitch */
+    &g_gravityChangeZoneGadgetTypeInfo,                  /* 0x0CF GravityChangeZone */
     &lbl_80548A30,                                       /* 0x0D0 GravityChangeCollision */
     &lbl_80549F40,                                       /* 0x0D1 GravitySignBoard */
     &lbl_8054CBA8,                                       /* 0x0D2 ArkLaser */
-    &lbl_8054C790,                                       /* 0x0D3 BACKDROP */
-    &lbl_8054BE38,                                       /* 0x0D4 FootingBreak */
+    &g_backDropGadgetTypeInfo,                           /* 0x0D3 BACKDROP */
+    &g_footingBreakGadgetTypeInfo,                       /* 0x0D4 FootingBreak */
     &lbl_8054BC24,                                       /* 0x0D5 FootingRoll */
     &lbl_80546DEC,                                       /* 0x0D6 SECURITY LASER */
     &lbl_80546EA4,                                       /* 0x0D7 SUPER COMPUTER */
     &lbl_80546A9C,                                       /* 0x0D8 MAGMA GUARD */
-    &lbl_805468C8,                                       /* 0x0D9 CLOSE WALL */
+    &g_closeWallGadgetTypeInfo,                          /* 0x0D9 CLOSE WALL */
     &lbl_80546A28,                                       /* 0x0DA DEFENSE WALL */
     &lbl_80546BA0,                                       /* 0x0DB POP FOOTING */
     &lbl_80549E24,                                       /* 0x0DC RAIL SWITCH */
     &lbl_80549D44,                                       /* 0x0DD BASE DOOR */
-    &lbl_80549B28,                                       /* 0x0DE ESCAPE_PLANE */
-    &lbl_8054B810,                                       /* 0x0DF E_P_COLI */
+    &g_escapePlaneGadgetTypeInfo,                        /* 0x0DE ESCAPE_PLANE */
+    &g_escapePlaneColiGadgetTypeInfo,                    /* 0x0DF E_P_COLI */
     &g_escapePlaneRailGadgetTypeInfo,                    /* 0x0E0 PLANE RAIL */
     &lbl_8054C5A8,                                       /* 0x0E1 WATCH CAMERA */
     &lbl_8054DC60,                                       /* 0x0E2 MAGMA */
     &g_baShieldGadgetTypeInfo,                           /* 0x0E3 BA Shield */
-    &lbl_8055AE58,                                       /* 0x0E4 BD Hologram */
+    &g_bdHologramGadgetTypeInfo,                         /* 0x0E4 BD Hologram */
     &g_baSwitchGadgetTypeInfo,                           /* 0x0E5 BA Switch */
-    &lbl_8055ABFC,                                       /* 0x0E6 BA Mine */
+    &g_baMineGadgetTypeInfo,                             /* 0x0E6 BA Mine */
     &lbl_8055AF34,                                       /* 0x0E7 SUCTION PILLAR */
     &lbl_8055AA18,                                       /* 0x0E8 BA GUNSHIP */
-    &lbl_8055AEC0,                                       /* 0x0E9 BD True */
+    &g_bdTrueGadgetTypeInfo,                             /* 0x0E9 BD True */
     &lbl_8052B69C,                                       /* 0x0EA GadgetStageDataEnd */
     &g_enemyEntryStartGadgetTypeInfo,                    /* 0x0EB EnemyEntryStart */
     &GunSoldier::lbl_80538760,                           /* 0x0EC GUN_SOLDIER */

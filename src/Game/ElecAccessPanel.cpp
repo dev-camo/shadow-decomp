@@ -228,7 +228,7 @@ void ElecAccessPanel::Create(SetAdapter *owner) {
     new ElecAccessPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80548B70 = {
+GadgetTypeInfo g_elecAccessPanelGadgetTypeInfo = {
     "ELEC_ACCESS",
     ElecAccessPanel::Initialize,
     ElecAccessPanel::Finalize,

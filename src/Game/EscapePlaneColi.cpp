@@ -156,7 +156,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054B810 = {
+GadgetTypeInfo g_escapePlaneColiGadgetTypeInfo = {
     "E_P_COLI",
     EscapePlaneColi::Initialize,
     EscapePlaneColi::Finalize,

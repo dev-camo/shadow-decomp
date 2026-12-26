@@ -407,7 +407,7 @@ void ElecCoreProgram::Create(SetAdapter *owner) {
     new ElecCoreProgram(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80541F94 = {
+GadgetTypeInfo g_elecCoreProgramGadgetTypeInfo = {
     "ELEC_CORE",
     ElecCoreProgram::Initialize,
     ElecCoreProgram::Finalize,

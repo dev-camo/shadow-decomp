@@ -65,7 +65,7 @@ void BackDrop::Create(SetAdapter *owner) {
     new BackDrop(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8054C790 = {
+GadgetTypeInfo g_backDropGadgetTypeInfo = {
     "BACKDROP", BackDrop::Initialize, BackDrop::Finalize, BackDrop::Create, 0, 0, 0x189C, 1, 0, 10,
     0,
 };

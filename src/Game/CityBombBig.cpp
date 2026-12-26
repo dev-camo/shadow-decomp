@@ -99,7 +99,7 @@ void CityBombBig::Create(SetAdapter *owner) {
     new CityBombBig(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8055A070 = {
+GadgetTypeInfo g_cityBombBigGadgetTypeInfo = {
     "CITY_BOMB_BIG",
     CityBombBig::Initialize,
     CityBombBig::Finalize,

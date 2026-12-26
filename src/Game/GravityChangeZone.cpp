@@ -196,7 +196,7 @@ static GadgetParamInfo lbl_80548AA4[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80548AF4 = {
+GadgetTypeInfo g_gravityChangeZoneGadgetTypeInfo = {
     "GravityChangeZone",
     GravityChangeZone::Initialize,
     GravityChangeZone::Finalize,

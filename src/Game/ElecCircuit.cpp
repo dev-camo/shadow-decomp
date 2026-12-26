@@ -133,7 +133,7 @@ void ElecCircuit::Create(SetAdapter *owner) {
     new ElecCircuit(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_805422C0 = {
+GadgetTypeInfo g_elecCircuitGadgetTypeInfo = {
     "ELEC_CIRCUIT",
     ElecCircuit::Initialize,
     ElecCircuit::Finalize,

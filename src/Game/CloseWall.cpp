@@ -186,7 +186,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_805468C8 = {
+GadgetTypeInfo g_closeWallGadgetTypeInfo = {
     "CLOSE WALL",
     CloseWall::SetCloseWall::Initialize,
     CloseWall::SetCloseWall::Finalize,
