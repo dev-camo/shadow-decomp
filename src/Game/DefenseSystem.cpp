@@ -107,7 +107,7 @@ DefenseSystem::~DefenseSystem() {
     m_sound.Stop();
 }
 
-extern "C" void fn_8022440C(void) {
+void DefenseSystem::Initialize() {
     if (g_gameState.currentStage.stageIndex == 17) {
         s_breakModels = &s_breakModelsA10500;
     } else {
@@ -116,7 +116,7 @@ extern "C" void fn_8022440C(void) {
     RequestResource("DEFENSESYSTEM.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80224408(void) {}
+void DefenseSystem::Finalize() {}
 
 void DefenseSystem::Create(SetAdapter *owner) {
     new DefenseSystem(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -330,7 +330,17 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
 }
 
 GadgetTypeInfo lbl_80546334 = {
-    "DEFENSE_SYSTEM", fn_8022440C, fn_80224408, DefenseSystem::Create, 0, 0, 0x1388, 1, 0, 10, 0,
+    "DEFENSE_SYSTEM",
+    DefenseSystem::Initialize,
+    DefenseSystem::Finalize,
+    DefenseSystem::Create,
+    0,
+    0,
+    0x1388,
+    1,
+    0,
+    10,
+    0,
 };
 
 #if defined(__MWERKS__)

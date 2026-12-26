@@ -99,11 +99,11 @@ ArkLaser::~ArkLaser() {
 
 /* The descriptor's load hook: adds the model file to the list of resources to load (behaviour
  * inferred). */
-extern "C" void fn_8026E404(void) {
+void ArkLaser::Initialize() {
     RequestResource("ARKLASER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8026E400(void) {}
+void ArkLaser::Finalize() {}
 
 void ArkLaser::Create(SetAdapter *owner) {
     new ArkLaser(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -285,5 +285,6 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8054CBA8 = {
-    "ArkLaser", fn_8026E404, fn_8026E400, ArkLaser::Create, 0, 0, 0x14BE, 1, 0, 10, s_paramInfo,
+    "ArkLaser", ArkLaser::Initialize, ArkLaser::Finalize, ArkLaser::Create, 0, 0, 0x14BE, 1, 0,
+    10,         s_paramInfo,
 };

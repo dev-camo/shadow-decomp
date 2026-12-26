@@ -283,11 +283,11 @@ void ElecCristalWall::ShowBreakEffect() {
     }
 }
 
-extern "C" void fn_801F8CDC(void) {
+void ElecCristalWall::Initialize() {
     RequestResource("WALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801F8CD8(void) {}
+void ElecCristalWall::Finalize() {}
 
 void ElecCristalWall::Create(SetAdapter *owner) {
     new ElecCristalWall(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -313,6 +313,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_805424C4 = {
-    "ELEC_WALL", fn_801F8CDC, fn_801F8CD8, ElecCristalWall::Create, 0, 0, 0x7D7, 1,
-    0,           10,          s_paramInfo,
+    "ELEC_WALL",
+    ElecCristalWall::Initialize,
+    ElecCristalWall::Finalize,
+    ElecCristalWall::Create,
+    0,
+    0,
+    0x7D7,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

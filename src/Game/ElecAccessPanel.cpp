@@ -217,16 +217,26 @@ void ElecAccessPanel::OnCollision(ColliDetectArgs &args) {
     fn_8015AA84(&args, fn_802496C0, &panel);
 }
 
-extern "C" void fn_802489E4(void) {
+void ElecAccessPanel::Initialize() {
     RequestResource("ACCESS.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_802489E0(void) {}
+void ElecAccessPanel::Finalize() {}
 
 void ElecAccessPanel::Create(SetAdapter *owner) {
     new ElecAccessPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80548B70 = {
-    "ELEC_ACCESS", fn_802489E4, fn_802489E0, ElecAccessPanel::Create, 0, 0, 0x7DD, 1, 0, 10, 0,
+    "ELEC_ACCESS",
+    ElecAccessPanel::Initialize,
+    ElecAccessPanel::Finalize,
+    ElecAccessPanel::Create,
+    0,
+    0,
+    0x7DD,
+    1,
+    0,
+    10,
+    0,
 };

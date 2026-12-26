@@ -378,11 +378,11 @@ static const char *fn_8022C4C4(UnkParamCursor_800CBC20 *cursor) {
 }
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
-extern "C" void fn_8022C498(void) {
+void SecurityLaser::SetSecurityLaser::Initialize() {
     RequestResource("SECURITYLASER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8022C494(void) {}
+void SecurityLaser::SetSecurityLaser::Finalize() {}
 
 void SecurityLaser::SetSecurityLaser::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -405,8 +405,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo lbl_80546DEC = {
     "SECURITY LASER",
-    fn_8022C498,
-    fn_8022C494,
+    SecurityLaser::SetSecurityLaser::Initialize,
+    SecurityLaser::SetSecurityLaser::Finalize,
     SecurityLaser::SetSecurityLaser::Create,
     0,
     0,

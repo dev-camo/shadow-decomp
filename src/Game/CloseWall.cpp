@@ -168,11 +168,11 @@ void SetCloseWall::OnCommand(CharCommand &command) {
 
 } // namespace CloseWall
 
-extern "C" void fn_80228A34(void) {
+void CloseWall::SetCloseWall::Initialize() {
     RequestResource("CLOSEWALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80228A30(void) {}
+void CloseWall::SetCloseWall::Finalize() {}
 
 void CloseWall::SetCloseWall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -187,6 +187,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_805468C8 = {
-    "CLOSE WALL", fn_80228A34, fn_80228A30, CloseWall::SetCloseWall::Create, 0, 0, 0x1773, 1, 0,
-    10,           s_paramInfo,
+    "CLOSE WALL",
+    CloseWall::SetCloseWall::Initialize,
+    CloseWall::SetCloseWall::Finalize,
+    CloseWall::SetCloseWall::Create,
+    0,
+    0,
+    0x1773,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

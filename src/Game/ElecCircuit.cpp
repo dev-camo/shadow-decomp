@@ -18,6 +18,10 @@ class ElecCircuit : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Requests CIRCUIT.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -118,16 +122,26 @@ void ElecCircuit::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_801F7910(void) {
+void ElecCircuit::Initialize() {
     RequestResource("CIRCUIT.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801F790C(void) {}
+void ElecCircuit::Finalize() {}
 
 void ElecCircuit::Create(SetAdapter *owner) {
     new ElecCircuit(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_805422C0 = {
-    "ELEC_CIRCUIT", fn_801F7910, fn_801F790C, ElecCircuit::Create, 0, 0, 0x7D0, 1, 0, 10, 0,
+    "ELEC_CIRCUIT",
+    ElecCircuit::Initialize,
+    ElecCircuit::Finalize,
+    ElecCircuit::Create,
+    0,
+    0,
+    0x7D0,
+    1,
+    0,
+    10,
+    0,
 };

@@ -13,6 +13,10 @@ class ElecRollHexa : public Gadget {
     virtual ~ElecRollHexa();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
+    /* Requests ROLLHEXA.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Allocates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
     /* Copies position, rotation and rotate speed from owner (name inferred). */
