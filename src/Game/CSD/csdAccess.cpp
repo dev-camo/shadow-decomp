@@ -120,7 +120,7 @@ void ResetEntry(MotionPattern *entry) {
     SetUpChannelDefaults();
     memset(entry, 0, sizeof(MotionPattern));
     SetMatrixIdentity(&entry->matrix);
-    entry->field_0x24 = -1;
+    entry->combinedTint = -1;
     EntryChannelValues &values = entry->channels.named;
     values.tint = -1;
     values.scale.x = 1.0f;

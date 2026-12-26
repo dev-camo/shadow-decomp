@@ -59,10 +59,10 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
     s32 changes = 0;
     if (palette->lastMotion != motion || palette->lastFonts != fonts) {
         changes |= UPDATE_VALUES;
-    } else if (frameStep == 0.0f && palette->field_0x30 == 0) {
+    } else if (frameStep == 0.0f && palette->dirty == 0) {
         changes |= UPDATE_NONE;
     }
-    palette->field_0x30 = 0;
+    palette->dirty = 0;
 
     f32 width;
     f32 height;
@@ -113,7 +113,7 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
 
     /* Nothing needs updating when the cached palette is still current. */
     if (!(changes & UPDATE_PARENT) &&
-        ((changes & UPDATE_NONE) || (!(changes & UPDATE_VALUES) && palette->field_0x8 != 0))) {
+        ((changes & UPDATE_NONE) || (!(changes & UPDATE_VALUES) && palette->settled != 0))) {
         return;
     }
     s32 parentFlags = 0;
@@ -121,7 +121,7 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
         parentFlags = parent->flags;
         PushMatrix(&parent->matrix);
     }
-    palette->field_0x8 = 1;
+    palette->settled = 1;
 
     /* The two loops differ only in the motion that they pass on. The Xbox version has both, too. */
     if (motion != NULL) {
@@ -133,14 +133,14 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
 
             if (rootIndex >= 0) {
                 if ((changes & UPDATE_PARENT) || (changes & UPDATE_VALUES) ||
-                    (!(changes & UPDATE_NONE) && layer->field_0x8 == 0)) {
-                    layer->field_0x8 = 1;
+                    (!(changes & UPDATE_NONE) && layer->settled == 0)) {
+                    layer->settled = 1;
                     UpdateEntries(layer, rootIndex, source, layerMotion, fonts, frame, parent,
                                   scene, changes, frameStep, 0);
                 }
             }
-            if (palette->layers[i].field_0x8 == 0) {
-                palette->field_0x8 = 0;
+            if (palette->layers[i].settled == 0) {
+                palette->settled = 0;
             }
         }
     } else {
@@ -151,14 +151,14 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
 
             if (rootIndex >= 0) {
                 if ((changes & UPDATE_PARENT) || (changes & UPDATE_VALUES) ||
-                    (!(changes & UPDATE_NONE) && layer->field_0x8 == 0)) {
-                    layer->field_0x8 = 1;
+                    (!(changes & UPDATE_NONE) && layer->settled == 0)) {
+                    layer->settled = 1;
                     UpdateEntries(layer, rootIndex, source, NULL, fonts, frame, parent, scene,
                                   changes, frameStep, 0);
                 }
             }
-            if (palette->layers[i].field_0x8 == 0) {
-                palette->field_0x8 = 0;
+            if (palette->layers[i].settled == 0) {
+                palette->settled = 0;
             }
         }
     }
@@ -246,7 +246,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
             if (parent != NULL) {
                 parent->flags &= ~ENTRY_SUBTREE_SET;
             }
-            layer->field_0x8 = 0;
+            layer->settled = 0;
         }
         PopMatrix();
     }
@@ -256,7 +256,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
         UpdateEntries(layer, next, source, motion, fonts, frame, parent, scene, flags, frameStep,
                       depth);
     }
-    entry->field_0x140 = 1;
+    entry->updated = 1;
 }
 
 /* Evaluates the entry's channels at a frame, and applies what changed. Flags are those of
@@ -485,25 +485,25 @@ static void UpdateEntryTransform(MotionPattern *entry, const Node *element,
     }
 
     if (entry->flags & ENTRY_HIDDEN_CHANGED) {
-        entry->field_0x20 = entry->channels.named.hidden;
+        entry->combinedHidden = entry->channels.named.hidden;
         if (parent != NULL && (flags & ELEMENT_COMBINE_HIDDEN)) {
-            entry->field_0x20 = entry->channels.named.hidden | parent->field_0x20;
+            entry->combinedHidden = entry->channels.named.hidden | parent->combinedHidden;
         }
     }
 
     if (entry->flags & ENTRY_TINT_CHANGED) {
-        entry->field_0x24 = entry->channels.named.tint;
+        entry->combinedTint = entry->channels.named.tint;
         if (parent != NULL && (flags & ELEMENT_COMBINE_TINT)) {
             ColorBytes own;
             ColorBytes inherited;
             ColorBytes combined;
 
             own.packed = entry->channels.named.tint;
-            inherited.packed = parent->field_0x24;
+            inherited.packed = parent->combinedTint;
             for (int i = 0; i < 4; i++) {
                 combined.channel[i] = own.channel[i] * inherited.channel[i] / 255;
             }
-            entry->field_0x24 = combined.packed;
+            entry->combinedTint = combined.packed;
         }
         TintEntryColors(entry);
     }
@@ -529,12 +529,11 @@ void SetEntryColors(MotionPattern *entry) {
 }
 
 /* Sets the draw colour of every vertex of an entry to the vertex colour with each channel scaled by
- * the same channel of the word at 0x24 of the entry (field_0x24, used as four channel bytes), as a
- * fraction of 255. */
+ * the same channel of entry->combinedTint (used as four channel bytes), as a fraction of 255. */
 void TintEntryColors(MotionPattern *entry) {
     ColorBytes tint;
 
-    tint.packed = entry->field_0x24;
+    tint.packed = entry->combinedTint;
     if (entry->textures != NULL) {
         Vertex *vertices = entry->vertices;
         Vertex *drawVertices = entry->drawVertices;

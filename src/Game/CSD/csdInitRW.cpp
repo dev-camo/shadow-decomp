@@ -46,7 +46,7 @@ void InitLibraryRW(f32 width, f32 height) {
     RegisterTexList(&texListRW2);
     SetScreenSize(width, height);
 
-    lbl_805859E0 = 'NGIF';
+    g_csdFileHeaderTag = 'NGIF';
     lbl_805859E4 = 'NGTL';
     lbl_805859E8 = 'NGOB';
     lbl_805859EC = 'NGMO';
@@ -59,7 +59,7 @@ void InitLibraryRW(f32 width, f32 height) {
     lbl_80585A08 = 'NGMT';
     lbl_80585A0C = 'NGNN';
     lbl_80585A10 = 'NOF0';
-    lbl_80585A14 = 'NEND';
+    g_csdEndChunkTag = 'NEND';
 }
 
 int CPlatformRWDerived::IsBigEndian() {

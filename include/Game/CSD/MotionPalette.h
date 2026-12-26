@@ -81,9 +81,10 @@ CHECK_SIZEOF(Chao::CSD::PlainVertex, 0xC);
  * values (names inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through
  * GetChannelValue) have one word for each set bit of channelMask, in channel order; when the mask
  * is full, EvaluateChannels indexes the 15 words by channel directly. An element whose enabled is
- * zero is neither updated nor drawn. */
+ * zero is neither updated nor drawn. charSpacing is present only when version is at least 1 (the
+ * 0x4C-byte version-0 records in GameCube project files omit it). */
 struct Node {
-    /* 0x00 */ s32 field_0x0;
+    /* 0x00 */ s32 version;
     /* 0x04 */ s32 type;
     /* 0x08 */ u32 enabled;
     /* 0x0C */ Vector2 corners[4];
@@ -243,8 +244,8 @@ const int kEntryChannelCount = 15;
 
 /* The animated values of an entry, as named values and as words by channel number. The meanings
  * are inferred from how UpdateEntryTransform uses them: the entry's matrix is built
- * from the translation, rotation and scale, field_0x20 and field_0x24 follow hidden and tint,
- * and the pattern selects the texture region of a quad. */
+ * from the translation, rotation and scale, combinedHidden and combinedTint follow hidden and
+ * tint, and the pattern selects the texture region of a quad. */
 struct EntryChannelValues {
     /* 0x00 */ std::int32_t hidden;        /* channel 0 */
     /* 0x04 */ Vector2 translate;          /* channels 1 and 2 */
@@ -287,8 +288,8 @@ enum EntryFlags {
     ENTRY_CHANNELS_MASK = 0x7FFF,
     ENTRY_APPLY = 0x8000,             /* a value changed and has to be applied */
     ENTRY_MATRIX_CHANGED = 0x10000,   /* with ENTRY_APPLY: rebuild the matrix */
-    ENTRY_HIDDEN_CHANGED = 0x20000,   /* with ENTRY_APPLY: update field_0x20 */
-    ENTRY_TINT_CHANGED = 0x40000,     /* with ENTRY_APPLY: update field_0x24 */
+    ENTRY_HIDDEN_CHANGED = 0x20000,   /* with ENTRY_APPLY: update combinedHidden */
+    ENTRY_TINT_CHANGED = 0x40000,     /* with ENTRY_APPLY: update combinedTint */
     ENTRY_ALL_CHANNELS_SET = 0x80000, /* all 15 channels are final */
     ENTRY_SUBTREE_SET = 0x100000,     /* the entry and its children are final */
     ENTRY_TRANSFORM_SET = 0x200000    /* channels 1 to 5 (the transform) are final */
@@ -308,11 +309,14 @@ CHECK_SIZEOF(Chao::CSD::ScreenState, 0x18);
 
 /* The runtime state of one element. Quad elements keep their vertices inline; text elements
  * allocate four vertices of each kind and one texture index per character. An entry that has no
- * quads keeps a ScreenState in the same slot. */
+ * quads keeps a ScreenState in the same slot. combinedHidden and combinedTint hold the effective
+ * hidden state and tint after parent combining; updated is set by UpdateEntries and cleared by
+ * ResetEntry and the quad/text builders (DrawElement skips entries while zero, and CMotionPattern
+ * getters fall back to the node's initial channel values). */
 struct MotionPattern {
     /* 0x00 */ Matrix matrix;
-    /* 0x20 */ s32 field_0x20;
-    /* 0x24 */ u32 field_0x24;
+    /* 0x20 */ s32 combinedHidden;
+    /* 0x24 */ u32 combinedTint;
     /* 0x28 */ EntryChannels channels;
     /* 0x64 */ const char *text;
     /* 0x68 */ const char *fontName;
@@ -334,32 +338,37 @@ struct MotionPattern {
     /* 0xE8 */ Vertex quadDrawVertices[4];
     /* 0x138 */ s32 quadTexture;
     /* 0x13C */ s32 ownsVertices;
-    /* 0x140 */ s32 field_0x140;
+    /* 0x140 */ s32 updated;
 };
 CHECK_SIZEOF(Chao::CSD::MotionPattern, 0x144);
 
+/* Runtime entries of one layer. settled is nonzero once every walked entry in a non-empty layer
+ * has ENTRY_SUBTREE_SET; InitPalette, MarkEntryDirty and any unsettled entry clear it. */
 struct MotionPaletteLayer {
     /* 0x00 */ s32 entryCount;
     /* 0x04 */ MotionPattern *entries;
-    /* 0x08 */ s32 field_0x8;
+    /* 0x08 */ s32 settled;
     /* 0x0C */ MotionPalette *palette;
 };
 CHECK_SIZEOF(Chao::CSD::MotionPaletteLayer, 0x10);
 
 /* A palette is allocated in one block: this header, its layers, then every layer's entries. The
  * values the palette was last updated with (frame, parent, motion and fonts) are kept to tell
- * what changed (names inferred from UpdatePalette in fn_8035C5CC.cpp). */
+ * what changed (names inferred from UpdatePalette in fn_8035C5CC.cpp). settled is nonzero when
+ * every layer was settled on the last update (so UpdatePalette can return early when neither
+ * parent nor value changes apply); dirty is set by MarkEntryDirty and cleared by UpdatePalette so
+ * a zero frame step still runs an update. */
 struct MotionPalette {
     /* 0x00 */ s32 layerCount;
     /* 0x04 */ MotionPaletteLayer *layers;
-    /* 0x08 */ s32 field_0x8;
+    /* 0x08 */ s32 settled;
     /* 0x0C */ f32 lastFrame;
     /* 0x10 */ f32 lastFrameStep;
     /* 0x14 */ const MotionPattern *lastParent;
     /* 0x18 */ f32 screenSizeA[2];
     /* 0x20 */ f32 screenSizeB[2];
     /* 0x28 */ f32 screenOffsetA[2];
-    /* 0x30 */ s32 field_0x30;
+    /* 0x30 */ s32 dirty;
     /* 0x34 */ const Motion *lastMotion;
     /* 0x38 */ const FontCollection *lastFonts;
     /* 0x3C */ MatrixValue *matrixPool;

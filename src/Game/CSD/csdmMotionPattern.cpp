@@ -58,7 +58,7 @@ Vector2 CMotionPattern::GetTranslation() const {
 #else
         if (entry->overrideMask & (1 << CHANNEL_TRANSLATE_Y)) {
             override.y = entry->overrides[CHANNEL_TRANSLATE_Y].number;
-        } else if (entry->field_0x140 != 0) {
+        } else if (entry->updated != 0) {
             override.y = entry->channels.named.translate.y;
         } else {
             override.y = m_node->GetInitialValue(CHANNEL_TRANSLATE_Y).number;
@@ -66,7 +66,7 @@ Vector2 CMotionPattern::GetTranslation() const {
 #endif
         return override;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.translate;
     }
     return MakeVector2(m_node->GetInitialValue(CHANNEL_TRANSLATE_X).number,
@@ -111,13 +111,13 @@ void CMotionPattern::UpdateTransform() {
     }
 
     if (!(entry->flags & (1 << CHANNEL_HIDDEN))) {
-        entry->field_0x20 = entry->channels.named.hidden;
+        entry->combinedHidden = entry->channels.named.hidden;
         entry->flags |= 1 << CHANNEL_HIDDEN;
         entry->flags |= ENTRY_HIDDEN_CHANGED;
         entry->flags |= ENTRY_APPLY;
     }
     if (!(entry->flags & ENTRY_TINT_CHANNEL)) {
-        entry->field_0x24 = entry->channels.named.tint;
+        entry->combinedTint = entry->channels.named.tint;
         entry->flags |= ENTRY_TINT_CHANNEL;
         entry->flags |= ENTRY_TINT_CHANGED;
         entry->flags |= ENTRY_APPLY;
@@ -208,7 +208,7 @@ s32 CMotionPattern::GetHidden() const {
     if (entry->overrideMask & (1 << CHANNEL_HIDDEN)) {
         return entry->overrides[CHANNEL_HIDDEN].integer;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.hidden;
     }
 
@@ -221,7 +221,7 @@ f32 CMotionPattern::GetRotation() const {
     if (entry->overrideMask & (1 << CHANNEL_ROTATION)) {
         return entry->overrides[CHANNEL_ROTATION].number;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.rotation;
     }
 
@@ -260,7 +260,7 @@ Vector2 CMotionPattern::GetScale() const {
 #else
         if (entry->overrideMask & (1 << CHANNEL_SCALE_Y)) {
             override.y = entry->overrides[CHANNEL_SCALE_Y].number;
-        } else if (entry->field_0x140 != 0) {
+        } else if (entry->updated != 0) {
             override.y = entry->channels.named.scale.y;
         } else {
             override.y = m_node->GetInitialValue(CHANNEL_SCALE_Y).number;
@@ -268,7 +268,7 @@ Vector2 CMotionPattern::GetScale() const {
 #endif
         return override;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.scale;
     }
     return MakeVector2(m_node->GetInitialValue(CHANNEL_SCALE_X).number,
@@ -281,7 +281,7 @@ u32 CMotionPattern::GetTint() const {
     if (entry->overrideMask & (1 << CHANNEL_TINT)) {
         return entry->overrides[CHANNEL_TINT].bits;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.tint;
     }
 
@@ -322,7 +322,7 @@ f32 CMotionPattern::GetPattern() const {
     if (entry->overrideMask & (1 << CHANNEL_PATTERN)) {
         return entry->overrides[CHANNEL_PATTERN].number;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.pattern;
     }
 
@@ -357,7 +357,7 @@ u32 CMotionPattern::GetColor(int corner) const {
     if (bit & entry->overrideMask) {
         return entry->overrides[CHANNEL_COLOR_0 + corner].bits;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.colors[corner];
     }
 
@@ -401,7 +401,7 @@ s32 CMotionPattern::GetValue(int index) const {
     if (bit & entry->overrideMask) {
         return entry->overrides[CHANNEL_FIELD_0x30 + index].integer;
     }
-    if (entry->field_0x140 != 0) {
+    if (entry->updated != 0) {
         return entry->channels.named.field_0x30[index];
     }
 
