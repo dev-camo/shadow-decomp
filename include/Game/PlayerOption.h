@@ -30,8 +30,8 @@ class PlayerOptions {
     /* The type of index is inferred from the PS2 release (SLUS-21261), which passes it as one byte
      * (0x3D6D50). */
     boost::weak_ptr<CharInfo> GetOption(Index index);
-    /* Stores the player's user in both options (CharInfo::field_0x54). */
-    void SetUser(int user);
+    /* Stores the player's user in both options (CharInfo::m_userID). */
+    void SetUserID(int userID);
     /* Returns whether info is one of the two options. */
     bool Contains(const boost::shared_ptr<CharInfo> &info) const {
         if (m_options[OPTION_INTERNAL] == info) {

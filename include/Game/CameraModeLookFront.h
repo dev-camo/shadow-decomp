@@ -14,11 +14,11 @@ namespace PJSCamera {
 class CameraModeLookFront;
 
 /* The object that PJSCamera::CameraModeLookFront owns at 0xAC (placeholder name after its
- * constructor, USA (GUPE8P) 0x801C557C; the original class is unknown). It keeps the direction
- * that the camera looks along and turns it towards the player's vector at 0x18. The six floats
- * are its parameters: the constructor sets them and CameraModeLookFront's constructor overwrites
- * them with the first six of the parameter block's m_float when there is one. Recovered view: the
- * word at 0x24 is not accessed by the recovered code. */
+ * constructor, USA (GUPE8P) 0x801C557C; the original class is unknown). It keeps the direction that
+ * the camera looks along and turns it towards the player's velocity. The six floats are its
+ * parameters: the constructor sets them and CameraModeLookFront's constructor overwrites them with
+ * the first six of the parameter block's m_float when there is one. Recovered view: the word at
+ * 0x24 is not accessed by the recovered code. */
 struct UnkLookFrontState_801C557C {
     /* 0x801C557C: the first three floats from the file's static floats (200, 25 and 5), the
      * other three 120, 60 and 155. */
@@ -64,8 +64,8 @@ CHECK_SIZEOF(UnkLookFrontState_801C557C, 0x28);
 
 /* PJSCamera::CameraModeLookFront (class name from RTTI): a camera mode that follows the player
  * whose character info PlayerManager::GetPlayerByUser returns for the mode's word at 0xA0, looking
- * ahead along a direction that turns towards the player's vector at 0x18. Create allocates 0xB0
- * bytes. The virtual functions are declared in the order of its vtable (0x8053C120). */
+ * ahead along a direction that turns towards the player's velocity. Create allocates 0xB0 bytes.
+ * The virtual functions are declared in the order of its vtable (0x8053C120). */
 class CameraModeLookFront : public PJSCameraMode {
   public:
     /* 0x801C50D0. */

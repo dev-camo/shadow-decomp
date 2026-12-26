@@ -40,8 +40,8 @@ class PlayerManager : public Sonicteam::System::Singleton<PlayerManager> {
     /* Returns the player with the id that Register gave it (g_player1Id or g_player2Id), or an
      * empty pointer if there is none. */
     boost::weak_ptr<CharInfo> GetPlayer(s32 id);
-    /* Returns the player that belongs to this user (CharInfo's word at 0x54), or an empty pointer
-     * if there is none. The mission clear gadgets pass 0. */
+    /* Returns the player that belongs to this user (CharInfo::m_userID), or an empty pointer if
+     * there is none. The mission clear gadgets pass 0. */
     boost::weak_ptr<CharInfo> GetPlayerByUser(s32 user);
 
     void Unregister(const boost::shared_ptr<Player::Player> &player);

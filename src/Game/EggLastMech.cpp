@@ -212,14 +212,15 @@ void EggLastMech::Update(float dt) {
 
     field_0x6C = m_position;
     float speed;
-    if (field_0x24.x * field_0x24.x + field_0x24.y * field_0x24.y + field_0x24.z * field_0x24.z <
+    if (m_acceleration.x * m_acceleration.x + m_acceleration.y * m_acceleration.y +
+            m_acceleration.z * m_acceleration.z <
         0.0001f) {
         speed = 8.0f;
     } else {
         speed = 1.0f;
     }
-    fn_804103E8(&m_position, &field_0x18, &field_0x24, speed, fn_8019FFE0());
-    field_0x24.Clear();
+    fn_804103E8(&m_position, &m_velocity, &m_acceleration, speed, fn_8019FFE0());
+    m_acceleration.Clear();
 
     m_model->SetPose(m_position, m_rotation);
     m_model->UpdateMotion(dt);
@@ -389,7 +390,7 @@ void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
 
 void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
-/* Halves field_0x18. When param.field_0x0 has not expired and the field_0x40 of the attack object
+/* Halves m_velocity. When param.field_0x0 has not expired and the field_0x40 of the attack object
  * it locks to has one of the bits 0xA10 set, sets param.field_0x54 to 1 and passes 0x6002
  * (fn_8040EA90(2) nonzero) or 0x6003 to m_effectController->PlaySoundAtMech; otherwise, when
  * param.field_0x14 is not null and its field_0x20 is kTargetFrame, sets param.field_0x54 to 1 and
@@ -399,7 +400,7 @@ void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.field_0x14 before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
-    field_0x18 *= 0.5f;
+    m_velocity *= 0.5f;
     if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {
         param.field_0x54 = 1;
         if (fn_8040EA90(2) != 0) {
@@ -424,7 +425,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
 
 /* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, adds 100
  * times the health taken (converted to an int) to the hero gauge when StageStatus::Instance does
- * not return null, and halves field_0x18. When EVENT_HALF_HEALTH has not been played and the health
+ * not return null, and halves m_velocity. When EVENT_HALF_HEALTH has not been played and the health
  * is below 75, creates object 12 at the position (fn_8034DE08) and changes to the Event state with
  * EVENT_HALF_HEALTH; otherwise fn_80336888 creates its object under m_task with the parameters of
  * the model's part 0. */
@@ -438,7 +439,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     if (stageStatus != 0) {
         stageStatus->m_gauges.Add(HeroDarkGauges::HERO, 100.0f * (health - m_health));
     }
-    field_0x18 *= 0.5f;
+    m_velocity *= 0.5f;
     if (!m_playedEvents.Test(EVENT_HALF_HEALTH) && m_health < 75.0f) {
         fn_8034DE08(12, &m_position, -2);
         ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
@@ -575,13 +576,12 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
 }
 
 /* Spawns a ThrowBomb (kind 2) via SpawnThrowBomb under task root 14 at model frame kTargetFrame,
- * with initial velocity (0, 100, 0) plus half of the boss's velocity (field_0x18) when side is
- * SLOT_SIDE_BOSS, a 10-second fuse and explosion radius 20, and plays sound 0x6037 at that
- * position. */
+ * with initial velocity (0, 100, 0) plus half of the boss's velocity when side is SLOT_SIDE_BOSS, a
+ * 10-second fuse and explosion radius 20, and plays sound 0x6037 at that position. */
 void EggLastMech::SpawnBomb(SlotSide side) {
     Vector3 velocity(0.0f, 100.0f, 0.0f);
     if (side == SLOT_SIDE_BOSS) {
-        velocity += field_0x18 * 0.5f;
+        velocity += m_velocity * 0.5f;
     }
     Vector3 position = m_model->GetNodePosition(kTargetFrame);
     UnkParams_80145B58 params(position, velocity, 10.0f, true);
@@ -590,15 +590,15 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     AudioManager::Instance()->Play(0x6037, &position, 0, SE_OPTION_POSITION);
 }
 
-/* Whether the squared lengths of field_0x18 and field_0x24 are both below 0.0001. The conditional
- * expression converts the result to bool once more (clrlwi, subic, subfe), as the original does;
- * a plain return of the && expression returns it with mr. */
+/* Whether the squared lengths of m_velocity and m_acceleration are both below 0.0001. The
+ * conditional expression converts the result to bool once more (clrlwi, subic, subfe), as the
+ * original does; a plain return of the && expression returns it with mr. */
 bool EggLastMech::IsStopped() {
-    return (field_0x18.x * field_0x18.x + field_0x18.y * field_0x18.y +
-                    field_0x18.z * field_0x18.z <
+    return (m_velocity.x * m_velocity.x + m_velocity.y * m_velocity.y +
+                    m_velocity.z * m_velocity.z <
                 0.0001f &&
-            field_0x24.x * field_0x24.x + field_0x24.y * field_0x24.y +
-                    field_0x24.z * field_0x24.z <
+            m_acceleration.x * m_acceleration.x + m_acceleration.y * m_acceleration.y +
+                    m_acceleration.z * m_acceleration.z <
                 0.0001f)
                ? true
                : false;

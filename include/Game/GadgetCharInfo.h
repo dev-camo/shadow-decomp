@@ -31,7 +31,7 @@ CHECK_SIZEOF(GadgetCharInfo, 0x6C);
 
 /* Builds the character info of a gadget named name (behaviour inferred; arguments unknown).
  * Requires successful allocation (unconditionally writes 0x5C) and a non-null name (passed to
- * CharInfo::fn_801DC984). */
+ * CharInfo::SetName). */
 extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CB88(int arg0, int arg1, const char *name);
 
 /* Builds a character info without a name (behaviour inferred; arguments unknown): arg0 is passed to

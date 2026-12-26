@@ -41,11 +41,11 @@ namespace Bomb {
 const char *BombBlast::s_name = "BombBlast";
 
 Bomb::Bomb() : PickupBase(0xE) {
-    fn_801DC984("Bomb");
+    SetName("Bomb");
 }
 
 Bomb::Bomb(const boost::weak_ptr<CharInfo> &owner) : PickupBase(0xE), m_owner(owner) {
-    fn_801DC984("Bomb");
+    SetName("Bomb");
 }
 
 Bomb::~Bomb() {
@@ -66,7 +66,7 @@ void Bomb::Initialize(SetAdapter *owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Bomb::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x880, 30.0f);
-    m_charInfo->fn_801DC984("Bomb");
+    m_charInfo->SetName("Bomb");
     m_charInfo->SetField0x5C(4);
     m_charInfo->m_grabHandler =
         PickupCharInfo::SetGrabPositionHandler(boost::bind(&Bomb::OnSetGrabPosition, this, _1));
@@ -227,11 +227,11 @@ void Bomb::OnCommand(CharCommand &command) {
             m_breaker = thrown.field_0x14;
             field_0xA4 = thrown.field_0x1C;
             field_0xA0 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -244,10 +244,10 @@ void Bomb::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             field_0xA4 = static_cast<CastCommand &>(command).field_0x1C;
             field_0xA0 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -307,9 +307,9 @@ void Bomb::OnAttack(AttackCallbackParam &param) {
 
 void Bomb::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->field_0x24 += field_0xA4 * field_0xA0;
+        m_charInfo->m_acceleration += field_0xA4 * field_0xA0;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
@@ -325,13 +325,13 @@ void Bomb::UpdateMotion(float dt) {
         WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
-            m_charInfo->field_0x18 = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BURST;
         }
     }
 
     m_previousPosition = m_charInfo->m_position;
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 }
 
 BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {

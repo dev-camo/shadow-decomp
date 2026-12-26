@@ -48,7 +48,7 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     m_savedRadius = m_player->m_radius;
     m_chargeTime = 0.0f;
 #if !defined(VERSION_GUPE8P)
@@ -125,11 +125,11 @@ void SpinDash::Update(float dt) {
     if (m_mode == MODE_DASH) {
         Vector3 across;
         Vector3 along;
-        fn_8040F990(&along, &across, m_player->field_0x18, m_player->m_normal);
+        fn_8040F990(&along, &across, m_player->m_velocity, m_player->m_normal);
         if (along.LengthSquared() > across.LengthSquared() && CanStandUp()) {
             if (along.LengthSquared() > s_maxAirSpeed * s_maxAirSpeed) {
                 along = along.Normalized() * s_maxAirSpeed;
-                m_player->field_0x18 = along + across;
+                m_player->m_velocity = along + across;
             }
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
@@ -176,9 +176,9 @@ void SpinDash::UpdateCharge(float dt) {
         m_player->m_status.Set(PlayerStatus::SpinDash);
         StartAttack();
         m_rollingRest = 2.0f * charge;
-        m_player->field_0x18 = m_player->GetForward() * (850.0f * charge + 150.0f);
+        m_player->m_velocity = m_player->GetForward() * (850.0f * charge + 150.0f);
         m_player->m_sound->PlaySound(0xD);
-        fn_8034DF48(1, m_player->field_0x54);
+        fn_8034DF48(1, m_player->m_userID);
         m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
         m_mode = MODE_DASH;
     }
@@ -188,12 +188,12 @@ void SpinDash::UpdateDash(float dt) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
         TurnToMoveDirection(m_player, 2.0f * dt);
-        m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
-        m_player->field_0x18 = RotateX(m_player->field_0x18, -rot.x);
-        m_player->field_0x18 = RotateZ(m_player->field_0x18, -rot.z);
-        m_player->field_0x18 = RotateZ(m_player->field_0x18, m_player->m_rotation.z);
-        m_player->field_0x18 = RotateX(m_player->field_0x18, m_player->m_rotation.x);
-        m_player->field_0x18 = RotateY(m_player->field_0x18, m_player->m_rotation.y);
+        m_player->m_velocity = RotateY(m_player->m_velocity, -rot.y);
+        m_player->m_velocity = RotateX(m_player->m_velocity, -rot.x);
+        m_player->m_velocity = RotateZ(m_player->m_velocity, -rot.z);
+        m_player->m_velocity = RotateZ(m_player->m_velocity, m_player->m_rotation.z);
+        m_player->m_velocity = RotateX(m_player->m_velocity, m_player->m_rotation.x);
+        m_player->m_velocity = RotateY(m_player->m_velocity, m_player->m_rotation.y);
         /* Matching workaround: nothing reads this copy, and the statement is inferred. The original
          * ends the branch with a call of the player pointer's operator-> whose result it does not
          * use: USA (GUPE8P) 0x8008EED0, and 0x395AC8 in the PS2 release (SLUS-21261) and 0x8008E54C
@@ -203,23 +203,23 @@ void SpinDash::UpdateDash(float dt) {
          * statement is found. */
         rot = m_player->m_rotation;
     } else {
-        TurnToDirection(m_player, m_player->field_0x18, 2.0f * dt);
+        TurnToDirection(m_player, m_player->m_velocity, 2.0f * dt);
     }
 
-    if (Dot(m_player->field_0x18, m_player->m_normal) >= 0.0f) {
+    if (Dot(m_player->m_velocity, m_player->m_normal) >= 0.0f) {
         PlayerBase *player = m_player.get();
-        Vector3 proj(player->m_normal * Dot(player->field_0x18, player->m_normal));
-        m_player->field_0x18 -= proj;
+        Vector3 proj(player->m_normal * Dot(player->m_velocity, player->m_normal));
+        m_player->m_velocity -= proj;
     }
 
-    float speedSq = m_player->field_0x18.LengthSquared();
+    float speedSq = m_player->m_velocity.LengthSquared();
     m_rollingRest -= dt;
     if (m_rollingRest <= 0.0f || speedSq < 150.0f * 150.0f) {
         if (IsMotionEnd(m_player) && CanStandUp()) {
             StopAttack();
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
-            m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
+            m_player->m_velocity = m_player->m_velocity.Normalized() * 150.0f;
             m_rollingRest = 0.0f;
         }
     }

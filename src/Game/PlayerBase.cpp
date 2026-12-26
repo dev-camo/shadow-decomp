@@ -33,7 +33,7 @@ namespace Player {
 PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     : PlayerObject(1), m_input(new PlayerInput()) {
     field_0x5C = arg0;
-    fn_801DC984(name);
+    SetName(name);
     m_character = character;
     m_rotateOrder = 2;
     m_invincibleCount = 0;
@@ -116,10 +116,10 @@ void PlayerBase::fn_801DC97C(CharCommand *command) {
     command->fn_801D9CFC(boost::weak_ptr<CharInfo>(m_self));
 }
 
-void PlayerBase::fn_8007A4CC(int arg0) {
-    field_0x54 = arg0;
+void PlayerBase::SetUserID(int userID) {
+    m_userID = userID;
     if (m_options != NULL) {
-        m_options->SetUser(arg0);
+        m_options->SetUserID(userID);
     }
 }
 
@@ -129,7 +129,7 @@ void PlayerBase::UpdateGround() {
 }
 
 bool PlayerBase::IsDamageFatal() {
-    s32 index = field_0x54;
+    s32 index = m_userID;
     if (m_status.Test(PlayerStatus::Super)) {
         return false;
     }

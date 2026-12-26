@@ -49,11 +49,11 @@ ControlVacuum::~ControlVacuum() {
  * being pulled in (GetVacuumingObjectCount() == 0); state 1 waits for FLAG_TRIGGER; state 100
  * starts sucking once the player's motion allows it and returns to state 0 when the trigger is
  * released; state 101 stops once an object has arrived; state 102 stops when the trigger is
- * released; state 103 shoots an arrived object, passing the player's field_0x18 (its velocity,
- * inferred); state 200 waits 0.3 seconds. Every frame the weapon learns the player's status bit
- * UnlimitedBullet and SearchWeaponTarget follows whether a held object has arrived; ammunition
- * spent is taken from the owner, an empty owner stops the weapon, and an idle owner left without
- * ammunition gets its slot 11 call. */
+ * released; state 103 shoots an arrived object, passing the player's velocity; state 200 waits 0.3
+ * seconds. Every frame the weapon learns the player's status bit UnlimitedBullet and
+ * SearchWeaponTarget follows whether a held object has arrived; ammunition spent is taken from the
+ * owner, an empty owner stops the weapon, and an idle owner left without ammunition gets its slot
+ * 11 call. */
 void ControlVacuum::Update(float dt) {
     m_time += dt;
 
@@ -95,7 +95,7 @@ void ControlVacuum::Update(float dt) {
         break;
     case 103:
         if (m_weapon->IsHeldObjectArrived()) {
-            m_weapon->Shoot(&m_owner->m_owner->field_0x18);
+            m_weapon->Shoot(&m_owner->m_owner->m_velocity);
             m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
             m_time = 0.0f;
             m_state = 200;

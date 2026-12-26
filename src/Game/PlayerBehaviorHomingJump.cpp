@@ -34,11 +34,11 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     }
     if (homingArgs.m_isHighJump) {
         m_timer = 0.75f;
-        m_player->field_0x18 = direction * 200.0f;
+        m_player->m_velocity = direction * 200.0f;
         m_accel = direction * 180.0f;
     } else {
         m_timer = 0.75f;
-        m_player->field_0x18 = direction * 150.0f;
+        m_player->m_velocity = direction * 150.0f;
         m_accel = direction * 100.0f;
     }
     m_player->m_status.Reset(PlayerStatus::OnGround);
@@ -49,7 +49,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_attack->Start(Attack::KIND_JUMP);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
     m_mode = MODE_ACCELERATE;
-    fn_8034DF48(1, m_player->field_0x54);
+    fn_8034DF48(1, m_player->m_userID);
 }
 
 void HomingJump::Finalize(Type::Id) {
@@ -69,7 +69,7 @@ void HomingJump::Update(float dt) {
         if (m_timer < 0.0f) {
             m_mode++;
         } else {
-            m_player->field_0x24 += m_accel;
+            m_player->m_acceleration += m_accel;
         }
         break;
     }

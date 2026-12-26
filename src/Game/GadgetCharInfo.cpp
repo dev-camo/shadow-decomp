@@ -69,6 +69,6 @@ boost::shared_ptr<GadgetCharInfo> fn_8015CB88(int arg0, int arg1, const char *na
     boost::shared_ptr<GadgetCharInfo> info =
         boost::shared_ptr<GadgetCharInfo>(new GadgetCharInfo(arg0));
     info->SetField0x5C(arg1);
-    info->fn_801DC984(name);
+    info->SetName(name);
     return info;
 }

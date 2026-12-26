@@ -43,10 +43,10 @@ void PostManageTask::Update(float dt) {
 }
 
 /* For players 0 and 1 that are live, fills a camera target info from the player, or from the
- * vehicle the player drives (position and the vector at 0x18), and passes it to the camera unit
- * with the index in the player's word at 0x54. The two-component vector at 0x4C comes from the
- * player's input unless play is stopped or the player's PlayerStatus::IgnoreInput is set.
- * Unchecked contract: a live character info is a PlayerBase, and a driven vehicle is live. */
+ * vehicle the player drives (position and velocity), and passes it to the camera unit with the
+ * index in the player's m_userID. The two-component vector at 0x4C comes from the player's input
+ * unless play is stopped or the player's PlayerStatus::IgnoreInput is set. Unchecked contract: a
+ * live character info is a PlayerBase, and a driven vehicle is live. */
 void UpdateCameraTargets() {
     PlayerManager *players = PlayerManager::Instance();
     /* The original tests the player index with bne, as for i != 2 (i < 2 gives blt). */
@@ -60,11 +60,11 @@ void UpdateCameraTargets() {
             PJSCameraTargetInfo info;
             if (player->m_vehicle.expired()) {
                 info.m_cameraTargetPos = player->m_position;
-                info.field_0xC = player->field_0x18;
+                info.field_0xC = player->m_velocity;
             } else {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle = player->m_vehicle.lock();
                 info.m_cameraTargetPos = vehicle->m_position;
-                info.field_0xC = vehicle->field_0x18;
+                info.field_0xC = vehicle->m_velocity;
             }
             info.field_0x18 = player->GetUp();
             info.field_0x24 = player->GetForward();
@@ -74,14 +74,14 @@ void UpdateCameraTargets() {
                 !player->m_status.Test(Player::PlayerStatus::IgnoreInput)) {
                 info.field_0x4C = player->GetInput()->m_subStick;
             }
-            /* Matching workaround: the manager is named before the call because the original
-             * loads the player's word at 0x54 after Instance returns; with the call written
-             * directly on Instance() the player pointer is kept in r23 instead (6 words). The PS2
-             * release (SLUS-21261) reads the word through an inline getter (its copy at 0x399A50),
-             * but with one the function is four bytes too long here. Revisit if the original form
-             * of the call is found. */
+            /* Matching workaround: the manager is named before the call because the original loads
+             * the player's m_userID after Instance returns; with the call written directly on
+             * Instance() the player pointer is kept in r23 instead (6 words). The PS2 release
+             * (SLUS-21261) reads it through an inline getter (its copy at 0x399A50), but with one
+             * the function is four bytes too long here. Revisit if the original form of the call is
+             * found. */
             UnkManager_80009548 *cameras = UnkManager_80009548::Instance();
-            cameras->SetTargetInfo(player->field_0x54, info);
+            cameras->SetTargetInfo(player->m_userID, info);
         }
     }
 }

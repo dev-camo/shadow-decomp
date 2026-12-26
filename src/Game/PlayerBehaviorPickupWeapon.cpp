@@ -53,7 +53,7 @@ void PickupWeapon::Initialize(Type::Id, const InitializeArgs &args) {
     }
     m_player->m_motionEventHandler = boost::bind(&PickupWeapon::OnMotionEvent, this, _1);
     m_eventFired = false;
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
 }
 
 void PickupWeapon::Finalize(Type::Id) {

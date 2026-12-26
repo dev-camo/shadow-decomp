@@ -77,7 +77,7 @@ void Idle::Update(float) {
     MoveWithCollision(m_player, 0);
 
     if (CanStandStill(m_player) && !m_player->m_status.Test(PlayerStatus::HasInput) &&
-        IsNearZero(m_player->field_0x18) && m_player->m_status.Test(PlayerStatus::OnGround)) {
+        IsNearZero(m_player->m_velocity) && m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->m_status.Set(PlayerStatus::StandStill);
     } else {
         m_player->m_status.Reset(PlayerStatus::StandStill);
@@ -88,7 +88,7 @@ void Idle::Update(float) {
         return;
     }
 
-    if (m_player->field_0x18.LengthSquared() > 25.0f ||
+    if (m_player->m_velocity.LengthSquared() > 25.0f ||
         m_player->m_status.Test(PlayerStatus::HasInput)) {
         m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
     }

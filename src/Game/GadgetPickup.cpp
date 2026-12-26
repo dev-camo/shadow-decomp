@@ -25,7 +25,7 @@ PickupBaseTask::PickupBaseTask(Task *parent, const boost::shared_ptr<PickupBase>
     : Task(parent) {
     m_unit = unit;
     m_radiusSq = 0.0f;
-    m_name = m_unit->field_0x3C;
+    m_name = m_unit->m_name;
 }
 
 PickupBaseTask::~PickupBaseTask() {}

@@ -69,7 +69,7 @@ void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsEdgeHang *edgeArgs = dynamic_cast<const InitializeArgsEdgeHang *>(&args);
     m_player->m_status.Set(PlayerStatus::Hang);
     m_player->m_abilities.Set(PlayerAbility::Jump);
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     m_player->m_motion->SetMotion(PlayerMotion::STATE_EDGE_HANG, 0.0f);
     m_mode = MODE_HANG;
     m_step = 0;
@@ -86,7 +86,7 @@ void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->m_sound->PlaySound(0x12);
-    fn_8034DF48(10, m_player->field_0x54);
+    fn_8034DF48(10, m_player->m_userID);
 }
 
 void EdgeHang::Finalize(Type::Id) {
@@ -141,7 +141,7 @@ void EdgeHang::UpdateHang(float dt) {
         m_step = 0;
         break;
     case ACTION_LET_GO:
-        m_player->field_0x18 = -m_player->GetForward() * 50.0f;
+        m_player->m_velocity = -m_player->GetForward() * 50.0f;
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         break;
     }
@@ -155,7 +155,7 @@ void EdgeHang::UpdateClimb(float dt) {
         m_player->m_status.Reset(PlayerStatus::OwnMoveRecord);
         m_player->ResetMoveCallback();
         m_player->ClearMoveRecord();
-        m_player->field_0x18 += m_player->m_up * 140.0f;
+        m_player->m_velocity += m_player->m_up * 140.0f;
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
         m_passedUpTime = 0.0f;
@@ -167,7 +167,7 @@ void EdgeHang::UpdateClimb(float dt) {
         }
         break;
     case 2:
-        m_player->field_0x24 += m_player->GetForward() * 220.0f;
+        m_player->m_acceleration += m_player->GetForward() * 220.0f;
         break;
     }
     m_player->UpdatePosition();

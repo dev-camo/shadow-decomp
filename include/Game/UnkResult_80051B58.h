@@ -70,10 +70,10 @@ fn_8005A9D0(int arg0, const Vector3 *start, const Vector3 *end,
 UnkResult_80051B58
 fn_8005B1F8(const UnkParams_80051D10 &params, int arg0,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
-/* Tests the segment from start to end without an attack object, excluding hits belonging to
- * ownerId (USA (GUPE8P) 0x8005B2F0; behaviour from its body). */
-UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end, int ownerId);
-/* Like fn_8005B1F8, without an attack object: calls fn_8005B2F0 with the locked owner's field_0x54
+/* Tests the segment from start to end without an attack object, excluding the hits of owners whose
+ * m_userID is userID, unless that is -1 (USA (GUPE8P) 0x8005B2F0; behaviour from its body). */
+UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end, int userID);
+/* Like fn_8005B1F8, without an attack object: calls fn_8005B2F0 with the locked owner's m_userID
  * (USA (GUPE8P) 0x8005B490; behaviour from its body). */
 UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0);
 /* Returns the result of the function at 0xC of the record that fn_80051C34 uses for kind, called

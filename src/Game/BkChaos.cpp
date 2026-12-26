@@ -189,8 +189,8 @@ void BkChibiChaos::Update(float dt) {
         target.x += m_destination.x;
         target.y = m_destination.y;
         target.z += m_destination.z;
-        m_charInfo->field_0x24 = target - m_charInfo->m_position;
-        m_charInfo->field_0x24 *= fn_8040EC80(0.0f, 1.0f);
+        m_charInfo->m_acceleration = target - m_charInfo->m_position;
+        m_charInfo->m_acceleration *= fn_8040EC80(0.0f, 1.0f);
         for (std::list<BkChibiChaos *>::iterator it = m_owner->m_chibis.begin();
              it != m_owner->m_chibis.end();) {
             BkChibiChaos *other = *it++;
@@ -200,12 +200,12 @@ void BkChibiChaos::Update(float dt) {
             Vector3 offset(m_charInfo->m_position - other->m_charInfo->m_position);
             float distance = offset.Length();
             if (distance > 0.1f && distance < 50.0f) {
-                m_charInfo->field_0x24 += offset.Normalized() * 10.0f / distance;
+                m_charInfo->m_acceleration += offset.Normalized() * 10.0f / distance;
             }
         }
-        fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 0.1f,
-                    dt);
-        Vector2 angles = fn_8040F760(m_charInfo->field_0x18);
+        fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    0.1f, dt);
+        Vector2 angles = fn_8040F760(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
@@ -218,11 +218,11 @@ void BkChibiChaos::Update(float dt) {
         }
         if (m_charInfo->m_position.y < m_owner->m_moveHeightMin) {
             m_charInfo->m_position.y = m_owner->m_moveHeightMin;
-            m_charInfo->field_0x18.y = 0.0f;
+            m_charInfo->m_velocity.y = 0.0f;
         }
         if (m_owner->m_moveHeightMax < m_charInfo->m_position.y) {
             m_charInfo->m_position.y = m_owner->m_moveHeightMax;
-            m_charInfo->field_0x18.y = 0.0f;
+            m_charInfo->m_velocity.y = 0.0f;
         }
         if (m_flags & FLAG_COMBINE) {
             m_state = STATE_COMBINE;
@@ -232,9 +232,9 @@ void BkChibiChaos::Update(float dt) {
     case STATE_COMBINE: {
         Vector3 toOwner(m_owner->GetBodyPosition() - m_charInfo->m_position);
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
-        m_charInfo->field_0x18 = velocity;
-        fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &lbl_805E07A0, 0.1f, dt);
-        Vector2 angles = fn_8040F760(m_charInfo->field_0x18);
+        m_charInfo->m_velocity = velocity;
+        fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &lbl_805E07A0, 0.1f, dt);
+        Vector2 angles = fn_8040F760(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
@@ -255,16 +255,16 @@ void BkChibiChaos::Update(float dt) {
             speed = Min(speed, fn_8018346C(m_owner) / m_owner->GetCombineTime());
             Vector3 velocity(toPoint * speed / distance);
             if (!fn_8000B044(dt)) {
-                m_charInfo->field_0x24 = (velocity - m_charInfo->field_0x18) / dt;
+                m_charInfo->m_acceleration = (velocity - m_charInfo->m_velocity) / dt;
             } else {
-                m_charInfo->field_0x24.Clear();
+                m_charInfo->m_acceleration.Clear();
             }
         } else {
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
         }
-        fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 0.1f,
-                    dt);
-        Vector2 angles = fn_8040F760(m_charInfo->field_0x18);
+        fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    0.1f, dt);
+        Vector2 angles = fn_8040F760(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (distance < 5.0f) {

@@ -171,7 +171,7 @@ void BkLarva::fn_8018B3F0() {
     offset = m_generator->m_matrix * offset;
     m_charInfo->m_position = m_generator->m_position + offset;
     m_charInfo->m_rotation = m_generator->m_rotation;
-    m_charInfo->field_0x18.Clear();
+    m_charInfo->m_velocity.Clear();
 }
 
 /* Moves the larva by its velocity and push, lets a shown larva fall, keeps it inside the
@@ -179,11 +179,11 @@ void BkLarva::fn_8018B3F0() {
  * by the character info's rotation and moved to its position; the target goes 5 above it. */
 void BkLarva::fn_8018B12C(float dt) {
     Vector3 previous(m_charInfo->m_position);
-    m_charInfo->m_position += m_charInfo->field_0x18 * dt;
+    m_charInfo->m_position += m_charInfo->m_velocity * dt;
     m_charInfo->m_position += m_charInfo->field_0x9C;
     m_charInfo->field_0x9C.Clear();
     if (field_0x98) {
-        m_charInfo->field_0x18.y -= lbl_804CC424[ENEMY_BK_LARVA][6] * dt;
+        m_charInfo->m_velocity.y -= lbl_804CC424[ENEMY_BK_LARVA][6] * dt;
     }
     if (!m_generator->m_boundary.fn_801A69A0(m_charInfo->m_position)) {
         m_charInfo->m_position = previous;
@@ -242,7 +242,7 @@ void BkLarva::Update(float dt) {
         fn_8018A92C();
         if (m_charInfo->m_position.y < m_generator->m_position.y) {
             m_charInfo->m_position.y = m_generator->m_position.y;
-            m_charInfo->field_0x18.y = 0.0f;
+            m_charInfo->m_velocity.y = 0.0f;
             m_timer = fn_8040EC80(1.0f, 2.0f);
             field_0x98 = false;
             field_0xCC = STATE_WAIT;
@@ -267,12 +267,12 @@ void BkLarva::Update(float dt) {
                 direction = direction * fn_8040EC80(minSpeed, m_generator->fn_8018B114());
                 direction = RotateY(direction, fn_8040EC80(-10.0f * (lbl_805FAD38 / 180.0f),
                                                            10.0f * (lbl_805FAD38 / 180.0f)));
-                m_charInfo->field_0x18 = m_generator->m_matrix * direction;
+                m_charInfo->m_velocity = m_generator->m_matrix * direction;
             } else {
                 float maxSpeed = m_generator->fn_8018B114();
                 Vector3 velocity(fn_8040EC80(m_generator->fn_80189600(), maxSpeed), 0.0f, 0.0f);
                 velocity = RotateY(velocity, lbl_805FAD38 * (2.0f * fn_8040EE90()));
-                m_charInfo->field_0x18 = m_generator->m_matrix * velocity;
+                m_charInfo->m_velocity = m_generator->m_matrix * velocity;
             }
             if (m_generator->m_soundCount < 3) {
                 m_generator->m_soundCount++;
@@ -285,7 +285,7 @@ void BkLarva::Update(float dt) {
         fn_8018A92C();
         if (m_timer < 0.0f) {
             m_timer = fn_8040EC80(0.5f, 1.0f);
-            m_charInfo->field_0x18.Clear();
+            m_charInfo->m_velocity.Clear();
             if (field_0xA8.m_owner != 0) {
                 m_generator->m_soundCount--;
                 field_0xA8.Stop();
@@ -452,7 +452,7 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
         velocity = m_generator->m_up;
         velocity *= 20.0f;
     }
-    m_charInfo->field_0x18 = velocity;
+    m_charInfo->m_velocity = velocity;
     m_charInfo->m_rotation.y = std::atan2(param.field_0x34.x, param.field_0x34.z);
     if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
         AudioManager::Instance()->Play(0x6004, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

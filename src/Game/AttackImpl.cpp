@@ -57,11 +57,11 @@ class AttackImpl {
     /* Pass param to the first (0x801B507C) and second (0x801B5034) callback when it is set. */
     void fn_801B507C(AttackCallbackParam &param);
     void fn_801B5034(AttackCallbackParam &param);
-    /* When param's attack object and its owner (the attacker) still lock and field_0x0 is not
-     * null: if the attacker's word at 0x54 equals field_0x0's or the attacker's word at 0x5C is 2,
-     * stores 8 in param's word at 0x54 and returns without calling the third callback. In every
-     * other case, calls the third callback with param when one is set (0x801B4F04). field_0x0
-     * must be null or point to a live character info; it is tested for null only. */
+    /* When param's attack object and its owner (the attacker) still lock and field_0x0 is not null:
+     * if the attacker's m_userID equals field_0x0's or the attacker's word at 0x5C is 2, stores 8
+     * in param's word at 0x54 and returns without calling the third callback. In every other case,
+     * calls the third callback with param when one is set (0x801B4F04). field_0x0 must be null or
+     * point to a live character info; it is tested for null only. */
     void fn_801B4F04(AttackCallbackParam &param);
 
     /* 0x00 */ CharInfo *field_0x0;
@@ -143,10 +143,10 @@ void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
 
         if (attacker) {
-            /* The attacker's word is read before the pointer at 0x0 is loaded. */
-            s32 attackerWord = attacker->field_0x54;
+            /* The attacker's number is read before the pointer at 0x0 is loaded. */
+            int attackerUserID = attacker->m_userID;
 
-            if (attackerWord == field_0x0->field_0x54) {
+            if (attackerUserID == field_0x0->m_userID) {
                 param.field_0x54 = 8;
                 return;
             }

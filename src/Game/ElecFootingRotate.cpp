@@ -35,7 +35,7 @@ class ElecFootingRotateObj {
     ~ElecFootingRotateObj();
 
     /* Moves the footing to its place on the holder's circle, gives it the circle angle as its y
-     * rotation and stores its movement in the character info's field_0x18 (name inferred). */
+     * rotation and stores its movement in the character info's m_velocity (name inferred). */
     void UpdatePosition();
     /* Places the model at the character info's position, turned by its y rotation (name
      * inferred). */
@@ -133,7 +133,7 @@ void ElecFootingRotateObj::UpdatePosition() {
     Vector3 previous = m_charInfo->m_position;
     m_charInfo->m_position = m_holder->m_position + offset;
     m_charInfo->m_rotation.y = angle;
-    m_charInfo->field_0x18 = m_charInfo->m_position - previous;
+    m_charInfo->m_velocity = m_charInfo->m_position - previous;
 }
 
 void ElecFootingRotateObj::UpdateModelMatrix() {

@@ -87,7 +87,7 @@ void LightDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
     float scale = 0.5f * (m_lastDistance / s_searchRange) + 0.5f;
-    m_player->field_0x18 *= scale;
+    m_player->m_velocity *= scale;
     m_sound.Stop();
 }
 
@@ -103,8 +103,8 @@ void LightDash::Update(float dt) {
     }
 
     Vector3 toTarget = (m_targetPos - m_player->m_position).Normalized();
-    m_player->field_0x24 += toTarget * 5000.0f;
-    m_player->field_0x18 = toTarget * m_player->field_0x18.Length();
+    m_player->m_acceleration += toTarget * 5000.0f;
+    m_player->m_velocity = toTarget * m_player->m_velocity.Length();
 
     if (!IsPathClear()) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));

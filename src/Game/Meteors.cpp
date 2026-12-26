@@ -158,8 +158,8 @@ void Meteors::Update(float dt) {
         break;
     }
     case 1: {
-        m_charInfo->field_0x18 = m_params.m_direction * (m_params.m_moveSpeed * dt);
-        m_charInfo->m_position += m_charInfo->field_0x18;
+        m_charInfo->m_velocity = m_params.m_direction * (m_params.m_moveSpeed * dt);
+        m_charInfo->m_position += m_charInfo->m_velocity;
 
         m_timer -= dt;
         if (m_timer < 0.0f) {
@@ -193,7 +193,7 @@ void Meteors::Update(float dt) {
             if (probe.get() != 0) {
                 UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius);
 
-                Vector3 motion = m_charInfo->field_0x18;
+                Vector3 motion = m_charInfo->m_velocity;
                 boost::shared_ptr<CollisionResultList> hits(
                     ProbeWorldSingleton::Instance()->fn_80021934(
                         &sphere, &motion, 3, 0xF, 0, fn_8021FE5C,

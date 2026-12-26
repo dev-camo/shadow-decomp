@@ -75,11 +75,11 @@ void Sound::PlayMotionSound(int index, int idOffset) {
             stick->PlaySound(idOffset);
             switch (stick->GetKind()) {
             case 0x20:
-                fn_8034DF48(11, m_player->field_0x54);
+                fn_8034DF48(11, m_player->m_userID);
                 break;
             case 0x39:
             case 0x3A:
-                fn_8034DF48(0, m_player->field_0x54);
+                fn_8034DF48(0, m_player->m_userID);
                 break;
             }
         }

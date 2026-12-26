@@ -43,12 +43,12 @@ struct UnkHitContext_8010750C {
 CHECK_SIZEOF(UnkHitContext_8010750C, 0xC);
 
 HealingUnit::HealingUnit() : PickupBase(0x4E) {
-    fn_801DC984("HealingUnit");
+    SetName("HealingUnit");
 }
 
 HealingUnit::HealingUnit(const boost::weak_ptr<CharInfo> &owner)
     : PickupBase(0x4E), m_owner(owner) {
-    fn_801DC984("HealingUnit");
+    SetName("HealingUnit");
 }
 
 HealingUnit::~HealingUnit() {
@@ -69,7 +69,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&HealingUnit::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
-    m_charInfo->fn_801DC984("HealingUnit");
+    m_charInfo->SetName("HealingUnit");
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&HealingUnit::OnSetGrabPosition, this, _1));
 
@@ -190,10 +190,10 @@ void HealingUnit::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<ThrowCommand &>(command).field_0x1C;
             field_0x8C = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-8.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -206,9 +206,9 @@ void HealingUnit::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<CastCommand &>(command).field_0x1C;
             field_0x8C = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -246,9 +246,9 @@ void HealingUnit::UpdateHeldPosition() {
 
 void HealingUnit::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->field_0x24 += field_0x90 * field_0x8C;
+        m_charInfo->m_acceleration += field_0x90 * field_0x8C;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
@@ -264,13 +264,13 @@ void HealingUnit::UpdateMotion(float dt) {
         WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
-            m_charInfo->field_0x18 = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BURST;
         }
     }
 
     m_previousPosition = m_charInfo->m_position;
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 }
 
 /* The hit callback of HealingBlast::OnCollision (placeholder name): when the context is not null,

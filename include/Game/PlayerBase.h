@@ -128,8 +128,8 @@ class PlayerBase : public PlayerObject {
   public:
     PlayerBase(int arg0, UnkCharacterId character, const char *name);
     virtual ~PlayerBase();
-    /* 0x800798E8: also stores the argument at 0x54, then passes it on to the options. */
-    virtual void fn_8007A4CC(int arg0);
+    /* 0x800798E8: as in CharInfo, then passes userID on to the options. */
+    virtual void SetUserID(int userID);
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
     /* Creates the history and the options. The overrides, which create the tasks, call it. */
@@ -150,8 +150,8 @@ class PlayerBase : public PlayerObject {
     virtual boost::weak_ptr<PickupCharInfo> GetHeldObject() {
         return boost::weak_ptr<PickupCharInfo>();
     }
-    /* Whether the next damage kills the player: true when the player with the number at 0x54 has no
-     * rings, unless the status bit Super or Barrier is set. False when the number is negative or
+    /* Whether the next damage kills the player: true when the player with the number m_userID has
+     * no rings, unless the status bit Super or Barrier is set. False when the number is negative or
      * StageStatus::GetPlayer returns null for it. */
     virtual bool IsDamageFatal();
 

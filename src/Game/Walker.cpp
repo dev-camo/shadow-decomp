@@ -267,7 +267,7 @@ void Walker::Update(float dt) {
     m_hitList.Decrement(1);
     m_hitList.RemoveExpired();
 
-    field_0x24.Clear();
+    m_acceleration.Clear();
     field_0xF8.Clear();
     field_0x64 = m_position;
     field_0x104.Reset(4);
@@ -401,7 +401,7 @@ void Walker::fn_801ADA88(float dt) {
 
     m_charaColli->Move(&position, &movement, 1, 0);
     if (m_charaColli->IsOnGround() && !fn_8000A950(dt)) {
-        field_0x18 = movement * (1.0f / dt);
+        m_velocity = movement * (1.0f / dt);
     }
     m_position = position;
 }
@@ -441,7 +441,7 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
             field_0x108 = 2.0f;
             AudioManager::Instance()->Play(0x2052, 0, 0);
             if (!fn_801B67C4().expired()) {
-                fn_8034DF48(4, fn_801B67C4().lock()->field_0x54);
+                fn_8034DF48(4, fn_801B67C4().lock()->m_userID);
             }
         }
     }
@@ -467,7 +467,7 @@ void Walker::fn_801AD700(AttackCallbackParam &param) {
         return;
     }
     param.m_damage = 4.0f;
-    param.field_0x4C = field_0x18.Length();
+    param.field_0x4C = m_velocity.Length();
     param.field_0x34 = Vector3(0.0f, -1.0f, 0.0f);
 }
 
@@ -515,14 +515,14 @@ void Walker::fn_801AD3BC(float dt) {
     case 1:
         if (m_model->GetFlags()->Test(WalkerModel::FLAG_JUMP_LAUNCH)) {
             m_charaColli->ClearOnGround();
-            field_0x18 += field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f);
+            m_velocity += field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f);
             field_0xE0 = 2400.0f;
             m_step++;
         }
         return;
     case 2:
         if (field_0x104.Test(2)) {
-            field_0x24 += field_0xEC * (fn_801B6938() == 5 ? 500.0f : 250.0f);
+            m_acceleration += field_0xEC * (fn_801B6938() == 5 ? 500.0f : 250.0f);
             field_0xDC += dt;
             if (field_0xDC >= 1.25f) {
                 field_0x104.Reset(2);
@@ -533,7 +533,7 @@ void Walker::fn_801AD3BC(float dt) {
         break;
     }
 
-    if (Dot(field_0x18, field_0xEC) <= 0.0f) {
+    if (Dot(m_velocity, field_0xEC) <= 0.0f) {
         ChangeState(2);
     } else if (m_charaColli->IsOnGround()) {
         ChangeState(3);
@@ -614,11 +614,11 @@ void Walker::fn_801ACE34(float dt) {
         if (cosine > std::cos(maxTilt)) {
             up = m_charaColli->m_groundNormal;
         }
-        field_0x24 += up * gravity;
+        m_acceleration += up * gravity;
     }
 
-    if (field_0x104.Test(3) && Dot(field_0x18, up) < 0.0f) {
-        field_0x24 += up * 400.0f;
+    if (field_0x104.Test(3) && Dot(m_velocity, up) < 0.0f) {
+        m_acceleration += up * 400.0f;
         field_0xE4 = 300.0f;
         field_0xE8 = 7.0f;
     } else {
@@ -636,21 +636,21 @@ void Walker::fn_801ACE34(float dt) {
         float speed = Dot(field_0xF8, forward);
         speed = Max(speed, 0.05f);
         if (m_charaColli->IsOnGround()) {
-            field_0x24 += forward * speed * field_0xE0;
+            m_acceleration += forward * speed * field_0xE0;
         } else {
-            field_0x24 += field_0xF8 * speed * field_0xE0;
+            m_acceleration += field_0xF8 * speed * field_0xE0;
         }
     }
 
     Vector3 velocityAcross;
     Vector3 velocityAlong;
-    fn_8040F990(&velocityAlong, &velocityAcross, field_0x18, up);
+    fn_8040F990(&velocityAlong, &velocityAcross, m_velocity, up);
     Vector3 accelerationAcross;
     Vector3 accelerationAlong;
-    fn_8040F990(&accelerationAlong, &accelerationAcross, field_0x24, up);
+    fn_8040F990(&accelerationAlong, &accelerationAcross, m_acceleration, up);
     fn_804103E8(&m_position, &velocityAcross, &accelerationAcross, field_0xE4, dt);
     fn_804103E8(&m_position, &velocityAlong, &accelerationAlong, field_0xE8, dt);
-    field_0x18 = velocityAcross + velocityAlong;
+    m_velocity = velocityAcross + velocityAlong;
 }
 
 void Walker::fn_801ACC84(float dt) {

@@ -96,8 +96,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
         SELECT_WEAPON = 2
     };
 
-    /* Builds the PickupBase with 4, zeroes m_params and calls fn_801DC984 with
-     * "ContainerWeapon". */
+    /* Builds the PickupBase with 4, zeroes m_params and calls SetName with "ContainerWeapon". */
     ContainerWeapon();
     virtual ~ContainerWeapon();
 

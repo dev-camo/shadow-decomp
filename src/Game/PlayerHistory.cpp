@@ -11,8 +11,8 @@ namespace Player {
 void PlayerHistoryRecord::Save(PlayerBase *player) {
     inputVector = player->m_inputVector;
     position = player->m_position;
-    velocity = player->field_0x18;
-    acceleration = player->field_0x24;
+    velocity = player->m_velocity;
+    acceleration = player->m_acceleration;
     normal = player->m_normal;
     forward = player->GetForward();
     rotation = player->m_rotation;

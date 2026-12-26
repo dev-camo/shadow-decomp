@@ -120,8 +120,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* Both constructors build the PickupBase with 0x4E and call fn_801DC984 with "HealingUnit";
-     * the second also copies owner. */
+    /* Both constructors build the PickupBase with 0x4E and call SetName with "HealingUnit"; the
+     * second also copies owner. */
     HealingUnit();
     HealingUnit(const boost::weak_ptr<CharInfo> &owner);
     /* When the owner still exists (its weak pointer locks), sends it a new UseCommand naming
@@ -135,7 +135,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo
      * (PickupCharInfo(0x4E)), installs OnCommand as its command unit's handler, creates its target
-     * (fn_801E4160 with 0x80 and 30), calls its fn_801DC984 with "HealingUnit" and installs
+     * (fn_801E4160 with 0x80 and 30), calls its SetName with "HealingUnit" and installs
      * OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN and
      * calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the pointers
      * is tested for null. */
@@ -167,13 +167,13 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
-    /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration
-     * (field_0x24). Advances m_charInfo's position and velocity (field_0x18) by fn_804103E8 with
-     * that acceleration, a drag of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy
-     * of m_previousPosition, the movement since it, m_sweepFlags and 10 to fn_801BFC28; when the
-     * result is true, moves m_charInfo to that copy, sets its velocity to the movement divided by
-     * dt and enters STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets
-     * its acceleration with Vector3::Clear. */
+    /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration.
+     * Advances m_charInfo's position and velocity by fn_804103E8 with that acceleration, a drag of
+     * 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
+     * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
+     * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
+     * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
+     * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* Moves m_charInfo to the grab matrix's translation, places the model with the grab matrix
      * (without testing the model pointer) and copies m_charInfo's position and rotation to the

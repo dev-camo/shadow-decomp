@@ -37,7 +37,7 @@ void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDarkSpin &darkSpinArgs = static_cast<const InitializeArgsDarkSpin &>(args);
     m_path = darkSpinArgs.m_path;
     m_path.SetRotationBlend(true);
-    m_speed = m_player->field_0x18.Length();
+    m_speed = m_player->m_velocity.Length();
     m_pathUp = m_player->GetUp();
     m_player->StartIgnoreInput();
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
@@ -112,7 +112,7 @@ bool DarkSpin::MoveAlongPath(float dt) {
         return false;
     }
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     return true;
 }

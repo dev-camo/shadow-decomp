@@ -176,9 +176,9 @@ void Helicopter::UpdateBody(float dt) {
 
         movement = m_charInfo->m_position - movement;
         if (fn_8000A950(dt)) {
-            m_charInfo->field_0x18 = lbl_805E07A0;
+            m_charInfo->m_velocity = lbl_805E07A0;
         } else {
-            m_charInfo->field_0x18 = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement * (1.0f / dt);
         }
         UpdateTilt(dt);
     }
@@ -234,7 +234,7 @@ void Helicopter::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
-    m_charInfo->field_0x18.Clear();
+    m_charInfo->m_velocity.Clear();
     owner->GetParams(&m_params, sizeof(m_params));
 
     if (m_params.moveType == MOVE_CIRCLE) {
@@ -343,7 +343,7 @@ void Helicopter::MoveCircle(float dt) {
 }
 
 void Helicopter::UpdateTilt(float dt) {
-    if (!IsNearZero(m_charInfo->field_0x18)) {
+    if (!IsNearZero(m_charInfo->m_velocity)) {
         /* Matching workaround: horizontal is declared before up. The original keeps up at the
          * lower stack offset (0x60, horizontal at 0x6C), which this compiler gives to the
          * later-declared local; declared the other way round, 12 words of UpdateTilt differ (the
@@ -351,7 +351,7 @@ void Helicopter::UpdateTilt(float dt) {
         Vector3 horizontal;
         Vector3 up(0.0f, 1.0f, 0.0f);
 
-        fn_8040F990(0, &horizontal, m_charInfo->field_0x18, up);
+        fn_8040F990(0, &horizontal, m_charInfo->m_velocity, up);
         if (!IsNearZero(horizontal)) {
             Vector3 forward(0.0f, 0.0f, 1.0f);
 

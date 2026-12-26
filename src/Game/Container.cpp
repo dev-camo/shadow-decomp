@@ -38,7 +38,7 @@ static float s_angle = DegreesToRadians(45.0f);
 namespace Container {
 
 ContainerNormal::ContainerNormal() : PickupBase(4) {
-    fn_801DC984("ContainerNormal");
+    SetName("ContainerNormal");
 }
 
 ContainerNormal::~ContainerNormal() {}
@@ -52,7 +52,7 @@ void ContainerNormal::Initialize(SetAdapter *owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerNormal::OnCommand, this, _1));
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
-    m_charInfo->fn_801DC984("ContainerNormal");
+    m_charInfo->SetName("ContainerNormal");
     m_charInfo->SetField0x5C(4);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerNormal::OnSetGrabPosition, this, _1));
@@ -211,9 +211,9 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             m_breaker = thrown.field_0x14;
             field_0xAC = thrown.field_0x1C;
             field_0xA8 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
             m_model->DisableAllCollisionSettings();
 
@@ -222,7 +222,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
 
             Vector3 acceleration = field_0xAC * field_0xA8;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
-                        &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
+                        &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
@@ -235,9 +235,9 @@ void ContainerNormal::OnCommand(CharCommand &command) {
 
             field_0xAC = cast.field_0x1C;
             field_0xA8 = MetersToUnits(-32.0f);
-            m_charInfo->field_0x24.Clear();
+            m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+            m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
@@ -319,9 +319,9 @@ void ContainerNormal::OnAttack(AttackCallbackParam &param) {
 
 void ContainerNormal::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->field_0x24 += field_0xAC * field_0xA8;
+        m_charInfo->m_acceleration += field_0xAC * field_0xA8;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
@@ -337,13 +337,13 @@ void ContainerNormal::UpdateMotion(float dt) {
         WorldSingleton::Instance();
         if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
             m_charInfo->m_position = position;
-            m_charInfo->field_0x18 = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BROKEN;
         }
     }
 
     m_previousPosition = m_charInfo->m_position;
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 }
 
 void ContainerNormal::SpawnContents() {

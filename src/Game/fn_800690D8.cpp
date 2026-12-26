@@ -68,7 +68,7 @@ UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matri
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {
         side = 0;
-        velocity = owner->field_0x18;
+        velocity = owner->m_velocity;
     } else {
         side = 1;
         velocity.Clear();

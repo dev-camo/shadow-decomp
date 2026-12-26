@@ -360,7 +360,7 @@ void GunLift::Update(float dt) {
         muzzle = m_gunMatrix * s_muzzleOffset;
         direction = m_gunMatrix.TransformDirection(direction);
 
-        UnkParams_80051D10 params(fn_801B66EC(), 0, muzzle, direction, m_liftInfo->field_0x18);
+        UnkParams_80051D10 params(fn_801B66EC(), 0, muzzle, direction, m_liftInfo->m_velocity);
         UnkResult_80051B58 result = fn_80051AF0(0x1C, params, 5.0f);
 
         if (result.field_0x34 != 0) {
@@ -428,10 +428,10 @@ void GunLift::UpdateMatrices(float dt) {
         m_liftInfo->m_rotation = m_path.GetRotation(1, 0);
 
         if (fn_8000A950(dt)) {
-            m_liftInfo->field_0x18.Clear();
+            m_liftInfo->m_velocity.Clear();
         } else {
-            m_liftInfo->field_0x18 = m_liftInfo->m_position - previous;
-            m_liftInfo->field_0x18 = m_liftInfo->field_0x18 * (1.0f / dt);
+            m_liftInfo->m_velocity = m_liftInfo->m_position - previous;
+            m_liftInfo->m_velocity = m_liftInfo->m_velocity * (1.0f / dt);
         }
 
         Matrix34 matrix;

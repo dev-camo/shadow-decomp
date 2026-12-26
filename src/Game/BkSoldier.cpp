@@ -153,7 +153,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
       field_0x2C(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
     m_registrationId = EnemyManager::Instance()->Register(this);
     m_charInfo = fn_801A0030(field_0x1C);
-    m_charInfo->fn_801DC984(fn_8019A8F4(kind));
+    m_charInfo->SetName(fn_8019A8F4(kind));
     field_0x38 = m_charInfo;
     field_0x48.Clear();
     fn_8040E970(&field_0x60);

@@ -45,7 +45,7 @@ void SomethingHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HANG, 2.0f);
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
@@ -125,7 +125,7 @@ void SomethingHang::Update(float dt) {
     }
     MoveToHangPosition(dt);
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
 }
 

@@ -130,8 +130,8 @@ static void BeginEvent(EggLastMech *mech, EventId index) {
     } else {
         mech->m_position.Clear();
         fn_8040E970(&mech->m_rotation);
-        mech->field_0x24.Clear();
-        mech->field_0x18.Clear();
+        mech->m_acceleration.Clear();
+        mech->m_velocity.Clear();
         mech->GetCamera()->PlayMotion(event->enterCamera, lbl_805E07A0, lbl_805E07B8);
     }
 }
@@ -292,7 +292,7 @@ void Idle::Exit(EggLastMech *mech) {}
  * boss moves faster than 300; otherwise goes back from motion 14 or 15 to 10 (name inferred). */
 static void UpdateCornerMotion(EggLastMech *mech) {
     if (mech->GetArenaGrid()->IsBossInCorner()) {
-        if (mech->GetMotionControl()->fn_801A4494() == 10 && mech->field_0x18.Length() > 300.0f) {
+        if (mech->GetMotionControl()->fn_801A4494() == 10 && mech->m_velocity.Length() > 300.0f) {
             if (mech->GetPathNavigator()->m_direction == 1) {
                 mech->GetMotionControl()->fn_801A4898(15, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             } else {
@@ -381,8 +381,8 @@ void Flee::Execute(EggLastMech *mech) {
     } else {
         speed = mech->field_0xAC;
     }
-    mech->field_0x24 = (destination - mech->m_position).Normalized() * speed;
-    mech->field_0x24 -= mech->field_0x18;
+    mech->m_acceleration = (destination - mech->m_position).Normalized() * speed;
+    mech->m_acceleration -= mech->m_velocity;
     if (mech->m_reverseFlee) {
         mech->fn_8029EB5C(mech->m_position - direction, 4.0f);
     } else {
@@ -439,8 +439,8 @@ void Pursuit::Execute(EggLastMech *mech) {
 #endif
     mech->GetPathNavigator()->SampleNextPoint(&destination, &direction);
     float speed = mech->field_0xAC;
-    mech->field_0x24 = (destination - mech->m_position).Normalized() * speed;
-    mech->field_0x24 -= mech->field_0x18;
+    mech->m_acceleration = (destination - mech->m_position).Normalized() * speed;
+    mech->m_acceleration -= mech->m_velocity;
     mech->fn_8029EB5C(mech->m_position + direction, -1.0f);
 }
 

@@ -23,7 +23,7 @@ namespace BossSonic {
 
 /* Starts the dodge when both of the work's characters are live (name and behaviour inferred from
  * the commands it sends): sets the character's status bit ParallelMove, stores the direction in its
- * field_0x18 and sends it an AccelerateInputCommand with that direction and a StartJumpCommand. The
+ * m_velocity and sends it an AccelerateInputCommand with that direction and a StartJumpCommand. The
  * direction is the horizontal cross product of the vector from the character to m_partner with the
  * y axis, normalised, and negated when its dot product with that vector is 0 or more; that product
  * is 0 apart from rounding, so which case occurs depends on rounding. The vector to the target
@@ -43,7 +43,7 @@ static void StartDodge(const boost::shared_ptr<BossSonicWork> &work) {
         if (Dot(toPartner, direction) >= 0.0f) {
             direction *= -1.0f;
         }
-        npc->field_0x18 = direction;
+        npc->m_velocity = direction;
         npc->m_status.Set(PlayerStatus::ParallelMove);
         npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
         npc->ReceiveCommand(new StartJumpCommand(4));

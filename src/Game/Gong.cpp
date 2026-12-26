@@ -90,7 +90,7 @@ static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
     if (context->m_hitCount > 0) {
         speed = 560.0f;
     } else {
-        float ratio = hit->field_0x18.Length() / context->m_params->speed;
+        float ratio = hit->m_velocity.Length() / context->m_params->speed;
 
         if (ratio >= 1.0f) {
             ratio = 1.0f;

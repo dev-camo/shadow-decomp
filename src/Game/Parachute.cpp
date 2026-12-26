@@ -142,7 +142,7 @@ void Parachute::UpdateModelMatrix() {
 }
 
 void Parachute::UpdateMotion(float dt) {
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
+    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
                 dt);
     m_charInfo->m_position.y -= 66.0f * dt;
 
@@ -157,12 +157,12 @@ void Parachute::UpdateMotion(float dt) {
     WorldSingleton::Instance();
     if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
         m_charInfo->m_position = position;
-        m_charInfo->field_0x18 = movement * (1.0f / dt);
-        m_charInfo->field_0x18.y = 0.0f;
+        m_charInfo->m_velocity = movement * (1.0f / dt);
+        m_charInfo->m_velocity.y = 0.0f;
     }
 
     m_previousPosition = m_charInfo->m_position;
-    m_charInfo->field_0x24.Clear();
+    m_charInfo->m_acceleration.Clear();
 
     Vector3 start = m_charInfo->m_position;
     Vector3 end = start;
@@ -208,8 +208,8 @@ void Parachute::OnCommand(CharCommand &command) {
     case 1: {
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
-        m_charInfo->field_0x24 = accelerate->m_vector * 80.0f;
-        m_charInfo->field_0x24.y = 0.0f;
+        m_charInfo->m_acceleration = accelerate->m_vector * 80.0f;
+        m_charInfo->m_acceleration.y = 0.0f;
         break;
     }
     }

@@ -52,7 +52,7 @@ CHECK_SIZEOF(PickupBase, 0x70);
 
 /* GadgetPickup::PickupBaseTask (class name from RTTI, with Task as its only base): the task that
  * updates a pickup object. Its constructor (0x80168944) builds the Task under parent, copies unit,
- * zeroes m_radiusSq and points the task's name at the characters at 0x3C of the object. Its update
+ * zeroes m_radiusSq and takes the object's name (CharInfo::m_name) as the task's name. Its update
  * (0x80168834) calls the object's Update with dt, then finishes the task when the object's
  * TestFlags, given flags with only bit 1 set, reports true, and also, only when m_radiusSq > 0
  * (0, a negative value and a NaN skip it), when fn_80169BE4 reports true for the object

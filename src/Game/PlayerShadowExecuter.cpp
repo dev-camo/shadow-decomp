@@ -166,7 +166,7 @@ void ShadowExecuter::UpdateSuper() {
     if (!m_player->m_status.Test(PlayerStatus::Super)) {
         return;
     }
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->m_userID);
     if (playerStatus == 0) {
         return;
     }

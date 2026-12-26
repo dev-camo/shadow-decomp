@@ -53,7 +53,7 @@ void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::WallHang);
     m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
     m_player->m_abilities.Set(PlayerAbility::Jump);
-    m_player->field_0x18.Clear();
+    m_player->m_velocity.Clear();
     AlignToWall(wallArgs->m_wallNormal);
     m_wallNormal = wallArgs->m_wallNormal;
     m_lockTimer = 0.125f;
@@ -67,7 +67,7 @@ void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->m_sound->PlaySound(0x13);
-    fn_8034DF48(10, m_player->field_0x54);
+    fn_8034DF48(10, m_player->m_userID);
 }
 
 void WallHang::Finalize(Type::Id) {
@@ -168,7 +168,7 @@ void WallHang::Update(float dt) {
         }
         break;
     case MODE_RUN:
-        m_player->field_0x24 += forward * 500.0f;
+        m_player->m_acceleration += forward * 500.0f;
         m_player->UpdatePosition();
         m_player->m_up = m_wallNormal;
         if (!hasInput || Dot(inputVec, forward) <= 0.0f) {
@@ -191,7 +191,7 @@ void WallHang::Update(float dt) {
 void WallHang::PrintDebug() {}
 
 void WallHang::LetGo() {
-    m_player->field_0x18 = m_wallNormal * 50.0f;
+    m_player->m_velocity = m_wallNormal * 50.0f;
     m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
 }
 

@@ -18,10 +18,10 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* Unchecked contract: record->context is passed as an int * pointing to the owner id to ignore
- * (or -1 to accept all owners). */
+/* Unchecked contract: record->context is passed as an int * pointing to the CharInfo::m_userID of
+ * the owners to ignore (or -1 to accept all owners). */
 extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
-    int *ownerId = reinterpret_cast<int *>(record->context);
+    int *userID = reinterpret_cast<int *>(record->context);
     if ((record->flags & 0xC0018) != 0) {
         return false;
     }
@@ -30,8 +30,8 @@ extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
         if (info != 0) {
             boost::shared_ptr<CharInfo> charInfo = info->GetOwner().lock();
             if (charInfo.get() != 0) {
-                int id = *ownerId;
-                if (id != -1 && id == charInfo->field_0x54) {
+                int id = *userID;
+                if (id != -1 && id == charInfo->m_userID) {
                     return false;
                 }
             }
@@ -49,16 +49,16 @@ extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int 
     Vector3 dir = params.field_0x1C.Normalized();
     float dist = Dot(params.field_0x10 - owner->m_position, dir);
     Vector3 start = params.field_0x10 - dir * dist;
-    return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->field_0x54);
+    return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->m_userID);
 }
 
 extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end,
-                                          int ownerId) {
+                                          int userID) {
     Line segment(*start, *end);
     /* The original emits both stores (USA (GUPE8P) 0x8005B334); MWCC keeps the first store because
      * &context is passed to fn_80021FE4. */
     int context = -1;
-    context = ownerId;
+    context = userID;
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
         &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
@@ -108,7 +108,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
     Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
-        context = attack->m_owner.lock()->field_0x54;
+        context = attack->m_owner.lock()->m_userID;
     }
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
         &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
@@ -147,7 +147,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
     Line segment(*start, *end);
     int context = -1;
     if (attack.get() != 0 && !attack->m_owner.expired()) {
-        context = attack->m_owner.lock()->field_0x54;
+        context = attack->m_owner.lock()->m_userID;
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();

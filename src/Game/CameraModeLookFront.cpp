@@ -21,8 +21,7 @@ using PJSCamera::UnkLookFrontState_801C557C;
 using SonicteamUSA::System::Camera::CameraMode;
 
 /* The defaults of the first three parameters of UnkLookFrontState_801C557C and the length of the
- * player's vector at 0x18 (its velocity, inferred) above which fn_801C51D4 turns the direction
- * (names inferred). */
+ * player's velocity above which fn_801C51D4 turns the direction (names inferred). */
 static const float s_defaultAhead = MetersToUnits(20.0f);
 static const float s_defaultBack = MetersToUnits(2.5f);
 static const float s_defaultHeight = MetersToUnits(0.5f);
@@ -100,15 +99,15 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
     }
 }
 
-/* When the length of the player's vector at 0x18 is above s_minTurnSpeed, turns field_0x18 towards
- * it by at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's
- * end point to the player's position plus field_0x18 times field_0x0, and its start point to the
- * raised point (the player's position plus PlayerBase::GetUp's vector, normalised, times field_0x8)
- * moved by field_0x4 away from the end point. */
+/* When the length of the player's velocity is above s_minTurnSpeed, turns field_0x18 towards it by
+ * at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's end
+ * point to the player's position plus field_0x18 times field_0x0, and its start point to the raised
+ * point (the player's position plus PlayerBase::GetUp's vector, normalised, times field_0x8) moved
+ * by field_0x4 away from the end point. */
 void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
                                              boost::shared_ptr<Player::Player> player, float arg2) {
-    if (player->field_0x18.Length() > s_minTurnSpeed) {
-        fn_801C5330(&player->field_0x18, arg2 * DegreesToRadians(field_0xC),
+    if (player->m_velocity.Length() > s_minTurnSpeed) {
+        fn_801C5330(&player->m_velocity, arg2 * DegreesToRadians(field_0xC),
                     arg2 * DegreesToRadians(field_0x10));
     }
 
@@ -165,9 +164,9 @@ void CameraModeLookFront::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
     field_0xAC->fn_801C51D4(this, player, arg1);
 }
 
-/* Sets the state's direction from the player of UnkSlot1 to the player's vector at 0x18 when its
- * length is above 1, otherwise to PlayerBase::GetForward's vector, and normalises it; sets it to
- * (0, 0, -1) when the player no longer exists. */
+/* Sets the state's direction from the player of UnkSlot1 to the player's velocity when its length
+ * is above 1, otherwise to PlayerBase::GetForward's vector, and normalises it; sets it to (0, 0,
+ * -1) when the player no longer exists. */
 void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
@@ -175,8 +174,8 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
         boost::static_pointer_cast<Player::Player>(character);
 
     if (player) {
-        if (player->field_0x18.Length() > 1.0f) {
-            field_0xAC->field_0x18 = player->field_0x18;
+        if (player->m_velocity.Length() > 1.0f) {
+            field_0xAC->field_0x18 = player->m_velocity;
         } else {
             field_0xAC->field_0x18 = player->GetForward();
         }

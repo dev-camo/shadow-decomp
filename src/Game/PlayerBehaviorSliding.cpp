@@ -92,7 +92,7 @@ void Sliding::Update(float dt) {
 
     Vector3 across;
     Vector3 along;
-    fn_8040F990(&along, &across, m_player->field_0x18, m_player->m_normal);
+    fn_8040F990(&along, &across, m_player->m_velocity, m_player->m_normal);
     if (along.LengthSquared() > across.LengthSquared()) {
         if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
@@ -107,14 +107,14 @@ void Sliding::UpdateSlide(float dt) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
         TurnToMoveDirection(m_player, 2.0f * dt);
-        m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
-        m_player->field_0x18 = RotateX(m_player->field_0x18, -rot.x);
-        m_player->field_0x18 = RotateZ(m_player->field_0x18, -rot.z);
-        m_player->field_0x18 = RotateZ(m_player->field_0x18, m_player->m_rotation.z);
-        m_player->field_0x18 = RotateX(m_player->field_0x18, m_player->m_rotation.x);
-        m_player->field_0x18 = RotateY(m_player->field_0x18, m_player->m_rotation.y);
+        m_player->m_velocity = RotateY(m_player->m_velocity, -rot.y);
+        m_player->m_velocity = RotateX(m_player->m_velocity, -rot.x);
+        m_player->m_velocity = RotateZ(m_player->m_velocity, -rot.z);
+        m_player->m_velocity = RotateZ(m_player->m_velocity, m_player->m_rotation.z);
+        m_player->m_velocity = RotateX(m_player->m_velocity, m_player->m_rotation.x);
+        m_player->m_velocity = RotateY(m_player->m_velocity, m_player->m_rotation.y);
     } else {
-        TurnToDirection(m_player, m_player->field_0x18, 2.0f * dt);
+        TurnToDirection(m_player, m_player->m_velocity, 2.0f * dt);
     }
 
     m_player->UpdatePosition();
@@ -122,13 +122,13 @@ void Sliding::UpdateSlide(float dt) {
     if (IsMotionEnd(m_player)) {
         m_endedFrames++;
     }
-    if (m_endedFrames > 0 && m_player->field_0x18.LengthSquared() < 150.0f * 150.0f) {
+    if (m_endedFrames > 0 && m_player->m_velocity.LengthSquared() < 150.0f * 150.0f) {
         if (CanStandUp()) {
             StopAttack();
             m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
             m_mode = MODE_STAND_UP;
         } else {
-            m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
+            m_player->m_velocity = m_player->m_velocity.Normalized() * 150.0f;
         }
     }
 }
