@@ -1,6 +1,6 @@
-/* Player::Behavior::Fall (class name from RTTI): player falling behaviour. File name inferred from
- * the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::Fall (class name from RTTI): the player falls. File name inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/PlayerBehaviorFall.h"
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
@@ -44,19 +44,19 @@ void Fall::Initialize(Type::Id previousId, const InitializeArgs &) {
     case Type::HomingJump:
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         m_player->m_abilities.Set(PlayerAbility::Attack);
-        fn_800806D0();
+        StartAttack();
         break;
     case Type::Jump:
         m_player->m_abilities.Set(PlayerAbility::Attack);
         m_timer = 0.0f;
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_player->m_abilities.Set(PlayerAbility::HomingAttack);
-            fn_800806D0();
+            StartAttack();
         }
         break;
     case Type::JumpDash:
         m_timer = 0.0f;
-        fn_800806D0();
+        StartAttack();
         break;
     case Type::ChaosControl:
         m_blockCheck = TBlockManage::CreateBlockCheck(&m_player->m_position);
@@ -68,7 +68,7 @@ void Fall::Initialize(Type::Id previousId, const InitializeArgs &) {
 }
 
 void Fall::Finalize(Type::Id) {
-    fn_80080628();
+    StopAttack();
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_abilities.Reset(PlayerAbility::LightDash);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
@@ -89,7 +89,7 @@ void Fall::Update(float dt) {
         }
     }
     MoveWithCollision(m_player, 0);
-    fn_80080784();
+    UpdateEffectMatrix();
 
     m_timer -= dt;
     if (m_timer <= 0.0f) {
@@ -125,24 +125,24 @@ void Fall::Update(float dt) {
     }
 }
 
-void Fall::fn_80080784() {
-    PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
-    m_effectMatrix = *motion->matrix *
+void Fall::UpdateEffectMatrix() {
+    PlayerMotionNode *node = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+    m_effectMatrix = *node->matrix *
                      Matrix34::Translation(Vector3(0.0f, -m_player->GetRadius(), 0.0f)) *
                      Matrix34::RotationX(fn_8000AB90(-90.0f));
 }
 
-void Fall::fn_800806D0() {
+void Fall::StartAttack() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
         m_player->m_attack->Start(Attack::KIND_JUMP);
         m_effect = m_player->m_effect->LaunchEffectFollowingMatrix(
             &m_effectMatrix, lbl_804F1834[m_player->GetCharacter()].field_0x1C);
-        fn_80080784();
+        UpdateEffectMatrix();
     }
 }
 
-void Fall::fn_80080628() {
+void Fall::StopAttack() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         m_player->m_attack->End();

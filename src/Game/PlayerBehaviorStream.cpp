@@ -1,6 +1,6 @@
-/* Player::Behavior::Stream (class name from RTTI): stream/fan-blown behaviour. File name inferred
- * from the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::Stream (class name from RTTI): the player floats in the air stream of a fan.
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/PlayerBehaviorStream.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"

@@ -10,60 +10,44 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::JumpDash (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player jump-dash behaviour (0x28 bytes). Parameter, helper and private member names are
- * inferred. */
+/* Player::Behavior::JumpDash (class name from RTTI): the player dashes forward in the air, which it
+ * does instead of a homing attack when it has no target, 0x28 bytes. The names of its functions,
+ * members and enumerators are inferred. */
 class JumpDash : public Behavior {
   public:
-    /* Leaves m_mode, m_timer and m_accelTimer uninitialized; Initialize() must run before
-     * Update(). */
+    enum Mode {
+        MODE_START = 0,  /* pushes the player forward */
+        MODE_ACCELERATE, /* until m_accelTimer has run out */
+        MODE_GLIDE       /* not reached, because the dash ends first */
+    };
+
     JumpDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~JumpDash();
-    /* Returns field_0x9 of the character's record in lbl_804F1834 when the ability HomingAttack is
-     * set, and false otherwise. m_player must be non-null and its character in bounds
-     * (unchecked). */
+    /* True when the player has the ability HomingAttack and its character can dash (field_0x9 of
+     * its record in lbl_804F1834). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters JumpDash: sets the status bit JumpDash and resets the status bit
-     * IgnoreSearchPathUntilLeft. When the status bit SuperFlight is set, sets the ability
-     * UseWeapon, plays STATE_SUPER_JUMP_DASH (blend 5.0f), and calls TurnToMoveDirection(m_player,
-     * 1.0f) when the status bit HasInput is set; otherwise sets the status bit Gravity, plays
-     * STATE_JUMP_DASH (blend 5.0f), and installs fn_800880F8 bound to a raw this pointer as
-     * m_player->m_collisionEventHandler (Finalize() must clear it before JumpDash is destroyed).
-     * Always sets m_mode = 0, plays sound 4 on m_sound, starts a belt (Effect::StartBelt, width
-     * 5.0f), sets the status bit BehaviorAttack, and starts the attack KIND_DASH. m_player and
-     * referenced sub-tasks must be non-null (unchecked). */
+    /* Plays STATE_JUMP_DASH (blend 5.0f) and starts a belt (Effect::StartBelt, width 5.0f) and the
+     * attack KIND_DASH. With the status bit SuperFlight the player turns to the input at once and
+     * plays STATE_SUPER_JUMP_DASH, and there is neither gravity nor OnCollision. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits JumpDash: resets the status bits Gravity, JumpDash and BehaviorAttack and the ability
-     * UseWeapon, clears m_player->m_collisionEventHandler, stops the belt, and ends the attack.
-     * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Steps JumpDash using the player's forward vector (PlayerBase::GetForward): state 0 seeds
-     * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_mode
-     * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_mode
-     * when it drops below 0.0f and otherwise adding forward * 430.0f to field_0x24. Always adds
-     * m_inputVector * 220.0f to field_0x24, runs PlayerBase::UpdatePosition,
-     * TurnToMoveDirection(m_player, 6.5f * dt), and MoveWithCollision(m_player, 0), decrements
-     * m_timer by dt, requests Fall when m_timer <= 0.0f, and requests Landing when the status bit
-     * OnGround is set (the executer may decline either). m_player and m_executer must be non-null
-     * (unchecked). */
+    /* Moves the player, which the input can steer. Requests Fall after 0.4 seconds, and Landing on
+     * the ground. */
     virtual void Update(float dt);
 
-    /* Allocates a JumpDash for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Collision callback bound to m_player->m_collisionEventHandler: when the attributes of the
-     * range that was hit (GetRangeAttr) clear g_noWallHangAttribute and share a bit with
-     * g_wallHangAttribute, requests WallHang with the hit's face normal and event.charInfo;
-     * otherwise (or if WallHang is declined) requests Fall. event.result, its hit, m_player and
-     * m_executer must be non-null (unchecked). */
-    void fn_800880F8(CollisionEventArgs &event);
+    /* The player's m_collisionEventHandler: requests WallHang for a wall that the player can hang
+     * on (g_wallHangAttribute without g_noWallHangAttribute), and Fall for anything else and when
+     * WallHang refuses. */
+    void OnCollision(CollisionEventArgs &event);
 
-    /* 0x1C */ int m_mode;
-    /* 0x20 */ float m_timer;
-    /* 0x24 */ float m_accelTimer;
+    /* 0x1C */ int m_mode;         /* Mode */
+    /* 0x20 */ float m_timer;      /* seconds until the dash ends, from 0.4 */
+    /* 0x24 */ float m_accelTimer; /* seconds until the acceleration ends, from 2 */
 };
 CHECK_SIZEOF(JumpDash, 0x28);
 

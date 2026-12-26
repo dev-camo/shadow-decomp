@@ -1,6 +1,6 @@
-/* Player::Behavior::HomingJump (class name from RTTI): homing-jump behaviour. File name inferred
- * from the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::HomingJump (class name from RTTI): the player rebounds after a homing attack.
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/PlayerBehaviorHomingJump.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerAttack.h"
@@ -27,12 +27,12 @@ bool HomingJump::CanInitialize(Type::Id previousId, const InitializeArgs &) {
 void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsHomingJump &homingArgs =
         dynamic_cast<const InitializeArgsHomingJump &>(args);
-    Vector3 direction(homingArgs.field_0x8);
+    Vector3 direction(homingArgs.m_direction);
     if (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
         0.0001f) {
         direction = m_player->m_worldUp;
     }
-    if (homingArgs.field_0x14) {
+    if (homingArgs.m_isHighJump) {
         m_timer = 0.75f;
         m_player->field_0x18 = direction * 200.0f;
         m_accel = direction * 180.0f;
@@ -48,7 +48,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_JUMP);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
-    m_mode = 0;
+    m_mode = MODE_ACCELERATE;
     fn_8034DF48(1, m_player->field_0x54);
 }
 
@@ -64,7 +64,7 @@ void HomingJump::OnCommand(CharCommand *) {}
 
 void HomingJump::Update(float dt) {
     switch (m_mode) {
-    case 0:
+    case MODE_ACCELERATE:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             m_mode++;

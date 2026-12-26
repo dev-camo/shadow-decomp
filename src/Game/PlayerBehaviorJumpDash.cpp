@@ -1,4 +1,4 @@
-/* Player::Behavior::JumpDash (class name from RTTI): player jump-dash behaviour. File name
+/* Player::Behavior::JumpDash (class name from RTTI): the player dashes in the air. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorJumpDash.h"
@@ -44,9 +44,9 @@ void JumpDash::Initialize(Type::Id, const InitializeArgs &) {
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 5.0f);
-        m_player->m_collisionEventHandler = boost::bind(&JumpDash::fn_800880F8, this, _1);
+        m_player->m_collisionEventHandler = boost::bind(&JumpDash::OnCollision, this, _1);
     }
-    m_mode = 0;
+    m_mode = MODE_START;
     m_player->m_sound->PlaySound(4);
     m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
@@ -66,13 +66,13 @@ void JumpDash::Finalize(Type::Id) {
 void JumpDash::Update(float dt) {
     Vector3 forward(m_player->GetForward());
     switch (m_mode) {
-    case 0:
+    case MODE_START:
         m_timer = 0.4f;
         m_accelTimer = 2.0f;
         m_player->field_0x18 += forward * 180.0f;
         m_mode++;
         /* fall through */
-    case 1:
+    case MODE_ACCELERATE:
         m_accelTimer -= dt;
         if (m_accelTimer < 0.0f) {
             m_mode++;
@@ -80,7 +80,7 @@ void JumpDash::Update(float dt) {
             m_player->field_0x24 += forward * 430.0f;
         }
         break;
-    case 2:
+    case MODE_GLIDE:
         break;
     }
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
@@ -96,7 +96,7 @@ void JumpDash::Update(float dt) {
     }
 }
 
-void JumpDash::fn_800880F8(CollisionEventArgs &event) {
+void JumpDash::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if ((attr & g_noWallHangAttribute) == 0 && (attr & g_wallHangAttribute) != 0) {

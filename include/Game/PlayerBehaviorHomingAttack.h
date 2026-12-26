@@ -23,64 +23,68 @@ struct CollisionEventArgs;
 
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsHomingAttack (class name and base from RTTI): InitializeArgs
- * payload for HomingAttack. Member name and layout inferred from HomingAttack::Initialize. */
+/* Player::Behavior::InitializeArgsHomingAttack (class name from RTTI): the arguments for
+ * HomingAttack, 0x10 bytes. */
 class InitializeArgsHomingAttack : public InitializeArgs {
   public:
-    /* Takes target by value: HomingAttackCommand::fn_801D9CFC (USA (GUPE8P) 0x8009C59C) copies the
-     * weak_ptr into a temporary before calling the constructor at 0x8009C6C0. */
+    /* target is passed by value: HomingAttackCommand::fn_801D9CFC (USA (GUPE8P) 0x8009C59C) copies
+     * the weak pointer before it calls the constructor (0x8009C6C0). */
     InitializeArgsHomingAttack(boost::weak_ptr<Target> target)
-        : InitializeArgs(Type::HomingAttack), field_0x8(target) {}
+        : InitializeArgs(Type::HomingAttack), m_target(target) {}
     virtual ~InitializeArgsHomingAttack() {}
 
-    /* 0x08 */ boost::weak_ptr<Target> field_0x8;
+    /* 0x08 */ boost::weak_ptr<Target> m_target; /* name inferred */
 };
 CHECK_SIZEOF(InitializeArgsHomingAttack, 0x10);
 
-/* Player::Behavior::HomingAttack (class name from RTTI, with Player::Behavior::Behavior as its
- * base): the HomingAttack behaviour (0x30 bytes). Parameter, helper and private member names are
- * inferred. */
+/* Player::Behavior::HomingAttack (class name from RTTI): the player flies to a target, rolled up
+ * into the spinning ball, and hits it, 0x30 bytes. The names of its functions, members and
+ * enumerators are inferred. */
 class HomingAttack : public Behavior {
   public:
-    /* Leaves m_mode, m_turnRate and m_timer uninitialized; Initialize() must run before
-     * Update(). */
+    /* The modes after MODE_ATTACK say what the next Update requests. */
+    enum Mode {
+        MODE_ATTACK = 0,
+        MODE_FALL,        /* Fall */
+        MODE_REBOUND,     /* HomingJump */
+        MODE_HIGH_REBOUND /* HomingJump, higher */
+    };
+
     HomingAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingAttack();
-    /* Returns lbl_804F1834[m_player->GetCharacter()].field_0x8. m_player must be non-null
-     * (unchecked). */
+    /* True when the character has this attack (field_0x8 of its record in lbl_804F1834). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies
-     * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays STATE_SPIN, binds
-     * collision and attack callbacks, starts a belt (Effect::StartBelt, width 5.0f), starts the
-     * attack KIND_HOMING_ATTACK, and resets m_mode and m_timer. m_player and referenced sub-tasks
-     * must be non-null (unchecked). */
+    /* Announces the attack to the target, plays STATE_SPIN (blend 0.0f) and starts a belt
+     * (Effect::StartBelt, width 5.0f) and the attack KIND_HOMING_ATTACK. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits HomingAttack: clears flags and collision callback, stops the belt, clears the status
-     * bit BehaviorAttack and ends the attack when nextId != Type::HomingJump, and clears the attack
-     * callback. m_player and referenced sub-tasks must be non-null (unchecked). */
+    /* Leaves the attack running when HomingJump is next. */
     virtual void Finalize(Type::Id nextId);
-    /* Advances homing steering, acceleration, and state transitions (state 1 -> Fall, state 2 ->
-     * HomingJump(false), state 3 -> HomingJump(true); expired/inactive target or timer > 10.0f ->
-     * Fall). m_player and m_player->m_executer (on transition) must be non-null (unchecked). */
+    /* Accelerates the player towards the target, to which it turns faster and faster. Requests Fall
+     * when the target no longer exists or its flag 0x1 is clear, and after 10 seconds. */
     virtual void Update(float dt);
 
-    /* Allocates a HomingAttack for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Attack hit callback: locks param.field_0x8 and dereferences other->field_0x3C without a null
-     * check (caller must pass a live CharaColliAttack in param.field_0x8). */
-    void fn_80085344(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_80085170();
-    void fn_80084EB0(float dt);
-    void fn_80084E5C(CollisionEventArgs &args);
+    /* The callback of the attack: sets the mode after a hit. An object with the defense 2
+     * (CharaColliAttack::field_0x3C) gives MODE_HIGH_REBOUND when it is the target, and lets the
+     * attack go on when it is not. Any other object gives MODE_REBOUND when the hit counted (bit 0
+     * of field_0x54), otherwise MODE_FALL. The object that was hit must exist (unchecked). */
+    void OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Tells the target's character, if it has one, that the player attacks it. */
+    void AnnounceAttack();
+    /* Turns the player towards the target, by m_turnRate * dt at most about each axis. */
+    void TurnToTarget(float dt);
+    /* The player's m_collisionEventHandler: ends the attack in MODE_FALL when the player meets
+     * something that cannot be hit (UnkWorld_80021B08::fn_800C3ED4). */
+    void OnCollision(CollisionEventArgs &args);
 
-    /* 0x1C */ int m_mode;
+    /* 0x1C */ int m_mode; /* Mode */
     /* 0x20 */ boost::weak_ptr<Target> m_target;
-    /* 0x28 */ float m_turnRate;
-    /* 0x2C */ float m_timer;
+    /* 0x28 */ float m_turnRate; /* in radians a second */
+    /* 0x2C */ float m_timer;    /* seconds since the start */
 };
 CHECK_SIZEOF(HomingAttack, 0x30);
 

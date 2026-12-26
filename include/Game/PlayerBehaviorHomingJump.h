@@ -9,70 +9,53 @@
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsHomingJump (class name from RTTI at USA (GUPE8P) 0x804B047C, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for HomingJump, 0x18 bytes. Its
- * inline constructor (USA 0x800857B0) passes 9 to InitializeArgs, copies the vector at 0x8, and
- * stores the flag at 0x14; its inline destructor (USA 0x80085754) is emitted out of line in
- * PlayerBehaviorHomingAttack. */
+/* Player::Behavior::InitializeArgsHomingJump (class name from RTTI): the arguments for HomingJump,
+ * 0x18 bytes. With the zero vector as the direction the player jumps against the gravity. The
+ * constructor (0x800857B0 in USA (GUPE8P)) and the destructor (0x80085754) are defined in the class
+ * (inferred): their only copies are among the code of PlayerBehaviorHomingAttack.cpp, the first
+ * file in the link that uses them. The names of the members are inferred. */
 class InitializeArgsHomingJump : public InitializeArgs {
   public:
-    InitializeArgsHomingJump(const Vector3 &arg0, bool arg1)
-        : InitializeArgs(Type::HomingJump), field_0x8(arg0), field_0x14(arg1) {}
+    InitializeArgsHomingJump(const Vector3 &direction, bool isHighJump)
+        : InitializeArgs(Type::HomingJump), m_direction(direction), m_isHighJump(isHighJump) {}
     virtual ~InitializeArgsHomingJump() {}
 
-    /* 0x08 */ Vector3 field_0x8;
-    /* 0x14 */ bool field_0x14;
+    /* 0x08 */ Vector3 m_direction;
+    /* 0x14 */ bool m_isHighJump;
 };
 CHECK_SIZEOF(InitializeArgsHomingJump, 0x18);
 
-/* Player::Behavior::HomingJump (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player homing-jump behaviour (0x30 bytes). Parameter and private member names are
- * inferred. */
+/* Player::Behavior::HomingJump (class name from RTTI): the player rebounds from what it hit with
+ * the homing attack, 0x30 bytes. The names of its members and enumerators are inferred. */
 class HomingJump : public Behavior {
   public:
-    /* Leaves m_mode, m_timer, and m_accel uninitialized; Initialize() must run before
-     * Update(). */
+    enum Mode {
+        MODE_ACCELERATE = 0, /* for 0.75 seconds */
+        MODE_RISE
+    };
+
     HomingJump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingJump();
-    /* Returns previousId != Type::HomingJump (rejects re-entering HomingJump from itself). */
+    /* False during another HomingJump. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters HomingJump: dynamic_casts args to const InitializeArgsHomingJump & (throws
-     * std::bad_cast on a mismatched dynamic type), falls back to m_player->m_worldUp when the
-     * squared length of field_0x8 is < 0.0001f, sets m_timer = 0.75f, scales m_player->field_0x18
-     * and m_accel (200.0f / 180.0f when field_0x14 is true, else 150.0f / 100.0f), clears the
-     * status bit OnGround, sets the status bits Gravity and BehaviorAttack and the abilities
-     * HomingAttack and Attack, starts the attack KIND_JUMP, plays STATE_HOMING_JUMP (blend 2.0f),
-     * sets m_mode = 0 (required before Update() reads it), and calls fn_8034DF48(1,
-     * m_player->field_0x54). m_player, m_player->m_motion, and m_player->m_attack must be non-null
-     * (unchecked). */
+    /* Throws the player along the direction of args, with 150 units a second or 200 for a high
+     * jump, plays STATE_HOMING_JUMP (blend 2.0f), starts the attack KIND_JUMP and lets the user's
+     * pad vibrate. args of another class make the cast throw std::bad_cast. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits HomingJump: clears the status bits Gravity and BehaviorAttack, resets the abilities
-     * HomingAttack and Attack, and ends the attack. m_player and m_player->m_attack must be
-     * non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
-    /* Empty command-handler override. */
+    /* Empty. */
     virtual void OnCommand(CharCommand *command);
-    /* Requires Initialize() to have initialized m_mode, m_timer, and m_accel before the first
-     * call. When m_mode == 0, decrements m_timer by dt and either increments m_mode (when m_timer
-     * < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
-     * m_player->UpdatePosition() and MoveWithCollision(m_player, 0); if IsPlayerFalling(m_player)
-     * returns true, requests Fall via
-     * m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall)) and returns; otherwise, if
-     * the status bit OnGround is set, requests Landing via
-     * Executer::ChangeBehavior(InitializeArgs(Type::Landing)) (in either case the executer can
-     * decline, leaving HomingJump active). m_player and m_player->m_executer (when a transition is
-     * requested) must be non-null (unchecked). */
+    /* Requests Fall when the player falls, and Landing on the ground. */
     virtual void Update(float dt);
 
-    /* Allocates a HomingJump for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* 0x1C */ int m_mode;
-    /* 0x20 */ float m_timer;
-    /* 0x24 */ Vector3 m_accel;
+    /* 0x1C */ int m_mode;      /* Mode */
+    /* 0x20 */ float m_timer;   /* seconds until the acceleration ends */
+    /* 0x24 */ Vector3 m_accel; /* the acceleration by the rebound */
 };
 CHECK_SIZEOF(HomingJump, 0x30);
 
