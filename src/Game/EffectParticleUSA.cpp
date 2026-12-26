@@ -16,7 +16,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Sets m_renderGroup from the definition's field_0x50 like EffectRayUSA, then, with
+/* Sets m_renderGroup from the definition's blendMode like EffectRayUSA, then, with
  * m_definitionFlags bit 4 set and a texture name in the definition, looks the texture up in the
  * dictionary that the launch information's resource file holds under the definition's dictionary
  * name and ".txd", and sets it on the particle tank's first material. Requires a non-null
@@ -31,7 +31,7 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    switch (definition->field_0x50) {
+    switch (definition->blendMode) {
     case 0:
         if ((m_definitionFlags & 4) != 0) {
             if ((m_definitionFlags & 8) != 0) {
@@ -53,18 +53,18 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
         m_renderGroup = 3;
         break;
     }
-    if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {
+    if ((m_definitionFlags & 0x10) != 0 && definition->texture != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-        if (infoUSA != 0 && infoUSA->field_0x8 != 0) {
+        if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
-            std::strcpy(fileName, definition->field_0x58->dictionary);
+            std::strcpy(fileName, definition->texture->dictionary);
             std::strcat(fileName, ".txd");
             fn_803B1F68(fileName);
             RwTexDictionary *dictionary =
-                static_cast<RwTexDictionary *>(infoUSA->field_0x8->GetData(fileName));
+                static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
             if (dictionary != 0) {
                 RwTexture *texture =
-                    RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
+                    RwTexDictionaryFindNamedTexture(dictionary, definition->texture->name);
                 if (texture != 0) {
                     RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], texture);
                 }
@@ -111,7 +111,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    switch (definition->field_0x50) {
+    switch (definition->blendMode) {
     case 0:
         if ((m_definitionFlags & 4) != 0) {
             if ((m_definitionFlags & 8) != 0) {
@@ -133,29 +133,28 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
         m_renderGroup = 3;
         break;
     }
-    if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {
+    if ((m_definitionFlags & 0x10) != 0 && definition->texture != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-        if (infoUSA != 0 && infoUSA->field_0x8 != 0) {
+        if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
-            std::strcpy(fileName, definition->field_0x58->dictionary);
+            std::strcpy(fileName, definition->texture->dictionary);
             std::strcat(fileName, ".txd");
             fn_803B1F68(fileName);
             RwTexDictionary *dictionary =
-                static_cast<RwTexDictionary *>(infoUSA->field_0x8->GetData(fileName));
+                static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
             if (dictionary != 0) {
-                m_texture =
-                    RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
+                m_texture = RwTexDictionaryFindNamedTexture(dictionary, definition->texture->name);
             }
         }
     }
-    if ((m_definitionFlags & 0x8000) != 0 && definition->field_0x5C != 0) {
+    if ((m_definitionFlags & 0x8000) != 0 && definition->modelName != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-        if (infoUSA != 0 && infoUSA->field_0x8 != 0) {
+        if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
-            std::strcpy(fileName, definition->field_0x5C);
+            std::strcpy(fileName, definition->modelName);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);
-            m_clump = static_cast<RpClump *>(infoUSA->field_0x8->GetData(fileName));
+            m_clump = static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName));
         }
     }
     m_materialParams = new MaterialParam[m_maxCount];

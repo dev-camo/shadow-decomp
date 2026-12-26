@@ -28,10 +28,10 @@ EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchIn
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_definitionFlags = definition->field_0x2C;
-    m_commandPool = new EffectPool(0x30, definition->field_0x30);
+    m_definitionFlags = definition->flags;
+    m_commandPool = new EffectPool(0x30, definition->commandCount);
     if (m_commandPool == 0 ||
-        (definition->field_0x30 != 0 &&
+        (definition->commandCount != 0 &&
          m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
              0)) {
         m_flags &= ~ELEMENT_ACTIVE;
@@ -40,9 +40,9 @@ EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchIn
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
         sizeof(EffectPool);
-    m_launchPool = new EffectPool(0x80, definition->field_0x32);
+    m_launchPool = new EffectPool(0x80, definition->launchCount);
     if (m_launchPool == 0 ||
-        (definition->field_0x32 != 0 &&
+        (definition->launchCount != 0 &&
          m_launchPool->m_blockStride * (m_launchPool->m_usedCount + m_launchPool->m_freeCount) ==
              0)) {
         m_flags &= ~ELEMENT_ACTIVE;
@@ -52,7 +52,7 @@ EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchIn
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
         sizeof(EffectPool);
-    m_command = definition->field_0x38;
+    m_command = definition->command;
 }
 
 EffectArranger::~EffectArranger() {
@@ -225,7 +225,7 @@ void EffectArranger::Update(float deltaTime) {
     if ((m_flags & ELEMENT_FLAG_2) != 0) {
         m_elapsed += deltaTime;
     }
-    if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + definition->field_0x34) {
+    if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + definition->duration) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }

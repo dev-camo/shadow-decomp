@@ -57,8 +57,13 @@ class EffectManager {
     /* 0x14 */ boost::shared_ptr<EffectElement> m_renderHead;
     /* 0x1C */ boost::shared_ptr<EffectElement> m_renderTail;
     /* 0x24 */ unsigned char field_0x24;
-    /* 0x25 */ unsigned char field_0x25;
-    /* 0x28 */ unsigned int field_0x28;
+    /* When nonzero, Update skips updating active elements after removing inactive ones. The
+     * constructor clears it and nothing in the game sets it; only Update reads it. */
+    /* 0x25 */ unsigned char m_paused;
+    /* Last error from Create / RelocateEffectFile: 0 none (also when the launch information has
+     * no file data), 1 null info, 2 bad signature, 3 unsupported version, 4 id not found,
+     * 5 element creation failed or inactive. */
+    /* 0x28 */ unsigned int m_lastError;
 };
 CHECK_SIZEOF(EffectManager, 0x2C);
 

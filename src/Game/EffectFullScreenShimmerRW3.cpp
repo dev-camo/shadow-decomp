@@ -688,7 +688,7 @@ void EffectShimmerRW3::Render() {
     }
     System::UnkEffectElementData10 *definition =
         static_cast<System::UnkEffectElementData10 *>(m_definition);
-    unsigned char alpha = definition->field_0x30;
+    unsigned char alpha = definition->alpha;
     float twoPi = 2.0f * lbl_805FAD38;
     switch (m_parameters->type) {
     case 0:

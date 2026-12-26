@@ -86,7 +86,7 @@ void EffectElement::UpdateTransform(float deltaTime) {
     m_previousTranslation = position;
 }
 
-EffectManager::EffectManager() : field_0x24(0), field_0x25(0), field_0x28(0) {}
+EffectManager::EffectManager() : field_0x24(0), m_paused(0), m_lastError(0) {}
 
 EffectManager::~EffectManager() {}
 
@@ -96,14 +96,14 @@ bool EffectManager::RelocateEffectFile(void *data) {
     }
     UnkEffectFileData *file = static_cast<UnkEffectFileData *>(data);
     if (std::strncmp(file->signature, "EFFD", 4) != 0) {
-        field_0x28 = 2;
+        m_lastError = 2;
         return false;
     }
-    if (file->field_0x4 < 1) {
-        field_0x28 = 3;
+    if (file->version < 1) {
+        m_lastError = 3;
         return false;
     }
-    if (file->field_0x6 != 0) {
+    if (file->relocated != 0) {
         return true;
     }
     std::uintptr_t base = reinterpret_cast<std::uintptr_t>(data);
@@ -112,7 +112,7 @@ bool EffectManager::RelocateEffectFile(void *data) {
             reinterpret_cast<std::uintptr_t>(file->first) + base);
     }
     for (UnkEffectElementData *record = file->first; record != 0; record = record->next) {
-        switch (record->field_0x20) {
+        switch (record->type) {
         case 2:
             RelocateParticle(static_cast<UnkEffectElementData2 *>(record), base);
             break;
@@ -146,7 +146,7 @@ bool EffectManager::RelocateEffectFile(void *data) {
                 reinterpret_cast<std::uintptr_t>(record->next) + base);
         }
     }
-    file->field_0x6 = 1;
+    file->relocated = 1;
     return true;
 }
 
@@ -157,8 +157,8 @@ void EffectManager::RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t
     if (data->particle.command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
     }
-    if (data->field_0x58 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x58) += base;
+    if (data->texture != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->texture) += base;
     }
     if (data->emitter.shape != 0) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
@@ -169,17 +169,17 @@ void EffectManager::RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t
 }
 
 void EffectManager::RelocateArranger(UnkEffectElementData3 *data, std::uintptr_t base) {
-    if (data->field_0x38 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x38) += base;
+    if (data->command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
 
 void EffectManager::RelocateObject(UnkEffectElementData4 *data, std::uintptr_t base) {
-    if (data->field_0x3C != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x3C) += base;
+    if (data->model != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->model) += base;
     }
-    if (data->field_0x40 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x40) += base;
+    if (data->command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
 
@@ -187,11 +187,11 @@ void EffectManager::RelocateParticle3D(UnkEffectElementData5 *data, std::uintptr
     if (data->particle.command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
     }
-    if (data->field_0x58 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x58) += base;
+    if (data->texture != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->texture) += base;
     }
-    if (data->field_0x5C != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x5C) += base;
+    if (data->modelName != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->modelName) += base;
     }
     if (data->emitter.shape != 0) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
@@ -202,8 +202,8 @@ void EffectManager::RelocateParticle3D(UnkEffectElementData5 *data, std::uintptr
 }
 
 void EffectManager::RelocateRay(UnkEffectElementData6 *data, std::uintptr_t base) {
-    if (data->field_0x54 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x54) += base;
+    if (data->command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
     if (data->emitter.shape != 0) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
@@ -214,17 +214,17 @@ void EffectManager::RelocateRay(UnkEffectElementData6 *data, std::uintptr_t base
 }
 
 void EffectManager::RelocateLocus(UnkEffectElementData7 *data, std::uintptr_t base) {
-    if (data->field_0x50 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x50) += base;
+    if (data->command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
-    if (data->field_0x54 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x54) += base;
+    if (data->points != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->points) += base;
     }
 }
 
 void EffectManager::RelocateGlobalParam(UnkEffectElementData8 *data, std::uintptr_t base) {
-    if (data->field_0x34 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x34) += base;
+    if (data->paramData != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->paramData) += base;
     }
 }
 
@@ -241,11 +241,11 @@ void EffectManager::RelocateLensFlare(UnkEffectElementData9 *data, std::uintptr_
 }
 
 void EffectManager::RelocateShimmer(UnkEffectElementData10 *data, std::uintptr_t base) {
-    if (data->field_0x38 != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x38) += base;
+    if (data->parameters != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->parameters) += base;
     }
-    if (data->field_0x3C != 0) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x3C) += base;
+    if (data->command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
 
@@ -256,16 +256,16 @@ EffectElement *EffectManager::CreateElement(UnkEffectElementData *definition,
 
 boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int id) {
     boost::weak_ptr<EffectElement> result;
-    field_0x28 = 0;
+    m_lastError = 0;
     if (info == 0) {
-        field_0x28 = 1;
+        m_lastError = 1;
         return result;
     }
-    if (!RelocateEffectFile(info->field_0x4)) {
+    if (!RelocateEffectFile(info->m_file)) {
         return result;
     }
 
-    UnkEffectElementData *definition = info->field_0x4->first;
+    UnkEffectElementData *definition = info->m_file->first;
     while (definition != 0) {
         if (definition->id == id) {
             break;
@@ -273,13 +273,13 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
         definition = definition->next;
     }
     if (definition == 0) {
-        field_0x28 = 4;
+        m_lastError = 4;
         return result;
     }
 
     boost::shared_ptr<EffectElement> element(CreateElement(definition, info));
     if (element.get() == 0 || !element->HasFlags(ELEMENT_ACTIVE)) {
-        field_0x28 = 5;
+        m_lastError = 5;
         return result;
     }
     if (m_updateTail.get() == 0) {
@@ -354,7 +354,7 @@ void EffectManager::Update(float deltaTime) {
         }
         current = next;
     }
-    if (field_0x25 != 0) {
+    if (m_paused != 0) {
         return;
     }
     current = m_updateHead;

@@ -20,15 +20,15 @@ namespace System {
 namespace Effect {
 
 /* With launch information from the USA resource loader, creates the USA element class for the
- * definition's field_0x20 tag (2-8 and 10). Tag 9 and other launch information go to the RW3
- * manager. Unchecked: definition must be non-null and its dynamic type must match its tag; each
- * new expression returns 0 when allocation fails. */
+ * definition's type tag (2-8 and 10). Tag 9 and other launch information go to the RW3 manager.
+ * Unchecked: definition must be non-null and its dynamic type must match its tag; each new
+ * expression returns 0 when allocation fails. */
 ::Effect::System::EffectElement *
 EffectManagerUSA::CreateElement(::Effect::System::UnkEffectElementData *definition,
                                 ::Effect::System::EffectLaunchInfo *info) {
     EffectLaunchInfoUSA *usaInfo = dynamic_cast<EffectLaunchInfoUSA *>(info);
     if (usaInfo != 0) {
-        switch (definition->field_0x20) {
+        switch (definition->type) {
         case 2:
             return new EffectParticleUSA(
                 static_cast< ::Effect::System::UnkEffectElementData2 *>(definition), usaInfo, this);

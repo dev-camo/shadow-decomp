@@ -22,7 +22,7 @@ EffectArrangerUSA::EffectArrangerUSA(::Effect::System::UnkEffectElementData3 *de
     }
     EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
     if (infoUSA != 0) {
-        m_launchInfo = new EffectLaunchInfoUSA(infoUSA->field_0x4, infoUSA->field_0x8);
+        m_launchInfo = new EffectLaunchInfoUSA(infoUSA->m_file, infoUSA->m_resource);
     }
 }
 

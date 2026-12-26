@@ -9,15 +9,15 @@ struct RpClump;
 namespace Effect {
 namespace RW3 {
 
-/* Class/base names come from RTTI; pointer fields are borrowed. */
+/* Class/base names come from RTTI; member names are inferred and pointer fields are borrowed. */
 class EffectLaunchInfoRW3 : public System::EffectLaunchInfo {
   public:
     EffectLaunchInfoRW3(System::UnkEffectFileData *file, RwTexDictionary *dictionary,
                         RpClump *clump, unsigned int field10);
     virtual ~EffectLaunchInfoRW3() {}
 
-    /* 0x08 */ RwTexDictionary *field_0x8;
-    /* 0x0C */ RpClump *field_0xC;
+    /* 0x08 */ RwTexDictionary *m_dictionary;
+    /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ unsigned int field_0x10; // Copied word; meaning is unresolved.
 };
 CHECK_SIZEOF(EffectLaunchInfoRW3, 0x14);

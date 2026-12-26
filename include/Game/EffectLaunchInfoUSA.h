@@ -11,8 +11,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Class and base names come from RTTI. The constructor passes its first argument to
- * EffectLaunchInfo and stores the second, a ResourceOneFile (0x80304F60, USA (GUPE8P)), at 0x8.
+/* Class and base names come from RTTI; member name inferred. The constructor passes its first
+ * argument to EffectLaunchInfo and stores the second, a ResourceOneFile (0x80304F60, USA (GUPE8P)),
+ * in m_resource.
  * The constructor and destructor are inline (inferred): the PJS launcher's file has the RTTI
  * records of EffectLaunchInfo and EffectLaunchInfoUSA (names at 0x8050B684 and 0x8050B6A8, USA
  * (GUPE8P)) before those of the shared pointer's counter, which a unit gives when it emits weak
@@ -23,10 +24,10 @@ namespace Effect {
 class EffectLaunchInfoUSA : public ::Effect::System::EffectLaunchInfo {
   public:
     EffectLaunchInfoUSA(::Effect::System::UnkEffectFileData *file, ResourceOneFile *resource)
-        : EffectLaunchInfo(file), field_0x8(resource) {}
+        : EffectLaunchInfo(file), m_resource(resource) {}
     virtual ~EffectLaunchInfoUSA() {}
 
-    /* 0x08 */ ResourceOneFile *field_0x8;
+    /* 0x08 */ ResourceOneFile *m_resource;
 };
 CHECK_SIZEOF(EffectLaunchInfoUSA, 0xC);
 

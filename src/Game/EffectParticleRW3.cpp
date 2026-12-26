@@ -43,7 +43,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;
     PTANKEXT(m_atomic)->actPCount = 0;
     PTANKEXT(m_atomic)->publicData.vertexAlphaBlend = TRUE;
-    switch (definition->field_0x50) {
+    switch (definition->blendMode) {
     case 0:
         if ((m_definitionFlags & 4) != 0) {
             PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
@@ -75,11 +75,11 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
         /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets m_renderGroup = 4). */
         break;
     }
-    if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {
+    if ((m_definitionFlags & 0x10) != 0 && definition->texture != 0) {
         EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
-        if (rwInfo != 0 && rwInfo->field_0x8 != 0) {
+        if (rwInfo != 0 && rwInfo->m_dictionary != 0) {
             RwTexture *texture =
-                RwTexDictionaryFindNamedTexture(rwInfo->field_0x8, definition->field_0x58->name);
+                RwTexDictionaryFindNamedTexture(rwInfo->m_dictionary, definition->texture->name);
             if (texture != 0) {
                 RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], texture);
             }

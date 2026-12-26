@@ -20,10 +20,9 @@ namespace PJS {
  * m_resourceKey (name inferred) is the key ResourceManager::Register returned when it
  * registered the file's ResourceOneFile with the resource manager.
  * ResourceManager::Register returns -1 when all 100 keys are taken (USA (GUPE8P)
- * 0x80012970), and the result is stored without a test, so the key can be -1. Loader fills
- * field_0x4 (see Loader). fn_801D2DE8 adds 1 to m_refCount (name inferred) and fn_801D2D14
- * subtracts 1 (Game/EffectLauncher.h), resetting the table slot when it reaches 0; the
- * constructor clears it.
+ * 0x80012970), and the result is stored without a test, so the key can be -1. Loader fills m_file
+ * (see Loader). fn_801D2DE8 adds 1 to m_refCount (name inferred) and fn_801D2D14 subtracts 1
+ * (Game/EffectLauncher.h), resetting the table slot when it reaches 0; the constructor clears it.
  * IsLoaded and the six Launch* functions are member functions of Launcher (all seven take this
  * in ecx in the North American Xbox release at 0xBF7E0 and 0xBFB30-0xC02DB; names inferred).
  * Create is inferred as a static member function (cdecl at 0xBF9E0 in the North American Xbox
@@ -40,8 +39,8 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
      * (behaviour from its body; the const spelling is inferred). */
     static boost::shared_ptr<Launcher> Create(const char *path);
 
-    /* True when the launcher has its file data, that is when field_0x4 is not null (behaviour
-     * from its body; fn_801D2C64 returns it for set entries of s_launchers). */
+    /* True when the launcher has its file data, that is when m_file is not null (behaviour from
+     * its body; fn_801D2C64 returns it for set entries of s_launchers). */
     bool IsLoaded() const;
 
     /* Ask the effect manager (EffectManager::Create(EffectLaunchInfo *, int)) for an effect with
@@ -87,7 +86,7 @@ CHECK_SIZEOF(Launcher, 0x14);
 /* Class name from RTTI; its task name is "Launcher Loader". Launcher::Create creates one for each
  * launcher, under task root 3. When ResourceManager::GetLoadState returns LOAD_FINISHED for the
  * launcher's key, Update stores what ResourceManager::GetData returns for that key and
- * index 2 in the launcher's field_0x4 and sets the task's flag 0x01; otherwise it does nothing
+ * index 2 in the launcher's m_file and sets the task's flag 0x01; otherwise it does nothing
  * (behaviour from the bodies). */
 class Loader : public Task {
   public:

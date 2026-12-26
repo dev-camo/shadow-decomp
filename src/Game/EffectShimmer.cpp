@@ -79,12 +79,12 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_parameters = definition->field_0x38;
-    m_definitionFlags = definition->field_0x2C;
-    m_duration = definition->field_0x34;
-    m_commandPool = new EffectPool(0x30, definition->field_0x32);
+    m_parameters = definition->parameters;
+    m_definitionFlags = definition->flags;
+    m_duration = definition->duration;
+    m_commandPool = new EffectPool(0x30, definition->commandCount);
     if (m_commandPool == 0 ||
-        (definition->field_0x32 != 0 &&
+        (definition->commandCount != 0 &&
          m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
              0)) {
         m_flags &= ~ELEMENT_ACTIVE;
@@ -93,8 +93,8 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
         sizeof(EffectPool);
-    m_command = definition->field_0x3C;
-    UnkEffectShimmerData *parameters = definition->field_0x38;
+    m_command = definition->command;
+    UnkEffectShimmerData *parameters = definition->parameters;
     switch (parameters->type) {
     case 0: {
         UnkEffectShimmerData0 *data = static_cast<UnkEffectShimmerData0 *>(parameters);
@@ -124,7 +124,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     }
     }
     // Only the supplied vector components are initialized.
-    m_alpha = (definition->field_0x30 & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (definition->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
     for (int i = 0; i < 2; ++i) {
         if (field_0x108[i] < 1) {
             field_0x108[i] = 1;

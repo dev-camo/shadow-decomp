@@ -29,15 +29,15 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
         return;
     }
     if (definition->field_0x34 < 0) {
-        m_capacity = definition->field_0x48 / (1 - definition->field_0x34) + 1;
+        m_capacity = definition->capacity / (1 - definition->field_0x34) + 1;
         m_interval = static_cast<float>(1 - definition->field_0x34);
     } else {
-        m_capacity = definition->field_0x48 * (definition->field_0x34 + 1) + 1;
+        m_capacity = definition->capacity * (definition->field_0x34 + 1) + 1;
         m_interval = 1.0f / (definition->field_0x34 + 1);
     }
-    m_definitionFlags |= definition->field_0x44;
-    m_definitionFlags |= definition->field_0x2C;
-    m_definitionFlags |= definition->field_0x38;
+    m_definitionFlags |= definition->emitterFlags;
+    m_definitionFlags |= definition->flags;
+    m_definitionFlags |= definition->renderFlags;
     m_nodePool = new EffectPool(sizeof(EffectLocusExecUnit), m_capacity);
     if (m_nodePool == 0 ||
         (m_capacity != 0 &&
@@ -47,7 +47,7 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
     }
     m_size += m_nodePool->m_blockStride * (m_nodePool->m_usedCount + m_nodePool->m_freeCount) +
               sizeof(EffectPool);
-    int commandCount = definition->field_0x4A;
+    int commandCount = definition->commandCount;
     m_commandPool = new EffectPool(0x30, commandCount);
     if (m_commandPool == 0 ||
         (commandCount != 0 &&
@@ -59,8 +59,8 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
     m_size +=
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
         sizeof(EffectPool);
-    m_command = definition->field_0x50;
-    const EffectCommandData *point = definition->field_0x54;
+    m_command = definition->command;
+    const EffectCommandData *point = definition->points;
     m_pointCount = 0;
     while (point != 0) {
         unsigned int stride;
@@ -84,10 +84,10 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    m_color[0] = (definition->field_0x40[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->field_0x40[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->field_0x40[3] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_alpha = (definition->field_0x40[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (definition->color[3] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_topColor[0] = m_topColor[1] = m_topColor[2] = m_topAlpha = MATERIAL_CHANNEL_MAX;
     m_lastColor[0] = m_lastColor[1] = m_lastColor[2] = m_lastAlpha = MATERIAL_CHANNEL_MAX;
 }
@@ -342,7 +342,7 @@ inline void EffectLocus::ExpireUnits(float deltaTime) {
     if ((m_definitionFlags & 0x100) != 0) {
         return;
     }
-    float lifetime = 0.0001f + definition->field_0x30;
+    float lifetime = 0.0001f + definition->lifetime;
     EffectLocusExecUnit *unit = m_head;
     while (unit != 0) {
         EffectLocusExecUnit *next = unit->m_next;
@@ -412,7 +412,7 @@ void EffectLocus::Update(float deltaTime) {
     if ((m_flags & ELEMENT_FLAG_2) != 0) {
         m_elapsed += deltaTime;
     }
-    if ((m_definitionFlags & 1) == 0 && m_elapsed > definition->field_0x4C + 0.0001f) {
+    if ((m_definitionFlags & 1) == 0 && m_elapsed > definition->duration + 0.0001f) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }

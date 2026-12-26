@@ -17,8 +17,8 @@ EffectObjectRW3::EffectObjectRW3(System::UnkEffectElementData4 *definition,
     }
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
     if (rwInfo != 0) {
-        if (rwInfo->field_0xC != 0) {
-            m_clump = RpClumpClone(rwInfo->field_0xC);
+        if (rwInfo->m_clump != 0) {
+            m_clump = RpClumpClone(rwInfo->m_clump);
         }
         if (m_clump == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;

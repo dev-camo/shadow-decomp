@@ -84,7 +84,7 @@ class EffectShimmerPJS : public SonicteamUSA::System::Effect::EffectShimmerUSA {
 CHECK_SIZEOF(EffectShimmerPJS, 0x1D8);
 
 /* Original preconditions: when info casts to EffectLaunchInfoUSA *, definition must be non-null
- * and its dynamic type must match its field_0x20 tag (UnkEffectElementData2 through
+ * and its dynamic type must match its type tag (UnkEffectElementData2 through
  * UnkEffectElementData10 for tags 2..10); each new expression returns 0 on allocation failure.
  * Other tags and non-EffectLaunchInfoUSA calls forward to EffectManagerUSA::CreateElement. */
 System::EffectElement *EffectManagerPJS::CreateElement(System::UnkEffectElementData *definition,
@@ -92,7 +92,7 @@ System::EffectElement *EffectManagerPJS::CreateElement(System::UnkEffectElementD
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *usaInfo =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
     if (usaInfo != 0) {
-        switch (definition->field_0x20) {
+        switch (definition->type) {
         case 2:
             return new EffectParticlePJS(static_cast<System::UnkEffectElementData2 *>(definition),
                                          usaInfo, this);

@@ -16,20 +16,20 @@ EffectObject::EffectObject(UnkEffectElementData4 *definition, EffectLaunchInfo *
     if (!(m_flags & ELEMENT_ACTIVE)) {
         return;
     }
-    m_definitionFlags = definition->field_0x2C;
-    m_pool = new EffectPool(sizeof(EffCmdVector3Exec), definition->field_0x30);
-    if (m_pool == 0 || (definition->field_0x30 != 0 &&
+    m_definitionFlags = definition->flags;
+    m_pool = new EffectPool(sizeof(EffCmdVector3Exec), definition->commandCount);
+    if (m_pool == 0 || (definition->commandCount != 0 &&
                         m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) == 0)) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
     m_size +=
         m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) + sizeof(EffectPool);
-    m_color[0] = (definition->field_0x39[0] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->field_0x39[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->field_0x39[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_alpha = (definition->field_0x38 & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_command = definition->field_0x40;
+    m_color[0] = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (definition->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_command = definition->command;
 }
 
 EffectObject::~EffectObject() {
@@ -162,7 +162,7 @@ void EffectObject::Update(float deltaTime) {
     if (m_flags & ELEMENT_FLAG_2) {
         m_elapsed += deltaTime;
     }
-    if (!(m_definitionFlags & 1) && m_elapsed > 0.0001f + definition->field_0x34) {
+    if (!(m_definitionFlags & 1) && m_elapsed > 0.0001f + definition->duration) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }

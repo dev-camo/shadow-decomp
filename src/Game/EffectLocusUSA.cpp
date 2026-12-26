@@ -19,7 +19,7 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definiti
     if ((m_flags & 1) == 0) {
         return;
     }
-    switch (definition->field_0x3C) {
+    switch (definition->blendMode) {
     case 0:
         m_renderGroup = 2;
         break;
