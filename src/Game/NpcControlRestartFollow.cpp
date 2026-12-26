@@ -1,6 +1,6 @@
 /* Game/NpcControlRestartFollow.cpp (filename from RTTI
- * "@unnamed@NpcControlRestartFollow_cpp@::NpcRestartFollow"). Teleports an NPC near the followed
- * player when a clear ground position is found and changes back to the control Npc. */
+ * "@unnamed@NpcControlRestartFollow_cpp@::NpcRestartFollow"). The control Restart of the NPCs. The
+ * names of the functions are inferred. */
 #include "Game/NpcControlRestartFollow.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
@@ -27,7 +27,9 @@ using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace {
 
-bool fn_8006DC80(const UnkProbeFilterRecord *record) {
+/* The filter for what may stand between a player and the position beside it: true for everything
+ * solid except the players and the NPCs themselves. */
+bool IsObstacle(const UnkProbeFilterRecord *record) {
     if (record->flags & 0x40000) {
         return false;
     }
@@ -48,7 +50,10 @@ bool fn_8006DC80(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x1A93) != 0;
 }
 
-Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
+/* Returns one of the four positions that the control tries. They are 20 units above the player that
+ * the NPC follows, 15 units to its right or left, and 20 units behind it (0 and 1) or in front of
+ * it (2 and 3). Without such a player the NPC's own position is returned. */
+Vector3 GetRestartPosition(const boost::weak_ptr<PlayerBase> &character, int index) {
     RwV3d offsets[4] = {};
     offsets[0].x = 15.0f;
     offsets[0].y = 20.0f;
@@ -63,7 +68,7 @@ Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
     offsets[3].y = 20.0f;
     offsets[3].z = -20.0f;
 
-    boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(weakPlayer.lock());
+    boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(character.lock());
     if (npc) {
         boost::shared_ptr<PlayerBase> target = npc->GetFollowTarget().lock();
         if (target) {
@@ -77,6 +82,8 @@ Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
     return lbl_805E07A0;
 }
 
+/* NpcRestartFollow (class name from RTTI, with Player::Control::ControlBase as its only base): lets
+ * the NPC disappear, moves it beside the player that it follows and lets it appear there. */
 class NpcRestartFollow : public ControlBase {
   public:
     NpcRestartFollow(const boost::shared_ptr<PlayerBase> &player);
@@ -85,9 +92,14 @@ class NpcRestartFollow : public ControlBase {
     virtual void Finalize(Player::Control::Type::Id nextId);
     virtual void Update(float dt);
 
-    bool fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos);
-    void fn_8006D360();
-    void fn_8006D2B0();
+    /* Looks for a position beside target: one of the four of GetRestartPosition that has ground
+     * within 50 units below it and no obstacle between it and target. Finds none unless target is
+     * on the ground, and none while target has the status bits IgnoreSearchPath or Drive. */
+    bool FindRestartPosition(const boost::shared_ptr<PlayerBase> &target, Vector3 *position);
+    /* Changes back to the control Npc. The NPC does not appear again. */
+    void Cancel();
+    /* Lets the NPC appear and changes back to the control Npc. */
+    void Finish();
 
     /* "NpcRestartFollow", passed to ControlBase (name inferred). */
     static const char *s_name;
@@ -115,24 +127,26 @@ void NpcRestartFollow::Update(float) {
     if (m_npc->GetDisappearRatio() >= 1.0f) {
         boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (!target) {
-            fn_8006D360();
+            Cancel();
             return;
         }
         MissionType selected = MissionManager::Instance()->m_selected;
         if (selected != m_npc->GetMissionType()) {
-            fn_8006D360();
+            Cancel();
             return;
         }
-        Vector3 pos;
-        if (fn_8006D3B4(target, &pos)) {
-            WarpCharacter(boost::weak_ptr<CharInfo>(m_player->m_self), pos, target->m_rotation);
+        Vector3 position;
+        if (FindRestartPosition(target, &position)) {
+            WarpCharacter(boost::weak_ptr<CharInfo>(m_player->m_self), position,
+                          target->m_rotation);
             m_npc->m_worldUp = target->m_worldUp;
-            fn_8006D2B0();
+            Finish();
         }
     }
 }
 
-bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos) {
+bool NpcRestartFollow::FindRestartPosition(const boost::shared_ptr<PlayerBase> &target,
+                                           Vector3 *position) {
     if (!target->m_status.Test(Player::PlayerStatus::OnGround)) {
         return false;
     }
@@ -143,17 +157,17 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
         return false;
     }
     for (int i = 0; i < 4; i++) {
-        Vector3 cand = fn_8006DA60(m_player->m_self, i);
-        GroundRecord rec;
-        FindGround(&rec, cand, m_npc->m_worldUp * -50.0f, NULL);
-        if (rec.isFound != 0) {
-            Line seg(target->m_position, cand);
+        Vector3 candidate = GetRestartPosition(m_player->m_self, i);
+        GroundRecord ground;
+        FindGround(&ground, candidate, m_npc->m_worldUp * -50.0f, NULL);
+        if (ground.isFound != 0) {
+            Line line(target->m_position, candidate);
             CollisionResult *hit =
-                ProbeWorldSingleton::Instance()->fn_80021E24(&seg, 3, 2, fn_8006DC80, 0);
+                ProbeWorldSingleton::Instance()->fn_80021E24(&line, 3, 2, IsObstacle, 0);
             if (hit != NULL) {
                 delete hit;
             } else {
-                *outPos = cand;
+                *position = candidate;
                 return true;
             }
         }
@@ -161,11 +175,11 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
     return false;
 }
 
-void NpcRestartFollow::fn_8006D360() {
+void NpcRestartFollow::Cancel() {
     m_npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
 }
 
-void NpcRestartFollow::fn_8006D2B0() {
+void NpcRestartFollow::Finish() {
     m_npc->Appear();
     m_npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Npc));
 }

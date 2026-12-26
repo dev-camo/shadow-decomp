@@ -103,7 +103,7 @@ void BossSonic::Initialize(const boost::shared_ptr<BossSonic> &self,
 void BossSonic::Initialize() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(m_self.lock());
 
-    m_watchTask = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
+    m_watchTask = NpcWatch::Create(TaskManager::Instance()->GetTaskRoot(7), npc);
     m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(13));
     m_rootTask->m_name = s_name;
     CreatePlayerWaitTask(m_watchTask, m_self);
@@ -125,19 +125,16 @@ void BossSonic::Initialize() {
     SetContactRange(0.0f);
 }
 
-} // namespace BossSonic
-} // namespace Npc
-} // namespace Player
-
-/* As for the NPCs: registers the new boss with their manager, starts its control Npc and gives its
- * input the pad of user 1. Does none of this when Create returns a null pointer. */
-boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &character) {
-    boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::BossSonic::BossSonic::Create(character);
+boost::weak_ptr<CharInfo> Spawn(const boost::shared_ptr<CharInfo> &partner) {
+    boost::shared_ptr<Npc> npc = BossSonic::Create(partner);
     if (npc) {
         NpcManager::Instance()->Register(npc);
-        npc->m_controller->ChangeControl(
-            Player::Control::InitializeArgs(Player::Control::Type::Npc));
+        npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Npc));
         npc->GetInput()->SetUser(1);
     }
     return npc;
 }
+
+} // namespace BossSonic
+} // namespace Npc
+} // namespace Player

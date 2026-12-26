@@ -815,7 +815,7 @@ Game/NpcWatch.cpp:
 	.sbss       start:0x805EE350 end:0x805EE358
 	.sdata2     start:0x805F2450 end:0x805F2458
 
-Game/fn_80076218.cpp:
+Game/NpcSpawn.cpp:
 	.text       start:0x80076218 end:0x800762C8
 	.data       start:0x8051FFC8 end:0x80520000
 

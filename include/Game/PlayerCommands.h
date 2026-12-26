@@ -502,23 +502,24 @@ class NpcCommand : public CharCommand {
 CHECK_SIZEOF(NpcCommand, 0x14);
 
 /* Player::Npc::EnemyDeadByPlayerCommand (class name from RTTI, with Player::Npc::NpcCommand as its
- * base). Its constructor (0x80072FF4) passes 0x403 and 4 to the base constructor and stores arg0
- * at 0x14 and arg1 at 0x18 (parameter types inferred; argument meanings inferred from the
- * callers). */
+ * base): tells an NPC that the player has destroyed an enemy. The NPC says something about every
+ * third one (CallMessageEnemyDeadByPlayer). count is the number of destroyed enemies of the group
+ * so far; the command's own description calls the two numbers "Group" and "Count". */
 class EnemyDeadByPlayerCommand : public NpcCommand {
   public:
-    EnemyDeadByPlayerCommand(int arg0, int arg1);
+    EnemyDeadByPlayerCommand(int group, int count);
     virtual ~EnemyDeadByPlayerCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80072EE4 */
     virtual std::string fn_801D9CB0() const;                      /* 0x80072E68 */
     virtual const char *fn_801D9CA8() const;                      /* 0x80072ED8 */
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ int field_0x18;
+    /* 0x14 */ int m_group;
+    /* 0x18 */ int m_count;
 };
 CHECK_SIZEOF(EnemyDeadByPlayerCommand, 0x1C);
 
-/* Player::Npc::HideCommand (class name from RTTI, with Player::Npc::NpcCommand as its base). Its
- * constructor (0x80073444) passes 0x401 and 4 to the base constructor. */
+/* Player::Npc::HideCommand (class name from RTTI, with Player::Npc::NpcCommand as its base): lets
+ * an active NPC disappear, and it is not active any more. NpcManager::ShowNpcs sends it when
+ * another mission is selected. */
 class HideCommand : public NpcCommand {
   public:
     HideCommand();
@@ -528,18 +529,25 @@ class HideCommand : public NpcCommand {
 };
 CHECK_SIZEOF(HideCommand, 0x14);
 
-/* Player::Npc::ShowCommand (class name from RTTI, with Player::Npc::NpcCommand as its base). Its
- * constructor (0x800732D0) passes 0x402 and the priority to the base constructor and stores arg0 at
- * 0x14 (parameter types inferred). The SET_CHARACTOR gadget sends it with 0 and 4 (meanings
- * unknown). */
+/* Player::Npc::ShowCommand (class name from RTTI, with Player::Npc::NpcCommand as its base): lets
+ * an NPC appear. What it does depends on the reason (names inferred from the senders):
+ * - REASON_PLACED (the gadgets that place an NPC): the NPC gets the control Npc and appears where
+ *   it is.
+ * - REASON_MISSION_SELECTED (NpcManager::ShowNpcs): when the NPC has met a player before and is not
+ *   active, it becomes active. The control Restart places it beside the player that it follows, and
+ *   CallMessageShowNpc requests a message.
+ * - REASON_CONTINUED (NpcManager::Continue): the same without the message, and also when the NPC is
+ *   active already. */
 class ShowCommand : public NpcCommand {
   public:
-    ShowCommand(int arg0, int priority);
+    enum Reason { REASON_PLACED, REASON_MISSION_SELECTED, REASON_CONTINUED };
+
+    ShowCommand(Reason reason, int priority);
     virtual ~ShowCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80073050 */
     virtual const char *fn_801D9CA8() const;                      /* 0x80073048 */
 
-    /* 0x14 */ int field_0x14;
+    /* 0x14 */ Reason m_reason;
 };
 CHECK_SIZEOF(ShowCommand, 0x18);
 

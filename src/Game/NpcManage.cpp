@@ -61,7 +61,8 @@ void NpcManager::Continue() {
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         if (unit->m_npc->GetMissionType() == selected) {
-            unit->m_npc->ReceiveCommand(new Player::Npc::ShowCommand(2, 0));
+            unit->m_npc->ReceiveCommand(
+                new Player::Npc::ShowCommand(Player::Npc::ShowCommand::REASON_CONTINUED, 0));
         }
     }
 }
@@ -85,7 +86,8 @@ void NpcManager::ShowNpcs(MissionType type) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         boost::shared_ptr<Player::Npc::Npc> npc(unit->m_npc);
         if (npc->GetMissionType() == type) {
-            npc->ReceiveCommand(new Player::Npc::ShowCommand(1, 4));
+            npc->ReceiveCommand(
+                new Player::Npc::ShowCommand(Player::Npc::ShowCommand::REASON_MISSION_SELECTED, 4));
         } else {
             npc->ReceiveCommand(new Player::Npc::HideCommand());
         }

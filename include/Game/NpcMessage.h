@@ -20,12 +20,12 @@ class Npc;
  * Player::Npc::Npc gives for the locked player, and the branch is fn_801FAAC4 of its GetMissionType
  * unless stated otherwise. None of them checks the result of the cast. */
 
-/* Only when (count - 1) % 3 is 0: requests the first id of the npc's character plus
- * ((count - 1) / 3) % 3, or nothing when that character has none (a negative id). For Maria the
- * offset grows by 3 for group 0 when the stage (g_gameState.currentStage.stageId) is 504 and by 6
- * for group 2; for the other characters by 6 for group 1 and by 3 for group 2.
- * EnemyDeadByPlayerCommand passes its two numbers, which its description prints as "Group" and
- * "Count". */
+/* Requests a message for every third enemy, the first one included (count 1, 4, 7 and so on). The
+ * messages of a character stand in sets of three, which are used in turn. For Maria, the second set
+ * belongs to group 0 in stage 504 and the third to group 2. For the other characters, the second
+ * set belongs to group 2 and the third to group 1. The remaining groups use the first set. A
+ * character without messages (a negative id) requests nothing. EnemyDeadByPlayerCommand passes its
+ * m_group and m_count. */
 void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, int group,
                                   int count);
 /* Unless the weak pointer has expired: requests message 441 when fn_8040EE90's random value is at

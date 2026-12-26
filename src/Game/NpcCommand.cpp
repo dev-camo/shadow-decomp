@@ -34,7 +34,8 @@ const char *HideCommand::fn_801D9CA8() const {
     return "Hide";
 }
 
-ShowCommand::ShowCommand(int arg0, int priority) : NpcCommand(0x402, priority), field_0x14(arg0) {}
+ShowCommand::ShowCommand(Reason reason, int priority)
+    : NpcCommand(0x402, priority), m_reason(reason) {}
 
 ShowCommand::~ShowCommand() {}
 
@@ -42,19 +43,19 @@ ShowCommand::~ShowCommand() {}
 void ShowCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
-        switch (field_0x14) {
-        case 0:
+        switch (m_reason) {
+        case REASON_PLACED:
             npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Npc));
             npc->Appear();
             break;
-        case 1:
+        case REASON_MISSION_SELECTED:
             if (!npc->IsActive() && npc->HasMetPlayer()) {
                 npc->SetActive(true);
                 npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Restart));
                 CallMessageShowNpc(boost::weak_ptr<PlayerBase>(npc));
             }
             break;
-        case 2:
+        case REASON_CONTINUED:
             if (npc->HasMetPlayer()) {
                 npc->SetActive(true);
                 npc->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Restart));
@@ -69,17 +70,17 @@ const char *ShowCommand::fn_801D9CA8() const {
     return "Show";
 }
 
-EnemyDeadByPlayerCommand::EnemyDeadByPlayerCommand(int arg0, int arg1)
-    : NpcCommand(0x403, 4), field_0x14(arg0), field_0x18(arg1) {}
+EnemyDeadByPlayerCommand::EnemyDeadByPlayerCommand(int group, int count)
+    : NpcCommand(0x403, 4), m_group(group), m_count(count) {}
 
 EnemyDeadByPlayerCommand::~EnemyDeadByPlayerCommand() {}
 
 /* Passes the dynamic_pointer_cast<Npc> result directly to CallMessageEnemyDeadByPlayer, which
- * dereferences it unchecked when (field_0x18 - 1) % 3 == 0. */
+ * dereferences it unchecked when (m_count - 1) % 3 == 0. */
 void EnemyDeadByPlayerCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
-        CallMessageEnemyDeadByPlayer(npc, field_0x14, field_0x18);
+        CallMessageEnemyDeadByPlayer(npc, m_group, m_count);
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -90,7 +91,7 @@ const char *EnemyDeadByPlayerCommand::fn_801D9CA8() const {
 
 std::string EnemyDeadByPlayerCommand::fn_801D9CB0() const {
     char buf[0x40];
-    sprintf(buf, " Group %d Count %d", field_0x14, field_0x18);
+    sprintf(buf, " Group %d Count %d", m_group, m_count);
     return CharCommand::fn_801D9CB0() + buf;
 }
 

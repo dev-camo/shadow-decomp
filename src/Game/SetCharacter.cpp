@@ -14,10 +14,10 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_80076218.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
+#include "Game/NpcSpawn.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -59,7 +59,7 @@ class SetCharacterTask : public Gadget {
      * the owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
      * gives for the id that fn_802285A0 returns for the character has not expired and its mission's
      * word at 0xC is 2. Otherwise it takes the weak pointer that NpcManager::GetNpc returns for the
-     * character, replaces it with fn_80076218's result when it has expired, and passes it to
+     * character, creates the NPC (Player::Npc::Spawn) when it has expired, and passes it to
      * PlaceCharacter unless that one has expired too (name and behaviour inferred). */
     void SetCharacter(SetAdapter *owner);
     /* Does nothing unless the character info is a live NPC that is not active. Warps the NPC to the
@@ -107,7 +107,7 @@ void SetCharacterTask::SetCharacter(SetAdapter *owner) {
     boost::weak_ptr<CharInfo> charInfo = NpcManager::Instance()->GetNpc(character);
 
     if (charInfo.expired()) {
-        charInfo = fn_80076218(character);
+        charInfo = Player::Npc::Spawn(character);
     }
 
     if (!charInfo.expired()) {
@@ -140,7 +140,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
             npc->SetMaxDistance(MetersToUnits(params.contactRange));
         }
 
-        npc->ReceiveCommand(new ShowCommand(0, 4));
+        npc->ReceiveCommand(new ShowCommand(ShowCommand::REASON_PLACED, 4));
     }
 }
 
