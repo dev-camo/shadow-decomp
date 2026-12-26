@@ -20,7 +20,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/fn_8040_random.h"
 #include "Game/RangeBase.h"
 #include "Game/PlayerManager.h"
@@ -143,8 +143,8 @@ void BkWormBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     frame = fn_8019448C(0xBBF);
     weaponType = m_setData.weaponType;
-    fn_80221BA8(fn_800496F8(*frame), *fn_8017C684(this), Vector3(0.0f, 40.0f, 0.0f),
-                lbl_804C97C0[weaponType].kind, -1);
+    SpawnScatteringWeapon(fn_800496F8(*frame), *fn_8017C684(this), Vector3(0.0f, 40.0f, 0.0f),
+                          lbl_804C97C0[weaponType].kind, -1);
 }
 
 void BkWormBase::fn_8019B3A8(float dt) {

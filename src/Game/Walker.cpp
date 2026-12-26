@@ -34,7 +34,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
@@ -282,8 +282,8 @@ void Walker::Update(float dt) {
             static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
         if (fn_801B6938() == 6) {
-            fn_80221BA8(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
-                        Vector3(0.0f, 20.0f, 0.0f), 4, -1);
+            SpawnScatteringWeapon(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
+                                  Vector3(0.0f, 20.0f, 0.0f), 4, -1);
         }
         fn_801B6030(0);
         fn_801B6944();

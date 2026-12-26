@@ -1,22 +1,23 @@
 /* Container reward-spawn helpers fn_8033E828 and fn_8033E9A0 (USA (GUPE8P) 0x8033E828..0x8033ED10):
  * fn_8033E828 dispatches container contents by select (0..6); fn_8033E9A0 checks save flags and
- * invokes fn_80221BA8 for each unlocked special weapon (incrementing the dispatch count after each
- * call even if task allocation or item creation inside fn_80221BA8 fails), falling back to a single
- * fn_80221BA8 call with fallbackWeapon only when no unlocked-item calls to fn_80221BA8 were made
- * (save == 0 or no unlock flag group matched). Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first).
+ * invokes SpawnScatteringWeapon for each unlocked special weapon (incrementing the dispatch count
+ * after each call even if task allocation or item creation inside SpawnScatteringWeapon fails),
+ * falling back to a single SpawnScatteringWeapon call with fallbackWeapon only when no
+ * unlocked-item calls to SpawnScatteringWeapon were made (save == 0 or no unlock flag group
+ * matched). Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first).
  *
  * Preconditions (unchecked in the bytes): in fn_8033E828, position must be non-null for select in
  * 1..6 and rotation must be non-null for select in {1, 2, 4, 5, 6} (case 3 reads only position);
  * in fn_8033E9A0, position and rotation must be non-null, and velocity must be non-null when no
- * unlocked-item calls to fn_80221BA8 are made. */
+ * unlocked-item calls to SpawnScatteringWeapon are made. */
 #include "Game/fn_8033E644.h"
 #include "Game/EnergyCore.h"
 #include "Game/HealingUnit.h"
 #include "Game/ItemBox.h"
 #include "Game/ScatteringRing.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
@@ -129,7 +130,7 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
                 matrix.RotateY((60.0f * (float)i) * (lbl_805FAD38 / 180.0f));
                 dir = matrix * dir;
                 dir *= 10.0f;
-                fn_80221BA8(pos, *rotation, dir, pWeapon[i], -1);
+                SpawnScatteringWeapon(pos, *rotation, dir, pWeapon[i], -1);
                 spawned++;
             }
         }
@@ -138,7 +139,7 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
     if (spawned == 0) {
         Vector3 pos(*position);
         pos.y += s_height;
-        fn_80221BA8(pos, *rotation, *velocity, fallbackWeapon, -1);
+        SpawnScatteringWeapon(pos, *rotation, *velocity, fallbackWeapon, -1);
     }
 }
 
@@ -154,7 +155,7 @@ void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotati
     }
     case 2: {
         Vector3 vel(0.0f, 1.0f, 0.0f);
-        fn_80221BA8(*position, *rotation, vel, value, -1);
+        SpawnScatteringWeapon(*position, *rotation, vel, value, -1);
         break;
     }
     case 3: {

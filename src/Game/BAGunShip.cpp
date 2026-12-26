@@ -24,7 +24,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -266,7 +266,7 @@ void BAGunShip::UpdateBody(float dt) {
         Vector3 position = m_charInfo->m_position;
         UnkRotation3 rotation = m_charInfo->m_rotation;
         Vector3 up(0.0f, 1.0f, 0.0f);
-        fn_80221BA8(position, rotation, up, 0x10, -1);
+        SpawnScatteringWeapon(position, rotation, up, 0x10, -1);
 
         if (m_generatorManager.get() != 0) {
             m_generatorManager->Disable();

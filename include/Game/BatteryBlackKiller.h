@@ -26,9 +26,9 @@ namespace Vehicle {
  * m_shotTimer is above 0 therefore does not queue a shot. Whenever fn_801B64F8 returns 0 or less,
  * SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be locked) and
  * the state becomes 2. In state 2 (Explode) every update calls StartCrashEffect, passes weapon kind
- * 0xF to fn_80221BA8 and calls fn_801B6944. Behaviour inferred. The method names marked "(name
- * inferred)", s_name and the member names that are not placeholders are inferred, and the pointer
- * and reference spellings of the parameters are inferred. */
+ * 0xF to SpawnScatteringWeapon and calls fn_801B6944. Behaviour inferred. The method names marked
+ * "(name inferred)", s_name and the member names that are not placeholders are inferred, and the
+ * pointer and reference spellings of the parameters are inferred. */
 class BatteryBlackKiller : public TVehicleBase {
   public:
     explicit BatteryBlackKiller(int kind);

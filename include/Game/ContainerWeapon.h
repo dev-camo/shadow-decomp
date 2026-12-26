@@ -91,8 +91,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * from that parameter; it is not a recovered label). */
     enum {
         /* The value of ContainerNormal's "select" label "Weapon"; for it fn_8033E828 passes the
-         * position, the rotation, the vector (0, 1, 0), the value and -1 to fn_80221BA8 (see
-         * Game/fn_8033E644.h). */
+         * position, the rotation, the vector (0, 1, 0), the value and -1 to SpawnScatteringWeapon
+         * (see Game/fn_8033E644.h). */
         SELECT_WEAPON = 2
     };
 

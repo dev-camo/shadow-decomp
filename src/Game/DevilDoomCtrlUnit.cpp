@@ -44,8 +44,9 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* Turns matrix towards target, at most maxAngle away from its z axis (behaviour inferred). */
-void fn_8030B2F8(Matrix34 *matrix, const Vector3 *target, float maxAngle) {
+/* Turns matrix towards target, at most maxAngle away from its z axis (name and behaviour
+ * inferred). */
+void TurnMatrixTowards(Matrix34 *matrix, const Vector3 *target, float maxAngle) {
     float limit = std::tan(maxAngle);
     Vector3 local = matrix->Inverse().TransformPoint(*target);
     float depth = fn_8000A980(local.z);
@@ -378,7 +379,7 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     matrix.RotateX(m_devilDoomParam->field_0x204[index]);
     if (open) {
         Matrix34 target(matrix);
-        fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
+        TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
         matrix = fn_8040EFA4(&matrix, &target, m_blend);
     }
     Matrix34ToMotionMatrix(param.matrix, &matrix);
@@ -443,7 +444,7 @@ void DevilDoomCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
     }
     if (m_devilDoomParam->field_0x191[index]) {
         Matrix34 target(matrix);
-        fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 6.0f);
+        TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 6.0f);
         matrix = fn_8040EFA4(&matrix, &target, m_blend);
     }
     Matrix34ToMotionMatrix(param.matrix, &matrix);
@@ -707,7 +708,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1001);
 
     m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
-        CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::fn_80307888, this, _1));
+        CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::OnCommand, this, _1));
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     m_probe = world->fn_800C7EA8(
@@ -731,8 +732,14 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         m_gauges[i]->SetScaleDistance(100.0f);
         m_gauges[i]->SetFarDistance(500.0f);
     }
-    field_0x14[0] = field_0x14[1] = 1.0f;
-    field_0x1C[0] = field_0x1C[1] = m_devilDoomParam->m_params.field_0xFC;
+    m_blendRatios[0] = m_blendRatios[1] = 1.0f;
+    m_wingHealth[0] = m_wingHealth[1] = m_devilDoomParam->m_params.field_0xFC;
+    /* Update subtracts arg from m_openTimers[i] on every call before any AnnounceAttackCommand
+     * (0x16) stores a duration (and before the !field_0x19A reset for a wing with health left).
+     * Portable builds start both timers at zero. */
+#ifndef SHADOW_MATCHING
+    m_openTimers[0] = m_openTimers[1] = 0.0f;
+#endif
 }
 
 DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
@@ -756,24 +763,24 @@ DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
 }
 
 bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
-    float angle = fn_80306FEC();
+    float angle = CalcWingAngle();
     float frame = 0.1f * (angle - 10.0f);
     if (m_probe) {
         m_probe->SetPosition(m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f));
     }
 
     for (int i = 0; i < 2; i++) {
-        field_0x24[i] -= arg;
-        if (field_0x1C[i] > 0.0f) {
+        m_openTimers[i] -= arg;
+        if (m_wingHealth[i] > 0.0f) {
             stMtnRequestCurrentFrame(m_motions[i], 1, frame);
             if (!m_devilDoomParam->field_0x19A) {
-                field_0x24[i] = 0.0f;
+                m_openTimers[i] = 0.0f;
             }
-            if (field_0x24[i] > 0.0f) {
-                float ratio = field_0x14[i];
-                field_0x14[i] = ratio - arg / m_devilDoomParam->m_params.field_0x10C;
-                if (field_0x14[i] < 0.1f) {
-                    field_0x14[i] = 0.1f;
+            if (m_openTimers[i] > 0.0f) {
+                float ratio = m_blendRatios[i];
+                m_blendRatios[i] = ratio - arg / m_devilDoomParam->m_params.field_0x10C;
+                if (m_blendRatios[i] < 0.1f) {
+                    m_blendRatios[i] = 0.1f;
                     if (ratio >= 0.1f) {
                         AudioManager::Instance()->Play(0x8141,
                                                        &m_devilDoomParam->m_charInfo->m_position, 0,
@@ -781,9 +788,9 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
                     }
                 }
             } else {
-                field_0x14[i] += arg / m_devilDoomParam->m_params.field_0x114;
-                if (field_0x14[i] > 1.0f) {
-                    field_0x14[i] = 1.0f;
+                m_blendRatios[i] += arg / m_devilDoomParam->m_params.field_0x114;
+                if (m_blendRatios[i] > 1.0f) {
+                    m_blendRatios[i] = 1.0f;
                 }
             }
         } else {
@@ -802,7 +809,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
         }
 
         if (m_devilDoomParam->field_0x1A) {
-            if (field_0x24[i] > 0.0f) {
+            if (m_openTimers[i] > 0.0f) {
                 m_gauges[i]->SetEnabled(true);
             } else {
                 m_gauges[i]->SetEnabled(false);
@@ -812,13 +819,13 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
         }
         stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
         stMtnRequestBlendSpeed(m_motions[i], 0, g_gameState.frameTime.characterTimeScale);
-        stMtnRequestBlendRatio(m_motions[i], 0, field_0x14[i]);
+        stMtnRequestBlendRatio(m_motions[i], 0, m_blendRatios[i]);
         stMtnUpdatePlayWork(m_motions[i]);
     }
     return false;
 }
 
-void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
+void DevilDoomCtrlUnit_WingControl::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x16: {
         float lower = m_devilDoomParam->m_params.field_0xF8;
@@ -827,7 +834,7 @@ void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
         if (angle < lower || angle > upper) {
             break;
         }
-        float damage =
+        float duration =
             m_devilDoomParam->m_params.field_0x10C + m_devilDoomParam->m_params.field_0x110;
         int side;
         if (m_devilDoomParam->field_0x18F) {
@@ -843,7 +850,7 @@ void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
                 side = 1;
             }
         }
-        field_0x24[side] = damage;
+        m_openTimers[side] = duration;
         break;
     }
     }
@@ -912,8 +919,8 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
 
     float degrees = RadiansToDegrees(fn_8000A980(angle));
     if (degrees > m_devilDoomParam->m_params.field_0xF8 &&
-        degrees < 180.0f - m_devilDoomParam->m_params.field_0xF8 && field_0x1C[side] > 0.0f &&
-        field_0x24[side] > 0.0f) {
+        degrees < 180.0f - m_devilDoomParam->m_params.field_0xF8 && m_wingHealth[side] > 0.0f &&
+        m_openTimers[side] > 0.0f) {
         param.field_0x54 = 5;
 
         Matrix34 matrix;
@@ -943,9 +950,9 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
 
-        field_0x1C[side] -= param.m_damage;
-        if (field_0x1C[side] < 0.0f) {
-            field_0x1C[side] = 0.0f;
+        m_wingHealth[side] -= param.m_damage;
+        if (m_wingHealth[side] < 0.0f) {
+            m_wingHealth[side] = 0.0f;
             stMtnPrepareBlendWithTarget(m_motions[side], ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
@@ -963,7 +970,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             AudioManager::Instance()->Play(0x813F, &param.field_0x18, 0, SE_OPTION_POSITION);
         }
         m_gauges[side]->SetWidth(32.0f);
-        m_gauges[side]->SetValue(field_0x1C[side] / m_devilDoomParam->m_params.field_0xFC);
+        m_gauges[side]->SetValue(m_wingHealth[side] / m_devilDoomParam->m_params.field_0xFC);
     } else {
         param.field_0x54 = 8;
     }
@@ -974,7 +981,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
  * the boss (the second one when both are equally far). The magnitude of that point's angle
  * (fn_8000A980) is converted to degrees and field_0x100 is added; the result is mirrored when
  * field_0x190 is set (behaviour inferred from the arithmetic). */
-float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
+float DevilDoomCtrlUnit_WingControl::CalcWingAngle() {
     float heading = m_devilDoomParam->field_0x1F8;
     if ((m_devilDoomParam->field_0x18F && !m_devilDoomParam->field_0x190) ||
         (!m_devilDoomParam->field_0x18F && m_devilDoomParam->field_0x190)) {

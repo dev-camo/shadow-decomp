@@ -20,7 +20,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
@@ -374,13 +374,13 @@ HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
 
 /* Returns true for a launcher without an entry (m_index -1). A launcher whose entry's presence
  * byte (field_0x0) is clear drops its probe and target. A destroyed launcher clears its entry's
- * presence, throws debris from its node away from node 4010 (fn_80221BA8) and starts explosion
- * effect 0xB there. Otherwise it reloads for the variables' field_0xC0 and, once loaded and
- * asked to fire (m_aimed), fires a rocket (shot kind 0x13) backwards from node m_node + 1 and
- * hands the selection to the next intact launcher. A launcher that is not firing starts aiming
- * (m_aiming) when its entry's field_0x2 is set and the turn speed (field_0x134) is below
- * 0.0001; field_0x2 is cleared on every update that gets this far. Its target is lockable only
- * while the variables' field_0x18 is clear. */
+ * presence, spawns a pickup weapon (kind 0x13, ammo m_params.field_0x58) from its node away from
+ * node 4010 (SpawnScatteringWeapon) and starts explosion effect 0xB there. Otherwise it reloads for
+ * the variables' field_0xC0 and, once loaded and asked to fire (m_aimed), fires a rocket (shot kind
+ * 0x13) backwards from node m_node + 1 and hands the selection to the next intact launcher. A
+ * launcher that is not firing starts aiming (m_aiming) when its entry's field_0x2 is set and the
+ * turn speed (field_0x134) is below 0.0001; field_0x2 is cleared on every update that gets this
+ * far. Its target is lockable only while the variables' field_0x18 is clear. */
 bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_index < 0) {
         return true;
@@ -407,7 +407,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
                                &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - fn_8040FB08(&matrix));
         away = away.Normalized() * 20.0f;
-        fn_80221BA8(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
+        SpawnScatteringWeapon(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
         Vector3 effectVector(lbl_805E07A0);
         fn_801A1F54(&position, &effectVector, 0x72);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(

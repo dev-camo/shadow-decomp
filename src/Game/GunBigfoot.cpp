@@ -23,7 +23,7 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_80221BA8.h"
+#include "Game/ScatteringWeapon.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/PlayerManager.h"
@@ -83,7 +83,8 @@ const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
 };
 const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
 
-/* The weapon kind of each weapon type (VULCAN, MISSILE), passed to fn_80051C34 and fn_80221BA8. */
+/* The weapon kind of each weapon type (VULCAN, MISSILE), passed to fn_80051C34 and
+ * SpawnScatteringWeapon. */
 static const int s_weaponKinds[2] = {5, 0x14};
 
 /* The display model's parts for each weapon type: the body and the gun on the frame 0xC81. */
@@ -266,8 +267,8 @@ void GunBigfoot::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     Vector3 velocity(0.0f, 40.0f, 0.0f);
     int weaponType = m_setData.weaponType;
-    fn_80221BA8(*fn_8017C690(this) + Vector3(0.0f, 30.0f, 0.0f), *fn_8017C684(this), velocity,
-                s_weaponKinds[weaponType], -1);
+    SpawnScatteringWeapon(*fn_8017C690(this) + Vector3(0.0f, 30.0f, 0.0f), *fn_8017C684(this),
+                          velocity, s_weaponKinds[weaponType], -1);
 }
 
 void GunBigfoot::fn_801919C0() {

@@ -50,11 +50,11 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * from it in states 3 and 4 (see OnAttack). When the closing motion ends it only sets state 7 and
  * clears bit 3 of m_gunFlags; the next UpdateBody calls Gadget::Deactivate and sets the finished
  * flag (bit 0 of m_flags). After OnAttack has set state 6, the state switch of UpdateBody calls
- * StartCrashEffect, passes weapon kind 0x10 to fn_80221BA8 and kind 3 to fn_80169B80, calls
- * Gadget::Deactivate and sets the finished flag. It also drives a SetGenerator::Manager built from
- * "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped while
- * its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
- * parameters' pointer and reference spellings are not original. */
+ * StartCrashEffect, passes weapon kind 0x10 to SpawnScatteringWeapon and kind 3 to fn_80169B80,
+ * calls Gadget::Deactivate and sets the finished flag. It also drives a SetGenerator::Manager
+ * built from "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are
+ * skipped while its pointer is null. Behaviour inferred; method names marked "(name inferred)" and
+ * the parameters' pointer and reference spellings are not original. */
 class BAGunShip : public Gadget {
   public:
     BAGunShip(Task *parent, SetAdapter *owner);
