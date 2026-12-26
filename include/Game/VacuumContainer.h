@@ -37,9 +37,9 @@ class Container : public VacuumObject {
      * with fn_8040E9D8. Last it places the model (UpdateModelMatrix) and, when the model is not
      * null, advances it by dt. */
     virtual void Update(float dt);
-    /* Sets bit 1 of the flags that GetFlags returns and passes GetOwner's character info,
-     * the model, the parameters, the object's position (GetPosition), the angles of its rotation
-     * (ApplyRotation applied to the identity matrix, read back with fn_800494F8), velocity,
+    /* Sets bit 1 of the flags that GetFlags returns and passes GetOwner's character info, the
+     * model, the parameters, the object's position (GetPosition), the angles of its rotation
+     * (ApplyRotation applied to the identity matrix, read back with GetRotZXY), velocity,
      * lbl_805EFEE8, s_scale and m_scoreId to fn_8027B3E8 (behaviour inferred). */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) moved by (0, 0, 5) in the matrix's

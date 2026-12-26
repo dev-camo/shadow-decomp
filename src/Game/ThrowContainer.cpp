@@ -105,7 +105,7 @@ void Container::OnHit() {
     Vector3 position = GetPosition();
     UnkRotation3 angles;
 
-    fn_800494F8(&angles, &m_rotation);
+    GetRotZXY(&angles, &m_rotation);
 
     fn_8033E644(m_model, m_modelIndex, &position, &angles);
     fn_8033E828(m_select, m_value, &position, &angles);

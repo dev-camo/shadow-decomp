@@ -442,7 +442,7 @@ void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
     matrix.RotateY(m_yaw);
     matrix.RotateX(m_pitch);
     matrix.RotateY(lbl_805FAD38);
-    fn_800494F8(angles, &matrix);
+    GetRotZXY(angles, &matrix);
 }
 
 void ElecSearchLight::Sweep() {
@@ -484,7 +484,7 @@ void ElecSearchLight::TurnToTarget(float dt) {
     matrix.RotateY(-m_charInfo->m_rotation.y);
     matrix.RotateY(angles.y);
     matrix.RotateX(angles.x);
-    fn_800494F8(&angles, &matrix);
+    GetRotZXY(&angles, &matrix);
 
     m_pitch = fn_8012773C(angles.x, m_pitch, s_turnSpeed * dt);
     m_yaw = fn_8012773C(angles.y, m_yaw, s_turnSpeed * dt);

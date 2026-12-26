@@ -133,7 +133,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7B40() {
     if (frame != 0) {
         Matrix34 mtx = fn_802C8068(frame);
         m_pos = fn_8040FB08(&mtx);
-        fn_800494F8(&m_rot, &mtx);
+        GetRotZXY(&m_rot, &mtx);
     }
     if (m_owner != 0) {
         m_vel = RotateY(Vector3(0.0f, 50.0f, 5.0f), fn_8017C684(m_owner)->y);

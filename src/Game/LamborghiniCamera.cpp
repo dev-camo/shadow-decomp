@@ -118,9 +118,9 @@ class LamborghiniImpl {
     /* Set by the first update that turns the look point; cleared by the constructor, by an update
      * that gives both points their new values and by OnSwitchOn. */
     /* 0x68 */ bool m_turning;
-    /* 1 or -1, chosen by the update that sets m_turning: from the y of the cross product of the
-     * new horizontal direction and the first character's forward direction ((0, 0, -1) turned by
-     * its rotation with fn_80410098; the lock is not checked) when the turn is above 90 degrees,
+    /* 1 or -1, chosen by the update that sets m_turning: from the y of the cross product of the new
+     * horizontal direction and the first character's forward direction ((0, 0, -1) turned by its
+     * rotation with RotateVector; the lock is not checked) when the turn is above 90 degrees,
      * otherwise from the y of the cross product of the old and the new horizontal directions; 1
      * when that y is >= 0. */
     /* 0x6C */ float m_turnSign;
@@ -273,10 +273,10 @@ void LamborghiniImpl::UpdatePoints(float dt) {
             if (angle > DegreesToRadians(90.0f)) {
                 boost::shared_ptr<CharInfo> charInfo(m_first.lock());
                 /* The original builds (0, 0, -1) twice, in forward and in the argument of
-                 * fn_80410098 (USA (GUPE8P) 0x8031A678-0x8031A694). */
+                 * RotateVector (USA (GUPE8P) 0x8031A678-0x8031A694). */
                 Vector3 forward(0.0f, 0.0f, -1.0f);
-                forward = fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation,
-                                      fn_801DBD00(charInfo->m_rotateOrder));
+                forward = RotateVector(Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation,
+                                       fn_801DBD00(charInfo->m_rotateOrder));
                 if (Cross(newFlat, forward).y >= 0.0f) {
                     m_turnSign = 1.0f;
                 } else {

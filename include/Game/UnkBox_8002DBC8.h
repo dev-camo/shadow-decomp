@@ -10,7 +10,7 @@
  * USA (GUPE8P) 0x8002DBC8, which copies the centre to 0x0, the half sizes to 0xC and the rotation
  * to 0x18 and stores its last argument at 0x24). The collision world's fn_800C7C34 and fn_800C7D04
  * build their probes from it, and SonicteamUSA::System::DebugDispBox keeps one. order belongs to
- * the rotation: RangeBox passes both to fn_8001E070. */
+ * the rotation: RangeBox passes both to RotateMatrix. */
 struct UnkBox_8002DBC8 {
     UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
                     RotateOrder order);

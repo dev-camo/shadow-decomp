@@ -11,8 +11,8 @@
  * two floats at 0xC and 0x10, copies the rotation to 0x14 and stores the order at 0x20).
  * SonicteamUSA::System::DebugDispCylinder keeps one and draws it with the half length along z and
  * the radius across x and y; the collision world's fn_800C7B4C and fn_800C7A84 build their probes
- * from it. order belongs to the rotation: RangeCylinder passes both to fn_8001E070. The float names
- * are inferred. */
+ * from it. order belongs to the rotation: RangeCylinder passes both to RotateMatrix. The float
+ * names are inferred. */
 struct UnkCylinder_80034854 {
     UnkCylinder_80034854(const Vector3 &center, const UnkRotation3 &rotation, RotateOrder order,
                          float halfLength, float radius);

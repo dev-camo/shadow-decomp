@@ -222,9 +222,9 @@ void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
     if (m_params.type == 1) {
         Matrix34 matrix;
 
-        fn_800193B8(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
+        SetRotationMatrix(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
         matrix.RotateX(0.5f * lbl_805FAD38);
-        fn_800494F8(&m_charInfo->m_rotation, &matrix);
+        GetRotZXY(&m_charInfo->m_rotation, &matrix);
     }
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
@@ -236,8 +236,8 @@ void ElecCristalWall::UpdateModelMatrix() {
 
         matrix = lbl_805E0720;
         matrix.Translate(m_position);
-        fn_8001E070(&matrix, &m_rotation, m_rotateOrder);
-        fn_8001E070(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
+        RotateMatrix(&matrix, &m_rotation, m_rotateOrder);
+        RotateMatrix(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
         m_model->SetMatrix(&matrix);
     }
 }

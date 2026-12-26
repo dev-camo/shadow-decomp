@@ -178,7 +178,8 @@ void AirBolt::UpdateWeaponMatrices() {
 
     Vector3 position(fn_8040FB08(m_model->GetFrameMatrix(0)));
 
-    m_weaponMatrices[6] = fn_8040FFBC(Matrix34::Translation(position), &rotation, ROTATE_ORDER_ZXY);
+    m_weaponMatrices[6] =
+        GetRotatedMatrix(Matrix34::Translation(position), &rotation, ROTATE_ORDER_ZXY);
     m_weaponMatrices[6].RotateY(DegreesToRadians(180.0f));
     if (m_weapon.get() != 0 && m_weapon->GetTargetCount() <= 0) {
         for (int i = 0; i < 6; ++i) {

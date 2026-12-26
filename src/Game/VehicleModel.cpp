@@ -171,7 +171,7 @@ VehicleModel::Impl::~Impl() {
  * frame: an animated clump through its motion, the others through their root frame. */
 void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_frame;
-    Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, ROTATE_ORDER_ZXY));
+    Matrix34 matrix(GetRotatedMatrix(Matrix34::Translation(*position), rotation, ROTATE_ORDER_ZXY));
     frame->modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(m_frame);
     for (int i = 0; i < m_partCount; i++) {

@@ -1,14 +1,12 @@
-/* Angle blend and matrix-to-angle helpers (behaviour inferred; original names and filename
- * unknown). */
+/* The angles of a matrix's rotation for each rotate order, and the interpolation of an angle (the
+ * original filename is unknown). */
 #include "Game/SharedConstants.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80031568.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-extern "C" {
-
-void fn_800494F8(UnkRotation3 *angles, const Matrix34 *matrix) {
+void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix) {
     float sine;
     float cosine;
     float initialAngle = std::atan2(matrix->values[0][2], matrix->values[2][2]);
@@ -32,7 +30,7 @@ void fn_800494F8(UnkRotation3 *angles, const Matrix34 *matrix) {
                            matrix->values[0][0] * cosine - matrix->values[2][0] * sine);
 }
 
-void fn_800493C4(UnkRotation3 *angles, const Matrix34 *matrix) {
+void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix) {
     float sine;
     float cosine;
     float initialAngle = std::atan2(-matrix->values[0][1], matrix->values[1][1]);
@@ -56,7 +54,7 @@ void fn_800493C4(UnkRotation3 *angles, const Matrix34 *matrix) {
                            matrix->values[0][0] * cosine + matrix->values[1][0] * sine);
 }
 
-void fn_80049290(UnkRotation3 *angles, const Matrix34 *matrix) {
+void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix) {
     float sine;
     float cosine;
     float initialAngle = std::atan2(matrix->values[1][0], matrix->values[0][0]);
@@ -89,5 +87,3 @@ float fn_8004924C(float from, float to, float a, float b) {
     }
     return from + difference * a / (a + b);
 }
-
-} // extern "C"

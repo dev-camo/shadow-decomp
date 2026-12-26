@@ -163,8 +163,8 @@ void HomingAttack::TurnToTarget(float dt) {
 
     Vector3 newForward(0.0f, 0.0f, -1.0f);
     Vector3 newUp(0.0f, 1.0f, 0.0f);
-    newForward = fn_80410098(newForward, &newRotation, ROTATE_ORDER_ZXY);
-    newUp = fn_80410098(newUp, &newRotation, ROTATE_ORDER_ZXY);
+    newForward = RotateVector(newForward, &newRotation, ROTATE_ORDER_ZXY);
+    newUp = RotateVector(newUp, &newRotation, ROTATE_ORDER_ZXY);
     m_player->m_rotation = GetFacingRotation(m_player, newForward, newUp);
 }
 

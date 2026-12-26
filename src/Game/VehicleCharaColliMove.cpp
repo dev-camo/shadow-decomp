@@ -27,8 +27,10 @@ namespace {
 void DefaultCallback(CharaColliMoveArgs &args) {
     Matrix34 matrix;
     matrix = Matrix34::Translation(args.m_currentPose.m_position);
-    matrix = fn_8040FFBC(matrix, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
-    matrix = fn_8040FEBC(&matrix, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
+    matrix =
+        GetRotatedMatrix(matrix, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
+    matrix = GetInverseRotatedMatrix(&matrix, &args.m_prevPose.m_rotation,
+                                     args.m_prevPose.m_rotateOrder);
     matrix.Translate(-args.m_prevPose.m_position);
 
     args.m_owner->m_position = matrix * args.m_owner->m_position;

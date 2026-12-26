@@ -387,7 +387,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
     matrix *= Matrix34::RotationZ(to.z);
     matrix *= Matrix34::RotationX(to.x);
     matrix *= Matrix34::RotationY(to.y);
-    fn_800493C4(&joint.rot, &matrix);
+    GetRotYXZ(&joint.rot, &matrix);
 }
 
 void *SonicteamUSA::System::UnkPathLink_80017E2C::operator new(size_t size) {
@@ -425,7 +425,7 @@ void SonicteamUSA::System::PathData::BuildCumulativeDistances() {
     }
 }
 
-void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
+void SetRotationMatrix(Matrix34 *matrix, const UnkRotation3 *rotation, RotateOrder order) {
     bool rotated = false;
     switch (order) {
     case ROTATE_ORDER_XYZ:

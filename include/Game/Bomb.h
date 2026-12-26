@@ -223,7 +223,7 @@ class Bomb : public GadgetPickup::PickupBase {
      *   Vector3::Clear, raise its position by 10 units and set its velocity to the grab matrix's
      *   rotation applied to (0, 100, -150) for a throw or (0, 100, 0) for a cast; a throw first
      *   keeps the command's character info as the breaker, and sets m_charInfo's rotation from the
-     *   grab matrix (fn_800494F8) before the velocity. Both enter STATE_FLYING and set
+     *   grab matrix (GetRotZXY) before the velocity. Both enter STATE_FLYING and set
      *   FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
      *   passes the command, the model, 0 and the bomb's own position and rotation to fn_8033F0F8,

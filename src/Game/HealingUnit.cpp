@@ -191,7 +191,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
             field_0x90 = static_cast<ThrowCommand &>(command).field_0x1C;
             field_0x8C = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
-            fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
+            GetRotZXY(&m_charInfo->m_rotation, &m_grabMatrix);
 
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-8.0f)));

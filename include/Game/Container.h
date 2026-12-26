@@ -209,7 +209,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   copies its vector to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
      *   acceleration with Vector3::Clear, raises its position by 10 units and sets its velocity to
      *   the grab matrix's rotation applied to (0, 100, -150); calls the model's
-     *   DisableAllCollisionSettings, takes the grab matrix's angles (fn_800494F8) and passes the
+     *   DisableAllCollisionSettings, takes the grab matrix's angles (GetRotZXY) and passes the
      *   thrower, the model, the parameters, m_charInfo's position, the angles, m_charInfo's
      *   velocity, field_0xAC * field_0xA8 and GetScoreId() to fn_8027B338; then releases the model
      *   and enters STATE_THROWN.

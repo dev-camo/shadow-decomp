@@ -440,7 +440,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     chaos->m_armScales[armIndex] = scale;
     Matrix34 turn;
     turn.SetIdentity();
-    fn_8001E070(&turn, &chaos->m_armRotations[armIndex], ROTATE_ORDER_YXZ);
+    RotateMatrix(&turn, &chaos->m_armRotations[armIndex], ROTATE_ORDER_YXZ);
     turn.Scale(1.0f, 1.0f, chaos->m_armScales[armIndex]);
     node *= turn;
     Matrix34ToMotionMatrix(data->matrix, &node);

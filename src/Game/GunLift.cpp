@@ -171,7 +171,7 @@ void GunLift::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
         fn_8040FAA0(position, &matrix);
     }
     if (rotation != 0) {
-        fn_800493C4(rotation, &matrix);
+        GetRotYXZ(rotation, &matrix);
     }
 }
 
@@ -447,7 +447,7 @@ void GunLift::UpdateMatrices(float dt) {
     matrix = lbl_805E0720;
     fn_80169EF0(&matrix, m_liftModel, 0, 1);
     fn_8040FAA0(&m_turretInfo->m_position, &matrix);
-    fn_800493C4(&m_turretInfo->m_rotation, &matrix);
+    GetRotYXZ(&m_turretInfo->m_rotation, &matrix);
     m_turretInfo->m_rotation.y += m_turretYaw;
 
     matrix = lbl_805E0720;
@@ -459,7 +459,7 @@ void GunLift::UpdateMatrices(float dt) {
 
     fn_80169EF0(&m_gunMatrix, m_turretModel, 1, 2);
     fn_8040FAA0(&m_gunInfo->m_position, &m_gunMatrix);
-    fn_800494F8(&m_gunInfo->m_rotation, &m_gunMatrix);
+    GetRotZXY(&m_gunInfo->m_rotation, &m_gunMatrix);
     m_gunInfo->m_rotation.x += m_gunPitch;
 
     m_gunMatrix = lbl_805E0720;

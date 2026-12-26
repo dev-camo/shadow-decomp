@@ -190,8 +190,8 @@ inline Vector3 *fn_801A89F0(Enemy *enemy) {
 /* Returns the scale of the character info's m_frameTime (USA (GUPE8P) 0x8018F860, behaviour from
  * its body). */
 float fn_8018F860(Enemy *enemy);
-/* Returns the matrix that fn_800193B8 builds from rotation and order (USA 0x8018F870, behaviour
- * from its body). */
+/* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
+ * behaviour from its body). */
 Matrix34 fn_8018F870(const UnkRotation3 *rotation, RotateOrder order);
 float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */

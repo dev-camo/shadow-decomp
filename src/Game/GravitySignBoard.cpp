@@ -174,7 +174,7 @@ void GravitySignBoard::UpdateModelMatrix() {
     rotation.RotateX(m_charInfo->m_rotation.x);
     rotation.RotateZ(m_charInfo->m_rotation.z);
     rotation = m_turn * rotation;
-    fn_800494F8(&m_charInfo->m_rotation, &rotation);
+    GetRotZXY(&m_charInfo->m_rotation, &rotation);
 
     placed = lbl_805E0720;
     placed.Translate(m_charInfo->m_position);

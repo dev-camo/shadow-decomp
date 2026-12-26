@@ -289,7 +289,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     Matrix34 turn = fn_80049778(axis, angle);
 
     matrix = turn * matrix;
-    fn_800494F8(&m_charInfo->m_rotation, &matrix);
+    GetRotZXY(&m_charInfo->m_rotation, &matrix);
 
     UpdateModelMatrix();
     return facing;

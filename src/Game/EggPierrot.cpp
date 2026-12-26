@@ -285,12 +285,12 @@ void PierrotBall::Update() {
         if (radius > 0.0f) {
             axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
         }
-        Quat current(fn_804102F4(&m_rotation, ROTATE_ORDER_ZXY));
+        Quat current(RotationToQuat(&m_rotation, ROTATE_ORDER_ZXY));
         Quat spin(axis.x, axis.y, axis.z, 0.0f);
         float dt = fn_8017C3B0(m_owner);
         current += spin * current * 0.5f * dt;
         current.Normalize();
-        m_rotation = fn_80410204(current, ROTATE_ORDER_ZXY);
+        m_rotation = QuatToRotation(current, ROTATE_ORDER_ZXY);
         SetTransform(center, m_rotation);
         break;
     }

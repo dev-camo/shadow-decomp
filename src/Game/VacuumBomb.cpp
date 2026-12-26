@@ -118,7 +118,7 @@ void Bomb::Shoot(const Vector3 *velocity) {
 
     UnkRotation3 angles;
 
-    fn_800494F8(&angles, &matrix);
+    GetRotZXY(&angles, &matrix);
 
     fn_8033ED10(GetOwner(), m_model, m_kind, GetPosition(), &angles, velocity, lbl_805EFEE8,
                 s_scale);

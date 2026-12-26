@@ -64,8 +64,8 @@ bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *r
         if (rotation != 0) {
             Matrix34 matrix;
             matrix.SetIdentity();
-            fn_8001E070(&matrix, rotation, ROTATE_ORDER_YXZ);
-            fn_800494F8(rotation, &matrix);
+            RotateMatrix(&matrix, rotation, ROTATE_ORDER_YXZ);
+            GetRotZXY(rotation, &matrix);
         }
     }
     return result;

@@ -220,7 +220,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
             UnkRotation3 angles;
-            fn_800494F8(&angles, &m_grabMatrix);
+            GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xAC * field_0xA8;
             fn_8027B338(thrown.field_0x14, m_model, MODEL_INDEX, SELECT_SECRET, m_weapon,

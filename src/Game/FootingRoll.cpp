@@ -216,7 +216,7 @@ void FootingRoll::UpdateModelMatrix() {
         rotation.RotateZ(m_angle);
         break;
     }
-    fn_800494F8(&m_charInfo->m_rotation, &rotation);
+    GetRotZXY(&m_charInfo->m_rotation, &rotation);
 
     Matrix34 matrix;
 

@@ -38,7 +38,7 @@ void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float rad
                               const UnkRotation3 &rotation, const ColorARGB &color,
                               RotateOrder order) {
     Matrix34 matrix = Matrix34::Translation(center);
-    fn_8001E070(&matrix, &rotation, order);
+    RotateMatrix(&matrix, &rotation, order);
 
     /* Declared const: without it the clump is loaded into another register and copied (as in
      * DebugDispBox). */
