@@ -16,7 +16,7 @@ class Stream : public Behavior {
     virtual ~Stream();
     /* Always returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Stream: plays motion 0x27 with blend 0.0f, sets the status bit Stream, and calls
+    /* Enters Stream: plays STATE_STREAM (blend 0.0f), sets the status bit Stream, and calls
      * m_player->DropHeldObject(). m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Stream: clears the status bit Stream. m_player must be non-null (unchecked). */

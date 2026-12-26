@@ -30,13 +30,12 @@ class SpinDash : public Behavior {
     virtual ~SpinDash();
     /* Always returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters SpinDash: sets the status bits UpFollowsGround and Gravity and the ability Jump,
-     * requests motion state 0xC with argument 5.0f via m_player->m_motion->fn_8006CB7C, zeroes
-     * m_player->field_0x18, saves m_player->m_radius into m_savedRadius, resets m_chargeTimer to
-     * 0.0f (and m_stuckTimer to 0.0f in Japan/PAL), m_state to 0 and m_released to false, starts
-     * looped sound 0xC on m_player->m_sound into m_sound, and spawns effect 0x31F via fn_800A2794
-     * into m_effect. m_player, m_player->m_motion, m_player->m_effect and m_player->m_sound must be
-     * non-null (unchecked). */
+    /* Enters SpinDash: sets the status bits UpFollowsGround and Gravity and the ability Jump, plays
+     * STATE_SPIN (blend 5.0f), zeroes m_player->field_0x18, saves m_player->m_radius into
+     * m_savedRadius, resets m_chargeTimer to 0.0f (and m_stuckTimer to 0.0f in Japan/PAL), m_state
+     * to 0 and m_released to false, starts looped sound 0xC on m_player->m_sound into m_sound, and
+     * spawns effect 0x31F via fn_800A2794 into m_effect. m_player, m_player->m_motion,
+     * m_player->m_effect and m_player->m_sound must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits SpinDash: clears the status bits UpFollowsGround, Gravity and SpinDash and resets the
      * ability Jump, restores m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops
@@ -54,8 +53,8 @@ class SpinDash : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Dispatches on m_state (0: fn_8008F1AC, 1: fn_8008F044, 2: fn_8008ED8C), runs
      * m_player->UpdatePosition() and MoveWithCollision(m_player, 0), and when m_effect has not
-     * expired updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When
-     * m_state == 2, if the velocity component parallel to m_normal exceeds the perpendicular
+     * expired updates its transform from the node NODE_EFFECT and sets or clears ELEMENT_FLAG_8.
+     * When m_state == 2, if the velocity component parallel to m_normal exceeds the perpendicular
      * component and fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above
      * it, requests Fall (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL
      * (GUPP8P), still in state 2, if the status bit HasInput is set and squared displacement from
@@ -64,10 +63,10 @@ class SpinDash : public Behavior {
      * calls fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the executer may
      * decline); otherwise resets m_stuckTimer to 0.0f. Finally sets or resets the ability Jump
      * according to the status bit OnGround. m_player must be non-null; when !m_effect.expired(),
-     * m_effect.lock(), m_player->m_motion, its motion record 0 and motion->field_0x0 must be
-     * non-null; m_player->m_executer (on transition requests), m_player->m_attack and
-     * m_player->m_effect (on fn_8008ED2C/fn_8008ECDC), and m_player->m_sound (on launch in state 1)
-     * must be non-null (all unchecked). */
+     * m_effect.lock(), m_player->m_motion and the matrix of its node NODE_EFFECT must be non-null;
+     * m_player->m_executer (on transition requests), m_player->m_attack and m_player->m_effect (on
+     * fn_8008ED2C/fn_8008ECDC), and m_player->m_sound (on launch in state 1) must be non-null (all
+     * unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();
@@ -96,7 +95,7 @@ class SpinDash : public Behavior {
      * m_player->field_0x18, 2.0f * dt). Removes any non-negative component of field_0x18 along
      * m_normal, counts m_dashTimer down by dt, and when m_dashTimer <= 0.0f or speed^2 < 22500.0f
      * either calls fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the
-     * executer may decline) when fn_800A9E1C(m_player) and fn_8008EC04() succeed, or normalizes
+     * executer may decline) when IsMotionEnd(m_player) and fn_8008EC04() succeed, or normalizes
      * field_0x18 via Vector3::Normalized and multiplies by 150.0f (which can increase a low speed,
      * or yields zero below the normalization threshold) and resets m_dashTimer to 0.0f. */
     void fn_8008ED8C(float dt);

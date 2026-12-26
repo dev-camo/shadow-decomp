@@ -26,6 +26,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+using Player::PlayerMotion;
 using Player::PlayerOptions;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -36,7 +37,7 @@ namespace {
 
 /* Parameters for each attack kind (inferred; 12 entries in s_attackParams). */
 struct AttackParam {
-    /* 0x00 */ int boneIndex;
+    /* 0x00 */ PlayerMotion::Node node;
     /* 0x04 */ float radius;
     /* 0x08 */ int flags;
     /* 0x0C */ float power;
@@ -46,18 +47,18 @@ struct AttackParam {
 CHECK_SIZEOF(AttackParam, 0x14);
 
 static AttackParam s_attackParams[12] = {
-    {5, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {3, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {9, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {7, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {0, MetersToUnits(0.7f), 2, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {11, MetersToUnits(0.7f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {11, MetersToUnits(0.8f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {11, MetersToUnits(0.8f), 8, 2.0f, PlayerOptions::OPTION_INTERNAL},
-    {2, MetersToUnits(1.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {12, MetersToUnits(0.8f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
-    {11, MetersToUnits(0.8f), 16, 12.0f, PlayerOptions::OPTION_EXTERNAL},
-    {11, MetersToUnits(10.0f), 512, 2.0f, PlayerOptions::OPTION_EXTERNAL},
+    {PlayerMotion::NODE_LEFT_HAND, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_RIGHT_HAND, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_LEFT_TOE, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_RIGHT_TOE, MetersToUnits(0.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_EFFECT, MetersToUnits(0.7f), 2, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.7f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 4, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 8, 2.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_HEAD, MetersToUnits(1.5f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_EXTRA_1, MetersToUnits(0.8f), 1, 1.0f, PlayerOptions::OPTION_INTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(0.8f), 16, 12.0f, PlayerOptions::OPTION_EXTERNAL},
+    {PlayerMotion::NODE_BODY, MetersToUnits(10.0f), 512, 2.0f, PlayerOptions::OPTION_EXTERNAL},
 };
 
 } // namespace
@@ -160,11 +161,10 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
 
 void AttackImpl::UpdateTransform() {
     if (m_colli && m_player->m_motion != NULL) {
-        UnkMotionRecord_800AAB74 *record =
-            m_player->m_motion->fn_800AA760(s_attackParams[m_kind].boneIndex);
-        SetCollisionPosition(&record->field_0x4);
-        if (!m_effect.expired() && record->field_0x0 != NULL) {
-            m_effect.lock()->SetBaseMatrix(*record->field_0x0);
+        PlayerMotionNode *node = m_player->m_motion->GetNode(s_attackParams[m_kind].node);
+        SetCollisionPosition(&node->position);
+        if (!m_effect.expired() && node->matrix != NULL) {
+            m_effect.lock()->SetBaseMatrix(*node->matrix);
         }
     }
 }

@@ -33,10 +33,10 @@ void Idle::OnCommand(CharCommand *command) {
         m_idleCount++;
         if (m_idleCount >= 5 && !m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_idleCount = 0;
-            m_player->m_motion->fn_800AA7B8(-2.0f);
+            m_player->m_motion->SetMotionParameter(-2.0f);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         } else {
-            m_player->m_motion->fn_800AA7B8(-1.0f);
+            m_player->m_motion->SetMotionParameter(-1.0f);
         }
         break;
     }
@@ -56,8 +56,8 @@ void Idle::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->m_abilities.Set(PlayerAbility::WaitTalking);
-    m_player->m_motion->fn_800AA700(true);
-    m_player->m_motion->fn_8006CB7C(0, 5.0f);
+    m_player->m_motion->SetLookAtTarget(true);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
     m_idleCount = 0;
 }
 
@@ -71,7 +71,7 @@ void Idle::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_abilities.Reset(PlayerAbility::WaitTalking);
-    m_player->m_motion->fn_800AA700(false);
+    m_player->m_motion->SetLookAtTarget(false);
 }
 
 void Idle::Update(float) {

@@ -90,9 +90,9 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_mode = fn_8008ABC8(m_line);
     if (m_mode == 0) {
-        m_player->m_motion->fn_8006CB7C(0xE, 2.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_HANG, 2.0f);
     } else {
-        m_player->m_motion->fn_8006CB7C(0xF, 2.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_VERTICAL_HANG, 2.0f);
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
     m_player->field_0x18.Clear();
@@ -212,12 +212,12 @@ void LineHang::Update(float dt) {
 void LineHang::fn_8008AF08(float dt) {
     if (m_player->m_status.Test(PlayerStatus::Stream)) {
         m_player->m_up = m_gravity;
-        if (m_player->m_motion->fn_800AA7B0() != 0x28) {
-            m_player->m_motion->fn_8006CB7C(0x28, 10.0f);
+        if (m_player->m_motion->GetMotionState() != PlayerMotion::STATE_STREAM_HANG) {
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_STREAM_HANG, 10.0f);
         }
     } else {
-        if (m_player->m_motion->fn_800AA7B0() != 0xE) {
-            m_player->m_motion->fn_8006CB7C(0xE, 10.0f);
+        if (m_player->m_motion->GetMotionState() != PlayerMotion::STATE_HANG) {
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_HANG, 10.0f);
         }
     }
     AlignToNormal(m_player, m_player->m_up);
@@ -227,10 +227,10 @@ void LineHang::fn_8008AF08(float dt) {
         m_player->m_inputVector.LengthSquared() > 0.25f) {
         switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
         case DIRECTION_RIGHT:
-            m_player->m_motion->fn_800AA7B8(1.0f);
+            m_player->m_motion->SetMotionParameter(1.0f);
             break;
         case DIRECTION_LEFT:
-            m_player->m_motion->fn_800AA7B8(-1.0f);
+            m_player->m_motion->SetMotionParameter(-1.0f);
             break;
         }
     }
@@ -245,12 +245,12 @@ void LineHang::fn_8008AD14(float dt) {
         /* The original ignores the result of this call (USA (GUPE8P) 0x8008ADA0). */
         m_player->m_inputVector.Dot(inputDir);
         if (m_player->m_inputVector.z < -0.5f) {
-            m_player->m_motion->fn_800AA7B8(1.0f);
+            m_player->m_motion->SetMotionParameter(1.0f);
         } else if (m_player->m_inputVector.z > 0.5f || m_flags.Test(2)) {
             if (m_flags.Test(0) && m_flags.Test(1)) {
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             } else {
-                m_player->m_motion->fn_800AA7B8(-1.0f);
+                m_player->m_motion->SetMotionParameter(-1.0f);
                 m_flags.Reset(1);
                 if (!m_flags.Test(0)) {
                     AudioManager::Instance()->Play(0x3007, 0, this, SE_OPTION_RENEW, 0, 5);

@@ -84,7 +84,7 @@ void ControlCannon::Update(float dt) {
     }
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
-        m_owner->m_owner->m_motion->fn_800AA640() && m_cooldown == 0.0f &&
+        m_owner->m_owner->m_motion->IsAimed() && m_cooldown == 0.0f &&
         !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
         !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
         m_cooldown = m_weapon->fn_8005E07C();
@@ -156,7 +156,7 @@ void ControlCannon::UpdateAimEffect() {
         return;
     }
 
-    if (m_owner->m_owner->m_motion->fn_800AA640()) {
+    if (m_owner->m_owner->m_motion->IsAimed()) {
         UnkResult_80051B58 hit = m_weapon->fn_8005E014();
         if (hit.field_0x34) {
             Vector2 angles = fn_8040F760(hit.field_0x18.Normalized());

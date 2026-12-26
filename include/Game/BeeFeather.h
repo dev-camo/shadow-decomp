@@ -34,8 +34,8 @@ class Feather : public Task {
     /* Places the model at the owner's motion node matrix and advances it by dt. */
     virtual void Update(float dt);
 
-    /* Called by the Bee motion's UnkSlot14 and UnkSlot13; they hide and show the model
-     * (WeaponModel::fn_80063154 and fn_80063130) when it was created (names inferred). */
+    /* Hide or show the model, if there is one (names inferred). The Hide and Show of the motion
+     * call them. */
     void Hide();
     void Show();
     /* Does nothing. The Bee motion passes its list of objects here, as it passes it to the hand

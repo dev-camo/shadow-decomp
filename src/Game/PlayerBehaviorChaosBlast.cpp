@@ -58,7 +58,7 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(true);
-    m_player->m_motion->fn_8006CB7C(0x24, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_BLAST, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
     fn_800A2D7C(m_player->m_effect, 0);
     m_player->field_0x18.Clear();
@@ -126,13 +126,13 @@ void ChaosBlast::Update(float dt) {
     }
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         m_state = 3;
     }
 }
 
 void ChaosBlast::fn_8007ACA8(MotionEventArgs &event) {
-    if (event.field_0x0 == 0x5000) {
+    if (event.eventId == 0x5000) {
         m_flags.Set(0);
     }
 }

@@ -139,19 +139,19 @@ void NpcHandImpl::Hide() {
     m_pairs[m_current].Hide();
 }
 
-/* Places the first clump of the selected pair at node 5 of the motion and the second at node 3,
+/* Places the clumps of the selected pair at the motion's nodes NODE_LEFT_HAND and NODE_RIGHT_HAND,
  * each turned about its z axis, and flattens them while the NPC disappears. It does nothing without
- * a motion. Not checked: that a pair is loaded, m_owner, the clumps and their frames, and the node
- * records and their matrices. */
+ * a motion. Not checked: that a pair is loaded, m_owner, the clumps and their frames, and the
+ * matrices of the nodes. */
 void NpcHandImpl::UpdateTransform() {
     PlayerMotion *motion = m_owner->m_motion;
     if (motion == NULL) {
         return;
     }
     static const float s_angles[2] = {DegreesToRadians(180.0f), DegreesToRadians(90.0f)};
-    UnkMotionRecord_800AAB74 *bones[2];
-    bones[0] = motion->fn_800AA760(5);
-    bones[1] = motion->fn_800AA760(3);
+    PlayerMotionNode *nodes[2];
+    nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
+    nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
 
     Matrix34 baseMatrix;
     if (m_owner->GetDisappearRatio() < 1.0f) {
@@ -162,7 +162,7 @@ void NpcHandImpl::UpdateTransform() {
 
     for (int i = 0; i < 2; i++) {
         RwFrame *frame = static_cast<RwFrame *>(m_pairs[m_current].clumps[i]->object.parent);
-        Matrix34 mat = *bones[i]->field_0x0;
+        Matrix34 mat = *nodes[i]->matrix;
         mat.RotateZ(s_angles[i]);
         mat = baseMatrix * mat;
         frame->modelling = ToRwMatrix(mat);

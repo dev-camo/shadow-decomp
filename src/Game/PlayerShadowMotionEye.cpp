@@ -25,7 +25,7 @@ namespace Shadow {
 class UnkMotionEyeBlink_800B6550 {
   public:
     UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
-                               UnkMotionRecord_800AAB74 *headRecord, MaterialParam *parameters,
+                               PlayerMotionNode *headNode, MaterialParam *parameters,
                                const UnkMotionResources_800B0D3C &resources);
     ~UnkMotionEyeBlink_800B6550() {
         for (int i = 0; i < 5; i++) {
@@ -61,7 +61,7 @@ class UnkMotionEyeBlink_800B6550 {
     }
 
   public:
-    /* 0x00 */ UnkMotionRecord_800AAB74 *m_headRecord;
+    /* 0x00 */ PlayerMotionNode *m_headNode;
     /* 0x04 */ RpClump *m_clumps[5];
     /* 0x18 */ int m_mode;
     /* 0x1C */ int m_phase;
@@ -94,19 +94,19 @@ class UnkMotionEyeImpl_800B623C {
   private:
     /* 0x00 */ UnkMotionEyeBlink_800B6550 *m_blink;
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_owner;
-    /* 0x0C */ UnkMotionRecord_800AAB74 *m_headRecord;
+    /* 0x0C */ PlayerMotionNode *m_headNode;
     /* 0x10 */ RpClump *m_eyeClumps[2];
     /* 0x18 */ UnkMotionResources_800B0D3C m_resources;
 };
 CHECK_SIZEOF(UnkMotionEyeImpl_800B623C, 0x90);
 
 UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
-                                                       UnkMotionRecord_800AAB74 *headRecord,
+                                                       PlayerMotionNode *headNode,
                                                        MaterialParam *parameters,
                                                        const UnkMotionResources_800B0D3C &resources)
     : m_mode(0), m_phase(0), m_timer(0.0f), m_frame(0), m_hidden(false) {
     (void)owner;
-    m_headRecord = headRecord;
+    m_headNode = headNode;
     ResourceManager *manager = ResourceManager::Instance();
     for (int i = 0; i < 5; i++) {
         if (resources.field_0x30[i].field_0x4 >= 0) {
@@ -181,7 +181,7 @@ void UnkMotionEyeBlink_800B6550::Update(float dt) {
     }
     if (m_clumps[m_frame] != 0) {
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[m_frame]->object.parent);
-        frame->modelling = ToRwMatrix(*m_headRecord->field_0x0);
+        frame->modelling = ToRwMatrix(*m_headNode->matrix);
         RwFrameUpdateObjects(frame);
     }
 }
@@ -198,7 +198,7 @@ UnkMotionEyeImpl_800B623C::UnkMotionEyeImpl_800B623C(const boost::shared_ptr<Pla
     : m_blink(0), m_owner(owner), m_resources(resources) {
     if (m_owner->m_motion != 0) {
         PlayerMotion *motion = m_owner->m_motion;
-        m_blink = new UnkMotionEyeBlink_800B6550(m_owner, motion->fn_800AA760(2),
+        m_blink = new UnkMotionEyeBlink_800B6550(m_owner, motion->GetNode(PlayerMotion::NODE_HEAD),
                                                  motion->GetMaterialParam(), m_resources);
     }
     m_eyeClumps[0] = 0;
@@ -215,7 +215,7 @@ void UnkMotionEyeImpl_800B623C::Update() {
     for (int i = 0; i < 2; i++) {
         if (m_eyeClumps[i] != 0) {
             RwFrame *frame = static_cast<RwFrame *>(m_eyeClumps[i]->object.parent);
-            frame->modelling = ToRwMatrix(*m_headRecord->field_0x0);
+            frame->modelling = ToRwMatrix(*m_headNode->matrix);
             RwFrameUpdateObjects(frame);
         }
     }
@@ -258,7 +258,7 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
     int i;
     if (m_owner->m_motion != 0) {
         PlayerMotion *motion = m_owner->m_motion;
-        m_headRecord = motion->fn_800AA760(2);
+        m_headNode = motion->GetNode(PlayerMotion::NODE_HEAD);
         ResourceManager *manager = ResourceManager::Instance();
         for (i = 0; i < 2; i++) {
             if (m_resources.field_0x58[i].field_0x4 >= 0) {

@@ -93,17 +93,17 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         horizVel.Normalize();
         switch (GetRelativeDirection(m_player, horizVel)) {
         case DIRECTION_FRONT:
-            m_player->m_motion->fn_8006CB7C(5, 2.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP, 2.0f);
             m_flags.Set(0);
             break;
         case DIRECTION_BACK:
-            m_player->m_motion->fn_8006CB7C(7, 2.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_DIRECTIONAL_JUMP, 2.0f);
             break;
         case DIRECTION_RIGHT:
-            m_player->m_motion->fn_8006CB7C(7, 2.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_DIRECTIONAL_JUMP, 2.0f);
             break;
         case DIRECTION_LEFT:
-            m_player->m_motion->fn_8006CB7C(7, 2.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_DIRECTIONAL_JUMP, 2.0f);
             break;
         }
         m_jumpDir = horizVel + m_player->m_up * 1.0f;
@@ -123,7 +123,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_flags.Reset(4);
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     } else if (previousId == Type::Sliding) {
-        m_player->m_motion->fn_8006CB7C(7, 2.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_DIRECTIONAL_JUMP, 2.0f);
         m_player->field_0x18.Clear();
         m_player->field_0x18 += m_jumpDir * 200.0f;
         m_flags.Reset(1);
@@ -145,16 +145,16 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
             m_jumpDir = m_player->m_worldUp;
         }
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
-        m_player->m_motion->fn_8006CB7C(5, 2.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP, 2.0f);
     } else {
         Vector3 par;
         Vector3 perp;
         fn_8040F990(&par, &perp, m_jumpDir.Normalized(), m_player->m_up);
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         if (par.LengthSquared() > perp.LengthSquared()) {
-            m_player->m_motion->fn_8006CB7C(5, 2.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP, 2.0f);
         } else {
-            m_player->m_motion->fn_8006CB7C(6, 2.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 2.0f);
             m_flags.Reset(0);
             m_flags.Set(3);
             m_player->m_status.Set(PlayerStatus::KeepRotation);
@@ -197,7 +197,8 @@ void Jump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::KeepTargetPosition);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->m_attack);
-    boost::weak_ptr< ::Effect::System::EffectElement> &effect = m_player->m_motion->field_0x28[0];
+    boost::weak_ptr< ::Effect::System::EffectElement> &effect =
+        m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];
     if (!effect.expired()) {
         effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
     }
@@ -217,7 +218,7 @@ void Jump::Update(float dt) {
         m_state = 1;
         break;
     case 1:
-        if (m_flags.Test(0) && fn_800A9E1C(m_player)) {
+        if (m_flags.Test(0) && IsMotionEnd(m_player)) {
             fn_80087128();
             m_flags.Reset(0);
             m_state = 2;
@@ -283,11 +284,11 @@ void Jump::Update(float dt) {
 
 void Jump::fn_80087128() {
     if (m_player->m_motion != 0) {
-        m_player->m_motion->fn_8006CB7C(0xC, 2.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 2.0f);
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-            m_player->m_motion->field_0x28[0];
+            m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];
         if (effect.expired()) {
-            effect = fn_800A2854(m_player->m_effect, 0,
+            effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_EFFECT,
                                  lbl_804F1834[m_player->GetCharacter()].field_0x18);
         }
     }

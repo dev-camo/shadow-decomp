@@ -44,13 +44,12 @@ class TurnOver : public Behavior {
      * (m_target.lock() must be non-null when !expired(), unchecked); true otherwise. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters TurnOver: dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast
-     * on mismatch), sets the ability Jump, requests motion state 0x1C with argument 5.0f via
-     * m_player->m_motion->fn_8006CB7C, installs fn_80090698 bound to a raw this pointer as
-     * m_player->m_motionEventHandler (Finalize() must clear it before TurnOver is destroyed), locks
-     * turnArgs.m_target and stores its m_info.lock() into m_targetInfo (both
-     * turnArgs.m_target.lock() and m_player->m_motion must be non-null, unchecked), calls
-     * fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0. m_player must be
-     * non-null (unchecked). */
+     * on mismatch), sets the ability Jump, plays STATE_TURN_OVER (blend 5.0f), installs fn_80090698
+     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
+     * before TurnOver is destroyed), locks turnArgs.m_target and stores its m_info.lock() into
+     * m_targetInfo (both turnArgs.m_target.lock() and m_player->m_motion must be non-null,
+     * unchecked), calls fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0.
+     * m_player must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits TurnOver: resets the ability Jump, clears m_player->m_motionEventHandler, calls
      * fn_800903D8() to send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo.
@@ -61,12 +60,12 @@ class TurnOver : public Behavior {
      * - 0x106 / 0x11C: sets m_flags bit 3 and marks the command as received.
      * command must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
-    /* If m_flags bit 1 is set, sets m_flags bit 4 when fn_800A9E1C(m_player) succeeds. Otherwise
+    /* If m_flags bit 1 is set, sets m_flags bit 4 when IsMotionEnd(m_player) succeeds. Otherwise
      * sets m_flags bit 4 if m_targetInfo has expired; else locks m_targetInfo and dispatches on
-     * m_state (0: advances m_state when fn_800A9E1C succeeds; 1: when m_flags bit 3 is set, calls
-     * fn_800904FC(), calls m_player->m_motion->fn_800AA7B8(1.0f) and advances m_state; 2: sets
-     * m_flags bit 4 when fn_800A9E1C succeeds), and if m_flags bit 2 is set calls fn_800903D8() and
-     * sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests Idle via
+     * m_state (0: advances m_state when IsMotionEnd succeeds; 1: when m_flags bit 3 is set, calls
+     * fn_800904FC(), calls m_player->m_motion->SetMotionParameter(1.0f) and advances m_state; 2:
+     * sets m_flags bit 4 when IsMotionEnd succeeds), and if m_flags bit 2 is set calls
+     * fn_800903D8() and sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests Idle via
      * m_player->m_executer->ChangeBehavior (the executer can decline). m_player, m_player->m_motion
      * (state 1 with m_flags bit 3) and m_player->m_executer (m_flags bit 4) must be non-null
      * (unchecked). */
@@ -81,8 +80,8 @@ class TurnOver : public Behavior {
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
-     * event.field_0x0 is 0x5000 and *static_cast<const int *>(event.field_0x4) == 1
-     * (event.field_0x4 must be non-null when field_0x0 == 0x5000, unchecked). */
+     * event.eventId is 0x5000 and *static_cast<const int *>(event.payload) == 1 (event.payload is
+     * not checked). */
     void fn_80090698(MotionEventArgs &event);
     /* Locks m_targetInfo and, if live, sends it a new ReadyCommand(m_player->m_self). */
     void fn_800905D0();

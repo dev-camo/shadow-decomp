@@ -29,11 +29,11 @@ class NpcHand : public Task {
     virtual ~NpcHand();
     virtual void Update(float dt);
 
-    /* Takes the selected pair out of its RenderWare world. The motion's UnkSlot14 calls it. A pair
-     * must be loaded. */
+    /* Takes the selected pair out of its RenderWare world. The motion's Hide calls it. A pair must
+     * be loaded. */
     void Hide();
     /* Puts the selected pair into its RenderWare world unless it is there already. The motion's
-     * UnkSlot13 calls it. A pair must be loaded. */
+     * Show calls it. A pair must be loaded. */
     void Show();
     /* Replaces the pairs by count new ones, whose ids stand in idPairs, and gives them parameters.
      * None of them is shown until SelectPair. Every id must be the one of a loaded clump of
@@ -42,7 +42,7 @@ class NpcHand : public Task {
     void Load(int resourceKey, const int (*idPairs)[2], int count, MaterialParam *parameters);
     /* Shows the pair with this index instead of the selected one. An index that is too high is
      * ignored. The comparison is signed (0x80071344), so a negative index leads outside the pairs.
-     * The motions pass the handPair of the motion state that they change to. */
+     * The motions pass the handPair of the state that they change to. */
     void SelectPair(int pairIndex);
     /* Appends the two clumps of the selected pair to objects. A pair must be loaded. */
     void CollectClumps(std::vector<void *> &objects);

@@ -47,7 +47,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->m_attack, 4);
-    m_player->m_motion->fn_8006CB7C(0x1D, 2.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
     m_state = 0;
     fn_8034DF48(1, m_player->field_0x54);
 }

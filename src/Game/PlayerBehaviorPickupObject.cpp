@@ -46,7 +46,7 @@ void PickupObject::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     m_player->StartIgnoreInput();
-    m_player->m_motion->fn_8006CB7C(0x19, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_OBJECT, 5.0f);
     m_player->m_motionEventHandler = boost::bind(&PickupObject::fn_8008BEE4, this, _1);
     boost::shared_ptr<Target> target = pickupArgs.m_target.lock();
     boost::shared_ptr<CharInfo> owner = target->m_info.lock();
@@ -101,7 +101,7 @@ void PickupObject::Update(float) {
             }
             break;
         }
-        if (fn_800A9E1C(m_player)) {
+        if (IsMotionEnd(m_player)) {
             m_player->m_status.Set(PlayerStatus::PickupFinished);
             m_flags.Set(3);
         }
@@ -112,9 +112,9 @@ void PickupObject::Update(float) {
 }
 
 void PickupObject::fn_8008BEE4(MotionEventArgs &event) {
-    switch (event.field_0x0) {
+    switch (event.eventId) {
     case 0x5000:
-        switch (*static_cast<const int *>(event.field_0x4)) {
+        switch (*static_cast<const int *>(event.payload)) {
         case 1:
             m_flags.Set(0);
             break;

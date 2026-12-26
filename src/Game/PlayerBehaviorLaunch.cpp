@@ -42,16 +42,16 @@ void Launch::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     if (m_flags.Test(0)) {
-        m_player->m_motion->fn_8006CB7C(0xC, 0.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         m_player->m_abilities.Set(PlayerAbility::Attack);
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
         fn_80077950(m_player->m_attack, 4);
     } else {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-        m_player->m_motion->fn_8006CB7C(0x26, 0.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_LAUNCH, 0.0f);
         if (m_player->field_0x54 != -1 && !g_gameState.currentStage.isTwoPlayer) {
-            fn_800A2854(m_player->m_effect, 1, 0x5C);
+            fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, 0x5C);
         }
     }
 }
@@ -61,7 +61,7 @@ void Launch::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::AimWithBody);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
-    m_player->m_motion->fn_800AA700(false);
+    m_player->m_motion->SetLookAtTarget(false);
     if (m_flags.Test(0)) {
         if (nextId != Type::Fall) {
             m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
@@ -91,8 +91,8 @@ void Launch::Update(float dt) {
         }
     }
 
-    if (m_player->m_motion->fn_800AA640()) {
-        m_player->m_motion->fn_800AA700(true);
+    if (m_player->m_motion->IsAimed()) {
+        m_player->m_motion->SetLookAtTarget(true);
     }
 
     if (m_flags.Test(0)) {

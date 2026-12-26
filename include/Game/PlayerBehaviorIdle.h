@@ -20,20 +20,19 @@ class Idle : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Idle: sets the status bits UpFollowsGround and Gravity, resets the ability
      * StickToGround, sets the abilities Jump, LightDash, SpinDash, Attack, UseWeapon and
-     * WaitTalking, enables motion mode via m_player->m_motion->fn_800AA700(true), plays motion 0
-     * with blend 5.0f, and resets m_idleCount = 0 (required before OnCommand() reads it). m_player
-     * and m_player->m_motion must be non-null (unchecked). */
+     * WaitTalking, lets the head turn to the target (SetLookAtTarget), plays STATE_IDLE (blend
+     * 5.0f), and resets m_idleCount = 0 (required before OnCommand() reads it). m_player and
+     * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Idle: clears the status bits Gravity, UpFollowsGround and StandStill, resets the
-     * abilities Jump, LightDash, SpinDash, Attack, UseWeapon and WaitTalking, and calls
-     * m_player->m_motion->fn_800AA700(false). m_player and m_player->m_motion must be non-null
-     * (unchecked). */
+     * abilities Jump, LightDash, SpinDash, Attack, UseWeapon and WaitTalking, and stops the turning
+     * of the head to the target. m_player and m_player->m_motion must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Requires Initialize() to have initialized m_idleCount before handling command 0x132. For
      * command id 0x132, increments m_idleCount; when m_idleCount >= 5 and the status bit HoldObject
-     * is clear, resets m_idleCount = 0, calls m_player->m_motion->fn_800AA7B8(-2.0f), and marks the
-     * command as received; otherwise calls fn_800AA7B8(-1.0f). command, m_player, and
-     * m_player->m_motion (when command->m_type == 0x132) must be non-null (unchecked). */
+     * is clear, resets m_idleCount = 0, calls m_player->m_motion->SetMotionParameter(-2.0f), and
+     * marks the command as received; otherwise calls SetMotionParameter(-1.0f). command, m_player,
+     * and m_player->m_motion (when command->m_type == 0x132) must be non-null (unchecked). */
     virtual void OnCommand(CharCommand *command);
     /* Does nothing when the status bit Loaded2 is clear. Otherwise calls m_player->UpdatePosition()
      * and MoveWithCollision(m_player, 0), sets the status bit StandStill iff

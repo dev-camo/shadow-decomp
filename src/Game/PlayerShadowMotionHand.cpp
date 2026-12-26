@@ -66,7 +66,7 @@ struct HandPart {
     ~HandPart() {}
 
     void Destroy();
-    bool Update(int side, const UnkMotionRecord_800AAB74 *record, const float *timeScale);
+    bool Update(int side, const PlayerMotionNode *node, const float *timeScale);
     void CollectClump(std::vector<void *> &objects);
     void AttachToWorld();
     void Set(RpClump *clump, _stMtnPlayWork *playWork) {
@@ -98,20 +98,20 @@ void HandPart::Destroy() {
     }
 }
 
-bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const float *timeScale) {
+bool HandPart::Update(int side, const PlayerMotionNode *node, const float *timeScale) {
     if (m_motionBinding == 0) {
         if (m_clump != 0) {
             RwFrame *frame = reinterpret_cast<RwFrame *>(m_clump->object.parent);
-            Matrix34 matrix(*record->field_0x0);
+            Matrix34 matrix(*node->matrix);
             matrix.RotateZ(DegreesToRadians(180.0f));
             frame->modelling = ToRwMatrix(matrix);
             RwFrameUpdateObjects(frame);
         }
-    } else if (record->field_0x0 != 0) {
-        Matrix34 matrix(*record->field_0x0);
+    } else if (node->matrix != 0) {
+        Matrix34 matrix(*node->matrix);
         Vector3 offset;
         stMtnGetPosition(m_playWork, &offset);
-        offset = record->field_0x4 - offset;
+        offset = node->position - offset;
         stMtnTranslate(m_playWork, &offset);
         Matrix34 motionMatrix;
         Matrix34ToMotionMatrix(&motionMatrix, &matrix);
@@ -257,9 +257,9 @@ void UnkMotionHandImpl_800B0C3C::Step() {
 
     PlayerMotion *motion = m_owner->m_motion;
     bool finished = false;
-    UnkMotionRecord_800AAB74 *records[2];
-    records[0] = motion->fn_800AA760(5);
-    records[1] = motion->fn_800AA760(3);
+    PlayerMotionNode *nodes[2];
+    nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
+    nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
 
     ApplyPendingMotion();
 
@@ -268,7 +268,7 @@ void UnkMotionHandImpl_800B0C3C::Step() {
         if (m_requestedFrame >= 0.0f) {
             stMtnRequestCurrentFrame(part.m_playWork, 0, m_requestedFrame);
         }
-        finished |= part.Update(i, records[i], m_owner->field_0x60);
+        finished |= part.Update(i, nodes[i], m_owner->field_0x60);
     }
 
     m_requestedFrame = -1.0f;
@@ -306,11 +306,11 @@ void UnkMotionHandImpl_800B0C3C::SelectPair(int pairIndex) {
             float zero[2];
             zero[0] = 0.0f;
             zero[1] = 0.0f;
-            UnkMotionRecord_800AAB74 *records[2];
-            records[0] = motion->fn_800AA760(5);
-            records[1] = motion->fn_800AA760(3);
+            PlayerMotionNode *nodes[2];
+            nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
+            nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
             for (int i = 0; i < 2; i++) {
-                m_activePair[i].Update(i, records[i], zero);
+                m_activePair[i].Update(i, nodes[i], zero);
             }
         }
     }

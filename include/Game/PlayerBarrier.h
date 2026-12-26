@@ -22,8 +22,8 @@ class BarrierImpl;
  * Preconditions on the forwarded operations:
  * - player must be non-null.
  * - When player->m_motion is non-null, player->m_effect must be non-null on effect-start paths, and
- *   non-expired EffectElement weak pointers in m_motion->field_0x28[1..2] must remain live until
- *   lock().
+ *   the effects in the slots EFFECT_SLOT_BARRIER and EFFECT_SLOT_INVINCIBLE of m_motion->m_effects
+ *   must remain live until lock().
  * - A non-null child barrier task stored by a previous kind change must remain live until
  *   EndBarrier() clears the raw pointer on clear (ClearBarrierImmediate / ClearBarrier) or
  *   replacement (HandleItem); by contrast, ~Barrier() clears that pointer before calling

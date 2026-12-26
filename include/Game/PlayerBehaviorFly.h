@@ -23,8 +23,8 @@ class Fly : public Behavior {
     virtual ~Fly();
     /* Returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Sets the status bit KeepRotation and calls m_player->m_motion->fn_8006CB7C with 0 and 5.0f
-     * (unchecked non-null m_player and m_motion). */
+    /* Sets the status bit KeepRotation and plays STATE_IDLE (blend 5.0f) (unchecked non-null
+     * m_player and m_motion). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Clears the status bit KeepRotation (unchecked non-null m_player). */
     virtual void Finalize(Type::Id nextId);
