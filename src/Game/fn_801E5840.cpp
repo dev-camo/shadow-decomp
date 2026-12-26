@@ -242,7 +242,7 @@ UnkObject_801E59B8::UnkObject_801E59B8() {
 }
 
 void UnkObject_801E59B8::fn_801E590C(int mode) {
-    fn_802BEB90();
+    NowLoading::Hide();
 
     switch (mode) {
     case MODE_WAITINIT:
@@ -264,7 +264,7 @@ void UnkObject_801E59B8::fn_801E590C(int mode) {
 void UnkObject_801E59B8::fn_801E5860() {
     int mode = field_0x0;
 
-    fn_802BEB90();
+    NowLoading::Hide();
 
     switch (mode) {
     case MODE_WAITINIT:

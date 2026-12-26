@@ -57,8 +57,8 @@ CHECK_SIZEOF(FadeDrawTask, 0x28);
 } // namespace SonicteamUSA
 
 /* The logo fades in at 5 per second once the screen has stayed covered for 0.4 seconds (while
- * fn_802BEB68 returns 0), or at once in the last 0.2 seconds of a fade-out that shows it, and
- * fades out at the same speed otherwise. */
+ * NowLoading::IsShown returns 0), or at once in the last 0.2 seconds of a fade-out that shows it,
+ * and fades out at the same speed otherwise. */
 void UnkManager_80044254::Update(float dt) {
     float logoTimer = m_logoTimer;
     m_logoTimer = 0.0f;
@@ -88,7 +88,7 @@ void UnkManager_80044254::Update(float dt) {
         }
         UpdateVertexColors();
     } else if (m_state == STATE_COVERED) {
-        if ((m_alpha >= 1.0f || m_showLogo) && !fn_802BEB68()) {
+        if ((m_alpha >= 1.0f || m_showLogo) && !NowLoading::IsShown()) {
             m_logoTimer += logoTimer + dt;
         }
     }

@@ -24,7 +24,7 @@ class StageMovie : public StageBase::Base {
      * = 2, m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading
      * "Movie" message data and "event/event%04d.scr"; Draw() requires m_subtitles non-null and any
      * loaded script buffer to contain `count` complete 0x80-byte entries starting at offset 0x188),
-     * calls fn_802BEB90(), and sets UnkManager_80109D64::Instance()->field_0x2D = 1 (requires
+     * calls NowLoading::Hide(), and sets UnkManager_80109D64::Instance()->field_0x2D = 1 (requires
      * UnkManager_80109D64::Instance() non-null). */
     explicit StageMovie(const char *path);
     /* Marks any live TMovieManager finished (m_flags |= 1), clears

@@ -89,7 +89,7 @@ void TStageInitalizeTask::Update(float dt) {
             StageManager *stageMgr = fn_80177D14();
             if (stageMgr != 0) {
                 stageMgr->field_0x14 = 1;
-                fn_802BEB90();
+                NowLoading::Hide();
                 fn_800A8D9C(UnkManager_80074194::Instance());
                 fn_800A8DFC(UnkManager_80074194::Instance());
             }
@@ -174,7 +174,7 @@ TStageKeyNoInput::TStageKeyNoInput(Task *parent, float timeout) : Task(parent) {
 }
 
 void TStageKeyNoInput::Update(float dt) {
-    if (fn_802BEB68() != 0) {
+    if (NowLoading::IsShown() != 0) {
         return;
     }
     if (m_delayFrames == 0) {
