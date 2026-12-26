@@ -22,11 +22,11 @@ namespace SavePoint {
  * the second model when it does not exist, sets that flag of the owner and goes to state 2. In
  * state 2 a command with id 0xD sent to its character info sets flag 0. At the end of every update
  * a set flag 0 is cleared and flag 1 set, so the update after that, in state 2, acts on flag 1: it
- * clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is true and
- * SavePoints::CountSaved is not 0, it creates a SavePointSelectTask under task root 11 (the
- * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
- * to state 3, passes true to CurrentStage::SetStopped for g_gameState.currentStage, clears flag 1
- * and disables the pause menu; in any other case flag 1 stays set for the next update. Both
+ * clears flag 1 when CanSave is false; when CanSave is true, SavePointSelect::HasCheckpointFile is
+ * true and SavePoints::CountSaved is not 0, it creates a SavePointSelectTask under task root 11
+ * (the callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it,
+ * goes to state 3, passes true to CurrentStage::SetStopped for g_gameState.currentStage, clears
+ * flag 1 and disables the pause menu; in any other case flag 1 stays set for the next update. Both
  * callbacks store state 2. The second model (the entry with id 1 of the same resource) gets the
  * first model's matrix. While g_gameState.isPaused is set, the PauseWatch task the constructor
  * creates clears flags 0 and 1 in its own updates. Behaviour inferred; method and member names

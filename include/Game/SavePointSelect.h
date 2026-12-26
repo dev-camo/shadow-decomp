@@ -52,19 +52,22 @@ class SavePointSelectTask : public Task {
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SavePointSelectTask, 0x48);
 
-} // namespace SavePointSelect
+/* Hooks called by the SAVEPOINT descriptor's hooks and query for the save point selection screen
+ * (names and namespace placement inferred from bodies and callers in Game/SavePoint.cpp). */
 
-extern "C" {
-/* Returns the flag byte at 0x805F0C39 in USA (GUPE8P), which fn_80330CC4 sets when the stage has 5
- * to 8 save points and clears otherwise, and fn_80330CB8 clears (behaviour from their bodies; the
+/* Returns the flag byte at 0x805F0C39 in USA (GUPE8P), which Initialize sets when the stage has
+ * 5 to 8 save points and clears otherwise, and Finalize clears (behaviour from their bodies; the
  * result type is inferred). */
-bool fn_80330CB0(void);
-/* Clears the flag byte that fn_80330CB0 returns (the SAVEPOINT descriptor's second hook). */
-void fn_80330CB8(void);
+bool HasCheckpointFile();
+/* Clears the flag byte that HasCheckpointFile returns (called by the SAVEPOINT descriptor's second
+ * hook). */
+void Finalize();
 /* The work of the SAVEPOINT descriptor's first hook after its resource request: counts the stage's
  * save points, and when there are 5 to 8 of them requests the matching CHECKPOINT5 to CHECKPOINT8
- * CSD file and sets the flag byte that fn_80330CB0 returns (behaviour inferred from its body). */
-void fn_80330CC4(void);
-}
+ * CSD file and sets the flag byte that HasCheckpointFile returns (behaviour inferred from its
+ * body). */
+void Initialize();
+
+} // namespace SavePointSelect
 
 #endif
