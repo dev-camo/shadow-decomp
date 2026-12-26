@@ -56,8 +56,8 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_name = s_name;
 
     m_path = boost::shared_ptr<PathCtrl>(new PathCtrl);
-    UnkPathManager_8001B494::Instance()->fn_8001C7B4(m_path.get(), 0x22);
-    m_path->fn_80018304();
+    UnkPathManager_8001B494::Instance()->SelectPathByNumber(m_path.get(), 0x22);
+    m_path->MoveToLinkStart();
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
     m_charInfo->SetField0x5C(4);
@@ -68,8 +68,8 @@ Monster::Monster(Task *parent, SetAdapter *owner)
      * pointer and the returned vector reference reverses the assignment argument moves.
      * Recheck when the original path accessor is known. */
     PathCtrl *path = m_path.get();
-    m_charInfo->m_position = path->fn_80018634();
-    m_charInfo->m_rotation = m_path.get()->fn_80018434(1, 0);
+    m_charInfo->m_position = path->GetPosition();
+    m_charInfo->m_rotation = m_path.get()->GetRotation(1, 0);
     m_charInfo->field_0x18.Clear();
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
@@ -201,8 +201,8 @@ void Monster::UpdateBody(float dt) {
                 }
             }
 
-            UnkPathManager_8001B494::Instance()->fn_8001C91C(m_path.get(), 0, &position, step,
-                                                             &m_charInfo->m_rotation, 1);
+            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(m_path.get(), 0, &position, step,
+                                                                  &m_charInfo->m_rotation, 1);
             m_charInfo->field_0x18 = position - m_charInfo->m_position;
             m_charInfo->m_position = position;
 

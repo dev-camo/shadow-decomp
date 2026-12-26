@@ -7,7 +7,7 @@
 
 using namespace SonicteamUSA::System;
 
-JointPathData *UnkJointPathList_80019910::fn_8001C5D8(u32 mask, bool flag) {
+JointPathData *UnkJointPathList_80019910::SelectJoint(u32 mask, bool flag) {
     /* Used when no path has a flag of mask: the last joint whose path has flag 4, else the first
      * joint of the side. */
     JointPathData *fallback = 0;
@@ -15,10 +15,10 @@ JointPathData *UnkJointPathList_80019910::fn_8001C5D8(u32 mask, bool flag) {
         /* The exclusive or is the original's (USA 0x8001C618; 0x47294 in the North American Xbox
          * release). */
         if (!(flag ^ it->field_0x15)) {
-            if (it->fn_80019320() & mask) {
+            if (it->GetFlags() & mask) {
                 return &*it;
             }
-            if (it->fn_80019320() & 4) {
+            if (it->GetFlags() & 4) {
                 fallback = &*it;
             } else if (fallback == 0) {
                 fallback = &*it;

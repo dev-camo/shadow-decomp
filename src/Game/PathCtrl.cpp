@@ -9,11 +9,11 @@ namespace SonicteamUSA {
 namespace System {
 
 PathCtrl::~PathCtrl() {
-    fn_80017DBC();
+    GetLink();
 }
 
-Vector3 PathCtrl::fn_80018634() {
-    PathData *data = fn_80016B48();
+Vector3 PathCtrl::GetPosition() {
+    PathData *data = GetData();
     if (data == 0) {
         return lbl_805E07A0;
     }
@@ -28,8 +28,8 @@ Vector3 PathCtrl::fn_80018634() {
     return start * (1.0f - field_0xC) + end * field_0xC;
 }
 
-UnkRotation3 PathCtrl::fn_80018434(u8 blend, int unused) {
-    PathData *data = fn_80016B48();
+UnkRotation3 PathCtrl::GetRotation(u8 blend, int unused) {
+    PathData *data = GetData();
     if (data == 0) {
         return lbl_805E07B8;
     }
@@ -56,24 +56,24 @@ UnkRotation3 PathCtrl::fn_80018434(u8 blend, int unused) {
     return rotation;
 }
 
-float PathCtrl::fn_800183D8() {
-    UnkPathLink_80017E2C *link = fn_80017DBC();
+float PathCtrl::GetLength() {
+    UnkPathLink_80017E2C *link = GetLink();
     if (link != 0) {
         return link->field_0x0;
     }
-    PathData *data = fn_80016B48();
+    PathData *data = GetData();
     if (data != 0) {
         return data->field_0x24->length;
     }
     return 0.0f;
 }
 
-void PathCtrl::fn_80018304() {
-    boost::shared_ptr<PathData> data = fn_800182D8();
+void PathCtrl::MoveToLinkStart() {
+    boost::shared_ptr<PathData> data = LockData();
     if (!data) {
         return;
     }
-    UnkPathLink_80017E2C *link = fn_80017DBC();
+    UnkPathLink_80017E2C *link = GetLink();
     if (link != 0) {
         data = link->field_0x1C.lock();
         if (!data) {
@@ -84,12 +84,12 @@ void PathCtrl::fn_80018304() {
     }
 }
 
-void PathCtrl::fn_800181BC() {
-    boost::shared_ptr<PathData> data = fn_800182D8();
+void PathCtrl::MoveToLinkEnd() {
+    boost::shared_ptr<PathData> data = LockData();
     if (!data) {
         return;
     }
-    UnkPathLink_80017E2C *link = fn_80017DBC();
+    UnkPathLink_80017E2C *link = GetLink();
     if (link != 0) {
         data = link->field_0x24.lock();
         if (!data) {
@@ -100,21 +100,22 @@ void PathCtrl::fn_800181BC() {
     }
 }
 
-bool PathCtrl::fn_80018150(const Vector3 *pos, const Vector3 *dir, int *outDir, float radius) {
-    UnkPathLink_80017E2C *link = fn_80017DBC();
+bool PathCtrl::FindNearestOnLink(const Vector3 *pos, const Vector3 *dir, int *outDir,
+                                 float radius) {
+    UnkPathLink_80017E2C *link = GetLink();
     if (link != 0) {
-        return link->fn_8001A0EC(this, pos, dir, outDir, radius);
+        return link->FindNearestPoint(this, pos, dir, outDir, radius);
     }
     return false;
 }
 
-bool PathCtrl::fn_80018030() {
-    PathData *data = fn_80016B48();
+bool PathCtrl::IsAtStart() {
+    PathData *data = GetData();
     if (data == 0) {
         return false;
     }
     if (field_0xC == 0.0f) {
-        UnkPathLink_80017E2C *link = fn_80017DBC();
+        UnkPathLink_80017E2C *link = GetLink();
         if (link != 0) {
             if (link->field_0x1C.expired()) {
                 return false;
@@ -135,13 +136,13 @@ bool PathCtrl::fn_80018030() {
     return false;
 }
 
-bool PathCtrl::fn_80017E2C() {
-    PathData *data = fn_80016B48();
+bool PathCtrl::IsAtEnd() {
+    PathData *data = GetData();
     if (data == 0) {
         return false;
     }
     if (field_0xC == 0.0f) {
-        UnkPathLink_80017E2C *link = fn_80017DBC();
+        UnkPathLink_80017E2C *link = GetLink();
         if (link != 0) {
             if (link->field_0x24.expired()) {
                 return false;
@@ -159,7 +160,7 @@ bool PathCtrl::fn_80017E2C() {
             return field_0x8 == data->GetPointCount() - 1;
         }
     } else if (field_0xC == 1.0f) {
-        UnkPathLink_80017E2C *link = fn_80017DBC();
+        UnkPathLink_80017E2C *link = GetLink();
         if (link != 0) {
             if (link->field_0x24.expired()) {
                 return false;
@@ -180,20 +181,20 @@ bool PathCtrl::fn_80017E2C() {
     return false;
 }
 
-UnkPathLink_80017E2C *PathCtrl::fn_80017DBC() const {
+UnkPathLink_80017E2C *PathCtrl::GetLink() const {
     return m_data.expired() ? 0 : m_data.lock()->field_0x4C;
 }
 
-boost::weak_ptr<PathData> PathCtrl::fn_80017D7C(u8 *flag) {
+boost::weak_ptr<PathData> PathCtrl::GetPrevPath(u8 *flag) {
     if (field_0x54) {
-        return fn_800176FC(flag);
+        return GetEndJointPath(flag);
     }
-    return fn_80017B88(flag);
+    return GetStartJointPath(flag);
 }
 
-boost::weak_ptr<PathData> PathCtrl::fn_80017B88(u8 *flag) {
-    if (field_0x10 != fn_80016B48()) {
-        field_0x10 = fn_80016B48();
+boost::weak_ptr<PathData> PathCtrl::GetStartJointPath(u8 *flag) {
+    if (field_0x10 != GetData()) {
+        field_0x10 = GetData();
         if (field_0x10->field_0x34.size() > 1) {
             field_0x14.m_data.reset();
         } else {
@@ -231,26 +232,26 @@ boost::weak_ptr<PathData> PathCtrl::fn_80017B88(u8 *flag) {
     return field_0x14.m_data;
 }
 
-boost::weak_ptr<PathData> PathCtrl::fn_80017B48(u8 *flag) {
+boost::weak_ptr<PathData> PathCtrl::GetNextPath(u8 *flag) {
     if (field_0x54) {
-        return fn_80017B88(flag);
+        return GetStartJointPath(flag);
     }
-    return fn_800176FC(flag);
+    return GetEndJointPath(flag);
 }
 
-PathData *PathCtrl::fn_80017A9C() {
+PathData *PathCtrl::GetNextPathData() {
     u8 reversed;
     if (field_0x54) {
-        boost::shared_ptr<PathData> next(fn_80017B88(&reversed));
+        boost::shared_ptr<PathData> next(GetStartJointPath(&reversed));
         return next.get();
     }
-    boost::shared_ptr<PathData> next(fn_800176FC(&reversed));
+    boost::shared_ptr<PathData> next(GetEndJointPath(&reversed));
     return next.get();
 }
 
-boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
-    if (field_0x10 != fn_80016B48()) {
-        field_0x10 = fn_80016B48();
+boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(u8 *flag) {
+    if (field_0x10 != GetData()) {
+        field_0x10 = GetData();
         if (field_0x10->field_0x34.size() > 1 || field_0x10->field_0x34.size() == 0) {
             field_0x14.m_data.reset();
         } else {
@@ -288,101 +289,100 @@ boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
     return field_0x2C.m_data;
 }
 
-int PathData::fn_800176D8(int index, u8 reversed) {
+int PathData::FromTravelPointIndex(int index, u8 reversed) {
     if (reversed) {
         return GetPointCount() - 1 - index;
     }
     return index;
 }
 
-int PathData::fn_800176B4(int index, u8 reversed) {
+int PathData::ToTravelPointIndex(int index, u8 reversed) {
     if (reversed) {
         return GetPointCount() - 1 - index;
     }
     return index;
 }
 
-bool PathCtrl::fn_800174C4() {
-    PathData *data = fn_80016B48();
+bool PathCtrl::StepForwardSegment() {
+    PathData *data = GetData();
     if (data == 0) {
         return true;
     }
-    u32 index = fn_80016AAC();
-    if (index == fn_80016B48()->GetPointCount() - 2 ||
-        index == fn_80016B48()->GetPointCount() - 1) {
-        if ((field_0x54 && fn_80016B48()->field_0x34.size() > 0) ||
-            (!field_0x54 && fn_80016B48()->field_0x40.size() > 0)) {
+    u32 index = GetTravelSegmentIndex();
+    if (index == GetData()->GetPointCount() - 2 || index == GetData()->GetPointCount() - 1) {
+        if ((field_0x54 && GetData()->field_0x34.size() > 0) ||
+            (!field_0x54 && GetData()->field_0x40.size() > 0)) {
             u8 reversed;
-            m_data = fn_80017B48(&reversed);
+            m_data = GetNextPath(&reversed);
             if (m_data.expired()) {
                 return true;
             }
             field_0x54 = field_0x54 ^ reversed;
             field_0xC = field_0x54 ? 1.0f : 0.0f;
-            field_0x8 = fn_80016B48()->fn_800176D8(0, field_0x54);
+            field_0x8 = GetData()->FromTravelPointIndex(0, field_0x54);
             return false;
         }
         field_0xC = field_0x54 ? 1.0f : 0.0f;
         if (field_0x54) {
             field_0x8 = 0;
         } else {
-            field_0x8 = fn_80016B48()->GetPointCount() - 1;
+            field_0x8 = GetData()->GetPointCount() - 1;
         }
         return true;
     }
     field_0xC = field_0x54 ? 1.0f : 0.0f;
-    int curIndex = data->fn_800176B4(field_0x8, field_0x54);
-    field_0x8 = data->fn_800176D8(curIndex + 1, field_0x54);
+    int curIndex = data->ToTravelPointIndex(field_0x8, field_0x54);
+    field_0x8 = data->FromTravelPointIndex(curIndex + 1, field_0x54);
     return false;
 }
 
-bool PathCtrl::fn_800170B8() {
-    if (fn_80016B48() == 0) {
+bool PathCtrl::StepBackSegment() {
+    if (GetData() == 0) {
         return true;
     }
-    if (fn_80016AAC() == 0) {
-        if ((!field_0x54 && fn_80016B48()->field_0x34.size() > 0) ||
-            (field_0x54 && fn_80016B48()->field_0x40.size() > 0)) {
+    if (GetTravelSegmentIndex() == 0) {
+        if ((!field_0x54 && GetData()->field_0x34.size() > 0) ||
+            (field_0x54 && GetData()->field_0x40.size() > 0)) {
             u8 reversed;
-            m_data = fn_80017D7C(&reversed);
+            m_data = GetPrevPath(&reversed);
             field_0x54 = field_0x54 ^ reversed;
             field_0xC = field_0x54 ? 0.0f : 1.0f;
-            PathData *nextData = fn_80016B48();
-            fn_8001725C(nextData->GetPointCount() - 2, false);
+            PathData *nextData = GetData();
+            SetTravelSegmentIndex(nextData->GetPointCount() - 2, false);
             return false;
         }
         field_0xC = field_0x54 ? 1.0f : 0.0f;
         if (field_0x54) {
-            field_0x8 = fn_80016B48()->GetPointCount() - 1;
+            field_0x8 = GetData()->GetPointCount() - 1;
         } else {
             field_0x8 = 0;
         }
         return true;
     }
     field_0xC = field_0x54 ? 0.0f : 1.0f;
-    fn_8001725C(fn_80016AAC() - 1, false);
+    SetTravelSegmentIndex(GetTravelSegmentIndex() - 1, false);
     return false;
 }
 
-int PathData::fn_80017094(int index, u8 reversed) {
+int PathData::GetSegmentIndex(int index, u8 reversed) {
     if (reversed) {
         return GetPointCount() - 2 - index;
     }
     return index;
 }
 
-float PathCtrl::fn_80016FB8() {
-    PathData *data = fn_80016B48();
+float PathCtrl::GetSegmentLength() {
+    PathData *data = GetData();
     if (data == 0) {
         return 0.0f;
     }
-    int index = fn_80016AAC();
-    PathData *current = fn_80016B48();
-    u32 currentIndex = fn_80016AAC();
+    int index = GetTravelSegmentIndex();
+    PathData *current = GetData();
+    u32 currentIndex = GetTravelSegmentIndex();
     if (currentIndex == current->GetPointCount() - 1) {
-        if (fn_80016B48()->field_0x40.size() > 0) {
+        if (GetData()->field_0x40.size() > 0) {
             index = 0;
-            data = fn_80017A9C();
+            data = GetNextPathData();
         } else {
             return 0.0f;
         }
@@ -390,16 +390,17 @@ float PathCtrl::fn_80016FB8() {
     if (data == 0) {
         return 0.0f;
     }
-    int next = data->fn_80017094(index, field_0x54);
+    int next = data->GetSegmentIndex(index, field_0x54);
     return data->field_0x24->points[next].segmentLength;
 }
 
-UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction, Vector3 *out) {
-    PathData *data = fn_80016B48();
+UnkJointPathList_80019910 *PathCtrl::CollectBranchJoints(float distance, int direction,
+                                                         Vector3 *out) {
+    PathData *data = GetData();
     if (data == 0) {
         return 0;
     }
-    UnkJointPathList_80019910 *joints = fn_80016478(direction, out, distance);
+    UnkJointPathList_80019910 *joints = FindJointsAhead(direction, out, distance);
     if (joints == 0) {
         return 0;
     }
@@ -427,26 +428,26 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction, 
     return result;
 }
 
-UnkJointPathList_80019910 *PathCtrl::fn_80016478(int direction, Vector3 *out, float distance) {
-    PathData *data = fn_80016B48();
+UnkJointPathList_80019910 *PathCtrl::FindJointsAhead(int direction, Vector3 *out, float distance) {
+    PathData *data = GetData();
     if (data == 0) {
         return 0;
     }
     /* The distance from the position to the end of the path that the walk meets first. While the
-     * travel is backwards (field_0x54), fn_80016AAC counts the segments from the path's last point,
-     * but field_0x28 holds the points' distances from the first one, and the code below takes the
-     * sum for the distance from the first point: standing on the last point, a walk towards the
-     * first one ends at once. The game does not get there. The only user,
-     * Player::PathImpl::SearchChaosControlPath (through fn_80016BB4), walks right after
-     * fn_8001CDA0, which clears field_0x54. */
-    float toEnd = data->field_0x28[fn_80016AAC()];
+     * travel is backwards (field_0x54), GetTravelSegmentIndex counts the segments from the path's
+     * last point, but field_0x28 holds the points' distances from the first one, and the code below
+     * takes the sum for the distance from the first point: standing on the last point, a walk
+     * towards the first one ends at once. The game does not get there. The only user,
+     * Player::PathImpl::SearchChaosControlPath (through CollectBranchJoints), walks right after
+     * FindNearestPath, which clears field_0x54. */
+    float toEnd = data->field_0x28[GetTravelSegmentIndex()];
     float fraction;
     if (field_0x54) {
         fraction = 1.0f - field_0xC;
     } else {
         fraction = field_0xC;
     }
-    float segment = fn_80016FB8();
+    float segment = GetSegmentLength();
     toEnd += segment * fraction;
     bool flip = (direction == 1) ^ (distance < 0.0f);
     bool towardsStart = flip ^ field_0x54;
@@ -464,12 +465,12 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016478(int direction, Vector3 *out, fl
         if (joints->size() > 1) {
             if (towardsStart) {
                 if (out != 0) {
-                    *out = fn_800169F8(&data->fn_8001974C(0)->position);
+                    *out = fn_800169F8(&data->GetPoint(0)->position);
                 }
                 return joints;
             }
             if (out != 0) {
-                *out = fn_800169F8(&data->fn_8001974C(data->GetPointCount() - 1)->position);
+                *out = fn_800169F8(&data->GetPoint(data->GetPointCount() - 1)->position);
             }
             return joints;
         }

@@ -24,13 +24,13 @@ class AirSaucerPathFollower::Impl {
     /* 0x0C */ Vector3 m_forward;
     /* 0x18 */ Vector3 m_up;
     /* 0x24 */ SonicteamUSA::System::PathCtrl m_path;
-    /* The direction that fn_8001CDA0 reports when attaching; passed to fn_8001C91C as its
+    /* The direction that FindNearestPath reports when attaching; passed to AdvanceAlongPath as its
      * reversed argument, and 1 turns the forward vector from -Z to +Z. */
     /* 0x7C */ int m_reversed;
 };
 CHECK_SIZEOF(AirSaucerPathFollower::Impl, 0x80);
 
-/* Filter callback for fn_8001CDA0 (requires a non-null record; name inferred). */
+/* Filter callback for FindNearestPath (requires a non-null record; name inferred). */
 static bool IsAirSaucerPath(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x00080200) != 0;
 }
@@ -38,8 +38,8 @@ static bool IsAirSaucerPath(const UnkPathFilterRecord_8001CDA0 *record) {
 AirSaucerPathFollower::Impl::Impl() {}
 
 bool AirSaucerPathFollower::Impl::AttachNearest(const Vector3 *position, const Vector3 *direction) {
-    if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, position, direction,
-                                                         &m_reversed, IsAirSaucerPath, 0)) {
+    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, 0.0f, position, direction,
+                                                             &m_reversed, IsAirSaucerPath, 0)) {
         return Advance(0.0f);
     }
     return false;
@@ -50,7 +50,8 @@ bool AirSaucerPathFollower::Impl::Advance(float distance) {
     if (m_path.IsValid()) {
         UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
         UnkRotation3 rot;
-        onPath = !pathManager->fn_8001C91C(&m_path, m_reversed, &m_position, distance, &rot, 1);
+        onPath =
+            !pathManager->AdvanceAlongPath(&m_path, m_reversed, &m_position, distance, &rot, 1);
         UpdateBasis(rot);
     }
     return onPath;

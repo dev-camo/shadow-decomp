@@ -53,7 +53,7 @@ class UnkPathControl_80322450 {
 
     /* Does nothing when the mission that fn_800740E4 returns for 2 exists and its word at 0xC is
      * 2. Otherwise selects the route and calls SetupPath; then, whether or not the path exists, a
-     * fraction from 0 to 1 sets the distance to that fraction of what fn_800183D8 returns for the
+     * fraction from 0 to 1 sets the distance to that fraction of what GetLength returns for the
      * path. */
     void SetRoute(int route, float fraction);
     /* Goes on to the next route. Returns false when there is none (the route number stays one
@@ -61,10 +61,10 @@ class UnkPathControl_80322450 {
     bool NextRoute();
     /* Does nothing and returns false while fn_80169CD0 returns true or when charInfo has expired.
      * Otherwise takes speed * dt + 0.5 * acceleration * dt * dt as the step and changes the speed
-     * by acceleration * dt (added while the target speed is higher, subtracted while it is
-     * lower); when that passes the target speed, the speed becomes the target speed and the step
-     * that speed times dt. Adds the step to the distance and moves the character info's position
-     * and rotation to that distance along the path with fn_8001C91C, whose result it returns. */
+     * by acceleration * dt (added while the target speed is higher, subtracted while it is lower);
+     * when that passes the target speed, the speed becomes the target speed and the step that speed
+     * times dt. Adds the step to the distance and moves the character info's position and rotation
+     * to that distance along the path with AdvanceAlongPath, whose result it returns. */
     bool Update(float dt, boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 150 and the acceleration to 0, then sets up the path
      * of the current route: the route's second path number when its switch word is 1, otherwise
@@ -94,9 +94,9 @@ bool UnkPathControl_80322450::SetupPath() {
     const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
     s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
 
-    if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, pathNo)) {
+    if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
-        m_path.fn_80018304();
+        m_path.MoveToLinkStart();
         return true;
     }
     return false;
@@ -124,9 +124,9 @@ bool UnkPathControl_80322450::Update(float dt, boost::weak_ptr<CharInfo> charInf
             }
         }
         m_distance += step;
-        m_path.fn_80018304();
-        return UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position,
-                                                                m_distance, &info->m_rotation, 1);
+        m_path.MoveToLinkStart();
+        return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+            &m_path, 0, &info->m_position, m_distance, &info->m_rotation, 1);
     }
     return false;
 }
@@ -150,7 +150,7 @@ void UnkPathControl_80322450::SetRoute(int route, float fraction) {
     m_route = route;
     SetupPath();
     if (0.0f <= fraction && fraction <= 1.0f) {
-        m_distance = fraction * m_path.fn_800183D8();
+        m_distance = fraction * m_path.GetLength();
     }
 }
 
