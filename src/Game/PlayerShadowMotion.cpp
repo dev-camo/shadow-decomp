@@ -422,9 +422,9 @@ void ShadowMotion::fn_800B4754() {
  * RpClumpGetWorld returns another world) and SetClumpMaterialParam. The only caller, fn_800B4B44,
  * waits only until ResourceManager::GetLoadState reports LOAD_FINISHED for the owner's resource
  * key. When stMtnCreatePlayWork returns null (after reporting "Cannot find bone data.", "Illegal
- * bonetype." or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a clone that
- * is already in its world, and this object keeps no other pointer to it, so fn_800B442C neither
- * removes it from the world nor destroys it. */
+ * bonetype." or, through MotionCreatePlayWorkFromPack, "Cannot get PlayWork."), no wrapper is made
+ * for a clone that is already in its world, and this object keeps no other pointer to it, so
+ * fn_800B442C neither removes it from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
     ResourceManager *manager = ResourceManager::Instance();
     m_owner->GetResourceKey();
