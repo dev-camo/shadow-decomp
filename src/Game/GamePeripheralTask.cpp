@@ -46,15 +46,15 @@ void UnkObject_80051734::Initialize() {
 
     {
         std::auto_ptr<IManagerImp> manager(new PJSPeripheral::ManagerImpGc);
-        fn_80009208()->fn_8040D8DC(manager);
+        fn_80009208()->SetManager(manager);
         for (unsigned int pad = 0; pad < 2; pad++) {
-            field_0x20[pad] = fn_80009208()->fn_8040DB6C(pad);
+            field_0x20[pad] = fn_80009208()->GetEntry(pad);
         }
     }
     {
         std::auto_ptr<IMouseManagerImp> mouse(new Pad2MouseImplementor(3));
-        fn_8034A1D4()->fn_8040D640(mouse, 0);
-        fn_8034A1D4()->fn_8040D708(0)->fn_8040D850(1.5f);
+        fn_8034A1D4()->SetManager(mouse, 0);
+        fn_8034A1D4()->GetEntry(0)->fn_8040D850(1.5f);
     }
     {
         Implementor *keyboard = new Implementor(3);
@@ -62,7 +62,7 @@ void UnkObject_80051734::Initialize() {
         keyboard->m_keys[5].SetKey(0x48);
         keyboard->m_keys[13].SetKey(0x3B);
         std::auto_ptr<IKeyboardManagerImp> keyboardOwner(keyboard);
-        fn_80177D1C()->fn_8040D3F0(keyboardOwner);
+        fn_80177D1C()->SetManager(keyboardOwner);
     }
 }
 
@@ -155,7 +155,7 @@ void UnkObject_80051734::Update() {
 
     if (field_0x11C[0] >= 2 || field_0x11C[1] >= 2) {
         Fn8040DD24State *merged = &field_0x28[3];
-        fn_8040DCE8(merged);
+        merged->Reset();
         for (int pad = 0; pad < 2; pad++) {
             if (pad == field_0x11C[0] || pad == field_0x11C[1]) {
                 continue;
@@ -240,6 +240,6 @@ GamePeripheralTask::GamePeripheralTask(Task *parent) : Task(parent) {
 GamePeripheralTask::~GamePeripheralTask() {}
 
 void GamePeripheralTask::Update(float dt) {
-    fn_80009208()->fn_8040D9EC();
+    fn_80009208()->Update();
     UnkObjectSingleton_80051734::Instance()->Update();
 }

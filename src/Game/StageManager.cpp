@@ -348,7 +348,7 @@ bool StageManager::fn_80177D88() {
  * accessor: its callers are in later files. The PS2 release has neither the function nor the
  * accessor there. Revisit if a build that keeps the function turns up. */
 Fn8040D608Object *UnkDeadStripped_80177D1C() {
-    return fn_80177D1C()->fn_8040D4AC(0);
+    return fn_80177D1C()->GetEntry(0);
 }
 
 extern "C" StageManager *fn_80177D14(void) {

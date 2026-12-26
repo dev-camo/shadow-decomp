@@ -4,16 +4,16 @@
 
 Fn8040DB6CEntry::Fn8040DB6CEntry() : field_0x28(1) {}
 
-UnkEntryArray_8040DC5C::UnkEntryArray_8040DC5C() : field_0xB0(0) {}
+UnkEntryArray_8040DC5C::UnkEntryArray_8040DC5C() : m_count(0) {}
 
 Fn8040DB6CEntry::~Fn8040DB6CEntry() {}
 
 UnkEntryArray_8040DC5C::~UnkEntryArray_8040DC5C() {}
 
-unsigned int UnkEntryArray_8040DC5C::fn_8040DB78() const {
-    return field_0xB0;
+unsigned int UnkEntryArray_8040DC5C::GetCount() const {
+    return m_count;
 }
 
-Fn8040DB6CEntry *UnkEntryArray_8040DC5C::fn_8040DB6C(unsigned int index) {
+Fn8040DB6CEntry *UnkEntryArray_8040DC5C::GetEntry(unsigned int index) {
     return &m_entries[index];
 }

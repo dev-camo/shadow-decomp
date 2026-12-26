@@ -8,7 +8,7 @@ namespace Peripheral {
 Pad2MouseImplementor::~Pad2MouseImplementor() {}
 
 bool Pad2MouseImplementor::Read(MouseSample *sample) {
-    Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(m_pad);
+    Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(m_pad);
     if (entry) {
         sample->x = static_cast<int>(4.0f * entry->state.field_0x10.x);
         sample->y = static_cast<int>(4.0f * entry->state.field_0x10.y);

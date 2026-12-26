@@ -39,9 +39,11 @@ class Fn8040D640Owner {
     Fn8040D640Owner();
     ~Fn8040D640Owner();
 
-    Fn8040D708Entry *fn_8040D708(unsigned int index);
-    void fn_8040D640(std::auto_ptr<Sonicteam::System::Peripheral::IMouseManagerImp> source,
-                     unsigned int index);
+    /* Name inferred; confirmed member function in the North American Xbox release at 0x312200. */
+    Fn8040D708Entry *GetEntry(unsigned int index);
+    /* Name inferred; confirmed member function in the North American Xbox release at 0x3122F0. */
+    void SetManager(std::auto_ptr<Sonicteam::System::Peripheral::IMouseManagerImp> source,
+                    unsigned int index);
 
     /* 0x00 */ Fn8040D708Entry entries[1];
     /* 0x38 */ std::auto_ptr<Sonicteam::System::Peripheral::IMouseManagerImp> slots[1];

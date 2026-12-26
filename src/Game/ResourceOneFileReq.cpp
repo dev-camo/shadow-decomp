@@ -236,7 +236,7 @@ Resource::LoadState ResourceOneFileReq::GetLoadState() {
 void *ResourceOneFileReq::GetData(int index) {
     if (m_records != NULL) {
         if (m_records[index - 2].type == Record::TYPE_BIN) {
-            return m_records[index - 2].table->fn_8040E4BC("SCENE");
+            return m_records[index - 2].table->Find("SCENE");
         }
         if (m_records[index - 2].type == Record::TYPE_PTB_CCL) {
             return m_records[index - 2].table->field_0x14;

@@ -6,10 +6,10 @@ using Sonicteam::System::Peripheral::PadSample;
 
 /* Requires an installed manager. GetLimits must supply both pairs even though
  * its result is ignored. The GameCube implementation always writes all four. */
-void UnkEntryArray_8040DC5C::fn_8040D9EC() {
+void UnkEntryArray_8040DC5C::Update() {
     PadSample samples[4];
-    if (m_manager->Read(samples, field_0xB0)) {
-        for (unsigned int i = 0; i < field_0xB0; ++i) {
+    if (m_manager->Read(samples, m_count)) {
+        for (unsigned int i = 0; i < m_count; ++i) {
             Fn8040DB6CEntry &entry = m_entries[i];
             PadSample &sample = samples[i];
             int previous = entry.field_0x28;
@@ -49,7 +49,7 @@ void UnkEntryArray_8040DC5C::fn_8040D9EC() {
                 /* Read through the array, not the reference: the original loads the status
                  * again here, while cases 0 and 3 store the value the switch compared. */
                 entry.field_0x28 = samples[i].status;
-                fn_8040DCE8(&entry.state);
+                entry.state.Reset();
                 break;
             }
         }

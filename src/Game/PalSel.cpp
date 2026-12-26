@@ -351,9 +351,9 @@ BOOL PalSel::Update() {
         Fn8040DD24State input;
         BOOL pressed = FALSE;
         input.field_0x8 = 0;
-        fn_80009208()->fn_8040D9EC();
-        for (unsigned int i = 0; i < fn_80009208()->fn_8040DB78(); i++) {
-            Fn8040DB6CEntry *entry = fn_80009208()->fn_8040DB6C(i);
+        fn_80009208()->Update();
+        for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
+            Fn8040DB6CEntry *entry = fn_80009208()->GetEntry(i);
             if (entry != NULL && entry->field_0x28 == 0) {
                 pressed = TRUE;
                 input.field_0x8 |= entry->state.field_0x8;
