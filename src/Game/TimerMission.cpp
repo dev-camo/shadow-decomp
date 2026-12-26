@@ -3,8 +3,7 @@
  * last-defined first). */
 #include "Game/TimerMission.h"
 #include "Game/GameState.h"
-
-extern "C" bool fn_8000A950(float value);
+#include "Game/NearZero.h"
 
 namespace Mission {
 
@@ -16,7 +15,7 @@ TimerMission::~TimerMission() {}
 void TimerMission::fn_8016AA98() {
     float timer = g_gameState.clock.remainingTime;
     field_0xC.Update(timer);
-    if (fn_8000A950(timer)) {
+    if (IsNearZero(timer)) {
         fn_8016B270();
     }
 }

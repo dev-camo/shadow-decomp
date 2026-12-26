@@ -18,9 +18,9 @@
 #include "Game/SetAdapter.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -98,9 +98,9 @@ StoneStatue::~StoneStatue() {
     m_sound.Stop();
 }
 
-/* Whether two angles are equal within the zero tolerance of fn_8000B044 (name inferred). */
+/* Whether two angles are equal within the zero tolerance of IsZero (name inferred). */
 static bool IsSameAngle(float a, float b) {
-    return fn_8000B044(a - b);
+    return IsZero(a - b);
 }
 
 void StoneStatue::UpdateBody(float dt) {

@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_8040_random.h"
@@ -82,7 +82,7 @@ void EnemyDispCommon::fn_8019B3A0() {
     fn_801A102C();
     field_0x34 = m_enemy->m_parameter->fn_8019B48C()[4];
     field_0x38 = m_enemy->m_parameter->fn_8019B48C()[5];
-    if (!fn_8000A950(field_0x38)) {
+    if (!IsNearZero(field_0x38)) {
         field_0x38 /= field_0x34;
     }
 }
@@ -119,7 +119,7 @@ void EnemyDispCommon::fn_801A102C() {
         if (!m_enemy->m_status->fn_8017B728()) {
             float value = 0.0f;
             float maximum = m_enemy->m_status->fn_8017B84C();
-            if (!fn_8000A950(maximum)) {
+            if (!IsNearZero(maximum)) {
                 value = m_enemy->m_status->fn_8017B844() / maximum;
                 field_0x24->SetWidth(maximum);
             }

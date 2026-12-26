@@ -12,7 +12,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -214,7 +214,7 @@ void Monster::UpdateBody(float dt) {
             if (control.get() != 0) {
                 float speed;
 
-                if (fn_8000A950(dt)) {
+                if (IsNearZero(dt)) {
                     speed = 0.0f;
                 } else {
                     speed = step / dt;

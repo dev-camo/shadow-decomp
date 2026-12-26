@@ -5,8 +5,8 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
+#include "Game/NearZero.h"
 #include "Game/SoldierCommonBase.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 
 EnemyAIState_SoldierCommonAI_WaitAction_Standing::EnemyAIState_SoldierCommonAI_WaitAction_Standing()
@@ -150,7 +150,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
         } else {
             if (direction.Length() < m_ai->m_enemy->m_parameter->fn_80181F04()) {
-                if (fn_8000A950(fn_8017C3B0(m_ai->m_enemy))) {
+                if (IsNearZero(fn_8017C3B0(m_ai->m_enemy))) {
                     m_ai->m_enemy->m_display->fn_80188E0C(0.0f);
                 } else {
                     m_ai->m_enemy->m_display->fn_80188E0C(

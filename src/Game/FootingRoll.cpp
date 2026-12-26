@@ -8,11 +8,11 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/NearZero.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -58,7 +58,7 @@ void FootingRoll::UpdateBody(float dt) {
         m_moveTimer += dt;
         switch (m_movePhase) {
         case 0:
-            if (m_moveTimer < m_params.moveSec && !fn_8000A950(m_params.moveSec)) {
+            if (m_moveTimer < m_params.moveSec && !IsNearZero(m_params.moveSec)) {
                 float phase = m_moveTimer / m_params.moveSec;
                 float wave = std::cos(phase * lbl_805FAD38);
                 float fraction = 0.5f * (1.0f - wave);

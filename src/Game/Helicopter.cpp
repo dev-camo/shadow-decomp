@@ -26,12 +26,11 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -178,7 +177,7 @@ void Helicopter::UpdateBody(float dt) {
         }
 
         movement = m_charInfo->m_position - movement;
-        if (fn_8000A950(dt)) {
+        if (IsNearZero(dt)) {
             m_charInfo->m_velocity = lbl_805E07A0;
         } else {
             m_charInfo->m_velocity = movement * (1.0f / dt);
@@ -246,7 +245,7 @@ void Helicopter::ReadOwner(SetAdapter *owner) {
         offset = RotateY(offset, DegreesToRadians(m_params.moveParam2));
         m_charInfo->m_position += offset;
 
-        if (!fn_8000A950(m_params.moveParam0) && !fn_8000A950(m_params.moveParam1)) {
+        if (!IsNearZero(m_params.moveParam0) && !IsNearZero(m_params.moveParam1)) {
             Vector3 forward = Cross(offset, Vector3(0.0f, 1.0f, 0.0f));
 
             forward.Normalize();
@@ -297,7 +296,7 @@ void Helicopter::MoveStraight(float dt) {
 
     switch (m_moveState) {
     case 0:
-        if (m_moveTimer < m_params.moveSec && !fn_8000A950(m_params.moveSec)) {
+        if (m_moveTimer < m_params.moveSec && !IsNearZero(m_params.moveSec)) {
             float phase = m_moveTimer / m_params.moveSec;
             float wave = std::cos(phase * lbl_805FAD38);
             float progress = 0.5f * (1.0f - wave);
@@ -330,7 +329,7 @@ void Helicopter::MoveStraight(float dt) {
 }
 
 void Helicopter::MoveCircle(float dt) {
-    if (!fn_8000A950(m_params.moveParam1)) {
+    if (!IsNearZero(m_params.moveParam1)) {
         Vector3 center;
 
         m_owner->GetPosition(&center);
@@ -362,7 +361,7 @@ void Helicopter::UpdateTilt(float dt) {
 
             float angle = AngleBetween(&forward, &horizontal);
 
-            if (!fn_8000A950(angle)) {
+            if (!IsNearZero(angle)) {
                 m_turnSpeed += dt * DegreesToRadians(10.0f);
                 m_turnSpeed = Clamp(m_turnSpeed, 0.0f, DegreesToRadians(15.0f));
                 angle = Clamp(angle, 0.0f, m_turnSpeed * dt);
@@ -481,7 +480,7 @@ void Helicopter::OnAttack(AttackCallbackParam &param) {
         param.field_0x54 = 1;
         if (!m_states.Test(STATE_DESTROYED)) {
             m_health -= param.m_damage;
-            if (m_health < 0.0f || fn_8000A950(m_health)) {
+            if (m_health < 0.0f || IsNearZero(m_health)) {
                 param.field_0x54 = 3;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);

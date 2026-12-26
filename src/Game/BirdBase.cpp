@@ -15,6 +15,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleEffect.h"
@@ -22,7 +23,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_801BFC28.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerCommands.h"
 #include "boost/bind.hpp"
@@ -191,7 +191,7 @@ void BirdBase::Update(float dt) {
         if (fn_801BFC28(this, &position, &movement, &m_sweepFlags, 0,
                         m_params->worldCollisionRadius)) {
             m_position = position;
-            if (!fn_8000A950(dt)) {
+            if (!IsNearZero(dt)) {
                 m_velocity = movement * (1.0f / dt);
             }
             if (m_flags.Test(FLAG_ON_PATH)) {
@@ -513,7 +513,7 @@ void BirdBase::UpdatePathFlight(float dt) {
             fn_801B6030(0);
             return;
         }
-        if (!fn_8000A950(dt)) {
+        if (!IsNearZero(dt)) {
             m_velocity = (m_position - m_prevPosition) * (1.0f / dt);
         }
     }
@@ -592,10 +592,10 @@ void BirdBase::UpdateRotation(float dt) {
         frame.RotateZ(pathRotation.z);
 
         if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
-            if (!fn_8000A950(m_steerInput.x)) {
+            if (!IsNearZero(m_steerInput.x)) {
                 m_pathRotation.y += dt * (-m_steerInput.x * m_params->yawRate);
             }
-            if (!fn_8000A950(m_steerInput.z)) {
+            if (!IsNearZero(m_steerInput.z)) {
                 m_pathRotation.x += dt * (m_steerInput.z * m_params->pitchRate);
             }
         }
@@ -657,10 +657,10 @@ void BirdBase::UpdateRotation(float dt) {
         if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
             UnkRotation2 turn;
             turn.Clear();
-            if (!fn_8000A950(m_steerInput.x)) {
+            if (!IsNearZero(m_steerInput.x)) {
                 turn.y = dt * (-m_steerInput.x * m_params->yawRate);
             }
-            if (!fn_8000A950(m_steerInput.z)) {
+            if (!IsNearZero(m_steerInput.z)) {
                 turn.x = dt * (m_steerInput.z * m_params->pitchRate);
             }
             if (0.0f != turn.x) {

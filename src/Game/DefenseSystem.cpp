@@ -26,9 +26,9 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
+#include "Game/NearZero.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -309,7 +309,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
 
     m_setState->m_health -= param.m_damage;
 
-    if (m_setState->m_health < 0.0f || fn_8000A950(m_setState->m_health)) {
+    if (m_setState->m_health < 0.0f || IsNearZero(m_setState->m_health)) {
         param.field_0x54 = 3;
 
         boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
@@ -320,7 +320,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
         m_attackFlags.Set(1);
     } else if (m_setState->m_state == DefenseSystemSetState::STATE_INTACT &&
                !m_attackFlags.Test(1)) {
-        if (m_setState->m_health < 10.0f || fn_801C455C(m_setState->m_health, 10.0f)) {
+        if (m_setState->m_health < 10.0f || IsNearEqual(m_setState->m_health, 10.0f)) {
             m_attackFlags.Set(0);
         }
     }

@@ -35,7 +35,7 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  * can hang on (the bars and the hanging are inferred from the probes and the
  * Player::TouchHangCommand it sends). Behaviour inferred from the code:
  * - "Straight" moves it from the owner's position along the "MoveLength" vector on a half cosine
- *   over "MoveSec" seconds. When the timer reaches "MoveSec" (or at once when fn_8000A950 reports
+ *   over "MoveSec" seconds. When the timer reaches "MoveSec" (or at once when IsNearZero reports
  *   "MoveSec" as 0) it starts the pause where the last sampled position left it, without placing it
  *   at the end of the vector; once more than "PauseSec" seconds have passed it moves back the same
  *   way, and so on (MoveStraight). "Circle" turns it about the owner's position by "MoveSpd"
@@ -97,7 +97,7 @@ class Helicopter : public Gadget {
      * 0x713C at the position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and sets
      * Task flag 0x01. Otherwise moves (MoveStraight or MoveCircle by the move type; other values do
      * not move), stores the movement divided by dt as the character info's velocity (the zero
-     * vector when fn_8000A950 reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set,
+     * vector when IsNearZero reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set,
      * sends the rider a TouchHangCommand while it still exists and ends the ride otherwise; places
      * everything and updates the model, both handle targets and the
      * GadgetParticle::GadgetParticleCtrl (when there is one). */
@@ -115,7 +115,7 @@ class Helicopter : public Gadget {
      * with the x and z angles set to 0, clears its velocity and copies the owner's parameters when
      * the owner's parameter size equals sizeof(HelicopterParams), 0x18 (SetAdapter::GetParams);
      * otherwise m_params keeps its previous values. For "Circle" it then moves the position by
-     * (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless fn_8000A950 reports
+     * (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless IsNearZero reports
      * the radius or the speed as 0, turns the yaw along the circle (the other way for a negative
      * speed). Last it clears the states, starts moving forward from the beginning, and sets the
      * health to 10 and the turn speed to 0. */
@@ -125,15 +125,15 @@ class Helicopter : public Gadget {
      * the hang position with the model (m_hangOffset) and points the hang angles from the
      * position towards it in the horizontal plane. */
     void UpdateModelMatrix();
-    /* "Straight": adds dt to the timer. Moving (m_moveState 0): while the timer is below
-     * "MoveSec" and fn_8000A950 does not report "MoveSec" as 0, places the gadget at the owner's
-     * position plus the "MoveLength" vector times 0.5 * (1 - cos(pi * timer / "MoveSec")), or
-     * times 1 minus that while m_moveBack is set; otherwise zeroes the timer and starts waiting
-     * (m_moveState 1) without moving the gadget, so it waits at the last sampled position, not
-     * at the end of the vector. Waiting: once the timer is above "PauseSec", zeroes it, flips
-     * m_moveBack and moves again. */
+    /* "Straight": adds dt to the timer. Moving (m_moveState 0): while the timer is below "MoveSec"
+     * and IsNearZero does not report "MoveSec" as 0, places the gadget at the owner's position plus
+     * the "MoveLength" vector times 0.5 * (1 - cos(pi * timer / "MoveSec")), or times 1 minus that
+     * while m_moveBack is set; otherwise zeroes the timer and starts waiting (m_moveState 1)
+     * without moving the gadget, so it waits at the last sampled position, not at the end of the
+     * vector. Waiting: once the timer is above "PauseSec", zeroes it, flips m_moveBack and moves
+     * again. */
     void MoveStraight(float dt);
-    /* "Circle": unless fn_8000A950 reports "MoveSpd" as 0, normalises the offset from the owner's
+    /* "Circle": unless IsNearZero reports "MoveSpd" as 0, normalises the offset from the owner's
      * position, turns it about y by "MoveSpd" * dt / "CircleRadius" radians and multiplies it by
      * "CircleRadius". For a positive radius that keeps the gadget "CircleRadius" from the owner's
      * position, except when the offset is shorter than 0.000001: Vector3::Normalize then makes it
@@ -143,7 +143,7 @@ class Helicopter : public Gadget {
     void MoveCircle(float dt);
     /* Unless the squared length of the character info's velocity is below 0.0001, takes its part
      * across the y axis. When that part is that short too, sets the x angle to 0. Otherwise, unless
-     * fn_8000A950 reports the angle between the facing and that part as 0, raises the turn speed by
+     * IsNearZero reports the angle between the facing and that part as 0, raises the turn speed by
      * 10 degrees a second each second up to 15 degrees a second and turns the yaw towards the part
      * by at most the turn speed times dt; when it reports 0, sets the turn speed to 0. Then sets
      * the x angle to 16 degrees times the part's length divided by 60, clamped to 0 to 1. */
@@ -173,7 +173,7 @@ class Helicopter : public Gadget {
     /* The attack callback. Reports 5 unless the attack object still exists with bit 1 (0x2) of its
      * word at 0x40 clear: then it reports 1 and, unless STATE_DESTROYED is already set, subtracts
      * the callback parameter's m_damage from the health; when the health is then below 0 or
-     * fn_8000A950 reports it as 0, it reports 3, passes the attacker (GetAttacker), when there is
+     * IsNearZero reports it as 0, it reports 3, passes the attacker (GetAttacker), when there is
      * one, to AddScore with SCORE_CITY_HELICOPTER and sets STATE_DESTROYED. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

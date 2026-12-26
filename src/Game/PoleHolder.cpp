@@ -25,8 +25,8 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionRange.h"
 #include "Game/MotionUtility.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -227,7 +227,7 @@ void FallingStoneHard::OnHit(AttackCallbackParam &param) {
 void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (m_pole->m_state == 0 && !fn_8000B044(param.m_damage)) {
+    if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
         m_pole->Fall();
     }
 
@@ -285,7 +285,7 @@ void FallingStoneSoft::Break() {
 void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (m_pole->m_state == 0 && !fn_8000B044(param.m_damage)) {
+    if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
         m_pole->Fall();
     }
 }
@@ -572,7 +572,7 @@ void StonePole::CreateCollision() {
 void StonePole::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (m_state == 0 && !fn_8000B044(param.m_damage)) {
+    if (m_state == 0 && !IsZero(param.m_damage)) {
         Fall();
     }
 }

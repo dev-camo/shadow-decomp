@@ -12,8 +12,8 @@
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -41,10 +41,10 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     m_setState = dynamic_cast<DefenseShieldSetState *>(owner->m_adapterState);
 
     if (SwitchManager::Instance()->GetState(m_comId) == 1 || m_setState->m_health < 0.0f ||
-        fn_8000A950(m_setState->m_health)) {
+        IsNearZero(m_setState->m_health)) {
         ChangeState(m_state, 3);
         m_object->ClearFlags(1);
-    } else if (m_setState->m_health < 5.0f || fn_801C455C(m_setState->m_health, 5.0f)) {
+    } else if (m_setState->m_health < 5.0f || IsNearEqual(m_setState->m_health, 5.0f)) {
         ChangeState(m_state, 2);
     } else {
         ChangeState(m_state, 1);
@@ -192,7 +192,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
     if (m_state != 3) {
         m_setState->m_health -= param.m_damage;
 
-        if (m_setState->m_health < 0.0f || fn_8000A950(m_setState->m_health)) {
+        if (m_setState->m_health < 0.0f || IsNearZero(m_setState->m_health)) {
             param.field_0x54 = 3;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
@@ -203,7 +203,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
 
             m_flags.Set(1);
         } else if (m_state == 1 && !m_flags.Test(1)) {
-            if (m_setState->m_health < 5.0f || fn_801C455C(m_setState->m_health, 5.0f)) {
+            if (m_setState->m_health < 5.0f || IsNearEqual(m_setState->m_health, 5.0f)) {
                 m_flags.Set(0);
             }
 

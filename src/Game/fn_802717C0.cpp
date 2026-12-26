@@ -11,11 +11,10 @@
 
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/CameraModeUser.h"
+#include "Game/NearZero.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "rw/rwcore.h"
 
 using SonicteamUSA::System::Camera::GetScreenType;
@@ -113,8 +112,8 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     UnkViewAngles_80171D6C angles = view.GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
-    if (!fn_801C455C(singleton->field_0x24.x, angles.x) ||
-        !fn_801C455C(singleton->field_0x24.y, angles.y)) {
+    if (!IsNearEqual(singleton->field_0x24.x, angles.x) ||
+        !IsNearEqual(singleton->field_0x24.y, angles.y)) {
         Vector2 tangents;
         fn_8000F860(&tangents, &angles);
         /* Vector2 and RwV2d are both two floats. */
@@ -170,8 +169,8 @@ void UnkSingleton_8000DCC0::fn_8027195C() {
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
     RwCamera *camera = field_0x0;
-    if (!fn_801C455C(field_0x30.x, camera->viewWindow.x) ||
-        !fn_801C455C(field_0x30.y, camera->viewWindow.y)) {
+    if (!IsNearEqual(field_0x30.x, camera->viewWindow.x) ||
+        !IsNearEqual(field_0x30.y, camera->viewWindow.y)) {
         RwV2d viewWindow;
         viewWindow.x = field_0x30.x;
         viewWindow.y = field_0x30.y;

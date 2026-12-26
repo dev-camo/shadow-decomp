@@ -4,11 +4,11 @@
 #include "Game/PlayerBehaviorSomethingHang.h"
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
@@ -124,7 +124,7 @@ void SomethingHang::Update(float dt) {
         }
     }
     MoveToHangPosition(dt);
-    if (!fn_8000A950(dt)) {
+    if (!IsNearZero(dt)) {
         m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
 }

@@ -6,12 +6,12 @@
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/SafeAcos.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -65,7 +65,7 @@ Vector3 RotateByCamera(const boost::shared_ptr<Player::PlayerBase> &player, cons
     }
     Vector3 dir = mgr->GetDirection(camIdx);
     dir.Normalize();
-    if (fn_8000A950(dir.LengthSquared())) {
+    if (IsNearZero(dir.LengthSquared())) {
         dir = Vector3(0.0f, 0.0f, -1.0f);
     }
     float angle;
@@ -208,7 +208,7 @@ Quat UpToQuaternion(const Vector3 &up) {
     Vector3 yAxis(0.0f, 1.0f, 0.0f);
     Vector3 direction = up.Normalized();
     axis = Cross(yAxis, direction);
-    if (fn_8004962C(&axis)) {
+    if (IsZero(axis)) {
         axis.Set(1.0f, 0.0f, 0.0f);
     } else {
         axis.Normalize();

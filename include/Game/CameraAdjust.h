@@ -66,10 +66,10 @@ class CameraAdjust {
      * is greater than the m_sec or the m_aovSec of m_params. */
     /* 0x9C */ float m_positionRate;
     /* 0xA0 */ float m_aovRate;
-    /* fn_8000AF74 sets both to 1, or to 2 when fn_8000B044 returns nonzero for the corresponding
-     * float of m_params or that float is less than or equal to 0.0f. fn_8000ADD0 calls UnkSlot3
-     * and UnkSlot2 while field_0xA4 is 1 and UnkSlot4 while field_0xA8 is 1, and sets each to 2
-     * once m_currentSec is greater than the corresponding float. */
+    /* fn_8000AF74 sets both to 1, or to 2 when the corresponding float of m_params is 0 (IsZero) or
+     * below. fn_8000ADD0 calls UnkSlot3 and UnkSlot2 while field_0xA4 is 1 and UnkSlot4 while
+     * field_0xA8 is 1, and sets each to 2 once m_currentSec is greater than the corresponding
+     * float. */
     /* 0xA4 */ int field_0xA4;
     /* 0xA8 */ int field_0xA8;
     /* 0xAC: vtable */

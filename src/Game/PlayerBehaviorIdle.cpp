@@ -3,13 +3,13 @@
  * last-defined first). */
 #include "Game/PlayerBehaviorIdle.h"
 #include "Game/CharCommand.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {

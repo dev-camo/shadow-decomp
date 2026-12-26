@@ -3,8 +3,8 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeUser.h"
 #include "Game/AngleConversion.h"
+#include "Game/NearZero.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
@@ -38,7 +38,7 @@ void UnkCameraModePoints_8000AA70::GetAxes(Vector3 *side, Vector3 *up, Vector3 *
     sideDirection.Normalize();
     upDirection = Cross(forwardDirection, sideDirection);
 
-    if (!fn_8000A950(GetRoll())) {
+    if (!IsNearZero(GetRoll())) {
         GetRollMatrix(&roll, forwardDirection);
         sideDirection = roll * sideDirection;
         upDirection = roll * upDirection;

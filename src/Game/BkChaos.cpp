@@ -37,13 +37,13 @@
 #include "Game/UnkCylinder_80034854.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -255,7 +255,7 @@ void BkChibiChaos::Update(float dt) {
             float speed = distance / 0.9f;
             speed = Min(speed, fn_8018346C(m_owner) / m_owner->GetCombineTime());
             Vector3 velocity(toPoint * speed / distance);
-            if (!fn_8000B044(dt)) {
+            if (!IsZero(dt)) {
                 m_charInfo->m_acceleration = (velocity - m_charInfo->m_velocity) / dt;
             } else {
                 m_charInfo->m_acceleration.Clear();

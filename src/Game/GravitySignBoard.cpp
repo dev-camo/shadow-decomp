@@ -12,7 +12,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/AudioLoopHandle.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -70,7 +70,7 @@ const char *GravitySignBoard::s_name = "GravitySignBoard";
  * otherwise the rotation about their cross product by the angle between them (behaviour inferred;
  * name inferred). */
 static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
-    if (!fn_8000AD08(direction, &lbl_80584360)) {
+    if (!IsNearEqual(*direction, lbl_80584360)) {
         Vector3 axis = Cross(lbl_80584360, *direction);
         *matrix = fn_8040FD8C(axis, AngleBetween(&lbl_80584360, direction));
     } else {

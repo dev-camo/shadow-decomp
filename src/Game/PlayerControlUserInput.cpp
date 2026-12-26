@@ -25,9 +25,8 @@
 #include "Game/StageStatus.h"
 #include "Game/VehicleArrow.h"
 #include "Game/CharaColliMoveRecord.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/HideDistantNpc.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -287,7 +286,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
 Vector3 UserInput::fn_800A13C4(const PlayerInput *input) {
     Vector3 dir;
     dir.Clear();
-    if (!fn_8000A950(input->m_stick.x) || !fn_8000A950(input->m_stick.y)) {
+    if (!IsNearZero(input->m_stick.x) || !IsNearZero(input->m_stick.y)) {
         dir.x = input->m_stick.x;
         dir.z = input->m_stick.y;
     }

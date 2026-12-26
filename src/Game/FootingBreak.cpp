@@ -21,9 +21,8 @@
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -48,7 +47,7 @@ static void ApplyMove(Vector3 *position, const Vector3 *start, const Vector3 *de
  * (scaled to half a turn); just at base when the period is about 0 (name inferred). */
 static void ApplyHover(Vector3 *position, const Vector3 *base, float height, float time,
                        float period) {
-    if (fn_8000A950(period)) {
+    if (IsNearZero(period)) {
         *position = *base;
     } else {
         float phase = time / period;
@@ -213,7 +212,7 @@ void FootingBreak::ResetFromOwner(SetAdapter *owner) {
     Vector3 previousPosition = m_charInfo->m_position;
     ReadOwner(owner);
     if (memcmp(&previous, &m_params, sizeof(m_params)) != 0 || previousComId != m_comId ||
-        !fn_8000AD08(&previousPosition, &m_charInfo->m_position)) {
+        !IsNearEqual(previousPosition, m_charInfo->m_position)) {
         SetState(1);
     }
 

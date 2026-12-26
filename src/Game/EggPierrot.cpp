@@ -32,8 +32,8 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/EnemyManager.h"
+#include "Game/NearZero.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -261,7 +261,7 @@ void PierrotBall::Update() {
         // fall through
     case STATE_ROLL: {
         Vector3 velocity(*fn_80181F0C(m_owner));
-        if (!fn_8000A950(fn_8017C3B0(m_owner))) {
+        if (!IsNearZero(fn_8017C3B0(m_owner))) {
             velocity *= 1.0f / fn_8017C3B0(m_owner);
             if (velocity.LengthSquared() > 1.0f) {
                 if (m_hp <= 2.0f) {

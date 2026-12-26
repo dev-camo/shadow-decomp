@@ -3,7 +3,7 @@
 
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -53,7 +53,7 @@ class EnemyCharInfo : public CharInfo {
         float yaw = std::atan2(-direction.x, -direction.z);
         float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
         m_rotation.y = fn_8012773C(yaw, m_rotation.y, speed);
-        if (fn_801C455C(yaw, m_rotation.y)) {
+        if (IsNearEqual(yaw, m_rotation.y)) {
             return true;
         }
         return false;
@@ -74,10 +74,10 @@ class EnemyCharInfo : public CharInfo {
         m_rotation.y = fn_8012773C(angles.y, m_rotation.y, speed);
         m_rotation.x = fn_8012773C(angles.x, m_rotation.x, speed);
         m_rotation.z = fn_8012773C(0.0f, m_rotation.z, speed);
-        if (!fn_801C455C(angles.y, m_rotation.y)) {
+        if (!IsNearEqual(angles.y, m_rotation.y)) {
             return false;
         }
-        if (fn_801C455C(angles.x, m_rotation.x)) {
+        if (IsNearEqual(angles.x, m_rotation.x)) {
             return true;
         }
         return false;

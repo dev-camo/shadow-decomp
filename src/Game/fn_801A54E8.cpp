@@ -5,7 +5,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/GameState.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -234,7 +234,7 @@ Vector3 EnemyMoveCommon::fn_801A54E8(float delta) {
             field_0x50.z = 0.0f;
         }
     }
-    if (fn_8000B044(field_0x50.LengthSquared())) {
+    if (IsZero(field_0x50.LengthSquared())) {
         field_0x5D = false;
     }
     field_0x5E = false;

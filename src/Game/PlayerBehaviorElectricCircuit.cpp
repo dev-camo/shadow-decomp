@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
+#include "Game/NearZero.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -12,7 +13,6 @@
 #include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8000A950_near_zero.h"
 
 namespace {
 
@@ -119,7 +119,7 @@ bool ElectricCircuit::MoveAlongPath(float dt) {
     } else {
         return false;
     }
-    if (!fn_8000A950(dt)) {
+    if (!IsNearZero(dt)) {
         m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     return true;

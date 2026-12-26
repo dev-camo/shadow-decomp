@@ -16,7 +16,7 @@
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MinMax.h"
 #include "boost/bind.hpp"
@@ -240,12 +240,12 @@ void LamborghiniImpl::UpdatePoints(float dt) {
     Vector3 oldFlat(oldDirection.x, 0.0f, oldDirection.z);
     Vector3 newFlat(newDirection.x, 0.0f, newDirection.z);
 
-    /* Unless the horizontal distance is 0 as fn_8000A950 judges it: when the height is >= 0 and
-     * the slope is above tan(m_pitchHigh), or the height is below 0 (or not a number) and the slope
-     * is below tan(m_pitchLow), the height becomes the horizontal distance times that tangent. */
+    /* Unless the horizontal distance is 0 as IsNearZero judges it: when the height is >= 0 and the
+     * slope is above tan(m_pitchHigh), or the height is below 0 (or not a number) and the slope is
+     * below tan(m_pitchLow), the height becomes the horizontal distance times that tangent. */
     float length = newFlat.Length();
     float height = newDirection.y;
-    if (!fn_8000A950(length)) {
+    if (!IsNearZero(length)) {
         float slope = height / length;
         if (height >= 0.0f) {
             float limit = std::tan(m_pitchHigh);

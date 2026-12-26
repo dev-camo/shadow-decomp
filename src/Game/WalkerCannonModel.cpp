@@ -20,8 +20,8 @@
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/ClumpAttribute.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
@@ -221,7 +221,7 @@ static void TurretNodeCallback(_stMtnCallbackParam *data) {
 
     Vector3 local = matrix.Inverse().TransformDirection(aim->m_target);
     float angle = SafeAcos(Dot(aim->m_forward, local));
-    if (!fn_8000A950(angle)) {
+    if (!IsNearZero(angle)) {
         float step = Min(s_turnRate * aim->m_dt / angle, 0.5f);
         Vector3 axis = Cross(aim->m_forward, local).Normalized();
         Matrix34 rotation = fn_8040FD8C(axis, step * angle);

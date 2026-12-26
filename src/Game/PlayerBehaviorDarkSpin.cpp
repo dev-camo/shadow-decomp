@@ -5,12 +5,12 @@
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_8000A950_near_zero.h"
 
 namespace {
 
@@ -111,7 +111,7 @@ bool DarkSpin::MoveAlongPath(float dt) {
     } else {
         return false;
     }
-    if (!fn_8000A950(dt)) {
+    if (!IsNearZero(dt)) {
         m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     return true;

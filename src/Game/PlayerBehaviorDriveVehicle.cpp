@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
@@ -16,7 +17,6 @@
 #include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -186,7 +186,7 @@ void DriveVehicle::Update(float dt) {
         }
         vehicle->fn_801B66AC(m_player->m_status.Test(PlayerStatus::IgnoreInput));
     }
-    if (!fn_8000A950(dt)) {
+    if (!IsNearZero(dt)) {
         m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     AlignToNormal(m_player, m_player->m_up);

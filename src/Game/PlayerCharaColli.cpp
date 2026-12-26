@@ -30,8 +30,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliMoveRecord.h"
-#include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 #include "Game/ScoreData.h"
 #include "layout_check.h"
 
@@ -181,7 +180,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     if (!player->m_status.Test(Player::PlayerStatus::OnGround) &&
                         Dot(player->m_velocity, player->m_worldUp) < 0.0f) {
                         float speed = player->m_velocity.Length();
-                        if (!fn_8000A950(speed)) {
+                        if (!IsNearZero(speed)) {
                             fn_8040F990(NULL, &player->m_velocity, player->m_velocity, hitNormal);
                             player->m_velocity = player->m_velocity.Normalized() * speed;
                         }

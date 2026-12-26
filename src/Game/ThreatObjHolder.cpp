@@ -23,9 +23,9 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -291,7 +291,7 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
     if (m_state == 1) {
         m_health -= param.m_damage;
 
-        if (m_health < 0.0f || fn_8000B044(m_health)) {
+        if (m_health < 0.0f || IsZero(m_health)) {
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
             effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(

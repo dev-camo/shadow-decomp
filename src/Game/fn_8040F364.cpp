@@ -7,7 +7,7 @@
 #include <cmath>
 
 #include "Game/SharedConstants.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_80031568.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -164,7 +164,7 @@ Vector3 fn_8040FC78(float *fraction, const Line *segment, const Vector3 *point) 
     Vector3 toPoint(*point - segment->start);
 
     float lengthSquared = direction.LengthSquared();
-    float t = fn_8000A950(lengthSquared) ? 1.0f : Dot(direction, toPoint) / lengthSquared;
+    float t = IsNearZero(lengthSquared) ? 1.0f : Dot(direction, toPoint) / lengthSquared;
     if (fraction) {
         *fraction = t;
     }

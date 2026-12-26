@@ -66,14 +66,14 @@ class TimerMessageManage : public MessageManage {
      * message's own allocation fails, the shared pointer added holds null; a failure to allocate
      * the shared pointer's control block goes to the deleter and boost::throw_exception instead. */
     virtual void Reset();
-    /* Repeats while m_nextTime >= 0, or m_nextTime is 0 as fn_8000A950 judges it, and returns
-     * unless time <= m_nextTime or time equals m_nextTime as fn_801C455C judges it. Each pass
-     * reads MissionManager::m_selected and takes the last message of m_messages, then:
+    /* Repeats while m_nextTime >= 0, or m_nextTime is 0 as IsNearZero judges it, and returns unless
+     * time <= m_nextTime or time equals m_nextTime as IsNearEqual judges it. Each pass reads
+     * MissionManager::m_selected and takes the last message of m_messages, then:
      * - when targetMissionType is -1 and m_missionType equals m_selected, calls
      *   Show(m_missionType);
      * - otherwise, when targetMissionType equals m_selected, calls Show(targetMissionType);
      * and then removes the message and calls UpdateNextTime. A message that fails both tests is
-     * removed without calling Show. fn_801C455C tests |time - m_nextTime| < 0.0001 (behaviour
+     * removed without calling Show. IsNearEqual tests |time - m_nextTime| < 0.0001 (behaviour
      * inferred), so a message is also due when time is above the message's time by less than
      * 0.0001. TimerMission passes g_gameState.clock.remainingTime (parameter name inferred). */
     void Update(float time);

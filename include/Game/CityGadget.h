@@ -54,7 +54,7 @@ CHECK_SIZEOF(CityGadgetParams, 0x10);
  * CITYGADGET.BIN model of one of five types (CityGadgetType), scaled by its parameters. While the
  * state (kept in the owner's CityGadgetState) is STATE_INTACT, attacks whose attack object has one
  * of the type's attackMask bits set in its word at 0x40 reduce its health; the attack after which
- * the health is below 0, or 0 as fn_8000A950 judges it, enters STATE_BREAKING. An update in
+ * the health is below 0, or 0 as IsNearZero judges it, enters STATE_BREAKING. An update in
  * STATE_BREAKING starts an effect and plays the type's sound, then either finishes the gadget or,
  * when the type has a broken model, shows that model in STATE_BROKEN (see UpdateBody). Behaviour,
  * method, member, state and type names are inferred, and so are the pointer (rather than reference)
@@ -115,7 +115,7 @@ class CityGadget : public Gadget {
      * parameter's field_0x54. In STATE_INTACT, when the parameter's attack object (field_0x0) can
      * be locked and has one of the type's attackMask bits set in its word at 0x40, it stores 1
      * there instead, subtracts the parameter's m_damage from the health and copies its field_0x24
-     * to its field_0x40. When the health is then below 0, or 0 as fn_8000A950 judges it, it stores
+     * to its field_0x40. When the health is then below 0, or 0 as IsNearZero judges it, it stores
      * 3, passes the attacker (GetAttacker), when there is one, to AddScore with
      * SCORE_STAGE_BREAK_OBJ, and enters STATE_BREAKING. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

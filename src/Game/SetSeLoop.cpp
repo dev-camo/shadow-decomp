@@ -14,9 +14,9 @@
 #include "Game/MinMax.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
+#include "Game/NearZero.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -58,9 +58,8 @@ void SetSeLoop::UpdateBody(float dt) {
                     if (m_params.rangeType == 0) {
                         float length = (charInfo->m_position - m_charInfo->m_position).Length();
 
-                        distance = fn_8000A950(m_params.colliParam0)
-                                       ? 1.0f
-                                       : length / m_params.colliParam0;
+                        distance =
+                            IsNearZero(m_params.colliParam0) ? 1.0f : length / m_params.colliParam0;
                         distance = Clamp(distance, 0.0f, 1.0f);
                     } else {
                         float fraction;
@@ -71,14 +70,13 @@ void SetSeLoop::UpdateBody(float dt) {
                     }
 
                     if (distance <= m_params.dampingRate ||
-                        fn_801C455C(m_params.dampingRate, 1.0f)) {
+                        IsNearEqual(m_params.dampingRate, 1.0f)) {
                         AudioManager::Instance()->Play(m_params.seId, 0, this, SE_OPTION_RENEW, 0,
                                                        2);
                     } else {
-                        /* From 0 at "DampingRate" down to -128 at the range's edge: truncated
-                         * to an integer, clamped, then narrowed to a signed byte. The divisor is
-                         * not 0: a "DampingRate" of 1 (as fn_801C455C judges it) takes the
-                         * branch above. */
+                        /* From 0 at "DampingRate" down to -128 at the range's edge: truncated to an
+                         * integer, clamped, then narrowed to a signed byte. The divisor is not 0: a
+                         * "DampingRate" of 1 (as IsNearEqual judges it) takes the branch above. */
                         s32 volume = -128.0f * ((distance - m_params.dampingRate) /
                                                 (1.0f - m_params.dampingRate));
 
