@@ -34,7 +34,7 @@ class WeaponBase : public Task {
     virtual void UnkSlot2(int arg0, int arg1) = 0;
     /* Slot 3 (0x800ADDD8) is defined inline here: its weak copy is emitted after
      * PlayerShadow::Initialize in PlayerShadow.cpp and has an empty body. Slot 4 (0x800813B8) is
-     * defined inline here: its weak copy is emitted after Grind::fn_8008121C in
+     * defined inline here: its weak copy is emitted after Grind::UpdateSpeed in
      * PlayerBehaviorGrind.cpp and returns an empty shared_ptr<Weapon::WeaponBase>. The pointer
      * type: 0x800813B8 calls shared_ptr<Weapon::WeaponBase>'s default constructor (0x8005BEDC),
      * Player::Shadow::ShadowWeapon's override (0x8023B1F0) copies its member at 0x34, whose object

@@ -1,5 +1,5 @@
-/* Player::Behavior::DarkSpin (class name from RTTI): dark-spin path-following behaviour. File
- * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
+/* Player::Behavior::DarkSpin (class name from RTTI): the player spins along a path. File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorDarkSpin.h"
 #include "Game/AngleConversion.h"
@@ -50,7 +50,7 @@ void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
     m_player->m_sound->PlaySound(0x1D);
     m_sound = m_player->m_sound->PlayLoopSound(0x1E, this);
-    m_mode = 0;
+    m_mode = MODE_START;
 }
 
 void DarkSpin::Finalize(Type::Id) {
@@ -64,23 +64,23 @@ void DarkSpin::Finalize(Type::Id) {
     m_player->m_rotation.x = zeroRad;
     m_player->m_rotation.z = zeroRad;
     m_sound.Stop();
-    fn_8007D080();
+    StopEffect();
 }
 
 void DarkSpin::OnCommand(CharCommand *) {}
 
 void DarkSpin::Update(float dt) {
     switch (m_mode) {
-    case 0:
-        fn_8007D0FC();
-        m_mode = 1;
+    case MODE_START:
+        StartEffect();
+        m_mode = MODE_MOVE;
         break;
-    case 1:
-        if (!fn_8007D1DC(dt)) {
-            m_mode = 2;
+    case MODE_MOVE:
+        if (!MoveAlongPath(dt)) {
+            m_mode = MODE_END;
         }
         break;
-    case 2: {
+    case MODE_END: {
         Vector3 up;
         if (m_path.IsValid()) {
             m_path.GetTransform(0, 0, &up);
@@ -89,7 +89,7 @@ void DarkSpin::Update(float dt) {
         }
         m_player->m_sound->PlaySound(0x1F);
         m_sound.Stop();
-        fn_8007D080();
+        StopEffect();
         m_player->m_executer->ChangeBehavior(InitializeArgsJump(up));
         return;
     }
@@ -104,10 +104,10 @@ void DarkSpin::Update(float dt) {
     }
 }
 
-bool DarkSpin::fn_8007D1DC(float dt) {
+bool DarkSpin::MoveAlongPath(float dt) {
     m_speed += 0.05f * (s_maxSpeed - m_speed);
     if (m_path.IsValid() && m_path.Move(dt * m_speed)) {
-        fn_8007D164(dt);
+        UpdateTransform(dt);
     } else {
         return false;
     }
@@ -117,20 +117,20 @@ bool DarkSpin::fn_8007D1DC(float dt) {
     return true;
 }
 
-void DarkSpin::fn_8007D164(float) {
+void DarkSpin::UpdateTransform(float) {
     Vector3 pos;
     m_path.GetTransform(&pos, &m_forward, &m_pathUp);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
 }
 
-void DarkSpin::fn_8007D0FC() {
+void DarkSpin::StartEffect() {
     if (m_effect.expired()) {
         m_effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT, 0x5E);
     }
 }
 
-void DarkSpin::fn_8007D080() {
+void DarkSpin::StopEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
         m_effect.reset();

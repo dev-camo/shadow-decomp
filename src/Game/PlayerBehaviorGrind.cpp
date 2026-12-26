@@ -1,4 +1,4 @@
-/* Player::Behavior::Grind (class name from RTTI): player rail-grinding behaviour. File name
+/* Player::Behavior::Grind (class name from RTTI): the player grinds along a rail. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorGrind.h"
@@ -30,9 +30,9 @@ static const float s_switchSearchRadius = MetersToUnits(1.0f);
 
 static const char *s_name = "Grind";
 
-/* Rotates from toward to by 0.5f * min(angle, maxAngle) (at most maxAngle / 2), or returns to
- * directly when from and to are nearly collinear. */
-static Vector3 fn_800829E8(const Vector3 &from, const Vector3 &to, float maxAngle) {
+/* Returns from, turned halfway towards to, but by no more than half of maxAngle. When the two are
+ * nearly parallel, returns to. (Name inferred.) */
+static Vector3 RotateToward(const Vector3 &from, const Vector3 &to, float maxAngle) {
     Vector3 axis;
     axis = Cross(from, to);
     if (IsNearZero(axis)) {
@@ -79,7 +79,7 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_rail.SetRotationBlend(true);
     m_speed = m_player->field_0x18.Length();
     m_flags.Clear();
-    m_flags.Set(0);
+    m_flags.Set(FLAG_FORWARD);
     m_jumpPos.Clear();
     m_pathUp = m_player->GetUp();
     m_rail.GetTransform(0, &m_forward, 0);
@@ -94,8 +94,8 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::Lean);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
     m_player->m_motion->SetMotionParameter(1.0f);
-    m_player->m_motionEventHandler = boost::bind(&Grind::fn_800816F0, this, _1);
-    m_mode = 0;
+    m_player->m_motionEventHandler = boost::bind(&Grind::OnMotionEvent, this, _1);
+    m_mode = MODE_START;
     m_player->m_motion->SetLookAtTarget(true);
     m_player->m_effect->StartGrind();
 }
@@ -122,21 +122,21 @@ void Grind::Finalize(Type::Id) {
 void Grind::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
-        m_flags.Set(5);
+        m_flags.Set(FLAG_ATTACK);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x104:
-        m_flags.Set(2);
+        m_flags.Set(FLAG_JUMP);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x106:
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
-            m_flags.Set(3);
+            m_flags.Set(FLAG_ACTION);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x11E:
-        m_flags.Set(4);
+        m_flags.Set(FLAG_THROW);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 2:
@@ -174,20 +174,20 @@ void Grind::Update(float dt) {
 
     bool playing = false;
     switch (m_mode) {
-    case 0:
+    case MODE_START:
         m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
-        m_mode = 1;
+        m_mode = MODE_GRIND;
         /* fall through */
-    case 1:
+    case MODE_GRIND:
         if (m_rail.GetKind() == Path::KIND_GRIND_DAMAGE) {
             m_player->ReceiveCommand(new DamageCommand(1.0f, 4));
         }
         playing = true;
-        if (m_flags.Test(1)) {
-            m_mode = 2;
+        if (m_flags.Test(FLAG_FLIPPING)) {
+            m_mode = MODE_FLIP;
             m_rail.GetTransform(0, &m_forward, &m_pathUp);
-        } else if (m_flags.Test(2)) {
-            if (fn_80081080()) {
+        } else if (m_flags.Test(FLAG_JUMP)) {
+            if (TrySwitchRail()) {
                 break;
             }
             Vector3 jumpUp;
@@ -199,76 +199,76 @@ void Grind::Update(float dt) {
             fn_8040F990(&m_player->field_0x18, 0, m_player->field_0x18, m_forward);
             m_player->m_executer->ChangeBehavior(InitializeArgsJump(jumpUp));
             return;
-        } else if (m_flags.Test(3)) {
-            if (fn_80081080()) {
+        } else if (m_flags.Test(FLAG_ACTION)) {
+            if (TrySwitchRail()) {
                 break;
             }
-            m_flags.Flip(0);
+            m_flags.Flip(FLAG_FORWARD);
             m_speed += 50.0f;
-        } else if (m_flags.Test(5)) {
-            m_flags.Reset(5);
+        } else if (m_flags.Test(FLAG_ATTACK)) {
+            m_flags.Reset(FLAG_ATTACK);
             if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 switch (m_player->m_weapon->UnkSlot6()) {
                 case Weapon::Type::Stick:
                     m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_ATTACK, 2.0f);
-                    m_flags.Reset(6);
-                    m_flags.Set(8);
-                    m_mode = 5;
+                    m_flags.Reset(FLAG_BLOW_ENDED);
+                    m_flags.Set(FLAG_WITH_WEAPON);
+                    m_mode = MODE_ATTACK;
                     break;
                 }
             }
-        } else if (m_flags.Test(4)) {
-            m_flags.Reset(4);
+        } else if (m_flags.Test(FLAG_THROW)) {
+            m_flags.Reset(FLAG_THROW);
             m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_THROW, 0.0f);
             m_player->m_status.Reset(PlayerStatus::PickupFinished);
-            m_mode = 4;
+            m_mode = MODE_THROW;
             break;
         }
-        fn_8008156C(dt);
-        fn_8008121C(dt);
-        if (m_flags.Test(0)) {
+        UpdateTransform(dt);
+        UpdateSpeed(dt);
+        if (m_flags.Test(FLAG_FORWARD)) {
             m_player->m_motion->SetMotionParameter(1.0f);
         } else {
             m_player->m_motion->SetMotionParameter(-1.0f);
         }
         break;
-    case 2:
-        fn_8008156C(dt);
-        if (!m_flags.Test(1)) {
-            m_mode = 0;
+    case MODE_FLIP:
+        UpdateTransform(dt);
+        if (!m_flags.Test(FLAG_FLIPPING)) {
+            m_mode = MODE_START;
             m_jumpPos.Clear();
         }
         break;
-    case 3:
-        fn_800813D8(dt);
+    case MODE_SWITCH_RAIL:
+        UpdateRailSwitch(dt);
         break;
-    case 4:
-        fn_8008156C(dt);
-        if (m_flags.Test(7)) {
+    case MODE_THROW:
+        UpdateTransform(dt);
+        if (m_flags.Test(FLAG_RELEASE_OBJECT)) {
             ThrowHeldObject(m_player);
-            m_flags.Reset(7);
+            m_flags.Reset(FLAG_RELEASE_OBJECT);
         }
         if (IsMotionEnd(m_player)) {
             ThrowHeldObject(m_player);
-            m_mode = 0;
+            m_mode = MODE_START;
         }
         break;
-    case 5:
+    case MODE_ATTACK:
         playing = true;
         if (IsMotionEnd(m_player)) {
-            m_mode = 0;
+            m_mode = MODE_START;
         }
-        if (m_flags.Test(8) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_flags.Reset(8);
-            m_mode = 0;
-        } else if (m_flags.Test(6)) {
-            if (!m_flags.Test(5)) {
-                m_mode = 0;
+        if (m_flags.Test(FLAG_WITH_WEAPON) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
+            m_flags.Reset(FLAG_WITH_WEAPON);
+            m_mode = MODE_START;
+        } else if (m_flags.Test(FLAG_BLOW_ENDED)) {
+            if (!m_flags.Test(FLAG_ATTACK)) {
+                m_mode = MODE_START;
             }
-            m_flags.Reset(5);
-            m_flags.Reset(6);
+            m_flags.Reset(FLAG_ATTACK);
+            m_flags.Reset(FLAG_BLOW_ENDED);
         }
-        fn_8008156C(dt);
+        UpdateTransform(dt);
         break;
     }
 
@@ -277,13 +277,13 @@ void Grind::Update(float dt) {
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = m_forward * m_speed;
     }
-    m_flags.Reset(1);
-    m_flags.Reset(2);
-    m_flags.Reset(3);
+    m_flags.Reset(FLAG_FLIPPING);
+    m_flags.Reset(FLAG_JUMP);
+    m_flags.Reset(FLAG_ACTION);
     m_player->m_effect->SetGrindPlaying(playing);
 }
 
-Path Grind::fn_80081788(RelativeDirection *side) {
+Path Grind::FindSwitchRail(RelativeDirection *side) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         Vector3 localDir;
         switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
@@ -317,34 +317,34 @@ Path Grind::fn_80081788(RelativeDirection *side) {
     return Path();
 }
 
-void Grind::fn_800816F0(MotionEventArgs &args) {
+void Grind::OnMotionEvent(MotionEventArgs &args) {
     switch (args.eventId) {
     case 0xD003:
-        m_flags.Set(1);
+        m_flags.Set(FLAG_FLIPPING);
         break;
     case 0x5000:
         switch (*static_cast<int *>(args.payload)) {
         case 1:
-            m_flags.Set(6);
+            m_flags.Set(FLAG_BLOW_ENDED);
             break;
         case 3:
-            m_flags.Set(7);
+            m_flags.Set(FLAG_RELEASE_OBJECT);
             break;
         }
         break;
     }
 }
 
-void Grind::fn_8008156C(float dt) {
+void Grind::UpdateTransform(float dt) {
     Vector3 railPos;
     Vector3 railForward;
     Vector3 railUp;
     m_rail.GetTransform(&railPos, &railForward, &railUp);
     m_jumpPos += m_player->m_rootMove;
-    if (m_mode != 2) {
+    if (m_mode != MODE_FLIP) {
         float maxAngle = dt * DegreesToRadians(360.0f);
-        m_pathUp = fn_800829E8(m_pathUp, railUp, maxAngle);
-        m_forward = fn_800829E8(m_forward, railForward, maxAngle);
+        m_pathUp = RotateToward(m_pathUp, railUp, maxAngle);
+        m_forward = RotateToward(m_forward, railForward, maxAngle);
         Vector3 side(Cross(m_forward, m_pathUp));
         m_pathUp.Normalize();
         m_forward = Cross(m_pathUp, side).Normalized();
@@ -354,7 +354,7 @@ void Grind::fn_8008156C(float dt) {
     m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
 }
 
-void Grind::fn_800813D8(float dt) {
+void Grind::UpdateRailSwitch(float dt) {
     Vector3 railPos;
     Vector3 railUp;
     m_rail.GetTransform(&railPos, &m_forward, &railUp);
@@ -365,12 +365,12 @@ void Grind::fn_800813D8(float dt) {
     float nextTimer = m_switchTimer + dt;
     if (nextTimer > duration) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
-        if (m_flags.Test(0)) {
+        if (m_flags.Test(FLAG_FORWARD)) {
             m_player->m_motion->SetMotionParameter(1.0f);
         } else {
             m_player->m_motion->SetMotionParameter(-1.0f);
         }
-        m_mode = 0;
+        m_mode = MODE_START;
     } else {
         m_switchTimer = nextTimer;
         float t = m_switchTimer / duration;
@@ -381,14 +381,14 @@ void Grind::fn_800813D8(float dt) {
     m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
 }
 
-void Grind::fn_8008121C(float dt) {
+void Grind::UpdateSpeed(float dt) {
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->m_weapon->UnkSlot17()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->m_weapon->fn_800813B8();
-        float drag = 0.0f;
+        float brake = 0.0f;
         if (weapon.get() != 0) {
-            drag = weapon->fn_8005CEB0();
+            brake = weapon->fn_8005CEB0();
         }
-        m_speed *= 1.0f - drag;
+        m_speed *= 1.0f - brake;
     }
     if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel)) {
         float slope = Dot(m_player->m_up, m_forward);
@@ -405,19 +405,19 @@ void Grind::fn_8008121C(float dt) {
     }
 }
 
-bool Grind::fn_80081080() {
+bool Grind::TrySwitchRail() {
     RelativeDirection side;
-    Path nextRail = fn_80081788(&side);
+    Path nextRail = FindSwitchRail(&side);
     if (nextRail.IsValid()) {
         m_rail.GetTransform(&m_switchStartPos, 0, 0);
         m_rail = nextRail;
         m_rail.GetTransform(&m_switchTargetPos, 0, 0);
-        m_mode = 3;
+        m_mode = MODE_SWITCH_RAIL;
         m_switchTimer = 0.0f;
         m_player->m_motion->SetMotion(PlayerMotion::STATE_RAIL_SWITCH, 2.0f);
-        float rate = (side == DIRECTION_RIGHT) ? 1.0f : -1.0f;
-        m_flags.Set(0);
-        m_player->m_motion->SetMotionParameter(rate);
+        float parameter = (side == DIRECTION_RIGHT) ? 1.0f : -1.0f;
+        m_flags.Set(FLAG_FORWARD);
+        m_player->m_motion->SetMotionParameter(parameter);
         return true;
     }
     return false;

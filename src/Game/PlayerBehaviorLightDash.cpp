@@ -1,6 +1,6 @@
-/* Player::Behavior::LightDash (class name from RTTI): light-dash behaviour. File name inferred
- * from the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::LightDash (class name from RTTI): the player dashes along a row of rings. File
+ * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/PlayerBehaviorLightDash.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/MetersToUnits.h"
@@ -25,21 +25,23 @@ namespace Behavior {
 
 static const char *s_name = "LightDash";
 
-/* The distance within which a Target is dashed to, and the movement per update below which the
- * player counts as stuck (names inferred). */
+/* The distance within which the next target has to be, and the movement in one update below which
+ * the player counts as stuck (names inferred). */
 static const float s_searchRange = MetersToUnits(8.0f);
 #if !defined(VERSION_GUPE8P)
 static const float s_stuckDist = MetersToUnits(0.1f);
 #endif
 
-/* Collision-kind helpers (names inferred); the compiler keeps IsPassableColli (USA (GUPE8P)
- * 0x80089884) out of line as a local function. */
-static inline bool IsKind4Or5(u32 kind) {
-    return kind == 4 || kind == 5;
+/* Whether a collision group is one of the two that the bodies of enemies and bosses have. The PS2
+ * release (SLUS-21261) keeps this function (0x3927A0; name inferred). */
+static inline bool IsEnemyGroup(u32 group) {
+    return group == 4 || group == 5;
 }
 
+/* The light dash goes through enemies and bosses. The compiler keeps this function (0x80089884 in
+ * USA (GUPE8P); name inferred). */
 static inline bool IsPassableColli(const SonicteamUSA::System::CharaColli::CharaColliBase *colli) {
-    return IsKind4Or5(colli->GetKind());
+    return IsEnemyGroup(colli->GetKind());
 }
 
 LightDash::LightDash(const boost::shared_ptr<PlayerBase> &player)
@@ -104,7 +106,7 @@ void LightDash::Update(float dt) {
     m_player->field_0x24 += toTarget * 5000.0f;
     m_player->field_0x18 = toTarget * m_player->field_0x18.Length();
 
-    if (!fn_80089764()) {
+    if (!IsPathClear()) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }
@@ -124,7 +126,7 @@ void LightDash::Update(float dt) {
             }
             step -= Distance(m_targetPos, pos);
             pos = m_targetPos;
-            m_target = fn_80089A4C(pos, m_dir);
+            m_target = FindNextTarget(pos, m_dir);
             if (m_target.expired()) {
                 dir = m_dir;
                 m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
@@ -161,11 +163,13 @@ void LightDash::Update(float dt) {
 #endif
 }
 
-boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3 &dir) {
+boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
+                                                  const Vector3 &direction) {
     float coneLimit = std::cos(45.0f * (lbl_805FAD38 / 180.0f));
     Vector3 origin;
-    origin = pos + dir * MetersToUnits(0.1f);
-    boost::weak_ptr<Target> found = m_player->m_target->FindTargetInCone(origin, dir, 8, coneLimit);
+    origin = position + direction * MetersToUnits(0.1f);
+    boost::weak_ptr<Target> found =
+        m_player->m_target->FindTargetInCone(origin, direction, 8, coneLimit);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
         Vector3 targetPos = target->fn_801E73EC(&origin);
@@ -176,7 +180,7 @@ boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3
     return boost::weak_ptr<Target>();
 }
 
-bool LightDash::fn_80089764() {
+bool LightDash::IsPathClear() {
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> colli;
     Line seg(m_player->m_position, m_targetPos);
     if (FindLineHit(m_player, 0, 0, &colli, 0, 0, seg, 0, 0x1A93, 0x40000, 2) <= 0.0f) {

@@ -1,5 +1,5 @@
-/* Player::Behavior::ElectricCircuit (class name from RTTI): electric-circuit path-following
- * behaviour. File name inferred from the class. Definitions are in reverse address order (deferred
+/* Player::Behavior::ElectricCircuit (class name from RTTI): the player travels through an electric
+ * circuit. File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorElectricCircuit.h"
 #include "Game/AngleConversion.h"
@@ -16,7 +16,7 @@
 
 namespace {
 
-/* The speed that m_speed approaches, and the player's speed after leaving the circuit (names
+/* The speed that m_speed approaches, and the player's speed when it leaves the circuit (names
  * inferred). */
 const float s_maxSpeed = MetersToUnits(80.0f);
 const float s_exitSpeed = MetersToUnits(25.0f);
@@ -53,7 +53,7 @@ void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 0.0f);
     m_player->m_effect->StartElectric();
     fn_8034DF48(1, -2);
-    m_mode = 0;
+    m_mode = MODE_START;
 }
 
 void ElectricCircuit::Finalize(Type::Id) {
@@ -88,18 +88,18 @@ void ElectricCircuit::OnCommand(CharCommand *command) {
 
 void ElectricCircuit::Update(float dt) {
     switch (m_mode) {
-    case 0:
-        m_mode = 1;
+    case MODE_START:
+        m_mode = MODE_MOVE;
         AudioManager::Instance()->Play(0x722F, 0, 0);
         break;
-    case 1:
-        if (!fn_80076390(dt)) {
-            m_mode = 2;
+    case MODE_MOVE:
+        if (!MoveAlongPath(dt)) {
+            m_mode = MODE_END;
         } else {
             AudioManager::Instance()->Play(0x7230, 0, this, SE_OPTION_RENEW, 0, 5);
         }
         break;
-    case 2: {
+    case MODE_END: {
         Vector3 dir;
         dir = m_player->field_0x18.Normalized();
         m_player->m_executer->ChangeBehavior(InitializeArgsJump(dir));
@@ -112,10 +112,10 @@ void ElectricCircuit::Update(float dt) {
     }
 }
 
-bool ElectricCircuit::fn_80076390(float dt) {
+bool ElectricCircuit::MoveAlongPath(float dt) {
     m_speed += 0.05f * (s_maxSpeed - m_speed);
     if (m_path.IsValid() && m_path.Move(dt * m_speed)) {
-        fn_80076318(dt);
+        UpdateTransform(dt);
     } else {
         return false;
     }
@@ -125,7 +125,7 @@ bool ElectricCircuit::fn_80076390(float dt) {
     return true;
 }
 
-void ElectricCircuit::fn_80076318(float) {
+void ElectricCircuit::UpdateTransform(float) {
     Vector3 pos;
     m_path.GetTransform(&pos, &m_forward, &m_pathUp);
     m_player->m_position = pos;
