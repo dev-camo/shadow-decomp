@@ -8,51 +8,47 @@
 #include <vector>
 
 struct MaterialParam;
-class UnkNpcHandImpl_80071508;
 
 namespace Player {
 namespace Npc {
 
 class Npc;
 
-/* Player::Npc::NpcHand (class name from RTTI, base Task): a task that loads and updates pairs of
- * hand clumps for an NPC's motion (defined in Game/NpcHand.cpp; purpose inferred from the class
- * name and the model loads); motion tasks such as Espio's create it under themselves. The vtable
- * (USA (GUPE8P) 0x8051FD84) holds the destructor and Update. The methods other than the
- * constructor and destructor forward to the object at 0x28 without checking it: the constructor
- * stores a null pointer there when that object's allocation fails, so they require a successful
- * allocation. */
+/* The hidden part of NpcHand, defined in Game/NpcHand.cpp (name inferred). */
+class NpcHandImpl;
+
+/* Player::Npc::NpcHand (class name and Task base from RTTI): the models of an NPC's hands. They
+ * come in pairs, between which the states of the motion choose; the selected pair is shown and
+ * follows the motion. The motion tasks of most NPCs create it under themselves. The method names
+ * are inferred from the bodies in NpcHandImpl, to which the methods forward. They do so without a
+ * check: m_impl is null when its allocation fails, so it must succeed. */
 class NpcHand : public Task {
   public:
-    /* Stores the task name "NpcHand" and creates the object at 0x28 for owner (0x80070DF0). */
+    /* Stores the task name "NpcHand" and creates m_impl for owner (0x80070DF0). */
     NpcHand(Task *parent, const boost::shared_ptr<Npc> &owner);
     virtual ~NpcHand();
     virtual void Update(float dt);
 
-    /* Removes the current pair's clumps from their RenderWare world if attached (called by the
-     * motion's UnkSlot14). Requires at least one loaded pair and a valid current index. */
-    void fn_80070C40();
-    /* Attaches the current pair's clumps to their RenderWare world if not already attached (called
-     * by the motion's UnkSlot13). Requires at least one loaded pair and a valid current index. */
-    void fn_80070C64();
-    /* Loads the models: for each of the count pairs of ids, looks both up with resourceKey through
-     * ResourceManager::GetData and passes each result straight to SetClumpMaterialParam
-     * with parameters (0x80071260, 0x8007126C), which traverses it as a clump: every id must name a
-     * loaded clump. Parameter names inferred from the body at 0x800711D4. */
-    void fn_80070C88(int resourceKey, const int (*idPairs)[2], int count,
-                     MaterialParam *parameters);
-    /* Makes pairIndex the current pair (body at 0x80071324; name inferred): an index at or above
-     * the number of loaded pairs is ignored, but the signed comparison at 0x80071344 lets a
-     * negative index through, which then indexes outside the pairs; callers must pass
-     * 0 <= pairIndex < count. The motions pass the 0xC word of the motion state they switch to. */
-    void fn_80070CAC(int pairIndex);
-    /* Appends the current pair's two objects to objects (inferred from the push_back at
-     * 0x800713D8). It indexes the current pair without a bounds check, so fn_80070C88 must have
-     * loaded at least one pair and the current index must be valid. */
-    void fn_80070CD0(std::vector<void *> &objects);
+    /* Takes the selected pair out of its RenderWare world. The motion's UnkSlot14 calls it. A pair
+     * must be loaded. */
+    void Hide();
+    /* Puts the selected pair into its RenderWare world unless it is there already. The motion's
+     * UnkSlot13 calls it. A pair must be loaded. */
+    void Show();
+    /* Replaces the pairs by count new ones, whose ids stand in idPairs, and gives them parameters.
+     * None of them is shown until SelectPair. Every id must be the one of a loaded clump of
+     * resourceKey, because SetClumpMaterialParam goes through what ResourceManager::GetData returns
+     * without a check. */
+    void Load(int resourceKey, const int (*idPairs)[2], int count, MaterialParam *parameters);
+    /* Shows the pair with this index instead of the selected one. An index that is too high is
+     * ignored. The comparison is signed (0x80071344), so a negative index leads outside the pairs.
+     * The motions pass the handPair of the motion state that they change to. */
+    void SelectPair(int pairIndex);
+    /* Appends the two clumps of the selected pair to objects. A pair must be loaded. */
+    void CollectClumps(std::vector<void *> &objects);
 
   private:
-    /* 0x28 */ boost::scoped_ptr<UnkNpcHandImpl_80071508> m_impl;
+    /* 0x28 */ boost::scoped_ptr<NpcHandImpl> m_impl;
     /* 0x2C: not written by the constructor or destructor (meaning unknown). */
     /* 0x2C */ u8 field_0x2C[4];
 };

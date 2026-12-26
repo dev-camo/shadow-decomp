@@ -99,7 +99,7 @@ extern GadgetTypeInfo lbl_805280DC;
 extern GadgetTypeInfo lbl_80526D4C;
 extern GadgetTypeInfo lbl_80527670;
 extern GadgetTypeInfo lbl_80527734;
-extern GadgetTypeInfo lbl_80527018;
+extern GadgetTypeInfo g_setCharacterGadgetTypeInfo;
 extern GadgetTypeInfo lbl_80524BD4;
 extern GadgetTypeInfo lbl_80525278;
 extern GadgetTypeInfo lbl_805275B8;

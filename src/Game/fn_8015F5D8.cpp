@@ -61,7 +61,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80526D4C,                                       /* 0x024 ROCKET */
     &lbl_80527670,                                       /* 0x025 SET_VEHICLE */
     &lbl_80527734,                                       /* 0x026 SET_WEAPON */
-    &lbl_80527018,                                       /* 0x027 SET_CHARACTOR */
+    &g_setCharacterGadgetTypeInfo,                       /* 0x027 SET_CHARACTOR */
     &lbl_80524BD4,                                       /* 0x028 BlockChange */
     &lbl_80525278,                                       /* 0x029 CATCHSTICK */
     &lbl_805275B8,                                       /* 0x02A PARTICLE */

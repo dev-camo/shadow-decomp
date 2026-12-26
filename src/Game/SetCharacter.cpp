@@ -52,6 +52,10 @@ class SetCharacterTask : public Gadget {
     /* Does nothing. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* The first two hooks of the gadget type. They do nothing (names inferred from those of other
+     * gadget types). */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -146,17 +150,17 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
 
 } // namespace
 
-extern "C" void fn_80119A88(void) {}
+void SetCharacterTask::Initialize() {}
 
-extern "C" void fn_80119A84(void) {}
+void SetCharacterTask::Finalize() {}
 
 void SetCharacterTask::Create(SetAdapter *owner) {
     new SetCharacterTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "Characotr" parameter: the character's name from fn_802285D4 for
- * the value (behaviour inferred). */
-static const char *fn_801199EC(UnkParamCursor_800CBC20 *cursor) {
+/* The label callback of the "Characotr" parameter: the name of the character with this number, from
+ * fn_802285D4 (name inferred). */
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     if (cursor->m_index == 0) {
         return fn_802285D4(cursor->m_value);
     }
@@ -165,12 +169,22 @@ static const char *fn_801199EC(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Characotr", 1, 1, 19, 0.0f, 0.0f, 0.0f, fn_801199EC, 0},
+    {1, "Characotr", 1, 1, 19, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {4, "ContactRange(m)", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {0},
 };
 
-GadgetTypeInfo lbl_80527018 = {
-    "SET_CHARACTOR", fn_80119A88, fn_80119A84, SetCharacterTask::Create, 0, 0, 0x190, 1, 0, 10,
+/* Descriptor for the "SET_CHARACTOR" gadget type (name inferred). */
+GadgetTypeInfo g_setCharacterGadgetTypeInfo = {
+    "SET_CHARACTOR",
+    SetCharacterTask::Initialize,
+    SetCharacterTask::Finalize,
+    SetCharacterTask::Create,
+    0,
+    0,
+    0x190,
+    1,
+    0,
+    10,
     s_paramInfo,
 };
