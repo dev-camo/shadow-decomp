@@ -12,60 +12,57 @@ class Target;
 namespace Player {
 class PlayerBase;
 
-/* Player::PlayerTargetBase (class name from RTTI): base class for player target tracking and
- * lock-on queries (USA 0x80206574..0x80206F20; method and member names inferred from bodies and
- * callers). Owns a shared_ptr to the PlayerBase at 0x04, the player's own registered Target at 0x0C
- * (created in the constructor with mask 0x80000), and a smoothed lean angle at 0x14. Preconditions:
- * the owner shared_ptr passed to the constructor must be non-null; Update dereferences
- * owner->field_0x60 without a null check and, when PlayerStatus::Drive is set without the status
- * bit KeepTargetPosition, locks owner->m_vehicle and calls GetPosition without a null check;
- * FindTargetInCone and FindHomingTarget dereference the TargetSearchList returned by
- * UnkTargetManager_80060058::Instance()->CreateSearchList() without a null check. */
+/* Player::PlayerTargetBase (class name from RTTI): what a player looks at and aims at, and the
+ * Target by which others find the player, 0x18 bytes. The base class only has the player's own
+ * Target and the searches that every player needs. The virtual functions from HasLookAtPosition to
+ * GetNearestTarget do nothing here or return false, the zero vector or an empty pointer.
+ * Shadow::PlayerTarget overrides all of them, the targets of the NPCs only GetNearestTarget.
+ *
+ * The names of the functions and members are inferred. The position that the head looks at is
+ * called LookAtPosition after the class of the command that sets it, SetLookAtPositionCommand. */
 class PlayerTargetBase {
   public:
     explicit PlayerTargetBase(const boost::shared_ptr<PlayerBase> &owner);
     virtual ~PlayerTargetBase();
 
-    /* Updates the player's own Target position and bit-0 active flag, and steps the smoothed lean
-     * angle m_leanAngle (called by Player::Executer at 0x800A7D78). */
+    /* Moves the player's own Target with the player, or with the vehicle that the player drives,
+     * unless the status bit KeepTargetPosition is set. Switches it off while the player has the
+     * status bit Hidden or NoTarget. Also turns m_sideAngle, by up to 200 degrees per second. */
     virtual void Update();
-    /* Returns false in the base class (overridden by Player::Shadow::PlayerTarget). */
-    virtual bool HasAimPos();
-    /* Returns false in the base class (overridden by Player::Shadow::PlayerTarget). */
+
+    virtual bool HasLookAtPosition();
     virtual bool HasWeaponTarget();
-    /* No-op in the base class (overridden by Player::Shadow::PlayerTarget). */
-    virtual void SetAimOverride(const Vector3 &position, float duration);
-    /* Returns the zero vector (lbl_805E07A0) in the base class. */
-    virtual Vector3 GetAimPos();
-    /* Returns the zero vector (lbl_805E07A0) in the base class. */
-    virtual Vector3 GetSmoothedAimPos();
-    /* Returns an empty weak_ptr<Target> in the base class. */
+    virtual void SetLookAtPosition(const Vector3 &position, float duration);
+    virtual Vector3 GetLookAtPosition();
+    virtual Vector3 GetAimPosition();
     virtual boost::weak_ptr<Target> GetWeaponTarget();
-    /* Returns an empty weak_ptr<Target> in the base class. */
     virtual boost::weak_ptr<Target> GetNearestTarget();
-    /* Transforms vector into world space via m_owner->TransformDirection(vector). */
+    /* Turns vector from the player's axes into the world's. */
     virtual Vector3 TransformToWorld(const Vector3 &vector);
 
-    /* Returns the smoothed lean angle at 0x14 (USA (GUPE8P) 0x80206AD4). */
-    float GetLeanAngle();
-    /* Searches for the nearest target with flags 0x400 (excluding m_target) in the forward or
-     * input-direction cone within 150 units (USA (GUPE8P) 0x80206814). */
+    /* Returns the angle by which the stick turns the aim to the side: up to 40 degrees, positive to
+     * the left. The stick does that while the player has the status bit AimToSide. */
+    float GetSideAngle();
+
+    /* Finds the nearest target of the homing attack within 15 m. When direction is longer than 0.3,
+     * it looks on the side to which direction points, first within 45 degrees of it; otherwise it
+     * looks in front of the player. Targets above the player only count with the status bit
+     * SuperFlight. */
     boost::weak_ptr<Target> FindHomingTarget(const Vector3 &direction);
-    /* Searches for the nearest target matching mask (excluding m_target) in the cone around
-     * direction from position (USA (GUPE8P) 0x802065D8). */
+    /* Finds the target nearest to position that has one of the flags in mask and lies in the cone
+     * around direction. coneLimit is the cosine of the cone's half angle. */
     boost::weak_ptr<Target> FindTargetInCone(const Vector3 &position, const Vector3 &direction,
                                              u32 mask, float coneLimit);
-    /* Returns a weak_ptr to this player's own Target at 0x0C (USA (GUPE8P) 0x80206574). */
+    /* Returns the player's own Target. */
     boost::weak_ptr<Target> GetTarget();
 
   protected:
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_owner;
-    /* 0x0C */ boost::shared_ptr<Target> m_target;
-    /* 0x14 */ float m_leanAngle;
+    /* 0x0C */ boost::shared_ptr<Target> m_target; /* the player's own */
+    /* 0x14 */ float m_sideAngle;
 
   private:
-    /* Copying is disabled: PlayerTargetBase owns a registered Target and is managed via base
-     * pointer. Declared and not defined. */
+    /* Not defined: the class is not copied. */
     PlayerTargetBase(const PlayerTargetBase &);
     PlayerTargetBase &operator=(const PlayerTargetBase &);
 };

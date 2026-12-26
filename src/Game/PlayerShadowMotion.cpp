@@ -1374,7 +1374,7 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     } else {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
+        Vector3 target(motion->m_owner->m_target->GetAimPosition());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1407,7 +1407,7 @@ static void UpdateElbow(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     } else {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
+        Vector3 target(motion->m_owner->m_target->GetAimPosition());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1440,7 +1440,7 @@ static void UpdateForearm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[2], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
-        Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
+        Vector3 target(motion->m_owner->m_target->GetAimPosition());
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
@@ -1517,7 +1517,7 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
             Vector3 up;
             Vector3 forward;
             Vector3 side;
-            Vector3 target(motion->m_owner->m_target->GetSmoothedAimPos());
+            Vector3 target(motion->m_owner->m_target->GetAimPosition());
             forward = (position - target).Normalized();
             up = -motion->m_owner->m_target->TransformToWorld(Vector3(0.0f, 1.0f, 0.0f));
             side = Cross(up, forward);
@@ -1644,8 +1644,8 @@ HeadRotation::HeadRotation() {
     m_rotation.SetIdentity();
 }
 
-/* The head turns by up to 200 degrees per second to the target, by up to 400 back, and in one
- * update at most half of the way that is left. */
+/* The head turns by up to 200 degrees per second to the position to look at, by up to 400 back, and
+ * in one update at most half of the way that is left. */
 void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Vector2 angles(0.0f, 0.0f);
@@ -1654,11 +1654,11 @@ void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
     Quat target;
     float rate;
     if (motion->m_stateFlags.Test(PlayerMotion::FLAG_LOOK_AT_TARGET) &&
-        motion->m_owner->m_target->HasAimPos()) {
+        motion->m_owner->m_target->HasLookAtPosition()) {
         Vector3 local;
         Vector3 direction;
         Vector3 position;
-        position = motion->m_owner->m_target->GetAimPos();
+        position = motion->m_owner->m_target->GetLookAtPosition();
         local = matrix.Inverse() * position;
         direction = local.Normalized();
         angles = fn_8040F760(direction);

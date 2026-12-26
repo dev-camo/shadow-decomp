@@ -124,7 +124,7 @@ void ControlGun::Update(float dt) {
             Player::PlayerTargetBase *targeting = m_owner->m_owner->m_target;
             if (targeting && targeting->HasWeaponTarget()) {
                 m_cooldown = m_weapon->ShootAt(m_owner->m_owner->field_0x18,
-                                               m_owner->m_owner->m_target->GetSmoothedAimPos());
+                                               m_owner->m_owner->m_target->GetAimPosition());
             } else {
                 m_cooldown = m_weapon->Shoot(m_owner->m_owner->field_0x18);
             }

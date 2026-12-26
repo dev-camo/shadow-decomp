@@ -676,15 +676,15 @@ void ElectricCircuitCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-SetLookAtPositionCommand::SetLookAtPositionCommand(const Vector3 &position, float arg1)
-    : PlayerCommand(0x133, 4), m_position(position), field_0x20(arg1) {}
+SetLookAtPositionCommand::SetLookAtPositionCommand(const Vector3 &position, float seconds)
+    : PlayerCommand(0x133, 4), m_position(position), m_seconds(seconds) {}
 
 SetLookAtPositionCommand::~SetLookAtPositionCommand() {}
 
 void SetLookAtPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_target->SetAimOverride(m_position, field_0x20);
+        player->m_target->SetLookAtPosition(m_position, m_seconds);
         m_flags |= FLAG_RECEIVED;
     }
 }

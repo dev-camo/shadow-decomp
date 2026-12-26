@@ -1,3 +1,6 @@
+/* Player::Shadow::PlayerTarget (class name from RTTI). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/PlayerShadowTarget.h"
 
 #include "Game/AngleConversion.h"
@@ -20,37 +23,48 @@
 namespace Player {
 namespace Shadow {
 
-/* Pimpl implementation of Player::Shadow::PlayerTarget (0x64 bytes; placeholder name). */
-class UnkPlayerShadowTargetImpl_800B7538 {
+/* Pimpl implementation of PlayerTarget (0x64 bytes; class and member names inferred). */
+class PlayerTarget::Impl {
   public:
-    UnkPlayerShadowTargetImpl_800B7538();
-    ~UnkPlayerShadowTargetImpl_800B7538();
+    /* Bits of m_flags. */
+    enum Flag { FLAG_HAS_WEAPON_TARGET = 0, FLAG_HAS_LOOK_AT_POSITION = 1 };
+
+    Impl();
+    ~Impl();
 
     void Init(PlayerTarget *parent, const boost::shared_ptr<PlayerBase> &owner);
     void Update();
-    void SetOverride(const Vector3 &position, float duration);
-    Vector3 GetAimPos() const;
-    Vector3 GetSmoothedAimPos() const;
+    void SetLookAtPosition(const Vector3 &position, float duration);
+    Vector3 GetLookAtPosition() const;
+    Vector3 GetAimPosition() const;
+    /* Turns localDir from the player's axes into the world's. Without the status bit AimWithBody
+     * only the player's turn about the normal of the ground counts. */
     Vector3 ToWorldDir(const Vector3 &localDir);
+    /* Turns the aim towards targetPos and returns the position at which it aims then. That is as
+     * far away as targetPos. */
     Vector3 UpdateAimDirection(const Vector3 &targetPos);
+    /* Finds the nearest target, the one to look at and the one for the weapon, and turns the
+     * aim. */
     void SearchTargets();
 
-    /* 0x00 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x00 */ UnkBitFlags_80014E04 m_flags; /* Flag */
+    /* What SetLookAtPosition has set, and the seconds that are left for it. */
     /* 0x04 */ float m_overrideTimer;
-    /* 0x08 */ Vector3 m_overridePos;
-    /* 0x14 */ Vector3 m_aimPos;
-    /* 0x20 */ Vector3 m_smoothedAimPos;
+    /* 0x08 */ Vector3 m_overridePosition;
+    /* 0x14 */ Vector3 m_lookAtPosition;
+    /* 0x20 */ Vector3 m_aimPosition;
+    /* The direction of the aim in the player's own axes, and the angles of that direction. */
     /* 0x2C */ Vector3 m_localAimDir;
     /* 0x38 */ UnkRotation3 m_aimRotation;
     /* 0x44 */ boost::weak_ptr<Target> m_weaponTarget;
     /* 0x4C */ boost::weak_ptr<Target> m_nearestTarget;
-    /* 0x54 */ float m_weaponAimTimer;
+    /* 0x54 */ float m_weaponAimTimer; /* while it runs, the head looks where the weapon aims */
     /* 0x58 */ PlayerTarget *m_parent;
     /* 0x5C */ boost::shared_ptr<PlayerBase> m_owner;
 };
-CHECK_SIZEOF(UnkPlayerShadowTargetImpl_800B7538, 0x64);
+CHECK_SIZEOF(PlayerTarget::Impl, 0x64);
 
-UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538() {
+PlayerTarget::Impl::Impl() {
     m_flags.Clear();
     m_overrideTimer = 0.0f;
     m_weaponAimTimer = 0.0f;
@@ -58,16 +72,20 @@ UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538() {
     m_aimRotation = lbl_805E07B8;
 }
 
-UnkPlayerShadowTargetImpl_800B7538::~UnkPlayerShadowTargetImpl_800B7538() {}
+PlayerTarget::Impl::~Impl() {}
 
-void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
-                                              const boost::shared_ptr<PlayerBase> &owner) {
+/* Gives the player's own Target the kind of the character (0x90000) and the flag by which a vacuum
+ * weapon finds it (Target::Status::Vacuum). In the stages of the bosses and in those for two
+ * players it is also a target of the homing attack (0x400), of weapons (0x800) and for looking at
+ * (0x2000). The North American Xbox release prints "PlayerTarget : Boss Stage Setting" (0x44B908)
+ * in the first case and "PlayerTarget : 2P Stage Setting" (0x44B8E8) in the second. */
+void PlayerTarget::Impl::Init(PlayerTarget *parent, const boost::shared_ptr<PlayerBase> &owner) {
     m_parent = parent;
     m_owner = owner;
 
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
-    if (target.get() != 0) {
-        u32 flags = target.get()->m_flags;
+    if (target) {
+        u32 flags = target->m_flags;
         flags |= 0x90080;
         const UnkRecord_80176C3C *record =
             UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
@@ -81,7 +99,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
     }
 }
 
-void UnkPlayerShadowTargetImpl_800B7538::Update() {
+void PlayerTarget::Impl::Update() {
     float dt = *m_owner->field_0x60;
     if (m_overrideTimer > 0.0f) {
         m_overrideTimer = Max(m_overrideTimer - dt, 0.0f);
@@ -90,6 +108,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Update() {
         m_weaponAimTimer = Max(m_weaponAimTimer - dt, 0.0f);
     }
 
+    /* The original reads the timer before and after the search and does not use the times. */
     RsMicroTimer();
     SearchTargets();
     RsMicroTimer();
@@ -99,35 +118,35 @@ void UnkPlayerShadowTargetImpl_800B7538::Update() {
     }
 
     if (m_weaponAimTimer > 0.0f) {
-        m_aimPos = m_smoothedAimPos;
-        m_flags.Set(1);
+        m_lookAtPosition = m_aimPosition;
+        m_flags.Set(FLAG_HAS_LOOK_AT_POSITION);
     } else if (m_overrideTimer > 0.0f) {
-        m_aimPos = m_overridePos;
-        m_flags.Set(1);
+        m_lookAtPosition = m_overridePosition;
+        m_flags.Set(FLAG_HAS_LOOK_AT_POSITION);
     }
 }
 
-void UnkPlayerShadowTargetImpl_800B7538::SetOverride(const Vector3 &position, float duration) {
-    m_overridePos = position;
+void PlayerTarget::Impl::SetLookAtPosition(const Vector3 &position, float duration) {
+    m_overridePosition = position;
     m_overrideTimer = duration;
 }
 
-Vector3 UnkPlayerShadowTargetImpl_800B7538::GetAimPos() const {
-    return m_aimPos;
+Vector3 PlayerTarget::Impl::GetLookAtPosition() const {
+    return m_lookAtPosition;
 }
 
-Vector3 UnkPlayerShadowTargetImpl_800B7538::GetSmoothedAimPos() const {
-    return m_smoothedAimPos;
+Vector3 PlayerTarget::Impl::GetAimPosition() const {
+    return m_aimPosition;
 }
 
-Vector3 UnkPlayerShadowTargetImpl_800B7538::ToWorldDir(const Vector3 &localDir) {
-    if (m_owner.get()->m_status.Test(PlayerStatus::AimWithBody)) {
+Vector3 PlayerTarget::Impl::ToWorldDir(const Vector3 &localDir) {
+    if (m_owner->m_status.Test(PlayerStatus::AimWithBody)) {
         return m_owner->TransformDirection(localDir);
     }
     return m_owner->m_smoothNormalMatrix * RotateY(localDir, m_owner->m_rotation.y);
 }
 
-Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &targetPos) {
+Vector3 PlayerTarget::Impl::UpdateAimDirection(const Vector3 &targetPos) {
     Vector3 curDir = m_owner->TransformDirection(m_localAimDir);
     Vector3 desiredDir = targetPos - m_owner->m_position;
     float dist = desiredDir.Length();
@@ -148,9 +167,9 @@ Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &ta
     return m_owner->m_position + desiredDir * dist;
 }
 
-void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
+void PlayerTarget::Impl::SearchTargets() {
     Vector3 forward = Vector3(0.0f, 0.0f, -1.0f);
-    forward = RotateY(forward, m_parent->GetLeanAngle());
+    forward = RotateY(forward, m_parent->GetSideAngle());
     forward = ToWorldDir(forward);
 
     m_weaponTarget.reset();
@@ -162,27 +181,32 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     searchList->KeepFacing(m_owner->m_position);
     m_nearestTarget = searchList->FindNearest(m_owner->m_position);
 
-    m_flags.Reset(1);
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_HAS_LOOK_AT_POSITION);
+    m_flags.Reset(FLAG_HAS_WEAPON_TARGET);
 
-    m_aimPos = m_owner.get()->m_position + forward * MetersToUnits(100.0f);
+    m_lookAtPosition = m_owner->m_position + forward * MetersToUnits(100.0f);
     Vector3 targetPos;
-    targetPos = m_aimPos;
+    targetPos = m_lookAtPosition;
 
+    /* The target to look at. */
     {
         TargetSearchList lookList(*searchList);
         lookList.KeepFlags(0x2000);
         boost::weak_ptr<Target> weakLook = lookList.FindNearest(m_owner->m_position);
         boost::shared_ptr<Target> lookTarget = weakLook.lock();
-        if (lookTarget.get() != 0) {
-            m_aimPos = lookTarget->fn_801E73EC(&m_owner->m_position);
-            m_flags.Set(1);
+        if (lookTarget) {
+            m_lookAtPosition = lookTarget->fn_801E73EC(&m_owner->m_position);
+            m_flags.Set(FLAG_HAS_LOOK_AT_POSITION);
         }
     }
 
     if (m_owner->m_weapon != 0) {
+        /* The original asks for the type of the weapon and does not use it. */
         m_owner->m_weapon->UnkSlot6();
         if (m_owner->m_status.Test(PlayerStatus::SearchWeaponTarget)) {
+            /* The target for the weapon: within 45 degrees of the direction ahead, which the stick
+             * can turn to the side, and at most 20 degrees to the left or right of where the player
+             * faces. */
             searchList->KeepFlags(0x800);
             searchList->KeepInCone(m_owner->m_position, forward, 0.7071f);
 
@@ -196,19 +220,19 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
 
             boost::weak_ptr<Target> weakWeapon = searchList->FindNearest(m_owner->m_position);
             boost::shared_ptr<Target> weaponTarget = weakWeapon.lock();
-            if (weaponTarget.get() != 0) {
+            if (weaponTarget) {
                 m_weaponTarget = weaponTarget;
                 targetPos = weaponTarget->fn_801E73EC(&m_owner->m_position);
-                m_flags.Set(0);
+                m_flags.Set(FLAG_HAS_WEAPON_TARGET);
             }
         }
     }
 
-    m_smoothedAimPos = UpdateAimDirection(targetPos);
+    m_aimPosition = UpdateAimDirection(targetPos);
 }
 
 PlayerTarget::PlayerTarget(const boost::shared_ptr<PlayerBase> &owner)
-    : PlayerTargetBase(owner), m_impl(new UnkPlayerShadowTargetImpl_800B7538()) {
+    : PlayerTargetBase(owner), m_impl(new Impl()) {
     m_impl->Init(this, owner);
 }
 
@@ -219,24 +243,24 @@ void PlayerTarget::Update() {
     m_impl->Update();
 }
 
-bool PlayerTarget::HasAimPos() {
-    return m_impl->m_flags.Test(1);
+bool PlayerTarget::HasLookAtPosition() {
+    return m_impl->m_flags.Test(Impl::FLAG_HAS_LOOK_AT_POSITION);
 }
 
 bool PlayerTarget::HasWeaponTarget() {
-    return m_impl->m_flags.Test(0);
+    return m_impl->m_flags.Test(Impl::FLAG_HAS_WEAPON_TARGET);
 }
 
-void PlayerTarget::SetAimOverride(const Vector3 &position, float duration) {
-    m_impl->SetOverride(position, duration);
+void PlayerTarget::SetLookAtPosition(const Vector3 &position, float duration) {
+    m_impl->SetLookAtPosition(position, duration);
 }
 
-Vector3 PlayerTarget::GetAimPos() {
-    return m_impl->GetAimPos();
+Vector3 PlayerTarget::GetLookAtPosition() {
+    return m_impl->GetLookAtPosition();
 }
 
-Vector3 PlayerTarget::GetSmoothedAimPos() {
-    return m_impl->GetSmoothedAimPos();
+Vector3 PlayerTarget::GetAimPosition() {
+    return m_impl->GetAimPosition();
 }
 
 boost::weak_ptr<Target> PlayerTarget::GetWeaponTarget() {

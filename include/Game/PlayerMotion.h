@@ -74,7 +74,7 @@ class PlayerMotion : public Task {
         STATE_DIRECTIONAL_JUMP, /* to the side or backwards */
         STATE_SLIDING,
         STATE_BRAKE,
-        STATE_BRAKE_2, /* for state 3 of Behavior::Ground, which nothing sets */
+        STATE_BRAKE_2, /* for MODE_BRAKE_2 of Behavior::Ground, which nothing requests */
         STATE_OTTOTTO,
         STATE_SPIN, /* rolled up */
         STATE_EDGE_HANG,
@@ -223,7 +223,8 @@ class PlayerMotion : public Task {
 
     _stMtnPlayWork *GetPlayWork();
 
-    /* Lets the head turn to the player's target, or stops that. */
+    /* Lets the head turn to the position that the player looks at
+     * (PlayerTargetBase::GetLookAtPosition), or stops that. */
     void SetLookAtTarget(bool enabled);
 
     /* Raise the weapon or lower it again. IsAimed returns true once it is all the way up. */
