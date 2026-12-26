@@ -35,18 +35,18 @@ void PickupWeapon::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsPickupWeapon *pickupArgs =
         dynamic_cast<const InitializeArgsPickupWeapon *>(&args);
     if (pickupArgs->m_target.expired()) {
-        m_player->m_motion->fn_8006CB7C(0x1B, 0.0f);
-        m_player->m_motion->fn_800AA6C0(false);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_CAST_WEAPON, 0.0f);
+        m_player->m_motion->SetAiming(false);
         m_state = 1;
         m_target.reset();
     } else {
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->m_motion->fn_8006CB7C(0x1A, 0.0f);
-            m_player->m_motion->fn_800AA6C0(false);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
+            m_player->m_motion->SetAiming(false);
             m_player->m_weapon->UnkSlot11();
             m_state = 0;
         } else {
-            m_player->m_motion->fn_8006CB7C(0x1A, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
             m_state = 0;
         }
         m_target = pickupArgs->m_target;
@@ -84,10 +84,10 @@ void PickupWeapon::Update(float) {
     }
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         switch (m_state) {
         case 3:
-            m_player->m_motion->fn_8006CB7C(0x1A, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
             m_state = 0;
             break;
         case 4:
@@ -98,7 +98,7 @@ void PickupWeapon::Update(float) {
 }
 
 void PickupWeapon::fn_8008CCF4(MotionEventArgs &event) {
-    switch (event.field_0x0) {
+    switch (event.eventId) {
     case 0x5000:
         m_eventFired = true;
         break;

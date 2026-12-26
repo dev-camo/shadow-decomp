@@ -37,20 +37,19 @@ class Launch : public Behavior {
      * (caller must pass InitializeArgsLaunch, unchecked), sets m_flags bit 0 when (field_0x8 & 0x1)
      * != 0 and the status bit AimWithBody when (field_0x8 & 0x2) != 0, clears the status bit
      * OnGround, sets the status bits Gravity and KeepRotation, and then:
-     * - when m_flags bit 0 is set: plays motion 0xC (blend 0.0f), sets the abilities HomingAttack
-     *   and Attack, sets the status bit BehaviorAttack, and calls fn_80077950(m_player->m_attack,
-     *   4);
-     * - otherwise: sets the ability UseWeapon, plays motion 0x26 (blend 0.0f), and when
+     * - when m_flags bit 0 is set: plays STATE_SPIN (blend 0.0f), sets the abilities HomingAttack
+     *   and Attack, sets the status bit BehaviorAttack, and starts the attack KIND_JUMP;
+     * - otherwise: sets the ability UseWeapon, plays STATE_LAUNCH (blend 0.0f), and when
      *   m_player->field_0x54 != -1 and !g_gameState.currentStage.isTwoPlayer spawns effect 0x5C on
      *   m_player->m_effect (kind 1).
      * m_player, m_player->m_motion, m_player->m_attack (when m_flags bit 0 is set), and
      * m_player->m_effect (when spawning effect 0x5C) must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Launch: clears the status bits Gravity, KeepRotation and AimWithBody, resets the
-     * ability UseWeapon, calls m_player->m_motion->fn_800AA700(false), and when m_flags bit 0 is
-     * set resets the ability HomingAttack (unless nextId == Type::Fall), clears the status bit
-     * BehaviorAttack, and calls fn_8007792C(m_player->m_attack). m_player, m_player->m_motion, and
-     * m_player->m_attack (when m_flags bit 0 is set) must be non-null (unchecked). */
+     * ability UseWeapon, stops the turning of the head to the target, and when m_flags bit 0 is set
+     * resets the ability HomingAttack (unless nextId == Type::Fall), clears the status bit
+     * BehaviorAttack, and ends the attack. m_player, m_player->m_motion, and m_player->m_attack
+     * (when m_flags bit 0 is set) must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Empty command-handler override. */
     virtual void OnCommand(CharCommand *command);
@@ -64,7 +63,7 @@ class Launch : public Behavior {
      * Landing via Executer::ChangeBehavior(InitializeArgs(Type::Landing)) and returns immediately
      * regardless of the executer's result. Only frames that reach this tail without requesting a
      * transition run the motion and rotation updates: enables motion mode when
-     * m_player->m_motion->fn_800AA640() is true; when m_flags bit 0 is set, calls
+     * m_player->m_motion->IsAimed() is true; when m_flags bit 0 is set, calls
      * TurnToMoveDirection(m_player, 12.0f * dt) if the status bit HasInput is set; otherwise
      * computes up from m_player->GetUp() (substituting m_player->GetForward() when dot(up, forward)
      * < -0.998f, or its negation when dot(up, forward) > 0.998f) and blends m_player->m_rotation

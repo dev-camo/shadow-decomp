@@ -86,7 +86,7 @@ class Super::Impl {
     /* 0x00 */ Super **m_slot;
     /* 0x04 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x0C */ MotionBinding *m_motionBindings[4];
-    /* 0x1C */ UnkMotionRecord_800AAB74 *m_record;
+    /* 0x1C */ PlayerMotionNode *m_headNode;
     /* 0x20 */ RpClump *m_models[2];
     /* 0x28 */ int m_switchIndex;
     /* 0x2C */ RpClump *m_switchModels[5];
@@ -105,7 +105,7 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
     for (int i = 0; i < 4; i++) {
         m_motionBindings[i] = 0;
     }
-    m_record = 0;
+    m_headNode = 0;
     m_models[0] = 0;
     m_models[1] = 0;
     m_switchIndex = 0;
@@ -115,7 +115,7 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
     if (m_player->m_motion != 0) {
-        m_player->m_motion->fn_800AA58C(0.0f);
+        m_player->m_motion->SetAlpha(0.0f);
     }
     m_player->m_status.Set(PlayerStatus::Super);
     if (g_gameState.currentStage.stageId == 710) {
@@ -174,7 +174,7 @@ void Super::Impl::WaitForResources() {
             ResourceManager *manager = ResourceManager::Instance();
             int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
                 CharacterResourceManager::KIND_SUPER_SHADOW);
-            m_player->m_motion->field_0x3E4 = manager->GetMotionId(key, 0xE);
+            m_player->m_motion->m_firstSuperMotionId = manager->GetMotionId(key, 0xE);
         }
     }
 }
@@ -183,7 +183,7 @@ void Super::Impl::ResetFade() {
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
     if (m_player->m_motion != 0) {
-        m_player->m_motion->fn_800AA58C(0.0f);
+        m_player->m_motion->SetAlpha(0.0f);
     }
 }
 
@@ -192,7 +192,7 @@ void Super::Impl::FadeOut(float dt) {
     m_fade = Max(m_fade, 0.0f);
     m_materialParam.SetAlpha(m_fade);
     if (m_player->m_motion != 0) {
-        m_player->m_motion->fn_800AA58C(1.0f - m_fade);
+        m_player->m_motion->SetAlpha(1.0f - m_fade);
     }
 }
 
@@ -202,10 +202,10 @@ void Super::Impl::Load() {
         CharacterResourceManager::KIND_SUPER_SHADOW);
     if (m_player->m_motion != 0) {
         _stMtnPlayWork *controls[4];
-        _stMtnPlayWork *control = m_player->m_motion->fn_800AA758();
+        _stMtnPlayWork *control = m_player->m_motion->GetPlayWork();
         controls[0] = control;
         controls[1] = control;
-        m_player->m_motion->fn_800AA748(controls[2], controls[3]);
+        m_player->m_motion->GetHandPlayWorks(controls[2], controls[3]);
         for (int i = 0; i < 4; i++) {
             RpClump *clump = static_cast<RpClump *>(manager->GetData(key, s_motionModelIds[i]));
             if (clump != 0 && controls[i] != 0) {
@@ -214,7 +214,7 @@ void Super::Impl::Load() {
                 SetClumpMaterialParam(clump, &m_materialParam);
             }
         }
-        m_record = m_player->m_motion->fn_800AA760(2);
+        m_headNode = m_player->m_motion->GetNode(PlayerMotion::NODE_HEAD);
         m_models[0] = static_cast<RpClump *>(manager->GetData(key, 7));
         m_models[1] = static_cast<RpClump *>(manager->GetData(key, 8));
         for (int i = 0; i < 2; i++) {
@@ -269,8 +269,8 @@ void Super::Impl::UpdateModels(float dt) {
             m_motionBindings[i]->Update();
         }
     }
-    if (m_record != 0) {
-        RwMatrix modelling = ToRwMatrix(*m_record->field_0x0);
+    if (m_headNode != 0) {
+        RwMatrix modelling = ToRwMatrix(*m_headNode->matrix);
         for (int i = 0; i < 2; i++) {
             if (m_models[i] != 0) {
                 RwFrame *frame = static_cast<RwFrame *>(m_models[i]->object.parent);
@@ -286,7 +286,7 @@ void Super::Impl::UpdateModels(float dt) {
             }
         }
         if (!m_hidden) {
-            int index = m_player->m_motion->fn_800AA740();
+            int index = m_player->m_motion->GetEyelidFrame();
             if (m_switchIndex != index) {
                 if (m_switchModels[m_switchIndex] != 0) {
                     objRpClumpForAllAtomicsToHide(m_switchModels[m_switchIndex]);

@@ -90,7 +90,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::ChaosControl);
     m_player->SetInvincible(true);
     g_gameState.currentStage.SetChaosControlActive(true);
-    m_player->m_motion->fn_8006CB7C(0x25, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_CONTROL, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosControl::fn_8007BA24, this, _1);
     m_player->field_0x18.Clear();
     m_speed = 0.0f;
@@ -103,7 +103,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
         m_state = 0;
         fn_801D3888(1);
     }
-    fn_800A2D7C(m_player->m_effect, 1);
+    m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
@@ -114,12 +114,12 @@ void ChaosControl::Finalize(Type::Id) {
     g_gameState.currentStage.SetChaosControlActive(false);
     m_player->m_motionEventHandler.Clear();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
     fn_8034DB60(m_effect);
     if (m_flags.Test(3)) {
-        fn_800A2A08(m_player->m_effect);
+        m_player->m_effect->StartSlow();
     } else {
-        fn_800A2A30(m_player->m_effect);
+        m_player->m_effect->StopChaosControl();
     }
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
 }
@@ -149,8 +149,8 @@ void ChaosControl::Update(float dt) {
     case 1:
         if (m_flags.Test(2)) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-            fn_80077950(m_player->m_attack, 0xB);
-            fn_800A2A54(m_player->m_effect);
+            m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
+            m_player->m_effect->StartChaosControl();
             m_effect = fn_8034DEE4(8, m_player->field_0x54);
             m_state = 2;
         }
@@ -216,7 +216,7 @@ void ChaosControl::Update(float dt) {
 }
 
 void ChaosControl::fn_8007BA24(MotionEventArgs &event) {
-    if (event.field_0x0 == 0x5000) {
+    if (event.eventId == 0x5000) {
         m_flags.Set(2);
     }
 }

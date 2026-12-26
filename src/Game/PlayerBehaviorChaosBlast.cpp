@@ -58,9 +58,9 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(true);
-    m_player->m_motion->fn_8006CB7C(0x24, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_CHAOS_BLAST, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
-    fn_800A2D7C(m_player->m_effect, 0);
+    m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_BLAST);
     m_player->field_0x18.Clear();
     m_state = 0;
     m_flags.Clear();
@@ -73,7 +73,7 @@ void ChaosBlast::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::ChaosBlast);
     m_player->SetInvincible(false);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
     m_player->m_motionEventHandler.Clear();
     UnkManager_80009548::Instance()->StopShake(0);
     fn_801D3838(0);
@@ -87,15 +87,17 @@ void ChaosBlast::OnCommand(CharCommand *command) {
 void ChaosBlast::Update(float dt) {
     switch (m_state) {
     case 0:
-        fn_800A27D4(m_player->m_effect, &m_player->m_position, &m_player->field_0x18, 0x25);
+        m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->field_0x18,
+                                                    0x25);
         m_state = 1;
         break;
     case 1:
         if (m_flags.Test(0)) {
             m_player->field_0x18.Clear();
-            fn_800A27D4(m_player->m_effect, &m_player->m_position, &m_player->field_0x18, 0x45);
+            m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position,
+                                                        &m_player->field_0x18, 0x45);
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-            fn_80077950(m_player->m_attack, 0xA);
+            m_player->m_attack->Start(Attack::KIND_CHAOS_BLAST);
             m_radius = s_minRadius;
             m_timer = 0.0f;
             UnkManager_80009548::Instance()->StartShake(-1.0f, 2.0f, 15.0f, 0);
@@ -118,7 +120,7 @@ void ChaosBlast::Update(float dt) {
             float t = fn_8007AF10(m_timer / 1.5f, 0.75f);
             m_radius = t * (s_maxRadius - s_minRadius) + s_minRadius;
         }
-        fn_80077908(m_player->m_attack, m_radius);
+        m_player->m_attack->SetRadius(m_radius);
         break;
     case 3:
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
@@ -126,13 +128,13 @@ void ChaosBlast::Update(float dt) {
     }
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         m_state = 3;
     }
 }
 
 void ChaosBlast::fn_8007ACA8(MotionEventArgs &event) {
-    if (event.field_0x0 == 0x5000) {
+    if (event.eventId == 0x5000) {
         m_flags.Set(0);
     }
 }

@@ -40,12 +40,12 @@ void GroundAttack::Initialize(Type::Id, const InitializeArgs &) {
     if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         switch (m_player->m_weapon->UnkSlot6()) {
         case Weapon::Type::Stick:
-            m_player->m_motion->fn_8006CB7C(0x1F, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_GROUND_ATTACK_STICK, 0.0f);
             break;
         }
         m_flags.Set(4);
     } else {
-        m_player->m_motion->fn_8006CB7C(0x1E, 0.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_GROUND_ATTACK, 0.0f);
     }
     m_player->m_motionEventHandler = boost::bind(&GroundAttack::fn_80084108, this, _1);
 }
@@ -110,16 +110,16 @@ void GroundAttack::Update(float dt) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
         return;
     }
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
 }
 
 void GroundAttack::fn_80084108(MotionEventArgs &event) {
-    switch (event.field_0x0) {
+    switch (event.eventId) {
     case 0x5000:
-        switch (*static_cast<const int *>(event.field_0x4)) {
+        switch (*static_cast<const int *>(event.payload)) {
         case 1:
             m_flags.Set(1);
             break;

@@ -25,7 +25,7 @@ void Landing::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_abilities.Reset(PlayerAbility::StickToGround);
     m_player->m_abilities.Set(PlayerAbility::SpinDash);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-    m_player->m_motion->fn_8006CB7C(4, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_LANDING, 5.0f);
     m_timer = 0.1f;
     m_landed = false;
 }
@@ -42,7 +42,7 @@ void Landing::Finalize(Type::Id) {
 void Landing::Update(float dt) {
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }

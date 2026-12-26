@@ -75,7 +75,7 @@ bool FirstMeet::CanStartDemo() const {
 void FirstMeet::StartDemo() {
     m_demoStarted = true;
     UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
-    m_player->m_motion->fn_8006CB7C(0x2E, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_FIRST_MEET, 0.0f);
     StartCamera();
     fn_80204240(m_npc->m_character);
 }

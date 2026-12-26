@@ -40,18 +40,19 @@ class ChaosControl : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ChaosControl: sets the status bits KeepRotation and ChaosControl and resets OnGround,
      * calls m_player->SetInvincible(true) and g_gameState.currentStage.SetChaosControlActive(true),
-     * plays motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
+     * plays STATE_CHAOS_CONTROL (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
      * m_player->m_motionEventHandler (Finalize() must clear it before ChaosControl is destroyed),
      * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4
      * (with fn_801D3888(2)) when m_flags bit 3 is set or turns the blending of m_path's directions
-     * on (Path::SetRotationBlend) and enters state 0 (with fn_801D3888(1)) otherwise. Also calls
-     * fn_800A2D7C(m_effect, 1) and m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player
-     * and referenced sub-tasks must be non-null (unchecked). */
+     * on (Path::SetRotationBlend) and enters state 0 (with fn_801D3888(1)) otherwise. Also starts
+     * the camera work CAMERA_DEMO_CHAOS_CONTROL (Effect::StartCameraDemo) and calls
+     * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
+     * be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
      * calls m_player->SetInvincible(false), g_gameState.currentStage.SetChaosControlActive(false),
-     * m_player->m_motionEventHandler.Clear(), fn_8007792C(m_attack), fn_8034DB60(m_effect),
-     * fn_800A2A08/fn_800A2A30(m_effect) by m_flags bit 3, and
+     * m_player->m_motionEventHandler.Clear(), m_attack->End(), fn_8034DB60(m_effect),
+     * Effect::StartSlow when bit 3 of m_flags is set or else Effect::StopChaosControl, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
@@ -72,7 +73,7 @@ class ChaosControl : public Behavior {
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 2 when
-     * event.field_0x0 == 0x5000. */
+     * event.eventId == 0x5000. */
     void fn_8007BA24(MotionEventArgs &event);
     /* Samples position, forward and up from m_path (Path::GetTransform) and updates
      * m_player->m_position and m_player->m_rotation (via fn_8040F364). */

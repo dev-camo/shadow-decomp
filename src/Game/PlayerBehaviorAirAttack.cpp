@@ -36,38 +36,38 @@ void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
         case Weapon::Type::Gun:
         case Weapon::Type::Cannon:
         case Weapon::Type::Laser:
-            m_player->m_motion->fn_8006CB7C(0x23, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
             m_timer = 0.3f;
             m_state = 2;
             break;
         case Weapon::Type::Lockon:
-            m_player->m_motion->fn_8006CB7C(0x23, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
             m_state = 3;
             break;
         case Weapon::Type::Stick:
-            m_player->m_motion->fn_8006CB7C(0x22, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_ATTACK_STICK, 0.0f);
             break;
         case Weapon::Type::Vacuum:
-            m_player->m_motion->fn_8006CB7C(0x23, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_SHOT, 0.0f);
             m_player->m_weapon->UnkSlot8();
             m_state = 6;
             break;
         }
         m_hasWeapon = true;
     } else {
-        m_player->m_motion->fn_8006CB7C(0x21, 0.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_ATTACK, 0.0f);
         m_hasWeapon = false;
     }
-    fn_800A2D08(m_player->m_effect);
+    m_player->m_effect->StartAirJet();
 }
 
 void AirAttack::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::AirAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
-    fn_800A2CE4(m_player->m_effect);
+    m_player->m_effect->StopAirJet();
 }
 
 void AirAttack::OnCommand(CharCommand *command) {
@@ -84,7 +84,7 @@ void AirAttack::OnCommand(CharCommand *command) {
 void AirAttack::Update(float dt) {
     switch (m_state) {
     case 0:
-        if (fn_800A9E1C(m_player)) {
+        if (IsMotionEnd(m_player)) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
@@ -92,7 +92,7 @@ void AirAttack::Update(float dt) {
     case 2:
         fn_8007A5B8(dt);
         if (m_player->m_weapon->UnkSlot17()) {
-            m_player->m_motion->fn_800AA7B8(1.0f);
+            m_player->m_motion->SetMotionParameter(1.0f);
             m_timer = 0.3f;
         }
         m_timer -= dt;
@@ -107,7 +107,7 @@ void AirAttack::Update(float dt) {
     case 4:
         TurnToMoveDirection(m_player, 2.0f * dt);
         if (m_player->m_weapon->UnkSlot17()) {
-            m_player->m_motion->fn_800AA7B8(1.0f);
+            m_player->m_motion->SetMotionParameter(1.0f);
         }
         if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;

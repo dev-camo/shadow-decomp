@@ -34,13 +34,13 @@ bool WallJump::CanInitialize(Type::Id, const InitializeArgs &) {
 void WallJump::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsWallJump *wjArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
     m_player->m_collisionEventHandler = boost::bind(&WallJump::fn_80092500, this, _1);
-    m_player->m_motion->fn_8006CB7C(0x10, 10.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_WALL_JUMP, 10.0f);
     m_jumpDir = wjArgs->field_0x14;
     field_0x34 = 0;
     if (fn_80092694(wjArgs->field_0x8, wjArgs->field_0x14)) {
         m_timer = 4.0f;
         m_player->field_0x18 = m_jumpDir * 200.0f;
-        fn_800A2D54(m_player->m_effect, 5.0f);
+        m_player->m_effect->StartBelt(5.0f);
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_timer = 0.75f;
@@ -53,7 +53,7 @@ void WallJump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_collisionEventHandler.Clear();
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
 }
 
 void WallJump::Update(float dt) {
@@ -105,7 +105,7 @@ bool WallJump::fn_800925FC(const Vector3 &pos, const Vector3 &offset) {
 }
 
 void WallJump::fn_80092500(CollisionEventArgs &event) {
-    SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
+    SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     UnkProbeHit_8001E9BC *hit = result->GetHit();
     u32 attr = result->GetRangeAttr();
     if (Dot(hit->GetNormal(), m_prevVel) > 0.0f) {
@@ -114,7 +114,7 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & g_noWallHangAttribute) == 0 &&
         (attr & g_wallHangAttribute) != 0) {
         Vector3 normal(hit->GetFaceNormal());
-        m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC));
+        m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.charInfo));
     } else {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
     }

@@ -38,7 +38,7 @@ class Fall : public Behavior {
      * - ChaosControl: stores the blocks at the position (TBlockManage::CreateBlockCheck) in
      *   m_blockCheck.
      *
-     * Unless previousId is Type::HomingJump, plays motion 3 (blend 10.0f) on m_player->m_motion.
+     * Unless previousId is Type::HomingJump, plays STATE_FALL (blend 10.0f) on m_player->m_motion.
      * m_player and m_player->m_motion must be non-null (unchecked); starting the trail effect also
      * needs m_player->m_attack and m_player->m_effect. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
@@ -71,17 +71,15 @@ class Fall : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Recomputes m_effectMatrix from motion record 0's matrix, a translation by
+    /* Recomputes m_effectMatrix from the matrix of the node NODE_EFFECT, a translation by
      * -m_player->GetRadius() along y and a rotation by -90 degrees (Matrix34::RotationX). */
     void fn_80080784();
     /* When the character's trail flag (field_0xA of its record in lbl_804F1834) is set: sets the
-     * status bit BehaviorAttack, starts attack 4 on m_player->m_attack, creates the character's
-     * trail effect on m_player->m_effect at m_effectMatrix into m_effect and refreshes the
-     * matrix. */
+     * status bit BehaviorAttack, starts the attack KIND_JUMP, creates the character's trail effect
+     * on m_player->m_effect at m_effectMatrix into m_effect and refreshes the matrix. */
     void fn_800806D0();
     /* When the character's trail flag is set: clears the status bit BehaviorAttack, ends the attack
-     * on m_player->m_attack and, if m_effect is live, clears its ELEMENT_ACTIVE flag and releases
-     * it. */
+     * and, if m_effect is live, clears its ELEMENT_ACTIVE flag and releases it. */
     void fn_80080628();
 
     /* 0x1C */ float m_timer;

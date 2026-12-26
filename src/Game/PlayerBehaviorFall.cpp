@@ -63,7 +63,7 @@ void Fall::Initialize(Type::Id previousId, const InitializeArgs &) {
         break;
     }
     if (previousId != Type::HomingJump) {
-        m_player->m_motion->fn_8006CB7C(3, 10.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_FALL, 10.0f);
     }
 }
 
@@ -126,8 +126,8 @@ void Fall::Update(float dt) {
 }
 
 void Fall::fn_80080784() {
-    UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
-    m_effectMatrix = *motion->field_0x0 *
+    PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+    m_effectMatrix = *motion->matrix *
                      Matrix34::Translation(Vector3(0.0f, -m_player->GetRadius(), 0.0f)) *
                      Matrix34::RotationX(fn_8000AB90(-90.0f));
 }
@@ -135,9 +135,9 @@ void Fall::fn_80080784() {
 void Fall::fn_800806D0() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-        fn_80077950(m_player->m_attack, 4);
-        m_effect = fn_800A2814(m_player->m_effect, &m_effectMatrix,
-                               lbl_804F1834[m_player->GetCharacter()].field_0x1C);
+        m_player->m_attack->Start(Attack::KIND_JUMP);
+        m_effect = m_player->m_effect->LaunchEffectFollowingMatrix(
+            &m_effectMatrix, lbl_804F1834[m_player->GetCharacter()].field_0x1C);
         fn_80080784();
     }
 }
@@ -145,7 +145,7 @@ void Fall::fn_800806D0() {
 void Fall::fn_80080628() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        fn_8007792C(m_player->m_attack);
+        m_player->m_attack->End();
         if (!m_effect.expired()) {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
             m_effect.reset();

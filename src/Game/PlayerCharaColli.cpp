@@ -231,9 +231,9 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 }
                 if (player->m_collisionEventHandler) {
                     Player::CollisionEventArgs args;
-                    args.field_0x0 = player;
-                    args.field_0x8 = node;
-                    args.field_0xC = hitCharInfo;
+                    args.player = player;
+                    args.result = node;
+                    args.charInfo = hitCharInfo;
                     player->m_collisionEventHandler(args);
                 }
             }
@@ -311,7 +311,7 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
             player->m_touchFlags.Set(Player::PlayerTouch::FallDead);
         }
         if (player->m_effect != NULL) {
-            fn_800A299C(player->m_effect, kind, &hitPoint, &hitNormal);
+            player->m_effect->CreateContactEffect(kind, &hitPoint, &hitNormal);
         }
     }
 }

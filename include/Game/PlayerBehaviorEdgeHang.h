@@ -47,9 +47,9 @@ class EdgeHang : public Behavior {
      * non-null (unchecked). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters EdgeHang from args (dynamic_cast to InitializeArgsEdgeHang, unchecked): sets flags,
-     * zeroes velocity, starts motion 0xD, copies edge position/normal/info, binds fn_8007F228 as
-     * the CharaColliMove callback, registers the move record, and triggers effect/sound. m_player
-     * and referenced sub-tasks must be non-null (unchecked). */
+     * zeroes velocity, starts STATE_EDGE_HANG, copies edge position/normal/info, binds fn_8007F228
+     * as the CharaColliMove callback, registers the move record, and triggers effect/sound.
+     * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits EdgeHang: clears hang/collision flags and unregisters the CharaColliMove callback and
      * record. m_player must be non-null (unchecked). */

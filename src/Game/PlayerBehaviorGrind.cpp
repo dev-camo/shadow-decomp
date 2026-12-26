@@ -91,12 +91,12 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Set(PlayerStatus::AimWithBody);
     m_player->m_status.Set(PlayerStatus::Lean);
-    m_player->m_motion->fn_8006CB7C(0x15, 10.0f);
-    m_player->m_motion->fn_800AA7B8(1.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
+    m_player->m_motion->SetMotionParameter(1.0f);
     m_player->m_motionEventHandler = boost::bind(&Grind::fn_800816F0, this, _1);
     m_state = 0;
-    m_player->m_motion->fn_800AA700(true);
-    fn_800A2C70(m_player->m_effect);
+    m_player->m_motion->SetLookAtTarget(true);
+    m_player->m_effect->StartGrind();
 }
 
 void Grind::Finalize(Type::Id) {
@@ -114,8 +114,8 @@ void Grind::Finalize(Type::Id) {
     m_player->m_rotation.x = zero;
     m_player->m_rotation.z = zero;
     m_player->m_motionEventHandler.Clear();
-    m_player->m_motion->fn_800AA700(false);
-    fn_800A2C4C(m_player->m_effect);
+    m_player->m_motion->SetLookAtTarget(false);
+    m_player->m_effect->StopGrind();
 }
 
 void Grind::OnCommand(CharCommand *command) {
@@ -171,17 +171,17 @@ void Grind::Update(float dt) {
         return;
     }
 
-    bool spark = false;
+    bool playing = false;
     switch (m_state) {
     case 0:
-        m_player->m_motion->fn_8006CB7C(0x15, 10.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
         m_state = 1;
         /* fall through */
     case 1:
         if (m_rail.GetKind() == Path::KIND_GRIND_DAMAGE) {
             m_player->ReceiveCommand(new DamageCommand(1.0f, 4));
         }
-        spark = true;
+        playing = true;
         if (m_flags.Test(1)) {
             m_state = 2;
             m_rail.GetTransform(0, &m_forward, &m_up);
@@ -209,7 +209,7 @@ void Grind::Update(float dt) {
             if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 switch (m_player->m_weapon->UnkSlot6()) {
                 case Weapon::Type::Stick:
-                    m_player->m_motion->fn_8006CB7C(0x20, 2.0f);
+                    m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_ATTACK, 2.0f);
                     m_flags.Reset(6);
                     m_flags.Set(8);
                     m_state = 5;
@@ -218,7 +218,7 @@ void Grind::Update(float dt) {
             }
         } else if (m_flags.Test(4)) {
             m_flags.Reset(4);
-            m_player->m_motion->fn_8006CB7C(0x17, 0.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND_THROW, 0.0f);
             m_player->m_status.Reset(PlayerStatus::PickupFinished);
             m_state = 4;
             break;
@@ -226,9 +226,9 @@ void Grind::Update(float dt) {
         fn_8008156C(dt);
         fn_8008121C(dt);
         if (m_flags.Test(0)) {
-            m_player->m_motion->fn_800AA7B8(1.0f);
+            m_player->m_motion->SetMotionParameter(1.0f);
         } else {
-            m_player->m_motion->fn_800AA7B8(-1.0f);
+            m_player->m_motion->SetMotionParameter(-1.0f);
         }
         break;
     case 2:
@@ -247,14 +247,14 @@ void Grind::Update(float dt) {
             ThrowHeldObject(m_player);
             m_flags.Reset(7);
         }
-        if (fn_800A9E1C(m_player)) {
+        if (IsMotionEnd(m_player)) {
             ThrowHeldObject(m_player);
             m_state = 0;
         }
         break;
     case 5:
-        spark = true;
-        if (fn_800A9E1C(m_player)) {
+        playing = true;
+        if (IsMotionEnd(m_player)) {
             m_state = 0;
         }
         if (m_flags.Test(8) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
@@ -279,7 +279,7 @@ void Grind::Update(float dt) {
     m_flags.Reset(1);
     m_flags.Reset(2);
     m_flags.Reset(3);
-    fn_800A2C28(m_player->m_effect, spark);
+    m_player->m_effect->SetGrindPlaying(playing);
 }
 
 Path Grind::fn_80081788(RelativeDirection *side) {
@@ -317,12 +317,12 @@ Path Grind::fn_80081788(RelativeDirection *side) {
 }
 
 void Grind::fn_800816F0(MotionEventArgs &args) {
-    switch (args.field_0x0) {
+    switch (args.eventId) {
     case 0xD003:
         m_flags.Set(1);
         break;
     case 0x5000:
-        switch (*static_cast<int *>(args.field_0x4)) {
+        switch (*static_cast<int *>(args.payload)) {
         case 1:
             m_flags.Set(6);
             break;
@@ -363,11 +363,11 @@ void Grind::fn_800813D8(float dt) {
     const float duration = 0.47f;
     float nextTimer = m_switchTimer + dt;
     if (nextTimer > duration) {
-        m_player->m_motion->fn_8006CB7C(0x15, 10.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
         if (m_flags.Test(0)) {
-            m_player->m_motion->fn_800AA7B8(1.0f);
+            m_player->m_motion->SetMotionParameter(1.0f);
         } else {
-            m_player->m_motion->fn_800AA7B8(-1.0f);
+            m_player->m_motion->SetMotionParameter(-1.0f);
         }
         m_state = 0;
     } else {
@@ -413,10 +413,10 @@ bool Grind::fn_80081080() {
         m_rail.GetTransform(&m_switchTargetPos, 0, 0);
         m_state = 3;
         m_switchTimer = 0.0f;
-        m_player->m_motion->fn_8006CB7C(0x16, 2.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_RAIL_SWITCH, 2.0f);
         float rate = (side == DIRECTION_RIGHT) ? 1.0f : -1.0f;
         m_flags.Set(0);
-        m_player->m_motion->fn_800AA7B8(rate);
+        m_player->m_motion->SetMotionParameter(rate);
         return true;
     }
     return false;

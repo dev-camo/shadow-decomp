@@ -138,7 +138,7 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 CameraModeLookFront::CameraModeLookFront(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkLookFrontState_801C557C) {
     if (params != NULL) {
-        m_points.SetViewAngles(params->fn_801C5194());
+        m_points.SetViewAngles(params->GetViewAngles());
         field_0xAC->field_0x0 = params->m_float[0];
         field_0xAC->field_0x4 = params->m_float[1];
         field_0xAC->field_0x8 = params->m_float[2];

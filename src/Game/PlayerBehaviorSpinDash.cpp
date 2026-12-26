@@ -47,7 +47,7 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::UpFollowsGround);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_status.Set(PlayerStatus::Gravity);
-    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
     m_player->field_0x18.Clear();
     m_savedRadius = m_player->m_radius;
     m_chargeTimer = 0.0f;
@@ -57,7 +57,8 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_state = 0;
     m_released = false;
     m_sound = m_player->m_sound->PlayLoopSound(0xC, this);
-    m_effect = fn_800A2794(m_player->m_effect, &m_player->m_position, &m_player->m_rotation, 0x31F);
+    m_effect = m_player->m_effect->LaunchEffectAtRotation(&m_player->m_position,
+                                                          &m_player->m_rotation, 0x31F);
 }
 
 void SpinDash::Finalize(Type::Id) {
@@ -112,8 +113,8 @@ void SpinDash::Update(float dt) {
 
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect = m_effect.lock();
-        UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
-        effect->SetBaseMatrix(*motion->field_0x0);
+        PlayerMotionNode *motion = m_player->m_motion->GetNode(PlayerMotion::NODE_EFFECT);
+        effect->SetBaseMatrix(*motion->matrix);
         if (m_player->IsHidden()) {
             effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {
@@ -214,7 +215,7 @@ void SpinDash::fn_8008ED8C(float dt) {
     float speedSq = m_player->field_0x18.LengthSquared();
     m_dashTimer -= dt;
     if (m_dashTimer <= 0.0f || speedSq < 22500.0f) {
-        if (fn_800A9E1C(m_player) && fn_8008EC04()) {
+        if (IsMotionEnd(m_player) && fn_8008EC04()) {
             fn_8008ECDC();
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
         } else {
@@ -225,15 +226,15 @@ void SpinDash::fn_8008ED8C(float dt) {
 }
 
 void SpinDash::fn_8008ED2C() {
-    fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
+    m_player->m_effect->StartBelt(s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 5);
+    m_player->m_attack->Start(Attack::KIND_DASH);
 }
 
 void SpinDash::fn_8008ECDC() {
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
 }
 
 bool SpinDash::fn_8008EC40(bool lower) {

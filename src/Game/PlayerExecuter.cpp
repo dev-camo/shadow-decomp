@@ -197,7 +197,7 @@ void Executer::OnCommand(CharCommand *command) {
     }
     case 0x18:
         if (m_player->m_motion != 0) {
-            m_player->m_motion->fn_800AA638(static_cast<SetLightCommand *>(command)->field_0x14);
+            m_player->m_motion->SetLight(static_cast<SetLightCommand *>(command)->field_0x14);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

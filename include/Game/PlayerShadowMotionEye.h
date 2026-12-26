@@ -48,12 +48,11 @@ class MotionEye : public Task {
     void fn_800B5C30();
 
     virtual ~MotionEye();
-    /* Updates the eye clump frames from the head motion record and steps the eyelid blink state
-     * using *owner->field_0x60 (dt argument is unused; behaviour from body). Preconditions:
-     * owner->field_0x60 must be non-null; any non-null eye or active eyelid clump must have a
-     * non-null parent RwFrame, and the head motion record cached from owner->m_motion at
-     * construction together with the matrix it addresses (field_0x0) must remain live and non-null
-     * for every clump update. */
+    /* Moves the frames of the eye clumps to the node NODE_HEAD of the motion and steps the eyelid
+     * blink state using *owner->field_0x60 (dt argument is unused; behaviour from body).
+     * Preconditions: owner->field_0x60 must be non-null; any non-null eye or active eyelid clump
+     * must have a non-null parent RwFrame, and the matrix of the node NODE_HEAD must exist in every
+     * update. */
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<UnkMotionEyeImpl_800B623C> m_impl;

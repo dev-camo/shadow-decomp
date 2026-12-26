@@ -41,14 +41,14 @@ class HomingJump : public Behavior {
      * squared length of field_0x8 is < 0.0001f, sets m_timer = 0.75f, scales m_player->field_0x18
      * and m_accel (200.0f / 180.0f when field_0x14 is true, else 150.0f / 100.0f), clears the
      * status bit OnGround, sets the status bits Gravity and BehaviorAttack and the abilities
-     * HomingAttack and Attack, calls fn_80077950(m_player->m_attack, 4), plays motion 0x1D with
-     * blend 2.0f, sets m_state = 0 (required before Update() reads it), and calls fn_8034DF48(1,
+     * HomingAttack and Attack, starts the attack KIND_JUMP, plays STATE_HOMING_JUMP (blend 2.0f),
+     * sets m_state = 0 (required before Update() reads it), and calls fn_8034DF48(1,
      * m_player->field_0x54). m_player, m_player->m_motion, and m_player->m_attack must be non-null
      * (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits HomingJump: clears the status bits Gravity and BehaviorAttack, resets the abilities
-     * HomingAttack and Attack, and calls fn_8007792C(m_player->m_attack). m_player and
-     * m_player->m_attack must be non-null (unchecked). */
+     * HomingAttack and Attack, and ends the attack. m_player and m_player->m_attack must be
+     * non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Empty command-handler override. */
     virtual void OnCommand(CharCommand *command);

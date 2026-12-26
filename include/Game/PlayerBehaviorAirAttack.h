@@ -26,24 +26,24 @@ class AirAttack : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Resets m_state = 0, sets the status bit AirAttack and the abilities Attack and UseWeapon,
      * dispatches on m_weapon->UnkSlot6() when the status bit HasWeapon is set (categories 1/2/6 ->
-     * motion 0x23, UnkSlot8, m_timer = 0.3f, m_state = 2; category 3 -> motion 0x23, UnkSlot8,
-     * m_state = 3; category 5 -> motion 0x22; category 4 -> motion 0x23, UnkSlot8, m_state = 6;
-     * sets m_hasWeapon = true; otherwise plays motion 0x21 and clears m_hasWeapon), and calls
-     * fn_800A2D08 with m_effect. m_player, m_motion, m_effect and (when the status bit HasWeapon is
-     * set) m_weapon must be non-null (unchecked). */
+     * STATE_AIR_SHOT, UnkSlot8, m_timer = 0.3f, m_state = 2; category 3 -> STATE_AIR_SHOT,
+     * UnkSlot8, m_state = 3; category 5 -> STATE_AIR_ATTACK_STICK; category 4 -> STATE_AIR_SHOT,
+     * UnkSlot8, m_state = 6; sets m_hasWeapon = true; otherwise plays STATE_AIR_ATTACK and clears
+     * m_hasWeapon), and starts the air jet (Effect::StartAirJet). m_player, m_motion, m_effect and
+     * (when the status bit HasWeapon is set) m_weapon must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Clears the status bit AirAttack and the abilities Attack and UseWeapon, and calls fn_800A2CE4
-     * with m_effect. m_player and m_effect must be non-null (unchecked). */
+    /* Clears the status bit AirAttack and the abilities Attack and UseWeapon, and stops the air
+     * jet. m_player and m_effect must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Marks the command as received for command types 0x102 and 0x103. command must be non-null
      * (unchecked). */
     virtual void OnCommand(CharCommand *command);
-    /* Dispatches on m_state (0: requests Fall when fn_800A9E1C succeeds; 2: calls fn_8007A5B8,
-     * resets m_timer to 0.3f and calls fn_800AA7B8(1.0f) when UnkSlot17() returns true, and
+    /* Dispatches on m_state (0: requests Fall when IsMotionEnd succeeds; 2: calls fn_8007A5B8,
+     * resets m_timer to 0.3f and calls SetMotionParameter(1.0f) when UnkSlot17() returns true, and
      * requests Fall when m_timer <= 0.0f; 3: sets m_state = 4; 4: calls
-     * TurnToMoveDirection(m_player, 2.0f * dt), calls fn_800AA7B8(1.0f) when UnkSlot17() returns
-     * true, and sets m_timer = 0.125f and m_state = 5 when UnkSlot16() returns false; 5: decrements
-     * m_timer and requests Fall when m_timer <= 0.0f; 6: sets m_state = 7; 7: calls
+     * TurnToMoveDirection(m_player, 2.0f * dt), calls SetMotionParameter(1.0f) when UnkSlot17()
+     * returns true, and sets m_timer = 0.125f and m_state = 5 when UnkSlot16() returns false; 5:
+     * decrements m_timer and requests Fall when m_timer <= 0.0f; 6: sets m_state = 7; 7: calls
      * TurnToMoveDirection(m_player, 2.0f * dt) and sets m_timer = 0.125f and m_state = 5 when
      * UnkSlot16() returns false). Exits to Fall when m_hasWeapon is true and the status bit
      * HasWeapon is clear; otherwise calls PlayerBase::UpdatePosition and

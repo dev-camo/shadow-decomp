@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYEREFFECT_H
 #define GAME_PLAYEREFFECT_H
 
+#include "Game/PlayerMotion.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
@@ -25,18 +26,92 @@ class EffectImpl;
 
 /* Player::Effect (class name from RTTI; base Task): a character's effect task. A virtual function
  * of Player::PlayerShadow (USA (GUPE8P) 0x800AD3F8) creates it. It registers itself in its player's
- * m_effect and owns an EffectImpl, which does most of its work. */
+ * m_effect and owns an EffectImpl, which does most of its work. The names of its functions are
+ * inferred from their bodies and callers, except StopElectric. */
 class Effect : public Task {
   public:
+    /* What StartCameraDemo can show (names inferred). */
+    enum CameraDemoType { CAMERA_DEMO_CHAOS_BLAST = 0, CAMERA_DEMO_CHAOS_CONTROL = 1 };
+
     Effect(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~Effect();
-    /* Calls fn_800AA5D4 on the player's motion task, when there is one. */
+    /* Calls UpdateLight on the player's motion task, when there is one. */
     virtual void Update(float dt);
 
-    /* Takes back one call of fn_800A2AD8, which starts the player's Electric effect, and ends the
-     * effect when no call is left. The North American Xbox release prints "Too Much StopElectric"
-     * when there was none to take back (0x8D110; name inferred from that text). */
+    /* Starts the camera work of Chaos Blast or Chaos Control and returns its task. type is a
+     * CameraDemoType. */
+    Task *StartCameraDemo(int type);
+    /* Start and stop the belt that follows the player in the character's colour (Test::EffBelt).
+     * width is its radius. StartBelt does nothing while there is a belt. */
+    void StartBelt(float width);
+    void StopBelt();
+    /* Start and stop the jets at the player's feet, which fade in and out: the air jet of an air
+     * attack, which has a sound, and the run jet of a run with a speed of 100.0f or more, which has
+     * none. */
+    void StartAirJet();
+    void StopAirJet();
+    void StartRunJet();
+    void StopRunJet();
+    /* Start and end the grind effect, which plays the sound of grinding. SetGrindPlaying stops and
+     * starts the sound in between. */
+    void StartGrind();
+    void StopGrind();
+    void SetGrindPlaying(bool playing);
+    /* Start the awakening of the dark or the hero gauge. One that is running ends first. */
+    void StartDarkAwake();
+    void StartHeroAwake();
+    /* Start and end the task Player::Shadow::Super. StartSuper does nothing while there is one. */
+    void StartSuper();
+    void StopSuper();
+    /* StartElectric starts the task Player::Shadow::Electric unless there is one, and counts its
+     * calls. StopElectric takes back one call and ends the task when no call is left. The North
+     * American Xbox release prints "Too Much StopElectric" when there was none to take back
+     * (0x8D110; name inferred from that text). */
+    void StartElectric();
     void StopElectric();
+    /* Start and stop the screen's blur and the effect of Chaos Control. StopChaosControl also stops
+     * the jingle 1, which ChaosControl::Initialize starts. */
+    void StartChaosControl();
+    void StopChaosControl();
+    /* Start and end the slow motion of the status bit Slow. */
+    void StartSlow();
+    void StopSlow();
+    /* Plays the sound and the effect of a step on the ground under the player, unless the player is
+     * in the air or hidden. type is the value of the motion event 0x5000: 4 and 5 play the sound of
+     * the ground, 6 plays sound 0x3001 (meaning unknown). */
+    void PlayStepEffect(int type);
+    /* Creates the contact effect of a kind of ground, if it has one. */
+    void CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal);
+    /* Shows the effect at the left hand (0), the right hand (1) or the right foot (2) for this
+     * frame. index is the payload of the motion event 0xD004. */
+    void ShowRangeEffect(const int *index);
+    /* Gives an item to the player's barrier task: 1 to 3 start a barrier, 4 starts the
+     * invincibility (Barrier::HandleItem). Other items do nothing. */
+    void StartItemEffect(int item);
+    /* Take the player's barrier away. ClearBarrier lets its effect run out. */
+    void ClearBarrier();
+    void ClearBarrierImmediate();
+
+    /* Each of the next functions creates effect id with launcher 0, the common effects, and returns
+     * it. The pointer is empty when no effect was created. The names follow the methods of
+     * Effect::PJS::Launcher (Game/EffectLauncher.h). The time scale is the second float that
+     * field_0x60 of the player points to. CameraDemo multiplies its time step by the same float. */
+
+    /* The effect follows the matrix of a node of the player's motion. */
+    boost::weak_ptr< ::Effect::System::EffectElement>
+    LaunchEffectFollowingNode(PlayerMotion::Node node, int id);
+    /* The effect follows matrix. */
+    boost::weak_ptr< ::Effect::System::EffectElement>
+    LaunchEffectFollowingMatrix(const Matrix34 *matrix, int id);
+    /* At position, turned by the angles of the opposite of direction. position must not be null
+     * (unchecked). */
+    boost::weak_ptr< ::Effect::System::EffectElement>
+    LaunchEffectAtDirection(const Vector3 *position, const Vector3 *direction, int id);
+    /* At position, turned by rotation. */
+    boost::weak_ptr< ::Effect::System::EffectElement>
+    LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id);
+    /* The effect has no place yet. */
+    boost::weak_ptr< ::Effect::System::EffectElement> LaunchEffect(int id);
 
     /* 0x28 */ boost::scoped_ptr<EffectImpl> m_impl;
 };
@@ -81,66 +156,21 @@ class UnkObject_800A26E0 : public Sonicteam::System::Singleton<UnkObject_800A26E
 };
 CHECK_SIZEOF(UnkObject_800A26E0, 0x8);
 
-/* One entry of the effect table of Game/PlayerEffect.cpp (placeholder name). field_0x0 and
- * field_0x8 are effect ids, field_0x4 the footmark effect id and field_0xC a sound id; -1 means
- * none. */
-struct UnkEffectEntry_805217E0 {
-    /* 0x0 */ s32 field_0x0;
-    /* 0x4 */ s32 field_0x4;
-    /* 0x8 */ s32 field_0x8;
-    /* 0xC */ s32 field_0xC;
+/* The effects and the sound of one kind of ground (names inferred): the effect and the sound of a
+ * step, the effect that follows the feet in a fast run, and the effect where the player hits it.
+ * The effects are ids, as is the sound; -1 means none. */
+struct GroundEffect {
+    /* 0x0 */ s32 stepEffect;
+    /* 0x4 */ s32 footmarkEffect;
+    /* 0x8 */ s32 contactEffect;
+    /* 0xC */ s32 stepSound;
 };
-CHECK_SIZEOF(UnkEffectEntry_805217E0, 0x10);
+CHECK_SIZEOF(GroundEffect, 0x10);
 
-/* The functions of Player::Effect that other files call (placeholder names; behaviour inferred from
- * the bodies). fn_800A26F0 and fn_800A2730 only change an entry of the effect table; fn_800A2754 to
- * fn_800A2854 create an effect for the player; fn_800A28B0, fn_800A28EC and fn_800A2920 act on the
- * player's barrier task, and fn_800A2AD8, fn_800A2B44 and fn_800A2B78 on its Electric and Super
- * tasks, through inline functions of the EffectImpl; the others call a function of the
- * EffectImpl. */
-extern "C" {
-/* Restore entry index of the effect table to its default (fn_800A26F0) or set it (fn_800A2730). */
-void fn_800A26F0(int index);
-void fn_800A2730(int index, s32 value0, s32 value4, s32 value8, s32 valueC);
-/* Create effect id through fn_801D2BB0, fn_801D2B38, fn_801D2AFC and fn_801D2C28, passing the
- * address of the second float that the pointer at 0x60 of the player's character info points to
- * (a time scale, inferred: CameraDemo multiplies its time step by the same float). */
-boost::weak_ptr<Effect::System::EffectElement> fn_800A2754(Player::Effect *effect, int id);
-boost::weak_ptr<Effect::System::EffectElement>
-fn_800A2794(Player::Effect *effect, const Vector3 *position, const UnkRotation3 *rotation, int id);
-boost::weak_ptr<Effect::System::EffectElement>
-fn_800A27D4(Player::Effect *effect, const Vector3 *position, const Vector3 *vector, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_800A2814(Player::Effect *effect,
-                                                           const Matrix34 *matrix, int id);
-/* Creates effect id at the matrix of motion record index (fn_800A2814). */
-boost::weak_ptr<Effect::System::EffectElement> fn_800A2854(Player::Effect *effect, int index,
-                                                           int id);
-void fn_800A28B0(Player::Effect *effect);
-void fn_800A28EC(Player::Effect *effect);
-void fn_800A2920(Player::Effect *effect, int arg1);
-/* Placeholder names and signatures inferred from the bodies and motion-event caller. */
-void fn_800A2978(Player::Effect *effect, void *payload);
-void fn_800A299C(Player::Effect *effect, int index, const Vector3 *position, const Vector3 *vector);
-void fn_800A29C0(Player::Effect *effect, int arg0);
-void fn_800A29E4(Player::Effect *effect);
-void fn_800A2A08(Player::Effect *effect);
-void fn_800A2A30(Player::Effect *effect);
-void fn_800A2A54(Player::Effect *effect);
-void fn_800A2AD8(Player::Effect *effect);
-void fn_800A2B44(Player::Effect *effect);
-void fn_800A2B78(Player::Effect *effect);
-void fn_800A2BD8(Player::Effect *effect);
-void fn_800A2C00(Player::Effect *effect);
-void fn_800A2C28(Player::Effect *effect, bool start);
-void fn_800A2C4C(Player::Effect *effect);
-void fn_800A2C70(Player::Effect *effect);
-void fn_800A2C98(Player::Effect *effect);
-void fn_800A2CBC(Player::Effect *effect);
-void fn_800A2CE4(Player::Effect *effect);
-void fn_800A2D08(Player::Effect *effect);
-void fn_800A2D30(Player::Effect *effect);
-void fn_800A2D54(Player::Effect *effect, float arg1);
-Task *fn_800A2D7C(Player::Effect *effect, int type);
-}
+/* Replace the player's effects for a kind of ground (GroundRecord::kind) and restore the default
+ * ones (names inferred). kind is not checked. */
+void SetPlayerGroundEffect(int kind, s32 stepEffect, s32 footmarkEffect, s32 contactEffect,
+                           s32 stepSound);
+void ResetPlayerGroundEffect(int kind);
 
 #endif

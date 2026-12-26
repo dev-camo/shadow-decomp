@@ -25,7 +25,7 @@ bool Fly::CanInitialize(Type::Id, const InitializeArgs &) {
 
 void Fly::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    m_player->m_motion->fn_8006CB7C(0, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
 }
 
 void Fly::Finalize(Type::Id) {
@@ -71,7 +71,7 @@ void Fly::Update(float dt) {
     } else {
         rate = 3.0f;
     }
-    m_player->m_motion->fn_800AA7B8(rate);
+    m_player->m_motion->SetMotionParameter(rate);
 }
 
 Behavior *Fly::Create(const boost::shared_ptr<PlayerBase> &player) {

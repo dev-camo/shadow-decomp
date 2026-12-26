@@ -47,15 +47,15 @@ class Grind : public Behavior {
      * m_speed from player velocity magnitude, clears m_flags and sets bit 0, zeroes m_offset,
      * copies player up and rail forward, projects velocity onto m_forward, sets the status bits
      * Grind, IgnoreSearchPath, KeepRotation, AimWithBody and Lean and the abilities Jump, Attack
-     * and UseWeapon, starts motion 0x15 (blend 10.0f) at rate 1.0f, registers fn_800816F0 as the
-     * motion-event callback, sets m_state = 0, enables motion loop flag (fn_800AA700(true)), and
-     * notifies Player::Effect via fn_800A2C70. m_player and referenced sub-tasks must be non-null
-     * (unchecked). */
+     * and UseWeapon, starts STATE_GRIND (blend 10.0f) with the motion parameter 1.0f, registers
+     * fn_800816F0 as the motion-event callback, sets m_state = 0, lets the head turn to the target
+     * (SetLookAtTarget), and starts the grind effect (Effect::StartGrind). m_player and referenced
+     * sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Leaves Grind: resets the status bits and abilities that Initialize sets, sets the status bit
      * IgnoreSearchPathUntilLeft, empties m_rail, zeroes player pitch and roll, clears the
-     * motion-event callback, calls fn_800AA700(false), and notifies Player::Effect via fn_800A2C4C.
-     * m_player and referenced sub-tasks must be non-null (unchecked). */
+     * motion-event callback, stops the turning of the head, and ends the grind effect. m_player and
+     * referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Handles commands during Grind (command must be non-null, unchecked): marks the handled
      * commands as received (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when the
@@ -65,13 +65,14 @@ class Grind : public Behavior {
      * 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
     virtual void OnCommand(CharCommand *command);
     /* Advances along m_rail by m_speed * dt (requests Fall and returns if m_rail is empty or at its
-     * end), dispatches on m_state (0: plays motion 0x15 and falls through to 1; 1: sends
+     * end), dispatches on m_state (0: plays STATE_GRIND and falls through to 1; 1: sends
      * DamageCommand(1.0f, 4) if the rail hurts (Path::KIND_GRIND_DAMAGE), handles
      * landing/jump/switch/attack/throw flags, updates pose and speed; 2: landing recovery until bit
      * 1 clears; 3: rail-switch arc via fn_800813D8; 4: throw via ThrowHeldObject; 5: melee weapon
      * attack), resets the status bit OnGround, updates the player's velocity (when
-     * !fn_8000A950(dt)), resets bits 1 to 3 of m_flags, and updates grind spark effect via
-     * fn_800A2C28. m_player and referenced sub-tasks must be non-null (unchecked). */
+     * !fn_8000A950(dt)), resets bits 1 to 3 of m_flags, and stops or starts the sound of the grind
+     * effect (Effect::SetGrindPlaying). m_player and referenced sub-tasks must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
     virtual void PrintDebug();
 

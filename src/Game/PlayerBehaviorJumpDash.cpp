@@ -37,20 +37,20 @@ void JumpDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-        m_player->m_motion->fn_8006CB7C(0x2C, 5.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_SUPER_JUMP_DASH, 5.0f);
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             TurnToMoveDirection(m_player, 1.0f);
         }
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
-        m_player->m_motion->fn_8006CB7C(6, 5.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 5.0f);
         m_player->m_collisionEventHandler = boost::bind(&JumpDash::fn_800880F8, this, _1);
     }
     m_state = 0;
     m_player->m_sound->PlaySound(4);
-    fn_800A2D54(m_player->m_effect, 5.0f);
+    m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 5);
+    m_player->m_attack->Start(Attack::KIND_DASH);
 }
 
 void JumpDash::Finalize(Type::Id) {
@@ -58,9 +58,9 @@ void JumpDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_collisionEventHandler.Clear();
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->m_attack);
+    m_player->m_attack->End();
 }
 
 void JumpDash::Update(float dt) {
@@ -97,11 +97,11 @@ void JumpDash::Update(float dt) {
 }
 
 void JumpDash::fn_800880F8(CollisionEventArgs &event) {
-    SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
+    SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if ((attr & g_noWallHangAttribute) == 0 && (attr & g_wallHangAttribute) != 0) {
         Vector3 normal(result->GetHit()->GetFaceNormal());
-        if (m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC))) {
+        if (m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.charInfo))) {
             return;
         }
     }

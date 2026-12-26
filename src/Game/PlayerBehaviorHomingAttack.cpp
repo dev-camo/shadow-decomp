@@ -42,14 +42,14 @@ void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
     m_turnRate = 8.0f;
     m_player->m_status.Set(PlayerStatus::HomingAttack);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    m_player->m_motion->fn_8006CB7C(0xC, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
     m_player->m_collisionEventHandler = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
     m_player->m_sound->PlaySound(5);
-    fn_800A2D54(m_player->m_effect, 5.0f);
+    m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->m_attack, 7);
-    fn_800778DC(m_player->m_attack, boost::bind(&HomingAttack::fn_80085344, this, _1));
+    m_player->m_attack->Start(Attack::KIND_HOMING_ATTACK);
+    m_player->m_attack->SetCallback(boost::bind(&HomingAttack::fn_80085344, this, _1));
     m_state = 0;
     m_timer = 0.0f;
 }
@@ -59,12 +59,12 @@ void HomingAttack::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_collisionEventHandler.Clear();
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     if (nextId != Type::HomingJump) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        fn_8007792C(m_player->m_attack);
+        m_player->m_attack->End();
     }
-    fn_800778B8(m_player->m_attack);
+    m_player->m_attack->ClearCallback();
 }
 
 void HomingAttack::Update(float dt) {
@@ -171,7 +171,7 @@ void HomingAttack::fn_80084EB0(float dt) {
 void HomingAttack::fn_80084E5C(CollisionEventArgs &args) {
     if (!Sonicteam::System::Singleton<
              UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance()
-             ->fn_800C3ED4(args.field_0x8)) {
+             ->fn_800C3ED4(args.result)) {
         if (m_state == 0) {
             m_state = 1;
         }

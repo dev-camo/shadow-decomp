@@ -23,7 +23,7 @@ bool Ottotto::CanInitialize(Type::Id, const InitializeArgs &) {
 void Ottotto::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::OnGround);
-    m_player->m_motion->fn_8006CB7C(0xB, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_OTTOTTO, 0.0f);
     m_state = 0;
 }
 
@@ -41,7 +41,7 @@ void Ottotto::Update(float) {
 
     m_player->UpdatePosition();
     MoveWithCollision(m_player, 0);
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }

@@ -37,11 +37,11 @@ void Dead::Initialize(Type::Id, const InitializeArgs &) {
         m_player->m_weapon->UnkSlot11();
     }
     if (m_player->m_status.Test(PlayerStatus::Super)) {
-        fn_800A2B44(m_player->m_effect);
+        m_player->m_effect->StopSuper();
     }
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::Dead);
-    m_player->m_motion->fn_8006CB7C(0x2A, 5.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_DEAD, 5.0f);
     m_player->EndAwake();
     m_player->StartIgnoreInput();
     bool flag = m_player->m_status.Test(PlayerStatus::OnGround);
@@ -61,7 +61,7 @@ void Dead::Initialize(Type::Id, const InitializeArgs &) {
             break;
         }
         if (effectId > 0) {
-            m_effect = fn_800A2754(m_player->m_effect, effectId);
+            m_effect = m_player->m_effect->LaunchEffect(effectId);
         }
     }
     m_requested = false;

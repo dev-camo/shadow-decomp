@@ -26,8 +26,8 @@ static const UnkWeaponModelPart_8006465C s_featherParts[1] = {
 static const UnkWeaponModelDesc_8006465C s_featherModel = {s_featherParts, 1, 0, 0};
 
 /* Feather's implementation object (name inferred; method names inferred from their bodies).
- * Requirements: owner must be non-null and have a motion (m_motion). The matrix pointer of that
- * motion's record 12 is cached at 0xC when this object is built and dereferenced without a check at
+ * Requirements: owner must be non-null and have a motion (m_motion). The matrix of that motion's
+ * node NODE_EXTRA_1 is kept at 0xC when this object is built and dereferenced without a check at
  * every update while the model exists, so it must be non-null and stay valid while this object
  * lives. */
 class FeatherImpl {
@@ -42,7 +42,7 @@ class FeatherImpl {
     /* 0x0 */ boost::shared_ptr<Npc> m_owner;
     /* 0x8: null until LoadModel, and null when the model's allocation failed. */
     /* 0x8 */ WeaponModel *m_model;
-    /* 0xC: the matrix of the owner's motion record 12. */
+    /* 0xC: the matrix of the node NODE_EXTRA_1 of the owner's motion. */
     /* 0xC */ Matrix34 *m_nodeMatrix;
 
   private:
@@ -54,7 +54,7 @@ CHECK_SIZEOF(FeatherImpl, 0x10);
 
 FeatherImpl::FeatherImpl(const boost::shared_ptr<Npc> &owner) : m_owner(owner), m_model(0) {
     LoadModel();
-    m_nodeMatrix = m_owner.get()->m_motion->fn_800AA760(12)->field_0x0;
+    m_nodeMatrix = m_owner.get()->m_motion->GetNode(PlayerMotion::NODE_EXTRA_1)->matrix;
 }
 
 FeatherImpl::~FeatherImpl() {

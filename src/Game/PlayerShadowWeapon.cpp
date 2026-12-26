@@ -227,7 +227,7 @@ void ShadowWeapon::DropWeapon() {
 void ShadowWeapon::EnableWeaponIK() {
     if (!m_weapon || !m_weapon->fn_8005C0DC()) {
         if (m_owner->m_motion) {
-            m_owner->m_motion->fn_800AA6C0(true);
+            m_owner->m_motion->SetAiming(true);
         }
     }
 }
@@ -235,7 +235,7 @@ void ShadowWeapon::EnableWeaponIK() {
 void ShadowWeapon::DisableWeaponIK() {
     if (!m_weapon || !m_weapon->fn_8005C0DC()) {
         if (m_owner->m_motion) {
-            m_owner->m_motion->fn_800AA6C0(false);
+            m_owner->m_motion->SetAiming(false);
         }
     }
 }
@@ -274,9 +274,9 @@ bool ShadowWeapon::HasAmmo() {
 }
 
 void ShadowWeapon::UpdateWeaponTransform() {
-    UnkMotionRecord_800AAB74 *record = m_owner->m_motion->fn_800AA760(5);
-    Vector3 position(record->field_0x4);
-    UnkRotation3 rotation = fn_8040F364(record->field_0x10, record->field_0x1C);
+    PlayerMotionNode *node = m_owner->m_motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
+    Vector3 position(node->position);
+    UnkRotation3 rotation = fn_8040F364(node->forward, node->up);
     m_weapon->fn_8005CFF0(&position, &rotation);
 }
 
@@ -314,14 +314,15 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         }
 
         if (m_weapon->fn_8005C0DC()) {
-            m_owner->m_motion->fn_800AA6C0(true);
+            m_owner->m_motion->SetAiming(true);
         }
         WeaponModel *model = m_weapon->field_0x1C;
         if (model && m_owner->m_motion) {
             model->SetMaterialParam(m_owner->m_motion->GetMaterialParam());
         }
-        m_owner->m_motion->fn_8006C090(fn_8005B984(m_weapon->m_kind));
-        m_owner->m_motion->fn_8006C09C(1, boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
+        m_owner->m_motion->SelectHandPair(fn_8005B984(m_weapon->m_kind));
+        m_owner->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_ARM,
+                                       boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
         m_gripOffset = m_weapon->fn_8005CEF8();
         m_gripAngle = 90.0f * fn_8005B92C(m_weapon->m_kind);
 
@@ -355,9 +356,9 @@ void ShadowWeapon::ReleaseWeapon() {
     m_control = 0;
 
     if (m_owner->m_motion) {
-        m_owner->m_motion->fn_8006C090(0);
-        m_owner->m_motion->fn_8006C098(1);
-        m_owner->m_motion->fn_800AA6C0(false);
+        m_owner->m_motion->SelectHandPair(0);
+        m_owner->m_motion->ClearIKTarget(PlayerMotion::LIMB_LEFT_ARM);
+        m_owner->m_motion->SetAiming(false);
     }
     m_owner->m_status.Reset(PlayerStatus::HasWeapon);
 
@@ -370,7 +371,7 @@ void ShadowWeapon::ReleaseWeapon() {
 
 void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
     Matrix34 matrix;
-    MotionMatrixToMatrix34(&matrix, args.field_0x0->matrix);
+    MotionMatrixToMatrix34(&matrix, args.param->matrix);
 
     float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
     Vector3 position;
@@ -378,7 +379,7 @@ void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
     position = m_owner->m_target->TransformToWorld(position);
     position += m_owner->m_target->TransformToWorld(m_recoil);
     position += fn_8040FB08(&matrix);
-    *args.field_0x4 = position;
+    *args.targetPosition = position;
 }
 
 ShadowWeapon *ShadowWeapon::Create(Task *parent, const boost::shared_ptr<PlayerBase> &player) {

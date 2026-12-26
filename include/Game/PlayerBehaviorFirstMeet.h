@@ -21,19 +21,19 @@ namespace Behavior {
  * the NPC behaviour that plays a camera motion when the NPC is first met. Its constructor stores
  * the dynamic_pointer_cast of the player to Player::Npc::Npc at 0x1C. Once the running stage action
  * is StageAction::Play and none is requested, Update starts the demo: it calls fn_80175EEC with
- * StageAction::Event, sets motion 0x2E, sets up the camera (StartCamera: nothing when the motion
- * table's entry for the NPC's character id is negative; otherwise a CameraModeUser that follows the
- * NPC, requested from the stage camera manager, which takes the camera only when that manager is
- * found) and calls fn_80204240 with the NPC's character id. When the camera motion ends (or there
- * is none), Update requests Idle from the Executer (Executer::ChangeBehavior); the NPC stays in
- * FirstMeet when the factory returns no behaviour for Idle or the new behaviour's CanInitialize
- * refuses entry. Update repeats the request only on a frame where the condition holds again: every
- * frame while the motion is null, but fn_80011B7C can wrap a looping motion's time (USA 0x80011BF8)
- * while reporting the end, so the next request waits until the end is reached again. Leaving the
- * behaviour after the demo started withdraws the camera request and calls fn_80175EEC with
- * StageAction::Play and fn_80204214. The member names m_motion, m_time, m_speed and m_cameraMode
- * follow the same camera demo in Game/PlayerEffect.cpp; the method names other than the base's and
- * m_demoStarted are inferred from their bodies.
+ * StageAction::Event, sets STATE_FIRST_MEET, sets up the camera (StartCamera: nothing when the
+ * motion table's entry for the NPC's character id is negative; otherwise a CameraModeUser that
+ * follows the NPC, requested from the stage camera manager, which takes the camera only when that
+ * manager is found) and calls fn_80204240 with the NPC's character id. When the camera motion ends
+ * (or there is none), Update requests Idle from the Executer (Executer::ChangeBehavior); the NPC
+ * stays in FirstMeet when the factory returns no behaviour for Idle or the new behaviour's
+ * CanInitialize refuses entry. Update repeats the request only on a frame where the condition holds
+ * again: every frame while the motion is null, but fn_80011B7C can wrap a looping motion's time
+ * (USA 0x80011BF8) while reporting the end, so the next request waits until the end is reached
+ * again. Leaving the behaviour after the demo started withdraws the camera request and calls
+ * fn_80175EEC with StageAction::Play and fn_80204214. The member names m_motion, m_time, m_speed
+ * and m_cameraMode follow the same camera demo in Game/PlayerEffect.cpp; the method names other
+ * than the base's and m_demoStarted are inferred from their bodies.
  *
  * Unchecked contracts: m_player, its m_executer (Executer) and m_motion (PlayerMotion) must be live
  * while the behaviour updates, and UnkManager_80074470::Instance and ResourceManager::Instance must
@@ -73,7 +73,7 @@ class FirstMeet : public Behavior {
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the NPC's
      * position, m_normalMatrix and rotation, lowered by the NPC's GetCenterHeight (same as
-     * CameraDemo's fn_800A6DF4; does nothing while m_motion is null). */
+     * CameraDemo::UpdateCamera; does nothing while m_motion is null). */
     void UpdateCamera();
     /* The camera callbacks; both call UpdateCamera (names inferred from the event types). */
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
@@ -88,8 +88,8 @@ class FirstMeet : public Behavior {
      * request (fn_801CEAD4, which removes it only when it is live and its manager is found) and
      * calls fn_80175EEC with StageAction::Play and false and fn_80204214. */
     void EndDemo();
-    /* Sets m_demoStarted, calls fn_80175EEC with StageAction::Event and false, sets motion 0x2E,
-     * calls StartCamera and fn_80204240 with the NPC's character id. */
+    /* Sets m_demoStarted, calls fn_80175EEC with StageAction::Event and false, sets
+     * STATE_FIRST_MEET, calls StartCamera and fn_80204240 with the NPC's character id. */
     void StartDemo();
     /* True when the running stage action is StageAction::Play and none is requested (behaviour from
      * its body). The body does not read this; whether it is a member, and its const qualifier, are

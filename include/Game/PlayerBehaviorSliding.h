@@ -19,12 +19,12 @@ class Sliding : public Behavior {
     virtual ~Sliding();
     /* Returns previousId != Type::Sliding (rejects re-entering Sliding from itself). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Sliding: sets the status bits Gravity and Sliding and the ability Jump, plays motion 8
-     * (blend 10.0f) with playback rate 1.0f, saves m_player->m_radius into m_savedRadius, resets
-     * m_state = 0 and m_slowFrames = 0 (required before Update()/Finalize() read them), plays sound
-     * 9 on m_player->m_sound, and activates the slide effect/attack (fn_8008D9B0). m_player,
-     * m_player->m_motion, m_player->m_attack, m_player->m_effect, and m_player->m_sound must be
-     * non-null (unchecked). */
+    /* Enters Sliding: sets the status bits Gravity and Sliding and the ability Jump, plays
+     * STATE_SLIDING (blend 10.0f) with the motion parameter 1.0f, saves m_player->m_radius into
+     * m_savedRadius, resets m_state = 0 and m_slowFrames = 0 (required before Update()/Finalize()
+     * read them), plays sound 9 on m_player->m_sound, and activates the slide effect/attack
+     * (fn_8008D9B0). m_player, m_player->m_motion, m_player->m_attack, m_player->m_effect, and
+     * m_player->m_sound must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Requires Initialize() to have initialized m_savedRadius before calling. Exits Sliding: clears
      * the status bits Gravity and Sliding, resets the ability Jump, restores m_player->m_radius =
@@ -73,12 +73,10 @@ class Sliding : public Behavior {
      * of Sliding::Update(), where the velocity check still runs and may issue a second behaviour
      * request in the same frame that supersedes the first. */
     void fn_8008DA10(float dt);
-    /* Starts the slide trail effect (fn_800A2D54), sets the status bit BehaviorAttack, and
-     * activates attack
-     * 6. */
+    /* Starts a belt (Effect::StartBelt), sets the status bit BehaviorAttack, and starts the attack
+     * KIND_SLIDING. */
     void fn_8008D9B0();
-    /* Stops the slide trail effect (fn_800A2D30), clears the status bit BehaviorAttack, and ends
-     * attack. */
+    /* Stops the belt, clears the status bit BehaviorAttack, and ends the attack. */
     void fn_8008D960();
     /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward
      * m_savedRadius (when lower is false) by s_radiusStep; returns true when the target is

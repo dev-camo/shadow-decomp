@@ -28,7 +28,7 @@ Bukuu::~Bukuu() {}
 void Bukuu::Initialize(Type::Id, const InitializeArgs &) {
     m_player->ReceiveCommand(new ClrVelocityCommand(2));
     m_player->ReceiveCommand(new StartExternalControlCommand(0, 2));
-    m_player->ReceiveCommand(new SetMotionCommand(0x23, 0.0f, 2));
+    m_player->ReceiveCommand(new SetMotionCommand(PlayerMotion::STATE_AIR_SHOT, 0.0f, 2));
 
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
     if (player.get() != 0) {

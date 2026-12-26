@@ -29,7 +29,7 @@ class Dead : public Behavior {
      * non-zero; otherwise returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters Dead: notifies player/weapon/effect, sets the status bits Gravity and Dead, plays
-     * motion 0x2A and sound 0x10 (OnGround) or 0x11, optionally starts stage-specific effect
+     * STATE_DEAD and sound 0x10 (OnGround) or 0x11, optionally starts stage-specific effect
      * 0x272/0x276 when FallDead is set, and clears m_requested (required before Update() reads it).
      * m_player, m_player->m_motion, m_player->m_effect (when Super, or FallDead in a matching
      * stage, is set), and m_player->m_sound must be non-null (unchecked). */

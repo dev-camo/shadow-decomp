@@ -403,7 +403,7 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 ItemIcon::ManagerSingleton::Instance()->CreateIconForItem(playerIdx, m_item,
                                                                           m_count);
             }
-            fn_800A2920(player->m_effect, m_item);
+            player->m_effect->StartItemEffect(m_item);
         }
         if (playSound) {
             player->m_sound->PlaySound(0x18);
@@ -564,7 +564,7 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void SetMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_motion->fn_8006CB7C(field_0x14, field_0x18);
+        player->m_motion->SetMotion(m_state, m_blendFrames);
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -572,15 +572,15 @@ void SetMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void SetExternalMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_motion->fn_8006C094(field_0x14, field_0x20);
+        player->m_motion->SetExternalMotion(m_motion, m_blendFrames);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
 std::string SetExternalMotionCommand::fn_801D9CB0() const {
     char buf[0x40];
-    sprintf(buf, " %4d %4d %4d T%6.3f", field_0x14.field_0x0, field_0x14.field_0x4,
-            field_0x14.field_0x8, field_0x20);
+    sprintf(buf, " %4d %4d %4d T%6.3f", m_motion.field_0x0, m_motion.field_0x4, m_motion.field_0x8,
+            m_blendFrames);
     return CharCommand::fn_801D9CB0() + buf;
 }
 
@@ -651,14 +651,14 @@ void ToSuperCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (player) {
         if (m_enable != 0) {
             if (!player->m_status.Test(PlayerStatus::Super)) {
-                fn_800A2B78(player->m_effect);
+                player->m_effect->StartSuper();
             }
             if (!player->m_executer->IsBehavior(Behavior::Type::Super)) {
                 player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Idle));
             }
         } else {
             if (player->m_status.Test(PlayerStatus::Super)) {
-                fn_800A2B44(player->m_effect);
+                player->m_effect->StopSuper();
             }
             if (player->m_executer->IsBehavior(Behavior::Type::Super)) {
                 player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Fall));
@@ -735,7 +735,7 @@ void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         }
         player->DropHeldObject();
         if (player->m_effect != NULL) {
-            fn_800A28B0(player->m_effect);
+            player->m_effect->ClearBarrierImmediate();
         }
         player->m_status.Reset(PlayerStatus::ParallelMove);
         player->ClearInvincibleTime();

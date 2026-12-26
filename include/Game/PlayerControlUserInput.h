@@ -10,7 +10,6 @@ class CharCommand;
 class CharInfo;
 struct Vector3;
 class Target;
-class PlayerInput;
 class VehicleArrow;
 
 namespace Player {
