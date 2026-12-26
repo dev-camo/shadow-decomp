@@ -30,19 +30,19 @@ namespace {
 /* The weapon kind (also the bullet kind) and the number of lock-on targets of each of the three
  * weapons. */
 const int kWormShooterKind = 0x15;
-const int kWormShooterLockonCount = 2;
+const int kWormShooterMaxTargets = 2;
 const int kWideWormShooterKind = 0x16;
-const int kWideWormShooterLockonCount = 6;
+const int kWideWormShooterMaxTargets = 6;
 const int kBigWormShooterKind = 0x17;
-const int kBigWormShooterLockonCount = 2;
+const int kBigWormShooterMaxTargets = 2;
 
 class WormShooterBase : public Weapon::WeaponLockonBase {
   public:
-    /* Builds the weapon's model from weaponModel and lockonCount worm models from wormModel,
+    /* Builds the weapon's model from weaponModel and maxTargets worm models from wormModel,
      * passing each worm to fn_80063154, which reads the worm's first word unchecked (USA
      * (GUPE8P) 0x80063160), so every allocation must succeed. The destructor deletes the worms;
      * m_worms frees the pointer array. */
-    WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kind, int lockonCount,
+    WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kind, int maxTargets,
                     const UnkWeaponModelDesc_8006465C *weaponModel,
                     const UnkWeaponModelDesc_8006465C *wormModel);
     virtual ~WormShooterBase();
@@ -51,17 +51,17 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     /* Advances the base lock-on weapon and the field_0x1C model by dt, updates lock-on tracking
      * from frame 0 with range fn_80051AC8(m_kind) and advances the lock-on timer. Then it
      * passes the worms already fired (the first field_0x40) to fn_80063154, places the next ones
-     * up to fn_8005F9C8() at frames i + 1 of the model (starting at field_0x40 + 1, so above
+     * up to GetTargetCount() at frames i + 1 of the model (starting at field_0x40 + 1, so above
      * frame 1 once worms were fired) and passes them to fn_80063130, and passes the rest up to
-     * fn_8005F9EC() to fn_80063154. Each of the three bounds (field_0x40, fn_8005F9C8() and
-     * fn_8005F9EC()) must be within the lock-on count the worms were built for; none is
-     * checked, and the first two are used even when they exceed fn_8005F9EC(). */
+     * GetMaxTargets() to fn_80063154. Each of the three bounds (field_0x40, GetTargetCount() and
+     * GetMaxTargets()) must be within the lock-on count the worms were built for; none is
+     * checked, and the first two are used even when they exceed GetMaxTargets(). */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x2020 (requiring a live sound manager from
      * AudioManager::Instance()). */
-    virtual void fn_80276BB4();
+    virtual void OnLockon();
     /* Fires the worm at frame (frameIndex + 1) of the model, counts it as fired, plays the shot
      * sound and advances the lock-on shot state; returns the time to the next shot. Requires a
      * live field_0x1C model with a usable frame 0: WeaponModel::GetFrameMatrix calls
@@ -69,8 +69,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
      * index at or above the frame count to frame 0, while a negative index is not caught.
      * frameIndex + 1 becomes field_0x40, the next update's first loop bound, so it must not
      * exceed the lock-on count. */
-    virtual float fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
-                              int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target, int frameIndex);
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem();
@@ -103,7 +102,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     static const char *s_nameBig;
     static int s_ammoBig;
 
-    /* One worm model per lock-on target (fn_8005F9EC() of them). */
+    /* One worm model per lock-on target (GetMaxTargets() of them). */
     /* 0x3C */ boost::scoped_array<WeaponModel *> m_worms;
     /* The number of worms fired from the current lock-on (frameIndex + 1 of the last shot). */
     /* 0x40 */ int field_0x40;
@@ -200,13 +199,13 @@ const int s_itemNumbersBig[2] = {0x2328, 0x801};
 
 const UnkWeaponModelDesc_8006465C s_itemModelBig = {s_itemPartsBig, 3, s_itemNumbersBig, 2};
 
-WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kind, int lockonCount,
+WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kind, int maxTargets,
                                  const UnkWeaponModelDesc_8006465C *weaponModel,
                                  const UnkWeaponModelDesc_8006465C *wormModel)
-    : Weapon::WeaponLockonBase(owner, lockonCount, kind) {
+    : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, weaponModel);
-    m_worms.reset(new WeaponModel *[lockonCount]);
-    for (int i = 0; i < lockonCount; i++) {
+    m_worms.reset(new WeaponModel *[maxTargets]);
+    for (int i = 0; i < maxTargets; i++) {
         WeaponModel *worm = new WeaponModel(owner, wormModel);
         worm->fn_80063154();
         m_worms[i] = worm;
@@ -216,7 +215,7 @@ WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int kin
 
 WormShooterBase::~WormShooterBase() {
     delete field_0x1C;
-    int count = fn_8005F9EC();
+    int count = GetMaxTargets();
     for (int i = 0; i < count; i++) {
         delete m_worms[i];
         m_worms[i] = 0;
@@ -229,12 +228,12 @@ void WormShooterBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *r
 }
 
 void WormShooterBase::Update(float dt) {
-    WeaponLockonBase::fn_8005FAF0(dt);
+    WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->fn_800632A0(dt);
-    fn_8005F854(field_0x1C->GetFrameMatrix(0), fn_80051AC8(m_kind));
-    fn_8005FACC(dt);
+    SetSearchRay(field_0x1C->GetFrameMatrix(0), fn_80051AC8(m_kind));
+    TickLockon(dt);
 
-    int ready = fn_8005F9C8();
+    int ready = GetTargetCount();
     if (ready == 0) {
         field_0x40 = 0;
     }
@@ -247,23 +246,23 @@ void WormShooterBase::Update(float dt) {
         m_worms[i]->fn_800632C4(matrix);
         m_worms[i]->fn_80063130();
     }
-    int count = fn_8005F9EC();
+    int count = GetMaxTargets();
     for (; i < count; i++) {
         m_worms[i]->fn_80063154();
     }
 }
 
-float WormShooterBase::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                   int frameIndex) {
+float WormShooterBase::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &target,
+                              int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 1);
     field_0x40 = frameIndex + 1;
     fn_80051C34(m_kind, fn_800690E4(this, matrix, target));
     PlayShotSound(m_kind, matrix, GetOwner());
-    fn_8005F878(1);
+    AddFiredCount(1);
     return 0.25f;
 }
 
-void WormShooterBase::fn_80276BB4() {
+void WormShooterBase::OnLockon() {
     AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 
@@ -292,7 +291,7 @@ void WormShooterBase::Finalize() {
 }
 
 Weapon::WeaponBase *WormShooterBase::Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new WormShooterBase(owner, kWormShooterKind, kWormShooterLockonCount, &s_weaponModel,
+    return new WormShooterBase(owner, kWormShooterKind, kWormShooterMaxTargets, &s_weaponModel,
                                &s_wormModel);
 }
 
@@ -320,7 +319,7 @@ void WormShooterBase::FinalizeWide() {
 }
 
 Weapon::WeaponBase *WormShooterBase::CreateWide(const boost::weak_ptr<CharInfo> &owner) {
-    return new WormShooterBase(owner, kWideWormShooterKind, kWideWormShooterLockonCount,
+    return new WormShooterBase(owner, kWideWormShooterKind, kWideWormShooterMaxTargets,
                                &s_weaponModelWide, &s_wormModelWide);
 }
 
@@ -348,7 +347,7 @@ void WormShooterBase::FinalizeBig() {
 }
 
 Weapon::WeaponBase *WormShooterBase::CreateBig(const boost::weak_ptr<CharInfo> &owner) {
-    return new WormShooterBase(owner, kBigWormShooterKind, kBigWormShooterLockonCount,
+    return new WormShooterBase(owner, kBigWormShooterKind, kBigWormShooterMaxTargets,
                                &s_weaponModelBig, &s_wormModelBig);
 }
 

@@ -25,11 +25,11 @@
 namespace Weapon {
 
 /* Lock-on counts, weapon kinds, and bullet kinds for RocketLauncher4 and RocketLauncher8. */
-static const int kRocketLauncher4LockonType = 4;
+static const int kRocketLauncher4MaxTargets = 4;
 static const int kRocketLauncher4Kind = 0x13;
 static const int kRocketLauncher4BulletKind = 0x13;
 
-static const int kRocketLauncher8LockonType = 8;
+static const int kRocketLauncher8MaxTargets = 8;
 static const int kRocketLauncher8Kind = 0x14;
 static const int kRocketLauncher8BulletKind = 0x14;
 
@@ -38,7 +38,7 @@ static float s_shotInterval = 0.25f;
 
 class RocketLauncher : public WeaponLockonBase {
   public:
-    RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind,
+    RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets, int kind,
                    const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~RocketLauncher();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
@@ -52,13 +52,13 @@ class RocketLauncher : public WeaponLockonBase {
     virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
      * AudioManager::Instance()). */
-    virtual void fn_80276BB4();
+    virtual void OnLockon();
     /* Fires a rocket from frame (frameIndex + 2) (WeaponModel::GetFrameMatrix falls back to frame 0
      * when out of range, though negative indices are not rejected), plays backblast and shot
      * effects, advances lock-on shot state, and returns s_shotInterval. Requires a live field_0x1C
      * model with usable frame-0 storage, a non-negative (frameIndex + 2), and the
      * PlayBackblastEffects and PlayShotEffects preconditions. */
-    virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
+    virtual float OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create4(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem4();
@@ -141,9 +141,9 @@ static const int s_itemNumbers8[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel8 = {s_itemParts8, 2, s_itemNumbers8, 2};
 
 /* inline: the original has no out-of-line constructor; Create4 and Create8 expand it. */
-inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int lockonType,
+inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
                                       int kind, const UnkWeaponModelDesc_8006465C *modelDesc)
-    : WeaponLockonBase(owner, lockonType, kind) {
+    : WeaponLockonBase(owner, maxTargets, kind) {
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
 
@@ -157,22 +157,22 @@ void RocketLauncher::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *ro
 }
 
 void RocketLauncher::Update(float dt) {
-    WeaponLockonBase::fn_8005FAF0(dt);
+    WeaponLockonBase::UpdateLockon(dt);
     field_0x1C->fn_800632A0(dt);
-    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
-    fn_8005FACC(dt);
+    SetSearchRay(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
+    TickLockon(dt);
 }
 
-float RocketLauncher::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
+float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 2);
     fn_80051C34(m_kind, fn_800690E4(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(m_kind, matrix, GetOwner());
-    fn_8005F878(1);
+    AddFiredCount(1);
     return s_shotInterval;
 }
 
-void RocketLauncher::fn_80276BB4() {
+void RocketLauncher::OnLockon() {
     AudioManager::Instance()->Play(0x201D, 0, 0);
 }
 
@@ -204,7 +204,7 @@ void RocketLauncher::Finalize4() {
 }
 
 WeaponBase *RocketLauncher::Create4(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher4LockonType, kRocketLauncher4Kind,
+    return new RocketLauncher(owner, kRocketLauncher4MaxTargets, kRocketLauncher4Kind,
                               &s_weaponModel4);
 }
 
@@ -230,7 +230,7 @@ void RocketLauncher::Finalize8() {
 }
 
 WeaponBase *RocketLauncher::Create8(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher8LockonType, kRocketLauncher8Kind,
+    return new RocketLauncher(owner, kRocketLauncher8MaxTargets, kRocketLauncher8Kind,
                               &s_weaponModel8);
 }
 

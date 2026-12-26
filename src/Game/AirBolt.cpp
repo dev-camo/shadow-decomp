@@ -143,19 +143,19 @@ void AirBolt::UpdateWeapon(float dt) {
                     m_cooldown = 0.0f;
                 }
             } else if (m_weaponFlags.Test(FLAG_FIRE)) {
-                m_weapon->fn_8005FA68();
+                m_weapon->EnableLockon();
                 m_weaponState++;
             }
             break;
         case WEAPON_LOCKING:
             if (!m_weaponFlags.Test(FLAG_FIRE)) {
-                m_weapon->fn_8005FA38();
-                m_cooldown = m_weapon->fn_8005FA98();
+                m_weapon->DisableLockon();
+                m_cooldown = m_weapon->StartFire();
                 m_weaponState++;
             }
             break;
         case WEAPON_FIRING:
-            if (m_weapon->fn_8005F9C8() <= 0) {
+            if (m_weapon->GetTargetCount() <= 0) {
                 m_weaponState = WEAPON_DONE;
             }
             break;
@@ -163,7 +163,7 @@ void AirBolt::UpdateWeapon(float dt) {
             m_weaponState = WEAPON_IDLE;
             break;
         }
-        if (m_weapon->fn_8005F9A0() > 0 && !fn_801B67C4().expired()) {
+        if (m_weapon->GetFiredCount() > 0 && !fn_801B67C4().expired()) {
             fn_8034DF48(2, fn_801B67C4().lock()->field_0x54);
         }
         UpdateWeaponMatrices();
@@ -180,7 +180,7 @@ void AirBolt::UpdateWeaponMatrices() {
 
     m_weaponMatrices[6] = fn_8040FFBC(Matrix34::Translation(position), &rotation, 2);
     m_weaponMatrices[6].RotateY(DegreesToRadians(180.0f));
-    if (m_weapon.get() != 0 && m_weapon->fn_8005F9C8() <= 0) {
+    if (m_weapon.get() != 0 && m_weapon->GetTargetCount() <= 0) {
         for (int i = 0; i < 6; ++i) {
             m_weaponMatrices[i] = m_weaponMatrices[6];
         }

@@ -555,8 +555,8 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
         boost::shared_ptr<Weapon::LockonTarget> lockon =
             boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         if (lockon) {
-            lockon->fn_80061054(target);
-            lockon->fn_80060F70();
+            lockon->SetTarget(target);
+            lockon->CreateMark();
 
             Matrix34 *frame = m_model->GetNodeMatrix(s_shotFrames[index]);
             Vector3 position;

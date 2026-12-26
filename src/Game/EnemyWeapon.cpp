@@ -169,14 +169,14 @@ void EnemyWeapon::fn_801AADC0() {
                     boost::shared_ptr<Player::PlayerBase> player =
                         boost::dynamic_pointer_cast<Player::PlayerBase>(character);
                     if (player && player->m_target != 0) {
-                        lockonTarget->fn_80061054(player->m_target->GetTarget());
-                        lockonTarget->fn_80060F70();
+                        lockonTarget->SetTarget(player->m_target->GetTarget());
+                        lockonTarget->CreateMark();
                     }
                 }
-                lockon->fn_80276BB4();
-                lockon->fn_80276BE4(lockonTarget, 1);
+                lockon->OnLockon();
+                lockon->OnFire(lockonTarget, 1);
             } else {
-                lockon->fn_80276BE4(boost::shared_ptr<Weapon::LockonTarget>(), 1);
+                lockon->OnFire(boost::shared_ptr<Weapon::LockonTarget>(), 1);
             }
         }
     }
