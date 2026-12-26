@@ -10,7 +10,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 #include "boost/weak_ptr.hpp"
 #include "rw/rt2d.h"
 
@@ -64,9 +64,9 @@ int AdvMessageManager::Draw(int id, int branch, float x, float y, bool center) {
         m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / g_gameState.screenHeight, NULL,
                                0);
 #else
-        /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
+        /* When IsPal50Hz returns nonzero (only PAL ever sets its flag), the height is a fixed
          * 528 lines. */
-        if (fn_80305BE8() == 0) {
+        if (IsPal50Hz() == 0) {
             m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / g_gameState.screenHeight,
                                    NULL, 0);
         } else {
@@ -95,9 +95,9 @@ int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD
         m_message->DrawMessage(id, branch, 0, position.x / 512.0f,
                                1.0f - position.y / g_gameState.screenHeight, NULL, 0);
 #else
-        /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
+        /* When IsPal50Hz returns nonzero (only PAL ever sets its flag), the height is a fixed
          * 528 lines. */
-        if (fn_80305BE8() == 0) {
+        if (IsPal50Hz() == 0) {
             m_message->DrawMessage(id, branch, 0, position.x / 512.0f,
                                    1.0f - position.y / g_gameState.screenHeight, NULL, 0);
         } else {

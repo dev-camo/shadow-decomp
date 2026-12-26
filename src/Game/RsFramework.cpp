@@ -22,9 +22,9 @@
 #include "Game/Singleton.h"
 #include "Game/UnkObject_80051734.h"
 #ifdef VERSION_GUPP8P
-#include "Game/UnkPalSel_803070B4.h"
+#include "Game/PalSel.h"
 #else
-#include "Game/UnkProgressiveSel_80332E7C.h"
+#include "Game/ProgressiveSel.h"
 #endif
 #include "Game/gcn.h"
 #include "Game/main.h"
@@ -238,15 +238,15 @@ RwBool RsRwInitialize(void *displayID) {
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
 #ifdef VERSION_GUPP8P
     if (VIGetTvFormat() == VI_PAL) {
-        UnkPalSelParams_803070B4 palParams;
+        PalSelParams palParams;
         palParams.openParams = &openParams;
         palParams.mode50Hz = 0;
         palParams.mode60Hz = 1;
         palParams.language = s_palLanguages[OSGetLanguage()];
-        UnkPalSel_803070B4::Execute(&palParams);
+        PalSel::Execute(&palParams);
     }
 #else
-    UnkProgressiveSel_80332E7C::Execute(&openParams);
+    ProgressiveSel::Execute(&openParams);
 #endif
     RsEventHandler(RS_EVENT_REGISTER_IMAGE_LOADER, NULL);
     psNativeTextureSupport();

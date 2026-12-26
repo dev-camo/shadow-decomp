@@ -73,7 +73,7 @@ void fn_8040DCE8(Fn8040DD24State *state);
  * The GameCube implementation supplies a nonzero divisor for each stick. */
 void fn_8040DD60(Fn8040DD24Stick *stick, short deadZone, short range);
 /* Returns &entry->state (behaviour from its body; placeholder name). Defined in
- * Game/fn_80332918.cpp; PAL (GUPP8P) keeps it for its other callers. */
+ * Game/ProgressiveSel.cpp; PAL (GUPP8P) keeps it for its other callers. */
 const Fn8040DD24State *fn_80333094(const Fn8040DB6CEntry *entry);
 #ifdef __cplusplus
 }

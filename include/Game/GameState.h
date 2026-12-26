@@ -94,7 +94,7 @@ struct GameState {
     /* 0x44 */ s32 screenWidth;
     /* 0x48 */ s32 screenHeight;
     /* 0x4C */ s32 screenDepth;
-    /* The refresh rate of the video mode. When the mode gives 0, it is 50 or 60, as fn_80305BE8
+    /* The refresh rate of the video mode. When the mode gives 0, it is 50 or 60, as IsPal50Hz
      * says. */
     /* 0x50 */ s32 refreshRate;
     /* Flags of the video mode, which nothing reads: rwVIDEOMODEEXCLUSIVE, one of the two

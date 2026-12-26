@@ -9,7 +9,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TPauseManager.h"
-#include "Game/fn_80305BE8.h"
+#include "Game/PalSel.h"
 
 using Chao::CSD::CNode;
 using Chao::CSD::CProject;
@@ -297,7 +297,7 @@ void folderPause::fn_800B9B2C() {
                     if (data.get() != 0) {
                         data->m_fontHeight = lbl_805224C8[2];
 
-                        if (fn_80305BE8()) {
+                        if (IsPal50Hz()) {
                             data->DrawMessage(
                                 number, TPauseManager::Instance()->m_status.selections.field_0x0[0],
                                 0, lbl_805224C8[0], 1.24f * lbl_805224C8[1], 0, 0);
