@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFileReq.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_80275AC4.h"
+#include "Game/WeaponSpecialInitialize.h"
 
 GadgetTypeInfo lbl_8051E968 = {
     "WeaponDataStart", fn_8005E300, fn_8005E2FC, 0, 0, 0x80, 0x2584, 1, 0, 0, 0,
@@ -20,7 +20,7 @@ void fn_8005E300(void) {
     ClearResourceRequests();
     fn_8005B7FC();
     fn_8005E528();
-    fn_80275AF8();
+    WeaponSpecial::Initialize();
 }
 
 void fn_8005E2FC(void) {}
@@ -32,7 +32,7 @@ void fn_8005E2A0(void) {
 
 void fn_8005E26C(void) {
     ResourceManager::Instance()->Remove(RESOURCE_WEAPON);
-    fn_80275AC4();
+    WeaponSpecial::Finalize();
     fn_8005B77C();
     fn_8005E524();
 }

@@ -9,7 +9,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80275AC4.h"
+#include "Game/WeaponSpecialInitialize.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -105,23 +105,19 @@ void SatelliteLaser::fn_80276BB4() {
     AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 
-} // namespace WeaponSpecialSatelliteLaser
-
-extern "C" void fn_80276B60(void) {
+void Initialize() {
     RequestResourceByIndex(0x4D, REQUEST_FILE);
     RequestResourceByIndex(0x4E, REQUEST_FILE);
-    fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
-    fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
-    fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
-    fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
+    fn_80051CC8(kSatelliteLaser01Kind);
+    fn_80051CC8(kSatelliteLaser02Kind);
+    fn_8005B760(kSatelliteLaser01Kind);
+    fn_8005B760(kSatelliteLaser02Kind);
 }
 
-extern "C" void fn_80276B34(void) {
-    fn_80051C80(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
-    fn_80051C80(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
+void Finalize() {
+    fn_80051C80(kSatelliteLaser01Kind);
+    fn_80051C80(kSatelliteLaser02Kind);
 }
-
-namespace WeaponSpecialSatelliteLaser {
 
 Weapon::WeaponBase *SatelliteLaser::Create01(const boost::weak_ptr<CharInfo> &owner) {
     return new SatelliteLaser(owner, 1, kSatelliteLaser01Kind);
