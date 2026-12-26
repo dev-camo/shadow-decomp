@@ -19,9 +19,9 @@
  * owner puts it in state 1 with a health of 10. Command 0x1A puts it in state 0 unless it is in
  * state 2, and command 0x1B puts it back in state 1 from state 0. Only in state 1 do attacks
  * subtract their damage from the health; the attack after which the health is below 0, or 0 as
- * fn_8000A950 judges it, sets bit 0 of m_stateFlags. An update in state 1 that finds the bit set
+ * IsNearZero judges it, sets bit 0 of m_stateFlags. An update in state 1 that finds the bit set
  * enters state 2, and from then on each update subtracts its time step from m_countdown (1 after
- * ReadOwner). When m_countdown is below 0, or 0 as fn_8000A950 judges it, the gadget requests a
+ * ReadOwner). When m_countdown is below 0, or 0 as IsNearZero judges it, the gadget requests a
  * CommonBomb at its position (fn_801DD0BC) and finishes (see UpdateBody). Behaviour, method, member
  * and constant names are inferred. */
 class CityBombBig : public Gadget {
@@ -34,7 +34,7 @@ class CityBombBig : public Gadget {
     /* State 1, when bit 0 of m_stateFlags is set: passes 1 to the part target's fn_80166E84, stops
      * the sound, passes 2 to the part target's PlayExternal, plays sounds 0x7131 and 0x7132 at the
      * character info's position, enters state 2 and clears the bit. State 2: subtracts dt from
-     * m_countdown. When the result is below 0, or 0 as fn_8000A950 judges it, it calls the model's
+     * m_countdown. When the result is below 0, or 0 as IsNearZero judges it, it calls the model's
      * Hide and DisableAllCollisionSettings and the part target's fn_80166F88, passes an effect
      * parameter block for the character info (with the resource that ResourceManager::GetData looks
      * up for RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
@@ -73,7 +73,7 @@ class CityBombBig : public Gadget {
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in the
      * parameter's field_0x54; in state 1 it stores 1 there instead, subtracts the parameter's
      * m_damage from the health and copies its field_0x24 to its field_0x40. When the health is then
-     * below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless bit 0 of m_stateFlags is
+     * below 0, or 0 as IsNearZero judges it, it stores 3 and, unless bit 0 of m_stateFlags is
      * already set, passes the attacker (GetAttacker), when there is one, to AddScore with
      * SCORE_CITY_BIG_BOMB, and sets the bit. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

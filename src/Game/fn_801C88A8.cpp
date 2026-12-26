@@ -9,7 +9,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
@@ -178,8 +178,8 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
         return false;
     }
     if (m_data->m_setFlag.Test(SET_CAMERA_BIT_ONLY_GRAVITY) &&
-        !fn_8000AD08(Gravity::Utility::GetVector(m_data->m_modeParams.m_uint),
-                     &target->field_0x30)) {
+        !IsNearEqual(*Gravity::Utility::GetVector(m_data->m_modeParams.m_uint),
+                     target->field_0x30)) {
         return false;
     }
 

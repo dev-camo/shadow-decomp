@@ -3,10 +3,6 @@
 
 #include "Game/fn_8040_vector_types.h"
 
-/* True when every component of v is near zero under fn_8000B044 (behaviour inferred). Requires
- * non-null v. */
-extern "C" bool fn_8004962C(const Vector3 *v);
-
 /* Returns the same rotation matrix as fn_800498A0, constructed directly instead of storing through
  * Matrix34::At (behaviour inferred from its body). Assumes axis is unit-length (does not normalize
  * axis) for callers expecting a rotation matrix. The const reference is inferred (the code is that

@@ -4,8 +4,7 @@
  * link kept of the view's assignment and the flag word's assignment. */
 #include "Game/CameraAdjust.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 
 using SonicteamUSA::System::Camera::CameraAdjust;
@@ -22,10 +21,10 @@ void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, Camer
     m_currentSec = 0.0f;
     m_status = field_0xA4 = field_0xA8 = 1;
 
-    if (fn_8000B044(m_params.m_sec) || m_params.m_sec <= 0.0f) {
+    if (IsZero(m_params.m_sec) || m_params.m_sec <= 0.0f) {
         field_0xA4 = 2;
     }
-    if (fn_8000B044(m_params.m_aovSec) || m_params.m_aovSec <= 0.0f) {
+    if (IsZero(m_params.m_aovSec) || m_params.m_aovSec <= 0.0f) {
         field_0xA8 = 2;
     }
 
@@ -97,7 +96,7 @@ void CameraAdjust::fn_8000AD90(CameraMode *mode) {
 void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     const Vector3 &from = field_0x30.m_up;
     const Vector3 &to = mode->m_points.m_up;
-    if (fn_8000AD08(&from, &to)) {
+    if (IsNearEqual(from, to)) {
         return;
     }
 
@@ -108,7 +107,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
          * parallel: turn about the z axis instead, or about the y axis when the start view's
          * up vector is within the same tolerance of +z. */
         axis = Vector3(0.0f, 0.0f, 1.0f);
-        if (fn_8000AD08(&axis, &from)) {
+        if (IsNearEqual(axis, from)) {
             axis = Vector3(0.0f, 1.0f, 0.0f);
         }
     }

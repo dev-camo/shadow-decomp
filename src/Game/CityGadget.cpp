@@ -15,7 +15,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -190,7 +190,7 @@ void CityGadget::OnAttack(AttackCallbackParam &param) {
             param.field_0x54 = 1;
             m_health -= param.m_damage;
             param.field_0x40 = param.field_0x24;
-            if (m_health < 0.0f || fn_8000A950(m_health)) {
+            if (m_health < 0.0f || IsNearZero(m_health)) {
                 param.field_0x54 = 3;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);

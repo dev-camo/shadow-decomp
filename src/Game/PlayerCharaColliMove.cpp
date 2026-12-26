@@ -11,11 +11,11 @@
 #include "Game/Callback.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
+#include "Game/NearZero.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/CharaColliMoveRecord.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -88,7 +88,7 @@ void CharaColliMove::Impl::Update() {
             m_callback(m_args);
         }
         m_deltaPos = m_player->m_position - prevPos;
-        if (!fn_8000A950(m_player->GetFrameTime()->time)) {
+        if (!IsNearZero(m_player->GetFrameTime()->time)) {
             m_velocity = m_deltaPos * (1.0f / m_player->GetFrameTime()->time);
         }
     }

@@ -45,8 +45,8 @@ CHECK_SIZEOF(SetSeLoopParams, 0x1C);
  * fraction: for a sphere the distance from the centre over the radius, and for a box or cylinder
  * the distance along the range's z axis (m_segment) from its middle over its half length, so a hit
  * on a side wall level with the middle has fraction 0 and one at either end has 1. A radius that
- * fn_8000A950 treats as 0, or a zero-length axis, gives 1. Up to "DampingRate" the volume is 0;
- * above it, it falls linearly to -128 at fraction 1, except that a "DampingRate" that fn_801C455C
+ * IsNearZero treats as 0, or a zero-length axis, gives 1. Up to "DampingRate" the volume is 0;
+ * above it, it falls linearly to -128 at fraction 1, except that a "DampingRate" that IsNearEqual
  * treats as 1 keeps it at 0. Every request uses the gadget as its owner key, so several qualifying
  * hits in one update may renew one sound rather than start several. Behaviour inferred; method
  * names marked "(name inferred)" are not original. */

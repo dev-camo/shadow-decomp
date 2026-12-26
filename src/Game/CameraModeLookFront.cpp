@@ -7,10 +7,10 @@
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
+#include "Game/NearZero.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "boost/scoped_ptr.hpp"
@@ -31,20 +31,20 @@ UnkLookFrontState_801C557C::UnkLookFrontState_801C557C()
     : field_0x0(s_defaultAhead), field_0x4(s_defaultBack), field_0x8(s_defaultHeight),
       field_0xC(120.0f), field_0x10(60.0f), field_0x14(155.0f) {}
 
-/* Unless target's length counts as 0 (fn_8000B044), turns field_0x18 towards target in two steps
- * and normalises it:
+/* Unless target's length counts as 0 (IsZero), turns field_0x18 towards target in two steps and
+ * normalises it:
  * - about the y axis by the angle between the two directions with their y cleared. The angle is
  *   first set to 0 when it is above field_0x14 degrees and then limited to at most maxYaw. The
- *   limit also applies to the cleared angle, which a negative maxYaw replaces with maxYaw, so
- *   that it can still turn (nothing checks maxYaw's sign: CameraModeLookFront's constructor
- *   copies the turn rates from the parameter block as they are);
+ *   limit also applies to the cleared angle, which a negative maxYaw replaces with maxYaw, so that
+ *   it can still turn (nothing checks maxYaw's sign: CameraModeLookFront's constructor copies the
+ *   turn rates from the parameter block as they are);
  * - then about the x axis by the angle between them with their x cleared. The angle is set to 0
  *   when it is above 89 degrees, skipping the limit, and otherwise limited to at most maxPitch.
  * Each turn is skipped when its angle counts as 0. Otherwise the angle is multiplied by 1 when the
- * y (first turn) or x (second turn) of the cross product of the two directions (field_0x18's
- * first) is above 0, and by -1 otherwise. */
+ * y (first turn) or x (second turn) of the cross product of the two directions (field_0x18's first)
+ * is above 0, and by -1 otherwise. */
 void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw, float maxPitch) {
-    if (!fn_8000B044(target->Length())) {
+    if (!IsZero(target->Length())) {
         Vector3 flatTarget(*target);
 
         flatTarget.y = 0.0f;
@@ -63,7 +63,7 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
         if (angle > maxYaw) {
             angle = maxYaw;
         }
-        if (!fn_8000B044(angle)) {
+        if (!IsZero(angle)) {
             Vector3 axis = Cross(flatDirection, flatTarget);
 
             axis.y = axis.y > 0.0f ? 1.0f : -1.0f;
@@ -87,7 +87,7 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
         } else if (angle > maxPitch) {
             angle = maxPitch;
         }
-        if (!fn_8000B044(angle)) {
+        if (!IsZero(angle)) {
             Vector3 axis = Cross(sideDirection, sideTarget);
 
             axis.x = axis.x > 0.0f ? 1.0f : -1.0f;

@@ -169,7 +169,7 @@ class StonePole {
      * parameter) above or below it; other characters are not tested (name inferred). */
     int IsCharacterInRange();
     /* The attack object's callback (behaviour inferred): an attack starts the fall of a standing
-     * pole unless fn_8000B044 finds its damage zero (magnitudes below 0.0001 count as zero). */
+     * pole unless its damage is 0 (IsZero). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the fall: the stones' OnFallStart, the sound, the motion and the target (name
      * inferred). */

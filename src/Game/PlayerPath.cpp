@@ -9,7 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"

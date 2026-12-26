@@ -24,8 +24,8 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/MotionControl.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -427,7 +427,7 @@ void GunLift::UpdateMatrices(float dt) {
         m_liftInfo->m_position = m_path.GetPosition();
         m_liftInfo->m_rotation = m_path.GetRotation(1, 0);
 
-        if (fn_8000A950(dt)) {
+        if (IsNearZero(dt)) {
             m_liftInfo->m_velocity.Clear();
         } else {
             m_liftInfo->m_velocity = m_liftInfo->m_position - previous;

@@ -26,7 +26,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/GadgetData.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -488,7 +488,7 @@ void FootingMovable::UpdateSound(float dt) {
             m_lastPosition = m_charInfo->m_position;
             m_flags.Reset(FLAG_SOUND_START);
         } else {
-            if (fn_8000A950(dt)) {
+            if (IsNearZero(dt)) {
                 m_charInfo->m_velocity = lbl_805E07A0;
             } else {
                 m_charInfo->m_velocity = (m_charInfo->m_position - m_lastPosition) * (1.0f / dt);

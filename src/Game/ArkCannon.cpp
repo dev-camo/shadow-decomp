@@ -13,11 +13,11 @@
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/AngleConversion.h"
+#include "Game/NearZero.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
@@ -129,7 +129,7 @@ void ArkCannon::UpdateBody(float dt) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
 
         if (target.get() != 0) {
-            if (m_shotTimer < 0.0f || fn_8000A950(m_shotTimer)) {
+            if (m_shotTimer < 0.0f || IsNearZero(m_shotTimer)) {
                 Fire(m_shotCount, target);
                 m_shotCount++;
                 if (m_shotCount >= 4) {
@@ -148,7 +148,7 @@ void ArkCannon::UpdateBody(float dt) {
 
     case 3:
         if (IsTargetInRange()) {
-            if (m_reloadTimer < 0.0f || fn_8000A950(m_reloadTimer)) {
+            if (m_reloadTimer < 0.0f || IsNearZero(m_reloadTimer)) {
                 SetState(1);
             } else {
                 m_reloadTimer -= dt;
@@ -338,7 +338,7 @@ void ArkCannon::OnAttack(AttackCallbackParam &param) {
         m_health -= param.m_damage;
         m_attackFlags.Set(0);
 
-        if (m_health < 0.0f || fn_8000A950(m_health)) {
+        if (m_health < 0.0f || IsNearZero(m_health)) {
             param.field_0x54 = 3;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);

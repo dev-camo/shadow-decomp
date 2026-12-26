@@ -31,11 +31,11 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CharaColliMoveRecord.h"
+#include "Game/NearZero.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
 #include "Game/VehicleTask.h"
 #include "Game/ScatteringWeapon.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -400,7 +400,7 @@ void Walker::fn_801ADA88(float dt) {
     Vector3 position = field_0x64;
 
     m_charaColli->Move(&position, &movement, 1, 0);
-    if (m_charaColli->IsOnGround() && !fn_8000A950(dt)) {
+    if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
         m_velocity = movement * (1.0f / dt);
     }
     m_position = position;

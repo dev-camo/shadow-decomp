@@ -17,8 +17,8 @@
 #include "Game/SoundBase.h"
 #include "Game/WeaponBase.h"
 #include "Game/MotionUtility.h"
+#include "Game/NearZero.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>

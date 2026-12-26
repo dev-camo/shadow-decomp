@@ -3,7 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_8026EE9C.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 
 using SonicteamUSA::System::Collision::CollisionResultList;
 

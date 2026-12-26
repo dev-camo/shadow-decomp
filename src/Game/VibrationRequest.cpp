@@ -3,7 +3,7 @@
  * Vibration::Request. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/Vibration.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_80169BB0.h"
 
 namespace Vibration {
@@ -37,7 +37,7 @@ void Request::Update(float dt) {
 
     /* The strengths start to fall off after the first update (m_patternTimer starts at
      * m_params.duration). */
-    if (!fn_801C455C(m_patternTimer, m_params.duration)) {
+    if (!IsNearEqual(m_patternTimer, m_params.duration)) {
         m_left -= m_params.leftDecay;
         m_right -= m_params.rightDecay;
     }

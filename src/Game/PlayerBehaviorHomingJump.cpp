@@ -8,7 +8,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_8000AD08_near_equal.h"
+#include "Game/NearZero.h"
 #include "Game/fn_80169BB0.h"
 
 namespace Player {

@@ -7,6 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
+#include "Game/NearZero.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
@@ -17,8 +18,6 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
@@ -129,11 +128,11 @@ void fn_801C48D8(Vector3 *result, const Vector3 *direction, const Vector3 *axis)
 float fn_801C47F4(float delta, float value, float low, float high, float speed) {
     float ratio;
 
-    if (!fn_8000B044(delta)) {
+    if (!IsZero(delta)) {
         if (speed < 0.0f) {
             float range = value - low;
 
-            if (!fn_8000B044(range)) {
+            if (!IsZero(range)) {
                 ratio = delta / range;
             } else {
                 ratio = 0.0f;
@@ -141,7 +140,7 @@ float fn_801C47F4(float delta, float value, float low, float high, float speed) 
         } else {
             float range = high - value;
 
-            if (!fn_8000B044(range)) {
+            if (!IsZero(range)) {
                 ratio = delta / range;
             } else {
                 ratio = 0.0f;
@@ -225,8 +224,8 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
             fn_801C3534(direction, field_0xE8, s_unk805EF8B0);
         } else if (field_0xF8 > field_0xFC && field_0xF8 < s_unk805EF8C4 &&
                    field_0x18->field_0xC.Length() < s_unk805EF8E4 &&
-                   fn_801C455C(field_0x74.m_roll, view.m_roll) &&
-                   fn_8000AD08(&field_0x74.m_up, &view.m_up) &&
+                   IsNearEqual(field_0x74.m_roll, view.m_roll) &&
+                   IsNearEqual(field_0x74.m_up, view.m_up) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
                                fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14))) {
             entry->fn_8000EC44(0, 0);
@@ -267,7 +266,7 @@ void UnkGeneralState_801C4594::fn_801C40EC() {
 }
 
 void UnkGeneralState_801C4594::fn_801C409C() {
-    if (!fn_8000AD08(&field_0x18->field_0x30, &field_0x1C.field_0x30)) {
+    if (!IsNearEqual(field_0x18->field_0x30, field_0x1C.field_0x30)) {
         fn_801C4070();
         fn_801C33CC();
     }
@@ -456,7 +455,7 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
 }
 
 void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
-    if (!fn_8000B044(field_0x130)) {
+    if (!IsZero(field_0x130)) {
         /* Matching workaround: an unused copy of *start. The original copies it with the
          * out-of-line copy constructor into a stack slot that nothing reads (call at 0x801C3740 in
          * USA (GUPE8P), to 0x4C(r1)); without the copy the function is three instructions
@@ -472,7 +471,7 @@ void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
         field_0x138.x =
             fn_801C47F4(acrossDelta, field_0xF4, s_unk805EF8B8, s_unk805EF8BC, field_0x130);
 
-        if (!fn_8000B044(field_0x138.x)) {
+        if (!IsZero(field_0x138.x)) {
             if (field_0x138.x < 0.0f) {
                 alongDelta = field_0x138.x * (field_0xF8 - field_0xFC);
             } else {
@@ -495,7 +494,7 @@ void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
             field_0x138.Clear();
         }
     }
-    if (!fn_8000B044(field_0x134)) {
+    if (!IsZero(field_0x134)) {
         Vector3 offset(*start - field_0xE8);
 
         float angle = DegreesToRadians(dt * (150.0f * field_0x134));
@@ -650,7 +649,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     } else {
         field_0xDC.Reset(1);
         field_0x10C = field_0x10C - 540.0f * dt;
-        if (field_0x10C < 0.0f || fn_8000B044(field_0x10C)) {
+        if (field_0x10C < 0.0f || IsZero(field_0x10C)) {
             field_0x10C = 0.0f;
             field_0x100.Clear();
             field_0xDC.Reset(0);
@@ -795,9 +794,9 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
 
         if (field_0x138.x < scale && field_0x138.y < scale) {
             scale = Max(field_0x138.x, field_0x138.y);
-        } else if (fn_8000B044(field_0x138.x) || field_0x138.x > 0.0f) {
+        } else if (IsZero(field_0x138.x) || field_0x138.x > 0.0f) {
             scale = field_0x138.y;
-        } else if (fn_8000B044(field_0x138.y) || field_0x138.y > 0.0f) {
+        } else if (IsZero(field_0x138.y) || field_0x138.y > 0.0f) {
             scale = field_0x138.x;
         }
         scale = 1.0f + scale;
@@ -812,7 +811,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
     Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8, screen));
     Vector2 limited(view.x, view.y);
 
-    if (fn_8000B044(field_0x120.x) && fn_8000B044(field_0x120.y)) {
+    if (IsZero(field_0x120.x) && IsZero(field_0x120.y)) {
         field_0x74.SetEnd(field_0xE8);
         limited.Clear();
     } else {
@@ -851,7 +850,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
                 limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
                 pitchExcess = view.y - limited.y;
             }
-            if (!fn_8000B044(yawExcess)) {
+            if (!IsZero(yawExcess)) {
                 float halfWidth = distance * std::tan(0.5f * fovX);
                 yawExcess *= halfWidth;
                 float angle = -std::atan(yawExcess / distance);
@@ -861,7 +860,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
                 direction = rotation * direction;
                 field_0x74.SetDirection(direction);
             }
-            if (!fn_8000B044(pitchExcess)) {
+            if (!IsZero(pitchExcess)) {
                 float halfHeight = distance * std::tan(0.5f * fovY);
                 pitchExcess *= halfHeight;
                 float angle = std::atan(pitchExcess / distance);

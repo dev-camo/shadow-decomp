@@ -14,8 +14,8 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/GameState.h"
+#include "Game/NearZero.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 
@@ -205,7 +205,7 @@ void ChaosControl::Update(float dt) {
         }
     }
     UpdateTransform(dt);
-    if (!fn_8000A950(dt)) {
+    if (!IsNearZero(dt)) {
         m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     AlignToNormal(m_player, m_player->m_up);

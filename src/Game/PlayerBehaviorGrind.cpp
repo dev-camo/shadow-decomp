@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorGrind.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
@@ -15,8 +16,6 @@
 #include "Game/PlayerUtility.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/WeaponBase.h"
-#include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8000AD08_near_equal.h"
 #include "boost/bind.hpp"
 
 namespace Player {
@@ -274,7 +273,7 @@ void Grind::Update(float dt) {
 
     MoveWithCollision(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
-    if (!fn_8000A950(dt)) {
+    if (!IsNearZero(dt)) {
         m_player->m_velocity = m_forward * m_speed;
     }
     m_flags.Reset(FLAG_FLIPPING);

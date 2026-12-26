@@ -41,10 +41,10 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
+#include "Game/NearZero.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8012773C.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -272,7 +272,7 @@ void Coaster::UpdateBody(float dt) {
         }
     }
 
-    if (!fn_8000B044(m_roll)) {
+    if (!IsZero(m_roll)) {
         m_roll = fn_8012773C(0.0f, m_roll, DegreesToRadians(240.0f * dt));
 
         /* The roll stays within 90 degrees to either side. */
@@ -559,7 +559,7 @@ void Coaster::BuildMatrices() {
         m_matrix2.RotateY(DegreesToRadians(180.0f));
     }
 
-    if (!fn_8000B044(m_roll)) {
+    if (!IsZero(m_roll)) {
         Vector3 axis(0.0f, 0.0f, 1.0f);
         axis = m_matrix * axis;
         Matrix34 rotation;

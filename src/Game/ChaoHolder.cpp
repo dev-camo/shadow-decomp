@@ -26,9 +26,9 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
+#include "Game/NearZero.h"
 #include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
@@ -341,8 +341,8 @@ void Chao::ResetPosition() {
 void Chao::UpdateMovement(float dt) {
     switch (m_state) {
     case 0:
-        if (!fn_8000B044(m_holder->GetParams()->moveRadius) &&
-            !fn_8000B044(m_holder->GetParams()->moveSpeed)) {
+        if (!IsZero(m_holder->GetParams()->moveRadius) &&
+            !IsZero(m_holder->GetParams()->moveSpeed)) {
             float angleStep =
                 dt * m_holder->GetParams()->moveSpeed / m_holder->GetParams()->moveRadius;
 
@@ -364,7 +364,7 @@ void Chao::UpdateMovement(float dt) {
             if (control.get() != 0) {
                 float speed;
 
-                if (fn_8000A950(dt)) {
+                if (IsNearZero(dt)) {
                     speed = 0.0f;
                 } else {
                     const Vector3 &moved = previous - m_data->m_position;

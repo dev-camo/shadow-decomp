@@ -4,7 +4,7 @@
 #include "Game/CameraShake.h"
 
 #include "Game/CameraModeUser.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 
 #include <cmath>
@@ -106,7 +106,7 @@ void CameraShake::Apply(UnkCameraModePoints_8000AA70 *view, float dt) {
 }
 
 bool CameraShake::IsFinished() {
-    if (fn_8000A950(m_frequency)) {
+    if (IsNearZero(m_frequency)) {
         return true;
     }
     if (m_duration < 0.0f) {

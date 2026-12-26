@@ -18,13 +18,13 @@
  * CITYBOMBSMALL.BIN model with one gadget parameter, "Range (point)" (m_range). Reading the owner
  * puts it in STATE_WAITING with a health of 5 and a countdown of 1. In STATE_WAITING,
  * FLAG_TRIGGERED gets set by a character within m_range (see UpdateBody) or by the attack after
- * which the health is below 0, or 0 as fn_8000A950 judges it (see OnAttack); the update in
+ * which the health is below 0, or 0 as IsNearZero judges it (see OnAttack); the update in
  * STATE_WAITING that finds the flag set (the same one, when a character test sets it) starts the
- * countdown (STATE_COUNTDOWN). When the countdown runs out, the gadget requests a CommonBomb at
- * its position (fn_801DD0BC) and finishes. A VacuumCommand in STATE_WAITING with the flag clear
- * creates a VacuumCityBombSmall, which keeps its own references to the model, m_object2 and the
- * part target when its allocation succeeds; the gadget then releases its references and finishes
- * (see OnCommand). Behaviour, method, member and constant names are inferred. */
+ * countdown (STATE_COUNTDOWN). When the countdown runs out, the gadget requests a CommonBomb at its
+ * position (fn_801DD0BC) and finishes. A VacuumCommand in STATE_WAITING with the flag clear creates
+ * a VacuumCityBombSmall, which keeps its own references to the model, m_object2 and the part target
+ * when its allocation succeeds; the gadget then releases its references and finishes (see
+ * OnCommand). Behaviour, method, member and constant names are inferred. */
 class CityBombSmall : public Gadget {
   public:
     /* m_state values (names inferred). */
@@ -42,7 +42,7 @@ class CityBombSmall : public Gadget {
      * pointer. When FLAG_TRIGGERED is set (by these tests or by OnAttack), it passes 2 to the part
      * target's PlayExternal, plays sound 0x7131 at the character info's position, enters
      * STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN: subtracts dt from m_countdown. When the
-     * result is below 0, or 0 as fn_8000A950 judges it, it calls the model's Hide and
+     * result is below 0, or 0 as IsNearZero judges it, it calls the model's Hide and
      * DisableAllCollisionSettings and the part target's fn_80166F88, passes an effect parameter
      * block for the character info (with the resource that ResourceManager::GetData looks up for
      * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
@@ -89,8 +89,8 @@ class CityBombSmall : public Gadget {
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in the
      * parameter's field_0x54; in STATE_WAITING it stores 1 there instead, subtracts the parameter's
      * m_damage from the health and copies its field_0x24 to its field_0x40. When the health is then
-     * below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless FLAG_TRIGGERED is already
-     * set, passes the attacker (GetAttacker), when there is one, to AddScore with
+     * below 0, or 0 as IsNearZero judges it, it stores 3 and, unless FLAG_TRIGGERED is already set,
+     * passes the attacker (GetAttacker), when there is one, to AddScore with
      * SCORE_CITY_SMALL_BOMB_1, and sets the flag. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

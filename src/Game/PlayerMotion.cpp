@@ -4,6 +4,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/EffectElement.h"
 #include "Game/MinMax.h"
+#include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerEffect.h"
@@ -11,7 +12,6 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SoundBase.h"
 #include "Game/WeaponBase.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include <cstring>
@@ -306,7 +306,7 @@ float PlayerMotion::GetMotionProgress() {
     MotionRange range;
     stMtnGetRange(m_playWork, 0, &range);
     float length = range.endFrame - range.startFrame;
-    if (fn_8000A950(length)) {
+    if (IsNearZero(length)) {
         return 0.0f;
     }
     return (range.currentFrame - range.startFrame) / length;

@@ -8,7 +8,7 @@
 #include "Game/TimerMessage.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8040_vector_types.h"
 #include <algorithm>
 
@@ -33,8 +33,8 @@ TimerMessageManage::TimerMessageManage(int id, int missionType, float duration)
 TimerMessageManage::~TimerMessageManage() {}
 
 void TimerMessageManage::Update(float time) {
-    while (m_nextTime >= 0.0f || fn_8000A950(m_nextTime)) {
-        if (!(time <= m_nextTime || fn_801C455C(time, m_nextTime))) {
+    while (m_nextTime >= 0.0f || IsNearZero(m_nextTime)) {
+        if (!(time <= m_nextTime || IsNearEqual(time, m_nextTime))) {
             return;
         }
         MissionType selected = MissionManager::Instance()->m_selected;

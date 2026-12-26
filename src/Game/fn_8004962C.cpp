@@ -3,7 +3,7 @@
  * first. */
 #include <cmath>
 
-#include "Game/fn_8000A950_near_zero.h"
+#include "Game/NearZero.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -56,10 +56,11 @@ void fn_80049690(Vector3 *translation, const Matrix34 *matrix) {
     translation->z = matrix->At(2, 3);
 }
 
-bool fn_8004962C(const Vector3 *v) {
-    if (fn_8000B044(v->x) && fn_8000B044(v->y) && fn_8000B044(v->z)) {
+} // extern "C"
+
+bool IsZero(const Vector3 &v) {
+    if (IsZero(v.x) && IsZero(v.y) && IsZero(v.z)) {
         return true;
     }
     return false;
-}
 }

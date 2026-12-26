@@ -3,8 +3,8 @@
 #include "Game/CameraModeUser.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/CameraShake.h"
+#include "Game/NearZero.h"
 #include "Game/Task.h"
-#include "Game/fn_8000A950_near_zero.h"
 #include "Game/UnkManager_80009548.h"
 
 using namespace SonicteamUSA::System::Camera;
@@ -89,7 +89,7 @@ void CameraManagerUnit::Update(float dt) {
     }
 
     field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
-    if (fn_8000A950(dt)) {
+    if (IsNearZero(dt)) {
         field_0xF8.field_0x34 = lbl_805E07A0;
     } else {
         field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
