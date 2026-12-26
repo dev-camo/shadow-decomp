@@ -140,31 +140,31 @@ float ShadowWeapon::UnkSlot7() {
 void ShadowWeapon::UnkSlot8() {
     m_flags.Set(FLAG_TRIGGER);
     m_flags.Reset(FLAG_CANCEL);
-    m_owner->field_0xA8.Set(0x19);
+    m_owner->m_status.Set(PlayerStatus::UseWeapon);
 }
 
 void ShadowWeapon::UnkSlot9() {
     m_flags.Set(FLAG_CANCEL);
     m_flags.Reset(FLAG_TRIGGER);
-    m_owner->field_0xA8.Reset(0x19);
+    m_owner->m_status.Reset(PlayerStatus::UseWeapon);
 }
 
 void ShadowWeapon::UnkSlot10() {
     m_flags.Reset(FLAG_TRIGGER);
-    m_owner->field_0xA8.Reset(0x19);
+    m_owner->m_status.Reset(PlayerStatus::UseWeapon);
 }
 
 void ShadowWeapon::UnkSlot11() {
-    if (!m_owner->field_0xA8.Test(0x33)) {
+    if (!m_owner->m_status.Test(PlayerStatus::WeaponLocked)) {
         m_flags.Reset(FLAG_TRIGGER);
-        m_owner->field_0xA8.Reset(0x19);
+        m_owner->m_status.Reset(PlayerStatus::UseWeapon);
         DropWeapon();
     }
 }
 
 void ShadowWeapon::UnkSlot12() {
     m_flags.Reset(FLAG_TRIGGER);
-    m_owner->field_0xA8.Reset(0x19);
+    m_owner->m_status.Reset(PlayerStatus::UseWeapon);
     ReleaseWeapon();
 }
 
@@ -203,7 +203,7 @@ void ShadowWeapon::DropWeapon() {
         UnkRotation3 rotation;
         m_weapon->fn_8005CF90(&position, &rotation);
 
-        if (m_owner->field_0xA8.Test(PlayerStatus::Drive)) {
+        if (m_owner->m_status.Test(PlayerStatus::Drive)) {
             velocity = Vector3(-8.0f, 20.0f, 15.0f);
         } else {
             velocity = Vector3(0.0f, 20.0f, 10.0f);
@@ -257,13 +257,13 @@ void ShadowWeapon::SetAmmo(int ammo) {
 
 void ShadowWeapon::AddAmmo(int amount) {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
-    if (playerStatus && (amount > 0 || !m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet))) {
+    if (playerStatus && (amount > 0 || !m_owner->m_status.Test(PlayerStatus::UnlimitedBullet))) {
         playerStatus->m_bullets.Add(amount);
     }
 }
 
 bool ShadowWeapon::HasAmmo() {
-    if (m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet)) {
+    if (m_owner->m_status.Test(PlayerStatus::UnlimitedBullet)) {
         return true;
     }
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
@@ -325,8 +325,8 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         m_gripOffset = m_weapon->fn_8005CEF8();
         m_gripAngle = 90.0f * fn_8005B92C(m_weapon->m_kind);
 
-        m_owner->field_0xA8.Set(0x1F);
-        if (!m_owner->field_0xA8.Test(0x24)) {
+        m_owner->m_status.Set(PlayerStatus::HasWeapon);
+        if (!m_owner->m_status.Test(PlayerStatus::Super)) {
             PlayerStageStatus *playerStatus =
                 StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
             if (playerStatus) {
@@ -358,7 +358,7 @@ void ShadowWeapon::ReleaseWeapon() {
         m_owner->field_0x230->fn_8006C098(1);
         m_owner->field_0x230->fn_800AA6C0(false);
     }
-    m_owner->field_0xA8.Reset(0x1F);
+    m_owner->m_status.Reset(PlayerStatus::HasWeapon);
 
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->field_0x54);
     if (playerStatus) {

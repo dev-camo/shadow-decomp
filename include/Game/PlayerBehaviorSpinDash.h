@@ -30,18 +30,19 @@ class SpinDash : public Behavior {
     virtual ~SpinDash();
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Enters SpinDash: sets player flags 0x3E and 0 and field_0xA0 bit 1, requests motion state
-     * 0xC with argument 5.0f via m_player->field_0x230->fn_8006CB7C, zeroes m_player->field_0x18,
-     * saves m_player->m_radius into m_savedRadius, resets m_chargeTimer to 0.0f (and
-     * m_stuckTimer to 0.0f in Japan/PAL), m_state to 0 and m_released to false, starts looped
-     * sound 0xC on m_player->field_0x240 into m_sound, and spawns effect 0x31F via fn_800A2794
-     * into m_effect. m_player, m_player->field_0x230, m_player->field_0x23C and
+    /* Enters SpinDash: sets the status bits UpFollowsGround and Gravity and the ability Jump,
+     * requests motion state 0xC with argument 5.0f via m_player->field_0x230->fn_8006CB7C, zeroes
+     * m_player->field_0x18, saves m_player->m_radius into m_savedRadius, resets m_chargeTimer to
+     * 0.0f (and m_stuckTimer to 0.0f in Japan/PAL), m_state to 0 and m_released to false, starts
+     * looped sound 0xC on m_player->field_0x240 into m_sound, and spawns effect 0x31F via
+     * fn_800A2794 into m_effect. m_player, m_player->field_0x230, m_player->field_0x23C and
      * m_player->field_0x240 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits SpinDash: clears player flags 0x3E, 0 and 9 and resets field_0xA0 bit 1, restores
-     * m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops m_sound, and if m_effect
-     * has not expired requests it to stop (m_effect must lock non-null, unchecked). m_player,
-     * m_player->field_0x234 and m_player->field_0x23C must be non-null (unchecked). */
+    /* Exits SpinDash: clears the status bits UpFollowsGround, Gravity and SpinDash and resets the
+     * ability Jump, restores m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops
+     * m_sound, and if m_effect has not expired requests it to stop (m_effect must lock non-null,
+     * unchecked). m_player, m_player->field_0x234 and m_player->field_0x23C must be non-null
+     * (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles commands:
      * - 0x107: sets m_released to true, stops m_sound and marks the command as received.
@@ -53,16 +54,16 @@ class SpinDash : public Behavior {
     virtual void fn_80072420(CharCommand *command);
     /* Dispatches on m_state (0: fn_8008F1AC, 1: fn_8008F044, 2: fn_8008ED8C), runs
      * m_player->fn_80079720() and fn_8009728C(m_player, 0), and when m_effect has not expired
-     * updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When m_state
-     * == 2, if the velocity component parallel to field_0x1C8 exceeds the perpendicular component
-     * and fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above it,
-     * requests behaviour 2 (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL
-     * (GUPP8P), still in state 2, if player flag 0x1B is set and squared displacement from
+     * updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When m_state ==
+     * 2, if the velocity component parallel to field_0x1C8 exceeds the perpendicular component and
+     * fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above it, requests
+     * behaviour 2 (the executer may decline) and returns early. In Japan (GUPJ8P) and PAL (GUPP8P),
+     * still in state 2, if the status bit HasInput is set and squared displacement from
      * m_player->field_0xD0 to m_player->m_position is below 0.25f (s_stuckDist^2), increments
      * m_stuckTimer by dt and, once m_stuckTimer >= 0.1f and fn_8008EDB4() succeeds, calls
      * fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the executer may
-     * decline); otherwise resets m_stuckTimer to 0.0f. Finally sets or resets field_0xA0 bit 1
-     * according to player flag 2. m_player must be non-null; when !m_effect.expired(),
+     * decline); otherwise resets m_stuckTimer to 0.0f. Finally sets or resets the ability Jump
+     * according to the status bit OnGround. m_player must be non-null; when !m_effect.expired(),
      * m_effect.lock(), m_player->field_0x230, its motion record 0 and motion->field_0x0 must be
      * non-null; m_player->field_0x22C (on transition requests), m_player->field_0x234 and
      * m_player->field_0x23C (on fn_8008ED2C/fn_8008ECDC), and m_player->field_0x240 (on launch in
@@ -80,26 +81,29 @@ class SpinDash : public Behavior {
      * when it is reached. */
     void fn_8008F1AC(float dt);
     /* State 1 (charging): increments m_chargeTimer by dt; when > 10.0f requests behaviour 0 via
-     * m_player->field_0x22C->fn_800A7F14(InitializeArgs(0)) (Japan/PAL return immediately from
-     * this helper even if the request fails, whereas USA continues and can still steer or launch;
+     * m_player->field_0x22C->fn_800A7F14(InitializeArgs(0)) (Japan/PAL return immediately from this
+     * helper even if the request fails, whereas USA continues and can still steer or launch;
      * Update() continues in all three regions). Calls fn_80093AF8(m_player, 2.0f * dt), and when
-     * m_released is set launches the dash (sets flag 9, calls fn_8008ED2C(), sets m_dashTimer =
-     * 2.0f * min(m_chargeTimer, 1.0f), sets velocity to forward * (850.0f * charge + 150.0f),
-     * plays sound 0xD, triggers vibration 1, clears flag 0x3E and sets m_state = 2). */
+     * m_released is set launches the dash (sets the status bit SpinDash, calls fn_8008ED2C(), sets
+     * m_dashTimer = 2.0f * min(m_chargeTimer, 1.0f), sets velocity to forward * (850.0f * charge +
+     * 150.0f), plays sound 0xD, triggers vibration 1, clears the status bit UpFollowsGround and
+     * sets m_state = 2). */
     void fn_8008F044(float dt);
-    /* State 2 (dashing): if player flag 0x1B is set, saves m_player->m_rotation, calls
+    /* State 2 (dashing): if the status bit HasInput is set, saves m_player->m_rotation, calls
      * fn_80093AF8(m_player, 2.0f * dt) and rotates m_player->field_0x18 from the saved rotation
-     * into the updated rotation; otherwise calls fn_80093BA0(m_player, m_player->field_0x18, 2.0f
-     * * dt). Removes any non-negative component of field_0x18 along field_0x1C8, counts
-     * m_dashTimer down by dt, and when m_dashTimer <= 0.0f or speed^2 < 22500.0f either calls
-     * fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the executer may
-     * decline) when fn_800A9E1C(m_player) and fn_8008EC04() succeed, or normalizes field_0x18 via
+     * into the updated rotation; otherwise calls fn_80093BA0(m_player, m_player->field_0x18, 2.0f *
+     * dt). Removes any non-negative component of field_0x18 along field_0x1C8, counts m_dashTimer
+     * down by dt, and when m_dashTimer <= 0.0f or speed^2 < 22500.0f either calls fn_8008ECDC() and
+     * requests Ground (InitializeArgsGround(false), which the executer may decline) when
+     * fn_800A9E1C(m_player) and fn_8008EC04() succeed, or normalizes field_0x18 via
      * Vector3::Normalized and multiplies by 150.0f (which can increase a low speed, or yields zero
      * below the normalization threshold) and resets m_dashTimer to 0.0f. */
     void fn_8008ED8C(float dt);
-    /* Starts the dash trail effect (fn_800A2D54), sets player flag 0x35 and starts attack 5. */
+    /* Starts the dash trail effect (fn_800A2D54), sets the status bit BehaviorAttack and starts
+     * attack 5. */
     void fn_8008ED2C();
-    /* Stops the dash trail effect (fn_800A2D30), clears player flag 0x35 and ends attack. */
+    /* Stops the dash trail effect (fn_800A2D30), clears the status bit BehaviorAttack and ends
+     * attack. */
     void fn_8008ECDC();
     /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward
      * m_savedRadius (when false) by s_radiusStep; returns true when the target is reached. */

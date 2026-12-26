@@ -117,9 +117,9 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA58C(0.0f);
     }
-    m_player->field_0xA8.Set(0x24);
+    m_player->m_status.Set(PlayerStatus::Super);
     if (g_gameState.currentStage.stageId == 710) {
-        m_player->field_0xA8.Set(0x25);
+        m_player->m_status.Set(PlayerStatus::SuperFlight);
     }
     m_player->fn_80079334(true);
     {
@@ -131,7 +131,7 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
         boost::shared_ptr<Weapon::WeaponGunBase> weapon(fn_802F0740(owner));
         m_player->field_0x238->fn_800ADDD8(boost::shared_ptr<Weapon::WeaponBase>(weapon), 999);
 #endif
-        m_player->field_0xA8.Set(0x33);
+        m_player->m_status.Set(PlayerStatus::WeaponLocked);
     }
     m_state = STATE_WAIT_RESOURCES;
 }
@@ -410,10 +410,10 @@ void Super::End() {
         *m_impl->m_slot = 0;
         m_impl->m_slot = 0;
     }
-    m_impl->m_player->field_0xA8.Reset(0x24);
-    m_impl->m_player->field_0xA8.Reset(0x25);
+    m_impl->m_player->m_status.Reset(PlayerStatus::Super);
+    m_impl->m_player->m_status.Reset(PlayerStatus::SuperFlight);
     m_impl->m_player->fn_80079334(false);
-    m_impl->m_player->field_0xA8.Reset(0x33);
+    m_impl->m_player->m_status.Reset(PlayerStatus::WeaponLocked);
     if (m_impl->m_player->field_0x238 != 0) {
         m_impl->m_player->field_0x238->UnkSlot11();
     }

@@ -56,7 +56,7 @@ void Bukuu::fn_8009E17C(int) {
  * a SetPositionCommand with the player's position plus the result (the command is null when its
  * allocation fails). */
 void Bukuu::Update(float dt) {
-    if (m_player->field_0xA8.Test(PlayerStatus::IgnoreInput)) {
+    if (m_player->m_status.Test(PlayerStatus::IgnoreInput)) {
         return;
     }
 

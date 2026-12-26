@@ -46,7 +46,7 @@ ChaosBlast::ChaosBlast(const boost::shared_ptr<PlayerBase> &player)
 ChaosBlast::~ChaosBlast() {}
 
 bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
-    if (!m_player->field_0xA8.Test(0x34)) {
+    if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
         return true;
     }
     m_player->field_0x240->PlaySound(0x1B);
@@ -54,8 +54,8 @@ bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void ChaosBlast::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0x16);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::ChaosBlast);
     m_player->fn_8007939C(true);
     m_player->field_0x230->fn_8006CB7C(0x24, 0.0f);
     m_player->field_0x74 = boost::bind(&ChaosBlast::fn_8007ACA8, this, _1);
@@ -69,9 +69,9 @@ void ChaosBlast::Initialize(int, const InitializeArgs &) {
 }
 
 void ChaosBlast::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x16);
+    m_player->m_status.Reset(PlayerStatus::ChaosBlast);
     m_player->fn_8007939C(false);
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
     m_player->field_0x74.Clear();
     UnkManager_80009548::Instance()->StopShake(0);
@@ -93,7 +93,7 @@ void ChaosBlast::Update(float dt) {
         if (m_flags.Test(0)) {
             m_player->field_0x18.Clear();
             fn_800A27D4(m_player->field_0x23C, &m_player->m_position, &m_player->field_0x18, 0x45);
-            m_player->field_0xA8.Set(0x35);
+            m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             fn_80077950(m_player->field_0x234, 0xA);
             m_radius = s_minRadius;
             m_timer = 0.0f;

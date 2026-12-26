@@ -22,7 +22,7 @@ GroundAttack::GroundAttack(const boost::shared_ptr<PlayerBase> &player)
 GroundAttack::~GroundAttack() {}
 
 bool GroundAttack::fn_802EB530(int, const InitializeArgs &) {
-    if (m_player->field_0xA8.Test(0x1F) &&
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->field_0x238->UnkSlot6() != Weapon::Type::Stick) {
         return false;
     }
@@ -32,10 +32,10 @@ bool GroundAttack::fn_802EB530(int, const InitializeArgs &) {
 void GroundAttack::Initialize(int, const InitializeArgs &) {
     m_comboStep = 1;
     m_flags.Clear();
-    m_player->field_0xA8.Set(0x3E);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA0.Set(6);
-    if (m_player->field_0xA8.Test(0x1F)) {
+    m_player->m_status.Set(PlayerStatus::UpFollowsGround);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         switch (m_player->field_0x238->UnkSlot6()) {
         case Weapon::Type::Stick:
             m_player->field_0x230->fn_8006CB7C(0x1F, 0.0f);
@@ -49,9 +49,9 @@ void GroundAttack::Initialize(int, const InitializeArgs &) {
 }
 
 void GroundAttack::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0x3E);
-    m_player->field_0xA0.Reset(6);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->field_0x74.Clear();
     m_player->field_0x18 += m_player->field_0xC4 * 60.0f;
 }
@@ -59,7 +59,7 @@ void GroundAttack::fn_802EB454(int) {
 void GroundAttack::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
-        if (!m_player->field_0xA8.Test(0x1E)) {
+        if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_flags.Set(2);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -91,20 +91,20 @@ void GroundAttack::Update(float dt) {
         m_flags.Reset(2);
         m_flags.Reset(1);
     }
-    if (m_flags.Test(4) && !m_player->field_0xA8.Test(0x1F)) {
+    if (m_flags.Test(4) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
         return;
     }
-    if (m_comboStep > 2 && !m_player->field_0xA8.Test(0x1F)) {
-        m_player->field_0xA8.Reset(2);
-        m_player->field_0xA8.Reset(0);
-    } else if (!m_player->field_0xA8.Test(2)) {
+    if (m_comboStep > 2 && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
+        m_player->m_status.Reset(PlayerStatus::OnGround);
+        m_player->m_status.Reset(PlayerStatus::Gravity);
+    } else if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
     if (m_flags.Test(0)) {
-        m_player->field_0xA8.Reset(2);
-        m_player->field_0xA8.Reset(0);
+        m_player->m_status.Reset(PlayerStatus::OnGround);
+        m_player->m_status.Reset(PlayerStatus::Gravity);
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }

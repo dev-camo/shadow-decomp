@@ -52,7 +52,8 @@ void Ground::fn_80072420(CharCommand *command) {
     case 0x10C: {
         SetLoopPathCommand *loopCmd = dynamic_cast<SetLoopPathCommand *>(command);
         if (loopCmd != 0) {
-            if (m_player->field_0xA4.Test(0) && m_player->field_0xA0.Test(0)) {
+            if (m_player->m_touchFlags.Test(PlayerTouch::Loop) &&
+                m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
                 fn_80082D9C(loopCmd->m_handle);
             }
         }
@@ -81,31 +82,31 @@ void Ground::Initialize(int, const InitializeArgs &args) {
     }
     m_state = 0;
     m_subState = 0;
-    m_player->field_0xA8.Reset(0x1A);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA8.Set(0x3E);
-    m_player->field_0xA0.Set(1);
-    m_player->field_0xA0.Set(3);
-    m_player->field_0xA0.Set(5);
-    m_player->field_0xA0.Set(6);
-    m_player->field_0xA0.Set(7);
+    m_player->m_status.Reset(PlayerStatus::Brake);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_status.Set(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
+    m_player->m_abilities.Set(PlayerAbility::LightDash);
+    m_player->m_abilities.Set(PlayerAbility::SpinDash);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->field_0x230->fn_800AA700(true);
     m_player->field_0x230->fn_8006CB7C(1, 15.0f);
     fn_8007684C(&m_loopPath);
 }
 
 void Ground::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(3);
-    m_player->field_0xA8.Reset(0x1A);
-    m_player->field_0xA8.Reset(0x3B);
-    m_player->field_0xA8.Reset(0x3E);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(3);
-    m_player->field_0xA0.Reset(4);
-    m_player->field_0xA0.Reset(5);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(7);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::FastRun);
+    m_player->m_status.Reset(PlayerStatus::Brake);
+    m_player->m_status.Reset(PlayerStatus::HighSpeed);
+    m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::LightDash);
+    m_player->m_abilities.Reset(PlayerAbility::Sliding);
+    m_player->m_abilities.Reset(PlayerAbility::SpinDash);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA700(false);
     }
@@ -115,7 +116,7 @@ void Ground::fn_802EB454(int) {
 
 void Ground::Update(float dt) {
     fn_80082CC8();
-    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot17()) {
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->field_0x238->UnkSlot17()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon(m_player->field_0x238->fn_800813B8());
         float weight = 0.0f;
         if (weapon.get() != 0) {
@@ -140,18 +141,18 @@ void Ground::Update(float dt) {
 
     float speedSq = m_player->field_0x18.LengthSquared();
     if (speedSq > 250.0f * 250.0f) {
-        m_player->field_0xA0.Set(0);
+        m_player->m_abilities.Set(PlayerAbility::StickToGround);
     } else {
-        m_player->field_0xA0.Reset(0);
+        m_player->m_abilities.Reset(PlayerAbility::StickToGround);
     }
 
-    if (!m_player->field_0xA8.Test(0x3C) && speedSq > 150.0f * 150.0f) {
-        m_player->field_0xA8.Set(0x3B);
+    if (!m_player->m_status.Test(PlayerStatus::ParallelMove) && speedSq > 150.0f * 150.0f) {
+        m_player->m_status.Set(PlayerStatus::HighSpeed);
     } else {
-        m_player->field_0xA8.Reset(0x3B);
+        m_player->m_status.Reset(PlayerStatus::HighSpeed);
     }
 
-    if (!m_player->field_0xA8.Test(2)) {
+    if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
         Vector3 edgePos;
         if (fn_80096E20(&edgePos, m_player)) {
             m_player->m_position = edgePos;
@@ -163,12 +164,12 @@ void Ground::Update(float dt) {
     } else {
         float postSpeedSq = m_player->field_0x18.LengthSquared();
         if (postSpeedSq > s_runFlagSpeed * s_runFlagSpeed) {
-            m_player->field_0xA0.Set(4);
+            m_player->m_abilities.Set(PlayerAbility::Sliding);
         } else {
-            m_player->field_0xA0.Reset(4);
+            m_player->m_abilities.Reset(PlayerAbility::Sliding);
         }
 
-        if (!m_player->field_0xA0.Test(0) &&
+        if (!m_player->m_abilities.Test(PlayerAbility::StickToGround) &&
             Dot(m_player->field_0x1C8, m_player->field_0xF4) < 0.42261827f) {
             m_player->field_0x18 = m_player->field_0x1C8 * 100.0f;
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -179,7 +180,7 @@ void Ground::Update(float dt) {
 }
 
 void Ground::fn_800831D8(float dt) {
-    if (m_player->field_0xA8.Test(0x3C)) {
+    if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_state = 1;
         m_subState = 0;
         fn_80082FF4(dt);
@@ -198,7 +199,8 @@ void Ground::fn_800831D8(float dt) {
     Vector3 pathFwd;
     Vector3 pathUp;
     if (fn_8007646C(&m_loopPath)) {
-        if (m_player->field_0xA0.Test(0) && fn_800ABBA4(&m_loopPath, m_player)) {
+        if (m_player->m_abilities.Test(PlayerAbility::StickToGround) &&
+            fn_800ABBA4(&m_loopPath, m_player)) {
             fn_800ABAE8(&m_loopPath, &pathPos, &pathFwd, &pathUp);
             float mag = inputDir.Length();
             inputDir = pathFwd.Normalized() * mag;
@@ -215,7 +217,7 @@ void Ground::fn_800831D8(float dt) {
         return;
     }
 
-    if (!m_player->field_0xA8.Test(0x1B)) {
+    if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         fn_80082C48();
     } else if (inputDir.LengthSquared() < 0.9f * 0.9f) {
         m_accel *= 0.9f;
@@ -262,7 +264,7 @@ void Ground::fn_800831D8(float dt) {
             if (m_accel < nextAccel) {
                 m_accel = nextAccel;
             }
-        } else if (m_player->field_0xA8.Test(0x3B)) {
+        } else if (m_player->m_status.Test(PlayerStatus::HighSpeed)) {
             inputDir = forward * inputDir.Length();
             if (m_accel < nextAccel) {
                 m_accel = nextAccel;
@@ -327,15 +329,15 @@ void Ground::fn_800831D8(float dt) {
         fastRun = true;
     }
 
-    if (m_player->field_0xA8.Test(0x1E)) {
+    if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         dashEffect = false;
     }
 
     m_player->field_0x230->fn_800AA7B8(animRate);
     if (fastRun) {
-        m_player->field_0xA8.Set(3);
+        m_player->m_status.Set(PlayerStatus::FastRun);
     } else {
-        m_player->field_0xA8.Reset(3);
+        m_player->m_status.Reset(PlayerStatus::FastRun);
     }
 
     if (m_player->m_character >= CHARACTER_SHADOW) {
@@ -348,7 +350,7 @@ void Ground::fn_800831D8(float dt) {
 }
 
 void Ground::fn_80082FF4(float dt) {
-    if (!m_player->field_0xA8.Test(0x3C)) {
+    if (!m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_state = 0;
         m_subState = 0;
         fn_800831D8(dt);
@@ -381,7 +383,7 @@ void Ground::fn_80082FF4(float dt) {
     }
     m_player->field_0x230->fn_800AA7B8(animRate);
 
-    if (!m_player->field_0xA8.Test(0x1B) &&
+    if (!m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->field_0x18.LengthSquared() < s_stopSpeed * s_stopSpeed) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
     }
@@ -391,7 +393,7 @@ void Ground::fn_80082F04(float) {
     switch (m_subState) {
     case 0: {
         m_player->field_0x240->PlaySound(7);
-        m_player->field_0xA8.Set(0x1A);
+        m_player->m_status.Set(PlayerStatus::Brake);
         PlayerMotion *motion = m_player->field_0x230;
         int motionId = 10;
         if (m_state == 2) {
@@ -403,7 +405,7 @@ void Ground::fn_80082F04(float) {
     }
     case 1:
         if (fn_800A9E1C(m_player)) {
-            m_player->field_0xA8.Reset(0x1A);
+            m_player->m_status.Reset(PlayerStatus::Brake);
             m_state = 0;
             m_subState = 0;
         }
@@ -418,10 +420,10 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
     if (fn_8007646C(&m_loopPath)) {
         return 0;
     }
-    if (m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel)) {
+    if (m_player->m_status.Test(PlayerStatus::IgnoreAccel)) {
         return 0;
     }
-    if (!m_player->field_0xA8.Test(0x1B)) {
+    if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         return 0;
     }
     if (m_player->field_0x18.LengthSquared() < 200.0f * 200.0f) {
@@ -437,20 +439,20 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
 }
 
 void Ground::fn_80082D9C(const UnkHandle_800ABCE8 &path) {
-    m_player->field_0xA8.Set(0x31);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     fn_80076A58(&m_loopPath, path);
     fn_800ABAA4(&m_loopPath, false);
 }
 
 void Ground::fn_80082D4C() {
     if (fn_8007646C(&m_loopPath)) {
-        m_player->field_0xA8.Reset(0x31);
+        m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
         fn_8007684C(&m_loopPath);
     }
 }
 
 void Ground::fn_80082CC8() {
-    if (m_player->field_0xA8.Test(0x1E)) {
+    if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         m_accelMin = 1000.0f;
         m_accelMax = 3000.0f;
     } else {

@@ -32,9 +32,9 @@ bool Sliding::fn_802EB530(int previousId, const InitializeArgs &) {
 }
 
 void Sliding::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA8.Set(7);
-    m_player->field_0xA0.Set(1);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_status.Set(PlayerStatus::Sliding);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x230->fn_8006CB7C(8, 10.0f);
     m_player->field_0x230->fn_800AA7B8(1.0f);
     m_savedRadius = m_player->m_radius;
@@ -45,9 +45,9 @@ void Sliding::Initialize(int, const InitializeArgs &) {
 }
 
 void Sliding::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(7);
-    m_player->field_0xA0.Reset(1);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::Sliding);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->SetRadius(m_savedRadius);
     fn_8008D960();
 }
@@ -81,17 +81,17 @@ void Sliding::Update(float dt) {
         break;
     }
 
-    if (m_player->field_0xA8.Test(2)) {
-        m_player->field_0xA0.Set(1);
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
+        m_player->m_abilities.Set(PlayerAbility::Jump);
     } else {
-        m_player->field_0xA0.Reset(1);
+        m_player->m_abilities.Reset(PlayerAbility::Jump);
     }
 
     Vector3 perp;
     Vector3 parallel;
     fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
     if (parallel.LengthSquared() > perp.LengthSquared()) {
-        if (m_player->field_0xA8.Test(2)) {
+        if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         } else {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -101,7 +101,7 @@ void Sliding::Update(float dt) {
 
 void Sliding::fn_8008DA84(float dt) {
     fn_8008D8C4(true);
-    if (m_player->field_0xA8.Test(0x1B)) {
+    if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
         fn_80093AF8(m_player, 2.0f * dt);
         m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
@@ -140,13 +140,13 @@ void Sliding::fn_8008DA10(float) {
 
 void Sliding::fn_8008D9B0() {
     fn_800A2D54(m_player->field_0x23C, s_minRadius - MetersToUnits(0.01f));
-    m_player->field_0xA8.Set(0x35);
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->field_0x234, 6);
 }
 
 void Sliding::fn_8008D960() {
     fn_800A2D30(m_player->field_0x23C);
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
 }
 

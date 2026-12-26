@@ -35,41 +35,43 @@ class Launch : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Launch: clears m_flags, stores the normalized m_player->field_0x18 in m_launchDir
      * (required before Update() reads it), static_casts args to const InitializeArgsLaunch &
-     * (caller must pass InitializeArgsLaunch, unchecked), sets m_flags bit 0 when
-     * (field_0x8 & 0x1) != 0 and player flag 0x40 when (field_0x8 & 0x2) != 0, updates player
-     * flags (clears 2, sets 0 and 0x38), and then:
-     * - when m_flags bit 0 is set: plays motion 0xC (blend 0.0f), sets field_0xA0 bits 2 and 6,
-     *   sets player flag 0x35, and calls fn_80077950(m_player->field_0x234, 4);
-     * - otherwise: sets field_0xA0 bit 7, plays motion 0x26 (blend 0.0f), and when
+     * (caller must pass InitializeArgsLaunch, unchecked), sets m_flags bit 0 when (field_0x8 & 0x1)
+     * != 0 and the status bit AimWithBody when (field_0x8 & 0x2) != 0, clears the status bit
+     * OnGround, sets the status bits Gravity and KeepRotation, and then:
+     * - when m_flags bit 0 is set: plays motion 0xC (blend 0.0f), sets the abilities HomingAttack
+     *   and Attack, sets the status bit BehaviorAttack, and calls
+     *   fn_80077950(m_player->field_0x234, 4);
+     * - otherwise: sets the ability UseWeapon, plays motion 0x26 (blend 0.0f), and when
      *   m_player->field_0x54 != -1 and !g_gameState.currentStage.isTwoPlayer spawns effect 0x5C on
      *   m_player->field_0x23C (kind 1).
      * m_player, m_player->field_0x230, m_player->field_0x234 (when m_flags bit 0 is set), and
      * m_player->field_0x23C (when spawning effect 0x5C) must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits Launch: clears player flags 0, 0x38, and 0x40, resets field_0xA0 bit 7, calls
-     * m_player->field_0x230->fn_800AA700(false), and when m_flags bit 0 is set resets field_0xA0
-     * bit 2 (unless nextId == 2), clears player flag 0x35, and calls
-     * fn_8007792C(m_player->field_0x234). m_player, m_player->field_0x230, and
-     * m_player->field_0x234 (when m_flags bit 0 is set) must be non-null (unchecked). */
+    /* Exits Launch: clears the status bits Gravity, KeepRotation and AimWithBody, resets the
+     * ability UseWeapon, calls m_player->field_0x230->fn_800AA700(false), and when m_flags bit 0 is
+     * set resets the ability HomingAttack (unless nextId == 2), clears the status bit
+     * BehaviorAttack, and calls fn_8007792C(m_player->field_0x234). m_player,
+     * m_player->field_0x230, and m_player->field_0x234 (when m_flags bit 0 is set) must be non-null
+     * (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty command-handler override. */
     virtual void fn_80072420(CharCommand *command);
     /* Requires Initialize() to have initialized m_launchDir before the first call. Adds
      * m_player->field_0xB8 * 220.0f to m_player->field_0x24 via Vector3::Add, calls
-     * m_player->fn_80079720() and fn_8009728C(m_player, 0). When m_player->field_0xA4 bit 8 is
-     * set, sets player flag 0x40; otherwise, if the dot product of normalized m_player->field_0x18
-     * and m_launchDir is <= cos(45 deg), requests behaviour 2 via fn_800A7F14(InitializeArgs(2))
-     * and returns immediately regardless of whether the executer accepts or declines; else if
-     * player flag 2 is set, requests behaviour 3 via fn_800A7F14(InitializeArgs(3)) and returns
-     * immediately regardless of the executer's result. Only frames that reach this tail without
-     * requesting a transition run the motion and rotation updates: enables motion mode when
-     * m_player->field_0x230->fn_800AA640() is true; when m_flags bit 0 is set, calls
-     * fn_80093AF8(m_player, 12.0f * dt) if player flag 0x1B is set; otherwise computes up from
-     * m_player->fn_80079698() (substituting m_player->fn_800796DC() when dot(up, forward)
-     * < -0.998f, or its negation when dot(up, forward)
-     * > 0.998f) and blends m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate
-     * 12.0f * dt via fn_8040F16C. m_player, m_player->field_0x230, and m_player->field_0x22C (when
-     * a transition is requested) must be non-null (unchecked). */
+     * m_player->fn_80079720() and fn_8009728C(m_player, 0). When the touch flag LaunchContinue is
+     * set, sets the status bit AimWithBody; otherwise, if the dot product of normalized
+     * m_player->field_0x18 and m_launchDir is <= cos(45 deg), requests behaviour 2 via
+     * fn_800A7F14(InitializeArgs(2)) and returns immediately regardless of whether the executer
+     * accepts or declines; else if the status bit OnGround is set, requests behaviour 3 via
+     * fn_800A7F14(InitializeArgs(3)) and returns immediately regardless of the executer's result.
+     * Only frames that reach this tail without requesting a transition run the motion and rotation
+     * updates: enables motion mode when m_player->field_0x230->fn_800AA640() is true; when m_flags
+     * bit 0 is set, calls fn_80093AF8(m_player, 12.0f * dt) if the status bit HasInput is set;
+     * otherwise computes up from m_player->fn_80079698() (substituting m_player->fn_800796DC() when
+     * dot(up, forward) < -0.998f, or its negation when dot(up, forward) > 0.998f) and blends
+     * m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate 12.0f * dt via
+     * fn_8040F16C. m_player, m_player->field_0x230, and m_player->field_0x22C (when a transition is
+     * requested) must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Launch for the player and constructs it when allocation succeeds (name

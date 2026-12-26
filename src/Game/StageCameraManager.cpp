@@ -216,7 +216,7 @@ class UnkStageCameraImpl_801CBB30 {
      * 1: UpdateSlot has work; bits 2 and 3: passed to UnkSlot4; bit 4: STATE_DEAD entered; bit 5:
      * release the slot. */
     /* 0x70 */ UnkBitFlags_80014E04 m_flags;
-    /* Bit 0: the phase of bit 0x3C of the target's bit set is running; bit 1: m_slot was active
+    /* Bit 0: the phase of the player's status bit ParallelMove is running; bit 1: m_slot was active
      * when it began. */
     /* 0x74 */ UnkBitFlags_80014E04 m_flags2;
     /* 0x78 */ UnkCameraTrigger_801C8AD0 *m_currentTrigger;
@@ -298,7 +298,7 @@ void UnkStageCameraImpl_801CBB30::UpdateFlags() {
             m_flags.Set(4);
             SetState(STATE_DEAD, 0, 0);
         }
-    } else if (m_target->field_0x40.Test(0x3C)) {
+    } else if (m_target->m_playerStatus.Test(Player::PlayerStatus::ParallelMove)) {
         m_flags.Set(1);
         m_flags.Set(3);
         if (!m_flags2.Test(0)) {
@@ -560,7 +560,8 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             UnkCameraModeParams_8000EBB0 modeParams(
                 UnkManager_80009548::Instance()->GetStart(m_index), m_target->m_cameraTargetPos,
                 g_unk805F1708, g_unk805EDFA8, 0);
-            UnkCameraParams_8000B31C params(m_target->field_0x40.Test(2) ? 1.0f : 0.2f);
+            UnkCameraParams_8000B31C params(
+                m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround) ? 1.0f : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
             m_entry = fn_8026F464(mode, 0x15, 2, &params, 0);
         }

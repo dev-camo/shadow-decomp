@@ -23,21 +23,21 @@ bool Fly::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Fly::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0x38);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->field_0x230->fn_8006CB7C(0, 5.0f);
 }
 
 void Fly::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x38);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
 }
 
 void Fly::fn_80072420(CharCommand *) {}
 
 void Fly::Update(float dt) {
     m_player->field_0x24 += m_player->field_0xB8 * 1200.0f;
-    m_player->field_0xA8.Set(2);
+    m_player->m_status.Set(PlayerStatus::OnGround);
     m_player->fn_80079720();
-    m_player->field_0xA8.Reset(2);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     fn_8009728C(m_player, 0);
 
     UnkRotation3 rot = m_player->m_rotation;

@@ -26,9 +26,9 @@ PlayerTargetBase::~PlayerTargetBase() {}
 
 void PlayerTargetBase::Update() {
     if (m_target != 0) {
-        if (!m_owner->field_0xA8.Test(0x45)) {
+        if (!m_owner->m_status.Test(PlayerStatus::KeepTargetPosition)) {
             Vector3 pos;
-            if (m_owner->field_0xA8.Test(PlayerStatus::Drive)) {
+            if (m_owner->m_status.Test(PlayerStatus::Drive)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->field_0x258.lock());
                 vehicle->GetPosition(&pos, 0);
             } else {
@@ -36,7 +36,8 @@ void PlayerTargetBase::Update() {
             }
             fn_800CCE38(m_target.get(), pos);
         }
-        if (m_owner->field_0xA8.Test(0x27) || m_owner->field_0xA8.Test(0x44)) {
+        if (m_owner->m_status.Test(PlayerStatus::Hidden) ||
+            m_owner->m_status.Test(PlayerStatus::NoTarget)) {
             m_target->ClearFlags(1);
         } else {
             m_target->SetFlags(1);
@@ -44,7 +45,8 @@ void PlayerTargetBase::Update() {
     }
 
     float targetAngle = 0.0f;
-    if (m_owner->field_0xA8.Test(0x42) && m_owner->field_0xA8.Test(0x1B)) {
+    if (m_owner->m_status.Test(PlayerStatus::Lean) &&
+        m_owner->m_status.Test(PlayerStatus::HasInput)) {
         float speed = m_owner->field_0xB8.Length();
         targetAngle = s_maxLeanAngle * Min(speed, 1.0f);
         switch (fn_80093C60(m_owner, &m_owner->field_0xB8)) {
@@ -102,7 +104,7 @@ boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direct
     list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
-    if (!m_owner->field_0xA8.Test(0x25)) {
+    if (!m_owner->m_status.Test(PlayerStatus::SuperFlight)) {
         list->KeepInCone(m_owner->m_position, -m_owner->fn_80079698(), 0.0f);
     }
 

@@ -36,10 +36,10 @@ void ExternalControl::Initialize(int, const InitializeArgs &args) {
     m_rotPtr = extArgs->field_0x14;
     m_controlFlags = extArgs->field_0x18;
     m_flags.Clear();
-    m_player->field_0xA8.Set(0x29);
-    m_player->field_0xA8.Reset(2);
+    m_player->m_status.Set(PlayerStatus::ExternalControl);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     if ((m_controlFlags & 0x1) != 0) {
-        m_player->field_0xA0.Set(1);
+        m_player->m_abilities.Set(PlayerAbility::Jump);
     }
     if ((m_controlFlags & 0x2) != 0 && !m_controller.expired()) {
         boost::shared_ptr<CharInfo> controller(m_controller.lock());
@@ -48,8 +48,8 @@ void ExternalControl::Initialize(int, const InitializeArgs &args) {
 }
 
 void ExternalControl::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x29);
-    m_player->field_0xA0.Reset(1);
+    m_player->m_status.Reset(PlayerStatus::ExternalControl);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
     if ((m_controlFlags & 0x2) != 0 && !m_controller.expired()) {
         boost::shared_ptr<CharInfo> controller(m_controller.lock());
         controller->ReceiveCommand(new LeaveCommand(m_player->field_0x260, m_player->m_position));

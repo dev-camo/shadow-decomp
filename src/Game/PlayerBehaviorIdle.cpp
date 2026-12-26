@@ -29,7 +29,7 @@ void Idle::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x132:
         m_idleCount++;
-        if (m_idleCount >= 5 && !m_player->field_0xA8.Test(0x1E)) {
+        if (m_idleCount >= 5 && !m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_idleCount = 0;
             m_player->field_0x230->fn_800AA7B8(-2.0f);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -45,54 +45,55 @@ bool Idle::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Idle::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0x3E);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA0.Reset(0);
-    m_player->field_0xA0.Set(1);
-    m_player->field_0xA0.Set(3);
-    m_player->field_0xA0.Set(5);
-    m_player->field_0xA0.Set(6);
-    m_player->field_0xA0.Set(7);
-    m_player->field_0xA0.Set(9);
+    m_player->m_status.Set(PlayerStatus::UpFollowsGround);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_abilities.Reset(PlayerAbility::StickToGround);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
+    m_player->m_abilities.Set(PlayerAbility::LightDash);
+    m_player->m_abilities.Set(PlayerAbility::SpinDash);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
+    m_player->m_abilities.Set(PlayerAbility::WaitTalking);
     m_player->field_0x230->fn_800AA700(true);
     m_player->field_0x230->fn_8006CB7C(0, 5.0f);
     m_idleCount = 0;
 }
 
 void Idle::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0x3E);
-    m_player->field_0xA8.Reset(1);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(3);
-    m_player->field_0xA0.Reset(5);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA0.Reset(9);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
+    m_player->m_status.Reset(PlayerStatus::StandStill);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::LightDash);
+    m_player->m_abilities.Reset(PlayerAbility::SpinDash);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_abilities.Reset(PlayerAbility::WaitTalking);
     m_player->field_0x230->fn_800AA700(false);
 }
 
 void Idle::Update(float) {
-    if (!m_player->field_0xA8.Test(0x47)) {
+    if (!m_player->m_status.Test(PlayerStatus::Loaded2)) {
         return;
     }
 
     m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 
-    if (fn_8009330C(m_player) && !m_player->field_0xA8.Test(0x1B) &&
-        IsNearZero(m_player->field_0x18) && m_player->field_0xA8.Test(2)) {
-        m_player->field_0xA8.Set(1);
+    if (fn_8009330C(m_player) && !m_player->m_status.Test(PlayerStatus::HasInput) &&
+        IsNearZero(m_player->field_0x18) && m_player->m_status.Test(PlayerStatus::OnGround)) {
+        m_player->m_status.Set(PlayerStatus::StandStill);
     } else {
-        m_player->field_0xA8.Reset(1);
+        m_player->m_status.Reset(PlayerStatus::StandStill);
     }
 
-    if (!m_player->field_0xA8.Test(2)) {
+    if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
 
-    if (m_player->field_0x18.LengthSquared() > 25.0f || m_player->field_0xA8.Test(0x1B)) {
+    if (m_player->field_0x18.LengthSquared() > 25.0f ||
+        m_player->m_status.Test(PlayerStatus::HasInput)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
     }
 }

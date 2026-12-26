@@ -125,10 +125,10 @@ void PlayerBase::fn_80079860() {
 
 bool PlayerBase::fn_80079770() {
     s32 index = field_0x54;
-    if (field_0xA8.Test(0x24)) {
+    if (m_status.Test(PlayerStatus::Super)) {
         return false;
     }
-    if (field_0xA8.Test(0x20)) {
+    if (m_status.Test(PlayerStatus::Barrier)) {
         return false;
     }
     if (index >= 0) {
@@ -177,12 +177,12 @@ Vector3 PlayerBase::fn_80079508(const Vector3 &target) {
 }
 
 void PlayerBase::fn_800794C8() {
-    field_0xA8.Reset(0x23);
-    field_0xA8.Reset(0x22);
+    m_status.Reset(PlayerStatus::DarkAwake);
+    m_status.Reset(PlayerStatus::HeroAwake);
 }
 
 void PlayerBase::fn_80079404() {
-    if (field_0xA8.Test(0x14) || field_0xA8.Test(0x15)) {
+    if (m_status.Test(PlayerStatus::ChaosControl) || m_status.Test(PlayerStatus::Slow)) {
         ReceiveCommand(new StartActionCommand(0));
     }
 }
@@ -194,9 +194,9 @@ void PlayerBase::fn_8007939C(bool add) {
         m_invincibleCount--;
     }
     if (m_invincibleCount > 0) {
-        field_0xA8.Set(PlayerStatus::Invincible);
+        m_status.Set(PlayerStatus::Invincible);
     } else {
-        field_0xA8.Reset(PlayerStatus::Invincible);
+        m_status.Reset(PlayerStatus::Invincible);
     }
 }
 
@@ -207,9 +207,9 @@ void PlayerBase::fn_80079334(bool add) {
         m_unlimitedBulletCount--;
     }
     if (m_unlimitedBulletCount > 0) {
-        field_0xA8.Set(PlayerStatus::UnlimitedBullet);
+        m_status.Set(PlayerStatus::UnlimitedBullet);
     } else {
-        field_0xA8.Reset(PlayerStatus::UnlimitedBullet);
+        m_status.Reset(PlayerStatus::UnlimitedBullet);
     }
 }
 
@@ -217,29 +217,29 @@ void PlayerBase::fn_800792D4(float duration) {
     if (field_0x8C < duration) {
         field_0x8C = duration;
     }
-    if (!field_0xA8.Test(0x2B)) {
-        field_0xA8.Set(0x2B);
+    if (!m_status.Test(PlayerStatus::IgnoreInputForTime)) {
+        m_status.Set(PlayerStatus::IgnoreInputForTime);
         fn_8007922C();
     }
 }
 
 void PlayerBase::fn_80079284() {
-    if (!field_0xA8.Test(0x2D)) {
-        field_0xA8.Set(0x2D);
+    if (!m_status.Test(PlayerStatus::IgnoreInputUntilFall)) {
+        m_status.Set(PlayerStatus::IgnoreInputUntilFall);
         fn_8007922C();
     }
 }
 
 void PlayerBase::fn_8007922C() {
     m_ignoreInputCount++;
-    field_0xA8.Set(PlayerStatus::IgnoreInput);
+    m_status.Set(PlayerStatus::IgnoreInput);
     fn_800790B4();
 }
 
 void PlayerBase::fn_800791BC() {
     m_ignoreInputCount--;
     if (m_ignoreInputCount == 0) {
-        field_0xA8.Reset(PlayerStatus::IgnoreInput);
+        m_status.Reset(PlayerStatus::IgnoreInput);
     }
     fn_80079074();
 }
@@ -248,28 +248,28 @@ void PlayerBase::fn_8007914C(float duration) {
     if (field_0x94 < duration) {
         field_0x94 = duration;
     }
-    if (!field_0xA8.Test(0x2F)) {
-        field_0xA8.Set(0x2F);
+    if (!m_status.Test(PlayerStatus::IgnoreAccelForTime)) {
+        m_status.Set(PlayerStatus::IgnoreAccelForTime);
         fn_800790B4();
     }
 }
 
 void PlayerBase::fn_800790EC() {
-    if (!field_0xA8.Test(0x30)) {
-        field_0xA8.Set(0x30);
+    if (!m_status.Test(PlayerStatus::IgnoreAccelUntilFall)) {
+        m_status.Set(PlayerStatus::IgnoreAccelUntilFall);
         fn_800790B4();
     }
 }
 
 void PlayerBase::fn_800790B4() {
     m_ignoreAccelCount++;
-    field_0xA8.Set(PlayerStatus::IgnoreAccel);
+    m_status.Set(PlayerStatus::IgnoreAccel);
 }
 
 void PlayerBase::fn_80079074() {
     m_ignoreAccelCount--;
     if (m_ignoreAccelCount == 0) {
-        field_0xA8.Reset(PlayerStatus::IgnoreAccel);
+        m_status.Reset(PlayerStatus::IgnoreAccel);
     }
 }
 
@@ -278,24 +278,24 @@ void PlayerBase::fn_80079028(float duration) {
         field_0x27C = duration;
     }
     if (field_0x27C > 0.0f) {
-        field_0xA8.Set(0x18);
+        m_status.Set(PlayerStatus::InvincibleForTime);
     }
 }
 
 void PlayerBase::fn_80078FEC() {
     if (field_0x27C > 0.0f) {
         field_0x27C = 0.0f;
-        field_0xA8.Reset(0x18);
+        m_status.Reset(PlayerStatus::InvincibleForTime);
     }
 }
 
 void PlayerBase::fn_80078F64(float dt) {
     if (field_0x27C > 0.0f) {
-        field_0xA8.Set(0x18);
+        m_status.Set(PlayerStatus::InvincibleForTime);
         field_0x27C -= dt;
         if (field_0x27C <= 0.0f) {
             field_0x27C = 0.0f;
-            field_0xA8.Reset(0x18);
+            m_status.Reset(PlayerStatus::InvincibleForTime);
         }
     }
 }

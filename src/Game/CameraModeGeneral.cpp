@@ -384,7 +384,7 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
 
     float speed = field_0x18->field_0xC.Length();
 
-    if (speed > s_unk805EF8C8 && field_0x18->field_0x40.Test(2)) {
+    if (speed > s_unk805EF8C8 && field_0x18->m_playerStatus.Test(Player::PlayerStatus::OnGround)) {
         float weight = (speed - s_unk805EF8C8) / (s_unk805EF8CC - s_unk805EF8C8);
 
         weight = Min(weight, 1.0f);
@@ -771,7 +771,8 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
         if (field_0xF4 < s_unk805EF8B8) {
             field_0x118 =
                 s_unk805EF898 * ((field_0xF4 - s_unk805EF8B0) / (s_unk805EF8B8 - s_unk805EF8B0));
-        } else if (speed < s_unk805EF8A8 || !field_0x18->field_0x40.Test(2)) {
+        } else if (speed < s_unk805EF8A8 ||
+                   !field_0x18->m_playerStatus.Test(Player::PlayerStatus::OnGround)) {
             field_0x118 = s_unk805EF898;
         } else if (speed < s_unk805EF8AC) {
             field_0x118 =

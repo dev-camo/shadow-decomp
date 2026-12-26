@@ -17,7 +17,7 @@ void PJSCameraTargetInfo::UnkSlot0() {
     field_0x18 = Vector3(0.0f, 1.0f, 0.0f);
     field_0x24 = Vector3(0.0f, 0.0f, -1.0f);
     field_0x30 = Vector3(0.0f, 1.0f, 0.0f);
-    field_0x40.Clear();
+    m_playerStatus.Clear();
     field_0x4C = lbl_805F1358;
 }
 

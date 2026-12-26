@@ -40,7 +40,7 @@ void WallJump::Initialize(int, const InitializeArgs &args) {
         m_player->field_0x18 = m_jumpDir * 200.0f;
         fn_800A2D54(m_player->field_0x23C, 5.0f);
     } else {
-        m_player->field_0xA8.Set(0);
+        m_player->m_status.Set(PlayerStatus::Gravity);
         m_timer = 0.75f;
         m_player->field_0x18 = m_jumpDir * 60.0f;
     }
@@ -48,8 +48,8 @@ void WallJump::Initialize(int, const InitializeArgs &args) {
 }
 
 void WallJump::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(5);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->field_0x68.Clear();
     fn_800A2D30(m_player->field_0x23C);
 }
@@ -60,7 +60,7 @@ void WallJump::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    if (m_player->field_0xA8.Test(0)) {
+    if (m_player->m_status.Test(PlayerStatus::Gravity)) {
         m_player->field_0x24 += m_jumpDir * 400.0f;
     } else {
         m_player->field_0x24 += m_jumpDir * 450.0f;
@@ -69,11 +69,11 @@ void WallJump::Update(float dt) {
         }
     }
     m_player->fn_80079720();
-    m_player->field_0xA8.Reset(0x1B);
+    m_player->m_status.Reset(PlayerStatus::HasInput);
     fn_80093AF8(m_player, 20.0f * dt);
     m_prevVel = m_player->field_0x18;
     fn_8009728C(m_player, 0);
-    if (m_player->field_0xA8.Test(2)) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }
@@ -109,7 +109,8 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     if (Dot(hit->GetNormal(), m_prevVel) > 0.0f) {
         return;
     }
-    if (!m_player->field_0xA8.Test(0) && (attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
+    if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & lbl_805E4518) == 0 &&
+        (attr & lbl_805E4514) != 0) {
         Vector3 normal(hit->GetFaceNormal());
         m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
     } else {

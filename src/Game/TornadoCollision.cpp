@@ -113,8 +113,8 @@ void TornadoCollision::ProcessHits(float) {
 
                 if (charInfo.get() != 0) {
                     /* Only a character info whose word at 0x5C is 1 or 2 and whose word at 0x50
-                     * (the constructor argument) is 1 is offered, and not while bit 0x14 of the
-                     * bit set at 0xA8 is set. */
+                     * (the constructor argument) is 1 is offered, and not while the status bit
+                     * ChaosControl is set. */
                     if (charInfo->field_0x5C == 1 || charInfo->field_0x5C == 2) {
                         if (charInfo->field_0x50 == 1) {
                             /* The original checks field_0x50 == 1 a second time before casting to
@@ -125,7 +125,7 @@ void TornadoCollision::ProcessHits(float) {
                                 boost::shared_ptr<Player::Player> player =
                                     boost::static_pointer_cast<Player::Player>(charInfo);
 
-                                if (player->field_0xA8.Test(0x14)) {
+                                if (player->m_status.Test(Player::PlayerStatus::ChaosControl)) {
                                     continue;
                                 }
                             }

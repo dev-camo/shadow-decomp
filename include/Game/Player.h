@@ -57,10 +57,9 @@ extern "C" {
 void fn_80077294(Player::Player *player, s32 id);
 /* Returns bit 3 of the player's motion work flags (behaviour and signature inferred). */
 bool fn_800A9E1C(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Test bit 10 (fn_800B78B0), bit 15 (fn_800B7938), bit 8 (fn_800B79C0), bit 2 (fn_800B7AD0) or
- * bit 41 (fn_800B7828) of the bit set at 0xA8 of the Player::PlayerBase that
- * boost::dynamic_pointer_cast (0x80074630) gives for charInfo, or false when there is none
- * (behaviour inferred). */
+/* Test the status bit ElectricCircuit (fn_800B78B0), Stream (fn_800B7938), Grind (fn_800B79C0),
+ * OnGround (fn_800B7AD0) or ExternalControl (fn_800B7828) of the player that charInfo is, or return
+ * false when it is none. */
 bool fn_800B78B0(const boost::shared_ptr<CharInfo> &charInfo);
 bool fn_800B7938(const boost::shared_ptr<CharInfo> &charInfo);
 bool fn_800B79C0(const boost::shared_ptr<CharInfo> &charInfo);

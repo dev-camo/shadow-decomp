@@ -37,9 +37,9 @@ bool Super::fn_802EB530(int, const InitializeArgs &) {
 
 void Super::Initialize(int, const InitializeArgs &) {
     CharacterResourceManagerSingleton::Instance()->AddRef(kSuperManagerEntry);
-    m_player->field_0xA0.Set(2);
-    m_player->field_0xA0.Set(7);
-    m_player->field_0xA0.Set(9);
+    m_player->m_abilities.Set(PlayerAbility::HomingAttack);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
+    m_player->m_abilities.Set(PlayerAbility::WaitTalking);
     m_accel = 0.0f;
     field_0x28 = 0.0f;
     SetState(STATE_WAIT_LOADED);
@@ -47,9 +47,9 @@ void Super::Initialize(int, const InitializeArgs &) {
 
 void Super::fn_802EB454(int) {
     CharacterResourceManagerSingleton::Instance()->Release(kSuperManagerEntry);
-    m_player->field_0xA0.Reset(2);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA0.Reset(9);
+    m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_abilities.Reset(PlayerAbility::WaitTalking);
 }
 
 void Super::fn_80072420(CharCommand *command) {
@@ -83,20 +83,18 @@ void Super::UpdateWaitLoaded() {
 /* In order:
  * - Only while m_subState is 0 (EnterActive clears it): calls the motion's fn_8006CB7C with 0x2B
  *   and 10.0f and increments m_subState.
- * - m_accel: UpdateAccel while bit 0x1B of the player's bit set is clear; otherwise 250 when
- *   bit 0x3C is set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9;
- *   otherwise 250 + 150 * (dot - 0.766) / (1 - 0.766), where dot is the dot product of the
- *   player's facing direction (fn_800796DC) and that vector normalised, or 250 when dot is below
- *   0.766.
- * - Adds the vector at 0xB8 times m_accel to the player's vector at 0x24. When the part of
- *   the offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is
- *   longer than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
- * - Calls fn_80079720, clears bit 2 of the bit set and calls fn_8009728C with 0.
- * - When bit 0x3C is set: sets field_0x28 to 15 and passes fn_80093FC0's vector and
- *   field_0x28 * dt to fn_80093BA0. Otherwise field_0x28 is 4 while the squared length of the
- *   vector at 0x18 is at most 150 * 150, 2 when it is above 300 * 300, and in between
- *   2 + 2 * (length - 300) / -150; then, only when bit 0x1B is set, it passes field_0x28 * dt to
- *   fn_80093AF8. */
+ * - m_accel: UpdateAccel while the status bit HasInput is clear; otherwise 250 when ParallelMove is
+ *   set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9; otherwise 250 + 150 *
+ *   (dot - 0.766) / (1 - 0.766), where dot is the dot product of the player's facing direction
+ *   (fn_800796DC) and that vector normalised, or 250 when dot is below 0.766.
+ * - Adds the vector at 0xB8 times m_accel to the player's vector at 0x24. When the part of the
+ *   offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is longer
+ *   than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
+ * - Calls fn_80079720, clears the status bit OnGround and calls fn_8009728C with 0.
+ * - When ParallelMove is set: sets field_0x28 to 15 and passes fn_80093FC0's vector and field_0x28
+ *   * dt to fn_80093BA0. Otherwise field_0x28 is 4 while the squared length of the vector at 0x18
+ *   is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 * (length - 300) /
+ *   -150; then, only when HasInput is set, it passes field_0x28 * dt to fn_80093AF8. */
 void Super::UpdateActive(float dt) {
     /* The original compares m_subState with beq and b, which a switch with one case produces
      * (an if gives a single bne). */
@@ -108,9 +106,9 @@ void Super::UpdateActive(float dt) {
     }
 
     Vector3 vectorB8(m_player->field_0xB8);
-    if (!m_player->field_0xA8.Test(0x1B)) {
+    if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         UpdateAccel();
-    } else if (m_player->field_0xA8.Test(0x3C)) {
+    } else if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_accel = 250.0f;
     } else if (m_player->field_0xB8.LengthSquared() < 0.9f * 0.9f) {
         m_accel = 250.0f;
@@ -135,10 +133,10 @@ void Super::UpdateActive(float dt) {
     }
 
     m_player->fn_80079720();
-    m_player->field_0xA8.Reset(2);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     fn_8009728C(m_player, 0);
 
-    if (m_player->field_0xA8.Test(0x3C)) {
+    if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         field_0x28 = 15.0f;
         fn_80093BA0(m_player, fn_80093FC0(m_player), field_0x28 * dt);
     } else {
@@ -152,7 +150,7 @@ void Super::UpdateActive(float dt) {
             field_0x28 = 2.0f * ((speed - 300.0f) / -150.0f) + 2.0f;
         }
 
-        if (m_player->field_0xA8.Test(0x1B)) {
+        if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             fn_80093AF8(m_player, field_0x28 * dt);
         }
     }

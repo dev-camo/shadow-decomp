@@ -6,6 +6,7 @@
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/EffectKage.h"
 #include "Game/PlayerMotionEventArgs.h"
+#include "Game/PlayerStatus.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkCharacterId.h"
@@ -44,23 +45,7 @@ namespace Vehicle {
 class TVehicleBase;
 } // namespace Vehicle
 
-typedef UnkBitFlagArray<96> UnkPlayerFlags_8007A4D4;
-
 namespace Player {
-/* Bits of PlayerBase::field_0xA8. The North American Xbox release has the name PlayerStatus::Drive
- * in a text that complains about a player who drives without a vehicle (0xA3A90, in
- * PlayerTargetBase's Update). The names of the other bits are inferred from its texts about their
- * counts (see PlayerBase::m_ignoreInputCount). */
-namespace PlayerStatus {
-enum Bit {
-    Drive = 0x10,
-    Invincible = 0x17,
-    IgnoreInput = 0x2A,
-    IgnoreAccel = 0x2E,
-    UnlimitedBullet = 0x3F
-};
-} // namespace PlayerStatus
-
 class PlayerBase;
 class CharaColliMove;
 class Controller;
@@ -215,28 +200,26 @@ CHECK_SIZEOF(PlayerObject, 0x68);
 /* Player::PlayerBase (class name from RTTI, with CharInfo and Player::PlayerObject as its bases):
  * 0x290 bytes. Its constructor (0x80079F04) initialises members from 0x68 through 0x28C, and a
  * derived class's constructor starts its own members at 0x290 (0x80077328-3C). Gadgets cast the
- * character info they act on to it. Few members are mapped: the flags at 0xA0 and 0xA4, the
- * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14), the vectors at
- * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
- * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 that
- * Game/PlayerEffect.cpp's camera demo uses, the radius at 0x274, the flags at 0x214, the owned
- * UnkObject_80079F8C at 0x218 (a boost::scoped_ptr), the command unit at 0x21C, the weak pointer
- * at 0x260, the tasks at 0x268 and 0x26C and the pointers
- * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
- * Player::PlayerMotion), 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C
- * (Player::Effect), 0x240 (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see
- * UnkObject_80095BD4), 0x24C (see PlayerTargetBase), 0x250 (the owned history ring),
- * 0x254 (see UnkPlayerOptions_800AAF64) and 0x278 (see UnkPlayerRecord_800A2FC8). The
- * Player::Executer task also updates the vectors at 0xD0, 0xF4 and 0x100, the rotation at 0x10C
- * and the matrices at 0x11C and 0x14C. Player::SoundBase's constructor stores the new sound task
- * at 0x240 and its destructor clears it. Player::Effect's constructor stores the effect task at
- * 0x23C and its destructor clears it. The motion task dispatches events through the callback at
- * 0x74 and mirrors its work flags at 0xB4.
+ * character info they act on to it. Few members are mapped: the three sets of flags at 0xA0 to 0xA8
+ * (see Game/PlayerStatus.h), the vectors at 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super
+ * reads, the vector at 0xE8 (the ElecFan gadget scales it by -30 into the acceleration it sends the
+ * player), the matrix at 0x1E4 that Game/PlayerEffect.cpp's camera demo uses, the radius at 0x274,
+ * the flags at 0x214, the owned UnkObject_80079F8C at 0x218 (a boost::scoped_ptr), the command unit
+ * at 0x21C, the weak pointer at 0x260, the tasks at 0x268 and 0x26C and the pointers at 0x224 (the
+ * Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see Player::PlayerMotion),
+ * 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C (Player::Effect), 0x240
+ * (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see UnkObject_80095BD4), 0x24C (see
+ * PlayerTargetBase), 0x250 (the owned history ring), 0x254 (see UnkPlayerOptions_800AAF64) and
+ * 0x278 (see UnkPlayerRecord_800A2FC8). The Player::Executer task also updates the vectors at 0xD0,
+ * 0xF4 and 0x100, the rotation at 0x10C and the matrices at 0x11C and 0x14C. Player::SoundBase's
+ * constructor stores the new sound task at 0x240 and its destructor clears it. Player::Effect's
+ * constructor stores the effect task at 0x23C and its destructor clears it. The motion task
+ * dispatches events through the callback at 0x74 and mirrors its work flags at 0xB4.
  *
  * Its vtable (0x80520310, 0x54 bytes) overrides the destructor and the first three CharInfo slots
  * and adds nine slots. The added slots are named after their implementations here, or, for the
- * three pure ones, after the implementations in the subclass vtable at 0x8051FF2C; their purpose
- * is unknown and the signatures are inferred from the implementations and callers noted. */
+ * three pure ones, after the implementations in the subclass vtable at 0x8051FF2C; their purpose is
+ * unknown and the signatures are inferred from the implementations and callers noted. */
 class PlayerBase : public PlayerObject {
   public:
     PlayerBase(int arg0, UnkCharacterId character, const char *name);
@@ -267,9 +250,9 @@ class PlayerBase : public PlayerObject {
     virtual boost::weak_ptr<PickupCharInfo> fn_80073604() {
         return boost::weak_ptr<PickupCharInfo>();
     }
-    /* Returns false when bit 0x24 or 0x20 of the bit set at 0xA8 is set, when the word at 0x54 is
-     * negative or when StageStatus::GetPlayer returns null for it; otherwise whether that player
-     * has no rings. */
+    /* Returns false when the status bit Super or Barrier is set, when the word at 0x54 is negative
+     * or when StageStatus::GetPlayer returns null for it; otherwise whether that player has no
+     * rings. */
     virtual bool fn_80079770();
 
     /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls Clear on the
@@ -315,14 +298,14 @@ class PlayerBase : public PlayerObject {
      * be 0 or 1 (unchecked). The North American Xbox release names the function in its check of the
      * count (0x6A1D0); the spelling is the game's. */
     void SetIgnoreCameraTranparent(int index, bool add);
-    /* While the float at 0x27C is positive, sets bit 0x18 of the bit set at 0xA8 and subtracts dt
+    /* While the float at 0x27C is positive, sets the status bit InvincibleForTime and subtracts dt
      * from the float; once it is no longer positive, sets it to 0.0f and clears that bit. */
     void fn_80078F64(float dt);
-    /* When the float at 0x27C is positive, sets it to 0.0f and clears bit 0x18 of the bit set at
-     * 0xA8. */
+    /* When the float at 0x27C is positive, sets it to 0.0f and clears the status bit
+     * InvincibleForTime. */
     void fn_80078FEC();
-    /* Raises field_0x27C to duration when duration >= field_0x27C, and sets bit 0x18 of field_0xA8
-     * when field_0x27C > 0.0f. */
+    /* Raises field_0x27C to duration when duration >= field_0x27C, and sets the status bit
+     * InvincibleForTime when field_0x27C > 0.0f. */
     void fn_80079028(float duration);
     /* fn_8007922C increments m_ignoreInputCount and m_ignoreAccelCount and sets their status bits,
      * PlayerStatus::IgnoreInput and PlayerStatus::IgnoreAccel; fn_800791BC decrements both counts
@@ -332,25 +315,26 @@ class PlayerBase : public PlayerObject {
     void fn_800791BC();
     void fn_8007922C();
     /* Increments m_ignoreAccelCount and sets PlayerStatus::IgnoreAccel. fn_800790EC does so only
-     * when the status bit 0x30 is clear, and sets that bit; fn_8007914C does the same with bit
-     * 0x2F, after it has raised field_0x94 to duration when field_0x94 < duration. */
+     * when the status bit IgnoreAccelUntilFall is clear, and sets that bit; fn_8007914C does the
+     * same with IgnoreAccelForTime, after it has raised field_0x94 to duration when field_0x94 <
+     * duration. */
     void fn_800790B4();
     void fn_800790EC();
     void fn_8007914C(float duration);
-    /* Sets bit 0x2D of the bit set at 0xA8 and calls fn_8007922C when the bit is clear. */
+    /* Sets the status bit IgnoreInputUntilFall and calls fn_8007922C when the bit is clear. */
     void fn_80079284();
-    /* Raises field_0x8C to duration when field_0x8C < duration, and if bit 0x2B of field_0xA8 is
-     * clear sets it and calls fn_8007922C. */
+    /* Raises field_0x8C to duration when field_0x8C < duration, and if the status bit
+     * IgnoreInputForTime is clear sets it and calls fn_8007922C. */
     void fn_800792D4(float duration);
     /* Add 1 to (add true) or subtract 1 from m_unlimitedBulletCount (fn_80079334) or
      * m_invincibleCount (fn_8007939C), then set PlayerStatus::UnlimitedBullet or
      * PlayerStatus::Invincible while the count is positive and reset it otherwise. */
     void fn_80079334(bool add);
     void fn_8007939C(bool add);
-    /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
-     * to the player's ReceiveCommand virtual function (behaviour inferred). */
+    /* When the status bit ChaosControl or Slow is set, passes fn_80079484's command, or null on
+     * allocation failure, to the player's ReceiveCommand virtual function (behaviour inferred). */
     void fn_80079404();
-    /* Resets bits 0x23 and 0x22 of the bit set at 0xA8 (behaviour inferred). */
+    /* Resets the status bits DarkAwake and HeroAwake (behaviour inferred). */
     void fn_800794C8();
     /* Returns the direction to target in the player's own axes, of length 1: the difference turned
      * by the inverse of the matrix at 0x1E4 and by the negative angles in CharInfo::m_rotation, or
@@ -424,17 +408,13 @@ class PlayerBase : public PlayerObject {
     /* 0x094 */ float field_0x94;
     /* 0x098 */ float field_0x98;
     /* 0x09C */ float field_0x9C;
-    /* Player::Behavior::Super sets bits 2, 7 and 9 when it starts and resets them when it ends. */
-    /* 0x0A0 */ UnkBitFlags_80014E04 field_0xA0;
-    /* Constructed at 0x80079F6C-0x80079F70; the history record update copies it. Holds requests
-     * that the controller's state handles at every update: bit 1 (a DamageCommand with 10.0f),
-     * bits 2 and 3 (bit 0x13 of the bit set at 0xA8 cleared or set, and a DeadCommand) and bit 9
-     * (see fn_8009EF64). It resets bits 1, 2 and 3 when it handles them; fn_8009728C resets bits 0
-     * and 4. */
-    /* 0x0A4 */ UnkBitFlags_80014E04 field_0xA4;
-    /* fn_80079770 tests bits 0x24 and 0x20 of the set, the TornadoCollision gadget bit 0x14 and
-     * Player::Behavior::Super bits 0x1B and 0x3C. */
-    /* 0x0A8 */ UnkPlayerFlags_8007A4D4 field_0xA8;
+    /* See PlayerAbility. */
+    /* 0x0A0 */ UnkBitFlags_80014E04 m_abilities;
+    /* See PlayerTouch. The controller handles Damage, Dead and FallDead and resets them then;
+     * fn_8009728C resets Loop and NoCliffCheck before each move. */
+    /* 0x0A4 */ UnkBitFlags_80014E04 m_touchFlags;
+    /* See PlayerStatus. */
+    /* 0x0A8 */ PlayerStatusFlags m_status;
     /* The motion task mirrors its sixteen control work flags here. */
     /* 0x0B4 */ UnkBitFlags_80014E04 field_0xB4;
     /* 0x0B8 */ Vector3 field_0xB8;
@@ -450,9 +430,8 @@ class PlayerBase : public PlayerObject {
      * Player::Executer's fn_800A7700 sets it to the vector at 0xE8, or through fn_800932B4 to the
      * one at 0x1C8 or 0xE8, and turns the vector (0, 1, 0) onto it for the rotation at 0x10C. */
     /* 0x0F4 */ Vector3 field_0xF4;
-    /* Player::Executer's fn_800A7700 clears it and, while bit 0 of the bit set at 0xA8 is set,
-     * sets it to a multiple of the vector at 0xF4 or 0x1C8 and adds it to CharInfo's vector at
-     * 0x24. */
+    /* Player::Executer's fn_800A7700 clears it and, while the status bit Gravity is set, sets it to
+     * a multiple of the vector at 0xF4 or 0x1C8 and adds it to CharInfo's vector at 0x24. */
     /* 0x100 */ Vector3 field_0x100;
     /* A quaternion (fn_800934FC's result), the matrix of its rotation (Matrix34::Rotation) and that
      * matrix's inverse (Matrix34::Inverse), all three set by Player::Executer's fn_800A7700. */
@@ -538,9 +517,9 @@ CHECK_OFFSETOF(PlayerBase, field_0x8C, 0x8C);
 CHECK_OFFSETOF(PlayerBase, field_0x94, 0x94);
 CHECK_OFFSETOF(PlayerBase, field_0x98, 0x98);
 CHECK_OFFSETOF(PlayerBase, field_0x9C, 0x9C);
-CHECK_OFFSETOF(PlayerBase, field_0xA0, 0xA0);
-CHECK_OFFSETOF(PlayerBase, field_0xA4, 0xA4);
-CHECK_OFFSETOF(PlayerBase, field_0xA8, 0xA8);
+CHECK_OFFSETOF(PlayerBase, m_abilities, 0xA0);
+CHECK_OFFSETOF(PlayerBase, m_touchFlags, 0xA4);
+CHECK_OFFSETOF(PlayerBase, m_status, 0xA8);
 CHECK_OFFSETOF(PlayerBase, field_0xB4, 0xB4);
 CHECK_OFFSETOF(PlayerBase, field_0xB8, 0xB8);
 CHECK_OFFSETOF(PlayerBase, field_0xD0, 0xD0);
@@ -589,8 +568,8 @@ struct UnkPlayerRecord_80078CEC {
     /* 0x3C */ Vector3 field_0x3C;
     /* 0x48 */ UnkRotation3 field_0x48;
     /* 0x54 */ const char *field_0x54;
-    /* 0x58 */ UnkPlayerFlags_8007A4D4 field_0x58;
-    /* 0x64 */ UnkBitFlags_80014E04 field_0x64;
+    /* 0x58 */ Player::PlayerStatusFlags status;
+    /* 0x64 */ UnkBitFlags_80014E04 touchFlags; /* PlayerTouch */
     /* 0x68 */ u32 field_0x68;
     /* 0x6C */ float field_0x6C;
 };
@@ -643,10 +622,10 @@ Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
  * replaces with the float at 0x805F29B0 (USA, GUPE8P) when rate is greater. */
 void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
                  float rate);
-/* When bit 0x1B of the bit set at 0xA8 is set, calls fn_80093BA0 with a copy of the vector at
- * 0xB8 and rate; otherwise takes the part of the vector at 0x18 that is perpendicular to the
- * vector at 0x1C8 (fn_8040F990) and calls fn_80093BA0 with it and rate unless its squared length
- * is less than the square of the float at 0x805E4598 (10.0f). */
+/* When the status bit HasInput is set, calls fn_80093BA0 with a copy of the vector at 0xB8 and
+ * rate; otherwise takes the part of the vector at 0x18 that is perpendicular to the vector at 0x1C8
+ * (fn_8040F990) and calls fn_80093BA0 with it and rate unless its squared length is less than the
+ * square of the float at 0x805E4598 (10.0f). */
 void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate);
 /* Computes a target rotation from the player and two direction vectors (signature inferred from
  * Player::Behavior::Launch::Update). player must be non-null (unchecked). */
@@ -655,8 +634,8 @@ UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, co
 /* Returns 0 to 3 for the direction relative to the player; Player::Shadow::ShadowMotion picks a
  * motion by the result (behaviour inferred from that use). */
 int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *direction);
-/* Starts by resetting bits 0 and 4 of the flags at 0xA4 of the player; the rest of its 0x714
- * bytes is not described here. */
+/* Starts by resetting the player's touch flags Loop and NoCliffCheck; the rest of its 0x714 bytes
+ * is not described here. */
 void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
                  const UnkContainer_80097D98 *ignored);
 /* Overhead clearance check for player with vertical offset/height arg1 (signature and bool return
@@ -710,19 +689,18 @@ void fn_80095AF4(UnkObject_80095BD4 *object);
  * bool returns, the bool parameters, fn_80093DD0's by-value result and the parameter and pointer
  * types are inferred; the behaviour comes from their bodies). */
 extern "C" {
-/* Returns vector rotated about the y axis (RotateY) by an angle that it computes from a
- * direction transformed by the inverse (Matrix34::Inverse) of the player's matrix at 0x1E4 when bit
- * 0 of the flags at 0xA0 is set, or of the one at 0x11C otherwise (how the direction is chosen is
- * not described here). */
+/* Returns vector rotated about the y axis (RotateY) by an angle that it computes from a direction
+ * transformed by the inverse (Matrix34::Inverse) of the player's matrix at 0x1E4 when the ability
+ * StickToGround is set, or of the one at 0x11C otherwise (how the direction is chosen is not
+ * described here). */
 Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector);
 }
 
 /* Player functions that the state of the Player::Controller task calls (behaviour from their
  * bodies; names unknown, the void results inferred). */
 extern "C" {
-/* False when bit 2 of the bit set at 0xA8 is set; otherwise whether the dot product of the
- * vectors at 0x18 and 0xE8 (Vector3::Dot) is not greater than or equal to 0.0f (behaviour from
- * its body). */
+/* False when the status bit OnGround is set; otherwise whether the dot product of the vectors at
+ * 0x18 and 0xE8 (Vector3::Dot) is not greater than or equal to 0.0f (behaviour from its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
 /* When player->fn_80073604() locks a live PickupCharInfo, sends it a
  * ThrowCommand(player->field_0x260, player->field_0xE8) via ReceiveCommand, clears the held pickup
@@ -743,12 +721,13 @@ float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
  * (unchecked). */
 bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target,
                  const boost::shared_ptr<Player::PlayerBase> &player, const Vector2 *offsets);
-/* Returns at once when player->field_0x54 is negative. When bit 0x20 of the bit set at 0xA8 is set,
- * passes player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
- * unchecked); when bit 0x24 or bit 1 of field_0x214 is set, or StageStatus::GetPlayer returns null,
- * does nothing. Otherwise caps count at the player's rings, creates a ScatteringRing of count rings
- * at the player's position when count > 0, and passes -count to PlayerStageStatus::AddRings. player
- * must be non-null (unchecked). Defined in Game/fn_800B75DC.cpp. */
+/* Returns at once when player->field_0x54 is negative. When the status bit Barrier is set, passes
+ * player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
+ * unchecked); when the status bit Super or bit 1 of field_0x214 is set, or StageStatus::GetPlayer
+ * returns null, does nothing. Otherwise caps count at the player's rings, creates a ScatteringRing
+ * of count rings at the player's position when count > 0, and passes -count to
+ * PlayerStageStatus::AddRings. player must be non-null (unchecked). Defined in
+ * Game/fn_800B75DC.cpp. */
 void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count);
 }
 
@@ -758,9 +737,9 @@ extern "C" {
 /* Sets the player's vector at 0xF4 to the vector at 0x1C8 when fn_8009330C returns true for the
  * player and to the vector at 0xE8 otherwise. */
 void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Returns false when bit 0x1B of player->field_0xA8 is set; otherwise returns whether the dot
- * product of player->field_0xE8 and player->field_0x1C8 exceeds std::cos of the slope threshold
- * angle. player must be non-null (unchecked). */
+/* Returns false when the status bit HasInput is set; otherwise returns whether the dot product of
+ * player->field_0xE8 and player->field_0x1C8 exceeds std::cos of the slope threshold angle. player
+ * must be non-null (unchecked). */
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Updates player orientation/basis from vec (behaviour and signature inferred from
  * Player::Behavior::ExternalControl::Update). player and vec must be non-null (unchecked). */
@@ -789,11 +768,12 @@ void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Vector3 &position,
  * (0x801B0C60). */
 void fn_800938CC(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float damping,
                  float dt);
-/* Moves position by velocity and acceleration over dt, along up and across it separately unless
- * flags 2, 7, 9 or 0x1D select a single step (behaviour from its body in Game/fn_800930AC.cpp).
- * up is a reference (inferred): EggShadowAndroid::UpdatePosition passes a temporary vector. */
+/* Moves position by velocity and acceleration over dt, along up and across it separately unless one
+ * of the status bits OnGround, Sliding, SpinDash and AirAttack selects a single step (behaviour
+ * from its body in Game/fn_800930AC.cpp). up is a reference (inferred):
+ * EggShadowAndroid::UpdatePosition passes a temporary vector. */
 void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
-                 const Vector3 &up, const UnkPlayerFlags_8007A4D4 *flags, float dt);
+                 const Vector3 &up, const Player::PlayerStatusFlags *status, float dt);
 /* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */

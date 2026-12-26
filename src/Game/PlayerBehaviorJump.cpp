@@ -59,11 +59,11 @@ bool Jump::fn_802EB530(int, const InitializeArgs &) {
 
 void Jump::Initialize(int previousId, const InitializeArgs &args) {
     const InitializeArgsJump *jumpArgs = dynamic_cast<const InitializeArgsJump *>(&args);
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(4);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA0.Set(3);
-    m_player->field_0xA0.Set(6);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::Jump);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_abilities.Set(PlayerAbility::LightDash);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
     m_state = 0;
     if (jumpArgs->field_0x8.x * jumpArgs->field_0x8.x +
             jumpArgs->field_0x8.y * jumpArgs->field_0x8.y +
@@ -78,10 +78,11 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
     m_flags.Set(0);
     m_holdTimer = 0.75f;
     m_flags.Set(4);
-    if (m_player->field_0xA8.Test(0x1B) && m_player->field_0xA8.Test(0x3C)) {
+    if (m_player->m_status.Test(PlayerStatus::HasInput) &&
+        m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_flags.Reset(1);
         m_flags.Reset(0);
-        m_player->field_0xA8.Set(0x45);
+        m_player->m_status.Set(PlayerStatus::KeepTargetPosition);
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         Vector3 horizVel;
@@ -133,7 +134,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         m_flags.Set(5);
-        m_player->field_0xA8.Set(0x43);
+        m_player->m_status.Set(PlayerStatus::NoCollision);
         if (jumpArgs->field_0x8.x * jumpArgs->field_0x8.x +
                 jumpArgs->field_0x8.y * jumpArgs->field_0x8.y +
                 jumpArgs->field_0x8.z * jumpArgs->field_0x8.z <
@@ -146,14 +147,14 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         Vector3 par;
         Vector3 perp;
         fn_8040F990(&par, &perp, m_jumpDir.Normalized(), m_player->field_0xF4);
-        m_player->field_0xA0.Set(2);
+        m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         if (par.LengthSquared() > perp.LengthSquared()) {
             m_player->field_0x230->fn_8006CB7C(5, 2.0f);
         } else {
             m_player->field_0x230->fn_8006CB7C(6, 2.0f);
             m_flags.Reset(0);
             m_flags.Set(3);
-            m_player->field_0xA8.Set(0x38);
+            m_player->m_status.Set(PlayerStatus::KeepRotation);
         }
         m_player->field_0x240->PlaySound(1);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
@@ -168,30 +169,30 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
     if (!s_jumpParams[m_player->GetCharacter()].canBall) {
         m_flags.Reset(0);
     }
-    m_player->field_0xA8.Set(0x35);
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->field_0x234, 4);
-    if (m_player->field_0xA8.Test(0x1E)) {
+    if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         m_flags.Reset(0);
-        m_player->field_0xA0.Reset(2);
+        m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     }
-    if (m_player->field_0xA8.Test(0x19)) {
-        m_player->field_0xA0.Set(7);
+    if (m_player->m_status.Test(PlayerStatus::UseWeapon)) {
+        m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     }
 }
 
 void Jump::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(4);
-    m_player->field_0xA0.Reset(3);
-    m_player->field_0xA0.Reset(2);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA8.Reset(0x38);
-    m_player->field_0xA8.Reset(0x43);
-    m_player->field_0xA8.Reset(0x45);
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::LightDash);
+    m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::NoCollision);
+    m_player->m_status.Reset(PlayerStatus::KeepTargetPosition);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
     boost::weak_ptr< ::Effect::System::EffectElement> &effect =
         m_player->field_0x230->field_0x28[0];
@@ -201,8 +202,9 @@ void Jump::fn_802EB454(int) {
 }
 
 void Jump::Update(float dt) {
-    if (m_player->field_0xA0.Test(7) && !m_player->field_0xA8.Test(0x19)) {
-        m_player->field_0xA0.Reset(7);
+    if (m_player->m_abilities.Test(PlayerAbility::UseWeapon) &&
+        !m_player->m_status.Test(PlayerStatus::UseWeapon)) {
+        m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     }
     if (m_flags.Test(4) && m_holdTimer >= 0.0f) {
         m_holdTimer -= dt;
@@ -243,12 +245,12 @@ void Jump::Update(float dt) {
     }
     if (m_flags.Test(5) && fn_800B7B58(m_player)) {
         m_flags.Reset(5);
-        m_player->field_0xA8.Reset(0x43);
+        m_player->m_status.Reset(PlayerStatus::NoCollision);
     }
     if (m_flags.Test(1)) {
-        float gravity = m_player->field_0xA8.Test(0x1E) ? 110.0f : 220.0f;
+        float gravity = m_player->m_status.Test(PlayerStatus::HoldObject) ? 110.0f : 220.0f;
         m_player->field_0x24 += m_player->field_0xB8 * gravity;
-        if (m_player->field_0xA8.Test(0x1B)) {
+        if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             fn_80093AF8(m_player, 6.5f * dt);
         }
     }
@@ -259,13 +261,13 @@ void Jump::Update(float dt) {
     if (!m_flags.Test(5)) {
         fn_8009728C(m_player, 0);
     }
-    if (m_player->field_0xA8.Test(2) && m_noLandFrames == 0) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround) && m_noLandFrames == 0) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }
     --m_noLandFrames;
     m_noLandFrames = Max(m_noLandFrames, 0);
-    m_player->field_0xA8.Reset(2);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     if (m_flags.Test(3)) {
         Vector3 localDir(m_player->field_0x11C.Inverse() * -m_player->field_0x18);
         Vector2 angles = fn_8040F664(localDir);

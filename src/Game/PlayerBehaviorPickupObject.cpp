@@ -102,7 +102,7 @@ void PickupObject::Update(float) {
             break;
         }
         if (fn_800A9E1C(m_player)) {
-            m_player->field_0xA8.Set(0x3D);
+            m_player->m_status.Set(PlayerStatus::PickupFinished);
             m_flags.Set(3);
         }
     }

@@ -80,26 +80,26 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     }
     boost::weak_ptr<CharInfo> opt1 = m_player->field_0x254->fn_800AADA4(1);
     vehicle->fn_801B66F4(opt1);
-    if (m_player->field_0xA8.Test(0x1F) &&
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
         m_player->field_0x238->UnkSlot11();
     }
     m_vehicle = vehArgs.m_vehicle;
     m_player->field_0x258 = m_vehicle;
-    m_player->field_0xA8.Set(PlayerStatus::Drive);
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0x31);
-    m_player->field_0xA8.Set(0x38);
-    m_player->field_0xA8.Set(0x43);
-    m_player->field_0xA8.Set(0x40);
-    m_player->field_0xA0.Set(1);
-    m_player->field_0xA0.Set(7);
+    m_player->m_status.Set(PlayerStatus::Drive);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
+    m_player->m_status.Set(PlayerStatus::NoCollision);
+    m_player->m_status.Set(PlayerStatus::AimWithBody);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     if (vehicle->fn_801B624C()) {
-        m_player->field_0xA0.Set(8);
-        m_player->field_0xA0.Reset(7);
+        m_player->m_abilities.Set(PlayerAbility::UseVehicleWeapon);
+        m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     }
     if (vehicle->fn_801B6244()) {
-        m_player->field_0xA8.Set(0x3A);
+        m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
     m_player->field_0x230->fn_800AA700(true);
@@ -116,15 +116,15 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
 }
 
 void DriveVehicle::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(PlayerStatus::Drive);
-    m_player->field_0xA8.Reset(0x31);
-    m_player->field_0xA8.Reset(0x38);
-    m_player->field_0xA8.Reset(0x43);
-    m_player->field_0xA8.Reset(0x40);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA0.Reset(8);
-    m_player->field_0xA8.Reset(0x3A);
+    m_player->m_status.Reset(PlayerStatus::Drive);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::NoCollision);
+    m_player->m_status.Reset(PlayerStatus::AimWithBody);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_abilities.Reset(PlayerAbility::UseVehicleWeapon);
+    m_player->m_status.Reset(PlayerStatus::InputWithoutCamera);
     if (m_player->field_0x230 != 0) {
         m_player->field_0x230->fn_800AA700(true);
     }
@@ -181,7 +181,7 @@ void DriveVehicle::Update(float dt) {
         if (m_flags.Test(2)) {
             m_player->field_0x230->fn_800AA7C0(vehicle->fn_801B6224());
         }
-        vehicle->fn_801B66AC(m_player->field_0xA8.Test(PlayerStatus::IgnoreInput));
+        vehicle->fn_801B66AC(m_player->m_status.Test(PlayerStatus::IgnoreInput));
     }
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
@@ -251,7 +251,7 @@ void DriveVehicle::fn_8007E124() {
             vehicle->SetMaterialParam(m_player->field_0x230->GetMaterialParam());
         }
     }
-    m_player->field_0xA8.Set(0x28);
+    m_player->m_status.Set(PlayerStatus::InVehicle);
 }
 
 void DriveVehicle::fn_8007DDA4() {
@@ -272,7 +272,7 @@ void DriveVehicle::fn_8007DDA4() {
     if (playerStatus != 0) {
         playerStatus->m_vehicle.SetHealth(0.0f);
     }
-    m_player->field_0xA8.Reset(0x28);
+    m_player->m_status.Reset(PlayerStatus::InVehicle);
 }
 
 void DriveVehicle::fn_8007DC60() {

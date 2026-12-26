@@ -64,9 +64,9 @@ SubControlJump::~SubControlJump() {
     End();
 }
 
-/* Waits two updates, then finishes when bit 2 of the character's field_0xA8 set is set, or, while
- * the target has not expired and fn_800B7B58 returns true, sends a homing attack at the target
- * and finishes. */
+/* Waits two updates, then finishes when the character's status bit OnGround is set, or, while the
+ * target has not expired and fn_800B7B58 returns true, sends a homing attack at the target and
+ * finishes. */
 void SubControlJump::Update(float dt) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     switch (m_frames) {
@@ -75,7 +75,7 @@ void SubControlJump::Update(float dt) {
         m_frames++;
         break;
     default:
-        if (npc->field_0xA8.Test(2)) {
+        if (npc->m_status.Test(PlayerStatus::OnGround)) {
             Finish();
             return;
         }
@@ -88,9 +88,9 @@ void SubControlJump::Update(float dt) {
     }
 }
 
-/* Names the task, takes the slot when it is free and sets m_work->m_state.m_locked. Unless
- * flag 2 of the character's field_0xA0 is set, it then sends a jump command when flag 1 is set, or
- * finishes at once when it is clear. */
+/* Names the task, takes the slot when it is free and sets m_work->m_state.m_locked. Unless the
+ * character's ability HomingAttack is set, it then sends a jump command when the ability Jump is
+ * set, or finishes at once when it is clear. */
 void SubControlJump::Start() {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     m_name = "SubControlJump";
@@ -98,8 +98,8 @@ void SubControlJump::Start() {
         *m_slot = this;
     }
     m_work->m_state.SetLocked(true);
-    if (!npc->field_0xA0.Test(2)) {
-        if (npc->field_0xA0.Test(1)) {
+    if (!npc->m_abilities.Test(PlayerAbility::HomingAttack)) {
+        if (npc->m_abilities.Test(PlayerAbility::Jump)) {
             npc->ReceiveCommand(new StartJumpCommand(4));
         } else {
             Finish();

@@ -62,8 +62,8 @@ class UserInput : public ControlBase {
                      CommandPair *cmdX, CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY);
     /* Converts stick input into a world-space movement vector using camera/ground basis. */
     Vector3 fn_800A13C4(const UnkObject_80079F8C *input);
-    /* Returns true when LightDash is available and a valid unobstructed target with flag 0x8 is
-     * within s_lightDashDistance. */
+    /* Returns true when the ability LightDash is set and a valid unobstructed target with flag 0x8
+     * is within s_lightDashDistance. */
     bool fn_800A14E4(const Vector3 &moveDir);
     /* Returns true when target is non-expired and either unobstructed or the collision hit belongs
      * to target's own CharInfo. */

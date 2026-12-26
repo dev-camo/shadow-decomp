@@ -89,10 +89,10 @@ bool Executer::fn_800A7EEC(int id) {
 /* Runs one update with the float that the player's pointer at 0x60 refers to: fn_800A72E4, the
  * player's fn_80078F64, fn_800A7700, the normalisation of the player's vector at 0xB8 when its
  * length is greater than 1, the current behaviour's Update, fn_800A750C, and then the player's
- * updates: its record ring (fn_80078D34), the object at 0x248 (fn_80095AD0 while bit 0x43 of the
- * bit set at 0xA8 is set, fn_80095AF4 otherwise, then fn_80095A88), slot 1 of the object at 0x24C
- * and the options at 0x254. It then clears the vectors at 0x24 and 0xB8 and bit 0x1B of the bit
- * set, copies the position to 0xD0 and calls fn_80078E84. */
+ * updates: its record ring (fn_80078D34), the object at 0x248 (fn_80095AD0 while the status bit
+ * NoCollision is set, fn_80095AF4 otherwise, then fn_80095A88), slot 1 of the object at 0x24C and
+ * the options at 0x254. It then clears the vectors at 0x24 and 0xB8 and the status bit HasInput,
+ * copies the position to 0xD0 and calls fn_80078E84. */
 void Executer::fn_800A7D78() {
     float dt = *m_player->field_0x60;
 
@@ -109,7 +109,7 @@ void Executer::fn_800A7D78() {
     fn_800A750C(dt);
 
     m_player->fn_80078D34();
-    if (m_player->field_0xA8.Test(0x43)) {
+    if (m_player->m_status.Test(PlayerStatus::NoCollision)) {
         fn_80095AD0(m_player->field_0x248);
     } else {
         fn_80095AF4(m_player->field_0x248);
@@ -120,7 +120,7 @@ void Executer::fn_800A7D78() {
 
     m_player->field_0x24.Clear();
     m_player->field_0xB8.Clear();
-    m_player->field_0xA8.Reset(0x1B);
+    m_player->m_status.Reset(PlayerStatus::HasInput);
     m_player->field_0xD0 = m_player->m_position;
     m_player->fn_80078E84();
 }
@@ -128,15 +128,15 @@ void Executer::fn_800A7D78() {
 /* Handles the commands that reach the executer. For every command it handles except ids 3 and 0x17
  * it marks the command as received:
  * - 1 (AccelerateInputCommand): unless the vector's squared length compares below 1e-4 (so an
- *   unordered value also passes), sets bit 0x1B of the player's bit set at 0xA8 and adds the vector
- *   to the player's vector at 0xB8.
+ *   unordered value also passes), sets the status bit HasInput and adds the vector to the player's
+ *   vector at 0xB8.
  * - 2 (SetPositionCommand): stores the position at 0xD0, in the position and at 0xDC.
  * - 3 (SetAngleCommand): passes the player to the command's fn_801D9CFC, then sets the player's
  *   rotation to the angles (fn_8040F364) of the directions (0, 0, -1) and (0, 1, 0) turned by the
  *   product of the inverse of the matrix at 0x1E4 and the rotation by the player's angles about the
  *   y, x and z axes.
- * - 5 (SetVelocityCommand): adds the velocity to the player's vector at 0x18, then clears bit 2 of
- *   the bit set when that vector points along the vector at 0x1C8 (positive dot product).
+ * - 5 (SetVelocityCommand): adds the velocity to the player's vector at 0x18, then clears the
+ *   status bit OnGround when that vector points along the vector at 0x1C8 (positive dot product).
  * - 0xB and 0xC: nothing else.
  * - 0x17 (SetTransparentCommand): passes the word at 0x1C and the float to fn_80078F1C.
  * - 0x18 (SetLightCommand): passes the word to fn_800AA638 of the player's motion task, when the
@@ -144,10 +144,9 @@ void Executer::fn_800A7D78() {
  * - 0x1C (ScoreCommand): adds the normal, the hero and the dark score to those of the player with
  *   the number at 0x54 (0 when it is -1), when StageStatus::GetPlayer does not return null, and the
  *   energy to the hero and the dark gauge, when StageStatus::Instance does not.
- * - 0x132 (Player::WaitTalkingCommand): calls CallMessageWaitTalking when the player's word at
- *   0x5C is 1 and otherwise CallMessageWaitTalkingNpc with a weak pointer to the player, passing
- *   0.005 to either as the chance with which it requests message 441 instead of a randomly chosen
- *   one. */
+ * - 0x132 (Player::WaitTalkingCommand): calls CallMessageWaitTalking when the player's word at 0x5C
+ *   is 1 and otherwise CallMessageWaitTalkingNpc with a weak pointer to the player, passing 0.005
+ *   to either as the chance with which it requests message 441 instead of a randomly chosen one. */
 void Executer::fn_800A78FC(CharCommand *command) {
     switch (command->m_type) {
     case 1: {
@@ -155,7 +154,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         if (!(input->m_vector.x * input->m_vector.x + input->m_vector.y * input->m_vector.y +
                   input->m_vector.z * input->m_vector.z <
               1e-4f)) {
-            m_player->field_0xA8.Set(0x1B);
+            m_player->m_status.Set(PlayerStatus::HasInput);
             Vector3 vector(input->m_vector);
             m_player->field_0xB8 += vector;
         }
@@ -173,7 +172,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
     case 5:
         m_player->field_0x18 += static_cast<SetVelocityCommand *>(command)->m_velocity;
         if (Dot(m_player->field_0x18, m_player->field_0x1C8) > 0.0f) {
-            m_player->field_0xA8.Reset(2);
+            m_player->m_status.Reset(PlayerStatus::OnGround);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -237,16 +236,16 @@ void Executer::fn_800A78FC(CharCommand *command) {
     }
 }
 
-/* Unless bit 0x39 of the player's bit set at 0xA8 is set, sets the player's vector at 0xF4 to
- * the one at 0xE8, or through fn_800932B4 when bit 0x3E is set. It then sets the rotation at
- * 0x10C to the one that turns (0, 1, 0) onto that vector, the matrix at 0x11C to its rotation and
- * the matrix at 0x14C to that matrix's inverse, and clears the vector at 0x100. When bit 0 of the
- * bit set is set, it sets that vector to s times the vector at 0x1C8 (bit 0xD clear and bit 0 of
- * the flags at 0xA0 set) or at 0xF4, where s is -0.0625 (bit 1 set), otherwise -800 (bit 2 set),
- * otherwise -320, and adds it to CharInfo's vector at 0x24. */
+/* Unless the status bit KeepUpVector is set, sets the player's vector at 0xF4 to the one at 0xE8,
+ * or through fn_800932B4 when UpFollowsGround is set. It then sets the rotation at 0x10C to the one
+ * that turns (0, 1, 0) onto that vector, the matrix at 0x11C to its rotation and the matrix at
+ * 0x14C to that matrix's inverse, and clears the vector at 0x100. When Gravity is set, it sets that
+ * vector to s times the vector at 0x1C8 (WallRun clear and the ability StickToGround set) or at
+ * 0xF4, where s is -0.0625 (StandStill set), otherwise -800 (OnGround set), otherwise -320, and
+ * adds it to CharInfo's vector at 0x24. */
 void Executer::fn_800A7700() {
-    if (!m_player->field_0xA8.Test(0x39)) {
-        if (m_player->field_0xA8.Test(0x3E)) {
+    if (!m_player->m_status.Test(PlayerStatus::KeepUpVector)) {
+        if (m_player->m_status.Test(PlayerStatus::UpFollowsGround)) {
             fn_800932B4(m_player);
         } else {
             m_player->field_0xF4 = m_player->field_0xE8;
@@ -258,16 +257,17 @@ void Executer::fn_800A7700() {
     m_player->field_0x14C = m_player->field_0x11C.Inverse();
     m_player->field_0x100.Clear();
 
-    if (m_player->field_0xA8.Test(0)) {
+    if (m_player->m_status.Test(PlayerStatus::Gravity)) {
         float scale;
-        if (m_player->field_0xA8.Test(1)) {
+        if (m_player->m_status.Test(PlayerStatus::StandStill)) {
             scale = -0.0625f;
-        } else if (m_player->field_0xA8.Test(2)) {
+        } else if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             scale = -800.0f;
         } else {
             scale = -320.0f;
         }
-        if (!m_player->field_0xA8.Test(0xD) && m_player->field_0xA0.Test(0)) {
+        if (!m_player->m_status.Test(PlayerStatus::WallRun) &&
+            m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
             m_player->field_0x100 = m_player->field_0x1C8 * scale;
         } else {
             m_player->field_0x100 = m_player->field_0xF4 * scale;
@@ -276,15 +276,15 @@ void Executer::fn_800A7700() {
     }
 }
 
-/* Unless bit 0x38 of the player's bit set at 0xA8 is set, turns the player's rotation towards a
- * target by min(30 * dt, 1) (fn_8040F16C, order 2). The target keeps only the y angle, unless the
- * absolute dot product of the vector at 0xF4 and the direction that fn_800796DC gives for the
- * player is above 0.985: then it is the rotation (fn_8040F364) of the direction that
- * fn_80079698 gives, turned by the inverse of the matrix at 0x11C and negated unless the dot
- * product is negative, with the vector at 0xF4 as the up direction. Then, in every case, wraps
- * the three angles into the range -pi to pi (fn_8040E99C). */
+/* Unless the status bit KeepRotation is set, turns the player's rotation towards a target by min(30
+ * * dt, 1) (fn_8040F16C, order 2). The target keeps only the y angle, unless the absolute dot
+ * product of the vector at 0xF4 and the direction that fn_800796DC gives for the player is above
+ * 0.985: then it is the rotation (fn_8040F364) of the direction that fn_80079698 gives, turned by
+ * the inverse of the matrix at 0x11C and negated unless the dot product is negative, with the
+ * vector at 0xF4 as the up direction. Then, in every case, wraps the three angles into the range
+ * -pi to pi (fn_8040E99C). */
 void Executer::fn_800A750C(float dt) {
-    if (!m_player->field_0xA8.Test(0x38)) {
+    if (!m_player->m_status.Test(PlayerStatus::KeepRotation)) {
         UnkRotation3 target;
         const Vector3 &direction = m_player->fn_800796DC();
         float dot = Dot(m_player->field_0xF4, direction);
@@ -312,9 +312,9 @@ void Executer::fn_800A750C(float dt) {
     m_player->m_rotation.z = fn_8040E99C(m_player->m_rotation.z);
 }
 
-/* While the player's word at 0x54 is not -1: unless bit 9 of the player's flags at 0xA0 is set and
- * the idle time of the player's input is not 0, sets field_0x48 to 20. Otherwise it subtracts dt
- * from field_0x48, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
+/* While the player's word at 0x54 is not -1: unless the ability WaitTalking is set and the idle
+ * time of the player's input is not 0, sets field_0x48 to 20. Otherwise it subtracts dt from
+ * field_0x48, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
  * increments field_0x4C and sets field_0x48 to 20. The command goes to the player, or, when the
  * selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is clear, to
  * the character that NpcManager::GetNpc returns for the id from NpcManager::GetActiveCharacter when
@@ -324,7 +324,8 @@ void Executer::fn_800A72E4(float dt) {
         return;
     }
 
-    if (!m_player->field_0xA0.Test(9) || m_player->GetInput()->GetIdleTime() == 0.0f) {
+    if (!m_player->m_abilities.Test(PlayerAbility::WaitTalking) ||
+        m_player->GetInput()->GetIdleTime() == 0.0f) {
         field_0x48 = 20.0f;
         return;
     }

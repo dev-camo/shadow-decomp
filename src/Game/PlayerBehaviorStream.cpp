@@ -23,12 +23,12 @@ bool Stream::fn_802EB530(int, const InitializeArgs &) {
 
 void Stream::Initialize(int, const InitializeArgs &) {
     m_player->field_0x230->fn_8006CB7C(0x27, 0.0f);
-    m_player->field_0xA8.Set(0xF);
+    m_player->m_status.Set(PlayerStatus::Stream);
     m_player->fn_80073600();
 }
 
 void Stream::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0xF);
+    m_player->m_status.Reset(PlayerStatus::Stream);
 }
 
 void Stream::fn_80072420(CharCommand *command) {
@@ -45,7 +45,7 @@ void Stream::fn_80072420(CharCommand *command) {
 void Stream::Update(float) {
     m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     m_player->fn_80079720();
-    m_player->field_0xA8.Reset(2);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     fn_8009728C(m_player, 0);
 }
 

@@ -187,7 +187,7 @@ void AttackImpl::CreateCollision() {
         attack->fn_800532F8(fn_800959B0(m_player->field_0x248));
     }
     fn_80095AAC(m_player->field_0x248, true);
-    m_player->field_0xA8.Set(0x1C);
+    m_player->m_status.Set(PlayerStatus::Attack);
     UpdateTransform();
 }
 
@@ -198,7 +198,7 @@ void AttackImpl::DestroyCollision() {
     if (m_player->field_0x248 != NULL) {
         fn_80095AAC(m_player->field_0x248, false);
     }
-    m_player->field_0xA8.Reset(0x1C);
+    m_player->m_status.Reset(PlayerStatus::Attack);
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
         m_effect.reset();

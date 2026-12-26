@@ -61,10 +61,10 @@ ChaosControl::ChaosControl(const boost::shared_ptr<PlayerBase> &player)
 ChaosControl::~ChaosControl() {}
 
 bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
-    if (previousId == 0x1D || m_player->field_0xA8.Test(0x15)) {
+    if (previousId == 0x1D || m_player->m_status.Test(PlayerStatus::Slow)) {
         return false;
     }
-    if (!m_player->field_0xA8.Test(0x34)) {
+    if (!m_player->m_status.Test(PlayerStatus::NoChaosPower)) {
         m_flags.Clear();
         if (g_gameState.currentStage.chaosControlSlowsTime) {
             m_flags.Set(3);
@@ -83,9 +83,9 @@ bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
 }
 
 void ChaosControl::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0x38);
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0x14);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::ChaosControl);
     m_player->fn_8007939C(true);
     g_gameState.currentStage.SetChaosControlActive(true);
     m_player->field_0x230->fn_8006CB7C(0x25, 0.0f);
@@ -106,12 +106,12 @@ void ChaosControl::Initialize(int, const InitializeArgs &) {
 }
 
 void ChaosControl::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x38);
-    m_player->field_0xA8.Reset(0x14);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::ChaosControl);
     m_player->fn_8007939C(false);
     g_gameState.currentStage.SetChaosControlActive(false);
     m_player->field_0x74.Clear();
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
     fn_8034DB60(m_effect);
     if (m_flags.Test(3)) {
@@ -146,7 +146,7 @@ void ChaosControl::Update(float dt) {
         break;
     case 1:
         if (m_flags.Test(2)) {
-            m_player->field_0xA8.Set(0x35);
+            m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             fn_80077950(m_player->field_0x234, 0xB);
             fn_800A2A54(m_player->field_0x23C);
             m_effect = fn_8034DEE4(8, m_player->field_0x54);
@@ -191,13 +191,13 @@ void ChaosControl::Update(float dt) {
         fn_8009728C(m_player, 0);
         return;
     }
-    if (m_player->field_0xA4.Test(6)) {
+    if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlCancelOn)) {
         m_flags.Reset(0);
     }
-    if (m_player->field_0xA4.Test(5)) {
+    if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlCancelOff)) {
         m_flags.Set(0);
     }
-    if (m_player->field_0xA4.Test(7)) {
+    if (m_player->m_touchFlags.Test(PlayerTouch::ChaosControlStop)) {
         m_state = 3;
     } else if (m_flags.Test(1)) {
         if (m_flags.Test(0) || m_timer <= 2.0f) {

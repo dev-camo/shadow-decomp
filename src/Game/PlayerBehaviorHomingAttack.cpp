@@ -39,14 +39,14 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
     m_target = homingArgs->field_0x8;
     fn_80085170();
     m_turnRate = 8.0f;
-    m_player->field_0xA8.Set(6);
-    m_player->field_0xA8.Set(0x38);
+    m_player->m_status.Set(PlayerStatus::HomingAttack);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
     m_player->field_0x68 = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
     m_player->field_0x240->PlaySound(5);
     fn_800A2D54(m_player->field_0x23C, 5.0f);
-    m_player->field_0xA8.Set(0x31);
-    m_player->field_0xA8.Set(0x35);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->field_0x234, 7);
     fn_800778DC(m_player->field_0x234, boost::bind(&HomingAttack::fn_80085344, this, _1));
     m_state = 0;
@@ -54,13 +54,13 @@ void HomingAttack::Initialize(int, const InitializeArgs &args) {
 }
 
 void HomingAttack::fn_802EB454(int nextId) {
-    m_player->field_0xA8.Reset(6);
-    m_player->field_0xA8.Reset(0x31);
-    m_player->field_0xA8.Reset(0x38);
+    m_player->m_status.Reset(PlayerStatus::HomingAttack);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->field_0x68.Clear();
     fn_800A2D30(m_player->field_0x23C);
     if (nextId != 9) {
-        m_player->field_0xA8.Reset(0x35);
+        m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         fn_8007792C(m_player->field_0x234);
     }
     fn_800778B8(m_player->field_0x234);

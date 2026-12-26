@@ -22,14 +22,14 @@ namespace Npc {
 namespace BossSonic {
 
 /* Starts the dodge when both of the work's characters are live (name and behaviour inferred from
- * the commands it sends): sets bit 0x3C of the character's field_0xA8 set, stores the direction in
- * its field_0x18 and sends it an AccelerateInputCommand with that direction and a
- * StartJumpCommand. The direction is the horizontal cross product of the vector from the character
- * to m_partner with the y axis, normalised, and negated when its dot product with that vector is 0
- * or more; that product is 0 apart from rounding, so which case occurs depends on rounding. The
- * vector to the target (m_target) is computed and normalised but not used (USA (GUPE8P)
- * 0x80339EA4-0x80339EC4). Unchecked contract: work is never null, and its character (m_npc) is
- * live whenever both weak pointers are. */
+ * the commands it sends): sets the character's status bit ParallelMove, stores the direction in its
+ * field_0x18 and sends it an AccelerateInputCommand with that direction and a StartJumpCommand. The
+ * direction is the horizontal cross product of the vector from the character to m_partner with the
+ * y axis, normalised, and negated when its dot product with that vector is 0 or more; that product
+ * is 0 apart from rounding, so which case occurs depends on rounding. The vector to the target
+ * (m_target) is computed and normalised but not used (USA (GUPE8P) 0x80339EA4-0x80339EC4).
+ * Unchecked contract: work is never null, and its character (m_npc) is live whenever both weak
+ * pointers are. */
 static void StartDodge(const boost::shared_ptr<BossSonicWork> &work) {
     if (!work->m_target.expired() && !work->m_partner.expired()) {
         boost::shared_ptr<Npc> npc = work->m_npc.lock();
@@ -44,30 +44,30 @@ static void StartDodge(const boost::shared_ptr<BossSonicWork> &work) {
             direction *= -1.0f;
         }
         npc->field_0x18 = direction;
-        npc->field_0xA8.Set(0x3C);
+        npc->m_status.Set(PlayerStatus::ParallelMove);
         npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
         npc->ReceiveCommand(new StartJumpCommand(4));
     }
 }
 
-/* Clears bit 0x3C of the character's field_0xA8 set, which StartDodge sets (name inferred). The
+/* Clears the character's status bit ParallelMove, which StartDodge sets (name inferred). The
  * character must be live. */
 static void EndDodge(const boost::shared_ptr<BossSonicWork> &work) {
     boost::shared_ptr<Npc> npc = work->m_npc.lock();
-    npc->field_0xA8.Reset(0x3C);
+    npc->m_status.Reset(PlayerStatus::ParallelMove);
 }
 
-/* Makes the character dodge (StartDodge) and finishes once fn_800B7AD0 (bit 2 of its field_0xA8
- * set) is true again after two updates. While it runs, m_work->m_state.m_locked is set and *m_slot,
- * which its creator passes, holds the task if it was free. Member names are inferred; the slot
- * type and the factory's void result are inferred from ControlAI, which passes its own m_dodge
- * slot and ignores the result. When fn_800B7AD0 is false at the start, the constructor finishes
- * the task at once without setting m_locked or m_frames and without dodging; the destructor still
- * clears m_locked and bit 0x3C. Unchecked contract: m_work is never null, and its character
- * (m_npc) must be live wherever it is dereferenced: in the constructor (its controller at 0x224),
- * in the destructor (EndDodge's Reset) and in StartDodge. Update reads m_frames, which the
- * early-finish path leaves unset, so Update must not run on a task that finished in its
- * constructor. m_slot may be null; when it is not, it must outlive the task. */
+/* Makes the character dodge (StartDodge) and finishes once fn_800B7AD0 (its status bit OnGround) is
+ * true again after two updates. While it runs, m_work->m_state.m_locked is set and *m_slot, which
+ * its creator passes, holds the task if it was free. Member names are inferred; the slot type and
+ * the factory's void result are inferred from ControlAI, which passes its own m_dodge slot and
+ * ignores the result. When fn_800B7AD0 is false at the start, the constructor finishes the task at
+ * once without setting m_locked or m_frames and without dodging; the destructor still clears
+ * m_locked and ParallelMove. Unchecked contract: m_work is never null, and its character (m_npc)
+ * must be live wherever it is dereferenced: in the constructor (its controller at 0x224), in the
+ * destructor (EndDodge's Reset) and in StartDodge. Update reads m_frames, which the early-finish
+ * path leaves unset, so Update must not run on a task that finished in its constructor. m_slot may
+ * be null; when it is not, it must outlive the task. */
 class SubControlDodge : public Task {
   public:
     SubControlDodge(SubControlDodge **slot, const boost::shared_ptr<BossSonicWork> &work);

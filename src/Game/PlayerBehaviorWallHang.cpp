@@ -48,9 +48,9 @@ bool WallHang::fn_802EB530(int, const InitializeArgs &) {
 
 void WallHang::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsWallHang *wallArgs = dynamic_cast<const InitializeArgsWallHang *>(&args);
-    m_player->field_0xA8.Set(0xE);
-    m_player->field_0xA8.Set(0x36);
-    m_player->field_0xA0.Set(1);
+    m_player->m_status.Set(PlayerStatus::WallHang);
+    m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x18.Clear();
     fn_800913C8(wallArgs->field_0x8);
     m_wallNormal = wallArgs->field_0x8;
@@ -62,21 +62,21 @@ void WallHang::Initialize(int, const InitializeArgs &args) {
         CharaColliMoveRecord record;
         record.Set(m_wallInfo);
         m_player->fn_80078E00(record);
-        m_player->field_0xA8.Set(0x37);
+        m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->field_0x240->PlaySound(0x13);
     fn_8034DF48(10, m_player->field_0x54);
 }
 
 void WallHang::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0xD);
-    m_player->field_0xA8.Reset(0xE);
-    m_player->field_0xA8.Reset(0x36);
-    m_player->field_0xA8.Reset(0x39);
-    m_player->field_0xA0.Reset(1);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::WallRun);
+    m_player->m_status.Reset(PlayerStatus::WallHang);
+    m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
+    m_player->m_status.Reset(PlayerStatus::KeepUpVector);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->field_0x68.Clear();
-    m_player->field_0xA8.Reset(0x37);
+    m_player->m_status.Reset(PlayerStatus::OwnMoveRecord);
     m_player->fn_80078DD4();
 }
 
@@ -148,10 +148,10 @@ void WallHang::Update(float dt) {
         }
         break;
     case 1:
-        m_player->field_0xA8.Set(0);
-        m_player->field_0xA8.Set(0xD);
-        m_player->field_0xA8.Reset(0xE);
-        m_player->field_0xA8.Set(0x39);
+        m_player->m_status.Set(PlayerStatus::Gravity);
+        m_player->m_status.Set(PlayerStatus::WallRun);
+        m_player->m_status.Reset(PlayerStatus::WallHang);
+        m_player->m_status.Set(PlayerStatus::KeepUpVector);
         m_player->field_0xF4 = m_wallNormal;
         m_player->field_0x68 = boost::bind(&WallHang::fn_80091528, this, _1);
         m_state = 2;
@@ -182,7 +182,7 @@ void WallHang::Update(float dt) {
     if (m_player->field_0x278->field_0x24 && m_player->field_0x278->field_0x20 < 10.0f) {
         fn_80091640();
     }
-    m_player->field_0xA8.Set(2);
+    m_player->m_status.Set(PlayerStatus::OnGround);
     fn_8009728C(m_player, 0);
 }
 
@@ -229,7 +229,7 @@ void WallHang::fn_800913C8(const Vector3 &normal) {
 }
 
 Vector3 WallHang::fn_80091228() {
-    if (!m_player->field_0xA8.Test(0x1B)) {
+    if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         return m_wallNormal;
     }
     if (Dot(m_wallNormal, m_inputDir) > 0.70710677f) {

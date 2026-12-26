@@ -29,21 +29,22 @@ class WallJump : public Behavior {
     /* Enters WallJump: dynamic_casts &args to InitializeArgsWallJump (unchecked), registers
      * fn_80092500 on m_player->field_0x68, plays motion 0x10 (blend 10.0f), copies jump direction,
      * zeroes field_0x34, probes ahead via fn_80092694 to choose either a wall-to-wall jump (timer
-     * 4.0f, speed 200.0f, effect fn_800A2D54(5.0f)) or a normal jump (flag 0, timer 0.75f, speed
-     * 60.0f), and plays sound 3. m_player and its field_0x230, field_0x23C, and field_0x240 must
-     * be non-null (unchecked). */
+     * 4.0f, speed 200.0f, effect fn_800A2D54(5.0f)) or a normal jump (the status bit Gravity, timer
+     * 0.75f, speed 60.0f), and plays sound 3. m_player and its field_0x230, field_0x23C, and
+     * field_0x240 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits WallJump: clears player flags 0 and 5, clears m_player->field_0x68, and calls
-     * fn_800A2D30(m_player->field_0x23C). m_player and its field_0x23C must be non-null
+    /* Exits WallJump: clears the status bits Gravity and JumpDash, clears m_player->field_0x68, and
+     * calls fn_800A2D30(m_player->field_0x23C). m_player and its field_0x23C must be non-null
      * (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
     /* Advances WallJump: decrements m_timer and requests behaviour 2 when negative; applies
-     * directional acceleration (400.0f with flag 0, otherwise 450.0f and zeroes m_timer if the
-     * 113.6f probe along velocity fails); runs fn_80079720, clears flag 0x1B, runs
-     * fn_80093AF8(20.0f * dt), saves velocity into m_prevVel, runs fn_8009728C(0), and requests
-     * behaviour 3 when flag 2 is set. m_player and its field_0x22C must be non-null (unchecked). */
+     * directional acceleration (400.0f with the status bit Gravity, otherwise 450.0f and zeroes
+     * m_timer if the 113.6f probe along velocity fails); runs fn_80079720, clears the status bit
+     * HasInput, runs fn_80093AF8(20.0f * dt), saves velocity into m_prevVel, runs fn_8009728C(0),
+     * and requests behaviour 3 when the status bit OnGround is set. m_player and its field_0x22C
+     * must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a WallJump for the player and constructs it when allocation succeeds (name
@@ -63,10 +64,10 @@ class WallJump : public Behavior {
      * portable builds. */
     bool fn_800925FC(const Vector3 &pos, const Vector3 &offset);
     /* Collision callback registered on m_player->field_0x68: when the hit normal opposes m_prevVel
-     * (dot <= 0.0f), transitions to WallHang (id 0xD) if flag 0 is clear and the hit attribute
-     * clears lbl_805E4518 and shares a bit with lbl_805E4514, otherwise transitions to behaviour 2.
-     * event.field_0x8, event.field_0x8->hit, m_player, and m_player->field_0x22C must be non-null
-     * (unchecked). */
+     * (dot <= 0.0f), transitions to WallHang (id 0xD) if the status bit Gravity is clear and the
+     * hit attribute clears lbl_805E4518 and shares a bit with lbl_805E4514, otherwise transitions
+     * to behaviour 2. event.field_0x8, event.field_0x8->hit, m_player, and m_player->field_0x22C
+     * must be non-null (unchecked). */
     void fn_80092500(CollisionEventArgs &event);
 
     /* 0x1C */ Vector3 m_jumpDir;

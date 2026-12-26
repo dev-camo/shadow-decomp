@@ -21,30 +21,30 @@ extern "C" void fn_80077294(Player::Player *player, s32 id) {
 namespace Player {
 
 void Player::fn_80073AA8() {
-    field_0xA8.Reset(0x27);
+    m_status.Reset(PlayerStatus::Hidden);
 }
 
 void Player::fn_80073A80() {
-    field_0xA8.Set(0x27);
+    m_status.Set(PlayerStatus::Hidden);
 }
 
 bool Player::fn_80073A20() {
-    return field_0xA8.Test(0x27);
+    return m_status.Test(PlayerStatus::Hidden);
 }
 
 void Player::fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target) {
     field_0x290 = target;
     if (!field_0x290.expired()) {
-        field_0xA8.Set(0x1E);
+        m_status.Set(PlayerStatus::HoldObject);
     } else {
-        field_0xA8.Reset(0x1E);
+        m_status.Reset(PlayerStatus::HoldObject);
     }
 }
 
 void Player::fn_800735FC() {
     field_0x290.reset();
-    field_0xA8.Reset(0x1E);
-    field_0xA8.Reset(0x3D);
+    m_status.Reset(PlayerStatus::HoldObject);
+    m_status.Reset(PlayerStatus::PickupFinished);
 }
 
 void Player::fn_80073600() {

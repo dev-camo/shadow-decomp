@@ -76,11 +76,12 @@ void UserInput::Update(float dt) {
     }
 
     if (g_gameState.currentStage.IsStopped() ||
-        m_player->field_0xA8.Test(PlayerStatus::IgnoreInput)) {
-        if (m_player->field_0xA8.Test(0x19)) {
+        m_player->m_status.Test(PlayerStatus::IgnoreInput)) {
+        if (m_player->m_status.Test(PlayerStatus::UseWeapon)) {
             m_player->ReceiveCommand(new EndUseWeaponCommand(2));
         }
-        if (m_player->field_0xA8.Test(PlayerStatus::Drive) && m_player->field_0xA0.Test(8)) {
+        if (m_player->m_status.Test(PlayerStatus::Drive) &&
+            m_player->m_abilities.Test(PlayerAbility::UseVehicleWeapon)) {
             m_player->ReceiveCommand(new ControlVehicleCommand(7, 2));
         }
         fn_8009FA44();
@@ -88,10 +89,10 @@ void UserInput::Update(float dt) {
     }
 
     if (fn_800A18B0(input)) {
-        if (!m_player->field_0xA8.Test(0x3C)) {
+        if (!m_player->m_status.Test(PlayerStatus::ParallelMove)) {
             m_player->ReceiveCommand(new StartParallelMoveCommand(1));
         }
-    } else if (m_player->field_0xA8.Test(0x3C)) {
+    } else if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         m_player->ReceiveCommand(new EndParallelMoveCommand(1));
     }
 
@@ -128,7 +129,7 @@ void UserInput::Update(float dt) {
     }
 
     Vector3 moveDir = fn_800A13C4(input);
-    if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel) &&
+    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) &&
         !(moveDir.x * moveDir.x + moveDir.y * moveDir.y + moveDir.z * moveDir.z < 0.0001f)) {
         m_player->ReceiveCommand(new AccelerateInputCommand(moveDir, 1));
     }
@@ -226,7 +227,7 @@ bool UserInput::fn_800A18B0(const UnkObject_80079F8C *input) {
     if (m_player->field_0x5C == 2) {
         return false;
     }
-    if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel) && (input->field_0x18 & 0x100) != 0) {
+    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) && (input->field_0x18 & 0x100) != 0) {
         return true;
     }
     return false;
@@ -259,7 +260,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
 
 bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     (void)moveDir;
-    if (!m_player->field_0xA0.Test(3)) {
+    if (!m_player->m_abilities.Test(PlayerAbility::LightDash)) {
         return false;
     }
     boost::shared_ptr<Target> target = m_player->field_0x24C->GetNearestTarget().lock();
@@ -286,13 +287,13 @@ Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
         dir.x = input->field_0x0.x;
         dir.z = input->field_0x0.y;
     }
-    if (!m_player->field_0xA8.Test(0x3A)) {
+    if (!m_player->m_status.Test(PlayerStatus::InputWithoutCamera)) {
         dir = fn_80093DD0(m_player, dir);
     }
     if (dir.LengthSquared() > 1.0f) {
         dir.Normalize();
     }
-    if (m_player->field_0xA0.Test(0)) {
+    if (m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
         dir = m_player->field_0x1E4 * dir;
     } else {
         dir = m_player->field_0x11C * dir;
@@ -306,15 +307,17 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
                             CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY) {
     (void)input;
 
-    if (m_player->field_0xA8.Test(0x16) || m_player->field_0xA8.Test(0x14)) {
+    if (m_player->m_status.Test(PlayerStatus::ChaosBlast) ||
+        m_player->m_status.Test(PlayerStatus::ChaosControl)) {
         return;
     }
 
-    if (m_player->field_0xA8.Test(PlayerStatus::Drive)) {
-        if (m_player->field_0xA0.Test(8)) {
+    if (m_player->m_status.Test(PlayerStatus::Drive)) {
+        if (m_player->m_abilities.Test(PlayerAbility::UseVehicleWeapon)) {
             cmdX->press = new ControlVehicleCommand(6, 2);
             cmdX->release = new ControlVehicleCommand(7, 2);
-        } else if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x224->fn_8009EB80()) {
+        } else if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
+                   m_player->field_0x224->fn_8009EB80()) {
             cmdX->press = new StartUseWeaponCommand(2);
             cmdX->release = new EndUseWeaponCommand(2);
         }
@@ -325,38 +328,40 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         return;
     }
 
-    if (m_player->field_0xA8.Test(0x23)) {
+    if (m_player->m_status.Test(PlayerStatus::DarkAwake)) {
         cmdY->press = new ChaosBlastCommand(2);
-    } else if (m_player->field_0xA8.Test(0x22)) {
+    } else if (m_player->m_status.Test(PlayerStatus::HeroAwake)) {
         cmdY->press = new ChaosControlCommand(2);
-    } else if (!m_player->field_0xA8.Test(0x33) && m_player->field_0xA8.Test(0x1F) &&
-               !m_player->field_0xA8.Test(0xB)) {
+    } else if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) &&
+               m_player->m_status.Test(PlayerStatus::HasWeapon) &&
+               !m_player->m_status.Test(PlayerStatus::Hang)) {
         cmdY->press = new CastWeaponCommand(2);
     }
 
-    if (m_player->field_0xA8.Test(0x1E)) {
+    if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         cmdB->press = new ThrowCommand(boost::weak_ptr<PickupCharInfo>(), 2);
     } else if (fn_800ABB48(m_player->field_0x224->fn_8009EB50()) == 4) {
         cmdB->press = new DarkSpinCommand(*m_player->field_0x224->fn_8009EB50(), 2);
     } else if (fn_800A14E4(moveDir)) {
         cmdB->press = new LightDashCommand(2);
-    } else if (m_player->field_0xA0.Test(4) && m_player->field_0x5C == 1) {
+    } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {
         cmdB->press = new SlidingCommand(2);
-    } else if (m_player->field_0xA0.Test(5)) {
+    } else if (m_player->m_abilities.Test(PlayerAbility::SpinDash)) {
         cmdB->press = new SpinDashCommand(2);
     }
 
-    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0xA0.Test(7) &&
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
+        m_player->m_abilities.Test(PlayerAbility::UseWeapon) &&
         m_player->field_0x224->fn_8009EB80()) {
         cmdX->press = new StartUseWeaponCommand(2);
         cmdX->release = new EndUseWeaponCommand(2);
-    } else if (m_player->field_0xA0.Test(4) && m_player->field_0x5C == 1) {
+    } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) && m_player->field_0x5C == 1) {
         cmdX->press = new SlidingCommand(2);
-    } else if (m_player->field_0xA0.Test(6)) {
+    } else if (m_player->m_abilities.Test(PlayerAbility::Attack)) {
         cmdX->press = new StartAttackCommand(2);
     }
 
-    if (m_player->field_0xA0.Test(2)) {
+    if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
         boost::weak_ptr<Target> target;
         if (lbl_804F1834[m_player->GetCharacter()].field_0x8 != 0) {
             target = m_player->field_0x24C->FindHomingTarget(moveDir);
@@ -366,18 +371,18 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         } else {
             cmdA->press = new JumpDashCommand(2);
         }
-    } else if (m_player->field_0xA0.Test(1)) {
+    } else if (m_player->m_abilities.Test(PlayerAbility::Jump)) {
         cmdA->press = new StartJumpCommand(2);
     }
 
-    if (m_player->field_0xA8.Test(4)) {
+    if (m_player->m_status.Test(PlayerStatus::Jump)) {
         cmdA->release = new EndJumpCommand(2);
     }
 
     if (m_player->field_0x5C == 1) {
         boost::weak_ptr<Target> weakTarget = m_player->field_0x24C->GetNearestTarget();
         boost::shared_ptr<Target> target = weakTarget.lock();
-        if (!m_player->field_0xA8.Test(0x1E) && target) {
+        if (!m_player->m_status.Test(PlayerStatus::HoldObject) && target) {
             float range = target->m_range;
             if (range < 0.0f ||
                 range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
@@ -442,12 +447,13 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             }
             return;
         case 0x34:
-            if (!m_player->field_0xA8.Test(0x33) && m_player->field_0x238 != 0) {
+            if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) &&
+                m_player->field_0x238 != 0) {
                 if (static_cast<int>(nearChar->field_0x34) == m_player->field_0x238->UnkSlot5() &&
                     m_player->field_0x238->UnkSlot15()) {
                     nearChar->ReceiveCommand(new UseCommand(m_player->field_0x260));
-                } else if (m_player->field_0xA8.Test(0x1F)) {
-                    if (!m_player->field_0xA8.Test(0x1E)) {
+                } else if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
+                    if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
                         if (cmdB->press != 0) {
                             delete cmdB->press;
                         }
@@ -461,8 +467,9 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             }
             break;
         case 0x33:
-            if (!m_player->field_0xA8.Test(0xB) && !m_player->field_0xA8.Test(0x1E) &&
-                !m_player->field_0xA8.Test(PlayerStatus::Drive)) {
+            if (!m_player->m_status.Test(PlayerStatus::Hang) &&
+                !m_player->m_status.Test(PlayerStatus::HoldObject) &&
+                !m_player->m_status.Test(PlayerStatus::Drive)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                     boost::dynamic_pointer_cast<Vehicle::TVehicleBase>(nearChar);
                 if (vehicle && vehicle->fn_801B67C4().expired()) {
@@ -481,7 +488,8 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             }
             break;
         case 0x86:
-            if (!m_player->field_0xA8.Test(0xB) && !m_player->field_0xA8.Test(0x1E)) {
+            if (!m_player->m_status.Test(PlayerStatus::Hang) &&
+                !m_player->m_status.Test(PlayerStatus::HoldObject)) {
                 Vector3 worldDir = fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &nearChar->m_rotation,
                                                nearChar->m_rotateOrder);
                 UnkHandle_800ABCE8 handle;
@@ -503,7 +511,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             boost::shared_ptr<CharInfo> rideChar = colliMove->m_charInfo.lock();
             switch (rideChar->GetField0x50()) {
             case 0xC:
-                if (!m_player->field_0xA8.Test(0x1E) &&
+                if (!m_player->m_status.Test(PlayerStatus::HoldObject) &&
                     m_player->field_0x18.LengthSquared() < 900.0f) {
                     if (cmdB->press != 0) {
                         delete cmdB->press;
@@ -525,7 +533,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         }
     }
 
-    if (m_player->field_0xA8.Test(0x15)) {
+    if (m_player->m_status.Test(PlayerStatus::Slow)) {
         if (cmdB->press != 0) {
             delete cmdB->press;
         }
@@ -547,7 +555,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             commandX = ActionButtons::COMMAND_X_VEHICLE;
             break;
         case 0x102:
-            if (m_player->field_0xA8.Test(0x1F)) {
+            if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 commandX = ActionButtons::COMMAND_X_WEAPON;
             }
             break;
@@ -571,7 +579,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             commandB = ActionButtons::COMMAND_B_CAST;
             break;
         case 0x118:
-            if (m_player->field_0xA8.Test(0x1F)) {
+            if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 commandB = ActionButtons::COMMAND_B_WEAPON_CHANGE;
             } else {
                 commandB = ActionButtons::COMMAND_B_PICKUP;

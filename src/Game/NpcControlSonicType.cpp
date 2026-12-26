@@ -135,7 +135,7 @@ void WatchJump::Update(float dt) {
         m_delay -= dt;
         if (m_delay <= 0.0f) {
             m_delay = 0.0f;
-            if (m_npc->field_0xA0.Test(1)) {
+            if (m_npc->m_abilities.Test(Player::PlayerAbility::Jump)) {
                 m_npc->ReceiveCommand(new StartJumpCommand(4));
                 m_state++;
             } else {
@@ -150,7 +150,7 @@ void WatchJump::Update(float dt) {
             m_npc->ReceiveCommand(new EndJumpCommand(4));
             Finish();
         }
-        if (m_npc->field_0xA8.Test(2)) {
+        if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
             Finish();
         }
         break;
@@ -185,8 +185,8 @@ AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc
         *m_ownerSlot = this;
     }
     m_state = 0;
-    if (!m_npc->field_0xA0.Test(2) || !m_homing) {
-        if (m_npc->field_0xA0.Test(1)) {
+    if (!m_npc->m_abilities.Test(Player::PlayerAbility::HomingAttack) || !m_homing) {
+        if (m_npc->m_abilities.Test(Player::PlayerAbility::Jump)) {
             m_npc->ReceiveCommand(new StartJumpCommand(4));
         } else {
             Finish();
@@ -392,7 +392,8 @@ void NpcSonicType::fn_8006F238(float) {
     if (m_npc->fn_80073708() && target) {
         UnkPlayerRecord_80078CEC *cur = target->field_0x250->fn_800A82C8(0);
         UnkPlayerRecord_80078CEC *prev = target->field_0x250->fn_800A82C8(1);
-        if (cur->field_0x58.Test(4) && !prev->field_0x58.Test(4)) {
+        if (cur->status.Test(Player::PlayerStatus::Jump) &&
+            !prev->status.Test(Player::PlayerStatus::Jump)) {
             float delay;
             switch (m_state) {
             case 2:
@@ -409,7 +410,7 @@ void NpcSonicType::fn_8006F238(float) {
                 new WatchJump(m_npc, target, delay);
             }
         }
-        if (!fn_801E7094(m_target) && target->field_0xA8.Test(3)) {
+        if (!fn_801E7094(m_target) && target->m_status.Test(Player::PlayerStatus::FastRun)) {
             m_state = 3;
         }
     }
@@ -493,7 +494,8 @@ void NpcSonicType::fn_8006E984(float) {
         if (m_attackJump != NULL) {
             break;
         }
-        if (m_npc->field_0xA0.Test(2) && lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
+        if (m_npc->m_abilities.Test(Player::PlayerAbility::HomingAttack) &&
+            lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
             new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
         }
         if (m_npc->field_0x22C->fn_800A7EEC(1) || m_npc->field_0x22C->fn_800A7EEC(3) ||
@@ -512,7 +514,7 @@ void NpcSonicType::fn_8006E984(float) {
                 new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
                 m_state = 1;
             } else if (m_flags.Test(3)) {
-                if (m_npc->field_0xA8.Test(2)) {
+                if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
                     if (vertDist >= 20.0f) {
                         m_flags.Reset(3);
                     } else if (horizDist < 30.0f) {
@@ -642,7 +644,7 @@ void NpcSonicType::fn_8006E4B8(float) {
         dir *= dist / 40.0f;
     }
     float minLen = 0.152344f;
-    if (m_npc->field_0xA8.Test(2)) {
+    if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
         if (m_flags.Test(2)) {
             minLen = 1.0f;
         } else if (fn_801E7094(m_target)) {
@@ -667,7 +669,8 @@ void NpcSonicType::fn_8006E014(float dt) {
             t = pow(static_cast<double>(t), 0.5);
 
             UnkPlayerRecord_80078CEC *rec = target->field_0x250->fn_800A82C8(0);
-            if (m_npc->field_0xA8.Test(2) && rec->field_0x58.Test(2)) {
+            if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
+                rec->status.Test(Player::PlayerStatus::OnGround)) {
                 Vector3 accel(rec->field_0x24 - target->field_0x100);
                 accel *= t;
                 m_npc->ReceiveCommand(new AccelerateCommand(accel, 4));
@@ -675,7 +678,8 @@ void NpcSonicType::fn_8006E014(float dt) {
             } else {
                 m_npc->ReceiveCommand(new AccelerateInputCommand(rec->field_0x0, 4));
             }
-            if (m_npc->field_0xA8.Test(2) && !m_npc->field_0xA4.Test(0)) {
+            if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
+                !m_npc->m_touchFlags.Test(Player::PlayerTouch::Loop)) {
                 Vector3 pull(m_goalPos - m_npc->m_position);
                 fn_8040F990(NULL, &pull, pull, m_npc->fn_80079698());
                 m_npc->ReceiveCommand(new AccelerateCommand(pull * 25.0f, 4));

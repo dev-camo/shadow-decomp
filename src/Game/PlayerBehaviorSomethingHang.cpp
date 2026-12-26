@@ -29,7 +29,7 @@ bool SomethingHang::fn_802EB530(int, const InitializeArgs &) {
     if (m_player->field_0x9C > 0.0f) {
         return false;
     }
-    return !m_player->field_0xA8.Test(0x1E);
+    return !m_player->m_status.Test(PlayerStatus::HoldObject);
 }
 
 void SomethingHang::Initialize(int, const InitializeArgs &args) {
@@ -40,10 +40,10 @@ void SomethingHang::Initialize(int, const InitializeArgs &args) {
     m_angles = hangArgs.m_angles;
     m_blendTimer = 0.1f;
     m_flags = hangArgs.m_flags;
-    m_player->field_0xA8.Set(0x34);
-    m_player->field_0xA8.Set(0xB);
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0x38);
+    m_player->m_status.Set(PlayerStatus::NoChaosPower);
+    m_player->m_status.Set(PlayerStatus::Hang);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->field_0x230->fn_8006CB7C(0xE, 2.0f);
     m_player->field_0x18.Clear();
     if (!m_target.expired()) {
@@ -53,11 +53,11 @@ void SomethingHang::Initialize(int, const InitializeArgs &args) {
 }
 
 void SomethingHang::fn_802EB454(int nextId) {
-    m_player->field_0xA8.Reset(0x34);
-    m_player->field_0xA8.Reset(0xB);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA8.Reset(0x38);
+    m_player->m_status.Reset(PlayerStatus::NoChaosPower);
+    m_player->m_status.Reset(PlayerStatus::Hang);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         switch (nextId) {
@@ -110,10 +110,10 @@ void SomethingHang::Update(float dt) {
         return;
     }
     if ((m_flags & 1) != 0) {
-        m_player->field_0xA0.Set(1);
+        m_player->m_abilities.Set(PlayerAbility::Jump);
     }
     if ((m_flags & 2) != 0) {
-        m_player->field_0xA0.Set(7);
+        m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     }
     if (m_blendTimer > 0.0f) {
         m_blendTimer -= dt;

@@ -57,15 +57,17 @@ class WallHang : public Behavior {
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Dynamic-casts &args to const InitializeArgsWallHang * and dereferences the result unchecked
-     * (caller must pass an InitializeArgsWallHang), sets player flags 0xE and 0x36 and field_0xA0
-     * bit 1, zeros field_0x18, calls fn_800913C8(wallArgs->field_0x8), stores m_wallNormal,
-     * m_lockTimer = 0.125f, m_hangTimer = 2.0f, m_state = 0 and m_wallInfo, registers a
-     * CharaColliMoveRecord via fn_80078E00 and sets flag 0x37, calls
-     * field_0x240->PlaySound(0x13), and calls fn_8034DF48(10, m_player->field_0x54) discarding
-     * the returned weak_ptr. m_player and m_player->field_0x240 must be non-null (unchecked). */
+     * (caller must pass an InitializeArgsWallHang), sets the status bits WallHang and
+     * KeepGroundNormal and the ability Jump, zeros field_0x18, calls
+     * fn_800913C8(wallArgs->field_0x8), stores m_wallNormal, m_lockTimer = 0.125f, m_hangTimer =
+     * 2.0f, m_state = 0 and m_wallInfo, registers a CharaColliMoveRecord via fn_80078E00 and sets
+     * the status bit OwnMoveRecord, calls field_0x240->PlaySound(0x13), and calls fn_8034DF48(10,
+     * m_player->field_0x54) discarding the returned weak_ptr. m_player and m_player->field_0x240
+     * must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Clears player flags 0, 0xD, 0xE, 0x36, 0x39 and 0x37, resets field_0xA0 bit 1, clears the
-     * callback at field_0x68 and calls fn_80078DD4. m_player must be non-null (unchecked). */
+    /* Clears the status bits Gravity, WallRun, WallHang, KeepGroundNormal, KeepUpVector and
+     * OwnMoveRecord, resets the ability Jump, clears the callback at field_0x68 and calls
+     * fn_80078DD4. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles command 0x104 (when m_lockTimer <= 0.0f: computes a vector via fn_80091228, sends
      * WallJumpCommand to the locked CharInfo if fn_80078DA0 returns a live record, and requests
@@ -74,16 +76,16 @@ class WallHang : public Behavior {
      * m_player and m_player->field_0x22C must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Decrements m_lockTimer (clamped at 0.0f) and m_hangTimer (calling fn_80091640 and returning
-     * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and
-     * dot(input, forward) > 0.0f, plays motion 0x11 or 0x12 with blend 5.0f, calls fn_80091640
-     * when fn_80091598 returns false), state 1 (sets flags 0, 0xD, 0x39, clears 0xE, assigns
-     * field_0xF4 = m_wallNormal, binds fn_80091528 to field_0x68, sets m_state = 2,
-     * m_hangTimer = 1.0f, plays motion 0x13 or 0x14 with blend 10.0f), or state 2 (adds
-     * forward * 500.0f to field_0x24, calls fn_80079720, assigns field_0xF4 = m_wallNormal, calls
-     * fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets m_wallHitCount = 0);
-     * calls fn_80091640 when field_0x278->field_0x24 is set and field_0x278->field_0x20 < 10.0f;
-     * sets flag 2 and calls fn_8009728C(m_player, 0). m_player, field_0x22C, field_0x230 and
-     * field_0x278 must be non-null (unchecked). */
+     * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and dot(input,
+     * forward) > 0.0f, plays motion 0x11 or 0x12 with blend 5.0f, calls fn_80091640 when
+     * fn_80091598 returns false), state 1 (sets the status bits Gravity, WallRun and KeepUpVector,
+     * clears WallHang, assigns field_0xF4 = m_wallNormal, binds fn_80091528 to field_0x68, sets
+     * m_state = 2, m_hangTimer = 1.0f, plays motion 0x13 or 0x14 with blend 10.0f), or state 2
+     * (adds forward * 500.0f to field_0x24, calls fn_80079720, assigns field_0xF4 = m_wallNormal,
+     * calls fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets m_wallHitCount =
+     * 0); calls fn_80091640 when field_0x278->field_0x24 is set and field_0x278->field_0x20 <
+     * 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player, 0). m_player,
+     * field_0x22C, field_0x230 and field_0x278 must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void fn_80076CA4();
 

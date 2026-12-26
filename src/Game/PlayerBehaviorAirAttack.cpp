@@ -26,10 +26,10 @@ bool AirAttack::fn_802EB530(int previousId, const InitializeArgs &) {
 
 void AirAttack::Initialize(int, const InitializeArgs &) {
     m_state = 0;
-    m_player->field_0xA8.Set(0x1D);
-    m_player->field_0xA0.Set(6);
-    m_player->field_0xA0.Set(7);
-    if (m_player->field_0xA8.Test(0x1F)) {
+    m_player->m_status.Set(PlayerStatus::AirAttack);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         switch (m_player->field_0x238->UnkSlot6()) {
         case Weapon::Type::Gun:
         case Weapon::Type::Cannon:
@@ -62,9 +62,9 @@ void AirAttack::Initialize(int, const InitializeArgs &) {
 }
 
 void AirAttack::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x1D);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(7);
+    m_player->m_status.Reset(PlayerStatus::AirAttack);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     fn_800A2CE4(m_player->field_0x23C);
 }
 
@@ -131,7 +131,7 @@ void AirAttack::Update(float dt) {
         break;
     }
 
-    if (m_hasWeapon && !m_player->field_0xA8.Test(0x1F)) {
+    if (m_hasWeapon && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
@@ -140,7 +140,7 @@ void AirAttack::Update(float dt) {
 }
 
 void AirAttack::fn_8007A5B8(float dt) {
-    if (m_player->field_0xA8.Test(0x3C)) {
+    if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         fn_80093BA0(m_player, fn_80093FC0(m_player), 2.0f * dt);
     } else {
         fn_80093AF8(m_player, 2.0f * dt);

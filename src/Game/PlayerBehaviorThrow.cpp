@@ -32,7 +32,7 @@ void Throw::Initialize(int, const InitializeArgs &args) {
     m_player->fn_8007922C();
     m_player->field_0x230->fn_8006CB7C(0x18, 0.0f);
     m_player->field_0x74 = boost::bind(&Throw::fn_8008FA9C, this, _1);
-    m_player->field_0xA8.Reset(0x3D);
+    m_player->m_status.Reset(PlayerStatus::PickupFinished);
     m_state = 0;
     m_flags.Clear();
 }

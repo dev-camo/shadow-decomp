@@ -23,40 +23,40 @@ JumpDash::JumpDash(const boost::shared_ptr<PlayerBase> &player) : Behavior(playe
 JumpDash::~JumpDash() {}
 
 bool JumpDash::fn_802EB530(int, const InitializeArgs &) {
-    if (m_player->field_0xA0.Test(2)) {
+    if (m_player->m_abilities.Test(PlayerAbility::HomingAttack)) {
         return lbl_804F1834[m_player->GetCharacter()].field_0x9;
     }
     return false;
 }
 
 void JumpDash::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(5);
-    m_player->field_0xA8.Reset(0x32);
-    if (m_player->field_0xA8.Test(0x25)) {
-        m_player->field_0xA0.Set(7);
+    m_player->m_status.Set(PlayerStatus::JumpDash);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
+    if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
+        m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->field_0x230->fn_8006CB7C(0x2C, 5.0f);
-        if (m_player->field_0xA8.Test(0x1B)) {
+        if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             fn_80093AF8(m_player, 1.0f);
         }
     } else {
-        m_player->field_0xA8.Set(0);
+        m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->field_0x230->fn_8006CB7C(6, 5.0f);
         m_player->field_0x68 = boost::bind(&JumpDash::fn_800880F8, this, _1);
     }
     m_state = 0;
     m_player->field_0x240->PlaySound(4);
     fn_800A2D54(m_player->field_0x23C, 5.0f);
-    m_player->field_0xA8.Set(0x35);
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->field_0x234, 5);
 }
 
 void JumpDash::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(5);
-    m_player->field_0xA0.Reset(7);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::JumpDash);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->field_0x68.Clear();
     fn_800A2D30(m_player->field_0x23C);
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
 }
 
@@ -88,7 +88,7 @@ void JumpDash::Update(float dt) {
     if (m_timer <= 0.0f) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
     }
-    if (m_player->field_0xA8.Test(2)) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

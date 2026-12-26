@@ -26,18 +26,16 @@ class ShadowExecuter : public Executer {
 
     /* The command handler (see the definition). */
     void fn_800AF53C(CharCommand &command);
-    /* Calls slot 15 (fn_800735FC) of the player, cast to Player::Player, when bit 0x1E of its bit
-     * set at 0xA8 is set and the weak pointer that its slot 17 (fn_80073604) returns has
-     * expired. */
+    /* Calls slot 15 (fn_800735FC) of the player, cast to Player::Player, when its status bit
+     * HoldObject is set and the weak pointer that its slot 17 (fn_80073604) returns has expired. */
     void fn_800AF480();
-    /* Unless PlayerStatus::Drive or bit 0x23 or 0x22 of the player's bit set at 0xA8 is set, calls
-     * the player's effect task's fn_800A2C00 when the dark gauge is full, and otherwise fn_800A2BD8
-     * when the hero gauge is. */
+    /* Unless the status bit Drive, DarkAwake or HeroAwake is set, calls the player's effect task's
+     * fn_800A2C00 when the dark gauge is full, and otherwise fn_800A2BD8 when the hero gauge is. */
     void fn_800AF3D0();
     /* See the definition. */
     void fn_800AF2BC();
-    /* When bit 0x15 of the player's bit set at 0xA8 is set, calls the player's effect task's
-     * fn_800A29E4 when the hero gauge is empty or bit 0x22 is clear. */
+    /* When the status bit Slow is set, calls the player's effect task's fn_800A29E4 when the hero
+     * gauge is empty or HeroAwake is clear. */
     void fn_800AF224();
 
     /* fn_800AF2BC adds the float that the player's pointer at 0x60 refers to and takes 1 off when

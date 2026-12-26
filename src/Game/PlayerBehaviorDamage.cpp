@@ -15,7 +15,7 @@ namespace Behavior {
 
 static const char *s_name = "Damage";
 
-/* The knockback speed used when player flag 0x25 is set (name inferred from that use). */
+/* The knockback speed used when the status bit SuperFlight is set (name inferred from that use). */
 static const float s_flag25KnockbackSpeed = MetersToUnits(70.0f);
 
 Damage::Damage(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x1E) {}
@@ -31,8 +31,8 @@ bool Damage::fn_802EB530(int, const InitializeArgs &) {
 void Damage::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsDamage &damageArgs = dynamic_cast<const InitializeArgsDamage &>(args);
     m_player->fn_80073600();
-    m_player->field_0xA8.Set(0x11);
-    m_player->field_0xA8.Set(0x44);
+    m_player->m_status.Set(PlayerStatus::Damage);
+    m_player->m_status.Set(PlayerStatus::NoTarget);
     fn_80095AD0(m_player->field_0x248);
 
     if (!(damageArgs.field_0x8.x * damageArgs.field_0x8.x +
@@ -42,14 +42,14 @@ void Damage::Initialize(int, const InitializeArgs &args) {
         fn_80093BA0(m_player, -damageArgs.field_0x8, 1.0f);
     }
 
-    if (m_player->field_0xA8.Test(0x25)) {
+    if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->field_0x230->fn_8006CB7C(0x2D, 5.0f);
-        m_player->field_0xA8.Reset(2);
+        m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->field_0x18 = m_player->fn_800796DC() * -s_flag25KnockbackSpeed;
     } else {
-        m_player->field_0xA8.Set(0);
+        m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->field_0x230->fn_8006CB7C(0x29, 5.0f);
-        m_player->field_0xA8.Reset(2);
+        m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->field_0x18 = m_player->fn_80079698() * 100.0f - m_player->fn_800796DC() * 100.0f;
         fn_800B7D48(m_player, 10);
     }
@@ -62,9 +62,9 @@ void Damage::Initialize(int, const InitializeArgs &args) {
 }
 
 void Damage::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0x11);
-    m_player->field_0xA8.Reset(0x44);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::Damage);
+    m_player->m_status.Reset(PlayerStatus::NoTarget);
     m_player->fn_80079028(2.0f);
 }
 
@@ -76,7 +76,8 @@ void Damage::Update(float dt) {
         m_subState = 0;
         break;
     case 1:
-        if (!m_player->field_0xA8.Test(0x25) && !m_player->field_0xA8.Test(2) && m_timer >= 1.5f) {
+        if (!m_player->m_status.Test(PlayerStatus::SuperFlight) &&
+            !m_player->m_status.Test(PlayerStatus::OnGround) && m_timer >= 1.5f) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         } else if (fn_800A9E1C(m_player)) {
             m_state = 2;
@@ -93,13 +94,13 @@ void Damage::Update(float dt) {
 }
 
 void Damage::fn_8007C9F4() {
-    if (m_player->field_0xA8.Test(0x25)) {
+    if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x22));
     } else {
         m_player->fn_80079028(2.0f);
         switch (m_subState) {
         case 0: {
-            m_player->field_0xA8.Reset(2);
+            m_player->m_status.Reset(PlayerStatus::OnGround);
             m_player->field_0x18 += m_player->field_0xF4 * 130.0f;
             Vector3 groundVel(m_player->fn_80078D58());
             if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
@@ -110,7 +111,7 @@ void Damage::fn_8007C9F4() {
             break;
         }
         case 1:
-            if (fn_800B7B58(m_player) || m_player->field_0xA8.Test(2)) {
+            if (fn_800B7B58(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
                 m_subState++;
             }

@@ -34,7 +34,7 @@ bool TurnOver::fn_802EB530(int, const InitializeArgs &args) {
 
 void TurnOver::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
-    m_player->field_0xA0.Set(1);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x230->fn_8006CB7C(0x1C, 5.0f);
     m_player->field_0x74 = boost::bind(&TurnOver::fn_80090698, this, _1);
     boost::shared_ptr<Target> target = turnArgs.m_target.lock();
@@ -45,7 +45,7 @@ void TurnOver::Initialize(int, const InitializeArgs &args) {
 }
 
 void TurnOver::fn_802EB454(int) {
-    m_player->field_0xA0.Reset(1);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->field_0x74.Clear();
     if (!m_flags.Test(1)) {
         fn_800903D8();

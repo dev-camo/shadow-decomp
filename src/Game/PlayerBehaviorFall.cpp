@@ -31,22 +31,22 @@ bool Fall::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Fall::Initialize(int previousId, const InitializeArgs &) {
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA0.Set(3);
-    m_player->field_0xA0.Set(7);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_abilities.Set(PlayerAbility::LightDash);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_timer = 0.5f;
     switch (previousId) {
     case 9:
-        m_player->field_0xA0.Set(2);
-        m_player->field_0xA0.Set(6);
+        m_player->m_abilities.Set(PlayerAbility::HomingAttack);
+        m_player->m_abilities.Set(PlayerAbility::Attack);
         fn_800806D0();
         break;
     case 5:
-        m_player->field_0xA0.Set(6);
+        m_player->m_abilities.Set(PlayerAbility::Attack);
         m_timer = 0.0f;
-        if (!m_player->field_0xA8.Test(0x1E)) {
-            m_player->field_0xA0.Set(2);
+        if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
+            m_player->m_abilities.Set(PlayerAbility::HomingAttack);
             fn_800806D0();
         }
         break;
@@ -65,11 +65,11 @@ void Fall::Initialize(int previousId, const InitializeArgs &) {
 
 void Fall::fn_802EB454(int) {
     fn_80080628();
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA0.Reset(3);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(2);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_abilities.Reset(PlayerAbility::LightDash);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
 }
 
 void Fall::fn_80072420(CharCommand *) {}
@@ -79,7 +79,8 @@ void Fall::Update(float dt) {
     if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
         m_blockCheck.reset();
         m_player->fn_80079720();
-        if (m_player->field_0xA8.Test(0x1B) && !m_player->field_0xA8.Test(0x3C)) {
+        if (m_player->m_status.Test(PlayerStatus::HasInput) &&
+            !m_player->m_status.Test(PlayerStatus::ParallelMove)) {
             fn_80093AF8(m_player, 15.0f * dt);
         }
     }
@@ -114,7 +115,7 @@ void Fall::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }
-    if (m_player->field_0xA8.Test(2)) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }
@@ -128,7 +129,7 @@ void Fall::fn_80080784() {
 
 void Fall::fn_800806D0() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
-        m_player->field_0xA8.Set(0x35);
+        m_player->m_status.Set(PlayerStatus::BehaviorAttack);
         fn_80077950(m_player->field_0x234, 4);
         m_effect = fn_800A2814(m_player->field_0x23C, &m_effectMatrix,
                                lbl_804F1834[m_player->GetCharacter()].field_0x1C);
@@ -138,7 +139,7 @@ void Fall::fn_800806D0() {
 
 void Fall::fn_80080628() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
-        m_player->field_0xA8.Reset(0x35);
+        m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         fn_8007792C(m_player->field_0x234);
         if (!m_effect.expired()) {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);

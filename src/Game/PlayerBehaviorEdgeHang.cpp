@@ -51,7 +51,7 @@ void EdgeHang::fn_80072420(CharCommand *command) {
 }
 
 bool EdgeHang::fn_802EB530(int, const InitializeArgs &) {
-    if (m_player->field_0xA8.Test(0x1E)) {
+    if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         return false;
     }
     if (m_player->field_0x278->field_0x24 != 0 && m_player->field_0x278->field_0x20 < 20.0f) {
@@ -62,8 +62,8 @@ bool EdgeHang::fn_802EB530(int, const InitializeArgs &) {
 
 void EdgeHang::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsEdgeHang *edgeArgs = dynamic_cast<const InitializeArgsEdgeHang *>(&args);
-    m_player->field_0xA8.Set(0xB);
-    m_player->field_0xA0.Set(1);
+    m_player->m_status.Set(PlayerStatus::Hang);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x18.Clear();
     m_player->field_0x230->fn_8006CB7C(0xD, 0.0f);
     m_state = 0;
@@ -78,17 +78,17 @@ void EdgeHang::Initialize(int, const InitializeArgs &args) {
         record.Set(m_edgeInfo);
         m_player->fn_80078E58(boost::bind(&EdgeHang::fn_8007F228, this, _1));
         m_player->fn_80078E00(record);
-        m_player->field_0xA8.Set(0x37);
+        m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->field_0x240->PlaySound(0x12);
     fn_8034DF48(10, m_player->field_0x54);
 }
 
 void EdgeHang::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0xB);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA8.Reset(0x37);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::Hang);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_status.Reset(PlayerStatus::OwnMoveRecord);
     m_player->fn_80078E2C();
     m_player->fn_80078DD4();
 }
@@ -115,7 +115,7 @@ void EdgeHang::fn_8007F52C(float dt) {
         }
         break;
     case 1:
-        if (m_player->field_0xA8.Test(0x1B)) {
+        if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
             case 0:
                 m_action = 1;
@@ -147,11 +147,11 @@ void EdgeHang::fn_8007F52C(float dt) {
 void EdgeHang::fn_8007F318(float dt) {
     switch (m_subState) {
     case 0:
-        m_player->field_0xA8.Reset(0x37);
+        m_player->m_status.Reset(PlayerStatus::OwnMoveRecord);
         m_player->fn_80078E2C();
         m_player->fn_80078DD4();
         m_player->field_0x18 += m_player->field_0xF4 * 140.0f;
-        m_player->field_0xA8.Set(0);
+        m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->field_0x230->fn_8006CB7C(0xC, 15.0f);
         m_climbTimer = 0.0f;
         m_subState++;
@@ -177,7 +177,7 @@ void EdgeHang::fn_8007F318(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    if (m_player->field_0xA8.Test(2)) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

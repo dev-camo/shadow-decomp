@@ -18,11 +18,11 @@ class Ottotto : public Behavior {
     virtual ~Ottotto();
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Enters Ottotto: sets flags 0 and 2, plays motion 0xB with blend 0.0f, and initializes
-     * m_state = 0 (required before Update() reads it). m_player and m_player->field_0x230 must be
-     * non-null (unchecked). */
+    /* Enters Ottotto: sets the status bits Gravity and OnGround, plays motion 0xB with blend 0.0f,
+     * and initializes m_state = 0 (required before Update() reads it). m_player and
+     * m_player->field_0x230 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits Ottotto: clears flag 0. m_player must be non-null (unchecked). */
+    /* Exits Ottotto: clears the status bit Gravity. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Requires Initialize() to have initialized m_state before the first call. When m_state == 0,
      * plays sound 0x15 on m_player->field_0x240 and increments m_state. Always calls

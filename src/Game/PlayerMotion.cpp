@@ -273,7 +273,7 @@ void PlayerMotion::fn_800AA0D4() {
             break;
         }
     }
-    if (m_owner->field_0x234 != 0 && !m_owner->field_0xA8.Test(0x35)) {
+    if (m_owner->field_0x234 != 0 && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
         if (attackEvent != 0) {
             fn_80077974(m_owner->field_0x234, attackEvent->field_0x0, attackEvent->field_0x4,
                         attackEvent->field_0xC);
@@ -281,7 +281,8 @@ void PlayerMotion::fn_800AA0D4() {
             fn_8007792C(m_owner->field_0x234);
         }
     }
-    if (m_owner->field_0xA8.Test(0x1F) && m_owner->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
+    if (m_owner->m_status.Test(PlayerStatus::HasWeapon) &&
+        m_owner->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
         if (eventD001) {
             m_owner->field_0x238->UnkSlot8();
         } else {

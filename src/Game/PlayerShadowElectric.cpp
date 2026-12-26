@@ -23,14 +23,14 @@ class Electric::Impl {
      * player's motion task (0x230) must be non-null (unchecked). m_slot is left for the owning
      * Electric to set. */
     Impl(const boost::shared_ptr<PlayerBase> &player);
-    /* Stops the effect, resets bit 0x26 of the player's bit set and, when the player has a
-     * motion task, passes 1 to its fn_800AA58C. */
+    /* Stops the effect, resets the status bit Electric and, when the player has a motion task,
+     * passes 1 to its fn_800AA58C. */
     ~Impl();
 
     /* Advances the state: STATE_INIT moves to STATE_ACTIVE; STATE_ACTIVE raises the intensity;
-     * STATE_FADE_OUT lowers it and returns FadeOut's result. In STATE_INIT and STATE_ACTIVE bit
-     * 0x26 of the player's bit set is set, the effect follows the player's first motion matrix,
-     * and the result is true. */
+     * STATE_FADE_OUT lowers it and returns FadeOut's result. In STATE_INIT and STATE_ACTIVE the
+     * status bit Electric is set, the effect follows the player's first motion matrix, and the
+     * result is true. */
     bool Update(float dt);
     /* Lowers the intensity and returns false once the effect has expired and the intensity is at
      * or below 0. */
@@ -61,7 +61,7 @@ Electric::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(pla
 
 Electric::Impl::~Impl() {
     StopEffect();
-    m_player->field_0xA8.Reset(0x26);
+    m_player->m_status.Reset(PlayerStatus::Electric);
     if (m_player->field_0x230) {
         m_player->field_0x230->fn_800AA58C(1.0f);
     }
@@ -69,7 +69,7 @@ Electric::Impl::~Impl() {
 
 bool Electric::Impl::Update(float dt) {
     if (m_state != STATE_FADE_OUT) {
-        m_player->field_0xA8.Set(0x26);
+        m_player->m_status.Set(PlayerStatus::Electric);
     }
 
     switch (m_state) {
@@ -145,7 +145,7 @@ void Electric::End() {
         *m_impl->m_slot = 0;
         m_impl->m_slot = 0;
     }
-    m_impl->m_player->field_0xA8.Reset(0x26);
+    m_impl->m_player->m_status.Reset(PlayerStatus::Electric);
     m_impl->m_state = Impl::STATE_FADE_OUT;
     m_impl->StopEffect();
 }

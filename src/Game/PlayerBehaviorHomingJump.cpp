@@ -39,11 +39,11 @@ void HomingJump::Initialize(int, const InitializeArgs &args) {
         m_player->field_0x18 = direction * 150.0f;
         m_accel = direction * 100.0f;
     }
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA0.Set(2);
-    m_player->field_0xA0.Set(6);
-    m_player->field_0xA8.Set(0x35);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_abilities.Set(PlayerAbility::HomingAttack);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->field_0x234, 4);
     m_player->field_0x230->fn_8006CB7C(0x1D, 2.0f);
     m_state = 0;
@@ -51,10 +51,10 @@ void HomingJump::Initialize(int, const InitializeArgs &args) {
 }
 
 void HomingJump::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA0.Reset(2);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
 }
 
@@ -78,7 +78,7 @@ void HomingJump::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    if (m_player->field_0xA8.Test(2)) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

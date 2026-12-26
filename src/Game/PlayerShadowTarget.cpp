@@ -121,7 +121,7 @@ Vector3 UnkPlayerShadowTargetImpl_800B7538::GetSmoothedAimPos() const {
 }
 
 Vector3 UnkPlayerShadowTargetImpl_800B7538::ToWorldDir(const Vector3 &localDir) {
-    if (m_owner.get()->field_0xA8.Test(0x40)) {
+    if (m_owner.get()->m_status.Test(PlayerStatus::AimWithBody)) {
         return m_owner->fn_80079628(localDir);
     }
     return m_owner->field_0x198 * RotateY(localDir, m_owner->m_rotation.y);
@@ -182,7 +182,7 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
 
     if (m_owner->field_0x238 != 0) {
         m_owner->field_0x238->UnkSlot6();
-        if (m_owner->field_0xA8.Test(0x41)) {
+        if (m_owner->m_status.Test(PlayerStatus::SearchWeaponTarget)) {
             searchList->KeepFlags(0x800);
             searchList->KeepInCone(m_owner->m_position, forward, 0.7071f);
 
@@ -251,7 +251,7 @@ Vector3 PlayerTarget::TransformToWorld(const Vector3 &vector) {
     Vector3 rotated;
     rotated = RotateX(vector, m_impl->m_aimRotation.x);
     rotated = RotateY(rotated, m_impl->m_aimRotation.y);
-    if (m_owner->field_0xA8.Test(0x40)) {
+    if (m_owner->m_status.Test(PlayerStatus::AimWithBody)) {
         return m_owner->fn_80079628(rotated);
     }
     return m_owner->field_0x198 * RotateY(rotated, m_owner->m_rotation.y);

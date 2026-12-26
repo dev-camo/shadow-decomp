@@ -80,7 +80,7 @@ ShadowBehavior::~ShadowBehavior() {
 }
 
 boost::shared_ptr<Behavior::Behavior> ShadowBehavior::Create(int id) {
-    if (m_player->field_0xA8.Test(0x25)) {
+    if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         switch (id) {
         case 0:
         case 2:
