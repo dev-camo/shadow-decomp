@@ -169,11 +169,11 @@ void BreakRoad::OnAttack(AttackCallbackParam &param) {
     m_state = 2;
 }
 
-extern "C" void fn_80329F2C(void) {
+void BreakRoad::Initialize() {
     RequestResource("BREAKROAD.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80329F28(void) {}
+void BreakRoad::Finalize() {}
 
 void BreakRoad::Create(SetAdapter *owner) {
     new BreakRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -185,5 +185,6 @@ static GadgetParamInfo lbl_8055D008[] = {
 };
 
 GadgetTypeInfo lbl_8055D058 = {
-    "FALL_HIWAY", fn_80329F2C, fn_80329F28, BreakRoad::Create, 0, 0, 0x89A, 1, 0, 10, lbl_8055D008,
+    "FALL_HIWAY", BreakRoad::Initialize, BreakRoad::Finalize, BreakRoad::Create, 0, 0, 0x89A, 1, 0,
+    10,           lbl_8055D008,
 };

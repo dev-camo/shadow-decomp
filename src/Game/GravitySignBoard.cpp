@@ -29,6 +29,10 @@ class GravitySignBoard : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Calls fn_80293B1C and requests GRAVITYSIGNBOARD.BIN (name inferred). */
+    static void Initialize();
+    /* Calls fn_80293AE4 (name inferred). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -92,12 +96,12 @@ GravitySignBoard::~GravitySignBoard() {
     m_sound.Stop();
 }
 
-extern "C" void fn_802590F0(void) {
+void GravitySignBoard::Initialize() {
     fn_80293B1C();
     RequestResource("GRAVITYSIGNBOARD.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_802590D0(void) {
+void GravitySignBoard::Finalize() {
     fn_80293AE4();
 }
 
@@ -180,8 +184,8 @@ void GravitySignBoard::UpdateModelMatrix() {
 
 GadgetTypeInfo lbl_80549F40 = {
     "GravitySignBoard",
-    fn_802590F0,
-    fn_802590D0,
+    GravitySignBoard::Initialize,
+    GravitySignBoard::Finalize,
     GravitySignBoard::Create,
     0,
     0,

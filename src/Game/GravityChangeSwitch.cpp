@@ -59,12 +59,12 @@ GravityChangeSwitch::~GravityChangeSwitch() {
     }
 }
 
-extern "C" void fn_80246DF4(void) {
+void GravityChangeSwitch::Initialize() {
     fn_80293B1C();
     RequestResource("GRAVITYCHANGESWITCH.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80246DD4(void) {
+void GravityChangeSwitch::Finalize() {
     fn_80293AE4();
 }
 
@@ -178,8 +178,8 @@ static GadgetParamInfo lbl_805488B4[] = {
 
 GadgetTypeInfo lbl_80548904 = {
     "GravityChangeSwitch",
-    fn_80246DF4,
-    fn_80246DD4,
+    GravityChangeSwitch::Initialize,
+    GravityChangeSwitch::Finalize,
     GravityChangeSwitch::Create,
     0,
     0,

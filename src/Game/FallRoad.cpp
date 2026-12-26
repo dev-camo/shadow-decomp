@@ -157,11 +157,11 @@ void FallRoad::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_80329730(void) {
+void FallRoad::Initialize() {
     RequestResource("FALLROAD.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8032972C(void) {}
+void FallRoad::Finalize() {}
 
 void FallRoad::Create(SetAdapter *owner) {
     new FallRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -173,5 +173,6 @@ static GadgetParamInfo lbl_8055CF38[] = {
 };
 
 GadgetTypeInfo lbl_8055CF88 = {
-    "FALL_LARGE", fn_80329730, fn_8032972C, FallRoad::Create, 0, 0, 0x89C, 1, 0, 10, lbl_8055CF38,
+    "FALL_LARGE", FallRoad::Initialize, FallRoad::Finalize, FallRoad::Create, 0, 0, 0x89C, 1, 0,
+    10,           lbl_8055CF38,
 };

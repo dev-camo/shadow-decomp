@@ -88,18 +88,28 @@ CityBombBig::~CityBombBig() {
     m_sound.Stop();
 }
 
-extern "C" void fn_802F37C0(void) {
+void CityBombBig::Initialize() {
     RequestResource("CITYBOMBBIG.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_802F37BC(void) {}
+void CityBombBig::Finalize() {}
 
 void CityBombBig::Create(SetAdapter *owner) {
     new CityBombBig(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8055A070 = {
-    "CITY_BOMB_BIG", fn_802F37C0, fn_802F37BC, CityBombBig::Create, 0, 0, 0xFA0, 1, 0, 10, 0,
+    "CITY_BOMB_BIG",
+    CityBombBig::Initialize,
+    CityBombBig::Finalize,
+    CityBombBig::Create,
+    0,
+    0,
+    0xFA0,
+    1,
+    0,
+    10,
+    0,
 };
 
 void CityBombBig::UpdateBody(float dt) {

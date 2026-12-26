@@ -39,11 +39,11 @@ FootingRoll::FootingRoll(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
 FootingRoll::~FootingRoll() {}
 
-extern "C" void fn_80261658(void) {
+void FootingRoll::Initialize() {
     RequestResource("FOOTINGROLL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80261654(void) {}
+void FootingRoll::Finalize() {}
 
 void FootingRoll::Create(SetAdapter *owner) {
     new FootingRoll(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -257,6 +257,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8054BC24 = {
-    "FootingRoll", fn_80261658, fn_80261654, FootingRoll::Create, 0, 0, 0x189F, 1, 0, 10,
+    "FootingRoll",
+    FootingRoll::Initialize,
+    FootingRoll::Finalize,
+    FootingRoll::Create,
+    0,
+    0,
+    0x189F,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

@@ -210,11 +210,11 @@ void BAMine::OnCommand(CharCommand &command) {
 
 } // namespace BAMine
 
-extern "C" void fn_80300038(void) {
+void BAMine::BAMine::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_80300034(void) {}
+void BAMine::BAMine::Finalize() {}
 
 void BAMine::BAMine::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -231,6 +231,15 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_8055ABFC = {
-    "BA Mine", fn_80300038, fn_80300034, BAMine::BAMine::Create, 0, 0, 0x17D5, 1,
-    0,         10,          s_paramInfo,
+    "BA Mine",
+    BAMine::BAMine::Initialize,
+    BAMine::BAMine::Finalize,
+    BAMine::BAMine::Create,
+    0,
+    0,
+    0x17D5,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
