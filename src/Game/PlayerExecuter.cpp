@@ -40,7 +40,7 @@ static const int kNoBehavior = 0x25;
 
 Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_player(player) {
-    m_player->field_0x22C = this;
+    m_player->m_executer = this;
     field_0x48 = 10.0f;
     field_0x4C = 0;
 }
@@ -49,7 +49,7 @@ Executer::~Executer() {
     if (m_behavior.get() != 0) {
         m_behavior->fn_802EB454(kNoBehavior);
     }
-    m_player->field_0x22C = 0;
+    m_player->m_executer = 0;
 }
 
 void Executer::fn_800A8078(const boost::shared_ptr<Behavior::Factory> &factory) {
@@ -87,20 +87,20 @@ bool Executer::fn_800A7EEC(int id) {
 }
 
 /* Runs one update with the float that the player's pointer at 0x60 refers to: fn_800A72E4, the
- * player's fn_80078F64, fn_800A7700, the normalisation of the player's vector at 0xB8 when its
- * length is greater than 1, the current behaviour's Update, fn_800A750C, and then the player's
- * updates: its record ring (fn_80078D34), the object at 0x248 (fn_80095AD0 while the status bit
- * NoCollision is set, fn_80095AF4 otherwise, then fn_80095A88), slot 1 of the object at 0x24C and
- * the options at 0x254. It then clears the vectors at 0x24 and 0xB8 and the status bit HasInput,
- * copies the position to 0xD0 and calls fn_80078E84. */
+ * player's UpdateInvincibleTime, fn_800A7700, the normalisation of the player's vector at 0xB8 when
+ * its length is greater than 1, the current behaviour's Update, fn_800A750C, and then the player's
+ * updates: its record ring (PlayerBase::AddHistoryRecord), the object at 0x248 (fn_80095AD0 while
+ * the status bit NoCollision is set, fn_80095AF4 otherwise, then fn_80095A88), slot 1 of the object
+ * at 0x24C and the options at 0x254. It then clears the vectors at 0x24 and 0xB8 and the status bit
+ * HasInput, copies the position to 0xD0 and calls PlayerBase::UpdateCameraAlpha. */
 void Executer::fn_800A7D78() {
     float dt = *m_player->field_0x60;
 
     fn_800A72E4(dt);
-    m_player->fn_80078F64(dt);
+    m_player->UpdateInvincibleTime(dt);
     fn_800A7700();
-    if (m_player->field_0xB8.LengthSquared() > 1.0f) {
-        m_player->field_0xB8.Normalize();
+    if (m_player->m_inputVector.LengthSquared() > 1.0f) {
+        m_player->m_inputVector.Normalize();
     }
     if (m_behavior.get() != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
@@ -108,21 +108,21 @@ void Executer::fn_800A7D78() {
     }
     fn_800A750C(dt);
 
-    m_player->fn_80078D34();
+    m_player->AddHistoryRecord();
     if (m_player->m_status.Test(PlayerStatus::NoCollision)) {
-        fn_80095AD0(m_player->field_0x248);
+        fn_80095AD0(m_player->m_charaColli);
     } else {
-        fn_80095AF4(m_player->field_0x248);
+        fn_80095AF4(m_player->m_charaColli);
     }
-    fn_80095A88(m_player->field_0x248);
-    m_player->field_0x24C->Update();
-    m_player->field_0x254->fn_800AAE14();
+    fn_80095A88(m_player->m_charaColli);
+    m_player->m_target->Update();
+    m_player->m_options->fn_800AAE14();
 
     m_player->field_0x24.Clear();
-    m_player->field_0xB8.Clear();
+    m_player->m_inputVector.Clear();
     m_player->m_status.Reset(PlayerStatus::HasInput);
-    m_player->field_0xD0 = m_player->m_position;
-    m_player->fn_80078E84();
+    m_player->m_previousPosition = m_player->m_position;
+    m_player->UpdateCameraAlpha();
 }
 
 /* Handles the commands that reach the executer. For every command it handles except ids 3 and 0x17
@@ -138,7 +138,8 @@ void Executer::fn_800A7D78() {
  * - 5 (SetVelocityCommand): adds the velocity to the player's vector at 0x18, then clears the
  *   status bit OnGround when that vector points along the vector at 0x1C8 (positive dot product).
  * - 0xB and 0xC: nothing else.
- * - 0x17 (SetTransparentCommand): passes the word at 0x1C and the float to fn_80078F1C.
+ * - 0x17 (SetTransparentCommand): passes the word at 0x1C and the float to
+ *   PlayerBase::SetCameraAlpha.
  * - 0x18 (SetLightCommand): passes the word to fn_800AA638 of the player's motion task, when the
  *   player has one.
  * - 0x1C (ScoreCommand): adds the normal, the hero and the dark score to those of the player with
@@ -156,22 +157,22 @@ void Executer::fn_800A78FC(CharCommand *command) {
               1e-4f)) {
             m_player->m_status.Set(PlayerStatus::HasInput);
             Vector3 vector(input->m_vector);
-            m_player->field_0xB8 += vector;
+            m_player->m_inputVector += vector;
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 2: {
         SetPositionCommand *position = static_cast<SetPositionCommand *>(command);
-        m_player->field_0xD0 = position->m_position;
+        m_player->m_previousPosition = position->m_position;
         m_player->m_position = position->m_position;
-        m_player->field_0xDC = position->m_position;
+        m_player->m_lastSetPosition = position->m_position;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 5:
         m_player->field_0x18 += static_cast<SetVelocityCommand *>(command)->m_velocity;
-        if (Dot(m_player->field_0x18, m_player->field_0x1C8) > 0.0f) {
+        if (Dot(m_player->field_0x18, m_player->m_normal) > 0.0f) {
             m_player->m_status.Reset(PlayerStatus::OnGround);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -182,7 +183,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         matrix.RotateY(m_player->m_rotation.y);
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);
-        matrix = m_player->field_0x1E4.Inverse() * matrix;
+        matrix = m_player->m_normalMatrix.Inverse() * matrix;
         Vector3 forward;
         Vector3 up;
         forward = matrix * Vector3(0.0f, 0.0f, -1.0f);
@@ -196,12 +197,12 @@ void Executer::fn_800A78FC(CharCommand *command) {
         break;
     case 0x17: {
         SetTransparentCommand *transparent = static_cast<SetTransparentCommand *>(command);
-        m_player->fn_80078F1C(transparent->field_0x1C, transparent->m_alpha);
+        m_player->SetCameraAlpha(transparent->field_0x1C, transparent->m_alpha);
         break;
     }
     case 0x18:
-        if (m_player->field_0x230 != 0) {
-            m_player->field_0x230->fn_800AA638(static_cast<SetLightCommand *>(command)->field_0x14);
+        if (m_player->m_motion != 0) {
+            m_player->m_motion->fn_800AA638(static_cast<SetLightCommand *>(command)->field_0x14);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -248,14 +249,14 @@ void Executer::fn_800A7700() {
         if (m_player->m_status.Test(PlayerStatus::UpFollowsGround)) {
             fn_800932B4(m_player);
         } else {
-            m_player->field_0xF4 = m_player->field_0xE8;
+            m_player->m_up = m_player->m_worldUp;
         }
     }
 
-    m_player->field_0x10C = fn_800934FC(m_player->field_0xF4);
-    m_player->field_0x11C = Matrix34::Rotation(m_player->field_0x10C);
-    m_player->field_0x14C = m_player->field_0x11C.Inverse();
-    m_player->field_0x100.Clear();
+    m_player->m_upQuat = fn_800934FC(m_player->m_up);
+    m_player->m_upMatrix = Matrix34::Rotation(m_player->m_upQuat);
+    m_player->m_inverseUpMatrix = m_player->m_upMatrix.Inverse();
+    m_player->m_gravity.Clear();
 
     if (m_player->m_status.Test(PlayerStatus::Gravity)) {
         float scale;
@@ -268,30 +269,30 @@ void Executer::fn_800A7700() {
         }
         if (!m_player->m_status.Test(PlayerStatus::WallRun) &&
             m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
-            m_player->field_0x100 = m_player->field_0x1C8 * scale;
+            m_player->m_gravity = m_player->m_normal * scale;
         } else {
-            m_player->field_0x100 = m_player->field_0xF4 * scale;
+            m_player->m_gravity = m_player->m_up * scale;
         }
-        m_player->field_0x24 += m_player->field_0x100;
+        m_player->field_0x24 += m_player->m_gravity;
     }
 }
 
 /* Unless the status bit KeepRotation is set, turns the player's rotation towards a target by min(30
  * * dt, 1) (fn_8040F16C, order 2). The target keeps only the y angle, unless the absolute dot
- * product of the vector at 0xF4 and the direction that fn_800796DC gives for the player is above
- * 0.985: then it is the rotation (fn_8040F364) of the direction that fn_80079698 gives, turned by
- * the inverse of the matrix at 0x11C and negated unless the dot product is negative, with the
- * vector at 0xF4 as the up direction. Then, in every case, wraps the three angles into the range
- * -pi to pi (fn_8040E99C). */
+ * product of the vector at 0xF4 and the direction that PlayerBase::GetForward gives for the player
+ * is above 0.985: then it is the rotation (fn_8040F364) of the direction that PlayerBase::GetUp
+ * gives, turned by the inverse of the matrix at 0x11C and negated unless the dot product is
+ * negative, with the vector at 0xF4 as the up direction. Then, in every case, wraps the three
+ * angles into the range -pi to pi (fn_8040E99C). */
 void Executer::fn_800A750C(float dt) {
     if (!m_player->m_status.Test(PlayerStatus::KeepRotation)) {
         UnkRotation3 target;
-        const Vector3 &direction = m_player->fn_800796DC();
-        float dot = Dot(m_player->field_0xF4, direction);
+        const Vector3 &direction = m_player->GetForward();
+        float dot = Dot(m_player->m_up, direction);
         if (fn_8000A980(dot) > 0.985f) {
-            Matrix34 inverse = m_player->field_0x11C.Inverse();
-            Vector3 up(m_player->field_0xF4);
-            Vector3 forward = inverse * m_player->fn_80079698() * (dot < 0.0f ? 1.0f : -1.0f);
+            Matrix34 inverse = m_player->m_upMatrix.Inverse();
+            Vector3 up(m_player->m_up);
+            Vector3 forward = inverse * m_player->GetUp() * (dot < 0.0f ? 1.0f : -1.0f);
             target = fn_8040F364(forward, up);
         } else {
             target.x = 0.0f;

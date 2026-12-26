@@ -60,7 +60,7 @@ void ShadowWeapon::Update(float) {
     }
 
     if (m_weapon && UnkSlot17()) {
-        Vector3 kick(RotateY(s_maxRecoil, m_owner->field_0x24C->GetLeanAngle()));
+        Vector3 kick(RotateY(s_maxRecoil, m_owner->m_target->GetLeanAngle()));
         m_recoil += kick * m_weapon->fn_8005CED4();
         m_recoil += kick * fn_8005B904(m_weapon->GetKind());
 
@@ -208,9 +208,9 @@ void ShadowWeapon::DropWeapon() {
         } else {
             velocity = Vector3(0.0f, 20.0f, 10.0f);
         }
-        velocity = m_owner->fn_80079628(velocity);
+        velocity = m_owner->TransformDirection(velocity);
 
-        Vector3 forward(m_owner->fn_80079698());
+        Vector3 forward(m_owner->GetUp());
         Vector3 origin(m_owner->m_position);
         Vector3 toWeapon(position - origin);
         origin += Dot(toWeapon, forward) * forward;
@@ -219,23 +219,23 @@ void ShadowWeapon::DropWeapon() {
         if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
             AudioManager::Instance()->Play(0x3025, 0, 0);
         }
-        m_owner->field_0x98 = 0.5f;
+        m_owner->m_pickupWaitTime = 0.5f;
         ReleaseWeapon();
     }
 }
 
 void ShadowWeapon::EnableWeaponIK() {
     if (!m_weapon || !m_weapon->fn_8005C0DC()) {
-        if (m_owner->field_0x230) {
-            m_owner->field_0x230->fn_800AA6C0(true);
+        if (m_owner->m_motion) {
+            m_owner->m_motion->fn_800AA6C0(true);
         }
     }
 }
 
 void ShadowWeapon::DisableWeaponIK() {
     if (!m_weapon || !m_weapon->fn_8005C0DC()) {
-        if (m_owner->field_0x230) {
-            m_owner->field_0x230->fn_800AA6C0(false);
+        if (m_owner->m_motion) {
+            m_owner->m_motion->fn_800AA6C0(false);
         }
     }
 }
@@ -274,7 +274,7 @@ bool ShadowWeapon::HasAmmo() {
 }
 
 void ShadowWeapon::UpdateWeaponTransform() {
-    UnkMotionRecord_800AAB74 *record = m_owner->field_0x230->fn_800AA760(5);
+    UnkMotionRecord_800AAB74 *record = m_owner->m_motion->fn_800AA760(5);
     Vector3 position(record->field_0x4);
     UnkRotation3 rotation = fn_8040F364(record->field_0x10, record->field_0x1C);
     m_weapon->fn_8005CFF0(&position, &rotation);
@@ -314,14 +314,14 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         }
 
         if (m_weapon->fn_8005C0DC()) {
-            m_owner->field_0x230->fn_800AA6C0(true);
+            m_owner->m_motion->fn_800AA6C0(true);
         }
         WeaponModel *model = m_weapon->field_0x1C;
-        if (model && m_owner->field_0x230) {
-            model->SetMaterialParam(m_owner->field_0x230->GetMaterialParam());
+        if (model && m_owner->m_motion) {
+            model->SetMaterialParam(m_owner->m_motion->GetMaterialParam());
         }
-        m_owner->field_0x230->fn_8006C090(fn_8005B984(m_weapon->m_kind));
-        m_owner->field_0x230->fn_8006C09C(1, boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
+        m_owner->m_motion->fn_8006C090(fn_8005B984(m_weapon->m_kind));
+        m_owner->m_motion->fn_8006C09C(1, boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
         m_gripOffset = m_weapon->fn_8005CEF8();
         m_gripAngle = 90.0f * fn_8005B92C(m_weapon->m_kind);
 
@@ -334,14 +334,14 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
                 playerStatus->m_buttons.SetWeaponKind(m_weapon->m_kind);
             }
         }
-        if (m_owner->fn_80073A20()) {
+        if (m_owner->IsHidden()) {
             UnkSlot13();
         }
     }
 }
 
 void ShadowWeapon::CreateWeapon(int kind, int ammo) {
-    SetWeapon(fn_8005BBF4(m_owner->field_0x254->fn_800AADA4(1), kind), ammo);
+    SetWeapon(fn_8005BBF4(m_owner->m_options->fn_800AADA4(1), kind), ammo);
 }
 
 void ShadowWeapon::ReleaseWeapon() {
@@ -353,10 +353,10 @@ void ShadowWeapon::ReleaseWeapon() {
     }
     m_control = 0;
 
-    if (m_owner->field_0x230) {
-        m_owner->field_0x230->fn_8006C090(0);
-        m_owner->field_0x230->fn_8006C098(1);
-        m_owner->field_0x230->fn_800AA6C0(false);
+    if (m_owner->m_motion) {
+        m_owner->m_motion->fn_8006C090(0);
+        m_owner->m_motion->fn_8006C098(1);
+        m_owner->m_motion->fn_800AA6C0(false);
     }
     m_owner->m_status.Reset(PlayerStatus::HasWeapon);
 
@@ -373,9 +373,9 @@ void ShadowWeapon::OnIKEvent(IKEventArgs &args) {
 
     float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
     Vector3 position;
-    position = RotateY(m_gripOffset, angle + m_owner->field_0x24C->GetLeanAngle());
-    position = m_owner->field_0x24C->TransformToWorld(position);
-    position += m_owner->field_0x24C->TransformToWorld(m_recoil);
+    position = RotateY(m_gripOffset, angle + m_owner->m_target->GetLeanAngle());
+    position = m_owner->m_target->TransformToWorld(position);
+    position += m_owner->m_target->TransformToWorld(m_recoil);
     position += fn_8040FB08(&matrix);
     *args.field_0x4 = position;
 }

@@ -61,10 +61,10 @@ void WallHang::Initialize(int, const InitializeArgs &args) {
     {
         CharaColliMoveRecord record;
         record.Set(m_wallInfo);
-        m_player->fn_80078E00(record);
+        m_player->SetMoveRecord(record);
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
-    m_player->field_0x240->PlaySound(0x13);
+    m_player->m_sound->PlaySound(0x13);
     fn_8034DF48(10, m_player->field_0x54);
 }
 
@@ -75,9 +75,9 @@ void WallHang::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
     m_player->m_status.Reset(PlayerStatus::KeepUpVector);
     m_player->m_abilities.Reset(PlayerAbility::Jump);
-    m_player->field_0x68.Clear();
+    m_player->m_collisionEventHandler.Clear();
     m_player->m_status.Reset(PlayerStatus::OwnMoveRecord);
-    m_player->fn_80078DD4();
+    m_player->ClearMoveRecord();
 }
 
 void WallHang::fn_80072420(CharCommand *command) {
@@ -85,15 +85,15 @@ void WallHang::fn_80072420(CharCommand *command) {
     case 0x104:
         if (m_lockTimer <= 0.0f) {
             Vector3 jumpDir(fn_80091228());
-            CharaColliMoveRecord *record = m_player->fn_80078DA0();
+            CharaColliMoveRecord *record = m_player->GetMoveRecord();
             if (record != 0) {
                 boost::shared_ptr<CharInfo> wallChar(record->m_charInfo.lock());
                 if (wallChar) {
                     wallChar->ReceiveCommand(
-                        new WallJumpCommand(m_player->field_0x260, m_player->m_position));
+                        new WallJumpCommand(m_player->m_self, m_player->m_position));
                 }
             }
-            m_player->field_0x22C->fn_800A7F14(InitializeArgsWallJump(m_wallNormal, jumpDir));
+            m_player->m_executer->fn_800A7F14(InitializeArgsWallJump(m_wallNormal, jumpDir));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -119,13 +119,13 @@ void WallHang::Update(float dt) {
 
     Vector3 inputVec;
     if (m_lockTimer <= 0.0f) {
-        inputVec = m_player->field_0xB8;
+        inputVec = m_player->m_inputVector;
     } else {
         inputVec.Clear();
     }
 
     Vector3 forward;
-    forward = m_player->fn_800796DC();
+    forward = m_player->GetForward();
 
     bool hasInput = inputVec.LengthSquared() > 0.4f * 0.4f;
     m_inputDir = inputVec.Normalized();
@@ -136,7 +136,7 @@ void WallHang::Update(float dt) {
             m_state = 1;
         }
         {
-            PlayerMotion *motion = m_player->field_0x230;
+            PlayerMotion *motion = m_player->m_motion;
             int motionId = 0x12;
             if (m_side == 0) {
                 motionId = 0x11;
@@ -152,12 +152,12 @@ void WallHang::Update(float dt) {
         m_player->m_status.Set(PlayerStatus::WallRun);
         m_player->m_status.Reset(PlayerStatus::WallHang);
         m_player->m_status.Set(PlayerStatus::KeepUpVector);
-        m_player->field_0xF4 = m_wallNormal;
-        m_player->field_0x68 = boost::bind(&WallHang::fn_80091528, this, _1);
+        m_player->m_up = m_wallNormal;
+        m_player->m_collisionEventHandler = boost::bind(&WallHang::fn_80091528, this, _1);
         m_state = 2;
         m_hangTimer = 1.0f;
         {
-            PlayerMotion *motion = m_player->field_0x230;
+            PlayerMotion *motion = m_player->m_motion;
             int motionId = 0x14;
             if (m_side == 0) {
                 motionId = 0x13;
@@ -167,8 +167,8 @@ void WallHang::Update(float dt) {
         break;
     case 2:
         m_player->field_0x24 += forward * 500.0f;
-        m_player->fn_80079720();
-        m_player->field_0xF4 = m_wallNormal;
+        m_player->UpdatePosition();
+        m_player->m_up = m_wallNormal;
         if (!hasInput || Dot(inputVec, forward) <= 0.0f) {
             fn_80091640();
         }
@@ -179,7 +179,7 @@ void WallHang::Update(float dt) {
         break;
     }
 
-    if (m_player->field_0x278->field_0x24 && m_player->field_0x278->field_0x20 < 10.0f) {
+    if (m_player->m_ground->isFound && m_player->m_ground->distance < 10.0f) {
         fn_80091640();
     }
     m_player->m_status.Set(PlayerStatus::OnGround);
@@ -190,7 +190,7 @@ void WallHang::fn_80076CA4() {}
 
 void WallHang::fn_80091640() {
     m_player->field_0x18 = m_wallNormal * 50.0f;
-    m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+    m_player->m_executer->fn_800A7F14(InitializeArgs(2));
 }
 
 bool WallHang::fn_80091598() {
@@ -211,21 +211,21 @@ void WallHang::fn_80091528(CollisionEventArgs &event) {
 }
 
 void WallHang::fn_800913C8(const Vector3 &normal) {
-    Vector3 tangent(Cross(m_player->field_0xE8, normal));
+    Vector3 tangent(Cross(m_player->m_worldUp, normal));
     tangent.Normalize();
     Vector3 up(Cross(tangent, normal));
     up.Normalize();
-    Vector3 forward(m_player->fn_800796DC());
+    Vector3 forward(m_player->GetForward());
     if (Dot(tangent, forward) <= 0.0f) {
         tangent = -tangent;
     }
-    if (Dot(up, m_player->field_0xE8) <= 0.0f) {
+    if (Dot(up, m_player->m_worldUp) <= 0.0f) {
         up = -up;
     }
     m_side = Dot(Cross(tangent, up), normal) < 0.0f ? 0 : 1;
     float rotY = fn_8040F364(tangent, up).y;
     m_player->m_rotation.y = rotY;
-    m_player->field_0x1C8 = up;
+    m_player->m_normal = up;
 }
 
 Vector3 WallHang::fn_80091228() {
@@ -235,9 +235,9 @@ Vector3 WallHang::fn_80091228() {
     if (Dot(m_wallNormal, m_inputDir) > 0.70710677f) {
         return m_inputDir;
     }
-    Vector3 forward(m_player->fn_800796DC());
+    Vector3 forward(m_player->GetForward());
     float angle;
-    if (Dot(Cross(forward, m_player->field_0x1C8), m_wallNormal) >= 0.0f) {
+    if (Dot(Cross(forward, m_player->m_normal), m_wallNormal) >= 0.0f) {
         if (Dot(forward, m_inputDir) >= 0.0f) {
             angle = 45.0f * (lbl_805FAD38 / 180.0f);
         } else {
@@ -250,7 +250,7 @@ Vector3 WallHang::fn_80091228() {
             angle = 45.0f * (lbl_805FAD38 / 180.0f);
         }
     }
-    Matrix34 rot = fn_80049778(m_player->field_0x1C8, angle);
+    Matrix34 rot = fn_80049778(m_player->m_normal, angle);
     return rot * m_wallNormal;
 }
 

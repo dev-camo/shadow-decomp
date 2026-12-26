@@ -49,16 +49,16 @@ class ExternalControl : public Behavior {
      * and m_controlFlags, clears m_flags, sets the status bit ExternalControl and clears the status
      * bit OnGround, sets the ability Jump when (m_controlFlags & 0x1) != 0, and when
      * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
-     * RideCommand(m_player->field_0x260, &m_player->m_position) via ReceiveCommand(). m_player must
-     * be non-null (unchecked); when the RideCommand path observes !m_controller.expired(), the
+     * RideCommand(m_player->m_self, &m_player->m_position) via ReceiveCommand(). m_player must be
+     * non-null (unchecked); when the RideCommand path observes !m_controller.expired(), the
      * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
      * shared_ptr keeps it live across dispatch). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Requires Initialize() to have initialized m_controlFlags before calling. Exits
      * ExternalControl: clears the status bit ExternalControl, resets the ability Jump, and when
      * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
-     * LeaveCommand(m_player->field_0x260, m_player->m_position) via ReceiveCommand(). m_player must
-     * be non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the
+     * LeaveCommand(m_player->m_self, m_player->m_position) via ReceiveCommand(). m_player must be
+     * non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the
      * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
      * shared_ptr keeps it live across dispatch). */
     virtual void fn_802EB454(int nextId);
@@ -68,13 +68,13 @@ class ExternalControl : public Behavior {
     /* Requires Initialize() to have initialized m_posPtr, m_rotPtr, and m_controlFlags before the
      * first call. When (m_controlFlags & 0x2) != 0 and m_controller.expired(), sets bit 0 of
      * m_flags. Copies *m_posPtr to m_player->m_position when (m_controlFlags & 0x4) != 0 and
-     * *m_rotPtr to m_player->m_rotation when (m_controlFlags & 0x8) != 0 (each enabled pointer
-     * must be non-null and its storage must survive controller expiry and any further Update()
-     * calls, since controller expiry only sets m_flags bit 0 before these reads and an executer
-     * decline leaves ExternalControl active, unchecked). Calls fn_8009339C(m_player,
-     * &m_player->field_0xF4); if bit 0 of m_flags is set, requests behaviour 2 via
-     * m_player->field_0x22C->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
-     * ExternalControl active). m_player and m_player->field_0x22C (when bit 0 of m_flags is set)
+     * *m_rotPtr to m_player->m_rotation when (m_controlFlags & 0x8) != 0 (each enabled pointer must
+     * be non-null and its storage must survive controller expiry and any further Update() calls,
+     * since controller expiry only sets m_flags bit 0 before these reads and an executer decline
+     * leaves ExternalControl active, unchecked). Calls fn_8009339C(m_player, &m_player->m_up); if
+     * bit 0 of m_flags is set, requests behaviour 2 via
+     * m_player->m_executer->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
+     * ExternalControl active). m_player and m_player->m_executer (when bit 0 of m_flags is set)
      * must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */

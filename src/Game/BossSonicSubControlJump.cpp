@@ -48,14 +48,14 @@ class SubControlJump : public Task {
 CHECK_SIZEOF(SubControlJump, 0x40);
 
 SubControlJump::SubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work)
-    : Task(work->m_npc.lock()->field_0x224), m_slot(slot), m_work(work) {
+    : Task(work->m_npc.lock()->m_controller), m_slot(slot), m_work(work) {
     Start();
     m_frames = 0;
 }
 
 SubControlJump::SubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work,
                                const boost::weak_ptr<Target> &target)
-    : Task(work->m_npc.lock()->field_0x224), m_slot(slot), m_work(work), m_target(target) {
+    : Task(work->m_npc.lock()->m_controller), m_slot(slot), m_work(work), m_target(target) {
     Start();
     m_frames = 0;
 }

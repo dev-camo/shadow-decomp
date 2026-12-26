@@ -144,11 +144,11 @@ void UnkNpcHandImpl_80071508::Hide() {
     m_pairs[m_current].Hide();
 }
 
-/* Updates the current pair's two clump frames from motion bones 5 and 3 (requires non-null
- * m_owner, valid m_current entry with non-null clumps and frames, and non-null bone records and
- * matrices when m_owner->field_0x230 is non-null). */
+/* Updates the current pair's two clump frames from motion bones 5 and 3 (requires non-null m_owner,
+ * valid m_current entry with non-null clumps and frames, and non-null bone records and matrices
+ * when m_owner->m_motion is non-null). */
 void UnkNpcHandImpl_80071508::UpdateTransform() {
-    PlayerMotion *motion = m_owner->field_0x230;
+    PlayerMotion *motion = m_owner->m_motion;
     if (motion == NULL) {
         return;
     }

@@ -55,15 +55,15 @@ CHECK_SIZEOF(Electric::Impl, 0x1C);
 Electric::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
     m_intensity = 0.0f;
     StartEffect();
-    m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
+    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
     m_state = STATE_INIT;
 }
 
 Electric::Impl::~Impl() {
     StopEffect();
     m_player->m_status.Reset(PlayerStatus::Electric);
-    if (m_player->field_0x230) {
-        m_player->field_0x230->fn_800AA58C(1.0f);
+    if (m_player->m_motion) {
+        m_player->m_motion->fn_800AA58C(1.0f);
     }
 }
 
@@ -101,7 +101,7 @@ void Electric::Impl::StartEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = fn_800A2754(m_player->field_0x23C, 0x1D6);
+    m_effect = fn_800A2754(m_player->m_effect, 0x1D6);
 }
 
 void Electric::Impl::StopEffect() {
@@ -111,8 +111,8 @@ void Electric::Impl::StopEffect() {
 }
 
 void Electric::Impl::UpdateEffectMatrix() {
-    if (!m_effect.expired() && m_player->field_0x230) {
-        UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
+    if (!m_effect.expired() && m_player->m_motion) {
+        UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
         if (motion && motion->field_0x0) {
             m_effect.lock()->SetBaseMatrix(*motion->field_0x0);
         }

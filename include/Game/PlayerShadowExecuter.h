@@ -14,8 +14,8 @@ namespace Shadow {
 
 /* Player::Shadow::ShadowExecuter (class name from RTTI, with Task and Player::Executer as its
  * bases): Shadow's executer, 0x58 bytes. Its constructor names the task "ShadowExecuter" and makes
- * fn_800AF53C the handler of the player's command unit at 0x21C. Its Update runs Shadow's own
- * checks and then Player::Executer's fn_800A7D78. The method names are placeholders. */
+ * fn_800AF53C the handler of the player's command unit (m_commandUnit). Its Update runs Shadow's
+ * own checks and then Player::Executer's fn_800A7D78. The method names are placeholders. */
 class ShadowExecuter : public Executer {
   public:
     ShadowExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player);
@@ -26,8 +26,9 @@ class ShadowExecuter : public Executer {
 
     /* The command handler (see the definition). */
     void fn_800AF53C(CharCommand &command);
-    /* Calls slot 15 (fn_800735FC) of the player, cast to Player::Player, when its status bit
-     * HoldObject is set and the weak pointer that its slot 17 (fn_80073604) returns has expired. */
+    /* Calls slot 15 (PlayerBase::ClearHeldObject) of the player, cast to Player::Player, when its
+     * status bit HoldObject is set and the weak pointer that its slot 17
+     * (PlayerBase::GetHeldObject) returns has expired. */
     void fn_800AF480();
     /* Unless the status bit Drive, DarkAwake or HeroAwake is set, calls the player's effect task's
      * fn_800A2C00 when the dark gauge is full, and otherwise fn_800A2BD8 when the hero gauge is. */
@@ -51,7 +52,8 @@ CHECK_SIZEOF(ShadowExecuter, 0x58);
 extern "C" {
 /* Creates a Player::Shadow::ShadowExecuter for player under parent and returns it (placeholder
  * name; the result type is inferred: its only caller, a virtual function of Player::PlayerShadow
- * (USA (GUPE8P) 0x800AD3F8), ignores it, as the executer stores itself at 0x22C of the player). */
+ * (USA (GUPE8P) 0x800AD3F8), ignores it, as the executer stores itself in the player's
+ * m_executer). */
 Player::Executer *fn_800AF1D4(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 }
 

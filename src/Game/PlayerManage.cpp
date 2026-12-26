@@ -15,7 +15,7 @@ namespace Player {
 PlayerManageUnit::PlayerManageUnit(const boost::shared_ptr<Player> &player) : m_player(player) {}
 
 PlayerManageUnit::~PlayerManageUnit() {
-    m_player->fn_80078B54();
+    m_player->Finalize();
 }
 
 } // namespace Player
@@ -34,14 +34,14 @@ void PlayerManager::Register(const boost::shared_ptr<Player::Player> &player) {
         ++id;
         for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
             boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-            if (unit->m_player->field_0x298 == id) {
+            if (unit->m_player->m_playerId == id) {
                 found = true;
                 break;
             }
         }
     } while (found);
 
-    fn_80077294(player.get(), id);
+    player->SetPlayerId(id);
     m_units.push_back(
         boost::shared_ptr<Player::PlayerManageUnit>(new Player::PlayerManageUnit(player)));
 }
@@ -58,25 +58,25 @@ void PlayerManager::Unregister(const boost::shared_ptr<Player::Player> &player) 
 
 void PlayerManager::ShowPlayers() {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
-        (*it)->m_player->fn_80073AA8();
+        (*it)->m_player->Show();
     }
 }
 
 void PlayerManager::HidePlayers() {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
-        (*it)->m_player->fn_80073A80();
+        (*it)->m_player->Hide();
     }
 }
 
 void PlayerManager::EndAwake() {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
-        (*it)->m_player->fn_800794C8();
+        (*it)->m_player->EndAwake();
     }
 }
 
 void PlayerManager::StopChaosControl() {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
-        (*it)->m_player->fn_80079404();
+        (*it)->m_player->StopChaosControl();
     }
 }
 
@@ -93,7 +93,7 @@ boost::weak_ptr<CharInfo> PlayerManager::GetPlayerByUser(s32 user) {
 boost::weak_ptr<CharInfo> PlayerManager::GetPlayer(s32 id) {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (unit->m_player->field_0x298 == id) {
+        if (unit->m_player->m_playerId == id) {
             return unit->m_player;
         }
     }

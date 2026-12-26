@@ -64,10 +64,10 @@ static void EndDodge(const boost::shared_ptr<BossSonicWork> &work) {
  * ignores the result. When fn_800B7AD0 is false at the start, the constructor finishes the task at
  * once without setting m_locked or m_frames and without dodging; the destructor still clears
  * m_locked and ParallelMove. Unchecked contract: m_work is never null, and its character (m_npc)
- * must be live wherever it is dereferenced: in the constructor (its controller at 0x224), in the
- * destructor (EndDodge's Reset) and in StartDodge. Update reads m_frames, which the early-finish
- * path leaves unset, so Update must not run on a task that finished in its constructor. m_slot may
- * be null; when it is not, it must outlive the task. */
+ * must be live wherever it is dereferenced: in the constructor (its controller), in the destructor
+ * (EndDodge's Reset) and in StartDodge. Update reads m_frames, which the early-finish path leaves
+ * unset, so Update must not run on a task that finished in its constructor. m_slot may be null;
+ * when it is not, it must outlive the task. */
 class SubControlDodge : public Task {
   public:
     SubControlDodge(SubControlDodge **slot, const boost::shared_ptr<BossSonicWork> &work);
@@ -84,7 +84,7 @@ CHECK_SIZEOF(SubControlDodge, 0x38);
 
 SubControlDodge::SubControlDodge(SubControlDodge **slot,
                                  const boost::shared_ptr<BossSonicWork> &work)
-    : Task(work->m_npc.lock()->field_0x224), m_slot(slot), m_work(work) {
+    : Task(work->m_npc.lock()->m_controller), m_slot(slot), m_work(work) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     m_name = "SubControlDodge";
     if (m_slot != NULL && *m_slot == NULL) {

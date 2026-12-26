@@ -15,22 +15,21 @@ namespace FlyType {
 
 /* Player::Npc::FlyType::FlyTypeExecuter (class name from RTTI, with Task and Player::Executer as
  * its bases): the executer of a flying NPC, 0x58 bytes. Its constructor names the task
- * "Npc::FlyTypeExecuter" and makes OnCommand the handler of the player's command unit at 0x21C.
- * Its Update calls the NPC's fn_80073AD0 and then Player::Executer's fn_800A7D78. OnCommand and
- * CreateExecuter are inferred names.
+ * "Npc::FlyTypeExecuter" and makes OnCommand the handler of the player's command unit
+ * (m_commandUnit). Its Update calls the NPC's fn_80073AD0 and then Player::Executer's fn_800A7D78.
+ * OnCommand and CreateExecuter are inferred names.
  *
- * The executer tests none of the following (addresses are USA (GUPE8P) ones): the NPC must be
- * live, with its command unit at 0x21C (loaded at 0x801EC9E4 in the constructor); Update and the
- * handler's id 0x11B use m_npc (loaded at 0x801EC590, 0x801EC34C and 0x801EC378), and
- * fn_8007363C reads the object at 0x290 of the NPC; and fn_80078D10, which the handler calls for
- * most ids (0x801EC338), uses the player's history at 0x250.
+ * The executer tests none of the following (addresses are USA (GUPE8P) ones): the NPC must be live,
+ * with its command unit (loaded at 0x801EC9E4 in the constructor); Update and the handler's id
+ * 0x11B use m_npc (loaded at 0x801EC590, 0x801EC34C and 0x801EC378), and fn_8007363C reads the
+ * object at 0x290 of the NPC; and PlayerBase::AddHistoryCommand, which the handler calls for most
+ * ids (0x801EC338), uses the player's m_history.
  *
  * The handler is registered with a raw this: the constructor assigns a boost::function bound to
- * this and OnCommand to the function object at 0x4 of the NPC's command unit (call at
- * 0x801EC9EC). Neither the destructor (0x801EC5B4) nor Player::Executer's, which clears the
- * player's executer pointer at 0x22C, removes it, so commands must stop reaching the unit, or its
- * handler must be replaced, before the executer is destroyed; otherwise the unit calls a destroyed
- * executer. */
+ * this and OnCommand to the function object at 0x4 of the NPC's command unit (call at 0x801EC9EC).
+ * Neither the destructor (0x801EC5B4) nor Player::Executer's, which clears the player's m_executer,
+ * removes it, so commands must stop reaching the unit, or its handler must be replaced, before the
+ * executer is destroyed; otherwise the unit calls a destroyed executer. */
 class FlyTypeExecuter : public Executer {
   public:
     FlyTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc);

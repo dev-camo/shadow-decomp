@@ -27,24 +27,25 @@ class JumpDash : public Behavior {
      * IgnoreSearchPathUntilLeft. When the status bit SuperFlight is set, sets the ability
      * UseWeapon, plays motion 0x2C (blend 5.0f), and calls fn_80093AF8(m_player, 1.0f) when the
      * status bit HasInput is set; otherwise sets the status bit Gravity, plays motion 6 (blend
-     * 5.0f), and installs fn_800880F8 bound to a raw this pointer as m_player->field_0x68
-     * (fn_802EB454() must clear it before JumpDash is destroyed). Always sets m_state = 0, plays
-     * sound 4 on field_0x240, starts trail effect 5.0f on field_0x23C, sets the status bit
-     * BehaviorAttack, and starts attack 5 on field_0x234. m_player and referenced sub-tasks must be
-     * non-null (unchecked). */
+     * 5.0f), and installs fn_800880F8 bound to a raw this pointer as
+     * m_player->m_collisionEventHandler (fn_802EB454() must clear it before JumpDash is destroyed).
+     * Always sets m_state = 0, plays sound 4 on m_sound, starts trail effect 5.0f on m_effect, sets
+     * the status bit BehaviorAttack, and starts attack 5 on m_attack. m_player and referenced
+     * sub-tasks must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits JumpDash: resets the status bits Gravity, JumpDash and BehaviorAttack and the ability
-     * UseWeapon, clears m_player->field_0x68, stops the trail effect on field_0x23C, and stops the
-     * attack on field_0x234. m_player and referenced sub-tasks must be non-null (unchecked). */
+     * UseWeapon, clears m_player->m_collisionEventHandler, stops the trail effect on m_effect, and
+     * stops the attack on m_attack. m_player and referenced sub-tasks must be non-null
+     * (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Steps JumpDash using the player's forward vector (fn_800796DC): state 0 seeds m_timer = 0.4f,
-     * m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_state and falls
-     * through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_state when it
-     * drops below 0.0f and otherwise adding forward * 430.0f to field_0x24. Always adds field_0xB8
-     * * 220.0f to field_0x24, runs fn_80079720, fn_80093AF8(m_player, 6.5f * dt), and
-     * fn_8009728C(m_player, 0), decrements m_timer by dt, requests behaviour 2 when m_timer <=
-     * 0.0f, and requests behaviour 3 when the status bit OnGround is set (the executer may decline
-     * either). m_player and field_0x22C must be non-null (unchecked). */
+    /* Steps JumpDash using the player's forward vector (PlayerBase::GetForward): state 0 seeds
+     * m_timer = 0.4f, m_accelTimer = 2.0f, adds forward * 180.0f to field_0x18, increments m_state
+     * and falls through to state 1; state 1 subtracts dt from m_accelTimer, incrementing m_state
+     * when it drops below 0.0f and otherwise adding forward * 430.0f to field_0x24. Always adds
+     * m_inputVector * 220.0f to field_0x24, runs PlayerBase::UpdatePosition, fn_80093AF8(m_player,
+     * 6.5f * dt), and fn_8009728C(m_player, 0), decrements m_timer by dt, requests behaviour 2 when
+     * m_timer <= 0.0f, and requests behaviour 3 when the status bit OnGround is set (the executer
+     * may decline either). m_player and m_executer must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a JumpDash for the player and constructs it when allocation succeeds (name
@@ -54,11 +55,11 @@ class JumpDash : public Behavior {
     static void fn_800880AC(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Collision callback bound to m_player->field_0x68: when the lower 28 bits of
+    /* Collision callback bound to m_player->m_collisionEventHandler: when the lower 28 bits of
      * event.field_0x8->GetRangeFlags() clear lbl_805E4518 and share a bit with lbl_805E4514,
      * requests WallHang via InitializeArgsWallHang(normal, event.field_0xC); otherwise (or if
-     * WallHang is declined) requests behaviour 2. event.field_0x8, its hit, m_player and
-     * field_0x22C must be non-null (unchecked). */
+     * WallHang is declined) requests behaviour 2. event.field_0x8, its hit, m_player and m_executer
+     * must be non-null (unchecked). */
     void fn_800880F8(CollisionEventArgs &event);
 
     /* 0x1C */ int m_state;

@@ -18,7 +18,7 @@ class PlayerBase;
  * (created in the constructor with mask 0x80000), and a smoothed lean angle at 0x14. Preconditions:
  * the owner shared_ptr passed to the constructor must be non-null; Update dereferences
  * owner->field_0x60 without a null check and, when PlayerStatus::Drive is set without the status
- * bit KeepTargetPosition, locks owner->field_0x258 and calls GetPosition without a null check;
+ * bit KeepTargetPosition, locks owner->m_vehicle and calls GetPosition without a null check;
  * FindTargetInCone and FindHomingTarget dereference the TargetSearchList returned by
  * UnkTargetManager_80060058::Instance()->CreateSearchList() without a null check. */
 class PlayerTargetBase {
@@ -43,7 +43,7 @@ class PlayerTargetBase {
     virtual boost::weak_ptr<Target> GetWeaponTarget();
     /* Returns an empty weak_ptr<Target> in the base class. */
     virtual boost::weak_ptr<Target> GetNearestTarget();
-    /* Transforms vector into world space via m_owner->fn_80079628(vector). */
+    /* Transforms vector into world space via m_owner->TransformDirection(vector). */
     virtual Vector3 TransformToWorld(const Vector3 &vector);
 
     /* Returns the smoothed lean angle at 0x14 (USA (GUPE8P) 0x80206AD4). */

@@ -37,7 +37,7 @@ enum Bit {
     Slow = 0x15, /* time runs slowly for everybody else */
     ChaosBlast = 0x16,
     Invincible = 0x17,        /* while m_invincibleCount is above 0 */
-    InvincibleForTime = 0x18, /* after damage, while field_0x27C is above 0 */
+    InvincibleForTime = 0x18, /* after damage, while m_invincibleTime is above 0 */
     UseWeapon = 0x19,
     Brake = 0x1A,
     HasInput = 0x1B, /* an AccelerateInputCommand came in this frame */

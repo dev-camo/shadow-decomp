@@ -175,7 +175,7 @@ void Fan::UpdateBody(float dt) {
 
                         if (player != 0) {
                             player->ReceiveCommand(
-                                new AccelerateCommand(player->field_0xE8 * -30.0f, 4));
+                                new AccelerateCommand(player->m_worldUp * -30.0f, 4));
                         }
                     }
                 }

@@ -43,8 +43,8 @@ class EdgeHang : public Behavior {
      * uninitialized; Initialize() must run before Update(). */
     EdgeHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~EdgeHang();
-    /* Returns false when the status bit HoldObject is set or when m_player->field_0x278 is active
-     * (byte 0x24) with field_0x20 < 20.0f; otherwise returns true. m_player and field_0x278 must be
+    /* Returns false when the status bit HoldObject is set or when m_player->m_ground is active
+     * (byte 0x24) with field_0x20 < 20.0f; otherwise returns true. m_player and m_ground must be
      * non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters EdgeHang from args (dynamic_cast to InitializeArgsEdgeHang, unchecked): sets flags,

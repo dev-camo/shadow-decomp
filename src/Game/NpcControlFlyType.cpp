@@ -28,17 +28,17 @@ namespace {
  * towards the point (SendMoveCommands). Member and helper names are inferred.
  *
  * The control tests none of the following (addresses are USA (GUPE8P) ones):
- * - The constructor reads the player's character index at 0x64 (0x801F3898, 0x801F38B0,
- *   0x801F38C8) and indexes the 20-record table at 0x804F1834 with it, so the player must be
- *   live and the index must be 0 to 19.
+ * - The constructor reads the player's character index at 0x64 (0x801F3898, 0x801F38B0, 0x801F38C8)
+ *   and indexes the 20-record table at 0x804F1834 with it, so the player must be live and the index
+ *   must be 0 to 19.
  * - Whenever Update gets past fn_801F42C8, the player must be a Player::Npc::Npc and the NPC's
  *   state at 0x290 must be live: UpdateTargetPoint calls m_npc's fn_8007363C (0x801F3518), which
  *   loads that state (0x80073648) and copies its weak pointer at 0x1C, without testing m_npc or
- *   fn_80073708;
- *   SendMoveCommands calls m_npc's fn_80073708 (0x801F32D4), which reads the state (0x80073718).
- * - When SendMoveCommands sends the AccelerateCommand, the followed player's history at 0x250 must
- *   be live: the pointer is loaded (0x801F33B0) and passed to fn_800A82C8 (0x801F33B4), which
- *   returns a record of the history's array at 0x4, and the vector at 0x24 of that record goes to
+ *   fn_80073708; SendMoveCommands calls m_npc's fn_80073708 (0x801F32D4), which reads the state
+ *   (0x80073718).
+ * - When SendMoveCommands sends the AccelerateCommand, the followed player's m_history must be
+ *   live: the pointer is loaded (0x801F33B0) and passed to fn_800A82C8 (0x801F33B4), which returns
+ *   a record of the history's array at 0x4, and the vector at 0x24 of that record goes to
  *   Vector3::Difference (0x801F33CC). */
 class NpcFlyType : public ControlBase {
   public:
@@ -91,25 +91,25 @@ void NpcFlyType::Initialize(int, const InitializeArgs &) {
 void NpcFlyType::fn_8009E17C(int) {}
 
 void NpcFlyType::Update(float) {
-    if (!fn_801F42C8(m_player->field_0x260, m_player->m_position)) {
+    if (!fn_801F42C8(m_player->m_self, m_player->m_position)) {
         UpdateTargetPoint();
         SendMoveCommands();
     }
 }
 
-/* Moves the point (name inferred). With the followed player's vectors from fn_80079698 (its up
- * direction, inferred) and fn_800796DC (its forward direction) and the normalised cross product of
- * the second with the first, the goal is the followed player's position plus m_height along the up
- * direction, plus or minus m_sideDistance along the cross product: plus when the NPC is on that
- * side (dot product not below 0). The point's offset from the goal keeps its part along the up
- * direction between 0 and one metre: a negative part is removed and a larger one cut to that
- * height. When the offset was longer than m_radius before that, it becomes its direction times
- * m_radius. The point becomes the goal plus the offset. */
+/* Moves the point (name inferred). With the followed player's vectors from PlayerBase::GetUp (its
+ * up direction, inferred) and PlayerBase::GetForward (its forward direction) and the normalised
+ * cross product of the second with the first, the goal is the followed player's position plus
+ * m_height along the up direction, plus or minus m_sideDistance along the cross product: plus when
+ * the NPC is on that side (dot product not below 0). The point's offset from the goal keeps its
+ * part along the up direction between 0 and one metre: a negative part is removed and a larger one
+ * cut to that height. When the offset was longer than m_radius before that, it becomes its
+ * direction times m_radius. The point becomes the goal plus the offset. */
 void NpcFlyType::UpdateTargetPoint() {
     boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
     if (followed.get() != 0) {
-        Vector3 up = followed->fn_80079698();
-        Vector3 forward = followed->fn_800796DC();
+        Vector3 up = followed->GetUp();
+        Vector3 forward = followed->GetForward();
         Vector3 side = Cross(forward, up).Normalized();
         Vector3 goal = followed->m_position + up * m_height;
         if (Dot(side, m_player->m_position - followed->m_position) >= 0.0f) {
@@ -134,9 +134,9 @@ void NpcFlyType::UpdateTargetPoint() {
 }
 
 /* Sends the commands (name inferred). When the dot product of the followed player's forward
- * direction (fn_800796DC) with the normalised direction from the NPC to that player is above 0.26,
- * it sends an AccelerateCommand with the vector at 0x24 of the followed player's newest history
- * record (fn_800A82C8 with 0) minus the followed player's vector at 0x100, scaled by the fourth
+ * direction (PlayerBase::GetForward) with the normalised direction from the NPC to that player is
+ * above 0.26, it sends an AccelerateCommand with the vector at 0x24 of the followed player's newest
+ * history record (fn_800A82C8 with 0) minus the followed player's m_gravity, scaled by the fourth
  * root of (dot - 0.26) / 0.74 clamped to [0, 1]. Then it sends an AccelerateInputCommand with the
  * normalised direction from the NPC to the point, scaled by the distance over 20 when the distance
  * is below 20, and by 0.25 when the followed player is nearer to the NPC than m_radius. Both
@@ -146,13 +146,13 @@ void NpcFlyType::SendMoveCommands() {
         boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
         if (followed.get() != 0) {
             Vector3 toFollowed = followed->m_position - m_npc->m_position;
-            float facing = Dot(followed->fn_800796DC(), toFollowed.Normalized());
+            float facing = Dot(followed->GetForward(), toFollowed.Normalized());
             if (facing > 0.26f) {
                 float scale = (facing - 0.26f) / 0.74f;
                 scale = Clamp(scale, 0.0f, 1.0f);
                 scale = pow(scale, 0.25);
-                UnkPlayerRecord_80078CEC *record = followed->field_0x250->fn_800A82C8(0);
-                Vector3 delta = record->field_0x24 - followed->field_0x100;
+                UnkPlayerRecord_80078CEC *record = followed->m_history->fn_800A82C8(0);
+                Vector3 delta = record->acceleration - followed->m_gravity;
                 m_player->ReceiveCommand(new AccelerateCommand(delta * scale, 4));
             }
 

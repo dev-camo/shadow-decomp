@@ -11,15 +11,11 @@
 namespace Player {
 
 /* Player::Player (class name from RTTI, with CharInfo, Player::PlayerObject and Player::PlayerBase
- * as its bases). The type record that the cast helper at 0x8009DC3C (USA, GUPE8P) passes to
- * __dynamic_cast for it (0x805E47E0) names it, and so does the record at 0x805E4060 that its
- * vtable (0x805200AC) points to. Gadgets and player commands cast the shared CharInfo of the
- * character they look at to it, and the TornadoCollision gadget reads the bit set at 0xA8. Only
- * the weak pointer at 0x290 and the signed id at 0x298 are mapped here. The override at 0x80076D24
- * copies the weak pointer, and the destructor calls its weak_ptr destructor at 0x800772CC.
- * fn_80077294 stores the id. Loads at 0x800A8BB4 and 0x800A8F50 precede cmpw at 0x800A8BB8 and
- * 0x800A8F54. Player::PlayerShadow's allocation (0x29C bytes) matches this layout; copying is not
- * recovered here. */
+ * as its bases): a character that a user plays, 0x29C bytes. Player::PlayerShadow is the only class
+ * derived from it. The gadgets and the player commands cast the character info that they act on to
+ * this class or to PlayerBase, depending on whether an NPC counts too. It adds what only a player
+ * has: the object in its hands and the number under which PlayerManager keeps it. The names of the
+ * members and of SetPlayerId are inferred. */
 class Player : public PlayerBase {
   public:
     Player(UnkCharacterId charId, const char *name);
@@ -29,32 +25,34 @@ class Player : public PlayerBase {
     virtual bool fn_80078B3C();
     virtual bool fn_80078B44();
     virtual bool fn_80078B4C();
-    virtual void fn_80073AA8();
-    virtual void fn_80073A80();
-    virtual bool fn_80073A20();
-    virtual void fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target);
-    virtual void fn_800735FC();
-    virtual void fn_80073600();
-    virtual boost::weak_ptr<PickupCharInfo> fn_80073604();
+    virtual void Show();
+    virtual void Hide();
+    virtual bool IsHidden();
+    virtual void SetHeldObject(const boost::weak_ptr<PickupCharInfo> &target);
+    virtual void ClearHeldObject();
+    virtual void DropHeldObject();
+    virtual boost::weak_ptr<PickupCharInfo> GetHeldObject();
 
-    /* 0x290 */ boost::weak_ptr<PickupCharInfo> field_0x290;
-    /* 0x298 */ s32 field_0x298;
+    /* PlayerManager::Register gives the player its number. */
+    void SetPlayerId(s32 id);
+
+    /* The object that the player holds, see SetHeldObject. */
+    /* 0x290 */ boost::weak_ptr<PickupCharInfo> m_heldObject;
+    /* The number under which PlayerManager finds the player, -1 before it is registered. */
+    /* 0x298 */ s32 m_playerId;
 
   private:
     /* Reconstruction safeguards: copy contracts are not recovered here. */
     Player(const Player &);
     Player &operator=(const Player &);
 };
-/* Checks only the recovered borrowed view. */
 CHECK_SIZEOF(Player, 0x29C);
-CHECK_OFFSETOF(Player, field_0x290, 0x290);
-CHECK_OFFSETOF(Player, field_0x298, 0x298);
+CHECK_OFFSETOF(Player, m_heldObject, 0x290);
+CHECK_OFFSETOF(Player, m_playerId, 0x298);
 
 } // namespace Player
 
 extern "C" {
-/* Stores id at 0x298 (behaviour and signature inferred). */
-void fn_80077294(Player::Player *player, s32 id);
 /* Returns bit 3 of the player's motion work flags (behaviour and signature inferred). */
 bool fn_800A9E1C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Test the status bit ElectricCircuit (fn_800B78B0), Stream (fn_800B7938), Grind (fn_800B79C0),

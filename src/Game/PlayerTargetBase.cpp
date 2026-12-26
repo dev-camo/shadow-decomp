@@ -29,7 +29,7 @@ void PlayerTargetBase::Update() {
         if (!m_owner->m_status.Test(PlayerStatus::KeepTargetPosition)) {
             Vector3 pos;
             if (m_owner->m_status.Test(PlayerStatus::Drive)) {
-                boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->field_0x258.lock());
+                boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->m_vehicle.lock());
                 vehicle->GetPosition(&pos, 0);
             } else {
                 pos = m_owner->m_position;
@@ -47,9 +47,9 @@ void PlayerTargetBase::Update() {
     float targetAngle = 0.0f;
     if (m_owner->m_status.Test(PlayerStatus::Lean) &&
         m_owner->m_status.Test(PlayerStatus::HasInput)) {
-        float speed = m_owner->field_0xB8.Length();
+        float speed = m_owner->m_inputVector.Length();
         targetAngle = s_maxLeanAngle * Min(speed, 1.0f);
-        switch (fn_80093C60(m_owner, &m_owner->field_0xB8)) {
+        switch (fn_80093C60(m_owner, &m_owner->m_inputVector)) {
         case 1:
             targetAngle = -targetAngle;
             break;
@@ -92,7 +92,7 @@ boost::weak_ptr<Target> PlayerTargetBase::GetNearestTarget() {
 }
 
 Vector3 PlayerTargetBase::TransformToWorld(const Vector3 &vector) {
-    return m_owner->fn_80079628(vector);
+    return m_owner->TransformDirection(vector);
 }
 
 float PlayerTargetBase::GetLeanAngle() {
@@ -105,7 +105,7 @@ boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direct
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
     if (!m_owner->m_status.Test(PlayerStatus::SuperFlight)) {
-        list->KeepInCone(m_owner->m_position, -m_owner->fn_80079698(), 0.0f);
+        list->KeepInCone(m_owner->m_position, -m_owner->GetUp(), 0.0f);
     }
 
     if (direction.LengthSquared() > 0.09f) {
@@ -122,7 +122,7 @@ boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direct
         return result;
     } else {
         float cos90 = std::cos(DegreesToRadians(90.0f));
-        list->KeepInCone(m_owner->m_position, m_owner->fn_800796DC(), cos90);
+        list->KeepInCone(m_owner->m_position, m_owner->GetForward(), cos90);
         list->KeepInRange(m_owner->m_position, s_homingRange);
         list->KeepFacing(m_owner->m_position);
         boost::weak_ptr<Target> result(list->FindNearest(m_owner->m_position));

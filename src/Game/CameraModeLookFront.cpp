@@ -103,8 +103,8 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
 /* When the length of the player's vector at 0x18 is above s_minTurnSpeed, turns field_0x18 towards
  * it by at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's
  * end point to the player's position plus field_0x18 times field_0x0, and its start point to the
- * raised point (the player's position plus fn_80079698's vector, normalised, times field_0x8) moved
- * by field_0x4 away from the end point. */
+ * raised point (the player's position plus PlayerBase::GetUp's vector, normalised, times field_0x8)
+ * moved by field_0x4 away from the end point. */
 void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
                                              boost::shared_ptr<Player::Player> player, float arg2) {
     if (player->field_0x18.Length() > s_minTurnSpeed) {
@@ -117,7 +117,7 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
     ahead *= field_0x0;
 
     Vector3 end = ahead + player->m_position;
-    Vector3 raised = player->fn_80079698();
+    Vector3 raised = player->GetUp();
 
     raised.Normalize();
     raised *= field_0x8;
@@ -166,8 +166,8 @@ void CameraModeLookFront::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
 }
 
 /* Sets the state's direction from the player of UnkSlot1 to the player's vector at 0x18 when its
- * length is above 1, otherwise to fn_800796DC's vector, and normalises it; sets it to (0, 0, -1)
- * when the player no longer exists. */
+ * length is above 1, otherwise to PlayerBase::GetForward's vector, and normalises it; sets it to
+ * (0, 0, -1) when the player no longer exists. */
 void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
@@ -178,7 +178,7 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
         if (player->field_0x18.Length() > 1.0f) {
             field_0xAC->field_0x18 = player->field_0x18;
         } else {
-            field_0xAC->field_0x18 = player->fn_800796DC();
+            field_0xAC->field_0x18 = player->GetForward();
         }
         field_0xAC->field_0x18.Normalize();
     } else {

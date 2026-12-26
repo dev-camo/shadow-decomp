@@ -251,11 +251,11 @@ void UnkMotionHandImpl_800B0C3C::Step() {
         return;
     }
 
-    if (m_owner->field_0x230 == 0) {
+    if (m_owner->m_motion == 0) {
         return;
     }
 
-    PlayerMotion *motion = m_owner->field_0x230;
+    PlayerMotion *motion = m_owner->m_motion;
     bool finished = false;
     UnkMotionRecord_800AAB74 *records[2];
     records[0] = motion->fn_800AA760(5);
@@ -301,8 +301,8 @@ void UnkMotionHandImpl_800B0C3C::SelectPair(int pairIndex) {
         m_activePair[0].AttachToWorld();
         m_activePair[1].AttachToWorld();
 
-        if (m_owner->field_0x230 != 0) {
-            PlayerMotion *motion = m_owner->field_0x230;
+        if (m_owner->m_motion != 0) {
+            PlayerMotion *motion = m_owner->m_motion;
             float zero[2];
             zero[0] = 0.0f;
             zero[1] = 0.0f;
@@ -315,7 +315,7 @@ void UnkMotionHandImpl_800B0C3C::SelectPair(int pairIndex) {
         }
     }
 
-    if (m_owner->fn_80073A20()) {
+    if (m_owner->IsHidden()) {
         DetachActivePair();
     }
 }
@@ -369,7 +369,7 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
 void UnkMotionHandImpl_800B0C3C::LoadResources() {
     u32 bonIds[2];
     ResourceManager *resMgr = ResourceManager::Instance();
-    m_owner->fn_80078C4C();
+    m_owner->GetResourceKey();
 
     bonIds[0] = fn_80410630("lte.bon");
     bonIds[1] = fn_80410630("rte.bon");
@@ -385,8 +385,8 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
         }
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
-            if (m_owner->field_0x230 != 0) {
-                SetClumpMaterialParam(m_clumps[i], m_owner->field_0x230->GetMaterialParam());
+            if (m_owner->m_motion != 0) {
+                SetClumpMaterialParam(m_clumps[i], m_owner->m_motion->GetMaterialParam());
             }
             s32 bonIndex = s_handModelInfo[i].bonIndex;
             if (bonIndex >= 0) {

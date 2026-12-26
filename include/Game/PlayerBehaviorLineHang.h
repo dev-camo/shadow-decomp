@@ -41,7 +41,7 @@ class LineHang : public Behavior {
     LineHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LineHang();
     /* Tests whether the player can grab the line in args (static_cast to InitializeArgsLineHang,
-     * unchecked). Checks cooldown (field_0x9C <= 0), the status bit HoldObject, segment range
+     * unchecked). Checks cooldown (m_hangWaitTime <= 0), the status bit HoldObject, segment range
      * (fn_8040FB88), and side/approach direction. m_player must be non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters LineHang from args (static_cast to InitializeArgsLineHang, unchecked): stores
@@ -50,7 +50,7 @@ class LineHang : public Behavior {
      * vibration 10. m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits LineHang: clears hang flags, sends LeaveCommand when m_charInfo is live, and sets
-     * m_player->field_0x9C = 0.5f. m_player must be non-null (unchecked). */
+     * m_player->m_hangWaitTime = 0.5f. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles commands 0x1 (forwards AccelerateInputCommand to m_charInfo), 0x6 (updates
      * m_gravity), 0x104, 0x106, 0x107, 0x111 (updates m_line when TouchLineCommand matches

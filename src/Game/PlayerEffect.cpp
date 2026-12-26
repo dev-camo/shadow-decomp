@@ -78,7 +78,7 @@ struct UnkRangeEffectEntry_804B26CC {
 CHECK_SIZEOF(UnkRangeEffectEntry_804B26CC, 0x8);
 const UnkRangeEffectEntry_804B26CC s_rangeEffects[3] = {{6, 0x38}, {4, 0x38}, {8, 0x1E}};
 
-/* The table that the effects use, indexed by the type at 0x1C of the player's record at 0x278. */
+/* The table that the effects use, indexed by the kind of ground in the player's m_ground. */
 UnkEffectEntry_805217E0 s_effects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
@@ -466,7 +466,7 @@ void CameraDemo::Update(float dt) {
 void CameraDemo::fn_800A6DF4() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_player->m_position);
-        matrix *= m_player->field_0x1E4;
+        matrix *= m_player->m_normalMatrix;
         matrix.RotateY(m_player->m_rotation.y);
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);
@@ -552,14 +552,14 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2
         m_player, 0x3C,
         ColorARGB(character->field_0x20, character->field_0x24, character->field_0x28), arg2);
 
-    PlayerMotion *motion = m_player->field_0x230;
+    PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->field_0x28[3];
         if (!effect.expired()) {
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
-        effect = fn_800A2854(m_player->field_0x23C, 0, character->field_0x1C);
-        if (m_player->fn_80073A20()) {
+        effect = fn_800A2854(m_player->m_effect, 0, character->field_0x1C);
+        if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
             if (element.get() != 0) {
                 element->SetFlags(Effect::System::ELEMENT_FLAG_8);
@@ -572,7 +572,7 @@ Belt::~Belt() {
     if (m_belt != 0) {
         m_belt->Finish();
     }
-    PlayerMotion *motion = m_player->field_0x230;
+    PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->field_0x28[3];
         if (!effect.expired()) {
@@ -644,7 +644,7 @@ void Jet::Update(float) {
     case 0:
         m_sound.Stop();
         if (m_type) {
-            m_sound = m_player->field_0x240->PlayLoopSound(6, this);
+            m_sound = m_player->m_sound->PlayLoopSound(6, this);
         }
         m_state++;
         break;
@@ -686,9 +686,9 @@ void Jet::fn_800A53D0() {
             color.blue = -1.0f;
             objRpClumpForAllMaterialsToChangeMaterialColor(m_clumps[i], &color);
             m_angles[i] += fn_8040EC80(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
-            /* Precondition (unchecked, matching the original): record and record->field_0x0 must
-             * point to live objects so *record->field_0x0 binds a valid matrix reference. */
-            UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
+            /* Precondition (unchecked, matching the original): record and record->position must
+             * point to live objects so *record->position binds a valid matrix reference. */
+            UnkMotionRecord_800AAB74 *record = m_player->m_motion->fn_800AA760(s_jetRecords[i]);
             RwMatrix &matrix = m_frames[i]->modelling;
             matrix = ToRwMatrix(*record->field_0x0 * Matrix34::RotationY(m_angles[i]));
             RwFrameUpdateObjects(m_frames[i]);
@@ -697,7 +697,7 @@ void Jet::fn_800A53D0() {
 }
 
 void Jet::fn_800A530C() {
-    if (m_player->fn_80073A20()) {
+    if (m_player->IsHidden()) {
         Hide();
     } else {
         Show();
@@ -755,8 +755,8 @@ void Grind::fn_800A5048() {
             m_sound = PlayLoop(0x7503, this);
             break;
         default:
-            m_player->field_0x240->PlaySound(0xA);
-            m_sound = m_player->field_0x240->PlayLoopSound(0xB, this);
+            m_player->m_sound->PlaySound(0xA);
+            m_sound = m_player->m_sound->PlayLoopSound(0xB, this);
             break;
         }
         fn_8034DF48(0xA, m_player->field_0x54);
@@ -777,8 +777,8 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_motionBinding = 0;
     m_48 = false;
     _stMtnPlayWork *motionWork = 0;
-    if (m_player->field_0x230 != 0) {
-        motionWork = m_player->field_0x230->fn_800AA758();
+    if (m_player->m_motion != 0) {
+        motionWork = m_player->m_motion->fn_800AA758();
     }
     m_level = 0.0f;
     m_time = 0.0f;
@@ -795,21 +795,21 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
         m_motionBinding = new MotionBinding(clump, motionWork);
     }
 
-    m_player->fn_8007939C(1);
-    m_player->fn_80079334(1);
-    PlayerMotion *motion = m_player->field_0x230;
+    m_player->SetInvincible(1);
+    m_player->SetUnlimitedBullet(1);
+    PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
         if (!effect.expired()) {
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
-        effect = fn_800A2854(m_player->field_0x23C, 1, params->field_0x4);
-        if (m_player->fn_80073A20()) {
+        effect = fn_800A2854(m_player->m_effect, 1, params->field_0x4);
+        if (m_player->IsHidden()) {
             fn_800A48F8();
         }
     }
     m_player->m_status.Set(params->status);
-    m_player->field_0x240->PlaySound(params->field_0xC);
+    m_player->m_sound->PlaySound(params->field_0xC);
     fn_801D3888(params->field_0x10);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
     fn_8034DE74(8, m_player->field_0x54, 2.0f);
@@ -817,9 +817,9 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
 }
 
 Awake::~Awake() {
-    m_player->fn_8007939C(0);
-    m_player->fn_80079334(0);
-    PlayerMotion *motion = m_player->field_0x230;
+    m_player->SetInvincible(0);
+    m_player->SetUnlimitedBullet(0);
+    PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
         if (!effect.expired()) {
@@ -859,13 +859,13 @@ void Awake::Update(float) {
     switch (m_state) {
     case 0:
         if (m_time >= 1.5f) {
-            PlayerMotion *motion = m_player->field_0x230;
+            PlayerMotion *motion = m_player->m_motion;
             if (motion != 0) {
                 boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
                 if (!effect.expired()) {
                     effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 }
-                effect = fn_800A2854(m_player->field_0x23C, 1, s_awakeParams[m_type].field_0x8);
+                effect = fn_800A2854(m_player->m_effect, 1, s_awakeParams[m_type].field_0x8);
                 m_48 = true;
                 fn_800A48AC();
             }
@@ -907,7 +907,7 @@ void Awake::Update(float) {
         UpdateClumpUVAnim(m_motionBinding->GetClump(), speed, -1.0f);
         m_motionBinding->Update();
     }
-    if (m_player->fn_80073A20()) {
+    if (m_player->IsHidden()) {
         fn_800A48F8();
     } else {
         fn_800A48AC();
@@ -1033,8 +1033,8 @@ void Footmark::Update(float) {
     boost::shared_ptr<EffectElement> element = m_effect.lock();
     if (m_player->m_status.Test(Player::PlayerStatus::OnGround) &&
         m_player->m_status.Test(Player::PlayerStatus::FastRun)) {
-        UnkMotionRecord_800AAB74 *right = m_player->field_0x230->fn_800AA760(0xA);
-        UnkMotionRecord_800AAB74 *left = m_player->field_0x230->fn_800AA760(8);
+        UnkMotionRecord_800AAB74 *right = m_player->m_motion->fn_800AA760(0xA);
+        UnkMotionRecord_800AAB74 *left = m_player->m_motion->fn_800AA760(8);
         Vector3 position;
         Vector3 direction;
         position = (right->field_0x4 + left->field_0x4) * 0.5f;
@@ -1046,14 +1046,14 @@ void Footmark::Update(float) {
             m_effect.reset();
         }
         if (element.get() == 0 && id >= 0) {
-            m_effect = fn_800A27D4(m_player->field_0x23C, &position, &direction, id);
+            m_effect = fn_800A27D4(m_player->m_effect, &position, &direction, id);
             element = m_effect.lock();
         }
         if (element.get() != 0) {
             Vector2 angles = fn_8040F664(-direction);
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
-            if (m_player->fn_80073A20()) {
+            if (m_player->IsHidden()) {
                 element->SetFlags(Effect::System::ELEMENT_FLAG_8);
             } else {
                 element->ClearFlags(Effect::System::ELEMENT_FLAG_8);
@@ -1066,7 +1066,7 @@ void Footmark::Update(float) {
 }
 
 int Footmark::fn_800A3F18() {
-    return s_effects[m_player->field_0x278->field_0x1C].field_0x4;
+    return s_effects[m_player->m_ground->kind].field_0x4;
 }
 
 RangeEffect::RangeEffect(Task *parent, const boost::shared_ptr<PlayerBase> &player,
@@ -1117,7 +1117,7 @@ void RangeEffect::Update(float) {
 void RangeEffect::fn_800A3AA4(const int *index) {
     boost::shared_ptr<EffectElement> element = m_entries[*index].m_effect.lock();
     if (element.get() == 0) {
-        m_entries[*index].m_effect = fn_800A2754(m_player->field_0x23C, s_rangeEffects[*index].id);
+        m_entries[*index].m_effect = fn_800A2754(m_player->m_effect, s_rangeEffects[*index].id);
         fn_800A39C0(*index);
     }
     m_entries[*index].m_active = true;
@@ -1127,9 +1127,9 @@ void RangeEffect::fn_800A39C0(int index) {
     boost::shared_ptr<EffectElement> element = m_entries[index].m_effect.lock();
     if (element.get() != 0) {
         UnkMotionRecord_800AAB74 *record =
-            m_player->field_0x230->fn_800AA760(s_rangeEffects[index].record);
+            m_player->m_motion->fn_800AA760(s_rangeEffects[index].record);
         element->SetBaseMatrix(*record->field_0x0);
-        if (m_player->fn_80073A20()) {
+        if (m_player->IsHidden()) {
             element->SetFlags(Effect::System::ELEMENT_FLAG_8);
         } else {
             element->ClearFlags(Effect::System::ELEMENT_FLAG_8);
@@ -1254,7 +1254,7 @@ void EffectImpl::fn_800A332C() {
     parameters.m_alpha = 0x80;
     parameters.m_scale = 1.05f;
     EffectManagerPJS::Instance()->SetBlurParam(&parameters);
-    m_effect = fn_800A2854(m_player->field_0x23C, 1, 0x51);
+    m_effect = fn_800A2854(m_player->m_effect, 1, 0x51);
 }
 
 void EffectImpl::fn_800A3140() {
@@ -1283,13 +1283,13 @@ void EffectImpl::fn_800A30C8() {
 }
 
 void EffectImpl::fn_800A2FC8(int type) {
-    if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->fn_80073A20()) {
-        UnkPlayerRecord_800A2FC8 *record = m_player->field_0x278;
+    if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->IsHidden()) {
+        UnkPlayerRecord_800A2FC8 *record = m_player->m_ground;
         int sound = -1;
         switch (type) {
         case 4:
         case 5:
-            sound = s_effects[record->field_0x1C].field_0xC;
+            sound = s_effects[record->kind].field_0xC;
             break;
         case 6:
             sound = 0x3001; /* meaning unknown */
@@ -1298,9 +1298,9 @@ void EffectImpl::fn_800A2FC8(int type) {
         if (sound >= 0) {
             AudioManager::Instance()->Play(sound, 0, 0);
         }
-        if (s_effects[record->field_0x1C].field_0x0 >= 0) {
-            fn_800A27D4(m_player->field_0x23C, &record->field_0x0, &record->field_0xC,
-                        s_effects[record->field_0x1C].field_0x0);
+        if (s_effects[record->kind].field_0x0 >= 0) {
+            fn_800A27D4(m_player->m_effect, &record->position, &record->normal,
+                        s_effects[record->kind].field_0x0);
         }
     }
 }
@@ -1308,7 +1308,7 @@ void EffectImpl::fn_800A2FC8(int type) {
 void EffectImpl::fn_800A2F74(int index, const Vector3 *position, const Vector3 *vector) {
     int id = s_effects[index].field_0x8;
     if (id >= 0) {
-        fn_800A27D4(m_player->field_0x23C, position, vector, id);
+        fn_800A27D4(m_player->m_effect, position, vector, id);
     }
 }
 
@@ -1322,16 +1322,16 @@ Effect::Effect(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_impl(new EffectImpl(player)) {
     m_name = "Effect";
     m_impl->fn_800A37CC(this);
-    m_impl->m_player->field_0x23C = this;
+    m_impl->m_player->m_effect = this;
 }
 
 Effect::~Effect() {
-    m_impl->m_player->field_0x23C = 0;
+    m_impl->m_player->m_effect = 0;
 }
 
 void Effect::Update(float) {
-    if (m_impl->m_player->field_0x230 != 0) {
-        m_impl->m_player->field_0x230->fn_800AA5D4();
+    if (m_impl->m_player->m_motion != 0) {
+        m_impl->m_player->m_motion->fn_800AA5D4();
     }
 }
 
@@ -1443,7 +1443,7 @@ void fn_800A28B0(Player::Effect *effect) {
 }
 
 boost::weak_ptr<EffectElement> fn_800A2854(Player::Effect *effect, int index, int id) {
-    return fn_800A2814(effect, effect->m_impl->m_player->field_0x230->fn_800AA760(index)->field_0x0,
+    return fn_800A2814(effect, effect->m_impl->m_player->m_motion->fn_800AA760(index)->field_0x0,
                        id);
 }
 

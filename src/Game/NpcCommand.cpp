@@ -38,26 +38,26 @@ ShowCommand::ShowCommand(int arg0, int priority) : NpcCommand(0x402, priority), 
 
 ShowCommand::~ShowCommand() {}
 
-/* Assumes a locked receiver is an Npc with non-null field_0x224 (both dereferenced unchecked). */
+/* Assumes a locked receiver is an Npc with non-null m_controller (both dereferenced unchecked). */
 void ShowCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
         switch (field_0x14) {
         case 0:
-            npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(2));
+            npc->m_controller->fn_8009EBA4(Control::InitializeArgs(2));
             npc->fn_8007393C();
             break;
         case 1:
             if (!npc->fn_80073708() && npc->fn_800736E4()) {
                 npc->fn_80073730(true);
-                npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(4));
+                npc->m_controller->fn_8009EBA4(Control::InitializeArgs(4));
                 CallMessageShowNpc(boost::weak_ptr<PlayerBase>(npc));
             }
             break;
         case 2:
             if (npc->fn_800736E4()) {
                 npc->fn_80073730(true);
-                npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(4));
+                npc->m_controller->fn_8009EBA4(Control::InitializeArgs(4));
             }
             break;
         }

@@ -40,7 +40,7 @@ struct UnkLookFrontState_801C557C {
     /* 0x00 */ float field_0x0;
     /* The distance of the start point from the raised point, away from the end point. */
     /* 0x04 */ float field_0x4;
-    /* The height of the raised point above the player, along fn_80079698's vector. */
+    /* The height of the raised point above the player, along PlayerBase::GetUp's vector. */
     /* 0x08 */ float field_0x8;
     /* The turn rates in degrees that fn_801C51D4 scales by its float argument, for the yaw
      * (field_0xC) and the pitch (field_0x10). */

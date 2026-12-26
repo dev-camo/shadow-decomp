@@ -68,7 +68,7 @@ Sound::~Sound() {}
 
 void Sound::PlayMotionSound(int index, int idOffset) {
     if (index == 1) {
-        boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->field_0x238->fn_800813B8();
+        boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->m_weapon->fn_800813B8();
         boost::shared_ptr<Weapon::WeaponStickBase> stick =
             boost::dynamic_pointer_cast<Weapon::WeaponStickBase>(weapon);
         if (stick) {

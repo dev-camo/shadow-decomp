@@ -166,7 +166,7 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
 
 /* object must be non-null. */
 void fn_803563D0(UnkPlayerRecord_800A2FC8 *object, float value) {
-    if (object->field_0x24) {
-        fn_80356400(object->field_0x0, object->field_0xC, value);
+    if (object->isFound) {
+        fn_80356400(object->position, object->normal, value);
     }
 }

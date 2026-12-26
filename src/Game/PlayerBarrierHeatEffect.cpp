@@ -34,10 +34,10 @@ static const float s_radius = MetersToUnits(2.0f);
  * again), and clears the status bit and releases the probe on destruction. */
 class HeatEffect : public Task {
   public:
-    /* Requires player, player->field_0x254, and WorldSingleton::Instance() to be non-null;
+    /* Requires player, player->m_options, and WorldSingleton::Instance() to be non-null;
      * fn_800C7EA8 must return a non-null probe (m_collision->SetField0x2C(1) dereferences it
      * immediately without a null check). When m_attack.lock() is non-null, also requires
-     * player->field_0x248 to be non-null for fn_800959B0. Binds raw `this` pointers into
+     * player->m_charaColli to be non-null for fn_800959B0. Binds raw `this` pointers into
      * CharaColliAttack's callbacks, so attack dispatch must stop before teardown starts (resetting
      * m_collision leaves any externally retained attack alive while ~HeatEffect() destroys
      * m_hitList and this task). */
@@ -47,8 +47,8 @@ class HeatEffect : public Task {
      * reference and ~HeatEffect() then destroys m_hitList accessed by OnAttack(). */
     virtual ~HeatEffect();
 
-    /* Updates the probe position from m_player->field_0x230->fn_800AA760(1) if both motion and
-     * probe are non-null (dereferences fn_800AA760(1) without a null check), then steps and prunes
+    /* Updates the probe position from m_player->m_motion->fn_800AA760(1) if both motion and probe
+     * are non-null (dereferences fn_800AA760(1) without a null check), then steps and prunes
      * m_hitList. Requires m_player non-null. */
     virtual void Update(float /*dt*/);
 
@@ -107,14 +107,14 @@ void HeatEffect::OnHit(AttackCallbackParam & /*param*/) {}
 void HeatEffect::CreateCollision() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     m_collision = world->fn_800C7EA8(lbl_805E07A0, s_radius, 0x40000, 3, 0,
-                                     m_player->field_0x254->fn_800AADA4(1), lbl_805E07A0);
+                                     m_player->m_options->fn_800AADA4(1), lbl_805E07A0);
     m_collision->SetField0x2C(1);
     m_attack = world->fn_800C4374(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {
         attack->fn_80054DD0(3, 1.0f, 0x200, boost::bind(&HeatEffect::OnAttack, this, _1),
                             boost::bind(&HeatEffect::OnHit, this, _1));
-        attack->fn_800532F8(fn_800959B0(m_player->field_0x248));
+        attack->fn_800532F8(fn_800959B0(m_player->m_charaColli));
     }
 }
 
@@ -125,7 +125,7 @@ void HeatEffect::DestroyCollision() {
 }
 
 void HeatEffect::UpdateCollisionPosition() {
-    Player::PlayerMotion *motion = m_player->field_0x230;
+    Player::PlayerMotion *motion = m_player->m_motion;
     if (motion != 0 && m_collision.get() != 0) {
         Player::UnkMotionRecord_800AAB74 *rec = motion->fn_800AA760(1);
         m_collision->SetPosition(rec->field_0x4);
@@ -136,10 +136,10 @@ void HeatEffect::UpdateCollisionPosition() {
 
 /* Factory for HeatEffect (name inferred; USA (GUPE8P) 0x8033FBA0). Allocates and attaches a new
  * HeatEffect task to parent via Task(parent); caller owns the task via the Task tree (returns null
- * on outer task allocation failure). When allocation succeeds, requires player,
- * player->field_0x254, and WorldSingleton::Instance() to be non-null, requires probe creation via
- * fn_800C7EA8 to succeed (the constructor dereferences the returned probe immediately), and
- * requires player->field_0x248 to be non-null whenever m_attack.lock() succeeds. */
+ * on outer task allocation failure). When allocation succeeds, requires player, player->m_options,
+ * and WorldSingleton::Instance() to be non-null, requires probe creation via fn_800C7EA8 to succeed
+ * (the constructor dereferences the returned probe immediately), and requires player->m_charaColli
+ * to be non-null whenever m_attack.lock() succeeds. */
 namespace Player {
 Task *CreateBarrierHeatEffect(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
     return new HeatEffect(parent, player);

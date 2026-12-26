@@ -45,23 +45,23 @@ bool PickupObject::fn_802EB530(int, const InitializeArgs &args) {
 void PickupObject::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
-    m_player->fn_8007922C();
-    m_player->field_0x230->fn_8006CB7C(0x19, 5.0f);
-    m_player->field_0x74 = boost::bind(&PickupObject::fn_8008BEE4, this, _1);
+    m_player->StartIgnoreInput();
+    m_player->m_motion->fn_8006CB7C(0x19, 5.0f);
+    m_player->m_motionEventHandler = boost::bind(&PickupObject::fn_8008BEE4, this, _1);
     boost::shared_ptr<Target> target = pickupArgs.m_target.lock();
     boost::shared_ptr<CharInfo> owner = target->m_info.lock();
     m_target = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
     m_flags.Clear();
     m_state = 0;
-    m_player->fn_800735F8(m_target);
+    m_player->SetHeldObject(m_target);
 }
 
 void PickupObject::fn_802EB454(int) {
-    m_player->fn_800791BC();
-    m_player->field_0x74.Clear();
+    m_player->EndIgnoreInput();
+    m_player->m_motionEventHandler.Clear();
     m_target.reset();
     if (!m_flags.Test(1)) {
-        m_player->fn_800735FC();
+        m_player->ClearHeldObject();
     }
 }
 
@@ -86,11 +86,11 @@ void PickupObject::Update(float) {
         switch (m_state) {
         case 0:
             if (m_flags.Test(0)) {
-                target->ReceiveCommand(
-                    new PickupCommand(m_player->field_0x260,
-                                      m_player->m_position + m_player->fn_80079628(s_grabOffset),
-                                      0.4f, m_player->field_0xE8));
-                m_player->field_0x240->PlaySound(0x16);
+                target->ReceiveCommand(new PickupCommand(
+                    m_player->m_self,
+                    m_player->m_position + m_player->TransformDirection(s_grabOffset), 0.4f,
+                    m_player->m_worldUp));
+                m_player->m_sound->PlaySound(0x16);
                 m_state++;
             }
             break;
@@ -107,7 +107,7 @@ void PickupObject::Update(float) {
         }
     }
     if (m_flags.Test(2) || m_flags.Test(3)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
     }
 }
 

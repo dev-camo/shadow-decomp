@@ -19,13 +19,12 @@ class UnkPlayerShadowTargetImpl_800B7538;
 
 /* Player::Shadow::PlayerTarget (class name from RTTI, base Player::PlayerTargetBase): Shadow's
  * target-tracking and weapon-aim implementation (USA 0x800B66A0..0x800B75DC). Holds a Pimpl object
- * at 0x18 (0x64 bytes) allocated in the constructor.
- * Preconditions: owner passed to the constructor must be non-null, and the constructor's
- * UnkPlayerShadowTargetImpl_800B7538 allocation must succeed (m_impl->Init is called immediately
- * without a null check). The constructor's Init helper dereferences
- * UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId) without a null
- * check when m_target is non-null. Update through TransformToWorld require m_impl != 0; Update
- * requires m_owner->field_0x60 != 0, m_owner->field_0x230 != 0, a live target manager from
+ * at 0x18 (0x64 bytes) allocated in the constructor. Preconditions: owner passed to the constructor
+ * must be non-null, and the constructor's UnkPlayerShadowTargetImpl_800B7538 allocation must
+ * succeed (m_impl->Init is called immediately without a null check). The constructor's Init helper
+ * dereferences UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId) without
+ * a null check when m_target is non-null. Update through TransformToWorld require m_impl != 0;
+ * Update requires m_owner->field_0x60 != 0, m_owner->m_motion != 0, a live target manager from
  * UnkTargetManager_80060058::Instance(), and a successful TargetSearchList allocation from
  * CreateSearchList() (dereferenced without a null check). GetAimPos and GetSmoothedAimPos return
  * cached aim vectors that the impl constructor leaves unset, so Update must run at least once

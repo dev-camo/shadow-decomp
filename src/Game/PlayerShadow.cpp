@@ -43,8 +43,8 @@ namespace Player {
 
 boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId charId) {
     boost::shared_ptr<Player> player = boost::shared_ptr<Player>(new PlayerShadow(charId));
-    player->field_0x260 = player;
-    player->fn_80079AB0();
+    player->m_self = player;
+    player->Initialize();
     return player;
 }
 
@@ -60,26 +60,26 @@ PlayerShadow::~PlayerShadow() {
     fn_800AD358(m_character);
 }
 
-void PlayerShadow::fn_80079AB0() {
-    boost::shared_ptr<PlayerBase> selfBase = field_0x260.lock();
+void PlayerShadow::Initialize() {
+    boost::shared_ptr<PlayerBase> selfBase = m_self.lock();
     boost::shared_ptr<Player> selfPlayer = boost::dynamic_pointer_cast<Player>(selfBase);
 
-    field_0x268 = fn_800B8360(TaskManager::Instance()->GetTaskRoot(7), selfPlayer);
-    field_0x26C = new Task(TaskManager::Instance()->GetTaskRoot(0xD));
-    field_0x26C->m_name = "Shadow";
+    m_watchTask = fn_800B8360(TaskManager::Instance()->GetTaskRoot(7), selfPlayer);
+    m_rootTask = new Task(TaskManager::Instance()->GetTaskRoot(0xD));
+    m_rootTask->m_name = "Shadow";
 
-    fn_800B8310(field_0x268, field_0x260);
-    PlayerBase::fn_80079AB0();
+    fn_800B8310(m_watchTask, m_self);
+    PlayerBase::Initialize();
 
-    field_0x24C = fn_800B66A0(selfBase);
-    new Controller(field_0x268, selfBase);
+    m_target = fn_800B66A0(selfBase);
+    new Controller(m_watchTask, selfBase);
 
-    int charResKey = fn_80078C4C();
+    int charResKey = GetResourceKey();
     int commonResKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SHADOW);
 
-    fn_80094088(field_0x26C, selfBase);
-    fn_800AF1D4(field_0x26C, selfBase);
+    fn_80094088(m_rootTask, selfBase);
+    fn_800AF1D4(m_rootTask, selfBase);
 
     Shadow::UnkMotionResources_800B0D3C resources;
     resources.field_0x68 = Shadow::UnkResourceKey_800B0D3C(commonResKey, 0x1B);
@@ -142,32 +142,32 @@ void PlayerShadow::fn_80079AB0() {
         break;
     }
 
-    fn_800B10CC(field_0x26C, selfBase, resources);
-    new Attack(field_0x26C, selfBase);
-    Shadow::ShadowWeapon::Create(field_0x26C, selfBase);
-    new Effect(field_0x26C, selfBase);
-    Shadow::Sound::Create(field_0x26C, selfBase);
+    fn_800B10CC(m_rootTask, selfBase, resources);
+    new Attack(m_rootTask, selfBase);
+    Shadow::ShadowWeapon::Create(m_rootTask, selfBase);
+    new Effect(m_rootTask, selfBase);
+    Shadow::Sound::Create(m_rootTask, selfBase);
 
-    field_0x248 = new UnkObject_80095BD4(selfBase);
-    field_0x224->fn_8009EBC8(Shadow::ShadowControl::Create(selfBase));
-    field_0x22C->fn_800A8078(fn_800AE330(selfBase));
-    field_0x224->fn_8009EBA4(Control::InitializeArgs(0));
+    m_charaColli = new UnkObject_80095BD4(selfBase);
+    m_controller->fn_8009EBC8(Shadow::ShadowControl::Create(selfBase));
+    m_executer->fn_800A8078(fn_800AE330(selfBase));
+    m_controller->fn_8009EBA4(Control::InitializeArgs(0));
 
-    boost::weak_ptr<CharInfo> option = field_0x254->fn_800AADA4(1);
-    field_0x230->fn_800AA760(5);
+    boost::weak_ptr<CharInfo> option = m_options->fn_800AADA4(1);
+    m_motion->fn_800AA760(5);
 
     switch (m_character) {
     case CHARACTER_2P_GUN_PINK:
     case CHARACTER_2P_GUN_BLUE:
-        field_0x238->fn_800ADDD8(fn_8034FED4(option, field_0x260), 999);
+        m_weapon->fn_800ADDD8(fn_8034FED4(option, m_self), 999);
         m_status.Set(PlayerStatus::WeaponLocked);
-        fn_80079334(true);
+        SetUnlimitedBullet(true);
         break;
     case CHARACTER_2P_CANNON_ORANGE:
     case CHARACTER_2P_CANNON_GREEN:
-        field_0x238->fn_800ADDD8(fn_8034FD14(option, field_0x260), 999);
+        m_weapon->fn_800ADDD8(fn_8034FD14(option, m_self), 999);
         m_status.Set(PlayerStatus::WeaponLocked);
-        fn_80079334(true);
+        SetUnlimitedBullet(true);
         break;
     }
 }
@@ -194,10 +194,10 @@ extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
     PlayerManager::Instance()->Register(player);
     switch (playerIdx) {
     case 0:
-        g_player1Id = player->field_0x298;
+        g_player1Id = player->m_playerId;
         break;
     case 1:
-        g_player2Id = player->field_0x298;
+        g_player2Id = player->m_playerId;
         break;
     }
 }

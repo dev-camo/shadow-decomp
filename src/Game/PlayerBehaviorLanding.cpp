@@ -23,7 +23,7 @@ void Landing::Initialize(int, const InitializeArgs &) {
     m_player->m_abilities.Reset(PlayerAbility::StickToGround);
     m_player->m_abilities.Set(PlayerAbility::SpinDash);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-    m_player->field_0x230->fn_8006CB7C(4, 5.0f);
+    m_player->m_motion->fn_8006CB7C(4, 5.0f);
     m_timer = 0.1f;
     m_landed = false;
 }
@@ -38,10 +38,10 @@ void Landing::fn_802EB454(int) {
 }
 
 void Landing::Update(float dt) {
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
         return;
     }
 
@@ -57,7 +57,7 @@ void Landing::Update(float dt) {
         m_player->m_abilities.Set(PlayerAbility::Jump);
         if ((m_timer <= 0.0f && m_player->field_0x18.LengthSquared() > 2500.0f) ||
             m_player->m_status.Test(PlayerStatus::HasInput)) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
+            m_player->m_executer->fn_800A7F14(InitializeArgsGround(false));
         }
     }
 }

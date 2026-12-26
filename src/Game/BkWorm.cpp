@@ -263,8 +263,8 @@ void BkWormBase::fn_80192394() {
         if (character) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-            if (player && player->field_0x24C != 0) {
-                field_0x2B4[i]->fn_80061054(player->field_0x24C->GetTarget());
+            if (player && player->m_target != 0) {
+                field_0x2B4[i]->fn_80061054(player->m_target->GetTarget());
                 field_0x2B4[i]->fn_80060F70();
             }
         }

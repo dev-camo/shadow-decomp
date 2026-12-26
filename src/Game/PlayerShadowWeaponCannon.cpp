@@ -84,7 +84,7 @@ void ControlCannon::Update(float dt) {
     }
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
-        m_owner->m_owner->field_0x230->fn_800AA640() && m_cooldown == 0.0f &&
+        m_owner->m_owner->m_motion->fn_800AA640() && m_cooldown == 0.0f &&
         !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
         !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
         m_cooldown = m_weapon->fn_8005E07C();
@@ -133,9 +133,8 @@ void ControlCannon::CreateAimEffect() {
     }
 }
 
-/* Hides the aiming effect, and shows it at the point the cannon would hit, turned along the
- * shot, unless the player rides a vehicle whose fn_801B624C is true or the player's fn_80073A20
- * is true. */
+/* Hides the aiming effect, and shows it at the point the cannon would hit, turned along the shot,
+ * unless the player rides a vehicle whose fn_801B624C is true or the player's IsHidden is true. */
 void ControlCannon::UpdateAimEffect() {
     if (m_aimEffect.expired()) {
         CreateAimEffect();
@@ -148,16 +147,16 @@ void ControlCannon::UpdateAimEffect() {
     effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
 
     if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
-        boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->field_0x258.lock();
+        boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->m_vehicle.lock();
         if (vehicle && vehicle->fn_801B624C()) {
             return;
         }
     }
-    if (m_owner->m_owner->fn_80073A20()) {
+    if (m_owner->m_owner->IsHidden()) {
         return;
     }
 
-    if (m_owner->m_owner->field_0x230->fn_800AA640()) {
+    if (m_owner->m_owner->m_motion->fn_800AA640()) {
         UnkResult_80051B58 hit = m_weapon->fn_8005E014();
         if (hit.field_0x34) {
             Vector2 angles = fn_8040F760(hit.field_0x18.Normalized());

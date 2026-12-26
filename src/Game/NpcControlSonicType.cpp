@@ -86,7 +86,7 @@ class UnkFloatList_8006FC34 {
 };
 CHECK_SIZEOF(UnkFloatList_8006FC34, 0xC);
 
-/* Self-owning child Task attached to npc->field_0x224 that mirrors a followed player's jump hold
+/* Self-owning child Task attached to npc->m_controller that mirrors a followed player's jump hold
  * duration and deletes itself via m_flags |= 1 (requires non-null npc; member names inferred). */
 class WatchJump : public Task {
   public:
@@ -106,7 +106,7 @@ CHECK_SIZEOF(WatchJump, 0x48);
 
 WatchJump::WatchJump(const boost::shared_ptr<Npc> &npc, const boost::weak_ptr<PlayerBase> &target,
                      float delay)
-    : Task(npc->field_0x224), m_npc(npc), m_target(target), m_delay(delay) {
+    : Task(npc->m_controller), m_npc(npc), m_target(target), m_delay(delay) {
     m_name = "WatchJump";
     m_holdTime = 0.0f;
     m_watching = true;
@@ -120,7 +120,7 @@ void WatchJump::Update(float dt) {
     if (target) {
         UnkObject_80079F8C *input = target->GetInput();
         if (m_watching) {
-            if (input->field_0x18 & 0x10) {
+            if (input->m_buttons & 0x10) {
                 m_holdTime += dt;
             } else {
                 m_watching = false;
@@ -157,7 +157,7 @@ void WatchJump::Update(float dt) {
     }
 }
 
-/* Self-owning child Task attached to npc->field_0x224 that performs an attack jump (and optional
+/* Self-owning child Task attached to npc->m_controller that performs an attack jump (and optional
  * homing attack) and clears *m_ownerSlot on destruction (requires non-null npc; member names
  * inferred). */
 class AttackJump : public Task {
@@ -178,7 +178,7 @@ CHECK_SIZEOF(AttackJump, 0x48);
 
 AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc,
                        const boost::weak_ptr<Target> &target, float timer, bool homing)
-    : Task(npc->field_0x224), m_ownerSlot(ownerSlot), m_npc(npc), m_target(target), m_timer(timer),
+    : Task(npc->m_controller), m_ownerSlot(ownerSlot), m_npc(npc), m_target(target), m_timer(timer),
       m_homing(homing) {
     m_name = "AttackJump";
     if (m_ownerSlot != NULL) {
@@ -249,8 +249,8 @@ float UnkFloatList_8006FC34::UnkDeadStripped_8006FA70(int index) {
 }
 
 /* Sonic-style NPC control (class name from RTTI; member names inferred). Constructor leaves
- * m_state, m_goalPos, and m_anchorPos to Initialize (matching the original binary). Update and
- * its helpers require a valid m_npc (and fn_8006F494 requires non-null m_npc->field_0x24C). */
+ * m_state, m_goalPos, and m_anchorPos to Initialize (matching the original binary). Update and its
+ * helpers require a valid m_npc (and fn_8006F494 requires non-null m_npc->m_target). */
 class NpcSonicType : public ControlBase {
   public:
     NpcSonicType(const boost::shared_ptr<PlayerBase> &player);
@@ -314,7 +314,7 @@ void NpcSonicType::Initialize(int, const InitializeArgs &) {
 void NpcSonicType::fn_8009E17C(int) {}
 
 void NpcSonicType::Update(float dt) {
-    if (fn_801F42C8(m_npc->field_0x260, m_anchorPos)) {
+    if (fn_801F42C8(m_npc->m_self, m_anchorPos)) {
         return;
     }
     if (g_gameState.currentStage.IsStopped()) {
@@ -322,7 +322,7 @@ void NpcSonicType::Update(float dt) {
     }
     if (m_npc->fn_80073708() && m_npc->GetInput()->GetIdleTime() == 0.0f) {
         InitializeArgs args(0);
-        m_npc->field_0x224->fn_8009EBA4(args);
+        m_npc->m_controller->fn_8009EBA4(args);
         return;
     }
     fn_8006F494(dt);
@@ -335,7 +335,7 @@ void NpcSonicType::Update(float dt) {
 }
 
 void NpcSonicType::fn_8006F494(float dt) {
-    boost::shared_ptr<Target> target = m_npc->field_0x24C->GetNearestTarget().lock();
+    boost::shared_ptr<Target> target = m_npc->m_target->GetNearestTarget().lock();
     m_flags.Reset(2);
     if (target && m_state != 3) {
         int kind = 0;
@@ -390,8 +390,8 @@ void NpcSonicType::fn_8006F41C(float dt) {
 void NpcSonicType::fn_8006F238(float) {
     boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
     if (m_npc->fn_80073708() && target) {
-        UnkPlayerRecord_80078CEC *cur = target->field_0x250->fn_800A82C8(0);
-        UnkPlayerRecord_80078CEC *prev = target->field_0x250->fn_800A82C8(1);
+        UnkPlayerRecord_80078CEC *cur = target->m_history->fn_800A82C8(0);
+        UnkPlayerRecord_80078CEC *prev = target->m_history->fn_800A82C8(1);
         if (cur->status.Test(Player::PlayerStatus::Jump) &&
             !prev->status.Test(Player::PlayerStatus::Jump)) {
             float delay;
@@ -426,8 +426,8 @@ void NpcSonicType::fn_8006EEF0() {
         if (!target) {
             return;
         }
-        Vector3 up(target->fn_80079698());
-        Vector3 fwd(target->fn_800796DC());
+        Vector3 up(target->GetUp());
+        Vector3 fwd(target->GetForward());
         Vector3 right(Cross(fwd, up).Normalized());
         Vector3 base(target->m_position + up * 0.0f);
         if (Dot(right, m_npc->m_position - target->m_position) >= 0.0f) {
@@ -472,7 +472,7 @@ void NpcSonicType::fn_8006EE70(float dt) {
 void NpcSonicType::fn_8006E984(float) {
     Vector3 diff(m_goalPos - m_npc->m_position);
     Vector3 perp, par;
-    fn_8040F990(&par, &perp, diff, m_npc->fn_80079698());
+    fn_8040F990(&par, &perp, diff, m_npc->GetUp());
     float totalDist = diff.Length();
     float horizDist = perp.Length();
     float vertDist = par.Length();
@@ -498,8 +498,8 @@ void NpcSonicType::fn_8006E984(float) {
             lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
             new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
         }
-        if (m_npc->field_0x22C->fn_800A7EEC(1) || m_npc->field_0x22C->fn_800A7EEC(3) ||
-            m_npc->field_0x22C->fn_800A7EEC(0)) {
+        if (m_npc->m_executer->fn_800A7EEC(1) || m_npc->m_executer->fn_800A7EEC(3) ||
+            m_npc->m_executer->fn_800A7EEC(0)) {
             if (m_npc->m_character == CHARACTER_MARIA || fn_8040EE90() < 0.5f) {
                 m_flags.Set(3);
             } else {
@@ -549,7 +549,7 @@ void NpcSonicType::fn_8006E774(float) {
     switch (m_state) {
     case 0: {
         Vector3 diff(target->m_position - m_npc->m_position);
-        fn_8040F990(NULL, &diff, diff, m_npc->fn_80079698());
+        fn_8040F990(NULL, &diff, diff, m_npc->GetUp());
         float dist = diff.Length();
         if (dist > 40.0f) {
             m_state = 2;
@@ -567,7 +567,7 @@ void NpcSonicType::fn_8006E774(float) {
     case 2: {
         Vector3 diff(m_goalPos - m_npc->m_position);
         Vector3 par;
-        fn_8040F990(&par, &diff, diff, m_npc->fn_80079698());
+        fn_8040F990(&par, &diff, diff, m_npc->GetUp());
         float dist = diff.Length();
         if (m_flags.Test(1)) {
             if (dist < 1.0f) {
@@ -580,7 +580,7 @@ void NpcSonicType::fn_8006E774(float) {
     }
     case 3:
     default:
-        if (target->field_0x250->fn_800A82C8(0)->field_0x0.LengthSquared() < 0.9f) {
+        if (target->m_history->fn_800A82C8(0)->inputVector.LengthSquared() < 0.9f) {
             m_state = 2;
         }
         break;
@@ -589,7 +589,7 @@ void NpcSonicType::fn_8006E774(float) {
 
 void NpcSonicType::fn_8006E6B0(float) {
     Vector3 diff(m_goalPos - m_npc->m_position);
-    fn_8040F990(NULL, &diff, diff, m_npc->fn_80079698());
+    fn_8040F990(NULL, &diff, diff, m_npc->GetUp());
     float dist = diff.Length();
     switch (m_state) {
     case 0:
@@ -637,7 +637,7 @@ void NpcSonicType::fn_8006E4B8(float) {
         return;
     }
     Vector3 dir(m_goalPos - m_npc->m_position);
-    fn_8040F990(NULL, &dir, dir, m_npc->fn_80079698());
+    fn_8040F990(NULL, &dir, dir, m_npc->GetUp());
     float dist = dir.Length();
     dir.Normalize();
     if (dist < 40.0f) {
@@ -659,29 +659,29 @@ void NpcSonicType::fn_8006E4B8(float) {
 
 void NpcSonicType::fn_8006E014(float dt) {
     boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
-    if (!m_npc->fn_80073A20() && target) {
+    if (!m_npc->IsHidden() && target) {
         Vector3 diff(target->m_position - m_npc->m_position);
-        float dot = Dot(target->fn_800796DC(), diff.Normalized());
+        float dot = Dot(target->GetForward(), diff.Normalized());
         if (dot > 0.26f) {
             float t = (dot - 0.26f) / 0.74f;
             t += 0.5f;
             t = Clamp(t, 0.0f, 1.0f);
             t = pow(static_cast<double>(t), 0.5);
 
-            UnkPlayerRecord_80078CEC *rec = target->field_0x250->fn_800A82C8(0);
+            UnkPlayerRecord_80078CEC *rec = target->m_history->fn_800A82C8(0);
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
                 rec->status.Test(Player::PlayerStatus::OnGround)) {
-                Vector3 accel(rec->field_0x24 - target->field_0x100);
+                Vector3 accel(rec->acceleration - target->m_gravity);
                 accel *= t;
                 m_npc->ReceiveCommand(new AccelerateCommand(accel, 4));
                 fn_80093BA0(m_npc, accel.Normalized(), 10.0f * dt);
             } else {
-                m_npc->ReceiveCommand(new AccelerateInputCommand(rec->field_0x0, 4));
+                m_npc->ReceiveCommand(new AccelerateInputCommand(rec->inputVector, 4));
             }
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&
                 !m_npc->m_touchFlags.Test(Player::PlayerTouch::Loop)) {
                 Vector3 pull(m_goalPos - m_npc->m_position);
-                fn_8040F990(NULL, &pull, pull, m_npc->fn_80079698());
+                fn_8040F990(NULL, &pull, pull, m_npc->GetUp());
                 m_npc->ReceiveCommand(new AccelerateCommand(pull * 25.0f, 4));
             }
         }
@@ -689,11 +689,11 @@ void NpcSonicType::fn_8006E014(float dt) {
 }
 
 void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
-    if (!m_npc->fn_80073A20() && target) {
+    if (!m_npc->IsHidden() && target) {
         Vector3 dir((target->m_position - m_npc->m_position).Normalized());
-        Vector3 targetFwd(target->fn_800796DC());
-        Vector3 npcFwd(m_npc->fn_800796DC());
-        float dot = Dot(dir, m_npc->fn_800796DC());
+        Vector3 targetFwd(target->GetForward());
+        Vector3 npcFwd(m_npc->GetForward());
+        float dot = Dot(dir, m_npc->GetForward());
         if (dot < 0.342f) {
             m_flags.Set(0);
         } else if (dot > 0.996f) {

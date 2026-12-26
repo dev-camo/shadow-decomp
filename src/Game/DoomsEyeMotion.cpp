@@ -137,7 +137,7 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     m_preUpdateFn = entry->functions->preUpdate;
     m_postUpdateFn = entry->functions->postUpdate;
     field_0x450 = 0;
-    m_npcOwner->field_0xB4.Clear();
+    m_npcOwner->m_motionWorkFlags.Clear();
 }
 
 /* Precondition: whenever bit 2 of field_0x60 is set (by UpdateMotion), m_model must be non-null. */
@@ -149,13 +149,12 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
- * without a null check; and when fn_80073A20() remains false at the end of the update,
- * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
- * immediately. */
+ * without a null check; and when PlayerBase::IsHidden() remains false at the end of the update,
+ * m_npcOwner->m_ground must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
 void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
     UpdateVisibility();
-    if (m_npcOwner->fn_80073A20()) {
+    if (m_npcOwner->IsHidden()) {
         return;
     }
 
@@ -185,9 +184,9 @@ void MotionImpl::UpdateMotion(float dt) {
         }
     }
 
-    m_npcOwner->fn_80079860();
-    if (!m_npcOwner->fn_80073A20()) {
-        fn_803563D0(m_npcOwner->field_0x278, 2.0f);
+    m_npcOwner->UpdateGround();
+    if (!m_npcOwner->IsHidden()) {
+        fn_803563D0(m_npcOwner->m_ground, 2.0f);
     }
 }
 
@@ -245,7 +244,7 @@ void MotionImpl::UnkSlot14() {
  * m_model unconditionally when bit 2 is set. */
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
-    int key = m_npcOwner->fn_80078C4C();
+    int key = m_npcOwner->GetResourceKey();
     unsigned int boneId = res->GetBoneId(key, 4);
     field_0x3E0 = res->GetMotionId(key, 5);
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);

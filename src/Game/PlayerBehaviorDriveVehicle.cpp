@@ -70,22 +70,22 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     m_flags.Clear();
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
     if (vehicle.get() == 0) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
         return;
     }
-    boost::weak_ptr<CharInfo> opt0 = m_player->field_0x254->fn_800AADA4(0);
+    boost::weak_ptr<CharInfo> opt0 = m_player->m_options->fn_800AADA4(0);
     if (!vehicle->fn_801B67CC(opt0)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
         return;
     }
-    boost::weak_ptr<CharInfo> opt1 = m_player->field_0x254->fn_800AADA4(1);
+    boost::weak_ptr<CharInfo> opt1 = m_player->m_options->fn_800AADA4(1);
     vehicle->fn_801B66F4(opt1);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
-        m_player->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
-        m_player->field_0x238->UnkSlot11();
+        m_player->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
+        m_player->m_weapon->UnkSlot11();
     }
     m_vehicle = vehArgs.m_vehicle;
-    m_player->field_0x258 = m_vehicle;
+    m_player->m_vehicle = m_vehicle;
     m_player->m_status.Set(PlayerStatus::Drive);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
@@ -101,8 +101,8 @@ void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     if (vehicle->fn_801B6244()) {
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
-    m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
-    m_player->field_0x230->fn_800AA700(true);
+    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
+    m_player->m_motion->fn_800AA700(true);
     m_player->field_0x18.Clear();
     m_timer = 0.0f;
     m_startPos = m_player->m_position;
@@ -125,8 +125,8 @@ void DriveVehicle::fn_802EB454(int) {
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_abilities.Reset(PlayerAbility::UseVehicleWeapon);
     m_player->m_status.Reset(PlayerStatus::InputWithoutCamera);
-    if (m_player->field_0x230 != 0) {
-        m_player->field_0x230->fn_800AA700(true);
+    if (m_player->m_motion != 0) {
+        m_player->m_motion->fn_800AA700(true);
     }
     fn_8007DDA4();
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
@@ -179,17 +179,17 @@ void DriveVehicle::Update(float dt) {
             playerStatus->m_vehicle.SetHealth(vehicle->fn_801B64F8());
         }
         if (m_flags.Test(2)) {
-            m_player->field_0x230->fn_800AA7C0(vehicle->fn_801B6224());
+            m_player->m_motion->fn_800AA7C0(vehicle->fn_801B6224());
         }
         vehicle->fn_801B66AC(m_player->m_status.Test(PlayerStatus::IgnoreInput));
     }
     if (!fn_8000A950(dt)) {
-        m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);
+        m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
-    fn_8009339C(m_player, &m_player->field_0xF4);
+    fn_8009339C(m_player, &m_player->m_up);
     if (m_flags.Test(0)) {
         fn_8007DDA4();
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(m_player->fn_80079698()));
+        m_player->m_executer->fn_800A7F14(InitializeArgsJump(m_player->GetUp()));
     }
 }
 
@@ -222,12 +222,12 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
                 leftHand.RotateY(s_handOffsets[0]->rotation.y);
                 leftHand.RotateX(s_handOffsets[0]->rotation.x);
                 leftHand.RotateZ(s_handOffsets[0]->rotation.z);
-                m_player->field_0x230->fn_8006C09C(2, leftHand);
+                m_player->m_motion->fn_8006C09C(2, leftHand);
                 rightHand.Translate(s_handOffsets[1]->position);
                 rightHand.RotateY(s_handOffsets[1]->rotation.y);
                 rightHand.RotateX(s_handOffsets[1]->rotation.x);
                 rightHand.RotateZ(s_handOffsets[1]->rotation.z);
-                m_player->field_0x230->fn_8006C09C(3, rightHand);
+                m_player->m_motion->fn_8006C09C(3, rightHand);
             }
             outRot->x = 0.0f;
             outRot->z = 0.0f;
@@ -242,13 +242,13 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
 void DriveVehicle::fn_8007E124() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
-        vehicle->fn_801B62C4(m_player->field_0x260);
+        vehicle->fn_801B62C4(m_player->m_self);
         m_flags.Set(1);
         if (vehicle->fn_801B622C()) {
             m_flags.Set(2);
         }
-        if (m_player->field_0x230 != 0) {
-            vehicle->SetMaterialParam(m_player->field_0x230->GetMaterialParam());
+        if (m_player->m_motion != 0) {
+            vehicle->SetMaterialParam(m_player->m_motion->GetMaterialParam());
         }
     }
     m_player->m_status.Set(PlayerStatus::InVehicle);
@@ -258,16 +258,16 @@ void DriveVehicle::fn_8007DDA4() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->fn_801B6254();
-        boost::weak_ptr<CharInfo> opt0 = m_player->field_0x254->fn_800AADA4(0);
+        boost::weak_ptr<CharInfo> opt0 = m_player->m_options->fn_800AADA4(0);
         vehicle->fn_801B6718(opt0);
         vehicle->SetMaterialParam(0);
         m_vehicle.reset();
     }
-    m_player->field_0x258.reset();
+    m_player->m_vehicle.reset();
     m_flags.Reset(1);
     m_flags.Reset(2);
-    m_player->field_0x230->fn_8006C098(2);
-    m_player->field_0x230->fn_8006C098(3);
+    m_player->m_motion->fn_8006C098(2);
+    m_player->m_motion->fn_8006C098(3);
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
     if (playerStatus != 0) {
         playerStatus->m_vehicle.SetHealth(0.0f);
@@ -282,14 +282,13 @@ void DriveVehicle::fn_8007DC60() {
     if (m_timer >= 0.5f) {
         m_timer = 0.0f;
         fn_8007E51C();
-        m_player->field_0x230->fn_8006CB7C(0, 5.0f);
+        m_player->m_motion->fn_8006CB7C(0, 5.0f);
         fn_8007E124();
         fn_8034DF48(6, m_player->field_0x54);
         m_state = 1;
     } else {
         float t = m_timer / 0.5f;
-        m_player->m_position =
-            fn_800930AC(m_startPos, targetPos, m_player->field_0xF4 * -100.0f, t);
+        m_player->m_position = fn_800930AC(m_startPos, targetPos, m_player->m_up * -100.0f, t);
         m_player->m_rotation = fn_8040F16C(&m_startRot, &targetRot, 2, t);
     }
 }

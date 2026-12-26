@@ -30,8 +30,8 @@ class Attack : public BossSonicDesireBase {
 
     /* Returns whether the target can be attacked (name inferred): it has not expired, fn_800B7AD0
      * holds for Boss Sonic (his status bit OnGround set), the target lies within
-     * m_params->field_0xE0 degrees of the direction Boss Sonic faces (fn_800796DC) and no further
-     * away than m_params->field_0xDC. */
+     * m_params->field_0xE0 degrees of the direction Boss Sonic faces (PlayerBase::GetForward) and
+     * no further away than m_params->field_0xDC. */
     bool CanAttack();
 };
 CHECK_SIZEOF(Attack, 0x1C);
@@ -63,7 +63,7 @@ bool Attack::CanAttack() {
     if (!fn_800B7AD0(npc)) {
         return false;
     }
-    Vector3 forward(npc->fn_800796DC());
+    Vector3 forward(npc->GetForward());
     Vector3 offset(target->m_position - npc->m_position);
     float dot = Dot(forward, offset.Normalized());
     if (dot < std::cos(DegreesToRadians(m_work->m_params->field_0xE0))) {

@@ -43,10 +43,10 @@ static const BarrierEffectEntry s_barrierEntries[4] = {
 
 /* The 0x18-byte implementation owned by Player::Barrier via boost::scoped_ptr (class name
  * inferred). Preconditions (unchecked in the bytes): m_player must be non-null; when
- * m_player->field_0x230 is non-null, m_player->field_0x23C must also be non-null on effect-start
- * paths (StartInvincibility and SetBarrierKind), and non-expired EffectElement weak pointers in
- * field_0x230->field_0x28[1..2] must remain live until lock(). Any non-null m_barrierTask must
- * stay live until EndBarrier() clears it on clear or replacement (destruction clears m_barrierTask
+ * m_player->m_motion is non-null, m_player->m_effect must also be non-null on effect-start paths
+ * (StartInvincibility and SetBarrierKind), and non-expired EffectElement weak pointers in
+ * m_motion->field_0x28[1..2] must remain live until lock(). Any non-null m_barrierTask must stay
+ * live until EndBarrier() clears it on clear or replacement (destruction clears m_barrierTask
  * first). Sound manager / jingle audio must stay live across barrier activation
  * (AudioManager::Play) and invincibility jingle start/stop (fn_801D3888 / fn_801D3838, including
  * expiry in Update and teardown in ~BarrierImpl). Heat/magnet task creation inherits the
@@ -111,11 +111,11 @@ void BarrierImpl::Update(float dt) {
         }
     }
 
-    if (m_player->field_0x230 != 0) {
+    if (m_player->m_motion != 0) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-            m_player->field_0x230->field_0x28[1];
+            m_player->m_motion->field_0x28[1];
         if (!effect.expired()) {
-            if (m_player->fn_80073A20()) {
+            if (m_player->IsHidden()) {
                 effect.lock()->SetFlags(::Effect::System::ELEMENT_FLAG_8);
             } else {
                 effect.lock()->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
@@ -154,7 +154,7 @@ void BarrierImpl::ClearBarrierImmediate() {
 }
 
 void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
-    if (m_player->field_0x230 == 0) {
+    if (m_player->m_motion == 0) {
         return;
     }
 
@@ -164,14 +164,14 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
         m_player->m_status.Set(PlayerStatus::Barrier);
 
         if (s_barrierEntries[m_barrierKind].effectId >= 0) {
-            if (m_player->field_0x230 != 0) {
+            if (m_player->m_motion != 0) {
                 boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-                    m_player->field_0x230->field_0x28[1];
+                    m_player->m_motion->field_0x28[1];
                 if (!effect.expired()) {
                     effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
                 }
                 effect =
-                    fn_800A2854(m_player->field_0x23C, 1, s_barrierEntries[m_barrierKind].effectId);
+                    fn_800A2854(m_player->m_effect, 1, s_barrierEntries[m_barrierKind].effectId);
             }
         }
 
@@ -184,9 +184,9 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
 }
 
 void BarrierImpl::EndBarrier() {
-    if (m_player->field_0x230 != 0) {
+    if (m_player->m_motion != 0) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-            m_player->field_0x230->field_0x28[1];
+            m_player->m_motion->field_0x28[1];
         if (!effect.expired()) {
             effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
         }
@@ -202,9 +202,9 @@ void BarrierImpl::EndBarrier() {
 }
 
 void BarrierImpl::EndBarrierImmediate() {
-    if (m_player->field_0x230 != 0) {
+    if (m_player->m_motion != 0) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-            m_player->field_0x230->field_0x28[1];
+            m_player->m_motion->field_0x28[1];
         if (!effect.expired()) {
             effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
         }
@@ -213,16 +213,15 @@ void BarrierImpl::EndBarrierImmediate() {
 }
 
 void BarrierImpl::StartInvincibility() {
-    if (m_player->field_0x230 != 0 && !m_flags.Test(0)) {
+    if (m_player->m_motion != 0 && !m_flags.Test(0)) {
         m_flags.Set(0);
-        m_player->fn_8007939C(true);
-        m_player->fn_80079334(true);
+        m_player->SetInvincible(true);
+        m_player->SetUnlimitedBullet(true);
 
-        if (!m_player->field_0x230->field_0x28[2].expired()) {
-            m_player->field_0x230->field_0x28[2].lock()->ClearFlags(
-                ::Effect::System::ELEMENT_ACTIVE);
+        if (!m_player->m_motion->field_0x28[2].expired()) {
+            m_player->m_motion->field_0x28[2].lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
         }
-        m_player->field_0x230->field_0x28[2] = fn_800A2854(m_player->field_0x23C, 1, 0x26D);
+        m_player->m_motion->field_0x28[2] = fn_800A2854(m_player->m_effect, 1, 0x26D);
 
         if (!m_player->m_status.Test(PlayerStatus::HeroAwake) &&
             !m_player->m_status.Test(PlayerStatus::DarkAwake)) {
@@ -234,8 +233,8 @@ void BarrierImpl::StartInvincibility() {
 }
 
 void BarrierImpl::EndInvincibility() {
-    if (m_player->field_0x230 != 0 && !m_player->field_0x230->field_0x28[2].expired()) {
-        m_player->field_0x230->field_0x28[2].lock()->SetFlags(
+    if (m_player->m_motion != 0 && !m_player->m_motion->field_0x28[2].expired()) {
+        m_player->m_motion->field_0x28[2].lock()->SetFlags(
             ::Effect::System::ELEMENT_STOP_REQUESTED);
     }
 
@@ -243,8 +242,8 @@ void BarrierImpl::EndInvincibility() {
         m_flags.Reset(0);
         m_flags.Reset(1);
         m_invincibleTimer = 0.0f;
-        m_player->fn_8007939C(false);
-        m_player->fn_80079334(false);
+        m_player->SetInvincible(false);
+        m_player->SetUnlimitedBullet(false);
         fn_801D3838(5);
     }
 }

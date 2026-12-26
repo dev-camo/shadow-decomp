@@ -71,7 +71,7 @@ class UnkObject_80095BD4 {
     explicit UnkObject_80095BD4(const boost::shared_ptr<Player::PlayerBase> &player);
     ~UnkObject_80095BD4();
 
-    /* 0x0 */ boost::scoped_ptr<Player::PlayerCharaColliImpl> field_0x0;
+    /* 0x0 */ boost::scoped_ptr<Player::PlayerCharaColliImpl> m_impl;
 };
 CHECK_SIZEOF(UnkObject_80095BD4, 0x4);
 
@@ -89,31 +89,31 @@ class UnkObject_80079F8C {
     void fn_800A871C(int index);
     void fn_800A85B0(float dt);
 
-    /* The name is inferred from fn_800A85B0, which adds dt to the timer and resets it on
-     * a mapped button flag or stick movement.
+    /* The name is inferred from fn_800A85B0, which adds dt to the timer and resets it on a mapped
+     * button flag or stick movement.
      * Matching workaround: inferred from the float load order in Executer::fn_800A72E4 and
-     * NpcSonicType::Update. Both read field_0x84 after loading zero. Direct reads reverse
-     * the loads. Revisit if an out-of-line input accessor is identified. */
+     * NpcSonicType::Update. Both read m_idleTime after loading zero. Direct reads reverse the
+     * loads. Revisit if an out-of-line input accessor is identified. */
     float GetIdleTime() const {
-        return field_0x84;
+        return m_idleTime;
     }
 
-    /* 0x00 */ Vector2 field_0x0;
-    /* 0x08 */ Vector2 field_0x8;
-    /* 0x10 */ Fn8040DB6CEntry *field_0x10;
-    /* 0x14 */ u32 field_0x14;
-    /* 0x18 */ u32 field_0x18;
-    /* 0x1C */ u32 field_0x1C;
-    /* 0x20 */ u32 field_0x20;
-    /* 0x24 */ u32 field_0x24;
-    /* 0x28 */ u32 field_0x28;
-    /* 0x2C */ u32 field_0x2C[22];
-    /* 0x84 */ float field_0x84;
+    /* 0x00 */ Vector2 m_stick;
+    /* 0x08 */ Vector2 m_subStick;
+    /* 0x10 */ Fn8040DB6CEntry *m_pad;
+    /* 0x14 */ u32 m_padIndex;
+    /* 0x18 */ u32 m_buttons;
+    /* 0x1C */ u32 m_buttonsUp;
+    /* 0x20 */ u32 m_pressed;
+    /* 0x24 */ u32 m_released;
+    /* 0x28 */ u32 m_previousButtons;
+    /* 0x2C */ u32 m_buttonMasks[22];
+    /* 0x84 */ float m_idleTime;
 };
 CHECK_SIZEOF(UnkObject_80079F8C, 0x88);
-CHECK_OFFSETOF(UnkObject_80079F8C, field_0x0.x, 0x0);
-CHECK_OFFSETOF(UnkObject_80079F8C, field_0x0.y, 0x4);
-CHECK_OFFSETOF(UnkObject_80079F8C, field_0x18, 0x18);
+CHECK_OFFSETOF(UnkObject_80079F8C, m_stick.x, 0x0);
+CHECK_OFFSETOF(UnkObject_80079F8C, m_stick.y, 0x4);
+CHECK_OFFSETOF(UnkObject_80079F8C, m_buttons, 0x18);
 
 /* The object that the pointer at 0x244 of a Player::PlayerBase refers to (placeholder name;
  * defined in Game/PlayerEffect.h). */
@@ -128,18 +128,17 @@ class UnkObject_80079BA4;
  * (0x800B35A8). The full size is not known. Vehicle::AirSaucer keeps one at 0xA4 and passes it
  * to fn_800935B4 and fn_803563D0. */
 struct UnkPlayerRecord_800A2FC8 {
-    /* Clears field_0x0, sets field_0xC to (0, 1, 0), clears field_0x18, field_0x1C and
-     * field_0x24, and sets field_0x20 to the float at USA (GUPE8P) 0x805F29B8 (0x8009368C;
-     * behaviour from its body). */
+    /* Clears position, sets normal to (0, 1, 0), clears attribute, kind and isFound, and sets
+     * distance to the float at USA (GUPE8P) 0x805F29B8 (0x8009368C; behaviour from its body). */
     UnkPlayerRecord_800A2FC8();
 
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ Vector3 field_0xC;
+    /* 0x00 */ Vector3 position;
+    /* 0x0C */ Vector3 normal;
     /* A flag word; Player::Behavior::Fall tests bit 0 (0x80080A54 in USA (GUPE8P)). */
-    /* 0x18 */ u32 field_0x18;
-    /* 0x1C */ u32 field_0x1C;
-    /* 0x20 */ float field_0x20;
-    /* 0x24 */ bool field_0x24;
+    /* 0x18 */ u32 attribute;
+    /* 0x1C */ u32 kind;
+    /* 0x20 */ float distance;
+    /* 0x24 */ bool isFound;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(UnkPlayerRecord_800A2FC8, 0x28);
@@ -154,10 +153,6 @@ class UnkObject_800938C8 {
     /* 0x0 */ u32 field_0x0;
 };
 CHECK_SIZEOF(UnkObject_800938C8, 0x4);
-
-/* PlayerBase::field_0x218 is a boost::scoped_ptr<UnkObject_80079F8C> (its destructor at USA
- * (GUPE8P) 0x80079E64 calls UnkObject_80079F8C::~UnkObject_80079F8C with flag 1 via
- * boost::checked_delete). */
 
 namespace Player {
 
@@ -198,165 +193,127 @@ class PlayerObject : public CharInfo {
 CHECK_SIZEOF(PlayerObject, 0x68);
 
 /* Player::PlayerBase (class name from RTTI, with CharInfo and Player::PlayerObject as its bases):
- * 0x290 bytes. Its constructor (0x80079F04) initialises members from 0x68 through 0x28C, and a
- * derived class's constructor starts its own members at 0x290 (0x80077328-3C). Gadgets cast the
- * character info they act on to it. Few members are mapped: the three sets of flags at 0xA0 to 0xA8
- * (see Game/PlayerStatus.h), the vectors at 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super
- * reads, the vector at 0xE8 (the ElecFan gadget scales it by -30 into the acceleration it sends the
- * player), the matrix at 0x1E4 that Game/PlayerEffect.cpp's camera demo uses, the radius at 0x274,
- * the flags at 0x214, the owned UnkObject_80079F8C at 0x218 (a boost::scoped_ptr), the command unit
- * at 0x21C, the weak pointer at 0x260, the tasks at 0x268 and 0x26C and the pointers at 0x224 (the
- * Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see Player::PlayerMotion),
- * 0x234 (Player::Attack), 0x238 (Player::WeaponBase), 0x23C (Player::Effect), 0x240
- * (Player::SoundBase), 0x244 (see UnkObject_80079BA4), 0x248 (see UnkObject_80095BD4), 0x24C (see
- * PlayerTargetBase), 0x250 (the owned history ring), 0x254 (see UnkPlayerOptions_800AAF64) and
- * 0x278 (see UnkPlayerRecord_800A2FC8). The Player::Executer task also updates the vectors at 0xD0,
- * 0xF4 and 0x100, the rotation at 0x10C and the matrices at 0x11C and 0x14C. Player::SoundBase's
- * constructor stores the new sound task at 0x240 and its destructor clears it. Player::Effect's
- * constructor stores the effect task at 0x23C and its destructor clears it. The motion task
- * dispatches events through the callback at 0x74 and mirrors its work flags at 0xB4.
+ * what the players and the NPCs have in common, 0x290 bytes. It keeps the three sets of flags (see
+ * Game/PlayerStatus.h), the vectors and rotations of the movement, and the objects that a character
+ * is made of. The weapon and the tasks from m_controller to m_sound store themselves in their
+ * member when they are constructed and clear it when they are destroyed, so each of these members
+ * can be null. Gadgets cast the character info that they act on to this class. The names of the
+ * members and functions are inferred where no comment says otherwise.
  *
- * Its vtable (0x80520310, 0x54 bytes) overrides the destructor and the first three CharInfo slots
- * and adds nine slots. The added slots are named after their implementations here, or, for the
- * three pure ones, after the implementations in the subclass vtable at 0x8051FF2C; their purpose is
- * unknown and the signatures are inferred from the implementations and callers noted. */
+ * Its vtable (USA (GUPE8P) 0x80520310, 0x54 bytes) overrides the destructor and the first three
+ * CharInfo slots and adds the nine slots from Initialize to IsDamageFatal. */
 class PlayerBase : public PlayerObject {
   public:
     PlayerBase(int arg0, UnkCharacterId character, const char *name);
     virtual ~PlayerBase();
-    /* 0x800798E8: also stores the argument at 0x54, then passes it on to the object at 0x254. */
+    /* 0x800798E8: also stores the argument at 0x54, then passes it on to the options. */
     virtual void fn_8007A4CC(int arg0);
     virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
-
-    /* Creates the objects at 0x250 and 0x254 (reads only this). */
-    virtual void fn_80079AB0();
-    /* Pure. The subclass implementations clear (fn_80073AA8) and set (fn_80073A80) a flag and
-     * return nothing, and the third (fn_80073A20) returns 0 or 1. */
-    virtual void fn_80073AA8() = 0;
-    virtual void fn_80073A80() = 0;
-    virtual bool fn_80073A20() = 0;
-    /* Empty here; Player::Behavior::Throw::Initialize passes a PickupCharInfo weak_ptr to
-     * fn_800735F8 (USA (GUPE8P) 0x8008FF08), and the call at 0x80076E40-50 to fn_800735FC passes
-     * only this. */
-    virtual void fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target) {}
-    virtual void fn_800735FC() {}
-    virtual void fn_80073600() {}
-    /* The override at 0x80076D24 (Player::Player, vtable 0x805200AC) returns a copy of its weak
-     * pointer at 0x290 (fn_80076D48, which calls the weak count's copy constructor at 0x80076D6C).
-     * Player::Shadow::ShadowMotion locks the result into a boost::shared_ptr<PickupCharInfo>
-     * (0x80076F60 constructs that type when the pointer has expired), which gives the pointee
-     * type. */
-    virtual boost::weak_ptr<PickupCharInfo> fn_80073604() {
+    /* Creates the history and the options. The overrides, which create the tasks, call it. */
+    virtual void Initialize();
+    /* Player::Player resets (Show), sets (Hide) and returns (IsHidden) PlayerStatus::Hidden;
+     * Player::Npc::Npc has a flag of its own. */
+    virtual void Show() = 0;
+    virtual void Hide() = 0;
+    virtual bool IsHidden() = 0;
+    /* The object that the player holds. Only Player::Player can hold one: here SetHeldObject and
+     * the next two are empty, and GetHeldObject returns an empty pointer. DropHeldObject sends the
+     * object a CastCommand before it lets go of it. Player::Shadow::ShadowMotion locks
+     * GetHeldObject's result into a boost::shared_ptr<PickupCharInfo> (0x80076F60 constructs that
+     * type when the pointer has expired), which gives the pointee type. */
+    virtual void SetHeldObject(const boost::weak_ptr<PickupCharInfo> &target) {}
+    virtual void ClearHeldObject() {}
+    virtual void DropHeldObject() {}
+    virtual boost::weak_ptr<PickupCharInfo> GetHeldObject() {
         return boost::weak_ptr<PickupCharInfo>();
     }
-    /* Returns false when the status bit Super or Barrier is set, when the word at 0x54 is negative
-     * or when StageStatus::GetPlayer returns null for it; otherwise whether that player has no
-     * rings. */
-    virtual bool fn_80079770();
+    /* Whether the next damage kills the player: true when the player with the number at 0x54 has no
+     * rings, unless the status bit Super or Barrier is set. False when the number is negative or
+     * StageStatus::GetPlayer returns null for it. */
+    virtual bool IsDamageFatal();
 
-    /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls Clear on the
-     * handler of the command unit that field_0x21C holds (0x80078C0C-14). Behaviour inferred.
-     * field_0x21C must be non-null (unchecked). */
-    void fn_80078B54();
-    /* Returns the resource key for the player's character (through
-     * CharacterResourceManager::GetKind, CharacterResourceManagerSingleton::Instance and
-     * CharacterResourceManager::GetResourceKey; behaviour inferred). */
-    int fn_80078C4C();
-    /* Returns the record pos places before the newest one in the ring that the pointer at 0x250
-     * refers to (behaviour inferred). fn_800A82C8 subtracts pos from the ring's newest index and
-     * adds 120 (0x78) once if the result is negative, so only 0 to 119 are supported; the
-     * ELEC_BAR gadget passes 0 and 1. field_0x250 (created by fn_80079AB0, not the constructor)
-     * must be non-null (unchecked). */
-    UnkPlayerRecord_80078CEC *fn_80078CEC(int pos);
-    /* Pass the history ring at 0x250 to its fn_800A82E8 (fn_80078D10) and fn_800A82EC
-     * (fn_80078D34). field_0x250 (created by fn_80079AB0, not the constructor) must be non-null
+    /* Finishes m_rootTask and m_watchTask, deletes the collision, the target and the options, and
+     * clears the handler of the command unit. m_commandUnit must be non-null (unchecked). */
+    void Finalize();
+    /* Returns the resource key of the archive with the character's model and motions. */
+    int GetResourceKey();
+    /* Returns the history record that is pos updates older than the newest one. pos must be 0 to
+     * 119, and m_history, which Initialize creates, non-null (both unchecked). */
+    UnkPlayerRecord_80078CEC *GetHistoryRecord(int pos);
+    /* Pass on to the fn_800A82E8 (AddHistoryCommand) and fn_800A82EC (AddHistoryRecord) of the
+     * history, which must be non-null (unchecked). The first is empty. */
+    void AddHistoryCommand();
+    void AddHistoryRecord();
+    /* The next six pass on to m_charaColliMove when it is non-null. Without it GetRideVelocity
+     * returns the zero vector at lbl_805E07A0 and GetMoveRecord null. The record says what the
+     * player moves along with, and GetRideVelocity returns the velocity of that. The callback gets
+     * the movement (see CharaColliMoveArgs). */
+    Vector3 GetRideVelocity() const;
+    CharaColliMoveRecord *GetMoveRecord() const;
+    void ClearMoveRecord();
+    void SetMoveRecord(const CharaColliMoveRecord &record);
+    void ResetMoveCallback();
+    void SetMoveCallback(const CharaColliMoveCallback &callback);
+    /* When the player has a motion task, sets how opaque the character is in the view of each of
+     * the two users: 1.0f while the user's count in m_ignoreCameraTransparentCounts is positive,
+     * otherwise the value in m_cameraAlphas. */
+    void UpdateCameraAlpha();
+    /* Stores the value that UpdateCameraAlpha uses for user index, which must be 0 or 1
      * (unchecked). */
-    void fn_80078D10();
-    void fn_80078D34();
-    /* Returns fn_800940D0(field_0x228) when field_0x228 is non-null, otherwise a copy of the zero
-     * vector at lbl_805E07A0. */
-    Vector3 fn_80078D58() const;
-    /* Queries, clears, or sets the collision-move record on field_0x228 when non-null
-     * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
-     * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. */
-    CharaColliMoveRecord *fn_80078DA0() const;
-    void fn_80078DD4();
-    void fn_80078E00(const CharaColliMoveRecord &record);
-    /* Clears the collision-move callback on field_0x228 when non-null (USA (GUPE8P)
-     * 0x80078E2C). */
-    void fn_80078E2C();
-    /* Sets the collision-move callback on field_0x228 when non-null (USA (GUPE8P) 0x80078E58). */
-    void fn_80078E58(const CharaColliMoveCallback &callback);
-    /* When the player has a motion task (0x230), sets the alpha factors in the parameters that the
-     * task's GetMaterialParam returns: for each of the counters at 0x280 and 0x284, 1.0f while it
-     * is positive and otherwise the float at 0x288 or 0x28C. */
-    void fn_80078E84();
-    /* Stores value in the float at 0x288 + 4 * index. index must be 0 or 1 (unchecked). */
-    void fn_80078F1C(int index, float value);
-    /* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280. index must
-     * be 0 or 1 (unchecked). The North American Xbox release names the function in its check of the
-     * count (0x6A1D0); the spelling is the game's. */
+    void SetCameraAlpha(int index, float value);
+    /* Adds 1 to (add true) or subtracts 1 from the count of user index, which must be 0 or 1
+     * (unchecked). The North American Xbox release names the function in its check of the count
+     * (0x6A1D0); the spelling is the game's. */
     void SetIgnoreCameraTranparent(int index, bool add);
-    /* While the float at 0x27C is positive, sets the status bit InvincibleForTime and subtracts dt
-     * from the float; once it is no longer positive, sets it to 0.0f and clears that bit. */
-    void fn_80078F64(float dt);
-    /* When the float at 0x27C is positive, sets it to 0.0f and clears the status bit
-     * InvincibleForTime. */
-    void fn_80078FEC();
-    /* Raises field_0x27C to duration when duration >= field_0x27C, and sets the status bit
-     * InvincibleForTime when field_0x27C > 0.0f. */
-    void fn_80079028(float duration);
-    /* fn_8007922C increments m_ignoreInputCount and m_ignoreAccelCount and sets their status bits,
-     * PlayerStatus::IgnoreInput and PlayerStatus::IgnoreAccel; fn_800791BC decrements both counts
-     * and clears the bit of a count that reaches 0; fn_80079074 does that for m_ignoreAccelCount
-     * alone. */
-    void fn_80079074();
-    void fn_800791BC();
-    void fn_8007922C();
-    /* Increments m_ignoreAccelCount and sets PlayerStatus::IgnoreAccel. fn_800790EC does so only
-     * when the status bit IgnoreAccelUntilFall is clear, and sets that bit; fn_8007914C does the
-     * same with IgnoreAccelForTime, after it has raised field_0x94 to duration when field_0x94 <
-     * duration. */
-    void fn_800790B4();
-    void fn_800790EC();
-    void fn_8007914C(float duration);
-    /* Sets the status bit IgnoreInputUntilFall and calls fn_8007922C when the bit is clear. */
-    void fn_80079284();
-    /* Raises field_0x8C to duration when field_0x8C < duration, and if the status bit
-     * IgnoreInputForTime is clear sets it and calls fn_8007922C. */
-    void fn_800792D4(float duration);
-    /* Add 1 to (add true) or subtract 1 from m_unlimitedBulletCount (fn_80079334) or
-     * m_invincibleCount (fn_8007939C), then set PlayerStatus::UnlimitedBullet or
-     * PlayerStatus::Invincible while the count is positive and reset it otherwise. */
-    void fn_80079334(bool add);
-    void fn_8007939C(bool add);
-    /* When the status bit ChaosControl or Slow is set, passes fn_80079484's command, or null on
-     * allocation failure, to the player's ReceiveCommand virtual function (behaviour inferred). */
-    void fn_80079404();
-    /* Resets the status bits DarkAwake and HeroAwake (behaviour inferred). */
-    void fn_800794C8();
-    /* Returns the direction to target in the player's own axes, of length 1: the difference turned
-     * by the inverse of the matrix at 0x1E4 and by the negative angles in CharInfo::m_rotation, or
-     * (0, 0, -1) when its squared length is less than 0.0001f. */
-    Vector3 fn_80079508(const Vector3 &target);
-    /* Returns offset transformed by the rotation of the matrix at 0x1E4, turned by the angles in
-     * CharInfo::m_rotation. The const reference is inferred from the unconditional use by
+    /* The time for which the player stays invincible after damage: UpdateInvincibleTime counts it
+     * down, ClearInvincibleTime ends it, and SetInvincibleTime raises it to duration when it is
+     * shorter. They set the status bit InvincibleForTime while the time is above 0 and reset it
+     * when it ends. */
+    void UpdateInvincibleTime(float dt);
+    void ClearInvincibleTime();
+    void SetInvincibleTime(float duration);
+    /* There can be several reasons to ignore the player's input or acceleration. The Start
+     * functions add one to the count and set the status bit (IgnoreInput, IgnoreAccel), the End
+     * functions subtract one and reset the bit when none is left. The two functions for the input
+     * do the same for the acceleration. */
+    void StartIgnoreInput();
+    void EndIgnoreInput();
+    void StartIgnoreAccel();
+    void EndIgnoreAccel();
+    /* The reasons that have a status bit of their own and count once however often they are called.
+     * The ForTime functions raise the time that is left to duration when it is shorter, and the
+     * controller (fn_8009EF64 in Game/PlayerController.cpp) ends them when it is over. It ends the
+     * UntilFall ones when the player falls or stands on the ground. */
+    void IgnoreInputForTime(float duration);
+    void IgnoreInputUntilFall();
+    void IgnoreAccelForTime(float duration);
+    void IgnoreAccelUntilFall();
+    /* Add 1 to (add true) or subtract 1 from the number of reasons for unlimited bullets or for
+     * invincibility, and set the status bit (UnlimitedBullet, Invincible) while it is positive. */
+    void SetUnlimitedBullet(bool add);
+    void SetInvincible(bool add);
+    /* While the status bit ChaosControl or Slow is set, sends the player a StartActionCommand,
+     * which ends the Chaos Control or the slow time. */
+    void StopChaosControl();
+    /* Resets the status bits DarkAwake and HeroAwake. */
+    void EndAwake();
+    /* Returns the direction to target in the player's own axes, of length 1, or (0, 0, -1) when the
+     * squared distance is less than 0.0001f. */
+    Vector3 GetLocalDirection(const Vector3 &target);
+    /* Turns offset from the player's axes into the world's: by CharInfo::m_rotation and by
+     * m_normalMatrix. The const reference is inferred from the unconditional use by
      * Matrix34::TransformPoint and the temporary offsets in SearchTargets. */
-    Vector3 fn_80079628(const Vector3 &offset);
-    /* Returns fn_80079628's result for the constant vector built from the floats at 0x805F24B0 and
-     * 0x805F24B4 in USA (GUPE8P). */
-    Vector3 fn_80079698();
-    /* Returns (0, 0, -1) transformed by the rotation of the matrix at 0x1E4, turned by the angles
-     * in CharInfo::m_rotation (fn_80079628). */
-    Vector3 fn_800796DC();
-    /* Calls fn_800936F4 with the shared pointer that boost::weak_ptr<Player::PlayerBase>::lock
-     * (0x8006D754 in USA (GUPE8P)) makes from the weak pointer at 0x260 and with the float that
-     * CharInfo's pointer at 0x60 refers to. */
-    void fn_80079720();
-    /* Moves the player by its velocity (a frame update of the vectors at 0xE8 and 0x17C and the
-     * object at 0x278; behaviour not described further). */
-    void fn_80079860();
+    Vector3 TransformDirection(const Vector3 &offset);
+    /* Return (0, 1, 0) and (0, 0, -1) turned by TransformDirection. */
+    Vector3 GetUp();
+    Vector3 GetForward();
+    /* Moves the player on by one frame without regard to the collision (fn_800936F4). The
+     * behaviours call it before fn_8009728C. m_self must be set (unchecked). */
+    void UpdatePosition();
+    /* Looks for the ground from the player's feet down to 300 units below and stores what it finds
+     * in m_ground. */
+    void UpdateGround();
 
     /* The accessors of m_radius (names inferred). Both are inline in the original. GetRadius's one
      * copy is at 0x8007E514 in USA (GUPE8P).
@@ -379,35 +336,35 @@ class PlayerBase : public PlayerObject {
      * first function that does (NpcSonicType::Update), and the PS2 release (SLUS-21261) expands it
      * everywhere and calls scoped_ptr's get (0x3AEA20). */
     UnkObject_80079F8C *GetInput() {
-        return field_0x218.get();
+        return m_input.get();
     }
 
     /* Called for each contact that SweepSphere in Game/PlayerCharaColli.cpp finds. */
-    /* 0x068 */ CallbackHolder<void, CollisionEventArgs &> field_0x68;
-    /* The motion task dispatches its decoded events through this callback. */
-    /* 0x074 */ CallbackHolder<void, MotionEventArgs &> field_0x74;
+    /* 0x068 */ CallbackHolder<void, CollisionEventArgs &> m_collisionEventHandler;
+    /* Called for each event of the motion that the motion task plays. */
+    /* 0x074 */ CallbackHolder<void, MotionEventArgs &> m_motionEventHandler;
     /* How often the status bits Invincible and UnlimitedBullet were set. Before the North American
      * Xbox release decrements the counts, it checks that they are positive; the texts of the checks
      * say in Japanese that the number of times invincibility or unlimited bullets were set is wrong
      * (0x6A640 and 0x6A6A0). The names are inferred from them. */
     /* 0x080 */ int m_invincibleCount;
     /* 0x084 */ int m_unlimitedBulletCount;
-    /* How many reasons there are to ignore the player's input (PlayerStatus::IgnoreInput) and
-     * acceleration (0x90, PlayerStatus::IgnoreAccel). The North American Xbox release names both:
-     * before it decrements them it passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount
-     * is 0" to a check. */
+    /* How many reasons there are to ignore the player's input and acceleration (see
+     * StartIgnoreInput). The North American Xbox release names both: before it decrements them it
+     * passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount is 0" to a check. */
     /* 0x088 */ int m_ignoreInputCount;
-    /* Four times that the controller's state counts down at every update while they are greater
-     * than 0.0f, stopping at 0 (fn_8009EF64 in Game/PlayerController.cpp, by the float that the
-     * pointer at 0x60 refers to), with one exception: the time at 0x98 is not counted down while
-     * the character info that fn_80095A10 gives for the object at 0x248 has 0x34 in its word at
-     * 0x50. When the time at 0x8C or 0x94 is not greater than 0.0f, the update clears a bit of the
-     * bit set at 0xA8 if it is set (0x2B and 0x2F) and calls fn_800791BC or fn_80079074. */
-    /* 0x08C */ float field_0x8C;
+    /* Four times in seconds, which the controller counts down to 0 (fn_8009EF64 in
+     * Game/PlayerController.cpp). While m_ignoreInputTime and m_ignoreAccelTime last, the input and
+     * the acceleration are ignored. */
+    /* 0x08C */ float m_ignoreInputTime;
     /* 0x090 */ int m_ignoreAccelCount;
-    /* 0x094 */ float field_0x94;
-    /* 0x098 */ float field_0x98;
-    /* 0x09C */ float field_0x9C;
+    /* 0x094 */ float m_ignoreAccelTime;
+    /* Set when the player drops a weapon and when one is picked up on contact: until it is over and
+     * the player has left the weapon's collision, no weapon is picked up on contact. */
+    /* 0x098 */ float m_pickupWaitTime;
+    /* Set when the player lets go of a line or an object: until it is over the player cannot hang
+     * on another one. */
+    /* 0x09C */ float m_hangWaitTime;
     /* See PlayerAbility. */
     /* 0x0A0 */ UnkBitFlags_80014E04 m_abilities;
     /* See PlayerTouch. The controller handles Damage, Dead and FallDead and resets them then;
@@ -415,163 +372,162 @@ class PlayerBase : public PlayerObject {
     /* 0x0A4 */ UnkBitFlags_80014E04 m_touchFlags;
     /* See PlayerStatus. */
     /* 0x0A8 */ PlayerStatusFlags m_status;
-    /* The motion task mirrors its sixteen control work flags here. */
-    /* 0x0B4 */ UnkBitFlags_80014E04 field_0xB4;
-    /* 0x0B8 */ Vector3 field_0xB8;
-    /* Player::Shadow::ShadowMotion stores here how far the motion control moved the root this
-     * frame (0x800B4A68), or the zero vector. */
-    /* 0x0C4 */ Vector3 field_0xC4;
-    /* Player::Executer's fn_800A7D78 copies the position here near the end of its update, and its
-     * command handler stores a command's new position here, in the position and at 0xDC. */
-    /* 0x0D0 */ Vector3 field_0xD0;
-    /* 0x0DC */ Vector3 field_0xDC;
-    /* 0x0E8 */ Vector3 field_0xE8;
-    /* Passed as the onto vector of fn_8040F990 by ShadowMotion's state function at 0x800B33D8.
-     * Player::Executer's fn_800A7700 sets it to the vector at 0xE8, or through fn_800932B4 to the
-     * one at 0x1C8 or 0xE8, and turns the vector (0, 1, 0) onto it for the rotation at 0x10C. */
-    /* 0x0F4 */ Vector3 field_0xF4;
-    /* Player::Executer's fn_800A7700 clears it and, while the status bit Gravity is set, sets it to
-     * a multiple of the vector at 0xF4 or 0x1C8 and adds it to CharInfo's vector at 0x24. */
-    /* 0x100 */ Vector3 field_0x100;
-    /* A quaternion (fn_800934FC's result), the matrix of its rotation (Matrix34::Rotation) and that
-     * matrix's inverse (Matrix34::Inverse), all three set by Player::Executer's fn_800A7700. */
-    /* 0x10C */ Quat field_0x10C;
-    /* 0x11C */ Matrix34 field_0x11C;
-    /* 0x14C */ Matrix34 field_0x14C;
-    /* 0x17C */ Vector3 field_0x17C;
-    /* 0x188 */ Quat field_0x188;
-    /* ShadowMotion copies it to the matrix at 0xA0 of Player::PlayerMotion before it turns it by
-     * CharInfo::m_rotation (0x800B4834-0x800B4870). */
-    /* 0x198 */ Matrix34 field_0x198;
-    /* Passed as the onto vector of fn_8040F990, which takes it to be of unit length. */
-    /* 0x1C8 */ Vector3 field_0x1C8;
-    /* 0x1D4 */ Quat field_0x1D4;
-    /* Game/PlayerEffect.cpp's camera demo multiplies its camera matrix by it. */
-    /* 0x1E4 */ Matrix34 field_0x1E4;
-    /* Player::Shadow::ShadowExecuter's fn_800AF2BC tests bit 1 of it. */
+    /* The motion task copies the sixteen flags of its motion control work here. */
+    /* 0x0B4 */ UnkBitFlags_80014E04 m_motionWorkFlags;
+    /* The sum of the AccelerateInputCommands of this update: the direction in which the player is
+     * steered, of length 1 at most (the executer shortens a longer one). */
+    /* 0x0B8 */ Vector3 m_inputVector;
+    /* How far the motion moved its root, and with it the character, in this update. */
+    /* 0x0C4 */ Vector3 m_rootMove;
+    /* The position at the end of the last update. */
+    /* 0x0D0 */ Vector3 m_previousPosition;
+    /* The position of the last SetPositionCommand. */
+    /* 0x0DC */ Vector3 m_lastSetPosition;
+    /* The direction against the gravity: (0, 1, 0) after the constructor. SetGravityCommand sets
+     * it, and Game/NpcControlRestartFollow.cpp copies it from the player that the NPC follows. */
+    /* 0x0E8 */ Vector3 m_worldUp;
+    /* The player's up vector: m_worldUp, or m_normal while the status bit UpFollowsGround is set
+     * and the player can stand still on the ground (fn_8009330C). The executer's fn_800A7700 sets
+     * it and the five members after it at the start of an update; while the status bit KeepUpVector
+     * is set, it leaves this one as it is. */
+    /* 0x0F4 */ Vector3 m_up;
+    /* The acceleration by the gravity, or the zero vector while the status bit Gravity is clear.
+     * With the ability StickToGround it points against m_normal, except while the player runs along
+     * a wall, and otherwise against m_up. */
+    /* 0x100 */ Vector3 m_gravity;
+    /* The rotation that turns (0, 1, 0) onto m_up, its matrix, and the inverse of that. */
+    /* 0x10C */ Quat m_upQuat;
+    /* 0x11C */ Matrix34 m_upMatrix;
+    /* 0x14C */ Matrix34 m_inverseUpMatrix;
+    /* A normal that follows m_normal, by at most 15 degrees and a fifth of the angle between the
+     * two at a time (fn_8009339C), with its rotation and its matrix. The motion task turns the
+     * character's model by this matrix. */
+    /* 0x17C */ Vector3 m_smoothNormal;
+    /* 0x188 */ Quat m_smoothNormalQuat;
+    /* 0x198 */ Matrix34 m_smoothNormalMatrix;
+    /* The normal of the ground that the player stands on, with the rotation that turns (0, 1, 0)
+     * onto it and the matrix of that rotation. */
+    /* 0x1C8 */ Vector3 m_normal;
+    /* 0x1D4 */ Quat m_normalQuat;
+    /* 0x1E4 */ Matrix34 m_normalMatrix;
+    /* Nothing sets it. While its bit 1 is set, the player loses no rings (fn_800B7D48) and
+     * Player::Shadow::ShadowExecuter's fn_800AF2BC takes none. */
     /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
-    /* 0x218 */ boost::scoped_ptr<UnkObject_80079F8C> field_0x218;
-    /* The constructor assigns a new command unit to it (0x8007A0CC). The destructor passes its
-     * address to the shared pointer's destructor (0x80079BFC-0x80079C04), which releases the
-     * player's reference to the unit; the unit can still have other owners.
-     * Player::Shadow::ShadowExecuter's constructor binds its command handler to the unit. */
-    /* 0x21C */ boost::shared_ptr<CharCommandUnit> field_0x21C;
-    /* The constructor clears it. Player::Controller's constructor stores the new task here
-     * (0x8009ED98). */
-    /* 0x224 */ Controller *field_0x224;
-    /* 0x228 */ CharaColliMove *field_0x228;
-    /* May be null. The Player::Executer task stores itself here when it is constructed and clears
-     * it when it is destroyed. The command handlers of Player::ExternalOption and
-     * Player::InternalOption pass a command of type 0x1C to its fn_800A78FC. */
-    /* 0x22C */ Executer *field_0x22C;
-    /* The constructor clears it; Player::PlayerMotion's destructor clears it too. */
-    /* 0x230 */ PlayerMotion *field_0x230;
-    /* 0x234 */ Attack *field_0x234;
-    /* Player::WeaponBase's constructor stores the new object here through its owner pointer, and
-     * its destructor clears it. */
-    /* 0x238 */ WeaponBase *field_0x238;
-    /* 0x23C */ Effect *field_0x23C;
-    /* 0x240 */ SoundBase *field_0x240;
-    /* The constructor clears it (0x8007A108). The destructor, when it is not null, calls its
-     * destructor (0x800A25E0) with flag 1, freeing it, and clears it (0x80079BA4-0x80079BBC). */
+    /* The state of the user's pad. Created by the constructor. */
+    /* 0x218 */ boost::scoped_ptr<UnkObject_80079F8C> m_input;
+    /* Calls the executer's handler for each command. The constructor creates it; the executers'
+     * constructors set the handler. */
+    /* 0x21C */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
+    /* Decides what the character does: by the user's input, by a script or, for an NPC, by
+     * itself. */
+    /* 0x224 */ Controller *m_controller;
+    /* Moves the player along with what the player stands on. */
+    /* 0x228 */ CharaColliMove *m_charaColliMove;
+    /* Runs the behaviours and handles the commands. */
+    /* 0x22C */ Executer *m_executer;
+    /* 0x230 */ PlayerMotion *m_motion;
+    /* The collision with which the player hits others. */
+    /* 0x234 */ Attack *m_attack;
+    /* 0x238 */ WeaponBase *m_weapon;
+    /* 0x23C */ Effect *m_effect;
+    /* 0x240 */ SoundBase *m_sound;
+    /* Nothing creates it. The destructor deletes it. */
     /* 0x244 */ UnkObject_80079BA4 *field_0x244;
-    /* The constructor clears it; a virtual function of Player::PlayerShadow (0x800AD3F8, at
-     * 0x800ADB64) and the 13 other callers of fn_80095BD4 store a new object here. fn_80078B54,
-     * when it is not null, calls its destructor (fn_80095B18) with flag 1, freeing it, and clears
-     * it (0x80078BA8-0x80078BC0). */
-    /* 0x248 */ UnkObject_80095BD4 *field_0x248;
-    /* 0x24C */ PlayerTargetBase *field_0x24C;
-    /* Owned: fn_80079AB0 allocates this ring, and PlayerBase's destructor frees it. */
-    /* 0x250 */ UnkPlayerHistory_800A83D0 *field_0x250;
-    /* 0x254 */ UnkPlayerOptions_800AAF64 *field_0x254;
-    /* 0x258 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x258;
-    /* The weak pointer that fn_80079720 locks; Player::Shadow::ShadowExecuter's command handler
-     * passes it to the commands' fn_801D9CFC. */
-    /* 0x260 */ boost::weak_ptr<PlayerBase> field_0x260;
-    /* A watch task: the NPC files store the one that fn_80075E30 creates (USA (GUPE8P)
-     * 0x8020F460) and a virtual function of Player::PlayerShadow the one that fn_800B8360 creates.
-     * The wait task (fn_800B8310) and, in the NPC files, the controller are created under it.
-     * fn_80078B54 marks it finished and clears the pointer. */
-    /* 0x268 */ Task *field_0x268;
-    /* The NPC files store a plain task here, named after the character, and create the executer,
-     * motion, collision, attack, effect and sound tasks under it (USA 0x8020F490-0x8020F604).
-     * fn_80078B54 marks it finished and clears the pointer. */
-    /* 0x26C */ Task *field_0x26C;
+    /* The collision with which others hit the player. The overrides of Initialize create it and the
+     * target, and Finalize deletes both. */
+    /* 0x248 */ UnkObject_80095BD4 *m_charaColli;
+    /* What the player aims at. */
+    /* 0x24C */ PlayerTargetBase *m_target;
+    /* Created by Initialize and deleted by the destructor. */
+    /* 0x250 */ UnkPlayerHistory_800A83D0 *m_history;
+    /* Created by Initialize and deleted by Finalize. */
+    /* 0x254 */ UnkPlayerOptions_800AAF64 *m_options;
+    /* The vehicle that the player drives. */
+    /* 0x258 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
+    /* Refers to this object. Whoever creates the character sets it, before Initialize. */
+    /* 0x260 */ boost::weak_ptr<PlayerBase> m_self;
+    /* The Watch task of the character (see Game/PlayerWatch.h and Game/NpcWatch.h). The wait task
+     * and m_controller run under it. */
+    /* 0x268 */ Task *m_watchTask;
+    /* A plain task with the character's name. The other tasks of the character run under it. */
+    /* 0x26C */ Task *m_rootTask;
     /* 0x270 */ UnkObject_800938C8 field_0x270;
     /* The radius of the character's collision sphere (name inferred: SweepSphere in
      * PlayerCharaColli.cpp moves a sphere of this size). Game/PlayerEffect.cpp's camera demo lowers
      * its camera matrix by it. */
     /* 0x274 */ float m_radius;
-    /* 0x278 */ UnkPlayerRecord_800A2FC8 *field_0x278;
-    /* 0x27C */ float field_0x27C;
-    /* 0x280 */ int field_0x280[2];
-    /* 0x288 */ float field_0x288[2];
+    /* The ground under the player, see UpdateGround. Created by the constructor. */
+    /* 0x278 */ UnkPlayerRecord_800A2FC8 *m_ground;
+    /* See SetInvincibleTime. */
+    /* 0x27C */ float m_invincibleTime;
+    /* One for the camera of each user, see UpdateCameraAlpha. */
+    /* 0x280 */ int m_ignoreCameraTransparentCounts[2];
+    /* 0x288 */ float m_cameraAlphas[2];
 };
 CHECK_SIZEOF(PlayerBase, 0x290);
-CHECK_OFFSETOF(PlayerBase, field_0xC4, 0xC4);
-CHECK_OFFSETOF(PlayerBase, field_0xF4, 0xF4);
-CHECK_OFFSETOF(PlayerBase, field_0x198, 0x198);
-CHECK_OFFSETOF(PlayerBase, field_0x68, 0x68);
-CHECK_OFFSETOF(PlayerBase, field_0x74, 0x74);
-CHECK_OFFSETOF(PlayerBase, field_0x8C, 0x8C);
-CHECK_OFFSETOF(PlayerBase, field_0x94, 0x94);
-CHECK_OFFSETOF(PlayerBase, field_0x98, 0x98);
-CHECK_OFFSETOF(PlayerBase, field_0x9C, 0x9C);
+CHECK_OFFSETOF(PlayerBase, m_collisionEventHandler, 0x68);
+CHECK_OFFSETOF(PlayerBase, m_motionEventHandler, 0x74);
+CHECK_OFFSETOF(PlayerBase, m_ignoreInputTime, 0x8C);
+CHECK_OFFSETOF(PlayerBase, m_ignoreAccelTime, 0x94);
+CHECK_OFFSETOF(PlayerBase, m_pickupWaitTime, 0x98);
+CHECK_OFFSETOF(PlayerBase, m_hangWaitTime, 0x9C);
 CHECK_OFFSETOF(PlayerBase, m_abilities, 0xA0);
 CHECK_OFFSETOF(PlayerBase, m_touchFlags, 0xA4);
 CHECK_OFFSETOF(PlayerBase, m_status, 0xA8);
-CHECK_OFFSETOF(PlayerBase, field_0xB4, 0xB4);
-CHECK_OFFSETOF(PlayerBase, field_0xB8, 0xB8);
-CHECK_OFFSETOF(PlayerBase, field_0xD0, 0xD0);
-CHECK_OFFSETOF(PlayerBase, field_0xDC, 0xDC);
-CHECK_OFFSETOF(PlayerBase, field_0xF4, 0xF4);
-CHECK_OFFSETOF(PlayerBase, field_0x100, 0x100);
-CHECK_OFFSETOF(PlayerBase, field_0x10C, 0x10C);
-CHECK_OFFSETOF(PlayerBase, field_0x11C, 0x11C);
-CHECK_OFFSETOF(PlayerBase, field_0x14C, 0x14C);
-CHECK_OFFSETOF(PlayerBase, field_0x1C8, 0x1C8);
-CHECK_OFFSETOF(PlayerBase, field_0x1E4, 0x1E4);
+CHECK_OFFSETOF(PlayerBase, m_motionWorkFlags, 0xB4);
+CHECK_OFFSETOF(PlayerBase, m_inputVector, 0xB8);
+CHECK_OFFSETOF(PlayerBase, m_rootMove, 0xC4);
+CHECK_OFFSETOF(PlayerBase, m_previousPosition, 0xD0);
+CHECK_OFFSETOF(PlayerBase, m_lastSetPosition, 0xDC);
+CHECK_OFFSETOF(PlayerBase, m_up, 0xF4);
+CHECK_OFFSETOF(PlayerBase, m_gravity, 0x100);
+CHECK_OFFSETOF(PlayerBase, m_upQuat, 0x10C);
+CHECK_OFFSETOF(PlayerBase, m_upMatrix, 0x11C);
+CHECK_OFFSETOF(PlayerBase, m_inverseUpMatrix, 0x14C);
+CHECK_OFFSETOF(PlayerBase, m_smoothNormalMatrix, 0x198);
+CHECK_OFFSETOF(PlayerBase, m_normal, 0x1C8);
+CHECK_OFFSETOF(PlayerBase, m_normalMatrix, 0x1E4);
 CHECK_OFFSETOF(PlayerBase, field_0x214, 0x214);
-CHECK_OFFSETOF(PlayerBase, field_0x218, 0x218);
-CHECK_OFFSETOF(PlayerBase, field_0x21C, 0x21C);
-CHECK_OFFSETOF(PlayerBase, field_0x224, 0x224);
-CHECK_OFFSETOF(PlayerBase, field_0x22C, 0x22C);
-CHECK_OFFSETOF(PlayerBase, field_0x230, 0x230);
-CHECK_OFFSETOF(PlayerBase, field_0x234, 0x234);
-CHECK_OFFSETOF(PlayerBase, field_0x238, 0x238);
-CHECK_OFFSETOF(PlayerBase, field_0x23C, 0x23C);
-CHECK_OFFSETOF(PlayerBase, field_0x240, 0x240);
+CHECK_OFFSETOF(PlayerBase, m_input, 0x218);
+CHECK_OFFSETOF(PlayerBase, m_commandUnit, 0x21C);
+CHECK_OFFSETOF(PlayerBase, m_controller, 0x224);
+CHECK_OFFSETOF(PlayerBase, m_executer, 0x22C);
+CHECK_OFFSETOF(PlayerBase, m_motion, 0x230);
+CHECK_OFFSETOF(PlayerBase, m_attack, 0x234);
+CHECK_OFFSETOF(PlayerBase, m_weapon, 0x238);
+CHECK_OFFSETOF(PlayerBase, m_effect, 0x23C);
+CHECK_OFFSETOF(PlayerBase, m_sound, 0x240);
 CHECK_OFFSETOF(PlayerBase, field_0x244, 0x244);
-CHECK_OFFSETOF(PlayerBase, field_0x248, 0x248);
-CHECK_OFFSETOF(PlayerBase, field_0x24C, 0x24C);
-CHECK_OFFSETOF(PlayerBase, field_0x250, 0x250);
-CHECK_OFFSETOF(PlayerBase, field_0x254, 0x254);
-CHECK_OFFSETOF(PlayerBase, field_0x260, 0x260);
-CHECK_OFFSETOF(PlayerBase, field_0x268, 0x268);
-CHECK_OFFSETOF(PlayerBase, field_0x26C, 0x26C);
+CHECK_OFFSETOF(PlayerBase, m_charaColli, 0x248);
+CHECK_OFFSETOF(PlayerBase, m_target, 0x24C);
+CHECK_OFFSETOF(PlayerBase, m_history, 0x250);
+CHECK_OFFSETOF(PlayerBase, m_options, 0x254);
+CHECK_OFFSETOF(PlayerBase, m_self, 0x260);
+CHECK_OFFSETOF(PlayerBase, m_watchTask, 0x268);
+CHECK_OFFSETOF(PlayerBase, m_rootTask, 0x26C);
 CHECK_OFFSETOF(PlayerBase, m_radius, 0x274);
-CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
+CHECK_OFFSETOF(PlayerBase, m_ground, 0x278);
 
 } // namespace Player
 
 /* One record of the player's 120-entry history (placeholder name; signatures inferred). Several
- * vectors are copied from PlayerBase; field_0x3C is the derived result of fn_800796DC. */
+ * vectors are copied from PlayerBase; field_0x3C is the derived result of GetForward. */
 struct UnkPlayerRecord_80078CEC {
     ~UnkPlayerRecord_80078CEC();
     void fn_800A849C(Player::PlayerBase *player);
 
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ Vector3 field_0xC;
-    /* 0x18 */ Vector3 field_0x18;
-    /* 0x24 */ Vector3 field_0x24;
-    /* 0x30 */ Vector3 field_0x30;
-    /* 0x3C */ Vector3 field_0x3C;
-    /* 0x48 */ UnkRotation3 field_0x48;
-    /* 0x54 */ const char *field_0x54;
+    /* 0x00 */ Vector3 inputVector;
+    /* 0x0C */ Vector3 position;
+    /* 0x18 */ Vector3 velocity;
+    /* 0x24 */ Vector3 acceleration;
+    /* 0x30 */ Vector3 normal;
+    /* 0x3C */ Vector3 forward;
+    /* 0x48 */ UnkRotation3 rotation;
+    /* 0x54 */ const char *behaviorName;
     /* 0x58 */ Player::PlayerStatusFlags status;
     /* 0x64 */ UnkBitFlags_80014E04 touchFlags; /* PlayerTouch */
-    /* 0x68 */ u32 field_0x68;
-    /* 0x6C */ float field_0x6C;
+    /* 0x68 */ u32 stageFrameCount;
+    /* 0x6C */ float frameTime;
 };
 CHECK_SIZEOF(UnkPlayerRecord_80078CEC, 0x70);
 
@@ -590,13 +546,13 @@ class UnkPlayerHistory_800A83D0 {
      * pos is 120 or more (0x916D0). */
     UnkPlayerRecord_80078CEC *fn_800A82C8(int pos);
 
-    /* 0x00 */ Player::PlayerBase *field_0x0;
-    /* 0x04 */ UnkPlayerRecord_80078CEC *field_0x4;
-    /* 0x08 */ int field_0x8;
+    /* 0x00 */ Player::PlayerBase *m_player;
+    /* 0x04 */ UnkPlayerRecord_80078CEC *m_records;
+    /* 0x08 */ int m_index;
     /* 0x0C */ int field_0xC;
     /* 0x10 */ float field_0x10;
     /* 0x14 */ int field_0x14;
-    /* 0x18 */ int field_0x18;
+    /* 0x18 */ int m_recordCount;
     /* 0x1C */ int field_0x1C;
 
   private:
@@ -612,7 +568,7 @@ extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Exe
 /* Player functions that Player::Behavior::Super calls. Their names, the void returns and the
  * const qualifiers are not known (inferred); the behaviour comes from their bodies. */
 extern "C" {
-/* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes the
+/* Returns GetForward's vector when the word at 0x54 of the player is -1. Otherwise it takes the
  * camera manager's GetDirection for that word, normalises it, crosses the vector at 0x1C8 with it,
  * crosses that result with the vector at 0x1C8 again and returns the normalised result. */
 Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
@@ -642,8 +598,8 @@ void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
  * inferred from Player::Behavior::Sliding::fn_8008D888). player must be non-null (unchecked). */
 bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
 #ifndef VERSION_GUPE8P
-/* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check along player->field_0xE8 instead
- * of player->fn_80079698(). player must be non-null (unchecked). */
+/* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check along player->m_worldUp instead of
+ * player->GetUp(). player must be non-null (unchecked). */
 bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
 #endif
 /* Edge probe for player (signature, bool return, and behaviour inferred from
@@ -702,32 +658,30 @@ extern "C" {
 /* False when the status bit OnGround is set; otherwise whether the dot product of the vectors at
  * 0x18 and 0xE8 (Vector3::Dot) is not greater than or equal to 0.0f (behaviour from its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
-/* When player->fn_80073604() locks a live PickupCharInfo, sends it a
- * ThrowCommand(player->field_0x260, player->field_0xE8) via ReceiveCommand, clears the held pickup
- * via player->fn_800735FC(), and plays sound 0x17 on player->field_0x240 (defined in
- * Game/fn_800B75DC.cpp). player and (when holding a pickup) player->field_0x240 must be non-null
- * (unchecked). */
+/* When player->GetHeldObject() locks a live PickupCharInfo, sends it a ThrowCommand(player->m_self,
+ * player->m_worldUp) via ReceiveCommand, clears the held pickup via player->ClearHeldObject(), and
+ * plays sound 0x17 on player->m_sound (defined in Game/fn_800B75DC.cpp). player and (when holding a
+ * pickup) player->m_sound must be non-null (unchecked). */
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Returns a float derived from the record at player->field_0x278: when its byte at 0x24 is set,
+/* Returns a float derived from the record at player->m_ground: when its byte at 0x24 is set,
  * fn_8000A980 of the dot product of player->field_0x18 and the record's vector at 0xC divided by
  * the float at 0x805EE504, otherwise the constant at 0x805F29A4; either way multiplied by the float
  * at 0x805EE500 (USA (GUPE8P) addresses; behaviour from its body, meaning unknown). player and
- * player->field_0x278 must be non-null (unchecked). */
+ * player->m_ground must be non-null (unchecked). */
 float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Searches around player for a hold point (Player::Behavior::Fall then requests behaviour 0xC
- * with the results); returns whether one was found and then fills out0, out1 and target (meaning
- * of the outputs inferred only from that use). offsets->x is added to player->m_radius to scale
- * fn_800796DC's vector, and offsets->y scales the vector at 0xE8. player must be non-null
+/* Searches around player for a hold point (Player::Behavior::Fall then requests behaviour 0xC with
+ * the results); returns whether one was found and then fills out0, out1 and target (meaning of the
+ * outputs inferred only from that use). offsets->x is added to player->m_radius to scale
+ * GetForward's vector, and offsets->y scales the vector at 0xE8. player must be non-null
  * (unchecked). */
 bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target,
                  const boost::shared_ptr<Player::PlayerBase> &player, const Vector2 *offsets);
 /* Returns at once when player->field_0x54 is negative. When the status bit Barrier is set, passes
- * player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
- * unchecked); when the status bit Super or bit 1 of field_0x214 is set, or StageStatus::GetPlayer
- * returns null, does nothing. Otherwise caps count at the player's rings, creates a ScatteringRing
- * of count rings at the player's position when count > 0, and passes -count to
- * PlayerStageStatus::AddRings. player must be non-null (unchecked). Defined in
- * Game/fn_800B75DC.cpp. */
+ * player->m_effect to fn_800A28EC instead (which dereferences it and its implementation unchecked);
+ * when the status bit Super or bit 1 of field_0x214 is set, or StageStatus::GetPlayer returns null,
+ * does nothing. Otherwise caps count at the player's rings, creates a ScatteringRing of count rings
+ * at the player's position when count > 0, and passes -count to PlayerStageStatus::AddRings. player
+ * must be non-null (unchecked). Defined in Game/fn_800B75DC.cpp. */
 void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count);
 }
 
@@ -738,8 +692,8 @@ extern "C" {
  * player and to the vector at 0xE8 otherwise. */
 void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Returns false when the status bit HasInput is set; otherwise returns whether the dot product of
- * player->field_0xE8 and player->field_0x1C8 exceeds std::cos of the slope threshold angle. player
- * must be non-null (unchecked). */
+ * player->m_worldUp and player->m_normal exceeds std::cos of the slope threshold angle. player must
+ * be non-null (unchecked). */
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Updates player orientation/basis from vec (behaviour and signature inferred from
  * Player::Behavior::ExternalControl::Update). player and vec must be non-null (unchecked). */

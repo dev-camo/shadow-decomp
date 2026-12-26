@@ -34,34 +34,34 @@ void JumpDash::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-        m_player->field_0x230->fn_8006CB7C(0x2C, 5.0f);
+        m_player->m_motion->fn_8006CB7C(0x2C, 5.0f);
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             fn_80093AF8(m_player, 1.0f);
         }
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
-        m_player->field_0x230->fn_8006CB7C(6, 5.0f);
-        m_player->field_0x68 = boost::bind(&JumpDash::fn_800880F8, this, _1);
+        m_player->m_motion->fn_8006CB7C(6, 5.0f);
+        m_player->m_collisionEventHandler = boost::bind(&JumpDash::fn_800880F8, this, _1);
     }
     m_state = 0;
-    m_player->field_0x240->PlaySound(4);
-    fn_800A2D54(m_player->field_0x23C, 5.0f);
+    m_player->m_sound->PlaySound(4);
+    fn_800A2D54(m_player->m_effect, 5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 5);
+    fn_80077950(m_player->m_attack, 5);
 }
 
 void JumpDash::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
-    m_player->field_0x68.Clear();
-    fn_800A2D30(m_player->field_0x23C);
+    m_player->m_collisionEventHandler.Clear();
+    fn_800A2D30(m_player->m_effect);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
+    fn_8007792C(m_player->m_attack);
 }
 
 void JumpDash::Update(float dt) {
-    Vector3 forward(m_player->fn_800796DC());
+    Vector3 forward(m_player->GetForward());
     switch (m_state) {
     case 0:
         m_timer = 0.4f;
@@ -80,16 +80,16 @@ void JumpDash::Update(float dt) {
     case 2:
         break;
     }
-    m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
-    m_player->fn_80079720();
+    m_player->field_0x24 += m_player->m_inputVector * 220.0f;
+    m_player->UpdatePosition();
     fn_80093AF8(m_player, 6.5f * dt);
     fn_8009728C(m_player, 0);
     m_timer -= dt;
     if (m_timer <= 0.0f) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
     }
 }
 
@@ -98,11 +98,11 @@ void JumpDash::fn_800880F8(CollisionEventArgs &event) {
     u32 attr = result->GetRangeAttr();
     if ((attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
         Vector3 normal(result->GetHit()->GetFaceNormal());
-        if (m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC))) {
+        if (m_player->m_executer->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC))) {
             return;
         }
     }
-    m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+    m_player->m_executer->fn_800A7F14(InitializeArgs(2));
 }
 
 Behavior *JumpDash::Create(const boost::shared_ptr<PlayerBase> &player) {

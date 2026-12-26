@@ -32,20 +32,19 @@ static const Vector3 s_restartPositions[4] = {
 namespace {
 
 /* ControlRestart (class name from RTTI, with Player::Control::ControlBase as its only base): the
- * control with id 4 and name "BossSonicRestart", 0x1C bytes. On entry (Initialize) it sets bit 2
- * of the NPC's state flags (fn_80073964). While active (Update), once the NPC's fn_80073908()
- * reaches 1.0f it passes npc->field_0x260, the restart position farthest from m_work->m_target
- * (or s_restartPositions[0] when m_target has expired), and zero rotation to fn_800B8000 (which
- * operates on the character reached through field_0x260, skips command dispatch if that weak
- * pointer cannot resolve to a Player::PlayerBase, and requires a live field_0x22C behavior object
- * when it does). Regardless of whether fn_800B8000 dispatches, Update then clears bit 2
- * (fn_8007393C) and requests control id 2 through the NPC's controller (field_0x224), ignoring
- * the controller's return value.
+ * control with id 4 and name "BossSonicRestart", 0x1C bytes. On entry (Initialize) it sets bit 2 of
+ * the NPC's state flags (fn_80073964). While active (Update), once the NPC's fn_80073908() reaches
+ * 1.0f it passes npc->m_self, the restart position farthest from m_work->m_target (or
+ * s_restartPositions[0] when m_target has expired), and zero rotation to fn_800B8000 (which
+ * operates on the character reached through m_self, skips command dispatch if that weak pointer
+ * cannot resolve to a Player::PlayerBase, and requires a live m_executer behavior object when it
+ * does). Regardless of whether fn_800B8000 dispatches, Update then clears bit 2 (fn_8007393C) and
+ * requests control id 2 through the NPC's controller (m_controller), ignoring the controller's
+ * return value.
  *
  * Preconditions (unchecked in the bytes): m_work is non-null, and m_work->m_npc locks to a live
- * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null; whenever
- * npc->field_0x260 resolves to a Player::PlayerBase, that resolved player's field_0x22C must be
- * non-null. */
+ * Player::Npc::Npc whose state (0x290) and controller (0x224) are non-null; whenever npc->m_self
+ * resolves to a Player::PlayerBase, that resolved player's m_executer must be non-null. */
 class ControlRestart : public ControlBase {
   public:
     ControlRestart(const boost::shared_ptr<BossSonicWork> &work);
@@ -54,11 +53,11 @@ class ControlRestart : public ControlBase {
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void fn_8009E17C(int nextId);
-    /* When npc->fn_80073908() >= 1.0f, calls fn_800B8000(npc->field_0x260,
-     * SelectRestartPosition(), zero rotation) (skipped internally if field_0x260 does not resolve
-     * to a Player::PlayerBase; requires a live field_0x22C when it does), then unconditionally
-     * clears bit 2 (fn_8007393C) and calls npc->field_0x224->fn_8009EBA4(InitializeArgs(2))
-     * (ignoring its return value). The argument is not read. */
+    /* When npc->fn_80073908() >= 1.0f, calls fn_800B8000(npc->m_self, SelectRestartPosition(), zero
+     * rotation) (skipped internally if m_self does not resolve to a Player::PlayerBase; requires a
+     * live m_executer when it does), then unconditionally clears bit 2 (fn_8007393C) and calls
+     * npc->m_controller->fn_8009EBA4(InitializeArgs(2)) (ignoring its return value). The argument
+     * is not read. */
     virtual void Update(float dt);
 
     /* Returns the entry of s_restartPositions with the largest squared distance (DistanceSquared)
@@ -91,9 +90,9 @@ void ControlRestart::fn_8009E17C(int) {}
 void ControlRestart::Update(float) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     if (npc->fn_80073908() >= 1.0f) {
-        fn_800B8000(npc->field_0x260, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
+        fn_800B8000(npc->m_self, SelectRestartPosition(), UnkRotation3(0.0f, 0.0f, 0.0f));
         npc->fn_8007393C();
-        npc->field_0x224->fn_8009EBA4(InitializeArgs(2));
+        npc->m_controller->fn_8009EBA4(InitializeArgs(2));
     }
 }
 

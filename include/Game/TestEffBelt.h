@@ -37,7 +37,7 @@ class EffBelt : public Task {
     /* A belt without a player (signature inferred: the code at USA (GUPE8P) 0x8029DA08 passes an
      * int, a colour and a float). */
     EffBelt(int pointCount, const ColorARGB &color, float width);
-    /* A belt that is hidden while player's fn_80073A20 returns true. */
+    /* A belt that is hidden while player's IsHidden returns true. */
     EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
             const ColorARGB &color, float width);
     virtual ~EffBelt();

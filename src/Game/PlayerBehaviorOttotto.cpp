@@ -21,7 +21,7 @@ bool Ottotto::fn_802EB530(int, const InitializeArgs &) {
 void Ottotto::Initialize(int, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->m_status.Set(PlayerStatus::OnGround);
-    m_player->field_0x230->fn_8006CB7C(0xB, 0.0f);
+    m_player->m_motion->fn_8006CB7C(0xB, 0.0f);
     m_state = 0;
 }
 
@@ -32,15 +32,15 @@ void Ottotto::fn_802EB454(int) {
 void Ottotto::Update(float) {
     switch (m_state) {
     case 0:
-        m_player->field_0x240->PlaySound(0x15);
+        m_player->m_sound->PlaySound(0x15);
         m_state++;
         break;
     }
 
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(0));
     }
 }
 

@@ -214,7 +214,7 @@ SonicteamUSA::System::JointPathData *
 PathImpl::fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
     SonicteamUSA::System::JointPathData *best = 0;
     float bestDot = -100.0f;
-    Vector3 inputDir = m_player->field_0xB8;
+    Vector3 inputDir = m_player->m_inputVector;
     if (inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z < 0.0001f) {
         inputDir = Vector3(0.0f, 0.0f, 1.0f);
     } else {
@@ -318,7 +318,7 @@ PathImpl::SearchParams PathImpl::fn_800ABEA4(const Vector3 &pos, const Vector3 &
 }
 
 PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player) {
-    return SearchParams(player->m_position, player->fn_800796DC(),
+    return SearchParams(player->m_position, player->GetForward(),
                         player->GetRadius() + MetersToUnits(4.0f));
 }
 

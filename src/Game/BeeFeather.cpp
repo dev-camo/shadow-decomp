@@ -26,12 +26,12 @@ static const UnkWeaponModelPart_8006465C s_featherParts[1] = {
 static const UnkWeaponModelDesc_8006465C s_featherModel = {s_featherParts, 1, 0, 0};
 
 /* Feather's implementation object (name inferred; method names inferred from their bodies).
- * Requirements: owner must be non-null and have a motion (field_0x230). The matrix pointer of
- * that motion's record 12 is cached at 0xC when this object is built and dereferenced without a
- * check at every update while the model exists, so it must be non-null and stay valid while this
- * object lives. Each update with a model also calls the owner's fn_80073908 before either matrix
- * path, which reads the float at 0x8 of the state object at the owner's 0x290 (USA (GUPE8P)
- * 0x80073908) without a check, so that state object must exist. */
+ * Requirements: owner must be non-null and have a motion (m_motion). The matrix pointer of that
+ * motion's record 12 is cached at 0xC when this object is built and dereferenced without a check at
+ * every update while the model exists, so it must be non-null and stay valid while this object
+ * lives. Each update with a model also calls the owner's fn_80073908 before either matrix path,
+ * which reads the float at 0x8 of the state object at the owner's 0x290 (USA (GUPE8P) 0x80073908)
+ * without a check, so that state object must exist. */
 class FeatherImpl {
   public:
     FeatherImpl(const boost::shared_ptr<Npc> &owner);
@@ -56,7 +56,7 @@ CHECK_SIZEOF(FeatherImpl, 0x10);
 
 FeatherImpl::FeatherImpl(const boost::shared_ptr<Npc> &owner) : m_owner(owner), m_model(0) {
     LoadModel();
-    m_nodeMatrix = m_owner.get()->field_0x230->fn_800AA760(12)->field_0x0;
+    m_nodeMatrix = m_owner.get()->m_motion->fn_800AA760(12)->field_0x0;
 }
 
 FeatherImpl::~FeatherImpl() {
@@ -71,7 +71,7 @@ void FeatherImpl::Update(float dt) {
 }
 
 void FeatherImpl::LoadModel() {
-    m_model = new WeaponModel(m_owner->fn_80078C4C(), &s_featherModel);
+    m_model = new WeaponModel(m_owner->GetResourceKey(), &s_featherModel);
 }
 
 /* Places the model at the node matrix, carried through the owner's matrix from fn_80073844 while

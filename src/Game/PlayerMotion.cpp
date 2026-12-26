@@ -39,7 +39,7 @@ UnkMotionRecord_800AAB74::UnkMotionRecord_800AAB74() {}
 
 PlayerMotion::PlayerMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner)
     : Task(parent), m_owner(owner) {
-    m_owner->field_0x230 = this;
+    m_owner->m_motion = this;
     m_name = "Motion";
     field_0x60.Clear();
     field_0x3E0 = 0;
@@ -63,7 +63,7 @@ PlayerMotion::PlayerMotion(Task *parent, const boost::shared_ptr<PlayerBase> &ow
 }
 
 PlayerMotion::~PlayerMotion() {
-    m_owner->field_0x230 = 0;
+    m_owner->m_motion = 0;
     for (int i = 0; i < 6; ++i) {
         if (!field_0x28[i].expired()) {
             field_0x28[i].lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
@@ -82,7 +82,7 @@ void PlayerMotion::Update(float dt) {
     value = Clamp(value, 0.0f, 1.0f);
     fn_8006C0A4(1, value);
 
-    bool state = m_owner->fn_80073A20();
+    bool state = m_owner->IsHidden();
     static const int indices[] = {0, 3, 4};
     for (unsigned int i = 0; i < 3; ++i) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect(field_0x28[indices[i]].lock());
@@ -160,7 +160,7 @@ void PlayerMotion::fn_800AA638(int value) {
 }
 
 void PlayerMotion::fn_800AA5D4() {
-    if (m_owner->field_0x238 != 0 && m_owner->field_0x238->UnkSlot17()) {
+    if (m_owner->m_weapon != 0 && m_owner->m_weapon->UnkSlot17()) {
         m_materialParam.lightNum = 3;
     } else {
         m_materialParam.lightNum = field_0x3F0;
@@ -241,9 +241,9 @@ void PlayerMotion::fn_800AA0D4() {
     void *payload;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         control = 0;
-        if (m_owner->field_0x74) {
+        if (m_owner->m_motionEventHandler) {
             MotionEventArgs event(eventId, payload);
-            m_owner->field_0x74(event);
+            m_owner->m_motionEventHandler(event);
         }
         switch (eventId) {
         case 0x5000: {
@@ -252,14 +252,14 @@ void PlayerMotion::fn_800AA0D4() {
             case 4:
             case 5:
             case 6:
-                fn_800A29C0(m_owner->field_0x23C, arg0);
+                fn_800A29C0(m_owner->m_effect, arg0);
                 break;
             }
             break;
         }
         case 0x5001: {
             int *args = static_cast<int *>(payload);
-            m_owner->field_0x240->PlayMotionSound(args[0], args[1]);
+            m_owner->m_sound->PlayMotionSound(args[0], args[1]);
             break;
         }
         case 0xD000:
@@ -269,31 +269,31 @@ void PlayerMotion::fn_800AA0D4() {
             eventD001 = true;
             break;
         case 0xD004:
-            fn_800A2978(m_owner->field_0x23C, payload);
+            fn_800A2978(m_owner->m_effect, payload);
             break;
         }
     }
-    if (m_owner->field_0x234 != 0 && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
+    if (m_owner->m_attack != 0 && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
         if (attackEvent != 0) {
-            fn_80077974(m_owner->field_0x234, attackEvent->field_0x0, attackEvent->field_0x4,
+            fn_80077974(m_owner->m_attack, attackEvent->field_0x0, attackEvent->field_0x4,
                         attackEvent->field_0xC);
         } else {
-            fn_8007792C(m_owner->field_0x234);
+            fn_8007792C(m_owner->m_attack);
         }
     }
     if (m_owner->m_status.Test(PlayerStatus::HasWeapon) &&
-        m_owner->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
+        m_owner->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
         if (eventD001) {
-            m_owner->field_0x238->UnkSlot8();
+            m_owner->m_weapon->UnkSlot8();
         } else {
-            m_owner->field_0x238->UnkSlot10();
+            m_owner->m_weapon->UnkSlot10();
         }
     }
     for (int i = 0; i < 16; ++i) {
         if (stMtnControlWorkFlag(field_0x3E8, 0, i, ST_MTN_FLAG_CTRL_READ)) {
-            m_owner->field_0xB4.Set(i);
+            m_owner->m_motionWorkFlags.Set(i);
         } else {
-            m_owner->field_0xB4.Reset(i);
+            m_owner->m_motionWorkFlags.Reset(i);
         }
     }
 }
@@ -361,5 +361,5 @@ void PlayerMotion::fn_800A9E48() {
 } // namespace Player
 
 extern "C" bool fn_800A9E1C(const boost::shared_ptr<Player::PlayerBase> &player) {
-    return player->field_0xB4.Test(3);
+    return player->m_motionWorkFlags.Test(3);
 }

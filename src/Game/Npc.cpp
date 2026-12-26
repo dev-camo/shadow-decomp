@@ -77,7 +77,7 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     if (DistanceSquared(self->m_position, target->m_position) > field_0x10 * field_0x10) {
         return false;
     }
-    if (!self->field_0x22C->fn_800A7EEC(0) && !self->field_0x22C->fn_800A7EEC(1)) {
+    if (!self->m_executer->fn_800A7EEC(0) && !self->m_executer->fn_800A7EEC(1)) {
         return false;
     }
     if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
@@ -94,14 +94,14 @@ Npc::~Npc() {}
 void Npc::fn_80073AD0() {
     float dt = *field_0x60;
     {
-        boost::shared_ptr<Behavior::Behavior> behavior = fn_80074200(field_0x22C);
-        if (fn_80073A20()) {
+        boost::shared_ptr<Behavior::Behavior> behavior = fn_80074200(m_executer);
+        if (IsHidden()) {
             if (!behavior || behavior->m_id != 0x23) {
-                field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0x23));
+                m_executer->fn_800A7F14(Behavior::InitializeArgs(0x23));
             }
         } else {
             if (!behavior || behavior->m_id == 0x23) {
-                field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0));
+                m_executer->fn_800A7F14(Behavior::InitializeArgs(0));
             }
         }
     }
@@ -123,7 +123,7 @@ void Npc::fn_80073AD0() {
     if (!fn_80073708()) {
         boost::weak_ptr<CharInfo> nearest =
             PlayerManager::Instance()->GetNearestPlayer(&m_position);
-        if (field_0x290->fn_8007435C(field_0x260.lock(), nearest)) {
+        if (field_0x290->fn_8007435C(m_self.lock(), nearest)) {
             boost::shared_ptr<PlayerBase> player =
                 boost::dynamic_pointer_cast<PlayerBase>(nearest.lock());
             fn_80073730(true);
@@ -138,11 +138,11 @@ void Npc::fn_80073AD0() {
                     mission->SetField0x14(1);
                 }
             }
-            CallMessageChangeNpc(field_0x260);
+            CallMessageChangeNpc(m_self);
             if (metFlag == 0) {
                 metFlag = 1;
                 if (!g_gameState.currentStage.isBoss) {
-                    field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0x24));
+                    m_executer->fn_800A7F14(Behavior::InitializeArgs(0x24));
                 }
             }
             field_0x290->field_0x18++;
@@ -150,15 +150,15 @@ void Npc::fn_80073AD0() {
     }
 }
 
-void Npc::fn_80073AA8() {
+void Npc::Show() {
     field_0x290->field_0x0.Reset(1);
 }
 
-void Npc::fn_80073A80() {
+void Npc::Hide() {
     field_0x290->field_0x0.Set(1);
 }
 
-bool Npc::fn_80073A20() {
+bool Npc::IsHidden() {
     return field_0x290->field_0x0.Test(1) || field_0x290->field_0x8 >= 1.0f;
 }
 
@@ -230,7 +230,7 @@ float Npc::fn_80073814() {
 }
 
 Vector3 Npc::fn_8007378C() {
-    Matrix34 mat = field_0x198;
+    Matrix34 mat = m_smoothNormalMatrix;
     mat.RotateY(m_rotation.y);
     mat.RotateX(m_rotation.x);
     mat.RotateZ(m_rotation.z);

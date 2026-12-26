@@ -12,8 +12,8 @@ class CharCommand;
 namespace Player {
 
 /* Player::Executer (class name from RTTI, with Task as its only base): the task that runs a
- * player's behaviours, 0x50 bytes. Its constructor stores the task at 0x22C of the player and its
- * destructor clears that pointer. It holds the current behaviour and the factory that makes the
+ * player's behaviours, 0x50 bytes. Its constructor stores the task in the player's m_executer and
+ * its destructor clears that. It holds the current behaviour and the factory that makes the
  * behaviours (Player::Shadow::ShadowBehavior for Shadow). It does not override Task's Update:
  * derived executers call fn_800A7D78 from their own. The method names are placeholders, and the
  * member names are inferred. */
@@ -38,8 +38,8 @@ class Executer : public Task {
     void fn_800A7D78();
     /* Handles the commands sent to the player (see the definition). */
     void fn_800A78FC(CharCommand *command);
-    /* Updates the player's vectors and matrices at 0xF4 to 0x17C and its vector at 0x24 (see the
-     * definition). */
+    /* Updates the player's up vector with its rotation and matrices (m_up to m_inverseUpMatrix),
+     * m_gravity and field_0x24 (see the definition). */
     void fn_800A7700();
     /* Turns the player's rotation towards a target rotation (see the definition). */
     void fn_800A750C(float dt);
@@ -58,9 +58,9 @@ class Executer : public Task {
     /* 0x4C */ int field_0x4C;
 
   private:
-    /* Reconstruction safeguard: the constructor stores the executer at 0x22C of its player and
-     * the destructor clears that pointer, so a copy would leave the player with a dangling
-     * pointer; the native copy and assignment are not recovered. */
+    /* Reconstruction safeguard: the constructor stores the executer in its player's m_executer and
+     * the destructor clears that, so a copy would leave the player with a dangling pointer; the
+     * native copy and assignment are not recovered. */
     Executer(const Executer &);
     Executer &operator=(const Executer &);
 };

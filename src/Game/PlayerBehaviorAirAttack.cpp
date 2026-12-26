@@ -30,42 +30,42 @@ void AirAttack::Initialize(int, const InitializeArgs &) {
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-        switch (m_player->field_0x238->UnkSlot6()) {
+        switch (m_player->m_weapon->UnkSlot6()) {
         case Weapon::Type::Gun:
         case Weapon::Type::Cannon:
         case Weapon::Type::Laser:
-            m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
-            m_player->field_0x238->UnkSlot8();
+            m_player->m_motion->fn_8006CB7C(0x23, 0.0f);
+            m_player->m_weapon->UnkSlot8();
             m_timer = 0.3f;
             m_state = 2;
             break;
         case Weapon::Type::Lockon:
-            m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
-            m_player->field_0x238->UnkSlot8();
+            m_player->m_motion->fn_8006CB7C(0x23, 0.0f);
+            m_player->m_weapon->UnkSlot8();
             m_state = 3;
             break;
         case Weapon::Type::Stick:
-            m_player->field_0x230->fn_8006CB7C(0x22, 0.0f);
+            m_player->m_motion->fn_8006CB7C(0x22, 0.0f);
             break;
         case Weapon::Type::Vacuum:
-            m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
-            m_player->field_0x238->UnkSlot8();
+            m_player->m_motion->fn_8006CB7C(0x23, 0.0f);
+            m_player->m_weapon->UnkSlot8();
             m_state = 6;
             break;
         }
         m_hasWeapon = true;
     } else {
-        m_player->field_0x230->fn_8006CB7C(0x21, 0.0f);
+        m_player->m_motion->fn_8006CB7C(0x21, 0.0f);
         m_hasWeapon = false;
     }
-    fn_800A2D08(m_player->field_0x23C);
+    fn_800A2D08(m_player->m_effect);
 }
 
 void AirAttack::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::AirAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
-    fn_800A2CE4(m_player->field_0x23C);
+    fn_800A2CE4(m_player->m_effect);
 }
 
 void AirAttack::fn_80072420(CharCommand *command) {
@@ -83,19 +83,19 @@ void AirAttack::Update(float dt) {
     switch (m_state) {
     case 0:
         if (fn_800A9E1C(m_player)) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             return;
         }
         break;
     case 2:
         fn_8007A5B8(dt);
-        if (m_player->field_0x238->UnkSlot17()) {
-            m_player->field_0x230->fn_800AA7B8(1.0f);
+        if (m_player->m_weapon->UnkSlot17()) {
+            m_player->m_motion->fn_800AA7B8(1.0f);
             m_timer = 0.3f;
         }
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             return;
         }
         break;
@@ -104,10 +104,10 @@ void AirAttack::Update(float dt) {
         break;
     case 4:
         fn_80093AF8(m_player, 2.0f * dt);
-        if (m_player->field_0x238->UnkSlot17()) {
-            m_player->field_0x230->fn_800AA7B8(1.0f);
+        if (m_player->m_weapon->UnkSlot17()) {
+            m_player->m_motion->fn_800AA7B8(1.0f);
         }
-        if (!m_player->field_0x238->UnkSlot16()) {
+        if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
             m_state = 5;
         }
@@ -115,7 +115,7 @@ void AirAttack::Update(float dt) {
     case 5:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+            m_player->m_executer->fn_800A7F14(InitializeArgs(2));
             return;
         }
         break;
@@ -124,7 +124,7 @@ void AirAttack::Update(float dt) {
         break;
     case 7:
         fn_80093AF8(m_player, 2.0f * dt);
-        if (!m_player->field_0x238->UnkSlot16()) {
+        if (!m_player->m_weapon->UnkSlot16()) {
             m_timer = 0.125f;
             m_state = 5;
         }
@@ -132,10 +132,10 @@ void AirAttack::Update(float dt) {
     }
 
     if (m_hasWeapon && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
 }
 

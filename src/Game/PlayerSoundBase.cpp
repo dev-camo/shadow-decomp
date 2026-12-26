@@ -7,17 +7,17 @@
 
 namespace Player {
 
-/* player must hold a live player: the constructor registers the task in its word at 0x240 and the
- * destructor clears that word, so the player must outlive the task. */
+/* player must hold a live player: the constructor registers the task in its m_sound and the
+ * destructor clears that, so the player must outlive the task. */
 SoundBase::SoundBase(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_player(player) {
     m_name = "Sound";
-    m_player->field_0x240 = this;
+    m_player->m_sound = this;
     m_variantCounter = 0;
 }
 
 SoundBase::~SoundBase() {
-    m_player->field_0x240 = 0;
+    m_player->m_sound = 0;
 }
 
 /* index is not checked in either list: it must be within the list of the table that the caller

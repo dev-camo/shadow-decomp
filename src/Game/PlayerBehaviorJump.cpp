@@ -69,7 +69,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
             jumpArgs->field_0x8.y * jumpArgs->field_0x8.y +
             jumpArgs->field_0x8.z * jumpArgs->field_0x8.z <
         0.0001f) {
-        m_jumpDir = m_player->fn_80079698();
+        m_jumpDir = m_player->GetUp();
     } else {
         m_jumpDir = jumpArgs->field_0x8;
     }
@@ -86,31 +86,31 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         Vector3 horizVel;
-        fn_8040F990(0, &horizVel, m_player->field_0x18, m_player->field_0xF4);
+        fn_8040F990(0, &horizVel, m_player->field_0x18, m_player->m_up);
         horizVel.Normalize();
         switch (fn_80093C60(m_player, &horizVel)) {
         case 0:
-            m_player->field_0x230->fn_8006CB7C(5, 2.0f);
+            m_player->m_motion->fn_8006CB7C(5, 2.0f);
             m_flags.Set(0);
             break;
         case 3:
-            m_player->field_0x230->fn_8006CB7C(7, 2.0f);
+            m_player->m_motion->fn_8006CB7C(7, 2.0f);
             break;
         case 1:
-            m_player->field_0x230->fn_8006CB7C(7, 2.0f);
+            m_player->m_motion->fn_8006CB7C(7, 2.0f);
             break;
         case 2:
-            m_player->field_0x230->fn_8006CB7C(7, 2.0f);
+            m_player->m_motion->fn_8006CB7C(7, 2.0f);
             break;
         }
-        m_jumpDir = horizVel + m_player->field_0xF4 * 1.0f;
+        m_jumpDir = horizVel + m_player->m_up * 1.0f;
         m_jumpDir.Normalize();
         m_flags.Set(2);
         /* Original stores fn_80093FC0(m_player) and immediately overwrites it with
-         * m_player->fn_800796DC(). */
+         * m_player->GetForward(). */
         m_facing = fn_80093FC0(m_player);
-        m_facing = m_player->fn_800796DC();
-        m_player->field_0x240->PlaySound(2);
+        m_facing = m_player->GetForward();
+        m_player->m_sound->PlaySound(2);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * 200.0f;
     } else if (previousId == 0x13) {
@@ -120,14 +120,14 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_flags.Reset(4);
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     } else if (previousId == 7) {
-        m_player->field_0x230->fn_8006CB7C(7, 2.0f);
+        m_player->m_motion->fn_8006CB7C(7, 2.0f);
         m_player->field_0x18.Clear();
         m_player->field_0x18 += m_jumpDir * 200.0f;
         m_flags.Reset(1);
         m_flags.Reset(0);
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
-        m_player->field_0x240->PlaySound(2);
+        m_player->m_sound->PlaySound(2);
     } else if (previousId == 0x1B) {
         m_flags.Reset(1);
         m_flags.Set(0);
@@ -139,28 +139,28 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
                 jumpArgs->field_0x8.y * jumpArgs->field_0x8.y +
                 jumpArgs->field_0x8.z * jumpArgs->field_0x8.z <
             0.0001f) {
-            m_jumpDir = m_player->field_0xE8;
+            m_jumpDir = m_player->m_worldUp;
         }
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
-        m_player->field_0x230->fn_8006CB7C(5, 2.0f);
+        m_player->m_motion->fn_8006CB7C(5, 2.0f);
     } else {
         Vector3 par;
         Vector3 perp;
-        fn_8040F990(&par, &perp, m_jumpDir.Normalized(), m_player->field_0xF4);
+        fn_8040F990(&par, &perp, m_jumpDir.Normalized(), m_player->m_up);
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         if (par.LengthSquared() > perp.LengthSquared()) {
-            m_player->field_0x230->fn_8006CB7C(5, 2.0f);
+            m_player->m_motion->fn_8006CB7C(5, 2.0f);
         } else {
-            m_player->field_0x230->fn_8006CB7C(6, 2.0f);
+            m_player->m_motion->fn_8006CB7C(6, 2.0f);
             m_flags.Reset(0);
             m_flags.Set(3);
             m_player->m_status.Set(PlayerStatus::KeepRotation);
         }
-        m_player->field_0x240->PlaySound(1);
+        m_player->m_sound->PlaySound(1);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     }
-    Vector3 groundVel(m_player->fn_80078D58());
+    Vector3 groundVel(m_player->GetRideVelocity());
     if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
         m_player->m_position += groundVel * *m_player->GetField0x60();
         m_player->field_0x18 += groundVel;
@@ -170,7 +170,7 @@ void Jump::Initialize(int previousId, const InitializeArgs &args) {
         m_flags.Reset(0);
     }
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 4);
+    fn_80077950(m_player->m_attack, 4);
     if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
@@ -193,9 +193,8 @@ void Jump::fn_802EB454(int) {
     m_player->m_status.Reset(PlayerStatus::NoCollision);
     m_player->m_status.Reset(PlayerStatus::KeepTargetPosition);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
-    boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-        m_player->field_0x230->field_0x28[0];
+    fn_8007792C(m_player->m_attack);
+    boost::weak_ptr< ::Effect::System::EffectElement> &effect = m_player->m_motion->field_0x28[0];
     if (!effect.expired()) {
         effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
     }
@@ -234,13 +233,13 @@ void Jump::Update(float dt) {
         if (fn_800B7B58(m_player)) {
             m_state++;
             if (m_flags.Test(3)) {
-                m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+                m_player->m_executer->fn_800A7F14(InitializeArgs(2));
                 return;
             }
         }
         break;
     case 4:
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
     if (m_flags.Test(5) && fn_800B7B58(m_player)) {
@@ -249,7 +248,7 @@ void Jump::Update(float dt) {
     }
     if (m_flags.Test(1)) {
         float gravity = m_player->m_status.Test(PlayerStatus::HoldObject) ? 110.0f : 220.0f;
-        m_player->field_0x24 += m_player->field_0xB8 * gravity;
+        m_player->field_0x24 += m_player->m_inputVector * gravity;
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             fn_80093AF8(m_player, 6.5f * dt);
         }
@@ -257,22 +256,22 @@ void Jump::Update(float dt) {
     if (m_flags.Test(2)) {
         fn_80093BA0(m_player, m_facing, 6.5f * dt);
     }
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     if (!m_flags.Test(5)) {
         fn_8009728C(m_player, 0);
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround) && m_noLandFrames == 0) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
         return;
     }
     --m_noLandFrames;
     m_noLandFrames = Max(m_noLandFrames, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     if (m_flags.Test(3)) {
-        Vector3 localDir(m_player->field_0x11C.Inverse() * -m_player->field_0x18);
+        Vector3 localDir(m_player->m_upMatrix.Inverse() * -m_player->field_0x18);
         Vector2 angles = fn_8040F664(localDir);
         m_player->m_rotation.x = angles.x;
-        if (fn_8000A980(Dot(localDir.Normalized(), m_player->field_0xE8)) < 0.998f) {
+        if (fn_8000A980(Dot(localDir.Normalized(), m_player->m_worldUp)) < 0.998f) {
             m_player->m_rotation.y = angles.y;
         }
         m_player->m_rotation.z = 0.0f;
@@ -280,12 +279,12 @@ void Jump::Update(float dt) {
 }
 
 void Jump::fn_80087128() {
-    if (m_player->field_0x230 != 0) {
-        m_player->field_0x230->fn_8006CB7C(0xC, 2.0f);
+    if (m_player->m_motion != 0) {
+        m_player->m_motion->fn_8006CB7C(0xC, 2.0f);
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
-            m_player->field_0x230->field_0x28[0];
+            m_player->m_motion->field_0x28[0];
         if (effect.expired()) {
-            effect = fn_800A2854(m_player->field_0x23C, 0,
+            effect = fn_800A2854(m_player->m_effect, 0,
                                  lbl_804F1834[m_player->GetCharacter()].field_0x18);
         }
     }

@@ -24,14 +24,14 @@ NpcMotion::NpcMotion(Task *parent, const boost::shared_ptr<Npc> &owner)
 
 NpcMotion::~NpcMotion() {}
 
-/* Calls UnkSlot14 when the owner's fn_80073A20 is true, or when the status bit InvincibleForTime is
+/* Calls UnkSlot14 when the owner's IsHidden is true, or when the status bit InvincibleForTime is
  * set and incrementing field_0x3EC gives an odd value; otherwise calls UnkSlot13. Returns true when
  * it called UnkSlot13 (behaviour from the code, as ShadowMotion's fn_800B4754). m_npcOwner must be
  * non-null. The increment reads field_0x3EC, which no constructor sets (see PlayerMotion.h), so its
  * value on that path is an unresolved precondition. */
 bool NpcMotion::UpdateVisibility() {
     bool slot13 = true;
-    if (m_npcOwner->fn_80073A20()) {
+    if (m_npcOwner->IsHidden()) {
         slot13 = false;
     }
     if (m_npcOwner->m_status.Test(PlayerStatus::InvincibleForTime)) {
@@ -56,7 +56,7 @@ bool NpcMotion::UpdateVisibility() {
  * back into field_0x42C. */
 bool NpcMotion::TrySetup() {
     ResourceManager *manager = ResourceManager::Instance();
-    if (manager->GetLoadState(m_npcOwner->fn_80078C4C()) == Resource::LOAD_FINISHED) {
+    if (manager->GetLoadState(m_npcOwner->GetResourceKey()) == Resource::LOAD_FINISHED) {
         Setup();
         m_npcOwner->m_status.Set(PlayerStatus::Loaded2);
         m_npcOwner->m_status.Set(PlayerStatus::Loaded1);
@@ -106,9 +106,9 @@ void NpcMotion::SetNodes(const int *nodeIds) {
 }
 
 /* Places the motion at the owner: moves the motion root to the owner's position plus vec, builds
- * field_0xA0 from the owner's matrix at 0x198 and its rotation and copies it to field_0x70,
- * applies it to the motion work, places both matrices at the owner (field_0x70 at an offset of
- * (0, 1.2, -1.6) in its own frame) and requests the frame speed, and the current frame while
+ * field_0xA0 from the owner's m_smoothNormalMatrix and rotation and copies it to field_0x70,
+ * applies it to the motion work, places both matrices at the owner (field_0x70 at an offset of (0,
+ * 1.2, -1.6) in its own frame) and requests the frame speed, and the current frame while
  * field_0x434 is not negative (then sets it to -1). Requires motion work (field_0x3E8) and a
  * non-null m_npcOwner. */
 void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
@@ -118,7 +118,7 @@ void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
     root = m_npcOwner->m_position + vec - root;
     stMtnTranslate(field_0x3E8, &root);
     field_0xA0.SetIdentity();
-    field_0xA0 *= m_npcOwner->field_0x198;
+    field_0xA0 *= m_npcOwner->m_smoothNormalMatrix;
     field_0xA0.RotateY(m_npcOwner->m_rotation.y);
     field_0xA0.RotateX(m_npcOwner->m_rotation.x);
     field_0xA0.RotateZ(m_npcOwner->m_rotation.z);
@@ -138,26 +138,25 @@ void NpcMotion::SyncBeforeStep(const Vector3 &vec) {
     }
 }
 
-/* Moves the owner to the motion root minus vec and stores the move in its field_0xC4. Requires
+/* Moves the owner to the motion root minus vec and stores the move in its m_rootMove. Requires
  * motion work (field_0x3E8) and a non-null m_npcOwner. */
 void NpcMotion::SyncAfterStep(const Vector3 &vec) {
     fn_800A9EA0();
     Vector3 position;
     stMtnGetPosition(field_0x3E8, &position);
-    m_npcOwner->field_0xC4 = position - vec - m_npcOwner->m_position;
+    m_npcOwner->m_rootMove = position - vec - m_npcOwner->m_position;
     m_npcOwner->m_position = position - vec;
     fn_800AA0D4();
 }
 
-/* Loads the clump that ResourceManager::GetData gives for resourceKey and index, clones
- * it, wraps the clone with work, puts it in its world and, when the owner has a motion task at
- * 0x230, passes the clone and that task's parameters (PlayerMotion::GetMaterialParam) to
- * SetClumpMaterialParam. Returns the wrapper, or null when work or the resource is null. owner must
- * be non-null and ResourceManager::Instance must return a live manager. On the attach
- * path the clone goes to the wrapper's constructor (which dereferences it), the world functions and
- * SetClumpMaterialParam without a check, although RpClumpClone can return null; GetWorldIndex does
- * not check the model's WorldParm, and the world that it gives must be live when SetClumpWorld adds
- * the clone to it. */
+/* Loads the clump that ResourceManager::GetData gives for resourceKey and index, clones it, wraps
+ * the clone with work, puts it in its world and, when the owner has a motion task, passes the clone
+ * and that task's parameters (PlayerMotion::GetMaterialParam) to SetClumpMaterialParam. Returns the
+ * wrapper, or null when work or the resource is null. owner must be non-null and
+ * ResourceManager::Instance must return a live manager. On the attach path the clone goes to the
+ * wrapper's constructor (which dereferences it), the world functions and SetClumpMaterialParam
+ * without a check, although RpClumpClone can return null; GetWorldIndex does not check the model's
+ * WorldParm, and the world that it gives must be live when SetClumpWorld adds the clone to it. */
 MotionBinding *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                       int resourceKey, int index) {
     RpClump *clump =
@@ -169,8 +168,8 @@ MotionBinding *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMt
         LandManager *worlds = LandManager::Instance();
         WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), clump);
-        if (owner->field_0x230 != 0) {
-            SetClumpMaterialParam(clump, owner->field_0x230->GetMaterialParam());
+        if (owner->m_motion != 0) {
+            SetClumpMaterialParam(clump, owner->m_motion->GetMaterialParam());
         }
     }
     return model;

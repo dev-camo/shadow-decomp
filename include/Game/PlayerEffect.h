@@ -24,8 +24,8 @@ class PlayerBase;
 class EffectImpl;
 
 /* Player::Effect (class name from RTTI; base Task): a character's effect task. A virtual function
- * of Player::PlayerShadow (USA (GUPE8P) 0x800AD3F8) creates it. It registers itself at 0x23C of
- * its player and owns an EffectImpl, which does most of its work. */
+ * of Player::PlayerShadow (USA (GUPE8P) 0x800AD3F8) creates it. It registers itself in its player's
+ * m_effect and owns an EffectImpl, which does most of its work. */
 class Effect : public Task {
   public:
     Effect(Task *parent, const boost::shared_ptr<PlayerBase> &player);

@@ -15,14 +15,14 @@ class Sound : public SoundBase {
     Sound(Task *parent, const boost::shared_ptr<PlayerBase> &player)
         : SoundBase(parent, player), m_damageSoundCount(0), m_deadSoundCount(0) {}
     virtual ~Sound();
-    /* Index 1: takes the weapon from the player's weapon component (its pointer at 0x238 must be
-     * live: the virtual call is not checked) and, when that weapon is a Weapon::WeaponStickBase,
-     * passes idOffset to the stick's virtual PlaySound, which adds its own base
-     * (Weapon::WeaponStickBase::PlaySound 0x2005, Katana::PlaySound 0xE024). Then, for weapon
-     * kind 0x20, it requests an object of kind 11 from fn_8034DF48 with the player's field_0x54,
-     * and for the kinds 0x39 and 0x3A one of kind 0 (purpose unknown; the returned weak pointer is
-     * dropped). An empty weapon or a failed stick cast skips all of this. Any other index plays
-     * the entry of the table's motionSounds list with idOffset. */
+    /* Index 1: takes the weapon from the player's weapon component (its m_weapon must be live: the
+     * virtual call is not checked) and, when that weapon is a Weapon::WeaponStickBase, passes
+     * idOffset to the stick's virtual PlaySound, which adds its own base
+     * (Weapon::WeaponStickBase::PlaySound 0x2005, Katana::PlaySound 0xE024). Then, for weapon kind
+     * 0x20, it requests an object of kind 11 from fn_8034DF48 with the player's field_0x54, and for
+     * the kinds 0x39 and 0x3A one of kind 0 (purpose unknown; the returned weak pointer is
+     * dropped). An empty weapon or a failed stick cast skips all of this. Any other index plays the
+     * entry of the table's motionSounds list with idOffset. */
     virtual void PlayMotionSound(int index, int idOffset);
     /* Index 15 (PlayerBehaviorDamage) increments m_damageSoundCount and tests its parity. When the
      * status bit Super is set, it plays sound 0x8131 and, when the count is even, also passes

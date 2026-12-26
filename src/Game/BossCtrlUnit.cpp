@@ -505,14 +505,14 @@ BossCtrlUnit_Shadow::BossCtrlUnit_Shadow(BossVarParam *param, float arg) : BossC
 BossCtrlUnit_Shadow::~BossCtrlUnit_Shadow() {}
 
 bool BossCtrlUnit_Shadow::Update(float arg) {
-    field_0x10.field_0x24 = !m_param->field_0x1B;
+    field_0x10.isFound = !m_param->field_0x1B;
     Line segment(m_param->m_charInfo->m_position,
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 12, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        field_0x10.field_0x0 = hit->GetPoint();
-        field_0x10.field_0xC = hit->GetNormal();
+        field_0x10.position = hit->GetPoint();
+        field_0x10.normal = hit->GetNormal();
         delete hits;
     }
     fn_802DE99C(&field_0x10, field_0xC);

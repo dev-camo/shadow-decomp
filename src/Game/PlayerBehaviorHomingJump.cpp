@@ -28,7 +28,7 @@ void HomingJump::Initialize(int, const InitializeArgs &args) {
     Vector3 direction(homingArgs.field_0x8);
     if (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
         0.0001f) {
-        direction = m_player->field_0xE8;
+        direction = m_player->m_worldUp;
     }
     if (homingArgs.field_0x14) {
         m_timer = 0.75f;
@@ -44,8 +44,8 @@ void HomingJump::Initialize(int, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::HomingAttack);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-    fn_80077950(m_player->field_0x234, 4);
-    m_player->field_0x230->fn_8006CB7C(0x1D, 2.0f);
+    fn_80077950(m_player->m_attack, 4);
+    m_player->m_motion->fn_8006CB7C(0x1D, 2.0f);
     m_state = 0;
     fn_8034DF48(1, m_player->field_0x54);
 }
@@ -55,7 +55,7 @@ void HomingJump::fn_802EB454(int) {
     m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-    fn_8007792C(m_player->field_0x234);
+    fn_8007792C(m_player->m_attack);
 }
 
 void HomingJump::fn_80072420(CharCommand *) {}
@@ -72,14 +72,14 @@ void HomingJump::Update(float dt) {
         break;
     }
 
-    m_player->fn_80079720();
+    m_player->UpdatePosition();
     fn_8009728C(m_player, 0);
     if (fn_800B7B58(m_player)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(2));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
     }
 }
 

@@ -59,7 +59,7 @@ void Fall::Initialize(int previousId, const InitializeArgs &) {
         break;
     }
     if (previousId != 9) {
-        m_player->field_0x230->fn_8006CB7C(3, 10.0f);
+        m_player->m_motion->fn_8006CB7C(3, 10.0f);
     }
 }
 
@@ -75,10 +75,10 @@ void Fall::fn_802EB454(int) {
 void Fall::fn_80072420(CharCommand *) {}
 
 void Fall::Update(float dt) {
-    m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
+    m_player->field_0x24 += m_player->m_inputVector * 220.0f;
     if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
         m_blockCheck.reset();
-        m_player->fn_80079720();
+        m_player->UpdatePosition();
         if (m_player->m_status.Test(PlayerStatus::HasInput) &&
             !m_player->m_status.Test(PlayerStatus::ParallelMove)) {
             fn_80093AF8(m_player, 15.0f * dt);
@@ -95,33 +95,33 @@ void Fall::Update(float dt) {
         boost::weak_ptr<CharInfo> target;
         Vector2 offsets(s_edgeSearchOffsetX, s_edgeSearchOffsetY);
         if (fn_80097EB0(&out0, &out1, &target, m_player, &offsets)) {
-            m_player->field_0x22C->fn_800A7F14(InitializeArgsEdgeHang(out0, out1, target));
+            m_player->m_executer->fn_800A7F14(InitializeArgsEdgeHang(out0, out1, target));
             return;
         }
     }
 
     if (!m_effect.expired()) {
-        if (m_player->fn_80073A20()) {
+        if (m_player->IsHidden()) {
             m_effect.lock()->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_FLAG_8);
         }
     }
 
-    UnkPlayerRecord_800A2FC8 *record = m_player->field_0x278;
-    if (record->field_0x24 && (record->field_0x18 & 1) &&
-        Dot(record->field_0xC, m_player->field_0x18) < 0.0f &&
-        record->field_0x20 < fn_8009325C(m_player)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
+    UnkPlayerRecord_800A2FC8 *record = m_player->m_ground;
+    if (record->isFound && (record->attribute & 1) &&
+        Dot(record->normal, m_player->field_0x18) < 0.0f &&
+        record->distance < fn_8009325C(m_player)) {
+        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
         return;
     }
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
-        m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
+        m_player->m_executer->fn_800A7F14(InitializeArgs(3));
     }
 }
 
 void Fall::fn_80080784() {
-    UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
+    UnkMotionRecord_800AAB74 *motion = m_player->m_motion->fn_800AA760(0);
     m_effectMatrix = *motion->field_0x0 *
                      Matrix34::Translation(Vector3(0.0f, -m_player->GetRadius(), 0.0f)) *
                      Matrix34::RotationX(fn_8000AB90(-90.0f));
@@ -130,8 +130,8 @@ void Fall::fn_80080784() {
 void Fall::fn_800806D0() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-        fn_80077950(m_player->field_0x234, 4);
-        m_effect = fn_800A2814(m_player->field_0x23C, &m_effectMatrix,
+        fn_80077950(m_player->m_attack, 4);
+        m_effect = fn_800A2814(m_player->m_effect, &m_effectMatrix,
                                lbl_804F1834[m_player->GetCharacter()].field_0x1C);
         fn_80080784();
     }
@@ -140,7 +140,7 @@ void Fall::fn_800806D0() {
 void Fall::fn_80080628() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        fn_8007792C(m_player->field_0x234);
+        fn_8007792C(m_player->m_attack);
         if (!m_effect.expired()) {
             m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
             m_effect.reset();

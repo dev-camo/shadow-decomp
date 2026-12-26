@@ -60,32 +60,32 @@ class WallHang : public Behavior {
      * (caller must pass an InitializeArgsWallHang), sets the status bits WallHang and
      * KeepGroundNormal and the ability Jump, zeros field_0x18, calls
      * fn_800913C8(wallArgs->field_0x8), stores m_wallNormal, m_lockTimer = 0.125f, m_hangTimer =
-     * 2.0f, m_state = 0 and m_wallInfo, registers a CharaColliMoveRecord via fn_80078E00 and sets
-     * the status bit OwnMoveRecord, calls field_0x240->PlaySound(0x13), and calls fn_8034DF48(10,
-     * m_player->field_0x54) discarding the returned weak_ptr. m_player and m_player->field_0x240
-     * must be non-null (unchecked). */
+     * 2.0f, m_state = 0 and m_wallInfo, registers a CharaColliMoveRecord via
+     * PlayerBase::SetMoveRecord and sets the status bit OwnMoveRecord, calls
+     * m_sound->PlaySound(0x13), and calls fn_8034DF48(10, m_player->field_0x54) discarding the
+     * returned weak_ptr. m_player and m_player->m_sound must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears the status bits Gravity, WallRun, WallHang, KeepGroundNormal, KeepUpVector and
-     * OwnMoveRecord, resets the ability Jump, clears the callback at field_0x68 and calls
-     * fn_80078DD4. m_player must be non-null (unchecked). */
+     * OwnMoveRecord, resets the ability Jump, clears the callback at m_collisionEventHandler and
+     * calls PlayerBase::ClearMoveRecord. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles command 0x104 (when m_lockTimer <= 0.0f: computes a vector via fn_80091228, sends
-     * WallJumpCommand to the locked CharInfo if fn_80078DA0 returns a live record, and requests
-     * behaviour 0x10 via InitializeArgsWallJump; marks the command as received) and command 0x106
-     * (when m_lockTimer <= 0.0f: calls fn_80091640; marks the command as received). command,
-     * m_player and m_player->field_0x22C must be non-null (unchecked). */
+     * WallJumpCommand to the locked CharInfo if PlayerBase::GetMoveRecord returns a live record,
+     * and requests behaviour 0x10 via InitializeArgsWallJump; marks the command as received) and
+     * command 0x106 (when m_lockTimer <= 0.0f: calls fn_80091640; marks the command as received).
+     * command, m_player and m_player->m_executer must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Decrements m_lockTimer (clamped at 0.0f) and m_hangTimer (calling fn_80091640 and returning
      * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and dot(input,
      * forward) > 0.0f, plays motion 0x11 or 0x12 with blend 5.0f, calls fn_80091640 when
      * fn_80091598 returns false), state 1 (sets the status bits Gravity, WallRun and KeepUpVector,
-     * clears WallHang, assigns field_0xF4 = m_wallNormal, binds fn_80091528 to field_0x68, sets
-     * m_state = 2, m_hangTimer = 1.0f, plays motion 0x13 or 0x14 with blend 10.0f), or state 2
-     * (adds forward * 500.0f to field_0x24, calls fn_80079720, assigns field_0xF4 = m_wallNormal,
-     * calls fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets m_wallHitCount =
-     * 0); calls fn_80091640 when field_0x278->field_0x24 is set and field_0x278->field_0x20 <
-     * 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player, 0). m_player,
-     * field_0x22C, field_0x230 and field_0x278 must be non-null (unchecked). */
+     * clears WallHang, assigns m_up = m_wallNormal, binds fn_80091528 to m_collisionEventHandler,
+     * sets m_state = 2, m_hangTimer = 1.0f, plays motion 0x13 or 0x14 with blend 10.0f), or state 2
+     * (adds forward * 500.0f to field_0x24, calls PlayerBase::UpdatePosition, assigns m_up =
+     * m_wallNormal, calls fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets
+     * m_wallHitCount = 0); calls fn_80091640 when m_ground->field_0x24 is set and
+     * m_ground->field_0x20 < 10.0f; sets the status bit OnGround and calls fn_8009728C(m_player,
+     * 0). m_player, m_executer, m_motion and m_ground must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void fn_80076CA4();
 
@@ -96,17 +96,17 @@ class WallHang : public Behavior {
   private:
     /* Computes a direction vector from m_wallNormal, m_inputDir and player orientation. */
     Vector3 fn_80091228();
-    /* Updates m_player->m_rotation.y, m_player->field_0x1C8 and m_side (0 or 1) from normal. */
+    /* Updates m_player->m_rotation.y, m_player->m_normal and m_side (0 or 1) from normal. */
     void fn_800913C8(const Vector3 &normal);
-    /* Collision callback bound to m_player->field_0x68 in state 1; updates m_wallNormal from the
-     * hit's normal, calls fn_800913C8, and increments m_wallHitCount when the low 28 bits of
-     * result->GetRangeFlags() share a bit with lbl_805E4514. */
+    /* Collision callback bound to m_player->m_collisionEventHandler in state 1; updates
+     * m_wallNormal from the hit's normal, calls fn_800913C8, and increments m_wallHitCount when the
+     * low 28 bits of result->GetRangeFlags() share a bit with lbl_805E4514. */
     void fn_80091528(CollisionEventArgs &event);
     /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->m_radius using fn_800979A0
      * (mask 0x1A93, arg4 0x40000, arg5 2); returns !(distance < 0.0f). */
     bool fn_80091598();
     /* Sets m_player->field_0x18 = m_wallNormal * 50.0f and requests behaviour 2 (Fall) via
-     * m_player->field_0x22C->fn_800A7F14. */
+     * m_player->m_executer->fn_800A7F14. */
     void fn_80091640();
 
     /* 0x1C */ int m_state;

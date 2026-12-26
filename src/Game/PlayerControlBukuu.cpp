@@ -33,7 +33,7 @@ void Bukuu::Initialize(int, const InitializeArgs &) {
             fn_8026F6A4(3, 0, player->field_0x54);
         m_cameraEntry = fn_8026F464(mode, 0x401, 0, 0, 0);
     }
-    m_player->fn_8007939C(true);
+    m_player->SetInvincible(true);
     m_flags.Clear();
 }
 
@@ -44,25 +44,25 @@ void Bukuu::fn_8009E17C(int) {
     if (player.get() != 0) {
         fn_8026F444(m_cameraEntry);
     }
-    m_player->fn_8007939C(false);
+    m_player->SetInvincible(false);
 }
 
 /* Does nothing while the player's PlayerStatus::IgnoreInput is set. Otherwise sets bit 0 of m_flags
- * when the player's executer (at 0x22C) has a current behaviour whose id is 0x20 (fn_800A7EEC);
- * when it has not and bit 0 is set, it asks the player's controller for the control with id 0 and
- * carries on. It then builds a movement from the player's input: 10 times its float at 0x0 as x, 10
- * times its float at 0x4 as z and, as y, 10 when bit 0x80 of its word at 0x18 is set minus 10 when
- * bit 0x10 is set. It passes that to fn_80093DD0, scales the result by 60 * dt and sends the player
- * a SetPositionCommand with the player's position plus the result (the command is null when its
+ * when the player's executer has a current behaviour whose id is 0x20 (fn_800A7EEC); when it has
+ * not and bit 0 is set, it asks the player's controller for the control with id 0 and carries on.
+ * It then builds a movement from the player's input: 10 times its float at 0x0 as x, 10 times its
+ * float at 0x4 as z and, as y, 10 when bit 0x80 of its word at 0x18 is set minus 10 when bit 0x10
+ * is set. It passes that to fn_80093DD0, scales the result by 60 * dt and sends the player a
+ * SetPositionCommand with the player's position plus the result (the command is null when its
  * allocation fails). */
 void Bukuu::Update(float dt) {
     if (m_player->m_status.Test(PlayerStatus::IgnoreInput)) {
         return;
     }
 
-    if (!m_player->field_0x22C->fn_800A7EEC(0x20)) {
+    if (!m_player->m_executer->fn_800A7EEC(0x20)) {
         if (m_flags.Test(0)) {
-            m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
+            m_player->m_controller->fn_8009EBA4(InitializeArgs(0));
         }
     } else {
         m_flags.Set(0);
@@ -70,11 +70,11 @@ void Bukuu::Update(float dt) {
 
     UnkObject_80079F8C *object = m_player->GetInput();
     Vector3 move;
-    move.x = MetersToUnits(object->field_0x0.x);
-    move.z = MetersToUnits(object->field_0x0.y);
+    move.x = MetersToUnits(object->m_stick.x);
+    move.z = MetersToUnits(object->m_stick.y);
     move.y = 0.0f;
-    move.y += MetersToUnits((object->field_0x18 & 0x80) ? 1.0f : 0.0f);
-    move.y -= MetersToUnits((object->field_0x18 & 0x10) ? 1.0f : 0.0f);
+    move.y += MetersToUnits((object->m_buttons & 0x80) ? 1.0f : 0.0f);
+    move.y -= MetersToUnits((object->m_buttons & 0x10) ? 1.0f : 0.0f);
     move = fn_80093DD0(m_player, move);
     move *= 60.0f * dt;
     m_player->ReceiveCommand(new SetPositionCommand(m_player->m_position + move, 2));

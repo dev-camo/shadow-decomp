@@ -24,7 +24,7 @@ extern "C" bool fn_801F42C8(const boost::weak_ptr<PlayerBase> &player, const Vec
             boost::shared_ptr<PlayerBase> followed = npc->fn_8007363C().lock();
             if (followed.get() != 0 &&
                 DistanceSquared(npc->m_position, followed->m_position) > range * range) {
-                npc->field_0x224->fn_8009EBA4(InitializeArgs(4));
+                npc->m_controller->fn_8009EBA4(InitializeArgs(4));
                 return true;
             }
         } else if (DistanceSquared(position, UnkManager_80009548::Instance()->GetStart(0)) >

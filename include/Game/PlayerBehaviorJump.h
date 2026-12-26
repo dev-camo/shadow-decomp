@@ -29,7 +29,7 @@ class Jump : public Behavior {
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Jump: clears jump/air/attack flags, stops attack via fn_8007792C, and marks the
-     * jump-ball effect (field_0x230->field_0x28[0]) for removal when still alive. m_player and
+     * jump-ball effect (m_motion->field_0x28[0]) for removal when still alive. m_player and
      * referenced sub-tasks must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and marking the command
@@ -50,7 +50,7 @@ class Jump : public Behavior {
 
   private:
     /* Plays motion 0xC (blend 2.0f) and spawns the character's jump-ball effect into
-     * m_player->field_0x230->field_0x28[0] when that weak pointer has expired. */
+     * m_player->m_motion->field_0x28[0] when that weak pointer has expired. */
     void fn_80087128();
 
     /* 0x1C */ int m_state;

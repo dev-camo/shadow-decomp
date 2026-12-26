@@ -23,7 +23,7 @@ namespace Shadow {
 ShadowExecuter::ShadowExecuter(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Executer(parent, player) {
     m_name = "ShadowExecuter";
-    m_player->field_0x21C->m_handler =
+    m_player->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ShadowExecuter::fn_800AF53C, this, _1));
     field_0x50 = 0.0f;
 }
@@ -40,27 +40,26 @@ void ShadowExecuter::Update(float) {
 
 /* Handles a command in steps, and before each step after the first returns when the command is
  * marked as received:
- * - for every command except ids 1 and 0x17 it first calls fn_80078D10 for the player, and for id
- *   0x106 it calls the player's effect task's fn_800A29E4 and marks it when the status bit Slow is
- *   set;
+ * - for every command except ids 1 and 0x17 it first calls PlayerBase::AddHistoryCommand for the
+ *   player, and for id 0x106 it calls the player's effect task's fn_800A29E4 and marks it when the
+ *   status bit Slow is set;
  * - the current behaviour's fn_80072420, when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
  * - ids 7, 8, 0x108 and 0x115 to 0x117 below, which all mark it;
- * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
- * Unless the status bit Invincible or InvincibleForTime is set or the current behaviour's id is
- * 0x1E (the behaviour is not tested for null), id 7 (DamageCommand) passes fn_800A7F14 the id 0x1F
- * when the player's slot 18 (fn_80079770) returns true, and otherwise InitializeArgsDamage (id
- * 0x1E) with the command's vector at 0x18. Ids 8 and 0x108 pass the ids 0x1F and 6. Ids 0x115,
- * 0x116 and 0x117 call slots 8, 9 and 10 of the player's weapon (0x238) when the status bit
- * HasWeapon is set. */
+ * - the command's fn_801D9CFC with the player's m_self. Unless the status bit
+ * Invincible or InvincibleForTime is set or the current behaviour's id is 0x1E (the behaviour is
+ * not tested for null), id 7 (DamageCommand) passes fn_800A7F14 the id 0x1F when the player's slot
+ * 18 (PlayerBase::IsDamageFatal) returns true, and otherwise InitializeArgsDamage (id 0x1E) with
+ * the command's vector at 0x18. Ids 8 and 0x108 pass the ids 0x1F and 6. Ids 0x115, 0x116 and 0x117
+ * call slots 8, 9 and 10 of the player's weapon (0x238) when the status bit HasWeapon is set. */
 void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 0x17) {
-        m_player->fn_80078D10();
+        m_player->AddHistoryCommand();
     }
     switch (command.m_type) {
     case 0x106:
         if (m_player->m_status.Test(PlayerStatus::Slow)) {
-            fn_800A29E4(m_player->field_0x23C);
+            fn_800A29E4(m_player->m_effect);
             command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -86,7 +85,7 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     case 7:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
-            if (m_player->fn_80079770()) {
+            if (m_player->IsDamageFatal()) {
                 fn_800A7F14(Behavior::InitializeArgs(0x1F));
             } else {
                 DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
@@ -105,19 +104,19 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
         break;
     case 0x115:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->field_0x238->UnkSlot8();
+            m_player->m_weapon->UnkSlot8();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x116:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->field_0x238->UnkSlot9();
+            m_player->m_weapon->UnkSlot9();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x117:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
-            m_player->field_0x238->UnkSlot10();
+            m_player->m_weapon->UnkSlot10();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -126,7 +125,7 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
         return;
     }
 
-    command.fn_801D9CFC(m_player->field_0x260);
+    command.fn_801D9CFC(m_player->m_self);
     /* Each step that the comment above lists ends with the same test, the last one included: the
      * original loads the flags and tests the bit after the last call too (USA (GUPE8P)
      * 0x800AF8C8-0x800AF8CC), with nothing left to skip. */
@@ -137,8 +136,8 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
 
 void ShadowExecuter::fn_800AF480() {
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
-    if (player->m_status.Test(PlayerStatus::HoldObject) && player->fn_80073604().expired()) {
-        player->fn_800735FC();
+    if (player->m_status.Test(PlayerStatus::HoldObject) && player->GetHeldObject().expired()) {
+        player->ClearHeldObject();
     }
 }
 
@@ -149,10 +148,10 @@ void ShadowExecuter::fn_800AF3D0() {
         StageStatus *stageStatus = StageStatus::Instance();
         if (stageStatus->m_gauges.m_states[HeroDarkGauges::DARK].value >=
             stageStatus->m_gauges.m_states[HeroDarkGauges::DARK].max) {
-            fn_800A2C00(m_player->field_0x23C);
+            fn_800A2C00(m_player->m_effect);
         } else if (stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].value >=
                    stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].max) {
-            fn_800A2BD8(m_player->field_0x23C);
+            fn_800A2BD8(m_player->m_effect);
         }
     }
 }
@@ -182,7 +181,7 @@ void ShadowExecuter::fn_800AF2BC() {
         if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
             fn_800A7F14(Behavior::InitializeArgs(0x1F));
         } else {
-            fn_800A2B44(m_player->field_0x23C);
+            fn_800A2B44(m_player->m_effect);
         }
     }
 }
@@ -191,7 +190,7 @@ void ShadowExecuter::fn_800AF224() {
     if (m_player->m_status.Test(PlayerStatus::Slow)) {
         if (StageStatus::Instance()->m_gauges.m_states[HeroDarkGauges::HERO].value <= 0.0f ||
             !m_player->m_status.Test(PlayerStatus::HeroAwake)) {
-            fn_800A29E4(m_player->field_0x23C);
+            fn_800A29E4(m_player->m_effect);
         }
     }
 }

@@ -51,9 +51,9 @@ class Npc : public PlayerBase {
     }
     /* Npc's implementations of PlayerBase's pure virtual functions (named after their USA
      * addresses; defined in Game/Npc.cpp). */
-    virtual void fn_80073AA8();
-    virtual void fn_80073A80();
-    virtual bool fn_80073A20();
+    virtual void Show();
+    virtual void Hide();
+    virtual bool IsHidden();
 
     /* Stores value in the float at 0x14 of the object at 0x290 (behaviour from its body; the
      * value that fn_80073814 returns). */
@@ -112,13 +112,13 @@ class Npc : public PlayerBase {
     bool fn_800739B8();
     void fn_800739E0();
     /* Called from FlyTypeExecuter's Update (defined in Game/Npc.cpp): switches the executer's
-     * behaviour between 0x23 and 0 based on fn_80073A20(); moves field_0x290->field_0x8 toward 1.0f
+     * behaviour between 0x23 and 0 based on IsHidden(); moves field_0x290->field_0x8 toward 1.0f
      * (by dt / 0.1f, then returns) while bit 2 is set and toward 0.0f otherwise; and while bit 0 is
      * clear, checks the nearest character via PlayerManager::GetNearestPlayer/fn_8007435C and
      * activates the mission/flag state when it qualifies. */
     void fn_80073AD0();
     /* Defined in Game/Npc.cpp; called by Player::Npc::DoomsEye::MotionImpl (fn_8007378C applies
-     * m_rotation.y/x/z to the matrix at 0x198 and multiplies by (0, -fn_80073814(), 0),
+     * m_rotation.y/x/z to m_smoothNormalMatrix and multiplies by (0, -fn_80073814(), 0),
      * fn_80073844 builds a scaled transform matrix from field_0x290->field_0x8, and fn_80073908
      * returns field_0x290->field_0x8). */
     Vector3 fn_8007378C();
@@ -134,10 +134,10 @@ CHECK_SIZEOF(Npc, 0x294);
 
 /* Creates a Player::Npc::BossSonic::BossSonic (0x29C bytes, through fn_802944D4) for character.
  * When that succeeds it registers the NPC with NpcManager (NpcManager::Register), passes an
- * InitializeArgs of type 2 to the controller at 0x224 and calls fn_800A871C with 1 on its input.
- * Returns the NPC as a weak character pointer (behaviour inferred from 0x80293C98). The parameter
- * type is inferred from the only caller, in DiablonSetData.cpp; a const reference and a by-value
- * parameter look the same there. */
+ * InitializeArgs of type 2 to the controller and calls fn_800A871C with 1 on its input. Returns the
+ * NPC as a weak character pointer (behaviour inferred from 0x80293C98). The parameter type is
+ * inferred from the only caller, in DiablonSetData.cpp; a const reference and a by-value parameter
+ * look the same there. */
 extern "C" boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &character);
 
 #endif

@@ -39,10 +39,10 @@ CHECK_SIZEOF(UnkHitContext_800F4B60, 0x10);
  * ReceiveCommand a new Player::TouchLineCommand (a request; the pointer is null when the allocation
  * fails, and it is passed all the same) with the gadget's character info and line, unless the
  * player's segment is too far from the line: the segment runs between the vectors at 0xC of
- * fn_80078CEC's results for 0 and 1, or is the first point alone when the length of their
- * difference is < 0.1 (a NaN length takes the segment), and the test is a squared distance > 144
- * (more than 12; a NaN distance sends the command). When the line has expired, the distance test
- * is skipped and the command is still sent (behaviour inferred). */
+ * PlayerBase::GetHistoryRecord's results for 0 and 1, or is the first point alone when the length
+ * of their difference is < 0.1 (a NaN length takes the segment), and the test is a squared distance
+ * > 144 (more than 12; a NaN distance sends the command). When the line has expired, the distance
+ * test is skipped and the command is still sent (behaviour inferred). */
 static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_800F4B60 *context = static_cast<UnkHitContext_800F4B60 *>(arg);
 
@@ -55,8 +55,8 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
             if (line.get() != 0) {
                 float squaredDistance;
 
-                Vector3 first = player->fn_80078CEC(0)->field_0xC;
-                Vector3 second = player->fn_80078CEC(1)->field_0xC;
+                Vector3 first = player->GetHistoryRecord(0)->position;
+                Vector3 second = player->GetHistoryRecord(1)->position;
                 /* The copy of the difference is the argument (spelling inferred): the original
                  * calls Vector3::Length with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x800F6078). */

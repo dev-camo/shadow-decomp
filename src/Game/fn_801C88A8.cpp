@@ -186,7 +186,7 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
         if (useSegment) {
             boost::shared_ptr<Player::Player> player =
                 boost::static_pointer_cast<Player::Player>(charInfo);
-            Line segment(player->fn_80078CEC(1)->field_0xC, player->m_position);
+            Line segment(player->GetHistoryRecord(1)->position, player->m_position);
 
             return WorldSingleton::Instance()->fn_800C6174(&segment, m_probe, 0);
         }

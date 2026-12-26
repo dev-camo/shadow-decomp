@@ -23,16 +23,16 @@ class Fly : public Behavior {
     virtual ~Fly();
     /* Returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Sets the status bit KeepRotation and calls m_player->field_0x230->fn_8006CB7C with 0 and 5.0f
-     * (unchecked non-null m_player and field_0x230). */
+    /* Sets the status bit KeepRotation and calls m_player->m_motion->fn_8006CB7C with 0 and 5.0f
+     * (unchecked non-null m_player and m_motion). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears the status bit KeepRotation (unchecked non-null m_player). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Applies acceleration from field_0xB8, updates movement flags and rotation toward velocity or
-     * the NPC's target player, and sets the motion playback rate from speed (unchecked non-null
-     * m_player and field_0x230; on the lower-speed branch when m_npc is non-null, fn_8007363C()
+    /* Applies acceleration from m_inputVector, updates movement flags and rotation toward velocity
+     * or the NPC's target player, and sets the motion playback rate from speed (unchecked non-null
+     * m_player and m_motion; on the lower-speed branch when m_npc is non-null, fn_8007363C()
      * dereferences m_npc's pointer at 0x290, so that target state must exist while the subsequent
      * weak_ptr::lock() result is checked). */
     virtual void Update(float dt);

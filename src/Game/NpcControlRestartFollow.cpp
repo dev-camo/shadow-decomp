@@ -67,8 +67,8 @@ Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
         boost::shared_ptr<PlayerBase> target = npc->fn_8007363C().lock();
         if (target) {
             Vector3 offset;
-            offset =
-                target->fn_80079628(Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
+            offset = target->TransformDirection(
+                Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
             return target->m_position + offset;
         }
         return npc->m_position;
@@ -124,8 +124,8 @@ void NpcRestartFollow::Update(float) {
         }
         Vector3 pos;
         if (fn_8006D3B4(target, &pos)) {
-            fn_800B8000(boost::weak_ptr<CharInfo>(m_player->field_0x260), pos, target->m_rotation);
-            m_npc->field_0xE8 = target->field_0xE8;
+            fn_800B8000(boost::weak_ptr<CharInfo>(m_player->m_self), pos, target->m_rotation);
+            m_npc->m_worldUp = target->m_worldUp;
             fn_8006D2B0();
         }
     }
@@ -142,10 +142,10 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
         return false;
     }
     for (int i = 0; i < 4; i++) {
-        Vector3 cand = fn_8006DA60(m_player->field_0x260, i);
+        Vector3 cand = fn_8006DA60(m_player->m_self, i);
         UnkPlayerRecord_800A2FC8 rec;
-        fn_800935B4(&rec, cand, m_npc->field_0xE8 * -50.0f, NULL);
-        if (rec.field_0x24 != 0) {
+        fn_800935B4(&rec, cand, m_npc->m_worldUp * -50.0f, NULL);
+        if (rec.isFound != 0) {
             Line seg(target->m_position, cand);
             CollisionResult *hit =
                 ProbeWorldSingleton::Instance()->fn_80021E24(&seg, 3, 2, fn_8006DC80, 0);
@@ -161,12 +161,12 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
 }
 
 void NpcRestartFollow::fn_8006D360() {
-    m_npc->field_0x224->fn_8009EBA4(InitializeArgs(2));
+    m_npc->m_controller->fn_8009EBA4(InitializeArgs(2));
 }
 
 void NpcRestartFollow::fn_8006D2B0() {
     m_npc->fn_8007393C();
-    m_npc->field_0x224->fn_8009EBA4(InitializeArgs(2));
+    m_npc->m_controller->fn_8009EBA4(InitializeArgs(2));
 }
 
 } // namespace

@@ -16,7 +16,7 @@ namespace Npc {
 class Npc;
 
 /* Player::Npc::NpcManageUnit (class name from RTTI): NpcManager's entry for an NPC. Its destructor
- * calls the NPC's fn_80078B54. */
+ * calls the NPC's Finalize. */
 class NpcManageUnit {
   public:
     explicit NpcManageUnit(const boost::shared_ptr<Npc> &npc);
