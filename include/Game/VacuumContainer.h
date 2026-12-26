@@ -18,9 +18,9 @@ namespace VacuumContainer {
  * its container passes: the CONTAINER's or HRD_CONTAINER's "model", "select" and "value"
  * parameters, 0, 6 and the SECRET CONTAINER's "weapon" parameter, or the WEAPON_CONTAINER's "kind"
  * parameter, 2 and its "weapon" parameter. While it is pulled in it turns its model from its
- * rotation towards the one that fn_8040F364 builds from m_forward and m_up (see Update) and spins
- * it about its x axis. Member names and the names of the methods that are not virtual are inferred
- * from the code. */
+ * rotation towards the one that ForwardUpToRotationZXY builds from m_forward and m_up (see Update)
+ * and spins it about its x axis. Member names and the names of the methods that are not virtual are
+ * inferred from the code. */
 class Container : public VacuumObject {
   public:
     Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
@@ -30,12 +30,12 @@ class Container : public VacuumObject {
     virtual void SetRotation(const UnkRotation3 *rotation);
     /* Advances the base object by dt, then sets the object's rotation (the virtual SetRotation) to
      * a rotation that depends on t, the result of GetProgress(): zero, replaced by m_rotation when
-     * t <= 0; then the rotation that fn_8040F364 builds from m_forward and m_up turned by the
-     * matrix of GetMatrix (Matrix34::TransformDirection) when t >= 1, otherwise the interpolation
-     * from m_rotation to that rotation by t (fn_8040F16C, ROTATE_ORDER_ZXY). Turns m_spin further
-     * by dt times lbl_805EFEE8 times the result of GetProgress(), clamped to 0 to 1, and wraps it
-     * with fn_8040E9D8. Last it places the model (UpdateModelMatrix) and, when the model is not
-     * null, advances it by dt. */
+     * t <= 0; then the rotation that ForwardUpToRotationZXY builds from m_forward and m_up turned
+     * by the matrix of GetMatrix (Matrix34::TransformDirection) when t >= 1, otherwise the
+     * interpolation from m_rotation to that rotation by t (SlerpRotation, ROTATE_ORDER_ZXY). Turns
+     * m_spin further by dt times lbl_805EFEE8 times the result of GetProgress(), clamped to 0 to 1,
+     * and wraps it with NormalizeAnglePositive. Last it places the model (UpdateModelMatrix) and,
+     * when the model is not null, advances it by dt. */
     virtual void Update(float dt);
     /* Sets bit 1 of the flags that GetFlags returns and passes GetOwner's character info, the
      * model, the parameters, the object's position (GetPosition), the angles of its rotation

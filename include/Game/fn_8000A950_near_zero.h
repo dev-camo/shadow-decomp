@@ -10,8 +10,8 @@
  * inline a function whose body calls another inline function, so callers branch to the kept copies
  * (bl), and each unit that uses one also compiles a weak copy, which the link discards. In
  * PoleHolder, the 0.0001 literal of that copy puts the unit's .sdata2 literals in the original
- * order (measured); other callers differ (fn_8040F364 places its copy's literal in .rodata, and
- * fn_8004924C uses only the absolute value and emits no 0.0001).
+ * order (measured); other callers differ (fn_8040F364.cpp places its copy's literal in .rodata, and
+ * fn_8004924C.cpp uses only the absolute value and emits no 0.0001).
  *
  * Units built against include/libc, where fabsf is the compiler intrinsic, would inline
  * fn_8000A980; they call it through the declaration in fn_8040_vector_types.h instead. */

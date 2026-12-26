@@ -1369,7 +1369,7 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         }
         Matrix34 current;
         MotionMatrixToMatrix34(&current, data->matrix);
-        Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[0], ikTarget.m_weight);
+        Matrix34 result = SlerpMatrix(&current, &ikTarget.m_joints[0], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Matrix34 matrix;
@@ -1402,7 +1402,7 @@ static void UpdateElbow(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     if (ikTarget.m_isSet) {
         Matrix34 current;
         MotionMatrixToMatrix34(&current, data->matrix);
-        Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[1], ikTarget.m_weight);
+        Matrix34 result = SlerpMatrix(&current, &ikTarget.m_joints[1], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Matrix34 matrix;
@@ -1437,7 +1437,7 @@ static void UpdateForearm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
     if (ikTarget.m_isSet) {
         Matrix34 current;
         MotionMatrixToMatrix34(&current, data->matrix);
-        Matrix34 result = fn_8040EFA4(&current, &ikTarget.m_joints[2], ikTarget.m_weight);
+        Matrix34 result = SlerpMatrix(&current, &ikTarget.m_joints[2], ikTarget.m_weight);
         Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Vector3 target(motion->m_owner->m_target->GetAimPosition());
@@ -1496,7 +1496,7 @@ static Matrix34 BlendRotation(Matrix34 *from, Matrix34 *to, float weight) {
     rotationTo = Quat::FromMatrix(*to);
     up = *from * Vector3(0.0f, 1.0f, 0.0f);
     forward = *from * Vector3(0.0f, 0.0f, -1.0f);
-    UnkRotation3 rotation = fn_8040F364(forward.Normalized(), up.Normalized());
+    UnkRotation3 rotation = ForwardUpToRotationZXY(forward.Normalized(), up.Normalized());
     Matrix34 matrix(lbl_805E0720);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
@@ -1522,7 +1522,7 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
             up = -motion->m_owner->m_target->TransformToWorld(Vector3(0.0f, 1.0f, 0.0f));
             side = Cross(up, forward);
             up = Cross(forward, side).Normalized();
-            UnkRotation3 rotation = fn_8040F364(forward, up);
+            UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
             Matrix34 turn;
             turn.SetIdentity();
             turn.RotateY(rotation.y);
@@ -1558,7 +1558,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
         Vector3 up;
         up = Cross(axis, forward);
         axis = Cross(forward, up).Normalized();
-        UnkRotation3 rotation = fn_8040F364(forward, axis);
+        UnkRotation3 rotation = ForwardUpToRotationZXY(forward, axis);
         Matrix34 turn;
         turn.SetIdentity();
         turn.RotateY(rotation.y);
@@ -1574,7 +1574,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
     axis = motion->m_owner->GetUp();
     Vector3 forward;
     forward = motion->m_owner->GetForward();
-    UnkRotation3 rotation = fn_8040F364(forward, axis);
+    UnkRotation3 rotation = ForwardUpToRotationZXY(forward, axis);
     Matrix34 frame = Matrix34::Translation(position);
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);
@@ -1661,7 +1661,7 @@ void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
         position = motion->m_owner->m_target->GetLookAtPosition();
         local = matrix.Inverse() * position;
         direction = local.Normalized();
-        angles = fn_8040F760(direction);
+        angles = ForwardToAngles(direction);
         angles.x =
             Clamp(angles.x, -40.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
         angles.y =

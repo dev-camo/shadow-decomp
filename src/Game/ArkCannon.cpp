@@ -277,7 +277,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
      * only after the comparison; computing it once into a local (const or not) stores it before
      * the comparison and changes 11 instruction words. Revisit if the original form of this
      * limit is found. */
-    float angle = fn_8040F8FC(&forward, &direction);
+    float angle = AngleBetween(&forward, &direction);
     if (angle < DegreesToRadians(45.0f * dt)) {
         facing = true;
     }

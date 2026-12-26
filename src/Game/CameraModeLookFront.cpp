@@ -55,7 +55,7 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
         flatDirection.y = 0.0f;
         flatDirection.Normalize();
 
-        float angle = fn_8040F8FC(&flatDirection, &flatTarget);
+        float angle = AngleBetween(&flatDirection, &flatTarget);
 
         if (angle > DegreesToRadians(field_0x14)) {
             angle = 0.0f;
@@ -81,7 +81,7 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
         sideDirection.x = 0.0f;
         sideDirection.Normalize();
 
-        angle = fn_8040F8FC(&sideDirection, &sideTarget);
+        angle = AngleBetween(&sideDirection, &sideTarget);
         if (angle > DegreesToRadians(89.0f)) {
             angle = 0.0f;
         } else if (angle > maxPitch) {

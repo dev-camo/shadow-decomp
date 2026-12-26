@@ -254,7 +254,7 @@ void Helicopter::ReadOwner(SetAdapter *owner) {
                 forward *= -1.0f;
             }
 
-            UnkRotation3 angles = fn_8040F7F8(&forward);
+            UnkRotation3 angles = ZAxisToRotation(&forward);
 
             m_charInfo->m_rotation.y = angles.y;
         }
@@ -288,7 +288,7 @@ void Helicopter::UpdateModelMatrix() {
 
         direction.y = 0.0f;
         direction.Normalize();
-        m_hangAngles = fn_8040F7F8(&direction);
+        m_hangAngles = ZAxisToRotation(&direction);
     }
 }
 
@@ -360,7 +360,7 @@ void Helicopter::UpdateTilt(float dt) {
 
             forward = RotateY(forward, m_charInfo->m_rotation.y);
 
-            float angle = fn_8040F8FC(&forward, &horizontal);
+            float angle = AngleBetween(&forward, &horizontal);
 
             if (!fn_8000A950(angle)) {
                 m_turnSpeed += dt * DegreesToRadians(10.0f);
@@ -374,7 +374,7 @@ void Helicopter::UpdateTilt(float dt) {
                 }
 
                 forward = fn_8040FD8C(axis, angle) * forward;
-                m_charInfo->m_rotation.y = fn_8040F7F8(&forward).y;
+                m_charInfo->m_rotation.y = ZAxisToRotation(&forward).y;
             } else {
                 m_turnSpeed = 0.0f;
             }

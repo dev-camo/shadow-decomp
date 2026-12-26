@@ -231,7 +231,7 @@ static void TurretNodeCallback(_stMtnCallbackParam *data) {
         aim->m_forward = local;
     }
 
-    UnkRotation3 rotation = fn_8040F7F8(&aim->m_forward);
+    UnkRotation3 rotation = ZAxisToRotation(&aim->m_forward);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
     Matrix34ToMotionMatrix(data->matrix, &matrix);

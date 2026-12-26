@@ -76,7 +76,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
                     from = rotation;
                     UnkRotation3 to;
                     to = *fn_8017C684(m_enemy);
-                    rotation = fn_8040F16C(&from, &to, *fn_80193714(m_enemy), field_0x2F8);
+                    rotation = SlerpRotation(&from, &to, *fn_80193714(m_enemy), field_0x2F8);
                 }
                 *fn_8017C684(m_enemy) = rotation;
             } else {

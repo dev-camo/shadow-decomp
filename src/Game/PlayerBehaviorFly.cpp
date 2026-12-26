@@ -43,7 +43,7 @@ void Fly::Update(float dt) {
 
     UnkRotation3 rot = m_player->m_rotation;
     if (m_player->m_velocity.LengthSquared() >= 40000.0f) {
-        rot = fn_8040F364(m_player->m_velocity, m_player->m_worldUp);
+        rot = ForwardUpToRotationZXY(m_player->m_velocity, m_player->m_worldUp);
     } else if (m_npc) {
         boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (target) {
@@ -51,12 +51,12 @@ void Fly::Update(float dt) {
             fn_8040F990(0, &diff, diff, target->m_worldUp);
             if (diff.LengthSquared() > 25.0f) {
                 Vector3 up(target->m_worldUp);
-                rot = fn_8040F364(diff.Normalized(), up);
+                rot = ForwardUpToRotationZXY(diff.Normalized(), up);
             }
         }
     }
 
-    m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &rot, ROTATE_ORDER_ZXY, 4.0f * dt);
+    m_player->m_rotation = SlerpRotation(&m_player->m_rotation, &rot, ROTATE_ORDER_ZXY, 4.0f * dt);
 
     float speed = m_player->m_velocity.Length();
     float rate;

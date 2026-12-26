@@ -85,7 +85,7 @@ extern "C" float fn_8019B1D8(Enemy *enemy, const Vector3 &direction) {
 
 extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
     float angle = fn_8019B1D8(enemy, *direction);
-    return fn_8040E99C(fn_8017C684(enemy)->y - angle);
+    return NormalizeAngle(fn_8017C684(enemy)->y - angle);
 }
 
 extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
@@ -105,7 +105,7 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
 }
 
 extern "C" void fn_8019B0B0(Enemy *enemy, const Vector3 *direction) {
-    UnkRotation2 angles = fn_8040F760(*direction);
+    UnkRotation2 angles = ForwardToAngles(*direction);
     enemy->field_0x84.x = angles.x;
     enemy->field_0x84.y = angles.y;
     enemy->field_0x84.z = 0.0f;
@@ -177,7 +177,7 @@ bool Enemy::fn_8019ABF4() {
     float dt = fn_8017C3B0(this);
     float turnSpeed = m_parameter->fn_8019AD04();
     float maxStep = turnSpeed * dt;
-    float halfDiff = fn_8000A980(0.5f * fn_8040E99C(field_0x84.y - fn_8017C684(this)->y));
+    float halfDiff = fn_8000A980(0.5f * NormalizeAngle(field_0x84.y - fn_8017C684(this)->y));
     float step = maxStep < halfDiff ? maxStep : halfDiff;
     float minStep = DegreesToRadians(1.0f);
     float turnStep = step > minStep ? step : minStep;

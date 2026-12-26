@@ -17,7 +17,6 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8003B8F4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -311,7 +310,7 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const V
                             const Vector3 *direction) {
     UnkRotation3 rotation;
 
-    fn_8003B8F4(direction, &rotation.x, &rotation.z);
+    GetAngleXZ(direction, &rotation.x, &rotation.z);
 
     boost::shared_ptr<SetWeapon::Arms> arms =
         boost::shared_ptr<SetWeapon::Arms>(new SetWeapon::Arms(item, 1));

@@ -240,7 +240,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     m_ai->m_pierrot->StopBakudan();
     const Vector3 *home = &m_ai->m_enemy->field_0x48;
     const Vector3 *position = fn_8017C690(m_ai->m_enemy);
-    Vector3 target(fn_8040F268(position, home, 0.2f));
+    Vector3 target(LerpVector(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     m_ai->SetTimer(3.0f);
     fn_8028F324(m_ai->m_enemy)->Clear();
@@ -263,7 +263,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
         m_ai->SetTimer(3.0f);
         const Vector3 *home = &m_ai->m_enemy->field_0x48;
         const Vector3 *position = fn_8017C690(m_ai->m_enemy);
-        Vector3 target(fn_8040F268(position, home, 0.01f));
+        Vector3 target(LerpVector(position, home, 0.01f));
         m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     }
 }

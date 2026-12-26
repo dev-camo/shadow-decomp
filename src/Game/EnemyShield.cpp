@@ -147,8 +147,8 @@ bool UnkEnemyShieldState_801A7478::fn_801A7A5C(float dt) {
     accel.y = -60.0f;
     accel.z = 0.0f;
     fn_804103E8(&m_pos, &m_vel, &accel, 0.0f, dt);
-    m_rot.y = fn_8040E99C(m_rot.y + dt * (100.0f * (lbl_805FAD38 / 180.0f)));
-    m_rot.z = fn_8040E99C(m_rot.z + dt * (30.0f * (lbl_805FAD38 / 180.0f)));
+    m_rot.y = NormalizeAngle(m_rot.y + dt * (100.0f * (lbl_805FAD38 / 180.0f)));
+    m_rot.z = NormalizeAngle(m_rot.z + dt * (30.0f * (lbl_805FAD38 / 180.0f)));
     m_model.fn_801A367C(m_pos, m_rot);
     if ((m_timer -= dt) < 0.0f) {
         m_timer = 0.0f;

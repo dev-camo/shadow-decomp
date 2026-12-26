@@ -294,7 +294,7 @@ void DriveVehicle::UpdateBoarding() {
         float t = m_passedTime / 0.5f;
         m_player->m_position =
             GetParabolaPosition(m_startPos, targetPos, m_player->m_up * -100.0f, t);
-        m_player->m_rotation = fn_8040F16C(&m_startRot, &targetRot, ROTATE_ORDER_ZXY, t);
+        m_player->m_rotation = SlerpRotation(&m_startRot, &targetRot, ROTATE_ORDER_ZXY, t);
     }
 }
 

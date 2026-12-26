@@ -380,7 +380,7 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     if (open) {
         Matrix34 target(matrix);
         TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
-        matrix = fn_8040EFA4(&matrix, &target, m_blend);
+        matrix = SlerpMatrix(&matrix, &target, m_blend);
     }
     Matrix34ToMotionMatrix(param.matrix, &matrix);
     if (m_devilDoomParam->field_0x191[index]) {
@@ -445,7 +445,7 @@ void DevilDoomCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
     if (m_devilDoomParam->field_0x191[index]) {
         Matrix34 target(matrix);
         TurnMatrixTowards(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 6.0f);
-        matrix = fn_8040EFA4(&matrix, &target, m_blend);
+        matrix = SlerpMatrix(&matrix, &target, m_blend);
     }
     Matrix34ToMotionMatrix(param.matrix, &matrix);
 }

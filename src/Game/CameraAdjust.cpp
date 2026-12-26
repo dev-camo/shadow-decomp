@@ -102,7 +102,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     }
 
     Vector3 axis(Cross(from, to));
-    float angle = fn_8040F8FC(&from, &to);
+    float angle = AngleBetween(&from, &to);
     if (IsNearZero(axis)) {
         /* The cross product's squared length is below 0.0001, so the up vectors are close to
          * parallel: turn about the z axis instead, or about the y axis when the start view's

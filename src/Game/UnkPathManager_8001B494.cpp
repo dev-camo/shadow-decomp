@@ -114,7 +114,7 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
         float pitch;
         float yaw;
         mirrored = true;
-        fn_8003B9E8(mirror.normal, &pitch, &yaw);
+        GetAngleXY(mirror.normal, &pitch, &yaw);
         /* Turn the plane's normal onto the z axis, flip z, and turn back. */
         reflection = Matrix34::Translation(-mirror.point);
         reflection = Matrix34::RotationY(-yaw) * reflection;

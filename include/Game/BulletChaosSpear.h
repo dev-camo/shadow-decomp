@@ -53,8 +53,8 @@ class ChaosSpear : public BulletBase {
     /* Only when the weak reference m_effect locks to a non-null effect (tested at USA (GUPE8P)
      * 0x802F1D24-0x802F1D2C; otherwise it writes nothing): builds a matrix at the motion's
      * position, applies Matrix34::RotateX with the first and Matrix34::RotateY with the second
-     * angle that fn_8040F664 gives for the negated velocity, scales it by m_effectScale and passes
-     * it to SetBaseMatrix (name inferred). */
+     * angle that ZAxisToAngles gives for the negated velocity, scales it by m_effectScale and
+     * passes it to SetBaseMatrix (name inferred). */
     void UpdateEffectMatrix();
     /* When the effect has not expired, requests its stop and releases it (name inferred). */
     void StopEffect();

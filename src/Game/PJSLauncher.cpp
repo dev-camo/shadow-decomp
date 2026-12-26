@@ -124,7 +124,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtDirection(const Vector3 *positi
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        UnkRotation2 angles = fn_8040F664(-*direction);
+        UnkRotation2 angles = ZAxisToAngles(-*direction);
 
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));

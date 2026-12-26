@@ -182,7 +182,7 @@ void Executer::OnCommand(CharCommand *command) {
         Vector3 up;
         forward = matrix * Vector3(0.0f, 0.0f, -1.0f);
         up = matrix * Vector3(0.0f, 1.0f, 0.0f);
-        m_player->m_rotation = fn_8040F364(forward, up);
+        m_player->m_rotation = ForwardUpToRotationZXY(forward, up);
         break;
     }
     case 0xB:
@@ -288,7 +288,7 @@ void Executer::UpdateRotation(float dt) {
             Matrix34 inverse = m_player->m_upMatrix.Inverse();
             Vector3 up(m_player->m_up);
             Vector3 forward = inverse * m_player->GetUp() * (dot < 0.0f ? 1.0f : -1.0f);
-            target = fn_8040F364(forward, up);
+            target = ForwardUpToRotationZXY(forward, up);
         } else {
             target.x = 0.0f;
             target.y = m_player->m_rotation.y;
@@ -300,12 +300,12 @@ void Executer::UpdateRotation(float dt) {
         if (rate < t) {
             t = rate;
         }
-        m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &target, ROTATE_ORDER_ZXY, t);
+        m_player->m_rotation = SlerpRotation(&m_player->m_rotation, &target, ROTATE_ORDER_ZXY, t);
     }
 
-    m_player->m_rotation.x = fn_8040E99C(m_player->m_rotation.x);
-    m_player->m_rotation.y = fn_8040E99C(m_player->m_rotation.y);
-    m_player->m_rotation.z = fn_8040E99C(m_player->m_rotation.z);
+    m_player->m_rotation.x = NormalizeAngle(m_player->m_rotation.x);
+    m_player->m_rotation.y = NormalizeAngle(m_player->m_rotation.y);
+    m_player->m_rotation.z = NormalizeAngle(m_player->m_rotation.z);
 }
 
 /* Sends a WaitTalkingCommand when m_waitTalkingTime is over. The time runs only while the player

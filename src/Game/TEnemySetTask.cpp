@@ -46,9 +46,9 @@ void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     UnkRotation3 rot;
     owner->GetPosition(&pos);
     owner->GetRotation(&rot);
-    rot.x = fn_8040E99C(rot.x);
-    rot.y = fn_8040E99C(rot.y);
-    rot.z = fn_8040E99C(rot.z);
+    rot.x = NormalizeAngle(rot.x);
+    rot.y = NormalizeAngle(rot.y);
+    rot.z = NormalizeAngle(rot.z);
     fn_801A735C(m_enemy, pos);
     fn_801A7340(m_enemy, rot);
     *fn_8017C690(m_enemy) = pos;

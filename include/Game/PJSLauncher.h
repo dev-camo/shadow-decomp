@@ -56,7 +56,7 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
 
     /* Ask for an effect in the same way without a matrix. Only when the returned effect locks,
      * both clear bit 2 of its flags and store timeScale as above; LaunchAtDirection first passes
-     * position to SetBasePosition and the pitch and yaw that fn_8040F664 gives for the negated
+     * position to SetBasePosition and the pitch and yaw that ZAxisToAngles gives for the negated
      * direction, with a zero roll, to SetBaseRotation (behaviour from their bodies; the pointer
      * spellings are inferred). */
     boost::weak_ptr<System::EffectElement> Launch(int id, const float *timeScale);

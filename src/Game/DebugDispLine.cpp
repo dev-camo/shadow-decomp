@@ -39,7 +39,7 @@ void DebugDispLine::Render(const Line &segment, const ColorARGB &color, float wi
     RwFrameTranslate(frame, &position, rwCOMBINEREPLACE);
     float pitch;
     float yaw;
-    fn_8003B9E8(direction, &pitch, &yaw);
+    GetAngleXY(direction, &pitch, &yaw);
     fn_800E9CEC(frame, rwCOMBINEPRECONCAT, yaw);
     fn_800E9C64(frame, rwCOMBINEPRECONCAT, pitch);
     RwFrameScale(frame, &scale, rwCOMBINEPRECONCAT);

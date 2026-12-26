@@ -105,7 +105,7 @@ Weapon::Bullet::BulletPosition Cannon::InitMotion(const UnkParams_80051D10 &para
     Vector3 vel;
     vel = params.field_0x1C.Normalized() * speed;
     return Weapon::Bullet::BulletPosition(params.field_0x10, vel,
-                                          UnkRotation3(fn_8040F760(-params.field_0x1C), 0.0f));
+                                          UnkRotation3(ForwardToAngles(-params.field_0x1C), 0.0f));
 }
 
 } // namespace Bullet
@@ -124,7 +124,7 @@ Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::Bulle
     Vector3 nextPos(motion.position + motion.velocity * dt + gravity * 0.5f * dt * dt);
     Vector3 nextVel(motion.velocity + gravity * dt);
     return Weapon::Bullet::BulletPosition(nextPos, nextVel,
-                                          UnkRotation3(fn_8040F760(-nextVel), 0.0f));
+                                          UnkRotation3(ForwardToAngles(-nextVel), 0.0f));
 }
 
 void Cannon::OnAttackCallback0(AttackCallbackParam &param) {

@@ -39,7 +39,7 @@ CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);
 extern "C" {
 /* Builds a motion from the bullet parameters: position is field_0x10 of params; velocity is
  * field_0x1C normalised and scaled by speed plus the dot product of field_0x28 with that unit
- * vector when the product is above 0; rotation is the pitch and yaw that fn_8040F760 gives for
+ * vector when the product is above 0; rotation is the pitch and yaw that ForwardToAngles gives for
  * the negated field_0x1C, with a zero roll (behaviour from its body; the name of the function is
  * unknown, the reference and the by-value result are inferred). */
 Weapon::Bullet::BulletPosition fn_8005A228(const UnkParams_80051D10 &params, float speed);

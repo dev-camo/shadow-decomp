@@ -135,7 +135,7 @@ void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &dire
         Matrix34 matrix = Matrix34::Translation(position + up * MetersToUnits(0.02f));
         Vector3 side(Cross(up, direction));
         Vector3 forward(Cross(side, up).Normalized());
-        UnkRotation3 rotation = fn_8040F364(forward, up);
+        UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
         matrix.RotateZ(rotation.z);

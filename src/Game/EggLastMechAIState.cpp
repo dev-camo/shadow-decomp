@@ -207,7 +207,7 @@ void Event::Execute(EggLastMech *mech) {
                         SpawnFeverRings(player);
                         UnkRotation3 rotation(
                             0.0f, std::atan2(player->m_position.x, player->m_position.z), 0.0f);
-                        rotation.y = fn_8040E99C(rotation.y - DegreesToRadians(45.0f));
+                        rotation.y = NormalizeAngle(rotation.y - DegreesToRadians(45.0f));
                         mech->GetCamera()->PlayMotion(event->executeCamera, GetArenaCenter(),
                                                       rotation);
                         break;

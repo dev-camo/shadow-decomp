@@ -129,7 +129,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     m_direction.Normalize();
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_EGG_CANNON, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_position = start;
-    m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
+    m_charInfo->m_rotation = AnglesToRotation(ForwardToAngles(m_direction));
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_model->CreateModel("CannonBullet", 0);
@@ -173,7 +173,7 @@ void EggCannonBullet::Update(float dt) {
         Vector3 toTarget(m_targetPosition - m_charInfo->m_position);
         toTarget.Normalize();
         direction.Normalize();
-        float angle = fn_8040F8FC(&direction, &toTarget);
+        float angle = AngleBetween(&direction, &toTarget);
         Vector3 axis(Cross(direction, toTarget));
         float turn = dt * DegreesToRadians(150.0f);
         Matrix34 rotation(fn_80049778(axis, angle < turn ? angle : turn));
@@ -201,7 +201,7 @@ void EggCannonBullet::Update(float dt) {
     }
 
     m_charInfo->m_position += m_charInfo->m_velocity;
-    m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
+    m_charInfo->m_rotation = AnglesToRotation(ForwardToAngles(m_direction));
     m_charInfo->m_rotation.z = m_spin;
     m_distance += m_charInfo->m_velocity.Length();
     UpdateModelMatrix();
@@ -394,7 +394,7 @@ void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
     direction.y = 0.0f;
     direction.Normalize();
     Vector3 side(Cross(forward, direction));
-    m_yaw = fn_8040F8FC(&forward, &direction);
+    m_yaw = AngleBetween(&forward, &direction);
     if (side.y < 0.0f) {
         m_yaw = -m_yaw;
     }
@@ -426,7 +426,7 @@ void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
     /* Unused: the original computes this cross product too (USA (GUPE8P) 0x800CE978) but the
      * pitch is not signed, unlike the yaw in fn_800CEB20. */
     Vector3 side(Cross(up, direction));
-    m_pitch = fn_8040F8FC(&up, &direction);
+    m_pitch = AngleBetween(&up, &direction);
     m_pitch = Clamp(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
 }
 

@@ -40,7 +40,6 @@
 #include "Game/VehicleAttack.h"
 #include "Game/VehicleEffect.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003B8F4.h"
 #include "Game/MotionBinding.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_801BFC28.h"
@@ -539,7 +538,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
             matrix.RotateZ(-m_bodies[0].m_rotation.z);
             Vector3 local(matrix.TransformDirection(velocity->m_velocity));
             UnkRotation3 angles;
-            fn_8003B9E8(-local, &angles.x, &angles.y);
+            GetAngleXY(-local, &angles.x, &angles.y);
             m_bodies[0].m_rotation.y = angles.y;
             fn_801BA770();
         }
@@ -668,16 +667,16 @@ void TVehicleCarMove::fn_801BD800(float dt) {
 
     float stickX = UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260);
     body->field_0x54.field_0x0 =
-        InterpolateByRatio(stickX, body->field_0x54.field_0x0, lbl_805E859C, 1.0f);
+        InterDivPosF(stickX, body->field_0x54.field_0x0, lbl_805E859C, 1.0f);
 
     if ((UnkObjectSingleton_80051734::Instance()->GetHeldButtons(field_0x260) & 1) == 1) {
         body->field_0x54.field_0x6 = 1;
         body->field_0x54.field_0xC =
-            InterpolateByRatio(1.0f, body->field_0x54.field_0xC, lbl_805E85A0, 1.0f);
+            InterDivPosF(1.0f, body->field_0x54.field_0xC, lbl_805E85A0, 1.0f);
     } else {
         body->field_0x54.field_0x6 = 0;
         body->field_0x54.field_0xC =
-            InterpolateByRatio(0.0f, body->field_0x54.field_0xC, lbl_805E85A4, 1.0f);
+            InterDivPosF(0.0f, body->field_0x54.field_0xC, lbl_805E85A4, 1.0f);
     }
 
     if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 1) == 1) {
@@ -692,24 +691,24 @@ void TVehicleCarMove::fn_801BD800(float dt) {
     if ((UnkObjectSingleton_80051734::Instance()->GetHeldButtons(field_0x260) & 8) == 8) {
         body->field_0x54.field_0x8 = 1;
         body->field_0x54.field_0x14 =
-            InterpolateByRatio(1.0f, body->field_0x54.field_0x14, lbl_805E85A8, 1.0f);
+            InterDivPosF(1.0f, body->field_0x54.field_0x14, lbl_805E85A8, 1.0f);
     } else {
         body->field_0x54.field_0x8 = 0;
         body->field_0x54.field_0x14 =
-            InterpolateByRatio(0.0f, body->field_0x54.field_0x14, lbl_805E85AC, 1.0f);
+            InterDivPosF(0.0f, body->field_0x54.field_0x14, lbl_805E85AC, 1.0f);
     }
 
     if (UnkObjectSingleton_80051734::Instance()->GetStickY(field_0x260) > 0.45f) {
         body->field_0x54.field_0x7 = 1;
         body->field_0x54.field_0x10 =
-            InterpolateByRatio(1.0f, body->field_0x54.field_0x10, lbl_805E85B0, 1.0f);
+            InterDivPosF(1.0f, body->field_0x54.field_0x10, lbl_805E85B0, 1.0f);
         if (field_0x2A8.field_0xD != 0) {
             field_0x2A8.field_0xD = 0;
         }
     } else {
         body->field_0x54.field_0x7 = 0;
         body->field_0x54.field_0x10 =
-            InterpolateByRatio(0.0f, body->field_0x54.field_0x10, lbl_805E85B4, 1.0f);
+            InterDivPosF(0.0f, body->field_0x54.field_0x10, lbl_805E85B4, 1.0f);
     }
 
     if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 8) == 8 &&
@@ -1202,7 +1201,7 @@ void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
  * lbl_805E8588 seconds. While that flag is set and neither wheel is on the ground, it passes -5 to
  * the car's fn_801B6510 (as the attack callback fn_801BB5F4 passes the negated damage), restarts
  * the body's timer at 0x40 at 60, plays sound 0x202F and clamps the car's fn_801B64F8 value at 0.
- * The pitch that fn_8003B8F4 returns is not used. */
+ * The pitch that GetAngleXZ returns is not used. */
 void TVehicleCarMove::fn_801BB834(float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
@@ -1244,7 +1243,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
 
     UnkRotation3 angles;
     Vector3 axis = wheelPositions[0] - wheelPositions[1];
-    fn_8003B9E8(-axis, &angles.x, &angles.y);
+    GetAngleXY(-axis, &angles.x, &angles.y);
 
     Vector3 up(lbl_805E07A0);
     if (fn_801B9B18(body, &body->m_wheels[0]) || fn_801B9B18(body, &body->m_wheels[1])) {
@@ -1262,9 +1261,9 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     inverse.RotateY(-angles.y);
     up = inverse.TransformDirection(up);
     float pitch;
-    fn_8003B8F4(&up, &pitch, &angles.z);
+    GetAngleXZ(&up, &pitch, &angles.z);
     if (!fn_801B9B18(body, &body->m_wheels[0]) && !fn_801B9B18(body, &body->m_wheels[1])) {
-        angles.z = fn_8004924C(0.0f, angles.z, 16.0f, 1.0f);
+        angles.z = InterDivAngF(0.0f, angles.z, 16.0f, 1.0f);
     }
 
     Matrix34 rotation = Matrix34::RotationY(angles.y);
@@ -1295,10 +1294,10 @@ void TVehicleCarMove::fn_801BB834(float dt) {
 
     body->field_0x8C.field_0x10 = body->m_position;
     body->field_0x8C.field_0x1C.x =
-        fn_8004924C(body->field_0x8C.field_0x1C.x, body->m_rotation.x, 2.0f, 1.0f);
+        InterDivAngF(body->field_0x8C.field_0x1C.x, body->m_rotation.x, 2.0f, 1.0f);
     body->field_0x8C.field_0x1C.y = body->m_rotation.y;
     body->field_0x8C.field_0x1C.z =
-        fn_8004924C(body->field_0x8C.field_0x1C.z, body->m_rotation.z, 2.0f, 1.0f);
+        InterDivAngF(body->field_0x8C.field_0x1C.z, body->m_rotation.z, 2.0f, 1.0f);
 
     float turn = AngleDifference(body->m_rotation.y, previous->m_rotation.y);
     float lean = param->field_0x98 * turn;
@@ -1311,7 +1310,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     } else if (lean > param->field_0xA0) {
         lean = param->field_0xA0;
     }
-    body->field_0x48 = fn_8004924C(lean, body->field_0x48, 16.0f, 1.0f);
+    body->field_0x48 = InterDivAngF(lean, body->field_0x48, 16.0f, 1.0f);
 
     for (int i = 0; i <= 1; i++) {
         if (body->m_wheels[i].field_0x24.Test(0)) {
@@ -1356,7 +1355,7 @@ void TVehicleCarMove::fn_801BB750() {
     Vector3 direction(0.0f, body->m_wheels[0].field_0x28 - body->m_wheels[1].field_0x28,
                       2.0f * -param->field_0x94);
     UnkRotation3 angles;
-    fn_8003B9E8(direction, &angles.x, &angles.y);
+    GetAngleXY(direction, &angles.x, &angles.y);
     body->field_0x44 = angles.x;
 }
 

@@ -38,7 +38,7 @@ static Vector3 RotateToward(const Vector3 &from, const Vector3 &to, float maxAng
     if (IsNearZero(axis)) {
         return to;
     }
-    float angle = fn_8040F8FC(&from, &to);
+    float angle = AngleBetween(&from, &to);
     if (angle > maxAngle) {
         angle = maxAngle;
     }
@@ -351,7 +351,7 @@ void Grind::UpdateTransform(float dt) {
     }
     railPos += m_pathUp * m_player->GetRadius();
     m_player->m_position = railPos + m_jumpPos;
-    m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
+    m_player->m_rotation = ForwardUpToRotationZXY(m_forward, m_pathUp);
 }
 
 void Grind::UpdateRailSwitch(float dt) {
@@ -378,7 +378,7 @@ void Grind::UpdateRailSwitch(float dt) {
     }
 
     m_player->m_position = railPos + m_pathUp * m_player->GetRadius();
-    m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
+    m_player->m_rotation = ForwardUpToRotationZXY(m_forward, m_pathUp);
 }
 
 void Grind::UpdateSpeed(float dt) {

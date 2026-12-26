@@ -71,8 +71,8 @@ const Unk801A35ACEntry lbl_804CA1A0[3] = {{6, -1}, {7, 30}, {8, 10}};
 const char *GunRobotTask::s_name = "GunRobot";
 
 /* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
- * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f)
- * returns. fn_8040F760 gives the direction's pitch in x and yaw in y. The pitch is applied about x
+ * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f) returns.
+ * ForwardToAngles gives the direction's pitch in x and yaw in y. The pitch is applied about x
  * (Matrix34::RotateX) and limited to 30 degrees, but the original tests its upper limit with 20
  * (USA (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10
  * degrees and applied about y with the body's yaw (Matrix34::RotateY). Both stored angles ease with
@@ -90,7 +90,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
-        angles = fn_8040F760(direction);
+        angles = ForwardToAngles(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
         if (angles.x > 20.0f * toRadians) {
             angles.x = 30.0f * toRadians;
@@ -103,8 +103,8 @@ void fn_801963D0(_stMtnCallbackParam *data) {
             angles.y = -(10.0f * toRadians);
         }
     }
-    robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, angles.x, 0.2f * fn_8018F860(robot));
-    robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.x = LerpAngle(robot->field_0x2E8.x, angles.x, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.y = LerpAngle(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
     Matrix34 turn;
     turn.SetIdentity();
     turn.RotateY(robot->field_0x2E8.y + fn_8017C684(robot)->y);

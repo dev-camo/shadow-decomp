@@ -88,7 +88,7 @@ UnkRotation3 GetFacingRotation(const boost::shared_ptr<Player::PlayerBase> &play
     Matrix34 inverse = player->m_upMatrix.Inverse();
     Vector3 localForward = inverse * forward;
     Vector3 localUp = inverse * up;
-    return fn_8040F364(localForward, localUp);
+    return ForwardUpToRotationZXY(localForward, localUp);
 }
 
 RelativeDirection GetRelativeDirection(const boost::shared_ptr<Player::PlayerBase> &player,
@@ -112,13 +112,13 @@ void TurnToDirection(const boost::shared_ptr<Player::PlayerBase> &player, const 
     Vector3 localDir = player->m_normalMatrix.Inverse() * direction;
     float pitch;
     float yaw;
-    fn_8003B9E8(localDir, &pitch, &yaw);
+    GetAngleXY(localDir, &pitch, &yaw);
     float offset = 180.0f * (lbl_805FAD38 / 180.0f);
     yaw += offset;
     if (rate > 1.0f) {
         rate = 1.0f;
     }
-    player->m_rotation.y = fn_8040F314(player->m_rotation.y, yaw, rate);
+    player->m_rotation.y = LerpAngle(player->m_rotation.y, yaw, rate);
 }
 
 void TurnToMoveDirection(const boost::shared_ptr<Player::PlayerBase> &player, float rate) {

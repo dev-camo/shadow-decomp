@@ -71,7 +71,7 @@ static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngl
         return to;
     }
 
-    float angle = fn_8040F8FC(&from, &to);
+    float angle = AngleBetween(&from, &to);
     if (angle > maxAngle) {
         angle = maxAngle;
     }
@@ -363,8 +363,8 @@ void AirSaucer::Update(float dt) {
     matrix.RotateY(field_0x118.y);
     matrix.RotateX(field_0x118.x);
     matrix.RotateZ(field_0x118.z);
-    m_rotation =
-        fn_8040F364(matrix * Vector3(0.0f, 0.0f, -1.0f), matrix * Vector3(0.0f, 1.0f, 0.0f));
+    m_rotation = ForwardUpToRotationZXY(matrix * Vector3(0.0f, 0.0f, -1.0f),
+                                        matrix * Vector3(0.0f, 1.0f, 0.0f));
 
     m_model->fn_800632E8(&m_position, &m_rotation);
     m_model->fn_800632A0(dt);
@@ -579,13 +579,13 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
         return;
     }
 
-    UnkRotation2 angles = fn_8040F664(-*input);
+    UnkRotation2 angles = ZAxisToAngles(-*input);
     float turn = dt * DegreesToRadians(250.0f);
-    float rate = turn / fn_8000A980(fn_8040E99C(field_0x118.y - angles.y));
+    float rate = turn / fn_8000A980(NormalizeAngle(field_0x118.y - angles.y));
     rate *= 1.0f - field_0x154;
     rate = Clamp(rate, 0.0f, 0.1f);
-    field_0x118.y = fn_8040F314(field_0x118.y, angles.y, rate);
-    field_0x118.y = fn_8040E99C(field_0x118.y);
+    field_0x118.y = LerpAngle(field_0x118.y, angles.y, rate);
+    field_0x118.y = NormalizeAngle(field_0x118.y);
 
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
@@ -690,7 +690,7 @@ void AirSaucer::fn_801B0154(float dt) {
         }
         settled = false;
     }
-    m_rotation = fn_8040F364(field_0xE8, field_0xF4);
+    m_rotation = ForwardUpToRotationZXY(field_0xE8, field_0xF4);
 
     if (settled) {
         if (!field_0x144.Test(2)) {

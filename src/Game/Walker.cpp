@@ -89,7 +89,7 @@ void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
             Vector3 up = frame->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
             Vector3 forward = frame->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
-            *rotation = fn_8040F5F4(&forward, &up, ROTATE_ORDER_ZXY);
+            *rotation = ForwardUpToRotation(&forward, &up, ROTATE_ORDER_ZXY);
         }
     }
 }
@@ -661,12 +661,12 @@ void Walker::fn_801ACC84(float dt) {
         return;
     }
 
-    UnkRotation2 angles = fn_8040F664(-field_0xF8);
+    UnkRotation2 angles = ZAxisToAngles(-field_0xF8);
     float turn = dt * DegreesToRadians(125.0f);
-    float rate = turn / fn_8000A980(fn_8040E99C(m_rotation.y - angles.y));
+    float rate = turn / fn_8000A980(NormalizeAngle(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);
-    m_rotation.y = fn_8040F314(m_rotation.y, angles.y, rate);
-    m_rotation.y = fn_8040E99C(m_rotation.y);
+    m_rotation.y = LerpAngle(m_rotation.y, angles.y, rate);
+    m_rotation.y = NormalizeAngle(m_rotation.y);
 
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());

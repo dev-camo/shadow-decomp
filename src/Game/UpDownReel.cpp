@@ -361,7 +361,7 @@ void UpDownReel::OnCommand(CharCommand &command) {
             float yaw;
             float pitch;
 
-            fn_8003B9E8(accelerate->m_vector, &pitch, &yaw);
+            GetAngleXY(accelerate->m_vector, &pitch, &yaw);
             yaw -= m_charInfo->m_rotation.y;
             m_handleRotation.y = fn_8012773C(yaw, m_handleRotation.y, s_inputTurnStep);
         }

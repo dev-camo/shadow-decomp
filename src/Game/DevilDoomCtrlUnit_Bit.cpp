@@ -376,7 +376,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     rotation.RotateY(entry->m_rotation.y);
     rotation.RotateX(entry->m_rotation.x);
     if (blend < 1.0f) {
-        rotation = fn_8040EFA4(&m_previousRotation, &rotation, blend);
+        rotation = SlerpMatrix(&m_previousRotation, &rotation, blend);
     }
     m_rotation = rotation;
 
@@ -642,7 +642,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     rotation.RotateY(place->m_rotation.y);
     rotation.RotateX(place->m_rotation.x);
     if (blend < 1.0f) {
-        rotation = fn_8040EFA4(&m_previousRotation, &rotation, blend);
+        rotation = SlerpMatrix(&m_previousRotation, &rotation, blend);
     }
 
     m_matrix = lbl_805E0720;

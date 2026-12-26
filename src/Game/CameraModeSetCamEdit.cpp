@@ -48,7 +48,7 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
  * point plus (0, 0, field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by
  * field_0xAC.y. Otherwise it stores the distance from the end point to the start point in
  * field_0xBC and the pitch and yaw of that direction, normalised by Vector3::Normalize
- * (fn_8003B9E8), in field_0xAC.x and field_0xAC.y, and stores only the moved end point in the mode.
+ * (GetAngleXY), in field_0xAC.x and field_0xAC.y, and stores only the moved end point in the mode.
  * Matching workaround: in the third and fourth tests' bodies element.field_0x10.y is read through a
  * local reference to the element: read straight from fn_80051734's result it is loaded before
  * field_0xB8, while the original loads field_0xB8 first (0x801C5B00, 0x801C5B40; measured). How the
@@ -111,7 +111,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
 
         field_0xBC = direction.Length();
         direction.Normalize();
-        fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
+        GetAngleXY(direction, &field_0xAC.x, &field_0xAC.y);
         m_points.SetEnd(end);
     }
 }
@@ -184,7 +184,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         field_0xBC = direction.Length();
         direction.Normalize();
-        fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
+        GetAngleXY(direction, &field_0xAC.x, &field_0xAC.y);
         m_points.SetEnd(end);
     }
 }

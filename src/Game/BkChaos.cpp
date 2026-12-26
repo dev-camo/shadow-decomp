@@ -159,7 +159,7 @@ Vector3 BkChibiChaos::GetRandomPosition() {
 
 void BkChibiChaos::PlaceAtRandomPosition() {
     m_charInfo->m_position = GetRandomPosition();
-    UnkRotation2 angles = fn_8040F760(m_charInfo->m_position - *fn_80198BD8(m_owner));
+    UnkRotation2 angles = ForwardToAngles(m_charInfo->m_position - *fn_80198BD8(m_owner));
     m_charInfo->m_rotation.x = angles.x;
     m_charInfo->m_rotation.y = angles.y;
 }
@@ -205,9 +205,9 @@ void BkChibiChaos::Update(float dt) {
         }
         fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     0.1f, dt);
-        UnkRotation2 angles = fn_8040F760(m_charInfo->m_velocity);
-        m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
-        m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
+        UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
+        m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
+        m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
         fromOwner.y = 0.0f;
         if (fromOwner.Length() > fn_8018346C(m_owner)) {
@@ -234,9 +234,9 @@ void BkChibiChaos::Update(float dt) {
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
         m_charInfo->m_velocity = velocity;
         fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &lbl_805E07A0, 0.1f, dt);
-        UnkRotation2 angles = fn_8040F760(m_charInfo->m_velocity);
-        m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
-        m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
+        UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
+        m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
+        m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
             m_colli->UnkSlot2(-1);
             m_target->ClearFlags(1);
@@ -264,9 +264,9 @@ void BkChibiChaos::Update(float dt) {
         }
         fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     0.1f, dt);
-        UnkRotation2 angles = fn_8040F760(m_charInfo->m_velocity);
-        m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
-        m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
+        UnkRotation2 angles = ForwardToAngles(m_charInfo->m_velocity);
+        m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
+        m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (distance < 5.0f) {
             m_state = STATE_COMBINE;
         }
@@ -393,7 +393,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     if (chaos->fn_8017CC74()->fn_801A4494() == 1) {
         Vector3 local(node.Inverse() * chaos->Enemy::field_0x6C);
         Vector3 direction(local.Normalized());
-        angles = fn_8040F760(direction);
+        angles = ForwardToAngles(direction);
         float tilt = (1.0f - ratio) * (armIndex ? 0.0012f : -0.0012f);
         angles.y += tilt;
         float limit = 60.0f * (lbl_805FAD38 / 180.0f);

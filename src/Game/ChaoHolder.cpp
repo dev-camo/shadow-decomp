@@ -354,7 +354,7 @@ void Chao::UpdateMovement(float dt) {
             Vector3 heading = direction - m_data->m_position;
             heading.y = 0.0f;
             heading.Normalize();
-            fn_8003B9E8(heading, &m_charInfo->m_rotation.x, &m_charInfo->m_rotation.y);
+            GetAngleXY(heading, &m_charInfo->m_rotation.x, &m_charInfo->m_rotation.y);
             m_data->m_position = direction;
 
             boost::shared_ptr<_stMtnPlayWork> control =
@@ -391,7 +391,7 @@ void Chao::UpdateMovement(float dt) {
             facing.Normalize();
             Vector3 axis = Cross(facing, forward);
 
-            float angle = fn_8040F8FC(&facing, &forward);
+            float angle = AngleBetween(&facing, &forward);
             float maxTurn = dt * (270.0f * (lbl_805FAD38 / 180.0f));
 
             if (fn_8000A980(angle) > maxTurn) {

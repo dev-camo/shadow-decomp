@@ -121,7 +121,7 @@ void DarkSpin::UpdateTransform(float) {
     Vector3 pos;
     m_path.GetTransform(&pos, &m_forward, &m_pathUp);
     m_player->m_position = pos;
-    m_player->m_rotation = fn_8040F364(m_forward, m_pathUp);
+    m_player->m_rotation = ForwardUpToRotationZXY(m_forward, m_pathUp);
 }
 
 void DarkSpin::StartEffect() {

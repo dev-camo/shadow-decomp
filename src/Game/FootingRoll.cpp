@@ -94,7 +94,7 @@ void FootingRoll::UpdateBody(float dt) {
         switch (m_params.rotType) {
         case 0:
             m_angle += m_params.rotSpd * dt;
-            m_angle = fn_8040E99C(m_angle);
+            m_angle = NormalizeAngle(m_angle);
             break;
 
         case 1: {

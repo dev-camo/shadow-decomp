@@ -108,9 +108,9 @@ void ElecSmallCube::UpdateRotation(float dt) {
         }
     }
 
-    m_charInfo->m_rotation.x = InterpolateByRatio(m_rotationFrom.x, m_rotationTo.x, t, 1.0f - t);
-    m_charInfo->m_rotation.y = InterpolateByRatio(m_rotationFrom.y, m_rotationTo.y, t, 1.0f - t);
-    m_charInfo->m_rotation.z = InterpolateByRatio(m_rotationFrom.z, m_rotationTo.z, t, 1.0f - t);
+    m_charInfo->m_rotation.x = InterDivPosF(m_rotationFrom.x, m_rotationTo.x, t, 1.0f - t);
+    m_charInfo->m_rotation.y = InterDivPosF(m_rotationFrom.y, m_rotationTo.y, t, 1.0f - t);
+    m_charInfo->m_rotation.z = InterDivPosF(m_rotationFrom.z, m_rotationTo.z, t, 1.0f - t);
 
     if (m_timer > 1.1f) {
         m_timer = 0.0f;

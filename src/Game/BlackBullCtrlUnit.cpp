@@ -376,7 +376,7 @@ void BlackBullCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
     fn_80242F0C(&turned, m_blackBullParam->field_0x138, lbl_805FAD38 / 3.0f);
-    Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
+    Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
 
@@ -426,7 +426,7 @@ void BlackBullCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
     turned.RotateX(m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
     fn_80242F0C(&turned, target, lbl_805FAD38 / 6.0f);
     turned.RotateX(-m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
-    Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
+    Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
 

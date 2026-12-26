@@ -109,7 +109,7 @@ class ThrowObjectImpl {
      * 0), passes the velocity to SetDirection and adds the distance from m_prevPosition to
      * m_position to m_distance. */
     void Advance(float dt);
-    /* Stores the pitch and the yaw of direction (fn_8040F760) in m_rotation's x and y, unless
+    /* Stores the pitch and the yaw of direction (ForwardToAngles) in m_rotation's x and y, unless
      * direction's squared length is below 0.0001. */
     void SetDirection(const Vector3 &direction);
     /* Calls SweepSphere from m_prevPosition along the step to m_position, with every flag bit
@@ -168,7 +168,7 @@ void ThrowObjectImpl::SetDirection(const Vector3 &direction) {
         return;
     }
 
-    UnkRotation2 angles = fn_8040F760(direction);
+    UnkRotation2 angles = ForwardToAngles(direction);
 
     m_rotation.x = angles.x;
     m_rotation.y = angles.y;

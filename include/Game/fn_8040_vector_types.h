@@ -76,12 +76,12 @@ Matrix34 GetInverseRotatedMatrix(const Matrix34 *matrix, const UnkRotation3 *rot
  * placed among them instead and moves the other locals' stack offsets (measured); the instructions
  * are otherwise the same. */
 Vector3 RotateVector(const Vector3 &vector, const UnkRotation3 *rotation, RotateOrder order);
-/* Returns the rotation as a quaternion. The result by value is inferred: fn_8040F16C,
+/* Returns the rotation as a quaternion. The result by value is inferred: SlerpRotation,
  * ThrowBombImpl::UpdateFlying, and PierrotBall::Update place the result in a call temporary's stack
  * slot below named locals and pass it straight to Quat's copy constructor. */
 Quat RotationToQuat(const UnkRotation3 *rotation, RotateOrder order);
 /* Returns the angles of the quaternion's rotation for ROTATE_ORDER_ZXY, and zero angles for the
- * other two orders. The const reference is inferred: with it, fn_8040F16C passes the result of
+ * other two orders. The const reference is inferred: with it, SlerpRotation passes the result of
  * Quat::Slerp straight through and compiles to the original's argument order. */
 UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order);
 /* Store the angles of the matrix's rotation for ROTATE_ORDER_ZXY, ROTATE_ORDER_YXZ and
@@ -90,6 +90,88 @@ UnkRotation3 QuatToRotation(const Quat &quaternion, RotateOrder order);
 void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix);
 void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix);
 void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix);
+
+/* Single angles in radians (names inferred). */
+
+/* Returns the angle wrapped by whole turns into the range from -pi to pi. */
+float NormalizeAngle(float angle);
+/* Returns the angle wrapped by whole turns into the range from 0 to 2 * pi. */
+float NormalizeAnglePositive(float angle);
+/* Returns the angle between the two vectors, 0 to pi. */
+float AngleBetween(const Vector3 *a, const Vector3 *b);
+
+/* Directions as angles in radians: the pitch turns about the x axis, the yaw about the y axis and
+ * the roll about the z axis, and a vector is turned by the pitch before the yaw or the roll. The
+ * forward direction is (0, 0, -1) and the up direction (0, 1, 0). Pointers must be non-null
+ * (unchecked). GetAngleXY and GetAngleXZ have the names of two functions with the same formulas in
+ * an unstripped PS2 binary of Sonic Heroes; the other names are inferred. */
+
+/* Returns the pitch and the yaw that turn the forward direction into direction. The reference is
+ * inferred (the code is that of a pointer parameter): the laser bullet's Update (USA (GUPE8P)
+ * 0x80220DC4) and fn_8005A228 (0x8005A290) pass a negated vector in place, its temporary in the
+ * slot below the expression's result as for an argument bound to a reference; a named vector passed
+ * by address takes the slots the other way round (measured on the laser bullet). */
+UnkRotation2 ForwardToAngles(const Vector3 &direction);
+/* Returns the pitch and the yaw that turn the z axis (0, 0, 1) into direction. The reference is
+ * inferred (the code is that of a pointer parameter): six of the seven calls pass a temporary built
+ * just before the call, five a negated vector and one a copy of a transformed point, and load the
+ * result slot's address into r3 before the temporary's into r4 (USA (GUPE8P) calls at 0x80087624,
+ * 0x800A4128, 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh (0x800AC5AC) passes a
+ * member. */
+UnkRotation2 ZAxisToAngles(const Vector3 &direction);
+/* The same angles with a zero roll added. */
+UnkRotation3 ZAxisToRotation(const Vector3 *direction);
+/* Stores the same two angles. The const reference is inferred: TVehicleCarMove passes the result of
+ * a negation directly. */
+void GetAngleXY(const Vector3 &direction, float *pitch, float *yaw);
+/* Stores the pitch and the roll that turn the up direction into direction. */
+void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll);
+/* Returns the pitch and the yaw with a zero roll (its copy is at USA (GUPE8P) 0x800576CC; the
+ * by-value result and the reference are inferred, the code is that of pointer parameters). */
+inline UnkRotation3 AnglesToRotation(const UnkRotation2 &angles) {
+    return UnkRotation3(angles, 0.0f);
+}
+/* Return the rotation that turns the forward direction into forward and the up direction into up,
+ * for ROTATE_ORDER_ZXY, for ROTATE_ORDER_XYZ and for order, where ROTATE_ORDER_YXZ gives zero
+ * angles. The two directions are assumed to be perpendicular. The references of the first are
+ * inferred from VacuumContainer::Container::Update, which passes two temporaries in place (the code
+ * is that of pointer parameters). */
+UnkRotation3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up);
+UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up);
+UnkRotation3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order);
+
+/* Interpolation from one value to another (names inferred, except those of InterDivAngF and
+ * InterDivPosF). t is 0 at from and 1 at to; when it lies outside this range, LerpVector,
+ * SlerpRotation and SlerpMatrix return from or to. Pointers must be non-null (unchecked). */
+
+/* Goes the shorter way round (NormalizeAngle). */
+float LerpAngle(float from, float to, float t);
+Vector3 LerpVector(const Vector3 *from, const Vector3 *to, float t);
+/* Turns through quaternions. Between from and to only ROTATE_ORDER_ZXY gives a rotation; the other
+ * orders give zero angles, as QuatToRotation does. */
+UnkRotation3 SlerpRotation(const UnkRotation3 *from, const UnkRotation3 *to, RotateOrder order,
+                           float t);
+/* Turns through quaternions and moves linearly. The result by value is inferred (the code is that
+ * of a result pointer): GravitySignBoard copies the result into its member with Matrix34::Copy, and
+ * Player::Shadow::ShadowMotion copies it into a second stack matrix (USA (GUPE8P) 0x800B2018),
+ * which a result temporary reproduces. */
+Matrix34 SlerpMatrix(const Matrix34 *from, const Matrix34 *to, float t);
+/* Return the value that divides the range between from and to in the ratio a to b, the first for
+ * angles, the shorter way round. The names are those of two functions that lie side by side in an
+ * unstripped PS2 binary of Sonic Heroes and take the same arguments, the first with integer angles.
+ *
+ * The second is an inline function here: no copy of it is known, and its callers contain the
+ * formula of the first, not Sonic Heroes' (from * b + to * a) / (a + b). ElecCube and ElecSmallCube
+ * divide by t + (1.0f - t) (USA (GUPE8P) 0x8021BDFC and 0x8021AF48), the sum of the last two
+ * arguments that PathCtrl passes to InterDivAngF (0x80018564), and Vehicle::TVehicleCarMove, which
+ * passes 1.0f as b to InterDivAngF, adds 1.0f to a in the operand order of a parameter
+ * (0x801BD834). Written out at the seven places of its fn_801BD800, the formula gives 152 or 158
+ * words instead of 161. */
+float InterDivAngF(float from, float to, float a, float b);
+inline float InterDivPosF(float from, float to, float a, float b) {
+    float difference = to - from;
+    return from + difference * a / (a + b);
+}
 
 extern "C" {
 
@@ -101,41 +183,6 @@ extern UnkRotation3 lbl_805E07B8;
 /* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
  * Requires non-null translation and matrix. */
 void fn_80049690(Vector3 *translation, const Matrix34 *matrix);
-/* Blends angles using the wrapped difference and relative weights (description inferred). */
-float fn_8004924C(float from, float to, float a, float b);
-/* Returns the value that divides the range between from and to in the ratio a to b: fn_8004924C for
- * plain values.
- * Matching workaround: an inferred inline function (name inferred), of which no copy is known.
- * ElecCube and ElecSmallCube divide by t + (1.0f - t) (USA (GUPE8P) 0x8021BDFC and 0x8021AF48), the
- * sum of the last two arguments that PathCtrl passes to fn_8004924C (0x80018564).
- * Vehicle::TVehicleCarMove, which passes 1.0f as b to fn_8004924C, adds 1.0f to a in the operand
- * order of a parameter (0x801BD834). Written out at the seven places of fn_801BD800, the expression
- * gives 152 or 158 words instead of 161, in four orders and with locals for the difference, the
- * divisor or the product. The code is the same only with a local for each value that a caller
- * passes as a constant and one for the difference, as in the function. In the two cubes it is the
- * same with a local for the difference, but only with that divisor. Revisit when a release with a
- * copy turns up. */
-inline float InterpolateByRatio(float from, float to, float a, float b) {
-    float difference = to - from;
-    return from + difference * a / (a + b);
-}
-/* Quaternion, vector, interpolation and rotation-vector helpers used by the matrix and vector math
- * units, wherever they are defined. Their original names are unknown and the descriptions are
- * inferred from the code. A rotation vector holds the angles about the x, y and z axes; order is
- * the order in which they turn a vector. */
-/* Wraps an angle in radians into the range -pi to pi (behaviour inferred). */
-float fn_8040E99C(float angle);
-/* Interpolation of the segment in fn_8040EFA4.cpp: matrices through quaternions with a linear
- * translation, rotation vectors through quaternions, positions linearly, and angles the shorter
- * way round. The matrix interpolation returns its result by value (inferred; the code is that of
- * a result pointer): GravitySignBoard copies the result into its member with Matrix34::Copy, and
- * Player::Shadow::ShadowMotion copies it into a second stack matrix (USA (GUPE8P) 0x800B2018),
- * which a result temporary reproduces. */
-Matrix34 fn_8040EFA4(const Matrix34 *from, const Matrix34 *to, float t);
-UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, RotateOrder order,
-                         float t);
-Vector3 fn_8040F268(const Vector3 *from, const Vector3 *to, float t);
-float fn_8040F314(float from, float to, float t);
 /* Absolute value. Units built with the MSL headers use the inline definition in
  * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration. */
 float fn_8000A980(float value);
@@ -146,27 +193,6 @@ float fn_8000A980(float value);
 inline float fn_80181F18(float a, float b) {
     return a < b ? a : b;
 }
-/* Wraps an angle in radians by one turn: the fractional part (fn_8040EA40) of angle / (2 * pi)
- * times 2 * pi, plus 2 * pi when that is negative (behaviour from its body). */
-float fn_8040E9D8(float angle);
-/* Functions defined in fn_8040F364.cpp (descriptions inferred; fn_8040FB88 is declared below, after
- * this block, as it returns bool). */
-/* Rotation vector of a forward and an up direction, in the order ROTATE_ORDER_ZXY (fn_8040F364,
- * declared below for C++ only, as it takes references) and ROTATE_ORDER_XYZ (fn_8040F450), and the
- * one of them that order selects (fn_8040F5F4; ROTATE_ORDER_YXZ gives the zero vector). They return
- * the vector by value. */
-UnkRotation3 fn_8040F450(const Vector3 *forward, const Vector3 *up);
-UnkRotation3 fn_8040F5F4(const Vector3 *forward, const Vector3 *up, RotateOrder order);
-/* Pitch and yaw of a direction, by two conventions (fn_8040F664 and fn_8040F760, declared below
- * for C++ only, as they take references), and the first of them with a zero roll added
- * (fn_8040F7F8). */
-UnkRotation3 fn_8040F7F8(const Vector3 *direction);
-/* Stores the pitch and the yaw of a direction (behaviour inferred from its body, which takes
- * atan2 of the x and z components and corrects the quadrant). The const reference is inferred:
- * TVehicleCarMove passes the result of a negation directly. */
-void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw);
-/* Angle between two vectors, in radians. */
-float fn_8040F8FC(const Vector3 *a, const Vector3 *b);
 /* Reads the translation column of the matrix into a vector (fn_8040FAA0, and fn_8040FB08 that
  * returns it); fn_8040FA20 below writes it. */
 void fn_8040FAA0(Vector3 *translation, const Matrix34 *matrix);
@@ -208,31 +234,6 @@ extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
  * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
  * sp+0x60. */
 extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
-
-/* The rotation vector of a forward and an up direction in the order ROTATE_ORDER_ZXY (see
- * fn_8040F5F4 above). The references are inferred from VacuumContainer::Container::Update, which
- * passes two temporaries in place (the code is that of pointer parameters). */
-extern "C" UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up);
-
-/* Pitch and yaw of a direction (see fn_8040F760 above). The reference is inferred (the code is
- * that of a pointer parameter): six of the seven calls pass a temporary built just before the
- * call, five a negated vector and one a copy of a transformed point, and load the result slot's
- * address into r3 before the temporary's into r4 (USA (GUPE8P) calls at 0x80087624, 0x800A4128,
- * 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh (0x800AC5AC) passes a member. */
-extern "C" UnkRotation2 fn_8040F664(const Vector3 &direction);
-/* Pitch and yaw of a direction by the other convention (see above). The reference is inferred
- * (the code is that of a pointer parameter): the laser bullet's Update (USA (GUPE8P) 0x80220DC4)
- * and fn_8005A228 (0x8005A290) pass a negated vector in place, its temporary in the slot below the
- * expression's result as for an argument bound to a reference; a named vector passed by address
- * takes the slots the other way round (measured on the laser bullet). */
-extern "C" UnkRotation2 fn_8040F760(const Vector3 &direction);
-
-/* The rotation vector (angles.x, angles.y, 0): pitch and yaw with a zero roll (behaviour from its
- * body, USA (GUPE8P) 0x800576CC; the by-value result and the reference are inferred, the code is
- * that of pointer parameters). */
-extern "C" inline UnkRotation3 fn_800576CC(const UnkRotation2 &angles) {
-    return UnkRotation3(angles, 0.0f);
-}
 
 /* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
  * output may be null. onto is assumed to be of unit length; it is not normalised. The const

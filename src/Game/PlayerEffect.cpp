@@ -1095,7 +1095,7 @@ void Footmark::Update(float) {
             element = m_effect.lock();
         }
         if (element.get() != 0) {
-            UnkRotation2 angles = fn_8040F664(-direction);
+            UnkRotation2 angles = ZAxisToAngles(-direction);
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
             if (m_player->IsHidden()) {

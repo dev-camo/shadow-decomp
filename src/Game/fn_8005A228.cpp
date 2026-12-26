@@ -225,5 +225,5 @@ extern "C" Weapon::Bullet::BulletPosition fn_8005A228(const UnkParams_80051D10 &
     }
     return Weapon::Bullet::BulletPosition(params.field_0x10,
                                           params.field_0x1C.Normalized() * (speed + bonus),
-                                          UnkRotation3(fn_8040F760(-params.field_0x1C), 0.0f));
+                                          UnkRotation3(ForwardToAngles(-params.field_0x1C), 0.0f));
 }

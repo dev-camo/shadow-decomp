@@ -72,7 +72,7 @@ const char *GravitySignBoard::s_name = "GravitySignBoard";
 static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
     if (!fn_8000AD08(direction, &lbl_80584360)) {
         Vector3 axis = Cross(lbl_80584360, *direction);
-        *matrix = fn_8040FD8C(axis, fn_8040F8FC(&lbl_80584360, direction));
+        *matrix = fn_8040FD8C(axis, AngleBetween(&lbl_80584360, direction));
     } else {
         *matrix = lbl_805E0720;
     }
@@ -131,7 +131,7 @@ void GravitySignBoard::UpdateBody(float dt) {
             BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
             m_state = 0;
         } else {
-            m_turn = fn_8040EFA4(&m_turnFrom, &m_turnTo, m_timer / 0.5f);
+            m_turn = SlerpMatrix(&m_turnFrom, &m_turnTo, m_timer / 0.5f);
         }
         UpdateModelMatrix();
         break;

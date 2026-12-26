@@ -131,7 +131,7 @@ extern Vector3 lbl_805E07A0; /* zero */
  * This is not Vector2, although both are two floats: the game has two functions that clear two
  * floats. Vector2's is at 0x8040CC5C in USA (GUPE8P); this one is at 0x8040E988, beside
  * UnkRotation3's, and its six call sites all clear angles. In one of them,
- * Player::Shadow::HeadRotation::Update, the value that is cleared also receives fn_8040F760's
+ * Player::Shadow::HeadRotation::Update, the value that is cleared also receives ForwardToAngles's
  * result. The zero values are two variables as well: lbl_805F1358 is Vector2's, and lbl_805E07B0
  * lies beside UnkRotation3's. */
 struct UnkRotation2 {
@@ -151,8 +151,8 @@ CHECK_SIZEOF(UnkRotation2, 0x8);
  * UnkMeteorsParams_8021FCE4::m_rotateSpeed. It is a type of its own because the original copies
  * these values inline, member by member, in places where it copies positions and directions through
  * the out-of-line copy members of Vector3: for example by value to LoadTransformedPath, in the
- * rotation-vector interpolation fn_8040F16C, and in the EnergyCoreTask constructor, which does both
- * one after the other. This is not universal: stMtnSetPositionAndRotation copies the angles it
+ * rotation-vector interpolation SlerpRotation, and in the EnergyCoreTask constructor, which does
+ * both one after the other. This is not universal: stMtnSetPositionAndRotation copies the angles it
  * stores through the assignment (0x800091D0 at 0x804173E8). */
 struct UnkRotation3 {
     /* Unlike Vector3's, this default constructor sets the components to zero. Its copy is at

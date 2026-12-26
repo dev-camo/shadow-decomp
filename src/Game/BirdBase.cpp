@@ -502,7 +502,7 @@ void BirdBase::UpdatePathFlight(float dt) {
         Vector3 pathForward;
         Vector3 pathUp;
         m_pathFollower.GetPose(&point, &pathForward, &pathUp);
-        UnkRotation3 pathRotation = fn_8040F364(pathForward, pathUp);
+        UnkRotation3 pathRotation = ForwardUpToRotationZXY(pathForward, pathUp);
         Vector3 offset(m_pathOffset.x, m_pathOffset.y, 0.0f);
         offset = RotateZ(offset, pathRotation.z);
         offset = RotateX(offset, pathRotation.x);
@@ -525,7 +525,7 @@ Matrix34 BirdBase::GetInversePathFrame() {
     Vector3 forward;
     Vector3 up;
     m_pathFollower.GetPose(&point, &forward, &up);
-    UnkRotation3 rotation = fn_8040F364(forward, up);
+    UnkRotation3 rotation = ForwardUpToRotationZXY(forward, up);
     Matrix34 frame = lbl_805E0720;
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);
@@ -544,8 +544,8 @@ void BirdBase::EnterPathFlight() {
     toPath.RotateY(m_rotation.y);
     toPath.RotateX(m_rotation.x);
     toPath.RotateZ(m_rotation.z);
-    m_pathRotation =
-        fn_8040F364(toPath * Vector3(0.0f, 0.0f, -1.0f), toPath * Vector3(0.0f, 1.0f, 0.0f));
+    m_pathRotation = ForwardUpToRotationZXY(toPath * Vector3(0.0f, 0.0f, -1.0f),
+                                            toPath * Vector3(0.0f, 1.0f, 0.0f));
 }
 
 void BirdBase::ClampToPath() {
@@ -585,7 +585,7 @@ void BirdBase::UpdateRotation(float dt) {
         Vector3 forward;
         Vector3 up;
         m_pathFollower.GetPose(0, &forward, &up);
-        UnkRotation3 pathRotation = fn_8040F364(forward, up);
+        UnkRotation3 pathRotation = ForwardUpToRotationZXY(forward, up);
         Matrix34 frame = lbl_805E0720;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
@@ -611,7 +611,7 @@ void BirdBase::UpdateRotation(float dt) {
             if (t > 0.5f) {
                 t = 0.5f;
             }
-            m_pathRotation = fn_8040F16C(&m_pathRotation, &level, ROTATE_ORDER_ZXY, t);
+            m_pathRotation = SlerpRotation(&m_pathRotation, &level, ROTATE_ORDER_ZXY, t);
         }
 
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
@@ -634,13 +634,13 @@ void BirdBase::UpdateRotation(float dt) {
         frame.RotateY(m_pathRotation.y);
         frame.RotateX(m_pathRotation.x);
         frame.RotateZ(m_pathRotation.z);
-        m_rotation =
-            fn_8040F364(frame * Vector3(0.0f, 0.0f, -1.0f), frame * Vector3(0.0f, 1.0f, 0.0f));
+        m_rotation = ForwardUpToRotationZXY(frame * Vector3(0.0f, 0.0f, -1.0f),
+                                            frame * Vector3(0.0f, 1.0f, 0.0f));
     } else if (m_pathFollower.IsAttached()) {
         Vector3 forward;
         Vector3 up;
         m_pathFollower.GetPose(0, &forward, &up);
-        UnkRotation3 pathRotation = fn_8040F364(forward, up);
+        UnkRotation3 pathRotation = ForwardUpToRotationZXY(forward, up);
         Matrix34 frame = lbl_805E0720;
         frame.RotateY(pathRotation.y);
         frame.RotateX(pathRotation.x);
@@ -651,8 +651,8 @@ void BirdBase::UpdateRotation(float dt) {
         local.RotateX(m_rotation.x);
         local.RotateZ(m_rotation.z);
         UnkRotation3 rotation;
-        rotation =
-            fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
+        rotation = ForwardUpToRotationZXY(local * Vector3(0.0f, 0.0f, -1.0f),
+                                          local * Vector3(0.0f, 1.0f, 0.0f));
 
         if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
             UnkRotation2 turn;
@@ -669,8 +669,8 @@ void BirdBase::UpdateRotation(float dt) {
             if (0.0f != turn.y) {
                 local.RotateY(turn.y);
             }
-            rotation =
-                fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
+            rotation = ForwardUpToRotationZXY(local * Vector3(0.0f, 0.0f, -1.0f),
+                                              local * Vector3(0.0f, 1.0f, 0.0f));
         }
 
         if (m_flags.Test(FLAG_AUTO_LEVEL)) {
@@ -682,7 +682,7 @@ void BirdBase::UpdateRotation(float dt) {
             if (t > 0.5f) {
                 t = 0.5f;
             }
-            rotation = fn_8040F16C(&rotation, &level, ROTATE_ORDER_ZXY, t);
+            rotation = SlerpRotation(&rotation, &level, ROTATE_ORDER_ZXY, t);
             local.SetIdentity();
             local.RotateY(rotation.y);
             local.RotateX(rotation.x);
@@ -713,8 +713,8 @@ void BirdBase::UpdateRotation(float dt) {
         }
 
         Matrix34 world(frame * local);
-        m_rotation =
-            fn_8040F364(world * Vector3(0.0f, 0.0f, -1.0f), world * Vector3(0.0f, 1.0f, 0.0f));
+        m_rotation = ForwardUpToRotationZXY(world * Vector3(0.0f, 0.0f, -1.0f),
+                                            world * Vector3(0.0f, 1.0f, 0.0f));
     }
 }
 

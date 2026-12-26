@@ -123,7 +123,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
-        angles = fn_8040F760(direction);
+        angles = ForwardToAngles(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
         if (angles.x > 30.0f * toRadians) {
             angles.x = 30.0f * toRadians;
@@ -136,8 +136,8 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
             angles.y = -(10.0f * toRadians);
         }
     }
-    ninja->m_armAngles.x = fn_8040F314(ninja->m_armAngles.x, angles.x, 0.2f * fn_8018F860(ninja));
-    ninja->m_armAngles.y = fn_8040F314(ninja->m_armAngles.y, angles.y, 0.2f * fn_8018F860(ninja));
+    ninja->m_armAngles.x = LerpAngle(ninja->m_armAngles.x, angles.x, 0.2f * fn_8018F860(ninja));
+    ninja->m_armAngles.y = LerpAngle(ninja->m_armAngles.y, angles.y, 0.2f * fn_8018F860(ninja));
     Matrix34 turn;
     turn.SetIdentity();
     turn.RotateY(ninja->m_armAngles.y + fn_8017C684(ninja)->y);

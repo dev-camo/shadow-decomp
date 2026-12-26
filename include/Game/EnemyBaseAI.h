@@ -107,7 +107,7 @@ struct Unk8019F2D4 {
      * target when it is within the step. The step is half the remaining difference, first capped
      * at field_0x8 times the AI's field_0x20 and then raised to at least one degree (in
      * fn_8019F53C, 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded.
-     * fn_8019F2E0 (0x8019F2E0) turns the x and y angles towards the two angles that fn_8040F760
+     * fn_8019F2E0 (0x8019F2E0) turns the x and y angles towards the two angles that ForwardToAngles
      * gives for direction, the first limited to 45 degrees either way, and the z angle towards 0
      * by field_0x8 times field_0x20; it returns true when both the x and the y angle are within
      * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards std::atan2 of direction's

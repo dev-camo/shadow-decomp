@@ -223,7 +223,7 @@ void ChaosControl::UpdateTransform(float) {
     Vector3 up;
     m_path.GetTransform(&pos, &forward, &up);
     m_player->m_position = pos;
-    m_player->m_rotation = fn_8040F364(forward, up);
+    m_player->m_rotation = ForwardUpToRotationZXY(forward, up);
 }
 
 void ChaosControl::PrintDebug() {}

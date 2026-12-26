@@ -58,13 +58,13 @@ class EnemyCharInfo : public CharInfo {
         }
         return false;
     }
-    /* Turns m_rotation.y to the direction's yaw, m_rotation.x to its pitch (fn_8040F760), limited
-     * to field_0xB8 either way, and m_rotation.z to 0. Returns whether the yaw and the pitch are
-     * within 0.0001 of these angles then (USA (GUPE8P) 0x8029E488; behaviour from its body, name a
-     * placeholder). */
+    /* Turns m_rotation.y to the direction's yaw, m_rotation.x to its pitch (ForwardToAngles),
+     * limited to field_0xB8 either way, and m_rotation.z to 0. Returns whether the yaw and the
+     * pitch are within 0.0001 of these angles then (USA (GUPE8P) 0x8029E488; behaviour from its
+     * body, name a placeholder). */
     bool fn_8029E488(const Vector3 &target, float turnSpeed) {
         Vector3 direction = Vector3(target - m_position);
-        UnkRotation2 angles = fn_8040F760(direction);
+        UnkRotation2 angles = ForwardToAngles(direction);
         float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
         if (angles.x > field_0xB8) {
             angles.x = field_0xB8;

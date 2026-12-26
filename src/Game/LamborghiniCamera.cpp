@@ -264,7 +264,7 @@ void LamborghiniImpl::UpdatePoints(float dt) {
 
     oldFlat.Normalize();
     newFlat.Normalize();
-    float angle = fn_8040F8FC(&oldFlat, &newFlat);
+    float angle = AngleBetween(&oldFlat, &newFlat);
     float maxTurn = dt * DegreesToRadians(300.0f);
 
     if (angle > maxTurn) {
