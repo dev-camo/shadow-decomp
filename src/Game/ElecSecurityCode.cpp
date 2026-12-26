@@ -62,8 +62,8 @@ static GadgetModelPart *fn_80157A6C(GadgetModelPart *part, void *userData) {
 }
 
 ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
-                                   ElecSecurityCodeGenerator *generator, const Vector2 &rotation,
-                                   s32 splitSide)
+                                   ElecSecurityCodeGenerator *generator,
+                                   const UnkRotation2 &rotation, s32 splitSide)
     : m_type(type), m_rotation(rotation), m_splitSide(splitSide) {
     m_time = 0.0f;
     m_state = 0;
@@ -245,7 +245,7 @@ void ElecSecurityCode::Chase(float dt) {
     /* nearest is used without a null test, as in the original. */
     Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
-    Vector2 rotation = fn_8040F760(toNearest);
+    UnkRotation2 rotation = fn_8040F760(toNearest);
 
     m_rotation.x = fn_8012773C(rotation.x, m_rotation.x, s_turnStep);
     m_rotation.y = fn_8012773C(rotation.y, m_rotation.y, s_turnStep);
@@ -270,7 +270,7 @@ void ElecSecurityCode::MoveApart(float dt) {
     /* nearest is used without a null test, as in the original. */
     Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
-    Vector2 rotation = fn_8040F760(toNearest);
+    UnkRotation2 rotation = fn_8040F760(toNearest);
 
     switch (m_splitSide) {
     case 1:

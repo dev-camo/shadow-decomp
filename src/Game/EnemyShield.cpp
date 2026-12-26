@@ -66,7 +66,7 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
     m_timer = 1.5f;
     m_pos.Clear();
     m_vel.Clear();
-    fn_8040E970(&m_rot);
+    m_rot.Clear();
 }
 
 /* Loads the shield model and attaches it to the owner's frame id (requires non-null

@@ -159,7 +159,7 @@ Vector3 BkChibiChaos::GetRandomPosition() {
 
 void BkChibiChaos::PlaceAtRandomPosition() {
     m_charInfo->m_position = GetRandomPosition();
-    Vector2 angles = fn_8040F760(m_charInfo->m_position - *fn_80198BD8(m_owner));
+    UnkRotation2 angles = fn_8040F760(m_charInfo->m_position - *fn_80198BD8(m_owner));
     m_charInfo->m_rotation.x = angles.x;
     m_charInfo->m_rotation.y = angles.y;
 }
@@ -205,7 +205,7 @@ void BkChibiChaos::Update(float dt) {
         }
         fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     0.1f, dt);
-        Vector2 angles = fn_8040F760(m_charInfo->m_velocity);
+        UnkRotation2 angles = fn_8040F760(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
@@ -234,7 +234,7 @@ void BkChibiChaos::Update(float dt) {
         Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) / m_owner->GetCombineTime());
         m_charInfo->m_velocity = velocity;
         fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &lbl_805E07A0, 0.1f, dt);
-        Vector2 angles = fn_8040F760(m_charInfo->m_velocity);
+        UnkRotation2 angles = fn_8040F760(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
@@ -264,7 +264,7 @@ void BkChibiChaos::Update(float dt) {
         }
         fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     0.1f, dt);
-        Vector2 angles = fn_8040F760(m_charInfo->m_velocity);
+        UnkRotation2 angles = fn_8040F760(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = fn_8040F314(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = fn_8040F314(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (distance < 5.0f) {
@@ -381,7 +381,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     float targetScale = 1.0f;
-    Vector2 angles(0.0f, 0.0f);
+    UnkRotation2 angles;
     Vector3 offset(chaos->Enemy::field_0x6C - *fn_8017C690(chaos));
     float distance = offset.Length();
     float range = 50.0f * chaos->m_bodyScale;
@@ -459,8 +459,8 @@ BkChaos::BkChaos()
     UnkRegistry_8010A458::Instance()->Register("CHAOSBODY_UVA", bodyAnimation);
     void *dropAnimation = resources->GetData(m_resourceKey, 6);
     UnkRegistry_8010A458::Instance()->Register("CHIBIDROP_UVA", dropAnimation);
-    fn_8040E970(&m_armRotations[0]);
-    fn_8040E970(&m_armRotations[1]);
+    m_armRotations[0].Clear();
+    m_armRotations[1].Clear();
     m_armScales[0] = 1.0f;
     m_armScales[1] = 1.0f;
     m_armStretchCount = 0;

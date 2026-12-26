@@ -55,7 +55,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             /* The second lookup must still return a live character. The original calls both
              * operator-> functions and operator- here. Naming the result of Vector3::Normalized
              * makes the compiler inline all three. */
-            Vector2 rotation =
+            UnkRotation2 rotation =
                 fn_8040F760((nearest->m_position - m_charInfo->m_position).Normalized());
 
             m_codes.push_back(

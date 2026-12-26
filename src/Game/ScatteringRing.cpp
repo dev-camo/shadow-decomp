@@ -83,7 +83,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         velocity = matrix * speed;
         param.position = record.position;
         param.velocity = velocity;
-        fn_8040E970(&param.rotation);
+        param.rotation.Clear();
         param.field_0x24 = 0.0f;
         param.time = 5.0f;
         param.floor = 6.0f;

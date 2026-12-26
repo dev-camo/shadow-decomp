@@ -145,7 +145,7 @@ CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
     m_hits.reserve(8);
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_CITY_LASER_HOLDER, CharInfo::CATEGORY_GADGET);
-    fn_8040E970(&m_charInfo->m_rotation);
+    m_charInfo->m_rotation.Clear();
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetComId(&m_comId);
 

@@ -115,7 +115,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(fn_8040FB08(&node));
-    Vector2 angles(0.0f, 0.0f);
+    UnkRotation2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(ninja), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
@@ -148,7 +148,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
-BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0), m_armAngles(0.0f, 0.0f) {
+BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0) {
     m_warpPos = POS_0;
     m_warping = false;
     m_enemy = this;
@@ -157,7 +157,7 @@ BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0), m_armAngles
     m_disappearMatrix.SetIdentity();
     m_disappearRatio = 0.0f;
     m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
-    fn_8040E988(&m_armAngles);
+    m_armAngles.Clear();
 }
 
 BkNinja::~BkNinja() {

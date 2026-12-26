@@ -17,7 +17,7 @@ CharInfo::CharInfo(Id id) {
     m_position.Clear();
     m_velocity.Clear();
     m_acceleration.Clear();
-    fn_8040E970(&m_rotation);
+    m_rotation.Clear();
     m_category = CATEGORY_NONE;
     m_weaponKind = 0;
     m_frameTime = &g_gameState.frameTime.character;

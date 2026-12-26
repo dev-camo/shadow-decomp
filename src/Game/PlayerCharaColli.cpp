@@ -869,7 +869,7 @@ void PlayerCharaColliImpl::Update() {
 
     Vector3 midPos((m_player->m_position + m_player->m_previousPosition) * 0.5f);
     Vector3 delta(m_player->m_position - m_player->m_previousPosition);
-    Vector2 angles = fn_8040F760(delta);
+    UnkRotation2 angles = fn_8040F760(delta);
     UnkRotation3 rot(angles, 0.0f);
     m_collision->SetPosition(midPos);
     m_collision->SetRotation(rot);

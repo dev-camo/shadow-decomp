@@ -105,7 +105,7 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
 }
 
 extern "C" void fn_8019B0B0(Enemy *enemy, const Vector3 *direction) {
-    Vector2 angles = fn_8040F760(*direction);
+    UnkRotation2 angles = fn_8040F760(*direction);
     enemy->field_0x84.x = angles.x;
     enemy->field_0x84.y = angles.y;
     enemy->field_0x84.z = 0.0f;

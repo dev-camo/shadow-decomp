@@ -137,7 +137,7 @@ void ChaosSpear::UpdateEffectMatrix() {
     if (effect.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(m_motion.position));
 
-        Vector2 angles = fn_8040F664(-m_motion.velocity);
+        UnkRotation2 angles = fn_8040F664(-m_motion.velocity);
 
         matrix.RotateX(angles.x);
         matrix.RotateY(angles.y);

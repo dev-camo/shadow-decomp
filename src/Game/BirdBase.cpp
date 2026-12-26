@@ -39,7 +39,7 @@ BirdBase::BirdBase(int kind, const BirdBaseParams *params) : TVehicleBase(kind),
     m_model = 0;
     m_camera = 0;
     m_vehicleAttack.fn_801B4DD0(this);
-    fn_8040E970(&m_pathRotation);
+    m_pathRotation.Clear();
     m_pathOffset.Clear();
     m_pathVelocity.Clear();
     m_pathAccel.Clear();
@@ -602,7 +602,7 @@ void BirdBase::UpdateRotation(float dt) {
 
         if (m_flags.Test(FLAG_AUTO_LEVEL)) {
             UnkRotation3 level;
-            fn_8040E970(&level);
+            level.Clear();
             Vector3 heading(0.0f, 0.0f, -1.0f);
             heading = RotateX(heading, m_pathRotation.x);
             heading = RotateY(heading, m_pathRotation.y);
@@ -617,8 +617,8 @@ void BirdBase::UpdateRotation(float dt) {
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
             float yLimit = fn_8000AB90(m_params->maxYawDeg);
             float xLimit = fn_8000AB90(m_params->maxPitchDeg);
-            Vector2 unused(0.0f, 0.0f);
-            fn_8040E988(&unused);
+            UnkRotation2 unused;
+            unused.Clear();
             if (m_pathRotation.x > xLimit) {
                 m_pathRotation.x = xLimit;
             } else if (m_pathRotation.x < -xLimit) {
@@ -655,8 +655,8 @@ void BirdBase::UpdateRotation(float dt) {
             fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
 
         if (m_flags.Test(FLAG_HAS_STEER_INPUT)) {
-            Vector2 turn(0.0f, 0.0f);
-            fn_8040E988(&turn);
+            UnkRotation2 turn;
+            turn.Clear();
             if (!fn_8000A950(m_steerInput.x)) {
                 turn.y = dt * (-m_steerInput.x * m_params->yawRate);
             }
@@ -675,7 +675,7 @@ void BirdBase::UpdateRotation(float dt) {
 
         if (m_flags.Test(FLAG_AUTO_LEVEL)) {
             UnkRotation3 level;
-            fn_8040E970(&level);
+            level.Clear();
             Vector3 heading(local * Vector3(0.0f, 0.0f, -1.0f));
             float angle = SafeAcos(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
             float t = DegreesToRadians(m_params->autoLevelDeg) / angle;
@@ -692,8 +692,8 @@ void BirdBase::UpdateRotation(float dt) {
         if (m_flags.Test(FLAG_LIMIT_ANGLES)) {
             float yLimit = fn_8000AB90(m_params->maxYawDeg);
             float xLimit = fn_8000AB90(m_params->maxPitchDeg);
-            Vector2 correction(0.0f, 0.0f);
-            fn_8040E988(&correction);
+            UnkRotation2 correction;
+            correction.Clear();
             if (rotation.x > xLimit) {
                 correction.x = -(rotation.x - xLimit);
             } else if (rotation.x < -xLimit) {

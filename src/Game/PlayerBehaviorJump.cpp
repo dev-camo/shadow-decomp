@@ -266,7 +266,7 @@ void Jump::Update(float dt) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     if (m_flags.Test(FLAG_FACE_MOVEMENT)) {
         Vector3 localDir(m_player->m_upMatrix.Inverse() * -m_player->m_velocity);
-        Vector2 angles = fn_8040F664(localDir);
+        UnkRotation2 angles = fn_8040F664(localDir);
         m_player->m_rotation.x = angles.x;
         if (fn_8000A980(Dot(localDir.Normalized(), m_player->m_worldUp)) < 0.998f) {
             m_player->m_rotation.y = angles.y;

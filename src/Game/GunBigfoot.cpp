@@ -153,7 +153,7 @@ static void AimGun(_stMtnCallbackParam *data) {
     if (bigfoot != NULL && bigfoot->m_aiming) {
         Vector3 local(node.Inverse() * bigfoot->GetAimPosition());
         Vector3 direction(local.Normalized());
-        Vector2 angles = fn_8040F760(direction);
+        UnkRotation2 angles = fn_8040F760(direction);
         angleX = angles.x;
         angleY = angles.y;
         if (!bigfoot->m_hovering) {
@@ -194,7 +194,7 @@ GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), m_weapon(NULL) 
     m_hovering = false;
     m_hoverSoundActive = false;
     m_aiming = false;
-    fn_8040E970(&m_gunAngles);
+    m_gunAngles.Clear();
     m_aimPosition.Clear();
 }
 

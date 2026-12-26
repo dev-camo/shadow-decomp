@@ -159,7 +159,7 @@ void ControlCannon::UpdateAimEffect() {
     if (m_owner->m_owner->m_motion->IsAimed()) {
         UnkResult_80051B58 hit = m_weapon->fn_8005E014();
         if (hit.field_0x34) {
-            Vector2 angles = fn_8040F760(hit.field_0x18.Normalized());
+            UnkRotation2 angles = fn_8040F760(hit.field_0x18.Normalized());
             Vector3 rotation(angles.x, angles.y, 0.0f);
             effect->SetBasePosition(hit.field_0x0);
             effect->SetBaseRotation(rotation);

@@ -661,7 +661,7 @@ void Walker::fn_801ACC84(float dt) {
         return;
     }
 
-    Vector2 angles = fn_8040F664(-field_0xF8);
+    UnkRotation2 angles = fn_8040F664(-field_0xF8);
     float turn = dt * DegreesToRadians(125.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);

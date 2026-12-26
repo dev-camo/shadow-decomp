@@ -278,7 +278,7 @@ void UpDownReel::ReadOwner(SetAdapter *owner) {
     m_ropeLength = m_params.length;
     m_state = STATE_WAITING;
     m_rideFlags.Clear();
-    fn_8040E970(&m_handleRotation);
+    m_handleRotation.Clear();
 }
 
 void UpDownReel::UpdateModelMatrix() {

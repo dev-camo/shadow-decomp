@@ -72,7 +72,7 @@ void BatteryArmy::fn_801B634C() {
     field_0xA4 = 0;
     memset(m_frames, 0, sizeof(m_frames));
     memset(m_frameMatrices, 0, sizeof(m_frameMatrices));
-    fn_8040E970(&m_angles);
+    m_angles.Clear();
     m_flags.Clear();
 
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xC3);

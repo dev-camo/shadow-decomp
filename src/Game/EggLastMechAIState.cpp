@@ -129,7 +129,7 @@ static void BeginEvent(EggLastMech *mech, EventId index) {
         mech->GetCamera()->PlayMotion(event->enterCamera, mech->m_position, mech->m_rotation);
     } else {
         mech->m_position.Clear();
-        fn_8040E970(&mech->m_rotation);
+        mech->m_rotation.Clear();
         mech->m_acceleration.Clear();
         mech->m_velocity.Clear();
         mech->GetCamera()->PlayMotion(event->enterCamera, lbl_805E07A0, lbl_805E07B8);
