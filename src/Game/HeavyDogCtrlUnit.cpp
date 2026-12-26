@@ -63,12 +63,12 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 #include <cmath>
 
 /* Copies the player's position to field_0x194 and field_0x17C, then moves field_0x188 towards
- * field_0x17C by at most field_0xB4 per unit of time and keeps the result in both. From the boss
- * to that point it stores the height (field_0x1B4), the horizontal distance (field_0x1B0) and the
- * direction (field_0x1BC); field_0x1B8 gets the direction of field_0x17C from the origin, or the
- * player's facing when that point is within 10 units of the origin, and field_0x110 the boss's own
- * direction from the origin. The lock-on target (field_0x1A0) follows field_0x17C; without one,
- * the player's lock-on is given the player's current target.
+ * field_0x17C by at most m_params.field_0x40 per unit of time and keeps the result in both. From
+ * the boss to that point it stores the height (field_0x1B4), the horizontal distance (field_0x1B0)
+ * and the direction (field_0x1BC); field_0x1B8 gets the direction of field_0x17C from the origin,
+ * or the player's facing when that point is within 10 units of the origin, and field_0x110 the
+ * boss's own direction from the origin. The lock-on target (field_0x1A0) follows field_0x17C;
+ * without one, the player's lock-on is given the player's current target.
  *
  * The player lock can fail in the constructor, in Update, or both. With both locks: all points
  * come from the player. Constructor lock only: field_0x17C and field_0x194 stay unset and Update
@@ -257,9 +257,10 @@ HeavyDogCtrlUnit_Rotate::~HeavyDogCtrlUnit_Rotate() {}
 
 /* Turns the boss towards the selected launcher's heading subtracted from field_0x1BC, or,
  * while the boss is moving (its velocity field_0x11C faster than 0.0001, with field_0x116 set,
- * field_0x114 clear and field_0x108 above field_0x84), towards its own direction of movement.
- * The turn speed is field_0x90 degrees per unit of time, kept in field_0x134 with the turn's
- * sign; no turn happens while field_0x115 is set. field_0x10C keeps the remaining turn. */
+ * field_0x114 clear and field_0x108 above m_params.field_0x10), towards its own direction of
+ * movement. The turn speed is m_params.field_0x1C degrees per unit of time, kept in field_0x134
+ * with the turn's sign; no turn happens while field_0x115 is set. field_0x10C keeps the remaining
+ * turn. */
 bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
     float heading = m_heavyDogParam->field_0x1BC -
                     m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x4;
@@ -517,11 +518,12 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
 
 /* Motion callback of node m_node. A launcher whose entry's presence byte is clear keeps its
  * explosion effect, if any, on the node and scales the node to nothing. Every launcher but the
- * last raises its barrel while it is the selected launcher and aiming (m_aiming), at field_0xC8
- * degrees per unit of time up to the player's elevation plus field_0xC4 degrees, at most 45
- * degrees, and is aimed (m_aimed) once it gets there; otherwise it lowers the barrel back to 0.
- * The last launcher is aimed as soon as it aims. The target follows the node, and the entry's
- * field_0x4 gets the node's heading in the frame of node 4010, wrapped into [-pi, pi]. */
+ * last raises its barrel while it is the selected launcher and aiming (m_aiming), at
+ * m_params.field_0x54 degrees per unit of time up to the player's elevation plus
+ * m_params.field_0x50 degrees, at most 45 degrees, and is aimed (m_aimed) once it gets there;
+ * otherwise it lowers the barrel back to 0. The last launcher is aimed as soon as it aims. The
+ * target follows the node, and the entry's field_0x4 gets the node's heading in the frame of node
+ * 4010, wrapped into [-pi, pi]. */
 void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
@@ -600,15 +602,15 @@ HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int no
     m_angularSpeed = 0.0f;
     if (m_heavyDogParam->field_0x3C != 0) {
         m_positionCallback = boost::function1<void, _stMtnCallbackParam &>(
-            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B33C, this, _1));
+            boost::bind(&HeavyDogCtrlUnit_Engine::OnPositionNode, this, _1));
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, DispatchMotionCallback,
                              &m_positionCallback);
         m_tiltCallback = boost::function1<void, _stMtnCallbackParam &>(
-            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024B128, this, _1));
+            boost::bind(&HeavyDogCtrlUnit_Engine::OnTiltNode, this, _1));
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 1, DispatchMotionCallback,
                              &m_tiltCallback);
         m_exhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
-            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AFD4, this, _1));
+            boost::bind(&HeavyDogCtrlUnit_Engine::OnExhaustNode, this, _1));
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 10, DispatchMotionCallback,
                              &m_exhaustCallback);
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 11, DispatchMotionCallback,
@@ -616,7 +618,7 @@ HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int no
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 12, DispatchMotionCallback,
                              &m_exhaustCallback);
         m_backExhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
-            boost::bind(&HeavyDogCtrlUnit_Engine::fn_8024AE34, this, _1));
+            boost::bind(&HeavyDogCtrlUnit_Engine::OnBackExhaustNode, this, _1));
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 20, DispatchMotionCallback,
                              &m_backExhaustCallback);
         stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 21, DispatchMotionCallback,
@@ -642,7 +644,7 @@ bool HeavyDogCtrlUnit_Engine::Update(float arg) {
 
 /* Motion callback of node m_node: while the variables' field_0x1A is set, keeps the node's
  * translation in m_position and resets the node's matrix to a pure translation there. */
-void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
+void HeavyDogCtrlUnit_Engine::OnPositionNode(_stMtnCallbackParam &param) {
     if (m_heavyDogParam->field_0x1A) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, param.matrix);
@@ -656,10 +658,10 @@ void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
 /* Motion callback of node m_node + 1: tilts the node about its x axis by m_angle, within 20
  * degrees either way. The tilt accelerates by 20 degrees per unit of time squared towards the
  * sign of the boss's vertical acceleration (the variables' field_0x128) when it exceeds
- * field_0x8C, and by 40 forwards while the horizontal acceleration is below field_0x8C or does
- * not point against the offset from m_position to the node, backwards (with m_flag set, which
- * lets the exhaust callbacks show their effects) while it does. */
-void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
+ * m_params.field_0x18, and by 40 forwards while the horizontal acceleration is below
+ * m_params.field_0x18 or does not point against the offset from m_position to the node, backwards
+ * (with m_flag set, which lets the exhaust callbacks show their effects) while it does. */
+void HeavyDogCtrlUnit_Engine::OnTiltNode(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     Vector3 nodePosition(fn_8040FB08(&matrix));
@@ -701,7 +703,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
 
 /* Motion callback of nodes m_node + 10 to + 12: keeps effect 0xE of the variables' launch info
  * (m_effects[0] to [2]) on the node, creating it when needed. */
-void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
+void HeavyDogCtrlUnit_Engine::OnExhaustNode(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10];
@@ -722,7 +724,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
 /* Motion callback of nodes m_node + 20 and + 21: keeps effect 0xE of the variables' launch info
  * (m_effects[3] and [4]) on the node while m_flag is set, creating it when needed, and stops it
  * once m_flag is clear. */
-void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
+void HeavyDogCtrlUnit_Engine::OnBackExhaustNode(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10 + 3];
