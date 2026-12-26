@@ -452,7 +452,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     m_quad[3].b = 0xFF;
     m_quad[3].a = 0xFF;
     m_phaseX = m_phaseY = 0.0f;
-    m_gridCount = (field_0x108[0] + 1) * (field_0x108[1] + 1);
+    m_gridCount = (m_divisions[0] + 1) * (m_divisions[1] + 1);
     m_grid = static_cast<RwV3d *>(system->Allocate(sizeof(RwV3d) * m_gridCount));
     if (m_grid == 0) {
         m_flags &= ~System::ELEMENT_ACTIVE;
@@ -460,21 +460,21 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     }
     m_size += sizeof(RwV3d) * m_gridCount;
     float y;
-    float stepX = field_0x110[0] / field_0x108[0];
-    float stepY = field_0x110[1] / field_0x108[1];
+    float stepX = m_dimensions[0] / m_divisions[0];
+    float stepY = m_dimensions[1] / m_divisions[1];
     int i;
-    for (i = 0; i < field_0x108[1] + 1; ++i) {
+    for (i = 0; i < m_divisions[1] + 1; ++i) {
         y = stepY * i;
-        for (int column = 0; column < field_0x108[0] + 1; ++column) {
-            RwV3d *point = &m_grid[column + i * (field_0x108[0] + 1)];
-            point->x = stepX * column - 0.5f * field_0x110[0];
-            point->y = y - 0.5f * field_0x110[1];
+        for (int column = 0; column < m_divisions[0] + 1; ++column) {
+            RwV3d *point = &m_grid[column + i * (m_divisions[0] + 1)];
+            point->x = stepX * column - 0.5f * m_dimensions[0];
+            point->y = y - 0.5f * m_dimensions[1];
             point->z = 0.0f;
         }
     }
-    m_vertexCount = field_0x108[1] * ((field_0x108[0] + 1) * 2);
-    if (field_0x108[1] > 1) {
-        m_vertexCount -= field_0x108[1] - 1;
+    m_vertexCount = m_divisions[1] * ((m_divisions[0] + 1) * 2);
+    if (m_divisions[1] > 1) {
+        m_vertexCount -= m_divisions[1] - 1;
     }
     m_vertices =
         static_cast<RwIm2DVertex *>(system->Allocate(sizeof(RwIm2DVertex) * m_vertexCount));
@@ -493,18 +493,18 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     switch (m_parameters->type) {
     case 0:
         // The original adds one byte, although Update writes one additional float.
-        m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * field_0x108[0] + 1));
+        m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * m_divisions[0] + 1));
         if (m_offsetsX == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;
             return;
         }
-        m_size += sizeof(float) * field_0x108[0] + 1;
-        m_offsetsY = static_cast<float *>(system->Allocate(sizeof(float) * field_0x108[1] + 1));
+        m_size += sizeof(float) * m_divisions[0] + 1;
+        m_offsetsY = static_cast<float *>(system->Allocate(sizeof(float) * m_divisions[1] + 1));
         if (m_offsetsY == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;
             return;
         }
-        m_size += sizeof(float) * field_0x108[1] + 1;
+        m_size += sizeof(float) * m_divisions[1] + 1;
         break;
     }
 }
@@ -548,21 +548,21 @@ void EffectShimmerRW3::Update(float deltaTime) {
                 m_phaseY -= m_cycle.y;
             }
         }
-        float stepX = twoPi * field_0x110[0] / (field_0x108[0] * m_waveLength.x);
+        float stepX = twoPi * m_dimensions[0] / (m_divisions[0] * m_waveLength.x);
         float phaseX = twoPi * m_phaseX / m_cycle.x;
-        float stepY = twoPi * field_0x110[1] / (field_0x108[1] * m_waveLength.y);
+        float stepY = twoPi * m_dimensions[1] / (m_divisions[1] * m_waveLength.y);
         float phaseY = twoPi * m_phaseY / m_cycle.y;
-        for (int i = 0; i < field_0x108[0] + 1; ++i) {
+        for (int i = 0; i < m_divisions[0] + 1; ++i) {
             m_offsetsX[i] = m_amplitude.x * std::sin(i * stepX + phaseX);
         }
-        for (int i = 0; i < field_0x108[1] + 1; ++i) {
+        for (int i = 0; i < m_divisions[1] + 1; ++i) {
             m_offsetsY[i] = m_amplitude.y * std::sin(i * stepY + phaseY);
         }
         break;
     }
     case 1:
         m_phaseX += deltaTime / 60.0f;
-        if (field_0x13C == 0 && m_cycle.x > 0.0001f) {
+        if (m_repetitions == 0 && m_cycle.x > 0.0001f) {
             while (m_phaseX > m_cycle.x) {
                 m_phaseX -= m_cycle.x;
             }
@@ -658,10 +658,10 @@ void EffectShimmerRW3::Render() {
             index = 0;
             break;
         case 1:
-            index = field_0x108[1] * (field_0x108[0] + 1);
+            index = m_divisions[1] * (m_divisions[0] + 1);
             break;
         case 2:
-            index = field_0x108[0];
+            index = m_divisions[0];
             break;
         case 3:
             index = m_gridCount - 1;
@@ -692,19 +692,19 @@ void EffectShimmerRW3::Render() {
     float twoPi = 2.0f * lbl_805FAD38;
     switch (m_parameters->type) {
     case 0:
-        for (i = 0; i < field_0x108[1]; ++i) {
-            for (j = 0; j < field_0x108[0] + 1; ++j) {
-                column = i % 2 != 0 ? field_0x108[0] - j : j;
+        for (i = 0; i < m_divisions[1]; ++i) {
+            for (j = 0; j < m_divisions[0] + 1; ++j) {
+                column = i % 2 != 0 ? m_divisions[0] - j : j;
                 wave.y = m_offsetsX[column];
                 for (k = 0; k < 2; ++k) {
                     if (i != 0 && j == 0 && k == 0) {
                         continue;
                     }
-                    index = (i + k) * (field_0x108[0] + 1) + column;
-                    vertexIndex = (field_0x108[0] + 1) * 2 * i + j * 2 + k - i;
-                    falloff.x = m_grid[index].x / (field_0x110[0] * 0.5f);
+                    index = (i + k) * (m_divisions[0] + 1) + column;
+                    vertexIndex = (m_divisions[0] + 1) * 2 * i + j * 2 + k - i;
+                    falloff.x = m_grid[index].x / (m_dimensions[0] * 0.5f);
                     falloff.x = 1.0f - falloff.x * falloff.x;
-                    falloff.y = m_grid[index].y / (field_0x110[1] * 0.5f);
+                    falloff.y = m_grid[index].y / (m_dimensions[1] * 0.5f);
                     falloff.y = 1.0f - falloff.y * falloff.y;
                     falloff.x = falloff.x * falloff.y;
                     wave.x = m_offsetsY[i + k];
@@ -741,21 +741,21 @@ void EffectShimmerRW3::Render() {
         break;
     case 1: {
         bool finished = true;
-        float repetitions = static_cast<float>(field_0x13C);
+        float repetitions = static_cast<float>(m_repetitions);
         frequency.x = twoPi / m_waveLength.x;
         phase.x = twoPi * m_phaseX / m_cycle.x;
-        for (i = 0; i < field_0x108[1]; ++i) {
-            for (j = 0; j < field_0x108[0] + 1; ++j) {
-                column = i % 2 != 0 ? field_0x108[0] - j : j;
+        for (i = 0; i < m_divisions[1]; ++i) {
+            for (j = 0; j < m_divisions[0] + 1; ++j) {
+                column = i % 2 != 0 ? m_divisions[0] - j : j;
                 for (k = 0; k < 2; ++k) {
                     if (i != 0 && j == 0 && k == 0) {
                         continue;
                     }
-                    index = (i + k) * (field_0x108[0] + 1) + column;
-                    vertexIndex = (field_0x108[0] + 1) * 2 * i + j * 2 + k - i;
+                    index = (i + k) * (m_divisions[0] + 1) + column;
+                    vertexIndex = (m_divisions[0] + 1) * 2 * i + j * 2 + k - i;
                     float radius = std::sqrt(m_grid[index].x * m_grid[index].x +
                                              m_grid[index].y * m_grid[index].y);
-                    if (field_0x13C == 0) {
+                    if (m_repetitions == 0) {
                         wave.x = std::sin(radius * frequency.x + phase.x) * m_amplitude.x;
                         finished = false;
                     } else {
@@ -775,9 +775,9 @@ void EffectShimmerRW3::Render() {
                     } else {
                         wave.x = 0.0f;
                     }
-                    falloff.x = m_grid[index].x / (field_0x110[0] * 0.5f);
+                    falloff.x = m_grid[index].x / (m_dimensions[0] * 0.5f);
                     falloff.x = 1.0f - falloff.x * falloff.x;
-                    falloff.y = m_grid[index].y / (field_0x110[1] * 0.5f);
+                    falloff.y = m_grid[index].y / (m_dimensions[1] * 0.5f);
                     falloff.y = 1.0f - falloff.y * falloff.y;
                     falloff.x = falloff.x * falloff.y;
                     point.x = m_grid[index].x * scale + center.x;

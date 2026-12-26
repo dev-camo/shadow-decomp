@@ -30,12 +30,14 @@ class EffectShimmer : public EffectElement {
     /* 0xFC */ unsigned int m_commandFlags;
     /* 0x100 */ unsigned int m_definitionFlags;
     /* 0x104 */ float m_duration;
-    /* 0x108 */ int field_0x108[2];
-    /* 0x110 */ float field_0x110[2];
+    /* 0x108 */ int m_divisions[2];
+    /* Horizontal and vertical extent of the shimmer grid. */
+    /* 0x110 */ float m_dimensions[2];
     /* 0x118 */ Vector3 m_amplitude;
     /* 0x124 */ Vector3 m_cycle;
     /* 0x130 */ Vector3 m_waveLength;
-    /* 0x13C */ int field_0x13C;
+    /* Radial wave cycle limit (0 loops indefinitely). */
+    /* 0x13C */ int m_repetitions;
     /* 0x140 */ int m_alpha;
     /* 0x144 */ UnkEffectShimmerData *m_parameters;
     /* 0x148 */ const EffectCommandData *m_command;

@@ -7,10 +7,11 @@
 namespace Effect {
 namespace System {
 
-/* Accessed payload prefixes; original type names and complete extents are unknown. */
+/* Accessed payload prefixes; original type names and complete extents are unknown, and member
+ * names are inferred. */
 struct UnkEffectShimmerData0 : UnkEffectShimmerData {
-    /* 0x04 */ int field_0x4[2];
-    /* 0x0C */ float field_0xC[2];
+    /* 0x04 */ int divisions[2];
+    /* 0x0C */ float dimensions[2];
     /* 0x14 */ Vector2 amplitude;
     /* 0x1C */ Vector2 cycle;
     /* 0x24 */ Vector2 waveLength;
@@ -18,9 +19,9 @@ struct UnkEffectShimmerData0 : UnkEffectShimmerData {
 CHECK_SIZEOF(UnkEffectShimmerData0, 0x2C);
 
 struct UnkEffectShimmerData1 : UnkEffectShimmerData {
-    /* 0x04 */ int field_0x4[2];
-    /* 0x0C */ unsigned char field_0xC;
-    /* 0x10 */ float field_0x10[2];
+    /* 0x04 */ int divisions[2];
+    /* 0x0C */ unsigned char repetitions;
+    /* 0x10 */ float dimensions[2];
     /* 0x18 */ float amplitude;
     /* 0x1C */ float cycle;
     /* 0x20 */ float waveLength;
@@ -98,10 +99,10 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     switch (parameters->type) {
     case 0: {
         UnkEffectShimmerData0 *data = static_cast<UnkEffectShimmerData0 *>(parameters);
-        field_0x108[0] = data->field_0x4[0];
-        field_0x108[1] = data->field_0x4[1];
-        field_0x110[0] = data->field_0xC[0];
-        field_0x110[1] = data->field_0xC[1];
+        m_divisions[0] = data->divisions[0];
+        m_divisions[1] = data->divisions[1];
+        m_dimensions[0] = data->dimensions[0];
+        m_dimensions[1] = data->dimensions[1];
         m_amplitude.x = data->amplitude.x;
         m_amplitude.y = data->amplitude.y;
         m_cycle.x = data->cycle.x;
@@ -112,22 +113,22 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
     }
     case 1: {
         UnkEffectShimmerData1 *data = static_cast<UnkEffectShimmerData1 *>(parameters);
-        field_0x108[0] = data->field_0x4[0];
-        field_0x108[1] = data->field_0x4[1];
-        field_0x110[0] = data->field_0x10[0];
-        field_0x110[1] = data->field_0x10[1];
+        m_divisions[0] = data->divisions[0];
+        m_divisions[1] = data->divisions[1];
+        m_dimensions[0] = data->dimensions[0];
+        m_dimensions[1] = data->dimensions[1];
         m_amplitude.x = data->amplitude;
         m_cycle.x = data->cycle;
         m_waveLength.x = data->waveLength;
-        field_0x13C = data->field_0xC;
+        m_repetitions = data->repetitions;
         break;
     }
     }
     // Only the supplied vector components are initialized.
     m_alpha = (definition->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
     for (int i = 0; i < 2; ++i) {
-        if (field_0x108[i] < 1) {
-            field_0x108[i] = 1;
+        if (m_divisions[i] < 1) {
+            m_divisions[i] = 1;
         }
     }
 }
