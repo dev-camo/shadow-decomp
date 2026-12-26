@@ -125,7 +125,7 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
                 }
             }
             if (entries[i].field_0x40 > 0) {
-                fn_80328DDC(entries[i].field_0x40);
+                TPjsEventActionFade::Create(entries[i].field_0x40);
             }
             if (entries[i].field_0x44 > 1) {
                 UnkSingleton_8000DCC0::Instance()->SetFarPlane(entries[i].field_0x44);
