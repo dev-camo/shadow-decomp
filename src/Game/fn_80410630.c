@@ -22,7 +22,7 @@ unsigned int fn_80410630(const char *path) {
 
     if (fn_80410BB4(name, path)) {
         if (lbl_805F138C != 0) {
-            return fn_80420C74(lbl_805F138C, name);
+            return NameRegistryFind(lbl_805F138C, name);
         }
         return 0;
     }
@@ -32,14 +32,14 @@ unsigned int fn_80410630(const char *path) {
 /* Look up the id registered for a node name and for an entry name. */
 unsigned int fn_80410684(const char *name) {
     if (lbl_805F1390 != 0) {
-        return fn_80420C74(lbl_805F1390, name);
+        return NameRegistryFind(lbl_805F1390, name);
     }
     return 0;
 }
 
 unsigned int fn_804106C0(const char *name) {
     if (lbl_805F138C != 0) {
-        return fn_80420C74(lbl_805F138C, name);
+        return NameRegistryFind(lbl_805F138C, name);
     }
     return 0;
 }
@@ -88,11 +88,11 @@ PackEntryInfo *fn_804106FC(unsigned int id) {
 /* Destroys the two name registries. */
 void fn_80410774(void) {
     if (lbl_805F138C != 0) {
-        fn_80421050(lbl_805F138C);
+        NameRegistryDestroy(lbl_805F138C);
         lbl_805F138C = 0;
     }
     if (lbl_805F1390 != 0) {
-        fn_80421050(lbl_805F1390);
+        NameRegistryDestroy(lbl_805F1390);
         lbl_805F1390 = 0;
     }
 }
@@ -100,8 +100,8 @@ void fn_80410774(void) {
 /* Creates the two name registries. The game's only caller passes four values that this function
  * does not use. */
 void fn_804107C0(int arg0, int arg1, int arg2, int arg3) {
-    lbl_805F138C = fn_804210AC();
-    lbl_805F1390 = fn_804210AC();
+    lbl_805F138C = NameRegistryCreate();
+    lbl_805F1390 = NameRegistryCreate();
 }
 
 /* Unloads the pack with the given id: unlists it, drops the registrations of its entries and nodes
@@ -131,7 +131,7 @@ void fn_804107EC(unsigned int id) {
             entry = pack->entries.entries;
             for (index = 0; index < pack->entryCount; index++) {
                 fn_80410C7C(entry, (PackNode *)(entry + 1));
-                fn_80420CE8(lbl_805F138C, entry->info.name, entry->info.id);
+                NameRegistryRelease(lbl_805F138C, entry->info.name, entry->info.id);
                 entry = NEXT_ENTRY(entry);
             }
 
@@ -160,10 +160,10 @@ unsigned int fn_804108F0(void *file, void (*release)(void *)) {
     }
 
     if (NEEDS_BYTE_SWAP(pack->byteOrderFlag)) {
-        fn_804210E4(&pack->entryCount, &pack->entryCount, 1);
-        fn_804210E4(&pack->id, &pack->id, 1);
-        fn_804210E4(&pack->entries, &pack->entries, 1);
-        fn_804210E4(&pack->next, &pack->next, 1);
+        MotionSwapBytes32(&pack->entryCount, &pack->entryCount, 1);
+        MotionSwapBytes32(&pack->id, &pack->id, 1);
+        MotionSwapBytes32(&pack->entries, &pack->entries, 1);
+        MotionSwapBytes32(&pack->next, &pack->next, 1);
     }
     pack->entries.entries = (PackEntry *)(pack->entries.offset + (unsigned int)pack);
     pack->release = release;
@@ -181,7 +181,7 @@ unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *)) {
 
     pack->entryCount = 1;
     pack->ownsHeader = 1;
-    if (fn_804211CC()) {
+    if (MotionGetByteOrder()) {
         pack->byteOrderFlag = 1;
     }
     pack->release = release;
@@ -198,10 +198,10 @@ unsigned int fn_804109C4(PackEntry *entry, void (*release)(void *)) {
 static inline int FixEntryHeader(PackEntry *entry) {
     if (entry->version >= 4) {
         if (NEEDS_BYTE_SWAP(entry->byteOrderFlag)) {
-            fn_804210E4(&entry->info.id, &entry->info.id, 1);
-            fn_8042118C(&entry->info.value04, &entry->info.value04, 1);
-            fn_8042118C(&entry->info.nodeCount, &entry->info.nodeCount, 1);
-            fn_804210E4(&entry->info.value08, &entry->info.value08, 1);
+            MotionSwapBytes32(&entry->info.id, &entry->info.id, 1);
+            MotionSwapBytes16(&entry->info.value04, &entry->info.value04, 1);
+            MotionSwapBytes16(&entry->info.nodeCount, &entry->info.nodeCount, 1);
+            MotionSwapBytes32(&entry->info.value08, &entry->info.value08, 1);
         }
         return 1;
     }
@@ -219,7 +219,7 @@ int fn_80410A4C(PackFile *pack) {
         if (!FixEntryHeader(entry)) {
             return 0;
         }
-        entry->info.id = fn_80420EE0(lbl_805F138C, entry->info.name);
+        entry->info.id = NameRegistryRegister(lbl_805F138C, entry->info.name);
         if (entry->info.id != 0) {
             pack->id = entry->info.id;
         }
@@ -289,7 +289,7 @@ int fn_80410BB4(char *name, const char *path) {
 
 /* Drops the registrations of a node and of its descendants. The first parameter is not used. */
 void fn_80410C7C(PackEntry *entry, PackNode *node) {
-    fn_80420CE8(lbl_805F1390, node->name, node->id);
+    NameRegistryRelease(lbl_805F1390, node->name, node->id);
     if (node->first.node != 0) {
         fn_80410C7C(entry, node->first.node);
     }
@@ -302,19 +302,19 @@ void fn_80410C7C(PackEntry *entry, PackNode *node) {
  * links it relocates on the way. */
 void fn_80410D40(PackEntry *entry, PackNode *node) {
     if (NEEDS_BYTE_SWAP(entry->byteOrderFlag)) {
-        fn_804210E4(&node->id, &node->id, 1);
-        fn_8042118C(&node->values[0], &node->values[0], 1);
-        fn_8042118C(&node->values[1], &node->values[1], 1);
-        fn_8042118C(&node->values[2], &node->values[2], 1);
-        fn_8042118C(&node->values[3], &node->values[3], 1);
-        fn_8042118C(&node->values[4], &node->values[4], 1);
-        fn_804210E4(node->rows[0], node->rows[0], 4);
-        fn_804210E4(node->rows[1], node->rows[1], 4);
-        fn_804210E4(node->rows[2], node->rows[2], 4);
-        fn_804210E4(&node->first, &node->first, 1);
-        fn_804210E4(&node->second, &node->second, 1);
+        MotionSwapBytes32(&node->id, &node->id, 1);
+        MotionSwapBytes16(&node->values[0], &node->values[0], 1);
+        MotionSwapBytes16(&node->values[1], &node->values[1], 1);
+        MotionSwapBytes16(&node->values[2], &node->values[2], 1);
+        MotionSwapBytes16(&node->values[3], &node->values[3], 1);
+        MotionSwapBytes16(&node->values[4], &node->values[4], 1);
+        MotionSwapBytes32(node->rows[0], node->rows[0], 4);
+        MotionSwapBytes32(node->rows[1], node->rows[1], 4);
+        MotionSwapBytes32(node->rows[2], node->rows[2], 4);
+        MotionSwapBytes32(&node->first, &node->first, 1);
+        MotionSwapBytes32(&node->second, &node->second, 1);
     }
-    fn_80420DA4(lbl_805F1390, node->name, node->id);
+    NameRegistryRegisterWithId(lbl_805F1390, node->name, node->id);
 
     if (node->first.offset != 0) {
         node->first.node = (PackNode *)(node->first.offset + (unsigned int)entry);

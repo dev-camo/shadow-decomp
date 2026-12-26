@@ -1,10 +1,10 @@
-/* Byte reversal in the library at 0x80410630-0x8042166C (file name inferred). The pack and
- * resource loaders reverse fields in place, so each iteration reads both halves before writing
- * either one. */
+/* Byte reversal in the library at 0x80410630-0x8042166C (file and function names inferred). The
+ * pack and resource loaders reverse fields in place, so each iteration reads both halves before
+ * writing either one. */
 #include "Game/fn_8042_name_registry.h"
 #include <string.h>
 
-void fn_8042118C(void *destination, const void *source, int count) {
+void MotionSwapBytes16(void *destination, const void *source, int count) {
     unsigned char *out = destination;
     const unsigned char *in = source;
     /* Matching workaround: a byte array or advancing both cursors after the stores changes
@@ -29,7 +29,7 @@ void fn_8042118C(void *destination, const void *source, int count) {
 /* Reverse the bytes within each half, then exchange the halves. The original uses aligned
  * halfword loads and stores even for fields of other types. Use memcpy in portable builds to
  * avoid accessing those fields through an incompatible pointer. */
-void fn_804210E4(void *destination, const void *source, int count) {
+void MotionSwapBytes32(void *destination, const void *source, int count) {
     unsigned char *out = destination;
     const unsigned char *in = source;
 #ifdef SHADOW_MATCHING
@@ -49,8 +49,8 @@ void fn_804210E4(void *destination, const void *source, int count) {
 #else
         memcpy(halves, in, 4);
 #endif
-        fn_8042118C(&halves[0], &halves[0], 1);
-        fn_8042118C(&halves[1], &halves[1], 1);
+        MotionSwapBytes16(&halves[0], &halves[0], 1);
+        MotionSwapBytes16(&halves[1], &halves[1], 1);
 #ifdef SHADOW_MATCHING
         ((unsigned short *)out)[0] = halves[1];
         ((unsigned short *)out)[1] = halves[0];

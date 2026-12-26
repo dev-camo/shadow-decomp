@@ -23,16 +23,16 @@ struct NameRegistry {
 };
 CHECK_SIZEOF(struct NameRegistry, 0x4);
 
-void fn_80420C30(void) {
-    fn_80421500();
+void MotionLibShutdown(void) {
+    MotionAramShutdown();
 }
 
-void fn_80420C50(void) {
+void MotionLibStartup(void) {
     fn_80415784();
-    fn_80421560();
+    MotionAramStartup();
 }
 
-unsigned int fn_80420C74(NameRegistry *registry, const char *name) {
+unsigned int NameRegistryFind(NameRegistry *registry, const char *name) {
     NameRegistryEntry *entry;
 
     if (registry == 0 || name == 0) {
@@ -47,7 +47,7 @@ unsigned int fn_80420C74(NameRegistry *registry, const char *name) {
     return 0;
 }
 
-void fn_80420CE8(NameRegistry *registry, const char *name, unsigned int id) {
+void NameRegistryRelease(NameRegistry *registry, const char *name, unsigned int id) {
     NameRegistryEntry *entry;
     NameRegistryEntry *previous = 0;
 
@@ -72,7 +72,7 @@ void fn_80420CE8(NameRegistry *registry, const char *name, unsigned int id) {
     }
 }
 
-unsigned int fn_80420DA4(NameRegistry *registry, const char *name, unsigned int id) {
+unsigned int NameRegistryRegisterWithId(NameRegistry *registry, const char *name, unsigned int id) {
     NameRegistryEntry *entry;
     NameRegistryEntry *last = 0;
 
@@ -113,7 +113,7 @@ unsigned int fn_80420DA4(NameRegistry *registry, const char *name, unsigned int 
     return 0;
 }
 
-unsigned int fn_80420EE0(NameRegistry *registry, const char *name) {
+unsigned int NameRegistryRegister(NameRegistry *registry, const char *name) {
     NameRegistryEntry *entry;
     NameRegistryEntry *last = 0;
     unsigned int id;
@@ -169,7 +169,7 @@ unsigned int fn_80420EE0(NameRegistry *registry, const char *name) {
     return 0;
 }
 
-void fn_80421050(NameRegistry *registry) {
+void NameRegistryDestroy(NameRegistry *registry) {
     NameRegistryEntry *entry;
     NameRegistryEntry *next;
 
@@ -185,7 +185,7 @@ void fn_80421050(NameRegistry *registry) {
     fn_804110FC(registry);
 }
 
-NameRegistry *fn_804210AC(void) {
+NameRegistry *NameRegistryCreate(void) {
     NameRegistry *registry = fn_80411134(1, sizeof(NameRegistry));
 
     if (registry != 0) {

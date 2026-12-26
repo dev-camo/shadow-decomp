@@ -129,23 +129,23 @@ static inline int FixDataHeader(ResourceData *data) {
 
     if (data->version >= 3) {
         if (NEEDS_BYTE_SWAP(data->byteOrderFlag)) {
-            fn_804210E4(&data->entryId, &data->entryId, 1);
-            fn_804210E4(&data->size, &data->size, 1);
-            fn_8042118C(&data->unknown10, &data->unknown10, 1);
-            fn_8042118C(&data->unknown12, &data->unknown12, 1);
+            MotionSwapBytes32(&data->entryId, &data->entryId, 1);
+            MotionSwapBytes32(&data->size, &data->size, 1);
+            MotionSwapBytes16(&data->unknown10, &data->unknown10, 1);
+            MotionSwapBytes16(&data->unknown12, &data->unknown12, 1);
 
             block = &data->firstBlock;
             while (block != 0) {
                 int elementBytes;
 
-                fn_804210E4(&block->size, &block->size, 1);
-                fn_8042118C(&block->count, &block->count, 1);
+                MotionSwapBytes32(&block->size, &block->size, 1);
+                MotionSwapBytes16(&block->count, &block->count, 1);
                 /* An int, so that the division is signed. */
                 elementBytes = block->size - sizeof(ResourceBlock);
                 if (data->flags & 1) {
-                    fn_8042118C(block + 1, block + 1, elementBytes / 2);
+                    MotionSwapBytes16(block + 1, block + 1, elementBytes / 2);
                 } else {
-                    fn_804210E4(block + 1, block + 1, elementBytes / 4);
+                    MotionSwapBytes32(block + 1, block + 1, elementBytes / 4);
                 }
                 if (block->hasNext) {
                     block = reinterpret_cast<ResourceBlock *>(reinterpret_cast<char *>(block) +
@@ -241,13 +241,13 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
         dataBytes = reinterpret_cast<char *>(group->items->data) + sources->dataSize - dataBase;
         AlignTransferSize(dataBytes);
 
-        converted->aramAddress = fn_80421368(nameBytes + dataBytes);
+        converted->aramAddress = MotionAramAlloc(nameBytes + dataBytes);
         if (converted->aramAddress == 0) {
             fn_804110FC(converted);
             return group;
         }
-        fn_80421270(converted->aramAddress, nameBase, dataOffset);
-        fn_80421270(converted->aramAddress + dataOffset, dataBase, dataBytes);
+        MotionAramWrite(converted->aramAddress, nameBase, dataOffset);
+        MotionAramWrite(converted->aramAddress + dataOffset, dataBase, dataBytes);
     } else {
         /* The image holds all parts together. Track the highest end address in bytes.
          * The initial zero is an address sentinel, so the comparison uses integers. */
@@ -301,12 +301,12 @@ ResourceGroup *fn_80413538(ResourceGroup *group) {
 
         int bytes = end - start;
         AlignTransferSize(bytes);
-        converted->aramAddress = fn_80421368(bytes);
+        converted->aramAddress = MotionAramAlloc(bytes);
         if (converted->aramAddress == 0) {
             fn_804110FC(converted);
             return group;
         }
-        fn_80421270(converted->aramAddress, base, bytes);
+        MotionAramWrite(converted->aramAddress, base, bytes);
     }
 
     /* Preserve the ID range and list link. The new group owns its ARAM block and copies. */
@@ -418,18 +418,18 @@ void fn_80413318(unsigned short id) {
         if (excess != 0) {
             nameBase += ARQ_DMA_ALIGNMENT - excess;
         }
-        fn_804211E4(nameBase, source->nameAddress - nameOffset, nameSize);
+        MotionAramRead(nameBase, source->nameAddress - nameOffset, nameSize);
         instance->item.name = nameBase + nameOffset;
 
         part = nameBase + nameSize;
-        fn_804211E4(part, source->dataAddress - dataOffset, dataSize);
+        MotionAramRead(part, source->dataAddress - dataOffset, dataSize);
         instance->item.data = reinterpret_cast<ResourceData *>(part + dataOffset);
 
         unsigned int recordsAddress = source->recordsAddress;
         if (recordsAddress != 0) {
             part += dataSize;
             recordsAddress -= recordsOffset;
-            fn_804211E4(part, recordsAddress, recordsSize);
+            MotionAramRead(part, recordsAddress, recordsSize);
             instance->item.records = reinterpret_cast<ResourceRecord *>(part + recordsOffset);
         }
 
@@ -516,16 +516,16 @@ unsigned short fn_80413058(ResourceGroup *group) {
 
 /* The original swaps only the leading halfwords of a window or frame payload. */
 static inline void SwapRecordChain(ResourceRecord *record) {
-    fn_8042118C(record, record, 2);
+    MotionSwapBytes16(record, record, 2);
     while (static_cast<short>(record->size) != -1) {
         if (record->flags & 0x8000) {
-            fn_8042118C(record + 1, record + 1, 2);
+            MotionSwapBytes16(record + 1, record + 1, 2);
         } else if (record->flags & 0x4000) {
-            fn_8042118C(record + 1, record + 1, 1);
+            MotionSwapBytes16(record + 1, record + 1, 1);
         }
         record =
             reinterpret_cast<ResourceRecord *>(reinterpret_cast<char *>(record) + record->size);
-        fn_8042118C(record, record, 2);
+        MotionSwapBytes16(record, record, 2);
     }
 }
 
@@ -537,9 +537,9 @@ void fn_80412D7C(ResourceGroup *group) {
 
     if (NEEDS_BYTE_SWAP(group->byteOrderFlag)) {
         swap = 1;
-        fn_8042118C(&group->firstId, &group->firstId, 1);
-        fn_8042118C(&group->count, &group->count, 1);
-        fn_804210E4(&group->items, &group->items, 1);
+        MotionSwapBytes16(&group->firstId, &group->firstId, 1);
+        MotionSwapBytes16(&group->count, &group->count, 1);
+        MotionSwapBytes32(&group->items, &group->items, 1);
     }
 
     const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(group);
@@ -548,9 +548,9 @@ void fn_80412D7C(ResourceGroup *group) {
 
     for (index = 0; index < group->count; index++) {
         if (swap) {
-            fn_804210E4(&group->items[index].name, &group->items[index].name, 1);
-            fn_804210E4(&group->items[index].data, &group->items[index].data, 1);
-            fn_804210E4(&group->items[index].records, &group->items[index].records, 1);
+            MotionSwapBytes32(&group->items[index].name, &group->items[index].name, 1);
+            MotionSwapBytes32(&group->items[index].data, &group->items[index].data, 1);
+            MotionSwapBytes32(&group->items[index].records, &group->items[index].records, 1);
         }
         group->items[index].name = reinterpret_cast<char *>(
             base + reinterpret_cast<std::uintptr_t>(group->items[index].name));
@@ -652,9 +652,9 @@ static ResourceGroup *ExpandGroupImage(void *image, void (*release)(void *)) {
     std::memcpy(&tableOffset, bytes + 0x10, sizeof(tableOffset));
     const bool swap = NEEDS_BYTE_SWAP(header.byteOrderFlag);
     if (swap) {
-        fn_8042118C(&header.firstId, &header.firstId, 1);
-        fn_8042118C(&header.count, &header.count, 1);
-        fn_804210E4(&tableOffset, &tableOffset, 1);
+        MotionSwapBytes16(&header.firstId, &header.firstId, 1);
+        MotionSwapBytes16(&header.count, &header.count, 1);
+        MotionSwapBytes32(&tableOffset, &tableOffset, 1);
     }
 
     ExpandedResourceGroup *expanded = static_cast<ExpandedResourceGroup *>(
@@ -671,7 +671,7 @@ static ResourceGroup *ExpandGroupImage(void *image, void (*release)(void *)) {
     for (int index = 0; index < header.count; index++) {
         std::uint32_t offsets[3]; /* name, data, optional record chain */
         if (swap) {
-            fn_804210E4(offsets, entry, 3);
+            MotionSwapBytes32(offsets, entry, 3);
         } else {
             std::memcpy(offsets, entry, sizeof(offsets));
         }
@@ -758,7 +758,7 @@ void fn_804129D4(unsigned short id) {
             AramResourceGroup *aram = reinterpret_cast<AramResourceGroup *>(group);
             ResourceInstance *instance = aram->instances;
 
-            fn_80421300(aram->aramAddress);
+            MotionAramFree(aram->aramAddress);
             while (instance != 0) {
                 ResourceInstance *next = instance->next;
 

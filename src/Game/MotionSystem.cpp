@@ -31,16 +31,16 @@ static void ReleaseMemory(void *block) {
 MotionSystem::MotionSystem() {
     fn_804110EC(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
     fn_804116F8(new MatrixStack(100));
-    fn_80420C50();
+    MotionLibStartup();
     fn_804107C0(0x80, 0xA00, 0x100, 0x1400);
     fn_804110EC(AllocateEtcMemory, AllocateClearedEtcMemory, ReleaseMemory);
-    fn_804211D4(1);
+    MotionSetByteOrder(1);
 }
 
 MotionSystem::~MotionSystem() {
     fn_804110EC(AllocateEventMemory, AllocateClearedEventMemory, ReleaseMemory);
     fn_80410774();
-    fn_80420C30();
+    MotionLibShutdown();
     delete lbl_805F13A8;
     fn_804116F8(0);
     fn_804110EC(0, 0, 0);
