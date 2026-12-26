@@ -15,11 +15,10 @@ class Target;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsTurnOver (class name from RTTI at 0x804B0FAC in USA (GUPE8P),
- * with Player::Behavior::InitializeArgs as its only base): the arguments for TurnOver, 0x10 bytes.
- * Holds a weak_ptr to the Target to turn over at 0x8. Constructor and destructor are kept out of
- * line in the unit of USA (GUPE8P) 0x8009AF40 (0x8009B04C and 0x8009AFDC, inferred from that
- * caller). Member name is inferred. */
+/* Player::Behavior::InitializeArgsTurnOver (class name from RTTI): the arguments for TurnOver, 0x10
+ * bytes. TurnOverCommand builds them. The constructor (0x8009B04C in USA (GUPE8P)) and the
+ * destructor (0x8009AFDC) are defined in the class: their only copies are in the file of that
+ * command. The member's name is inferred. */
 class InitializeArgsTurnOver : public InitializeArgs {
   public:
     InitializeArgsTurnOver(const boost::weak_ptr<Target> &target)
@@ -31,69 +30,58 @@ class InitializeArgsTurnOver : public InitializeArgs {
 CHECK_SIZEOF(InitializeArgsTurnOver, 0x10);
 CHECK_OFFSETOF(InitializeArgsTurnOver, m_target, 0x08);
 
-/* Player::Behavior::TurnOver (class name from RTTI, with Player::Behavior::Behavior as its base):
- * the player turn-over behaviour (0x2C bytes). Parameter, helper and private member names are
- * inferred. */
+/* Player::Behavior::TurnOver (class name from RTTI): the player takes hold of an object and turns
+ * it over, 0x2C bytes. The names of its functions, members and enumerators are inferred. */
 class TurnOver : public Behavior {
   public:
-    /* Leaves m_mode uninitialized; Initialize() must run before Update(). */
+    enum Mode {
+        MODE_START = 0, /* until the end of the motion in which the player takes hold */
+        MODE_READY,     /* until FLAG_ACTION is set */
+        MODE_TURN_OVER  /* its part of Update never runs, because FLAG_USED is tested first */
+    };
+    enum Flag {
+        FLAG_GRAB = 0, /* the hands have hold (motion event 0x5000 with the value 1); not used */
+        FLAG_USED,     /* the object has got the UseCommand */
+        FLAG_CANCEL,   /* never set; the player would let go of the object */
+        FLAG_ACTION,   /* the command to turn the object over has come in */
+        FLAG_FINISHED  /* Update requests Idle */
+    };
+
     TurnOver(const boost::shared_ptr<PlayerBase> &player);
     virtual ~TurnOver();
-    /* dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast on mismatch).
-     * Returns false when turnArgs.m_target has expired or its locked Target's m_info has expired
-     * (m_target.lock() must be non-null when !expired(), unchecked); true otherwise. */
+    /* args: InitializeArgsTurnOver. False when the target or its character info does not exist any
+     * more. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters TurnOver: dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast
-     * on mismatch), sets the ability Jump, plays STATE_TURN_OVER (blend 5.0f), installs fn_80090698
-     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
-     * before TurnOver is destroyed), locks turnArgs.m_target and stores its m_info.lock() into
-     * m_targetInfo (both turnArgs.m_target.lock() and m_player->m_motion must be non-null,
-     * unchecked), calls fn_800905D0() to send ReadyCommand, clears m_flags and resets m_mode to 0.
-     * m_player must be non-null (unchecked). */
+    /* args: InitializeArgsTurnOver. Plays STATE_TURN_OVER (blend 5.0f) and sends the object a
+     * ReadyCommand. The player has the ability Jump. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits TurnOver: resets the ability Jump, clears m_player->m_motionEventHandler, calls
-     * fn_800903D8() to send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo.
-     * m_player must be non-null (unchecked). */
+    /* Also sends the object a CancelCommand when it has not been turned over. */
     virtual void Finalize(Type::Id nextId);
-    /* Handles commands:
-     * - 0x104: if m_flags bit 3 is set, marks the command as received.
-     * - 0x106 / 0x11C: sets m_flags bit 3 and marks the command as received.
-     * command must be non-null (unchecked). */
+    /* StartActionCommand (0x106) and ApproachControlCommand (0x11C) set FLAG_ACTION. From then on
+     * StartJumpCommand (0x104) is marked as received, so that it has no effect. */
     virtual void OnCommand(CharCommand *command);
-    /* If m_flags bit 1 is set, sets m_flags bit 4 when IsMotionEnd(m_player) succeeds. Otherwise
-     * sets m_flags bit 4 if m_targetInfo has expired; else locks m_targetInfo and dispatches on
-     * m_mode (0: advances m_mode when IsMotionEnd succeeds; 1: when m_flags bit 3 is set, calls
-     * fn_800904FC(), calls m_player->m_motion->SetMotionParameter(1.0f) and advances m_mode; 2:
-     * sets m_flags bit 4 when IsMotionEnd succeeds), and if m_flags bit 2 is set calls
-     * fn_800903D8() and sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests Idle via
-     * m_player->m_executer->ChangeBehavior (the executer can decline). m_player, m_player->m_motion
-     * (state 1 with m_flags bit 3) and m_player->m_executer (m_flags bit 4) must be non-null
-     * (unchecked). */
+    /* In MODE_READY, sends the object a UseCommand once FLAG_ACTION is set and lets the motion go
+     * on with the turn (motion parameter 1.0f). Requests Idle at the end of that motion, and before
+     * the turn also when the object does not exist any more. */
     virtual void Update(float dt);
-    /* Empty override. */
     virtual void PrintDebug();
 
-    /* Allocates a TurnOver for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
-     * event.eventId is 0x5000 and *static_cast<const int *>(event.payload) == 1 (event.payload is
-     * not checked). */
-    void fn_80090698(MotionEventArgs &event);
-    /* Locks m_targetInfo and, if live, sends it a new ReadyCommand(m_player->m_self). */
-    void fn_800905D0();
-    /* Locks m_targetInfo, sends it a new UseCommand(m_player->m_self) if live, and sets bit 1 of
-     * m_flags. */
-    void fn_800904FC();
-    /* Locks m_targetInfo and, if live, sends it a new CancelCommand(m_player->m_self). */
-    void fn_800903D8();
+    /* The player's m_motionEventHandler: sets FLAG_GRAB. */
+    void OnMotionEvent(MotionEventArgs &event);
+    /* Send the object a command: it is lifted, turned over or put back (see
+     * TurnOver::TurnOverTask). SendUseCommand also sets FLAG_USED. */
+    void SendReadyCommand();
+    void SendUseCommand();
+    void SendCancelCommand();
 
-    /* 0x1C */ boost::weak_ptr<CharInfo> m_targetInfo;
-    /* 0x24 */ UnkBitFlagWord<u32> m_flags;
-    /* 0x28 */ int m_mode;
+    /* 0x1C */ boost::weak_ptr<CharInfo> m_targetInfo; /* the object */
+    /* 0x24 */ UnkBitFlagWord<u32> m_flags;            /* Flag */
+    /* 0x28 */ int m_mode;                             /* Mode */
 };
 CHECK_SIZEOF(TurnOver, 0x2C);
 

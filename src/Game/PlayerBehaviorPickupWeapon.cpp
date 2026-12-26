@@ -1,6 +1,6 @@
-/* Player::Behavior::PickupWeapon (class name from RTTI): player weapon-pickup/drop behaviour. File
- * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Player::Behavior::PickupWeapon (class name from RTTI): the player picks up a weapon or drops the
+ * one that it has. File name inferred from the class. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorPickupWeapon.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
@@ -37,21 +37,21 @@ void PickupWeapon::Initialize(Type::Id, const InitializeArgs &args) {
     if (pickupArgs->m_item.expired()) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_CAST_WEAPON, 0.0f);
         m_player->m_motion->SetAiming(false);
-        m_mode = 1;
+        m_mode = MODE_CAST;
         m_item.reset();
     } else {
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
             m_player->m_motion->SetAiming(false);
             m_player->m_weapon->UnkSlot11();
-            m_mode = 0;
+            m_mode = MODE_PICKUP;
         } else {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
-            m_mode = 0;
+            m_mode = MODE_PICKUP;
         }
         m_item = pickupArgs->m_item;
     }
-    m_player->m_motionEventHandler = boost::bind(&PickupWeapon::fn_8008CCF4, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&PickupWeapon::OnMotionEvent, this, _1);
     m_eventFired = false;
     m_player->field_0x18.Clear();
 }
@@ -63,21 +63,21 @@ void PickupWeapon::Finalize(Type::Id) {
 void PickupWeapon::Update(float) {
     if (m_eventFired) {
         switch (m_mode) {
-        case 0: {
-            boost::shared_ptr<CharInfo> target = m_item.lock();
-            if (target) {
-                target->ReceiveCommand(new UseCommand(m_player->m_self));
+        case MODE_PICKUP: {
+            boost::shared_ptr<CharInfo> item = m_item.lock();
+            if (item) {
+                item->ReceiveCommand(new UseCommand(m_player->m_self));
             }
         }
-            m_mode = 4;
+            m_mode = MODE_END;
             break;
-        case 1:
+        case MODE_CAST:
             m_player->m_weapon->UnkSlot11();
-            m_mode = 4;
+            m_mode = MODE_END;
             break;
-        case 2:
+        case MODE_CHANGE_CAST:
             m_player->m_weapon->UnkSlot11();
-            m_mode = 3;
+            m_mode = MODE_CHANGE_END;
             break;
         }
         m_eventFired = false;
@@ -86,18 +86,18 @@ void PickupWeapon::Update(float) {
     MoveWithCollision(m_player, 0);
     if (IsMotionEnd(m_player)) {
         switch (m_mode) {
-        case 3:
+        case MODE_CHANGE_END:
             m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_WEAPON, 0.0f);
-            m_mode = 0;
+            m_mode = MODE_PICKUP;
             break;
-        case 4:
+        case MODE_END:
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
             break;
         }
     }
 }
 
-void PickupWeapon::fn_8008CCF4(MotionEventArgs &event) {
+void PickupWeapon::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
     case 0x5000:
         m_eventFired = true;

@@ -144,7 +144,7 @@ class PlayerBase : public PlayerObject {
      * object a CastCommand before it lets go of it. Player::Shadow::ShadowMotion locks
      * GetHeldObject's result into a boost::shared_ptr<PickupCharInfo> (0x80076F60 constructs that
      * type when the pointer has expired), which gives the pointee type. */
-    virtual void SetHeldObject(const boost::weak_ptr<PickupCharInfo> &target) {}
+    virtual void SetHeldObject(const boost::weak_ptr<PickupCharInfo> &object) {}
     virtual void ClearHeldObject() {}
     virtual void DropHeldObject() {}
     virtual boost::weak_ptr<PickupCharInfo> GetHeldObject() {

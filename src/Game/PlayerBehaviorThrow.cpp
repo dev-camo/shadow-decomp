@@ -1,6 +1,6 @@
-/* Player::Behavior::Throw (class name from RTTI): player throw behaviour. File name inferred from
- * the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* Player::Behavior::Throw (class name from RTTI): the player throws the object that it holds. File
+ * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/PlayerBehaviorThrow.h"
 #include "Game/Player.h"
 #include "Game/PlayerExecuter.h"
@@ -19,7 +19,7 @@ Throw::~Throw() {}
 
 bool Throw::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
-    if (throwArgs.m_target.expired() && m_player->GetHeldObject().expired()) {
+    if (throwArgs.m_object.expired() && m_player->GetHeldObject().expired()) {
         return false;
     }
     return true;
@@ -27,14 +27,14 @@ bool Throw::CanInitialize(Type::Id, const InitializeArgs &args) {
 
 void Throw::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
-    if (!throwArgs.m_target.expired()) {
-        m_player->SetHeldObject(throwArgs.m_target);
+    if (!throwArgs.m_object.expired()) {
+        m_player->SetHeldObject(throwArgs.m_object);
     }
     m_player->StartIgnoreInput();
     m_player->m_motion->SetMotion(PlayerMotion::STATE_THROW, 0.0f);
-    m_player->m_motionEventHandler = boost::bind(&Throw::fn_8008FA9C, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&Throw::OnMotionEvent, this, _1);
     m_player->m_status.Reset(PlayerStatus::PickupFinished);
-    m_mode = 0;
+    m_mode = MODE_START;
     m_flags.Clear();
 }
 
@@ -48,8 +48,8 @@ void Throw::OnCommand(CharCommand *) {}
 
 void Throw::Update(float) {
     switch (m_mode) {
-    case 0:
-        if (m_flags.Test(0)) {
+    case MODE_START:
+        if (m_flags.Test(FLAG_RELEASE_OBJECT)) {
             ThrowHeldObject(m_player);
             m_mode++;
         }
@@ -61,12 +61,12 @@ void Throw::Update(float) {
     }
 }
 
-void Throw::fn_8008FA9C(MotionEventArgs &event) {
+void Throw::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
     case 0x5000:
         switch (*static_cast<const int *>(event.payload)) {
         case 3:
-            m_flags.Set(0);
+            m_flags.Set(FLAG_RELEASE_OBJECT);
             break;
         }
         break;

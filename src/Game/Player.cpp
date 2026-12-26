@@ -32,8 +32,8 @@ bool Player::IsHidden() {
     return m_status.Test(PlayerStatus::Hidden);
 }
 
-void Player::SetHeldObject(const boost::weak_ptr<PickupCharInfo> &target) {
-    m_heldObject = target;
+void Player::SetHeldObject(const boost::weak_ptr<PickupCharInfo> &object) {
+    m_heldObject = object;
     if (!m_heldObject.expired()) {
         m_status.Set(PlayerStatus::HoldObject);
     } else {
@@ -49,9 +49,9 @@ void Player::ClearHeldObject() {
 
 void Player::DropHeldObject() {
     if (!m_heldObject.expired()) {
-        boost::shared_ptr<PickupCharInfo> target = m_heldObject.lock();
-        if (target) {
-            target->ReceiveCommand(new CastCommand(m_self, m_worldUp));
+        boost::shared_ptr<PickupCharInfo> object = m_heldObject.lock();
+        if (object) {
+            object->ReceiveCommand(new CastCommand(m_self, m_worldUp));
             ClearHeldObject();
         }
     }

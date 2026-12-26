@@ -1,6 +1,6 @@
-/* Player::Behavior::TurnOver (class name from RTTI): player turn-over behaviour. File name
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Player::Behavior::TurnOver (class name from RTTI): the player takes hold of an object and turns
+ * it over. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorTurnOver.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -37,19 +37,19 @@ void TurnOver::Initialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_TURN_OVER, 5.0f);
-    m_player->m_motionEventHandler = boost::bind(&TurnOver::fn_80090698, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&TurnOver::OnMotionEvent, this, _1);
     boost::shared_ptr<Target> target = turnArgs.m_target.lock();
     m_targetInfo = target->m_info.lock();
-    fn_800905D0();
+    SendReadyCommand();
     m_flags.Clear();
-    m_mode = 0;
+    m_mode = MODE_START;
 }
 
 void TurnOver::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::Jump);
     m_player->m_motionEventHandler.Clear();
-    if (!m_flags.Test(1)) {
-        fn_800903D8();
+    if (!m_flags.Test(FLAG_USED)) {
+        SendCancelCommand();
     }
     m_targetInfo.reset();
 }
@@ -57,85 +57,85 @@ void TurnOver::Finalize(Type::Id) {
 void TurnOver::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
-        if (m_flags.Test(3)) {
+        if (m_flags.Test(FLAG_ACTION)) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x106:
     case 0x11C:
-        m_flags.Set(3);
+        m_flags.Set(FLAG_ACTION);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }
 
 void TurnOver::Update(float) {
-    if (m_flags.Test(1)) {
+    if (m_flags.Test(FLAG_USED)) {
         if (IsMotionEnd(m_player)) {
-            m_flags.Set(4);
+            m_flags.Set(FLAG_FINISHED);
         }
     } else if (m_targetInfo.expired()) {
-        m_flags.Set(4);
+        m_flags.Set(FLAG_FINISHED);
     } else {
         boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
         switch (m_mode) {
-        case 0:
+        case MODE_START:
             if (IsMotionEnd(m_player)) {
                 m_mode++;
             }
             break;
-        case 1:
-            if (m_flags.Test(3)) {
-                fn_800904FC();
+        case MODE_READY:
+            if (m_flags.Test(FLAG_ACTION)) {
+                SendUseCommand();
                 m_player->m_motion->SetMotionParameter(1.0f);
                 m_mode++;
             }
             break;
-        case 2:
+        case MODE_TURN_OVER:
             if (IsMotionEnd(m_player)) {
-                m_flags.Set(4);
+                m_flags.Set(FLAG_FINISHED);
             }
             break;
         }
-        if (m_flags.Test(2)) {
-            fn_800903D8();
-            m_flags.Set(4);
+        if (m_flags.Test(FLAG_CANCEL)) {
+            SendCancelCommand();
+            m_flags.Set(FLAG_FINISHED);
         }
     }
 
-    if (m_flags.Test(4)) {
+    if (m_flags.Test(FLAG_FINISHED)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 
-void TurnOver::fn_80090698(MotionEventArgs &event) {
+void TurnOver::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
     case 0x5000:
         switch (*static_cast<const int *>(event.payload)) {
         case 1:
-            m_flags.Set(0);
+            m_flags.Set(FLAG_GRAB);
             break;
         }
         break;
     }
 }
 
-void TurnOver::fn_800905D0() {
+void TurnOver::SendReadyCommand() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
         info->ReceiveCommand(new ReadyCommand(m_player->m_self));
     }
 }
 
-void TurnOver::fn_800904FC() {
+void TurnOver::SendUseCommand() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
         info->ReceiveCommand(new UseCommand(m_player->m_self));
     }
-    m_flags.Set(1);
+    m_flags.Set(FLAG_USED);
 }
 
-void TurnOver::fn_800903D8() {
+void TurnOver::SendCancelCommand() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
         info->ReceiveCommand(new CancelCommand(m_player->m_self));

@@ -1,4 +1,4 @@
-/* Player::Behavior::PickupObject (class name from RTTI): player object-pickup behaviour. File name
+/* Player::Behavior::PickupObject (class name from RTTI): the player picks up an object. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorPickupObject.h"
@@ -19,7 +19,8 @@ namespace Behavior {
 
 static const char *s_name = "PickupObject";
 
-/* Grab offset in player local space passed to PickupCommand (USA (GUPE8P) .bss 0x805767B0). */
+/* The place of the player's hands when they take hold of the object, along the player's own axes
+ * (name inferred). */
 static Vector3 s_grabOffset(1.68f, 3.394f, 0.117f);
 
 PickupObject::PickupObject(const boost::shared_ptr<PlayerBase> &player)
@@ -47,20 +48,20 @@ void PickupObject::Initialize(Type::Id, const InitializeArgs &args) {
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     m_player->StartIgnoreInput();
     m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_OBJECT, 5.0f);
-    m_player->m_motionEventHandler = boost::bind(&PickupObject::fn_8008BEE4, this, _1);
+    m_player->m_motionEventHandler = boost::bind(&PickupObject::OnMotionEvent, this, _1);
     boost::shared_ptr<Target> target = pickupArgs.m_target.lock();
     boost::shared_ptr<CharInfo> owner = target->m_info.lock();
-    m_target = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
+    m_object = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
     m_flags.Clear();
-    m_mode = 0;
-    m_player->SetHeldObject(m_target);
+    m_mode = MODE_REACH;
+    m_player->SetHeldObject(m_object);
 }
 
 void PickupObject::Finalize(Type::Id) {
     m_player->EndIgnoreInput();
     m_player->m_motionEventHandler.Clear();
-    m_target.reset();
-    if (!m_flags.Test(1)) {
+    m_object.reset();
+    if (!m_flags.Test(FLAG_PICKED_UP)) {
         m_player->ClearHeldObject();
     }
 }
@@ -68,25 +69,25 @@ void PickupObject::Finalize(Type::Id) {
 void PickupObject::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0xE:
-        m_flags.Set(1);
+        m_flags.Set(FLAG_PICKED_UP);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0xF:
-        m_flags.Set(2);
+        m_flags.Set(FLAG_CANCELLED);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }
 
 void PickupObject::Update(float) {
-    if (m_target.expired()) {
-        m_flags.Set(3);
+    if (m_object.expired()) {
+        m_flags.Set(FLAG_FINISHED);
     } else {
-        boost::shared_ptr<CharInfo> target(m_target.lock());
+        boost::shared_ptr<CharInfo> object(m_object.lock());
         switch (m_mode) {
-        case 0:
-            if (m_flags.Test(0)) {
-                target->ReceiveCommand(new PickupCommand(
+        case MODE_REACH:
+            if (m_flags.Test(FLAG_GRAB)) {
+                object->ReceiveCommand(new PickupCommand(
                     m_player->m_self,
                     m_player->m_position + m_player->TransformDirection(s_grabOffset), 0.4f,
                     m_player->m_worldUp));
@@ -94,8 +95,8 @@ void PickupObject::Update(float) {
                 m_mode++;
             }
             break;
-        case 1:
-            if (m_flags.Test(1)) {
+        case MODE_WAIT_READY:
+            if (m_flags.Test(FLAG_PICKED_UP)) {
                 fn_8034DF48(6, m_player->field_0x54);
                 m_mode++;
             }
@@ -103,20 +104,20 @@ void PickupObject::Update(float) {
         }
         if (IsMotionEnd(m_player)) {
             m_player->m_status.Set(PlayerStatus::PickupFinished);
-            m_flags.Set(3);
+            m_flags.Set(FLAG_FINISHED);
         }
     }
-    if (m_flags.Test(2) || m_flags.Test(3)) {
+    if (m_flags.Test(FLAG_CANCELLED) || m_flags.Test(FLAG_FINISHED)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 
-void PickupObject::fn_8008BEE4(MotionEventArgs &event) {
+void PickupObject::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
     case 0x5000:
         switch (*static_cast<const int *>(event.payload)) {
         case 1:
-            m_flags.Set(0);
+            m_flags.Set(FLAG_GRAB);
             break;
         }
         break;
