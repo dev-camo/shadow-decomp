@@ -28,16 +28,16 @@ Container::Container(VacuumCommand *command, const boost::shared_ptr<GadgetModel
 
 Container::~Container() {}
 
-void Container::fn_80238268(const UnkRotation3 *rotation) {
-    VacuumObject::fn_80238268(rotation);
+void Container::SetRotation(const UnkRotation3 *rotation) {
+    VacuumObject::SetRotation(rotation);
     m_rotation = *rotation;
 }
 
 void Container::Update(float dt) {
     VacuumObject::Update(dt);
 
-    float progress = fn_8023800C();
-    Matrix34 *matrix = fn_80238000();
+    float progress = GetProgress();
+    Matrix34 *matrix = GetMatrix();
     UnkRotation3 targetRotation =
         fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
     UnkRotation3 rotation;
@@ -52,9 +52,9 @@ void Container::Update(float dt) {
     } else {
         rotation = fn_8040F16C(&m_rotation, &targetRotation, 2, progress);
     }
-    fn_80238268(&rotation);
+    SetRotation(&rotation);
 
-    float speed = fn_8023800C();
+    float speed = GetProgress();
 
     speed = Clamp(speed, 0.0f, 1.0f);
     m_spin += dt * (lbl_805EFEE8 * speed);
@@ -67,7 +67,7 @@ void Container::Update(float dt) {
 }
 
 void Container::Shoot(const Vector3 *target) {
-    fn_802380B8()->Set(1);
+    GetFlags()->Set(1);
 
     Matrix34 matrix;
 
@@ -78,12 +78,12 @@ void Container::Shoot(const Vector3 *target) {
 
     fn_800494F8(&angles, &matrix);
 
-    fn_8027B3E8(fn_80238058(), m_model, m_modelIndex, m_select, m_value, fn_802382B0(), &angles,
+    fn_8027B3E8(GetOwner(), m_model, m_modelIndex, m_select, m_value, GetPosition(), &angles,
                 target, m_scoreId, lbl_805EFEE8, s_scale);
 }
 
-Matrix34 Container::fn_80237EE4() {
-    Matrix34 matrix = fn_80237F10();
+Matrix34 Container::GetTargetMatrix() {
+    Matrix34 matrix = GetDefaultTargetMatrix();
     Vector3 offset(0.0f, 0.0f, 5.0f);
 
     matrix.Translate(offset);
@@ -91,9 +91,9 @@ Matrix34 Container::fn_80237EE4() {
 }
 
 void Container::ChooseAxes() {
-    Matrix34 *matrix = fn_80238000();
+    Matrix34 *matrix = GetMatrix();
 
-    m_forward = fn_802382B0() - fn_8040FB08(matrix);
+    m_forward = GetPosition() - fn_8040FB08(matrix);
     m_forward = RotateY(m_forward, -m_rotation.y);
     m_forward = RotateX(m_forward, -m_rotation.x);
     m_forward = RotateZ(m_forward, -m_rotation.z);
@@ -120,7 +120,7 @@ void Container::ChooseAxes() {
 }
 
 void Container::ApplyRotation(Matrix34 *matrix) {
-    UnkRotation3 rotation = fn_80238248();
+    UnkRotation3 rotation = GetRotation();
 
     matrix->RotateY(rotation.y);
     matrix->RotateX(rotation.x);
@@ -131,10 +131,10 @@ void Container::ApplyRotation(Matrix34 *matrix) {
 
 void Container::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Vector3 position = fn_802382B0();
+        Vector3 position = GetPosition();
         /* The original fetches the rotation here as well and leaves it unused (0x8025462C);
          * ApplyRotation fetches it again. */
-        UnkRotation3 rotation = fn_80238248();
+        UnkRotation3 rotation = GetRotation();
         Matrix34 matrix(Matrix34::Translation(position));
         ApplyRotation(&matrix);
         matrix.Scale(s_scale, s_scale, s_scale);
@@ -151,9 +151,9 @@ void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo
         new VacuumContainer::Container(command, model, modelIndex, select, value, scoreId);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(container);
 
-    object->fn_802382E0(position);
-    object->fn_80238268(rotation);
-    object->fn_802380C4(0x252);
+    object->SetPosition(position);
+    object->SetRotation(rotation);
+    object->SetEffect(0x252);
     container->ChooseAxes();
     new VacuumObjectTask(object);
 }

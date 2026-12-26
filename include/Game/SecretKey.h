@@ -86,7 +86,7 @@ class VacuumSecretKey : public VacuumObject {
     virtual void Update(float dt);
     /* Passes the key's id to fn_8011BED0 and requests sound 0xE017, as SecretKey does in
      * STATE_TAKEN. */
-    virtual void fn_80238180();
+    virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ s32 m_keyId;

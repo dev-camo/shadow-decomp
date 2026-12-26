@@ -63,7 +63,7 @@ bool WeaponVacuumBase::fn_80239DD4() {
     }
 
     boost::shared_ptr<VacuumObject> object = field_0x40.lock();
-    return object->fn_802380B8()->Test(0);
+    return object->GetFlags()->Test(0);
 }
 
 int WeaponVacuumBase::fn_80239DCC() {

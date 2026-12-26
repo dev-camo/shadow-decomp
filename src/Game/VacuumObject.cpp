@@ -1,4 +1,4 @@
-/* VacuumObject, the state object it keeps (UnkVacuumState_802389BC) and VacuumObjectTask (classes
+/* VacuumObject, its hidden implementation object (VacuumObjectImpl) and VacuumObjectTask (classes
  * described in Game/VacuumObject.h and below). File name inferred from the class name.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
@@ -18,135 +18,131 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-/* The state of an object that a character pulls in, kept by VacuumObject at 0x4 (placeholder
- * class name; it has no RTTI). It keeps the weapon that pulls the object and the character info
- * that owns it, and moves an offset (0x48) relative to a matrix (0x18) towards the matrix's origin
- * while spinning it (behaviour inferred from the functions below). Its functions keep placeholder
- * names. */
-class UnkVacuumState_802389BC {
+/* The hidden state of an object being pulled in, kept by VacuumObject in m_impl (name inferred; no
+ * RTTI). It keeps the alternative pull sources supplied by VacuumCommand (either m_weapon or
+ * m_charInfo) and moves an offset relative to m_matrix towards the matrix's origin while spinning
+ * it (behaviour and member/method names inferred from the functions below). */
+class VacuumObjectImpl {
   public:
-    UnkVacuumState_802389BC(int kind);
-    ~UnkVacuumState_802389BC();
-    /* Sets the offset to position in the space of the matrix at 0x18 (through its inverse),
-     * clears the velocity at 0x54, stores the offset's length at 0x68 and restarts the spin
-     * (behaviour inferred). */
-    void fn_802388B8(const Vector3 *position);
-    /* Returns the object's position: the offset transformed by the matrix (behaviour from its
-     * body). */
-    Vector3 fn_80238880();
-    /* Spins the offset and velocity and pulls the offset towards the origin for dt seconds; sets
-     * flag 0 at 0x78 when it gets there (behaviour inferred). */
-    void fn_80238654(float dt);
-    /* True while the weapon or the character info has not expired (behaviour from its body). */
-    bool fn_80238600();
-    /* Returns the character info at 0xC while it has not expired, otherwise the owner of the
-     * weapon while that has not expired, otherwise an empty pointer (behaviour from its body). */
-    boost::weak_ptr<CharInfo> fn_8023851C();
+    VacuumObjectImpl(int kind);
+    ~VacuumObjectImpl();
+    /* Sets m_offset to position in m_matrix space (through its inverse), clears m_velocity,
+     * records m_initialDistance and restarts the spin. */
+    void SetPosition(const Vector3 *position);
+    /* Returns the object's world position: m_offset transformed by m_matrix. */
+    Vector3 GetPosition();
+    /* Spins m_offset and m_velocity and pulls m_offset towards the origin for dt seconds; sets
+     * flag bit 0 in m_flags on arrival. */
+    void Update(float dt);
+    /* True while m_weapon or m_charInfo has not expired. */
+    bool IsValid();
+    /* Returns m_charInfo while live, otherwise m_weapon's owner while live, otherwise empty. */
+    boost::weak_ptr<CharInfo> GetOwner();
 
-    /* 0x00 */ int m_kind; /* the kind VacuumObject's constructor receives (name inferred) */
+    /* 0x00 */ int m_kind;
     /* 0x04 */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon; /* VacuumCommand::m_weapon */
-    /* 0x0C */ boost::weak_ptr<CharInfo> field_0xC;                /* VacuumCommand::field_0x24 */
+    /* 0x0C */ boost::weak_ptr<CharInfo> m_charInfo;               /* VacuumCommand::field_0x24 */
     /* 0x14 */ int field_0x14; /* VacuumCommand::field_0x2C, passed on to the weapon */
-    /* 0x18 */ Matrix34 field_0x18;
-    /* 0x48 */ Vector3 field_0x48; /* the offset */
-    /* 0x54 */ Vector3 field_0x54; /* the offset's velocity */
-    /* 0x60 */ float field_0x60;   /* spin rate in radians per second (inferred) */
-    /* 0x64 */ float field_0x64;   /* change of the spin rate in degrees per second */
-    /* 0x68 */ float field_0x68;   /* the offset's length when fn_802388B8 set it */
-    /* 0x6C */ UnkRotation3 field_0x6C;
-    /* 0x78 */ UnkBitFlags_80014E04 field_0x78;
-    /* 0x7C */ boost::weak_ptr<Effect::System::EffectElement> field_0x7C;
+    /* 0x18 */ Matrix34 m_matrix;
+    /* 0x48 */ Vector3 m_offset;
+    /* 0x54 */ Vector3 m_velocity;
+    /* 0x60 */ float m_spinRate;        /* spin rate in radians per second */
+    /* 0x64 */ float m_spinAccel;       /* change of the spin rate in degrees per second squared */
+    /* 0x68 */ float m_initialDistance; /* m_offset length when SetPosition set it */
+    /* 0x6C */ UnkRotation3 m_rotation;
+    /* 0x78 */ UnkBitFlags_80014E04 m_flags;
+    /* 0x7C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
-CHECK_SIZEOF(UnkVacuumState_802389BC, 0x84);
+CHECK_SIZEOF(VacuumObjectImpl, 0x84);
 
 /* The float 3.5 that the header describes. */
 const float lbl_805F72B0 = 3.5f;
 /* -1080 degrees in radians (see the header). */
 const float lbl_805EFEE8 = DegreesToRadians(-1080.0f);
-/* The magnitudes of the pull towards the origin in fn_80238654 while the character info is alive
- * and after it has expired (purpose inferred). */
-static const float lbl_805EFEEC = MetersToUnits(150.0f);
-static const float lbl_805EFEF0 = MetersToUnits(600.0f);
+/* The magnitudes of the pull towards the origin in VacuumObjectImpl::Update while m_charInfo is
+ * live and after it has expired (names and purpose inferred). */
+static const float s_pullAccelWithCharInfo = MetersToUnits(150.0f);
+static const float s_pullAccelWithoutCharInfo = MetersToUnits(600.0f);
 
-UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind) : m_kind(kind) {
-    //! @bug The direction of the spin is chosen from field_0x48.x before anything has written
-    //! field_0x48; fn_802388B8 sets the offset and chooses again before the spin is used.
+VacuumObjectImpl::VacuumObjectImpl(int kind) : m_kind(kind) {
+    //! @bug The direction of the spin is chosen from m_offset.x before anything has written
+    //! m_offset; SetPosition sets the offset and chooses again before the spin is used.
 #ifndef SHADOW_MATCHING
-    field_0x48.Clear();
+    m_offset.Clear();
 #endif
-    field_0x54.Clear();
-    field_0x60 = 0.0f;
-    field_0x64 = field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
+    m_velocity.Clear();
+    m_spinRate = 0.0f;
+    m_spinAccel = m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
 }
 
-UnkVacuumState_802389BC::~UnkVacuumState_802389BC() {}
+VacuumObjectImpl::~VacuumObjectImpl() {}
 
-void UnkVacuumState_802389BC::fn_802388B8(const Vector3 *position) {
-    Matrix34 inverse = field_0x18.Inverse();
-    field_0x48 = inverse * *position;
-    field_0x54.Clear();
-    field_0x68 = field_0x48.Length();
-    field_0x60 = 0.0f;
-    field_0x64 = field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
+void VacuumObjectImpl::SetPosition(const Vector3 *position) {
+    Matrix34 inverse = m_matrix.Inverse();
+    m_offset = inverse * *position;
+    m_velocity.Clear();
+    m_initialDistance = m_offset.Length();
+    m_spinRate = 0.0f;
+    m_spinAccel = m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
 }
 
-Vector3 UnkVacuumState_802389BC::fn_80238880() {
-    return field_0x18 * field_0x48;
+Vector3 VacuumObjectImpl::GetPosition() {
+    return m_matrix * m_offset;
 }
 
-void UnkVacuumState_802389BC::fn_80238654(float dt) {
+void VacuumObjectImpl::Update(float dt) {
     bool arrived = false;
-    if (!field_0xC.expired()) {
-        field_0x60 += DegreesToRadians(field_0x64 * dt);
-        field_0x48 = RotateY(field_0x48, field_0x60 * dt);
-        field_0x54 = RotateY(field_0x54, field_0x60 * dt);
-        Vector3 acceleration = -field_0x48.Normalized() * lbl_805EFEEC;
-        fn_804103E8(&field_0x48, &field_0x54, &acceleration, 20.0f, dt);
-        if (field_0x48.LengthSquared() < 4.0f) {
+    if (!m_charInfo.expired()) {
+        m_spinRate += DegreesToRadians(m_spinAccel * dt);
+        m_offset = RotateY(m_offset, m_spinRate * dt);
+        m_velocity = RotateY(m_velocity, m_spinRate * dt);
+        Vector3 acceleration = -m_offset.Normalized() * s_pullAccelWithCharInfo;
+        fn_804103E8(&m_offset, &m_velocity, &acceleration, 20.0f, dt);
+        if (m_offset.LengthSquared() < 4.0f) {
             arrived = true;
         }
     } else {
-        field_0x60 += DegreesToRadians(field_0x64 * dt);
-        field_0x48 = RotateZ(field_0x48, field_0x60 * dt);
-        field_0x54 = RotateZ(field_0x54, field_0x60 * dt);
-        Vector3 acceleration =
-            -(field_0x48 + Vector3(field_0x48.x, field_0x48.y, 0.0f)).Normalized() * lbl_805EFEF0;
-        fn_804103E8(&field_0x48, &field_0x54, &acceleration, 20.0f, dt);
-        if (field_0x48.z < 0.0f) {
+        m_spinRate += DegreesToRadians(m_spinAccel * dt);
+        m_offset = RotateZ(m_offset, m_spinRate * dt);
+        m_velocity = RotateZ(m_velocity, m_spinRate * dt);
+        Vector3 acceleration = -(m_offset + Vector3(m_offset.x, m_offset.y, 0.0f)).Normalized() *
+                               s_pullAccelWithoutCharInfo;
+        fn_804103E8(&m_offset, &m_velocity, &acceleration, 20.0f, dt);
+        if (m_offset.z < 0.0f) {
             arrived = true;
         }
     }
     if (arrived) {
-        field_0x48.Clear();
-        field_0x54.Clear();
-        field_0x78.Set(0);
+        m_offset.Clear();
+        m_velocity.Clear();
+        m_flags.Set(0);
     }
 }
 
 /* Matching workaround: order-only stand-in for a function the linker stripped from the shipped
  * binary (its body is unknown). The file's .sdata2 holds 0.0, -1750 and 1750 (USA (GUPE8P)
- * 0x805F72C0-0x805F72C8) ahead of fn_80238654's 180, 20 and 4, yet only fn_802388B8 and the
- * constructor, which follow fn_80238654, load them; this compiler creates a function's float
- * constants when it generates the function, so a function generated between fn_8023800C and
- * fn_80238654 used them first. Defining it here gives that order; the linker strips it again.
- * Revisit if the original function is found. */
-void UnkDeadStripped_80238654(UnkVacuumState_802389BC *state) {
-    state->field_0x60 = 0.0f;
-    state->field_0x64 = state->field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
+ * 0x805F72C0-0x805F72C8) ahead of VacuumObjectImpl::Update's 180, 20 and 4, yet only SetPosition
+ * and the constructor, which follow Update, load them; this compiler creates a function's float
+ * constants when it generates the function, so a function generated between GetProgress and Update
+ * used them first. Defining it here gives that order; the linker strips it again. Revisit if the
+ * original function is found. */
+void UnkDeadStripped_80238654(VacuumObjectImpl *state) {
+    state->m_spinRate = 0.0f;
+    state->m_spinAccel = state->m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
 }
 
-bool UnkVacuumState_802389BC::fn_80238600() {
+bool VacuumObjectImpl::IsValid() {
     if (!m_weapon.expired()) {
         return true;
-    } else if (!field_0xC.expired()) {
+    } else if (!m_charInfo.expired()) {
         return true;
     }
     return false;
 }
 
-boost::weak_ptr<CharInfo> UnkVacuumState_802389BC::fn_8023851C() {
-    if (!field_0xC.expired()) {
-        return field_0xC;
+boost::weak_ptr<CharInfo> VacuumObjectImpl::GetOwner() {
+    if (!m_charInfo.expired()) {
+        return m_charInfo;
     } else if (!m_weapon.expired()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon = m_weapon.lock();
         return weapon->GetOwner();
@@ -154,89 +150,88 @@ boost::weak_ptr<CharInfo> UnkVacuumState_802389BC::fn_8023851C() {
     return boost::weak_ptr<CharInfo>();
 }
 
-VacuumObject::VacuumObject(int kind, VacuumCommand *command)
-    : field_0x4(new UnkVacuumState_802389BC(kind)) {
-    field_0x4->m_weapon = command->m_weapon;
-    field_0x4->field_0xC = command->field_0x24;
-    field_0x4->field_0x14 = command->field_0x2C;
-    field_0x4->field_0x18 = fn_80237EE4();
+VacuumObject::VacuumObject(int kind, VacuumCommand *command) : m_impl(new VacuumObjectImpl(kind)) {
+    m_impl->m_weapon = command->m_weapon;
+    m_impl->m_charInfo = command->field_0x24;
+    m_impl->field_0x14 = command->field_0x2C;
+    m_impl->m_matrix = GetTargetMatrix();
 }
 
 VacuumObject::~VacuumObject() {
-    if (!field_0x4->field_0x7C.expired()) {
-        field_0x4->field_0x7C.lock()->RequestStop();
+    if (!m_impl->m_effect.expired()) {
+        m_impl->m_effect.lock()->RequestStop();
     }
 }
 
-void VacuumObject::fn_802382E0(const Vector3 *position) {
-    field_0x4->fn_802388B8(position);
+void VacuumObject::SetPosition(const Vector3 *position) {
+    m_impl->SetPosition(position);
 }
 
-Vector3 VacuumObject::fn_802382B0() {
-    return field_0x4->fn_80238880();
+Vector3 VacuumObject::GetPosition() {
+    return m_impl->GetPosition();
 }
 
-void VacuumObject::fn_80238268(const UnkRotation3 *rotation) {
-    field_0x4->field_0x6C = *rotation;
+void VacuumObject::SetRotation(const UnkRotation3 *rotation) {
+    m_impl->m_rotation = *rotation;
 }
 
-UnkRotation3 VacuumObject::fn_80238248() {
-    return field_0x4->field_0x6C;
+UnkRotation3 VacuumObject::GetRotation() {
+    return m_impl->m_rotation;
 }
 
 void VacuumObject::Update(float dt) {
-    field_0x4->field_0x18 = fn_80237EE4();
-    field_0x4->fn_80238654(dt);
-    if (!field_0x4->field_0x7C.expired()) {
-        field_0x4->field_0x7C.lock()->SetBasePosition(fn_802382B0());
+    m_impl->m_matrix = GetTargetMatrix();
+    m_impl->Update(dt);
+    if (!m_impl->m_effect.expired()) {
+        m_impl->m_effect.lock()->SetBasePosition(GetPosition());
     }
 }
 
 void VacuumObject::Shoot(const Vector3 *target) {}
 
-void VacuumObject::fn_80238180() {}
+void VacuumObject::OnArrived() {}
 
-void VacuumObject::fn_802380C4(int effect) {
-    if (!field_0x4->field_0x7C.expired()) {
-        field_0x4->field_0x7C.lock()->RequestStop();
-        field_0x4->field_0x7C.reset();
+void VacuumObject::SetEffect(int effect) {
+    if (!m_impl->m_effect.expired()) {
+        m_impl->m_effect.lock()->RequestStop();
+        m_impl->m_effect.reset();
     }
-    field_0x4->field_0x7C = fn_801D2BB0(0, effect, 0);
+    m_impl->m_effect = fn_801D2BB0(0, effect, 0);
 }
 
-UnkBitFlags_80014E04 *VacuumObject::fn_802380B8() {
-    return &field_0x4->field_0x78;
+UnkBitFlags_80014E04 *VacuumObject::GetFlags() {
+    return &m_impl->m_flags;
 }
 
-int VacuumObject::fn_802380AC() {
-    return field_0x4->m_kind;
+int VacuumObject::GetKind() {
+    return m_impl->m_kind;
 }
 
-bool VacuumObject::fn_80238088() {
-    return field_0x4->fn_80238600();
+bool VacuumObject::IsValid() {
+    return m_impl->IsValid();
 }
 
-boost::weak_ptr<CharInfo> VacuumObject::fn_80238058() {
-    return field_0x4->fn_8023851C();
+boost::weak_ptr<CharInfo> VacuumObject::GetOwner() {
+    return m_impl->GetOwner();
 }
 
-const boost::weak_ptr<Weapon::WeaponVacuumBase> &VacuumObject::fn_8023804C() {
-    return field_0x4->m_weapon;
+const boost::weak_ptr<Weapon::WeaponVacuumBase> &VacuumObject::GetWeapon() {
+    return m_impl->m_weapon;
 }
 
-float VacuumObject::fn_8023800C() {
-    return 1.0f - field_0x4->field_0x48.Length() / field_0x4->field_0x68;
+float VacuumObject::GetProgress() {
+    return 1.0f - m_impl->m_offset.Length() / m_impl->m_initialDistance;
 }
 
-Matrix34 *VacuumObject::fn_80238000() {
-    return &field_0x4->field_0x18;
+Matrix34 *VacuumObject::GetMatrix() {
+    return &m_impl->m_matrix;
 }
 
-Matrix34 VacuumObject::fn_80237F10() {
-    if (!field_0x4->m_weapon.expired()) {
-        return *field_0x4->m_weapon.lock()->fn_80277620();
-    } else if (!field_0x4->field_0xC.expired()) {
-        boost::shared_ptr<CharInfo> charInfo = field_0x4->field_0xC.lock();
+Matrix34 VacuumObject::GetDefaultTargetMatrix() {
+    if (!m_impl->m_weapon.expired()) {
+        return *m_impl->m_weapon.lock()->fn_80277620();
+    } else if (!m_impl->m_charInfo.expired()) {
+        boost::shared_ptr<CharInfo> charInfo = m_impl->m_charInfo.lock();
         return fn_8040FFBC(Matrix34::Translation(charInfo->m_position), &charInfo->m_rotation,
                            charInfo->m_rotateOrder);
     }
@@ -247,8 +242,8 @@ Matrix34 VacuumObject::fn_80237F10() {
 #endif
 }
 
-Matrix34 VacuumObject::fn_80237EE4() {
-    return fn_80237F10();
+Matrix34 VacuumObject::GetTargetMatrix() {
+    return GetDefaultTargetMatrix();
 }
 
 extern "C" int fn_80237EDC(VacuumCommand *command) {
@@ -270,64 +265,64 @@ extern "C" int fn_80237E34(VacuumCommand *command) {
 VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object)
     : Task(TaskManager::Instance()->GetTaskRoot(13)), m_object(object) {
     m_name = "VacuumObject";
-    boost::weak_ptr<Weapon::WeaponVacuumBase> weak = m_object->fn_8023804C();
+    boost::weak_ptr<Weapon::WeaponVacuumBase> weak = m_object->GetWeapon();
     if (!weak.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = weak.lock();
-        switch (m_object->fn_802380AC()) {
+        switch (m_object->GetKind()) {
         case 0:
             break;
         case 1:
             weapon->fn_80239E94(1);
-            weapon->fn_80239C9C(m_object->field_0x4->field_0x14);
+            weapon->fn_80239C9C(m_object->m_impl->field_0x14);
             break;
         case 2:
             weapon->fn_80239C28(m_object);
-            weapon->fn_80239C9C(m_object->field_0x4->field_0x14);
+            weapon->fn_80239C9C(m_object->m_impl->field_0x14);
             break;
         }
     }
 }
 
 VacuumObjectTask::~VacuumObjectTask() {
-    boost::weak_ptr<Weapon::WeaponVacuumBase> weak = m_object->fn_8023804C();
+    boost::weak_ptr<Weapon::WeaponVacuumBase> weak = m_object->GetWeapon();
     if (!weak.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = weak.lock();
-        switch (m_object->fn_802380AC()) {
+        switch (m_object->GetKind()) {
         case 0:
             break;
         case 1:
             weapon->fn_80239E94(-1);
-            weapon->fn_80239C8C(m_object->field_0x4->field_0x14);
+            weapon->fn_80239C8C(m_object->m_impl->field_0x14);
             break;
         case 2:
             weapon->fn_80239C28(boost::weak_ptr<VacuumObject>());
-            weapon->fn_80239C8C(m_object->field_0x4->field_0x14);
+            weapon->fn_80239C8C(m_object->m_impl->field_0x14);
             break;
         }
     }
 }
 
 void VacuumObjectTask::Update(float dt) {
-    if (!m_object->fn_80238088()) {
+    if (!m_object->IsValid()) {
         Finish();
         return;
     }
-    switch (m_object->fn_802380AC()) {
+    switch (m_object->GetKind()) {
     case 0:
     case 1:
-        if (m_object->fn_802380B8()->Test(0)) {
-            m_object->fn_80238180();
+        if (m_object->GetFlags()->Test(0)) {
+            m_object->OnArrived();
             Finish();
             return;
         }
         break;
     case 2:
-        if (m_object->fn_802380B8()->Test(0) && !m_object->fn_802380B8()->Test(2)) {
-            m_object->fn_802380B8()->Set(2);
-            Vector3 position = m_object->fn_802382B0();
+        if (m_object->GetFlags()->Test(0) && !m_object->GetFlags()->Test(2)) {
+            m_object->GetFlags()->Set(2);
+            Vector3 position = m_object->GetPosition();
             AudioManager::Instance()->Play(0x2026, &position, 0, SE_OPTION_POSITION);
         }
-        if (m_object->fn_802380B8()->Test(1)) {
+        if (m_object->GetFlags()->Test(1)) {
             Finish();
             return;
         }

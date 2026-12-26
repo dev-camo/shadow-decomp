@@ -48,7 +48,7 @@ class WeaponVacuumBase : public WeaponBase {
     int fn_80239DCC();
     int fn_80239E8C();
     /* Returns false when the object at field_0x40 has expired, otherwise whether bit 0 of its
-     * flags (fn_802380B8) is set. */
+     * flags (GetFlags) is set. */
     bool fn_80239DD4();
 
     /* 0x38 */ UnkBitFlags_80014E04 field_0x38;

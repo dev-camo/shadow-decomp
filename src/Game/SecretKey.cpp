@@ -187,8 +187,8 @@ void VacuumSecretKey::Update(float dt) {
     VacuumObject::Update(dt);
 
     if (m_model.get() != 0) {
-        Vector3 position = fn_802382B0();
-        UnkRotation3 rotation = fn_80238248();
+        Vector3 position = GetPosition();
+        UnkRotation3 rotation = GetRotation();
         Matrix34 matrix;
 
         matrix = lbl_805E0720;
@@ -201,11 +201,11 @@ void VacuumSecretKey::Update(float dt) {
     }
 }
 
-void VacuumSecretKey::fn_80238180() {
+void VacuumSecretKey::OnArrived() {
     fn_8011BED0(m_keyId);
 
     /* Not used, but the prototype computes it (0x8011AF20). */
-    Vector3 position = fn_802382B0();
+    Vector3 position = GetPosition();
 
     AudioManager::Instance()->Play(0xE017, 0, 0);
 }

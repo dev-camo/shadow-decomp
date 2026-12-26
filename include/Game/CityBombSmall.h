@@ -118,14 +118,14 @@ class VacuumCityBombSmall : public VacuumObject {
                         const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target);
     virtual ~VacuumCityBombSmall();
     /* Advances the base object by dt. When the model is not null, places it at the object's
-     * position (fn_802382B0) turned by its rotation (fn_80238248: y, then x, then z) and advances
+     * position (GetPosition) turned by its rotation (GetRotation: y, then x, then z) and advances
      * it by dt; when m_object2 is not null, passes it the object's position plus (0,
      * s_object2Height, 0) (GiMissionTarget::SetPosition); when the part target is not null,
      * advances it by dt. */
     virtual void Update(float dt);
     /* Empty, as VacuumObject's own implementation is; the vtable still points at this class's
      * copy (0x802F4924). */
-    virtual void fn_80238180();
+    virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::shared_ptr<GiMissionTarget> m_object2;

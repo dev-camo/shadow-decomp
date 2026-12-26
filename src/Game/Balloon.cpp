@@ -424,9 +424,9 @@ void VacuumBalloon::Update(float dt) {
     VacuumObject::Update(dt);
 
     if (m_model.get() != 0) {
-        Vector3 position = fn_802382B0();
-        UnkRotation3 rotation = fn_80238248();
-        float progress = fn_8023800C();
+        Vector3 position = GetPosition();
+        UnkRotation3 rotation = GetRotation();
+        float progress = GetProgress();
 
         progress = Clamp(progress, 0.0f, 1.0f);
 
@@ -444,13 +444,13 @@ void VacuumBalloon::Update(float dt) {
     }
 }
 
-void VacuumBalloon::fn_80238180() {
-    boost::shared_ptr<CharInfo> charInfo = fn_80238058().lock();
+void VacuumBalloon::OnArrived() {
+    boost::shared_ptr<CharInfo> charInfo = GetOwner().lock();
 
     if (charInfo.get() != 0) {
         UnkItemContext_800E67B0 context;
 
-        context.position = fn_802382B0();
+        context.position = GetPosition();
         context.item = m_item;
         /* Matching workaround: the context's constructor has already cleared done, but the
          * original stores 0 to it again here (0x800E6770); without this store the function is 8
@@ -472,8 +472,8 @@ static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInf
     Balloon::VacuumBalloon *balloon = new Balloon::VacuumBalloon(command, model, item);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(balloon);
 
-    object->fn_802382E0(position);
-    object->fn_80238268(rotation);
+    object->SetPosition(position);
+    object->SetRotation(rotation);
     new VacuumObjectTask(object);
 }
 

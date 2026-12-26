@@ -27,36 +27,36 @@ class Container : public VacuumObject {
               int modelIndex, int select, int value, ScoreId scoreId);
     virtual ~Container();
     /* Passes rotation on to VacuumObject's implementation and keeps a copy in m_rotation. */
-    virtual void fn_80238268(const UnkRotation3 *rotation);
-    /* Advances the base object by dt, then sets the object's rotation (the virtual fn_80238268) to
-     * a rotation that depends on t, fn_8023800C's result: zero, replaced by m_rotation when t <= 0;
-     * then the rotation that fn_8040F364 builds from m_forward and m_up turned by the matrix of
-     * fn_80238000 (Matrix34::TransformDirection) when t >= 1, otherwise the interpolation from
-     * m_rotation to that rotation by t (fn_8040F16C, order 2). Adds dt * lbl_805EFEE8 * c to
-     * m_spin, where c is fn_8023800C's result clamped to [0, 1], and wraps m_spin with fn_8040E9D8.
-     * Last it places the model (UpdateModelMatrix) and, when the model is not null, advances it by
-     * dt. */
+    virtual void SetRotation(const UnkRotation3 *rotation);
+    /* Advances the base object by dt, then sets the object's rotation (the virtual SetRotation) to
+     * a rotation that depends on t, the result of GetProgress(): zero, replaced by m_rotation when
+     * t <= 0; then the rotation that fn_8040F364 builds from m_forward and m_up turned by the
+     * matrix of GetMatrix (Matrix34::TransformDirection) when t >= 1, otherwise the interpolation
+     * from m_rotation to that rotation by t (fn_8040F16C, order 2). Adds dt * lbl_805EFEE8 * c to
+     * m_spin, where c is the result of GetProgress() clamped to [0, 1], and wraps m_spin with
+     * fn_8040E9D8. Last it places the model (UpdateModelMatrix) and, when the model is not null,
+     * advances it by dt. */
     virtual void Update(float dt);
-    /* Sets bit 1 of the flags that fn_802380B8 returns and passes fn_80238058's character info,
-     * the model, the parameters, the object's position (fn_802382B0), the angles of its rotation
+    /* Sets bit 1 of the flags that GetFlags returns and passes GetOwner's character info,
+     * the model, the parameters, the object's position (GetPosition), the angles of its rotation
      * (ApplyRotation applied to the identity matrix, read back with fn_800494F8), target,
      * lbl_805EFEE8, s_scale and m_scoreId to fn_8027B3E8 (behaviour inferred). */
     virtual void Shoot(const Vector3 *target);
-    /* Returns VacuumObject's matrix (fn_80237F10) moved by (0, 0, 5) in the matrix's own frame:
-     * Matrix34::Translate turns the offset by the matrix's rotation before adding it to the
-     * translation. When both weak pointers that fn_80237F10 reads have expired, it returns without
-     * writing its result (0x80237F90); this override still copies that unwritten matrix and
-     * translates it. */
-    virtual Matrix34 fn_80237EE4();
+    /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) moved by (0, 0, 5) in the matrix's
+     * own frame: Matrix34::Translate turns the offset by the matrix's rotation before adding it to
+     * the translation. When both weak pointers that GetDefaultTargetMatrix reads have expired, it
+     * returns without writing its result (0x80237F90); this override still copies that unwritten
+     * matrix and translates it. */
+    virtual Matrix34 GetTargetMatrix();
 
-    /* When the model is not null, places it at the object's position (fn_802382B0), turned by
+    /* When the model is not null, places it at the object's position (GetPosition), turned by
      * ApplyRotation and scaled by s_scale on all three axes (name inferred). */
     void UpdateModelMatrix();
-    /* Multiplies matrix by the rotations of the object's rotation (fn_80238248: about y, then x,
+    /* Multiplies matrix by the rotations of the object's rotation (GetRotation: about y, then x,
      * then z), then by the rotation about x by m_spin and the rotation about y by s_yaw (name
      * inferred). */
     void ApplyRotation(Matrix34 *matrix);
-    /* Takes the object's position minus the translation of the matrix that fn_80238000 returns,
+    /* Takes the object's position minus the translation of the matrix that GetMatrix returns,
      * turns it by the negated angles of m_rotation (about y, then x, then z) and replaces
      * m_forward with the axis along which that vector's component has the largest magnitude, as
      * a unit vector with the component's sign (+1 when the component is 0 or more, -1 otherwise);
@@ -66,7 +66,7 @@ class Container : public VacuumObject {
 
     /* 0x08 */ Vector3 m_forward;
     /* 0x14 */ Vector3 m_up;
-    /* The rotation that fn_80238268 was last given; the constructor zeroes it. */
+    /* The rotation that SetRotation was last given; the constructor zeroes it. */
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The CONTAINER's or HRD_CONTAINER's "model", "select" and "value" parameters (see
@@ -86,7 +86,7 @@ CHECK_SIZEOF(Container, 0x48);
 /* Builds a VacuumContainer::Container from command, model, modelIndex, select, value and scoreId
  * and keeps it in a shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and
  * the calls below are still made through it); passes position and rotation to its virtual
- * fn_802382E0 and fn_80238268, passes 0x252 to its fn_802380C4, calls its ChooseAxes and creates a
+ * SetPosition and SetRotation, passes 0x252 to its SetEffect, calls its ChooseAxes and creates a
  * VacuumObjectTask for it, which is constructed only when the task's own allocation succeeds
  * (behaviour inferred from the body; the original name is unknown). The CONTAINER gadget's
  * container calls it for a VacuumCommand, with its "model", "select" and "value" parameters, its

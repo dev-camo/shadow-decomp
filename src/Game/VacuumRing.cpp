@@ -1,7 +1,7 @@
-/* VacuumRing.cpp (file name from the RTTI name "@unnamed@VacuumRing_cpp@::Ring"): the ring that a
- * vacuum weapon pulls in when it collects a ring (Ring, a VacuumObject that draws the ring's
- * clump). Method names marked "(name inferred)" are not original. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* VacuumRing.cpp (file name from the RTTI name "@unnamed@VacuumRing_cpp@::Ring"): the ring pulled
+ * in by a vacuum weapon or magnet barrier (Ring, a VacuumObject that draws the ring's clump).
+ * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/VacuumObject.h"
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
@@ -22,19 +22,19 @@
 
 namespace {
 
-/* The ring that a vacuum weapon pulls in (class name from RTTI). It draws the clump of resource
- * 0x7C through a draw layer of its own. */
+/* The ring pulled in by a vacuum weapon or magnet barrier (class name from RTTI). It draws the
+ * clump of resource 0x7C through a draw layer of its own. */
 class Ring : public VacuumObject {
   public:
     /* Takes the clump of resource 0x7C, which must already be loaded: OnDraw uses it without a
      * null test. */
     Ring(VacuumCommand *command, bool flag);
     virtual ~Ring();
-    /* Called by VacuumObjectTask when the ring has reached the weapon: when the collector's
-     * character info is still alive, passes it to fn_8015F6EC with 0, 1 and 0, plays the sound of
+    /* Called by VacuumObjectTask when the ring reaches its target: when the collector's character
+     * info is still alive, passes it to fn_8015F6EC with 0, 1 and 0, plays the sound of
      * AudioManager::PlayRing and, when field_0x14 is set, passes it to AddScore with SCORE_RING
      * (behaviour from its body). */
-    virtual void fn_80238180();
+    virtual void OnArrived();
 
     /* The draw layer's callback: draws the clump at the ring's position, turned by its rotation
      * about the y axis, when it is in view (name inferred). */
@@ -42,7 +42,7 @@ class Ring : public VacuumObject {
 
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
     /* 0x10 */ RpClump *m_clump;
-    /* Passed by fn_80238A78's caller; fn_80238180 passes the collector to AddScore when it is
+    /* Passed by fn_80238A78's caller; OnArrived passes the collector to AddScore when it is
      * set (meaning inferred). */
     /* 0x14 */ bool field_0x14;
 };
@@ -54,8 +54,8 @@ void CreateRing(VacuumCommand *command, const Vector3 *position, const UnkRotati
                 bool flag) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new Ring(command, flag));
-    object->fn_802382E0(position);
-    object->fn_80238268(rotation);
+    object->SetPosition(position);
+    object->SetRotation(rotation);
     new VacuumObjectTask(object);
 }
 
@@ -70,8 +70,8 @@ Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(0, command) {
 
 Ring::~Ring() {}
 
-void Ring::fn_80238180() {
-    boost::shared_ptr<CharInfo> collector = fn_80238058().lock();
+void Ring::OnArrived() {
+    boost::shared_ptr<CharInfo> collector = GetOwner().lock();
     if (collector) {
         fn_8015F6EC(collector, 0, 1, 0);
         AudioManager::Instance()->PlayRing();
@@ -85,8 +85,8 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetCurrentNum(5);
     CLIGHT::Instance()->SetLightCurrent();
 
-    Vector3 position = fn_802382B0();
-    float angle = fn_80238248().y;
+    Vector3 position = GetPosition();
+    float angle = GetRotation().y;
     RwSphere sphere;
 
     sphere.radius = 5.0f;
