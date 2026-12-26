@@ -47,7 +47,7 @@ void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
 #if !defined(VERSION_GUPE8P)
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
 #endif
-    m_player->m_motion->fn_8006CB7C(0xC, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
     m_player->m_sound->PlaySound(0x1D);
     m_sound = m_player->m_sound->PlayLoopSound(0x1E, this);
     m_state = 0;
@@ -126,7 +126,7 @@ void DarkSpin::fn_8007D164(float) {
 
 void DarkSpin::fn_8007D0FC() {
     if (m_effect.expired()) {
-        m_effect = fn_800A2854(m_player->m_effect, 0, 0x5E);
+        m_effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_EFFECT, 0x5E);
     }
 }
 

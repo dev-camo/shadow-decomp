@@ -121,7 +121,8 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
         hit->ReceiveCommand(new Player::StartExternalControlCommand(
             boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_launchPosition,
             context->m_launchAngles, 1, 4));
-        hit->ReceiveCommand(new Player::SetMotionCommand(3, 0.0f, 4));
+        hit->ReceiveCommand(
+            new Player::SetMotionCommand(Player::PlayerMotion::STATE_FALL, 0.0f, 4));
     } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_STRETCHING ||
                context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_HOLDING) {
         /* Stretching or holding: the grass already carries a character. The original tests these

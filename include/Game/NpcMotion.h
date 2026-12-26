@@ -10,24 +10,42 @@ class MotionBinding;
 namespace Player {
 namespace Npc {
 
-/* Player::Npc::NpcMotion (class name from RTTI, base Player::PlayerMotion): 0x460 bytes, defined
- * in Game/NpcMotion.cpp. Method names are inferred from their bodies. Derived NPC motion tasks
- * share inferred PreUpdate/PostUpdate state handlers; the state numbers are those that player
- * behaviours pass to fn_8006CB7C, for example 7 from Jump for a jump sideways or backwards, 12
- * from HomingAttack and SpinDash, and 41 from Damage. */
+/* Player::Npc::NpcMotion (class name from RTTI): the base of the NPCs' motions, with the parts that
+ * do not depend on the character. The names of the functions are inferred. A derived class makes
+ * its models in Setup and has a table that says which motions and functions belong to which
+ * PlayerMotion::State. */
 class NpcMotion : public PlayerMotion {
   public:
     NpcMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
     virtual ~NpcMotion();
+
+    /* Makes the models and the motion control. The character's resources have to be loaded. */
     virtual void Setup() = 0;
 
+    /* Gives the nodes their matrices. For each PlayerMotion::Node, nodeIds has the node of the
+     * motion control, or -1 for m_effectMatrix, or -2 for m_playerMatrix. A node that the motion
+     * control does not have gets no matrix. */
     void SetNodes(const int *nodeIds);
-    bool TrySetup();
-    bool UpdateVisibility();
-    void SyncBeforeStep(const Vector3 &vec);
-    void SyncAfterStep(const Vector3 &vec);
 
-    /* Model helpers used by the derived motions (signatures and names inferred from bodies). */
+    /* Calls Setup and returns true once the character's resources are loaded. The motion of a state
+     * that was set before that starts then. */
+    bool TrySetup();
+
+    /* Shows or hides the models: they are hidden together with the character, and in every second
+     * update while it has the status bit InvincibleForTime. Returns true if they are shown. */
+    bool UpdateVisibility();
+
+    /* The two halves of an update, before and after the step of the motion control. The first one
+     * brings the motion to the character, with its root at offset from the character's position.
+     * The second one takes the character to where the motion has moved the root, stores the way in
+     * m_rootMove and passes on the events of the motion. */
+    void SyncBeforeStep(const Vector3 &offset);
+    void SyncAfterStep(const Vector3 &offset);
+
+    /* Make and delete a model that moves with the motion control work. CreateModel clones the clump
+     * that the character's archive has as file number index, puts the clone into its world and
+     * gives it the material parameters of the owner's motion. It returns null without work or
+     * without the file. DestroyModel accepts null. */
     static void DestroyModel(MotionBinding *model);
     static MotionBinding *CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                       int resourceKey, int index);

@@ -64,10 +64,10 @@ void Ground::OnCommand(CharCommand *command) {
         break;
     }
     case 0x124:
-        m_player->m_motion->fn_8006CB7C(2, 15.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_PARALLEL_MOVE, 15.0f);
         break;
     case 0x125:
-        m_player->m_motion->fn_8006CB7C(1, 15.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_RUN, 15.0f);
         break;
     }
 }
@@ -93,8 +93,8 @@ void Ground::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_abilities.Set(PlayerAbility::SpinDash);
     m_player->m_abilities.Set(PlayerAbility::Attack);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-    m_player->m_motion->fn_800AA700(true);
-    m_player->m_motion->fn_8006CB7C(1, 15.0f);
+    m_player->m_motion->SetLookAtTarget(true);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_RUN, 15.0f);
     m_loopPath.Reset();
 }
 
@@ -111,7 +111,7 @@ void Ground::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     if (m_player->m_motion != 0) {
-        m_player->m_motion->fn_800AA700(false);
+        m_player->m_motion->SetLookAtTarget(false);
     }
     fn_80082D4C();
     fn_800A2C98(m_player->m_effect);
@@ -192,7 +192,7 @@ void Ground::fn_800831D8(float dt) {
 
     switch (m_subState) {
     case 0:
-        m_player->m_motion->fn_8006CB7C(1, 15.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_RUN, 15.0f);
         m_subState++;
         break;
     }
@@ -336,7 +336,7 @@ void Ground::fn_800831D8(float dt) {
         dashEffect = false;
     }
 
-    m_player->m_motion->fn_800AA7B8(animRate);
+    m_player->m_motion->SetMotionParameter(animRate);
     if (fastRun) {
         m_player->m_status.Set(PlayerStatus::FastRun);
     } else {
@@ -362,7 +362,7 @@ void Ground::fn_80082FF4(float dt) {
 
     switch (m_subState) {
     case 0:
-        m_player->m_motion->fn_8006CB7C(2, 15.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_PARALLEL_MOVE, 15.0f);
         m_subState++;
         break;
     }
@@ -384,7 +384,7 @@ void Ground::fn_80082FF4(float dt) {
     if (animRate > 1.0f) {
         animRate = 1.0f;
     }
-    m_player->m_motion->fn_800AA7B8(animRate);
+    m_player->m_motion->SetMotionParameter(animRate);
 
     if (!m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->field_0x18.LengthSquared() < s_stopSpeed * s_stopSpeed) {
@@ -398,16 +398,16 @@ void Ground::fn_80082F04(float) {
         m_player->m_sound->PlaySound(7);
         m_player->m_status.Set(PlayerStatus::Brake);
         PlayerMotion *motion = m_player->m_motion;
-        int motionId = 10;
+        PlayerMotion::State motionState = PlayerMotion::STATE_BRAKE_2;
         if (m_state == 2) {
-            motionId = 9;
+            motionState = PlayerMotion::STATE_BRAKE;
         }
-        motion->fn_8006CB7C(motionId, 0.0f);
+        motion->SetMotion(motionState, 0.0f);
         m_subState++;
         break;
     }
     case 1:
-        if (fn_800A9E1C(m_player)) {
+        if (IsMotionEnd(m_player)) {
             m_player->m_status.Reset(PlayerStatus::Brake);
             m_state = 0;
             m_subState = 0;

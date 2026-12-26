@@ -3,6 +3,7 @@
 
 #include "Game/CharCommand.h"
 #include "Game/EnemyGroup.h"
+#include "Game/PlayerMotion.h"
 #include "Game/PlayerPath.h"
 #include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
@@ -434,39 +435,39 @@ class StartExternalControlCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(StartExternalControlCommand, 0x28);
 
-/* The command with the id 0x129 (class name from the RTTI of its vtable at 0x80520FCC). The
- * constructor (defined in the class; its copy is at 0x8009E880) passes 0x129 and the priority to
- * the base constructor and stores arg0 at 0x14 and the float at 0x18; the bytes do not show where
- * the float stands in the parameter list (it arrives in f1). The NOBI_KUSA gadget sends it with 3,
- * 0.0f and 4 and the ELEC_LIGHT gadget with 0x26, 0.0f and 2 (meanings unknown). */
+/* The command with the id 0x129 (class name from the RTTI of its vtable at 0x80520FCC). It passes a
+ * state and its blend time to the player's PlayerMotion::SetMotion. The PS2 release (SLUS-21261)
+ * reads the state as one byte (0x3A04C0). The constructor is defined in the class; its copy is at
+ * 0x8009E880. The gadgets NOBI_KUSA and ELEC_LIGHT send it, and the control Bukuu does. The place
+ * of blendFrames among the parameters is inferred (it arrives in f1). */
 class SetMotionCommand : public PlayerCommand {
   public:
-    SetMotionCommand(int arg0, float arg1, int priority)
-        : PlayerCommand(0x129, priority), field_0x14(arg0), field_0x18(arg1) {}
+    SetMotionCommand(PlayerMotion::State state, float blendFrames, int priority)
+        : PlayerCommand(0x129, priority), m_state(state), m_blendFrames(blendFrames) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A6EC */
 
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ float field_0x18;
+    /* 0x14 */ PlayerMotion::State m_state;
+    /* 0x18 */ float m_blendFrames;
 };
 CHECK_SIZEOF(SetMotionCommand, 0x1C);
 
 /* The command with the id 0x12A (class name from the RTTI of its vtable at 0x80520FA0); the
  * destructor, the overrides (0x8009A65C and 0x8009A5E4) and the vtable are elsewhere. The
- * constructor (defined in the class; its copy is at 0x801BC8A0 in USA (GUPE8P), after the
- * function at 0x801BC484 that constructs it six times) passes 0x12A and the priority to the base
- * constructor and copies the motion entry to 0x14 and the float to 0x20. VehicleModel sends
- * it with 4 to its owner's character when its motion changes, with the motion's command entry
- * and its blend value. The entry is taken by reference (inferred): the model passes the address
- * of its local copy (USA 0x8022FAD0). */
+ * constructor (defined in the class; its copy is at 0x801BC8A0 in USA (GUPE8P), after the function
+ * at 0x801BC484 that constructs it six times) passes 0x12A and the priority to the base
+ * constructor. The command passes its motion to the player's PlayerMotion::SetExternalMotion.
+ * VehicleModel sends it to its owner's character when its own motion changes. The motion is taken
+ * by reference (inferred): the model passes the address of its local copy (USA 0x8022FAD0). */
 class SetExternalMotionCommand : public PlayerCommand {
   public:
-    SetExternalMotionCommand(const UnkModelCommand_804CD558 &motion, float blend, int priority)
-        : PlayerCommand(0x12A, priority), field_0x14(motion), field_0x20(blend) {}
+    SetExternalMotionCommand(const UnkModelCommand_804CD558 &motion, float blendFrames,
+                             int priority)
+        : PlayerCommand(0x12A, priority), m_motion(motion), m_blendFrames(blendFrames) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A65C */
     virtual std::string fn_801D9CB0() const;                      /* 0x8009A5E4 */
 
-    /* 0x14 */ UnkModelCommand_804CD558 field_0x14;
-    /* 0x20 */ float field_0x20;
+    /* 0x14 */ UnkModelCommand_804CD558 m_motion;
+    /* 0x20 */ float m_blendFrames;
 };
 CHECK_SIZEOF(SetExternalMotionCommand, 0x24);
 
@@ -822,7 +823,7 @@ CHECK_SIZEOF(ScoreCommand, 0x28);
  * only base); its constructor, its overrides and its vtable are defined in Game/fn_801DA804.cpp.
  * The constructor (0x801DAA60) passes 0x18 and 4 to the base constructor and stores its argument at
  * 0x14; the destructor (0x801DC064) frees 0x18 bytes. Player::Executer's command handler passes
- * that word to fn_800AA638 of the player's motion task. The argument type is inferred. */
+ * that word to SetLight of the player's motion task. The argument type is inferred. */
 class SetLightCommand : public CharCommand {
   public:
     SetLightCommand(int arg0);

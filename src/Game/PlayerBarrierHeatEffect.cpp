@@ -48,8 +48,7 @@ class HeatEffect : public Task {
      * reference and ~HeatEffect() then destroys m_hitList accessed by OnAttack(). */
     virtual ~HeatEffect();
 
-    /* Updates the probe position from m_player->m_motion->fn_800AA760(1) if both motion and probe
-     * are non-null (dereferences fn_800AA760(1) without a null check), then steps and prunes
+    /* Moves the probe to the player if the motion and the probe exist, then steps and prunes
      * m_hitList. Requires m_player non-null. */
     virtual void Update(float /*dt*/);
 
@@ -63,7 +62,7 @@ class HeatEffect : public Task {
     void CreateCollision();
     /* Releases m_collision if non-null (name inferred). */
     void DestroyCollision();
-    /* Copies motion record 1's position into m_collision if both are non-null (name inferred). */
+    /* Moves m_collision to the motion's node NODE_PLAYER if both exist (name inferred). */
     void UpdateCollisionPosition();
 
     /* 0x28 */ boost::shared_ptr<Player::PlayerBase> m_player;
@@ -129,8 +128,8 @@ void HeatEffect::DestroyCollision() {
 void HeatEffect::UpdateCollisionPosition() {
     Player::PlayerMotion *motion = m_player->m_motion;
     if (motion != 0 && m_collision.get() != 0) {
-        Player::UnkMotionRecord_800AAB74 *rec = motion->fn_800AA760(1);
-        m_collision->SetPosition(rec->field_0x4);
+        Player::PlayerMotionNode *node = motion->GetNode(Player::PlayerMotion::NODE_PLAYER);
+        m_collision->SetPosition(node->position);
     }
 }
 

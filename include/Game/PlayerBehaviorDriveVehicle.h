@@ -44,9 +44,9 @@ class DriveVehicle : public Behavior {
      * is live and its rider weak pointer (fn_801B67C4) has expired. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters DriveVehicle from args (static_cast to InitializeArgsDriveVehicle, unchecked): locks
-     * the vehicle, registers player option 0 and 1, stows category-5 weapon, sets driving flags
-     * and motion 0xC, records start position/rotation, and updates the HUD vehicle meter. m_player
-     * and referenced sub-tasks must be non-null (unchecked). */
+     * the vehicle, registers player option 0 and 1, stows category-5 weapon, sets driving flags and
+     * STATE_SPIN, records start position/rotation, and updates the HUD vehicle meter. m_player and
+     * referenced sub-tasks must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits DriveVehicle: clears driving flags, enables motion update, releases the vehicle via
      * fn_8007DDA4, and clears the vehicle kind of the player's ActionButtons. m_player and what

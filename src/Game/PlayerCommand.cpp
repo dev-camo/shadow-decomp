@@ -564,7 +564,7 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void SetMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_motion->fn_8006CB7C(field_0x14, field_0x18);
+        player->m_motion->SetMotion(m_state, m_blendFrames);
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -572,15 +572,15 @@ void SetMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void SetExternalMotionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_motion->fn_8006C094(field_0x14, field_0x20);
+        player->m_motion->SetExternalMotion(m_motion, m_blendFrames);
         m_flags |= FLAG_RECEIVED;
     }
 }
 
 std::string SetExternalMotionCommand::fn_801D9CB0() const {
     char buf[0x40];
-    sprintf(buf, " %4d %4d %4d T%6.3f", field_0x14.field_0x0, field_0x14.field_0x4,
-            field_0x14.field_0x8, field_0x20);
+    sprintf(buf, " %4d %4d %4d T%6.3f", m_motion.field_0x0, m_motion.field_0x4, m_motion.field_0x8,
+            m_blendFrames);
     return CharCommand::fn_801D9CB0() + buf;
 }
 

@@ -83,8 +83,8 @@ void Super::UpdateWaitLoaded() {
 }
 
 /* In order:
- * - Only while m_subState is 0 (EnterActive clears it): calls the motion's fn_8006CB7C with 0x2B
- *   and 10.0f and increments m_subState.
+ * - Only while m_subState is 0 (EnterActive clears it): changes the motion to STATE_SUPER within 10
+ *   frames and increments m_subState.
  * - m_accel: UpdateAccel while the status bit HasInput is clear; otherwise 250 when ParallelMove is
  *   set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9; otherwise 250 + 150 *
  *   (dot - 0.766) / (1 - 0.766), where dot is the dot product of the player's facing direction
@@ -104,7 +104,7 @@ void Super::UpdateActive(float dt) {
      * (an if gives a single bne). */
     switch (m_subState) {
     case 0:
-        m_player->m_motion->fn_8006CB7C(0x2B, 10.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_SUPER, 10.0f);
         m_subState++;
         break;
     }

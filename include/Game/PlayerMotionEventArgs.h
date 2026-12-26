@@ -23,42 +23,42 @@ namespace Player {
 
 class PlayerBase;
 
-/* The callback binders name this type in RTTI (e.g. Player::Behavior::WallHang's collision
- * callback at USA (GUPE8P) 0x80091528 and WallJump's at 0x80092500). Constructed at USA (GUPE8P)
- * 0x80099014 and destroyed at 0x80098FB8 in PlayerCharaColli.cpp. */
+/* What a player's collision reports to the behaviours (PlayerBase::m_collisionEventHandler): the
+ * player, what it has hit, and the character that it has hit, if there is one. Type name from the
+ * RTTI of the callback binders, for example that of Player::Behavior::WallHang; the member names
+ * are inferred. MoveWithCollision fills it in. */
 struct CollisionEventArgs {
-    /* 0x0 */ boost::shared_ptr<PlayerBase> field_0x0;
-    /* 0x8 */ SonicteamUSA::System::Collision::CollisionResult *field_0x8;
-    /* 0xC */ boost::weak_ptr<CharInfo> field_0xC;
+    /* 0x0 */ boost::shared_ptr<PlayerBase> player;
+    /* 0x8 */ SonicteamUSA::System::Collision::CollisionResult *result;
+    /* 0xC */ boost::weak_ptr<CharInfo> charInfo;
 };
 CHECK_SIZEOF(CollisionEventArgs, 0x14);
-CHECK_OFFSETOF(CollisionEventArgs, field_0x8, 0x8);
-CHECK_OFFSETOF(CollisionEventArgs, field_0xC, 0xC);
+CHECK_OFFSETOF(CollisionEventArgs, result, 0x8);
+CHECK_OFFSETOF(CollisionEventArgs, charInfo, 0xC);
 
 typedef boost::function1<void, CollisionEventArgs &> CollisionEventCallback;
 CHECK_SIZEOF(CollisionEventCallback, 0xC);
 
-/* The callback binders name this type in RTTI. The event loop copies the halfword id and payload
- * pointer into a temporary before dispatch; member names and this accessed view are inferred. */
+/* An event of the player's motion, as PlayerMotion::DispatchMotionEvents reports it to the
+ * behaviours (PlayerBase::m_motionEventHandler). The payload depends on the event. Type name from
+ * the RTTI of the callback binders; the member names are inferred. */
 struct MotionEventArgs {
-    MotionEventArgs(u16 id, void *data) : field_0x0(id), field_0x4(data) {}
+    MotionEventArgs(u16 id, void *data) : eventId(id), payload(data) {}
 
-    /* 0x0 */ u16 field_0x0;
-    /* 0x4 */ void *field_0x4;
+    /* 0x0 */ u16 eventId;
+    /* 0x4 */ void *payload;
 };
-/* Checks the accessed view; the full event extent remains unknown. */
 CHECK_SIZEOF(MotionEventArgs, 0x8);
 
 typedef boost::function1<void, MotionEventArgs &> MotionEventCallback;
 CHECK_SIZEOF(MotionEventCallback, 0xC);
 
-/* The argument of the callbacks that Player::Shadow::ShadowMotion's IK targets call (type name from
- * the RTTI of the callback binders). The target code builds it on the stack from the motion
- * node it is processing and the vector that receives the target position; member names and this
- * accessed view are inferred. */
+/* The argument of the callbacks that PlayerMotion::SetIKTarget takes: the node that the motion
+ * control is working on, and the position that the callback has to give. Type name from the RTTI of
+ * the callback binders; the member names are inferred. */
 struct IKEventArgs {
-    /* 0x0 */ _stMtnCallbackParam *field_0x0;
-    /* 0x4 */ Vector3 *field_0x4;
+    /* 0x0 */ _stMtnCallbackParam *param;
+    /* 0x4 */ Vector3 *targetPosition;
 };
 CHECK_SIZEOF(IKEventArgs, 0x8);
 

@@ -15,19 +15,23 @@
 namespace Player {
 namespace Shadow {
 
-/* One model of a variant: the owner's motion node it follows and the resource to clone (a node
- * of 0xE or more means no model; struct and table names inferred). */
+/* One model of a variant: the owner's node that it follows (NODE_MAX for no model) and the resource
+ * to clone (struct and table names inferred). */
 struct MotionSubModel {
-    /* 0x0 */ int node;
+    /* 0x0 */ PlayerMotion::Node node;
     /* 0x4 */ int resource;
 };
 
 /* The three models of each of the four variants CreateMotionSub selects. */
 static const MotionSubModel s_variantModels[4][3] = {
-    {{2, 5}, {5, 8}, {5, 9}},
-    {{2, 5}, {5, 8}, {5, 9}},
-    {{2, 5}, {5, 8}, {0xE, -1}},
-    {{2, 5}, {5, 8}, {0xE, -1}},
+    {{PlayerMotion::NODE_HEAD, 5},
+     {PlayerMotion::NODE_LEFT_HAND, 8},
+     {PlayerMotion::NODE_LEFT_HAND, 9}},
+    {{PlayerMotion::NODE_HEAD, 5},
+     {PlayerMotion::NODE_LEFT_HAND, 8},
+     {PlayerMotion::NODE_LEFT_HAND, 9}},
+    {{PlayerMotion::NODE_HEAD, 5}, {PlayerMotion::NODE_LEFT_HAND, 8}, {PlayerMotion::NODE_MAX, -1}},
+    {{PlayerMotion::NODE_HEAD, 5}, {PlayerMotion::NODE_LEFT_HAND, 8}, {PlayerMotion::NODE_MAX, -1}},
 };
 
 class MotionSub::Impl {
@@ -47,11 +51,11 @@ class MotionSub::Impl {
         }
     }
     void PlaceModels();
-    void CollectModels(std::vector<void *> &objects);
+    void CollectClumps(std::vector<void *> &objects);
     void AddToWorlds();
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_owner;
-    /* 0x08 */ UnkMotionRecord_800AAB74 *m_nodes[3];
+    /* 0x08 */ PlayerMotionNode *m_nodes[3];
     /* 0x14 */ RpClump *m_clumps[3];
 };
 CHECK_SIZEOF(MotionSub::Impl, 0x20);
@@ -61,8 +65,8 @@ MotionSub::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner, int variant) :
     int key = m_owner->GetResourceKey();
     const MotionSubModel *model = s_variantModels[variant];
     for (int i = 0; i < 3; model++, i++) {
-        if (model->node < 0xE) {
-            m_nodes[i] = m_owner->m_motion->fn_800AA760(model->node);
+        if (model->node < PlayerMotion::NODE_MAX) {
+            m_nodes[i] = m_owner->m_motion->GetNode(model->node);
             m_clumps[i] = static_cast<RpClump *>(resources->GetData(key, model->resource));
         } else {
             m_nodes[i] = 0;
@@ -89,15 +93,15 @@ MotionSub::Impl::~Impl() {
 void MotionSub::Impl::PlaceModels() {
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
-            UnkMotionRecord_800AAB74 *node = m_nodes[i];
+            PlayerMotionNode *node = m_nodes[i];
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[i]->object.parent);
-            frame->modelling = ToRwMatrix(*node->field_0x0);
+            frame->modelling = ToRwMatrix(*node->matrix);
             RwFrameUpdateObjects(frame);
         }
     }
 }
 
-void MotionSub::Impl::CollectModels(std::vector<void *> &objects) {
+void MotionSub::Impl::CollectClumps(std::vector<void *> &objects) {
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
             objects.push_back(m_clumps[i]);
@@ -150,8 +154,8 @@ void MotionSub::Update(float dt) {
 
 void MotionSub::fn_8034F728() {}
 
-void MotionSub::CollectModels(std::vector<void *> &objects) {
-    m_impl->CollectModels(objects);
+void MotionSub::CollectClumps(std::vector<void *> &objects) {
+    m_impl->CollectClumps(objects);
 }
 
 void MotionSub::Show() {

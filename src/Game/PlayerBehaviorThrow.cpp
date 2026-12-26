@@ -31,7 +31,7 @@ void Throw::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->SetHeldObject(throwArgs.m_target);
     }
     m_player->StartIgnoreInput();
-    m_player->m_motion->fn_8006CB7C(0x18, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_THROW, 0.0f);
     m_player->m_motionEventHandler = boost::bind(&Throw::fn_8008FA9C, this, _1);
     m_player->m_status.Reset(PlayerStatus::PickupFinished);
     m_state = 0;
@@ -55,16 +55,16 @@ void Throw::Update(float) {
         }
         break;
     }
-    if (fn_800A9E1C(m_player)) {
+    if (IsMotionEnd(m_player)) {
         ThrowHeldObject(m_player);
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }
 }
 
 void Throw::fn_8008FA9C(MotionEventArgs &event) {
-    switch (event.field_0x0) {
+    switch (event.eventId) {
     case 0x5000:
-        switch (*static_cast<const int *>(event.field_0x4)) {
+        switch (*static_cast<const int *>(event.payload)) {
         case 3:
             m_flags.Set(0);
             break;

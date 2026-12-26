@@ -1,9 +1,6 @@
-/* Player::Npc::Amy::MotionImpl (class name from RTTI): motion task for the Amy NPC, with one
- * model and a hand task. File name inferred from the class. It follows the structure of
- * Game/DoomsEyeMotion.cpp, but with the model at 0x464, the hand task at 0x468 and the state
- * function pointers at 0x46C and 0x478 (DoomsEye: pointers at 0x464 and 0x470, model at 0x47C).
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* Player::Npc::Amy::MotionImpl (class name from RTTI): the motion of Amy, who has one model and
+ * hands (NpcHand). The names of the file, the functions and the tables are inferred. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/AmyMotion.h"
 
 #include "Game/NpcMotion.h"
@@ -39,13 +36,14 @@ class MotionImpl : public NpcMotion {
 
     virtual ~MotionImpl();
     virtual void Update(float dt);
-    virtual void fn_8006CB7C(int state, float blendTime);
-    virtual void UnkSlot3(std::vector<void *> &objects);
-    virtual void UnkSlot13();
-    virtual void UnkSlot14();
+    virtual void SetMotion(State state, float blendFrames);
+    virtual void CollectClumps(std::vector<void *> &objects);
+    virtual void Show();
+    virtual void Hide();
     virtual void Setup();
 
-    /* Private state and update helpers (names inferred). */
+    /* UpdateMotion steps the motion and places the model. The PreUpdate and PostUpdate functions
+     * belong to the states and run before and after a step. */
     void UpdateMotion(float dt);
     void PreUpdateDefault();
     void PostUpdateDefault();
@@ -58,8 +56,7 @@ class MotionImpl : public NpcMotion {
     /* 0x468 */ NpcHand *m_hand;
     /* 0x46C */ StateFunction m_preUpdateFn;
     /* 0x478 */ StateFunction m_postUpdateFn;
-    /* 0x484: not used by this file (meaning unknown). */
-    /* 0x484 */ u8 field_0x484[4];
+    /* 0x484 */ u8 field_0x484[4]; /* nothing uses these bytes */
 };
 CHECK_SIZEOF(MotionImpl, 0x488);
 
@@ -69,10 +66,11 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
+/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
 struct MotionState {
-    /* 0x00 */ int state;
+    /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
-    /* 0x08 */ int nextMotion;
+    /* 0x08 */ int nextMotion; /* once motion has ended */
     /* 0x0C */ int handPair;
     /* 0x10 */ const StateFunctions *functions;
 };
@@ -84,30 +82,40 @@ static StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend,
 static StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
 static StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
-/* Pairs of ids that the hand task looks up with the NPC's resource key (meaning unknown). */
+/* The models of the left and the right hand of each pair, as numbers of files in the character's
+ * archive. */
 static const int s_handIds[2][2] = {{3, 5}, {4, 6}};
 
-static const int s_nodeIds[14] = {
+/* Where the nodes of PlayerMotion::Node are (see SetNodes). */
+static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
     -1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, -1, -1,
 };
 
 static const MotionState s_motionStates[14] = {
-    {0, 12, -1, 0, &s_defaultFunctions},  {1, -1, -1, 0, &s_speedBlendFunctions},
-    {9, 2, 3, 0, &s_defaultFunctions},    {5, 15, -1, 0, &s_defaultFunctions},
-    {6, 11, -1, 0, &s_defaultFunctions},  {12, 16, -1, 0, &s_spinFunctions},
-    {3, 18, -1, 0, &s_defaultFunctions},  {4, 19, -1, 0, &s_defaultFunctions},
-    {38, 11, -1, 1, &s_defaultFunctions}, {11, 10, -1, 1, &s_defaultFunctions},
-    {41, 7, -1, 1, &s_damageFunctions},   {30, 1, -1, 0, &s_defaultFunctions},
-    {46, 20, -1, 1, &s_defaultFunctions}, {48, 0, 0, 0, 0},
+    {PlayerMotion::STATE_IDLE, 12, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_RUN, -1, -1, 0, &s_speedBlendFunctions},
+    {PlayerMotion::STATE_BRAKE, 2, 3, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP, 15, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP_DASH, 11, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_SPIN, 16, -1, 0, &s_spinFunctions},
+    {PlayerMotion::STATE_FALL, 18, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LANDING, 19, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LAUNCH, 11, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_OTTOTTO, 10, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_DAMAGE, 7, -1, 1, &s_damageFunctions},
+    {PlayerMotion::STATE_GROUND_ATTACK, 1, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, 20, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 
-/* The motion pairs that PreUpdateSpeedBlend chooses by the value at 0x438: below 1, below 2, below
- * 3 and the rest (meaning unknown). */
+/* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2, below 3
+ * and above. */
 static const int s_speedBlendMotions[4][2] = {{12, 27}, {27, 22}, {22, 21}, {21, 23}};
 
-static inline const MotionState *FindMotionState(int state) {
+/* Returns the entry of state, or that of STATE_IDLE if there is none. */
+static inline const MotionState *FindMotionState(PlayerMotion::State state) {
     const MotionState *entry = s_motionStates;
-    while (entry->state < 48) {
+    while (entry->state < PlayerMotion::STATE_MAX) {
         if (entry->state == state) {
             return entry;
         }
@@ -116,15 +124,14 @@ static inline const MotionState *FindMotionState(int state) {
     return &s_motionStates[0];
 }
 
-/* The hand task is created with this task as its parent; this destructor does not delete it, and
- * Task::~Task only unlinks this task from its own parent. */
+/* Does not delete the hands, which are a task of their own below this one. */
 MotionImpl::~MotionImpl() {
     NpcMotion::DestroyModel(m_model);
     m_model = 0;
-    if (field_0x3E8 != 0) {
-        stMtnDestroyPlayWork(field_0x3E8);
+    if (m_playWork != 0) {
+        stMtnDestroyPlayWork(m_playWork);
     }
-    field_0x3E8 = 0;
+    m_playWork = 0;
 }
 
 void MotionImpl::Update(float dt) {
@@ -141,36 +148,35 @@ void MotionImpl::Update(float dt) {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null; the matched s_motionStates entry (or the fallback
- * entry 0 when state is not found before sentinel 48) must have a non-null handler table. */
-void MotionImpl::fn_8006CB7C(int state, float blendTime) {
-    if (field_0x42C == state) {
+void MotionImpl::SetMotion(State state, float blendFrames) {
+    if (m_motionState == state) {
         return;
     }
 
-    field_0x428 = field_0x42C;
-    field_0x42C = state;
-    field_0x430 = blendTime;
-    field_0x43C = 1.0f;
+    m_previousMotionState = m_motionState;
+    m_motionState = state;
+    m_blendFrames = blendFrames;
+    m_speedFactor = 1.0f;
 
-    const MotionState *entry = FindMotionState(field_0x42C);
+    const MotionState *entry = FindMotionState(m_motionState);
     if (entry->motion >= 0) {
-        field_0x420[0] = entry->motion + (field_0x3E0 - 1);
-        field_0x420[1] = -1;
+        m_requestedMotions[0] = entry->motion + (m_firstMotionId - 1);
+        m_requestedMotions[1] = -1;
     }
 
     m_preUpdateFn = entry->functions->preUpdate;
     m_postUpdateFn = entry->functions->postUpdate;
-    field_0x450 = 0;
+    m_phase = 0;
     m_npcOwner->m_motionWorkFlags.Clear();
     if (m_hand != 0) {
         m_hand->SelectPair(entry->handPair);
     }
 }
 
-/* Precondition: whenever bit 2 of field_0x60 is set (by UpdateMotion), m_model must be non-null. */
-void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
-    if (field_0x60.Test(2)) {
+/* The model is not checked. It has to exist once there is a motion control, because UpdateMotion
+ * sets FLAG_UPDATED then. */
+void MotionImpl::CollectClumps(std::vector<void *> &objects) {
+    if (m_stateFlags.Test(FLAG_UPDATED)) {
         objects.push_back(m_model->GetClump());
         if (m_hand != 0) {
             m_hand->CollectClumps(objects);
@@ -182,25 +188,25 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
  * it disappears (Npc::GetDisappearMatrix). Not checked: m_npcOwner must be set, and so must its
  * m_ground while the NPC is not hidden. */
 void MotionImpl::UpdateMotion(float dt) {
-    field_0x60.Reset(2);
+    m_stateFlags.Reset(FLAG_UPDATED);
     UpdateVisibility();
     if (m_npcOwner->IsHidden()) {
         return;
     }
 
-    if (field_0x3E8 != 0) {
-        Vector3 vec = m_npcOwner.get()->GetModelOffset();
+    if (m_playWork != 0) {
+        Vector3 offset = m_npcOwner->GetModelOffset();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
         }
-        SyncBeforeStep(vec);
-        stMtnUpdatePlayWork(field_0x3E8);
-        field_0x60.Set(2);
+        SyncBeforeStep(offset);
+        stMtnUpdatePlayWork(m_playWork);
+        m_stateFlags.Set(FLAG_UPDATED);
 
-        if (m_npcOwner.get()->GetDisappearRatio() < 1.0f) {
-            Matrix34 mat = m_npcOwner->GetDisappearMatrix();
+        if (m_npcOwner->GetDisappearRatio() < 1.0f) {
+            Matrix34 matrix = m_npcOwner->GetDisappearMatrix();
             if (m_model != 0) {
-                m_model->Update(&mat);
+                m_model->Update(&matrix);
             }
         } else {
             if (m_model != 0) {
@@ -208,8 +214,8 @@ void MotionImpl::UpdateMotion(float dt) {
             }
         }
 
-        fn_800A9EA0();
-        SyncAfterStep(vec);
+        UpdateBodyNodes();
+        SyncAfterStep(offset);
         if (m_postUpdateFn != 0) {
             (this->*m_postUpdateFn)();
         }
@@ -222,134 +228,126 @@ void MotionImpl::UpdateMotion(float dt) {
 }
 
 void MotionImpl::PreUpdateDefault() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (field_0x440[0] == field_0x420[0]) {
-            fn_800A9F9C(0.0f);
+        if (m_currentMotions[0] == m_requestedMotions[0]) {
+            SetMotionProgress(0.0f);
         }
-        field_0x450++;
+        m_phase++;
         break;
     }
 }
 
 void MotionImpl::PostUpdateDefault() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 1: {
-        const MotionState *entry = FindMotionState(field_0x42C);
+        const MotionState *entry = FindMotionState(m_motionState);
         if (entry->nextMotion >= 0) {
-            if (fn_800A9E1C(m_npcOwner)) {
-                field_0x420[0] = entry->nextMotion + (field_0x3E0 - 1);
-                field_0x420[1] = -1;
-                field_0x450++;
+            if (IsMotionEnd(m_npcOwner)) {
+                m_requestedMotions[0] = entry->nextMotion + (m_firstMotionId - 1);
+                m_requestedMotions[1] = -1;
+                m_phase++;
             }
         } else {
-            field_0x450++;
+            m_phase++;
         }
         break;
     }
     }
 }
 
-/* Chooses the motion pair and phase 1-4 by the value at 0x438 (below 1, 2 and 3, then the rest)
- * and stores the value less the band's start at 0x448 (at most 1.0f in the last band). When the
- * phase changes from a positive one, it sets 0x430 to 0.0f, saves the current motion's position
- * as a fraction of its frame range (fn_800AA064), requests the new pair at once (fn_800AA3A4) and
- * applies the saved fraction to it (fn_800A9F9C), so the new pair continues from the same point. */
+/* Blends two motions for the speed of a run. Behavior::Ground turns the speed into the motion
+ * parameter: its whole part chooses the pair, and the fraction is the part of the second motion (at
+ * most 1 with the last pair). A new pair starts at the point of the step at which the old one
+ * was. */
 void MotionImpl::PreUpdateSpeedBlend() {
-    float value = field_0x438;
+    float value = m_motionParameter;
     int first;
     int second;
     int phase;
 
     if (value < 1.0f) {
-        field_0x448 = value;
+        m_blendRatio = value;
         first = s_speedBlendMotions[0][0];
         second = s_speedBlendMotions[0][1];
         phase = 1;
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
     } else if (value < 2.0f) {
-        field_0x448 = value - 1.0f;
+        m_blendRatio = value - 1.0f;
         first = s_speedBlendMotions[1][0];
         second = s_speedBlendMotions[1][1];
         phase = 2;
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
     } else if (value < 3.0f) {
-        field_0x448 = value - 2.0f;
+        m_blendRatio = value - 2.0f;
         first = s_speedBlendMotions[2][0];
         second = s_speedBlendMotions[2][1];
         phase = 3;
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
     } else {
-        field_0x448 = value - 3.0f;
+        m_blendRatio = value - 3.0f;
         first = s_speedBlendMotions[3][0];
         second = s_speedBlendMotions[3][1];
-        field_0x448 = field_0x448 < 1.0f ? field_0x448 : 1.0f;
+        m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
         phase = 4;
-        field_0x43C = 1.0f;
+        m_speedFactor = 1.0f;
     }
 
-    field_0x420[0] = first + (field_0x3E0 - 1);
-    field_0x420[1] = second + (field_0x3E0 - 1);
-    if (field_0x450 != phase) {
-        if (field_0x450 > 0) {
-            field_0x430 = 0.0f;
-            float position = fn_800AA064();
-            fn_800AA3A4();
-            fn_800A9F9C(position);
+    m_requestedMotions[0] = first + (m_firstMotionId - 1);
+    m_requestedMotions[1] = second + (m_firstMotionId - 1);
+    if (m_phase != phase) {
+        if (m_phase > 0) {
+            m_blendFrames = 0.0f;
+            float progress = GetMotionProgress();
+            StartMotionPair();
+            SetMotionProgress(progress);
         }
-        field_0x450 = phase;
+        m_phase = phase;
     }
 }
 
-/* Precondition: m_npcOwner must be non-null once the first motion has reached its target. When the
- * motion at 0x440 equals the one requested at 0x420 and fn_800A9E1C returns true, clears bit 3 of
- * the owner's m_motionWorkFlags, requests motion 17 alone (relative to the base at 0x3E0) and sets
- * 0x430 to 0.0f and 0x43C to 1.0f. */
+/* Goes on with motion 17 when the first one has ended. */
 void MotionImpl::PostUpdateSpin() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (field_0x440[0] == field_0x420[0]) {
-            if (fn_800A9E1C(m_npcOwner)) {
+        if (m_currentMotions[0] == m_requestedMotions[0]) {
+            if (IsMotionEnd(m_npcOwner)) {
                 m_npcOwner->m_motionWorkFlags.Reset(3);
-                field_0x420[0] = 17 + (field_0x3E0 - 1);
-                field_0x420[1] = -1;
-                field_0x430 = 0.0f;
-                field_0x43C = 1.0f;
-                field_0x450++;
+                m_requestedMotions[0] = 17 + (m_firstMotionId - 1);
+                m_requestedMotions[1] = -1;
+                m_blendFrames = 0.0f;
+                m_speedFactor = 1.0f;
+                m_phase++;
             }
         }
         break;
     }
 }
 
-/* Precondition: m_npcOwner must be non-null. Requests motion 8 (relative to the base at 0x3E0) once
- * fn_800A9E1C returns true, then motion 9 once the owner's status bit OnGround is set; both steps
- * clear bit 3 of the owner's m_motionWorkFlags. */
+/* Goes on with motion 8 when the first one has ended, and with motion 9 once the character is on
+ * the ground. */
 void MotionImpl::PostUpdateDamage() {
-    switch (field_0x450) {
+    switch (m_phase) {
     case 0:
-        if (fn_800A9E1C(m_npcOwner)) {
+        if (IsMotionEnd(m_npcOwner)) {
             m_npcOwner->m_motionWorkFlags.Reset(3);
-            field_0x420[0] = 8 + (field_0x3E0 - 1);
-            field_0x450++;
+            m_requestedMotions[0] = 8 + (m_firstMotionId - 1);
+            m_phase++;
         }
         break;
     case 1:
         m_npcOwner->m_motionWorkFlags.Reset(3);
         if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
-            field_0x420[0] = 9 + (field_0x3E0 - 1);
-            field_0x450++;
+            m_requestedMotions[0] = 9 + (m_firstMotionId - 1);
+            m_phase++;
         }
         break;
     }
 }
 
-/* UnkSlot13 and UnkSlot14 check the model and the hand task but pass the model's clump straight to
- * objRpClumpForAllAtomicsToRender or objRpClumpForAllAtomicsToHide, whose traversal reads the
- * clump's word at 0x8 (USA 0x80456C70): a non-null model must hold a live clump. */
-void MotionImpl::UnkSlot13() {
-    if (field_0x60.Test(3)) {
-        field_0x60.Reset(3);
+void MotionImpl::Show() {
+    if (m_stateFlags.Test(FLAG_HIDDEN)) {
+        m_stateFlags.Reset(FLAG_HIDDEN);
         if (m_model != 0) {
             objRpClumpForAllAtomicsToRender(m_model->GetClump());
         }
@@ -359,9 +357,9 @@ void MotionImpl::UnkSlot13() {
     }
 }
 
-void MotionImpl::UnkSlot14() {
-    if (!field_0x60.Test(3)) {
-        field_0x60.Set(3);
+void MotionImpl::Hide() {
+    if (!m_stateFlags.Test(FLAG_HIDDEN)) {
+        m_stateFlags.Set(FLAG_HIDDEN);
         if (m_model != 0) {
             objRpClumpForAllAtomicsToHide(m_model->GetClump());
         }
@@ -371,19 +369,15 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and ResourceManager::Instance() must
- * return a valid resource manager. The hand allocation is unchecked: the set-up call reads through
- * it. Setup invariant: whenever field_0x3E8 is created non-null, m_model must also be created
- * non-null before reaching UpdateMotion and UnkSlot3, because UpdateMotion sets bit 2 of field_0x60
- * solely on field_0x3E8 != 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set.
- */
+/* Not checked: the allocation of the hands, and that there is a model if there is a motion control
+ * (see CollectClumps). */
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->GetResourceKey();
     unsigned int boneId = res->GetBoneId(key, 8);
-    field_0x3E0 = res->GetMotionId(key, 9);
-    field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
-    m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
+    m_firstMotionId = res->GetMotionId(key, 9);
+    m_playWork = stMtnCreatePlayWork(boneId, 2);
+    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, 2);
     m_hand = new NpcHand(this, m_npcOwner);
     m_hand->Load(key, s_handIds, 2, GetMaterialParam());
     SetNodes(s_nodeIds);

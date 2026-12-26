@@ -25,11 +25,11 @@ class GroundAttack : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters GroundAttack: sets m_comboStep = 1, clears m_flags, sets the status bits
      * UpFollowsGround and Gravity and the ability Attack. When the status bit HasWeapon is set,
-     * plays motion 0x1F (blend 0.0f) if m_player->m_weapon->UnkSlot6() == 5 and sets m_flags bit 4;
-     * otherwise plays motion 0x1E (blend 0.0f). Installs fn_80084108 bound to a raw this pointer as
-     * m_player->m_motionEventHandler (Finalize() must clear it before GroundAttack is destroyed).
-     * m_player, m_player->m_motion, and (when the status bit HasWeapon is set) m_player->m_weapon
-     * must be non-null (unchecked). */
+     * plays STATE_GROUND_ATTACK_STICK (blend 0.0f) if m_player->m_weapon->UnkSlot6() == 5 and sets
+     * m_flags bit 4; otherwise plays STATE_GROUND_ATTACK (blend 0.0f). Installs fn_80084108 bound
+     * to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it before
+     * GroundAttack is destroyed). m_player, m_player->m_motion, and (when the status bit HasWeapon
+     * is set) m_player->m_weapon must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits GroundAttack: clears the status bits Gravity and UpFollowsGround, resets the ability
      * Attack, clears m_player->m_motionEventHandler, and adds m_player->m_rootMove * 60.0f to
@@ -48,7 +48,7 @@ class GroundAttack : public Behavior {
      * clear; clears the status bits OnGround and Gravity when m_comboStep > 2 and the status bit
      * HasWeapon is clear, else requests Fall when the status bit OnGround is clear; clears the
      * status bits OnGround and Gravity and requests Landing when m_flags bit 0 is set; otherwise
-     * requests Idle when fn_800A9E1C(m_player) succeeds. The executer may decline any request.
+     * requests Idle when IsMotionEnd(m_player) succeeds. The executer may decline any request.
      * m_player and m_player->m_executer (when requesting a transition) must be non-null
      * (unchecked). */
     virtual void Update(float dt);
@@ -61,9 +61,8 @@ class GroundAttack : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->m_motionEventHandler: when event.field_0x0 ==
-     * 0x5000, sets m_flags bit 1 for payload 1 or bit 0 for payload 5 (event.field_0x4 must be
-     * non-null when field_0x0 == 0x5000, unchecked). */
+    /* Motion event callback bound to m_player->m_motionEventHandler: when event.eventId == 0x5000,
+     * sets m_flags bit 1 for payload 1 or bit 0 for payload 5 (event.payload is not checked). */
     void fn_80084108(MotionEventArgs &event);
 
     /* 0x1C */ int m_comboStep;

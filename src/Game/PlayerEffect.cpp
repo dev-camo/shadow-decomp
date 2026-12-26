@@ -3,7 +3,8 @@
  * object that it owns and the effect tasks that the implementation creates. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). The task class
  * names come from RTTI; the names of the members (m_*), of the file's tables (s_*), of
- * CameraDemo::OnSwitch and OnUpdate and of Awake::End and Belt::Stop are inferred from their use. */
+ * CameraDemo::OnSwitch and OnUpdate and of Awake::End and Belt::Stop are inferred from their
+ * use. */
 #include "Game/PlayerEffect.h"
 #include "Game/GroundRecord.h"
 #include "Game/fn_801D3838.h"
@@ -50,7 +51,7 @@ using Effect::PJS::EffectManagerPJS;
 using Effect::System::EffectElement;
 using Player::PlayerBase;
 using Player::PlayerMotion;
-using Player::UnkMotionRecord_800AAB74;
+using Player::PlayerMotionNode;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeUser;
 
@@ -58,8 +59,10 @@ namespace {
 
 /* The camera motion of CameraDemo, by its type. */
 const int s_cameraDemoMotions[3] = {0x1C, 0x1D, 0x1D};
-/* The motion records whose matrices place Jet's four models. */
-const int s_jetRecords[4] = {7, 8, 9, 10};
+/* The nodes at which Jet's four models stand. */
+const PlayerMotion::Node s_jetNodes[4] = {
+    PlayerMotion::NODE_RIGHT_TOE, PlayerMotion::NODE_RIGHT_FOOT, PlayerMotion::NODE_LEFT_TOE,
+    PlayerMotion::NODE_LEFT_FOOT};
 /* The defaults that fn_800A26F0 restores in s_effects. */
 const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
@@ -70,14 +73,16 @@ const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* RangeEffect's three effects: the motion record that places each and its effect id (placeholder
+/* RangeEffect's three effects: the node at which each stands and its effect id (placeholder
  * name). */
 struct UnkRangeEffectEntry_804B26CC {
-    /* 0x0 */ int record;
+    /* 0x0 */ PlayerMotion::Node node;
     /* 0x4 */ int id;
 };
 CHECK_SIZEOF(UnkRangeEffectEntry_804B26CC, 0x8);
-const UnkRangeEffectEntry_804B26CC s_rangeEffects[3] = {{6, 0x38}, {4, 0x38}, {8, 0x1E}};
+const UnkRangeEffectEntry_804B26CC s_rangeEffects[3] = {{PlayerMotion::NODE_LEFT_HAND_MODEL, 0x38},
+                                                        {PlayerMotion::NODE_RIGHT_HAND_MODEL, 0x38},
+                                                        {PlayerMotion::NODE_RIGHT_FOOT, 0x1E}};
 
 /* The table that the effects use, indexed by the kind of ground in the player's m_ground. */
 UnkEffectEntry_805217E0 s_effects[16] = {
@@ -89,7 +94,7 @@ UnkEffectEntry_805217E0 s_effects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* Three effects that follow motion records while their flag is set (placeholder names). */
+/* Three effects that follow nodes of the motion while their flag is set (placeholder names). */
 class RangeEffect : public Task {
   public:
     struct Entry {
@@ -555,11 +560,11 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2
 
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
-        boost::weak_ptr<EffectElement> &effect = motion->field_0x28[3];
+        boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_BELT];
         if (!effect.expired()) {
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
-        effect = fn_800A2854(m_player->m_effect, 0, character->field_0x1C);
+        effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_EFFECT, character->field_0x1C);
         if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
             if (element.get() != 0) {
@@ -575,7 +580,7 @@ Belt::~Belt() {
     }
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
-        boost::weak_ptr<EffectElement> &effect = motion->field_0x28[3];
+        boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_BELT];
         if (!effect.expired()) {
             effect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
         }
@@ -687,11 +692,10 @@ void Jet::fn_800A53D0() {
             color.blue = -1.0f;
             objRpClumpForAllMaterialsToChangeMaterialColor(m_clumps[i], &color);
             m_angles[i] += fn_8040EC80(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
-            /* Precondition (unchecked, matching the original): record and record->position must
-             * point to live objects so *record->position binds a valid matrix reference. */
-            UnkMotionRecord_800AAB74 *record = m_player->m_motion->fn_800AA760(s_jetRecords[i]);
+            /* The matrix of the node is not checked; the original does not check it either. */
+            PlayerMotionNode *node = m_player->m_motion->GetNode(s_jetNodes[i]);
             RwMatrix &matrix = m_frames[i]->modelling;
-            matrix = ToRwMatrix(*record->field_0x0 * Matrix34::RotationY(m_angles[i]));
+            matrix = ToRwMatrix(*node->matrix * Matrix34::RotationY(m_angles[i]));
             RwFrameUpdateObjects(m_frames[i]);
         }
     }
@@ -779,7 +783,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_48 = false;
     _stMtnPlayWork *motionWork = 0;
     if (m_player->m_motion != 0) {
-        motionWork = m_player->m_motion->fn_800AA758();
+        motionWork = m_player->m_motion->GetPlayWork();
     }
     m_level = 0.0f;
     m_time = 0.0f;
@@ -800,11 +804,11 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->SetUnlimitedBullet(1);
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
-        boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
+        boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
         if (!effect.expired()) {
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
-        effect = fn_800A2854(m_player->m_effect, 1, params->field_0x4);
+        effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, params->field_0x4);
         if (m_player->IsHidden()) {
             fn_800A48F8();
         }
@@ -822,7 +826,7 @@ Awake::~Awake() {
     m_player->SetUnlimitedBullet(0);
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
-        boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
+        boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
         if (!effect.expired()) {
             effect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
         }
@@ -862,11 +866,13 @@ void Awake::Update(float) {
         if (m_time >= 1.5f) {
             PlayerMotion *motion = m_player->m_motion;
             if (motion != 0) {
-                boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
+                boost::weak_ptr<EffectElement> &effect =
+                    motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
                 if (!effect.expired()) {
                     effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 }
-                effect = fn_800A2854(m_player->m_effect, 1, s_awakeParams[m_type].field_0x8);
+                effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER,
+                                     s_awakeParams[m_type].field_0x8);
                 m_48 = true;
                 fn_800A48AC();
             }
@@ -1034,12 +1040,12 @@ void Footmark::Update(float) {
     boost::shared_ptr<EffectElement> element = m_effect.lock();
     if (m_player->m_status.Test(Player::PlayerStatus::OnGround) &&
         m_player->m_status.Test(Player::PlayerStatus::FastRun)) {
-        UnkMotionRecord_800AAB74 *right = m_player->m_motion->fn_800AA760(0xA);
-        UnkMotionRecord_800AAB74 *left = m_player->m_motion->fn_800AA760(8);
+        PlayerMotionNode *left = m_player->m_motion->GetNode(PlayerMotion::NODE_LEFT_FOOT);
+        PlayerMotionNode *right = m_player->m_motion->GetNode(PlayerMotion::NODE_RIGHT_FOOT);
         Vector3 position;
         Vector3 direction;
-        position = (right->field_0x4 + left->field_0x4) * 0.5f;
-        direction = ((right->field_0x1C + left->field_0x1C) * -0.5f).Normalized();
+        position = (left->position + right->position) * 0.5f;
+        direction = ((left->up + right->up) * -0.5f).Normalized();
         int id = fn_800A3F18();
         if (element.get() != 0 && id != element->m_definition->id) {
             element->RequestStop();
@@ -1127,9 +1133,8 @@ void RangeEffect::fn_800A3AA4(const int *index) {
 void RangeEffect::fn_800A39C0(int index) {
     boost::shared_ptr<EffectElement> element = m_entries[index].m_effect.lock();
     if (element.get() != 0) {
-        UnkMotionRecord_800AAB74 *record =
-            m_player->m_motion->fn_800AA760(s_rangeEffects[index].record);
-        element->SetBaseMatrix(*record->field_0x0);
+        PlayerMotionNode *node = m_player->m_motion->GetNode(s_rangeEffects[index].node);
+        element->SetBaseMatrix(*node->matrix);
         if (m_player->IsHidden()) {
             element->SetFlags(Effect::System::ELEMENT_FLAG_8);
         } else {
@@ -1255,7 +1260,7 @@ void EffectImpl::fn_800A332C() {
     parameters.m_alpha = 0x80;
     parameters.m_scale = 1.05f;
     EffectManagerPJS::Instance()->SetBlurParam(&parameters);
-    m_effect = fn_800A2854(m_player->m_effect, 1, 0x51);
+    m_effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, 0x51);
 }
 
 void EffectImpl::fn_800A3140() {
@@ -1332,7 +1337,7 @@ Effect::~Effect() {
 
 void Effect::Update(float) {
     if (m_impl->m_player->m_motion != 0) {
-        m_impl->m_player->m_motion->fn_800AA5D4();
+        m_impl->m_player->m_motion->UpdateLight();
     }
 }
 
@@ -1443,9 +1448,9 @@ void fn_800A28B0(Player::Effect *effect) {
     effect->m_impl->fn_800A28B0();
 }
 
-boost::weak_ptr<EffectElement> fn_800A2854(Player::Effect *effect, int index, int id) {
-    return fn_800A2814(effect, effect->m_impl->m_player->m_motion->fn_800AA760(index)->field_0x0,
-                       id);
+boost::weak_ptr<EffectElement> fn_800A2854(Player::Effect *effect, PlayerMotion::Node node,
+                                           int id) {
+    return fn_800A2814(effect, effect->m_impl->m_player->m_motion->GetNode(node)->matrix, id);
 }
 
 boost::weak_ptr<EffectElement> fn_800A2814(Player::Effect *effect, const Matrix34 *matrix, int id) {

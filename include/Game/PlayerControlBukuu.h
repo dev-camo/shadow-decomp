@@ -25,11 +25,11 @@ class Bukuu : public ControlBase {
     Bukuu(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Bukuu();
     /* Sends the player a ClrVelocityCommand, a Player::StartExternalControlCommand with 0 and a
-     * Player::SetMotionCommand with 0x23 and 0.0f (all with 2 as the base constructor's second
-     * argument). When the player is a Player::Player, keeps in m_cameraEntry what fn_8026F464
-     * makes, with 0x401, from the camera mode that fn_8026F6A4 creates for 3, 0 and the word at
-     * 0x54 of the player. Then calls PlayerBase::SetInvincible for the player with true and clears
-     * m_flags. Neither argument is read. */
+     * Player::SetMotionCommand with STATE_AIR_SHOT and 0.0f (all with 2 as the base constructor's
+     * second argument). When the player is a Player::Player, keeps in m_cameraEntry what
+     * fn_8026F464 makes, with 0x401, from the camera mode that fn_8026F6A4 creates for 3, 0 and the
+     * word at 0x54 of the player. Then calls PlayerBase::SetInvincible for the player with true and
+     * clears m_flags. Neither argument is read. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Sends the player a Player::EndExternalControlCommand (with 2), resets m_cameraEntry with
      * fn_8026F444 when the player is a Player::Player and calls PlayerBase::SetInvincible for the

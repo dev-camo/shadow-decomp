@@ -47,12 +47,12 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     }
 
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
-        m_player->m_motion->fn_8006CB7C(0x2D, 5.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_SUPER_DAMAGE, 5.0f);
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->field_0x18 = m_player->GetForward() * -s_flag25KnockbackSpeed;
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
-        m_player->m_motion->fn_8006CB7C(0x29, 5.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_DAMAGE, 5.0f);
         m_player->m_status.Reset(PlayerStatus::OnGround);
         m_player->field_0x18 = m_player->GetUp() * 100.0f - m_player->GetForward() * 100.0f;
         ScatterRings(m_player, 10);
@@ -83,7 +83,7 @@ void Damage::Update(float dt) {
         if (!m_player->m_status.Test(PlayerStatus::SuperFlight) &&
             !m_player->m_status.Test(PlayerStatus::OnGround) && m_timer >= 1.5f) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
-        } else if (fn_800A9E1C(m_player)) {
+        } else if (IsMotionEnd(m_player)) {
             m_state = 2;
             m_subState = 0;
         }
@@ -110,7 +110,7 @@ void Damage::fn_8007C9F4() {
             if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
                 m_player->field_0x18 += groundVel;
             }
-            m_player->m_motion->fn_8006CB7C(0xC, 15.0f);
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
             m_subState++;
             break;
         }

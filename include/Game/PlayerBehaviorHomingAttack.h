@@ -50,7 +50,7 @@ class HomingAttack : public Behavior {
      * (unchecked). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies
-     * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays motion 0xC, binds
+     * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays STATE_SPIN, binds
      * collision and attack callbacks, calls fn_800A2D54(m_effect, 5.0f) and fn_80077950(m_attack,
      * 7), and resets m_state and m_timer. m_player and referenced sub-tasks must be non-null
      * (unchecked). */

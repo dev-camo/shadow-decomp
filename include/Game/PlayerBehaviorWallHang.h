@@ -75,15 +75,16 @@ class WallHang : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Decrements m_lockTimer (clamped at 0.0f) and m_hangTimer (calling fn_80091640 and returning
      * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and dot(input,
-     * forward) > 0.0f, plays motion 0x11 or 0x12 with blend 5.0f, calls fn_80091640 when
-     * fn_80091598 returns false), state 1 (sets the status bits Gravity, WallRun and KeepUpVector,
-     * clears WallHang, assigns m_up = m_wallNormal, binds fn_80091528 to m_collisionEventHandler,
-     * sets m_state = 2, m_hangTimer = 1.0f, plays motion 0x13 or 0x14 with blend 10.0f), or state 2
-     * (adds forward * 500.0f to field_0x24, calls PlayerBase::UpdatePosition, assigns m_up =
-     * m_wallNormal, calls fn_80091640 if input/dot check fails or m_wallHitCount == 0, resets
-     * m_wallHitCount = 0); calls fn_80091640 when m_ground->isFound is set and m_ground->distance <
-     * 10.0f; sets the status bit OnGround and calls MoveWithCollision(m_player, 0). m_player,
-     * m_executer, m_motion and m_ground must be non-null (unchecked). */
+     * forward) > 0.0f, plays STATE_WALL_HANG_RIGHT or STATE_WALL_HANG_LEFT with blend 5.0f, calls
+     * fn_80091640 when fn_80091598 returns false), state 1 (sets the status bits Gravity, WallRun
+     * and KeepUpVector, clears WallHang, assigns m_up = m_wallNormal, binds fn_80091528 to
+     * m_collisionEventHandler, sets m_state = 2, m_hangTimer = 1.0f, plays STATE_WALL_RUN_RIGHT or
+     * STATE_WALL_RUN_LEFT with blend 10.0f), or state 2 (adds forward * 500.0f to field_0x24, calls
+     * PlayerBase::UpdatePosition, assigns m_up = m_wallNormal, calls fn_80091640 if input/dot check
+     * fails or m_wallHitCount == 0, resets m_wallHitCount = 0); calls fn_80091640 when
+     * m_ground->isFound is set and m_ground->distance < 10.0f; sets the status bit OnGround and
+     * calls MoveWithCollision(m_player, 0). m_player, m_executer, m_motion and m_ground must be
+     * non-null (unchecked). */
     virtual void Update(float dt);
     virtual void PrintDebug();
 

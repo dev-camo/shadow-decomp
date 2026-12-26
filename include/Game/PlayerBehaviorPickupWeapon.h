@@ -48,12 +48,12 @@ class PickupWeapon : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters PickupWeapon: dynamic_casts &args to const InitializeArgsPickupWeapon * (args must be
      * an InitializeArgsPickupWeapon; unchecked for null). When pickupArgs->m_target has expired,
-     * plays motion 0x1B (blend 0.0f), calls m_player->m_motion->fn_800AA6C0(false), sets m_state =
-     * 1, and resets m_target. Otherwise plays motion 0x1A (blend 0.0f), also calls
-     * fn_800AA6C0(false) and m_player->m_weapon->UnkSlot11() when the status bit HasWeapon is set,
-     * sets m_state = 0, and assigns m_target = pickupArgs->m_target. Installs fn_8008CCF4 bound to
-     * a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it before
-     * PickupWeapon is destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via
+     * plays STATE_CAST_WEAPON (blend 0.0f), calls m_player->m_motion->SetAiming(false), sets
+     * m_state = 1, and resets m_target. Otherwise plays STATE_PICKUP_WEAPON (blend 0.0f), also
+     * calls SetAiming(false) and m_player->m_weapon->UnkSlot11() when the status bit HasWeapon is
+     * set, sets m_state = 0, and assigns m_target = pickupArgs->m_target. Installs fn_8008CCF4
+     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
+     * before PickupWeapon is destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via
      * Vector3::Clear. m_player, m_player->m_motion, and (when pickupArgs->m_target is live and the
      * status bit HasWeapon is set) m_player->m_weapon must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
@@ -65,10 +65,10 @@ class PickupWeapon : public Behavior {
      * then sets m_state = 4; 1: calls m_player->m_weapon->UnkSlot11() and sets m_state = 4; 2:
      * calls UnkSlot11() and sets m_state = 3; nothing in this file sets m_state to 2) and clears
      * m_eventFired. Always runs m_player->UpdatePosition() and MoveWithCollision(m_player, 0), and
-     * when fn_800A9E1C(m_player) succeeds, plays motion 0x1A (blend 0.0f) and sets m_state = 0 in
-     * state 3, or requests Idle via m_player->m_executer->ChangeBehavior in state 4 (the executer
-     * may decline). m_player and any sub-task dereferenced in the active state must be non-null
-     * (unchecked). */
+     * when IsMotionEnd(m_player) succeeds, plays STATE_PICKUP_WEAPON (blend 0.0f) and sets m_state
+     * = 0 in state 3, or requests Idle via m_player->m_executer->ChangeBehavior in state 4 (the
+     * executer may decline). m_player and any sub-task dereferenced in the active state must be
+     * non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void PrintDebug();
@@ -79,7 +79,7 @@ class PickupWeapon : public Behavior {
 
   private:
     /* Motion event callback bound to m_player->m_motionEventHandler: sets m_eventFired = true when
-     * event.field_0x0 == 0x5000. */
+     * event.eventId == 0x5000. */
     void fn_8008CCF4(MotionEventArgs &event);
 
     /* 0x1C */ int m_state;

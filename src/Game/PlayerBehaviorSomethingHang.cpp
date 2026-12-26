@@ -44,7 +44,7 @@ void SomethingHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::Hang);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
-    m_player->m_motion->fn_8006CB7C(0xE, 2.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_HANG, 2.0f);
     m_player->field_0x18.Clear();
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();

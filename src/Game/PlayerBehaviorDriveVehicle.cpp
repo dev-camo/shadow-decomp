@@ -22,26 +22,26 @@
 
 namespace {
 
-/* Hand IK offset and rotation (in radians) for vehicle kind 7 (struct, member, and variable names
+/* Foot IK offset and rotation (in radians) for vehicle kind 7 (struct, member, and variable names
  * inferred; initialized at startup at USA (GUPE8P) 0x8007EEF8 into .bss 0x80576780 and
  * 0x80576798). */
-struct HandOffset {
-    HandOffset(const Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
+struct FootOffset {
+    FootOffset(const Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
 
     /* 0x00 */ Vector3 position;
     /* 0x0C */ UnkRotation3 rotation;
 };
 
-const HandOffset s_handOffset0(Vector3(MetersToUnits(0.2f), MetersToUnits(-0.415f),
-                                       MetersToUnits(0.2f)),
-                               UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
-                                            DegreesToRadians(0.0f)));
-const HandOffset s_handOffset1(Vector3(MetersToUnits(-0.17f), MetersToUnits(-0.415f),
-                                       MetersToUnits(-0.1f)),
-                               UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
-                                            DegreesToRadians(0.0f)));
+const FootOffset s_rightFootOffset(Vector3(MetersToUnits(0.2f), MetersToUnits(-0.415f),
+                                           MetersToUnits(0.2f)),
+                                   UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
+                                                DegreesToRadians(0.0f)));
+const FootOffset s_leftFootOffset(Vector3(MetersToUnits(-0.17f), MetersToUnits(-0.415f),
+                                          MetersToUnits(-0.1f)),
+                                  UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
+                                               DegreesToRadians(0.0f)));
 
-const HandOffset *s_handOffsets[2] = {&s_handOffset0, &s_handOffset1};
+const FootOffset *s_footOffsets[2] = {&s_rightFootOffset, &s_leftFootOffset};
 
 } // namespace
 
@@ -102,8 +102,8 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     if (vehicle->fn_801B6244()) {
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
-    m_player->m_motion->fn_8006CB7C(0xC, 5.0f);
-    m_player->m_motion->fn_800AA700(true);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
+    m_player->m_motion->SetLookAtTarget(true);
     m_player->field_0x18.Clear();
     m_timer = 0.0f;
     m_startPos = m_player->m_position;
@@ -127,7 +127,7 @@ void DriveVehicle::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::UseVehicleWeapon);
     m_player->m_status.Reset(PlayerStatus::InputWithoutCamera);
     if (m_player->m_motion != 0) {
-        m_player->m_motion->fn_800AA700(true);
+        m_player->m_motion->SetLookAtTarget(true);
     }
     fn_8007DDA4();
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
@@ -180,7 +180,7 @@ void DriveVehicle::Update(float dt) {
             playerStatus->m_vehicle.SetHealth(vehicle->fn_801B64F8());
         }
         if (m_flags.Test(2)) {
-            m_player->m_motion->fn_800AA7C0(vehicle->fn_801B6224());
+            m_player->m_motion->SetRequestedFrame(vehicle->fn_801B6224());
         }
         vehicle->fn_801B66AC(m_player->m_status.Test(PlayerStatus::IgnoreInput));
     }
@@ -214,21 +214,21 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
         switch (vehicle->fn_801B6938()) {
         case 7:
             if (m_flags.Test(1)) {
-                Matrix34 leftHand(Matrix34::Translation(*outPos));
-                leftHand.RotateY(outRot->y);
-                leftHand.RotateX(outRot->x);
-                leftHand.RotateZ(outRot->z);
-                Matrix34 rightHand(leftHand);
-                leftHand.Translate(s_handOffsets[0]->position);
-                leftHand.RotateY(s_handOffsets[0]->rotation.y);
-                leftHand.RotateX(s_handOffsets[0]->rotation.x);
-                leftHand.RotateZ(s_handOffsets[0]->rotation.z);
-                m_player->m_motion->fn_8006C09C(2, leftHand);
-                rightHand.Translate(s_handOffsets[1]->position);
-                rightHand.RotateY(s_handOffsets[1]->rotation.y);
-                rightHand.RotateX(s_handOffsets[1]->rotation.x);
-                rightHand.RotateZ(s_handOffsets[1]->rotation.z);
-                m_player->m_motion->fn_8006C09C(3, rightHand);
+                Matrix34 rightFoot(Matrix34::Translation(*outPos));
+                rightFoot.RotateY(outRot->y);
+                rightFoot.RotateX(outRot->x);
+                rightFoot.RotateZ(outRot->z);
+                Matrix34 leftFoot(rightFoot);
+                rightFoot.Translate(s_footOffsets[0]->position);
+                rightFoot.RotateY(s_footOffsets[0]->rotation.y);
+                rightFoot.RotateX(s_footOffsets[0]->rotation.x);
+                rightFoot.RotateZ(s_footOffsets[0]->rotation.z);
+                m_player->m_motion->SetIKTarget(PlayerMotion::LIMB_RIGHT_LEG, rightFoot);
+                leftFoot.Translate(s_footOffsets[1]->position);
+                leftFoot.RotateY(s_footOffsets[1]->rotation.y);
+                leftFoot.RotateX(s_footOffsets[1]->rotation.x);
+                leftFoot.RotateZ(s_footOffsets[1]->rotation.z);
+                m_player->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_LEG, leftFoot);
             }
             outRot->x = 0.0f;
             outRot->z = 0.0f;
@@ -268,8 +268,8 @@ void DriveVehicle::fn_8007DDA4() {
     m_player->m_vehicle.reset();
     m_flags.Reset(1);
     m_flags.Reset(2);
-    m_player->m_motion->fn_8006C098(2);
-    m_player->m_motion->fn_8006C098(3);
+    m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_RIGHT_LEG);
+    m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_LEFT_LEG);
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
     if (playerStatus != 0) {
         playerStatus->m_vehicle.SetHealth(0.0f);
@@ -284,7 +284,7 @@ void DriveVehicle::fn_8007DC60() {
     if (m_timer >= 0.5f) {
         m_timer = 0.0f;
         fn_8007E51C();
-        m_player->m_motion->fn_8006CB7C(0, 5.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
         fn_8007E124();
         fn_8034DF48(6, m_player->field_0x54);
         m_state = 1;

@@ -25,9 +25,9 @@ class JumpDash : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters JumpDash: sets the status bit JumpDash and resets the status bit
      * IgnoreSearchPathUntilLeft. When the status bit SuperFlight is set, sets the ability
-     * UseWeapon, plays motion 0x2C (blend 5.0f), and calls TurnToMoveDirection(m_player, 1.0f) when
-     * the status bit HasInput is set; otherwise sets the status bit Gravity, plays motion 6 (blend
-     * 5.0f), and installs fn_800880F8 bound to a raw this pointer as
+     * UseWeapon, plays STATE_SUPER_JUMP_DASH (blend 5.0f), and calls TurnToMoveDirection(m_player,
+     * 1.0f) when the status bit HasInput is set; otherwise sets the status bit Gravity, plays
+     * STATE_JUMP_DASH (blend 5.0f), and installs fn_800880F8 bound to a raw this pointer as
      * m_player->m_collisionEventHandler (Finalize() must clear it before JumpDash is destroyed).
      * Always sets m_state = 0, plays sound 4 on m_sound, starts trail effect 5.0f on m_effect, sets
      * the status bit BehaviorAttack, and starts attack 5 on m_attack. m_player and referenced
@@ -55,10 +55,10 @@ class JumpDash : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Collision callback bound to m_player->m_collisionEventHandler: when the lower 28 bits of
-     * event.field_0x8->GetRangeFlags() clear g_noWallHangAttribute and share a bit with
-     * g_wallHangAttribute, requests WallHang via InitializeArgsWallHang(normal, event.field_0xC);
-     * otherwise (or if WallHang is declined) requests Fall. event.field_0x8, its hit, m_player and
+    /* Collision callback bound to m_player->m_collisionEventHandler: when the attributes of the
+     * range that was hit (GetRangeAttr) clear g_noWallHangAttribute and share a bit with
+     * g_wallHangAttribute, requests WallHang with the hit's face normal and event.charInfo;
+     * otherwise (or if WallHang is declined) requests Fall. event.result, its hit, m_player and
      * m_executer must be non-null (unchecked). */
     void fn_800880F8(CollisionEventArgs &event);
 

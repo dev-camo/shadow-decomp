@@ -69,7 +69,7 @@ void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::Hang);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x18.Clear();
-    m_player->m_motion->fn_8006CB7C(0xD, 0.0f);
+    m_player->m_motion->SetMotion(PlayerMotion::STATE_EDGE_HANG, 0.0f);
     m_state = 0;
     m_subState = 0;
     m_action = 0;
@@ -156,7 +156,7 @@ void EdgeHang::fn_8007F318(float dt) {
         m_player->ClearMoveRecord();
         m_player->field_0x18 += m_player->m_up * 140.0f;
         m_player->m_status.Set(PlayerStatus::Gravity);
-        m_player->m_motion->fn_8006CB7C(0xC, 15.0f);
+        m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 15.0f);
         m_climbTimer = 0.0f;
         m_subState++;
         break;

@@ -94,7 +94,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Update() {
     SearchTargets();
     RsMicroTimer();
 
-    if (m_owner->m_motion->fn_800AA640()) {
+    if (m_owner->m_motion->IsAimed()) {
         m_weaponAimTimer = 1.0f;
     }
 
