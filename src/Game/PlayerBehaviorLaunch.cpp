@@ -7,6 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -95,7 +96,7 @@ void Launch::Update(float dt) {
 
     if (m_flags.Test(0)) {
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-            fn_80093AF8(m_player, 12.0f * dt);
+            TurnToMoveDirection(m_player, 12.0f * dt);
         }
     } else {
         Vector3 forward(m_player->field_0x18.Normalized());
@@ -106,7 +107,7 @@ void Launch::Update(float dt) {
         } else if (dot > 0.998f) {
             up = -m_player->GetForward();
         }
-        UnkRotation3 targetRot = fn_80093D34(m_player, forward, up);
+        UnkRotation3 targetRot = GetFacingRotation(m_player, forward, up);
         m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &targetRot, 2, 12.0f * dt);
     }
 }

@@ -14,6 +14,7 @@
 #include "Game/PickupCharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerShadowMotionEye.h"
 #include "Game/PlayerShadowMotionHand.h"
 #include "Game/PlayerShadowMotionSub.h"
@@ -810,15 +811,15 @@ void ShadowMotion::fn_800B33D8() {
         Vector3 direction;
         fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->m_up);
         direction.Normalize();
-        switch (fn_80093C60(m_owner, &direction)) {
-        case 0:
-        case 3:
+        switch (GetRelativeDirection(m_owner, direction)) {
+        case DIRECTION_FRONT:
+        case DIRECTION_BACK:
             field_0x420[0] = field_0x3E0 + 0x6F;
             break;
-        case 1:
+        case DIRECTION_RIGHT:
             field_0x420[0] = field_0x3E0 + 0x8F;
             break;
-        case 2:
+        case DIRECTION_LEFT:
             field_0x420[0] = field_0x3E0 + 0x8D;
             break;
         }

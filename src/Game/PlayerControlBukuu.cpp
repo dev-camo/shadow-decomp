@@ -5,6 +5,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerExecuter.h"
@@ -50,7 +51,7 @@ void Bukuu::Finalize(Type::Id) {
 }
 
 /* Moves the player by the user's input: 10 units a frame at 60 frames a second along the stick,
- * seen from the camera (fn_80093DD0), up with Y and down with A. Changes back to the control
+ * seen from the camera (RotateByCamera), up with Y and down with A. Changes back to the control
  * UserInput when the player leaves the behaviour ExternalControl, which Initialize asks for. Does
  * nothing while the status bit IgnoreInput is set. */
 void Bukuu::Update(float dt) {
@@ -73,7 +74,7 @@ void Bukuu::Update(float dt) {
     move.y = 0.0f;
     move.y += MetersToUnits((input->m_buttons & PlayerInput::BUTTON_CHAOS_POWER) ? 1.0f : 0.0f);
     move.y -= MetersToUnits((input->m_buttons & PlayerInput::BUTTON_JUMP) ? 1.0f : 0.0f);
-    move = fn_80093DD0(m_player, move);
+    move = RotateByCamera(m_player, move);
     move *= 60.0f * dt;
     m_player->ReceiveCommand(new SetPositionCommand(m_player->m_position + move, 2));
 }

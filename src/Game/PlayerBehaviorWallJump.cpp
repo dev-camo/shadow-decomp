@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorWallJump.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorWallHang.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -71,7 +72,7 @@ void WallJump::Update(float dt) {
     }
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::HasInput);
-    fn_80093AF8(m_player, 20.0f * dt);
+    TurnToMoveDirection(m_player, 20.0f * dt);
     m_prevVel = m_player->field_0x18;
     fn_8009728C(m_player, 0);
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {

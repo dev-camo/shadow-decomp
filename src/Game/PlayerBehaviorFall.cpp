@@ -9,6 +9,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorEdgeHang.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -82,7 +83,7 @@ void Fall::Update(float dt) {
         m_player->UpdatePosition();
         if (m_player->m_status.Test(PlayerStatus::HasInput) &&
             !m_player->m_status.Test(PlayerStatus::ParallelMove)) {
-            fn_80093AF8(m_player, 15.0f * dt);
+            TurnToMoveDirection(m_player, 15.0f * dt);
         }
     }
     fn_8009728C(m_player, 0);
@@ -112,7 +113,7 @@ void Fall::Update(float dt) {
     GroundRecord *record = m_player->m_ground;
     if (record->isFound && (record->attribute & 1) &&
         Dot(record->normal, m_player->field_0x18) < 0.0f &&
-        record->distance < fn_8009325C(m_player)) {
+        record->distance < GetLandingDistance(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
         return;
     }

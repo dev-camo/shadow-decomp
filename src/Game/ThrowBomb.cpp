@@ -23,6 +23,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/PlayerBase.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
@@ -335,7 +336,7 @@ void ThrowBombImpl::Update(float dt) {
             float t = m_pickTime / m_pickDuration;
 
             m_charInfo->m_position =
-                fn_800930AC(m_pickStart, m_pickTarget, m_gravityDirection * -100.0f, t);
+                GetParabolaPosition(m_pickStart, m_pickTarget, m_gravityDirection * -100.0f, t);
         }
         SetTransform(m_charInfo->m_position, m_charInfo->m_rotation);
         break;

@@ -5,6 +5,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorWallHang.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -37,7 +38,7 @@ void JumpDash::Initialize(Type::Id, const InitializeArgs &) {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->m_motion->fn_8006CB7C(0x2C, 5.0f);
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-            fn_80093AF8(m_player, 1.0f);
+            TurnToMoveDirection(m_player, 1.0f);
         }
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
@@ -83,7 +84,7 @@ void JumpDash::Update(float dt) {
     }
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
-    fn_80093AF8(m_player, 6.5f * dt);
+    TurnToMoveDirection(m_player, 6.5f * dt);
     fn_8009728C(m_player, 0);
     m_timer -= dt;
     if (m_timer <= 0.0f) {

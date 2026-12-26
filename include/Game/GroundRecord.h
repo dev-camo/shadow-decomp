@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* What fn_800935B4 finds when it looks for the ground below a point, 0x28 bytes (the names of the
+/* What FindGround finds when it looks for the ground below a point, 0x28 bytes (the names of the
  * class and its members are inferred). The players, the NPCs, Vehicle::AirSaucer, Vehicle::Walker
  * and BossCtrlUnit_Shadow keep one for the shadow that they draw on the ground (fn_803563D0). */
 struct GroundRecord {

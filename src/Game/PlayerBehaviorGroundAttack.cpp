@@ -5,6 +5,7 @@
 #include "Game/CharCommand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
@@ -74,7 +75,7 @@ void GroundAttack::OnCommand(CharCommand *command) {
 void GroundAttack::Update(float dt) {
     if (m_comboStep <= 2) {
         m_player->field_0x24 += m_player->m_inputVector * 400.0f;
-        fn_80093AF8(m_player, 2.0f * dt);
+        TurnToMoveDirection(m_player, 2.0f * dt);
     }
     m_player->UpdatePosition();
     fn_8009728C(m_player, 0);

@@ -8,6 +8,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorLanding.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -167,7 +168,7 @@ void SpinDash::fn_8008F044(float dt) {
         return;
 #endif
     }
-    fn_80093AF8(m_player, 2.0f * dt);
+    TurnToMoveDirection(m_player, 2.0f * dt);
     if (m_released) {
         float charge = m_chargeTimer > 1.0f ? 1.0f : m_chargeTimer;
         m_player->m_status.Set(PlayerStatus::SpinDash);
@@ -184,7 +185,7 @@ void SpinDash::fn_8008F044(float dt) {
 void SpinDash::fn_8008ED8C(float dt) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
-        fn_80093AF8(m_player, 2.0f * dt);
+        TurnToMoveDirection(m_player, 2.0f * dt);
         m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
         m_player->field_0x18 = RotateX(m_player->field_0x18, -rot.x);
         m_player->field_0x18 = RotateZ(m_player->field_0x18, -rot.z);
@@ -200,7 +201,7 @@ void SpinDash::fn_8008ED8C(float dt) {
          * statement is found. */
         rot = m_player->m_rotation;
     } else {
-        fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
+        TurnToDirection(m_player, m_player->field_0x18, 2.0f * dt);
     }
 
     if (Dot(m_player->field_0x18, m_player->m_normal) >= 0.0f) {

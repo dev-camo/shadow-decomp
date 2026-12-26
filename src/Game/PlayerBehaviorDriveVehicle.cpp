@@ -6,6 +6,7 @@
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -186,7 +187,7 @@ void DriveVehicle::Update(float dt) {
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
-    fn_8009339C(m_player, &m_player->m_up);
+    AlignToNormal(m_player, m_player->m_up);
     if (m_flags.Test(0)) {
         fn_8007DDA4();
         m_player->m_executer->ChangeBehavior(InitializeArgsJump(m_player->GetUp()));
@@ -289,7 +290,8 @@ void DriveVehicle::fn_8007DC60() {
         m_state = 1;
     } else {
         float t = m_timer / 0.5f;
-        m_player->m_position = fn_800930AC(m_startPos, targetPos, m_player->m_up * -100.0f, t);
+        m_player->m_position =
+            GetParabolaPosition(m_startPos, targetPos, m_player->m_up * -100.0f, t);
         m_player->m_rotation = fn_8040F16C(&m_startRot, &targetRot, 2, t);
     }
 }

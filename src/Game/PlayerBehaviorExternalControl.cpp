@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorExternalControl.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 
@@ -66,7 +67,7 @@ void ExternalControl::Update(float) {
     if ((m_controlFlags & 0x8) != 0) {
         m_player->m_rotation = *m_rotPtr;
     }
-    fn_8009339C(m_player, &m_player->m_up);
+    AlignToNormal(m_player, m_player->m_up);
     if (m_flags.Test(0)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
     }

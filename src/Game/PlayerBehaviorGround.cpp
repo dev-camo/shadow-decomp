@@ -6,6 +6,7 @@
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -292,7 +293,7 @@ void Ground::fn_800831D8(float dt) {
     if (m_loopPath.IsValid()) {
         if (!(inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z <
               0.0001f)) {
-            fn_80093BA0(m_player, inputDir, 15.0f * dt);
+            TurnToDirection(m_player, inputDir, 15.0f * dt);
         }
     } else {
         float speedSq = m_player->field_0x18.LengthSquared();
@@ -304,7 +305,7 @@ void Ground::fn_800831D8(float dt) {
             float speed = std::sqrt(speedSq);
             m_turnRate = 2.0f + 13.0f * ((speed - 300.0f) / -150.0f);
         }
-        fn_80093AF8(m_player, m_turnRate * dt);
+        TurnToMoveDirection(m_player, m_turnRate * dt);
     }
 
     float speed = m_player->field_0x18.Length();
@@ -370,7 +371,7 @@ void Ground::fn_80082FF4(float dt) {
     m_turnRate = 15.0f;
     m_player.operator->()->field_0x24 += inputDir * m_accel;
     m_player->UpdatePosition();
-    fn_80093BA0(m_player, fn_80093FC0(m_player), m_turnRate * dt);
+    TurnToDirection(m_player, GetCameraForward(m_player), m_turnRate * dt);
     fn_8009728C(m_player, 0);
 
     float speed = m_player->field_0x18.Length();

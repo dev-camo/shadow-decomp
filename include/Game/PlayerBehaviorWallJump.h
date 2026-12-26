@@ -41,9 +41,9 @@ class WallJump : public Behavior {
     /* Advances WallJump: decrements m_timer and requests Fall when negative; applies directional
      * acceleration (400.0f with the status bit Gravity, otherwise 450.0f and zeroes m_timer if the
      * 113.6f probe along velocity fails); runs PlayerBase::UpdatePosition, clears the status bit
-     * HasInput, runs fn_80093AF8(20.0f * dt), saves velocity into m_prevVel, runs fn_8009728C(0),
-     * and requests Landing when the status bit OnGround is set. m_player and its m_executer must be
-     * non-null (unchecked). */
+     * HasInput, runs TurnToMoveDirection(20.0f * dt), saves velocity into m_prevVel, runs
+     * fn_8009728C(0), and requests Landing when the status bit OnGround is set. m_player and its
+     * m_executer must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a WallJump for the player and constructs it when allocation succeeds (name

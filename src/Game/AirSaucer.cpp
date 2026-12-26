@@ -15,6 +15,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
@@ -372,7 +373,7 @@ void AirSaucer::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        fn_800935B4(&field_0xA4, m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
+        FindGround(&field_0xA4, m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
         field_0x144.Reset(6);
     }
     fn_803563D0(&field_0xA4, 6.0f);
@@ -537,8 +538,8 @@ void AirSaucer::fn_801B0B64(float dt) {
     Vector3 accelerationAlong;
     fn_8040F990(&velocityAlong, &velocityAcross, field_0x18, field_0xDC);
     fn_8040F990(&accelerationAlong, &accelerationAcross, field_0x24, field_0xDC);
-    fn_800938CC(&m_position, &velocityAcross, &accelerationAcross, damping, dt);
-    fn_800938CC(&m_position, &velocityAlong, &accelerationAlong, verticalDamping, dt);
+    IntegrateDampedMotion(&m_position, &velocityAcross, accelerationAcross, damping, dt);
+    IntegrateDampedMotion(&m_position, &velocityAlong, accelerationAlong, verticalDamping, dt);
     field_0x18 = velocityAcross + velocityAlong;
 }
 
@@ -679,7 +680,7 @@ void AirSaucer::fn_801B0154(float dt) {
 
     float timer = field_0x108;
     if (timer > 0.0f) {
-        m_position = fn_800930AC(point, point, field_0xF4 * -100.0f, timer / 0.5f);
+        m_position = GetParabolaPosition(point, point, field_0xF4 * -100.0f, timer / 0.5f);
         field_0x108 -= dt;
         if (field_0x108 <= 0.0f) {
             field_0x108 = 0.0f;

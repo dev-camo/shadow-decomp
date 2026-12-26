@@ -2,6 +2,7 @@
 #define GAME_PLAYERBEHAVIORGRIND_H
 
 #include "Game/PlayerBehavior.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/PlayerPath.h"
@@ -82,10 +83,10 @@ class Grind : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Searches for an adjacent grind rail on the local +X side (outDir = 1) or -X side (outDir = 2)
-     * selected by fn_80093C60 (written to *outDir when non-null) when the status bit HasInput is
-     * set. */
-    Path fn_80081788(int *outDir);
+    /* With input to the right or to the left (GetRelativeDirection), looks for a rail on that side
+     * and returns it, otherwise an invalid path. When side is not null, the side is stored there,
+     * even if there is no rail. */
+    Path fn_80081788(RelativeDirection *side);
     /* Updates player position and orientation along m_rail for step dt. */
     void fn_8008156C(float dt);
     /* Updates player position and orientation during a rail switch (m_state == 3). */

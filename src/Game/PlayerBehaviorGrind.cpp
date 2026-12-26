@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -279,20 +280,20 @@ void Grind::Update(float dt) {
     fn_800A2C28(m_player->m_effect, spark);
 }
 
-Path Grind::fn_80081788(int *outDir) {
+Path Grind::fn_80081788(RelativeDirection *side) {
     if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         Vector3 localDir;
-        switch (fn_80093C60(m_player, &m_player->m_inputVector)) {
-        case 1:
+        switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
+        case DIRECTION_RIGHT:
             localDir = Vector3(1.0f, 0.0f, 0.0f);
-            if (outDir != 0) {
-                *outDir = 1;
+            if (side != 0) {
+                *side = DIRECTION_RIGHT;
             }
             break;
-        case 2:
+        case DIRECTION_LEFT:
             localDir = Vector3(-1.0f, 0.0f, 0.0f);
-            if (outDir != 0) {
-                *outDir = 2;
+            if (side != 0) {
+                *side = DIRECTION_LEFT;
             }
             break;
         default:
@@ -370,7 +371,7 @@ void Grind::fn_800813D8(float dt) {
     } else {
         m_switchTimer = nextTimer;
         float t = m_switchTimer / duration;
-        railPos = fn_800930AC(m_switchStartPos, railPos, m_player->m_up * -80.0f, t);
+        railPos = GetParabolaPosition(m_switchStartPos, railPos, m_player->m_up * -80.0f, t);
     }
 
     m_player->m_position = railPos + m_up * m_player->GetRadius();
@@ -402,8 +403,8 @@ void Grind::fn_8008121C(float dt) {
 }
 
 bool Grind::fn_80081080() {
-    int dir;
-    Path nextRail = fn_80081788(&dir);
+    RelativeDirection side;
+    Path nextRail = fn_80081788(&side);
     if (nextRail.IsValid()) {
         m_rail.GetTransform(&m_switchStartPos, 0, 0);
         m_rail = nextRail;
@@ -411,7 +412,7 @@ bool Grind::fn_80081080() {
         m_state = 3;
         m_switchTimer = 0.0f;
         m_player->m_motion->fn_8006CB7C(0x16, 2.0f);
-        float rate = (dir == 1) ? 1.0f : -1.0f;
+        float rate = (side == DIRECTION_RIGHT) ? 1.0f : -1.0f;
         m_flags.Set(0);
         m_player->m_motion->fn_800AA7B8(rate);
         return true;

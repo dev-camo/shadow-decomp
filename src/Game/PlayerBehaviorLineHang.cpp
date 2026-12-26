@@ -7,6 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
+#include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerHistory.h"
@@ -219,16 +220,16 @@ void LineHang::fn_8008AF08(float dt) {
             m_player->m_motion->fn_8006CB7C(0xE, 10.0f);
         }
     }
-    fn_8009339C(m_player, &m_player->m_up);
+    AlignToNormal(m_player, m_player->m_up);
     fn_8008A65C(dt);
     if (!m_player->m_status.Test(PlayerStatus::Stream) &&
         m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->m_inputVector.LengthSquared() > 0.25f) {
-        switch (fn_80093C60(m_player, &m_player->m_inputVector)) {
-        case 1:
+        switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
+        case DIRECTION_RIGHT:
             m_player->m_motion->fn_800AA7B8(1.0f);
             break;
-        case 2:
+        case DIRECTION_LEFT:
             m_player->m_motion->fn_800AA7B8(-1.0f);
             break;
         }
@@ -240,7 +241,7 @@ void LineHang::fn_8008AD14(float dt) {
     if ((m_player->m_status.Test(PlayerStatus::HasInput) &&
          m_player->m_inputVector.LengthSquared() > 0.25f) ||
         m_flags.Test(2)) {
-        Vector3 inputDir(fn_80093FC0(m_player));
+        Vector3 inputDir(GetCameraForward(m_player));
         /* The original ignores the result of this call (USA (GUPE8P) 0x8008ADA0). */
         m_player->m_inputVector.Dot(inputDir);
         if (m_player->m_inputVector.z < -0.5f) {
@@ -340,7 +341,7 @@ void LineHang::fn_8008A65C(float dt) {
         m_player->m_position += (targetPos - m_player->m_position) * ratio;
         m_blendTimer -= dt;
     }
-    fn_80093BA0(m_player, m_facing, 6.5f * dt);
+    TurnToDirection(m_player, m_facing, 6.5f * dt);
 }
 
 void LineHang::PrintDebug() {}
