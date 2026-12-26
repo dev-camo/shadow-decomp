@@ -172,9 +172,10 @@ float fn_8018F860(Enemy *enemy) {
     return enemy->m_charInfo.get()->field_0x60[1];
 }
 
-/* Motion node callback for node 21 (the head, name inferred): while field_0x359 is set and
- * fn_8018D120 holds, turns the node towards Enemy::field_0x6C by at most 30 degrees about x and 10
- * degrees about y, easing the stored angles with 0.1 of the frame time. */
+/* Node 21 is armRu, the right upper arm in SOLDIERBK.BON. The search cylinder
+ * tests the nearest player's position, or the soldier's own if there is no player.
+ * While aiming and in range, turn towards Enemy::field_0x6C with pitch and yaw
+ * limited to 30 and 10 degrees. Otherwise ease both angles back to zero. */
 static void fn_8018F630(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
     Matrix34 node;
@@ -183,7 +184,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(soldier), 0);
-    if (soldier->field_0x359 && soldier->fn_8018D120()) {
+    if (soldier->m_aimArm && soldier->fn_8018D120()) {
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
         Vector3 direction(local.Normalized());
@@ -201,14 +202,14 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
             angles.y = -limit;
         }
     }
-    soldier->field_0x370.x =
-        fn_8040F314(soldier->field_0x370.x, angles.x, 0.1f * fn_8018F860(soldier));
-    soldier->field_0x370.y =
-        fn_8040F314(soldier->field_0x370.y, angles.y, 0.1f * fn_8018F860(soldier));
+    soldier->m_armAngles.x =
+        fn_8040F314(soldier->m_armAngles.x, angles.x, 0.1f * fn_8018F860(soldier));
+    soldier->m_armAngles.y =
+        fn_8040F314(soldier->m_armAngles.y, angles.y, 0.1f * fn_8018F860(soldier));
     Matrix34 turn;
     turn.SetIdentity();
-    turn.RotateY(soldier->field_0x370.y + fn_8017C684(soldier)->y);
-    turn.RotateX(soldier->field_0x370.x);
+    turn.RotateY(soldier->m_armAngles.y + fn_8017C684(soldier)->y);
+    turn.RotateX(soldier->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
     fn_8040FA20(&node, position);
@@ -222,10 +223,15 @@ BkSoldierBase::BkSoldierBase()
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5248);
     field_0x348 = 0;
+    //! @bug The first motion update can read the arm aiming flag before either attack
+    //! state sets it. Portable builds start with aiming off.
+#ifndef SHADOW_MATCHING
+    m_aimArm = 0;
+#endif
     field_0x360 = 0.0f;
     field_0x364 = false;
     field_0x365 = false;
-    fn_8040E970(&field_0x370);
+    fn_8040E970(&m_armAngles);
 }
 
 BkSoldierBase::~BkSoldierBase() {

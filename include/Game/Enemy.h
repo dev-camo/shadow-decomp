@@ -236,8 +236,8 @@ void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
 float fn_8019B298(Enemy *enemy, const Vector3 *target);
 /* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
 void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
-/* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
- * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
+/* Copies the goal angles to field_0x84. In the original, the transformed forward vector
+ * stored in field_0x78 also depends on the initial contents of the stack matrix. */
 void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
 /* Returns std::atan2 of direction's x and z (behaviour from its body). The reference is inferred:
  * EnemyStatusCommon::fn_801A8020 passes the result of a negation directly, without a copy. */

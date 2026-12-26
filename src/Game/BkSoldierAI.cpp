@@ -355,7 +355,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Exit() {
 void EnemyAIState_BkSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->m_display->fn_8017F234(false);
-    m_ai->field_0x80->field_0x359 = 0;
+    m_ai->field_0x80->m_aimArm = 0;
     m_ai->SetTimer(1.0f);
     m_ai->field_0x24 = 0;
 }
@@ -369,7 +369,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-            m_ai->field_0x80->field_0x359 = 1;
+            m_ai->field_0x80->m_aimArm = 1;
             m_ai->SetTimer(3.0f);
             m_ai->field_0x24++;
         }
@@ -381,7 +381,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
              fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->fn_8017F234(false);
-            m_ai->field_0x80->field_0x359 = 0;
+            m_ai->field_0x80->m_aimArm = 0;
             m_ai->SetTimer(1.0f);
             m_ai->field_0x24--;
             return;
@@ -397,7 +397,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
 }
 
 void EnemyAIState_BkSoldierAI_Attack::Exit() {
-    m_ai->field_0x80->field_0x359 = 0;
+    m_ai->field_0x80->m_aimArm = 0;
     m_ai->m_enemy->m_display->fn_8017F234(true);
 }
 
@@ -416,7 +416,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             m_ai->field_0x80->fn_8018D3B0();
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
-            m_ai->field_0x80->field_0x359 = 1;
+            m_ai->field_0x80->m_aimArm = 1;
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->SetTimer(3.0f);
             m_ai->field_0x24++;
@@ -428,7 +428,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
             fn_8000A980(m_ai->field_0x38.fn_8019F698()) > DegreesToRadians(30.0f)) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->fn_8017F234(false);
-            m_ai->field_0x80->field_0x359 = 0;
+            m_ai->field_0x80->m_aimArm = 0;
             m_ai->SetTimer(1.0f);
             m_ai->field_0x80->fn_8018D34C();
             m_ai->field_0x24--;

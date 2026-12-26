@@ -89,9 +89,9 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x354 */ EnemyWeapon *field_0x354;
     // Selects between two motion numbers in fn_80180C58 and fn_8019B4D0.
     /* 0x358 */ bool field_0x358;
-    // The BkSoldierAI Attack and AttackVacuum states set it when their attack starts and clear it
-    // when it ends; Attack also clears it in its Enter and Exit.
-    /* 0x359 */ unsigned char field_0x359;
+    // Attack and AttackVacuum enable arm aiming during the attack. Attack also clears the
+    // flag on entry and exit. The member name is inferred.
+    /* 0x359 */ unsigned char m_aimArm;
     // Unclassified storage; no accesses are identified here.
     /* 0x35A */ unsigned char field_0x35A[0x2];
     // Counts down while the target is inside the boundary; restarts at 8 to 12 when it runs out.
@@ -104,9 +104,8 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x365 */ bool field_0x365;
     /* 0x366 */ unsigned char field_0x366[0x2];
     /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x368;
-    // Unclassified storage; no accesses are identified here.
-    // The head's eased yaw (x) and pitch (y) towards the target (fn_8018F630's motion callback).
-    /* 0x370 */ UnkRotation3 field_0x370;
+    // Right arm pitch (x) and yaw (y) in fn_8018F630. The member name is inferred.
+    /* 0x370 */ UnkRotation3 m_armAngles;
 
   private:
     // Reconstruction safeguard: only a partial view of the class is recovered, so it is not
