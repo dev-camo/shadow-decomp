@@ -101,7 +101,7 @@ void Electric::Impl::StartEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = fn_800A2754(m_player->m_effect, 0x1D6);
+    m_effect = m_player->m_effect->LaunchEffect(0x1D6);
 }
 
 void Electric::Impl::StopEffect() {

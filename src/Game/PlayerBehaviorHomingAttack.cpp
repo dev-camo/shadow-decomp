@@ -45,7 +45,7 @@ void HomingAttack::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);
     m_player->m_collisionEventHandler = boost::bind(&HomingAttack::fn_80084E5C, this, _1);
     m_player->m_sound->PlaySound(5);
-    fn_800A2D54(m_player->m_effect, 5.0f);
+    m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_HOMING_ATTACK);
@@ -59,7 +59,7 @@ void HomingAttack::Finalize(Type::Id nextId) {
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_collisionEventHandler.Clear();
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     if (nextId != Type::HomingJump) {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         m_player->m_attack->End();

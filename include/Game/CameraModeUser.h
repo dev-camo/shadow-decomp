@@ -116,17 +116,17 @@ class UnkCameraModePart_8000B4AC {
     /* Empty (0x8000B428). */
     ~UnkCameraModePart_8000B4AC();
 
-    /* Return and store the pair at 0x1C. That they are members of the part is inferred: the block's
-     * accessors fn_801C5194 and fn_800A5E78 stay calls, so each of them contains a call that could
-     * be expanded as well, and fn_801C5194 passes its own object on to the getter's copy (USA
-     * (GUPE8P) 0x801C51C0).
-     * Matching workaround: SetPair is an inferred inline member (name inferred), of which no copy
-     * is known. Only fn_800A5E78, which stays a call in PlayerEffect.cpp (0x800A5CD0), speaks for
-     * it. Revisit when a release with a copy turns up. */
-    UnkViewAngles_80171D6C fn_801C51C0() const {
+    /* Return and store the view angles at 0x1C (names inferred). That they are members of the part
+     * is inferred: the block's functions of the same names stay calls, so each of them contains a
+     * call that could be expanded as well, and the block's getter passes its own object on to the
+     * copy of the part's (USA (GUPE8P) 0x801C51C0).
+     * Matching workaround: SetViewAngles is an inferred inline member, of which no copy is known.
+     * Only the block's SetViewAngles, which stays a call in PlayerEffect.cpp (0x800A5CD0), speaks
+     * for it. Revisit when a release with a copy turns up. */
+    UnkViewAngles_80171D6C GetViewAngles() const {
         return UnkViewAngles_80171D6C(field_0x1C, field_0x20);
     }
-    void SetPair(const UnkViewAngles_80171D6C &value) {
+    void SetViewAngles(const UnkViewAngles_80171D6C &value) {
         field_0x1C = value.x;
         field_0x20 = value.y;
     }
@@ -174,22 +174,23 @@ class UnkCameraModeParams_8000EBB0 {
                                  const UnkViewAngles_80171D6C &pair, int modeFlag);
     ~UnkCameraModeParams_8000EBB0();
 
-    /* Inline accessors with placeholder names after their copies (USA (GUPE8P) addresses). Each
-     * copy stands behind the first function that calls it, as an inline function's copy does:
-     * 0x801C0F44 behind the constructor of CameraModeFixEye2, 0x801C17D4 behind that of
-     * CameraModeFixLook2, 0x801C5194 behind that of CameraModeLookFront and 0x800A5E78 behind
-     * fn_800A5C74 in PlayerEffect.cpp. */
+    /* Inline accessors (USA (GUPE8P) addresses; the first two have placeholder names, the names of
+     * the others are inferred). Each copy stands behind the first function that calls it, as an
+     * inline function's copy does: 0x801C0F44 behind the constructor of CameraModeFixEye2,
+     * 0x801C17D4 behind that of CameraModeFixLook2, GetViewAngles (0x801C5194) behind that of
+     * CameraModeLookFront and SetViewAngles (0x800A5E78) behind CameraDemo::StartLookFront in
+     * PlayerEffect.cpp. */
     Vector3 fn_801C0F44() const {
         return m_extraEye.fn_801C0F74();
     }
     Vector3 fn_801C17D4() const {
         return m_extraLook.fn_801C0F74();
     }
-    UnkViewAngles_80171D6C fn_801C5194() const {
-        return field_0x0.fn_801C51C0();
+    UnkViewAngles_80171D6C GetViewAngles() const {
+        return field_0x0.GetViewAngles();
     }
-    void fn_800A5E78(const UnkViewAngles_80171D6C &value) {
-        field_0x0.SetPair(value);
+    void SetViewAngles(const UnkViewAngles_80171D6C &value) {
+        field_0x0.SetViewAngles(value);
     }
 
     /* 0x00 */ UnkCameraModePart_8000B4AC field_0x0;

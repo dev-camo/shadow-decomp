@@ -44,14 +44,15 @@ class ChaosControl : public Behavior {
      * m_player->m_motionEventHandler (Finalize() must clear it before ChaosControl is destroyed),
      * zeros m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4
      * (with fn_801D3888(2)) when m_flags bit 3 is set or turns the blending of m_path's directions
-     * on (Path::SetRotationBlend) and enters state 0 (with fn_801D3888(1)) otherwise. Also calls
-     * fn_800A2D7C(m_effect, 1) and m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player
-     * and referenced sub-tasks must be non-null (unchecked). */
+     * on (Path::SetRotationBlend) and enters state 0 (with fn_801D3888(1)) otherwise. Also starts
+     * the camera work CAMERA_DEMO_CHAOS_CONTROL (Effect::StartCameraDemo) and calls
+     * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
+     * be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
      * calls m_player->SetInvincible(false), g_gameState.currentStage.SetChaosControlActive(false),
      * m_player->m_motionEventHandler.Clear(), m_attack->End(), fn_8034DB60(m_effect),
-     * fn_800A2A08/fn_800A2A30(m_effect) by m_flags bit 3, and
+     * Effect::StartSlow when bit 3 of m_flags is set or else Effect::StopChaosControl, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);

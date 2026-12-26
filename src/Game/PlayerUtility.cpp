@@ -63,7 +63,7 @@ void ScatterRings(const boost::shared_ptr<Player::PlayerBase> &player, s32 count
         return;
     }
     if (player->m_status.Test(Player::PlayerStatus::Barrier)) {
-        fn_800A28EC(player->m_effect);
+        player->m_effect->ClearBarrier();
         return;
     }
     if (player->m_status.Test(Player::PlayerStatus::Super)) {

@@ -28,17 +28,17 @@ class LightDash : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters LightDash: clears the status bits OnGround and IgnoreSearchPathUntilLeft, sets the
      * status bits KeepRotation, KeepGroundNormal and BehaviorAttack, copies m_worldUp to m_normal,
-     * plays STATE_JUMP_DASH (blend 0.0f), starts trail effect 5.0f via fn_800A2D54 and the attack
-     * KIND_DASH, captures m_target from m_player->m_target->GetNearestTarget(), computes
+     * plays STATE_JUMP_DASH (blend 0.0f), starts a belt (Effect::StartBelt, width 5.0f) and the
+     * attack KIND_DASH, captures m_target from m_player->m_target->GetNearestTarget(), computes
      * m_targetPos from m_target.lock()->fn_801E73EC(&m_player->m_position) (must lock non-null,
      * unchecked) and m_dir toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and
      * starts looped sound 0xE on m_player->m_sound into m_sound. m_player and its m_motion,
      * m_attack, m_effect, m_sound and m_target must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits LightDash: clears the status bits KeepRotation, KeepGroundNormal and BehaviorAttack,
-     * stops trail effect via fn_800A2D30, ends the attack, scales m_player->field_0x18 by 0.5f *
-     * (m_dist / s_searchRange) + 0.5f, and stops m_sound. m_player, m_player->m_attack and
-     * m_player->m_effect must be non-null (unchecked). */
+     * stops the belt, ends the attack, scales m_player->field_0x18 by 0.5f * (m_dist /
+     * s_searchRange) + 0.5f, and stops m_sound. m_player, m_player->m_attack and m_player->m_effect
+     * must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);

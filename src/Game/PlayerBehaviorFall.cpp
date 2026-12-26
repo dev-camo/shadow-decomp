@@ -136,8 +136,8 @@ void Fall::fn_800806D0() {
     if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->m_status.Set(PlayerStatus::BehaviorAttack);
         m_player->m_attack->Start(Attack::KIND_JUMP);
-        m_effect = fn_800A2814(m_player->m_effect, &m_effectMatrix,
-                               lbl_804F1834[m_player->GetCharacter()].field_0x1C);
+        m_effect = m_player->m_effect->LaunchEffectFollowingMatrix(
+            &m_effectMatrix, lbl_804F1834[m_player->GetCharacter()].field_0x1C);
         fn_80080784();
     }
 }

@@ -256,7 +256,7 @@ void PlayerMotion::DispatchMotionEvents() {
             case 4:
             case 5:
             case 6:
-                fn_800A29C0(m_owner->m_effect, attribute);
+                m_owner->m_effect->PlayStepEffect(attribute);
                 break;
             }
             break;
@@ -273,7 +273,7 @@ void PlayerMotion::DispatchMotionEvents() {
             weaponAttack = true;
             break;
         case 0xD004: /* an effect at a hand or a foot */
-            fn_800A2978(m_owner->m_effect, payload);
+            m_owner->m_effect->ShowRangeEffect(static_cast<const int *>(payload));
             break;
         }
     }

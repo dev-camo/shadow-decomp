@@ -65,7 +65,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
     m_player->m_normal = m_player->m_worldUp;
     m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 0.0f);
-    fn_800A2D54(m_player->m_effect, 5.0f);
+    m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_DASH);
     m_target = m_player->m_target->GetNearestTarget();
@@ -81,7 +81,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
 void LightDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::KeepGroundNormal);
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
     float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;

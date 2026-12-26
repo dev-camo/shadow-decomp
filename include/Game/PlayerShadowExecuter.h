@@ -27,14 +27,13 @@ class ShadowExecuter : public Executer {
     /* Clears the held object when the status bit HoldObject is set but the object no longer
      * exists. */
     void UpdateHeldObject();
-    /* Starts the awakening of the gauge that is full, the dark one first (fn_800A2C00 and
-     * fn_800A2BD8 of the player's effect task), unless the status bit Drive, DarkAwake or HeroAwake
-     * is set. */
+    /* Starts the awakening of the gauge that is full, the dark one first (Effect::StartDarkAwake
+     * and StartHeroAwake), unless the status bit Drive, DarkAwake or HeroAwake is set. */
     void UpdateAwake();
     /* Takes the rings that Super costs (see the definition). */
     void UpdateSuper();
-    /* Ends the slow time (fn_800A29E4 of the player's effect task) when the hero gauge is empty or
-     * the status bit HeroAwake is no longer set. */
+    /* Ends the slow time (Effect::StopSlow) when the hero gauge is empty or the status bit
+     * HeroAwake is no longer set. */
     void UpdateSlow();
 
     /* The time in seconds since UpdateSuper last took a ring. */

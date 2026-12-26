@@ -30,7 +30,7 @@ class Ground : public Behavior {
      * m_player->m_motion must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits Ground: clears flags, stops the turning of the head when there is a motion, releases
-     * m_loopPath via fn_80082D4C(), and calls fn_800A2C98(m_effect). m_player and
+     * m_loopPath via fn_80082D4C(), and stops the run jet (Effect::StopRunJet). m_player and
      * m_player->m_effect must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks the command as
