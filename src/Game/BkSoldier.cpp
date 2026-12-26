@@ -267,7 +267,7 @@ static const char *s_waitTypeLabels[3] = {
     "WaitType : HIDE",
     "WaitType : KAMAE",
 };
-/* The label fn_8018CAF4 builds for the wait entries. */
+/* Buffer for the wait type and move speed labels. */
 static char s_label[0x80];
 
 ScoreId BkSoldierBase::GetScoreId() {
@@ -753,7 +753,7 @@ void BkSoldierBase::fn_8019B43C(float dt) {
     EnemyMoveCommon::fn_8019B43C(dt);
 }
 
-/* Label callback of the WeaponType (8) to Pos2_MoveSpeedRatio (22) entries. AppearType's label
+/* Label callback for WeaponType through Pos2_MoveSpeedRatio (name inferred). AppearType's label
  * records its value; the position entries then get labels for that appear type: RANDOM_MOVE
  * renames position 0's entries (Rand_...) and Pos1_WaitSec (RandomMoveRange), OFFSETPOS and WARP
  * use Pos1_X, Pos1_Z and Pos1_WaitSec as an offset (Pos1_WaitSec is labelled Pos1_Y), LINEAR_MOVE
@@ -761,7 +761,7 @@ void BkSoldierBase::fn_8019B43C(float dt) {
  * STAND names position 0's wait type Stnd_..., and the entries an appear type does not use get an
  * empty label. The move speed labels pass the entry's raw integer value to a %f conversion, as the
  * original does. */
-extern "C" const char *fn_8018CAF4(UnkParamCursor_800CBC20 *cursor) {
+const char *GetBkSoldierParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 8:
@@ -875,21 +875,21 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {1, "HaveShield", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {1, "WeaponType", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_8018CAF4, 0},
-    {1, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, fn_8018CAF4, 0},
-    {1, "Pos0_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8018CAF4, 0},
-    {4, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018CAF4, 0},
-    {1, "Pos1_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8018CAF4, 0},
-    {4, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8018CAF4, 0},
-    {1, "Pos2_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8018CAF4, 0},
-    {4, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8018CAF4, 0},
-    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_8018CAF4, 0},
+    {1, "WeaponType", 0, 0, 8, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {1, "AppearType", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {1, "Pos0_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos0_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos0_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos1_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos1_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {1, "Pos1_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos1_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos1_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos2_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos2_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {1, "Pos2_WaitType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos2_WaitSec", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
+    {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetBkSoldierParamLabel, 0},
     {1, "RideAirSaucer", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
