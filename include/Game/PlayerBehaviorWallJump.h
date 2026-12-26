@@ -20,7 +20,7 @@ class WallJump : public Behavior {
   public:
     /* Constructs WallJump. Leaves m_jumpDir, m_prevVel, field_0x34, and m_timer uninitialized;
      * Initialize() initializes m_jumpDir, field_0x34, and m_timer before Update() runs, and
-     * Update() writes m_prevVel before fn_8009728C() triggers collision callbacks. */
+     * Update() writes m_prevVel before MoveWithCollision() triggers collision callbacks. */
     WallJump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~WallJump();
     /* Always returns true. */
@@ -42,8 +42,8 @@ class WallJump : public Behavior {
      * acceleration (400.0f with the status bit Gravity, otherwise 450.0f and zeroes m_timer if the
      * 113.6f probe along velocity fails); runs PlayerBase::UpdatePosition, clears the status bit
      * HasInput, runs TurnToMoveDirection(20.0f * dt), saves velocity into m_prevVel, runs
-     * fn_8009728C(0), and requests Landing when the status bit OnGround is set. m_player and its
-     * m_executer must be non-null (unchecked). */
+     * MoveWithCollision(0), and requests Landing when the status bit OnGround is set. m_player and
+     * its m_executer must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a WallJump for the player and constructs it when allocation succeeds (name
@@ -56,15 +56,15 @@ class WallJump : public Behavior {
      * position via fn_800925FC. jumpDir must not be perpendicular to wallNormal (unchecked
      * division by dot(dir, wallNormal)). */
     bool fn_80092694(const Vector3 &wallNormal, const Vector3 &jumpDir);
-    /* Casts a segment from pos to pos + offset via fn_800979E8 and returns whether the hit
-     * attribute shares a bit with lbl_805E4514. When fn_800979E8 finds no usable hit, attr is
-     * read uninitialized in the matching build (as in the original) and zero-initialized in
+    /* Casts a segment from pos to pos + offset via FindLineHit and returns whether the hit
+     * attribute shares a bit with g_wallHangAttribute. When FindLineHit finds no usable hit, attr
+     * is read uninitialized in the matching build (as in the original) and zero-initialized in
      * portable builds. */
     bool fn_800925FC(const Vector3 &pos, const Vector3 &offset);
     /* Collision callback registered on m_player->m_collisionEventHandler: when the hit normal
      * opposes m_prevVel (dot <= 0.0f), transitions to WallHang if the status bit Gravity is clear
-     * and the hit attribute clears lbl_805E4518 and shares a bit with lbl_805E4514, otherwise
-     * transitions to Fall. event.field_0x8, event.field_0x8->hit, m_player, and
+     * and the hit attribute clears g_noWallHangAttribute and shares a bit with g_wallHangAttribute,
+     * otherwise transitions to Fall. event.field_0x8, event.field_0x8->hit, m_player, and
      * m_player->m_executer must be non-null (unchecked). */
     void fn_80092500(CollisionEventArgs &event);
 

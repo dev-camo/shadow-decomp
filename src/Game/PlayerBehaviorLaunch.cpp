@@ -8,6 +8,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -75,7 +76,7 @@ void Launch::OnCommand(CharCommand *) {}
 void Launch::Update(float dt) {
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (m_player->m_touchFlags.Test(PlayerTouch::LaunchContinue)) {
         m_player->m_status.Set(PlayerStatus::AimWithBody);
     } else {

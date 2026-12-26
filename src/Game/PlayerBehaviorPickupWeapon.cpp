@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorPickupWeapon.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -82,7 +83,7 @@ void PickupWeapon::Update(float) {
         m_eventFired = false;
     }
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         switch (m_state) {
         case 3:

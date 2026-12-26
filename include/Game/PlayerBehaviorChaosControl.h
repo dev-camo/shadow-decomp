@@ -12,16 +12,12 @@
 #include "layout_check.h"
 
 class CharCommand;
-struct Vector3;
 
 extern "C" {
 /* Marks the command as received for the types 0x2-0x6, 0x101, 0x10B, 0x10D, 0x111-0x112,
  * 0x121-0x122, 0x129-0x12C, 0x12E, 0x131, and 0x134 (defined in PlayerBehaviorChaosControl.cpp).
  * command must be non-null (unchecked). */
 void fn_8007C810(CharCommand *command);
-/* Tests whether position is valid for starting Chaos Control (signature inferred from
- * Player::Behavior::ChaosControl::CanInitialize). */
-bool fn_80097050(const Vector3 *position);
 }
 
 namespace Player {
@@ -38,9 +34,9 @@ class ChaosControl : public Behavior {
     /* Returns false if previousId == Type::ChaosControl or the status bit Slow is set. Otherwise,
      * if the status bit NoChaosPower is clear, clears m_flags, sets m_flags bit 3 and returns true
      * when g_gameState.currentStage.chaosControlSlowsTime is non-zero, or searches m_path
-     * (Path::SearchChaosControlPath) and tests its start position via fn_80097050. When rejected
-     * after the check of the status bit Slow, plays sound 0x1B on m_player->m_sound and returns
-     * false. m_player and m_sound must be non-null (unchecked). */
+     * (Path::SearchChaosControlPath) and tests its start position via CanStartChaosControl. When
+     * rejected after the check of the status bit Slow, plays sound 0x1B on m_player->m_sound and
+     * returns false. m_player and m_sound must be non-null (unchecked). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters ChaosControl: sets the status bits KeepRotation and ChaosControl and resets OnGround,
      * calls m_player->SetInvincible(true) and g_gameState.currentStage.SetChaosControlActive(true),

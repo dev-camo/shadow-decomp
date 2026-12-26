@@ -6,6 +6,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/fn_8040_vector_types.h"
@@ -79,7 +80,7 @@ void Idle::Update(float) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 
     if (CanStandStill(m_player) && !m_player->m_status.Test(PlayerStatus::HasInput) &&
         IsNearZero(m_player->field_0x18) && m_player->m_status.Test(PlayerStatus::OnGround)) {

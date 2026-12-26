@@ -17,7 +17,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsEdgeHang (class name from RTTI at 0x804AFE10 in USA (GUPE8P),
  * with Player::Behavior::InitializeArgs as its only base): the arguments for EdgeHang, 0x28 bytes.
- * Player::Behavior::Fall builds it from the two vectors and the target that fn_80097EB0 returns.
+ * Player::Behavior::Fall builds it from the two vectors and the target that FindHangEdge returns.
  * The constructor and the destructor are defined in the class (inferred); their copies (0x80080BA0
  * and 0x80080B30) and the vtable (0x8052061C) are in Fall's file. Member names are placeholders. */
 class InitializeArgsEdgeHang : public InitializeArgs {

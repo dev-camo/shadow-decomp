@@ -21,7 +21,6 @@
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
-#include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerBehaviorWallHang.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -33,7 +32,6 @@
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
-#include "Game/fn_800979E8.h"
 #include "Game/ScoreData.h"
 #include "layout_check.h"
 
@@ -47,31 +45,32 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* Filter parameter passed through UnkWorld_80020D40::fn_80021E24 / fn_80021CA4 / fn_80021934 to
- * FilterCallback (USA (GUPE8P) 0x80099088). Layout from ctor (0x80097E74) and dtor (0x80097E18). */
-struct UnkProbeFilterParam_80097E74 {
-    UnkProbeFilterParam_80097E74() {}
-    ~UnkProbeFilterParam_80097E74() {}
-
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ UnkContainer_80097D98 ignored;
+/* What the queries of the collision world pass to FilterCallback (name inferred; constructor at USA
+ * (GUPE8P) 0x80097E74, destructor 0x80097E18). */
+struct ProbeFilterParam {
+    /* 0x00 */ u32 includeMask;
+    /* 0x04 */ u32 excludeMask;
+    /* 0x08 */ CharaColliList ignored;
     /* 0x14 */ boost::shared_ptr<Player::PlayerBase> player;
 };
-CHECK_SIZEOF(UnkProbeFilterParam_80097E74, 0x1C);
+CHECK_SIZEOF(ProbeFilterParam, 0x1C);
 
+/* How far a hit pushes the sphere out, and how deep it has to go down at a cliff (names
+ * inferred). */
 static const float s_depeneMargin = MetersToUnits(0.002f);
 static const float s_edgeCliffThreshold = MetersToUnits(6.0f);
 
+/* Decides whether a collision counts: it has an attribute of includeMask and none of excludeMask,
+ * and it is not in the list of those to ignore. A player passes through partners and a partner
+ * through players; during a grind either passes through both. */
 static bool FilterCallback(const UnkProbeFilterRecord *record) {
-    const UnkProbeFilterParam_80097E74 *param =
-        reinterpret_cast<const UnkProbeFilterParam_80097E74 *>(record->context);
-    if ((record->flags & param->field_0x4) != 0) {
+    const ProbeFilterParam *param = reinterpret_cast<const ProbeFilterParam *>(record->context);
+    if ((record->flags & param->excludeMask) != 0) {
         return false;
     }
     if (record->target != NULL) {
-        for (UnkContainer_80097D98::const_iterator it = param->ignored.begin();
-             it != param->ignored.end(); it++) {
+        for (CharaColliList::const_iterator it = param->ignored.begin(); it != param->ignored.end();
+             it++) {
             if (record->target == it->get()) {
                 return false;
             }
@@ -96,25 +95,31 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
             }
         }
     }
-    return (record->flags & param->field_0x0) != 0;
+    return (record->flags & param->includeMask) != 0;
 }
 
-} // namespace
-
-namespace {
-
+/* Moves the player's sphere from position along motion. It slides along what it meets, in passes
+ * that each take what is left of the motion; maxSteps counts the hits and is checked only between
+ * the passes. The player loses the velocity into each surface, but while falling it keeps the speed
+ * and only changes direction. The surfaces set the player's touch flags, and each hit goes to
+ * m_collisionEventHandler.
+ *
+ * Returns whether the sphere met ground: a surface with an attribute of normalMask whose face is
+ * within 80 degrees of the player's normal. outNormal becomes the mean normal of the ground in the
+ * last pass that met any, or zero. outLastMotion receives the motion of the last pass and
+ * outMoveRecord the last character or object that was met; both may be null. */
 static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32 excludeMask,
                         const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *position,
-                        const Vector3 *motion, const UnkContainer_80097D98 *ignored,
+                        const Vector3 &motion, const CharaColliList *ignored,
                         Vector3 *outLastMotion, CharaColliMoveRecord *outMoveRecord, int maxSteps) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = NULL;
     CollisionResultList *prevHits = NULL;
     UnkSphere_80021C04 sphere(position, player->GetRadius());
-    Vector3 curMotion(*motion);
-    UnkProbeFilterParam_80097E74 filter;
-    filter.field_0x0 = includeMask;
-    filter.field_0x4 = excludeMask;
+    Vector3 curMotion(motion);
+    ProbeFilterParam filter;
+    filter.includeMask = includeMask;
+    filter.excludeMask = excludeMask;
     filter.player = player;
     if (player && player->m_charaColli != NULL) {
         filter.ignored.push_back(player->m_charaColli->GetCollision());
@@ -166,7 +171,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 if (dot <= 0.0f) {
                     slideMotion -= dot * hitNormal;
                 }
-                if (!IsNearZero(slideMotion) && Dot(slideMotion, *motion) < 0.0f) {
+                if (!IsNearZero(slideMotion) && Dot(slideMotion, motion) < 0.0f) {
                     slideMotion.Clear();
                     stopped = true;
                 }
@@ -276,22 +281,25 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     return hitAny;
 }
 
+/* Looks for a surface that hurts or kills (attribute 0x4 or 0x20), first inside the player's sphere
+ * along the ground's normal, then on the way from the previous position. With one it sets the touch
+ * flag Damage or FallDead and starts the effect of that kind of ground. */
 static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &player,
-                              const Vector3 *position) {
+                              const Vector3 &position) {
     u32 attr = 0;
     u32 kind = 0;
     Line seg;
-    seg.start = *position + player->m_normal * (player->GetRadius() - 0.1f);
-    seg.end = *position - player->m_normal * (player->GetRadius() - 0.1f);
+    seg.start = position + player->m_normal * (player->GetRadius() - 0.1f);
+    seg.end = position - player->m_normal * (player->GetRadius() - 0.1f);
     Vector3 hitPoint;
     Vector3 hitNormal;
-    float dist = fn_800979E8(player, &hitPoint, &hitNormal, NULL, &attr, &kind, &seg, NULL, 0x24,
-                             0x40000, 2);
+    float dist =
+        FindLineHit(player, &hitPoint, &hitNormal, NULL, &attr, &kind, seg, NULL, 0x24, 0x40000, 2);
     if (dist <= 0.0f) {
         seg.start = player->m_previousPosition;
-        seg.end = *position;
+        seg.end = position;
         if (!IsNearZero(seg.start - seg.end)) {
-            dist = fn_800979E8(player, &hitPoint, &hitNormal, NULL, &attr, &kind, &seg, NULL, 0x24,
+            dist = FindLineHit(player, &hitPoint, &hitNormal, NULL, &attr, &kind, seg, NULL, 0x24,
                                0x40000, 2);
         }
     }
@@ -308,15 +316,18 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
     }
 }
 
+/* Returns where the player's sphere has to go from position so that it overlaps nothing. In up to
+ * three rounds it is put in front of the nearest surface that is closer than the radius or, without
+ * one, in front of a surface that it is behind of, if no block of the stage is in between. */
 static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &player,
-                              const Vector3 *position) {
+                              const Vector3 &position) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkProbeFilterParam_80097E74 filter;
-    filter.field_0x0 = 0x1A93;
-    filter.field_0x4 = 0x40000;
+    ProbeFilterParam filter;
+    filter.includeMask = 0x1A93;
+    filter.excludeMask = 0x40000;
     filter.player = player;
 
-    Vector3 pos(*position);
+    Vector3 pos(position);
     float radius = player->m_radius;
     float probeRadius = radius;
     probeRadius += 1.0f;
@@ -362,23 +373,23 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
 
 } // namespace
 
-extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
-                            boost::weak_ptr<CharInfo> *outTarget,
-                            const boost::shared_ptr<Player::PlayerBase> &player,
-                            const Vector2 *offsets) {
+bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo> *outTarget,
+                  const boost::shared_ptr<Player::PlayerBase> &player, const Vector2 &offsets) {
     Line seg;
     Vector3 forward(player->GetForward());
     Vector3 up(player->m_worldUp);
-    seg.end = player->m_position + forward * (offsets->x + player->GetRadius());
-    seg.start = seg.end + up * offsets->y;
+    seg.end = player->m_position + forward * (offsets.x + player->GetRadius());
+    seg.start = seg.end + up * offsets.y;
 
-    Vector3 movePerp;
-    fn_8040F990(&movePerp, NULL, player->m_position - player->m_previousPosition, up);
-    seg.start -= movePerp;
+    /* Start higher by the way that the player fell in this frame, so that it does not miss the
+     * edge. */
+    Vector3 verticalMotion;
+    fn_8040F990(&verticalMotion, NULL, player->m_position - player->m_previousPosition, up);
+    seg.start -= verticalMotion;
 
     Vector3 topNormal;
     float topDist =
-        fn_800979E8(player, NULL, &topNormal, NULL, NULL, NULL, &seg, NULL, 1, 0x40000, 2);
+        FindLineHit(player, NULL, &topNormal, NULL, NULL, NULL, seg, NULL, 1, 0x40000, 2);
     if (Dot(topNormal, up) < 0.866f) {
         return false;
     }
@@ -388,11 +399,11 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
         Vector3 topPoint(seg.start + dir);
 
         seg.start = player->m_position;
-        seg.end = seg.start + forward * (offsets->x + player->GetRadius());
+        seg.end = seg.start + forward * (offsets.x + player->GetRadius());
 
         boost::weak_ptr<CharaColliBaseCharInfo> hitColli;
         float wallDist =
-            fn_800979E8(player, NULL, outNormal, &hitColli, NULL, NULL, &seg, NULL, -1, 0x40200, 2);
+            FindLineHit(player, NULL, outNormal, &hitColli, NULL, NULL, seg, NULL, -1, 0x40200, 2);
         if (outTarget != NULL) {
             boost::shared_ptr<CharaColliBaseCharInfo> locked = hitColli.lock();
             if (locked) {
@@ -410,14 +421,13 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
     return false;
 }
 
-extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *outPoint,
-                             Vector3 *outNormal, boost::weak_ptr<CharaColliBaseCharInfo> *outColli,
-                             u32 *outAttr, u32 *outKind, const Line *segment,
-                             const UnkContainer_80097D98 *ignored, u32 includeMask, u32 excludeMask,
-                             int mode) {
-    UnkProbeFilterParam_80097E74 filter;
-    filter.field_0x0 = includeMask;
-    filter.field_0x4 = excludeMask;
+float FindLineHit(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *outPoint,
+                  Vector3 *outNormal, boost::weak_ptr<CharaColliBaseCharInfo> *outColli,
+                  u32 *outAttribute, u32 *outKind, const Line &segment,
+                  const CharaColliList *ignored, u32 includeMask, u32 excludeMask, int group) {
+    ProbeFilterParam filter;
+    filter.includeMask = includeMask;
+    filter.excludeMask = excludeMask;
     filter.player = player;
     if (player && player->m_charaColli != NULL) {
         filter.ignored.push_back(player->m_charaColli->GetCollision());
@@ -426,7 +436,7 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
     }
     CollisionResult *result = ProbeWorldSingleton::Instance()->fn_80021E24(
-        segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+        &segment, 3, group, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
     if (result != NULL) {
         UnkProbeHit_8001E9BC *hit = result->GetHit();
         float dist = hit->GetDistance();
@@ -446,8 +456,8 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
                     *outColli = boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(base);
                 }
             }
-            if (outAttr != NULL) {
-                *outAttr = result->GetRangeAttr();
+            if (outAttribute != NULL) {
+                *outAttribute = result->GetRangeAttr();
             }
             if (outKind != NULL) {
                 *outKind = result->GetRangeKind();
@@ -459,15 +469,14 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     return -1.0f;
 }
 
-extern "C" float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player,
-                             const Line *segment, const UnkContainer_80097D98 *ignored,
-                             u32 includeMask, u32 excludeMask, int mode) {
-    return fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, segment, ignored, includeMask,
-                       excludeMask, mode);
+float GetHitDistance(const boost::shared_ptr<Player::PlayerBase> &player, const Line &segment,
+                     const CharaColliList *ignored, u32 includeMask, u32 excludeMask, int group) {
+    return FindLineHit(player, NULL, NULL, NULL, NULL, NULL, segment, ignored, includeMask,
+                       excludeMask, group);
 }
 
-extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
-                            const UnkContainer_80097D98 *ignored) {
+void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
+                       const CharaColliList *ignored) {
     bool grounded = false;
     player->m_touchFlags.Reset(Player::PlayerTouch::Loop);
     player->m_touchFlags.Reset(Player::PlayerTouch::NoCliffCheck);
@@ -481,22 +490,23 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     groundNormal.z = 0.0f;
     CharaColliMoveRecord moveRecord;
 
-    /* Matching workaround: the original loads both masks from .sdata2 (USA (GUPE8P) lbl_805F2A08 =
-     * ~0x40000U and lbl_805F2A0C = 0x8) and executes the runtime and/or; dropping them turns them
-     * into immediates and drops fn_8009728C from 100.0% to 98.89%. */
-    static const u32 kMask_805F2A08 = ~0x40000U;
-    static const u32 kMask_805F2A0C = 0x8;
+    /* Matching workaround: the original loads both masks from memory (USA (GUPE8P) 0x805F2A08 and
+     * 0x805F2A0C). Written as numbers in the two expressions below they become part of the
+     * instructions. The names are inferred. Revisit when the original's constants for the
+     * attributes are known. */
+    static const u32 kNotPassable = ~0x40000U;
+    static const u32 kSolidOnGround = 0x8;
     u32 normalMask = 1;
     u32 includeMask = 0x1A93;
-    includeMask &= kMask_805F2A08;
+    includeMask &= kNotPassable;
     if (player->m_status.Test(Player::PlayerStatus::OnGround)) {
-        includeMask |= kMask_805F2A0C;
+        includeMask |= kSolidOnGround;
     }
     if (player->m_status.Test(Player::PlayerStatus::WallRun)) {
-        normalMask = Player::Behavior::lbl_805E4514 | 1;
+        normalMask = Player::Behavior::g_wallHangAttribute | 1;
     }
 
-    bool hit = SweepSphere(&groundNormal, normalMask, includeMask, 0x40000, player, &pos, &motion,
+    bool hit = SweepSphere(&groundNormal, normalMask, includeMask, 0x40000, player, &pos, motion,
                            ignored, &lastMotion, NULL, 8);
     if (hit) {
         if (Dot(groundNormal, player->m_normal) >= 0.17364818f &&
@@ -510,11 +520,12 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     }
 
     if (player->m_status.Test(Player::PlayerStatus::WallRun)) {
+        /* Follow the wall below the player's feet. */
         Vector3 downOffset;
         downOffset = player->m_up * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
-        if (fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask, 0x40000,
+        if (FindLineHit(player, &hitPoint, NULL, NULL, NULL, NULL, seg, NULL, includeMask, 0x40000,
                         2) >= 0.0f) {
             Vector3 snapPos(pos);
             Vector3 snapMotion;
@@ -522,19 +533,20 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             snapMotion -= snapMotion.Normalized() * MetersToUnits(0.1f);
             Vector3 snapNormal;
             if (SweepSphere(&snapNormal, normalMask, includeMask, 0x40000, player, &snapPos,
-                            &snapMotion, NULL, NULL, NULL, 1)) {
+                            snapMotion, NULL, NULL, NULL, 1)) {
                 pos = snapPos;
                 groundNormal = snapNormal;
             }
         }
     } else {
+        /* Follow the ground when it falls away below the player. */
         Vector3 upDir;
         upDir = player->m_normal;
         Vector3 downOffset;
         downOffset = upDir * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
-        float dist = fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask,
+        float dist = FindLineHit(player, &hitPoint, NULL, NULL, NULL, NULL, seg, NULL, includeMask,
                                  0x40000, 2);
         downOffset = hitPoint - pos;
         downOffset -= downOffset.Normalized() * MetersToUnits(0.1f);
@@ -546,6 +558,8 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             if (dist <= 2.0f * player->m_radius) {
                 canSnap = true;
             } else {
+                /* Farther down it has to be a continuation of the ground that the player has left:
+                 * a line back from below the player must find ground as well. */
                 Line backSeg;
                 Vector3 backStep;
                 float rSq = player->m_radius * player->m_radius;
@@ -558,7 +572,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
                 backSeg.end = backSeg.start - backStep;
                 Vector3 backPoint;
                 Vector3 backNormal;
-                if (fn_800979E8(player, &backPoint, &backNormal, NULL, NULL, NULL, &backSeg, NULL,
+                if (FindLineHit(player, &backPoint, &backNormal, NULL, NULL, NULL, backSeg, NULL,
                                 includeMask, 0x40000, 2) > 0.0f &&
                     Dot(backNormal, upDir) > 0.17364818f) {
                     canSnap = true;
@@ -569,7 +583,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             Vector3 snapPos(pos);
             Vector3 snapNormal(groundNormal);
             if (SweepSphere(&snapNormal, normalMask, includeMask, 0x40000, player, &snapPos,
-                            &downOffset, NULL, NULL, &moveRecord, 1) &&
+                            downOffset, NULL, NULL, &moveRecord, 1) &&
                 Dot(snapNormal, player->m_normal) >= 0.17364818f) {
                 pos = snapPos;
                 groundNormal = snapNormal;
@@ -580,8 +594,8 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         }
     }
 
-    pos = ResolveOverlap(player, &pos);
-    CheckGroundEffect(player, &pos);
+    pos = ResolveOverlap(player, pos);
+    CheckGroundEffect(player, pos);
     player->m_position = pos;
     if (grounded) {
         player->m_status.Set(Player::PlayerStatus::OnGround);
@@ -592,18 +606,19 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         groundNormal = player->m_normal;
     }
     AlignToNormal(player, groundNormal);
-    if (!player->m_status.Test(Player::PlayerStatus::OwnMoveRecord) && !fn_80096E20(NULL, player)) {
+    if (!player->m_status.Test(Player::PlayerStatus::OwnMoveRecord) &&
+        !FindCliffEdge(NULL, player)) {
         player->SetMoveRecord(moveRecord);
     }
 }
 
-extern "C" bool fn_80097050(const Vector3 *position) {
+bool CanStartChaosControl(const Vector3 &position) {
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
-    UnkBitFlags_80014E04 flags;
-    flags.Clear();
+    UnkBitFlags_80014E04 touchFlags;
+    touchFlags.Clear();
 
-    UnkSphere_80021C04 sphere(position, MetersToUnits(1.5f));
+    UnkSphere_80021C04 sphere(&position, MetersToUnits(1.5f));
     CollisionResultList *hits = probeWorld->fn_80021CA4(&sphere, 2, 0, NULL, 0, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -613,13 +628,13 @@ extern "C" bool fn_80097050(const Vector3 *position) {
                 if (info) {
                     switch (info->GetField0x50()) {
                     case 0x6F:
-                        flags.Set(6);
+                        touchFlags.Set(Player::PlayerTouch::ChaosControlCancelOn);
                         break;
                     case 0x70:
-                        flags.Set(5);
+                        touchFlags.Set(Player::PlayerTouch::ChaosControlCancelOff);
                         break;
                     case 0x71:
-                        flags.Set(7);
+                        touchFlags.Set(Player::PlayerTouch::ChaosControlStop);
                         break;
                     }
                 }
@@ -627,13 +642,13 @@ extern "C" bool fn_80097050(const Vector3 *position) {
         }
         delete hits;
     }
-    if (flags.Test(7)) {
+    if (touchFlags.Test(Player::PlayerTouch::ChaosControlStop)) {
         return false;
     }
     return true;
 }
 
-extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player) {
+bool FindCliffEdge(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player) {
     Line seg;
     if (!player->m_executer->IsBehavior(Player::Behavior::Type::Ground)) {
         return false;
@@ -651,7 +666,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
             seg.start = player->m_position + down;
             seg.end = player->m_previousPosition + down;
             float dist =
-                fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
+                FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000, 2);
             if (dist > 0.0f) {
                 Vector3 back(seg.end - seg.start);
                 float backLen = back.Length();
@@ -670,11 +685,11 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     return false;
 }
 
-extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
+bool HasHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
     Line seg;
     seg.start = player->m_position;
     seg.end = player->m_position + player->GetUp() * height;
-    float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
+    float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000, 2);
     if (dist < 0.0f || dist > height) {
         return true;
     }
@@ -682,11 +697,11 @@ extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player,
 }
 
 #ifndef VERSION_GUPE8P
-extern "C" bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
+bool HasVerticalHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
     Line seg;
     seg.start = player->m_position;
     seg.end = player->m_position + player->m_worldUp * height;
-    float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
+    float dist = FindLineHit(player, NULL, NULL, NULL, NULL, NULL, seg, NULL, 0x1A93, 0x40000, 2);
     if (dist < 0.0f || dist > height) {
         return true;
     }
@@ -906,8 +921,8 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
             }
         }
     }
-    /* Unchecked contract: when flag 0x21 is set, the original dereferences the locked attacker
-     * without a null test (USA (GUPE8P) 0x80095E2C-0x80095E30). */
+    /* Unchecked contract: with the status bit HeatBarrier the original dereferences the locked
+     * attacker without a null test (USA (GUPE8P) 0x80095E2C-0x80095E30). */
     if (m_player->m_status.Test(PlayerStatus::HeatBarrier) && (attacker->field_0x40 & 0x200) != 0) {
         param.field_0x54 = 8;
         return;

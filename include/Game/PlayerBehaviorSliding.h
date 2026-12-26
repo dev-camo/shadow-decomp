@@ -84,7 +84,7 @@ class Sliding : public Behavior {
      * m_savedRadius (when lower is false) by s_radiusStep; returns true when the target is
      * reached. */
     bool fn_8008D8C4(bool lower);
-    /* Checks overhead clearance via fn_80096D3C(m_player, 2.0f * m_savedRadius -
+    /* Checks overhead clearance via HasHeadroom(m_player, 2.0f * m_savedRadius -
      * m_player->m_radius). */
     bool fn_8008D888();
 

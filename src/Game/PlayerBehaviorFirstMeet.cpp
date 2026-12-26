@@ -5,6 +5,7 @@
 #include "Game/Npc.h"
 #include "Game/NpcNameDisplay.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/UnkManager_80074470.h"
@@ -54,7 +55,7 @@ void FirstMeet::Update(float dt) {
         StartDemo();
     }
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     m_speed = 60.0f * dt;
     if (m_demoStarted) {
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {

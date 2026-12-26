@@ -56,9 +56,9 @@ class Launch : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Requires Initialize() to have initialized m_launchDir before the first call. Adds
      * m_player->m_inputVector * 220.0f to m_player->field_0x24 via Vector3::Add, calls
-     * m_player->UpdatePosition() and fn_8009728C(m_player, 0). When the touch flag LaunchContinue
-     * is set, sets the status bit AimWithBody; otherwise, if the dot product of normalized
-     * m_player->field_0x18 and m_launchDir is <= cos(45 deg), requests Fall via
+     * m_player->UpdatePosition() and MoveWithCollision(m_player, 0). When the touch flag
+     * LaunchContinue is set, sets the status bit AimWithBody; otherwise, if the dot product of
+     * normalized m_player->field_0x18 and m_launchDir is <= cos(45 deg), requests Fall via
      * Executer::ChangeBehavior(InitializeArgs(Type::Fall)) and returns immediately regardless of
      * whether the executer accepts or declines; else if the status bit OnGround is set, requests
      * Landing via Executer::ChangeBehavior(InitializeArgs(Type::Landing)) and returns immediately

@@ -93,7 +93,7 @@ void Damage::Update(float dt) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 void Damage::fn_8007C9F4() {

@@ -5,12 +5,12 @@
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorWallHang.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;
@@ -74,7 +74,7 @@ void WallJump::Update(float dt) {
     m_player->m_status.Reset(PlayerStatus::HasInput);
     TurnToMoveDirection(m_player, 20.0f * dt);
     m_prevVel = m_player->field_0x18;
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Landing));
     }
@@ -91,14 +91,14 @@ bool WallJump::fn_80092694(const Vector3 &wallNormal, const Vector3 &jumpDir) {
 bool WallJump::fn_800925FC(const Vector3 &pos, const Vector3 &offset) {
     Line seg(pos, pos + offset);
 #ifdef SHADOW_MATCHING
-    /* Left uninitialized in the matching build as in the original: when fn_800979E8 finds no
-     * usable hit, it leaves attr untouched and the bit test below reads an indeterminate value. */
+    /* Left uninitialized in the matching build as in the original: when FindLineHit finds no usable
+     * hit, it leaves attr untouched and the bit test below reads an indeterminate value. */
     u32 attr;
 #else
     u32 attr = 0;
 #endif
-    fn_800979E8(m_player, 0, 0, 0, &attr, 0, &seg, 0, 0x1A93, 0x40000, 2);
-    if (attr & lbl_805E4514) {
+    FindLineHit(m_player, 0, 0, 0, &attr, 0, seg, 0, 0x1A93, 0x40000, 2);
+    if (attr & g_wallHangAttribute) {
         return true;
     }
     return false;
@@ -111,8 +111,8 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     if (Dot(hit->GetNormal(), m_prevVel) > 0.0f) {
         return;
     }
-    if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & lbl_805E4518) == 0 &&
-        (attr & lbl_805E4514) != 0) {
+    if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & g_noWallHangAttribute) == 0 &&
+        (attr & g_wallHangAttribute) != 0) {
         Vector3 normal(hit->GetFaceNormal());
         m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.field_0xC));
     } else {

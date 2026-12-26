@@ -8,13 +8,13 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8004962C.h"
-#include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;
@@ -173,7 +173,7 @@ void EdgeHang::fn_8007F318(float dt) {
     }
     m_player->UpdatePosition();
     if (m_subState >= 2) {
-        fn_8009728C(m_player, 0);
+        MoveWithCollision(m_player, 0);
     }
     m_climbTimer += dt;
     if (m_climbTimer > 1.0f) {
@@ -209,7 +209,7 @@ bool EdgeHang::fn_8007F058() {
     seg.start = m_player->m_position;
     seg.end =
         m_player->m_position + m_player->GetForward() * (s_probeExtraDist + m_player->GetRadius());
-    return !(fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
+    return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
 }
 
 Behavior *EdgeHang::Create(const boost::shared_ptr<PlayerBase> &player) {

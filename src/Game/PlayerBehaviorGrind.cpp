@@ -6,6 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -165,7 +166,7 @@ void Grind::OnCommand(CharCommand *command) {
 void Grind::Update(float dt) {
     if (!m_rail.IsValid() || !m_rail.Move(dt * m_speed)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
-        fn_8009728C(m_player, 0);
+        MoveWithCollision(m_player, 0);
         return;
     }
 
@@ -269,7 +270,7 @@ void Grind::Update(float dt) {
         break;
     }
 
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = m_forward * m_speed;

@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorHomingJump.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/fn_80169BB0.h"
@@ -73,7 +74,7 @@ void HomingJump::Update(float dt) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (fn_800B7B58(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;

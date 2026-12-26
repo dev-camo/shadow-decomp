@@ -254,7 +254,7 @@ void Walker::Update(float dt) {
     fn_801ACAB0(dt);
 
     {
-        UnkContainer_80097D98 ignored;
+        CharaColliList ignored;
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
@@ -420,7 +420,7 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
 
     Vector3 movement = m_position - field_0x64;
     Vector3 position = field_0x64;
-    UnkContainer_80097D98 ignored;
+    CharaColliList ignored;
 
     if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());

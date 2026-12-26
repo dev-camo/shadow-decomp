@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/PlayerBehaviorStream.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -47,7 +48,7 @@ void Stream::Update(float) {
     m_player->field_0x24 += m_player->m_inputVector * 220.0f;
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 Behavior *Stream::Create(const boost::shared_ptr<PlayerBase> &player) {

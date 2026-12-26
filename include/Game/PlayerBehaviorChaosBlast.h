@@ -53,7 +53,7 @@ class ChaosBlast : public Behavior {
      *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->m_attack).
      *   3: requests Fall via m_player->m_executer->ChangeBehavior and returns without
      *   stepping movement/collision. For states other than 3, runs PlayerBase::UpdatePosition,
-     *   fn_8009728C(m_player, 0), and sets m_state = 3 when fn_800A9E1C(m_player) succeeds.
+     *   MoveWithCollision(m_player, 0), and sets m_state = 3 when fn_800A9E1C(m_player) succeeds.
      *   m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);
 

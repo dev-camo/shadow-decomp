@@ -37,7 +37,7 @@ using SonicteamUSA::System::Range::RangeBase;
 struct ProbeFilterParam {
     /* 0x00 */ boost::weak_ptr<CharInfo> rider;
     /* 0x08 */ u32 mask;
-    /* 0x0C */ UnkContainer_80097D98 ignored;
+    /* 0x0C */ CharaColliList ignored;
 };
 CHECK_SIZEOF(ProbeFilterParam, 0x18);
 
@@ -57,8 +57,8 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
                 return false;
             }
         }
-        for (UnkContainer_80097D98::const_iterator it = param->ignored.begin();
-             it != param->ignored.end(); it++) {
+        for (CharaColliList::const_iterator it = param->ignored.begin(); it != param->ignored.end();
+             it++) {
             if (record->target == it->get()) {
                 return false;
             }
@@ -78,7 +78,7 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
  * result can be true while *outNormal points up and the final position is off the ground. */
 static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vector3 *position,
                         Vector3 *motion, CollisionEffect *effect,
-                        CharaColliMoveRecord *outMoveRecord, const UnkContainer_80097D98 *ignored,
+                        CharaColliMoveRecord *outMoveRecord, const CharaColliList *ignored,
                         int maxSteps) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
@@ -307,7 +307,7 @@ void VehicleCharaColli::SetEffectEnabled(bool enabled) {
 }
 
 bool VehicleCharaColli::Move(Vector3 *position, Vector3 *movement, bool checkLanding,
-                             const UnkContainer_80097D98 *ignored) {
+                             const CharaColliList *ignored) {
     CharaColliMoveRecord record;
     Vector3 start(*position);
     bool onGround = SweepSphere(&m_groundNormal, m_vehicle, position, movement,

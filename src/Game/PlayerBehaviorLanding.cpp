@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 
@@ -40,7 +41,7 @@ void Landing::Finalize(Type::Id) {
 
 void Landing::Update(float dt) {
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;

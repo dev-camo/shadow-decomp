@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorChaosBlast.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBehaviorChaosControl.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/fn_801D3838.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
@@ -124,7 +125,7 @@ void ChaosBlast::Update(float dt) {
         return;
     }
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_state = 3;
     }

@@ -66,10 +66,10 @@ class FirstMeet : public Behavior {
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);
     /* Starts the demo when it has not started and CanStartDemo returns true, runs the player's
-     * per-frame updates (PlayerBase::UpdatePosition, fn_8009728C), sets m_speed to 60 * dt and,
-     * while the demo runs, advances m_time with fn_80011B7C; when the motion is null or reaches its
-     * end, it requests Idle through the Executer's ChangeBehavior, which may refuse it (see the
-     * class comment). */
+     * per-frame updates (PlayerBase::UpdatePosition, MoveWithCollision), sets m_speed to 60 * dt
+     * and, while the demo runs, advances m_time with fn_80011B7C; when the motion is null or
+     * reaches its end, it requests Idle through the Executer's ChangeBehavior, which may refuse it
+     * (see the class comment). */
     virtual void Update(float dt);
 
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the NPC's

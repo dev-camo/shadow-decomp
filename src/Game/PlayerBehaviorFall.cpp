@@ -10,6 +10,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorEdgeHang.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -20,7 +21,8 @@ namespace Behavior {
 
 static const char *s_name = "Fall";
 
-/* The two offsets passed to fn_80097EB0 (names inferred from that use; y, then x). */
+/* How far above the player and how far in front of it an edge to hang on may be (names
+ * inferred). */
 static const float s_edgeSearchOffsetY = MetersToUnits(0.6f);
 static const float s_edgeSearchOffsetX = MetersToUnits(0.3f);
 
@@ -86,18 +88,19 @@ void Fall::Update(float dt) {
             TurnToMoveDirection(m_player, 15.0f * dt);
         }
     }
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     fn_80080784();
 
     m_timer -= dt;
     if (m_timer <= 0.0f) {
         m_timer = 0.0f;
-        Vector3 out0;
-        Vector3 out1;
+        Vector3 edgePosition;
+        Vector3 wallNormal;
         boost::weak_ptr<CharInfo> target;
         Vector2 offsets(s_edgeSearchOffsetX, s_edgeSearchOffsetY);
-        if (fn_80097EB0(&out0, &out1, &target, m_player, &offsets)) {
-            m_player->m_executer->ChangeBehavior(InitializeArgsEdgeHang(out0, out1, target));
+        if (FindHangEdge(&edgePosition, &wallNormal, &target, m_player, offsets)) {
+            m_player->m_executer->ChangeBehavior(
+                InitializeArgsEdgeHang(edgePosition, wallNormal, target));
             return;
         }
     }

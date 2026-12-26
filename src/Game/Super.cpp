@@ -7,6 +7,7 @@
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerMotion.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
@@ -91,7 +92,8 @@ void Super::UpdateWaitLoaded() {
  * - Adds the vector at 0xB8 times m_accel to the player's vector at 0x24. When the part of the
  *   offset of the vector at 0xDC from the player's position along the vector at 0x1C8 is longer
  *   than s_offsetLimit (compared squared), also adds that part, normalised, times 25.
- * - Calls PlayerBase::UpdatePosition, clears the status bit OnGround and calls fn_8009728C with 0.
+ * - Calls PlayerBase::UpdatePosition, clears the status bit OnGround and calls MoveWithCollision
+ *   with 0.
  * - When ParallelMove is set: sets field_0x28 to 15 and passes GetCameraForward's vector and
  *   field_0x28 * dt to TurnToDirection. Otherwise field_0x28 is 4 while the squared length of the
  *   vector at 0x18 is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 *
@@ -136,7 +138,7 @@ void Super::UpdateActive(float dt) {
 
     m_player->UpdatePosition();
     m_player->m_status.Reset(PlayerStatus::OnGround);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 
     if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
         field_0x28 = 15.0f;

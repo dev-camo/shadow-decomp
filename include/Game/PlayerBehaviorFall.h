@@ -52,9 +52,9 @@ class Fall : public Behavior {
      * times 220.0f to m_player->field_0x24. Unless m_blockCheck is set and one of its blocks is
      * still loading, releases m_blockCheck, runs PlayerBase::UpdatePosition and, when the status
      * bit HasInput is set and the status bit ParallelMove is not, TurnToMoveDirection(m_player,
-     * 15.0f * dt). Then runs fn_8009728C(m_player, 0), refreshes m_effectMatrix (fn_80080784) and
-     * subtracts dt from m_timer. Once m_timer reaches 0.0f it stays at 0.0f and every update calls
-     * fn_80097EB0; when that finds a hold point, Update() requests EdgeHang
+     * 15.0f * dt). Then runs MoveWithCollision(m_player, 0), refreshes m_effectMatrix (fn_80080784)
+     * and subtracts dt from m_timer. Once m_timer reaches 0.0f it stays at 0.0f and every update
+     * calls FindHangEdge; when that finds a hold point, Update() requests EdgeHang
      * (InitializeArgsEdgeHang) and returns at once, whether the executer accepts or declines.
      * Otherwise, while m_effect is live, mirrors m_player->IsHidden() onto its ELEMENT_FLAG_8; then
      * requests Landing either when the record at m_player->m_ground is active (byte 0x24 and bit 0

@@ -46,8 +46,9 @@ class AirAttack : public Behavior {
      * m_timer and requests Fall when m_timer <= 0.0f; 6: sets m_state = 7; 7: calls
      * TurnToMoveDirection(m_player, 2.0f * dt) and sets m_timer = 0.125f and m_state = 5 when
      * UnkSlot16() returns false). Exits to Fall when m_hasWeapon is true and the status bit
-     * HasWeapon is clear; otherwise calls PlayerBase::UpdatePosition and fn_8009728C(m_player, 0).
-     * m_player and referenced sub-tasks must be non-null (unchecked). */
+     * HasWeapon is clear; otherwise calls PlayerBase::UpdatePosition and
+     * MoveWithCollision(m_player, 0). m_player and referenced sub-tasks must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
     virtual void PrintDebug();
 

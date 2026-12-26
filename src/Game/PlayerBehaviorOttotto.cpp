@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/PlayerBehaviorOttotto.h"
 #include "Game/Player.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
@@ -39,7 +40,7 @@ void Ottotto::Update(float) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
     }

@@ -7,6 +7,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCharaColli.h"
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
@@ -156,7 +157,7 @@ void Ground::Update(float dt) {
 
     if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
         Vector3 edgePos;
-        if (fn_80096E20(&edgePos, m_player)) {
+        if (FindCliffEdge(&edgePos, m_player)) {
             m_player->m_position = edgePos;
             m_player->field_0x18.Clear();
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Ottotto));
@@ -288,7 +289,7 @@ void Ground::fn_800831D8(float dt) {
         m_player.operator->()->m_position += toPath;
     }
 
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 
     if (m_loopPath.IsValid()) {
         if (!(inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z <
@@ -372,7 +373,7 @@ void Ground::fn_80082FF4(float dt) {
     m_player.operator->()->field_0x24 += inputDir * m_accel;
     m_player->UpdatePosition();
     TurnToDirection(m_player, GetCameraForward(m_player), m_turnRate * dt);
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 
     float speed = m_player->field_0x18.Length();
     if (speed >= s_walkMaxSpeed) {
@@ -415,7 +416,7 @@ void Ground::fn_80082F04(float) {
     }
 
     m_player->UpdatePosition();
-    fn_8009728C(m_player, 0);
+    MoveWithCollision(m_player, 0);
 }
 
 int Ground::fn_80082DF0(const Vector3 &inputDir) {

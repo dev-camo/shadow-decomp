@@ -10,7 +10,6 @@
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkCharacterId.h"
-#include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -232,7 +231,7 @@ class PlayerBase : public PlayerObject {
     Vector3 GetUp();
     Vector3 GetForward();
     /* Moves the player on by one frame without regard to the collision (MovePlayer). The behaviours
-     * call it before fn_8009728C. m_self must be set (unchecked). */
+     * call it before MoveWithCollision. m_self must be set (unchecked). */
     void UpdatePosition();
     /* Looks for the ground from the player's feet down to 300 units below and stores what it finds
      * in m_ground. */
@@ -291,7 +290,7 @@ class PlayerBase : public PlayerObject {
     /* See PlayerAbility. */
     /* 0x0A0 */ UnkBitFlags_80014E04 m_abilities;
     /* See PlayerTouch. The controller handles Damage, Dead and FallDead and resets them then;
-     * fn_8009728C resets Loop and NoCliffCheck before each move. */
+     * MoveWithCollision resets Loop and NoCliffCheck before each move. */
     /* 0x0A4 */ UnkBitFlags_80014E04 m_touchFlags;
     /* See PlayerStatus. */
     /* 0x0A8 */ PlayerStatusFlags m_status;
@@ -436,26 +435,8 @@ CHECK_OFFSETOF(PlayerBase, m_ground, 0x278);
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
  * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
-/* Player functions that Player::Behavior::Super calls. Their names, the void returns and the
- * const qualifiers are not known (inferred); the behaviour comes from their bodies. */
+/* Functions of Game/fn_800B75DC.cpp (behaviour from their bodies). */
 extern "C" {
-/* Starts by resetting the player's touch flags Loop and NoCliffCheck; the rest of its 0x714 bytes
- * is not described here. */
-void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
-                 const UnkContainer_80097D98 *ignored);
-/* Overhead clearance check for player with vertical offset/height arg1 (signature and bool return
- * inferred from Player::Behavior::Sliding::fn_8008D888). player must be non-null (unchecked). */
-bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
-#ifndef VERSION_GUPE8P
-/* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check along player->m_worldUp instead of
- * player->GetUp(). player must be non-null (unchecked). */
-bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
-#endif
-/* Edge probe for player (signature, bool return, and behaviour inferred from
- * Player::Behavior::Ground::Update): returns true when the player stands at an edge it should
- * teeter on (entering Ottotto) and writes the snap position to outPos. outPos and player must be
- * non-null (unchecked). */
-bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
 /* Returns the external option of the player (see Player::PlayerOptions) when the character info
  * still exists and is a Player::PlayerBase, otherwise an empty pointer (behaviour from its body;
  * m_options is not tested). The EggLastMech boss uses the result as the owner of its shots. */
@@ -477,13 +458,6 @@ bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
  * plays sound 0x17 on player->m_sound (defined in Game/fn_800B75DC.cpp). player and (when holding a
  * pickup) player->m_sound must be non-null (unchecked). */
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
-/* Searches around player for a hold point (Player::Behavior::Fall then requests EdgeHang with the
- * results); returns whether one was found and then fills out0, out1 and target (meaning of the
- * outputs inferred only from that use). offsets->x is added to player->m_radius to scale
- * GetForward's vector, and offsets->y scales the vector at 0xE8. player must be non-null
- * (unchecked). */
-bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target,
-                 const boost::shared_ptr<Player::PlayerBase> &player, const Vector2 *offsets);
 /* Returns at once when player->field_0x54 is negative. When the status bit Barrier is set, passes
  * player->m_effect to fn_800A28EC instead (which dereferences it and its implementation unchecked);
  * when the status bit Super or bit 1 of field_0x214 is set, or StageStatus::GetPlayer returns null,

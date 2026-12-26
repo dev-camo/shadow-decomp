@@ -369,7 +369,7 @@ void AirSaucer::Update(float dt) {
     m_model->fn_800632A0(dt);
 
     {
-        UnkContainer_80097D98 ignored;
+        CharaColliList ignored;
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
@@ -496,7 +496,7 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
     } else {
         Vector3 movement = m_position - field_0x64;
         Vector3 position = field_0x64;
-        UnkContainer_80097D98 ignored;
+        CharaColliList ignored;
 
         if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
             ignored.push_back(args.m_record->m_colli.lock());
