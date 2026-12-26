@@ -170,8 +170,8 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
                 if (!effect.expired()) {
                     effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
                 }
-                effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER,
-                                     s_barrierEntries[m_barrierKind].effectId);
+                effect = m_player->m_effect->LaunchEffectFollowingNode(
+                    PlayerMotion::NODE_PLAYER, s_barrierEntries[m_barrierKind].effectId);
             }
         }
 
@@ -223,7 +223,7 @@ void BarrierImpl::StartInvincibility() {
                 ::Effect::System::ELEMENT_ACTIVE);
         }
         m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE] =
-            fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, 0x26D);
+            m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x26D);
 
         if (!m_player->m_status.Test(PlayerStatus::HeroAwake) &&
             !m_player->m_status.Test(PlayerStatus::DarkAwake)) {

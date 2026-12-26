@@ -126,7 +126,7 @@ void DarkSpin::fn_8007D164(float) {
 
 void DarkSpin::fn_8007D0FC() {
     if (m_effect.expired()) {
-        m_effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_EFFECT, 0x5E);
+        m_effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT, 0x5E);
     }
 }
 

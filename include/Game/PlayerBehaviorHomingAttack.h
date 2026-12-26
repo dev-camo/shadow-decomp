@@ -51,13 +51,13 @@ class HomingAttack : public Behavior {
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies
      * m_target, calls fn_80085170(), sets m_turnRate = 8.0f, sets flags, plays STATE_SPIN, binds
-     * collision and attack callbacks, calls fn_800A2D54(m_effect, 5.0f), starts the attack
-     * KIND_HOMING_ATTACK, and resets m_state and m_timer. m_player and referenced sub-tasks must be
-     * non-null (unchecked). */
+     * collision and attack callbacks, starts a belt (Effect::StartBelt, width 5.0f), starts the
+     * attack KIND_HOMING_ATTACK, and resets m_state and m_timer. m_player and referenced sub-tasks
+     * must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits HomingAttack: clears flags and collision callback, calls fn_800A2D30(m_effect), clears
-     * the status bit BehaviorAttack and ends the attack when nextId != Type::HomingJump, and clears
-     * the attack callback. m_player and referenced sub-tasks must be non-null (unchecked). */
+    /* Exits HomingAttack: clears flags and collision callback, stops the belt, clears the status
+     * bit BehaviorAttack and ends the attack when nextId != Type::HomingJump, and clears the attack
+     * callback. m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Advances homing steering, acceleration, and state transitions (state 1 -> Fall, state 2 ->
      * HomingJump(false), state 3 -> HomingJump(true); expired/inactive target or timer > 10.0f ->

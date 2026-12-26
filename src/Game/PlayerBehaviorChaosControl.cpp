@@ -103,7 +103,7 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
         m_state = 0;
         fn_801D3888(1);
     }
-    fn_800A2D7C(m_player->m_effect, 1);
+    m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
@@ -117,9 +117,9 @@ void ChaosControl::Finalize(Type::Id) {
     m_player->m_attack->End();
     fn_8034DB60(m_effect);
     if (m_flags.Test(3)) {
-        fn_800A2A08(m_player->m_effect);
+        m_player->m_effect->StartSlow();
     } else {
-        fn_800A2A30(m_player->m_effect);
+        m_player->m_effect->StopChaosControl();
     }
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
 }
@@ -150,7 +150,7 @@ void ChaosControl::Update(float dt) {
         if (m_flags.Test(2)) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
-            fn_800A2A54(m_player->m_effect);
+            m_player->m_effect->StartChaosControl();
             m_effect = fn_8034DEE4(8, m_player->field_0x54);
             m_state = 2;
         }

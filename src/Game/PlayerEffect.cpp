@@ -1,10 +1,9 @@
 /* Game/PlayerEffect.cpp (file name from the type names of its classes,
  * "@unnamed@PlayerEffect_cpp@::RangeEffect" and the others): Player::Effect, the implementation
  * object that it owns and the effect tasks that the implementation creates. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). The task class
- * names come from RTTI; the names of the members (m_*), of the file's tables (s_*), of
- * CameraDemo::OnSwitch and OnUpdate and of Awake::End and Belt::Stop are inferred from their
- * use. */
+ * reverse address order (deferred inlining emits functions last-defined first). The names of the
+ * task classes come from RTTI and StopElectric's from a text of the North American Xbox release
+ * (see the header). The other names are inferred from their use. */
 #include "Game/PlayerEffect.h"
 #include "Game/GroundRecord.h"
 #include "Game/fn_801D3838.h"
@@ -59,12 +58,13 @@ namespace {
 
 /* The camera motion of CameraDemo, by its type. */
 const int s_cameraDemoMotions[3] = {0x1C, 0x1D, 0x1D};
-/* The nodes at which Jet's four models stand. */
+/* The nodes at which Jet's models stand. The last one is not used, because Jet creates only three
+ * models. */
 const PlayerMotion::Node s_jetNodes[4] = {
     PlayerMotion::NODE_RIGHT_TOE, PlayerMotion::NODE_RIGHT_FOOT, PlayerMotion::NODE_LEFT_TOE,
     PlayerMotion::NODE_LEFT_FOOT};
-/* The defaults that fn_800A26F0 restores in s_effects. */
-const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
+/* The defaults that ResetPlayerGroundEffect restores in s_effects. */
+const GroundEffect s_defaultEffects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
     {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
@@ -73,19 +73,18 @@ const UnkEffectEntry_805217E0 s_defaultEffects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* RangeEffect's three effects: the node at which each stands and its effect id (placeholder
- * name). */
-struct UnkRangeEffectEntry_804B26CC {
+/* RangeEffect's three effects: the node at which each stands and its effect (name inferred). */
+struct RangeEffectParams {
     /* 0x0 */ PlayerMotion::Node node;
-    /* 0x4 */ int id;
+    /* 0x4 */ int effectId;
 };
-CHECK_SIZEOF(UnkRangeEffectEntry_804B26CC, 0x8);
-const UnkRangeEffectEntry_804B26CC s_rangeEffects[3] = {{PlayerMotion::NODE_LEFT_HAND_MODEL, 0x38},
-                                                        {PlayerMotion::NODE_RIGHT_HAND_MODEL, 0x38},
-                                                        {PlayerMotion::NODE_RIGHT_FOOT, 0x1E}};
+CHECK_SIZEOF(RangeEffectParams, 0x8);
+const RangeEffectParams s_rangeEffects[3] = {{PlayerMotion::NODE_LEFT_HAND_MODEL, 0x38},
+                                             {PlayerMotion::NODE_RIGHT_HAND_MODEL, 0x38},
+                                             {PlayerMotion::NODE_RIGHT_FOOT, 0x1E}};
 
 /* The table that the effects use, indexed by the kind of ground in the player's m_ground. */
-UnkEffectEntry_805217E0 s_effects[16] = {
+GroundEffect s_effects[16] = {
     {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
     {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
     {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
@@ -94,7 +93,8 @@ UnkEffectEntry_805217E0 s_effects[16] = {
     {-1, -1, -1, -1},
 };
 
-/* Three effects that follow nodes of the motion while their flag is set (placeholder names). */
+/* The effects of s_rangeEffects. Each one follows its node as long as Show is called for it in
+ * every frame. */
 class RangeEffect : public Task {
   public:
     struct Entry {
@@ -106,8 +106,8 @@ class RangeEffect : public Task {
     virtual ~RangeEffect();
     virtual void Update(float dt);
 
-    void fn_800A3AA4(const int *index);
-    void fn_800A39C0(int index);
+    void Show(const int *index);
+    void UpdateEffect(int index);
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ RangeEffect **m_slot;
@@ -115,13 +115,15 @@ class RangeEffect : public Task {
 };
 CHECK_SIZEOF(RangeEffect, 0x58);
 
+/* The effect that follows the player's feet while the status bits OnGround and FastRun are set: the
+ * footmark effect of the ground. */
 class Footmark : public Task {
   public:
     Footmark(Task *parent, const boost::shared_ptr<PlayerBase> &player, Footmark **slot);
     virtual ~Footmark();
     virtual void Update(float dt);
 
-    int fn_800A3F18();
+    int GetEffectId();
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ Footmark **m_slot;
@@ -129,18 +131,20 @@ class Footmark : public Task {
 };
 CHECK_SIZEOF(Footmark, 0x40);
 
+/* The slow motion of the status bit Slow, with inverted colours and a blur. It takes 2000 a second
+ * off the hero gauge. m_level goes from 0 to 1 and back in half a second each. */
 class Slow : public Task {
   public:
     Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slot);
     virtual ~Slow();
     virtual void Update(float dt);
 
-    void fn_800A43C8();
+    void UpdateBlur();
 
     /* Lets the effect fade out. Matching workaround: an inferred inline member (name inferred).
-     * EffectImpl's fn_800A30C8, which uses it, stays a call in this file (USA (GUPE8P) 0x800A29F4),
-     * as the compiler leaves a function of this size only if it contains a call that could be
-     * expanded as well. Revisit when a release with a copy turns up. */
+     * EffectImpl::StopSlow, which uses it, stays a call in this file (USA (GUPE8P) 0x800A29F4), as
+     * the compiler leaves a function of this size only if it contains a call that could be expanded
+     * as well. Revisit when a release with a copy turns up. */
     void End() {
         m_ending = true;
     }
@@ -152,34 +156,50 @@ class Slow : public Task {
 };
 CHECK_SIZEOF(Slow, 0x40);
 
-/* One entry of Awake's parameters, by its type (placeholder name). */
-struct UnkAwakeParams_804B2904 {
+/* What an awakening of one type has (names inferred). The effects and the sound are ids. */
+struct AwakeParams {
     /* 0x00 */ Player::PlayerStatus::Bit status;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ int field_0x8;
-    /* 0x0C */ int field_0xC;
-    /* 0x10 */ int field_0x10;
+    /* 0x04 */ int startEffect;
+    /* 0x08 */ int activeEffect;
+    /* 0x0C */ int startSound;
+    /* 0x10 */ int jingle;
     /* 0x14 */ HeroDarkGauges::Kind drainedGauge;
     /* 0x18 */ HeroDarkGauges::Kind lockedGauge;
-    /* 0x1C */ const char *field_0x1C;
+    /* 0x1C */ const char *modelName;
 };
-CHECK_SIZEOF(UnkAwakeParams_804B2904, 0x20);
+CHECK_SIZEOF(AwakeParams, 0x20);
 
+/* The awakening of a full gauge: the player is invincible, has unlimited bullets and has a second
+ * model over its own (EFFSHADOWEVIL.DFF or EFFSHADOWHERO.DFF), which the player's motion moves. It
+ * takes 1500 a second off the gauge, except during Chaos Blast, Chaos Control and Slow, and ends
+ * when the gauge is empty or its status bit is cleared. */
 class Awake : public Task {
   public:
+    /* The index in s_awakeParams (names inferred). */
+    enum Type { TYPE_DARK = 0, TYPE_HERO = 1 };
+
+    /* Names inferred. */
+    enum State {
+        STATE_START = 0,      /* the first 1.5 seconds, with the start effect */
+        STATE_FADE_IN = 100,  /* the model appears */
+        STATE_ON = 101,       /* until the status bit is cleared */
+        STATE_WAIT_END = 500, /* until Chaos Blast, Chaos Control and Slow are over */
+        STATE_FADE_OUT = 501  /* the model disappears */
+    };
+
     Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type);
     virtual ~Awake();
     virtual void Update(float dt);
 
-    void fn_800A48F8();
-    void fn_800A48AC();
-    void fn_800A481C();
-    void fn_800A47D0();
+    void Hide();
+    void Show();
+    void AddToWorld();
+    void RemoveFromWorld();
 
     /* Begins the end of the effect and gives up the owner's pointer (name inferred). */
     void End() {
-        if (m_state < 500) {
-            m_state = 500;
+        if (m_state < STATE_WAIT_END) {
+            m_state = STATE_WAIT_END;
         }
         if (m_slot != 0) {
             *m_slot = 0;
@@ -194,19 +214,20 @@ class Awake : public Task {
     /* 0x3C */ int m_state;
     /* 0x40 */ int m_type;
     /* 0x44 */ float m_time;
-    /* 0x48 */ bool m_48;
+    /* 0x48 */ bool m_hidden;
 };
 CHECK_SIZEOF(Awake, 0x50);
 
+/* The sound of grinding. */
 class Grind : public Task {
   public:
     Grind(Task *parent, const boost::shared_ptr<PlayerBase> &player, Grind **slot);
     virtual ~Grind();
     virtual void Update(float dt);
 
-    void fn_800A519C();
-    void fn_800A5148(bool start);
-    void fn_800A5048();
+    void End();
+    void SetPlaying(bool playing);
+    void Play();
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ Grind **m_slot;
@@ -215,35 +236,46 @@ class Grind : public Task {
 };
 CHECK_SIZEOF(Grind, 0x58);
 
+/* The jets at the player's feet: copies of the model SHADOW_FOOTEFF_R.DFF at the nodes s_jetNodes,
+ * which turn and fade in and out. */
 class Jet : public Task {
   public:
-    Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, bool type);
+    /* Names inferred. */
+    enum State {
+        STATE_START = 0,
+        STATE_FADE_IN = 1,
+        STATE_ON = 100,
+        STATE_STOP = 500, /* stops the sound */
+        STATE_FADE_OUT = 501
+    };
+
+    Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, bool hasSound);
     virtual ~Jet();
     virtual void Update(float dt);
 
-    void fn_800A53D0();
-    void fn_800A530C();
+    void UpdateModels();
+    void UpdateVisibility();
 
     /* Begin the effect again while it is ending, and begin its end. Matching workaround: two
-     * inferred inline members (names inferred), like Slow::End: fn_800A35A8 and fn_800A3640 (USA
-     * (GUPE8P) 0x800A2CD0 and 0x800A2D1C), fn_800A3584 and fn_800A361C (0x800A2CA8 and 0x800A2CF4)
-     * stay calls, too. Revisit when a release with copies turns up. */
+     * inferred inline members (names inferred), like Slow::End: EffectImpl's StartRunJet and
+     * StartAirJet (USA (GUPE8P) 0x800A2CD0 and 0x800A2D1C), StopRunJet and StopAirJet (0x800A2CA8
+     * and 0x800A2CF4) stay calls, too. Revisit when a release with copies turns up. */
     void Restart() {
-        if (m_state > 100) {
-            m_state = 0;
+        if (m_state > STATE_ON) {
+            m_state = STATE_START;
         }
     }
 
     void End() {
-        if (m_state < 500) {
-            m_state = 500;
+        if (m_state < STATE_STOP) {
+            m_state = STATE_STOP;
         }
     }
 
-    /* Matching workaround: infer separate inline Hide and Show methods, like the two
-     * out-of-line visibility methods on Awake. In fn_800A530C the hide loop copies its
-     * zeroed counter to the clump offset. Writing both loops directly loads a second zero.
-     * Revisit if a direct form reproduces both loops or the original methods are found. */
+    /* Matching workaround: infer separate inline Hide and Show methods, like the two out-of-line
+     * visibility methods on Awake. In UpdateVisibility the hide loop copies its zeroed counter to
+     * the clump offset. Writing both loops directly loads a second zero. Revisit if a direct form
+     * reproduces both loops or the original methods are found. */
     void Hide() {
         if (m_hidden) {
             return;
@@ -274,7 +306,7 @@ class Jet : public Task {
     /* 0x30 */ Jet **m_slot;
     /* 0x34 */ int m_state;
     /* 0x38 */ bool m_hidden;
-    /* 0x39 */ bool m_type;
+    /* 0x39 */ bool m_hasSound;
     /* 0x3C */ AudioLoopHandle m_sound;
     /* 0x58 */ float m_level;
     /* 0x5C */ RpClump *m_clumps[4];
@@ -283,9 +315,10 @@ class Jet : public Task {
 };
 CHECK_SIZEOF(Jet, 0x90);
 
+/* The belt that follows the player, and the effect in the slot EFFECT_SLOT_BELT. */
 class Belt : public Task {
   public:
-    Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2);
+    Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float width);
     virtual ~Belt();
     virtual void Update(float dt);
 
@@ -301,27 +334,29 @@ class Belt : public Task {
 };
 CHECK_SIZEOF(Belt, 0x38);
 
+/* The camera work of Chaos Blast and Chaos Control, a motion of the camera around the player. When
+ * the motion of Chaos Control has ended, the camera looks at the player's front instead. */
 class CameraDemo : public Task {
   public:
     CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player, int type);
     virtual ~CameraDemo();
     virtual void Update(float dt);
 
-    void fn_800A6DF4();
+    void UpdateCamera();
     void OnSwitch(CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(CameraModeUser::UpdateEventArgs &args);
-    void fn_800A6D4C();
-    void fn_800A65AC();
-    void fn_800A5F4C();
-    void fn_800A5E8C();
-    void fn_800A5C74();
+    void Start();
+    void CreateCameraMode();
+    void StartChaosBlastCamera();
+    void StartChaosControlCamera();
+    void StartLookFront();
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
-    /* 0x30 */ int m_type;
+    /* 0x30 */ int m_type; /* a Player::Effect::CameraDemoType */
     /* 0x34 */ UnkCameraMotion_80012510 *m_motion;
     /* 0x38 */ float m_time;
     /* 0x3C */ float m_speed;
-    /* 0x40 */ int m_state;
+    /* 0x40 */ int m_state; /* 0 while the camera's motion plays, then 1 */
     /* 0x44 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x4C */ boost::shared_ptr<CameraModeUser> m_cameraMode;
 };
@@ -336,38 +371,38 @@ class EffectImpl {
     EffectImpl(const boost::shared_ptr<PlayerBase> &player);
     ~EffectImpl();
 
-    void fn_800A37CC(Effect *effect);
-    Task *fn_800A3774(Effect *effect, int type);
-    void fn_800A3708(Effect *effect, float arg1);
-    void fn_800A36B4();
-    void fn_800A3640(Effect *effect);
-    void fn_800A361C();
-    void fn_800A35A8(Effect *effect);
-    void fn_800A3584();
-    void fn_800A352C(Effect *effect);
-    void fn_800A3500();
-    void fn_800A34D4(bool start);
-    void fn_800A3448(Effect *effect);
-    void fn_800A33BC(Effect *effect);
-    void fn_800A332C();
-    void fn_800A3140();
-    void fn_800A30E0(Effect *effect);
-    void fn_800A30C8();
-    void fn_800A2FC8(int type);
-    void fn_800A2F74(int index, const Vector3 *position, const Vector3 *vector);
-    void fn_800A2F48(void *payload);
+    void CreateTasks(Effect *effect);
+    Task *StartCameraDemo(Effect *effect, int type);
+    void StartBelt(Effect *effect, float width);
+    void StopBelt();
+    void StartAirJet(Effect *effect);
+    void StopAirJet();
+    void StartRunJet(Effect *effect);
+    void StopRunJet();
+    void StartGrind(Effect *effect);
+    void StopGrind();
+    void SetGrindPlaying(bool playing);
+    void StartDarkAwake(Effect *effect);
+    void StartHeroAwake(Effect *effect);
+    void StartChaosControl();
+    void StopChaosControl();
+    void StartSlow(Effect *effect);
+    void StopSlow();
+    void PlayStepEffect(int type);
+    void CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal);
+    void ShowRangeEffect(const int *index);
 
-    void fn_800A2B78(Effect *effect) {
+    void StartSuper(Effect *effect) {
         if (m_super == 0) {
             new Shadow::Super(effect, m_player, &m_super);
         }
     }
-    void fn_800A2B44() {
+    void StopSuper() {
         if (m_super != 0) {
             m_super->End();
         }
     }
-    void fn_800A2AD8(Effect *effect) {
+    void StartElectric(Effect *effect) {
         if (m_electric == 0) {
             new Shadow::Electric(effect, m_player, &m_electric);
         }
@@ -384,24 +419,24 @@ class EffectImpl {
             }
         }
     }
-    void fn_800A2920(int arg1) {
+    void StartItemEffect(int item) {
         if (m_barrier != 0) {
-            switch (arg1) {
+            switch (item) {
             case 1:
             case 2:
             case 3:
             case 4:
-                m_barrier->HandleItem(arg1);
+                m_barrier->HandleItem(item);
                 break;
             }
         }
     }
-    void fn_800A28EC() {
+    void ClearBarrier() {
         if (m_barrier != 0) {
             m_barrier->ClearBarrier();
         }
     }
-    void fn_800A28B0() {
+    void ClearBarrierImmediate() {
         if (m_barrier != 0) {
             m_barrier->ClearBarrierImmediate();
         }
@@ -409,17 +444,17 @@ class EffectImpl {
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x08 */ Belt *m_belt;
-    /* 0x0C */ Jet *m_jet1;
-    /* 0x10 */ Jet *m_jet0;
+    /* 0x0C */ Jet *m_airJet;
+    /* 0x10 */ Jet *m_runJet;
     /* 0x14 */ Grind *m_grind;
     /* 0x18 */ Awake *m_awake;
     /* 0x1C */ Shadow::Super *m_super;
     /* 0x20 */ int m_electricCount;
     /* 0x24 */ Shadow::Electric *m_electric;
-    /* 0x28 */ boost::weak_ptr<EffectElement> m_effect;
+    /* 0x28 */ boost::weak_ptr<EffectElement> m_chaosControlEffect;
     /* 0x30 */ Slow *m_slow;
     /* 0x34 */ Footmark *m_footmark;
-    /* 0x38 */ RangeEffect *m_range;
+    /* 0x38 */ RangeEffect *m_rangeEffect;
     /* 0x3C */ Barrier *m_barrier;
 };
 CHECK_SIZEOF(EffectImpl, 0x40);
@@ -439,7 +474,7 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
         resources->GetCameraMotion(CharacterResourceManagerSingleton::Instance()->GetResourceKey(
                                        CharacterResourceManager::KIND_SHADOW),
                                    s_cameraDemoMotions[m_type]));
-    fn_800A6D4C();
+    Start();
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 1);
 }
 
@@ -454,8 +489,8 @@ void CameraDemo::Update(float dt) {
     switch (m_state) {
     case 0:
         if (fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
-            if (m_type == 1) {
-                fn_800A5C74();
+            if (m_type == Player::Effect::CAMERA_DEMO_CHAOS_CONTROL) {
+                StartLookFront();
                 m_state++;
             } else {
                 Finish();
@@ -469,7 +504,7 @@ void CameraDemo::Update(float dt) {
     }
 }
 
-void CameraDemo::fn_800A6DF4() {
+void CameraDemo::UpdateCamera() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_player->m_position);
         matrix *= m_player->m_normalMatrix;
@@ -482,28 +517,28 @@ void CameraDemo::fn_800A6DF4() {
 }
 
 void CameraDemo::OnSwitch(CameraModeUser::SwitchEventArgs &) {
-    fn_800A6DF4();
+    UpdateCamera();
 }
 
 void CameraDemo::OnUpdate(CameraModeUser::UpdateEventArgs &) {
-    fn_800A6DF4();
+    UpdateCamera();
 }
 
-void CameraDemo::fn_800A6D4C() {
+void CameraDemo::Start() {
     m_time = 0.0f;
     m_state = 0;
     switch (m_type) {
-    case 0:
-        fn_800A5F4C();
+    case Player::Effect::CAMERA_DEMO_CHAOS_BLAST:
+        StartChaosBlastCamera();
         break;
-    case 1:
-        fn_800A5E8C();
+    case Player::Effect::CAMERA_DEMO_CHAOS_CONTROL:
+        StartChaosControlCamera();
         break;
     }
     g_gameState.currentStage.SetCameraDemoActive(1);
 }
 
-void CameraDemo::fn_800A65AC() {
+void CameraDemo::CreateCameraMode() {
     m_cameraMode = fn_80009704(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->field_0xAC =
@@ -516,18 +551,18 @@ void CameraDemo::fn_800A65AC() {
     }
 }
 
-void CameraDemo::fn_800A5F4C() {
-    fn_800A65AC();
+void CameraDemo::StartChaosBlastCamera() {
+    CreateCameraMode();
     UnkCameraParams_8000B31C params(0.25f, 0.0f);
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 1, &params, 1);
 }
 
-void CameraDemo::fn_800A5E8C() {
-    fn_800A65AC();
+void CameraDemo::StartChaosControlCamera() {
+    CreateCameraMode();
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, -1, 0, 0);
 }
 
-void CameraDemo::fn_800A5C74() {
+void CameraDemo::StartLookFront() {
     fn_801CEAD4(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
     /* The mode is "LookFront" (0xB in PJSCameraFactory) for camera unit 0. 140 degrees is its
@@ -536,7 +571,7 @@ void CameraDemo::fn_800A5C74() {
      * take (see CameraAdjust): first for the adjuster that leads into the mode (2, "LinerLocal"),
      * second for the one that leads out of it (3, "OnlyAov"). */
     UnkCameraModeParams_8000EBB0 params;
-    params.fn_800A5E78(fn_8000F2E8(DegreesToRadians(140.0f)));
+    params.SetViewAngles(fn_8000F2E8(DegreesToRadians(140.0f)));
     params.m_float[0] = 200.0f;
     params.m_float[1] = 15.0f;
     params.m_float[2] = 10.0f;
@@ -549,14 +584,14 @@ void CameraDemo::fn_800A5C74() {
     m_request = fn_801CED24(mode, 0, 2, &first, 3, &second, 0);
 }
 
-Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2)
+Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float width)
     : Task(parent), m_player(player) {
     m_name = "Belt";
     const UnkCharacterRecord_804F1834 *character = &lbl_804F1834[m_player->GetCharacter()];
     /* 0x3C is the belt's ring capacity: 60 slots, keeping at most 59 points (see Test::EffBelt). */
     m_belt = new Test::EffBelt(
         m_player, 0x3C,
-        ColorARGB(character->field_0x20, character->field_0x24, character->field_0x28), arg2);
+        ColorARGB(character->field_0x20, character->field_0x24, character->field_0x28), width);
 
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
@@ -564,7 +599,8 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2
         if (!effect.expired()) {
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
-        effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_EFFECT, character->field_0x1C);
+        effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT,
+                                                               character->field_0x1C);
         if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
             if (element.get() != 0) {
@@ -595,13 +631,13 @@ void Belt::Update(float) {
     }
 }
 
-Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, bool type)
-    : Task(parent), m_player(player), m_slot(slot), m_type(type) {
+Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, bool hasSound)
+    : Task(parent), m_player(player), m_slot(slot), m_hasSound(hasSound) {
     m_name = "Jet";
     if (m_slot != 0) {
         *m_slot = this;
     }
-    m_state = 0;
+    m_state = STATE_START;
     m_hidden = false;
     m_level = 0.0f;
 
@@ -647,26 +683,26 @@ Jet::~Jet() {
 void Jet::Update(float) {
     float speed = *m_player->field_0x60;
     switch (m_state) {
-    case 0:
+    case STATE_START:
         m_sound.Stop();
-        if (m_type) {
+        if (m_hasSound) {
             m_sound = m_player->m_sound->PlayLoopSound(6, this);
         }
         m_state++;
         break;
-    case 1:
+    case STATE_FADE_IN:
         m_level += 15.0f * speed;
         if (m_level >= 1.0f) {
             m_level = 1.0f;
-            m_state = 100;
+            m_state = STATE_ON;
         }
         break;
-    case 100:
+    case STATE_ON:
         break;
-    case 500:
+    case STATE_STOP:
         m_sound.Stop();
         m_state++;
-    case 501:
+    case STATE_FADE_OUT:
         m_level -= 4.0f * speed;
         if (m_level <= 0.0f) {
             m_level = 0.0f;
@@ -678,11 +714,11 @@ void Jet::Update(float) {
         }
         break;
     }
-    fn_800A53D0();
-    fn_800A530C();
+    UpdateModels();
+    UpdateVisibility();
 }
 
-void Jet::fn_800A53D0() {
+void Jet::UpdateModels() {
     for (int i = 0; i < 4; i++) {
         if (m_clumps[i] != 0) {
             RwRGBAReal color;
@@ -701,7 +737,7 @@ void Jet::fn_800A53D0() {
     }
 }
 
-void Jet::fn_800A530C() {
+void Jet::UpdateVisibility() {
     if (m_player->IsHidden()) {
         Hide();
     } else {
@@ -716,7 +752,7 @@ Grind::Grind(Task *parent, const boost::shared_ptr<PlayerBase> &player, Grind **
         *m_slot = this;
     }
     m_playing = false;
-    fn_800A5048();
+    Play();
 }
 
 Grind::~Grind() {
@@ -731,7 +767,7 @@ Grind::~Grind() {
 
 void Grind::Update(float) {}
 
-void Grind::fn_800A519C() {
+void Grind::End() {
     if (m_playing) {
         m_sound.Stop();
         m_playing = false;
@@ -739,23 +775,23 @@ void Grind::fn_800A519C() {
     Finish();
 }
 
-void Grind::fn_800A5148(bool start) {
-    if (start) {
-        fn_800A5048();
+void Grind::SetPlaying(bool playing) {
+    if (playing) {
+        Play();
     } else if (m_playing) {
         m_sound.Stop();
         m_playing = false;
     }
 }
 
-void Grind::fn_800A5048() {
+void Grind::Play() {
     if (!m_playing) {
-        /* For two values of this word (meanings unknown), the grind sound is 0x7503, started
-         * after sound 0x7502, instead of the player's sound 0xB; the sound ids' meanings are
-         * unknown too. */
+        /* In the stages 302 and 404 (STG0302 and STG0404 in the names of the game's files) the
+         * sound of grinding is 0x7503, started after sound 0x7502, instead of the player's sound
+         * 0xB. The meanings of the sound ids are unknown. */
         switch (g_gameState.currentStage.stageId) {
-        case 0x12E:
-        case 0x194:
+        case 302:
+        case 404:
             AudioManager::Instance()->Play(0x7502, 0, 0);
             m_sound = PlayLoop(0x7503, this);
             break;
@@ -769,7 +805,7 @@ void Grind::fn_800A5048() {
     }
 }
 
-const UnkAwakeParams_804B2904 s_awakeParams[2] = {
+const AwakeParams s_awakeParams[2] = {
     {Player::PlayerStatus::DarkAwake, 0x4B, 0x54, 0x1A, 3, HeroDarkGauges::DARK,
      HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
     {Player::PlayerStatus::HeroAwake, 0x3F, 0x49, 0x19, 4, HeroDarkGauges::HERO,
@@ -780,7 +816,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     : Task(parent), m_player(player), m_slot(slot), m_type(type) {
     m_name = "Awake";
     m_motionBinding = 0;
-    m_48 = false;
+    m_hidden = false;
     _stMtnPlayWork *motionWork = 0;
     if (m_player->m_motion != 0) {
         motionWork = m_player->m_motion->GetPlayWork();
@@ -791,11 +827,11 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
         *m_slot = this;
     }
 
-    const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
+    const AwakeParams *params = &s_awakeParams[m_type];
     ResourceManager *resources = ResourceManager::Instance();
     int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SHADOW);
-    RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->field_0x1C));
+    RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->modelName));
     if (clump != 0 && motionWork != 0) {
         m_motionBinding = new MotionBinding(clump, motionWork);
     }
@@ -808,17 +844,18 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
         if (!effect.expired()) {
             effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         }
-        effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, params->field_0x4);
+        effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER,
+                                                               params->startEffect);
         if (m_player->IsHidden()) {
-            fn_800A48F8();
+            Hide();
         }
     }
     m_player->m_status.Set(params->status);
-    m_player->m_sound->PlaySound(params->field_0xC);
-    fn_801D3888(params->field_0x10);
+    m_player->m_sound->PlaySound(params->startSound);
+    fn_801D3888(params->jingle);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
     fn_8034DE74(8, m_player->field_0x54, 2.0f);
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 Awake::~Awake() {
@@ -831,10 +868,10 @@ Awake::~Awake() {
             effect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
         }
     }
-    const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
-    fn_801D3838(params->field_0x10);
+    const AwakeParams *params = &s_awakeParams[m_type];
+    fn_801D3838(params->jingle);
     StageStatus::Instance()->m_gauges.Unlock(params->lockedGauge);
-    fn_800A47D0();
+    RemoveFromWorld();
     if (m_motionBinding != 0) {
         delete m_motionBinding;
     }
@@ -844,7 +881,7 @@ Awake::~Awake() {
 }
 
 void Awake::Update(float) {
-    const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
+    const AwakeParams *params = &s_awakeParams[m_type];
     float speed = *m_player->field_0x60;
     StageStatus *stageStatus = StageStatus::Instance();
     if (!m_player->m_status.Test(Player::PlayerStatus::ChaosBlast) &&
@@ -856,13 +893,13 @@ void Awake::Update(float) {
         m_player->m_status.Reset(params->status);
     }
     if (!m_player->m_status.Test(params->status)) {
-        if (m_state < 500) {
-            m_state = 500;
+        if (m_state < STATE_WAIT_END) {
+            m_state = STATE_WAIT_END;
         }
     }
     m_time += speed;
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_time >= 1.5f) {
             PlayerMotion *motion = m_player->m_motion;
             if (motion != 0) {
@@ -871,32 +908,32 @@ void Awake::Update(float) {
                 if (!effect.expired()) {
                     effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 }
-                effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER,
-                                     s_awakeParams[m_type].field_0x8);
-                m_48 = true;
-                fn_800A48AC();
+                effect = m_player->m_effect->LaunchEffectFollowingNode(
+                    PlayerMotion::NODE_PLAYER, s_awakeParams[m_type].activeEffect);
+                m_hidden = true;
+                Show();
             }
-            fn_800A481C();
-            m_state = 100;
+            AddToWorld();
+            m_state = STATE_FADE_IN;
         }
         break;
-    case 100:
+    case STATE_FADE_IN:
         m_level += 4.0f * speed;
         if (m_level >= 1.0f) {
             m_level = 1.0f;
             m_state++;
         }
         break;
-    case 101:
+    case STATE_ON:
         break;
-    case 500:
+    case STATE_WAIT_END:
         if (!m_player->m_status.Test(Player::PlayerStatus::ChaosBlast) &&
             !m_player->m_status.Test(Player::PlayerStatus::ChaosControl) &&
             !m_player->m_status.Test(Player::PlayerStatus::Slow)) {
             m_state++;
         }
         break;
-    case 501:
+    case STATE_FADE_OUT:
         m_level -= 2.0f * speed;
         if (m_level <= 0.0f) {
             m_level = 0.0f;
@@ -915,31 +952,31 @@ void Awake::Update(float) {
         m_motionBinding->Update();
     }
     if (m_player->IsHidden()) {
-        fn_800A48F8();
+        Hide();
     } else {
-        fn_800A48AC();
+        Show();
     }
 }
 
-void Awake::fn_800A48F8() {
-    if (!m_48) {
-        m_48 = true;
+void Awake::Hide() {
+    if (!m_hidden) {
+        m_hidden = true;
         if (m_motionBinding != 0 && m_motionBinding->GetClump() != 0) {
             objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
     }
 }
 
-void Awake::fn_800A48AC() {
-    if (m_48) {
-        m_48 = false;
+void Awake::Show() {
+    if (m_hidden) {
+        m_hidden = false;
         if (m_motionBinding != 0 && m_motionBinding->GetClump() != 0) {
             objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
     }
 }
 
-void Awake::fn_800A481C() {
+void Awake::AddToWorld() {
     if (m_motionBinding != 0) {
         RpClump *clump = m_motionBinding->GetClump();
         RpWorld *world = LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(clump)));
@@ -949,7 +986,7 @@ void Awake::fn_800A481C() {
     }
 }
 
-void Awake::fn_800A47D0() {
+void Awake::RemoveFromWorld() {
     if (m_motionBinding != 0) {
         RpClump *clump = m_motionBinding->GetClump();
         RpWorld *world = RpClumpGetWorld(clump);
@@ -1004,14 +1041,14 @@ void Slow::Update(float dt) {
         }
     }
     g_gameState.frameTime.characterTimeScale = g_gameState.frameTime.field_0x24 = 0.125f * m_level;
-    fn_800A43C8();
+    UpdateBlur();
     StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO, -2000.0f * *m_player->field_0x60);
     if (m_level <= 0.0f) {
         Finish();
     }
 }
 
-void Slow::fn_800A43C8() {
+void Slow::UpdateBlur() {
     Effect::RW3::BlurParam parameters;
     parameters.m_enable = m_level <= 0.0f ? false : true;
     parameters.m_alpha = 64.0f * m_level;
@@ -1046,14 +1083,14 @@ void Footmark::Update(float) {
         Vector3 direction;
         position = (left->position + right->position) * 0.5f;
         direction = ((left->up + right->up) * -0.5f).Normalized();
-        int id = fn_800A3F18();
+        int id = GetEffectId();
         if (element.get() != 0 && id != element->m_definition->id) {
             element->RequestStop();
             element.reset();
             m_effect.reset();
         }
         if (element.get() == 0 && id >= 0) {
-            m_effect = fn_800A27D4(m_player->m_effect, &position, &direction, id);
+            m_effect = m_player->m_effect->LaunchEffectAtDirection(&position, &direction, id);
             element = m_effect.lock();
         }
         if (element.get() != 0) {
@@ -1072,8 +1109,8 @@ void Footmark::Update(float) {
     }
 }
 
-int Footmark::fn_800A3F18() {
-    return s_effects[m_player->m_ground->kind].field_0x4;
+int Footmark::GetEffectId() {
+    return s_effects[m_player->m_ground->kind].footmarkEffect;
 }
 
 RangeEffect::RangeEffect(Task *parent, const boost::shared_ptr<PlayerBase> &player,
@@ -1114,23 +1151,24 @@ void RangeEffect::Update(float) {
                 element->RequestStop();
                 m_entries[i].m_effect.reset();
             } else {
-                fn_800A39C0(i);
+                UpdateEffect(i);
             }
             m_entries[i].m_active = false;
         }
     }
 }
 
-void RangeEffect::fn_800A3AA4(const int *index) {
+void RangeEffect::Show(const int *index) {
     boost::shared_ptr<EffectElement> element = m_entries[*index].m_effect.lock();
     if (element.get() == 0) {
-        m_entries[*index].m_effect = fn_800A2754(m_player->m_effect, s_rangeEffects[*index].id);
-        fn_800A39C0(*index);
+        m_entries[*index].m_effect =
+            m_player->m_effect->LaunchEffect(s_rangeEffects[*index].effectId);
+        UpdateEffect(*index);
     }
     m_entries[*index].m_active = true;
 }
 
-void RangeEffect::fn_800A39C0(int index) {
+void RangeEffect::UpdateEffect(int index) {
     boost::shared_ptr<EffectElement> element = m_entries[index].m_effect.lock();
     if (element.get() != 0) {
         PlayerMotionNode *node = m_player->m_motion->GetNode(s_rangeEffects[index].node);
@@ -1148,12 +1186,12 @@ void RangeEffect::fn_800A39C0(int index) {
 namespace Player {
 
 EffectImpl::EffectImpl(const boost::shared_ptr<PlayerBase> &player)
-    : m_player(player), m_belt(0), m_jet1(0), m_jet0(0), m_grind(0), m_awake(0), m_super(0),
-      m_electricCount(0), m_electric(0), m_slow(0), m_footmark(0), m_range(0), m_barrier(0) {}
+    : m_player(player), m_belt(0), m_airJet(0), m_runJet(0), m_grind(0), m_awake(0), m_super(0),
+      m_electricCount(0), m_electric(0), m_slow(0), m_footmark(0), m_rangeEffect(0), m_barrier(0) {}
 
 EffectImpl::~EffectImpl() {
-    if (m_jet1 != 0) {
-        m_jet1->Finish();
+    if (m_airJet != 0) {
+        m_airJet->Finish();
     }
     if (m_belt != 0) {
         m_belt->Finish();
@@ -1169,133 +1207,134 @@ EffectImpl::~EffectImpl() {
     }
 }
 
-void EffectImpl::fn_800A37CC(Effect *effect) {
+void EffectImpl::CreateTasks(Effect *effect) {
     new Footmark(effect, m_player, &m_footmark);
-    new RangeEffect(effect, m_player, &m_range);
+    new RangeEffect(effect, m_player, &m_rangeEffect);
     m_barrier = new Barrier(effect, m_player);
 }
 
-Task *EffectImpl::fn_800A3774(Effect *effect, int type) {
+Task *EffectImpl::StartCameraDemo(Effect *effect, int type) {
     return new CameraDemo(effect, m_player, type);
 }
 
-void EffectImpl::fn_800A3708(Effect *effect, float arg1) {
+void EffectImpl::StartBelt(Effect *effect, float width) {
     if (m_belt == 0) {
-        m_belt = new Belt(effect, m_player, arg1);
+        m_belt = new Belt(effect, m_player, width);
     }
 }
 
-void EffectImpl::fn_800A36B4() {
+void EffectImpl::StopBelt() {
     if (m_belt != 0) {
         m_belt->Stop();
         m_belt = 0;
     }
 }
 
-void EffectImpl::fn_800A3640(Effect *effect) {
-    if (m_jet1 == 0) {
-        new Jet(effect, m_player, &m_jet1, true);
+void EffectImpl::StartAirJet(Effect *effect) {
+    if (m_airJet == 0) {
+        new Jet(effect, m_player, &m_airJet, true);
     } else {
-        m_jet1->Restart();
+        m_airJet->Restart();
     }
 }
 
-void EffectImpl::fn_800A361C() {
-    if (m_jet1 != 0) {
-        m_jet1->End();
+void EffectImpl::StopAirJet() {
+    if (m_airJet != 0) {
+        m_airJet->End();
     }
 }
 
-void EffectImpl::fn_800A35A8(Effect *effect) {
-    if (m_jet0 == 0) {
-        new Jet(effect, m_player, &m_jet0, false);
+void EffectImpl::StartRunJet(Effect *effect) {
+    if (m_runJet == 0) {
+        new Jet(effect, m_player, &m_runJet, false);
     } else {
-        m_jet0->Restart();
+        m_runJet->Restart();
     }
 }
 
-void EffectImpl::fn_800A3584() {
-    if (m_jet0 != 0) {
-        m_jet0->End();
+void EffectImpl::StopRunJet() {
+    if (m_runJet != 0) {
+        m_runJet->End();
     }
 }
 
-void EffectImpl::fn_800A352C(Effect *effect) {
+void EffectImpl::StartGrind(Effect *effect) {
     if (m_grind == 0) {
         new Grind(effect, m_player, &m_grind);
     }
 }
 
-void EffectImpl::fn_800A3500() {
+void EffectImpl::StopGrind() {
     if (m_grind != 0) {
-        m_grind->fn_800A519C();
+        m_grind->End();
     }
 }
 
-void EffectImpl::fn_800A34D4(bool start) {
+void EffectImpl::SetGrindPlaying(bool playing) {
     if (m_grind != 0) {
-        m_grind->fn_800A5148(start);
+        m_grind->SetPlaying(playing);
     }
 }
 
-void EffectImpl::fn_800A3448(Effect *effect) {
+void EffectImpl::StartDarkAwake(Effect *effect) {
     if (m_awake != 0) {
         m_awake->End();
     }
-    new Awake(effect, m_player, &m_awake, 0);
+    new Awake(effect, m_player, &m_awake, Awake::TYPE_DARK);
 }
 
-void EffectImpl::fn_800A33BC(Effect *effect) {
+void EffectImpl::StartHeroAwake(Effect *effect) {
     if (m_awake != 0) {
         m_awake->End();
     }
-    new Awake(effect, m_player, &m_awake, 1);
+    new Awake(effect, m_player, &m_awake, Awake::TYPE_HERO);
 }
 
-/* Enables the screen blur (alpha 0x80, scale 1.05) and starts effect id 0x51 (meaning of 0x51
- * unknown); fn_800A3140 turns the blur off again. */
-void EffectImpl::fn_800A332C() {
+/* Turns the screen's blur on (alpha 0x80, scale 1.05) and starts effect 0x51 (meaning unknown).
+ * StopChaosControl ends both. */
+void EffectImpl::StartChaosControl() {
     ::Effect::RW3::BlurParam parameters;
     parameters.m_enable = 1;
     parameters.m_alpha = 0x80;
     parameters.m_scale = 1.05f;
     EffectManagerPJS::Instance()->SetBlurParam(&parameters);
-    m_effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, 0x51);
+    m_chaosControlEffect =
+        m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x51);
 }
 
-void EffectImpl::fn_800A3140() {
+void EffectImpl::StopChaosControl() {
     ::Effect::RW3::BlurParam parameters;
     parameters.m_enable = 0;
     parameters.m_alpha = 0x80;
     parameters.m_scale = 1.05f;
     EffectManagerPJS::Instance()->SetBlurParam(&parameters);
-    if (!m_effect.expired()) {
-        m_effect.lock()->RequestStop();
+    if (!m_chaosControlEffect.expired()) {
+        m_chaosControlEffect.lock()->RequestStop();
     }
     fn_801D3838(1);
 }
 
-void EffectImpl::fn_800A30E0(Effect *effect) {
+void EffectImpl::StartSlow(Effect *effect) {
     if (m_slow != 0) {
         m_slow->End();
     }
     new Slow(effect, m_player, &m_slow);
 }
 
-void EffectImpl::fn_800A30C8() {
+void EffectImpl::StopSlow() {
     if (m_slow != 0) {
         m_slow->End();
     }
 }
 
-void EffectImpl::fn_800A2FC8(int type) {
+void EffectImpl::PlayStepEffect(int type) {
     if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->IsHidden()) {
         GroundRecord *record = m_player->m_ground;
         int sound = -1;
         switch (type) {
         case 4:
         case 5:
-            sound = s_effects[record->kind].field_0xC;
+            sound = s_effects[record->kind].stepSound;
             break;
         case 6:
             sound = 0x3001; /* meaning unknown */
@@ -1304,30 +1343,30 @@ void EffectImpl::fn_800A2FC8(int type) {
         if (sound >= 0) {
             AudioManager::Instance()->Play(sound, 0, 0);
         }
-        if (s_effects[record->kind].field_0x0 >= 0) {
-            fn_800A27D4(m_player->m_effect, &record->position, &record->normal,
-                        s_effects[record->kind].field_0x0);
+        if (s_effects[record->kind].stepEffect >= 0) {
+            m_player->m_effect->LaunchEffectAtDirection(&record->position, &record->normal,
+                                                        s_effects[record->kind].stepEffect);
         }
     }
 }
 
-void EffectImpl::fn_800A2F74(int index, const Vector3 *position, const Vector3 *vector) {
-    int id = s_effects[index].field_0x8;
+void EffectImpl::CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal) {
+    int id = s_effects[kind].contactEffect;
     if (id >= 0) {
-        fn_800A27D4(m_player->m_effect, position, vector, id);
+        m_player->m_effect->LaunchEffectAtDirection(position, normal, id);
     }
 }
 
-void EffectImpl::fn_800A2F48(void *payload) {
-    if (m_range != 0) {
-        m_range->fn_800A3AA4(static_cast<const int *>(payload));
+void EffectImpl::ShowRangeEffect(const int *index) {
+    if (m_rangeEffect != 0) {
+        m_rangeEffect->Show(index);
     }
 }
 
 Effect::Effect(Task *parent, const boost::shared_ptr<PlayerBase> &player)
     : Task(parent), m_impl(new EffectImpl(player)) {
     m_name = "Effect";
-    m_impl->fn_800A37CC(this);
+    m_impl->CreateTasks(this);
     m_impl->m_player->m_effect = this;
 }
 
@@ -1341,147 +1380,144 @@ void Effect::Update(float) {
     }
 }
 
-} // namespace Player
-
-Task *fn_800A2D7C(Player::Effect *effect, int type) {
-    return effect->m_impl->fn_800A3774(effect, type);
+Task *Effect::StartCameraDemo(int type) {
+    return m_impl->StartCameraDemo(this, type);
 }
 
-void fn_800A2D54(Player::Effect *effect, float arg1) {
-    effect->m_impl->fn_800A3708(effect, arg1);
+void Effect::StartBelt(float width) {
+    m_impl->StartBelt(this, width);
 }
 
-void fn_800A2D30(Player::Effect *effect) {
-    effect->m_impl->fn_800A36B4();
+void Effect::StopBelt() {
+    m_impl->StopBelt();
 }
 
-void fn_800A2D08(Player::Effect *effect) {
-    effect->m_impl->fn_800A3640(effect);
+void Effect::StartAirJet() {
+    m_impl->StartAirJet(this);
 }
 
-void fn_800A2CE4(Player::Effect *effect) {
-    effect->m_impl->fn_800A361C();
+void Effect::StopAirJet() {
+    m_impl->StopAirJet();
 }
 
-void fn_800A2CBC(Player::Effect *effect) {
-    effect->m_impl->fn_800A35A8(effect);
+void Effect::StartRunJet() {
+    m_impl->StartRunJet(this);
 }
 
-void fn_800A2C98(Player::Effect *effect) {
-    effect->m_impl->fn_800A3584();
+void Effect::StopRunJet() {
+    m_impl->StopRunJet();
 }
 
-void fn_800A2C70(Player::Effect *effect) {
-    effect->m_impl->fn_800A352C(effect);
+void Effect::StartGrind() {
+    m_impl->StartGrind(this);
 }
 
-void fn_800A2C4C(Player::Effect *effect) {
-    effect->m_impl->fn_800A3500();
+void Effect::StopGrind() {
+    m_impl->StopGrind();
 }
 
-void fn_800A2C28(Player::Effect *effect, bool start) {
-    effect->m_impl->fn_800A34D4(start);
+void Effect::SetGrindPlaying(bool playing) {
+    m_impl->SetGrindPlaying(playing);
 }
 
-void fn_800A2C00(Player::Effect *effect) {
-    effect->m_impl->fn_800A3448(effect);
+void Effect::StartDarkAwake() {
+    m_impl->StartDarkAwake(this);
 }
 
-void fn_800A2BD8(Player::Effect *effect) {
-    effect->m_impl->fn_800A33BC(effect);
+void Effect::StartHeroAwake() {
+    m_impl->StartHeroAwake(this);
 }
 
-void fn_800A2B78(Player::Effect *effect) {
-    effect->m_impl->fn_800A2B78(effect);
+void Effect::StartSuper() {
+    m_impl->StartSuper(this);
 }
 
-void fn_800A2B44(Player::Effect *effect) {
-    effect->m_impl->fn_800A2B44();
+void Effect::StopSuper() {
+    m_impl->StopSuper();
 }
 
-void fn_800A2AD8(Player::Effect *effect) {
-    effect->m_impl->fn_800A2AD8(effect);
+void Effect::StartElectric() {
+    m_impl->StartElectric(this);
 }
 
-void Player::Effect::StopElectric() {
+void Effect::StopElectric() {
     m_impl->StopElectric();
 }
 
-void fn_800A2A54(Player::Effect *effect) {
-    effect->m_impl->fn_800A332C();
+void Effect::StartChaosControl() {
+    m_impl->StartChaosControl();
 }
 
-void fn_800A2A30(Player::Effect *effect) {
-    effect->m_impl->fn_800A3140();
+void Effect::StopChaosControl() {
+    m_impl->StopChaosControl();
 }
 
-void fn_800A2A08(Player::Effect *effect) {
-    effect->m_impl->fn_800A30E0(effect);
+void Effect::StartSlow() {
+    m_impl->StartSlow(this);
 }
 
-void fn_800A29E4(Player::Effect *effect) {
-    effect->m_impl->fn_800A30C8();
+void Effect::StopSlow() {
+    m_impl->StopSlow();
 }
 
-void fn_800A29C0(Player::Effect *effect, int arg0) {
-    effect->m_impl->fn_800A2FC8(arg0);
+void Effect::PlayStepEffect(int type) {
+    m_impl->PlayStepEffect(type);
 }
 
-void fn_800A299C(Player::Effect *effect, int index, const Vector3 *position,
-                 const Vector3 *vector) {
-    effect->m_impl->fn_800A2F74(index, position, vector);
+void Effect::CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal) {
+    m_impl->CreateContactEffect(kind, position, normal);
 }
 
-void fn_800A2978(Player::Effect *effect, void *payload) {
-    effect->m_impl->fn_800A2F48(payload);
+void Effect::ShowRangeEffect(const int *index) {
+    m_impl->ShowRangeEffect(index);
 }
 
-void fn_800A2920(Player::Effect *effect, int arg1) {
-    effect->m_impl->fn_800A2920(arg1);
+void Effect::StartItemEffect(int item) {
+    m_impl->StartItemEffect(item);
 }
 
-void fn_800A28EC(Player::Effect *effect) {
-    effect->m_impl->fn_800A28EC();
+void Effect::ClearBarrier() {
+    m_impl->ClearBarrier();
 }
 
-void fn_800A28B0(Player::Effect *effect) {
-    effect->m_impl->fn_800A28B0();
+void Effect::ClearBarrierImmediate() {
+    m_impl->ClearBarrierImmediate();
 }
 
-boost::weak_ptr<EffectElement> fn_800A2854(Player::Effect *effect, PlayerMotion::Node node,
-                                           int id) {
-    return fn_800A2814(effect, effect->m_impl->m_player->m_motion->GetNode(node)->matrix, id);
+boost::weak_ptr<EffectElement> Effect::LaunchEffectFollowingNode(PlayerMotion::Node node, int id) {
+    return LaunchEffectFollowingMatrix(m_impl->m_player->m_motion->GetNode(node)->matrix, id);
 }
 
-boost::weak_ptr<EffectElement> fn_800A2814(Player::Effect *effect, const Matrix34 *matrix, int id) {
-    return fn_801D2C28(0, matrix, id, effect->m_impl->m_player->field_0x60 + 1);
+boost::weak_ptr<EffectElement> Effect::LaunchEffectFollowingMatrix(const Matrix34 *matrix, int id) {
+    return fn_801D2C28(0, matrix, id, m_impl->m_player->field_0x60 + 1);
 }
 
-boost::weak_ptr<EffectElement> fn_800A27D4(Player::Effect *effect, const Vector3 *position,
-                                           const Vector3 *vector, int id) {
-    /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
-     * reference. */
-    return fn_801D2AFC(0, *position, vector, id, effect->m_impl->m_player->field_0x60 + 1);
+boost::weak_ptr<EffectElement> Effect::LaunchEffectAtDirection(const Vector3 *position,
+                                                               const Vector3 *direction, int id) {
+    return fn_801D2AFC(0, *position, direction, id, m_impl->m_player->field_0x60 + 1);
 }
 
-boost::weak_ptr<EffectElement> fn_800A2794(Player::Effect *effect, const Vector3 *position,
-                                           const UnkRotation3 *rotation, int id) {
-    return fn_801D2B38(0, position, rotation, id, effect->m_impl->m_player->field_0x60 + 1);
+boost::weak_ptr<EffectElement>
+Effect::LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id) {
+    return fn_801D2B38(0, position, rotation, id, m_impl->m_player->field_0x60 + 1);
 }
 
-boost::weak_ptr<EffectElement> fn_800A2754(Player::Effect *effect, int id) {
-    return fn_801D2BB0(0, id, effect->m_impl->m_player->field_0x60 + 1);
+boost::weak_ptr<EffectElement> Effect::LaunchEffect(int id) {
+    return fn_801D2BB0(0, id, m_impl->m_player->field_0x60 + 1);
 }
 
-void fn_800A2730(int index, s32 value0, s32 value4, s32 value8, s32 valueC) {
-    s_effects[index].field_0x0 = value0;
-    s_effects[index].field_0x4 = value4;
-    s_effects[index].field_0x8 = value8;
-    s_effects[index].field_0xC = valueC;
+} // namespace Player
+
+void SetPlayerGroundEffect(int kind, s32 stepEffect, s32 footmarkEffect, s32 contactEffect,
+                           s32 stepSound) {
+    s_effects[kind].stepEffect = stepEffect;
+    s_effects[kind].footmarkEffect = footmarkEffect;
+    s_effects[kind].contactEffect = contactEffect;
+    s_effects[kind].stepSound = stepSound;
 }
 
-void fn_800A26F0(int index) {
-    s_effects[index] = s_defaultEffects[index];
+void ResetPlayerGroundEffect(int kind) {
+    s_effects[kind] = s_defaultEffects[kind];
 }
 
 UnkObject_800A26E0::UnkObject_800A26E0() : field_0x0(0), field_0x4(0) {}

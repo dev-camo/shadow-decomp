@@ -403,7 +403,7 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 ItemIcon::ManagerSingleton::Instance()->CreateIconForItem(playerIdx, m_item,
                                                                           m_count);
             }
-            fn_800A2920(player->m_effect, m_item);
+            player->m_effect->StartItemEffect(m_item);
         }
         if (playSound) {
             player->m_sound->PlaySound(0x18);
@@ -651,14 +651,14 @@ void ToSuperCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (player) {
         if (m_enable != 0) {
             if (!player->m_status.Test(PlayerStatus::Super)) {
-                fn_800A2B78(player->m_effect);
+                player->m_effect->StartSuper();
             }
             if (!player->m_executer->IsBehavior(Behavior::Type::Super)) {
                 player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Idle));
             }
         } else {
             if (player->m_status.Test(PlayerStatus::Super)) {
-                fn_800A2B44(player->m_effect);
+                player->m_effect->StopSuper();
             }
             if (player->m_executer->IsBehavior(Behavior::Type::Super)) {
                 player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Fall));
@@ -735,7 +735,7 @@ void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         }
         player->DropHeldObject();
         if (player->m_effect != NULL) {
-            fn_800A28B0(player->m_effect);
+            player->m_effect->ClearBarrierImmediate();
         }
         player->m_status.Reset(PlayerStatus::ParallelMove);
         player->ClearInvincibleTime();

@@ -28,13 +28,13 @@ class WallJump : public Behavior {
     /* Enters WallJump: dynamic_casts &args to InitializeArgsWallJump (unchecked), registers
      * fn_80092500 on m_player->m_collisionEventHandler, plays STATE_WALL_JUMP (blend 10.0f), copies
      * jump direction, zeroes field_0x34, probes ahead via fn_80092694 to choose either a
-     * wall-to-wall jump (timer 4.0f, speed 200.0f, effect fn_800A2D54(5.0f)) or a normal jump (the
-     * status bit Gravity, timer 0.75f, speed 60.0f), and plays sound 3. m_player and its m_motion,
-     * m_effect, and m_sound must be non-null (unchecked). */
+     * wall-to-wall jump (timer 4.0f, speed 200.0f, a belt with the width 5.0f) or a normal jump
+     * (the status bit Gravity, timer 0.75f, speed 60.0f), and plays sound 3. m_player and its
+     * m_motion, m_effect, and m_sound must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits WallJump: clears the status bits Gravity and JumpDash, clears
-     * m_player->m_collisionEventHandler, and calls fn_800A2D30(m_player->m_effect). m_player and
-     * its m_effect must be non-null (unchecked). */
+     * m_player->m_collisionEventHandler, and stops the belt. m_player and its m_effect must be
+     * non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Empty override. */
     virtual void OnCommand(CharCommand *command);

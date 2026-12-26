@@ -48,7 +48,7 @@ void JumpDash::Initialize(Type::Id, const InitializeArgs &) {
     }
     m_state = 0;
     m_player->m_sound->PlaySound(4);
-    fn_800A2D54(m_player->m_effect, 5.0f);
+    m_player->m_effect->StartBelt(5.0f);
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_DASH);
 }
@@ -58,7 +58,7 @@ void JumpDash::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_collisionEventHandler.Clear();
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
 }

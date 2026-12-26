@@ -288,8 +288,8 @@ void Jump::fn_80087128() {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];
         if (effect.expired()) {
-            effect = fn_800A2854(m_player->m_effect, PlayerMotion::NODE_EFFECT,
-                                 lbl_804F1834[m_player->GetCharacter()].field_0x18);
+            effect = m_player->m_effect->LaunchEffectFollowingNode(
+                PlayerMotion::NODE_EFFECT, lbl_804F1834[m_player->GetCharacter()].field_0x18);
         }
     }
 }

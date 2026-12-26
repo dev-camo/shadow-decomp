@@ -60,14 +60,14 @@ void AirAttack::Initialize(Type::Id, const InitializeArgs &) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_AIR_ATTACK, 0.0f);
         m_hasWeapon = false;
     }
-    fn_800A2D08(m_player->m_effect);
+    m_player->m_effect->StartAirJet();
 }
 
 void AirAttack::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::AirAttack);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
-    fn_800A2CE4(m_player->m_effect);
+    m_player->m_effect->StopAirJet();
 }
 
 void AirAttack::OnCommand(CharCommand *command) {

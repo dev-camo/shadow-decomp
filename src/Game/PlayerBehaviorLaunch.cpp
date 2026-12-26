@@ -51,7 +51,7 @@ void Launch::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_LAUNCH, 0.0f);
         if (m_player->field_0x54 != -1 && !g_gameState.currentStage.isTwoPlayer) {
-            fn_800A2854(m_player->m_effect, PlayerMotion::NODE_PLAYER, 0x5C);
+            m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x5C);
         }
     }
 }

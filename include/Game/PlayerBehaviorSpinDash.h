@@ -34,8 +34,8 @@ class SpinDash : public Behavior {
      * STATE_SPIN (blend 5.0f), zeroes m_player->field_0x18, saves m_player->m_radius into
      * m_savedRadius, resets m_chargeTimer to 0.0f (and m_stuckTimer to 0.0f in Japan/PAL), m_state
      * to 0 and m_released to false, starts looped sound 0xC on m_player->m_sound into m_sound, and
-     * spawns effect 0x31F via fn_800A2794 into m_effect. m_player, m_player->m_motion,
-     * m_player->m_effect and m_player->m_sound must be non-null (unchecked). */
+     * creates effect 0x31F, which m_effect keeps. m_player, m_player->m_motion, m_player->m_effect
+     * and m_player->m_sound must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Exits SpinDash: clears the status bits UpFollowsGround, Gravity and SpinDash and resets the
      * ability Jump, restores m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops
@@ -99,11 +99,10 @@ class SpinDash : public Behavior {
      * field_0x18 via Vector3::Normalized and multiplies by 150.0f (which can increase a low speed,
      * or yields zero below the normalization threshold) and resets m_dashTimer to 0.0f. */
     void fn_8008ED8C(float dt);
-    /* Starts the dash trail effect (fn_800A2D54), sets the status bit BehaviorAttack and starts the
-     * attack KIND_DASH. */
+    /* Starts a belt (Effect::StartBelt), sets the status bit BehaviorAttack and starts the attack
+     * KIND_DASH. */
     void fn_8008ED2C();
-    /* Stops the dash trail effect (fn_800A2D30), clears the status bit BehaviorAttack and ends the
-     * attack. */
+    /* Stops the belt, clears the status bit BehaviorAttack and ends the attack. */
     void fn_8008ECDC();
     /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward
      * m_savedRadius (when false) by s_radiusStep; returns true when the target is reached. */

@@ -311,7 +311,7 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
             player->m_touchFlags.Set(Player::PlayerTouch::FallDead);
         }
         if (player->m_effect != NULL) {
-            fn_800A299C(player->m_effect, kind, &hitPoint, &hitNormal);
+            player->m_effect->CreateContactEffect(kind, &hitPoint, &hitNormal);
         }
     }
 }

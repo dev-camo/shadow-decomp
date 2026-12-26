@@ -29,11 +29,11 @@ class AirAttack : public Behavior {
      * STATE_AIR_SHOT, UnkSlot8, m_timer = 0.3f, m_state = 2; category 3 -> STATE_AIR_SHOT,
      * UnkSlot8, m_state = 3; category 5 -> STATE_AIR_ATTACK_STICK; category 4 -> STATE_AIR_SHOT,
      * UnkSlot8, m_state = 6; sets m_hasWeapon = true; otherwise plays STATE_AIR_ATTACK and clears
-     * m_hasWeapon), and calls fn_800A2D08 with m_effect. m_player, m_motion, m_effect and (when the
-     * status bit HasWeapon is set) m_weapon must be non-null (unchecked). */
+     * m_hasWeapon), and starts the air jet (Effect::StartAirJet). m_player, m_motion, m_effect and
+     * (when the status bit HasWeapon is set) m_weapon must be non-null (unchecked). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Clears the status bit AirAttack and the abilities Attack and UseWeapon, and calls fn_800A2CE4
-     * with m_effect. m_player and m_effect must be non-null (unchecked). */
+    /* Clears the status bit AirAttack and the abilities Attack and UseWeapon, and stops the air
+     * jet. m_player and m_effect must be non-null (unchecked). */
     virtual void Finalize(Type::Id nextId);
     /* Marks the command as received for command types 0x102 and 0x103. command must be non-null
      * (unchecked). */

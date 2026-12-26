@@ -40,7 +40,7 @@ void WallJump::Initialize(Type::Id, const InitializeArgs &args) {
     if (fn_80092694(wjArgs->field_0x8, wjArgs->field_0x14)) {
         m_timer = 4.0f;
         m_player->field_0x18 = m_jumpDir * 200.0f;
-        fn_800A2D54(m_player->m_effect, 5.0f);
+        m_player->m_effect->StartBelt(5.0f);
     } else {
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_timer = 0.75f;
@@ -53,7 +53,7 @@ void WallJump::Finalize(Type::Id) {
     m_player->m_status.Reset(PlayerStatus::Gravity);
     m_player->m_status.Reset(PlayerStatus::JumpDash);
     m_player->m_collisionEventHandler.Clear();
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
 }
 
 void WallJump::Update(float dt) {

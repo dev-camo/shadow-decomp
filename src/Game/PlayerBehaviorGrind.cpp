@@ -96,7 +96,7 @@ void Grind::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motionEventHandler = boost::bind(&Grind::fn_800816F0, this, _1);
     m_state = 0;
     m_player->m_motion->SetLookAtTarget(true);
-    fn_800A2C70(m_player->m_effect);
+    m_player->m_effect->StartGrind();
 }
 
 void Grind::Finalize(Type::Id) {
@@ -115,7 +115,7 @@ void Grind::Finalize(Type::Id) {
     m_player->m_rotation.z = zero;
     m_player->m_motionEventHandler.Clear();
     m_player->m_motion->SetLookAtTarget(false);
-    fn_800A2C4C(m_player->m_effect);
+    m_player->m_effect->StopGrind();
 }
 
 void Grind::OnCommand(CharCommand *command) {
@@ -171,7 +171,7 @@ void Grind::Update(float dt) {
         return;
     }
 
-    bool spark = false;
+    bool playing = false;
     switch (m_state) {
     case 0:
         m_player->m_motion->SetMotion(PlayerMotion::STATE_GRIND, 10.0f);
@@ -181,7 +181,7 @@ void Grind::Update(float dt) {
         if (m_rail.GetKind() == Path::KIND_GRIND_DAMAGE) {
             m_player->ReceiveCommand(new DamageCommand(1.0f, 4));
         }
-        spark = true;
+        playing = true;
         if (m_flags.Test(1)) {
             m_state = 2;
             m_rail.GetTransform(0, &m_forward, &m_up);
@@ -253,7 +253,7 @@ void Grind::Update(float dt) {
         }
         break;
     case 5:
-        spark = true;
+        playing = true;
         if (IsMotionEnd(m_player)) {
             m_state = 0;
         }
@@ -279,7 +279,7 @@ void Grind::Update(float dt) {
     m_flags.Reset(1);
     m_flags.Reset(2);
     m_flags.Reset(3);
-    fn_800A2C28(m_player->m_effect, spark);
+    m_player->m_effect->SetGrindPlaying(playing);
 }
 
 Path Grind::fn_80081788(RelativeDirection *side) {

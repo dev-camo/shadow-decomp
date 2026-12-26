@@ -42,7 +42,7 @@ void ShadowExecuter::Update(float) {
  * has marked it as received:
  * - Each command but AccelerateInputCommand (1) and SetTransparentCommand (0x17) is passed on to
  *   PlayerBase::AddHistoryCommand. A StartActionCommand (0x106) ends the slow time while the status
- *   bit Slow is set (fn_800A29E4 of the player's effect task) and is marked.
+ *   bit Slow is set (Effect::StopSlow) and is marked.
  * - The current behaviour's OnCommand.
  * - Player::Executer's OnCommand.
  * - DamageCommand (7) changes to Dead when PlayerBase::IsDamageFatal is true, otherwise to Damage,
@@ -61,7 +61,7 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x106:
         if (m_player->m_status.Test(PlayerStatus::Slow)) {
-            fn_800A29E4(m_player->m_effect);
+            m_player->m_effect->StopSlow();
             command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
@@ -151,17 +151,17 @@ void ShadowExecuter::UpdateAwake() {
         StageStatus *stageStatus = StageStatus::Instance();
         if (stageStatus->m_gauges.m_states[HeroDarkGauges::DARK].value >=
             stageStatus->m_gauges.m_states[HeroDarkGauges::DARK].max) {
-            fn_800A2C00(m_player->m_effect);
+            m_player->m_effect->StartDarkAwake();
         } else if (stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].value >=
                    stageStatus->m_gauges.m_states[HeroDarkGauges::HERO].max) {
-            fn_800A2BD8(m_player->m_effect);
+            m_player->m_effect->StartHeroAwake();
         }
     }
 }
 
 /* While the status bit Super is set, takes one of the player's rings each second, unless bit 1 of
  * the player's flags at 0x214 is set. When no ring is left, the player dies (Dead) while
- * SuperFlight is set, and otherwise loses Super (fn_800A2B44 of the player's effect task). */
+ * SuperFlight is set, and otherwise loses Super (Effect::StopSuper). */
 void ShadowExecuter::UpdateSuper() {
     if (!m_player->m_status.Test(PlayerStatus::Super)) {
         return;
@@ -182,7 +182,7 @@ void ShadowExecuter::UpdateSuper() {
         if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
             ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
         } else {
-            fn_800A2B44(m_player->m_effect);
+            m_player->m_effect->StopSuper();
         }
     }
 }
@@ -191,7 +191,7 @@ void ShadowExecuter::UpdateSlow() {
     if (m_player->m_status.Test(PlayerStatus::Slow)) {
         if (StageStatus::Instance()->m_gauges.m_states[HeroDarkGauges::HERO].value <= 0.0f ||
             !m_player->m_status.Test(PlayerStatus::HeroAwake)) {
-            fn_800A29E4(m_player->m_effect);
+            m_player->m_effect->StopSlow();
         }
     }
 }

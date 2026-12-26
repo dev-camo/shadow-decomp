@@ -142,13 +142,13 @@ void Sliding::fn_8008DA10(float) {
 }
 
 void Sliding::fn_8008D9B0() {
-    fn_800A2D54(m_player->m_effect, s_minRadius - MetersToUnits(0.01f));
+    m_player->m_effect->StartBelt(s_minRadius - MetersToUnits(0.01f));
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_SLIDING);
 }
 
 void Sliding::fn_8008D960() {
-    fn_800A2D30(m_player->m_effect);
+    m_player->m_effect->StopBelt();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
 }
