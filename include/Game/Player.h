@@ -28,7 +28,7 @@ class Player : public PlayerBase {
     virtual void Show();
     virtual void Hide();
     virtual bool IsHidden();
-    virtual void SetHeldObject(const boost::weak_ptr<PickupCharInfo> &target);
+    virtual void SetHeldObject(const boost::weak_ptr<PickupCharInfo> &object);
     virtual void ClearHeldObject();
     virtual void DropHeldObject();
     virtual boost::weak_ptr<PickupCharInfo> GetHeldObject();

@@ -14,65 +14,56 @@ class PickupCharInfo;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsThrow (class name from RTTI at 0x804B0E40 in USA (GUPE8P), with
- * Player::Behavior::InitializeArgs as its only base): the arguments for Throw, 0x10 bytes. Holds a
- * weak_ptr to the PickupCharInfo to throw at 0x8. Member name is inferred. */
+/* Player::Behavior::InitializeArgsThrow (class name from RTTI): the arguments for Throw, 0x10
+ * bytes. ThrowCommand builds them. The constructor (0x8009B1AC in USA (GUPE8P)) and the destructor
+ * (0x8009B13C) are defined in the class: their only copies are in the file of that command. The
+ * member's name is inferred. */
 class InitializeArgsThrow : public InitializeArgs {
   public:
-    InitializeArgsThrow(const boost::weak_ptr<PickupCharInfo> &target)
-        : InitializeArgs(Type::Throw), m_target(target) {}
+    InitializeArgsThrow(const boost::weak_ptr<PickupCharInfo> &object)
+        : InitializeArgs(Type::Throw), m_object(object) {}
     virtual ~InitializeArgsThrow() {}
 
-    /* 0x08 */ boost::weak_ptr<PickupCharInfo> m_target;
+    /* 0x08 */ boost::weak_ptr<PickupCharInfo> m_object; /* empty: the one that the player holds */
 };
 CHECK_SIZEOF(InitializeArgsThrow, 0x10);
-CHECK_OFFSETOF(InitializeArgsThrow, m_target, 0x08);
+CHECK_OFFSETOF(InitializeArgsThrow, m_object, 0x08);
 
-/* Player::Behavior::Throw (class name from RTTI, with Player::Behavior::Behavior as its base): the
- * player throw behaviour (0x24 bytes). Parameter, helper and private member names are inferred. */
+/* Player::Behavior::Throw (class name from RTTI): the player throws the object that it holds, 0x24
+ * bytes. The names of its functions, members and enumerators are inferred. */
 class Throw : public Behavior {
   public:
-    /* Leaves m_mode uninitialized; Initialize() must run before Update(). */
+    enum Mode { MODE_START = 0, MODE_THROWN };
+    enum Flag {
+        FLAG_RELEASE_OBJECT = 0 /* the hands let go (motion event 0x5000 with the value 3) */
+    };
+
     Throw(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Throw();
-    /* dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on mismatch). Returns
-     * false when both throwArgs.m_target and m_player->GetHeldObject() have expired; true
-     * otherwise. m_player must be non-null (unchecked). */
+    /* args: InitializeArgsThrow. False when there is no object in it and the player holds none. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Throw: dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on
-     * mismatch); if throwArgs.m_target has not expired, passes it to m_player->SetHeldObject().
-     * Calls m_player->StartIgnoreInput(), plays STATE_THROW (blend 0.0f), installs fn_8008FA9C
-     * bound to a raw this pointer as m_player->m_motionEventHandler (Finalize() must clear it
-     * before Throw is destroyed), clears the status bit PickupFinished, resets m_mode to 0 and
-     * clears m_flags. m_player and m_player->m_motion must be non-null (unchecked). */
+    /* args: InitializeArgsThrow. The player takes the object in it, if there is one, and plays
+     * STATE_THROW (blend 0.0f). Its input is ignored until Finalize. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
-    /* Exits Throw: calls m_player->ClearHeldObject(), clears m_player->m_motionEventHandler and
-     * calls m_player->EndIgnoreInput(). m_player must be non-null (unchecked). */
+    /* Also empties the player's hands (ClearHeldObject). */
     virtual void Finalize(Type::Id nextId);
-    /* Empty override. */
+    /* Empty. */
     virtual void OnCommand(CharCommand *command);
-    /* When m_mode == 0 and m_flags bit 0 is set, calls ThrowHeldObject(m_player) and increments
-     * m_mode. When IsMotionEnd(m_player) succeeds, calls ThrowHeldObject(m_player) and requests
-     * Idle via m_player->m_executer->ChangeBehavior (the executer can decline). m_player,
-     * m_player->m_executer (when IsMotionEnd succeeds), and m_player->m_sound (inside
-     * ThrowHeldObject when a held PickupCharInfo is present) must be non-null (unchecked). */
+    /* Throws the object (ThrowHeldObject) when FLAG_RELEASE_OBJECT is set, at the latest at the end
+     * of the motion, and then requests Idle. */
     virtual void Update(float dt);
-    /* Empty override. */
     virtual void PrintDebug();
 
-    /* Allocates a Throw for the player and constructs it when allocation succeeds (name
-     * inferred). */
+    /* For the descriptor (see BehaviorDesc). */
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Motion event callback bound to m_player->m_motionEventHandler: sets m_flags bit 0 when
-     * event.eventId is 0x5000 and *static_cast<const int *>(event.payload) == 3 (event.payload is
-     * not checked). */
-    void fn_8008FA9C(MotionEventArgs &event);
+    /* The player's m_motionEventHandler: sets FLAG_RELEASE_OBJECT. */
+    void OnMotionEvent(MotionEventArgs &event);
 
-    /* 0x1C */ int m_mode;
-    /* 0x20 */ UnkBitFlagWord<u32> m_flags;
+    /* 0x1C */ int m_mode;                  /* Mode */
+    /* 0x20 */ UnkBitFlagWord<u32> m_flags; /* Flag */
 };
 CHECK_SIZEOF(Throw, 0x24);
 

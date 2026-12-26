@@ -1,6 +1,6 @@
-/* Player::Behavior::DriveVehicle (class name from RTTI): DriveVehicle behaviour. File name
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Player::Behavior::DriveVehicle (class name from RTTI): the player jumps onto a vehicle and drives
+ * it. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorDriveVehicle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
@@ -22,9 +22,8 @@
 
 namespace {
 
-/* Foot IK offset and rotation (in radians) for vehicle kind 7 (struct, member, and variable names
- * inferred; initialized at startup at USA (GUPE8P) 0x8007EEF8 into .bss 0x80576780 and
- * 0x80576798). */
+/* Where the player's right and left foot stand on the AirSaucer (vehicle kind 7): the position and
+ * the rotation relative to the player's place on it (the names are inferred). */
 struct FootOffset {
     FootOffset(const Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
 
@@ -56,9 +55,9 @@ DriveVehicle::DriveVehicle(const boost::shared_ptr<PlayerBase> &player)
 DriveVehicle::~DriveVehicle() {}
 
 bool DriveVehicle::CanInitialize(Type::Id, const InitializeArgs &args) {
-    const InitializeArgsDriveVehicle &vehArgs =
+    const InitializeArgsDriveVehicle &vehicleArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
-    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehicleArgs.m_vehicle.lock();
     if (vehicle.get() != 0 && vehicle->fn_801B67C4().expired()) {
         return true;
     }
@@ -66,26 +65,28 @@ bool DriveVehicle::CanInitialize(Type::Id, const InitializeArgs &args) {
 }
 
 void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
-    const InitializeArgsDriveVehicle &vehArgs =
+    const InitializeArgsDriveVehicle &vehicleArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     m_flags.Clear();
-    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehArgs.m_vehicle.lock();
+    boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehicleArgs.m_vehicle.lock();
     if (vehicle.get() == 0) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
-    boost::weak_ptr<CharInfo> opt0 = m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
-    if (!vehicle->fn_801B67CC(opt0)) {
+    boost::weak_ptr<CharInfo> driver =
+        m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
+    if (!vehicle->fn_801B67CC(driver)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
-    boost::weak_ptr<CharInfo> opt1 = m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
-    vehicle->fn_801B66F4(opt1);
+    boost::weak_ptr<CharInfo> shotOwner =
+        m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
+    vehicle->fn_801B66F4(shotOwner);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->m_weapon->UnkSlot6() == Weapon::Type::Stick) {
         m_player->m_weapon->UnkSlot11();
     }
-    m_vehicle = vehArgs.m_vehicle;
+    m_vehicle = vehicleArgs.m_vehicle;
     m_player->m_vehicle = m_vehicle;
     m_player->m_status.Set(PlayerStatus::Drive);
     m_player->m_status.Reset(PlayerStatus::OnGround);
@@ -108,7 +109,7 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     m_passedTime = 0.0f;
     m_startPos = m_player->m_position;
     m_startRot = m_player->m_rotation;
-    m_mode = 0;
+    m_mode = MODE_BOARDING;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetVehicleKind(vehicle->fn_801B6938());
@@ -129,7 +130,7 @@ void DriveVehicle::Finalize(Type::Id) {
     if (m_player->m_motion != 0) {
         m_player->m_motion->SetLookAtTarget(true);
     }
-    fn_8007DDA4();
+    LeaveVehicle();
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
     playerStatus->m_buttons.SetVehicleKind(0);
 }
@@ -145,16 +146,17 @@ void DriveVehicle::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 1:
-        if (m_flags.Test(1)) {
-            AccelerateInputCommand *accelCmd = static_cast<AccelerateInputCommand *>(command);
-            vehicle->ReceiveCommand(new AccelerateInputCommand(accelCmd->m_vector, 4));
+        if (m_flags.Test(FLAG_DRIVING)) {
+            AccelerateInputCommand *accelerateCommand =
+                static_cast<AccelerateInputCommand *>(command);
+            vehicle->ReceiveCommand(new AccelerateInputCommand(accelerateCommand->m_vector, 4));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x15:
-        if (m_flags.Test(1)) {
-            ControlVehicleCommand *ctrlCmd = static_cast<ControlVehicleCommand *>(command);
-            vehicle->ReceiveCommand(new ControlVehicleCommand(ctrlCmd->m_control, 4));
+        if (m_flags.Test(FLAG_DRIVING)) {
+            ControlVehicleCommand *controlCommand = static_cast<ControlVehicleCommand *>(command);
+            vehicle->ReceiveCommand(new ControlVehicleCommand(controlCommand->m_control, 4));
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -164,22 +166,22 @@ void DriveVehicle::OnCommand(CharCommand *command) {
 void DriveVehicle::Update(float dt) {
     m_passedTime += dt;
     if (m_vehicle.expired()) {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_LEAVE);
     } else {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
         switch (m_mode) {
-        case 0:
-            fn_8007DC60();
+        case MODE_BOARDING:
+            UpdateBoarding();
             break;
-        case 1:
-            fn_8007E51C();
+        case MODE_DRIVING:
+            UpdateSeat();
             break;
         }
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
         if (playerStatus != 0) {
             playerStatus->m_vehicle.SetHealth(vehicle->fn_801B64F8());
         }
-        if (m_flags.Test(2)) {
+        if (m_flags.Test(FLAG_FRAME_FROM_VEHICLE)) {
             m_player->m_motion->SetRequestedFrame(vehicle->fn_801B6224());
         }
         vehicle->fn_801B66AC(m_player->m_status.Test(PlayerStatus::IgnoreInput));
@@ -188,36 +190,36 @@ void DriveVehicle::Update(float dt) {
         m_player->field_0x18 = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
     }
     AlignToNormal(m_player, m_player->m_up);
-    if (m_flags.Test(0)) {
-        fn_8007DDA4();
+    if (m_flags.Test(FLAG_LEAVE)) {
+        LeaveVehicle();
         m_player->m_executer->ChangeBehavior(InitializeArgsJump(m_player->GetUp()));
     }
 }
 
-void DriveVehicle::fn_8007E51C() {
-    Vector3 pos;
-    UnkRotation3 rot;
-    fn_8007E28C(&pos, &rot);
-    m_player->m_position = pos;
-    m_player->m_rotation = rot;
+void DriveVehicle::UpdateSeat() {
+    Vector3 position;
+    UnkRotation3 rotation;
+    GetSeatTransform(&position, &rotation);
+    m_player->m_position = position;
+    m_player->m_rotation = rotation;
 }
 
-void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
+void DriveVehicle::GetSeatTransform(Vector3 *position, UnkRotation3 *rotation) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
-        vehicle->GetPosition(outPos, outRot);
+        vehicle->GetPosition(position, rotation);
         Matrix34 mat(lbl_805E0720);
-        mat.RotateY(outRot->y);
-        mat.RotateX(outRot->x);
-        mat.RotateZ(outRot->z);
-        *outPos += mat * Vector3(0.0f, m_player->GetRadius(), 0.0f);
+        mat.RotateY(rotation->y);
+        mat.RotateX(rotation->x);
+        mat.RotateZ(rotation->z);
+        *position += mat * Vector3(0.0f, m_player->GetRadius(), 0.0f);
         switch (vehicle->fn_801B6938()) {
         case 7:
-            if (m_flags.Test(1)) {
-                Matrix34 rightFoot(Matrix34::Translation(*outPos));
-                rightFoot.RotateY(outRot->y);
-                rightFoot.RotateX(outRot->x);
-                rightFoot.RotateZ(outRot->z);
+            if (m_flags.Test(FLAG_DRIVING)) {
+                Matrix34 rightFoot(Matrix34::Translation(*position));
+                rightFoot.RotateY(rotation->y);
+                rightFoot.RotateX(rotation->x);
+                rightFoot.RotateZ(rotation->z);
                 Matrix34 leftFoot(rightFoot);
                 rightFoot.Translate(s_footOffsets[0]->position);
                 rightFoot.RotateY(s_footOffsets[0]->rotation.y);
@@ -230,23 +232,23 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
                 leftFoot.RotateZ(s_footOffsets[1]->rotation.z);
                 m_player->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_LEG, leftFoot);
             }
-            outRot->x = 0.0f;
-            outRot->z = 0.0f;
+            rotation->x = 0.0f;
+            rotation->z = 0.0f;
             break;
         }
     } else {
-        *outPos = m_player->m_position;
-        *outRot = m_player->m_rotation;
+        *position = m_player->m_position;
+        *rotation = m_player->m_rotation;
     }
 }
 
-void DriveVehicle::fn_8007E124() {
+void DriveVehicle::StartDriving() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->fn_801B62C4(m_player->m_self);
-        m_flags.Set(1);
+        m_flags.Set(FLAG_DRIVING);
         if (vehicle->fn_801B622C()) {
-            m_flags.Set(2);
+            m_flags.Set(FLAG_FRAME_FROM_VEHICLE);
         }
         if (m_player->m_motion != 0) {
             vehicle->SetMaterialParam(m_player->m_motion->GetMaterialParam());
@@ -255,19 +257,19 @@ void DriveVehicle::fn_8007E124() {
     m_player->m_status.Set(PlayerStatus::InVehicle);
 }
 
-void DriveVehicle::fn_8007DDA4() {
+void DriveVehicle::LeaveVehicle() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->fn_801B6254();
-        boost::weak_ptr<CharInfo> opt0 =
+        boost::weak_ptr<CharInfo> driver =
             m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
-        vehicle->fn_801B6718(opt0);
+        vehicle->fn_801B6718(driver);
         vehicle->SetMaterialParam(0);
         m_vehicle.reset();
     }
     m_player->m_vehicle.reset();
-    m_flags.Reset(1);
-    m_flags.Reset(2);
+    m_flags.Reset(FLAG_DRIVING);
+    m_flags.Reset(FLAG_FRAME_FROM_VEHICLE);
     m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_RIGHT_LEG);
     m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_LEFT_LEG);
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->field_0x54);
@@ -277,17 +279,17 @@ void DriveVehicle::fn_8007DDA4() {
     m_player->m_status.Reset(PlayerStatus::InVehicle);
 }
 
-void DriveVehicle::fn_8007DC60() {
+void DriveVehicle::UpdateBoarding() {
     Vector3 targetPos;
     UnkRotation3 targetRot;
-    fn_8007E28C(&targetPos, &targetRot);
+    GetSeatTransform(&targetPos, &targetRot);
     if (m_passedTime >= 0.5f) {
         m_passedTime = 0.0f;
-        fn_8007E51C();
+        UpdateSeat();
         m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
-        fn_8007E124();
+        StartDriving();
         fn_8034DF48(6, m_player->field_0x54);
-        m_mode = 1;
+        m_mode = MODE_DRIVING;
     } else {
         float t = m_passedTime / 0.5f;
         m_player->m_position =
