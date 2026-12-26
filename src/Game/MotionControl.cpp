@@ -28,9 +28,10 @@ static MotionCurveBothEvaluator s_evaluateValueAndSlope;
  * last entry is the matrix that the first of them is blended with. */
 static Matrix34 s_matrices[5];
 
-/* The work of the blending callbacks (see fn_8041F290), of fn_8041A440 and of fn_804175C8, by the
- * index of the player: the blended values so far, whether the player waits, is done and has a
- * blended value, and its ratio. fn_8041B980 creates at most four players. */
+/* The work of the blending callbacks (see MotionStepBlendMatrixDynamicTranslate), of fn_8041A440
+ * and of fn_804175C8, by the index of the player: the blended values so far, whether the player
+ * waits, is done and has a blended value, and its ratio. fn_8041B980 creates at most four
+ * players. */
 static Matrix34 s_blendedMatrices[4];
 static Vector3 s_blendedVectors[4];
 static int s_isWaiting[4];
@@ -57,7 +58,7 @@ static void InterpolateTranslation(Matrix34 *result, const Matrix34 *a, const Ma
 
 /* Blends two matrices: their rotations as quaternions, interpolated, then normalised to unit
  * columns. */
-void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t) {
+void MotionBlendMatrixRotation(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t) {
     Quat blended;
     Quat rotationB;
     Quat rotationA;
@@ -72,18 +73,19 @@ void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t
 /* a and b are not pointers to const: the original reads the translation of each row of a and b
  * only after storing the blended translation of the previous row, which the compiler does only
  * when those stores may change them. */
-void fn_80420590(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
+void MotionBlendMatrix(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
     Matrix34 blended;
 
-    fn_8042062C(&blended, a, b, t);
+    MotionBlendMatrixRotation(&blended, a, b, t);
     InterpolateTranslation(&blended, a, b, t);
     *result = blended;
 }
 
-/* fn_804204C8, fn_8042043C, fn_804203AC and fn_80420308 evaluate the three curves of a track into
- * its vector. They read the curves through a pointer of their own: the original computes the
- * address of the first curve once, on the PS2 as well. */
-void fn_804204C8(void *data) {
+/* MotionEvalScaledVectorTrack, MotionEvalReflectedVectorTrack, MotionEvalVectorTrack and
+ * MotionEvalReciprocalVectorTrack evaluate the three curves of a track into its vector. They read
+ * the curves through a pointer of their own: the original computes the address of the first curve
+ * once, on the PS2 as well. */
+void MotionEvalScaledVectorTrack(void *data) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
@@ -103,7 +105,7 @@ void fn_804204C8(void *data) {
     }
 }
 
-void fn_8042043C(void *data) {
+void MotionEvalReflectedVectorTrack(void *data) {
     MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
@@ -118,9 +120,9 @@ void fn_8042043C(void *data) {
     }
 }
 
-void fn_80420438(void *data) {}
+void MotionEvalEmptyTrack(void *data) {}
 
-void fn_804203AC(void *data) {
+void MotionEvalVectorTrack(void *data) {
     MotionVectorTrack *track = (MotionVectorTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
@@ -136,7 +138,7 @@ void fn_804203AC(void *data) {
 }
 
 /* Stores the reciprocals of the values. */
-void fn_80420308(void *data) {
+void MotionEvalReciprocalVectorTrack(void *data) {
     MotionVectorTrack *track = (MotionVectorTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
@@ -152,7 +154,7 @@ void fn_80420308(void *data) {
 }
 
 /* Negates the components of the vector as the options say. */
-void fn_804202B8(void *data) {
+void MotionMirrorScaledVectorTrack(void *data) {
     MotionScaledVectorTrack *track = static_cast<MotionScaledVectorTrack *>(data);
     PackNode *options = track->options;
 
@@ -167,10 +169,10 @@ void fn_804202B8(void *data) {
     }
 }
 
-/* The second callback of a scaled track whose node has a mirror: negates the vector of the track as
- * fn_804202B8 does, and when the mirror node has a track of the same kind, negates the mirror's
- * vector as its options say and exchanges the two vectors. */
-void fn_804201C0(void *data) {
+/* The second callback of a scaled track whose node has a mirror: negates the vector of the track
+ * as MotionMirrorScaledVectorTrack does, and when the mirror node has a track of the same kind,
+ * negates the mirror's vector as its options say and exchanges the two vectors. */
+void MotionSwapMirrorScaledVectorTrack(void *data) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
 
     PackNode *options = track->options;
@@ -206,7 +208,7 @@ void fn_804201C0(void *data) {
 }
 
 /* Reflects the components of the vector about the values that the options hold for them. */
-void fn_80420158(void *data) {
+void MotionMirrorReflectedVectorTrack(void *data) {
     MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
     PackNode *options = track->options;
 
@@ -223,8 +225,8 @@ void fn_80420158(void *data) {
 
 /* The second callback of a track whose node has a mirror: when the mirror node has a track of the
  * same kind, moves each of the two vectors to the other node and exchanges them; otherwise reflects
- * the vector of the track as fn_80420158 does. */
-void fn_8041FF0C(void *data) {
+ * the vector of the track as MotionMirrorReflectedVectorTrack does. */
+void MotionSwapMirrorReflectedVectorTrack(void *data) {
     MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
 
     PackNode *options = track->options;
@@ -288,9 +290,9 @@ void fn_8041FF0C(void *data) {
     }
 }
 
-void fn_8041FF08(void *data) {}
+void MotionMirrorEmptyTrack(void *data) {}
 
-void fn_8041FED0(void *data) {
+void MotionStepSingleStaticTranslate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     lbl_805F13A8->GetTop()->Translate(*step->value);
@@ -299,7 +301,7 @@ void fn_8041FED0(void *data) {
 /* Rotates the matrix on top of the matrix stack by the three angles of a vector (radians), each
  * truncated to whole angle units of which only the low 16 bits are used; an angle that truncates
  * to zero is skipped. */
-void fn_8041FD70(void *data) {
+void MotionStepSingleStaticRotate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *rotation = step->value;
     MotionAngles units;
@@ -318,10 +320,10 @@ void fn_8041FD70(void *data) {
     }
 }
 
-void fn_8041FD6C(void *data) {}
+void MotionStepEmpty(void *data) {}
 
-/* The same as fn_8041E420. */
-void fn_8041FD0C(void *data) {
+/* The same as MotionStepBlendStaticScale. */
+void MotionStepSingleStaticScale(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
@@ -337,7 +339,7 @@ void fn_8041FD0C(void *data) {
  * the index is found. */
 #define MOTION_POINTER(type, pointers, number) (((type **)(pointers))[(unsigned int)(number)])
 
-void fn_8041FCC0(void *data) {
+void MotionStepSingleDynamicTranslate(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
     MotionTransformState *state = *(MotionTransformState **)data;
@@ -347,7 +349,7 @@ void fn_8041FCC0(void *data) {
     lbl_805F13A8->GetTop()->Translate(*offset);
 }
 
-void fn_8041FB4C(void *data) {
+void MotionStepSingleDynamicRotate(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
     MotionTransformState *state = *(MotionTransformState **)data;
@@ -369,7 +371,7 @@ void fn_8041FB4C(void *data) {
     }
 }
 
-void fn_8041FAD8(void *data) {
+void MotionStepSingleDynamicScale(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
     MotionTransformState *state = *(MotionTransformState **)data;
@@ -381,7 +383,7 @@ void fn_8041FAD8(void *data) {
     }
 }
 
-void fn_8041FA20(void *data) {
+void MotionStepBlendMatrixStaticTranslate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *offset = step->value;
     lbl_805F13A8->Push();
@@ -394,7 +396,7 @@ void fn_8041FA20(void *data) {
     lbl_805F13A8->GetTop()->Translate(*offset);
 }
 
-void fn_8041F7D0(void *data) {
+void MotionStepBlendMatrixStaticRotate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *rotation = step->value;
     MotionAngles units;
@@ -428,7 +430,7 @@ void fn_8041F7D0(void *data) {
     }
 }
 
-void fn_8041F6F0(void *data) {
+void MotionStepBlendMatrixStaticScale(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *scale = step->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
@@ -443,14 +445,16 @@ void fn_8041F6F0(void *data) {
     }
 }
 
-/* The callbacks from here to fn_8041D580, which fn_804194B8 installs for steps with tracks, combine
- * the values that the listed players have for the step and apply the result to the matrix on the
- * stack (behaviour inferred). fn_8041D580 and fn_8041D89C do so with a scale, fn_8041DBD4 with a
- * rotation and fn_8041E124 with a translation. A node with 1 in values[0] and a bit of
- * MOTION_NODE_SCALED_TRACK in values[1] gets the other four: fn_8041E618 and fn_8041E9C4 also scale
- * the matrices of the players in s_matrices; fn_8041F290 and fn_8041ED8C first move or turn those
- * matrices, combine their translations or rotations, and put the result in place of that part of
- * the matrix on the stack.
+/* The callbacks from here to MotionStepBlendDynamicPreScale, which fn_804194B8 installs for steps
+ * with tracks, combine the values that the listed players have for the step and apply the result
+ * to the matrix on the stack (behaviour inferred). MotionStepBlendDynamicPreScale and
+ * MotionStepBlendDynamicScale do so with a scale, MotionStepBlendDynamicRotate with a rotation and
+ * MotionStepBlendDynamicTranslate with a translation. A node with 1 in values[0] and a bit of
+ * MOTION_NODE_SCALED_TRACK in values[1] gets the other four: MotionStepBlendMatrixDynamicPreScale
+ * and MotionStepBlendMatrixDynamicScale also scale the matrices of the players in s_matrices;
+ * MotionStepBlendMatrixDynamicTranslate and MotionStepBlendMatrixDynamicRotate first move or turn
+ * those matrices, combine their translations or rotations, and put the result in place of that
+ * part of the matrix on the stack.
  *
  * The value of a player goes into the value of the player that its unknown0C names, or into the
  * result when that is -1. With MOTION_BLEND_FLAG_1 it is blended with what is there, by its ratio
@@ -460,7 +464,7 @@ void fn_8041F6F0(void *data) {
  * those with -1 in unknown0C wait as well. The passes repeat until none has to wait. s_isDone marks
  * the players that are done, s_hasBlended those with a value in the work array (s_blendedVectors or
  * s_blendedMatrices). */
-void fn_8041F290(void *data) {
+void MotionStepBlendMatrixDynamicTranslate(void *data) {
     int i;
     int j;
     int index;
@@ -477,7 +481,7 @@ void fn_8041F290(void *data) {
     Vector3 parent;
 
 #ifndef SHADOW_MATCHING
-    /* See fn_8041DBD4. */
+    /* See MotionStepBlendDynamicRotate. */
     fn_804114D0(&result, 0);
 #endif
 
@@ -592,7 +596,7 @@ void fn_8041F290(void *data) {
     *lbl_805F13A8->GetTop() = matrix;
 }
 
-void fn_8041ED8C(void *data) {
+void MotionStepBlendMatrixDynamicRotate(void *data) {
     int i;
     int j;
     int index;
@@ -606,7 +610,7 @@ void fn_8041ED8C(void *data) {
     Matrix34 result;
 
 #ifndef SHADOW_MATCHING
-    /* See fn_8041DBD4. */
+    /* See MotionStepBlendDynamicRotate. */
     result = *lbl_805F13A8->GetTop();
 #endif
 
@@ -710,7 +714,7 @@ void fn_8041ED8C(void *data) {
                 if (i == 0) {
                     previous = &s_matrices[4];
                 }
-                fn_8042062C(destination, value, previous, s_ratios[index]);
+                MotionBlendMatrixRotation(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -720,7 +724,7 @@ void fn_8041ED8C(void *data) {
     fn_804113E8(0, &result);
 }
 
-void fn_8041E9C4(void *data) {
+void MotionStepBlendMatrixDynamicScale(void *data) {
     int i;
     int j;
     int index;
@@ -826,7 +830,7 @@ void fn_8041E9C4(void *data) {
     }
 }
 
-void fn_8041E618(void *data) {
+void MotionStepBlendMatrixDynamicPreScale(void *data) {
     int i;
     int j;
     int index;
@@ -931,15 +935,15 @@ void fn_8041E618(void *data) {
     }
 }
 
-void fn_8041E5E0(void *data) {
+void MotionStepBlendStaticTranslate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     lbl_805F13A8->GetTop()->Translate(*step->value);
 }
 
-/* The same as fn_8041FD70: rotates the matrix on top of the matrix stack by the three angles of
- * a vector, each truncated to whole angle units. */
-void fn_8041E480(void *data) {
+/* The same as MotionStepSingleStaticRotate: rotates the matrix on top of the matrix stack by the
+ * three angles of a vector, each truncated to whole angle units. */
+void MotionStepBlendStaticRotate(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *rotation = step->value;
     MotionAngles units;
@@ -958,7 +962,7 @@ void fn_8041E480(void *data) {
     }
 }
 
-void fn_8041E420(void *data) {
+void MotionStepBlendStaticScale(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
@@ -966,7 +970,7 @@ void fn_8041E420(void *data) {
     }
 }
 
-void fn_8041E124(void *data) {
+void MotionStepBlendDynamicTranslate(void *data) {
     int i;
     int j;
     int index;
@@ -980,7 +984,7 @@ void fn_8041E124(void *data) {
     Vector3 translation;
 
 #ifndef SHADOW_MATCHING
-    /* See fn_8041DBD4. */
+    /* See MotionStepBlendDynamicRotate. */
     result.x = result.y = result.z = 0.0f;
 #endif
 
@@ -1066,7 +1070,7 @@ void fn_8041E124(void *data) {
     lbl_805F13A8->GetTop()->Translate(result);
 }
 
-void fn_8041DBD4(void *data) {
+void MotionStepBlendDynamicRotate(void *data) {
     int i;
     int j;
     int index;
@@ -1082,7 +1086,8 @@ void fn_8041DBD4(void *data) {
     //! @bug The original uses result unset when every listed player has a player in unknown0C (or
     //! none is listed), and when the first one has and a later one is blended into result. Portable
     //! builds start with the value that leaves the matrix on the stack unchanged. The same holds
-    //! for fn_8041E124, fn_8041ED8C and fn_8041F290.
+    //! for MotionStepBlendDynamicTranslate, MotionStepBlendMatrixDynamicRotate and
+    //! MotionStepBlendMatrixDynamicTranslate.
 #ifndef SHADOW_MATCHING
     result.SetIdentity();
 #endif
@@ -1183,7 +1188,7 @@ void fn_8041DBD4(void *data) {
                 if (i == 0) {
                     fn_8041116C(previous, &state->matrix);
                 }
-                fn_8042062C(destination, value, previous, s_ratios[index]);
+                MotionBlendMatrixRotation(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -1193,7 +1198,7 @@ void fn_8041DBD4(void *data) {
     lbl_805F13A8->GetTop()->Multiply(result);
 }
 
-void fn_8041D89C(void *data) {
+void MotionStepBlendDynamicScale(void *data) {
     int i;
     int j;
     int index;
@@ -1288,7 +1293,7 @@ void fn_8041D89C(void *data) {
     }
 }
 
-void fn_8041D580(void *data) {
+void MotionStepBlendDynamicPreScale(void *data) {
     int i;
     int j;
     int index;
@@ -1606,7 +1611,7 @@ void fn_8041CA78(int *trackBytes, int *nodeBytes, int *transformCount, int playe
 
 void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node) {
     if (node->values[1] & MOTION_NODE_TRACK_400) {
-        (*next)->first = fn_80420308;
+        (*next)->first = MotionEvalReciprocalVectorTrack;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
         (*next)->next = 0;
         if (*last != 0) {
@@ -1616,8 +1621,8 @@ void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node)
         *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_SCALED_TRACK) {
-        (*next)->first = fn_804204C8;
-        (*next)->second = fn_804202B8;
+        (*next)->first = MotionEvalScaledVectorTrack;
+        (*next)->second = MotionMirrorScaledVectorTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaledTrackStorage *)*next + 1);
         ((MotionScaledTrackStorage *)*next)->data.options = node;
@@ -1628,8 +1633,8 @@ void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node)
         *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_TRACK_40) {
-        (*next)->first = fn_80420438;
-        (*next)->second = fn_8041FF08;
+        (*next)->first = MotionEvalEmptyTrack;
+        (*next)->second = MotionMirrorEmptyTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
         ((MotionReflectedTrackStorage *)*next)->data.options = node;
@@ -1639,8 +1644,8 @@ void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node)
         *last = *next;
         *next = nextTrack;
     } else if (node->values[1] & MOTION_NODE_REFLECTED_TRACK) {
-        (*next)->first = fn_8042043C;
-        (*next)->second = fn_80420158;
+        (*next)->first = MotionEvalReflectedVectorTrack;
+        (*next)->second = MotionMirrorReflectedVectorTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
         ((MotionReflectedTrackStorage *)*next)->data.options = node;
@@ -1651,7 +1656,7 @@ void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node)
         *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_TRACK_380) {
-        (*next)->first = fn_804203AC;
+        (*next)->first = MotionEvalVectorTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
         if (*last != 0) {
@@ -1724,7 +1729,7 @@ void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
                 MotionScaledTrackStorage *storage = (MotionScaledTrackStorage *)(*track);
                 storage->data.mirrorOptions = mirror;
                 storage->data.mirrorTrackNode = mirrorTrack;
-                (*track)->second = fn_804201C0;
+                (*track)->second = MotionSwapMirrorScaledVectorTrack;
                 mirrorTrack->second = 0;
                 if (mirror->values[1] & MOTION_NODE_SCALED_TRACK) {
                     mirrorTrack = mirrorTrack->next;
@@ -1745,7 +1750,7 @@ void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
                 MotionReflectedTrackStorage *storage = (MotionReflectedTrackStorage *)(*track);
                 storage->data.mirrorOptions = mirror;
                 storage->data.mirrorTrackNode = mirrorTrack;
-                (*track)->second = fn_8041FF0C;
+                (*track)->second = MotionSwapMirrorReflectedVectorTrack;
                 mirrorTrack->second = 0;
                 if (mirror->values[1] & MOTION_NODE_REFLECTED_TRACK) {
                     mirrorTrack = mirrorTrack->next;
@@ -1852,7 +1857,7 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             stepTrack->state = &blends[i];
             work = stepTrack + 1;
         }
-        step->apply = fn_8041FAD8;
+        step->apply = MotionStepSingleDynamicScale;
         step->next = (MotionNodeStep *)work;
         step = step->next;
     }
@@ -1886,14 +1891,14 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             }
         }
         if (definition->values[0] != 4) {
-            step->apply = fn_8041FCC0;
+            step->apply = MotionStepSingleDynamicTranslate;
         }
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)step;
         staticStep->data.value = (const Vector3 *)definition->rows[0];
         work = staticStep + 1;
         if (definition->values[0] != 4) {
-            step->apply = fn_8041FED0;
+            step->apply = MotionStepSingleStaticTranslate;
         }
     }
     step->next = (MotionNodeStep *)work;
@@ -1919,7 +1924,7 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             stepTrack->state = &blends[i];
             work = stepTrack + 1;
         }
-        step->apply = fn_8041FB4C;
+        step->apply = MotionStepSingleDynamicRotate;
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)step;
         staticStep->data.value = (const Vector3 *)definition->rows[1];
@@ -1927,10 +1932,10 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         switch (definition->values[4]) {
         case 0:
         default:
-            step->apply = fn_8041FD70;
+            step->apply = MotionStepSingleStaticRotate;
             break;
         case 6:
-            step->apply = fn_8041FD6C;
+            step->apply = MotionStepEmpty;
             break;
         }
     }
@@ -1951,12 +1956,12 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             stepTrack->state = &blends[i];
             work = stepTrack + 1;
         }
-        step->apply = fn_8041FAD8;
+        step->apply = MotionStepSingleDynamicScale;
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)step;
         staticStep->data.value = (const Vector3 *)definition->rows[2];
         work = staticStep + 1;
-        step->apply = fn_8041FD0C;
+        step->apply = MotionStepSingleStaticScale;
     }
     step->next = 0;
     *nextNode = (MotionNode *)work;
@@ -2806,7 +2811,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
                 if (i == 0) {
                     previous = &control->unknown30;
                 }
-                fn_80420590(destination, value, previous, s_ratios[index]);
+                MotionBlendMatrix(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -3196,27 +3201,27 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
 void fn_8041966C(MotionNode *node) {
     MotionNodeStep *step = node->steps;
     if (node->flags & MOTION_NODE_TRACK_400) {
-        step->apply = fn_8041FAD8;
+        step->apply = MotionStepSingleDynamicScale;
         step = step->next;
     }
     if (node->flags & MOTION_NODE_SCALED_TRACK) {
-        step->apply = fn_8041FCC0;
+        step->apply = MotionStepSingleDynamicTranslate;
     } else {
-        step->apply = fn_8041FED0;
+        step->apply = MotionStepSingleStaticTranslate;
     }
     step = step->next;
     if (!(node->flags & MOTION_NODE_TRACK_40)) {
         if (node->flags & MOTION_NODE_REFLECTED_TRACK) {
-            step->apply = fn_8041FB4C;
+            step->apply = MotionStepSingleDynamicRotate;
         } else {
-            step->apply = fn_8041FD70;
+            step->apply = MotionStepSingleStaticRotate;
         }
     }
     step = step->next;
     if (node->flags & MOTION_NODE_TRACK_380) {
-        step->apply = fn_8041FAD8;
+        step->apply = MotionStepSingleDynamicScale;
     } else {
-        step->apply = fn_8041FD0C;
+        step->apply = MotionStepSingleStaticScale;
     }
     if (node->first != 0) {
         fn_8041966C(node->first);
@@ -3231,51 +3236,51 @@ void fn_804194B8(MotionNode *node) {
     if (node->definition->values[0] == 1 &&
         (node->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         if (node->flags & MOTION_NODE_TRACK_400) {
-            step->apply = fn_8041E618;
+            step->apply = MotionStepBlendMatrixDynamicPreScale;
             step = step->next;
         }
         if (node->flags & MOTION_NODE_SCALED_TRACK) {
-            step->apply = fn_8041F290;
+            step->apply = MotionStepBlendMatrixDynamicTranslate;
         } else {
-            step->apply = fn_8041FA20;
+            step->apply = MotionStepBlendMatrixStaticTranslate;
         }
         step = step->next;
         if (!(node->flags & MOTION_NODE_TRACK_40)) {
             if (node->flags & MOTION_NODE_REFLECTED_TRACK) {
-                step->apply = fn_8041ED8C;
+                step->apply = MotionStepBlendMatrixDynamicRotate;
             } else {
-                step->apply = fn_8041F7D0;
+                step->apply = MotionStepBlendMatrixStaticRotate;
             }
         }
         step = step->next;
         if (node->flags & MOTION_NODE_TRACK_380) {
-            step->apply = fn_8041E9C4;
+            step->apply = MotionStepBlendMatrixDynamicScale;
         } else {
-            step->apply = fn_8041F6F0;
+            step->apply = MotionStepBlendMatrixStaticScale;
         }
     } else {
         if (node->flags & MOTION_NODE_TRACK_400) {
-            step->apply = fn_8041D580;
+            step->apply = MotionStepBlendDynamicPreScale;
             step = step->next;
         }
         if (node->flags & MOTION_NODE_SCALED_TRACK) {
-            step->apply = fn_8041E124;
+            step->apply = MotionStepBlendDynamicTranslate;
         } else {
-            step->apply = fn_8041E5E0;
+            step->apply = MotionStepBlendStaticTranslate;
         }
         step = step->next;
         if (!(node->flags & MOTION_NODE_TRACK_40)) {
             if (node->flags & MOTION_NODE_REFLECTED_TRACK) {
-                step->apply = fn_8041DBD4;
+                step->apply = MotionStepBlendDynamicRotate;
             } else {
-                step->apply = fn_8041E480;
+                step->apply = MotionStepBlendStaticRotate;
             }
         }
         step = step->next;
         if (node->flags & MOTION_NODE_TRACK_380) {
-            step->apply = fn_8041D89C;
+            step->apply = MotionStepBlendDynamicScale;
         } else {
-            step->apply = fn_8041E420;
+            step->apply = MotionStepBlendStaticScale;
         }
     }
     if (node->first != 0) {
@@ -3805,11 +3810,11 @@ void fn_80418044(_stMtnPlayWork *control) {
                         control->unknown30 = *lbl_805F13A8->GetTop();
                         s_matrices[4] = control->unknown30;
                         lbl_805F13A8->Pop();
-                        fn_80420590(&result, &result, &control->unknown30,
-                                    player->blend->ratioSecond);
+                        MotionBlendMatrix(&result, &result, &control->unknown30,
+                                          player->blend->ratioSecond);
                     }
                 } else {
-                    fn_80420590(&result, &result, &previous, player->blend->ratioSecond);
+                    MotionBlendMatrix(&result, &result, &previous, player->blend->ratioSecond);
                 }
                 previous = result;
             }

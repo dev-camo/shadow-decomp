@@ -361,11 +361,13 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
  * creator fn_8041C854 stores there the pack node whose values[1] selects the tracks it creates,
  * and steps 0xF0 bytes past either curve track node (the node and 0xE0 bytes of data). */
 
-/* The bits of values[1] for which fn_8041C854 creates the track of fn_804204C8 and fn_804202B8
- * (MotionScaledVectorTrack) and the track of fn_8042043C and fn_80420158
+/* The bits of values[1] for which fn_8041C854 creates the track of MotionEvalScaledVectorTrack and
+ * MotionMirrorScaledVectorTrack (MotionScaledVectorTrack) and the track of
+ * MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack
  * (MotionReflectedVectorTrack). Bit 0x40 (MOTION_NODE_TRACK_40) takes precedence over the
- * reflected-track bits: it selects the track of the empty fn_80420438 and fn_8041FF08 instead. The
- * groups 0x400 and 0x380 select further steps of a node (see MotionNodeStep; meaning unknown). */
+ * reflected-track bits: it selects the track of the empty MotionEvalEmptyTrack and
+ * MotionMirrorEmptyTrack instead. The groups 0x400 and 0x380 select further steps of a node (see
+ * MotionNodeStep; meaning unknown). */
 #define MOTION_NODE_SCALED_TRACK 0x7
 #define MOTION_NODE_REFLECTED_TRACK 0x38
 #define MOTION_NODE_TRACK_40 0x40
@@ -376,14 +378,14 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
  * copies the name of the node, replaces the "l" of its first "_l" with "r" and looks up the node of
  * that name. In the node's scaled track, and in its reflected track unless either node has bit
  * 0x40 of values[1], it stores the mirror node (mirrorOptions) and the mirror's corresponding track
- * node (mirrorTrackNode, whose data follows it), installs fn_804201C0 (scaled) or fn_8041FF0C
- * (reflected) as the second callback of the track and clears the second callback of the mirror's
- * track node. Those callbacks use the mirror's track only when the mirror node has a track of the
- * same kind. */
+ * node (mirrorTrackNode, whose data follows it), installs MotionSwapMirrorScaledVectorTrack
+ * (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected) as the second callback of the track
+ * and clears the second callback of the mirror's track node. Those callbacks use the mirror's track
+ * only when the mirror node has a track of the same kind. */
 
-/* The track of fn_804204C8 and fn_804202B8 (name after fn_804204C8): a factor at 0x10 that
- * scales the vector when it is positive, and the options that fn_804202B8 negates the vector by at
- * 0x14. */
+/* The track of MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (name after
+ * MotionEvalScaledVectorTrack): a factor at 0x10 that scales the vector when it is positive, and
+ * the options that MotionMirrorScaledVectorTrack negates the vector by at 0x14. */
 typedef struct MotionScaledVectorTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
@@ -396,9 +398,10 @@ typedef struct MotionScaledVectorTrack {
 CHECK_OFFSETOF(MotionScaledVectorTrack, options, 0x14);
 CHECK_SIZEOF(MotionScaledVectorTrack, 0xE0);
 
-/* The track of fn_8042043C and fn_80420158 (name after fn_80420158): the options that fn_80420158
- * reflects the vector by at 0x10. fn_8041C854 also stores the options at 0x10 for the track of the
- * empty fn_80420438 and fn_8041FF08. */
+/* The track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack (name after
+ * MotionMirrorReflectedVectorTrack): the options that MotionMirrorReflectedVectorTrack reflects
+ * the vector by at 0x10. fn_8041C854 also stores the options at 0x10 for the track of the empty
+ * MotionEvalEmptyTrack and MotionMirrorEmptyTrack. */
 typedef struct MotionReflectedVectorTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
@@ -434,7 +437,7 @@ CHECK_SIZEOF(MotionStepTrack, 0x8);
  *
  * The callbacks of steps with tracks do not use these members: they move their data pointer past
  * the two words one at a time. The Xbox release stores the moved pointer back into the parameter
- * each time (0x36BC74 and 0x36BC85 in its version of fn_8041FCC0). */
+ * each time (0x36BC74 and 0x36BC85 in its version of MotionStepSingleDynamicTranslate). */
 typedef struct MotionDynamicStepData {
     /* 0x00 */ MotionPlayerList *playerList;
     /* 0x04 */ MotionTransformState *state;
@@ -528,10 +531,10 @@ int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, fl
 int fn_8041D1A0(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback, void *argument);
 MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId);
 
-/* The functions that fn_8042062C calls, defined in Game/fn_80420724.cpp (behaviour inferred): the
- * rotation of a matrix as a quaternion, the interpolation of two quaternions (t = 0 gives b and
- * t = 1 gives a; it always returns 1, which the caller ignores), and the rotation matrix of a
- * quaternion. */
+/* The functions that MotionBlendMatrixRotation calls, defined in Game/fn_80420724.cpp (behaviour
+ * inferred): the rotation of a matrix as a quaternion, the interpolation of two quaternions
+ * (t = 0 gives b and t = 1 gives a; it always returns 1, which the caller ignores), and the
+ * rotation matrix of a quaternion. */
 void fn_804208EC(Quat *quaternion, const Matrix34 *matrix);
 int fn_80420724(Quat *result, const Quat *a, const Quat *b, float t);
 void fn_80420B60(Matrix34 *matrix, const Quat *quaternion);
@@ -592,43 +595,45 @@ void fn_8041CD6C(const MotionNode *node, int playerIndex);
 void fn_8041CE74(const MotionNode *node, int playerIndex);
 MotionNode *fn_8041D448(MotionNode *node, unsigned int nodeId);
 
-void fn_8041D580(void *data);
-void fn_8041D89C(void *data);
-void fn_8041DBD4(void *data);
-void fn_8041E124(void *data);
-void fn_8041E618(void *data);
-void fn_8041E9C4(void *data);
-void fn_8041ED8C(void *data);
-void fn_8041F290(void *data);
-void fn_8041F6F0(void *data);
-void fn_8041F7D0(void *data);
-void fn_8041FA20(void *data);
-void fn_8041FAD8(void *data);
-void fn_8041FB4C(void *data);
-void fn_8041FCC0(void *data);
-void fn_8041E420(void *data);
-void fn_8041E480(void *data);
-void fn_8041E5E0(void *data);
-void fn_8041FD0C(void *data);
-void fn_8041FD70(void *data);
-void fn_8041FED0(void *data);
-/* The empty callbacks ignore their data: fn_8041FD6C is the callback of a step without tracks
- * (fn_8041BE30 installs it in place of fn_8041FD70 for a node whose values[4] is 6), fn_8041FF08
- * and fn_80420438 sit in track slots. */
-void fn_8041FD6C(void *data);
-void fn_8041FF08(void *data);
-void fn_8041FF0C(void *data);
-void fn_80420158(void *data);
-void fn_804201C0(void *data);
-void fn_804202B8(void *data);
-void fn_80420308(void *data);
-void fn_804203AC(void *data);
-void fn_80420438(void *data);
-void fn_8042043C(void *data);
-void fn_804204C8(void *data);
+/* Node step, track evaluation/mirror, and matrix blend helpers internal to MotionControl.cpp
+ * (all names inferred from their implementations). */
+void MotionStepBlendDynamicPreScale(void *data);
+void MotionStepBlendDynamicScale(void *data);
+void MotionStepBlendDynamicRotate(void *data);
+void MotionStepBlendDynamicTranslate(void *data);
+void MotionStepBlendMatrixDynamicPreScale(void *data);
+void MotionStepBlendMatrixDynamicScale(void *data);
+void MotionStepBlendMatrixDynamicRotate(void *data);
+void MotionStepBlendMatrixDynamicTranslate(void *data);
+void MotionStepBlendMatrixStaticScale(void *data);
+void MotionStepBlendMatrixStaticRotate(void *data);
+void MotionStepBlendMatrixStaticTranslate(void *data);
+void MotionStepSingleDynamicScale(void *data);
+void MotionStepSingleDynamicRotate(void *data);
+void MotionStepSingleDynamicTranslate(void *data);
+void MotionStepBlendStaticScale(void *data);
+void MotionStepBlendStaticRotate(void *data);
+void MotionStepBlendStaticTranslate(void *data);
+void MotionStepSingleStaticScale(void *data);
+void MotionStepSingleStaticRotate(void *data);
+void MotionStepSingleStaticTranslate(void *data);
+/* The empty callbacks ignore their data: MotionStepEmpty is the callback of a step without tracks
+ * (fn_8041BE30 installs it in place of MotionStepSingleStaticRotate for a node whose values[4] is
+ * 6); MotionMirrorEmptyTrack and MotionEvalEmptyTrack sit in track slots. */
+void MotionStepEmpty(void *data);
+void MotionMirrorEmptyTrack(void *data);
+void MotionSwapMirrorReflectedVectorTrack(void *data);
+void MotionMirrorReflectedVectorTrack(void *data);
+void MotionSwapMirrorScaledVectorTrack(void *data);
+void MotionMirrorScaledVectorTrack(void *data);
+void MotionEvalReciprocalVectorTrack(void *data);
+void MotionEvalVectorTrack(void *data);
+void MotionEvalEmptyTrack(void *data);
+void MotionEvalReflectedVectorTrack(void *data);
+void MotionEvalScaledVectorTrack(void *data);
 /* Blends two matrices (behaviour inferred): t = 0 gives b and t = 1 gives a. */
-void fn_80420590(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t);
-void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t);
+void MotionBlendMatrix(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t);
+void MotionBlendMatrixRotation(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t);
 }
 
 /* Returns whether player 0 of control is currently playing motionId (name inferred).
