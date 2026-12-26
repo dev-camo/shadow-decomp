@@ -44,10 +44,11 @@ class Meteor : public Gadget {
     void UpdateModelMatrix();
     /* The callback of the meteor's attack object for an attack on it (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The two callbacks the meteor gives its attack object with fn_80054DD0; the first passes the
-     * meteor's direction, speed and a damage of 5 to the attacked object (behaviour inferred). */
-    void fn_8021CA5C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8021CA58(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The two callbacks the meteor gives its attack object with fn_80054DD0 (names inferred); the
+     * first passes the meteor's direction, speed and a damage of 5 to the attacked object
+     * (behaviour inferred). */
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 

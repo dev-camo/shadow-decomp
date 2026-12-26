@@ -61,8 +61,8 @@ ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
         attack->fn_80054DD0(1, 1.0f, 1,
-                            AttackCallback(boost::bind(&ElecFireWall::fn_801F6764, this, _1)),
-                            AttackCallback(boost::bind(&ElecFireWall::fn_801F6760, this, _1)));
+                            AttackCallback(boost::bind(&ElecFireWall::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&ElecFireWall::OnHitAfter, this, _1)));
     }
 
     CopyFromOwner(m_owner);
@@ -130,7 +130,7 @@ void ElecFireWall::UpdateBody(float dt) {
     UpdateModelMatrix();
     ApplyScale();
 
-    /* State 4 returned above; this test sees it only if the attack callback (fn_801F6764) sets
+    /* State 4 returned above; this test sees it only if the attack callback (OnHitBefore) sets
      * it during the two calls above, which is not known to happen. The original makes the test. */
     if (m_state != 4) {
         if (m_height < -370.0f * m_params.scaleY) {
@@ -247,7 +247,7 @@ void ElecFireWall::UpdateModelMatrix() {
     }
 }
 
-void ElecFireWall::fn_801F6764(AttackCallbackParam &param) {
+void ElecFireWall::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x34 = m_charInfo->field_0x18;
     param.field_0x4C = param.field_0x34.Length();
     param.field_0x34.Normalize();
@@ -262,7 +262,7 @@ void ElecFireWall::fn_801F6764(AttackCallbackParam &param) {
     m_state = 4;
 }
 
-void ElecFireWall::fn_801F6760(AttackCallbackParam &param) {}
+void ElecFireWall::OnHitAfter(AttackCallbackParam &param) {}
 
 void ElecFireWall::ShowBreakEffect() {
     if (m_model != 0) {
