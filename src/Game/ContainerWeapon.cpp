@@ -273,7 +273,7 @@ void ContainerWeapon::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &arg
 }
 
 void ContainerWeapon::UpdateHeldPosition() {
-    m_charInfo->m_position = fn_800496F8(m_grabMatrix);
+    m_charInfo->m_position = GetMatrixTranslation(m_grabMatrix);
     PickupBase::SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
     Matrix34 matrix;
@@ -308,8 +308,8 @@ void ContainerWeapon::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
         m_charInfo->m_acceleration += field_0xB4 * field_0xB0;
     }
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
-                dt);
+    IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    1.0f, dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
         Vector3 movement = m_charInfo->m_position - m_previousPosition;

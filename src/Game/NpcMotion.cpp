@@ -105,8 +105,8 @@ void NpcMotion::SyncBeforeStep(const Vector3 &offset) {
     stMtnSetRotationMatrix(m_playWork, &matrix);
     Vector3 center;
     center = m_effectMatrix * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
-    fn_8040FA20(&m_effectMatrix, m_npcOwner->m_position + center);
-    fn_8040FA20(&m_playerMatrix, m_npcOwner->m_position);
+    SetTranslation(&m_effectMatrix, m_npcOwner->m_position + center);
+    SetTranslation(&m_playerMatrix, m_npcOwner->m_position);
     m_frameSpeed = CalcFrameSpeed();
     stMtnRequestFrameSpeed(m_playWork, 0, m_frameSpeed);
     if (m_requestedFrame >= 0.0f) {

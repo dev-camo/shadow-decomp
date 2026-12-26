@@ -41,7 +41,7 @@ class ElecBlock : public Gadget {
      * and scaled by the parameters (name inferred). */
     void UpdateModelMatrix();
     /* Advances a position and a velocity by duration under a constant acceleration and a drag
-     * coefficient, as fn_804103E8 does for vectors (name inferred). */
+     * coefficient, as IntegrateMotion does for vectors (name inferred). */
     void Integrate(float *position, float *velocity, float acceleration, float drag,
                    float duration);
     /* True when the nearest character info is within the search range (name inferred). */

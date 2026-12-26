@@ -21,7 +21,7 @@ namespace Player {
 void PlayerMotionNode::Update() {
     if (isUsed) {
         if (matrix != 0) {
-            Vector3 newPosition(fn_8040FB08(matrix));
+            Vector3 newPosition(GetTranslation(matrix));
             forward = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
             up = matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
             movement = newPosition - position;

@@ -48,7 +48,7 @@ void Fly::Update(float dt) {
         boost::shared_ptr<PlayerBase> target = m_npc->GetFollowTarget().lock();
         if (target) {
             Vector3 diff(target->m_position - m_npc->m_position);
-            fn_8040F990(0, &diff, diff, target->m_worldUp);
+            SplitVector(0, &diff, diff, target->m_worldUp);
             if (diff.LengthSquared() > 25.0f) {
                 Vector3 up(target->m_worldUp);
                 rot = ForwardUpToRotationZXY(diff.Normalized(), up);

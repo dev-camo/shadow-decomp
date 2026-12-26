@@ -93,7 +93,7 @@ Matrix34 Container::GetTargetMatrix() {
 void Container::ChooseAxes() {
     Matrix34 *matrix = GetMatrix();
 
-    m_forward = GetPosition() - fn_8040FB08(matrix);
+    m_forward = GetPosition() - GetTranslation(matrix);
     m_forward = RotateY(m_forward, -m_rotation.y);
     m_forward = RotateX(m_forward, -m_rotation.x);
     m_forward = RotateZ(m_forward, -m_rotation.z);

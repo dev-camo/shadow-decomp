@@ -41,8 +41,8 @@ class Bomb : public PartsBase {
         STATE_FINISHED = 201
     };
 
-    /* Builds the PartsBase under parent with the name "Bomb", sets m_position to the translation
-     * of *matrix (fn_8040FB08), m_radius to s_startRadius and enters STATE_START. */
+    /* Builds the PartsBase under parent with the name "Bomb", sets m_position to the translation of
+     * *matrix (GetTranslation), m_radius to s_startRadius and enters STATE_START. */
     Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     /* Calls StopEffect before the members are destroyed. */
     virtual ~Bomb();

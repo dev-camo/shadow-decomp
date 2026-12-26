@@ -15,7 +15,6 @@
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/CharaColliMoveRecord.h"
-#include "Game/fn_8004962C.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;

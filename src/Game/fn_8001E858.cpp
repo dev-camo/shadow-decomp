@@ -487,7 +487,7 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
             }
         } else {
             Line edge(fn_800169F8(triangle->vertices[0]), fn_800169F8(triangle->vertices[2]));
-            nearest = fn_8003C63C(&point, &edge, &closest);
+            nearest = DistanceToSegment(&point, &edge, &closest);
             kind = PROBE_HIT_EDGE;
             value = 1;
         }
@@ -510,13 +510,13 @@ void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector 
             }
         } else {
             Line edge(fn_800169F8(triangle->vertices[0]), fn_800169F8(triangle->vertices[1]));
-            nearest = fn_8003C63C(&point, &edge, &closest);
+            nearest = DistanceToSegment(&point, &edge, &closest);
             kind = PROBE_HIT_EDGE;
             value = 0;
         }
     } else if (t1 + t2 > 1.0001f) {
         Line edge(fn_800169F8(triangle->vertices[1]), fn_800169F8(triangle->vertices[2]));
-        nearest = fn_8003C63C(&point, &edge, &closest);
+        nearest = DistanceToSegment(&point, &edge, &closest);
         kind = PROBE_HIT_EDGE;
         value = 2;
     } else {

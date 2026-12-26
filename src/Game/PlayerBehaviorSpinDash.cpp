@@ -125,7 +125,7 @@ void SpinDash::Update(float dt) {
     if (m_mode == MODE_DASH) {
         Vector3 across;
         Vector3 along;
-        fn_8040F990(&along, &across, m_player->m_velocity, m_player->m_normal);
+        SplitVector(&along, &across, m_player->m_velocity, m_player->m_normal);
         if (along.LengthSquared() > across.LengthSquared() && CanStandUp()) {
             if (along.LengthSquared() > s_maxAirSpeed * s_maxAirSpeed) {
                 along = along.Normalized() * s_maxAirSpeed;

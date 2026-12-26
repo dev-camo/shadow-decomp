@@ -329,7 +329,7 @@ void GunBigfoot::FireVulcan() {
     Matrix34 *frame = fn_8019448C(0xC9F);
     if (frame) {
         Vector3 position;
-        fn_8040FAA0(&position, frame);
+        GetTranslation(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = frame->TransformDirection(direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), 1, position,
@@ -343,7 +343,7 @@ void GunBigfoot::FireMissile() {
     Matrix34 *frame = fn_8019448C(m_missileIndex + 0xCD0);
     if (frame) {
         Vector3 position;
-        fn_8040FAA0(&position, frame);
+        GetTranslation(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = frame->TransformDirection(direction);
         boost::shared_ptr<Weapon::LockonTarget> target =

@@ -143,8 +143,8 @@ void Parachute::UpdateModelMatrix() {
 }
 
 void Parachute::UpdateMotion(float dt) {
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
-                dt);
+    IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    1.0f, dt);
     m_charInfo->m_position.y -= 66.0f * dt;
 
     Vector3 movement = m_charInfo->m_position - m_previousPosition;

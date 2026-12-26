@@ -422,8 +422,8 @@ void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
                     RwMatrix *nodeMatrix = &nodeFrame->modelling;
 
                     if (nodeMatrix != 0) {
-                        Matrix34 local(fn_800635A4(nodeMatrix));
-                        Vector3 position = fn_800496F8(Matrix34::Product(*matrix, local));
+                        Matrix34 local(ToMatrix34(nodeMatrix));
+                        Vector3 position = GetMatrixTranslation(Matrix34::Product(*matrix, local));
 
                         effect->SetBasePosition(position);
                     }
@@ -537,14 +537,14 @@ void ThrowBombImpl::Sweep(float dt) {
             Vector3 normalVelocity;
             Vector3 tangentVelocity;
 
-            fn_8040F990(&normalVelocity, &tangentVelocity, m_charInfo->m_velocity, normal);
+            SplitVector(&normalVelocity, &tangentVelocity, m_charInfo->m_velocity, normal);
             tangentVelocity *= 0.95f;
             normalVelocity *= 0.5f;
 
             Vector3 normalTravel;
             Vector3 tangentTravel;
 
-            fn_8040F990(&normalTravel, &tangentTravel, travelled, normal);
+            SplitVector(&normalTravel, &tangentTravel, travelled, normal);
 
             static const float s_restSpeed = MetersToUnits(1.0f);
             float fall = Dot(normal, GetGravity() * dt);
@@ -604,8 +604,8 @@ void ThrowBombImpl::Sweep(float dt) {
 void ThrowBombImpl::UpdateFlying(float dt) {
     m_charInfo->m_acceleration += GetGravity();
     m_prevPosition = m_charInfo->m_position;
-    fn_804103E8(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration, 1.0f,
-                dt);
+    IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
+                    1.0f, dt);
     m_spin *= 0.98f;
 
     Quat orientation(RotationToQuat(&m_charInfo->m_rotation, ROTATE_ORDER_ZXY));
@@ -691,7 +691,7 @@ void ThrowBombImpl::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args)
     m_grabMatrix.Translate(0.0f, s_radius, 0.0f);
 
     if (m_state == STATE_HELD) {
-        m_charInfo->m_position = fn_800496F8(m_grabMatrix);
+        m_charInfo->m_position = GetMatrixTranslation(m_grabMatrix);
 
         Matrix34 matrix;
 

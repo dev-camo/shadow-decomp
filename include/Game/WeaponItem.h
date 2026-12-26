@@ -70,13 +70,12 @@ extern "C" {
 /* Creates the weapon item of the kind with the description's factory, stores the kind in it, passes
  * arg1 to its fn_8005BBEC and returns it, or an empty pointer when the kind is not available. */
 boost::shared_ptr<Weapon::Item> fn_8005B9D4(int kind, int arg1);
-/* Reads the kind's entry of the 0x48-entry description table without a range check (kind must be
- * 0 to 0x47), then passes matrix to shootEffect of the description when the description and that
- * function are set (behaviour from its body). The reference is inferred: the BatteryArmy
- * vehicle passes the matrix that fn_800635A4 returns straight to it (USA (GUPE8P)
- * 0x800E9034-0x800E9040). Storing that result in a named matrix variable first adds a copy
- * (Matrix34::Copy) and 0x30 bytes of stack frame that the original does not have (measured with
- * that named variable). */
+/* Reads the kind's entry of the 0x48-entry description table without a range check (kind must be 0
+ * to 0x47), then passes matrix to shootEffect of the description when the description and that
+ * function are set (behaviour from its body). The reference is inferred: the BatteryArmy vehicle
+ * passes the matrix that ToMatrix34 returns straight to it (USA (GUPE8P) 0x800E9034-0x800E9040).
+ * Storing that result in a named matrix variable first adds a copy (Matrix34::Copy) and 0x30 bytes
+ * of stack frame that the original does not have (measured with that named variable). */
 void fn_8005B84C(int kind, const Matrix34 &matrix);
 /* Creates the weapon of the kind for owner with the description's function at 0x4 and returns
  * it, or an empty pointer when the kind's flag byte is clear or the kind has no description or no

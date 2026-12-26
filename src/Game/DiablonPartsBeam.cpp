@@ -26,7 +26,7 @@ namespace Parts {
 
 Beam::Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Beam", diablon), m_sourceMatrix(matrix) {
-    m_targetPosition = fn_8040FB08(m_sourceMatrix);
+    m_targetPosition = GetTranslation(m_sourceMatrix);
     m_length = 0.0f;
     m_elapsed = 0.0f;
     m_aimDelay = m_diablon->m_params->field_0x4C;
@@ -46,7 +46,7 @@ Beam::~Beam() {
 }
 
 void Beam::Update(float dt) {
-    m_position = fn_8040FB08(m_sourceMatrix);
+    m_position = GetTranslation(m_sourceMatrix);
     if (m_aimDelay > 0.0f) {
         m_aimDelay -= dt;
         if (m_aimDelay <= 0.0f) {
@@ -79,7 +79,7 @@ void Beam::Update(float dt) {
 
         const DiablonParams *params = m_diablon->m_params;
         float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);
-        Matrix34 rotation = fn_8040FD8C(m_axis, angle);
+        Matrix34 rotation = AxisAngleToMatrix(m_axis, angle);
         m_direction = rotation * m_direction;
 
         Vector3 position;
@@ -175,7 +175,8 @@ void Beam::Aim() {
     m_axis = Cross(side, m_direction);
     m_axis.Normalize();
 
-    Matrix34 rotation = fn_8040FD8C(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
+    Matrix34 rotation =
+        AxisAngleToMatrix(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
     m_direction = rotation * m_direction;
 }
 

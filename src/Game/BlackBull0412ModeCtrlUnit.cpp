@@ -64,7 +64,7 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam 
     } else {
         matrix.Translate(m_blackBull0412Param->field_0x188.field_0x1C);
     }
-    Vector3 position(fn_8040FB08(&matrix));
+    Vector3 position(GetTranslation(&matrix));
     if (m_probes[m_probeIndex]) {
         m_probes[m_probeIndex]->SetPosition(position);
     }

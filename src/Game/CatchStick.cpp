@@ -59,11 +59,11 @@ static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
                  * calls Vector3::Length with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x800F6078). */
                 if (Vector3(first - second).Length() < 0.1f) {
-                    squaredDistance = fn_8003C660(&first, line.get(), 0);
+                    squaredDistance = DistanceSquaredToSegment(&first, line.get(), 0);
                 } else {
                     Line segment(first, second);
 
-                    squaredDistance = fn_8003C4C4(&segment, line.get(), 0, 0);
+                    squaredDistance = DistanceSquaredBetweenSegments(&segment, line.get(), 0, 0);
                 }
 
                 if (squaredDistance > 144.0f) {

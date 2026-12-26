@@ -425,7 +425,7 @@ void BirdBase::OnHitAfter(AttackCallbackParam &param) {
 void BirdBase::ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal) {
     /* The part of the flight direction along the hit normal. */
     Vector3 intoSurface;
-    fn_8040F990(&intoSurface, 0, m_velocity.Normalized(), *normal);
+    SplitVector(&intoSurface, 0, m_velocity.Normalized(), *normal);
     if (intoSurface.LengthSquared() < 0.1f) {
         return;
     }
@@ -461,7 +461,7 @@ void BirdBase::UpdateFreeFlight(float dt) {
     forward = RotateX(forward, m_rotation.x);
     forward = RotateY(forward, m_rotation.y);
     m_acceleration += forward * m_forwardAccel;
-    fn_804103E8(&m_position, &m_velocity, &m_acceleration, m_params->drag, dt);
+    IntegrateMotion(&m_position, &m_velocity, &m_acceleration, m_params->drag, dt);
     if (m_flags.Test(FLAG_CLAMP_TO_PATH)) {
         ClampToPath();
     }
@@ -479,7 +479,7 @@ void BirdBase::UpdatePathFlight(float dt) {
         if (fn_801B6684()) {
             speed = m_pathVelocity.Length();
         }
-        fn_804103E8(&m_pathOffset, &m_pathVelocity, &m_pathAccel, m_params->drag, dt);
+        IntegrateMotion(&m_pathOffset, &m_pathVelocity, &m_pathAccel, m_params->drag, dt);
         if (speed >= 0.0f) {
             m_pathVelocity = m_pathVelocity.Normalized() * speed;
         }

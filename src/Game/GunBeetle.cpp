@@ -143,8 +143,9 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                 weapon->field_0x0 = 0;
                 weapon->fn_801AB3F0();
             } else {
-                UnkParams_80145B58 params(fn_800496F8(s_matrix), lbl_805E07A0, m_sparkTime, false);
-                params.field_0x0 = fn_800496F8(s_matrix);
+                UnkParams_80145B58 params(GetMatrixTranslation(s_matrix), lbl_805E07A0, m_sparkTime,
+                                          false);
+                params.field_0x0 = GetMatrixTranslation(s_matrix);
                 SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 0, &params);
                 AudioManager::Instance()->Play(0x6037, &params.field_0x0, 0, SE_OPTION_POSITION);
             }

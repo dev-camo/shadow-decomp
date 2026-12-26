@@ -105,7 +105,7 @@ class ThrowObjectImpl {
     ThrowObjectImpl();
     ~ThrowObjectImpl();
 
-    /* Advances m_position and m_velocity under m_acceleration by dt (fn_804103E8 with a drag of
+    /* Advances m_position and m_velocity under m_acceleration by dt (IntegrateMotion with a drag of
      * 0), passes the velocity to SetDirection and adds the distance from m_prevPosition to
      * m_position to m_distance. */
     void Advance(float dt);
@@ -158,7 +158,7 @@ ThrowObjectImpl::~ThrowObjectImpl() {
 }
 
 void ThrowObjectImpl::Advance(float dt) {
-    fn_804103E8(&m_position, &m_velocity, &m_acceleration, 0.0f, dt);
+    IntegrateMotion(&m_position, &m_velocity, &m_acceleration, 0.0f, dt);
     SetDirection(m_velocity);
     m_distance += Distance(m_position, m_prevPosition);
 }

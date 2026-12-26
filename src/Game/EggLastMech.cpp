@@ -217,7 +217,7 @@ void EggLastMech::Update(float dt) {
     } else {
         speed = 1.0f;
     }
-    fn_804103E8(&m_position, &m_velocity, &m_acceleration, speed, fn_8019FFE0());
+    IntegrateMotion(&m_position, &m_velocity, &m_acceleration, speed, fn_8019FFE0());
     m_acceleration.Clear();
 
     m_model->SetPose(m_position, m_rotation);
@@ -559,7 +559,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
 
             Matrix34 *frame = m_model->GetNodeMatrix(s_shotFrames[index]);
             Vector3 position;
-            fn_8040FAA0(&position, frame);
+            GetTranslation(&position, frame);
             Vector3 direction(0.0f, 0.0f, 1.0f);
             direction = frame->TransformDirection(direction);
             /* The argument is an int: passing the bool side == SLOT_SIDE_BOSS masks it to 8 bits

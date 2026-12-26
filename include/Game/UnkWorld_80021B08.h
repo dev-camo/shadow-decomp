@@ -285,7 +285,7 @@ extern "C" {
  * already lies within the radius (its squared length at most the squared radius plus 0.001) it
  * zeroes motion, stores the length of offset in distance when distance is not null and returns
  * true. When motion does not point towards the centre it returns false. Otherwise it solves for
- * where the point meets the surface (fn_8003B7AC); when a solution lies in [0, 1] it stores the
+ * where the point meets the surface (SolveQuadratic); when a solution lies in [0, 1] it stores the
  * radius in distance (when not null), scales motion down to it and returns true, else it returns
  * false. */
 bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius);

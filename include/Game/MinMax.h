@@ -27,4 +27,11 @@ template <typename T> const T &Clamp(const T &value, const T &low, const T &high
     return Min(Max(value, low), high);
 }
 
+/* The smaller of two floats that are passed and returned by value: a when it is less than b, else b
+ * (name inferred). The executable has a copy behind its first caller in BkWingSmallAI (USA (GUPE8P)
+ * 0x80181F18); CameraModeGeneral has it expanded. */
+inline float MinFloat(float a, float b) {
+    return a < b ? a : b;
+}
+
 #endif

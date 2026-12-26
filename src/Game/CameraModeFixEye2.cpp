@@ -30,10 +30,10 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
 /* Sets the start point to the point of the segment closest to the vector at 0x0 of the target
  * information of the unit with the index at 0xA0, and the end point to that vector; sets the up
  * direction to the information's vector at 0x30 and stores the point's fraction along the segment,
- * clamped to [0, 1]. When the segment's squared length is below 0.0001, fn_8040FC78 sets the
- * fraction to 1 (USA 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole segment, so
- * the start point is the second end (the one the constructor takes from the parameter block's
- * m_extraEye) up to rounding, even when the first end is closer. */
+ * clamped to [0, 1]. When the segment's squared length is below 0.0001, GetClosestPointOnSegment
+ * sets the fraction to 1 (USA 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole
+ * segment, so the start point is the second end (the one the constructor takes from the parameter
+ * block's m_extraEye) up to rounding, even when the first end is closer. */
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
@@ -41,7 +41,7 @@ void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     float fraction;
     Vector3 start;
 
-    start = fn_8040FC78(&fraction, &segment, &target->m_cameraTargetPos);
+    start = GetClosestPointOnSegment(&fraction, &segment, &target->m_cameraTargetPos);
     if (fraction < 0.0f) {
         fraction = 0.0f;
     } else if (fraction > 1.0f) {

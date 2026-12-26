@@ -310,7 +310,7 @@ void BkLarva::Update(float dt) {
         if (m_timer < 0.0f) {
             RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
             if (modelling != 0) {
-                Matrix34 matrix = fn_800635A4(modelling);
+                Matrix34 matrix = ToMatrix34(modelling);
                 AudioManager::Instance()->Play(0x6009, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 fn_801A1ED8(&matrix, 0x78);

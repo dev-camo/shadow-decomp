@@ -270,8 +270,8 @@ void WormShooterBase::PlayShotSound(int kind, const Matrix34 *matrix,
                                     const boost::weak_ptr<CharInfo> &owner) {
     (void)kind;
     (void)owner;
-    /* fn_8040FB08 only reads matrix's translation column (USA 0x8040FB08). */
-    Vector3 position(fn_8040FB08(const_cast<Matrix34 *>(matrix)));
+    /* GetTranslation only reads matrix's translation column (USA 0x8040FB08). */
+    Vector3 position(GetTranslation(const_cast<Matrix34 *>(matrix)));
     AudioManager::Instance()->Play(0x2021, &position, 0, SE_OPTION_POSITION);
 }
 

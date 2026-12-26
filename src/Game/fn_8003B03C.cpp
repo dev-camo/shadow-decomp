@@ -12,7 +12,7 @@
 
 using Sonicteam::System::Geometry::Line;
 
-extern "C" float fn_8003C660(const Vector3 *point, const Line *segment, Vector3 *closest) {
+float DistanceSquaredToSegment(const Vector3 *point, const Line *segment, Vector3 *closest) {
     Vector3 direction(segment->end - segment->start);
     Vector3 offset(*point - segment->start);
     float projection = Dot(offset, direction);
@@ -36,11 +36,11 @@ extern "C" float fn_8003C660(const Vector3 *point, const Line *segment, Vector3 
     return offset.LengthSquared();
 }
 
-float fn_8003C63C(const Vector3 *point, const Line *segment, Vector3 *closest) {
-    return std::sqrt(fn_8003C660(point, segment, closest));
+float DistanceToSegment(const Vector3 *point, const Line *segment, Vector3 *closest) {
+    return std::sqrt(DistanceSquaredToSegment(point, segment, closest));
 }
 
-extern "C" float fn_8003C55C(const Vector3 *point, const Line *segment, Vector3 *closest) {
+float DistanceSquaredToLine(const Vector3 *point, const Line *segment, Vector3 *closest) {
     Vector3 direction(segment->end - segment->start);
     Vector3 offset(*point - segment->start);
     float projection = Dot(offset, direction);
@@ -51,16 +51,18 @@ extern "C" float fn_8003C55C(const Vector3 *point, const Line *segment, Vector3 
     return DistanceSquared(*point, nearest);
 }
 
-extern "C" float fn_8003C4C4(const Line *a, const Line *b, Vector3 *closestA, Vector3 *closestB) {
+float DistanceSquaredBetweenSegments(const Line *a, const Line *b, Vector3 *closestA,
+                                     Vector3 *closestB) {
     Vector3 directionA(a->end - a->start);
     Vector3 directionB(b->end - b->start);
     directionA.Normalize();
     directionB.Normalize();
-    return fn_8003BC14(a, b, &directionA, &directionB, closestA, closestB);
+    return DistanceSquaredBetweenSegments(a, b, &directionA, &directionB, closestA, closestB);
 }
 
-extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *directionA,
-                             const Vector3 *directionB, Vector3 *closestA, Vector3 *closestB) {
+float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3 *directionA,
+                                     const Vector3 *directionB, Vector3 *closestA,
+                                     Vector3 *closestB) {
     Vector3 vectorA(a->end - a->start);
     Vector3 vectorB(b->end - b->start);
     Vector3 normal(Cross(*directionA, *directionB));
@@ -189,12 +191,12 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
                 if (closestA != NULL) {
                     *closestA = a->start;
                 }
-                return fn_8003C660(&a->start, b, closestB);
+                return DistanceSquaredToSegment(&a->start, b, closestB);
             }
             if (closestB != NULL) {
                 *closestB = b->start;
             }
-            return fn_8003C660(&b->start, a, closestA);
+            return DistanceSquaredToSegment(&b->start, a, closestA);
         }
         if (s > 1.0f) {
             float distanceB = DistanceSquared(pointB, b->end);
@@ -202,17 +204,17 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
                 if (closestA != NULL) {
                     *closestA = a->start;
                 }
-                return fn_8003C660(&a->start, b, closestB);
+                return DistanceSquaredToSegment(&a->start, b, closestB);
             }
             if (closestB != NULL) {
                 *closestB = b->end;
             }
-            return fn_8003C660(&b->end, a, closestA);
+            return DistanceSquaredToSegment(&b->end, a, closestA);
         }
         if (closestA != NULL) {
             *closestA = a->start;
         }
-        return fn_8003C660(&a->start, b, closestB);
+        return DistanceSquaredToSegment(&a->start, b, closestB);
     }
     if (t > 1.0f) {
         if (s < 0.0f) {
@@ -221,12 +223,12 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
                 if (closestA != NULL) {
                     *closestA = a->end;
                 }
-                return fn_8003C660(&a->end, b, closestB);
+                return DistanceSquaredToSegment(&a->end, b, closestB);
             }
             if (closestB != NULL) {
                 *closestB = b->start;
             }
-            return fn_8003C660(&b->start, a, closestA);
+            return DistanceSquaredToSegment(&b->start, a, closestA);
         }
         if (s > 1.0f) {
             float distanceB = DistanceSquared(pointB, b->end);
@@ -234,29 +236,29 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
                 if (closestA != NULL) {
                     *closestA = a->end;
                 }
-                return fn_8003C660(&a->end, b, closestB);
+                return DistanceSquaredToSegment(&a->end, b, closestB);
             }
             if (closestB != NULL) {
                 *closestB = b->end;
             }
-            return fn_8003C660(&b->end, a, closestA);
+            return DistanceSquaredToSegment(&b->end, a, closestA);
         }
         if (closestA != NULL) {
             *closestA = a->end;
         }
-        return fn_8003C660(&a->end, b, closestB);
+        return DistanceSquaredToSegment(&a->end, b, closestB);
     }
     if (s < 0.0f) {
         if (closestB != NULL) {
             *closestB = b->start;
         }
-        return fn_8003C660(&b->start, a, closestA);
+        return DistanceSquaredToSegment(&b->start, a, closestA);
     }
     if (s > 1.0f) {
         if (closestB != NULL) {
             *closestB = b->end;
         }
-        return fn_8003C660(&b->end, a, closestA);
+        return DistanceSquaredToSegment(&b->end, a, closestA);
     }
     if (closestA != NULL) {
         *closestA = pointA;
@@ -267,7 +269,7 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
     return distance * distance;
 }
 
-bool fn_8003BADC(const Line *segment, const Plane *plane, Vector3 *hit) {
+bool IntersectSegmentPlane(const Line *segment, const Plane *plane, Vector3 *hit) {
     Vector3 foot;
     float startDistance = plane->Project(segment->start, &foot);
     if (startDistance < -0.0001f) {
@@ -325,9 +327,9 @@ void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
     *pitch = angle;
 }
 
-/* The monic case repeats fn_8003B6C4's body instead of calling it: the original has that code
- * here a second time (a call of the static solver gives different code). */
-extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float c) {
+/* The monic case repeats SolveMonicQuadratic's body instead of calling it: the original has that
+ * code here a second time (a call of the static solver gives different code). */
+bool SolveQuadratic(float *root0, float *root1, float a, float b, float c) {
     if (std::fabs(a) > 0.0f) {
         c /= a;
         b /= a;
@@ -356,10 +358,10 @@ extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float 
     return false;
 }
 
-/* Solves t * t + b * t + c = 0 like fn_8003B7AC with a = 1. When there are two roots, root0 is
+/* Solves t * t + b * t + c = 0 like SolveQuadratic with a = 1. When there are two roots, root0 is
  * the one of larger magnitude (no cancellation) and root1 = c / root0, which is safe because
  * |root0| is at least the square root of the positive discriminant. */
-static bool fn_8003B6C4(float *root0, float *root1, float b, float c) {
+static bool SolveMonicQuadratic(float *root0, float *root1, float b, float c) {
     if (std::fabs(c) > 0.0f) {
         b *= 0.5f;
         float discriminant = b * b - c;
@@ -384,7 +386,7 @@ static bool fn_8003B6C4(float *root0, float *root1, float b, float c) {
  * cubic becomes y * y * y + 3 * p * y + 2 * q = 0. The trigonometric branch runs only when the
  * discriminant is negative, which needs p < 0, so its square roots and its division are defined;
  * SafeAcos handles an arccosine argument outside [-1, 1]. */
-static bool fn_8003B304(float *root, float a, float b, float c) {
+static bool SolveCubic(float *root, float a, float b, float c) {
     const float third = 1.0f / 3.0f;
     a *= third; /* a now holds the shift a / 3 */
     float p = -a * a + third * b;
@@ -403,29 +405,31 @@ static bool fn_8003B304(float *root, float a, float b, float c) {
     return true;
 }
 
-extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *root3, float b,
-                            float c, float d, float e) {
+bool SolveQuartic(float *root0, float *root1, float *root2, float *root3, float b, float c, float d,
+                  float e) {
     /* Substituting t = y - b / 4 (b now holds b / 4) gives y * y * y * y + p * y * y + q * y +
      * r = 0, which factors into two quadratics through a root z of the resolvent cubic. The
-     * square roots of 2 * z - p and z * z - r are taken unchecked: when either is negative, MSL's
-     * sqrtf returns NaN and the roots it feeds are NaN. */
+     * square roots u of 2 * z - p and v of z * z - r are taken unchecked, and MSL's sqrtf returns
+     * NaN when rounding makes one of these numbers negative. The function still returns true then:
+     * a NaN u makes the first root of each pair NaN, and a NaN v fails SolveMonicQuadratic's test
+     * whether its c differs from 0, so that each pair becomes the two roots for c = 0. */
     b *= 0.25f;
     float p = -6.0f * b * b + c;
     float q = d + (8.0f * b * b * b - 2.0f * b * c);
     float r = e + (-3.0f * b * b * b * b + b * b * c - b * d);
     float z;
-    fn_8003B304(&z, 0.5f * -p, -r, 0.125f * (4.0f * r * p - q * q));
+    SolveCubic(&z, 0.5f * -p, -r, 0.125f * (4.0f * r * p - q * q));
     bool found01;
     bool found23;
     if (q >= 0.0f) {
         float u = std::sqrt(2.0f * z - p);
         float v = std::sqrt(z * z - r);
-        found01 = fn_8003B6C4(root0, root1, u, z - v);
+        found01 = SolveMonicQuadratic(root0, root1, u, z - v);
         if (found01) {
             *root0 -= b;
             *root1 -= b;
         }
-        found23 = fn_8003B6C4(root2, root3, -u, z + v);
+        found23 = SolveMonicQuadratic(root2, root3, -u, z + v);
         if (found23) {
             *root2 -= b;
             *root3 -= b;
@@ -442,12 +446,12 @@ extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *roo
     } else {
         float u = std::sqrt(2.0f * z - p);
         float v = std::sqrt(z * z - r);
-        found01 = fn_8003B6C4(root0, root1, u, z + v);
+        found01 = SolveMonicQuadratic(root0, root1, u, z + v);
         if (found01) {
             *root0 -= b;
             *root1 -= b;
         }
-        found23 = fn_8003B6C4(root2, root3, -u, z - v);
+        found23 = SolveMonicQuadratic(root2, root3, -u, z - v);
         if (found23) {
             *root2 -= b;
             *root3 -= b;

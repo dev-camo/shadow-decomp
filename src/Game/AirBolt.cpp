@@ -58,7 +58,7 @@ void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
-            *position = fn_8040FB08(matrix);
+            *position = GetTranslation(matrix);
         }
         if (rotation != 0) {
             Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
@@ -176,7 +176,7 @@ void AirBolt::UpdateWeaponMatrices() {
 
     fn_801B65DC(0, &rotation);
 
-    Vector3 position(fn_8040FB08(m_model->GetFrameMatrix(0)));
+    Vector3 position(GetTranslation(m_model->GetFrameMatrix(0)));
 
     m_weaponMatrices[6] =
         GetRotatedMatrix(Matrix34::Translation(position), &rotation, ROTATE_ORDER_ZXY);

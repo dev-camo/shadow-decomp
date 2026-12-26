@@ -125,14 +125,14 @@ boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Line &segment) {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (nearest.get() != 0) {
-            float distance = fn_8003C660(&unit->m_player->m_position, &segment, 0);
+            float distance = DistanceSquaredToSegment(&unit->m_player->m_position, &segment, 0);
             if (nearest_distance > distance) {
                 nearest = unit->m_player;
                 nearest_distance = distance;
             }
         } else {
             nearest = unit->m_player;
-            nearest_distance = fn_8003C660(&unit->m_player->m_position, &segment, 0);
+            nearest_distance = DistanceSquaredToSegment(&unit->m_player->m_position, &segment, 0);
         }
     }
     return nearest;

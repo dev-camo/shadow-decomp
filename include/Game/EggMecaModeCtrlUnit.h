@@ -425,16 +425,16 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_DASH() {}
 
-    /* Drives the boss along its heading at m_params.dashAcceleration (fn_804103E8 with
+    /* Drives the boss along its heading at m_params.dashAcceleration (IntegrateMotion with
      * m_params.dashDrag), checks for the end of the dash and plays sound 0x7C2F. */
     virtual bool Update(float arg) {
         Vector3 velocity(lbl_805E07A0);
         fn_801F8040(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
                     -m_eggMecaParam->m_params.dashAcceleration);
         m_eggMecaParam->m_charInfo->m_velocity.y = 0.0f;
-        fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
-                    &m_eggMecaParam->m_charInfo->m_velocity, &velocity,
-                    m_eggMecaParam->m_params.dashDrag, g_gameState.frameTime.character.time);
+        IntegrateMotion(&m_eggMecaParam->m_charInfo->m_position,
+                        &m_eggMecaParam->m_charInfo->m_velocity, &velocity,
+                        m_eggMecaParam->m_params.dashDrag, g_gameState.frameTime.character.time);
         CheckDashEnd();
         AudioManager::Instance()->Play(0x7C2F, &m_eggMecaParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
@@ -764,16 +764,16 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                     stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                     m_eggMecaParam->m_charInfo->m_acceleration =
                         Vector3(0.0f, -m_eggMecaParam->m_params.gravity, 0.0f);
-                    fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
-                                &m_eggMecaParam->m_charInfo->m_velocity,
-                                &m_eggMecaParam->m_charInfo->m_acceleration, 0.0f,
-                                g_gameState.frameTime.character.time);
+                    IntegrateMotion(&m_eggMecaParam->m_charInfo->m_position,
+                                    &m_eggMecaParam->m_charInfo->m_velocity,
+                                    &m_eggMecaParam->m_charInfo->m_acceleration, 0.0f,
+                                    g_gameState.frameTime.character.time);
                 }
             }
         } else if (current == (u16)(param->field_0x44 + EggMecaModeCtrlUnit::MOTION_JUMP)) {
-            fn_804103E8(&param->m_charInfo->m_position, &param->m_charInfo->m_velocity,
-                        &param->m_charInfo->m_acceleration, 0.0f,
-                        g_gameState.frameTime.character.time);
+            IntegrateMotion(&param->m_charInfo->m_position, &param->m_charInfo->m_velocity,
+                            &param->m_charInfo->m_acceleration, 0.0f,
+                            g_gameState.frameTime.character.time);
             if (m_eggMecaParam->m_charInfo->m_position.y <= 0.0f) {
                 m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
                 m_eggMecaParam->m_charInfo->m_velocity.y = 0.0f;
@@ -816,7 +816,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         float root0;
         float root1;
         float time;
-        if (fn_8003B7AC(&root0, &root1, 0.5f * -gravity, velocity->y, 0.0f)) {
+        if (SolveQuadratic(&root0, &root1, 0.5f * -gravity, velocity->y, 0.0f)) {
             time = root0 > root1 ? root0 : root1;
         } else {
             return false;

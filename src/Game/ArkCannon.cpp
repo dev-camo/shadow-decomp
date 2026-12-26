@@ -18,7 +18,6 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -267,8 +266,8 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     forward = matrix * forward;
 
     /* Both directions are compared in the plane perpendicular to the up direction. */
-    fn_8040F990(0, &forward, forward, up);
-    fn_8040F990(0, &direction, direction, up);
+    SplitVector(0, &forward, forward, up);
+    SplitVector(0, &direction, direction, up);
     forward.Normalize();
     direction.Normalize();
 
@@ -286,7 +285,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     Vector3 axis = Cross(forward, direction);
     axis.Normalize();
 
-    Matrix34 turn = fn_80049778(axis, angle);
+    Matrix34 turn = GetAxisAngleMatrix(axis, angle);
 
     matrix = turn * matrix;
     GetRotZXY(&m_charInfo->m_rotation, &matrix);

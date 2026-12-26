@@ -39,7 +39,7 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
 
     float root0;
     float root1;
-    if (fn_8003B7AC(&root0, &root1, motionSq, 2.0f * along, lengthSq - radiusSq)) {
+    if (SolveQuadratic(&root0, &root1, motionSq, 2.0f * along, lengthSq - radiusSq)) {
         if (0.0f <= root0 && root0 <= 1.0f) {
             hits = 1;
         }

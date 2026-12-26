@@ -353,7 +353,7 @@ void Helicopter::UpdateTilt(float dt) {
         Vector3 horizontal;
         Vector3 up(0.0f, 1.0f, 0.0f);
 
-        fn_8040F990(0, &horizontal, m_charInfo->m_velocity, up);
+        SplitVector(0, &horizontal, m_charInfo->m_velocity, up);
         if (!IsNearZero(horizontal)) {
             Vector3 forward(0.0f, 0.0f, 1.0f);
 
@@ -372,7 +372,7 @@ void Helicopter::UpdateTilt(float dt) {
                     axis = up;
                 }
 
-                forward = fn_8040FD8C(axis, angle) * forward;
+                forward = AxisAngleToMatrix(axis, angle) * forward;
                 m_charInfo->m_rotation.y = ZAxisToRotation(&forward).y;
             } else {
                 m_turnSpeed = 0.0f;
@@ -429,7 +429,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
              * out-of-line copy constructor. */
             Line line = Line(matrix * bar.start, matrix * bar.end);
 
-            m_hangPosition = fn_8040FC3C(&line, &m_charInfo->m_position);
+            m_hangPosition = GetClosestPointOnSegment(&line, &m_charInfo->m_position);
 
             /* The original copies Matrix34::Inverse's result into a second stack matrix
              * (Matrix34::Copy at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */

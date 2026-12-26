@@ -161,7 +161,7 @@ void ElecFan::BlowCharacter() {
                 Line segment(target->m_position, segmentEnd);
                 /* The original measures from the character info's own position to a segment that
                  * starts there, so the distance is always 0 (kept as in the original). */
-                float distance = fn_8003C63C(&target->m_position, &segment, 0);
+                float distance = DistanceToSegment(&target->m_position, &segment, 0);
                 if (distance < 10.0f + m_params.radius) {
                     /* At radius 25 and distance 0 the value is 317; the parameter keeps its low
                      * byte, 61 (USA (GUPE8P) 0x802669F4). */

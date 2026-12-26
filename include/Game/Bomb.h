@@ -194,8 +194,8 @@ class Bomb : public GadgetPickup::PickupBase {
     static void Create(SetAdapter *owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
-     * Advances m_charInfo's position and velocity by fn_804103E8 with that acceleration, a drag of
-     * 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
+     * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
+     * of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
      * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
      * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
      * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its

@@ -117,7 +117,7 @@ class BatteryArmy : public TVehicleBase {
      * when it is clear and m_effect has not expired, sets that flag (name inferred). */
     void UpdateAimEffect();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
-     * matrix to fn_80051C34 (kind 0x1C), the world matrix converted by fn_800635A4 to fn_8005B84C
+     * matrix to fn_80051C34 (kind 0x1C), the world matrix converted by ToMatrix34 to fn_8005B84C
      * (kind 0x1C) and kind 2 to fn_80169BB0. Returns 0.2, the time to the next shot (name
      * inferred). */
     float Shoot();

@@ -77,7 +77,7 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
         return fn_800356A4(field_0x4, segment, info, m_capsule.GetRadius());
     }
     float reach = 0.001f + field_0x10;
-    if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&field_0x4, segment, NULL) > reach * reach) {
         return false;
     }
     Vector3 delta = segment->end - segment->start;
@@ -182,7 +182,7 @@ bool RangeCapsule::fn_8003022C(const Vector3 &center, const Vector3 &direction, 
                                UnkProbeHitPart_8001E9E8 *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Vector3 closest;
-    bool hit = fn_8003C660(&center, segment, &closest) < radiusSq;
+    bool hit = DistanceSquaredToSegment(&center, segment, &closest) < radiusSq;
     if (hit) {
         float distanceSq = DistanceSquared(center, closest);
         float back =
@@ -231,8 +231,8 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
     }
     float root0;
     float root1;
-    if (fn_8003B7AC(&root0, &root1, delta.x * delta.x + delta.y * delta.y, 2.0f * b,
-                    start.x * start.x + start.y * start.y - radius * radius)) {
+    if (SolveQuadratic(&root0, &root1, delta.x * delta.x + delta.y * delta.y, 2.0f * b,
+                       start.x * start.x + start.y * start.y - radius * radius)) {
         float t = root0;
         if (t > 0.0f) {
             t = (t < root1) ? t : root1;
@@ -397,7 +397,7 @@ bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                              UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line sweep(sphere->m_center, sphere->m_center + *motion);
-    if (fn_8003C660(&field_0x4, &sweep, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }
     return fn_8002DFB4(&m_axis, sphere, motion, info, m_capsule.GetRadius(),
@@ -492,7 +492,7 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
     if (capsule->fn_80029118(sphere)) {
         float radius = capsule->m_capsule.GetRadius();
         float reach = 0.001f + (radius + sphere->UnkSlot22());
-        return fn_8003C660(&sphere->field_0x4, &capsule->m_axis, NULL) < reach * reach;
+        return DistanceSquaredToSegment(&sphere->field_0x4, &capsule->m_axis, NULL) < reach * reach;
     }
     return false;
 }
@@ -626,16 +626,17 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
                 return DistanceSquared(capsule->field_0x4, otherCapsule->field_0x4) < reach * reach;
             }
             if (point) {
-                return fn_8003C660(&capsule->field_0x4, &otherCapsule->m_axis, NULL) <
+                return DistanceSquaredToSegment(&capsule->field_0x4, &otherCapsule->m_axis, NULL) <
                        reach * reach;
             }
             if (otherPoint) {
-                return fn_8003C660(&otherCapsule->field_0x4, &capsule->m_axis, NULL) <
+                return DistanceSquaredToSegment(&otherCapsule->field_0x4, &capsule->m_axis, NULL) <
                        reach * reach;
             }
         }
-        return fn_8003BC14(&capsule->m_axis, &otherCapsule->m_axis, &capsule->m_direction,
-                           &otherCapsule->m_direction, NULL, NULL) <= reach * reach;
+        return DistanceSquaredBetweenSegments(&capsule->m_axis, &otherCapsule->m_axis,
+                                              &capsule->m_direction, &otherCapsule->m_direction,
+                                              NULL, NULL) <= reach * reach;
     }
     return false;
 }
@@ -652,7 +653,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
         return fn_80035010((segment->start + segment->end) * 0.5f, *sphere, info, radius);
     }
     float reach = 0.001f + (sphere->m_radius + (halfLength + radius));
-    if (fn_8003C660(&sphere->m_center, segment, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&sphere->m_center, segment, NULL) > reach * reach) {
         return false;
     }
     Vector3 toCenter = sphere->m_center - segment->start;

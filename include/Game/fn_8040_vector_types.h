@@ -18,9 +18,9 @@ namespace Geometry {
  * (vtable at USA (GUPE8P) 0x80525328) names the type Sonicteam::System::Geometry::Line. The member
  * names are inferred from the constructor at 0x80020A20, which copies both points, and from the
  * closest-point code in fn_8040F364.cpp; ArkLaser::OnHitBefore constructs one and passes it to
- * fn_8040FC3C. The default constructor leaves both points as they are, and the copy constructor
- * and the assignment copy them one after the other with the vector's copy constructor and
- * assignment; all three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and
+ * GetClosestPointOnSegment. The default constructor leaves both points as they are, and the copy
+ * constructor and the assignment copy them one after the other with the vector's copy constructor
+ * and assignment; all three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and
  * 0x8002CCF0), as the weapon stick does for its array of lines and the debug marker of
  * DebugMissionClearCollision for the lines it copies. The default constructor and the assignment
  * are inline: their kept copies sit in the RangeBox unit next to their first callers. */
@@ -133,9 +133,9 @@ inline UnkRotation3 AnglesToRotation(const UnkRotation2 &angles) {
 }
 /* Return the rotation that turns the forward direction into forward and the up direction into up,
  * for ROTATE_ORDER_ZXY, for ROTATE_ORDER_XYZ and for order, where ROTATE_ORDER_YXZ gives zero
- * angles. The two directions are assumed to be perpendicular. The references of the first are
- * inferred from VacuumContainer::Container::Update, which passes two temporaries in place (the code
- * is that of pointer parameters). */
+ * angles. The two directions are assumed to be perpendicular and of unit length (unchecked). The
+ * references of the first are inferred from VacuumContainer::Container::Update, which passes two
+ * temporaries in place (the code is that of pointer parameters). */
 UnkRotation3 ForwardUpToRotationZXY(const Vector3 &forward, const Vector3 &up);
 UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up);
 UnkRotation3 ForwardUpToRotation(const Vector3 *forward, const Vector3 *up, RotateOrder order);
@@ -156,9 +156,11 @@ UnkRotation3 SlerpRotation(const UnkRotation3 *from, const UnkRotation3 *to, Rot
  * Player::Shadow::ShadowMotion copies it into a second stack matrix (USA (GUPE8P) 0x800B2018),
  * which a result temporary reproduces. */
 Matrix34 SlerpMatrix(const Matrix34 *from, const Matrix34 *to, float t);
-/* Return the value that divides the range between from and to in the ratio a to b, the first for
- * angles, the shorter way round. The names are those of two functions that lie side by side in an
- * unstripped PS2 binary of Sonic Heroes and take the same arguments, the first with integer angles.
+/* Return the value that divides the range between from and to in the ratio a to b. The first is for
+ * angles and goes the shorter way round when they differ by at most one and a half turns (it
+ * corrects the difference by one turn at most). The names are those of two functions that lie side
+ * by side in an unstripped PS2 binary of Sonic Heroes and take the same arguments, the first with
+ * integer angles.
  *
  * The second is an inline function here: no copy of it is known, and its callers contain the
  * formula of the first, not Sonic Heroes' (from * b + to * a) / (a + b). ElecCube and ElecSmallCube
@@ -173,135 +175,125 @@ inline float InterDivPosF(float from, float to, float a, float b) {
     return from + difference * a / (a + b);
 }
 
-extern "C" {
-
 /* A zero rotation that the startup code at 0x8040EA64 constructs, after one of two angles at
  * 0x805E07B0; the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
 extern UnkRotation3 lbl_805E07B8;
 
-/* Matrix helpers below 0x80050000 called by game units (descriptions inferred from the callers). */
-/* Stores the matrix's translation (its fourth column) in translation (behaviour from its body).
- * Requires non-null translation and matrix. */
-void fn_80049690(Vector3 *translation, const Matrix34 *matrix);
-/* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
- * In USA (GUPE8P) the DOL keeps BkWingSmallAI's copy at 0x80181F18, after its first caller.
- * The calls there are in the argument of Vector3's operator+= and stay out of line. In
- * CameraModeGeneral the upper limits on both screen coordinates use this function inline. */
-inline float fn_80181F18(float a, float b) {
-    return a < b ? a : b;
-}
-/* Reads the translation column of the matrix into a vector (fn_8040FAA0, and fn_8040FB08 that
- * returns it); fn_8040FA20 below writes it. */
-void fn_8040FAA0(Vector3 *translation, const Matrix34 *matrix);
-Vector3 fn_8040FB08(const Matrix34 *matrix);
-/* The closest point of a segment to a point, with its fraction along the segment when requested
- * (fn_8040FC78; fn_8040FC3C without the fraction). */
-Vector3 fn_8040FC3C(const Sonicteam::System::Geometry::Line *segment, const Vector3 *point);
-Vector3 fn_8040FC78(float *fraction, const Sonicteam::System::Geometry::Line *segment,
-                    const Vector3 *point);
-/* A segment helper outside fn_8040F364.cpp: the distance from point to the closest point of the
- * segment, which it also stores in closest unless that is null (the square root of fn_8003C660;
- * behaviour from its body). */
-float fn_8003C63C(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
-                  Vector3 *closest);
-/* Advances a position and a velocity under a constant acceleration and a drag coefficient over
- * a duration (behaviour inferred; the segment is in fn_804103E8.cpp). */
-void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
-                 float duration);
-}
+/* Translations of matrices and rotations about an axis, whose angle is in radians (names inferred).
+ * The axis is assumed to be of unit length; it is not normalised. Pointers must be non-null
+ * (unchecked). GetMatrixTranslation, GetAxisAngleMatrix and SetAxisAngleMatrix are in
+ * Game/fn_8004962C.cpp and repeat what the functions of Game/fn_8040F364.cpp do. */
+
+/* Return or store the matrix's translation, its fourth column. */
+Vector3 GetTranslation(const Matrix34 *matrix);
+void GetTranslation(Vector3 *translation, const Matrix34 *matrix);
+/* Do the same. The result by value and the const reference of the first are inferred (the code is
+ * that of pointer parameters): the healing unit gadget takes the destination's address before the
+ * call and assigns the result to it, and ThrowBombImpl's SetMatrix passes the product that
+ * Matrix34::Product returns straight from its stack slot (USA (GUPE8P) 0x8020C454). */
+Vector3 GetMatrixTranslation(const Matrix34 &matrix);
+void GetMatrixTranslation(Vector3 *translation, const Matrix34 *matrix);
+/* Stores translation in the matrix's fourth column. The const reference is inferred (the code is
+ * that of a pointer parameter): Player::Shadow::ShadowMotion passes vectors built for the call in
+ * place, for example the sum that the call at USA (GUPE8P) 0x800B4974 returns and the zero vector
+ * at 0x800B2080-0x800B2098. */
+void SetTranslation(Matrix34 *matrix, const Vector3 &translation);
+
+/* Returns the matrix that turns by angle about axis. The result by value is inferred: in
+ * Boss::Diablon::Parts::Beam's Aim the operator-> in the angle's expression stays a call (USA
+ * (GUPE8P) 0x8031D320), where a function with an output pointer lets the compiler expand it. The
+ * const reference is inferred: Vehicle::AirSaucer's turn helper passes the vector that
+ * Vector3::Normalized returns straight to it (0x801B2A7C). */
+Matrix34 AxisAngleToMatrix(const Vector3 &axis, float angle);
+/* Return or store the same matrix. The const references are inferred (the code is that of pointer
+ * parameters): Player::Shadow::ShadowMotion passes the axis that Vector3::Normalized returns in
+ * place (USA (GUPE8P) 0x800B2154), and CameraModeGeneral the axes that its view's GetUpAxis and
+ * GetSideAxis return, setting the matrix argument before the temporary's address (0x801C2414 and
+ * 0x801C2488). */
+Matrix34 GetAxisAngleMatrix(const Vector3 &axis, float angle);
+void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle);
 
 typedef struct RwMatrixTag RwMatrix;
-/* Returns the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos
- * vectors. The return by value is inferred: every caller in USA (GUPE8P) passes the address of a
- * stack slot as the first argument (eight in code that is not recovered yet, and the calls at
- * 0x80328218 and 0x80328304), except fn_802C8068, which passes on the address it was given and
- * so has the same code with either spelling. The const is inferred (the matrix is only read). */
-extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix);
-/* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
- * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const
- * reference is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the
- * axis that its view's GetUpAxis and GetSideAxis return by value straight to it, setting the matrix
- * argument before the temporary's address (USA (GUPE8P) 0x801C2414 and 0x801C2488). */
-extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
-
-/* Returns the matrix's translation, read element by element with Matrix34::At (behaviour from its
- * body; the by-value result is inferred: the HEALING_UNIT gadget's unit takes the destination's
- * address before the call and assigns the result to it). The const reference is inferred (the code
- * is that of a pointer parameter): ThrowBombImpl's SetMatrix passes Matrix34::Product's by-value
- * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
- * sp+0x60. */
-extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
+/* Returns the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos vectors,
+ * the reverse of ToRwMatrix (name inferred). The result by value is inferred: every caller in USA
+ * (GUPE8P) passes the address of a stack slot as the first argument, except fn_802C8068, which
+ * passes on the address it was given and so has the same code with either spelling. */
+Matrix34 ToMatrix34(const RwMatrix *matrix);
 
 /* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
- * output may be null. onto is assumed to be of unit length; it is not normalised. The const
- * references are inferred (neither is null-checked, and VacuumEgg::Update at USA 0x80277AC0
- * passes Matrix34::TransformDirection's temporary directly as onto). */
-extern "C" void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
-                            const Vector3 &onto);
+ * output may be null (name inferred). onto is assumed to be of unit length; it is not normalised.
+ * The const references are inferred: neither is checked for null, and VacuumEgg::Update passes the
+ * vector that Matrix34::TransformDirection returns directly as onto (USA (GUPE8P)
+ * 0x80277B40-0x80277B54). */
+void SplitVector(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
+                 const Vector3 &onto);
+/* Moves a position and its velocity on by duration under a constant acceleration and a drag
+ * coefficient; without drag when it is not above 0 (name inferred; the formulas are in
+ * fn_804103E8.cpp). */
+void IntegrateMotion(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
+                     float duration);
 
-/* Whether the point lies between the planes through the segment's ends (behaviour inferred). */
-extern "C" bool fn_8040FB88(const Sonicteam::System::Geometry::Line *segment, const Vector3 *point);
+/* Distances to and between segments, and where they are reached (names inferred). Pointers must be
+ * non-null (unchecked), except fraction and the outputs closest, closestA, closestB and hit, which
+ * may be null. */
 
-/* The squared distance from point to the line through the segment's ends; when closest is not
- * null it receives that line's point nearest to point (USA (GUPE8P) 0x8003C55C; behaviour from
- * its body). It divides by the segment's squared length unchecked, so the segment must not have
- * zero length. */
-extern "C" float fn_8003C55C(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
-                             Vector3 *closest);
-/* The squared distance from point to the segment; when closest is not null it receives the
+/* Return the segment's point closest to point. fraction receives the place of point's projection
+ * along the segment: 0 at the start and 1 at the end, outside that range when it lies beyond an
+ * end, and 1 for a segment whose squared length counts as 0 (IsNearZero). */
+Vector3 GetClosestPointOnSegment(const Sonicteam::System::Geometry::Line *segment,
+                                 const Vector3 *point);
+Vector3 GetClosestPointOnSegment(float *fraction, const Sonicteam::System::Geometry::Line *segment,
+                                 const Vector3 *point);
+/* Whether point lies between the planes that stand at right angles on the segment's ends, or on one
+ * of them. */
+bool IsBetweenSegmentEnds(const Sonicteam::System::Geometry::Line *segment, const Vector3 *point);
+/* Returns the squared distance from point to the line through the segment's ends; closest receives
+ * the line's point nearest to point. It divides by the segment's squared length unchecked, so the
+ * segment must not have zero length. */
+float DistanceSquaredToLine(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
+                            Vector3 *closest);
+/* Return the squared distance and the distance from point to the segment; closest receives the
  * segment's point nearest to point: the start when point projects before it, the end when it
- * projects at or past the end (behaviour from its body). */
-extern "C" float fn_8003C660(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
-                             Vector3 *closest);
-/* The squared distance between segments a and b: normalises copies of their directions and
- * passes them, with closestA and closestB, to fn_8003BC14 (behaviour from its body). The ELEC_BAR
- * gadget passes null for both closest points. */
-extern "C" float fn_8003C4C4(const Sonicteam::System::Geometry::Line *a,
-                             const Sonicteam::System::Geometry::Line *b, Vector3 *closestA,
-                             Vector3 *closestB);
-/* Whether the segment crosses the plane. The crossing point goes in hit when hit is not null. The
- * result is false when the start is more than 1e-4 behind the plane or both ends are on the same
- * side of it. When the summed distance of the two ends is at most 1e-4, hit receives the start (USA
- * (GUPE8P) 0x8003BADC; behaviour from its body). */
-extern "C" bool fn_8003BADC(const Sonicteam::System::Geometry::Line *segment, const Plane *plane,
-                            Vector3 *hit);
-/* Solves a * t * t + b * t + c = 0, storing two real roots (in no particular order) through root0
- * and root1 and returning whether there are any: a double root goes in both, and when c is zero
- * the roots are -b / a and 0. When a is zero it solves b * t + c = 0 instead, storing the root in
- * both, and returns false when |b| is at most 1e-4 (USA (GUPE8P) 0x8003B7AC; behaviour inferred
- * from its body). RangeCapsule's segment test passes the coefficients of a ray meeting a
- * cylinder. */
-extern "C" bool fn_8003B7AC(float *root0, float *root1, float a, float b, float c);
-/* Solves t * t * t * t + b * t * t * t + c * t * t + d * t + e = 0, storing the roots through
- * root0 to root3 and returning whether there are real roots (USA (GUPE8P) 0x8003B03C; behaviour
- * from its body, which solves a resolvent cubic (fn_8003B304) and two quadratics
- * (fn_8003B6C4)). When only one of the two quadratics has roots, its pair is stored in both
- * pairs. RangeCylinder's swept sphere test passes the coefficients of a sphere meeting the rim of
- * a cap. */
-extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *root3, float b,
-                            float c, float d, float e);
-/* The squared distance between segments a and b given their unit directions; when closestA and
- * closestB are not null they receive the points of a and b at that distance (USA (GUPE8P)
- * 0x8003BC14; behaviour from its body). Parallel segments (each component of the directions'
- * cross product below 1e-4 in magnitude) are compared along a; otherwise the closest points of
- * the two lines are used, or fn_8003C660 from an end when they fall outside the segments.
- * RangeCapsule's test against another capsule passes null for both closest points. */
-extern "C" float fn_8003BC14(const Sonicteam::System::Geometry::Line *a,
-                             const Sonicteam::System::Geometry::Line *b, const Vector3 *directionA,
-                             const Vector3 *directionB, Vector3 *closestA, Vector3 *closestB);
+ * projects at or past the end. */
+float DistanceSquaredToSegment(const Vector3 *point,
+                               const Sonicteam::System::Geometry::Line *segment, Vector3 *closest);
+float DistanceToSegment(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
+                        Vector3 *closest);
+/* Return the squared distance between the segments a and b; closestA and closestB receive the
+ * points of a and b at that distance. directionA and directionB are the segments' unit directions,
+ * which the first function computes. Parallel segments (each component of the directions' cross
+ * product below 0.0001 in magnitude) are compared along a; otherwise the closest points of the two
+ * lines are used, or DistanceSquaredToSegment from an end when they fall outside the segments. */
+float DistanceSquaredBetweenSegments(const Sonicteam::System::Geometry::Line *a,
+                                     const Sonicteam::System::Geometry::Line *b, Vector3 *closestA,
+                                     Vector3 *closestB);
+float DistanceSquaredBetweenSegments(const Sonicteam::System::Geometry::Line *a,
+                                     const Sonicteam::System::Geometry::Line *b,
+                                     const Vector3 *directionA, const Vector3 *directionB,
+                                     Vector3 *closestA, Vector3 *closestB);
+/* Whether the segment crosses the plane. With s and e as the signed distances of its start and its
+ * end from the plane, the result is true when s is at least -0.0001 and s and e have opposite
+ * signs; an end that lies exactly on the plane does not count. hit, unless it is null, then
+ * receives start + (end - start) * s / (s + |e|), or the start when s + |e| is at most 0.0001 in
+ * magnitude. That is the crossing point for a start in front of the plane. For a start just behind
+ * it s is negative, and the point lies before the start instead. */
+bool IntersectSegmentPlane(const Sonicteam::System::Geometry::Line *segment, const Plane *plane,
+                           Vector3 *hit);
 
-/* Returns the matrix that rotates by angle about the axis (by-value result inferred). Callers
- * copy the result into a matrix or use it directly. The by-value boundary keeps Aim's argument
- * calls out of line: USA (GUPE8P) 0x8031D320 and 0x8031D338, Japan (GUPJ8P) 0x8031D8D0,
- * and PAL (GUPP8P) 0x8031E978. A plain output-pointer call expands them. The axis is a const
- * reference (inferred): Vehicle::AirSaucer's turn helper passes the temporary that
- * Vector3::Normalized returns straight to it (USA (GUPE8P) 0x801B2A7C). */
-extern "C" Matrix34 fn_8040FD8C(const Vector3 &axis, float angle);
+/* Solve equations and return whether they stored roots (names inferred). Nothing checks the stored
+ * roots. Pointers must be non-null (unchecked). */
 
-/* Writes the translation column of the matrix from a vector (see fn_8040FAA0 above). The const
- * reference is inferred (the code is that of a pointer parameter): Player::Shadow::ShadowMotion
- * passes vectors built for the call in place, for example the sum at USA (GUPE8P) 0x800B4974 and
- * the zero vector at 0x800B2080-0x800B2098. */
-extern "C" void fn_8040FA20(Matrix34 *matrix, const Vector3 &translation);
+/* a * t * t + b * t + c = 0, with its two roots in no particular order. A double root goes in both,
+ * and when c is zero the roots are -b / a and 0. When a is zero it solves b * t + c = 0 instead,
+ * storing the root in both, and returns false when |b| is at most 0.0001. */
+bool SolveQuadratic(float *root0, float *root1, float a, float b, float c);
+/* t * t * t * t + b * t * t * t + c * t * t + d * t + e = 0, through a cubic equation and two
+ * quadratic ones. When only one of the two quadratic equations has roots, its pair is stored in
+ * both pairs. The result can be true with values that are no roots, because rounding can make the
+ * number under one of its square roots negative (see the definition): for t * t * t * t + 1 = 0,
+ * which has no real root, it stores -sqrt(2), 0, sqrt(2) and 0. RangeCylinder's swept sphere test
+ * passes the coefficients of a sphere meeting the rim of a cap. */
+bool SolveQuartic(float *root0, float *root1, float *root2, float *root3, float b, float c, float d,
+                  float e);
 
 #endif

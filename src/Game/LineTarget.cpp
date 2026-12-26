@@ -16,7 +16,7 @@ extern "C" void fn_801E2C9C(LineTarget *object, const Line &segment) {
 /* Computes the point on m_segment closest to point, stores it in m_position, and returns it
  * (requires non-null point). */
 Vector3 LineTarget::fn_801E73EC(const Vector3 *point) {
-    m_position = fn_8040FC3C(&m_segment, point);
+    m_position = GetClosestPointOnSegment(&m_segment, point);
     return m_position;
 }
 

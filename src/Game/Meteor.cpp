@@ -167,7 +167,7 @@ void Meteor::UpdateBody(float dt) {
             Matrix34 matrix;
 
             if (fn_80169EF0(&matrix, m_model, 0, s_partIds[i])) {
-                Vector3 position(fn_8040FB08(&matrix));
+                Vector3 position(GetTranslation(&matrix));
                 Vector3 direction(position - m_charInfo->m_position);
 
                 direction.Normalize();

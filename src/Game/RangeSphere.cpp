@@ -129,7 +129,7 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
     float radiusSq = radius * radius;
     Vector3 closest;
-    float distanceSq = fn_8003C660(&center, segment, &closest);
+    float distanceSq = DistanceSquaredToSegment(&center, segment, &closest);
     bool hit = distanceSq < radiusSq;
     if (hit && info != NULL) {
         if (DistanceSquared(center, segment->start) < radiusSq) {
@@ -141,7 +141,7 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
             return true;
         }
         if (distanceSq < radiusSq) {
-            float lineDistanceSq = fn_8003C55C(&center, segment, &closest);
+            float lineDistanceSq = DistanceSquaredToLine(&center, segment, &closest);
             float back = std::sqrt((radiusSq - lineDistanceSq) /
                                    DistanceSquared(segment->start, segment->end));
             closest -= (segment->end - segment->start) * back;
@@ -312,7 +312,7 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
     }
     float first;
     float second;
-    if (fn_8003B7AC(&first, &second, motionSq, 2.0f * along, distanceSq - reachSq)) {
+    if (SolveQuadratic(&first, &second, motionSq, 2.0f * along, distanceSq - reachSq)) {
         if (0.0f <= first && first <= 1.0f) {
             roots = 1;
         }

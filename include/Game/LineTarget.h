@@ -16,9 +16,10 @@ class CharInfo;
 class LineTarget : public Target {
   public:
     LineTarget(const boost::weak_ptr<CharInfo> &info, int flags);
-    /* Overrides Target's first slot (0x801E2C4C): passes point and the segment to fn_8040FC3C,
-     * stores the result (the segment's point closest to point, behaviour inferred) and returns a
-     * copy of it. Defined elsewhere; the pointer form and the const are inferred, as on Target. */
+    /* Overrides Target's first slot (0x801E2C4C): passes point and the segment to
+     * GetClosestPointOnSegment, stores the result (the segment's point closest to point, behaviour
+     * inferred) and returns a copy of it. Defined elsewhere; the pointer form and the const are
+     * inferred, as on Target. */
     virtual Vector3 fn_801E73EC(const Vector3 *point);
     /* Defined elsewhere (0x801E2CC0). */
     virtual ~LineTarget();

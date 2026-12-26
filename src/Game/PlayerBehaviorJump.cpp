@@ -87,7 +87,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_restTime = 0.0f;
         m_flags.Reset(FLAG_HOLD);
         Vector3 moveDirection;
-        fn_8040F990(0, &moveDirection, m_player->m_velocity, m_player->m_up);
+        SplitVector(0, &moveDirection, m_player->m_velocity, m_player->m_up);
         moveDirection.Normalize();
         switch (GetRelativeDirection(m_player, moveDirection)) {
         case DIRECTION_FRONT:
@@ -111,7 +111,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         m_facing = GetCameraForward(m_player);
         m_facing = m_player->GetForward();
         m_player->m_sound->PlaySound(2);
-        fn_8040F990(0, &m_player->m_velocity, m_player->m_velocity, m_jumpDir);
+        SplitVector(0, &m_player->m_velocity, m_player->m_velocity, m_jumpDir);
         m_player->m_velocity += m_jumpDir * 200.0f;
     } else if (previousId == Type::DarkSpin) {
         m_flags.Reset(FLAG_AIR_CONTROL);
@@ -143,7 +143,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
     } else {
         Vector3 along;
         Vector3 across;
-        fn_8040F990(&along, &across, m_jumpDir.Normalized(), m_player->m_up);
+        SplitVector(&along, &across, m_jumpDir.Normalized(), m_player->m_up);
         m_player->m_abilities.Set(PlayerAbility::HomingAttack);
         if (along.LengthSquared() > across.LengthSquared()) {
             m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP, 2.0f);
@@ -154,7 +154,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
             m_player->m_status.Set(PlayerStatus::KeepRotation);
         }
         m_player->m_sound->PlaySound(1);
-        fn_8040F990(0, &m_player->m_velocity, m_player->m_velocity, m_jumpDir);
+        SplitVector(0, &m_player->m_velocity, m_player->m_velocity, m_jumpDir);
         m_player->m_velocity += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     }
     Vector3 rideVelocity(m_player->GetRideVelocity());

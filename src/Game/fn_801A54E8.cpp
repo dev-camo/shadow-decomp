@@ -50,7 +50,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
     Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (matrix != 0) {
-        m_sphere.m_center = fn_8040FB08(matrix) + difference;
+        m_sphere.m_center = GetTranslation(matrix) + difference;
     } else {
         m_sphere.m_center = *fn_8017C690(m_enemy);
         m_sphere.m_center.y += m_enemy->m_parameter->fn_8019B48C()[3];

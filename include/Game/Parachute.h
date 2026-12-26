@@ -64,11 +64,11 @@ class Parachute : public Task {
     /* When the model pointer is non-null, gives the model the character info's matrix
      * (fn_8015CEA0). */
     void UpdateModelMatrix();
-    /* Advances the character info's position and velocity under its acceleration with fn_804103E8
-     * and lowers the position by 66 * dt. Sweeps the movement since the previous position
-     * (fn_801BFC28, radius 10): on a hit, takes the position that the call leaves and the movement
-     * that it leaves, divided by dt, as the velocity, with its y zeroed. Stores the previous
-     * position and zeroes the acceleration. Probes the segment from the position to
+    /* Advances the character info's position and velocity under its acceleration with
+     * IntegrateMotion and lowers the position by 66 * dt. Sweeps the movement since the previous
+     * position (fn_801BFC28, radius 10): on a hit, takes the position that the call leaves and the
+     * movement that it leaves, divided by dt, as the velocity, with its y zeroed. Stores the
+     * previous position and zeroes the acceleration. Probes the segment from the position to
      * s_groundDistance below it, ignoring what fn_802937E4 rejects: a hit with a non-null hit
      * record sets FLAG_RELEASED, clears FLAG_MOVING and starts STATE_RELEASE. Then keeps the
      * position within s_driftRadius of the anchor in the x-z plane and plays sound 0x100D at no

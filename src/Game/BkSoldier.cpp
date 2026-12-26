@@ -182,12 +182,12 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
-    Vector3 position(fn_8040FB08(&node));
+    Vector3 position(GetTranslation(&node));
     UnkRotation2 angles;
     Matrix34 body;
     body = fn_8018F870(fn_8017C684(soldier), ROTATE_ORDER_XYZ);
     if (soldier->m_aimArm && soldier->fn_8018D120()) {
-        fn_8040FA20(&body, position);
+        SetTranslation(&body, position);
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
@@ -214,7 +214,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     turn.RotateX(soldier->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
-    fn_8040FA20(&node, position);
+    SetTranslation(&node, position);
     Matrix34ToMotionMatrix(data->matrix, &node);
 }
 #include "Game/ResourceManager.h"

@@ -76,7 +76,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
                 stMtnGetNodeTransform(motion.get(), m_pole->GetStoneNode(m_index));
 
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
-            fn_80049690(&m_charInfo->m_position, &matrix);
+            GetMatrixTranslation(&m_charInfo->m_position, &matrix);
             GetRotYXZ(&m_charInfo->m_rotation, &matrix);
         }
     } else if (m_pole->m_holder->GetParams()->type != 0) {

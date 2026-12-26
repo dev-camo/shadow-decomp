@@ -26,10 +26,10 @@ class EggBazooka : public WeaponCannonBase {
   public:
     EggBazooka(const boost::weak_ptr<CharInfo> &owner);
     virtual ~EggBazooka();
-    /* Triggers field_0x1C->fn_80063258(1), plays sound 0x2015 at frame 0, and spawns effects
-     * 0xF7 at frame 0 and 0xFD at frame 1. Requires a live field_0x1C model with usable frame
-     * storage: field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08, and frame 1 falls back
-     * to frame 0 in WeaponModel::GetFrameMatrix when absent. */
+    /* Triggers field_0x1C->fn_80063258(1), plays sound 0x2015 at frame 0, and spawns effects 0xF7
+     * at frame 0 and 0xFD at frame 1. Requires a live field_0x1C model with usable frame storage:
+     * field_0x1C->GetFrameMatrix(0) is dereferenced by GetTranslation, and frame 1 falls back to
+     * frame 0 in WeaponModel::GetFrameMatrix when absent. */
     virtual void PlayShotEffects();
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -69,10 +69,10 @@ void EggBazooka::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
 
     /* Matching workaround: the frame's matrix is a named local so MWCC copies
-     * WeaponModel::GetFrameMatrix's return value through r0 before setting up fn_8040FB08. Revisit
-     * when another form with the same code is found. */
+     * WeaponModel::GetFrameMatrix's return value through r0 before setting up GetTranslation.
+     * Revisit when another form with the same code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
-    Vector3 position = fn_8040FB08(matrix);
+    Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0xF7, m_owner);

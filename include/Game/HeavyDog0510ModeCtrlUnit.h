@@ -110,7 +110,7 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                     stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
-                Vector3 position(fn_8040FB08(&matrix));
+                Vector3 position(GetTranslation(&matrix));
                 Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
                 velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
@@ -187,7 +187,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                     stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
-                Vector3 position(fn_8040FB08(&matrix));
+                Vector3 position(GetTranslation(&matrix));
                 Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
                 velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;
@@ -443,7 +443,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
         MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
 
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
-        Vector3 position(fn_8040FB08(&matrix));
+        Vector3 position(GetTranslation(&matrix));
         Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
         velocity.y = 0.0f;
         velocity = velocity.Normalized() * m_heavyDog0510Param->field_0x1E8;

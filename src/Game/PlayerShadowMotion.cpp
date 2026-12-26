@@ -31,7 +31,7 @@
 #include "Game/SafeAcos.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_8004962C.h"
+#include "Game/fn_8040_vector_types.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
@@ -434,8 +434,8 @@ void ShadowMotion::UpdateMotion(float dt) {
         stMtnSetRotationMatrix(m_playWork, &matrix);
         Vector3 effectOffset;
         effectOffset = m_effectMatrix * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
-        fn_8040FA20(&m_effectMatrix, m_owner->m_position + effectOffset);
-        fn_8040FA20(&m_playerMatrix, m_owner->m_position);
+        SetTranslation(&m_effectMatrix, m_owner->m_position + effectOffset);
+        SetTranslation(&m_playerMatrix, m_owner->m_position);
         ApplyRequestedMotions();
         if (m_requestedFrame >= 0.0f) {
             stMtnRequestCurrentFrame(m_playWork, 0, m_requestedFrame);
@@ -607,7 +607,7 @@ void ShadowMotion::GetHoldTarget(IKEventArgs &args) {
     MotionMatrixToMatrix34(&matrix, args.param->matrix);
     Vector3 target;
     target = m_owner->TransformDirection(s_holdOffset);
-    target += fn_8040FB08(&matrix);
+    target += GetTranslation(&matrix);
     *args.targetPosition = target;
 }
 
@@ -902,7 +902,7 @@ void ShadowMotion::PreUpdateDirectionalJump() {
     switch (m_phase) {
     case 0: {
         Vector3 direction;
-        fn_8040F990(0, &direction, m_owner->m_velocity, m_owner->m_up);
+        SplitVector(0, &direction, m_owner->m_velocity, m_owner->m_up);
         direction.Normalize();
         switch (GetRelativeDirection(m_owner, direction)) {
         case DIRECTION_FRONT:
@@ -1266,7 +1266,7 @@ void ShadowMotion::PreUpdateDead() {
  * (SUPER_MOTION_SH_TOP_RUN for speeds above 100) or backwards with one for the way to a side. */
 void ShadowMotion::PreUpdateSuper() {
     Vector3 direction;
-    fn_8040F990(0, &direction, m_owner->m_velocity, m_owner->m_normal);
+    SplitVector(0, &direction, m_owner->m_velocity, m_owner->m_normal);
     float speed = direction.Length();
     if (speed <= 15.0f) {
         m_phase = 0;
@@ -1344,10 +1344,10 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             args.targetPosition = &target;
             ikTarget.m_callback(args);
         } else {
-            target = fn_8040FB08(&ikTarget.m_matrix);
+            target = GetTranslation(&ikTarget.m_matrix);
         }
         if (limb == PlayerMotion::LIMB_LEFT_ARM) {
-            Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
+            Matrix34 frame = Matrix34::Translation(GetTranslation(data->matrix));
             frame *= motion->m_owner->m_smoothNormalMatrix;
             frame.RotateZ(motion->m_owner->m_rotation.z);
             frame.RotateX(motion->m_owner->m_rotation.x);
@@ -1356,7 +1356,7 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             SolveThreeJointIKNegative(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
                                       &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
         } else {
-            Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
+            Matrix34 frame = Matrix34::Translation(GetTranslation(data->matrix));
             frame *= motion->m_owner->m_smoothNormalMatrix;
             frame.RotateZ(motion->m_owner->m_rotation.z);
             frame.RotateX(motion->m_owner->m_rotation.x);
@@ -1376,8 +1376,8 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 target(motion->m_owner->m_target->GetAimPosition());
-        Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        Vector3 position(GetTranslation(&matrix));
+        SetTranslation(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
         Vector3 direction;
         direction = target - position;
@@ -1386,9 +1386,9 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         if (dot < 0.99995f) {
             float angle = ikTarget.m_weight * SafeAcos(dot);
             Vector3 axis(Cross(forward, direction).Normalized());
-            matrix = fn_80049778(axis.Normalized(), angle) * matrix;
+            matrix = GetAxisAngleMatrix(axis.Normalized(), angle) * matrix;
         }
-        fn_8040FA20(&matrix, position);
+        SetTranslation(&matrix, position);
         Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
@@ -1409,8 +1409,8 @@ static void UpdateElbow(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 target(motion->m_owner->m_target->GetAimPosition());
-        Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        Vector3 position(GetTranslation(&matrix));
+        SetTranslation(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
         if (ikTarget.m_weight > 0.0f) {
             Vector3 direction;
@@ -1420,10 +1420,10 @@ static void UpdateElbow(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             if (dot < 0.99995f) {
                 float angle = ikTarget.m_weight * SafeAcos(dot);
                 Vector3 axis(Cross(forward, direction).Normalized());
-                matrix = fn_80049778(axis.Normalized(), angle) * matrix;
+                matrix = GetAxisAngleMatrix(axis.Normalized(), angle) * matrix;
             }
         }
-        fn_8040FA20(&matrix, position);
+        SetTranslation(&matrix, position);
         Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
@@ -1444,8 +1444,8 @@ static void UpdateForearm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         Vector3 target(motion->m_owner->m_target->GetAimPosition());
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        Vector3 position(GetTranslation(&matrix));
+        SetTranslation(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
         Vector3 direction;
         direction = target - position;
@@ -1454,9 +1454,9 @@ static void UpdateForearm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
         if (dot < 0.99995f) {
             float angle = ikTarget.m_weight * SafeAcos(dot);
             Vector3 axis(Cross(forward, direction).Normalized());
-            matrix = fn_80049778(axis.Normalized(), angle) * matrix;
+            matrix = GetAxisAngleMatrix(axis.Normalized(), angle) * matrix;
         }
-        fn_8040FA20(&matrix, position);
+        SetTranslation(&matrix, position);
         Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
@@ -1512,8 +1512,8 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
     if (motion->m_owner->m_status.Test(PlayerStatus::HasWeapon)) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, data->matrix);
-        Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, lbl_805E07A0);
+        Vector3 position(GetTranslation(&matrix));
+        SetTranslation(&matrix, lbl_805E07A0);
         if (motion->m_ikTargets[PlayerMotion::LIMB_LEFT_ARM].m_weight > 0.0f) {
             Vector3 up;
             Vector3 forward;
@@ -1532,7 +1532,7 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
             matrix = BlendRotation(&matrix, &turn,
                                    motion->m_ikTargets[PlayerMotion::LIMB_LEFT_ARM].m_weight);
         }
-        fn_8040FA20(&matrix, position);
+        SetTranslation(&matrix, position);
         Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
@@ -1549,8 +1549,8 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
     }
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, data->matrix);
-    Vector3 position(fn_8040FB08(&matrix));
-    fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+    Vector3 position(GetTranslation(&matrix));
+    SetTranslation(&matrix, Vector3(0.0f, 0.0f, 0.0f));
     if (motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight > 0.0f) {
         Vector3 axis;
         axis = -motion->m_owner->GetUp();
@@ -1568,7 +1568,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
         matrix = BlendRotation(&matrix, &turn,
                                motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight);
     }
-    fn_8040FA20(&matrix, position);
+    SetTranslation(&matrix, position);
     Matrix34ToMotionMatrix(data->matrix, &matrix);
     boost::shared_ptr<PickupCharInfo> held = motion->m_owner->GetHeldObject().lock();
     Vector3 axis;
@@ -1594,7 +1594,7 @@ static void UpdateRightThigh(_stMtnCallbackParam *data) {
     IKTarget &ikTarget = motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_LEG];
     if (ikTarget.m_isSet) {
         SolveTwoJointIK(&ikTarget.m_joints[0], &ikTarget.m_joints[1], 1.6750001f, 2.525f,
-                        fn_8040FB08(&ikTarget.m_matrix), data->matrix);
+                        GetTranslation(&ikTarget.m_matrix), data->matrix);
         Matrix34ToMotionMatrix(data->matrix, &ikTarget.m_joints[0]);
     }
 }
@@ -1620,7 +1620,7 @@ static void UpdateLeftThigh(_stMtnCallbackParam *data) {
     IKTarget &ikTarget = motion->m_ikTargets[PlayerMotion::LIMB_LEFT_LEG];
     if (ikTarget.m_isSet) {
         SolveTwoJointIK(&ikTarget.m_joints[0], &ikTarget.m_joints[1], 1.6750001f, 2.525f,
-                        fn_8040FB08(&ikTarget.m_matrix), data->matrix);
+                        GetTranslation(&ikTarget.m_matrix), data->matrix);
         Matrix34ToMotionMatrix(data->matrix, &ikTarget.m_joints[0]);
     }
 }

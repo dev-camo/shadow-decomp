@@ -29,7 +29,7 @@ void RwMatrixToMotionMatrix(Matrix34 *motionMatrix, const RwMatrix *rwMatrix);
  *
  * The two-joint chain needs length0 * length1 != 0. When the target is too far away or too near,
  * the chain is straight or folded (GetTriangleAngle limits the cosine). The reference and the place
- * of the lengths are inferred from ShadowMotion's calls: they pass the vector that fn_8040FB08
+ * of the lengths are inferred from ShadowMotion's calls: they pass the vector that GetTranslation
  * returns (USA (GUPE8P) 0x800B16E0 to 0x800B1704), and in this order the compiler evaluates their
  * arguments as in the original.
  *
@@ -37,8 +37,8 @@ void RwMatrixToMotionMatrix(Matrix34 *motionMatrix, const RwMatrix *rwMatrix);
  * the first joint turns in the positive direction about its x axis and the other two turn back in
  * the negative one; without it, it is the other way round. When the target is too far away, the
  * chain is straight. When the target is too near, there is no solution: only first is written then,
- * and the result is 0.0f. The divisors 4 * length0 * length2 and
- * cos(angle) * (length0 + length2) + length1 must not be 0. */
+ * and the result is 0.0f. The divisors 4 * length0 * length2 and cos(angle) * (length0 + length2) +
+ * length1 must not be 0. */
 float SolveTwoJointIK(Matrix34 *first, Matrix34 *second, float length0, float length1,
                       const Vector3 &target, const Matrix34 *frame);
 float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, const Vector3 *target,

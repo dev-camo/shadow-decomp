@@ -25,7 +25,6 @@
 #include "Game/MinMax.h"
 #include "Game/Target.h"
 #include "Game/RangeBase.h"
-#include "Game/fn_8004962C.h"
 #include "Game/CommonBomb.h"
 #include "Game/UnkSphere_80021C04.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -176,7 +175,7 @@ void EggCannonBullet::Update(float dt) {
         float angle = AngleBetween(&direction, &toTarget);
         Vector3 axis(Cross(direction, toTarget));
         float turn = dt * DegreesToRadians(150.0f);
-        Matrix34 rotation(fn_80049778(axis, angle < turn ? angle : turn));
+        Matrix34 rotation(GetAxisAngleMatrix(axis, angle < turn ? angle : turn));
         m_direction = rotation * m_direction;
         m_charInfo->m_velocity = m_direction * (s_bulletSpeed * dt);
 
@@ -405,7 +404,7 @@ void EggCannon::fn_800CEA8C() {
         Matrix34 yaw(lbl_805E0720);
         yaw.RotateY(m_yaw);
         m_baseMatrix = m_baseMatrix * yaw;
-        fn_80049690(&m_baseInfo->m_position, &m_baseMatrix);
+        GetMatrixTranslation(&m_baseInfo->m_position, &m_baseMatrix);
         GetRotYXZ(&m_baseInfo->m_rotation, &m_baseMatrix);
         m_baseModel->SetMatrix(&m_baseMatrix);
     }
@@ -435,7 +434,7 @@ void EggCannon::fn_800CE858() {
         Matrix34 pitch(lbl_805E0720);
         pitch.RotateX(m_pitch);
         m_barrelMatrix = m_barrelMatrix * pitch;
-        fn_80049690(&m_barrelInfo->m_position, &m_barrelMatrix);
+        GetMatrixTranslation(&m_barrelInfo->m_position, &m_barrelMatrix);
         GetRotYXZ(&m_barrelInfo->m_rotation, &m_barrelMatrix);
         m_barrelModel->SetMatrix(&m_barrelMatrix);
     }

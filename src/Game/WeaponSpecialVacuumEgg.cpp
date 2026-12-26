@@ -162,7 +162,7 @@ void VacuumEgg::Update(float dt) {
     Weapon::WeaponVacuumBase::Update(dt);
 
     if (field_0x1C != 0) {
-        m_muzzlePos = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
+        m_muzzlePos = GetTranslation(field_0x1C->GetFrameMatrix(0));
     }
 
     if (m_cooldown > 0.0f) {
@@ -185,7 +185,7 @@ void VacuumEgg::Update(float dt) {
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;
                     Vector3 perp;
-                    fn_8040F990(&parallel, &perp, toMuzzle,
+                    SplitVector(&parallel, &perp, toMuzzle,
                                 mat->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
                     float dist = parallel.Length();
                     if (dist < 7.0f) {

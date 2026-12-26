@@ -72,7 +72,7 @@ const char *GravitySignBoard::s_name = "GravitySignBoard";
 static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
     if (!IsNearEqual(*direction, lbl_80584360)) {
         Vector3 axis = Cross(lbl_80584360, *direction);
-        *matrix = fn_8040FD8C(axis, AngleBetween(&lbl_80584360, direction));
+        *matrix = AxisAngleToMatrix(axis, AngleBetween(&lbl_80584360, direction));
     } else {
         *matrix = lbl_805E0720;
     }

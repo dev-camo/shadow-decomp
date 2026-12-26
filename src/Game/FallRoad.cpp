@@ -91,7 +91,7 @@ void FallRoad::UpdateBody(float dt) {
     case 2: {
         Vector3 acceleration(0.0f, -320.0f, 0.0f);
 
-        fn_804103E8(&m_position, &m_velocity, &acceleration, 1.0f, dt);
+        IntegrateMotion(&m_position, &m_velocity, &acceleration, 1.0f, dt);
         if (m_position.y <= m_charInfo->m_position.y) {
             m_position.y = m_charInfo->m_position.y;
             m_state = 3;

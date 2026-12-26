@@ -168,7 +168,7 @@ void GunLift::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     fn_80169EF0(&matrix, m_turretModel, 1, 10);
 
     if (position != 0) {
-        fn_8040FAA0(position, &matrix);
+        GetTranslation(position, &matrix);
     }
     if (rotation != 0) {
         GetRotYXZ(rotation, &matrix);
@@ -369,7 +369,7 @@ void GunLift::Update(float dt) {
             if (effect) {
                 Matrix34 matrix(m_gunMatrix);
 
-                fn_8040FA20(&matrix, result.field_0x0);
+                SetTranslation(&matrix, result.field_0x0);
                 effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
                 effect->SetBaseMatrix(matrix);
             }
@@ -446,7 +446,7 @@ void GunLift::UpdateMatrices(float dt) {
 
     matrix = lbl_805E0720;
     fn_80169EF0(&matrix, m_liftModel, 0, 1);
-    fn_8040FAA0(&m_turretInfo->m_position, &matrix);
+    GetTranslation(&m_turretInfo->m_position, &matrix);
     GetRotYXZ(&m_turretInfo->m_rotation, &matrix);
     m_turretInfo->m_rotation.y += m_turretYaw;
 
@@ -458,7 +458,7 @@ void GunLift::UpdateMatrices(float dt) {
     m_turretModel->SetMatrix(&matrix);
 
     fn_80169EF0(&m_gunMatrix, m_turretModel, 1, 2);
-    fn_8040FAA0(&m_gunInfo->m_position, &m_gunMatrix);
+    GetTranslation(&m_gunInfo->m_position, &m_gunMatrix);
     GetRotZXY(&m_gunInfo->m_rotation, &m_gunMatrix);
     m_gunInfo->m_rotation.x += m_gunPitch;
 

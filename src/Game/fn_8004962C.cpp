@@ -4,12 +4,9 @@
 #include <cmath>
 
 #include "Game/NearZero.h"
-#include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 
-extern "C" {
-
-void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle) {
+void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle) {
     float x = axis.x;
     float y = axis.y;
     float z = axis.z;
@@ -31,7 +28,7 @@ void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle) {
     matrix->At(2, 3) = 0.0f;
 }
 
-Matrix34 fn_80049778(const Vector3 &axis, float angle) {
+Matrix34 GetAxisAngleMatrix(const Vector3 &axis, float angle) {
     float x = axis.x;
     float y = axis.y;
     float z = axis.z;
@@ -46,17 +43,15 @@ Matrix34 fn_80049778(const Vector3 &axis, float angle) {
                     z * z * oneMinusCosine + cosine, 0.0f);
 }
 
-Vector3 fn_800496F8(const Matrix34 &matrix) {
+Vector3 GetMatrixTranslation(const Matrix34 &matrix) {
     return Vector3(matrix.At(0, 3), matrix.At(1, 3), matrix.At(2, 3));
 }
 
-void fn_80049690(Vector3 *translation, const Matrix34 *matrix) {
+void GetMatrixTranslation(Vector3 *translation, const Matrix34 *matrix) {
     translation->x = matrix->At(0, 3);
     translation->y = matrix->At(1, 3);
     translation->z = matrix->At(2, 3);
 }
-
-} // extern "C"
 
 bool IsZero(const Vector3 &v) {
     if (IsZero(v.x) && IsZero(v.y) && IsZero(v.z)) {

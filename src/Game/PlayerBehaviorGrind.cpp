@@ -41,7 +41,7 @@ static Vector3 RotateToward(const Vector3 &from, const Vector3 &to, float maxAng
     if (angle > maxAngle) {
         angle = maxAngle;
     }
-    Matrix34 rot = fn_8040FD8C(axis.Normalized(), 0.5f * angle);
+    Matrix34 rot = AxisAngleToMatrix(axis.Normalized(), 0.5f * angle);
     return rot * from;
 }
 
@@ -195,7 +195,7 @@ void Grind::Update(float dt) {
             } else {
                 jumpUp = m_player->GetUp();
             }
-            fn_8040F990(&m_player->m_velocity, 0, m_player->m_velocity, m_forward);
+            SplitVector(&m_player->m_velocity, 0, m_player->m_velocity, m_forward);
             m_player->m_executer->ChangeBehavior(InitializeArgsJump(jumpUp));
             return;
         } else if (m_flags.Test(FLAG_ACTION)) {

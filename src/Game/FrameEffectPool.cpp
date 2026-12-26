@@ -102,7 +102,7 @@ void UnkFrameEffectPool_803284B4::UpdateMatrices() {
         boost::shared_ptr<EffectElement> effect = s_pool[i].effect.lock();
 
         if (effect && s_pool[i].matrix != 0 && s_pool[i].frameMatrix != 0) {
-            *s_pool[i].matrix = fn_800635A4(s_pool[i].frameMatrix);
+            *s_pool[i].matrix = ToMatrix34(s_pool[i].frameMatrix);
         }
     }
 }
@@ -121,7 +121,7 @@ static RwFrame *AttachEffectsCallback(RwFrame *frame, void *) {
             RwMatrix *frameMatrix = RwFrameGetLTM(frame);
             Matrix34 *matrix = new Matrix34;
 
-            *matrix = fn_800635A4(frameMatrix);
+            *matrix = ToMatrix34(frameMatrix);
             AddEffect(fn_801D2C28(s_kinds[i].launcherIndex, matrix, s_kinds[i].effectId, 0),
                       frameMatrix, matrix);
             s_attachedCount++;

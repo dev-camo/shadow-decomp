@@ -606,7 +606,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
                 .lock();
         if (effect) {
             Matrix34 matrix(m_effectMatrix);
-            fn_8040FA20(&matrix, field_0x14);
+            SetTranslation(&matrix, field_0x14);
             effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
@@ -620,7 +620,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         }
     }
 
-    fn_8040FA20(&m_matrix, m_position);
+    SetTranslation(&m_matrix, m_position);
     m_effectMatrix = m_matrix;
     m_effectMatrix.Translate(0.0f, 0.0f, length - 50.0f);
     float nearest = -1.0f;

@@ -13,7 +13,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -126,7 +125,7 @@ void TurnToMoveDirection(const boost::shared_ptr<Player::PlayerBase> &player, fl
     if (player->m_status.Test(Player::PlayerStatus::HasInput)) {
         dir = player->m_inputVector;
     } else {
-        fn_8040F990(NULL, &dir, player->m_velocity, player->m_normal);
+        SplitVector(NULL, &dir, player->m_velocity, player->m_normal);
         if (dir.LengthSquared() < s_turnMinSpeed * s_turnMinSpeed) {
             return;
         }
@@ -166,8 +165,8 @@ void IntegratePlayerMotion(Vector3 *position, Vector3 *velocity, const Vector3 &
         Vector3 velocityAlong;
         Vector3 accelerationAcross;
         Vector3 accelerationAlong;
-        fn_8040F990(&velocityAlong, &velocityAcross, *velocity, up);
-        fn_8040F990(&accelerationAlong, &accelerationAcross, acceleration, up);
+        SplitVector(&velocityAlong, &velocityAcross, *velocity, up);
+        SplitVector(&accelerationAlong, &accelerationAcross, acceleration, up);
         IntegrateDampedMotion(position, &velocityAcross, accelerationAcross, s_airDamping, dt);
         IntegrateDampedMotion(position, &velocityAlong, accelerationAlong, s_fallDamping, dt);
         *velocity = velocityAcross + velocityAlong;
@@ -266,7 +265,7 @@ Vector3 GetParabolaPosition(const Vector3 &start, const Vector3 &end, const Vect
     Vector3 across;
     Vector3 up = -gravity.Normalized();
     float gravityLength = gravity.Length();
-    fn_8040F990(&along, &across, end - start, up);
+    SplitVector(&along, &across, end - start, up);
     Vector3 startVelocity = up * (0.5f * gravityLength + Dot(along, up));
     return (start + across * t) + (startVelocity * t + 0.5f * gravity * t * t);
 }

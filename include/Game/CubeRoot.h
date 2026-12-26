@@ -16,12 +16,12 @@
 #include <dolphin/types.h>
 
 /* Returns the cube root of x (name inferred; the owning header is unknown). The game has no
- * out-of-line copy: the three expansions in fn_8003B304, whose infinity tests are at USA (GUPE8P)
- * 0x8003B37C, 0x8003B464 and 0x8003B560, are its only uses. Each word access goes through its own union, as fdlibm's
- * GET_FLOAT_WORD and SET_FLOAT_WORD macros do, which gives every access the separate stack slot
- * the expansions have; the subnormal estimate divides unsigned (divwu) and the normal one signed
- * (divw). The constants are plain locals, so they fold into literals and the pool holds C, G, F, E
- * and D in the order of their use. */
+ * out-of-line copy: the three expansions in SolveCubic, whose infinity tests are at USA (GUPE8P)
+ * 0x8003B37C, 0x8003B464 and 0x8003B560, are its only uses. Each word access goes through its own
+ * union, as fdlibm's GET_FLOAT_WORD and SET_FLOAT_WORD macros do, which gives every access the
+ * separate stack slot the expansions have; the subnormal estimate divides unsigned (divwu) and the
+ * normal one signed (divw). The constants are plain locals, so they fold into literals and the pool
+ * holds C, G, F, E and D in the order of their use. */
 inline float CubeRoot(float x) {
     const u32 B1 = 709958130;           /* (84 + 2/3 - 0.03306235651) * 2**23 */
     const u32 B2 = 642849266;           /* (76 + 2/3 - 0.03306235651) * 2**23 */

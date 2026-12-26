@@ -31,7 +31,7 @@ namespace Parts {
 
 Bomb::Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Bomb", diablon) {
-    m_position = fn_8040FB08(matrix);
+    m_position = GetTranslation(matrix);
     m_radius = s_startRadius;
     m_state = STATE_START;
 }

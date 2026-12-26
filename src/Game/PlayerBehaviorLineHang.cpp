@@ -52,11 +52,11 @@ bool LineHang::CanInitialize(Type::Id, const InitializeArgs &args) {
         return false;
     }
     boost::shared_ptr<Line> seg = hangArgs.m_line.lock();
-    if (!fn_8040FB88(seg.get(), &m_player->m_position)) {
+    if (!IsBetweenSegmentEnds(seg.get(), &m_player->m_position)) {
         return false;
     }
     int mode = GetHangMode(hangArgs.m_line);
-    Vector3 closest(fn_8040FC3C(seg.get(), &m_player->m_position));
+    Vector3 closest(GetClosestPointOnSegment(seg.get(), &m_player->m_position));
     if (mode == MODE_HORIZONTAL) {
         if (Dot(closest - m_player->m_position, m_player->m_worldUp) > 0.0f) {
             return true;
@@ -289,7 +289,7 @@ void LineHang::UpdateAnchor() {
     boost::shared_ptr<Line> seg = m_line.lock();
     if (seg.get() != 0) {
         Vector3 handPos(m_player->m_position + GetHangOffset());
-        m_anchorPos = fn_8040FC3C(seg.get(), &handPos);
+        m_anchorPos = GetClosestPointOnSegment(seg.get(), &handPos);
         Vector3 lowerEnd;
         if (Dot(seg->start - seg->end, m_player->m_normal) >= 0.0f) {
             lowerEnd = seg->end;

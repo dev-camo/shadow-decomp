@@ -15,7 +15,6 @@
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8004962C.h"
 #include "Game/fn_802285A0.h"
 #include "boost/bind.hpp"
 #include <cmath>
