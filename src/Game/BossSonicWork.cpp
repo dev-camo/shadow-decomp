@@ -41,19 +41,19 @@ void WorkState::ApplyPending() {
 
 UnkObject_8033A8B4::UnkObject_8033A8B4() {}
 
-/* Stage 0x263 takes Diablon's first parameter table, 0x265 the second and every other stage the
+/* Stage 611 takes Diablon's first parameter table, 613 the second and every other stage the
  * third, as DiablonSet::CreateDiablon does. */
 BossSonicWork::BossSonicWork(const boost::weak_ptr<Npc> &npc)
     : m_npc(npc), field_0x3C(new UnkObject_8033A8B4) {
     switch (g_gameState.currentStage.stageId) {
-    case 0x263:
-        m_params = &lbl_80558710;
+    case 611:
+        m_params = &g_diablonStage611Params;
         break;
-    case 0x265:
-        m_params = &lbl_805587F4;
+    case 613:
+        m_params = &g_diablonStage613Params;
         break;
     default:
-        m_params = &lbl_805588D8;
+        m_params = &g_diablonDefaultParams;
         break;
     }
 }

@@ -82,7 +82,7 @@ void Idle::Update(float dt) {
     if (m_diablon->GetTargetForwardDot() > cosAngle) {
         m_yawVel *= 0.5f;
     } else {
-        const UnkDiablonParams_80558710 *params = m_diablon->m_params;
+        const DiablonParams *params = m_diablon->m_params;
         float accel = DegreesToRadians(params->field_0x18);
         float maxSpeed = DegreesToRadians(params->field_0x1C);
         m_yawVel += dt * (m_turnDir * accel);

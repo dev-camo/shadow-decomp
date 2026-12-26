@@ -49,7 +49,7 @@ void Move::OnSelect() {
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
 bool Move::IsTargetInCone() const {
-    const UnkDiablonParams_80558710 *params = m_diablon->m_params;
+    const DiablonParams *params = m_diablon->m_params;
     float dot = m_diablon->GetTargetForwardDot();
     return !(dot < std::cos(params->field_0x38 * (lbl_805FAD38 / 180.0f)));
 }
@@ -57,7 +57,7 @@ bool Move::IsTargetInCone() const {
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
 bool Move::IsTargetOutOfRange() {
     boost::shared_ptr<CharInfo> target = m_diablon->m_target.lock();
-    const UnkDiablonParams_80558710 *params = m_diablon->m_params;
+    const DiablonParams *params = m_diablon->m_params;
     if (!target) {
         return false;
     }

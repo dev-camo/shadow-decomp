@@ -22,15 +22,17 @@ namespace Parts {
 class PartsBase;
 }
 
-/* One of the three parameter tables at USA (GUPE8P) 0x80558710, 0x805587F4 and 0x805588D8
- * (placeholder name). The code at 0x802D8F54 passes one of them to the Diablon factory (0x802D9B18)
- * for Diablon::m_params: the first when g_gameState.currentStage.stageId is 0x263, the second when
- * it is 0x265 and the third for any other value. The tables are 0xE4 bytes apart. Behavior::Move
- * and Desire::Move read the floats at 0x20 through 0x40; Desire::Beam reads 0x44, 0x48, and 0x5C
- * through 0x68; Parts::Beam reads 0x4C through 0x58; Desire::Bomb reads 0x6C, 0x78, and 0x7C;
- * Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads 0x80
- * through 0x8C (roles inferred). */
-struct UnkDiablonParams_80558710 {
+/* One of the three parameter tables g_diablonStage611Params, g_diablonStage613Params and
+ * g_diablonDefaultParams (USA (GUPE8P) 0x80558710, 0x805587F4 and 0x805588D8; struct and global
+ * names inferred). DiablonSet::CreateDiablon (0x802D8F54) passes one of them to Diablon::Create
+ * (0x802D9B18) for Diablon::m_params: g_diablonStage611Params when
+ * g_gameState.currentStage.stageId is 611, g_diablonStage613Params when it is 613 and
+ * g_diablonDefaultParams for any other value. The tables are 0xE4 bytes apart.
+ * Behavior::Move and Desire::Move read the floats at 0x20 through 0x40; Desire::Beam reads 0x44,
+ * 0x48, and 0x5C through 0x68; Parts::Beam reads 0x4C through 0x58; Desire::Bomb reads 0x6C, 0x78,
+ * and 0x7C; Parts::Bomb grows its radius towards 0x70 over the time at 0x74; Desire::Wipe reads
+ * 0x80 through 0x8C (roles inferred). */
+struct DiablonParams {
     /* The upper bound of Diablon::m_hp: CreateTasks starts m_hp at it, AddHp clamps m_hp to it and
      * GetHpRatio divides by it (role inferred). */
     /* 0x00 */ s32 field_0x00;
@@ -142,7 +144,7 @@ struct UnkDiablonParams_80558710 {
      * which the target must lie (role inferred). */
     /* 0xE0 */ float field_0xE0;
 };
-CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xE4);
+CHECK_SIZEOF(Boss::Diablon::DiablonParams, 0xE4);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
  * character info. Create allocates 0xD4 bytes. */
@@ -162,7 +164,7 @@ class Diablon : public CharInfo {
      * CreateTasks with parent and returns it. Only the constructor call is skipped when the
      * allocation fails; the stores that follow use the pointer without a check (name inferred). */
     static boost::shared_ptr<Diablon> Create(Task *parent, s32 resourceKey,
-                                             const UnkDiablonParams_80558710 *params);
+                                             const DiablonParams *params);
 
     /* Sets m_hp to m_params->field_0x00 and m_chargeLevel to 0, then creates the Controller task
      * under the task that TaskManager::GetTaskRoot returns for index 7, the Executer task under
@@ -219,7 +221,7 @@ class Diablon : public CharInfo {
     /* State flags. */
     /* 0x88 */ UnkBitFlagArray<32> field_0x88;
     /* The parameter table that Create stores (name inferred). */
-    /* 0x8C */ const UnkDiablonParams_80558710 *m_params;
+    /* 0x8C */ const DiablonParams *m_params;
     /* Create stores the boss's own shared pointer here; CreateTasks locks it to hand the boss to
      * the tasks it creates (name inferred). */
     /* 0x90 */ boost::weak_ptr<Diablon> m_self;
@@ -249,12 +251,10 @@ CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
 } // namespace Diablon
 } // namespace Boss
 
-extern "C" {
 /* The three parameter records (DiablonParam.cpp) that DiablonSetData and Boss Sonic choose from by
- * stage. */
-extern Boss::Diablon::UnkDiablonParams_80558710 lbl_80558710;
-extern Boss::Diablon::UnkDiablonParams_80558710 lbl_805587F4;
-extern Boss::Diablon::UnkDiablonParams_80558710 lbl_805588D8;
-}
+ * stage (names inferred). */
+extern Boss::Diablon::DiablonParams g_diablonStage611Params;
+extern Boss::Diablon::DiablonParams g_diablonStage613Params;
+extern Boss::Diablon::DiablonParams g_diablonDefaultParams;
 
 #endif
