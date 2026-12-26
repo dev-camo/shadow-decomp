@@ -293,7 +293,7 @@ void TouchHangCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(
-            Behavior::InitializeArgsSomethingHang(m_target, field_0x1C, field_0x20, field_0x24));
+            Behavior::InitializeArgsSomethingHang(m_target, m_position, m_angles, m_hangFlags));
         m_flags |= FLAG_RECEIVED;
     }
 }

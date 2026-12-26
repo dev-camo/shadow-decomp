@@ -311,27 +311,35 @@ class StreamCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(StreamCommand, 0x18);
 
-/* The command that the Coaster gadget sends to the character it carries. The constructor passes
- * 0x112 as the command id and the priority as the base constructor's second argument, stores a copy
- * of target at 0x14, the two vector pointers at 0x1C and 0x20 and arg3 at 0x24; the meaning of the
- * vectors and numbers is not known (the Coaster gadget passes its position and the angles of its
- * turned matrix). The constructor is defined in the class: its only copy (0x80115B70) is emitted
- * after the ROCKET gadget's collision callback, the last function in that file to construct one;
- * the Coaster and UD_REEL gadgets, which come later in the link, call that copy. Passing target by
- * value is inferred: the constructor only copies it and the caller destroys the temporary, which a
- * const reference would also produce. */
+/* The command with the id 0x112 (class name from the RTTI of its vtable). A gadget on which the
+ * player can hang sends it when the player touches it, and some send it again in each update: the
+ * player hangs on target, with its hands at *position and with the rotation *angles (see
+ * Behavior::SomethingHang, from which the names of the members and flags are inferred). Both belong
+ * to the gadget and must exist as long as the player hangs on it (unchecked).
+ *
+ * The constructor is defined in the class: its only copy (0x80115B70) is emitted after the ROCKET
+ * gadget's collision callback, the last function in that file to construct one; the Coaster and
+ * UD_REEL gadgets, which come later in the link, call that copy. Passing target by value is
+ * inferred: the constructor only copies it and the caller destroys the temporary, which a const
+ * reference would also produce. */
 class TouchHangCommand : public PlayerCommand {
   public:
+    enum HangFlag {
+        HANG_CAN_JUMP = 0x1,
+        HANG_CAN_USE_WEAPON = 0x2,
+        HANG_NO_LET_GO = 0x4 /* the action button does not let the player go */
+    };
+
     TouchHangCommand(boost::weak_ptr<CharInfo> target, const Vector3 *position,
-                     const UnkRotation3 *angles, int arg3, int priority)
-        : PlayerCommand(0x112, priority), m_target(target), field_0x1C(position),
-          field_0x20(angles), field_0x24(arg3) {}
+                     const UnkRotation3 *angles, int hangFlags, int priority)
+        : PlayerCommand(0x112, priority), m_target(target), m_position(position), m_angles(angles),
+          m_hangFlags(hangFlags) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BD80 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
-    /* 0x1C */ const Vector3 *field_0x1C;
-    /* 0x20 */ const UnkRotation3 *field_0x20;
-    /* 0x24 */ int field_0x24;
+    /* 0x1C */ const Vector3 *m_position;
+    /* 0x20 */ const UnkRotation3 *m_angles;
+    /* 0x24 */ int m_hangFlags; /* HangFlag */
 };
 CHECK_SIZEOF(TouchHangCommand, 0x28);
 

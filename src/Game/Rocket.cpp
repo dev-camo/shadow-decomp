@@ -98,7 +98,8 @@ void Rocket::Update(float dt) {
     case STATE_IGNITION:
         if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
             rider->ReceiveCommand(new Player::TouchHangCommand(
-                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 4, 4));
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
+                Player::TouchHangCommand::HANG_NO_LET_GO, 4));
         }
 
         m_timer -= dt;
@@ -135,7 +136,8 @@ void Rocket::Update(float dt) {
             }
         } else if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
             rider->ReceiveCommand(new Player::TouchHangCommand(
-                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 4, 4));
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
+                Player::TouchHangCommand::HANG_NO_LET_GO, 4));
         }
         break;
 
@@ -226,7 +228,8 @@ void Rocket::OnCollision(ColliDetectArgs &args) {
         if (context.m_found) {
             if (boost::shared_ptr<CharInfo> hit = context.m_hit.lock()) {
                 hit->ReceiveCommand(new Player::TouchHangCommand(
-                    boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 4, 4));
+                    boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
+                    Player::TouchHangCommand::HANG_NO_LET_GO, 4));
                 m_rider = context.m_hit;
                 m_flags.Set(FLAG_TOUCHED);
             }

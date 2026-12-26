@@ -618,8 +618,10 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
     fn_800494F8(&m_angles, &m_matrix2);
-    hit->ReceiveCommand(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                     &m_position, &m_angles, 3, 4));
+    hit->ReceiveCommand(new Player::TouchHangCommand(
+        boost::weak_ptr<CharInfo>(m_charInfo), &m_position, &m_angles,
+        Player::TouchHangCommand::HANG_CAN_JUMP | Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
+        4));
 }
 
 void Coaster::OnCollision(ColliDetectArgs &args) {

@@ -1,6 +1,6 @@
-/* Player::Behavior::WallHang (class name from RTTI): player wall-hang and wall-slide behaviour.
- * File name inferred from the class. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+/* Player::Behavior::WallHang (class name from RTTI): the player holds on to a wall at its side,
+ * runs along it or jumps off. File name inferred from the class. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorWallHang.h"
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
@@ -32,8 +32,9 @@ static const float s_wallCheckOffset = MetersToUnits(0.4f);
 WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::WallHang)
 /* Matching workaround: the original leaves m_wallHitCount unset in both the constructor and
- * Initialize, and Update reads it in state 2 before resetting it if fn_80091528 has not fired.
- * Start at zero outside matching builds. Revisit if an earlier writer is found. */
+ * Initialize, and Update reads it in MODE_RUN before it resets it, also when OnCollision has not
+ * been called before. Start at zero outside matching builds. Revisit if an earlier writer is
+ * found. */
 #ifndef SHADOW_MATCHING
       ,
       m_wallHitCount(0)
@@ -53,12 +54,12 @@ void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::KeepGroundNormal);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->field_0x18.Clear();
-    fn_800913C8(wallArgs->field_0x8);
-    m_wallNormal = wallArgs->field_0x8;
+    AlignToWall(wallArgs->m_wallNormal);
+    m_wallNormal = wallArgs->m_wallNormal;
     m_lockTimer = 0.125f;
     m_restTime = 2.0f;
-    m_mode = 0;
-    m_wallInfo = wallArgs->field_0x14;
+    m_mode = MODE_HANG;
+    m_wallInfo = wallArgs->m_charInfo;
     {
         CharaColliMoveRecord record;
         record.Set(m_wallInfo);
@@ -85,7 +86,7 @@ void WallHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (m_lockTimer <= 0.0f) {
-            Vector3 jumpDir(fn_80091228());
+            Vector3 jumpDir(GetJumpDirection());
             CharaColliMoveRecord *record = m_player->GetMoveRecord();
             if (record != 0) {
                 boost::shared_ptr<CharInfo> wallChar(record->m_charInfo.lock());
@@ -100,7 +101,7 @@ void WallHang::OnCommand(CharCommand *command) {
         break;
     case 0x106:
         if (m_lockTimer <= 0.0f) {
-            fn_80091640();
+            LetGo();
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -114,7 +115,7 @@ void WallHang::Update(float dt) {
     }
     m_restTime -= dt;
     if (m_restTime < 0.0f) {
-        fn_80091640();
+        LetGo();
         return;
     }
 
@@ -132,56 +133,56 @@ void WallHang::Update(float dt) {
     m_inputDir = inputVec.Normalized();
 
     switch (m_mode) {
-    case 0:
+    case MODE_HANG:
         if (hasInput && Dot(inputVec, forward) > 0.0f) {
-            m_mode = 1;
+            m_mode = MODE_START_RUN;
         }
         {
             PlayerMotion *motion = m_player->m_motion;
             PlayerMotion::State motionState = PlayerMotion::STATE_WALL_HANG_LEFT;
-            if (m_hangSide == 0) {
+            if (m_hangSide == SIDE_RIGHT) {
                 motionState = PlayerMotion::STATE_WALL_HANG_RIGHT;
             }
             motion->SetMotion(motionState, 5.0f);
         }
-        if (!fn_80091598()) {
-            fn_80091640();
+        if (!IsWallBeside()) {
+            LetGo();
         }
         break;
-    case 1:
+    case MODE_START_RUN:
         m_player->m_status.Set(PlayerStatus::Gravity);
         m_player->m_status.Set(PlayerStatus::WallRun);
         m_player->m_status.Reset(PlayerStatus::WallHang);
         m_player->m_status.Set(PlayerStatus::KeepUpVector);
         m_player->m_up = m_wallNormal;
-        m_player->m_collisionEventHandler = boost::bind(&WallHang::fn_80091528, this, _1);
-        m_mode = 2;
+        m_player->m_collisionEventHandler = boost::bind(&WallHang::OnCollision, this, _1);
+        m_mode = MODE_RUN;
         m_restTime = 1.0f;
         {
             PlayerMotion *motion = m_player->m_motion;
             PlayerMotion::State motionState = PlayerMotion::STATE_WALL_RUN_LEFT;
-            if (m_hangSide == 0) {
+            if (m_hangSide == SIDE_RIGHT) {
                 motionState = PlayerMotion::STATE_WALL_RUN_RIGHT;
             }
             motion->SetMotion(motionState, 10.0f);
         }
         break;
-    case 2:
+    case MODE_RUN:
         m_player->field_0x24 += forward * 500.0f;
         m_player->UpdatePosition();
         m_player->m_up = m_wallNormal;
         if (!hasInput || Dot(inputVec, forward) <= 0.0f) {
-            fn_80091640();
+            LetGo();
         }
         if (m_wallHitCount == 0) {
-            fn_80091640();
+            LetGo();
         }
         m_wallHitCount = 0;
         break;
     }
 
     if (m_player->m_ground->isFound && m_player->m_ground->distance < 10.0f) {
-        fn_80091640();
+        LetGo();
     }
     m_player->m_status.Set(PlayerStatus::OnGround);
     MoveWithCollision(m_player, 0);
@@ -189,29 +190,29 @@ void WallHang::Update(float dt) {
 
 void WallHang::PrintDebug() {}
 
-void WallHang::fn_80091640() {
+void WallHang::LetGo() {
     m_player->field_0x18 = m_wallNormal * 50.0f;
     m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
 }
 
-bool WallHang::fn_80091598() {
+bool WallHang::IsWallBeside() {
     Line seg;
     seg.start = m_player->m_position;
     seg.end = m_player->m_position - m_wallNormal * (s_wallCheckOffset + m_player->GetRadius());
     return !(GetHitDistance(m_player, seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
 }
 
-void WallHang::fn_80091528(CollisionEventArgs &event) {
+void WallHang::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if (attr & g_wallHangAttribute) {
         m_wallNormal = result->GetHit()->GetFaceNormal();
-        fn_800913C8(m_wallNormal);
+        AlignToWall(m_wallNormal);
         m_wallHitCount++;
     }
 }
 
-void WallHang::fn_800913C8(const Vector3 &normal) {
+void WallHang::AlignToWall(const Vector3 &normal) {
     Vector3 tangent(Cross(m_player->m_worldUp, normal));
     tangent.Normalize();
     Vector3 up(Cross(tangent, normal));
@@ -223,13 +224,13 @@ void WallHang::fn_800913C8(const Vector3 &normal) {
     if (Dot(up, m_player->m_worldUp) <= 0.0f) {
         up = -up;
     }
-    m_hangSide = Dot(Cross(tangent, up), normal) < 0.0f ? 0 : 1;
+    m_hangSide = Dot(Cross(tangent, up), normal) < 0.0f ? SIDE_RIGHT : SIDE_LEFT;
     float rotY = fn_8040F364(tangent, up).y;
     m_player->m_rotation.y = rotY;
     m_player->m_normal = up;
 }
 
-Vector3 WallHang::fn_80091228() {
+Vector3 WallHang::GetJumpDirection() {
     if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
         return m_wallNormal;
     }

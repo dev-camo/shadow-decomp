@@ -103,15 +103,15 @@ CHECK_SIZEOF(InitializeArgsJump, 0x14);
 /* Player::Behavior::InitializeArgsWallJump (class name from RTTI): the arguments for WallJump, 0x20
  * bytes. The constructor (0x80092068 in USA (GUPE8P)) and the destructor (0x8009200C) are defined
  * in the class (inferred): their only copies are among the code of PlayerBehaviorWallHang.cpp, the
- * only file that uses them. */
+ * only file that uses them. The names of the members are inferred. */
 class InitializeArgsWallJump : public InitializeArgs {
   public:
-    InitializeArgsWallJump(const Vector3 &arg0, const Vector3 &arg1)
-        : InitializeArgs(Type::WallJump), field_0x8(arg0), field_0x14(arg1) {}
+    InitializeArgsWallJump(const Vector3 &wallNormal, const Vector3 &direction)
+        : InitializeArgs(Type::WallJump), m_wallNormal(wallNormal), m_direction(direction) {}
     virtual ~InitializeArgsWallJump() {}
 
-    /* 0x08 */ Vector3 field_0x8;
-    /* 0x14 */ Vector3 field_0x14;
+    /* 0x08 */ Vector3 m_wallNormal; /* of the wall from which the player jumps */
+    /* 0x14 */ Vector3 m_direction;
 };
 CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
 
