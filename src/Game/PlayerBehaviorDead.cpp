@@ -35,21 +35,21 @@ void Dead::Initialize(int, const InitializeArgs &) {
     if (m_player->field_0x238 != 0) {
         m_player->field_0x238->UnkSlot11();
     }
-    if (m_player->field_0xA8.Test(0x24)) {
+    if (m_player->m_status.Test(PlayerStatus::Super)) {
         fn_800A2B44(m_player->field_0x23C);
     }
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA8.Set(0x12);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_status.Set(PlayerStatus::Dead);
     m_player->field_0x230->fn_8006CB7C(0x2A, 5.0f);
     m_player->fn_800794C8();
     m_player->fn_8007922C();
-    bool flag = m_player->field_0xA8.Test(0x2);
+    bool flag = m_player->m_status.Test(PlayerStatus::OnGround);
     int sound = 0x11;
     if (flag) {
         sound = 0x10;
     }
     m_player->field_0x240->PlaySound(sound);
-    if (m_player->field_0xA8.Test(0x13)) {
+    if (m_player->m_status.Test(PlayerStatus::FallDead)) {
         int effectId = -1;
         switch (g_gameState.currentStage.stageId) {
         case 0x1F4:
@@ -67,9 +67,9 @@ void Dead::Initialize(int, const InitializeArgs &) {
 }
 
 void Dead::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0x12);
-    m_player->field_0xA8.Reset(0x13);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::Dead);
+    m_player->m_status.Reset(PlayerStatus::FallDead);
     m_player->fn_800791BC();
 }
 

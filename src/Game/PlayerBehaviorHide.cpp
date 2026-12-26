@@ -18,13 +18,13 @@ bool Hide::fn_802EB530(int previousId, const InitializeArgs &) {
 }
 
 void Hide::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0x27);
-    m_player->field_0xA8.Set(0x43);
+    m_player->m_status.Set(PlayerStatus::Hidden);
+    m_player->m_status.Set(PlayerStatus::NoCollision);
 }
 
 void Hide::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x27);
-    m_player->field_0xA8.Reset(0x43);
+    m_player->m_status.Reset(PlayerStatus::Hidden);
+    m_player->m_status.Reset(PlayerStatus::NoCollision);
 }
 
 void Hide::fn_80072420(CharCommand *) {}

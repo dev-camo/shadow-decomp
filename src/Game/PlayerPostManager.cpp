@@ -68,9 +68,9 @@ void UpdateCameraTargets() {
             info.field_0x18 = player->fn_80079698();
             info.field_0x24 = player->fn_800796DC();
             info.field_0x30 = player->field_0xE8;
-            info.field_0x40 = player->field_0xA8;
+            info.m_playerStatus = player->m_status;
             if (!g_gameState.currentStage.IsStopped() &&
-                !player->field_0xA8.Test(Player::PlayerStatus::IgnoreInput)) {
+                !player->m_status.Test(Player::PlayerStatus::IgnoreInput)) {
                 info.field_0x4C = player->GetInput()->field_0x8;
             }
             /* Matching workaround: the manager is named before the call because the original

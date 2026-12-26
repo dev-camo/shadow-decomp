@@ -41,12 +41,12 @@ class Barrier : public Task {
     virtual ~Barrier();
     virtual void Update(float dt);
 
-    /* If bit 0x20 of player->field_0xA8 is set, clears ELEMENT_ACTIVE on the barrier effect and
-     * ends the active barrier (dereferences any non-null stored child task to set m_flags |= 1,
-     * clears the pointer, and clears bit 0x20). */
+    /* If the status bit Barrier is set, clears ELEMENT_ACTIVE on the barrier effect and ends the
+     * active barrier (dereferences any non-null stored child task to set m_flags |= 1, clears the
+     * pointer, and clears the status bit). */
     void ClearBarrierImmediate();
-    /* If bit 0x20 of player->field_0xA8 is set, requests stop on the barrier effect and ends the
-     * active barrier (dereferencing any non-null stored child task before clearing the pointer). */
+    /* If the status bit Barrier is set, requests stop on the barrier effect and ends the active
+     * barrier (dereferencing any non-null stored child task before clearing the pointer). */
     void ClearBarrier();
     /* Applies a barrier/invincibility item: 1 = normal barrier (0x22E), 2 = heat barrier (0x238,
      * CreateBarrierHeatEffect; see PlayerBarrierHeatEffect.h for factory preconditions), 3 =

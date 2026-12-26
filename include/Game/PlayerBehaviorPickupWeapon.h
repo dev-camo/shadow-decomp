@@ -50,12 +50,12 @@ class PickupWeapon : public Behavior {
      * an InitializeArgsPickupWeapon; unchecked for null). When pickupArgs->m_target has expired,
      * plays motion 0x1B (blend 0.0f), calls m_player->field_0x230->fn_800AA6C0(false), sets m_state
      * = 1, and resets m_target. Otherwise plays motion 0x1A (blend 0.0f), also calls
-     * fn_800AA6C0(false) and m_player->field_0x238->UnkSlot11() when player flag 0x1F is set, sets
-     * m_state = 0, and assigns m_target = pickupArgs->m_target. Installs fn_8008CCF4 bound to a
-     * raw this pointer as m_player->field_0x74 (fn_802EB454() must clear it before PickupWeapon is
-     * destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via Vector3::Clear.
-     * m_player, m_player->field_0x230, and (when pickupArgs->m_target is live and player flag 0x1F
-     * is set) m_player->field_0x238 must be non-null (unchecked). */
+     * fn_800AA6C0(false) and m_player->field_0x238->UnkSlot11() when the status bit HasWeapon is
+     * set, sets m_state = 0, and assigns m_target = pickupArgs->m_target. Installs fn_8008CCF4
+     * bound to a raw this pointer as m_player->field_0x74 (fn_802EB454() must clear it before
+     * PickupWeapon is destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via
+     * Vector3::Clear. m_player, m_player->field_0x230, and (when pickupArgs->m_target is live and
+     * the status bit HasWeapon is set) m_player->field_0x238 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits PickupWeapon: clears m_player->field_0x74. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

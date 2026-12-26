@@ -35,16 +35,16 @@ class ChaosControl : public Behavior {
     /* Leaves m_state, m_speed and m_timer uninitialized; Initialize() must run before Update(). */
     ChaosControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosControl();
-    /* Returns false if previousId == 0x1D or player flag 0x15 is set. Otherwise, if player flag
-     * 0x34 is clear, clears m_flags, sets m_flags bit 3 and returns true when
+    /* Returns false if previousId == 0x1D or the status bit Slow is set. Otherwise, if the status
+     * bit NoChaosPower is clear, clears m_flags, sets m_flags bit 3 and returns true when
      * g_gameState.currentStage.chaosControlSlowsTime is non-zero, or binds m_handle via fn_800ABC68
-     * and tests its start position via fn_80097050. When rejected after the flag-0x15 check, plays
-     * sound 0x1B on m_player->field_0x240 and returns false. m_player and field_0x240 must be
-     * non-null (unchecked). */
+     * and tests its start position via fn_80097050. When rejected after the check of the status bit
+     * Slow, plays sound 0x1B on m_player->field_0x240 and returns false. m_player and field_0x240
+     * must be non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Enters ChaosControl: updates player flags (sets 0x38 and 0x14, resets 2), calls
-     * m_player->fn_8007939C(true) and g_gameState.currentStage.SetChaosControlActive(true), plays
-     * motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
+    /* Enters ChaosControl: sets the status bits KeepRotation and ChaosControl and resets OnGround,
+     * calls m_player->fn_8007939C(true) and g_gameState.currentStage.SetChaosControlActive(true),
+     * plays motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
      * m_player->field_0x74 (fn_802EB454() must clear it before ChaosControl is destroyed), zeros
      * m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4 (with
      * fn_801D3888(2)) when m_flags bit 3 is set or configures m_handle via fn_800ABAA4(true) and
@@ -52,8 +52,8 @@ class ChaosControl : public Behavior {
      * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
      * be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits ChaosControl: resets player flags 0x38, 0x14 and 0x35, calls
-     * m_player->fn_8007939C(false), g_gameState.currentStage.SetChaosControlActive(false),
+    /* Exits ChaosControl: resets the status bits KeepRotation, ChaosControl and BehaviorAttack,
+     * calls m_player->fn_8007939C(false), g_gameState.currentStage.SetChaosControlActive(false),
      * m_player->field_0x74.Clear(), fn_8007792C(field_0x234), fn_8034DB60(m_effect),
      * fn_800A2A08/fn_800A2A30(field_0x23C) by m_flags bit 3, and
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks

@@ -43,7 +43,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
     if (m_player->field_0x9C > 0.0f) {
         return false;
     }
-    if (m_player->field_0xA8.Test(0x1E)) {
+    if (m_player->m_status.Test(PlayerStatus::HoldObject)) {
         return false;
     }
     boost::shared_ptr<Line> seg = hangArgs.m_line.lock();
@@ -57,7 +57,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
             return true;
         }
     } else {
-        if (m_player->field_0xA8.Test(2)) {
+        if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             return false;
         }
         Vector3 forward(m_player->fn_800796DC());
@@ -78,19 +78,19 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
     m_charInfo = hangArgs.m_charInfo;
     m_line = hangArgs.m_line;
     boost::shared_ptr<Line> seg = m_line.lock();
-    m_player->field_0xA8.Set(0x34);
-    m_player->field_0xA8.Set(0xB);
-    m_player->field_0xA8.Set(0xC);
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Reset(0xF);
-    m_player->field_0xA0.Set(1);
-    m_player->field_0xA0.Set(7);
+    m_player->m_status.Set(PlayerStatus::NoChaosPower);
+    m_player->m_status.Set(PlayerStatus::Hang);
+    m_player->m_status.Set(PlayerStatus::LineHang);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Reset(PlayerStatus::Stream);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_mode = fn_8008ABC8(m_line);
     if (m_mode == 0) {
         m_player->field_0x230->fn_8006CB7C(0xE, 2.0f);
     } else {
         m_player->field_0x230->fn_8006CB7C(0xF, 2.0f);
-        m_player->field_0xA8.Set(0x3A);
+        m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
     m_player->field_0x18.Clear();
     if (previousId == 0x18) {
@@ -108,13 +108,13 @@ void LineHang::Initialize(int previousId, const InitializeArgs &args) {
 }
 
 void LineHang::fn_802EB454(int) {
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA8.Reset(0x34);
-    m_player->field_0xA8.Reset(0xB);
-    m_player->field_0xA8.Reset(0xC);
-    m_player->field_0xA8.Reset(0x3A);
-    m_player->field_0xA8.Reset(0x39);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_status.Reset(PlayerStatus::NoChaosPower);
+    m_player->m_status.Reset(PlayerStatus::Hang);
+    m_player->m_status.Reset(PlayerStatus::LineHang);
+    m_player->m_status.Reset(PlayerStatus::InputWithoutCamera);
+    m_player->m_status.Reset(PlayerStatus::KeepUpVector);
     if (!m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
         target->ReceiveCommand(new LeaveCommand(m_player, m_player->m_position));
@@ -147,7 +147,7 @@ void LineHang::fn_80072420(CharCommand *command) {
         break;
     }
     case 0x104:
-        if (m_player->field_0xA8.Test(0xF)) {
+        if (m_player->m_status.Test(PlayerStatus::Stream)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
@@ -158,7 +158,7 @@ void LineHang::fn_80072420(CharCommand *command) {
             m_flags.Set(2);
             break;
         default:
-            if (m_player->field_0xA8.Test(0xF)) {
+            if (m_player->m_status.Test(PlayerStatus::Stream)) {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
             } else {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -207,7 +207,7 @@ void LineHang::Update(float dt) {
 }
 
 void LineHang::fn_8008AF08(float dt) {
-    if (m_player->field_0xA8.Test(0xF)) {
+    if (m_player->m_status.Test(PlayerStatus::Stream)) {
         m_player->field_0xF4 = m_gravity;
         if (m_player->field_0x230->fn_800AA7B0() != 0x28) {
             m_player->field_0x230->fn_8006CB7C(0x28, 10.0f);
@@ -219,7 +219,8 @@ void LineHang::fn_8008AF08(float dt) {
     }
     fn_8009339C(m_player, &m_player->field_0xF4);
     fn_8008A65C(dt);
-    if (!m_player->field_0xA8.Test(0xF) && m_player->field_0xA8.Test(0x1B) &&
+    if (!m_player->m_status.Test(PlayerStatus::Stream) &&
+        m_player->m_status.Test(PlayerStatus::HasInput) &&
         m_player->field_0xB8.LengthSquared() > 0.25f) {
         switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
         case 1:
@@ -234,7 +235,8 @@ void LineHang::fn_8008AF08(float dt) {
 
 void LineHang::fn_8008AD14(float dt) {
     fn_8008A65C(dt);
-    if ((m_player->field_0xA8.Test(0x1B) && m_player->field_0xB8.LengthSquared() > 0.25f) ||
+    if ((m_player->m_status.Test(PlayerStatus::HasInput) &&
+         m_player->field_0xB8.LengthSquared() > 0.25f) ||
         m_flags.Test(2)) {
         Vector3 inputDir(fn_80093FC0(m_player));
         /* The original ignores the result of this call (USA (GUPE8P) 0x8008ADA0). */
@@ -261,13 +263,13 @@ void LineHang::fn_8008AD14(float dt) {
 }
 
 void LineHang::fn_8008ACCC() {
-    m_player->field_0xA8.Set(0x39);
-    m_player->field_0xA8.Set(0xF);
+    m_player->m_status.Set(PlayerStatus::KeepUpVector);
+    m_player->m_status.Set(PlayerStatus::Stream);
 }
 
 void LineHang::fn_8008AC84() {
-    m_player->field_0xA8.Reset(0x39);
-    m_player->field_0xA8.Reset(0xF);
+    m_player->m_status.Reset(PlayerStatus::KeepUpVector);
+    m_player->m_status.Reset(PlayerStatus::Stream);
 }
 
 int LineHang::fn_8008ABC8(const boost::weak_ptr<Line> &line) {

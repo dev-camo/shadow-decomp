@@ -23,10 +23,10 @@ class Fly : public Behavior {
     virtual ~Fly();
     /* Returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Sets bit 0x38 of the player's bit set at 0xA8 and calls m_player->field_0x230->fn_8006CB7C
-     * with 0 and 5.0f (unchecked non-null m_player and field_0x230). */
+    /* Sets the status bit KeepRotation and calls m_player->field_0x230->fn_8006CB7C with 0 and 5.0f
+     * (unchecked non-null m_player and field_0x230). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Clears bit 0x38 of the player's bit set at 0xA8 (unchecked non-null m_player). */
+    /* Clears the status bit KeepRotation (unchecked non-null m_player). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);

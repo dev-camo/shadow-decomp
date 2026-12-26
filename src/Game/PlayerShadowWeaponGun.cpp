@@ -77,12 +77,12 @@ ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
         }
     }
 
-    m_owner->m_owner->field_0xA8.Set(0x41);
+    m_owner->m_owner->m_status.Set(Player::PlayerStatus::SearchWeaponTarget);
 }
 
-/* Clears bit 0x41 of the player's bit set and ends a burst left running. */
+/* Clears the status bit SearchWeaponTarget and ends a burst left running. */
 ControlGun::~ControlGun() {
-    m_owner->m_owner->field_0xA8.Reset(0x41);
+    m_owner->m_owner->m_status.Reset(Player::PlayerStatus::SearchWeaponTarget);
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING)) {
         if (m_cooldown < 0.0f) {
             m_cooldown = 0.0f;
@@ -94,10 +94,10 @@ ControlGun::~ControlGun() {
 
 /* Counts down the cooldown. FLAG_TRIGGER starts a burst once the cooldown is over and calls the
  * weapon's fn_8005C0D4; while the burst runs and the player's motion allows it, the gun fires (at
- * the player's target when the targeting reports one, announcing the attack to it) unless bit
- * 0x11 or 0x12 of the player's bit set is set, and fn_8005C0CC runs once the trigger is released.
- * FLAG_CANCEL, or a released trigger after a shot, ends the burst and calls fn_8005C0D8. Each
- * shot sets FLAG_FIRED and costs ammunition. */
+ * the player's target when the targeting reports one, announcing the attack to it) unless the
+ * status bit Damage or Dead is set, and fn_8005C0CC runs once the trigger is released. FLAG_CANCEL,
+ * or a released trigger after a shot, ends the burst and calls fn_8005C0D8. Each shot sets
+ * FLAG_FIRED and costs ammunition. */
 void ControlGun::Update(float dt) {
     if (m_cooldown > 0.0f) {
         m_cooldown -= dt;
@@ -118,8 +118,8 @@ void ControlGun::Update(float dt) {
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
         m_owner->m_owner->field_0x230->fn_800AA640()) {
-        if (m_cooldown == 0.0f && !m_owner->m_owner->field_0xA8.Test(0x11) &&
-            !m_owner->m_owner->field_0xA8.Test(0x12)) {
+        if (m_cooldown == 0.0f && !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
+            !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
             AnnounceAttack();
             Player::PlayerTargetBase *targeting = m_owner->m_owner->field_0x24C;
             if (targeting && targeting->HasWeaponTarget()) {
@@ -130,7 +130,8 @@ void ControlGun::Update(float dt) {
             }
         }
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) &&
-            !m_owner->m_owner->field_0xA8.Test(0x11) && !m_owner->m_owner->field_0xA8.Test(0x12)) {
+            !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
+            !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
             m_cooldown = m_weapon->fn_8005C0CC(m_owner->m_owner->field_0x18);
         }
     }

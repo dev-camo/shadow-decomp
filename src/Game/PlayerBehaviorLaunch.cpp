@@ -33,19 +33,19 @@ void Launch::Initialize(int, const InitializeArgs &args) {
         m_flags.Set(0);
     }
     if ((launchArgs.field_0x8 & 0x2) != 0) {
-        m_player->field_0xA8.Set(0x40);
+        m_player->m_status.Set(PlayerStatus::AimWithBody);
     }
-    m_player->field_0xA8.Reset(2);
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA8.Set(0x38);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
     if (m_flags.Test(0)) {
         m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
-        m_player->field_0xA0.Set(2);
-        m_player->field_0xA0.Set(6);
-        m_player->field_0xA8.Set(0x35);
+        m_player->m_abilities.Set(PlayerAbility::HomingAttack);
+        m_player->m_abilities.Set(PlayerAbility::Attack);
+        m_player->m_status.Set(PlayerStatus::BehaviorAttack);
         fn_80077950(m_player->field_0x234, 4);
     } else {
-        m_player->field_0xA0.Set(7);
+        m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->field_0x230->fn_8006CB7C(0x26, 0.0f);
         if (m_player->field_0x54 != -1 && !g_gameState.currentStage.isTwoPlayer) {
             fn_800A2854(m_player->field_0x23C, 1, 0x5C);
@@ -54,16 +54,16 @@ void Launch::Initialize(int, const InitializeArgs &args) {
 }
 
 void Launch::fn_802EB454(int nextId) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0x38);
-    m_player->field_0xA8.Reset(0x40);
-    m_player->field_0xA0.Reset(7);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::AimWithBody);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->field_0x230->fn_800AA700(false);
     if (m_flags.Test(0)) {
         if (nextId != 2) {
-            m_player->field_0xA0.Reset(2);
+            m_player->m_abilities.Reset(PlayerAbility::HomingAttack);
         }
-        m_player->field_0xA8.Reset(0x35);
+        m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         fn_8007792C(m_player->field_0x234);
     }
 }
@@ -74,15 +74,15 @@ void Launch::Update(float dt) {
     m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     m_player->fn_80079720();
     fn_8009728C(m_player, 0);
-    if (m_player->field_0xA4.Test(8)) {
-        m_player->field_0xA8.Set(0x40);
+    if (m_player->m_touchFlags.Test(PlayerTouch::LaunchContinue)) {
+        m_player->m_status.Set(PlayerStatus::AimWithBody);
     } else {
         float dot = Dot(m_player->field_0x18.Normalized(), m_launchDir);
         if (dot <= std::cos(DegreesToRadians(45.0f))) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
             return;
         }
-        if (m_player->field_0xA8.Test(2)) {
+        if (m_player->m_status.Test(PlayerStatus::OnGround)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
             return;
         }
@@ -93,7 +93,7 @@ void Launch::Update(float dt) {
     }
 
     if (m_flags.Test(0)) {
-        if (m_player->field_0xA8.Test(0x1B)) {
+        if (m_player->m_status.Test(PlayerStatus::HasInput)) {
             fn_80093AF8(m_player, 12.0f * dt);
         }
     } else {

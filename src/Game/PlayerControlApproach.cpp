@@ -37,16 +37,17 @@ void Approach::fn_8009E17C(int) {
 }
 
 /* Ends, by asking the player's controller for the control with id 0, when the target or its
- * character info no longer exists, when bit 2 of the player's bit set at 0xA8 is clear or when
- * m_time, after adding dt, has reached 1. Otherwise it takes the vector from the player's position
- * to the point that the target gives for that position (fn_801E73EC), clears its y, normalises it
+ * character info no longer exists, when the status bit OnGround is clear or when m_time, after
+ * adding dt, has reached 1. Otherwise it takes the vector from the player's position to the point
+ * that the target gives for that position (fn_801E73EC), clears its y, normalises it
  * (Vector3::Normalize) and sends the player an AccelerateInputCommand with half of it (the command
  * is null when its allocation fails). When the dot product of the normalised vector and the
  * player's vector from fn_800796DC is at least 0.966 and the character info that fn_80095A10 gives
  * for the player's object at 0x248 is the target's, it sends the command of m_action, if any, and
  * ends in the same way. */
 void Approach::Update(float dt) {
-    if (m_target.expired() || m_targetInfo.expired() || !m_player->field_0xA8.Test(2)) {
+    if (m_target.expired() || m_targetInfo.expired() ||
+        !m_player->m_status.Test(PlayerStatus::OnGround)) {
         m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));
         return;
     }

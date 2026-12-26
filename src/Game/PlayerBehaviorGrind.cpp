@@ -80,14 +80,14 @@ void Grind::Initialize(int, const InitializeArgs &args) {
     m_up = m_player->fn_80079698();
     fn_800ABAE8(&m_rail, 0, &m_forward, 0);
     m_player->field_0x18 = m_forward * m_speed;
-    m_player->field_0xA8.Set(8);
-    m_player->field_0xA8.Set(0x31);
-    m_player->field_0xA0.Set(1);
-    m_player->field_0xA0.Set(6);
-    m_player->field_0xA0.Set(7);
-    m_player->field_0xA8.Set(0x38);
-    m_player->field_0xA8.Set(0x40);
-    m_player->field_0xA8.Set(0x42);
+    m_player->m_status.Set(PlayerStatus::Grind);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
+    m_player->m_abilities.Set(PlayerAbility::Attack);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
+    m_player->m_status.Set(PlayerStatus::AimWithBody);
+    m_player->m_status.Set(PlayerStatus::Lean);
     m_player->field_0x230->fn_8006CB7C(0x15, 10.0f);
     m_player->field_0x230->fn_800AA7B8(1.0f);
     m_player->field_0x74 = boost::bind(&Grind::fn_800816F0, this, _1);
@@ -97,15 +97,15 @@ void Grind::Initialize(int, const InitializeArgs &args) {
 }
 
 void Grind::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(8);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(7);
-    m_player->field_0xA8.Reset(0x31);
-    m_player->field_0xA8.Reset(0x38);
-    m_player->field_0xA8.Reset(0x40);
-    m_player->field_0xA8.Reset(0x42);
-    m_player->field_0xA8.Set(0x32);
+    m_player->m_status.Reset(PlayerStatus::Grind);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::AimWithBody);
+    m_player->m_status.Reset(PlayerStatus::Lean);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPathUntilLeft);
     fn_8007684C(&m_rail);
     float zero = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zero;
@@ -126,7 +126,7 @@ void Grind::fn_80072420(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x106:
-        if (!m_player->field_0xA8.Test(0x1E)) {
+        if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_flags.Set(3);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -203,7 +203,7 @@ void Grind::Update(float dt) {
             m_speed += 50.0f;
         } else if (m_flags.Test(5)) {
             m_flags.Reset(5);
-            if (m_player->field_0xA8.Test(0x1F)) {
+            if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 switch (m_player->field_0x238->UnkSlot6()) {
                 case Weapon::Type::Stick:
                     m_player->field_0x230->fn_8006CB7C(0x20, 2.0f);
@@ -216,7 +216,7 @@ void Grind::Update(float dt) {
         } else if (m_flags.Test(4)) {
             m_flags.Reset(4);
             m_player->field_0x230->fn_8006CB7C(0x17, 0.0f);
-            m_player->field_0xA8.Reset(0x3D);
+            m_player->m_status.Reset(PlayerStatus::PickupFinished);
             m_state = 4;
             break;
         }
@@ -254,7 +254,7 @@ void Grind::Update(float dt) {
         if (fn_800A9E1C(m_player)) {
             m_state = 0;
         }
-        if (m_flags.Test(8) && !m_player->field_0xA8.Test(0x1F)) {
+        if (m_flags.Test(8) && !m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_flags.Reset(8);
             m_state = 0;
         } else if (m_flags.Test(6)) {
@@ -269,7 +269,7 @@ void Grind::Update(float dt) {
     }
 
     fn_8009728C(m_player, 0);
-    m_player->field_0xA8.Reset(2);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = m_forward * m_speed;
     }
@@ -280,7 +280,7 @@ void Grind::Update(float dt) {
 }
 
 UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
-    if (m_player->field_0xA8.Test(0x1B)) {
+    if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         Vector3 localDir;
         switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
         case 1:
@@ -377,7 +377,7 @@ void Grind::fn_800813D8(float dt) {
 }
 
 void Grind::fn_8008121C(float dt) {
-    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot17()) {
+    if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->field_0x238->UnkSlot17()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->field_0x238->fn_800813B8();
         float drag = 0.0f;
         if (weapon.get() != 0) {
@@ -385,7 +385,7 @@ void Grind::fn_8008121C(float dt) {
         }
         m_speed *= 1.0f - drag;
     }
-    if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel)) {
+    if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel)) {
         float slope = Dot(m_player->field_0xF4, m_forward);
         if (slope >= 0.0f) {
             m_speed -= dt * (100.0f * slope);

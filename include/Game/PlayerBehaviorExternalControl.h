@@ -46,16 +46,16 @@ class ExternalControl : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters ExternalControl: dynamic_casts &args to const InitializeArgsExternalControl *
      * (unchecked non-null), copies field_0x8/0x10/0x14/0x18 into m_controller, m_posPtr, m_rotPtr,
-     * and m_controlFlags, clears m_flags, sets player flag 0x29 and clears flag 2, sets
-     * field_0xA0 bit 1 when (m_controlFlags & 0x1) != 0, and when (m_controlFlags & 0x2) != 0 and
-     * !m_controller.expired() locks m_controller and sends a new RideCommand(m_player->field_0x260,
-     * &m_player->m_position) via ReceiveCommand(). m_player must be non-null (unchecked); when the
-     * RideCommand path observes !m_controller.expired(), the controller must remain live until the
-     * subsequent lock() succeeds (unchecked; the resulting shared_ptr keeps it live across
-     * dispatch). */
+     * and m_controlFlags, clears m_flags, sets the status bit ExternalControl and clears the status
+     * bit OnGround, sets the ability Jump when (m_controlFlags & 0x1) != 0, and when
+     * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
+     * RideCommand(m_player->field_0x260, &m_player->m_position) via ReceiveCommand(). m_player must
+     * be non-null (unchecked); when the RideCommand path observes !m_controller.expired(), the
+     * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
+     * shared_ptr keeps it live across dispatch). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Requires Initialize() to have initialized m_controlFlags before calling. Exits
-     * ExternalControl: clears player flag 0x29, resets field_0xA0 bit 1, and when
+     * ExternalControl: clears the status bit ExternalControl, resets the ability Jump, and when
      * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
      * LeaveCommand(m_player->field_0x260, m_player->m_position) via ReceiveCommand(). m_player must
      * be non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the

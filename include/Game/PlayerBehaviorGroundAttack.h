@@ -19,37 +19,38 @@ class GroundAttack : public Behavior {
     /* Leaves m_comboStep uninitialized; Initialize() must run before Update(). */
     GroundAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~GroundAttack();
-    /* Returns false when player flag 0x1F is set and m_player->field_0x238->UnkSlot6() != 5; true
-     * otherwise. m_player and (when flag 0x1F is set) m_player->field_0x238 must be non-null
-     * (unchecked). */
-    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Enters GroundAttack: sets m_comboStep = 1, clears m_flags, sets player flags 0x3E and 0 and
-     * field_0xA0 bit 6. When player flag 0x1F is set, plays motion 0x1F (blend 0.0f) if
-     * m_player->field_0x238->UnkSlot6() == 5 and sets m_flags bit 4; otherwise plays motion 0x1E
-     * (blend 0.0f). Installs fn_80084108 bound to a raw this pointer as m_player->field_0x74
-     * (fn_802EB454() must clear it before GroundAttack is destroyed). m_player,
-     * m_player->field_0x230, and (when flag 0x1F is set) m_player->field_0x238 must be non-null
-     * (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits GroundAttack: clears player flags 0 and 0x3E, resets field_0xA0 bit 6, clears
-     * m_player->field_0x74, and adds m_player->field_0xC4 * 60.0f to m_player->field_0x18. m_player
+    /* Returns false when the status bit HasWeapon is set and m_player->field_0x238->UnkSlot6() !=
+     * 5; true otherwise. m_player and (when the status bit HasWeapon is set) m_player->field_0x238
      * must be non-null (unchecked). */
+    virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
+    /* Enters GroundAttack: sets m_comboStep = 1, clears m_flags, sets the status bits
+     * UpFollowsGround and Gravity and the ability Attack. When the status bit HasWeapon is set,
+     * plays motion 0x1F (blend 0.0f) if m_player->field_0x238->UnkSlot6() == 5 and sets m_flags bit
+     * 4; otherwise plays motion 0x1E (blend 0.0f). Installs fn_80084108 bound to a raw this pointer
+     * as m_player->field_0x74 (fn_802EB454() must clear it before GroundAttack is destroyed).
+     * m_player, m_player->field_0x230, and (when the status bit HasWeapon is set)
+     * m_player->field_0x238 must be non-null (unchecked). */
+    virtual void Initialize(int previousId, const InitializeArgs &args);
+    /* Exits GroundAttack: clears the status bits Gravity and UpFollowsGround, resets the ability
+     * Attack, clears m_player->field_0x74, and adds m_player->field_0xC4 * 60.0f to
+     * m_player->field_0x18. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles CharCommand types 0x102 (sets m_flags bit 2 when player flag 0x1E is clear) and 0x103
-     * (resets m_flags bit 3), and marks them as received. command and (for 0x102) m_player must be
-     * non-null (unchecked). */
+    /* Handles CharCommand types 0x102 (sets m_flags bit 2 when the status bit HoldObject is clear)
+     * and 0x103 (resets m_flags bit 3), and marks them as received. command and (for 0x102)
+     * m_player must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* When m_comboStep <= 2, adds m_player->field_0xB8 * 400.0f to m_player->field_0x24 and calls
-     * fn_80093AF8(m_player, 2.0f * dt). Runs m_player->fn_80079720() and
-     * fn_8009728C(m_player, 0), then checks m_flags bit 1 (if bit 2 is clear, requests behaviour
-     * 0x12 when m_comboStep == 1, bit 3 is set and bit 4 is clear, else requests Ground via
-     * InitializeArgsGround(false), and returns; if bit 2 is set, increments m_comboStep and resets
-     * bits 2 and 1). Next requests behaviour 0 when m_flags bit 4 is set and player flag 0x1F is
-     * clear; clears player flags 2 and 0 when m_comboStep > 2 and player flag 0x1F is clear, else
-     * requests behaviour 2 when player flag 2 is clear; clears player flags 2 and 0 and requests
-     * behaviour 3 when m_flags bit 0 is set; otherwise requests behaviour 0 when
-     * fn_800A9E1C(m_player) succeeds. The executer may decline any request. m_player and
-     * m_player->field_0x22C (when requesting a transition) must be non-null (unchecked). */
+     * fn_80093AF8(m_player, 2.0f * dt). Runs m_player->fn_80079720() and fn_8009728C(m_player, 0),
+     * then checks m_flags bit 1 (if bit 2 is clear, requests behaviour 0x12 when m_comboStep == 1,
+     * bit 3 is set and bit 4 is clear, else requests Ground via InitializeArgsGround(false), and
+     * returns; if bit 2 is set, increments m_comboStep and resets bits 2 and 1). Next requests
+     * behaviour 0 when m_flags bit 4 is set and the status bit HasWeapon is clear; clears the
+     * status bits OnGround and Gravity when m_comboStep > 2 and the status bit HasWeapon is clear,
+     * else requests behaviour 2 when the status bit OnGround is clear; clears the status bits
+     * OnGround and Gravity and requests behaviour 3 when m_flags bit 0 is set; otherwise requests
+     * behaviour 0 when fn_800A9E1C(m_player) succeeds. The executer may decline any request.
+     * m_player and m_player->field_0x22C (when requesting a transition) must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();

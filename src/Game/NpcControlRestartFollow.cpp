@@ -132,13 +132,13 @@ void NpcRestartFollow::Update(float) {
 }
 
 bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos) {
-    if (!target->field_0xA8.Test(2)) {
+    if (!target->m_status.Test(Player::PlayerStatus::OnGround)) {
         return false;
     }
-    if (target->field_0xA8.Test(0x31)) {
+    if (target->m_status.Test(Player::PlayerStatus::IgnoreSearchPath)) {
         return false;
     }
-    if (target->field_0xA8.Test(Player::PlayerStatus::Drive)) {
+    if (target->m_status.Test(Player::PlayerStatus::Drive)) {
         return false;
     }
     for (int i = 0; i < 4; i++) {

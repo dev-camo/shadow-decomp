@@ -22,8 +22,7 @@ extern s32 g_player2Id;
 extern "C" {
 /* Respawns active players using the stage spawn data (USA 0x80176E84). */
 void fn_80176E84(bool useOffset);
-/* Returns true when charInfo resolves to a Player::PlayerBase with flag 0x12 set in
- * field_0xA8.field_0x0 (USA 0x800B77A0). */
+/* Returns true when charInfo is a player with the status bit Dead (USA 0x800B77A0). */
 bool fn_800B77A0(const boost::shared_ptr<CharInfo> &charInfo);
 /* Resets/updates the player referenced by target when not expired (USA 0x800B7EF8; dereferences
  * target.lock() without a null check after checking expired()). */

@@ -64,11 +64,11 @@ void ElectricCircuit::Initialize(int, const InitializeArgs &args) {
     fn_800ABAA4(&m_handle, ecArgs.field_0x10);
     m_speed = m_player->field_0x18.Length();
     m_up = m_player->fn_80079698();
-    m_player->field_0xA8.Set(0xA);
-    m_player->field_0xA8.Set(0x31);
-    m_player->field_0xA8.Set(0x34);
-    m_player->field_0xA8.Set(0x38);
-    m_player->field_0xA8.Reset(0x2);
+    m_player->m_status.Set(PlayerStatus::ElectricCircuit);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Set(PlayerStatus::NoChaosPower);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->field_0x230->fn_8006CB7C(6, 0.0f);
     fn_800A2AD8(m_player->field_0x23C);
     fn_8034DF48(1, -2);
@@ -89,10 +89,10 @@ namespace Player {
 namespace Behavior {
 
 void ElectricCircuit::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0xA);
-    m_player->field_0xA8.Reset(0x31);
-    m_player->field_0xA8.Reset(0x34);
-    m_player->field_0xA8.Reset(0x38);
+    m_player->m_status.Reset(PlayerStatus::ElectricCircuit);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Reset(PlayerStatus::NoChaosPower);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
     fn_8007684C(&m_handle);
     float zeroRad = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zeroRad;
@@ -104,8 +104,8 @@ void ElectricCircuit::fn_802EB454(int) {
 void ElectricCircuit::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 7:
-        if (!m_player->field_0xA8.Test(PlayerStatus::Invincible) &&
-            !m_player->field_0xA8.Test(0x18)) {
+        if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
+            !m_player->m_status.Test(PlayerStatus::InvincibleForTime)) {
             if (m_player->fn_80079770()) {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x1F));
             } else {

@@ -83,9 +83,9 @@ void BossSonicExecuter::Update(float) {
  * - by id: 0x501 sets BossSonicWork::FLAG_TO_UNDER; 0x16 (AnnounceAttackCommand) sets
  *   FLAG_COUNTER_ATTACK for the value 0 at the command's 0x1C and FLAG_DODGE for the value 4; id 8
  *   passes the controller Control::InitializeArgs(4); id 0x108 passes fn_800A7F14
- *   Behavior::InitializeArgs(6); id 7 passes fn_800A7F14 InitializeArgsDamage (id 0x1E) when
- *   PlayerStatus::Invincible and bit 0x18 of m_player->field_0xA8 are clear and
- *   m_behavior->m_id != 0x1E. Ids 7, 0x16, 0x101 and 0x108 mark the command;
+ *   Behavior::InitializeArgs(6); id 7 passes fn_800A7F14 InitializeArgsDamage (id 0x1E) when the
+ *   status bits Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E. Ids 7,
+ *   0x16, 0x101 and 0x108 mark the command;
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
  * Unlike the other executers' handlers, id 7 does not use a dynamic_cast: it tests the id again and
  * reads the vector at 0x18 as a DamageCommand's only when it is 7, which the switch already
@@ -114,8 +114,8 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7:
-        if (!m_player->field_0xA8.Test(PlayerStatus::Invincible) &&
-            !m_player->field_0xA8.Test(0x18) && m_behavior->m_id != 0x1E) {
+        if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
+            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
             if (command.m_type == 7) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
                 fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));

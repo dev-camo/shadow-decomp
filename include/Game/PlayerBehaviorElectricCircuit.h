@@ -40,15 +40,17 @@ class ElectricCircuit : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters ElectricCircuit: args must be an InitializeArgsElectricCircuit (static_cast); calls
      * m_player->fn_80073600(), copies field_0x8 into m_handle and configures it via fn_800ABAA4,
-     * seeds m_speed and m_up from the player, sets player flags 0xA, 0x31, 0x34, 0x38 and clears
-     * flag 2, plays motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0.
-     * m_player and its field_0x230 and field_0x23C must be non-null (unchecked). */
+     * seeds m_speed and m_up from the player, sets the status bits ElectricCircuit,
+     * IgnoreSearchPath, NoChaosPower and KeepRotation and clears the status bit OnGround, plays
+     * motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0. m_player and its
+     * field_0x230 and field_0x23C must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits ElectricCircuit: clears player flags 0xA, 0x31, 0x34, 0x38, resets m_handle, zeroes
-     * player pitch and roll via DegreesToRadians(0.0f), and calls Effect::StopElectric and
-     * fn_8034DF48(5, -2). m_player and its field_0x23C must be non-null (unchecked). */
+    /* Exits ElectricCircuit: clears the status bits ElectricCircuit, IgnoreSearchPath, NoChaosPower
+     * and KeepRotation, resets m_handle, zeroes player pitch and roll via DegreesToRadians(0.0f),
+     * and calls Effect::StopElectric and fn_8034DF48(5, -2). m_player and its field_0x23C must be
+     * non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles command id 7: when PlayerStatus::Invincible and the status bit 0x18 are both clear,
+    /* Handles command id 7: when the status bits Invincible and InvincibleForTime are both clear,
      * requests behaviour 0x1F if m_player->fn_80079770() is true, otherwise calls
      * fn_800B7D48(m_player, 10) and m_player->fn_80079028(2.0f); always marks the command as
      * received for id 7. */

@@ -466,16 +466,16 @@ extern "C" Vector3 *fn_8029C750(Enemy *enemy) {
 namespace EggShadowAndroid {
 
 void EggShadowAndroid::UpdatePosition() {
-    UnkPlayerFlags_8007A4D4 flags;
+    Player::PlayerStatusFlags status;
     if (m_moveFlags.Test(0)) {
-        flags.Set(2);
+        status.Set(Player::PlayerStatus::OnGround);
     }
     if (m_moveFlags.Test(MOVE_HOMING)) {
-        flags.Set(0x1D);
+        status.Set(Player::PlayerStatus::AirAttack);
     }
     *fn_8029C750(this) += Vector3(0.0f, -320.0f, 0.0f);
     fn_80093728(fn_8017C690(this), fn_8028F324(this), fn_8029C750(this), Vector3(0.0f, 1.0f, 0.0f),
-                &flags, fn_8017C3B0(this));
+                &status, fn_8017C3B0(this));
     fn_8029C750(this)->Clear();
 }
 

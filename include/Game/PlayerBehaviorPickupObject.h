@@ -61,8 +61,8 @@ class PickupObject : public Behavior {
      * m_state (0: when m_flags bit 0 is set, allocates a PickupCommand at the player's grab offset
      * and transfers ownership to target->ReceiveCommand, plays sound 0x16 on m_player->field_0x240,
      * and increments m_state; 1: when m_flags bit 1 is set, calls fn_8034DF48(6,
-     * m_player->field_0x54) and increments m_state), then sets player flag 0x3D and m_flags bit 3
-     * when fn_800A9E1C(m_player) succeeds. Finally requests behaviour 0 via
+     * m_player->field_0x54) and increments m_state), then sets the status bit PickupFinished and
+     * m_flags bit 3 when fn_800A9E1C(m_player) succeeds. Finally requests behaviour 0 via
      * m_player->field_0x22C->fn_800A7F14 when m_flags bit 2 or 3 is set (the executer may decline).
      * m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void Update(float dt);

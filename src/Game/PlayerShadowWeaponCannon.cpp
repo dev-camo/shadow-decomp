@@ -59,12 +59,12 @@ ControlCannon::~ControlCannon() {
     }
 }
 
-/* Counts down the cooldown and fires while FLAG_ATTACKING is set, the player's motion allows it
- * and bits 0x11 and 0x12 of the player's bit set are clear. FLAG_TRIGGER starts a burst,
- * FLAG_CANCEL or a fired shot ends it; each shot sets FLAG_FIRED and costs ammunition. Flag 7 of
- * the player's word at 0xA0 selects EnableWeaponIK or DisableWeaponIK. */
+/* Counts down the cooldown and fires while FLAG_ATTACKING is set, the player's motion allows it and
+ * the status bits Damage and Dead are clear. FLAG_TRIGGER starts a burst, FLAG_CANCEL or a fired
+ * shot ends it; each shot sets FLAG_FIRED and costs ammunition. The player's ability UseWeapon
+ * selects EnableWeaponIK or DisableWeaponIK. */
 void ControlCannon::Update(float dt) {
-    if (m_owner->m_owner->field_0xA0.Test(7)) {
+    if (m_owner->m_owner->m_abilities.Test(Player::PlayerAbility::UseWeapon)) {
         m_owner->EnableWeaponIK();
     } else {
         m_owner->DisableWeaponIK();
@@ -85,7 +85,8 @@ void ControlCannon::Update(float dt) {
 
     if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
         m_owner->m_owner->field_0x230->fn_800AA640() && m_cooldown == 0.0f &&
-        !m_owner->m_owner->field_0xA8.Test(0x11) && !m_owner->m_owner->field_0xA8.Test(0x12)) {
+        !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Damage) &&
+        !m_owner->m_owner->m_status.Test(Player::PlayerStatus::Dead)) {
         m_cooldown = m_weapon->fn_8005E07C();
     }
 
@@ -146,7 +147,7 @@ void ControlCannon::UpdateAimEffect() {
     boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
     effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
 
-    if (m_owner->m_owner->field_0xA8.Test(Player::PlayerStatus::Drive)) {
+    if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->field_0x258.lock();
         if (vehicle && vehicle->fn_801B624C()) {
             return;

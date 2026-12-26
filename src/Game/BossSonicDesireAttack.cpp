@@ -29,7 +29,7 @@ class Attack : public BossSonicDesireBase {
     virtual void OnSelect();
 
     /* Returns whether the target can be attacked (name inferred): it has not expired, fn_800B7AD0
-     * holds for Boss Sonic (bit 2 of his field_0xA8 set), the target lies within
+     * holds for Boss Sonic (his status bit OnGround set), the target lies within
      * m_params->field_0xE0 degrees of the direction Boss Sonic faces (fn_800796DC) and no further
      * away than m_params->field_0xDC. */
     bool CanAttack();

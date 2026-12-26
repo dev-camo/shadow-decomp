@@ -41,9 +41,9 @@ bool SpinDash::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void SpinDash::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0x3E);
-    m_player->field_0xA0.Set(1);
-    m_player->field_0xA8.Set(0);
+    m_player->m_status.Set(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Set(PlayerAbility::Jump);
+    m_player->m_status.Set(PlayerStatus::Gravity);
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
     m_player->field_0x18.Clear();
     m_savedRadius = m_player->m_radius;
@@ -59,10 +59,10 @@ void SpinDash::Initialize(int, const InitializeArgs &) {
 }
 
 void SpinDash::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x3E);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(9);
+    m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::SpinDash);
     m_player->SetRadius(m_savedRadius);
     fn_8008ECDC();
     m_sound.Stop();
@@ -132,7 +132,7 @@ void SpinDash::Update(float dt) {
             return;
         }
 #if !defined(VERSION_GUPE8P)
-        if (m_player->field_0xA8.Test(0x1B) &&
+        if (m_player->m_status.Test(PlayerStatus::HasInput) &&
             DistanceSquared(m_player->m_position, m_player->field_0xD0) <
                 s_stuckDist * s_stuckDist) {
             m_stuckTimer += dt;
@@ -146,10 +146,10 @@ void SpinDash::Update(float dt) {
 #endif
     }
 
-    if (m_player->field_0xA8.Test(2)) {
-        m_player->field_0xA0.Set(1);
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
+        m_player->m_abilities.Set(PlayerAbility::Jump);
     } else {
-        m_player->field_0xA0.Reset(1);
+        m_player->m_abilities.Reset(PlayerAbility::Jump);
     }
 }
 
@@ -170,19 +170,19 @@ void SpinDash::fn_8008F044(float dt) {
     fn_80093AF8(m_player, 2.0f * dt);
     if (m_released) {
         float charge = m_chargeTimer > 1.0f ? 1.0f : m_chargeTimer;
-        m_player->field_0xA8.Set(9);
+        m_player->m_status.Set(PlayerStatus::SpinDash);
         fn_8008ED2C();
         m_dashTimer = 2.0f * charge;
         m_player->field_0x18 = m_player->fn_800796DC() * (850.0f * charge + 150.0f);
         m_player->field_0x240->PlaySound(0xD);
         fn_8034DF48(1, m_player->field_0x54);
-        m_player->field_0xA8.Reset(0x3E);
+        m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
         m_state = 2;
     }
 }
 
 void SpinDash::fn_8008ED8C(float dt) {
-    if (m_player->field_0xA8.Test(0x1B)) {
+    if (m_player->m_status.Test(PlayerStatus::HasInput)) {
         UnkRotation3 rot = m_player->m_rotation;
         fn_80093AF8(m_player, 2.0f * dt);
         m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
@@ -224,13 +224,13 @@ void SpinDash::fn_8008ED8C(float dt) {
 
 void SpinDash::fn_8008ED2C() {
     fn_800A2D54(m_player->field_0x23C, s_minRadius - MetersToUnits(0.01f));
-    m_player->field_0xA8.Set(0x35);
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     fn_80077950(m_player->field_0x234, 5);
 }
 
 void SpinDash::fn_8008ECDC() {
     fn_800A2D30(m_player->field_0x23C);
-    m_player->field_0xA8.Reset(0x35);
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     fn_8007792C(m_player->field_0x234);
 }
 

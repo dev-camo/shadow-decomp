@@ -86,7 +86,7 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
                         if (playerGroup != group && playerGroup != 3) {
                             return false;
                         }
-                        if (param->player->field_0xA8.Test(8)) {
+                        if (param->player->m_status.Test(Player::PlayerStatus::Grind)) {
                             return false;
                         }
                     }
@@ -169,7 +169,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     stopped = true;
                 }
                 if (Dot(hitNormal, player->field_0x18) <= 0.0f) {
-                    if (!player->field_0xA8.Test(2) &&
+                    if (!player->m_status.Test(Player::PlayerStatus::OnGround) &&
                         Dot(player->field_0x18, player->field_0xE8) < 0.0f) {
                         float speed = player->field_0x18.Length();
                         if (!fn_8000A950(speed)) {
@@ -200,16 +200,16 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 }
                 maxSteps--;
                 if ((attr & 0x8000) != 0) {
-                    player->field_0xA4.Set(0);
+                    player->m_touchFlags.Set(Player::PlayerTouch::Loop);
                 }
                 if ((attr & 0x4) != 0) {
-                    player->field_0xA4.Set(1);
+                    player->m_touchFlags.Set(Player::PlayerTouch::Damage);
                 }
                 if ((attr & 0x20) != 0) {
-                    player->field_0xA4.Set(2);
+                    player->m_touchFlags.Set(Player::PlayerTouch::Dead);
                 }
                 if ((attr & 0x400) != 0) {
-                    player->field_0xA4.Set(4);
+                    player->m_touchFlags.Set(Player::PlayerTouch::NoCliffCheck);
                 }
 
                 boost::shared_ptr<CharaColliBase> colliBase = node->GetTarget().lock();
@@ -295,10 +295,10 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
     }
     if (dist >= 0.0f) {
         if ((attr & 0x4) != 0) {
-            player->field_0xA4.Set(1);
+            player->m_touchFlags.Set(Player::PlayerTouch::Damage);
         }
         if ((attr & 0x20) != 0) {
-            player->field_0xA4.Set(3);
+            player->m_touchFlags.Set(Player::PlayerTouch::FallDead);
         }
         if (player->field_0x23C != NULL) {
             fn_800A299C(player->field_0x23C, kind, &hitPoint, &hitNormal);
@@ -467,8 +467,8 @@ extern "C" float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player
 extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
                             const UnkContainer_80097D98 *ignored) {
     bool grounded = false;
-    player->field_0xA4.Reset(0);
-    player->field_0xA4.Reset(4);
+    player->m_touchFlags.Reset(Player::PlayerTouch::Loop);
+    player->m_touchFlags.Reset(Player::PlayerTouch::NoCliffCheck);
 
     Vector3 pos(player->field_0xD0);
     Vector3 motion(player->m_position - player->field_0xD0);
@@ -487,10 +487,10 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     u32 normalMask = 1;
     u32 includeMask = 0x1A93;
     includeMask &= kMask_805F2A08;
-    if (player->field_0xA8.Test(2)) {
+    if (player->m_status.Test(Player::PlayerStatus::OnGround)) {
         includeMask |= kMask_805F2A0C;
     }
-    if (player->field_0xA8.Test(0xD)) {
+    if (player->m_status.Test(Player::PlayerStatus::WallRun)) {
         normalMask = Player::Behavior::lbl_805E4514 | 1;
     }
 
@@ -507,7 +507,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         groundNormal = player->field_0xF4;
     }
 
-    if (player->field_0xA8.Test(0xD)) {
+    if (player->m_status.Test(Player::PlayerStatus::WallRun)) {
         Vector3 downOffset;
         downOffset = player->field_0xF4 * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
@@ -563,7 +563,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
                 }
             }
         }
-        if ((player->field_0xA8.Test(2) || hit) && canSnap) {
+        if ((player->m_status.Test(Player::PlayerStatus::OnGround) || hit) && canSnap) {
             Vector3 snapPos(pos);
             Vector3 snapNormal(groundNormal);
             if (SweepSphere(&snapNormal, normalMask, includeMask, 0x40000, player, &snapPos,
@@ -582,15 +582,15 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     CheckGroundEffect(player, &pos);
     player->m_position = pos;
     if (grounded) {
-        player->field_0xA8.Set(2);
+        player->m_status.Set(Player::PlayerStatus::OnGround);
     } else {
-        player->field_0xA8.Reset(2);
+        player->m_status.Reset(Player::PlayerStatus::OnGround);
     }
-    if (player->field_0xA8.Test(0x36)) {
+    if (player->m_status.Test(Player::PlayerStatus::KeepGroundNormal)) {
         groundNormal = player->field_0x1C8;
     }
     fn_8009339C(player, &groundNormal);
-    if (!player->field_0xA8.Test(0x37) && !fn_80096E20(NULL, player)) {
+    if (!player->m_status.Test(Player::PlayerStatus::OwnMoveRecord) && !fn_80096E20(NULL, player)) {
         player->fn_80078E00(moveRecord);
     }
 }
@@ -636,10 +636,10 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     if (!player->field_0x22C->fn_800A7EEC(1)) {
         return false;
     }
-    if (player->field_0xA8.Test(Player::PlayerStatus::IgnoreAccel)) {
+    if (player->m_status.Test(Player::PlayerStatus::IgnoreAccel)) {
         return false;
     }
-    if (player->field_0xA4.Test(4)) {
+    if (player->m_touchFlags.Test(Player::PlayerTouch::NoCliffCheck)) {
         return false;
     }
     player->fn_80079860();
@@ -776,11 +776,11 @@ int PlayerCharaColliImpl::fn_8009643C() {
 }
 
 void PlayerCharaColliImpl::fn_80096008() {
-    m_player->field_0xA4.Reset(5);
-    m_player->field_0xA4.Reset(6);
-    m_player->field_0xA4.Reset(7);
-    m_player->field_0xA4.Reset(8);
-    m_player->field_0xA4.Reset(9);
+    m_player->m_touchFlags.Reset(PlayerTouch::ChaosControlCancelOff);
+    m_player->m_touchFlags.Reset(PlayerTouch::ChaosControlCancelOn);
+    m_player->m_touchFlags.Reset(PlayerTouch::ChaosControlStop);
+    m_player->m_touchFlags.Reset(PlayerTouch::LaunchContinue);
+    m_player->m_touchFlags.Reset(PlayerTouch::NoInput);
 
     float bestDistSq;
     float radius;
@@ -796,21 +796,21 @@ void PlayerCharaColliImpl::fn_80096008() {
             if (info && !m_player->field_0x254->fn_80095EC4(info)) {
                 switch (info->GetField0x50()) {
                 case 0x6F:
-                    m_player->field_0xA4.Set(6);
+                    m_player->m_touchFlags.Set(PlayerTouch::ChaosControlCancelOn);
                     break;
                 case 0x70:
-                    m_player->field_0xA4.Set(5);
+                    m_player->m_touchFlags.Set(PlayerTouch::ChaosControlCancelOff);
                     break;
                 case 0x71:
-                    m_player->field_0xA4.Set(7);
+                    m_player->m_touchFlags.Set(PlayerTouch::ChaosControlStop);
                     break;
                 case 0x72:
                     break;
                 case 0x73:
-                    m_player->field_0xA4.Set(8);
+                    m_player->m_touchFlags.Set(PlayerTouch::LaunchContinue);
                     break;
                 case 0x74:
-                    m_player->field_0xA4.Set(9);
+                    m_player->m_touchFlags.Set(PlayerTouch::NoInput);
                     break;
                 default:
                     if (filterInfo) {
@@ -908,7 +908,7 @@ void PlayerCharaColliImpl::fn_80095C24(
     }
     /* Unchecked contract: when flag 0x21 is set, the original dereferences the locked attacker
      * without a null test (USA (GUPE8P) 0x80095E2C-0x80095E30). */
-    if (m_player->field_0xA8.Test(0x21) && (attacker->field_0x40 & 0x200) != 0) {
+    if (m_player->m_status.Test(PlayerStatus::HeatBarrier) && (attacker->field_0x40 & 0x200) != 0) {
         param.field_0x54 = 8;
         return;
     }

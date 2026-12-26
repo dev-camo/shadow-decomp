@@ -28,10 +28,10 @@ namespace {
 /* The radius of the attack sphere (name inferred). */
 static const float s_radius = MetersToUnits(2.0f);
 
-/* HeatEffect (class name from RTTI): a 0x50-byte Task subclass that sets player flag bit 0x21,
- * creates an attack collision sphere of radius s_radius around the player, tracks recent attack
- * hits in m_hitList (setting param.field_0x30 = 1 when an already-tracked attack hits again), and
- * clears bit 0x21 and releases the probe on destruction. */
+/* HeatEffect (class name from RTTI): a 0x50-byte Task subclass that sets the status bit
+ * HeatBarrier, creates an attack collision sphere of radius s_radius around the player, tracks
+ * recent attack hits in m_hitList (setting param.field_0x30 = 1 when an already-tracked attack hits
+ * again), and clears the status bit and releases the probe on destruction. */
 class HeatEffect : public Task {
   public:
     /* Requires player, player->field_0x254, and WorldSingleton::Instance() to be non-null;
@@ -42,10 +42,9 @@ class HeatEffect : public Task {
      * m_collision leaves any externally retained attack alive while ~HeatEffect() destroys
      * m_hitList and this task). */
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
-    /* Requires m_player non-null (clears bit 0x21 in m_player->field_0xA8 without a null check).
-     * Attack dispatch must stop before ~HeatEffect() runs, since DestroyCollision() only releases
-     * this task's probe reference and ~HeatEffect() then destroys m_hitList accessed by
-     * OnAttack(). */
+    /* Requires m_player non-null (clears the status bit without a null check). Attack dispatch must
+     * stop before ~HeatEffect() runs, since DestroyCollision() only releases this task's probe
+     * reference and ~HeatEffect() then destroys m_hitList accessed by OnAttack(). */
     virtual ~HeatEffect();
 
     /* Updates the probe position from m_player->field_0x230->fn_800AA760(1) if both motion and
@@ -80,11 +79,11 @@ HeatEffect::HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase>
     : Task(parent), m_player(player), m_collision(), m_attack() {
     m_name = "HeatEffect";
     CreateCollision();
-    m_player->field_0xA8.Set(0x21);
+    m_player->m_status.Set(Player::PlayerStatus::HeatBarrier);
 }
 
 HeatEffect::~HeatEffect() {
-    m_player->field_0xA8.Reset(0x21);
+    m_player->m_status.Reset(Player::PlayerStatus::HeatBarrier);
     DestroyCollision();
 }
 

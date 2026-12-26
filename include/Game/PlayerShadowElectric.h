@@ -24,9 +24,9 @@ class Electric : public Task {
     Electric(Task *parent, const boost::shared_ptr<PlayerBase> &player, Electric **slot);
     virtual ~Electric();
 
-    /* Ends the effect: clears the slot, resets bit 0x26 of the player's bit set at 0xA8, sets
-     * the implementation object's state to STATE_FADE_OUT and requests the effect to stop. The
-     * task finishes once the fade ends (name inferred, matching Super::End and Awake::End). */
+    /* Ends the effect: clears the slot, resets the status bit Electric, sets the implementation
+     * object's state to STATE_FADE_OUT and requests the effect to stop. The task finishes once the
+     * fade ends (name inferred, matching Super::End and Awake::End). */
     void End();
     /* Runs the implementation object; finishes the task when it returns false. */
     virtual void Update(float dt);

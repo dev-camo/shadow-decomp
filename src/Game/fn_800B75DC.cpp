@@ -7,7 +7,7 @@
  * - fn_800B75DC: when charInfo resolves to a Player::PlayerBase, field_0x254 must be non-null.
  * - fn_800B7B58, fn_800B7BCC, fn_800B7D48: player must be non-null; fn_800B7BCC also requires
  *   player->field_0x240 to be non-null when a held PickupCharInfo is present.
- * - fn_800B7D48: when bit 0x20 of player->field_0xA8 is set, both player->field_0x23C and its
+ * - fn_800B7D48: when the status bit Barrier is set, both player->field_0x23C and its
  *   implementation must be live (fn_800A28EC dereferences both unchecked). On the ring path, count
  *   is capped only from above at the player's rings (no lower clamp at 0); ScatteringRing::Create
  *   is skipped when count <= 0, while PlayerStageStatus::AddRings is still called with -count.
@@ -79,11 +79,11 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
     if (entryIndex < 0) {
         return;
     }
-    if (player->field_0xA8.Test(0x20)) {
+    if (player->m_status.Test(Player::PlayerStatus::Barrier)) {
         fn_800A28EC(player->field_0x23C);
         return;
     }
-    if (player->field_0xA8.Test(0x24)) {
+    if (player->m_status.Test(Player::PlayerStatus::Super)) {
         return;
     }
     if (player->field_0x214.Test(1)) {
@@ -115,7 +115,7 @@ void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player) {
 }
 
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player) {
-    if (player->field_0xA8.Test(2)) {
+    if (player->m_status.Test(Player::PlayerStatus::OnGround)) {
         return false;
     }
     return !(Dot(player->field_0x18, player->field_0xE8) >= 0.0f);
@@ -125,7 +125,7 @@ bool fn_800B7AD0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(2);
+        return player->m_status.Test(Player::PlayerStatus::OnGround);
     }
     return false;
 }
@@ -134,7 +134,7 @@ bool fn_800B7A48(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(6);
+        return player->m_status.Test(Player::PlayerStatus::HomingAttack);
     }
     return false;
 }
@@ -143,7 +143,7 @@ bool fn_800B79C0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(8);
+        return player->m_status.Test(Player::PlayerStatus::Grind);
     }
     return false;
 }
@@ -152,7 +152,7 @@ bool fn_800B7938(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(0xF);
+        return player->m_status.Test(Player::PlayerStatus::Stream);
     }
     return false;
 }
@@ -161,7 +161,7 @@ bool fn_800B78B0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(0xA);
+        return player->m_status.Test(Player::PlayerStatus::ElectricCircuit);
     }
     return false;
 }
@@ -170,7 +170,7 @@ bool fn_800B7828(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(0x29);
+        return player->m_status.Test(Player::PlayerStatus::ExternalControl);
     }
     return false;
 }
@@ -179,7 +179,7 @@ bool fn_800B77A0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return player->field_0xA8.Test(0x12);
+        return player->m_status.Test(Player::PlayerStatus::Dead);
     }
     return false;
 }

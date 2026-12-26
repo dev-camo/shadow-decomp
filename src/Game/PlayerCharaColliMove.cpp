@@ -37,14 +37,14 @@ void DefaultCallback(CharaColliMoveArgs &args) {
     args.m_owner->m_rotation.y += args.m_currentPose.m_rotation.y - args.m_prevPose.m_rotation.y;
 
     boost::shared_ptr<PlayerBase> player = boost::static_pointer_cast<PlayerBase>(args.m_owner);
-    UnkPlayerFlags_8007A4D4 savedFlags = player->field_0xA8;
+    PlayerStatusFlags savedStatus = player->m_status;
     UnkContainer_80097D98 ignored;
     if (args.m_record != NULL && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
     fn_8009728C(player, &ignored);
     player->field_0xD0 = args.m_owner->m_position;
-    player->field_0xA8 = savedFlags;
+    player->m_status = savedStatus;
 }
 
 } // namespace

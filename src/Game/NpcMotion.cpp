@@ -24,17 +24,17 @@ NpcMotion::NpcMotion(Task *parent, const boost::shared_ptr<Npc> &owner)
 
 NpcMotion::~NpcMotion() {}
 
-/* Calls UnkSlot14 when the owner's fn_80073A20 is true, or when status bit 0x18 is set and
- * incrementing field_0x3EC gives an odd value; otherwise calls UnkSlot13. Returns true when it
- * called UnkSlot13 (behaviour from the code, as ShadowMotion's fn_800B4754). m_npcOwner must be
- * non-null. The increment reads field_0x3EC, which no constructor sets (see PlayerMotion.h), so
- * its value on the bit 0x18 path is an unresolved precondition. */
+/* Calls UnkSlot14 when the owner's fn_80073A20 is true, or when the status bit InvincibleForTime is
+ * set and incrementing field_0x3EC gives an odd value; otherwise calls UnkSlot13. Returns true when
+ * it called UnkSlot13 (behaviour from the code, as ShadowMotion's fn_800B4754). m_npcOwner must be
+ * non-null. The increment reads field_0x3EC, which no constructor sets (see PlayerMotion.h), so its
+ * value on that path is an unresolved precondition. */
 bool NpcMotion::UpdateVisibility() {
     bool slot13 = true;
     if (m_npcOwner->fn_80073A20()) {
         slot13 = false;
     }
-    if (m_npcOwner->field_0xA8.Test(0x18)) {
+    if (m_npcOwner->m_status.Test(PlayerStatus::InvincibleForTime)) {
         if (++field_0x3EC & 1) {
             slot13 = false;
         }
@@ -48,7 +48,7 @@ bool NpcMotion::UpdateVisibility() {
 }
 
 /* Once ResourceManager::GetLoadState gives LOAD_FINISHED for the owner's resource key, sets up the
- * derived motion (Setup), sets bits 0x47 and 0x46 of the owner's status bits, enters state 0x30 and
+ * derived motion (Setup), sets the owner's status bits Loaded1 and Loaded2, enters state 0x30 and
  * returns true; returns false until then. m_npcOwner must be non-null and ResourceManager::Instance
  * must return a live manager. Only when the previous state is not 0x30 does it store 0x30 in
  * field_0x42C and then call the virtual fn_8006CB7C with the previous state; the DoomsEye and
@@ -58,8 +58,8 @@ bool NpcMotion::TrySetup() {
     ResourceManager *manager = ResourceManager::Instance();
     if (manager->GetLoadState(m_npcOwner->fn_80078C4C()) == Resource::LOAD_FINISHED) {
         Setup();
-        m_npcOwner->field_0xA8.Set(0x47);
-        m_npcOwner->field_0xA8.Set(0x46);
+        m_npcOwner->m_status.Set(PlayerStatus::Loaded2);
+        m_npcOwner->m_status.Set(PlayerStatus::Loaded1);
         int state = field_0x42C;
         if (state != 0x30) {
             field_0x42C = 0x30;

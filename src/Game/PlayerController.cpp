@@ -56,13 +56,13 @@ ControllerImpl::ControllerImpl(const boost::shared_ptr<PlayerBase> &player) : m_
 ControllerImpl::~ControllerImpl() {}
 
 /* Passes dt to fn_800A85B0 for the player's input, and the float that the player's pointer at 0x60
- * refers to to fn_8009EF64; then calls fn_8009EED0 and fn_8009EDB0.
- * When fn_8009F29C returns true, sends the player a SetLoopPathCommand with the
- * handle when fn_800ABB48 returns 1 for it, or a GrindCommand with the handle when it returns 2
- * or 3. Sends a CancelUseWeaponCommand when bit 7 of the player's flags at 0xA0 is clear, bit 0x19
- * of its bit set at 0xA8 is set and fn_8009F234 returns true (each command with 2; a command is
- * null when its allocation fails). Finally calls the current control's Update, if there is one,
- * with the same float as fn_8009EF64, through a copy of the shared pointer. */
+ * refers to to fn_8009EF64; then calls fn_8009EED0 and fn_8009EDB0. When fn_8009F29C returns true,
+ * sends the player a SetLoopPathCommand with the handle when fn_800ABB48 returns 1 for it, or a
+ * GrindCommand with the handle when it returns 2 or 3. Sends a CancelUseWeaponCommand when the
+ * ability UseWeapon is clear, the status bit UseWeapon is set and fn_8009F234 returns true (each
+ * command with 2; a command is null when its allocation fails). Finally calls the current control's
+ * Update, if there is one, with the same float as fn_8009EF64, through a copy of the shared
+ * pointer. */
 void ControllerImpl::Update(float dt) {
     float delta = *m_player->field_0x60;
 
@@ -83,7 +83,8 @@ void ControllerImpl::Update(float dt) {
         }
     }
 
-    if (!m_player->field_0xA0.Test(7) && m_player->field_0xA8.Test(0x19) && fn_8009F234()) {
+    if (!m_player->m_abilities.Test(PlayerAbility::UseWeapon) &&
+        m_player->m_status.Test(PlayerStatus::UseWeapon) && fn_8009F234()) {
         m_player->ReceiveCommand(new CancelUseWeaponCommand(2));
     }
 
@@ -131,19 +132,19 @@ boost::shared_ptr<Control::ControlBase> UnkDeadStripped_8009F358(ControllerImpl 
     return impl->m_control;
 }
 
-/* While bit 0x32 of the player's bit set at 0xA8 is set, clears that bit when fn_800ABBD8 returns
- * 0 for the handle and the player, and returns false. Otherwise, when bit 0x31 is set, passes the
- * handle to fn_8007684C and returns false; when it is clear, returns whether fn_800ABBD8 returns
- * 1, 2, 3 or 4. */
+/* While the status bit IgnoreSearchPathUntilLeft is set, clears that bit when fn_800ABBD8 returns 0
+ * for the handle and the player, and returns false. Otherwise, when IgnoreSearchPath is set, passes
+ * the handle to fn_8007684C and returns false; when it is clear, returns whether fn_800ABBD8
+ * returns 1, 2, 3 or 4. */
 bool ControllerImpl::fn_8009F29C() {
-    if (m_player->field_0xA8.Test(0x32)) {
+    if (m_player->m_status.Test(PlayerStatus::IgnoreSearchPathUntilLeft)) {
         if (fn_800ABBD8(&m_handle, m_player) == 0) {
-            m_player->field_0xA8.Reset(0x32);
+            m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
         }
         return false;
     }
 
-    if (m_player->field_0xA8.Test(0x31)) {
+    if (m_player->m_status.Test(PlayerStatus::IgnoreSearchPath)) {
         fn_8007684C(&m_handle);
     } else {
         switch (fn_800ABBD8(&m_handle, m_player)) {
@@ -175,34 +176,34 @@ bool ControllerImpl::fn_8009F234() {
     return false;
 }
 
-/* Counts down by delta each of the player's times at 0x8C, 0x94, 0x98 and 0x9C that is greater
- * than 0.0f, stopping at 0 (the first two are set to 0 when they fall below it, the last two when
- * they reach it or fall below it), with one exception: the time at 0x98 is not counted down while
- * the character info that fn_80095A10 gives for the player's object at 0x248 has 0x34 in its word
- * at 0x50. When the time at 0x8C is not greater than 0.0f and bit 0x2B of the player's bit set at
- * 0xA8 is set, clears that bit and calls fn_800791BC; likewise for 0x94 with bit 0x2F and
- * fn_80079074. Bit 9 of the player's flags at 0xA4 sets bit 0x2C and calls fn_8007922C when that
- * bit is clear; without it a set bit 0x2C is cleared and fn_800791BC called. When fn_800B7B58
- * returns true or bit 2 is set, a set bit 0x2D is cleared with a call of fn_800791BC and a set bit
- * 0x30 with a call of fn_80079074. */
+/* Counts down by delta each of the player's times at 0x8C, 0x94, 0x98 and 0x9C that is greater than
+ * 0.0f, stopping at 0 (the first two are set to 0 when they fall below it, the last two when they
+ * reach it or fall below it), with one exception: the time at 0x98 is not counted down while the
+ * character info that fn_80095A10 gives for the player's object at 0x248 has 0x34 in its word at
+ * 0x50. When the time at 0x8C is not greater than 0.0f and the status bit IgnoreInputForTime is
+ * set, clears that bit and calls fn_800791BC; likewise for 0x94 with IgnoreAccelForTime and
+ * fn_80079074. The touch flag NoInput sets IgnoreInputInArea and calls fn_8007922C when that bit is
+ * clear; without it a set IgnoreInputInArea is cleared and fn_800791BC called. When fn_800B7B58
+ * returns true or OnGround is set, a set IgnoreInputUntilFall is cleared with a call of fn_800791BC
+ * and a set IgnoreAccelUntilFall with a call of fn_80079074. */
 void ControllerImpl::fn_8009EF64(float delta) {
     if (m_player->field_0x8C > 0.0f) {
         m_player->field_0x8C -= delta;
         if (m_player->field_0x8C < 0.0f) {
             m_player->field_0x8C = 0.0f;
         }
-    } else if (m_player->field_0xA8.Test(0x2B)) {
-        m_player->field_0xA8.Reset(0x2B);
+    } else if (m_player->m_status.Test(PlayerStatus::IgnoreInputForTime)) {
+        m_player->m_status.Reset(PlayerStatus::IgnoreInputForTime);
         m_player->fn_800791BC();
     }
 
-    if (m_player->field_0xA4.Test(9)) {
-        if (!m_player->field_0xA8.Test(0x2C)) {
-            m_player->field_0xA8.Set(0x2C);
+    if (m_player->m_touchFlags.Test(PlayerTouch::NoInput)) {
+        if (!m_player->m_status.Test(PlayerStatus::IgnoreInputInArea)) {
+            m_player->m_status.Set(PlayerStatus::IgnoreInputInArea);
             m_player->fn_8007922C();
         }
-    } else if (m_player->field_0xA8.Test(0x2C)) {
-        m_player->field_0xA8.Reset(0x2C);
+    } else if (m_player->m_status.Test(PlayerStatus::IgnoreInputInArea)) {
+        m_player->m_status.Reset(PlayerStatus::IgnoreInputInArea);
         m_player->fn_800791BC();
     }
 
@@ -211,18 +212,18 @@ void ControllerImpl::fn_8009EF64(float delta) {
         if (m_player->field_0x94 < 0.0f) {
             m_player->field_0x94 = 0.0f;
         }
-    } else if (m_player->field_0xA8.Test(0x2F)) {
-        m_player->field_0xA8.Reset(0x2F);
+    } else if (m_player->m_status.Test(PlayerStatus::IgnoreAccelForTime)) {
+        m_player->m_status.Reset(PlayerStatus::IgnoreAccelForTime);
         m_player->fn_80079074();
     }
 
-    if (fn_800B7B58(m_player) || m_player->field_0xA8.Test(2)) {
-        if (m_player->field_0xA8.Test(0x2D)) {
-            m_player->field_0xA8.Reset(0x2D);
+    if (fn_800B7B58(m_player) || m_player->m_status.Test(PlayerStatus::OnGround)) {
+        if (m_player->m_status.Test(PlayerStatus::IgnoreInputUntilFall)) {
+            m_player->m_status.Reset(PlayerStatus::IgnoreInputUntilFall);
             m_player->fn_800791BC();
         }
-        if (m_player->field_0xA8.Test(0x30)) {
-            m_player->field_0xA8.Reset(0x30);
+        if (m_player->m_status.Test(PlayerStatus::IgnoreAccelUntilFall)) {
+            m_player->m_status.Reset(PlayerStatus::IgnoreAccelUntilFall);
             m_player->fn_80079074();
         }
     }
@@ -250,13 +251,13 @@ void ControllerImpl::fn_8009EF64(float delta) {
     }
 }
 
-/* When bit 1 of the player's flags at 0xA4 is set, resets it and sends the player a
- * DamageCommand with 10.0f and 4 (null when its allocation fails). */
+/* When the touch flag Damage is set, resets it and sends the player a DamageCommand with 10.0f and
+ * 4 (null when its allocation fails). */
 void ControllerImpl::fn_8009EED0() {
     bool damaged = false;
 
-    if (m_player->field_0xA4.Test(1)) {
-        m_player->field_0xA4.Reset(1);
+    if (m_player->m_touchFlags.Test(PlayerTouch::Damage)) {
+        m_player->m_touchFlags.Reset(PlayerTouch::Damage);
         damaged = true;
     }
 
@@ -265,21 +266,21 @@ void ControllerImpl::fn_8009EED0() {
     }
 }
 
-/* When bit 2 of the player's flags at 0xA4 is set, resets it and clears bit 0x13 of the player's
- * bit set at 0xA8; when bit 3 is set, resets it and sets bit 0x13. When either was set, sends the
- * player a DeadCommand with 4 (null when its allocation fails). */
+/* When the touch flag Dead is set, resets it and clears the status bit FallDead; when the touch
+ * flag FallDead is set, resets it and sets the status bit. When either was set, sends the player a
+ * DeadCommand with 4 (null when its allocation fails). */
 void ControllerImpl::fn_8009EDB0() {
     bool changed = false;
 
-    if (m_player->field_0xA4.Test(2)) {
-        m_player->field_0xA4.Reset(2);
-        m_player->field_0xA8.Reset(0x13);
+    if (m_player->m_touchFlags.Test(PlayerTouch::Dead)) {
+        m_player->m_touchFlags.Reset(PlayerTouch::Dead);
+        m_player->m_status.Reset(PlayerStatus::FallDead);
         changed = true;
     }
 
-    if (m_player->field_0xA4.Test(3)) {
-        m_player->field_0xA4.Reset(3);
-        m_player->field_0xA8.Set(0x13);
+    if (m_player->m_touchFlags.Test(PlayerTouch::FallDead)) {
+        m_player->m_touchFlags.Reset(PlayerTouch::FallDead);
+        m_player->m_status.Set(PlayerStatus::FallDead);
         changed = true;
     }
 

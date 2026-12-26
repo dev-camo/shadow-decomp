@@ -45,32 +45,33 @@ class Grind : public Behavior {
     /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_handle to
      * m_rail, enables rail attachment via fn_800ABAA4(&m_rail, true), initializes m_speed from
      * player velocity magnitude, clears m_flags and sets bit 0, zeroes m_offset, copies player up
-     * and rail forward, projects velocity onto m_forward, sets player flags (0x8, 0x31, 0x38,
-     * 0x40, 0x42 on field_0xA8; 1, 6, 7 on field_0xA0), starts motion 0x15 (blend 10.0f) at rate
-     * 1.0f, registers fn_800816F0 as the motion-event callback, sets m_state = 0, enables motion
-     * loop flag (fn_800AA700(true)), and notifies Player::Effect via fn_800A2C70. m_player and
-     * referenced sub-tasks must be non-null (unchecked). */
-    virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Leaves Grind: resets player flags (0x8, 0x31, 0x38, 0x40, 0x42 on field_0xA8; 1, 6, 7 on
-     * field_0xA0), sets field_0xA8 bit 0x32, releases m_rail via fn_8007684C, zeroes player pitch
-     * and roll, clears the motion-event callback, calls fn_800AA700(false), and notifies
-     * Player::Effect via fn_800A2C4C. m_player and referenced sub-tasks must be non-null
+     * and rail forward, projects velocity onto m_forward, sets the status bits Grind,
+     * IgnoreSearchPath, KeepRotation, AimWithBody and Lean and the abilities Jump, Attack and
+     * UseWeapon, starts motion 0x15 (blend 10.0f) at rate 1.0f, registers fn_800816F0 as the
+     * motion-event callback, sets m_state = 0, enables motion loop flag (fn_800AA700(true)), and
+     * notifies Player::Effect via fn_800A2C70. m_player and referenced sub-tasks must be non-null
      * (unchecked). */
+    virtual void Initialize(int previousId, const InitializeArgs &args);
+    /* Leaves Grind: resets the status bits and abilities that Initialize sets, sets the status bit
+     * IgnoreSearchPathUntilLeft, releases m_rail via fn_8007684C, zeroes player pitch and roll,
+     * clears the motion-event callback, calls fn_800AA700(false), and notifies Player::Effect via
+     * fn_800A2C4C. m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles commands during Grind (command must be non-null, unchecked): marks the handled
-     * commands as received (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when
-     * player flag 0x1E is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3 (SetAngleCommand)
-     * when fn_8007646C(&m_rail) is true copies m_angles to player rotation and refreshes
-     * m_rail/m_forward, and marks it as received either way; 4 (ClrVelocityCommand) zeroes m_speed;
-     * 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
+     * commands as received (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when the
+     * status bit HoldObject is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3
+     * (SetAngleCommand) when fn_8007646C(&m_rail) is true copies m_angles to player rotation and
+     * refreshes m_rail/m_forward, and marks it as received either way; 4 (ClrVelocityCommand)
+     * zeroes m_speed; 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
     virtual void fn_80072420(CharCommand *command);
-    /* Advances along m_rail by m_speed * dt (requests behaviour 2 and returns if m_rail is empty
-     * or fn_800ABB14 fails), dispatches on m_state (0: plays motion 0x15 and falls through to 1;
-     * 1: sends DamageCommand(1.0f, 4) if rail type == 3, handles landing/jump/switch/attack/throw
+    /* Advances along m_rail by m_speed * dt (requests behaviour 2 and returns if m_rail is empty or
+     * fn_800ABB14 fails), dispatches on m_state (0: plays motion 0x15 and falls through to 1; 1:
+     * sends DamageCommand(1.0f, 4) if rail type == 3, handles landing/jump/switch/attack/throw
      * flags, updates pose and speed; 2: landing recovery until bit 1 clears; 3: rail-switch arc via
-     * fn_800813D8; 4: throw via fn_800B7BCC; 5: melee weapon attack), updates player flags and
-     * velocity (when !fn_8000A950(dt)), resets transient flags 1..3, and updates grind spark effect
-     * via fn_800A2C28. m_player and referenced sub-tasks must be non-null (unchecked). */
+     * fn_800813D8; 4: throw via fn_800B7BCC; 5: melee weapon attack), resets the status bit
+     * OnGround, updates the player's velocity (when !fn_8000A950(dt)), resets bits 1 to 3 of
+     * m_flags, and updates grind spark effect via fn_800A2C28. m_player and referenced sub-tasks
+     * must be non-null (unchecked). */
     virtual void Update(float dt);
     virtual void fn_80076CA4();
 
@@ -82,15 +83,15 @@ class Grind : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Searches for an adjacent grind rail on the local +X side (outDir = 1) or -X side
-     * (outDir = 2) selected by fn_80093C60 (written to *outDir when non-null) when player flag
-     * 0x1B is set. */
+    /* Searches for an adjacent grind rail on the local +X side (outDir = 1) or -X side (outDir = 2)
+     * selected by fn_80093C60 (written to *outDir when non-null) when the status bit HasInput is
+     * set. */
     UnkHandle_800ABCE8 fn_80081788(int *outDir);
     /* Updates player position and orientation along m_rail for step dt. */
     void fn_8008156C(float dt);
     /* Updates player position and orientation during a rail switch (m_state == 3). */
     void fn_800813D8(float dt);
-    /* Updates m_speed: applies drag when m_player->field_0xA8 bit 0x1F is set and
+    /* Updates m_speed: applies drag when the status bit HasWeapon is set and
      * m_player->field_0x238->UnkSlot17() is true; then, while PlayerStatus::IgnoreAccel is clear,
      * applies slope acceleration, decays speeds above 360.0f toward 360.0f by 100.0f * dt (not
      * clamped below 360.0f), and enforces a 10.0f lower floor. */

@@ -41,12 +41,12 @@ class Throw : public Behavior {
      * otherwise. m_player must be non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Throw: dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on
-     * mismatch); if throwArgs.m_target has not expired, passes it to m_player->fn_800735F8().
-     * Calls m_player->fn_8007922C(), requests motion state 0x18 with argument 0.0f via
+     * mismatch); if throwArgs.m_target has not expired, passes it to m_player->fn_800735F8(). Calls
+     * m_player->fn_8007922C(), requests motion state 0x18 with argument 0.0f via
      * m_player->field_0x230->fn_8006CB7C, installs fn_8008FA9C bound to a raw this pointer as
-     * m_player->field_0x74 (fn_802EB454() must clear it before Throw is destroyed), clears player
-     * flag 0x3D, resets m_state to 0 and clears m_flags. m_player and m_player->field_0x230 must
-     * be non-null (unchecked). */
+     * m_player->field_0x74 (fn_802EB454() must clear it before Throw is destroyed), clears the
+     * status bit PickupFinished, resets m_state to 0 and clears m_flags. m_player and
+     * m_player->field_0x230 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Throw: calls m_player->fn_800735FC(), clears m_player->field_0x74 and calls
      * m_player->fn_800791BC(). m_player must be non-null (unchecked). */

@@ -57,9 +57,9 @@ class HomingAttack : public Behavior {
      * sub-tasks must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits HomingAttack: clears flags and collision callback, calls fn_800A2D30(field_0x23C),
-     * clears flag 0x35 and calls fn_8007792C(field_0x234) when nextId != 9 (HomingJump), and
-     * clears the attack callback via fn_800778B8. m_player and referenced sub-tasks must be
-     * non-null (unchecked). */
+     * clears the status bit BehaviorAttack and calls fn_8007792C(field_0x234) when nextId != 9
+     * (HomingJump), and clears the attack callback via fn_800778B8. m_player and referenced
+     * sub-tasks must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Advances homing steering, acceleration, and state transitions (state 1 -> Fall, state 2 ->
      * HomingJump(false), state 3 -> HomingJump(true); expired/inactive target or timer > 10.0f ->

@@ -41,8 +41,8 @@ void SonicTypeExecuter::Update(float) {
  * - the current behaviour's fn_80072420, when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
  * - ids 7, 8, 0x101 and 0x108 mark the command: id 7 (DamageCommand) first passes fn_800A7F14
- *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when PlayerStatus::Invincible
- *   and bit 0x18 of m_player->field_0xA8 are clear and m_behavior->m_id != 0x1E; id 0x108 passes
+ *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when the status bits
+ *   Invincible and InvincibleForTime are clear and m_behavior->m_id != 0x1E; id 0x108 passes
  *   fn_800A7F14 InitializeArgs(6);
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
  * A command with id 7 that passes the flag and behaviour-id checks must be a DamageCommand or
@@ -82,8 +82,8 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7:
-        if (!m_player->field_0xA8.Test(PlayerStatus::Invincible) &&
-            !m_player->field_0xA8.Test(0x18) && m_behavior->m_id != 0x1E) {
+        if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
+            !m_player->m_status.Test(PlayerStatus::InvincibleForTime) && m_behavior->m_id != 0x1E) {
             DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
             fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
         }

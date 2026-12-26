@@ -27,38 +27,39 @@ class Fall : public Behavior {
     virtual ~Fall();
     /* Always returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Enters Fall: clears player flag 2, sets flag 0 and bits 3 and 7 of field_0xA0, and sets
-     * m_timer to 0.5f (required before Update() reads it). Then by previousId:
-     * - 9: sets bits 2 and 6 of field_0xA0 and starts the trail effect (fn_800806D0).
-     * - 5: sets bit 6, sets m_timer to 0.0f and, unless player flag 0x1E is set, sets bit 2 and
-     *   starts the trail effect.
+    /* Enters Fall: clears the status bit OnGround, sets the status bit Gravity and the abilities
+     * LightDash and UseWeapon, and sets m_timer to 0.5f (required before Update() reads it). Then
+     * by previousId:
+     * - 9: sets the abilities HomingAttack and Attack and starts the trail effect (fn_800806D0).
+     * - 5: sets the ability Attack, sets m_timer to 0.0f and, unless the status bit HoldObject is
+     *   set, sets the ability HomingAttack and starts the trail effect.
      * - 6: sets m_timer to 0.0f and starts the trail effect.
      * - 0x1D: stores the blocks at the position (TBlockManage::CreateBlockCheck) in m_blockCheck.
      * Unless previousId is 9, plays motion 3 (blend 10.0f) on m_player->field_0x230. m_player and
      * m_player->field_0x230 must be non-null (unchecked); starting the trail effect also needs
      * m_player->field_0x234 and m_player->field_0x23C. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits Fall: stops the trail effect (fn_80080628), clears player flag 0 and resets bits 3, 7,
-     * 6 and 2 of field_0xA0. m_player must be non-null (unchecked), and m_player->field_0x234 when
-     * the character's trail flag is set. */
+    /* Exits Fall: stops the trail effect (fn_80080628), clears the status bit Gravity and resets
+     * the abilities LightDash, UseWeapon, Attack and HomingAttack. m_player must be non-null
+     * (unchecked), and m_player->field_0x234 when the character's trail flag is set. */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
     /* Requires Initialize() to have initialized m_timer before the first call. Adds field_0xB8
      * times 220.0f to m_player->field_0x24. Unless m_blockCheck is set and one of its blocks is
-     * still loading, releases m_blockCheck, runs fn_80079720 and, when player flag 0x1B is set and
-     * flag 0x3C is not, fn_80093AF8(m_player, 15.0f * dt). Then runs fn_8009728C(m_player, 0),
-     * refreshes m_effectMatrix (fn_80080784) and subtracts dt from m_timer. Once m_timer reaches
-     * 0.0f it stays at 0.0f and every update calls fn_80097EB0; when that finds a hold point,
-     * Update() requests behaviour 0xC (InitializeArgsEdgeHang) and returns at once, whether the
-     * executer accepts or declines. Otherwise, while m_effect is live, mirrors
+     * still loading, releases m_blockCheck, runs fn_80079720 and, when the status bit HasInput is
+     * set and the status bit ParallelMove is not, fn_80093AF8(m_player, 15.0f * dt). Then runs
+     * fn_8009728C(m_player, 0), refreshes m_effectMatrix (fn_80080784) and subtracts dt from
+     * m_timer. Once m_timer reaches 0.0f it stays at 0.0f and every update calls fn_80097EB0; when
+     * that finds a hold point, Update() requests behaviour 0xC (InitializeArgsEdgeHang) and returns
+     * at once, whether the executer accepts or declines. Otherwise, while m_effect is live, mirrors
      * m_player->fn_80073A20() onto its ELEMENT_FLAG_8; then requests behaviour 3
      * (InitializeArgs(3)) either when the record at m_player->field_0x278 is active (byte 0x24 and
      * bit 0 of the word at 0x18), its vector at 0xC points against m_player->field_0x18 and its
-     * float at 0x20 is below fn_8009325C(m_player), or when player flag 2 is set. Each request can
-     * be declined, leaving Fall active. m_player, m_player->field_0x22C (when a request is made),
-     * m_player->field_0x230 and m_player->field_0x278 must be non-null (unchecked); m_effect must
-     * stay live between its expiry check and lock(). */
+     * float at 0x20 is below fn_8009325C(m_player), or when the status bit OnGround is set. Each
+     * request can be declined, leaving Fall active. m_player, m_player->field_0x22C (when a request
+     * is made), m_player->field_0x230 and m_player->field_0x278 must be non-null (unchecked);
+     * m_effect must stay live between its expiry check and lock(). */
     virtual void Update(float dt);
 
     /* Allocates a Fall for the player and constructs it when allocation succeeds (name
@@ -69,13 +70,14 @@ class Fall : public Behavior {
     /* Recomputes m_effectMatrix from motion record 0's matrix, a translation by
      * -m_player->GetRadius() along y and a rotation by -90 degrees (Matrix34::RotationX). */
     void fn_80080784();
-    /* When the character's trail flag (field_0xA of its record in lbl_804F1834) is set: sets player
-     * flag 0x35, starts attack 4 on m_player->field_0x234, creates the character's trail effect on
-     * m_player->field_0x23C at m_effectMatrix into m_effect and refreshes the matrix. */
+    /* When the character's trail flag (field_0xA of its record in lbl_804F1834) is set: sets the
+     * status bit BehaviorAttack, starts attack 4 on m_player->field_0x234, creates the character's
+     * trail effect on m_player->field_0x23C at m_effectMatrix into m_effect and refreshes the
+     * matrix. */
     void fn_800806D0();
-    /* When the character's trail flag is set: clears player flag 0x35, ends the attack on
-     * m_player->field_0x234 and, if m_effect is live, clears its ELEMENT_ACTIVE flag and releases
-     * it. */
+    /* When the character's trail flag is set: clears the status bit BehaviorAttack, ends the attack
+     * on m_player->field_0x234 and, if m_effect is live, clears its ELEMENT_ACTIVE flag and
+     * releases it. */
     void fn_80080628();
 
     /* 0x1C */ float m_timer;

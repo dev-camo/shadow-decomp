@@ -62,7 +62,8 @@ class Approach : public ControlBase {
     /* 0x18 */ boost::weak_ptr<Target> m_target;
     /* 0x20 */ boost::weak_ptr<CharInfo> m_targetInfo;
     /* The sum of Update's arguments since Initialize, counting only the updates that get past the
-     * target, character info and bit 2 checks (the others end the control before the addition). */
+     * checks of the target, its character info and the status bit OnGround (the others end the
+     * control before the addition). */
     /* 0x28 */ float m_time;
 };
 CHECK_SIZEOF(Approach, 0x2C);

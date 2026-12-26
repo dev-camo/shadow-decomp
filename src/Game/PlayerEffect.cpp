@@ -148,7 +148,7 @@ CHECK_SIZEOF(Slow, 0x40);
 
 /* One entry of Awake's parameters, by its type (placeholder name). */
 struct UnkAwakeParams_804B2904 {
-    /* 0x00 */ int field_0x0;
+    /* 0x00 */ Player::PlayerStatus::Bit status;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int field_0x8;
     /* 0x0C */ int field_0xC;
@@ -457,7 +457,8 @@ void CameraDemo::Update(float dt) {
         }
         break;
     }
-    if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14)) {
+    if (!m_player->m_status.Test(Player::PlayerStatus::ChaosBlast) &&
+        !m_player->m_status.Test(Player::PlayerStatus::ChaosControl)) {
         Finish();
     }
 }
@@ -764,8 +765,10 @@ void Grind::fn_800A5048() {
 }
 
 const UnkAwakeParams_804B2904 s_awakeParams[2] = {
-    {0x23, 0x4B, 0x54, 0x1A, 3, HeroDarkGauges::DARK, HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
-    {0x22, 0x3F, 0x49, 0x19, 4, HeroDarkGauges::HERO, HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
+    {Player::PlayerStatus::DarkAwake, 0x4B, 0x54, 0x1A, 3, HeroDarkGauges::DARK,
+     HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
+    {Player::PlayerStatus::HeroAwake, 0x3F, 0x49, 0x19, 4, HeroDarkGauges::HERO,
+     HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
 };
 
 Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type)
@@ -805,7 +808,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
             fn_800A48F8();
         }
     }
-    m_player->field_0xA8.Set(params->field_0x0);
+    m_player->m_status.Set(params->status);
     m_player->field_0x240->PlaySound(params->field_0xC);
     fn_801D3888(params->field_0x10);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
@@ -839,14 +842,15 @@ void Awake::Update(float) {
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     float speed = *m_player->field_0x60;
     StageStatus *stageStatus = StageStatus::Instance();
-    if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14) &&
-        !m_player->field_0xA8.Test(0x15)) {
+    if (!m_player->m_status.Test(Player::PlayerStatus::ChaosBlast) &&
+        !m_player->m_status.Test(Player::PlayerStatus::ChaosControl) &&
+        !m_player->m_status.Test(Player::PlayerStatus::Slow)) {
         stageStatus->m_gauges.Add(params->drainedGauge, -1500.0f * speed);
     }
     if (stageStatus->m_gauges.m_states[params->drainedGauge].value <= 0.0f) {
-        m_player->field_0xA8.Reset(params->field_0x0);
+        m_player->m_status.Reset(params->status);
     }
-    if (!m_player->field_0xA8.Test(params->field_0x0)) {
+    if (!m_player->m_status.Test(params->status)) {
         if (m_state < 500) {
             m_state = 500;
         }
@@ -879,8 +883,9 @@ void Awake::Update(float) {
     case 101:
         break;
     case 500:
-        if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14) &&
-            !m_player->field_0xA8.Test(0x15)) {
+        if (!m_player->m_status.Test(Player::PlayerStatus::ChaosBlast) &&
+            !m_player->m_status.Test(Player::PlayerStatus::ChaosControl) &&
+            !m_player->m_status.Test(Player::PlayerStatus::Slow)) {
             m_state++;
         }
         break;
@@ -955,7 +960,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
     }
     m_ending = false;
     m_level = 0.0f;
-    m_player->field_0xA8.Set(0x15);
+    m_player->m_status.Set(Player::PlayerStatus::Slow);
     g_gameState.currentStage.SetSlowMotionActive(1);
     Effect::RW3::ScreenColorParam parameters;
     parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
@@ -965,7 +970,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
 }
 
 Slow::~Slow() {
-    m_player->field_0xA8.Reset(0x15);
+    m_player->m_status.Reset(Player::PlayerStatus::Slow);
     g_gameState.currentStage.SetSlowMotionActive(0);
     g_gameState.frameTime.characterTimeScale = g_gameState.frameTime.field_0x24 = 1.0f;
     fn_801D3838(2);
@@ -1026,7 +1031,8 @@ Footmark::~Footmark() {
 
 void Footmark::Update(float) {
     boost::shared_ptr<EffectElement> element = m_effect.lock();
-    if (m_player->field_0xA8.Test(2) && m_player->field_0xA8.Test(3)) {
+    if (m_player->m_status.Test(Player::PlayerStatus::OnGround) &&
+        m_player->m_status.Test(Player::PlayerStatus::FastRun)) {
         UnkMotionRecord_800AAB74 *right = m_player->field_0x230->fn_800AA760(0xA);
         UnkMotionRecord_800AAB74 *left = m_player->field_0x230->fn_800AA760(8);
         Vector3 position;
@@ -1277,7 +1283,7 @@ void EffectImpl::fn_800A30C8() {
 }
 
 void EffectImpl::fn_800A2FC8(int type) {
-    if (m_player->field_0xA8.Test(2) && !m_player->fn_80073A20()) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->fn_80073A20()) {
         UnkPlayerRecord_800A2FC8 *record = m_player->field_0x278;
         int sound = -1;
         switch (type) {

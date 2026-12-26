@@ -18,23 +18,23 @@ bool Landing::fn_802EB530(int, const InitializeArgs &) {
 }
 
 void Landing::Initialize(int, const InitializeArgs &) {
-    m_player->field_0xA8.Set(0);
-    m_player->field_0xA8.Set(0x3E);
-    m_player->field_0xA0.Reset(0);
-    m_player->field_0xA0.Set(5);
-    m_player->field_0xA0.Set(7);
+    m_player->m_status.Set(PlayerStatus::Gravity);
+    m_player->m_status.Set(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Reset(PlayerAbility::StickToGround);
+    m_player->m_abilities.Set(PlayerAbility::SpinDash);
+    m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->field_0x230->fn_8006CB7C(4, 5.0f);
     m_timer = 0.1f;
     m_landed = false;
 }
 
 void Landing::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0);
-    m_player->field_0xA8.Reset(0x3E);
-    m_player->field_0xA0.Reset(1);
-    m_player->field_0xA0.Reset(5);
-    m_player->field_0xA0.Reset(6);
-    m_player->field_0xA0.Reset(7);
+    m_player->m_status.Reset(PlayerStatus::Gravity);
+    m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
+    m_player->m_abilities.Reset(PlayerAbility::Jump);
+    m_player->m_abilities.Reset(PlayerAbility::SpinDash);
+    m_player->m_abilities.Reset(PlayerAbility::Attack);
+    m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
 }
 
 void Landing::Update(float dt) {
@@ -45,18 +45,18 @@ void Landing::Update(float dt) {
         return;
     }
 
-    if (m_player->field_0xA8.Test(2)) {
+    if (m_player->m_status.Test(PlayerStatus::OnGround)) {
         if (!m_landed) {
             m_landed = true;
-            if (!m_player->field_0xA8.Test(0x1B)) {
+            if (!m_player->m_status.Test(PlayerStatus::HasInput)) {
                 m_player->field_0x18.Clear();
             }
         }
         m_timer -= dt;
-        m_player->field_0xA0.Set(6);
-        m_player->field_0xA0.Set(1);
+        m_player->m_abilities.Set(PlayerAbility::Attack);
+        m_player->m_abilities.Set(PlayerAbility::Jump);
         if ((m_timer <= 0.0f && m_player->field_0x18.LengthSquared() > 2500.0f) ||
-            m_player->field_0xA8.Test(0x1B)) {
+            m_player->m_status.Test(PlayerStatus::HasInput)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         }
     }

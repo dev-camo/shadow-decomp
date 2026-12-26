@@ -91,7 +91,7 @@ void Sound::PlayMotionSound(int index, int idOffset) {
 void Sound::PlaySound(int index) {
     switch (index) {
     case 15:
-        if (m_player->field_0xA8.Test(0x24)) {
+        if (m_player->m_status.Test(PlayerStatus::Super)) {
             AudioManager::Instance()->Play(0x8131, 0, 0);
             if ((++m_damageSoundCount & 1) == 0) {
                 AudioManager::Instance()->PlaySerif(0x1150, -1, -1);

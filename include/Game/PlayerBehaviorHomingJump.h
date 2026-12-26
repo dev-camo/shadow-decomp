@@ -39,27 +39,28 @@ class HomingJump : public Behavior {
     /* Enters HomingJump: dynamic_casts args to const InitializeArgsHomingJump & (throws
      * std::bad_cast on a mismatched dynamic type), falls back to m_player->field_0xE8 when the
      * squared length of field_0x8 is < 0.0001f, sets m_timer = 0.75f, scales m_player->field_0x18
-     * and m_accel (200.0f / 180.0f when field_0x14 is true, else 150.0f / 100.0f), updates player
-     * flags (clears 2, sets 0 and 0x35) and field_0xA0 bits (sets 2 and 6), calls
-     * fn_80077950(m_player->field_0x234, 4), plays motion 0x1D with blend 2.0f, sets m_state = 0
-     * (required before Update() reads it), and calls fn_8034DF48(1, m_player->field_0x54).
-     * m_player, m_player->field_0x230, and m_player->field_0x234 must be non-null (unchecked). */
+     * and m_accel (200.0f / 180.0f when field_0x14 is true, else 150.0f / 100.0f), clears the
+     * status bit OnGround, sets the status bits Gravity and BehaviorAttack and the abilities
+     * HomingAttack and Attack, calls fn_80077950(m_player->field_0x234, 4), plays motion 0x1D with
+     * blend 2.0f, sets m_state = 0 (required before Update() reads it), and calls fn_8034DF48(1,
+     * m_player->field_0x54). m_player, m_player->field_0x230, and m_player->field_0x234 must be
+     * non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits HomingJump: clears player flags 0 and 0x35, resets field_0xA0 bits 2 and 6, and calls
-     * fn_8007792C(m_player->field_0x234). m_player and m_player->field_0x234 must be non-null
-     * (unchecked). */
+    /* Exits HomingJump: clears the status bits Gravity and BehaviorAttack, resets the abilities
+     * HomingAttack and Attack, and calls fn_8007792C(m_player->field_0x234). m_player and
+     * m_player->field_0x234 must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty command-handler override. */
     virtual void fn_80072420(CharCommand *command);
     /* Requires Initialize() to have initialized m_state, m_timer, and m_accel before the first
-     * call. When m_state == 0, decrements m_timer by dt and either increments m_state (when
-     * m_timer < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
-     * m_player->fn_80079720() and fn_8009728C(m_player, 0); if fn_800B7B58(m_player) returns
-     * true, requests behaviour 2 via m_player->field_0x22C->fn_800A7F14(InitializeArgs(2)) and
-     * returns; otherwise, if player flag 2 is set, requests behaviour 3 via
+     * call. When m_state == 0, decrements m_timer by dt and either increments m_state (when m_timer
+     * < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
+     * m_player->fn_80079720() and fn_8009728C(m_player, 0); if fn_800B7B58(m_player) returns true,
+     * requests behaviour 2 via m_player->field_0x22C->fn_800A7F14(InitializeArgs(2)) and returns;
+     * otherwise, if the status bit OnGround is set, requests behaviour 3 via
      * fn_800A7F14(InitializeArgs(3)) (in either case the executer can decline, leaving HomingJump
-     * active). m_player and m_player->field_0x22C (when a transition is requested) must be
-     * non-null (unchecked). */
+     * active). m_player and m_player->field_0x22C (when a transition is requested) must be non-null
+     * (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a HomingJump for the player and constructs it when allocation succeeds (name

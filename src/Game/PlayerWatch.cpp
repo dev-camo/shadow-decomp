@@ -12,8 +12,7 @@ namespace {
 /* Its constructor asks the table of InitManager for a record, passing "Player" as the name
  * argument, and ignores the result (the request fails when the table is full); its destructor
  * requests the record's removal, which does nothing when no record was taken. It marks itself
- * finished once the player no longer exists or has both bits 0x46 and 0x47 of its bit set at
- * 0xA8 set (meaning of the bits unknown). */
+ * finished once the player no longer exists or has both status bits Loaded1 and Loaded2 set. */
 class WaitTask : public Task {
   public:
     WaitTask(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player);
@@ -62,7 +61,8 @@ void WaitTask::Update(float) {
         Finish();
         return;
     }
-    if (player->field_0xA8.Test(0x46) && player->field_0xA8.Test(0x47)) {
+    if (player->m_status.Test(Player::PlayerStatus::Loaded1) &&
+        player->m_status.Test(Player::PlayerStatus::Loaded2)) {
         Finish();
     }
 }

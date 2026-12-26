@@ -44,17 +44,17 @@ class TurnOver : public Behavior {
      * (m_target.lock() must be non-null when !expired(), unchecked); true otherwise. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters TurnOver: dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast
-     * on mismatch), sets m_player->field_0xA0 bit 1, requests motion state 0x1C with argument
-     * 5.0f via m_player->field_0x230->fn_8006CB7C, installs fn_80090698 bound to a raw this
-     * pointer as m_player->field_0x74 (fn_802EB454() must clear it before TurnOver is destroyed),
-     * locks turnArgs.m_target and stores its m_info.lock() into m_targetInfo (both
+     * on mismatch), sets the ability Jump, requests motion state 0x1C with argument 5.0f via
+     * m_player->field_0x230->fn_8006CB7C, installs fn_80090698 bound to a raw this pointer as
+     * m_player->field_0x74 (fn_802EB454() must clear it before TurnOver is destroyed), locks
+     * turnArgs.m_target and stores its m_info.lock() into m_targetInfo (both
      * turnArgs.m_target.lock() and m_player->field_0x230 must be non-null, unchecked), calls
-     * fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0. m_player must
-     * be non-null (unchecked). */
+     * fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0. m_player must be
+     * non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Exits TurnOver: resets m_player->field_0xA0 bit 1, clears m_player->field_0x74, calls
-     * fn_800903D8() to send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo.
-     * m_player must be non-null (unchecked). */
+    /* Exits TurnOver: resets the ability Jump, clears m_player->field_0x74, calls fn_800903D8() to
+     * send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo. m_player must be
+     * non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles commands:
      * - 0x104: if m_flags bit 3 is set, marks the command as received.
@@ -65,11 +65,11 @@ class TurnOver : public Behavior {
      * sets m_flags bit 4 if m_targetInfo has expired; else locks m_targetInfo and dispatches on
      * m_state (0: advances m_state when fn_800A9E1C succeeds; 1: when m_flags bit 3 is set, calls
      * fn_800904FC(), calls m_player->field_0x230->fn_800AA7B8(1.0f) and advances m_state; 2: sets
-     * m_flags bit 4 when fn_800A9E1C succeeds), and if m_flags bit 2 is set calls fn_800903D8()
-     * and sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests behaviour 0 via
+     * m_flags bit 4 when fn_800A9E1C succeeds), and if m_flags bit 2 is set calls fn_800903D8() and
+     * sets m_flags bit 4. Finally, if m_flags bit 4 is set, requests behaviour 0 via
      * m_player->field_0x22C->fn_800A7F14 (the executer can decline). m_player,
-     * m_player->field_0x230 (state 1 with flag 3) and m_player->field_0x22C (flag 4) must be
-     * non-null (unchecked). */
+     * m_player->field_0x230 (state 1 with m_flags bit 3) and m_player->field_0x22C (m_flags bit 4)
+     * must be non-null (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */
     virtual void fn_80076CA4();

@@ -14,8 +14,8 @@ void UnkPlayerRecord_80078CEC::fn_800A849C(Player::PlayerBase *player) {
     field_0x48 = player->m_rotation;
     boost::shared_ptr<Player::Behavior::Behavior> behavior(fn_80074200(player->field_0x22C));
     field_0x54 = behavior.get() != 0 ? behavior->m_name : "";
-    field_0x58 = player->field_0xA8;
-    field_0x64 = player->field_0xA4;
+    status = player->m_status;
+    touchFlags = player->m_touchFlags;
     field_0x68 = g_gameState.clock.stageFrameCount;
     field_0x6C = *player->field_0x60;
 }

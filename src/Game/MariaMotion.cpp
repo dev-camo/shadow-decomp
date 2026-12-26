@@ -327,9 +327,9 @@ void MotionImpl::PostUpdateSpin() {
     }
 }
 
-/* Precondition: m_npcOwner must be non-null. Requests motion 6 (relative to the base at 0x3E0)
- * once fn_800A9E1C returns true, then motion 7 once bit 2 of the owner's flag set at 0xA8 is set;
- * both steps clear bit 3 of the owner's flags at 0xB4. */
+/* Precondition: m_npcOwner must be non-null. Requests motion 6 (relative to the base at 0x3E0) once
+ * fn_800A9E1C returns true, then motion 7 once the owner's status bit OnGround is set; both steps
+ * clear bit 3 of the owner's flags at 0xB4. */
 void MotionImpl::PostUpdateDamage() {
     switch (field_0x450) {
     case 0:
@@ -341,7 +341,7 @@ void MotionImpl::PostUpdateDamage() {
         break;
     case 1:
         m_npcOwner->field_0xB4.Reset(3);
-        if (m_npcOwner->field_0xA8.Test(2)) {
+        if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
             field_0x420[0] = 7 + (field_0x3E0 - 1);
             field_0x450++;
         }

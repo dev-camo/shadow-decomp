@@ -39,12 +39,12 @@ void DarkSpin::Initialize(int, const InitializeArgs &args) {
     m_speed = m_player->field_0x18.Length();
     m_up = m_player->fn_80079698();
     m_player->fn_8007922C();
-    m_player->field_0xA8.Set(0x31);
-    m_player->field_0xA8.Set(0x34);
-    m_player->field_0xA8.Set(0x38);
-    m_player->field_0xA8.Reset(0x2);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Set(PlayerStatus::NoChaosPower);
+    m_player->m_status.Set(PlayerStatus::KeepRotation);
+    m_player->m_status.Reset(PlayerStatus::OnGround);
 #if !defined(VERSION_GUPE8P)
-    m_player->field_0xA8.Reset(0x32);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
 #endif
     m_player->field_0x230->fn_8006CB7C(0xC, 0.0f);
     m_player->field_0x240->PlaySound(0x1D);
@@ -54,10 +54,10 @@ void DarkSpin::Initialize(int, const InitializeArgs &args) {
 
 void DarkSpin::fn_802EB454(int) {
     m_player->fn_800791BC();
-    m_player->field_0xA8.Reset(0x31);
-    m_player->field_0xA8.Reset(0x34);
-    m_player->field_0xA8.Set(0x32);
-    m_player->field_0xA8.Reset(0x38);
+    m_player->m_status.Reset(PlayerStatus::IgnoreSearchPath);
+    m_player->m_status.Reset(PlayerStatus::NoChaosPower);
+    m_player->m_status.Set(PlayerStatus::IgnoreSearchPathUntilLeft);
+    m_player->m_status.Reset(PlayerStatus::KeepRotation);
     fn_8007684C(&m_handle);
     float zeroRad = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zeroRad;

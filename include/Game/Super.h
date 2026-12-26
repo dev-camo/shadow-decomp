@@ -26,11 +26,12 @@ class Super : public Behavior {
     virtual ~Super();
     /* Returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Calls CharacterResourceManager::AddRef for KIND_SUPER_SHADOW, sets bits 2, 7 and 9 of the
-     * player's flags at 0xA0, clears m_accel and field_0x28 and sets STATE_WAIT_LOADED. */
+    /* Calls CharacterResourceManager::AddRef for KIND_SUPER_SHADOW, sets the abilities
+     * HomingAttack, UseWeapon and WaitTalking, clears m_accel and field_0x28 and sets
+     * STATE_WAIT_LOADED. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Calls CharacterResourceManager::Release for KIND_SUPER_SHADOW and resets bits 2, 7 and 9 of
-     * the player's flags at 0xA0. */
+    /* Calls CharacterResourceManager::Release for KIND_SUPER_SHADOW and resets the abilities
+     * HomingAttack, UseWeapon and WaitTalking. */
     virtual void fn_802EB454(int nextId);
     /* Marks the command as received only in STATE_WAIT_LOADED. */
     virtual void fn_80072420(CharCommand *command);

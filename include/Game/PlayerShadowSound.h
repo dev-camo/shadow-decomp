@@ -24,15 +24,14 @@ class Sound : public SoundBase {
      * dropped). An empty weapon or a failed stick cast skips all of this. Any other index plays
      * the entry of the table's motionSounds list with idOffset. */
     virtual void PlayMotionSound(int index, int idOffset);
-    /* Index 15 (PlayerBehaviorDamage) increments m_damageSoundCount and tests its parity. When
-     * bit 0x24 of the player's bit set at 0xA8 is set, it plays sound 0x8131 and, when the count is
-     * even, also passes 0x1150 to AudioManager::PlaySerif. When the bit is clear, an even count
-     * plays the table entry (sound 0x3023) and an odd count passes 0x1150 to
-     * AudioManager::PlaySerif. Both branches share the count, so after one call with the bit clear
-     * the next call with the bit set is even. Index 16 (PlayerBehaviorDead) passes 1 to
-     * AudioManager::PlaySerif when m_deadSoundCount is even after the increment and 2 when it is
-     * odd. Index 17 (PlayerBehaviorDead) passes 0x11 in stage 710 and 3 elsewhere. Any other index
-     * plays the entry of the table's actionSounds list. */
+    /* Index 15 (PlayerBehaviorDamage) increments m_damageSoundCount and tests its parity. When the
+     * status bit Super is set, it plays sound 0x8131 and, when the count is even, also passes
+     * 0x1150 to AudioManager::PlaySerif. When the bit is clear, an even count plays the table entry
+     * (sound 0x3023) and an odd count passes 0x1150 to AudioManager::PlaySerif. Both branches share
+     * the count, so after one call with the bit clear the next call with the bit set is even. Index
+     * 16 (PlayerBehaviorDead) passes 1 to AudioManager::PlaySerif when m_deadSoundCount is even
+     * after the increment and 2 when it is odd. Index 17 (PlayerBehaviorDead) passes 0x11 in stage
+     * 710 and 3 elsewhere. Any other index plays the entry of the table's actionSounds list. */
     virtual void PlaySound(int index);
     /* Requests the looped sound of entry index of the table's actionSounds list
      * (PlayLoopFromTable). */

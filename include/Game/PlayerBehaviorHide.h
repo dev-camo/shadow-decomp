@@ -18,9 +18,9 @@ class Hide : public Behavior {
     virtual ~Hide();
     /* Returns true when previousId is not 0x23 (Hide's own id). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
-    /* Sets bits 0x27 and 0x43 of the player's bit set at 0xA8 (unchecked non-null m_player). */
+    /* Sets the status bits Hidden and NoCollision (unchecked non-null m_player). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
-    /* Clears bits 0x27 and 0x43 of the player's bit set at 0xA8 (unchecked non-null m_player). */
+    /* Clears the status bits Hidden and NoCollision (unchecked non-null m_player). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);

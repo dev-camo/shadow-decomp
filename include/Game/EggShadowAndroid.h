@@ -142,10 +142,10 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual void fn_8019B360(SetAdapter *owner);
 
     /* Non-virtual methods and members below have behaviour-inferred names. */
-    /* Sets flags 2 and 0x1D from bit 0 and MOVE_HOMING of m_moveFlags, adds (0, -320, 0) to the
-     * character info's field_0x24 and passes the position, field_0x18, field_0x24, the up vector
-     * (0, 1, 0) and the flags to fn_80093728, then calls Vector3::Clear on field_0x24 (name
-     * inferred). */
+    /* Builds a set of the player's status bits, OnGround from bit 0 and AirAttack from MOVE_HOMING
+     * of m_moveFlags, adds (0, -320, 0) to the character info's field_0x24 and passes the position,
+     * field_0x18, field_0x24, the up vector (0, 1, 0) and that set to fn_80093728, then calls
+     * Vector3::Clear on field_0x24 (name inferred). */
     void UpdatePosition();
     /* Returns whether a homing attack hit the android this frame (name inferred). */
     bool IsHitByHomingAttack();

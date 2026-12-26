@@ -103,7 +103,8 @@ void BarrierImpl::Update(float dt) {
         }
         /* As in the original, the true branch tests bit 1 and discards the result; bit 1 is never
          * set in this TU. */
-        if (m_player->field_0xA8.Test(0x22) || m_player->field_0xA8.Test(0x23)) {
+        if (m_player->m_status.Test(PlayerStatus::HeroAwake) ||
+            m_player->m_status.Test(PlayerStatus::DarkAwake)) {
             m_flags.Test(1);
         } else if (m_flags.Test(1)) {
             EndInvincibility();
@@ -141,13 +142,13 @@ void BarrierImpl::HandleItem(Task *parent, int itemKind) {
 }
 
 void BarrierImpl::ClearBarrier() {
-    if (m_player->field_0xA8.Test(0x20)) {
+    if (m_player->m_status.Test(PlayerStatus::Barrier)) {
         EndBarrier();
     }
 }
 
 void BarrierImpl::ClearBarrierImmediate() {
-    if (m_player->field_0xA8.Test(0x20)) {
+    if (m_player->m_status.Test(PlayerStatus::Barrier)) {
         EndBarrierImmediate();
     }
 }
@@ -160,7 +161,7 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
     if (m_barrierKind != kind) {
         EndBarrier();
         m_barrierKind = kind;
-        m_player->field_0xA8.Set(0x20);
+        m_player->m_status.Set(PlayerStatus::Barrier);
 
         if (s_barrierEntries[m_barrierKind].effectId >= 0) {
             if (m_player->field_0x230 != 0) {
@@ -196,7 +197,7 @@ void BarrierImpl::EndBarrier() {
         m_barrierTask = 0;
     }
 
-    m_player->field_0xA8.Reset(0x20);
+    m_player->m_status.Reset(PlayerStatus::Barrier);
     m_barrierKind = KIND_NONE;
 }
 
@@ -223,7 +224,8 @@ void BarrierImpl::StartInvincibility() {
         }
         m_player->field_0x230->field_0x28[2] = fn_800A2854(m_player->field_0x23C, 1, 0x26D);
 
-        if (!m_player->field_0xA8.Test(0x22) && !m_player->field_0xA8.Test(0x23)) {
+        if (!m_player->m_status.Test(PlayerStatus::HeroAwake) &&
+            !m_player->m_status.Test(PlayerStatus::DarkAwake)) {
             fn_801D3888(5);
         }
     }

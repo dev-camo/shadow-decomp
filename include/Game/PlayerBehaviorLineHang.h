@@ -41,8 +41,8 @@ class LineHang : public Behavior {
     LineHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LineHang();
     /* Tests whether the player can grab the line in args (static_cast to InitializeArgsLineHang,
-     * unchecked). Checks cooldown (field_0x9C <= 0), flag 0x1E, segment range (fn_8040FB88), and
-     * side/approach direction. m_player must be non-null (unchecked). */
+     * unchecked). Checks cooldown (field_0x9C <= 0), the status bit HoldObject, segment range
+     * (fn_8040FB88), and side/approach direction. m_player must be non-null (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters LineHang from args (static_cast to InitializeArgsLineHang, unchecked): stores
      * m_charInfo and m_line, sets player flags, selects hang mode and motion, sends RideCommand
