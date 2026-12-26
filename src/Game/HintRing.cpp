@@ -58,7 +58,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, "HINTRING01.DFF"));
-    UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("HintRing"), m_clump);
+    UnkRegistry_8010A458::Instance()->Register("HintRing", m_clump);
 
     ReadOwner(owner);
     CreateTarget();
@@ -66,7 +66,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 }
 
 HintRing::SetHintRing::~SetHintRing() {
-    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("HintRing"));
+    UnkRegistry_8010A458::Instance()->Unregister("HintRing");
 
     if (m_target.get() != 0) {
         fn_801E7108(m_target);

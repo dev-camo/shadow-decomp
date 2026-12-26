@@ -59,7 +59,7 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
             std::sprintf(buf, "%" PRIxPTR, reinterpret_cast<std::uintptr_t>(m_clump));
 #endif
             m_key = std::string(buf);
-            UnkRegistry_8010A458::Instance()->fn_801EB660(std::string(m_key), m_clump);
+            UnkRegistry_8010A458::Instance()->Register(m_key, m_clump);
         }
     }
 }
@@ -72,7 +72,7 @@ EffectObjectPJS::~EffectObjectPJS() {
         }
     }
     if (field_0x128 != 0) {
-        UnkRegistry_8010A458::Instance()->fn_801EB550(std::string(m_key));
+        UnkRegistry_8010A458::Instance()->Unregister(m_key);
     }
 }
 

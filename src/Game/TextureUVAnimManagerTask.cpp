@@ -6,41 +6,41 @@
 #include "Game/UpdateClumpUVAnim.h"
 
 UnkRegistry_8010A458::UnkRegistry_8010A458() {
-    field_0x0.clear();
+    m_entries.clear();
 }
 
 UnkRegistry_8010A458::~UnkRegistry_8010A458() {
-    field_0x0.clear();
+    m_entries.clear();
 }
 
-void UnkRegistry_8010A458::fn_801EB764(float dt) {
+void UnkRegistry_8010A458::Update(float dt) {
     /* Assigned rather than initialised: the original calls the iterator's assignment
      * (0x801EB7F0) to store begin(). */
     EntryMap::iterator it;
-    for (it = field_0x0.begin(); it != field_0x0.end(); ++it) {
+    for (it = m_entries.begin(); it != m_entries.end(); ++it) {
         UpdateClumpUVAnim(static_cast<RpClump *>(it->second.m_resource), dt, -1.0f);
     }
 }
 
-int UnkRegistry_8010A458::fn_801EB660(const std::string &name, void *resource) {
-    EntryMap::iterator it = field_0x0.find(name);
-    if (it != field_0x0.end()) {
+bool UnkRegistry_8010A458::Register(std::string name, void *resource) {
+    EntryMap::iterator it = m_entries.find(name);
+    if (it != m_entries.end()) {
         it->second.m_count++;
-        return 0;
+        return false;
     }
     UnkRegistryEntry_8010A458 entry;
     entry.m_resource = resource;
     entry.m_count = 1;
-    field_0x0.insert(EntryMap::value_type(name, entry));
-    return 1;
+    m_entries.insert(EntryMap::value_type(name, entry));
+    return true;
 }
 
-void UnkRegistry_8010A458::fn_801EB550(const std::string &name) {
-    EntryMap::iterator it = field_0x0.find(name);
-    if (it != field_0x0.end()) {
+void UnkRegistry_8010A458::Unregister(std::string name) {
+    EntryMap::iterator it = m_entries.find(name);
+    if (it != m_entries.end()) {
         it->second.m_count--;
         if (it->second.m_count <= 0) {
-            field_0x0.erase(name);
+            m_entries.erase(name);
         }
     }
 }
@@ -54,5 +54,5 @@ TextureUVAnimManagerTask::TextureUVAnimManagerTask(Task *parent) : Task(parent) 
 TextureUVAnimManagerTask::~TextureUVAnimManagerTask() {}
 
 void TextureUVAnimManagerTask::Update(float dt) {
-    UnkRegistry_8010A458::Instance()->fn_801EB764(dt);
+    UnkRegistry_8010A458::Instance()->Update(dt);
 }
