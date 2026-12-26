@@ -29,6 +29,7 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include "rw/rpworld.h"
+#include <cstdint>
 #include <cstring>
 
 using GadgetBuilder::CollisionSetting;
@@ -57,19 +58,28 @@ static const WorldIndex s_partWorlds[] = {WORLD_OL, WORLD_O,  WORLD_OS, WORLD_OW
                                           WORLD_A,  WORLD_AF, WORLD_O,  WORLD_K,  WORLD_K,
                                           WORLD_G,  WORLD_GL, WORLD_M,  WORLD_N};
 
-/* What a model part keeps in the game data of each of its atomics (all names inferred): the entry
- * of the light table that RenderPart selects (-1 for none), the part's data and its material
- * state. The plugin keeps three 32-bit words (RpAtomicMCCSetUsrData copies them, the stream
- * callbacks save them); this view names them. Two of them are pointers, so the view only fits
- * targets with 32-bit pointers: a 64-bit port needs the plugin to keep these members itself. */
-struct PartRenderData {
-    PartRenderData() : lightEntry(-1), partInfo(0), materialState(0) {}
+/* The model part supplies a light index (-1 for none) and two borrowed pointers. Use the
+ * plugin's word array directly so the pointers fit without aliasing a separate layout.
+ * The slot names, PartRenderData and its member values are inferred. */
+enum PartRenderSlot { PART_LIGHT_ENTRY, PART_INFO, PART_MATERIAL_STATE };
 
-    /* 0x0 */ int lightEntry;
-    /* 0x4 */ const ModelPartInfo *partInfo;
-    /* 0x8 */ MaterialState *materialState;
+struct PartRenderData {
+    PartRenderData() {
+        values[PART_LIGHT_ENTRY] = -1;
+        values[PART_INFO] = 0;
+        values[PART_MATERIAL_STATE] = 0;
+    }
+
+    /* 0x0 */ MCCUserData values;
 };
 CHECK_SIZEOF(PartRenderData, 0xC);
+
+/* This project adds GetPartState to keep the pointer cast in one place. Zero represents a null
+ * pointer on GameCube and supported hosts. RenderPart reads the word again after the saved
+ * render callback. */
+static inline MaterialState *GetPartState(const std::intptr_t *renderData) {
+    return reinterpret_cast<MaterialState *>(renderData[PART_MATERIAL_STATE]);
+}
 
 /* Gives the material the colour of the MaterialState that data points to (an RpMaterialCallBack;
  * name inferred). */
@@ -108,22 +118,22 @@ static RpMaterial *ApplyMaterialAlpha(RpMaterial *material, void *data) {
  * gives the materials the colour or the alpha of the part's material state, whichever its flags
  * turn on, and calls the atomic's own render callback. */
 static RpAtomic *RenderPart(RpAtomic *atomic) {
-    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    const std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
     if (renderData != 0) {
-        if (renderData->lightEntry != -1) {
+        if (renderData[PART_LIGHT_ENTRY] != -1) {
             CLIGHT *light = CLIGHT::Instance();
-            light->SetCurrentNum(renderData->lightEntry);
+            light->SetCurrentNum(static_cast<s8>(renderData[PART_LIGHT_ENTRY]));
             CLIGHT::Instance()->SetLightCurrent();
         }
-        if (renderData->materialState != 0) {
-            if (renderData->materialState->flags.Test(MaterialState::FLAG_CAN_FADE)) {
-                if (renderData->materialState->flags.Test(MaterialState::FLAG_COLOR)) {
+        if (GetPartState(renderData) != 0) {
+            if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_CAN_FADE)) {
+                if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR)) {
                     if (atomic->geometry != 0) {
                         RpGeometryForAllMaterials(atomic->geometry, ApplyMaterialColor,
-                                                  renderData->materialState);
+                                                  GetPartState(renderData));
                     }
-                } else if (renderData->materialState->flags.Test(MaterialState::FLAG_ALPHA)) {
-                    u8 alpha = renderData->materialState->fadeColor[0];
+                } else if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_ALPHA)) {
+                    u8 alpha = GetPartState(renderData)->fadeColor[0];
                     RpGeometry *geometry = atomic->geometry;
                     if (geometry != 0) {
                         geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
@@ -132,29 +142,27 @@ static RpAtomic *RenderPart(RpAtomic *atomic) {
                 } else if (atomic->geometry != 0) {
                     atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
                 }
-            } else if (renderData->materialState->flags.Test(MaterialState::FLAG_COLOR)) {
+            } else if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR)) {
                 if (atomic->geometry != 0) {
                     RpGeometryForAllMaterials(atomic->geometry, ApplyMaterialColor,
-                                              renderData->materialState);
+                                              GetPartState(renderData));
                 }
             }
         }
     }
     RpAtomicMCCGetCustomRenderCallBack(atomic)->renderCallBack(atomic);
-    if (renderData != 0 && renderData->materialState != 0 &&
-        renderData->materialState->flags.Test(MaterialState::FLAG_CAN_FADE) &&
-        !renderData->materialState->flags.Test(MaterialState::FLAG_COLOR) &&
-        atomic->geometry != 0) {
+    if (renderData != 0 && GetPartState(renderData) != 0 &&
+        GetPartState(renderData)->flags.Test(MaterialState::FLAG_CAN_FADE) &&
+        !GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR) && atomic->geometry != 0) {
         atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
     }
     return atomic;
 }
 
-/* Copies the PartRenderData that data points to into the atomic's game data and puts RenderPart in
- * front of the atomic's own render callback, unless it is there already (an RpAtomicCallBack; name
- * inferred). */
+/* Copies the part's user words into the atomic and installs RenderPart ahead of the atomic's own
+ * render callback unless already installed (an RpAtomicCallBack, name inferred). */
 static RpAtomic *SetAtomicRenderData(RpAtomic *atomic, void *data) {
-    RpAtomicMCCSetUsrData(atomic, data, sizeof(PartRenderData));
+    RpAtomicMCCSetUsrData(atomic, data, sizeof(MCCUserData));
     OBJ_CUSTOMRENDER customRender;
     //! @bug customRender.data is left unset and its stack word is copied as it is; RenderPart never
     //! reads it. Builds without SHADOW_MATCHING clear it.
@@ -172,9 +180,10 @@ static RpAtomic *SetAtomicRenderData(RpAtomic *atomic, void *data) {
 
 /* Makes the MaterialState that data points to the atomic's (an RpAtomicCallBack; name inferred). */
 static RpAtomic *SetAtomicMaterialState(RpAtomic *atomic, void *data) {
-    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
     if (renderData != 0) {
-        renderData->materialState = static_cast<MaterialState *>(data);
+        MaterialState *state = static_cast<MaterialState *>(data);
+        renderData[PART_MATERIAL_STATE] = reinterpret_cast<std::intptr_t>(state);
     }
     return atomic;
 }
@@ -183,14 +192,14 @@ static RpAtomic *SetAtomicMaterialState(RpAtomic *atomic, void *data) {
  * turns the use of the colour on (an RpAtomicCallBack; name inferred). */
 static RpAtomic *EnableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
     const MaterialSetting *setting = static_cast<const MaterialSetting *>(data);
-    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
-    if (renderData != 0 && renderData->materialState != 0) {
+    const std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
+    if (renderData != 0 && GetPartState(renderData) != 0) {
         if (setting != 0) {
-            MaterialState *state = renderData->materialState;
+            MaterialState *state = GetPartState(renderData);
             state->setting = setting;
             state->SetColor(setting->color);
         }
-        renderData->materialState->flags.Set(MaterialState::FLAG_COLOR);
+        GetPartState(renderData)->flags.Set(MaterialState::FLAG_COLOR);
     }
     return atomic;
 }
@@ -198,9 +207,9 @@ static RpAtomic *EnableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
 /* Takes the atomic's material state away, before the part deletes it (an RpAtomicCallBack; name
  * inferred). */
 static RpAtomic *ClearAtomicMaterialState(RpAtomic *atomic, void *data) {
-    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
+    std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
     if (renderData != 0) {
-        renderData->materialState = 0;
+        renderData[PART_MATERIAL_STATE] = 0;
     }
     return atomic;
 }
@@ -208,9 +217,9 @@ static RpAtomic *ClearAtomicMaterialState(RpAtomic *atomic, void *data) {
 /* Turns the use of the colour of the atomic's material state off (an RpAtomicCallBack; name
  * inferred). */
 static RpAtomic *DisableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
-    PartRenderData *renderData = reinterpret_cast<PartRenderData *>(RpAtomicMCCGetUsrData(atomic));
-    if (renderData != 0 && renderData->materialState != 0) {
-        renderData->materialState->flags.Reset(MaterialState::FLAG_COLOR);
+    const std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
+    if (renderData != 0 && GetPartState(renderData) != 0) {
+        GetPartState(renderData)->flags.Reset(MaterialState::FLAG_COLOR);
     }
     return atomic;
 }
@@ -499,9 +508,9 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
         ApplyClumpObjParm(part.clump);
 
         PartRenderData renderData;
-        renderData.partInfo = part.partInfo;
-        renderData.lightEntry = s_partLightEntries[part.partInfo->lightType];
-        RpClumpForAllAtomics(part.clump, SetAtomicRenderData, &renderData);
+        renderData.values[PART_INFO] = reinterpret_cast<std::intptr_t>(part.partInfo);
+        renderData.values[PART_LIGHT_ENTRY] = s_partLightEntries[part.partInfo->lightType];
+        RpClumpForAllAtomics(part.clump, SetAtomicRenderData, renderData.values);
         RpClumpForAllAtomics(part.clump, SetAtomicMaterialState, part.materialState);
 
         const ModelPartInfo *partInfo = part.partInfo;

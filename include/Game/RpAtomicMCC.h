@@ -3,6 +3,7 @@
 
 #include "layout_check.h"
 #include "rw/rpworld.h"
+#include <cstdint>
 
 struct RpDMorphAnimation;
 
@@ -17,34 +18,37 @@ struct RpDMorphAnimation;
  * has to live as long as the callback reads it: SetClumpMaterialParam keeps the material parameters
  * there and objRpClumpForAllAtomicsToSetRenderCallbackToUseLight the number of a light (an integer
  * passed as the pointer). SetClumpRenderColor keeps its colour there as well, but RenderWithColor
- * reads the copy in MCCData. The installer of Game/GadgetModelInfo.cpp leaves data unset. */
+ * reads the copy in MCCData. The original GadgetModelInfo installer leaves data unset. */
 struct OBJ_CUSTOMRENDER {
     /* 0x0 */ void *data;
     /* 0x4 */ RpAtomicCallBackRender renderCallBack;
 };
 CHECK_SIZEOF(OBJ_CUSTOMRENDER, 0x8);
 
-/* The plugin data of an atomic (0x20 bytes; the name is inferred from the names of the
- * callbacks). */
+/* Three user words per atomic (name inferred). RenderPart in Game/GadgetModelInfo.cpp
+ * (USA (GUPE8P) 0x801641EC) reads the signed light index and the material state pointer.
+ * The middle word holds a part info pointer. Keep pointers at their full width in memory. */
+typedef std::intptr_t MCCUserData[3];
+CHECK_SIZEOF(MCCUserData, 0xC);
+
+/* The plugin data of an atomic (0x20 bytes on GameCube, name inferred from the callbacks). */
 struct MCCData {
     /* 0x00 */ RwRGBA color; /* RenderWithColor gives it to every material of the geometry */
     /* 0x04 */ RpMaterial *material;
     /* 0x08 */ RwBool active;
-    /* The render callback at USA (GUPE8P) 0x801641EC passes the first word to
-     * CLIGHT::SetCurrentNum unless it is -1 and reads the third as a pointer. */
-    /* 0x0C */ RwInt32 usrData[3];
+    /* 0x0C */ MCCUserData usrData;
     /* 0x18 */ OBJ_CUSTOMRENDER customRender;
 };
 CHECK_SIZEOF(MCCData, 0x20);
 
-/* What the plugin writes to a stream (0x20 bytes on every host; name inferred): the first 0x18
- * bytes of an MCCData, then two words in place of the render callback. The original writes those
- * two as they are on the stack, and the reader ignores them. */
+/* The 0x20-byte stream record (name inferred) holds the colour, material address, active flag
+ * and low 32 bits of each user word. The original writes two more words as they are on the stack.
+ * The reader ignores them. */
 struct MCCStreamData {
     /* 0x00 */ RwRGBA color;
     /* 0x04 */ RwUInt32 material; /* the address, which means nothing in another run */
     /* 0x08 */ RwInt32 active;
-    /* 0x0C */ RwInt32 usrData[3];
+    /* 0x0C */ RwUInt32 usrData[3];
     /* 0x18 */ RwUInt32 reserved[2];
 };
 CHECK_SIZEOF(MCCStreamData, 0x20);
@@ -61,10 +65,11 @@ RwBool RpAtomicMCCSetColor(RpAtomic *atomic, const RwRGBA *color);
 RwBool RpAtomicMCCSetMaterialPointer(RpAtomic *atomic, RpMaterial *material);
 RwBool RpAtomicMCCSetActive(RpAtomic *atomic, RwBool active);
 
-/* Copies size / 4 words from data. size is a number of bytes and is not checked: 16 or more bytes
- * overwrite the render callback (13 to 15 still copy three words). The type of data is inferred. */
+/* Copies whole pointer-sized words from data (type inferred). The size is in bytes and the
+ * caller must limit the copy to three words. On GameCube, 13 to 15 bytes copy three words.
+ * At 16 bytes the fourth word would overwrite customRender.data. */
 RwBool RpAtomicMCCSetUsrData(RpAtomic *atomic, const void *data, RwInt32 size);
-RwInt32 *RpAtomicMCCGetUsrData(RpAtomic *atomic);
+std::intptr_t *RpAtomicMCCGetUsrData(RpAtomic *atomic);
 
 /* Copies *customRender. */
 RwBool RpAtomicMCCSetCustomRenderCallBack(RpAtomic *atomic, OBJ_CUSTOMRENDER *customRender);
