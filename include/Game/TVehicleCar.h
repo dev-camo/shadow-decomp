@@ -194,7 +194,7 @@ class TVehicleCar : public TVehicleBase {
     /* 0x09C */ int m_started;
     /* 0x0A0 */ VehicleCarModels m_models;
     /* 0x168 */ boost::shared_ptr<TVehicleCarMove> m_move;
-    /* Stored by fn_801B91A4 (fn_8040EA90(5)); not read by the car. */
+    /* Stored by fn_801B91A4 (RandomInt(5)); not read by the car. */
     /* 0x170 */ u32 field_0x170;
 };
 CHECK_SIZEOF(Vehicle::TVehicleCar, 0x174);

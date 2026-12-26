@@ -4,7 +4,7 @@
 #include "Game/fn_802FA9C0.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"
 
 /* An entry of the message table (placeholder name): count message ids, of which one is
@@ -86,7 +86,7 @@ static const UnkMessageChoice_802FAAB8 *GetStageMessageChoice(int index) {
 
 /* Passes an id of slot index's choice and 1 to UnkManager_80109D64::EntryMessageRandom, ignoring
  * its result; nothing happens for a stage without messages (name inferred). With more than one id
- * the index is fn_8040EA90(count), which is count itself when the random float it scales rounds to
+ * the index is RandomInt(count), which is count itself when the random float it scales rounds to
  * 1.0f (the frsp at 0x8040EC74, USA). The id is read without a bounds check, as in the original, so
  * that index reads the word after the array: for s_ids0 the 0x74F at the start of s_ids1. */
 static void RequestStageMessage(int index) {
@@ -94,7 +94,7 @@ static void RequestStageMessage(int index) {
     if (choice != 0) {
         int i = 0;
         if (choice->count > 1) {
-            i = fn_8040EA90(choice->count);
+            i = RandomInt(choice->count);
         }
         UnkManager_80109D64::Instance()->EntryMessageRandom(choice->ids[i], 1);
     }

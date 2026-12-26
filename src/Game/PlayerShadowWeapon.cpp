@@ -18,13 +18,13 @@
 #include "boost/bind.hpp"
 #include "Game/PlayerOption.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8040_random.h"
 
 /* The largest recoil offset of the held weapon, along the player's facing direction (name
  * inferred). */
@@ -217,7 +217,7 @@ void ShadowWeapon::DropWeapon() {
         SpawnScatteringWeaponClipped(origin, position, rotation, velocity, m_weapon->GetKind(),
                                      GetAmmo());
 
-        if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
+        if (GetAmmo() == 0 && RandomFloat() <= 0.2f) {
             AudioManager::Instance()->Play(0x3025, 0, 0);
         }
         m_owner->m_pickupWaitTime = 0.5f;

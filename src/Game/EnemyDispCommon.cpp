@@ -15,9 +15,9 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
+#include "Game/Random.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8020D1E8.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -177,8 +177,8 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
                 field_0x1C = 0.5f;
             }
             if ((field_0x1C -= dt) > 0.0f) {
-                offset.x += fn_8040EC80(-1.5f, 1.5f);
-                offset.z += fn_8040EC80(-1.5f, 1.5f);
+                offset.x += RandomRange(-1.5f, 1.5f);
+                offset.z += RandomRange(-1.5f, 1.5f);
             }
         } else {
             field_0x1C = 0.0f;
@@ -288,14 +288,14 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
     switch (m_enemy->m_parameter->GetGroup()) {
     case ENEMY_GROUP_GUN:
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
-            if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
+            if (static_cast<int>(2.0f * RandomFloat()) != 0) {
                 AudioManager::Instance()->Play(0x6000, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             } else {
                 AudioManager::Instance()->Play(0x6001, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             }
             fn_801A1F54(&position, &angles, 0x225);
         } else {
-            if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
+            if (static_cast<int>(2.0f * RandomFloat()) != 0) {
                 AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
             } else {
                 AudioManager::Instance()->Play(0x6003, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
@@ -304,7 +304,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
         }
         break;
     case ENEMY_GROUP_BK:
-        if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
+        if (static_cast<int>(2.0f * RandomFloat()) != 0) {
             AudioManager::Instance()->Play(0x6004, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         } else {
             AudioManager::Instance()->Play(0x6005, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
@@ -312,7 +312,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
         fn_801A1F54(&position, &angles, 0x69);
         break;
     case ENEMY_GROUP_EGG:
-        if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
+        if (static_cast<int>(2.0f * RandomFloat()) != 0) {
             AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
         } else {
             AudioManager::Instance()->Play(0x6003, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);

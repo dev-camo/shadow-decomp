@@ -21,7 +21,7 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include <cmath>
 
@@ -156,7 +156,7 @@ BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0) {
     m_disappearing = false;
     m_disappearMatrix.SetIdentity();
     m_disappearRatio = 0.0f;
-    m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
+    m_voiceTimer = RandomRange(8.0f, 12.0f);
     m_armAngles.Clear();
 }
 
@@ -247,7 +247,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
     //! already a world position, is turned about the world's origin and moved by center again.
     Vector3 point(0.0f, 0.0f, -radius);
     for (int i = 0; i < 10; i++) {
-        point = RotateY(point, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+        point = RotateY(point, RandomRange(0.0f, 2.0f * lbl_805FAD38));
         point += center;
         if (!m_boundary.fn_801A6944(point)) {
             point -= *fn_80198BD8(this);
@@ -406,7 +406,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         float timer = m_voiceTimer - dt;
         m_voiceTimer = timer;
         if (timer < 0.0f) {
-            m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
+            m_voiceTimer = RandomRange(8.0f, 12.0f);
             fn_8019A954(this, 0x6069, true);
         }
     }

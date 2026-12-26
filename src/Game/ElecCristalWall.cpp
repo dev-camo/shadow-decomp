@@ -15,8 +15,8 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/Random.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -58,7 +58,7 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
     m_state = STATE_RESET;
     m_health = 6;
 
-    switch (fn_8040EA90(3)) {
+    switch (RandomInt(3)) {
     case 0:
         m_rotateOrder = ROTATE_ORDER_XYZ;
         break;
@@ -70,9 +70,9 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
         break;
     }
 
-    m_appearRotation.x = lbl_805FAD38 * (fn_8040EA90(2) != 0 ? 1.0f : -1.0f);
-    m_appearRotation.y = lbl_805FAD38 * (fn_8040EA90(2) != 0 ? 1.0f : -1.0f);
-    m_appearRotation.z = lbl_805FAD38 * (fn_8040EA90(2) != 0 ? 1.0f : -1.0f);
+    m_appearRotation.x = lbl_805FAD38 * (RandomInt(2) != 0 ? 1.0f : -1.0f);
+    m_appearRotation.y = lbl_805FAD38 * (RandomInt(2) != 0 ? 1.0f : -1.0f);
+    m_appearRotation.z = lbl_805FAD38 * (RandomInt(2) != 0 ? 1.0f : -1.0f);
     UpdateModelMatrix();
 }
 

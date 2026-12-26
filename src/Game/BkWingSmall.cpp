@@ -3,10 +3,10 @@
 #include "Game/EnemyRender.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/Random.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_8040_random.h"
 #include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -39,7 +39,7 @@ BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5380);
     m_status->fn_8017B788(0);
-    field_0x348 = fn_8040EC80(8.0f, 12.0f);
+    field_0x348 = RandomRange(8.0f, 12.0f);
 }
 
 BkWingSmallBase::~BkWingSmallBase() {}
@@ -64,7 +64,7 @@ void BkWingSmallBase::fn_8019B3A8(float dt) {
     }
     if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
         if ((field_0x348 -= dt) < 0.0f) {
-            field_0x348 = fn_8040EC80(8.0f, 12.0f);
+            field_0x348 = RandomRange(8.0f, 12.0f);
             fn_8019A954(this, 0x603E, true);
         }
     }

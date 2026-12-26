@@ -16,12 +16,12 @@
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/EnemyRender.h"
+#include "Game/Random.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -56,7 +56,7 @@ inline Matrix34 *SlotSwitch::GetNodeMatrix() {
 
 SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     : m_mech(mech), m_index(index), m_nodeId(0x13DA - m_index) {
-    m_reelPos = fn_8040EC80(0.0f, 5.0f / 6.0f);
+    m_reelPos = RandomRange(0.0f, 5.0f / 6.0f);
     m_hittable = true;
     m_state = STATE_START;
 

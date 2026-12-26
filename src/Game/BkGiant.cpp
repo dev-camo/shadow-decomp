@@ -12,6 +12,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/EnemyRender.h"
+#include "Game/Random.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -19,7 +20,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -128,7 +128,7 @@ GadgetTypeInfo g_bkGiantGadgetTypeInfo = {
 };
 
 BkGiant::BkGiant()
-    : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), m_voiceTimer(fn_8040EC80(8.0f, 12.0f)) {
+    : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), m_voiceTimer(RandomRange(8.0f, 12.0f)) {
     m_enemy = this;
     fn_8019B4BC(&s_motionSequences);
     m_hitCount = 0;
@@ -217,7 +217,7 @@ void BkGiant::fn_8019B3A8(float dt) {
     float timer = m_voiceTimer - dt;
     m_voiceTimer = timer;
     if (timer < 0.0f) {
-        m_voiceTimer = fn_8040EC80(8.0f, 12.0f);
+        m_voiceTimer = RandomRange(8.0f, 12.0f);
         if (IsInBoundary(*m_control->fn_8017C3C8())) {
             fn_8019AA40(this, 0x6033, true);
         } else {

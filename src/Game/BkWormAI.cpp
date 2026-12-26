@@ -8,9 +8,9 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemySetFunc.h"
 #include "Game/EnemyStatFunc.h"
+#include "Game/Random.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
@@ -208,11 +208,11 @@ void BkWormAI::fn_80183300(Vector3 *out) {
     offset.y = 0.0f;
     if (offset.Length() < fn_8018346C(m_enemy) - 50.0f) {
         *out = *fn_8017C690(m_enemy) +
-               RotateY(Vector3(0.0f, 0.0f, 50.0f), fn_8040EC80(0.0f, DegreesToRadians(360.0f)));
+               RotateY(Vector3(0.0f, 0.0f, 50.0f), RandomRange(0.0f, DegreesToRadians(360.0f)));
     } else {
         offset.Normalize();
         offset *= 50.0f;
-        *out = *fn_8017C690(m_enemy) + RotateY(offset, fn_8040EC80(0.0f, DegreesToRadians(90.0f)) -
+        *out = *fn_8017C690(m_enemy) + RotateY(offset, RandomRange(0.0f, DegreesToRadians(90.0f)) -
                                                            DegreesToRadians(45.0f));
     }
 }
@@ -278,7 +278,7 @@ void EnemyAIState_BkWormAI_Appear::Update() {
 void EnemyAIState_BkWormAI_Appear::Exit() {}
 
 void EnemyAIState_BkWormAI_WaitStanding::Enter() {
-    float time = fn_8040EC80(1.0f, 3.0f);
+    float time = RandomRange(1.0f, 3.0f);
     m_ai->m_timer.Set(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
 }
@@ -307,7 +307,7 @@ void EnemyAIState_BkWormAI_Attack::Update() {
 void EnemyAIState_BkWormAI_Attack::Exit() {}
 
 void EnemyAIState_BkWormAI_AfterAttack::Enter() {
-    float time = fn_8040EC80(0.8f, 1.2f);
+    float time = RandomRange(0.8f, 1.2f);
     m_ai->m_timer.Set(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
 }
@@ -327,7 +327,7 @@ void EnemyAIState_BkWormAI_AfterAttack::Exit() {}
 
 void EnemyAIState_BkWormAI_Move::Enter() {
     m_ai->field_0x28.fn_8019F9FC();
-    float time = fn_8040EC80(0.8f, 1.2f);
+    float time = RandomRange(0.8f, 1.2f);
     m_ai->m_timer.Set(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     Vector3 destination;

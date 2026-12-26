@@ -38,7 +38,6 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/Mission.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8040_random.h"
 #include "Game/GameState.h"
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
@@ -54,6 +53,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include <cmath>
@@ -607,7 +607,7 @@ void EggFleet::fn_800CCF30(float dt) {
         if (!field_0x48.empty()) {
             field_0x40 -= dt;
             if (field_0x40 < 0.0f) {
-                u32 index = fn_8040EA90(field_0x48.size());
+                u32 index = RandomInt(field_0x48.size());
                 field_0x48.at(index)->Fire();
                 field_0x40 = field_0x4->m_params.fireTiming;
             }

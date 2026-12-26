@@ -9,9 +9,9 @@
 #include "Game/GameState.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -183,9 +183,9 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
         }
         m_blackDoomParam->field_0x284 = 0;
         m_remaining = 2;
-        //! @bug fn_8040EE90() can round to 1.0f, giving hand 2, past m_hands: the original does
+        //! @bug RandomFloat() can round to 1.0f, giving hand 2, past m_hands: the original does
         //! not check it. Builds without SHADOW_MATCHING keep the last hand instead.
-        m_hand = static_cast<int>(2.0f * fn_8040EE90());
+        m_hand = static_cast<int>(2.0f * RandomFloat());
 #ifndef SHADOW_MATCHING
         if (m_hand > 1) {
             m_hand = 1;
@@ -244,9 +244,9 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         UpdatePoints();
         m_blackDoomParam->field_0x284 = 0;
         m_remaining = 5;
-        //! @bug fn_8040EE90() can round to 1.0f, giving point 5, past m_points: the original
+        //! @bug RandomFloat() can round to 1.0f, giving point 5, past m_points: the original
         //! does not check it. Builds without SHADOW_MATCHING keep the last point instead.
-        m_point = static_cast<int>(5.0f * fn_8040EE90());
+        m_point = static_cast<int>(5.0f * RandomFloat());
 #ifndef SHADOW_MATCHING
         if (m_point > 4) {
             m_point = 4;

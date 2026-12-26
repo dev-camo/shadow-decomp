@@ -18,9 +18,9 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -361,8 +361,8 @@ void SetWatchCamera::WanderSight() {
         float yaw = 360.0f;
         float distance = 60.0f;
 
-        yaw *= fn_8040ECF8();
-        distance *= fn_8040ECF8();
+        yaw *= RandomFloatInclusive();
+        distance *= RandomFloatInclusive();
 
         Vector3 offset(0.0f, 0.0f, distance);
         Matrix34 rotation;

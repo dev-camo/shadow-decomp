@@ -7,9 +7,9 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/Random.h"
 #include "Game/SharedConstants.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 
@@ -65,7 +65,7 @@ ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableCollisionSetting("col", m_charInfo);
     ApplyScale();
 
-    switch (fn_8040EA90(3)) {
+    switch (RandomInt(3)) {
     case 0:
         m_charInfo->m_rotateOrder = ROTATE_ORDER_XYZ;
         break;
@@ -78,9 +78,9 @@ ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     }
 
     m_timer = 0.0f;
-    m_rotationFrom.x = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
-    m_rotationFrom.y = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
-    m_rotationFrom.z = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
+    m_rotationFrom.x = RandomRange(-lbl_805FAD38, lbl_805FAD38);
+    m_rotationFrom.y = RandomRange(-lbl_805FAD38, lbl_805FAD38);
+    m_rotationFrom.z = RandomRange(-lbl_805FAD38, lbl_805FAD38);
 
     PickNextRotation();
     UpdateModelMatrix();
@@ -171,10 +171,10 @@ void ElecCube::Create(SetAdapter *owner) {
  * (0x1FAE40). Its place here is inferred from the order of the file's nine float literals, which
  * starts with those of this function and the next one. */
 void ElecCube::PickNextRotation() {
-    m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    m_rotationTo.z = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
-    switch (fn_8040EA90(3)) {
+    m_rotationTo.x = RandomRange(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.y = RandomRange(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    m_rotationTo.z = RandomRange(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
+    switch (RandomInt(3)) {
     case 0:
         m_rotationTo.x += m_rotationTo.x < 0.0f ? 0.6f * -lbl_805FAD38 : 0.6f * lbl_805FAD38;
         break;

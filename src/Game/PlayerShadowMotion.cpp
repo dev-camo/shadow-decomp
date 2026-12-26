@@ -31,9 +31,9 @@
 #include "Game/SafeAcos.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
@@ -1175,7 +1175,7 @@ void ShadowMotion::PreUpdateHomingJump() {
     int motion = m_requestedMotions[0];
     switch (m_phase) {
     case 0:
-        motion = motions[static_cast<int>(100.0f * fn_8040EE90()) & 1] + (m_firstMotionId - 1);
+        motion = motions[static_cast<int>(100.0f * RandomFloat()) & 1] + (m_firstMotionId - 1);
         SetMotionProgress(0.0f);
         m_phase++;
         break;

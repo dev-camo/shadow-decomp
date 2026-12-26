@@ -110,7 +110,7 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
     virtual ~EnemyMotionSequenceModule() {}
     /* Slot 0x0C (0x801A9314, USA). Reads the flags byte at 0x7 of the current entry. With flag 0x2
      * set, returns true when slot 0x54 of the enemy's status interface returns false; otherwise,
-     * with flag 0x4 set, returns whether field_0x30 is greater than fn_8040EA90(4) + 2; otherwise
+     * with flag 0x4 set, returns whether field_0x30 is greater than RandomInt(4) + 2; otherwise
      * returns false. */
     virtual bool fn_800C954C();
     /* Slot 0x10 (0x801A9288, USA). Clears field_0x40 and selects the group whose index slot 0x48

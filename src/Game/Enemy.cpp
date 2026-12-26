@@ -32,7 +32,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/EnemyManager.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
@@ -116,9 +116,9 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
     if (0.0f < range && range < maxRange) {
         maxRange = range;
     }
-    Vector3 offset(0.0f, 0.0f, fn_8040EC80(0.0f, maxRange));
+    Vector3 offset(0.0f, 0.0f, RandomRange(0.0f, maxRange));
     *out = enemy->field_0x48;
-    *out += RotateY(offset, fn_8040EC80(0.0f, fn_8000AB90(360.0f)));
+    *out += RotateY(offset, RandomRange(0.0f, fn_8000AB90(360.0f)));
 }
 
 extern "C" bool fn_8019AF04(Enemy *enemy) {
@@ -191,9 +191,9 @@ bool Enemy::fn_8019ABF4() {
 }
 
 extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range) {
-    float len = fn_8040EC80(0.5f * range, range);
+    float len = RandomRange(0.5f * range, range);
     Vector3 offset(0.0f, 0.0f, len);
-    float angle = fn_8040EC80(0.0f, DegreesToRadians(360.0f));
+    float angle = RandomRange(0.0f, DegreesToRadians(360.0f));
     offset = *center + RotateY(offset, angle);
     if (!enemy->m_boundary.fn_801A6944(offset)) {
         Vector3 diff = offset - enemy->field_0x48;

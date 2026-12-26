@@ -35,8 +35,8 @@
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_8040_random.h"
 #include "Game/EnemyShield.h"
+#include "Game/Random.h"
 #include "Game/fn_801A4430.h"
 #include <cmath>
 
@@ -221,7 +221,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
 #include "Game/TaskManager.h"
 
 BkSoldierBase::BkSoldierBase()
-    : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)) {
+    : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(RandomRange(8.0f, 12.0f)) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5248);
     field_0x348 = 0;
@@ -494,7 +494,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
         float timer = field_0x35C - dt;
         field_0x35C = timer;
         if (timer < 0.0f) {
-            field_0x35C = fn_8040EC80(8.0f, 12.0f);
+            field_0x35C = RandomRange(8.0f, 12.0f);
             static bool alternate = false;
             alternate ^= true;
             u16 voice = alternate ? 0x6013 : 0x6014;

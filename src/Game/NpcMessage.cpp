@@ -8,8 +8,8 @@
 #include "Game/Npc.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/fn_8040_random.h"
 
 /* A row of message ids (struct and member names inferred; the rows are indexed by
  * g_gameState.currentStage.stageIndex). CallMessageChangeNpc picks one of changeNpc by the npc's
@@ -139,10 +139,10 @@ void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
 void CallMessageWaitTalking(float chance) {
     int branch = fn_801FAAC4(MISSION_NORMAL);
     int messageId;
-    if (fn_8040EE90() <= chance) {
+    if (RandomFloat() <= chance) {
         messageId = 441;
     } else {
-        int index = fn_8040EA90(g_gameState.currentStage.isBoss ? 2 : 4);
+        int index = RandomInt(g_gameState.currentStage.isBoss ? 2 : 4);
         const StageMessageRow *row = &s_rows[g_gameState.currentStage.stageIndex];
         messageId = row->waitTalking[index];
     }
@@ -157,10 +157,10 @@ void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player
             boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
         int branch = fn_801FAAC4(npc->GetMissionType());
         int messageId;
-        if (fn_8040EE90() <= chance) {
+        if (RandomFloat() <= chance) {
             messageId = 441;
         } else {
-            int index = fn_8040EA90(4);
+            int index = RandomInt(4);
             const StageMessageRow *row = &s_rows[g_gameState.currentStage.stageIndex];
             messageId = row->waitTalking[index];
         }

@@ -25,9 +25,9 @@
 #include "Game/ResourceManager.h"
 #include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 
 using Effect::System::EffectElement;
@@ -197,7 +197,7 @@ EggShadowAndroid::EggShadowAndroid()
       m_noGravity(false) {
     m_enemy = this;
     m_muzzleIndex = 0;
-    m_waitMotionCount = fn_8040EA90(5) + 2;
+    m_waitMotionCount = RandomInt(5) + 2;
     unsigned int motion = ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     s_attackMotions[0].field_0x0 = motion + 2;
     lbl_805EB590[0].field_0x0 = motion + 1;
@@ -353,8 +353,8 @@ float EggShadowAndroid::fn_8019B4E8() const {
 
 int EggShadowAndroid::fn_8017E14C() const {
     if (--m_waitMotionCount < 0) {
-        m_waitMotionCount = fn_8040EA90(5) + 2;
-        return (fn_8040EA90(255) & 1) ? MOTION_WAIT_ACTION1 : MOTION_WAIT_ACTION2;
+        m_waitMotionCount = RandomInt(5) + 2;
+        return (RandomInt(255) & 1) ? MOTION_WAIT_ACTION1 : MOTION_WAIT_ACTION2;
     }
     return MOTION_WAIT;
 }

@@ -21,9 +21,9 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/ScatteringWeapon.h"
-#include "Game/fn_8040_random.h"
 #include "Game/RangeBase.h"
 #include "Game/PlayerManager.h"
+#include "Game/Random.h"
 #include "Game/TaskManager.h"
 
 using Effect::System::EffectElement;
@@ -83,7 +83,7 @@ BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     m_enemy = this;
     fn_8017B788(0);
     field_0x5C = false;
-    field_0x2B0 = fn_8040EC80(8.0f, 12.0f);
+    field_0x2B0 = RandomRange(8.0f, 12.0f);
 }
 
 BkWormBase::~BkWormBase() {
@@ -154,7 +154,7 @@ void BkWormBase::fn_8019B3A8(float dt) {
     } else {
         if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
             if ((field_0x2B0 -= dt) < 0.0f) {
-                field_0x2B0 = fn_8040EC80(8.0f, 12.0f);
+                field_0x2B0 = RandomRange(8.0f, 12.0f);
                 fn_8019A954(this, 0x6029, true);
             }
         }

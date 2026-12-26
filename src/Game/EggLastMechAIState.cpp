@@ -6,11 +6,11 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
+#include "Game/Random.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/SetControl.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include <cmath>
@@ -314,7 +314,7 @@ Flee *Flee::Instance() {
 
 void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->GetPathNavigator()->SelectDirection(-mech->GetVectorToPlayer());
-    mech->GetTimer()->Set(fn_8040EC80(8.0f, 12.0f));
+    mech->GetTimer()->Set(RandomRange(8.0f, 12.0f));
     mech->m_phase = 0;
     if (mech->GetSlotManager()->m_reaction >= 0) {
         mech->GetSlotManager()->StartNewRound();
@@ -339,7 +339,7 @@ void Flee::Execute(EggLastMech *mech) {
         if (mech->GetSlotManager()->AreAllDifferent()) {
             mech->GetTimer()->Set(1.0f);
         } else {
-            mech->GetTimer()->Set(fn_8040EC80(8.0f, 12.0f));
+            mech->GetTimer()->Set(RandomRange(8.0f, 12.0f));
         }
     }
     if (mech->GetTimer()->IsExpired()) {

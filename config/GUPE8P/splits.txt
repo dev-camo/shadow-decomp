@@ -8721,7 +8721,7 @@ Game/fn_8040E970.cpp:
 	.rodata     start:0x8051A4E8 end:0x8051A4F0
 	.bss        start:0x805E07B0 end:0x805E07C8
 
-Game/fn_8040EA90.cpp:
+Game/Random.cpp:
 	extab       start:0x80005AD4 end:0x80005B24
 	extabindex  start:0x800079F4 end:0x80007A6C
 	.text       start:0x8040EA90 end:0x8040EFA4

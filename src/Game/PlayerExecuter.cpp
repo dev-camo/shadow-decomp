@@ -17,7 +17,7 @@
 #include "Game/NearZero.h"
 #include "Game/StageStatus.h"
 #include "Game/NpcMessage.h"
-#include "Game/fn_8040_random.h"
+#include "Game/Random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
 #include <cmath>
@@ -332,7 +332,7 @@ void Executer::UpdateWaitTalking(float dt) {
         switch (selected) {
         case MISSION_DARK:
         case MISSION_HERO:
-            if (!(fn_8040EA90(0x7FFF) & 0x100)) {
+            if (!(RandomInt(0x7FFF) & 0x100)) {
                 NpcManager *manager = NpcManager::Instance();
                 boost::weak_ptr<CharInfo> character =
                     manager->GetNpc(manager->GetActiveCharacter());

@@ -34,9 +34,9 @@
 #include "Game/AudioManager.h"
 #include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"
+#include "Game/Random.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_802285A0.h"
-#include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
@@ -727,7 +727,7 @@ void Jet::UpdateModels() {
             color.green = -1.0f;
             color.blue = -1.0f;
             objRpClumpForAllMaterialsToChangeMaterialColor(m_clumps[i], &color);
-            m_angles[i] += fn_8040EC80(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
+            m_angles[i] += RandomRange(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
             /* The matrix of the node is not checked; the original does not check it either. */
             PlayerMotionNode *node = m_player->m_motion->GetNode(s_jetNodes[i]);
             RwMatrix &matrix = m_frames[i]->modelling;

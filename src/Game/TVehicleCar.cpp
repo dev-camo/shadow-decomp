@@ -10,8 +10,8 @@
 #include "Game/UnkString_8004F888.h"
 #include "Game/MotionBinding.h"
 #include "Game/LandManager.h"
+#include "Game/Random.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
@@ -240,7 +240,7 @@ void TVehicleCar::fn_801B6254() {
 
 void TVehicleCar::fn_801B91A4() {
     fn_801B9184();
-    field_0x170 = fn_8040EA90(5);
+    field_0x170 = RandomInt(5);
     fn_801B90FC();
     fn_801B90C0(0);
 }
