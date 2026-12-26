@@ -24,7 +24,7 @@ static const char *s_projectName = "csdFiles/GameOver";
 /* The single instance (name inferred): the constructor sets it and the destructor clears it. */
 static GiGameOver *s_instance;
 
-bool fn_802E3B64(void) {
+bool GiGameOver::Create() {
     if (s_instance != 0) {
         return false;
     }
@@ -32,7 +32,7 @@ bool fn_802E3B64(void) {
     return true;
 }
 
-bool fn_802E3B3C(void) {
+bool GiGameOver::Close() {
     if (s_instance == 0) {
         return false;
     }
@@ -40,20 +40,20 @@ bool fn_802E3B3C(void) {
     return true;
 }
 
-bool fn_802E3B20(void) {
+bool GiGameOver::IsBusy() {
     if (s_instance != 0) {
         return s_instance->m_busy;
     }
     return false;
 }
 
-void fn_802E3B0C(bool yes) {
+void GiGameOver::SetChoice(bool yes) {
     if (s_instance != 0) {
         s_instance->m_yes = yes;
     }
 }
 
-void fn_802E3AEC(void) {
+void GiGameOver::Confirm() {
     if (s_instance != 0) {
         s_instance->m_confirmed = true;
         s_instance->m_busy = true;
