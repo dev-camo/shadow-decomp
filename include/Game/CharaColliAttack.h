@@ -96,8 +96,8 @@ extern "C" {
  * non-null). */
 boost::shared_ptr<CharInfo>
 fn_8015D570(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
-/* True when the attacker of the attack described by param has the value 1, 2 or 3 in its word at
- * 0x50 (behaviour inferred; param must be non-null). */
+/* True when the attacker of the attack described by param has ID_PLAYER, ID_INTERNAL_OPTION or
+ * ID_EXTERNAL_OPTION (behaviour inferred; param must be non-null). */
 bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
 }
 

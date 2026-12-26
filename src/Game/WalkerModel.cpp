@@ -90,9 +90,9 @@ class WalkerModelImpl {
      * motion event callback (behaviour from its body). */
     void SetState(WalkerModel::State state);
     void UpdateState(float dt);
-    /* STATE_GROUND: picks motion 0, 1 or 2 from the length of the owner's vector at 0x18 with
-     * hysteresis (to 1 above 0.5, back to 0 below 0.099999994, to 2 above 50, back to 1 below
-     * 30) and blends to it over 15 frames when it changes. */
+    /* STATE_GROUND: picks motion 0, 1 or 2 from the length of the owner's velocity with hysteresis
+     * (to 1 above 0.5, back to 0 below 0.099999994, to 2 above 50, back to 1 below 30) and blends
+     * to it over 15 frames when it changes. */
     void UpdateGround(float dt);
     /* STATE_DAMAGE: plays motion 4, then returns to STATE_GROUND once the model has moved on to
      * another motion. Steps 200 and 201 (motion 7) are never set in this file. */

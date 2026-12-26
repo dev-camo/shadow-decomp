@@ -30,10 +30,10 @@ class InternalOption : public PlayerObject {
         return true;
     }
     virtual bool fn_80078B44() {
-        return m_player->m_category == CharInfo::CATEGORY_PLAYER;
+        return m_player->GetCategory() == CharInfo::CATEGORY_PLAYER;
     }
     virtual bool fn_80078B4C() {
-        return m_player->m_category == CharInfo::CATEGORY_PLAYER;
+        return m_player->GetCategory() == CharInfo::CATEGORY_PLAYER;
     }
 
     /* 0x68 */ boost::shared_ptr<PlayerBase> m_player; /* name inferred */

@@ -36,9 +36,8 @@ class ElecSecurityCode {
      * while the code chases, it answers the attack with 3 and moves to state 2; otherwise it
      * answers 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to fn_80054DD0: stores the character info's field_0x18 (the
-     * velocity that Move passes to fn_804103E8), normalised, in param's field_0x34 and its length
-     * in field_0x4C; for a zero length, (0, 1, 0) and 1. */
+    /* The first callback passed to fn_80054DD0: stores the character info's velocity, normalised,
+     * in param's field_0x34 and its length in field_0x4C; for a zero length, (0, 1, 0) and 1. */
     void fn_80156344(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_80156340(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -56,14 +55,13 @@ class ElecSecurityCode {
      * with fn_80156BA8 as the predicate (name inferred). */
     void Move(float dt);
     /* State 0 of a code created by a split: sets the heading 0.85 pi to one side of the direction
-     * of the nearest character info, copies that character info's acceleration (field_0x24, role
-     * inferred) to the code's own and, unless the two positions coincide, adds a component of 75
-     * along the heading (name inferred). */
-    void MoveApart(float dt);
-    /* State 1: turns the heading towards the nearest character info by at most a fixed step,
-     * copies that character info's acceleration (field_0x24, role inferred) to the code's own
-     * and, unless the two positions coincide, adds a component of 50 along the heading (name
+     * of the nearest character info, copies that character info's acceleration to the code's own
+     * and, unless the two positions coincide, adds a component of 75 along the heading (name
      * inferred). */
+    void MoveApart(float dt);
+    /* State 1: turns the heading towards the nearest character info by at most a fixed step, copies
+     * that character info's acceleration to the code's own and, unless the two positions coincide,
+     * adds a component of 50 along the heading (name inferred). */
     void Chase(float dt);
 
     /* 0x000 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

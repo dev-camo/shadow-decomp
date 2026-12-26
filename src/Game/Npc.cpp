@@ -98,7 +98,7 @@ Npc::Npc(Category category, UnkCharacterId character, const char *name, MissionT
 Npc::~Npc() {}
 
 void Npc::Update() {
-    float dt = m_frameTime->time;
+    float dt = GetFrameTime()->time;
     {
         boost::shared_ptr<Behavior::Behavior> behavior = m_executer->GetBehavior();
         if (IsHidden()) {

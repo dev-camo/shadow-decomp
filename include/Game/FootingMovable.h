@@ -160,11 +160,11 @@ class FootingMovable : public Gadget {
      * never does, so a gadget that is only constructed ignores attacks. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* While FLAG_SOUND is set: the first call (FLAG_SOUND_START) stops m_sound, keeps the position
-     * and clears FLAG_SOUND_START. Later calls set the character info's velocity (field_0x18) to
-     * the zero vector when fn_8000A950 accepts dt as 0, otherwise to the movement since the last
-     * call divided by dt. When its length is above 0.5, they request m_moveSound on the character
-     * info's position (PlayLoopFollowingByTable) into m_sound unless it has an owner; otherwise
-     * they stop m_sound when it has one. Then they keep the position. */
+     * and clears FLAG_SOUND_START. Later calls set the character info's velocity to the zero vector
+     * when fn_8000A950 accepts dt as 0, otherwise to the movement since the last call divided by
+     * dt. When its length is above 0.5, they request m_moveSound on the character info's position
+     * (PlayLoopFollowingByTable) into m_sound unless it has an owner; otherwise they stop m_sound
+     * when it has one. Then they keep the position. */
     void UpdateSound(float dt);
 
     /* The states' updates (see State); each takes the update's time step. */

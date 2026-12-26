@@ -94,7 +94,7 @@ bool Executer::IsBehavior(Behavior::Type::Id id) {
  * What is collected anew in each frame is cleared at the end: the acceleration (0x24), the input
  * vector and the status bit HasInput. */
 void Executer::UpdatePlayer() {
-    float dt = m_player->m_frameTime->time;
+    float dt = m_player->GetFrameTime()->time;
 
     UpdateWaitTalking(dt);
     m_player->UpdateInvincibleTime(dt);
@@ -221,7 +221,7 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     }
     case 0x132:
-        if (m_player->m_category == CharInfo::CATEGORY_PLAYER) {
+        if (m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             CallMessageWaitTalking(0.005f);
         } else {
             CallMessageWaitTalkingNpc(m_player, 0.005f);
@@ -315,7 +315,7 @@ void Executer::UpdateRotation(float dt) {
  * The command goes to the player itself. On the Dark and the Hero mission it goes, in half of the
  * cases, to the NPC that accompanies the player, when there is one. */
 void Executer::UpdateWaitTalking(float dt) {
-    if (m_player->m_userID == -1) {
+    if (m_player->GetUserID() == -1) {
         return;
     }
 

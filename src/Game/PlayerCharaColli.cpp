@@ -81,10 +81,10 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
             if (colliInfo != NULL) {
                 boost::shared_ptr<CharInfo> info = colliInfo->GetOwner().lock();
                 if (info) {
-                    CharInfo::Category category = info->m_category;
+                    CharInfo::Category category = info->GetCategory();
                     if (category == CharInfo::CATEGORY_PLAYER ||
                         category == CharInfo::CATEGORY_NPC) {
-                        CharInfo::Category playerCategory = param->player->m_category;
+                        CharInfo::Category playerCategory = param->player->GetCategory();
                         if (playerCategory != category &&
                             playerCategory != CharInfo::CATEGORY_ENEMY) {
                             return false;
@@ -906,19 +906,19 @@ void PlayerCharaColliImpl::OnDamage(SonicteamUSA::System::CharaColli::AttackCall
                 param.field_0x54 = 8;
                 return;
             }
-            if (owner->m_category == CharInfo::CATEGORY_NPC) {
+            if (owner->GetCategory() == CharInfo::CATEGORY_NPC) {
                 param.field_0x54 = 8;
                 return;
             }
             switch (m_player->GetCategory()) {
             case CharInfo::CATEGORY_NPC:
-                if (owner->m_category == CharInfo::CATEGORY_PLAYER) {
+                if (owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                     param.field_0x54 = 8;
                     return;
                 }
                 break;
             case CharInfo::CATEGORY_ENEMY:
-                if (owner->m_category == CharInfo::CATEGORY_ENEMY) {
+                if (owner->GetCategory() == CharInfo::CATEGORY_ENEMY) {
                     param.field_0x54 = 8;
                     return;
                 }

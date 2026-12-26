@@ -144,13 +144,13 @@ void AttackImpl::fn_801B4F04(AttackCallbackParam &param) {
 
         if (attacker) {
             /* The attacker's number is read before the pointer at 0x0 is loaded. */
-            int attackerUserID = attacker->m_userID;
+            int attackerUserID = attacker->GetUserID();
 
-            if (attackerUserID == field_0x0->m_userID) {
+            if (attackerUserID == field_0x0->GetUserID()) {
                 param.field_0x54 = 8;
                 return;
             }
-            if (attacker->m_category == CharInfo::CATEGORY_NPC) {
+            if (attacker->GetCategory() == CharInfo::CATEGORY_NPC) {
                 param.field_0x54 = 8;
                 return;
             }

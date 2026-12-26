@@ -21,7 +21,7 @@ void PlayerHistoryRecord::Save(PlayerBase *player) {
     status = player->m_status;
     touchFlags = player->m_touchFlags;
     stageFrameCount = g_gameState.clock.stageFrameCount;
-    frameTime = player->m_frameTime->time;
+    frameTime = player->GetFrameTime()->time;
 }
 
 PlayerHistory::PlayerHistory(PlayerBase *player)

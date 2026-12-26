@@ -46,10 +46,9 @@ class UnkParams_80051D10 {
     UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
                        const Vector3 &direction, const Vector3 &arg4);
     /* The constructor at 0x80051FC8: copies the owner, leaves the lock-on target empty, copies
-     * position and direction to 0x10 and 0x1C and stores arg2 at 0x34; when the owner still
-     * locks, it copies the locked character info's field_0x18 to 0x28, and otherwise sets 0x28
-     * to the clear value (Vector3::Clear) (behaviour from its body; the reference parameters are
-     * inferred). */
+     * position and direction to 0x10 and 0x1C and stores arg2 at 0x34; when the owner still locks,
+     * it copies the locked character info's velocity to 0x28, and otherwise sets 0x28 to the clear
+     * value (Vector3::Clear) (behaviour from its body; the reference parameters are inferred). */
     UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
                        const Vector3 &direction);
     /* The constructor at 0x80069218: as the one at 0x800693AC, but it also copies target to 0x8

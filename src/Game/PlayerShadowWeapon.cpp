@@ -47,7 +47,7 @@ ShadowWeapon::~ShadowWeapon() {
 }
 
 void ShadowWeapon::Update(float) {
-    float dt = m_owner->m_frameTime->time;
+    float dt = m_owner->GetFrameTime()->time;
 
     m_flags.Reset(FLAG_FIRED);
     m_flags.Reset(FLAG_MELEE_HIT);
@@ -65,8 +65,8 @@ void ShadowWeapon::Update(float) {
         m_recoil += kick * fn_8005B904(m_weapon->GetKind());
 
         int vibration = fn_8005B834(UnkSlot5());
-        if (vibration != -1 && m_owner->m_userID != -1) {
-            fn_8034DF48(vibration, m_owner->m_userID);
+        if (vibration != -1 && m_owner->GetUserID() != -1) {
+            fn_8034DF48(vibration, m_owner->GetUserID());
         }
 
         float maxLength = s_maxRecoil.LengthSquared();
@@ -242,7 +242,7 @@ void ShadowWeapon::DisableWeaponIK() {
 }
 
 int ShadowWeapon::GetAmmo() {
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
     if (playerStatus) {
         return playerStatus->m_bullets.Get();
     }
@@ -250,14 +250,14 @@ int ShadowWeapon::GetAmmo() {
 }
 
 void ShadowWeapon::SetAmmo(int ammo) {
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
     if (playerStatus) {
         playerStatus->m_bullets.Set(ammo);
     }
 }
 
 void ShadowWeapon::AddAmmo(int amount) {
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
     if (playerStatus && (amount > 0 || !m_owner->m_status.Test(PlayerStatus::UnlimitedBullet))) {
         playerStatus->m_bullets.Add(amount);
     }
@@ -267,7 +267,7 @@ bool ShadowWeapon::HasAmmo() {
     if (m_owner->m_status.Test(PlayerStatus::UnlimitedBullet)) {
         return true;
     }
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
     if (playerStatus) {
         return playerStatus->m_bullets.Get() > 0;
     }
@@ -329,7 +329,8 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
 
         m_owner->m_status.Set(PlayerStatus::HasWeapon);
         if (!m_owner->m_status.Test(PlayerStatus::Super)) {
-            PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->m_userID);
+            PlayerStageStatus *playerStatus =
+                StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
             if (playerStatus) {
                 playerStatus->m_buttons.SetWeaponType(m_weapon->m_type);
                 playerStatus->m_buttons.SetWeaponKind(m_weapon->m_kind);
@@ -362,7 +363,7 @@ void ShadowWeapon::ReleaseWeapon() {
     }
     m_owner->m_status.Reset(PlayerStatus::HasWeapon);
 
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->m_userID);
+    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
     if (playerStatus) {
         playerStatus->m_buttons.SetWeaponType(0);
         playerStatus->m_buttons.SetWeaponKind(0);

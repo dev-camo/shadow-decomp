@@ -99,7 +99,7 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
 static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80103098 *context = static_cast<UnkHitContext_80103098 *>(arg);
 
-    if (context != 0 && hit->m_id == CharInfo::ID_PLAYER) {
+    if (context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
         hit->ReceiveCommand(new ClrVelocityCommand(4));
         hit->ReceiveCommand(new Player::StreamCommand(true, 4));
         context->m_hit = true;

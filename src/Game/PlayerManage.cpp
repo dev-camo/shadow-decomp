@@ -83,7 +83,7 @@ void PlayerManager::StopChaosControl() {
 boost::weak_ptr<CharInfo> PlayerManager::GetPlayerByUser(s32 user) {
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (unit->m_player->m_userID == user) {
+        if (unit->m_player->GetUserID() == user) {
             return unit->m_player;
         }
     }

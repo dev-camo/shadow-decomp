@@ -36,11 +36,11 @@ void Effect::Update(float dt) {}
  * pointer). The id-only overload shares only the time-scale requirement. */
 boost::weak_ptr< ::Effect::System::EffectElement> Effect::RequestEffect(const Matrix34 *matrix,
                                                                         int id) {
-    return m_launcher->LaunchFollowingMatrix(matrix, id, &m_diablon->m_frameTime->scale);
+    return m_launcher->LaunchFollowingMatrix(matrix, id, &m_diablon->GetFrameTime()->scale);
 }
 
 boost::weak_ptr< ::Effect::System::EffectElement> Effect::RequestEffect(int id) {
-    return m_launcher->Launch(id, &m_diablon->m_frameTime->scale);
+    return m_launcher->Launch(id, &m_diablon->GetFrameTime()->scale);
 }
 
 } // namespace Diablon

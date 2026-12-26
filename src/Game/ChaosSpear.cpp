@@ -79,7 +79,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     /* The block's arg2: 0 when the owner locks and is of CATEGORY_PLAYER, else 1 (as in
      * fn_80069424). */
     int arg2;
-    if (charInfo.get() != 0 && charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
+    if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         arg2 = 0;
     } else {
         arg2 = 1;
@@ -115,7 +115,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     {
         boost::shared_ptr<CharInfo> owner(GetOwner().lock());
         if (owner.get() != 0) {
-            fn_8034DF48(object, owner->m_userID);
+            fn_8034DF48(object, owner->GetUserID());
         }
     }
 

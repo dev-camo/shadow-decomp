@@ -31,7 +31,7 @@ float EnemyCharInfo::fn_8019FFE0() {
     if (g_gameState.currentStage.IsCameraDemoActive()) {
         return 0.0f;
     }
-    return m_frameTime->time;
+    return GetFrameTime()->time;
 }
 
 void EnemyCharInfo::ReceiveCommand(CharCommand *command) {

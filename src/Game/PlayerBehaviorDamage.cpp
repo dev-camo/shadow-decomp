@@ -57,7 +57,7 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     }
 
     m_player->m_sound->PlaySound(0xF);
-    fn_8034DF48(4, m_player->m_userID);
+    fn_8034DF48(4, m_player->GetUserID());
     m_mode = MODE_START;
     m_step = 0;
     m_timer = 0.0f;

@@ -357,7 +357,7 @@ void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             }
         }
         player->m_weapon->UnkSlot2(m_weaponKind, field_0x18);
-        fn_8034DF48(6, player->m_userID);
+        fn_8034DF48(6, player->GetUserID());
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -716,7 +716,7 @@ void ResetCameraCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(info);
         if (player) {
-            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CF04C(player->m_userID);
+            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CF04C(player->GetUserID());
         }
         m_flags |= FLAG_RECEIVED;
     }

@@ -70,8 +70,8 @@ void BombServer::UpdateBody(float dt) {
                     /* 0xE and 0x4E are the ids that the Bomb and HealingUnit constructors
                      * (0x800F0BD4, 0x80109484) pass to GadgetCharInfo's: an item already in the
                      * sphere blocks the next round (inferred). */
-                    if (charInfo->m_id == CharInfo::ID_HEALING_UNIT ||
-                        charInfo->m_id == CharInfo::ID_BOMB) {
+                    if (charInfo->GetId() == CharInfo::ID_HEALING_UNIT ||
+                        charInfo->GetId() == CharInfo::ID_BOMB) {
                         clear = false;
                         break;
                     }

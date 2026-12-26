@@ -96,7 +96,7 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
 
     boost::shared_ptr<CharInfo> charInfo(owner.lock());
 
-    if (charInfo.get() != 0 && charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
+    if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         field_0x4C = 3;
         field_0x50 = 3;
     } else {
@@ -128,7 +128,7 @@ void WeaponStickBaseImpl::Update(float dt) {
 
     boost::shared_ptr<CharInfo> charInfo(m_stick->GetOwner().lock());
 
-    if (charInfo.get() != 0 && charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
+    if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         if (attacked) {
             if (m_scale < 1.5f) {
                 m_scale += 0.5f * dt / 0.1f;

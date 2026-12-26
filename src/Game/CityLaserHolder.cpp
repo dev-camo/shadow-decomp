@@ -59,8 +59,8 @@ CHECK_SIZEOF(CityLaserParams, 0xC);
 /* Two words per mode (names inferred): the mask that the laser passes to fn_801DD0BC for each
  * bomb, and whether state 3 creates an GadgetParticle::GadgetParticleCtrl object. */
 struct CityLaserConfig {
-    /* (name inferred): a bit mask that the CommonBomb task tests against the hit character's word
-     * at 0x5C */
+    /* (name inferred): a bit mask that the CommonBomb task tests against the category of the
+     * character that is hit */
     /* 0x0 */ s32 bombFlags;
     /* 0x4 */ u8 hasTarget;
 };
@@ -234,7 +234,7 @@ void CityLaser::Update(float dt) {
                                     boost::shared_ptr<CharInfo> owner =
                                         WorldSingleton::Instance()->fn_800C4568(target).lock();
 
-                                    if (owner.get() != 0 && owner->m_id == CharInfo::ID_PLAYER) {
+                                    if (owner.get() != 0 && owner->GetId() == CharInfo::ID_PLAYER) {
                                         skip = true;
                                     }
                                 }

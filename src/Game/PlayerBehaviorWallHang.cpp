@@ -67,7 +67,7 @@ void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->m_sound->PlaySound(0x13);
-    fn_8034DF48(10, m_player->m_userID);
+    fn_8034DF48(10, m_player->GetUserID());
 }
 
 void WallHang::Finalize(Type::Id) {

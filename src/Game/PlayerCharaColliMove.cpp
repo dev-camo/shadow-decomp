@@ -86,8 +86,8 @@ void CharaColliMove::Impl::Update() {
             m_callback(m_args);
         }
         m_deltaPos = m_player->m_position - prevPos;
-        if (!fn_8000A950(m_player->m_frameTime->time)) {
-            m_velocity = m_deltaPos * (1.0f / m_player->m_frameTime->time);
+        if (!fn_8000A950(m_player->GetFrameTime()->time)) {
+            m_velocity = m_deltaPos * (1.0f / m_player->GetFrameTime()->time);
         }
     }
 }

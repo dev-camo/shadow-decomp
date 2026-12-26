@@ -114,14 +114,14 @@ void TornadoCollision::ProcessHits(float) {
                 if (charInfo.get() != 0) {
                     /* Only players and NPCs are offered, not their options (these have other ids),
                      * and not while the status bit ChaosControl is set. */
-                    if (charInfo->m_category == CharInfo::CATEGORY_PLAYER ||
-                        charInfo->m_category == CharInfo::CATEGORY_NPC) {
-                        if (charInfo->m_id == CharInfo::ID_PLAYER) {
+                    if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER ||
+                        charInfo->GetCategory() == CharInfo::CATEGORY_NPC) {
+                        if (charInfo->GetId() == CharInfo::ID_PLAYER) {
                             /* The original checks the id a second time before casting to
                              * Player::Player (emitting two consecutive bne instructions on cr0,
                              * skipping AddToTornado on the first and jumping straight to it on the
                              * second). */
-                            if (charInfo->m_id == CharInfo::ID_PLAYER) {
+                            if (charInfo->GetId() == CharInfo::ID_PLAYER) {
                                 boost::shared_ptr<Player::Player> player =
                                     boost::static_pointer_cast<Player::Player>(charInfo);
 

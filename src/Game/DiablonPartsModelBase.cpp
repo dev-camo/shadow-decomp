@@ -226,7 +226,7 @@ void Model::PlayNodeBlend(int motion, int nodeId) {
         stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         stMtnRequestBlendRatio(m_player, 0, 0.0f);
         stMtnRequestNodeBlendRatio(m_player, 0, nodeId, 0.0f, 1.0f);
-        stMtnRequestFrameSpeed(m_player, 0, m_diablon->m_frameTime->scale);
+        stMtnRequestFrameSpeed(m_player, 0, m_diablon->GetFrameTime()->scale);
         m_flags.Set(FLAG_NODE_BLEND);
     }
 }
@@ -254,7 +254,7 @@ void Model::UpdateTransform() {
             Matrix34 matrix;
             Matrix34ToMotionMatrix(&matrix, m_rootMatrix);
             stMtnSetMatrix(m_player, &matrix);
-            stMtnRequestFrameSpeed(m_player, 0, m_diablon->m_frameTime->scale);
+            stMtnRequestFrameSpeed(m_player, 0, m_diablon->GetFrameTime()->scale);
             stMtnUpdatePlayWork(m_player);
             if (m_motionBinding != 0) {
                 m_motionBinding->Update();

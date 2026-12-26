@@ -93,7 +93,7 @@ static UnkRotation3 s_probeRotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0 && hit->m_id == CharInfo::ID_PLAYER) {
+    if (hit.get() != 0 && context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
         if (!context->m_owner->field_0x44.expired()) {
             boost::shared_ptr<CharInfo> current(context->m_owner->field_0x44);
 

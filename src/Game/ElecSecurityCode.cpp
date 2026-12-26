@@ -230,9 +230,9 @@ static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
         return true;
     }
 
-    if ((record->flags & 0x100000) != 0 || owner->m_category == CharInfo::CATEGORY_PLAYER ||
-        owner->m_category == CharInfo::CATEGORY_NPC ||
-        owner->m_category == CharInfo::CATEGORY_VEHICLE ||
+    if ((record->flags & 0x100000) != 0 || owner->GetCategory() == CharInfo::CATEGORY_PLAYER ||
+        owner->GetCategory() == CharInfo::CATEGORY_NPC ||
+        owner->GetCategory() == CharInfo::CATEGORY_VEHICLE ||
         reinterpret_cast<CharInfo *>(record->context) == owner) {
         return false;
     }

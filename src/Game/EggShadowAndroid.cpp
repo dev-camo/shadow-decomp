@@ -429,7 +429,7 @@ void EggShadowAndroid::StopBelt() {
 void EggShadowAndroid::StartJumpEffect() {
     if (m_jumpEffect.expired()) {
         m_jumpEffect = fn_801D2C28(0, &m_jumpEffectMatrix, 0x23,
-                                   &fn_8017D014(this).lock()->m_frameTime->scale);
+                                   &fn_8017D014(this).lock()->GetFrameTime()->scale);
     }
 }
 
@@ -443,7 +443,7 @@ void EggShadowAndroid::StopJumpEffect() {
 void EggShadowAndroid::StartFlightEffect() {
     if (m_flightEffect.expired()) {
         m_flightEffect = fn_801D2C28(0, &m_flightEffectMatrix, 0x24,
-                                     &fn_8017D014(this).lock()->m_frameTime->scale);
+                                     &fn_8017D014(this).lock()->GetFrameTime()->scale);
     }
 }
 

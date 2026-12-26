@@ -201,7 +201,7 @@ void FootingMovable::UpdateNormalSyncStart(float dt) {
 }
 
 void FootingMovable::UpdateNormalSync(float dt) {
-    m_syncTime += m_charInfo->m_frameTime->time;
+    m_syncTime += m_charInfo->GetFrameTime()->time;
     MoveNormalSync(m_syncTime);
     UpdateModelMatrix();
 }
@@ -219,7 +219,7 @@ void FootingMovable::UpdatePathSyncStart(float dt) {
 }
 
 void FootingMovable::UpdatePathSync(float dt) {
-    m_syncTime += m_charInfo->m_frameTime->time;
+    m_syncTime += m_charInfo->GetFrameTime()->time;
     m_angle = 0.05f * (m_params.spd * (20.0f * m_syncTime)) + m_angleOffset;
 
     float halfLength = 0.5f * m_path.GetLength();

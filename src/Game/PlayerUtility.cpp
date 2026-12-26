@@ -58,7 +58,7 @@ void ChangePlayerToSuper(int playerId) {
 }
 
 void ScatterRings(const boost::shared_ptr<Player::PlayerBase> &player, s32 count) {
-    s32 playerId = player->m_userID;
+    s32 playerId = player->GetUserID();
     if (playerId < 0) {
         return;
     }

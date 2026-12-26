@@ -129,7 +129,7 @@ void PlayerBase::UpdateGround() {
 }
 
 bool PlayerBase::IsDamageFatal() {
-    s32 index = m_userID;
+    s32 index = GetUserID();
     if (m_status.Test(PlayerStatus::Super)) {
         return false;
     }
@@ -146,7 +146,7 @@ bool PlayerBase::IsDamageFatal() {
 }
 
 void PlayerBase::UpdatePosition() {
-    MovePlayer(m_self.lock(), m_frameTime->time);
+    MovePlayer(m_self.lock(), GetFrameTime()->time);
 }
 
 Vector3 PlayerBase::GetForward() {

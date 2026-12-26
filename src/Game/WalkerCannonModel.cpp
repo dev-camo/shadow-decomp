@@ -309,7 +309,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
             m_barrels[m_barrel].m_recoil->m_active = 1;
         }
         if (!m_vehicle->fn_801B67C4().expired()) {
-            fn_8034DF48(2, m_vehicle->fn_801B67C4().lock()->m_userID);
+            fn_8034DF48(2, m_vehicle->fn_801B67C4().lock()->GetUserID());
         }
         m_barrel++;
         if (m_barrel >= 4) {

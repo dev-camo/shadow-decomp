@@ -63,10 +63,10 @@ class AirBolt : public BirdBase {
      * into m_cooldown and enters WEAPON_FIRING; WEAPON_FIRING transitions to WEAPON_DONE once
      * m_weapon->GetTargetCount() <= 0; WEAPON_DONE returns to WEAPON_IDLE. When
      * m_weapon->GetFiredCount() > 0 and fn_801B67C4() has not expired, calls fn_8034DF48(2,
-     * owner->field_0x54); the owner must remain live from that expiry check through the unchecked
-     * lock()->field_0x54 dereference. Then refreshes m_weaponMatrices via UpdateWeaponMatrices()
-     * and calls m_weapon->Update(dt). Requires m_model (and its underlying model/frames) and
-     * m_weapon's lock-on helper to be non-null when m_weapon is non-null. */
+     * owner->GetUserID()); the owner must remain live from that expiry check through the unchecked
+     * lock(). Then refreshes m_weaponMatrices via UpdateWeaponMatrices() and calls
+     * m_weapon->Update(dt). Requires m_model (and its underlying model/frames) and m_weapon's
+     * lock-on helper to be non-null when m_weapon is non-null. */
     void UpdateWeapon(float dt);
     /* Rebuilds m_weaponMatrices[6] from the index-0 model translation, the vehicle's rotation
      * (order 2) and a 180-degree Y rotation, then copies m_weaponMatrices[6] into entries 0..5

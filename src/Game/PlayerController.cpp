@@ -64,7 +64,7 @@ ControllerImpl::~ControllerImpl() {}
  * without the ability UseWeapon. The control is held by a second pointer during its Update, because
  * it can change the player's control. */
 void ControllerImpl::Update(float dt) {
-    float delta = m_player->m_frameTime->time;
+    float delta = m_player->GetFrameTime()->time;
 
     m_player->GetInput()->Update(dt);
     UpdateTimers(delta);
@@ -230,7 +230,7 @@ void ControllerImpl::UpdateTimers(float delta) {
         CharInfo::Id touchedId = CharInfo::ID_NONE;
         boost::shared_ptr<CharInfo> info = m_player->m_charaColli->GetTouchedCharInfo().lock();
         if (info.get() != 0) {
-            touchedId = info->m_id;
+            touchedId = info->GetId();
         }
 
         if (touchedId != CharInfo::ID_WEAPON && m_player->m_pickupWaitTime > 0.0f) {

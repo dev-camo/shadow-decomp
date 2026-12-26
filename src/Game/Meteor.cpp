@@ -294,9 +294,9 @@ void Meteor::OnAttack(AttackCallbackParam &param) {
  * and has no data of its own, so it is placed here as the last definition of this file (the
  * original file boundary at this function is not certain). */
 extern "C" bool fn_8021C958(const boost::shared_ptr<CharInfo> &info) {
-    if (info->m_category == CharInfo::CATEGORY_PLAYER &&
-        (info->m_id == CharInfo::ID_PLAYER || info->m_id == CharInfo::ID_INTERNAL_OPTION ||
-         info->m_id == CharInfo::ID_EXTERNAL_OPTION)) {
+    if (info->GetCategory() == CharInfo::CATEGORY_PLAYER &&
+        (info->GetId() == CharInfo::ID_PLAYER || info->GetId() == CharInfo::ID_INTERNAL_OPTION ||
+         info->GetId() == CharInfo::ID_EXTERNAL_OPTION)) {
         return true;
     }
     return false;

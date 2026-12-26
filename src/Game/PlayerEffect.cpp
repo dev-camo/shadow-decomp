@@ -475,17 +475,17 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
                                        CharacterResourceManager::KIND_SHADOW),
                                    s_cameraDemoMotions[m_type]));
     Start();
-    m_player->SetIgnoreCameraTranparent(m_player->m_userID, 1);
+    m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), 1);
 }
 
 CameraDemo::~CameraDemo() {
     fn_801CEAD4(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
-    m_player->SetIgnoreCameraTranparent(m_player->m_userID, 0);
+    m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), 0);
 }
 
 void CameraDemo::Update(float dt) {
-    m_speed = 60.0f * dt * m_player->m_frameTime->scale;
+    m_speed = 60.0f * dt * m_player->GetFrameTime()->scale;
     switch (m_state) {
     case 0:
         if (fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
@@ -681,7 +681,7 @@ Jet::~Jet() {
 }
 
 void Jet::Update(float) {
-    float speed = m_player->m_frameTime->time;
+    float speed = m_player->GetFrameTime()->time;
     switch (m_state) {
     case STATE_START:
         m_sound.Stop();
@@ -800,7 +800,7 @@ void Grind::Play() {
             m_sound = m_player->m_sound->PlayLoopSound(0xB, this);
             break;
         }
-        fn_8034DF48(0xA, m_player->m_userID);
+        fn_8034DF48(0xA, m_player->GetUserID());
         m_playing = true;
     }
 }
@@ -854,7 +854,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->m_sound->PlaySound(params->startSound);
     fn_801D3888(params->jingle);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
-    fn_8034DE74(8, m_player->m_userID, 2.0f);
+    fn_8034DE74(8, m_player->GetUserID(), 2.0f);
     m_state = STATE_START;
 }
 
@@ -882,7 +882,7 @@ Awake::~Awake() {
 
 void Awake::Update(float) {
     const AwakeParams *params = &s_awakeParams[m_type];
-    float speed = m_player->m_frameTime->time;
+    float speed = m_player->GetFrameTime()->time;
     StageStatus *stageStatus = StageStatus::Instance();
     if (!m_player->m_status.Test(Player::PlayerStatus::ChaosBlast) &&
         !m_player->m_status.Test(Player::PlayerStatus::ChaosControl) &&
@@ -1043,7 +1043,7 @@ void Slow::Update(float dt) {
     g_gameState.frameTime.character.scale = g_gameState.frameTime.field_0x24 = 0.125f * m_level;
     UpdateBlur();
     StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
-                                          -2000.0f * m_player->m_frameTime->time);
+                                          -2000.0f * m_player->GetFrameTime()->time);
     if (m_level <= 0.0f) {
         Finish();
     }
@@ -1490,21 +1490,21 @@ boost::weak_ptr<EffectElement> Effect::LaunchEffectFollowingNode(PlayerMotion::N
 }
 
 boost::weak_ptr<EffectElement> Effect::LaunchEffectFollowingMatrix(const Matrix34 *matrix, int id) {
-    return fn_801D2C28(0, matrix, id, &m_impl->m_player->m_frameTime->scale);
+    return fn_801D2C28(0, matrix, id, &m_impl->m_player->GetFrameTime()->scale);
 }
 
 boost::weak_ptr<EffectElement> Effect::LaunchEffectAtDirection(const Vector3 *position,
                                                                const Vector3 *direction, int id) {
-    return fn_801D2AFC(0, *position, direction, id, &m_impl->m_player->m_frameTime->scale);
+    return fn_801D2AFC(0, *position, direction, id, &m_impl->m_player->GetFrameTime()->scale);
 }
 
 boost::weak_ptr<EffectElement>
 Effect::LaunchEffectAtRotation(const Vector3 *position, const UnkRotation3 *rotation, int id) {
-    return fn_801D2B38(0, position, rotation, id, &m_impl->m_player->m_frameTime->scale);
+    return fn_801D2B38(0, position, rotation, id, &m_impl->m_player->GetFrameTime()->scale);
 }
 
 boost::weak_ptr<EffectElement> Effect::LaunchEffect(int id) {
-    return fn_801D2BB0(0, id, &m_impl->m_player->m_frameTime->scale);
+    return fn_801D2BB0(0, id, &m_impl->m_player->GetFrameTime()->scale);
 }
 
 } // namespace Player

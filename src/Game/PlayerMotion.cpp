@@ -73,7 +73,7 @@ PlayerMotion::~PlayerMotion() {
 
 void PlayerMotion::Update(float dt) {
     /* It takes about 0.05 s to raise the weapon and 0.27 s to lower it. */
-    float seconds = m_owner->m_frameTime->time;
+    float seconds = m_owner->GetFrameTime()->time;
     float weight = GetIKWeight(LIMB_LEFT_ARM);
     if (m_stateFlags.Test(FLAG_AIMING)) {
         weight += 60.0f * (0.333f * seconds);
@@ -341,7 +341,7 @@ float PlayerMotion::CalcFrameSpeed() {
         float ratio = length0 / length1;
         speed = m_speedFactor / ((ratio - 1.0f) * (1.0f - m_blendRatio) + 1.0f);
     }
-    return speed * m_owner->m_frameTime->scale + 0.000001f;
+    return speed * m_owner->GetFrameTime()->scale + 0.000001f;
 }
 
 void PlayerMotion::UpdateBodyNodes() {

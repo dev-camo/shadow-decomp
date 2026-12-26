@@ -109,7 +109,7 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_blendTimer = 0.1f;
     UpdateAnchor();
     m_player->m_sound->PlaySound(0x14);
-    fn_8034DF48(0xA, m_player->m_userID);
+    fn_8034DF48(0xA, m_player->GetUserID());
 }
 
 void LineHang::Finalize(Type::Id) {

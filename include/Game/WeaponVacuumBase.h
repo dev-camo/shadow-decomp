@@ -38,7 +38,7 @@ class WeaponVacuumBase : public WeaponBase {
     virtual void OnEndVacuumObject(int count);
     /* When m_heldObject has not expired, launches it by calling Shoot with the model's frame 0 +Z
      * direction scaled by s_shootSpeed (30 m/s) plus *velocity (name inferred; ControlVacuum passes
-     * the owner's field_0x18 velocity). */
+     * the owner's velocity). */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns the weapon's muzzle transform matrix (frame 0 in VacuumPod and VacuumEgg; name
      * inferred). */
@@ -53,8 +53,8 @@ class WeaponVacuumBase : public WeaponBase {
     bool HasHeldObject();
     /* Searches from one metre behind frame 0 along its +Z axis within radius and a cone (60 degree
      * half-angle and KeepCategory(CATEGORY_PLAYER) when bit 1 of m_flags is set, else 30 degree
-     * half-angle) for the nearest target with Target::Status::Vacuum, excluding targets matching a
-     * live owner's field_0x54 when that team id is not -1. */
+     * half-angle) for the nearest target with Target::Status::Vacuum, except those of characters
+     * with the m_userID of a live owner, unless that is -1. */
     boost::weak_ptr<Target> FindVacuumTarget(float radius);
     /* Adds delta to m_vacuumingObjectCount. VacuumObjectTask passes 1 when it starts keeping an
      * object of kind 1 and -1 when it is destroyed. */

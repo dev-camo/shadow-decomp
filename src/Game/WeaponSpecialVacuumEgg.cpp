@@ -180,7 +180,7 @@ void VacuumEgg::Update(float dt) {
             boost::shared_ptr<Target> target = targetWeak.lock();
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
-                if (charInfo->m_category == CharInfo::CATEGORY_PLAYER) {
+                if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                     const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;

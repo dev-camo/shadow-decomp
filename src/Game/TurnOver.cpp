@@ -363,7 +363,7 @@ void TurnOverTask::fn_80125F1C(AttackCallbackParam &param) {
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
 
-        if (attacker.get() != 0 && attacker->m_category == CharInfo::CATEGORY_PLAYER) {
+        if (attacker.get() != 0 && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.field_0x30 = 1;
             /* Matching workaround: the explicit return gives this path its own copy of the two
              * smart pointers' destructor calls and a branch to the epilogue, as in the original

@@ -191,15 +191,15 @@ void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation
     }
 }
 
-/* Advances the motions at the speed of the owner's character (the global speed once it is
- * gone), follows each motion's next motion when it ends, handles the motion events, and copies
- * the source parameters when they are set. A live character's pointer at 0x60 must reach two
- * readable floats; the next motion must be valid for SetMotion. */
+/* Advances the motions at the speed of the owner's character (the global speed once it is gone),
+ * follows each motion's next motion when it ends, handles the motion events, and copies the source
+ * parameters when they are set. A live character's m_frameTime must not be null; the next motion
+ * must be valid for SetMotion. */
 void VehicleModel::Impl::Update(float dt) {
     boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
     float speed;
     if (info.get() != 0) {
-        speed = info->m_frameTime->scale;
+        speed = info->GetFrameTime()->scale;
     } else {
         speed = g_gameState.frameTime.character.scale;
     }
@@ -370,7 +370,7 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
             }
             if (s_eventFeedback[*index].vibrationKind != -1 && !m_owner->fn_801B67C4().expired()) {
                 fn_8034DF48(s_eventFeedback[*index].vibrationKind,
-                            m_owner->fn_801B67C4().lock()->m_userID);
+                            m_owner->fn_801B67C4().lock()->GetUserID());
             }
             break;
         }

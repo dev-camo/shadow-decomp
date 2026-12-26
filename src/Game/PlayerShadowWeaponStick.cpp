@@ -42,7 +42,7 @@ void ControlStick::Update(float dt) {
     if (m_weapon->GetHitCount() > 0) {
         m_owner->m_flags.Set(ShadowWeapon::FLAG_MELEE_HIT);
         m_owner->AddAmmo(-m_weapon->GetHitCount());
-        fn_8034DF48(1, m_owner->m_owner->m_userID);
+        fn_8034DF48(1, m_owner->m_owner->GetUserID());
     }
 
     if (!m_owner->HasAmmo()) {

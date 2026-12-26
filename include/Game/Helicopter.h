@@ -96,7 +96,7 @@ class Helicopter : public Gadget {
      * 0.7, amplitude 1.6, frequency 8), ends the ride (ReleaseRider), stops the sound, plays sound
      * 0x713C at the position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and sets
      * Task flag 0x01. Otherwise moves (MoveStraight or MoveCircle by the move type; other values do
-     * not move), stores the movement divided by dt in the character info's field_0x18 (the zero
+     * not move), stores the movement divided by dt as the character info's velocity (the zero
      * vector when fn_8000A950 reports dt as 0) and tilts (UpdateTilt). Then, with STATE_RIDDEN set,
      * sends the rider a TouchHangCommand while it still exists and ends the ride otherwise; places
      * everything and updates the model, both handle targets and the
@@ -112,13 +112,13 @@ class Helicopter : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character info,
-     * with the x and z angles set to 0, resets field_0x18 (Vector3::Clear) and copies the owner's
-     * parameters when the owner's parameter size equals sizeof(HelicopterParams), 0x18
-     * (SetAdapter::GetParams); otherwise m_params keeps its previous values. For "Circle" it then
-     * moves the position by (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless
-     * fn_8000A950 reports the radius or the speed as 0, turns the yaw along the circle (the other
-     * way for a negative speed). Last it clears the states, starts moving forward from the
-     * beginning, and sets the health to 10 and the turn speed to 0. */
+     * with the x and z angles set to 0, clears its velocity and copies the owner's parameters when
+     * the owner's parameter size equals sizeof(HelicopterParams), 0x18 (SetAdapter::GetParams);
+     * otherwise m_params keeps its previous values. For "Circle" it then moves the position by
+     * (0, 0, -"CircleRadius") turned about y by "InitPos" degrees and, unless fn_8000A950 reports
+     * the radius or the speed as 0, turns the yaw along the circle (the other way for a negative
+     * speed). Last it clears the states, starts moving forward from the beginning, and sets the
+     * health to 10 and the turn speed to 0. */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the position, turned about y and x by the rotation, the first Target at
      * the position and the bar Targets at the bar centres. With STATE_RIDDEN set it also moves
@@ -141,10 +141,10 @@ class Helicopter : public Gadget {
      * negative radius puts it on the opposite side, and a zero radius is used as the divisor
      * without a test. */
     void MoveCircle(float dt);
-    /* Unless the squared length of field_0x18 is below 0.0001, takes its part across the y axis.
-     * When that part is that short too, sets the x angle to 0. Otherwise, unless fn_8000A950
-     * reports the angle between the facing and that part as 0, raises the turn speed by 10
-     * degrees a second each second up to 15 degrees a second and turns the yaw towards the part
+    /* Unless the squared length of the character info's velocity is below 0.0001, takes its part
+     * across the y axis. When that part is that short too, sets the x angle to 0. Otherwise, unless
+     * fn_8000A950 reports the angle between the facing and that part as 0, raises the turn speed by
+     * 10 degrees a second each second up to 15 degrees a second and turns the yaw towards the part
      * by at most the turn speed times dt; when it reports 0, sets the turn speed to 0. Then sets
      * the x angle to 16 degrees times the part's length divided by 60, clamped to 0 to 1. */
     void UpdateTilt(float dt);

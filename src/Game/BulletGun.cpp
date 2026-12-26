@@ -300,7 +300,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
     }
 
     /* params.m_owner was checked with expired() above. */
-    int userID = params.m_owner.lock()->m_userID;
+    int userID = params.m_owner.lock()->GetUserID();
     Weapon::Bullet::BulletPosition cur(fn_8005A228(params, speed));
     Weapon::Bullet::BulletPosition next;
     int colliGroup;
