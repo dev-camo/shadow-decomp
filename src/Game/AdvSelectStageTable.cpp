@@ -24,8 +24,7 @@ static const s32 s_finalStages[10] = {0x24, 0x23, 0x26, 0x25, 0x27, 0x27, 0x28, 
 
 /* Returns the record number at column and row of the select menu's grid (s_routeStages), or -1
  * when either is out of range. With cleared set, it returns -1 unless one of the record's three
- * parts has field_0x0 set (behaviour from its body; name inferred). The value -1 in the table is
- * not checked before indexing the records with it. */
+ * parts has field_0x0 set (behaviour from its body; name inferred). */
 int GetRouteStageIndex(int column, int row, bool cleared) {
     if (column < 0 || column >= 6) {
         return -1;
@@ -37,6 +36,12 @@ int GetRouteStageIndex(int column, int row, bool cleared) {
     if (!cleared) {
         return s_routeStages[column][row];
     }
+    //! @bug The original uses the empty cell's -1 as a save record index.
+#ifndef SHADOW_MATCHING
+    if (s_routeStages[column][row] == -1) {
+        return -1;
+    }
+#endif
     for (int i = 0; i < 3; i++) {
         if (save->field_0x0.field_0x30.field_0x78[s_routeStages[column][row]]
                 .field_0x4[i]
@@ -59,6 +64,13 @@ int GetRouteBossIndex(int column, int row, bool cleared) {
     if (!cleared) {
         return s_routeBosses[column][row];
     }
+    //! @bug The original reads before the save records on empty cells, starting at (0, 0)
+    //! in UpdateGrid.
+#ifndef SHADOW_MATCHING
+    if (s_routeBosses[column][row] == -1) {
+        return -1;
+    }
+#endif
     for (int i = 0; i < 3; i++) {
         if (save->field_0x0.field_0x30.field_0x78[s_routeBosses[column][row]]
                 .field_0x4[i]
@@ -71,9 +83,14 @@ int GetRouteBossIndex(int column, int row, bool cleared) {
 
 /* Returns the record number of final stage index, or -1 when index is out of range. With cleared
  * set, it returns -1 unless one of the record's three parts has field_0x0 set (behaviour from
- * its body; name inferred). The range check accepts 10, one past the table (original code). */
+ * its body; name inferred). */
 int GetFinalStageIndex(int index, bool cleared) {
+    //! @bug The original allows slot 10, one past the end of s_finalStages.
+#ifdef SHADOW_MATCHING
     if (index < 0 || index > 10) {
+#else
+    if (index < 0 || index >= 10) {
+#endif
         return -1;
     }
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();

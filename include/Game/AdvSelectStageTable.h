@@ -12,9 +12,10 @@
  * entry 0xEE770). Each returns a stage-table record index (UnkObject_800B74B4) or -1 for an
  * out-of-range index or an empty cell (8 of 30 story cells and 23 of 30 boss cells hold -1).
  * GetFinalStageIndex expects slot in 0..9 (ten slots for nine stages: slots 4 and 5 both select
- * record 0x27, stage 614); its range check accepts 10 and reads one word past the table (in the
- * three GameCube originals, 0x426C6163 when cleared is false). With cleared set, each returns -1
- * unless one of the record's three save parts
+ * record 0x27, stage 614). The original accepts 10 and reads one word past the table
+ * (0x426C6163 when cleared is false in all three releases). Portable builds reject slot 10
+ * and skip the save record check for empty cells. With cleared set, each returns -1 unless
+ * one of the record's three save parts
  * (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[record].field_0x4[i]) has
  * field_0x0 set. The select mode moves the first index with left and right and the second with up
  * and down, so they are read as column and row. */
