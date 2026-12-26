@@ -29,9 +29,9 @@ class GravitySignBoard : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Calls fn_80293B1C and requests GRAVITYSIGNBOARD.BIN (name inferred). */
+    /* Calls CreateStageGravityState and requests GRAVITYSIGNBOARD.BIN (name inferred). */
     static void Initialize();
-    /* Calls fn_80293AE4 (name inferred). */
+    /* Calls DestroyStageGravityState (name inferred). */
     static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
@@ -97,12 +97,12 @@ GravitySignBoard::~GravitySignBoard() {
 }
 
 void GravitySignBoard::Initialize() {
-    fn_80293B1C();
+    CreateStageGravityState();
     RequestResource("GRAVITYSIGNBOARD.BIN", REQUEST_BIN);
 }
 
 void GravitySignBoard::Finalize() {
-    fn_80293AE4();
+    DestroyStageGravityState();
 }
 
 void GravitySignBoard::Create(SetAdapter *owner) {
@@ -110,14 +110,14 @@ void GravitySignBoard::Create(SetAdapter *owner) {
 }
 
 void GravitySignBoard::UpdateBody(float dt) {
-    if (m_gravityIndex != fn_80293AC8()) {
+    if (m_gravityIndex != GetStageGravityDirection()) {
         m_flags.Set(0);
     }
 
     /* The gravity direction changed: start turning from the current turn to the new direction. */
     if (m_flags.Test(0)) {
         m_turnFrom = m_turn;
-        m_gravityIndex = fn_80293AC8();
+        m_gravityIndex = GetStageGravityDirection();
         BuildTurnMatrix(&m_turnTo, Gravity::Utility::GetVector(m_gravityIndex));
         m_timer = 0.0f;
         m_state = 1;
@@ -160,7 +160,7 @@ void GravitySignBoard::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
-    m_gravityIndex = fn_80293AC8();
+    m_gravityIndex = GetStageGravityDirection();
     BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
 }
 

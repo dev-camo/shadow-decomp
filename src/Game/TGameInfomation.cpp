@@ -80,7 +80,7 @@ TGameInfomation::~TGameInfomation() {
     GiMissionTarget::UnloadModels();
     fn_800BECB0();
     if (lbl_805EE68C != 0) {
-        fn_802E0600(lbl_805EE68C);
+        RasterCacheDestroyTexDictionary(lbl_805EE68C);
         lbl_805EE68C = 0;
     }
 }

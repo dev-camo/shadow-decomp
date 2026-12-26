@@ -384,7 +384,7 @@ bool ResourceOneFile::UnloadFiles() {
 
     for (int i = m_recordCount - 1; i >= 0; i--) {
         if (m_records[i].type == Record::TYPE_TXD) {
-            fn_802E0600(static_cast<RwTexDictionary *>(m_records[i].data));
+            RasterCacheDestroyTexDictionary(static_cast<RwTexDictionary *>(m_records[i].data));
             m_records[i].data = NULL;
             m_records[i].table = NULL;
             m_records[i].type = Record::TYPE_NONE;

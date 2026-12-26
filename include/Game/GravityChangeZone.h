@@ -21,11 +21,11 @@ struct GravityChangeZoneParams {
 CHECK_SIZEOF(GravityChangeZoneParams, 0x4);
 
 /* GravityChangeZone (class name from RTTI). When fn_8015D2EC accepts a hit on the zone
- * model, the callback sets a flag. UpdateBody consumes the flag on its next check. It tries
- * to start effect 0xE if the previous effect has expired, asks fn_80293928 to set the gravity
- * direction, sets the state of a nonzero com id to 1 and requests sound 0x773B.
+ * model, the callback sets a flag. UpdateBody consumes the flag on its next check. It tries to
+ * start effect 0xE if the previous effect has expired, asks SetStageGravityDirection to set the
+ * gravity direction, sets the state of a nonzero com id to 1 and requests sound 0x773B.
  *
- * That update leaves m_state alone. Otherwise the gadget uses state 2 when fn_80293AC8
+ * That update leaves m_state alone. Otherwise the gadget uses state 2 when GetStageGravityDirection
  * returns the configured index and state 1 when it differs. The gravity setter does nothing
  * without a gravity state object and the getter then returns 0. Behaviour, method names and
  * member names are inferred. */
@@ -36,10 +36,10 @@ class GravityChangeZone : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Calls fn_80293B1C and requests GRAVITYCHANGESWITCH.BIN and GRAVITYCHANGEZONE.BIN
+    /* Calls CreateStageGravityState and requests GRAVITYCHANGESWITCH.BIN and GRAVITYCHANGEZONE.BIN
      * (name inferred). */
     static void Initialize();
-    /* Calls fn_80293AE4 (name inferred). */
+    /* Calls DestroyStageGravityState (name inferred). */
     static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);

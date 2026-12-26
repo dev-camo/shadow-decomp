@@ -444,8 +444,8 @@ class CollisionResultList {
     /* Returns first unless bit 0x2 of its flags is set, in which case it returns null (USA
      * 0x8002735C). The original does not test first for null. */
     SonicteamUSA::System::Collision::CollisionResult *GetFirst();
-    /* The result count (name and const inferred). The append at USA (GUPE8P) 0x80026B98
-     * compares the stored count as unsigned. fn_8026EF38 tests it as signed at 0x8026EF58
+    /* The result count (name and const inferred). The append at USA (GUPE8P) 0x80026B98 compares
+     * the stored count as unsigned. ComputeSphereCollisionPush tests it as signed at 0x8026EF58
      * and calls the copy of Size at 0x8026F0B4 when averaging its offsets. UnkPtrList_80028B30
      * also returns a signed size over an unsigned count. */
     s32 Size() const {
@@ -518,9 +518,9 @@ class UnkWorld_80020D40 {
                 std::intptr_t context,
                 SonicteamUSA::System::Collision::CollisionResultList *negativeHits);
     /* Collects the hits of sphere moved along motion. previous is the list that the previous call
-     * of a loop returned, or 0; the caller deletes it (fn_8026F204). The meaning of arg8 is
-     * unknown: the blocks' test receives its negation, and the probes' test receives previous only
-     * when it is set. */
+     * of a loop returned, or 0; the caller deletes it (SlideSphereThroughCollision). The meaning
+     * of arg8 is unknown: the blocks' test receives its negation, and the probes' test receives
+     * previous only when it is set. */
     SonicteamUSA::System::Collision::CollisionResultList *
     fn_80021934(const UnkSphere_80021C04 *sphere, Vector3 *motion, int flags, int group,
                 SonicteamUSA::System::Collision::CollisionResultList *previous,

@@ -13,7 +13,7 @@ bool fn_80043A64(RpWorld *world, const char *file, int line) {
 }
 
 bool fn_80043A40(RwTexDictionary *txd, const char *file, int line) {
-    fn_802E0600(txd);
+    RasterCacheDestroyTexDictionary(txd);
     return true;
 }
 
@@ -49,7 +49,7 @@ bool TDestroyManager::DestroyNext() {
             RpClumpDestroy(entry->clump);
         }
     } else if (entry->texDict != NULL) {
-        fn_802E0600(entry->texDict);
+        RasterCacheDestroyTexDictionary(entry->texDict);
     }
     m_entries.erase(entry);
     return true;

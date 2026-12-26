@@ -29,7 +29,7 @@ bool AdvDigitFontLoader::Load() {
 bool AdvDigitFontLoader::Unload() {
     m_font.reset();
     if (m_txd != 0) {
-        fn_802E0600(m_txd);
+        RasterCacheDestroyTexDictionary(m_txd);
         m_txd = 0;
     }
     return true;

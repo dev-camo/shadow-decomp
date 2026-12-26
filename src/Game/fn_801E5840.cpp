@@ -150,7 +150,7 @@ extern "C" void fn_801E59C4(void) {
     CLIGHT::Instance();
     UnkLightColliManager_801EEA70::Instance();
     TTextureChangeManagerSingleton::Instance();
-    fn_802E05A8();
+    RasterCacheGetCount();
     ProbeWorldSingleton::Instance();
     UnkProbeHitPool::Instance();
     SonicteamUSA::System::Collision::UnkResultPool::Instance();

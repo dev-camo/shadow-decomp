@@ -155,7 +155,7 @@ void TMessageDisp::Unload() {
     ReleaseFont(NULL);
 
     if (m_txd != NULL) {
-        fn_802E0600(m_txd);
+        RasterCacheDestroyTexDictionary(m_txd);
         m_txd = NULL;
     }
     if (m_table != NULL) {

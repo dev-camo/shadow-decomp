@@ -197,7 +197,7 @@ template <> inline void TOneFileAsync<void>::ReadStream(RwTexDictionary *) {
 template <> inline void TOneFileAsync<RwTexDictionary>::ReadStream(RwTexDictionary *) {
     if (RwStreamFindChunk(m_stream, rwID_TEXDICTIONARY, NULL, NULL)) {
         m_result = RwTexDictionaryStreamRead(m_stream);
-        fn_802E0658(m_result);
+        RasterCacheAddTexDictionary(m_result);
     }
 }
 

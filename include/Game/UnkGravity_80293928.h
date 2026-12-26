@@ -4,29 +4,28 @@
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
-/* The stage's gravity direction (placeholder names except for GetVector; the behaviour is inferred
- * from the GravityChangeCollision gadget). The pointer at
- * lbl_UnkGravityState_805F0340 refers to a separately allocated four-byte state holding the current
- * direction index in the file's table of six directions (0x8058436C in USA (GUPE8P)): +y, -y, +x,
- * -x, +z and -z. */
+/* The stage's gravity direction (names inferred except for GetVector; the behaviour is inferred
+ * from the GravityChangeCollision gadget). The pointer g_stageGravityState refers to a separately
+ * allocated four-byte state holding the current direction index in the file's table of six
+ * directions (0x8058436C in USA (GUPE8P)): +y, -y, +x, -x, +z and -z. */
 class UnkGravityState_805F0340;
 
 extern "C" {
-extern UnkGravityState_805F0340 *lbl_UnkGravityState_805F0340;
+extern UnkGravityState_805F0340 *g_stageGravityState;
 /* Creates the state object with index 0 unless it exists (the gravity gadgets' initialize hook
  * calls it:
  * GravityChangeCollision, GravitySignBoard). */
-void fn_80293B1C(void);
+void CreateStageGravityState(void);
 /* Deletes the state object (called from the same gadgets' finalize hook). */
-void fn_80293AE4(void);
+void DestroyStageGravityState(void);
 /* The current index, or 0 when the state object does not exist. */
-int fn_80293AC8(void);
+int GetStageGravityDirection(void);
 /* Stores index, then sends a Player::SetGravityCommand carrying the new direction vector to the
  * character info that PlayerManager::GetPlayer returns for g_player1Id, when it still exists, and
  * to those NpcManager::GetNpc returns for 1 to 13 that have not expired (which characters these are
  * is not understood). A command whose allocation fails is passed on as null. Does nothing when the
  * state object does not exist. */
-void fn_80293928(int index);
+void SetStageGravityDirection(int index);
 }
 
 namespace Gravity {

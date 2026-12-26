@@ -27,11 +27,11 @@ class AdvDigitFontLoader {
      * and both setup calls to succeed). Calling again without Unload() overwrites m_txd without
      * releasing the previous dictionary. */
     bool Load();
-    /* Resets m_font and releases m_txd via fn_802E0600 if non-null, clearing m_txd. Always returns
-     * true. Because TGiNumberDisplay borrows its texture and raster from m_txd and the implicit
-     * destructor only destroys m_font, callers must unload explicitly before dropping a loaded
-     * owner and must stop drawing through any retained copy of m_font before unload releases
-     * m_txd. */
+    /* Resets m_font and releases m_txd via RasterCacheDestroyTexDictionary if non-null, clearing
+     * m_txd. Always returns true. Because TGiNumberDisplay borrows its texture and raster from
+     * m_txd and the implicit destructor only destroys m_font, callers must unload explicitly
+     * before dropping a loaded owner and must stop drawing through any retained copy of m_font
+     * before unload releases m_txd. */
     bool Unload();
 
     /* 0x0 */ boost::shared_ptr<TGiNumberDisplay> m_font;
