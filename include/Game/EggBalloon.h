@@ -29,11 +29,11 @@ namespace EggBalloon {
  * of EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
  * (fn_8014565C); the EGG_BALLOON descriptor has no create function. While a command keeps its
  * firing time running it passes shots (fn_80051C34) from three of six frames or drop requests
- * (fn_80209B58) from another frame; command kind 3 clears the other kinds' firing, aiming and drop
- * flags, and either sets FLAG_KIND3 with a new firing time or, when that flag is already set, adds
- * to the firing time; Fire does nothing for it. While either aiming flag is set it turns three of
- * its six aim frames towards the nearest character (towards the zero vector when there is none),
- * and without one it turns all six back towards zero. Update runs Aim and Fire only when
+ * (SpawnThrowBomb) from another frame; command kind 3 clears the other kinds' firing, aiming and
+ * drop flags, and either sets FLAG_KIND3 with a new firing time or, when that flag is already set,
+ * adds to the firing time; Fire does nothing for it. While either aiming flag is set it turns
+ * three of its six aim frames towards the nearest character (towards the zero vector when there is
+ * none), and without one it turns all six back towards zero. Update runs Aim and Fire only when
  * fn_80169CD0 returns false, whatever flags and firing time remain set. It switches to its second
  * model set once its health (400 at construction) falls below 300 (see Update, OnCommand, Aim and
  * OnAttack). Behaviour inferred; method, member and constant names are inferred unless PathObject
@@ -135,9 +135,10 @@ class SetEggBalloon : public PathObject {
      * otherwise, so a NaN interval is returned unchanged. Without either flag it passes nothing and
      * returns 1. */
     float FireShots();
-    /* When m_dropFrames[0] is not null, passes its position, the direction (0, -1, 0), the float
-     * 5 and a clear flag to fn_80209B58 (kind 0, task root 11). Returns 2 when m_shotInterval is 0
-     * or less (<= 0) and m_shotInterval otherwise, so a NaN interval is returned unchanged. */
+    /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse
+     * time 5 and a clear flag to SpawnThrowBomb (kind 0, task root 11). Returns 2 when
+     * m_shotInterval is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is
+     * returned unchanged. */
     float Drop();
     /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns
      * for FLAG_FIRE_3TO5 or FLAG_FIRE_0TO2, or what Drop returns for FLAG_DROP, testing the flags

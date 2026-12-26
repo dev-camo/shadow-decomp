@@ -128,7 +128,7 @@ void BakudanManager::Update() {
                     velocity = RotateX(velocity, DegreesToRadians(fn_8040EC80(-5.0f, 5.0f)));
                     UnkParams_80145B58 params(start, velocity, m_owner->m_setData.bakudanTime,
                                               false);
-                    bomb->fn_8020BFBC(&params);
+                    bomb->Launch(&params);
                     m_bombs[2].reset();
                     AudioManager::Instance()->Play(0x6037, &start, 0, SE_OPTION_POSITION);
                 }
@@ -149,9 +149,9 @@ void BakudanManager::SpawnAll() {
     for (int i = 0; i < 3; i++) {
         boost::weak_ptr<ThrowBomb> &slot = m_bombs[i];
         if (slot.expired()) {
-            slot = fn_80209908(TaskManager::Instance()->GetTaskRoot(14), 1);
+            slot = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 1);
             if (boost::shared_ptr<ThrowBomb> bomb = slot.lock()) {
-                bomb->fn_8020BF94(0.0f);
+                bomb->SetAlpha(0.0f);
             }
         }
     }
@@ -161,7 +161,7 @@ void BakudanManager::SpawnAll() {
 void BakudanManager::ClearAll() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            bomb->fn_8020BF9C();
+            bomb->Finish();
             m_bombs[i].reset();
         }
     }
@@ -173,15 +173,15 @@ void BakudanManager::ClearAll() {
 void BakudanManager::Refill() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            float alpha = bomb->fn_8020BF8C() + fn_8017C3B0(m_owner);
+            float alpha = bomb->GetAlpha() + fn_8017C3B0(m_owner);
             if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            bomb->fn_8020BF94(alpha);
+            bomb->SetAlpha(alpha);
         } else {
-            m_bombs[i] = fn_80209908(TaskManager::Instance()->GetTaskRoot(14), 1);
+            m_bombs[i] = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(14), 1);
             if (boost::shared_ptr<ThrowBomb> created = m_bombs[i].lock()) {
-                created->fn_8020BF94(0.0f);
+                created->SetAlpha(0.0f);
             }
         }
     }
@@ -193,12 +193,12 @@ void BakudanManager::Refill() {
 void BakudanManager::FadeOut() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            float alpha = bomb->fn_8020BF8C() - fn_8017C3B0(m_owner);
+            float alpha = bomb->GetAlpha() - fn_8017C3B0(m_owner);
             if (alpha < 0.0f) {
-                bomb->fn_8020BF9C();
+                bomb->Finish();
                 m_bombs[i].reset();
             } else {
-                bomb->fn_8020BF94(alpha);
+                bomb->SetAlpha(alpha);
             }
         }
     }
@@ -212,7 +212,7 @@ void BakudanManager::UpdatePositions() {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
             Unk801A4430 *frames = m_owner->fn_8017CC74();
             if (frames != 0 && frames->fn_801A46E4(s_bombFrames[i]) != 0) {
-                bomb->fn_8020C194(frames->fn_801A46E4(s_bombFrames[i]));
+                bomb->SetMatrix(frames->fn_801A46E4(s_bombFrames[i]));
             }
         }
     }

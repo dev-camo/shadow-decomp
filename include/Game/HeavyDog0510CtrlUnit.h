@@ -65,9 +65,9 @@ class HeavyDog0510CtrlUnit_FixLookCharCamera : public HeavyDog0510CtrlUnit,
 CHECK_SIZEOF(HeavyDog0510CtrlUnit_FixLookCharCamera, 0x54);
 
 /* Holds a weak pointer to a thrown bomb. The constructor creates the bomb under the boss task
- * (fn_80209908, kind 0) and, when the weak pointer then locks, passes the bomb a record built
+ * (CreateThrowBomb, kind 0) and, when the weak pointer then locks, passes the bomb a record built
  * from position, velocity, HeavyDog0510VarParam::field_0x1DC and true. The destructor calls
- * ThrowBomb::fn_8020BF9C on the bomb when it still exists, and Update returns true once it no
+ * ThrowBomb::Finish on the bomb when it still exists, and Update returns true once it no
  * longer does (the parameter names are inferred). */
 class HeavyDog0510CtrlUnit_Bomb : public HeavyDog0510CtrlUnit {
   public:
@@ -76,7 +76,7 @@ class HeavyDog0510CtrlUnit_Bomb : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510CtrlUnit_Bomb();
     virtual bool Update(float arg);
 
-    /* The result of fn_80209908 (name inferred; pointee type as that function's). */
+    /* The result of CreateThrowBomb (name inferred; pointee type as that function's). */
     /* 0x10 */ boost::weak_ptr<ThrowBomb> m_bomb;
 };
 CHECK_SIZEOF(HeavyDog0510CtrlUnit_Bomb, 0x28);

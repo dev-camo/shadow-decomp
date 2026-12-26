@@ -643,14 +643,14 @@ float SetEggBalloon::Drop() {
     if (m_dropFrames[0] != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_dropFrames[0]);
         Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
-        Vector3 direction(0.0f, -1.0f, 0.0f);
+        Vector3 velocity(0.0f, -1.0f, 0.0f);
         UnkParams_80145B58 params;
 
         params.field_0x0 = position;
-        params.field_0xC = direction;
+        params.field_0xC = velocity;
         params.field_0x18 = 5.0f;
         params.field_0x20 = false;
-        fn_80209B58(TaskManager::Instance()->GetTaskRoot(11), 0, &params);
+        SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(11), 0, &params);
     }
 
     return m_shotInterval <= 0.0f ? 2.0f : m_shotInterval;

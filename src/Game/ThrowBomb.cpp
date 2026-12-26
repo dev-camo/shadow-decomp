@@ -1,8 +1,8 @@
 /* The thrown bomb (ThrowBombImpl, the implementation of the ThrowBomb interface), the task that
  * updates it (ThrowBombTask), the object that stands for it while a character's vacuum pulls it in
- * (VacuumThrowBomb), and fn_80209908 and fn_80209B58, which create it. Class names from RTTI; the
- * file name is inferred from the interface. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first).
+ * (VacuumThrowBomb), and CreateThrowBomb and SpawnThrowBomb, which create it. Class names from
+ * RTTI; the file name is inferred from the interface. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first).
  *
  * The bomb's two character info handlers and its attack callback are boost::function objects
  * built with boost::bind(&ThrowBombImpl::method, this, _1); their managers, invokers and copy
@@ -101,7 +101,7 @@ static inline int GetStageGroup() {
 /* ThrowBombImpl (class name from RTTI, with ThrowBomb at offset 0 and
  * enable_shared_from_this<ThrowBombImpl> at 4 as its bases): a bomb that falls, bounces off the
  * collision and explodes when its fuse runs out or when an attack with bit 0x200 hits it while it
- * flies. Touching something does not explode it at once: after fn_8020BFBC with the record's flag
+ * flies. Touching something does not explode it at once: after Launch with the record's flag
  * set, a throw (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the
  * bomb explodes and ends its task on a later Update whose dt takes the fuse below zero (UpdateTimer
  * does not count while play is stopped, and a zero dt leaves it at zero). A character can pick it
@@ -109,7 +109,7 @@ static inline int GetStageGroup() {
  *
  * Unchecked: CreateCollision keeps whatever fn_800C7DEC returns, which can be null, but Release and
  * the pickup, throw, cast and vacuum commands call m_colli's slots without a check, so they require
- * the collision object that fn_8020BFBC creates. The handlers and the attack callback bind the raw
+ * the collision object that Launch creates. The handlers and the attack callback bind the raw
  * this pointer: their owners must not call them after the bomb is destroyed. Member and method names
  * are inferred from the code. */
 class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<ThrowBombImpl> {
@@ -133,14 +133,14 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
 
     /* Places the model at matrix (node frame of m_model replaced by it) and moves the effect to
      * its node's position, or to matrix when the effect follows no node. */
-    virtual void fn_8020C194(const Matrix34 *matrix);
+    virtual void SetMatrix(const Matrix34 *matrix);
     /* Starts the bomb at the record's position with its velocity, fuse time (field_0x18) and
      * explosion radius (field_0x1C), creates the collision object and, when the record's flag is
      * set, makes the bomb explode on touch. Requires params non-null. */
-    virtual void fn_8020BFBC(const UnkParams_80145B58 *params);
-    virtual void fn_8020BF9C();
-    virtual void fn_8020BF94(float alpha);
-    virtual float fn_8020BF8C();
+    virtual void Launch(const UnkParams_80145B58 *params);
+    virtual void Finish();
+    virtual void SetAlpha(float alpha);
+    virtual float GetAlpha();
 
     /* Advances the bomb by dt: explodes it when the fuse runs out, otherwise updates the colour
      * and the state. */
@@ -254,7 +254,8 @@ class VacuumThrowBomb : public VacuumObject {
 };
 CHECK_SIZEOF(VacuumThrowBomb, 0x10);
 
-static void fn_80209698(VacuumCommand *command, const boost::weak_ptr<ThrowBombImpl> &bomb);
+static void CreateVacuumThrowBomb(VacuumCommand *command,
+                                  const boost::weak_ptr<ThrowBombImpl> &bomb);
 
 /* The predicate of the bomb's collision tests (name inferred): rejects the bomb's own collision
  * object (the context) and the records with flags 0x140000. */
@@ -395,10 +396,10 @@ void ThrowBombImpl::SetTransform(const Vector3 &position, const UnkRotation3 &ro
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
     matrix.RotateZ(rotation.z);
-    fn_8020C194(&matrix);
+    SetMatrix(&matrix);
 }
 
-void ThrowBombImpl::fn_8020C194(const Matrix34 *matrix) {
+void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
     if (m_model.m_count > 0) {
         RwFrame *frame = m_model.fn_801A3750();
 
@@ -458,12 +459,12 @@ void ThrowBombImpl::UpdateContacts() {
         &sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
 }
 
-void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
+void ThrowBombImpl::Launch(const UnkParams_80145B58 *params) {
     Matrix34 matrix;
 
     matrix.SetIdentity();
     matrix.Translate(params->field_0x0);
-    fn_8020C194(&matrix);
+    SetMatrix(&matrix);
     m_charInfo->m_position = params->field_0x0;
     m_charInfo->field_0x18 = params->field_0xC;
     m_timer = params->field_0x18;
@@ -478,15 +479,15 @@ void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
     m_spin = RandomSpin();
 }
 
-void ThrowBombImpl::fn_8020BF9C() {
+void ThrowBombImpl::Finish() {
     Kill();
 }
 
-void ThrowBombImpl::fn_8020BF94(float alpha) {
+void ThrowBombImpl::SetAlpha(float alpha) {
     m_alpha = alpha;
 }
 
-float ThrowBombImpl::fn_8020BF8C() {
+float ThrowBombImpl::GetAlpha() {
     return m_alpha;
 }
 
@@ -673,8 +674,8 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
 
     case 0x14: /* VacuumCommand */
         if (m_state == STATE_FLYING) {
-            fn_80209698(static_cast<VacuumCommand *>(&command),
-                        boost::weak_ptr<ThrowBombImpl>(shared_from_this()));
+            CreateVacuumThrowBomb(static_cast<VacuumCommand *>(&command),
+                                  boost::weak_ptr<ThrowBombImpl>(shared_from_this()));
             m_charInfo->m_target->ClearFlags(1);
             m_colli->UnkSlot2(-1);
             m_state = STATE_VACUUMED;
@@ -699,7 +700,7 @@ void ThrowBombImpl::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args)
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix = m_grabMatrix * matrix;
-        fn_8020C194(&matrix);
+        SetMatrix(&matrix);
     }
 }
 
@@ -824,15 +825,15 @@ void ThrowBombTask::Update(float dt) {
     m_bomb.get()->Update(dt);
 }
 
-void fn_80209B58(Task *parent, int kind, const UnkParams_80145B58 *params) {
+void SpawnThrowBomb(Task *parent, int kind, const UnkParams_80145B58 *params) {
     boost::shared_ptr<ThrowBombImpl> bomb =
         boost::shared_ptr<ThrowBombImpl>(new ThrowBombImpl(kind));
 
-    bomb->fn_8020BFBC(params);
+    bomb->Launch(params);
     new ThrowBombTask(parent, bomb);
 }
 
-boost::weak_ptr<ThrowBomb> fn_80209908(Task *parent, int kind) {
+boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, int kind) {
     boost::shared_ptr<ThrowBombImpl> bomb =
         boost::shared_ptr<ThrowBombImpl>(new ThrowBombImpl(kind));
 
@@ -843,7 +844,8 @@ boost::weak_ptr<ThrowBomb> fn_80209908(Task *parent, int kind) {
 /* Creates the VacuumThrowBomb that stands for bomb while command's vacuum pulls it in, places it at
  * the bomb's position and rotation, and creates its VacuumObjectTask (name inferred). Requires the
  * bomb to exist. */
-static void fn_80209698(VacuumCommand *command, const boost::weak_ptr<ThrowBombImpl> &bomb) {
+static void CreateVacuumThrowBomb(VacuumCommand *command,
+                                  const boost::weak_ptr<ThrowBombImpl> &bomb) {
     VacuumThrowBomb *vacuumBomb = new VacuumThrowBomb(command, bomb);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(vacuumBomb);
 
@@ -879,7 +881,7 @@ void VacuumThrowBomb::Shoot(const Vector3 *velocity) {
 
 void VacuumThrowBomb::OnArrived() {
     if (boost::shared_ptr<ThrowBombImpl> bomb = m_bomb.lock()) {
-        bomb->fn_8020BF9C();
+        bomb->Finish();
     }
 }
 

@@ -186,7 +186,7 @@ extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
 /* Returns the matrix's translation, read element by element with Matrix34::At (behaviour from its
  * body; the by-value result is inferred: the HEALING_UNIT gadget's unit takes the destination's
  * address before the call and assigns the result to it). The const reference is inferred (the code
- * is that of a pointer parameter): ThrowBombImpl's fn_8020C194 passes Matrix34::Product's by-value
+ * is that of a pointer parameter): ThrowBombImpl's SetMatrix passes Matrix34::Product's by-value
  * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
  * sp+0x60. */
 extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
