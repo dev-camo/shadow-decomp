@@ -24,13 +24,12 @@ class Executer : public Task {
 
     /* Assigns factory to m_factory. */
     void SetFactory(const boost::shared_ptr<Behavior::Factory> &factory);
-    /* m_factory must already be set and the id of args valid for it: the factory is called
-     * without a null check (0x800A7F44-0x800A7F54), and Shadow's factory uses the id as a table
-     * index without a range check. Asks m_factory for the behaviour of that id and sets field_0x48
-     * to 10. When the factory returns a behaviour and its slot 1 accepts the change (see
-     * Behavior), calls slot 3 of the current behaviour (when there is one), makes the new one
-     * current, calls its slot 2 and returns true; otherwise returns false and keeps the current
-     * behaviour. */
+    /* m_factory must already be set and the id of args valid for it: the factory is called without
+     * a null check (0x800A7F44-0x800A7F54), and Shadow's factory uses the id as a table index
+     * without a range check. Asks m_factory for the behaviour of that id and sets m_waitTalkingTime
+     * to 10. When the factory returns a behaviour and its slot 1 accepts the change (see Behavior),
+     * calls slot 3 of the current behaviour (when there is one), makes the new one current, calls
+     * its slot 2 and returns true; otherwise returns false and keeps the current behaviour. */
     bool ChangeBehavior(const Behavior::InitializeArgs &args);
     /* True when there is a current behaviour and its m_id is id. */
     bool IsBehavior(Behavior::Type::Id id);
@@ -43,8 +42,8 @@ class Executer : public Task {
     void UpdateGravity();
     /* Turns the player's rotation towards a target rotation (see the definition). */
     void UpdateRotation(float dt);
-    /* Counts down field_0x48 and sends a Player::WaitTalkingCommand when it runs out (see the
-     * definition). */
+    /* Counts down m_waitTalkingTime and sends a Player::WaitTalkingCommand when it runs out (see
+     * the definition). */
     void UpdateWaitTalking(float dt);
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
@@ -53,9 +52,9 @@ class Executer : public Task {
     /* 0x40 */ u8 field_0x40[0x48 - 0x40];
     /* The constructor and ChangeBehavior set it to 10; UpdateWaitTalking counts it down from 20
      * between the Player::WaitTalkingCommands that it sends. */
-    /* 0x48 */ float field_0x48;
+    /* 0x48 */ float m_waitTalkingTime;
     /* UpdateWaitTalking increments it for each Player::WaitTalkingCommand that it sends. */
-    /* 0x4C */ int field_0x4C;
+    /* 0x4C */ int m_waitTalkingCount;
 
   private:
     /* Reconstruction safeguard: the constructor stores the executer in its player's m_executer and

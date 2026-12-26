@@ -4,7 +4,7 @@
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
@@ -18,14 +18,13 @@ namespace Behavior {
  * TU. */
 class InitializeArgsGrind : public InitializeArgs {
   public:
-    InitializeArgsGrind(const UnkHandle_800ABCE8 &handle)
-        : InitializeArgs(Type::Grind), m_handle(handle) {}
+    InitializeArgsGrind(const Path &path) : InitializeArgs(Type::Grind), m_path(path) {}
     virtual ~InitializeArgsGrind() {}
 
-    /* 0x08 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x08 */ Path m_path;
 };
 CHECK_SIZEOF(InitializeArgsGrind, 0x10);
-CHECK_OFFSETOF(InitializeArgsGrind, m_handle, 0x08);
+CHECK_OFFSETOF(InitializeArgsGrind, m_path, 0x08);
 
 /* Player::Behavior::Grind (class name from RTTI at USA (GUPE8P) 0x804AFF70, with
  * Player::Behavior::Behavior as its only base): player rail-grinding behaviour (name "Grind"), 0x70
@@ -42,7 +41,7 @@ class Grind : public Behavior {
      * squared distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
      * (unchecked). */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_handle to
+    /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_path to
      * m_rail, enables rail attachment via fn_800ABAA4(&m_rail, true), initializes m_speed from
      * player velocity magnitude, clears m_flags and sets bit 0, zeroes m_offset, copies player up
      * and rail forward, projects velocity onto m_forward, sets the status bits Grind,
@@ -86,7 +85,7 @@ class Grind : public Behavior {
     /* Searches for an adjacent grind rail on the local +X side (outDir = 1) or -X side (outDir = 2)
      * selected by fn_80093C60 (written to *outDir when non-null) when the status bit HasInput is
      * set. */
-    UnkHandle_800ABCE8 fn_80081788(int *outDir);
+    Path fn_80081788(int *outDir);
     /* Updates player position and orientation along m_rail for step dt. */
     void fn_8008156C(float dt);
     /* Updates player position and orientation during a rail switch (m_state == 3). */
@@ -105,7 +104,7 @@ class Grind : public Behavior {
     /* 0x34 */ Vector3 m_forward;
     /* 0x40 */ Vector3 m_switchTargetPos;
     /* 0x4C */ Vector3 m_switchStartPos;
-    /* 0x58 */ UnkHandle_800ABCE8 m_rail;
+    /* 0x58 */ Path m_rail;
     /* 0x60 */ float m_switchTimer;
     /* 0x64 */ float m_speed;
     /* 0x68 */ UnkBitFlagWord<u32> m_flags;

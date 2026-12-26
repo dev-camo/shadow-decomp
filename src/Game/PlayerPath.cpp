@@ -1,9 +1,8 @@
 /* Player path-following implementation (Player::PathImpl, class name from RTTI in .rodata;
  * filename inferred from Player::PathImpl and adjacent Player* units). */
-#include "Game/MetersToUnits.h"
-#include "Game/UnkHandle_800ABCE8.h"
-
+#include "Game/PlayerPath.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PathCtrl.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -17,8 +16,8 @@
 #include <list>
 
 namespace {
-/* The distances from the path position within which fn_800ABECC takes the two kinds of path, and
- * the distance that the joint search covers (names inferred). */
+/* The distances from the path position within which Search takes the two kinds of path, and the
+ * distance that the joint search covers (names inferred). */
 const float s_distThreshold1 = MetersToUnits(1.0f);
 const float s_distThreshold2 = MetersToUnits(1.0f);
 const float s_jointSearchDist = MetersToUnits(60.0f);
@@ -29,80 +28,79 @@ namespace Player {
 
 class PathImpl {
   public:
-    /* Search parameters passed to fn_800ABECC (name inferred). */
+    /* Search parameters passed to Search (name inferred). */
     struct SearchParams {
         SearchParams(const Vector3 &p, const Vector3 &d, float r)
-            : pos(p), dir(d), radius(r), flag(false) {}
+            : pos(p), dir(d), radius(r), acceptAny(false) {}
 
         /* 0x00 */ Vector3 pos;
         /* 0x0C */ Vector3 dir;
         /* 0x18 */ float radius;
-        /* 0x1C */ bool flag;
+        /* 0x1C */ bool acceptAny;
     };
 
     PathImpl(const boost::shared_ptr<PlayerBase> &player);
     ~PathImpl();
 
-    void fn_800ACFF8(const SonicteamUSA::System::PathCtrl *path, int dir);
-    void fn_800ACF34();
-    bool fn_800ACB90();
-    int fn_800ACB2C(const Vector3 &pos, const Vector3 &dir, float radius, bool flag);
-    int fn_800ACADC();
-    bool fn_800ACA50();
-    void fn_800AC980();
-    bool fn_800AC8D4(float distance);
-    void fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up);
-    void fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot);
+    void SetPath(const SonicteamUSA::System::PathCtrl *path, int dir);
+    void SetBranchCallback();
+    bool SearchChaosControlPath();
+    Path::Kind SearchAt(const Vector3 &pos, const Vector3 &dir, float radius, bool acceptAny);
+    Path::Kind SearchAtPlayer();
+    bool MoveToPlayer();
+    void AlignToPlayer();
+    bool Move(float distance);
+    void GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up);
+    void SetTransform(const Vector3 &pos, const UnkRotation3 &rot);
     SonicteamUSA::System::JointPathData *
-    fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints);
+    SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *joints);
     SonicteamUSA::System::JointPathData *
-    fn_800AC47C(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag);
-    SonicteamUSA::System::JointPathData *
-    fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param);
-    int fn_800ABECC(const SearchParams &params);
-    SearchParams fn_800ABEA4(const Vector3 &pos, const Vector3 &dir, float radius);
-    SearchParams fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player);
+    SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag);
+    SonicteamUSA::System::JointPathData *OnBranch(SonicteamUSA::System::BranchCallBackParam &param);
+    Path::Kind Search(const SearchParams &params);
+    SearchParams MakeSearchParams(const Vector3 &pos, const Vector3 &dir, float radius);
+    SearchParams MakeSearchParams(const boost::shared_ptr<PlayerBase> &player);
 
     /* Inferred inline accessors: calling these through m_ptr in fn_800ABB48 and fn_800ABAA4 keeps
      * boost::shared_ptr<PathImpl>::operator->() out of line (USA (GUPE8P) 0x800ABAE0). */
-    int GetKind() const {
+    Path::Kind GetKind() const {
         return m_kind;
     }
-    void SetField0x30(bool flag) {
-        field_0x30 = flag;
+    void SetRotationBlend(bool blend) {
+        m_blendRotation = blend;
     }
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x08 */ Vector3 m_position;
     /* 0x14 */ Vector3 m_forward;
     /* 0x20 */ Vector3 m_up;
-    /* 0x2C */ s32 m_kind; /* name inferred */
-    /* 0x30 */ u8 field_0x30;
+    /* 0x2C */ Path::Kind m_kind;
+    /* 0x30 */ u8 m_blendRotation; /* a u8 like the parameter of fn_8001C91C that takes it */
     /* 0x34 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x8C */ int m_direction;
 };
 CHECK_SIZEOF(PathImpl, 0x90);
 
 PathImpl::PathImpl(const boost::shared_ptr<PlayerBase> &player)
-    : m_player(player), field_0x30(false) {}
+    : m_player(player), m_blendRotation(false) {}
 
 PathImpl::~PathImpl() {}
 
-void PathImpl::fn_800ACFF8(const SonicteamUSA::System::PathCtrl *path, int dir) {
+void PathImpl::SetPath(const SonicteamUSA::System::PathCtrl *path, int dir) {
     m_path = *path;
     m_direction = dir;
 }
 
-void PathImpl::fn_800ACF34() {
+void PathImpl::SetBranchCallback() {
     if (m_path.IsValid()) {
-        m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
+        m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));
     }
 }
 
 namespace {
 
 /* Path filter callbacks passed to fn_8001CDA0 (names inferred; mask 0x6000 is used by
- * fn_800ACB90, mask 0x88300 by fn_800ABECC). */
+ * SearchChaosControlPath, mask 0x88300 by Search). */
 bool FilterMain(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x88300) != 0;
 }
@@ -113,9 +111,9 @@ bool FilterGrind(const UnkPathFilterRecord_8001CDA0 *record) {
 
 } // namespace
 
-bool PathImpl::fn_800ACB90() {
+bool PathImpl::SearchChaosControlPath() {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
-    m_kind = 0;
+    m_kind = Path::KIND_NONE;
     Vector3 down(0.0f, 0.0f, -1.0f);
     if (pathManager->fn_8001CDA0(&m_path, 0.0f, &m_player->m_position, &down, &m_direction,
                                  FilterGrind, 0)) {
@@ -125,66 +123,68 @@ bool PathImpl::fn_800ACB90() {
         SonicteamUSA::System::UnkJointPathList_80019910 *joints =
             m_path.fn_80016BB4(s_jointSearchDist, 1, 0);
         if (joints != 0) {
-            SonicteamUSA::System::JointPathData *chosen = fn_800AC47C(joints, true);
+            SonicteamUSA::System::JointPathData *chosen = SelectJointByMission(joints, true);
             if (chosen != 0) {
                 fn_80018F1C(chosen, &m_path, &m_direction);
             }
             delete joints;
         }
-        fn_800AC8D4(0.0f);
+        Move(0.0f);
         m_direction = 0;
-        m_kind = 5;
-        m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
+        m_kind = Path::KIND_CHAOS_CONTROL;
+        m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));
         return true;
     }
     return false;
 }
 
-int PathImpl::fn_800ACB2C(const Vector3 &pos, const Vector3 &dir, float radius, bool flag) {
-    SearchParams params = fn_800ABEA4(pos, dir, radius);
-    params.flag = flag;
-    return fn_800ABECC(params);
+Path::Kind PathImpl::SearchAt(const Vector3 &pos, const Vector3 &dir, float radius,
+                              bool acceptAny) {
+    SearchParams params = MakeSearchParams(pos, dir, radius);
+    params.acceptAny = acceptAny;
+    return Search(params);
 }
 
-int PathImpl::fn_800ACADC() {
-    SearchParams params = fn_800ABDF8(m_player);
-    return fn_800ABECC(params);
+Path::Kind PathImpl::SearchAtPlayer() {
+    SearchParams params = MakeSearchParams(m_player);
+    return Search(params);
 }
 
-bool PathImpl::fn_800ACA50() {
-    SearchParams params = fn_800ABDF8(m_player);
+bool PathImpl::MoveToPlayer() {
+    SearchParams params = MakeSearchParams(m_player);
     if (m_path.IsValid()) {
         int dir;
         if (m_path.fn_80018150(&params.pos, &params.dir, &dir, params.radius)) {
-            fn_800AC8D4(0.0f);
+            Move(0.0f);
             return true;
         }
     }
     return false;
 }
 
-void PathImpl::fn_800AC980() {
-    SearchParams params = fn_800ABDF8(m_player);
+void PathImpl::AlignToPlayer() {
+    SearchParams params = MakeSearchParams(m_player);
     if (m_path.IsValid()) {
         if (m_path.fn_80018150(&params.pos, &params.dir, &m_direction, params.radius)) {
-            fn_800AC8D4(0.0f);
+            Move(0.0f);
         }
     }
 }
 
-bool PathImpl::fn_800AC8D4(float distance) {
+bool PathImpl::Move(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     bool moved = false;
     Vector3 pos;
     UnkRotation3 rot;
     if (m_path.IsValid()) {
-        moved = !pathManager->fn_8001C91C(&m_path, m_direction, &pos, distance, &rot, field_0x30);
-        fn_800AC724(pos, rot);
+        moved =
+            !pathManager->fn_8001C91C(&m_path, m_direction, &pos, distance, &rot, m_blendRotation);
+        SetTransform(pos, rot);
     }
     return moved;
 }
 
-void PathImpl::fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up) {
+void PathImpl::GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up) {
     if (m_path.IsValid()) {
         if (position != 0) {
             *position = m_position;
@@ -198,7 +198,7 @@ void PathImpl::fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up) {
     }
 }
 
-void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
+void PathImpl::SetTransform(const Vector3 &pos, const UnkRotation3 &rot) {
     m_position = pos;
     m_up = Vector3(0.0f, 1.0f, 0.0f);
     m_up = RotateY(m_up, rot.y);
@@ -211,7 +211,7 @@ void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
 }
 
 SonicteamUSA::System::JointPathData *
-PathImpl::fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
+PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
     SonicteamUSA::System::JointPathData *best = 0;
     float bestDot = -100.0f;
     Vector3 inputDir = m_player->m_inputVector;
@@ -246,7 +246,7 @@ PathImpl::fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
 }
 
 SonicteamUSA::System::JointPathData *
-PathImpl::fn_800AC47C(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
+PathImpl::SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
     u32 mask;
     switch (MissionManager::Instance()->m_selected) {
     case MISSION_DARK:
@@ -263,12 +263,12 @@ PathImpl::fn_800AC47C(SonicteamUSA::System::UnkJointPathList_80019910 *joints, b
 }
 
 SonicteamUSA::System::JointPathData *
-PathImpl::fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param) {
+PathImpl::OnBranch(SonicteamUSA::System::BranchCallBackParam &param) {
     SonicteamUSA::System::JointPathData *chosen;
     if (m_player->m_status.Test(PlayerStatus::ChaosControl)) {
-        chosen = fn_800AC47C(param.joints, false);
+        chosen = SelectJointByMission(param.joints, false);
     } else {
-        chosen = fn_800AC4F4(param.joints);
+        chosen = SelectJointByInput(param.joints);
     }
     if (chosen == 0 && param.joints->size() != 0) {
         chosen = &param.joints->front();
@@ -276,48 +276,49 @@ PathImpl::fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param) {
     return chosen;
 }
 
-int PathImpl::fn_800ABECC(const SearchParams &params) {
+Path::Kind PathImpl::Search(const SearchParams &params) {
     if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(
             &m_path, params.radius, &params.pos, &params.dir, &m_direction, FilterMain, 0)) {
-        if (params.flag || !(m_path.fn_80018030() | m_path.fn_80017E2C())) {
-            fn_800AC8D4(0.0f);
-            m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
+        if (params.acceptAny || !(m_path.fn_80018030() | m_path.fn_80017E2C())) {
+            Move(0.0f);
+            m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));
             u32 flags = m_path.GetFlags();
             if ((flags & 0x80200) != 0) {
                 Vector3 pos;
-                fn_800AC854(&pos, 0, 0);
-                if (params.flag || Distance(pos, params.pos) < s_distThreshold1) {
+                GetTransform(&pos, 0, 0);
+                if (params.acceptAny || Distance(pos, params.pos) < s_distThreshold1) {
                     if ((flags & 0x80000) != 0) {
-                        m_kind = 3;
+                        m_kind = Path::KIND_GRIND_DAMAGE;
                     } else {
-                        m_kind = 2;
+                        m_kind = Path::KIND_GRIND;
                     }
                     return m_kind;
                 }
             }
             if ((flags & 0x100) != 0) {
-                m_kind = 1;
+                m_kind = Path::KIND_LOOP;
                 return m_kind;
             }
             if ((flags & 0x8000) != 0) {
                 Vector3 pos;
-                fn_800AC854(&pos, 0, 0);
-                if (params.flag || Distance(pos, params.pos) < s_distThreshold2) {
-                    m_kind = 4;
+                GetTransform(&pos, 0, 0);
+                if (params.acceptAny || Distance(pos, params.pos) < s_distThreshold2) {
+                    m_kind = Path::KIND_DARK_SPIN;
                     return m_kind;
                 }
             }
         }
     }
-    m_kind = 0;
+    m_kind = Path::KIND_NONE;
     return m_kind;
 }
 
-PathImpl::SearchParams PathImpl::fn_800ABEA4(const Vector3 &pos, const Vector3 &dir, float radius) {
+PathImpl::SearchParams PathImpl::MakeSearchParams(const Vector3 &pos, const Vector3 &dir,
+                                                  float radius) {
     return SearchParams(pos, dir, radius);
 }
 
-PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player) {
+PathImpl::SearchParams PathImpl::MakeSearchParams(const boost::shared_ptr<PlayerBase> &player) {
     return SearchParams(player->m_position, player->GetForward(),
                         player->GetRadius() + MetersToUnits(4.0f));
 }
@@ -328,102 +329,99 @@ PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase>
  * binary (its name and body are unknown). The compiler writes its copy of an inline function behind
  * the first function that uses it. The copy of PathCtrl::IsValid stands here (USA (GUPE8P)
  * 0x800ABDCC), between two functions that do not use it, so another function that uses it was
- * defined here. In the RC1 prototype (disc ID GUPP8P), whose fn_800ACF34, fn_800ACA50, fn_800AC980
- * and fn_800AC8D4 do not test the path yet, the copy stands behind fn_800AC854 (0x800AB60C).
- * Revisit if the original function is found. */
+ * defined here. In the RC1 prototype (disc ID GUPP8P), whose SetBranchCallback, MoveToPlayer,
+ * AlignToPlayer and Move do not test the path yet, the copy stands behind GetTransform
+ * (0x800AB60C). Revisit if the original function is found. */
 bool UnkDeadStripped_800ABDCC(const SonicteamUSA::System::PathCtrl &path) {
     return path.IsValid();
 }
 
-static void EnsureImpl(UnkHandle_800ABCE8 *handle,
-                       const boost::shared_ptr<Player::PlayerBase> &player);
+namespace Player {
 
-UnkHandle_800ABCE8::UnkHandle_800ABCE8() : m_ptr() {}
+Path::Path() : m_impl() {}
 
-UnkHandle_800ABCE8::UnkHandle_800ABCE8(const boost::weak_ptr<CharInfo> &target,
-                                       SonicteamUSA::System::PathCtrl *path, int result)
-    : m_ptr() {
-    boost::shared_ptr<Player::PlayerBase> player =
-        boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
+Path::Path(const boost::weak_ptr<CharInfo> &character, SonicteamUSA::System::PathCtrl *pathCtrl,
+           int direction)
+    : m_impl() {
+    boost::shared_ptr<PlayerBase> player =
+        boost::dynamic_pointer_cast<PlayerBase>(character.lock());
     if (player) {
-        EnsureImpl(this, player);
-        m_ptr->fn_800ACFF8(path, result);
-        m_ptr->fn_800ACF34();
+        CreateImpl(player);
+        m_impl->SetPath(pathCtrl, direction);
+        m_impl->SetBranchCallback();
     }
 }
 
-UnkHandle_800ABCE8::~UnkHandle_800ABCE8() {}
+Path::~Path() {}
 
-extern "C" bool fn_800ABC68(UnkHandle_800ABCE8 *handle,
-                            const boost::shared_ptr<Player::PlayerBase> &player) {
-    EnsureImpl(handle, player);
-    return handle->m_ptr->fn_800ACB90();
+bool Path::SearchChaosControlPath(const boost::shared_ptr<PlayerBase> &player) {
+    CreateImpl(player);
+    return m_impl->SearchChaosControlPath();
 }
 
-extern "C" int fn_800ABC0C(UnkHandle_800ABCE8 *handle,
-                           const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &pos,
-                           const Vector3 &dir, float radius, bool arg5) {
-    EnsureImpl(handle, player);
-    return handle->m_ptr->fn_800ACB2C(pos, dir, radius, arg5);
+Path::Kind Path::SearchAt(const boost::shared_ptr<PlayerBase> &player, const Vector3 &position,
+                          const Vector3 &direction, float radius, bool acceptAny) {
+    CreateImpl(player);
+    return m_impl->SearchAt(position, direction, radius, acceptAny);
 }
 
-extern "C" int fn_800ABBD8(UnkHandle_800ABCE8 *handle,
-                           const boost::shared_ptr<Player::PlayerBase> &player) {
-    EnsureImpl(handle, player);
-    return handle->m_ptr->fn_800ACADC();
+Path::Kind Path::SearchAtPlayer(const boost::shared_ptr<PlayerBase> &player) {
+    CreateImpl(player);
+    return m_impl->SearchAtPlayer();
 }
 
-extern "C" bool fn_800ABBA4(UnkHandle_800ABCE8 *handle,
-                            const boost::shared_ptr<Player::PlayerBase> &player) {
-    EnsureImpl(handle, player);
-    return handle->m_ptr->fn_800ACA50();
+bool Path::MoveToPlayer(const boost::shared_ptr<PlayerBase> &player) {
+    CreateImpl(player);
+    return m_impl->MoveToPlayer();
 }
 
-extern "C" void fn_800ABB80(UnkHandle_800ABCE8 *handle) {
-    handle->m_ptr->fn_800AC980();
+void Path::AlignToPlayer() {
+    m_impl->AlignToPlayer();
 }
 
-extern "C" int fn_800ABB48(UnkHandle_800ABCE8 *handle) {
-    if (handle->m_ptr) {
-        return handle->m_ptr->GetKind();
+Path::Kind Path::GetKind() {
+    if (m_impl) {
+        return m_impl->GetKind();
     }
-    return 0;
+    return KIND_NONE;
 }
 
-extern "C" bool fn_800ABB14(UnkHandle_800ABCE8 *handle, float distance) {
-    if (handle->m_ptr) {
-        return handle->m_ptr->fn_800AC8D4(distance);
+bool Path::Move(float distance) {
+    if (m_impl) {
+        return m_impl->Move(distance);
     }
     return false;
 }
 
-extern "C" void fn_800ABAE8(const UnkHandle_800ABCE8 *handle, Vector3 *position, Vector3 *forward,
-                            Vector3 *up) {
-    if (handle->m_ptr) {
-        handle->m_ptr->fn_800AC854(position, forward, up);
+void Path::GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up) const {
+    if (m_impl) {
+        m_impl->GetTransform(position, forward, up);
     }
 }
 
-extern "C" void fn_800ABAA4(UnkHandle_800ABCE8 *handle, bool flag) {
-    if (handle->m_ptr) {
-        handle->m_ptr->SetField0x30(flag);
+void Path::SetRotationBlend(bool blend) {
+    if (m_impl) {
+        m_impl->SetRotationBlend(blend);
     }
 }
 
-static void EnsureImpl(UnkHandle_800ABCE8 *handle,
-                       const boost::shared_ptr<Player::PlayerBase> &player) {
-    if (!handle->m_ptr) {
-        handle->m_ptr = boost::shared_ptr<Player::PathImpl>(new Player::PathImpl(player));
+/* Makes the implementation if there is none yet. */
+void Path::CreateImpl(const boost::shared_ptr<PlayerBase> &player) {
+    if (!m_impl) {
+        m_impl = boost::shared_ptr<PathImpl>(new PathImpl(player));
     }
 }
+
+} // namespace Player
 
 /* Matching workaround: order-only stand-in for a function that the linker removed from the shipped
  * binary (its name and body are unknown). .sdata2 starts with 0, 1, -1 and 10 (USA (GUPE8P)
- * 0x805F2C30-0x805F2C3C), in front of the 40 of fn_800ABDF8, although only functions behind
- * fn_800ABDF8 and the static initialiser load them. The compiler creates a function's constants
- * when it generates the function, and it generates the last function of a file first, so one or
- * more functions in front of fn_800ABDF8, that is further down in the source, used the four values
- * in this order. One function at the end of the file stands for them. Revisit if they are found. */
+ * 0x805F2C30-0x805F2C3C), in front of the 40 of MakeSearchParams, although only functions behind
+ * MakeSearchParams and the static initialiser load them. The compiler creates a function's
+ * constants when it generates the function, and it generates the last function of a file first, so
+ * one or more functions in front of MakeSearchParams, that is further down in the source, used the
+ * four values in this order. One function at the end of the file stands for them. Revisit if they
+ * are found. */
 void UnkDeadStripped_800AB8BC(Vector3 *up, Vector3 *forward, float *distance) {
     up->Set(0.0f, 1.0f, 0.0f);
     forward->Set(0.0f, 0.0f, -1.0f);

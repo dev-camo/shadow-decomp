@@ -11,7 +11,7 @@
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerInput.h"
 #include "Game/PlayerWeaponBase.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "Game/WeaponBase.h"
 #include "layout_check.h"
 
@@ -34,21 +34,21 @@ class ControllerImpl {
     void UpdateDamage();
     void UpdateDeath();
 
-    /* Returns m_handle (name inferred).
+    /* Returns m_path (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor.
      * Controller::GetPathHandle calls the scoped pointer's operator-> out of line (USA (GUPE8P)
      * 0x8009EB60; its copy is at 0x8009EB78) and adds 0x10 to the result, which this compiler does
      * here when the operator supplies the object of an expanded inline call; `return
-     * &m_impl->m_handle` expands the operator in place (measured). Revisit when the original
-     * accessor is identified. */
-    UnkHandle_800ABCE8 *GetHandle() {
-        return &m_handle;
+     * &m_impl->m_path` expands the operator in place (measured). Revisit when the original accessor
+     * is identified. */
+    Path *GetPath() {
+        return &m_path;
     }
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
     /* The current control: ChangeControl replaces it, and Update calls its Update. */
     /* 0x08 */ boost::shared_ptr<Control::ControlBase> m_control;
-    /* 0x10 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x10 */ Path m_path;
     /* 0x18 */ boost::shared_ptr<Control::Factory> m_factory;
 };
 CHECK_SIZEOF(ControllerImpl, 0x20);
@@ -74,13 +74,13 @@ void ControllerImpl::Update(float dt) {
     UpdateDeath();
 
     if (SearchPath()) {
-        switch (fn_800ABB48(&m_handle)) {
-        case 1:
-            m_player->ReceiveCommand(new SetLoopPathCommand(m_handle, 2));
+        switch (m_path.GetKind()) {
+        case Path::KIND_LOOP:
+            m_player->ReceiveCommand(new SetLoopPathCommand(m_path, 2));
             break;
-        case 2:
-        case 3:
-            m_player->ReceiveCommand(new GrindCommand(m_handle, 2));
+        case Path::KIND_GRIND:
+        case Path::KIND_GRIND_DAMAGE:
+            m_player->ReceiveCommand(new GrindCommand(m_path, 2));
             break;
         }
     }
@@ -140,20 +140,20 @@ boost::shared_ptr<Control::ControlBase> UnkDeadStripped_8009F358(ControllerImpl 
  * returns 1, 2, 3 or 4. */
 bool ControllerImpl::SearchPath() {
     if (m_player->m_status.Test(PlayerStatus::IgnoreSearchPathUntilLeft)) {
-        if (fn_800ABBD8(&m_handle, m_player) == 0) {
+        if (m_path.SearchAtPlayer(m_player) == Path::KIND_NONE) {
             m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
         }
         return false;
     }
 
     if (m_player->m_status.Test(PlayerStatus::IgnoreSearchPath)) {
-        fn_8007684C(&m_handle);
+        m_path.Reset();
     } else {
-        switch (fn_800ABBD8(&m_handle, m_player)) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
+        switch (m_path.SearchAtPlayer(m_player)) {
+        case Path::KIND_LOOP:
+        case Path::KIND_GRIND:
+        case Path::KIND_GRIND_DAMAGE:
+        case Path::KIND_DARK_SPIN:
             return true;
         }
     }
@@ -325,8 +325,8 @@ bool Controller::HasShootingWeapon() {
     return m_impl->HasShootingWeapon();
 }
 
-UnkHandle_800ABCE8 *Controller::GetPathHandle() {
-    return m_impl->GetHandle();
+Path *Controller::GetPath() {
+    return m_impl->GetPath();
 }
 
 } // namespace Player

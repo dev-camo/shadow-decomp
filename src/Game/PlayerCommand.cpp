@@ -252,7 +252,7 @@ void SetLoopPathCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void GrindCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_executer->ChangeBehavior(Behavior::InitializeArgsGrind(m_handle));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsGrind(m_path));
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -268,7 +268,7 @@ void SpinDashCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void DarkSpinCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        player->m_executer->ChangeBehavior(Behavior::InitializeArgsDarkSpin(m_handle));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsDarkSpin(m_path));
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -672,7 +672,7 @@ void ElectricCircuitCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(
-            Behavior::InitializeArgsElectricCircuit(m_handle, m_flag));
+            Behavior::InitializeArgsElectricCircuit(m_path, m_blendRotation));
         m_flags |= FLAG_RECEIVED;
     }
 }

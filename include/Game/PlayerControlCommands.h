@@ -2,7 +2,7 @@
 #define GAME_PLAYERCONTROLCOMMANDS_H
 
 #include "Game/CharCommand.h"
-#include "Game/UnkHandle_800ABCE8.h"
+#include "Game/PlayerPath.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -68,11 +68,10 @@ CHECK_SIZEOF(PickupObjectCommand, 0x1C);
  * and fn_800ABB48 returns 2 or 3 for that handle. The member's name is inferred. */
 class GrindCommand : public PlayerCommand {
   public:
-    GrindCommand(const UnkHandle_800ABCE8 &handle, int priority)
-        : PlayerCommand(0x10D, priority), m_handle(handle) {}
+    GrindCommand(const Path &path, int priority) : PlayerCommand(0x10D, priority), m_path(path) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C38C */
 
-    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x14 */ Path m_path;
 };
 CHECK_SIZEOF(GrindCommand, 0x1C);
 
@@ -84,11 +83,11 @@ CHECK_SIZEOF(GrindCommand, 0x1C);
  * member's name is inferred. */
 class SetLoopPathCommand : public PlayerCommand {
   public:
-    SetLoopPathCommand(const UnkHandle_800ABCE8 &handle, int priority)
-        : PlayerCommand(0x10C, priority), m_handle(handle) {}
+    SetLoopPathCommand(const Path &path, int priority)
+        : PlayerCommand(0x10C, priority), m_path(path) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C4EC */
 
-    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x14 */ Path m_path;
 };
 CHECK_SIZEOF(SetLoopPathCommand, 0x1C);
 
@@ -189,11 +188,11 @@ CHECK_SIZEOF(SpinDashCommand, 0x14);
  * is at 0x800A11D0. Member name inferred. */
 class DarkSpinCommand : public PlayerCommand {
   public:
-    DarkSpinCommand(const UnkHandle_800ABCE8 &handle, int priority)
-        : PlayerCommand(0x10F, priority), m_handle(handle) {}
+    DarkSpinCommand(const Path &path, int priority)
+        : PlayerCommand(0x10F, priority), m_path(path) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C184 */
 
-    /* 0x14 */ UnkHandle_800ABCE8 m_handle;
+    /* 0x14 */ Path m_path;
 };
 CHECK_SIZEOF(DarkSpinCommand, 0x1C);
 
