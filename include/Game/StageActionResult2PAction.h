@@ -20,13 +20,13 @@ namespace StageAction {
 
 class Result2PAction : public IAction {
   public:
-    /* Freezes players via fn_800A8D48, locks stage action requests, saves
+    /* Freezes players via PlayerManager::EndAwake, locks stage action requests, saves
      * g_gameState.sequence.canSkipEvent, sets UnkManager_80074470::Instance()->field_0x14 = 1,
      * registers OnDraw on a layer in RenderLevel_SpriteFront (requires
      * RenderLevelManager::Instance() and the layer non-null), queues async loads of
      * "csdFiles/2P_Result" texlist and GNCP data (requires FileManager::Instance() non-null), and
      * resolves the 2P round outcome from player death states and ring counts (requires
-     * UnkManager_80074194::Instance() and StageStatus::Instance() live).
+     * PlayerManager::Instance() and StageStatus::Instance() live).
      *
      * Initial state contract: m_state and m_result are assigned only if both player CharInfo
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction
@@ -45,8 +45,8 @@ class Result2PAction : public IAction {
      * zeroed. The render layer must not dispatch OnDraw until construction completes
      * (single-threaded game loop: action creation runs before the frame's render pass). */
     Result2PAction();
-    /* Restores g_gameState.sequence.canSkipEvent, resumes players via fn_800A8DFC, deletes
-     * m_project, and frees delivered non-null m_texListData and m_projectData buffers via
+    /* Restores g_gameState.sequence.canSkipEvent, resumes players via PlayerManager::ShowPlayers,
+     * deletes m_project, and frees delivered non-null m_texListData and m_projectData buffers via
      * FreeMemory.
      *
      * Draw-callback teardown: deletes m_project without clearing m_layer->m_drawCallback; m_layer
@@ -62,16 +62,15 @@ class Result2PAction : public IAction {
      * StageAction::TryAgain on match end, StageAction::End on next round).
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
-     * UnkManager_80074194::Instance(), UnkManager_80074470::Instance(),
-     * UnkObject_801723E0::Instance(), a live block manager in state 7, and valid "Result"/"TimeUp"
-     * scenes in m_project. When both async buffers arrive, both `new CProject()` and
-     * `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
-     * checks). State 5 indexes g_gameState.sequence.characters with g_gameState.roundWinner (0 or
-     * 1). Every call subtracts g_gameState.frameTime.playFrameTime from m_timer before switching on
-     * m_state, so the time-up (state 0) and double-death (state 2) paths read and decrement m_timer
-     * before any assignment; only states 4 (initialized to 1.0f in Result2PAction() on
-     * single-player death) and 9/10 (initialized to 3.8f in state 7) test m_timer < 0.0f to control
-     * a transition. */
+     * PlayerManager::Instance(), UnkManager_80074470::Instance(), UnkObject_801723E0::Instance(), a
+     * live block manager in state 7, and valid "Result"/"TimeUp" scenes in m_project. When both
+     * async buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must succeed
+     * (both are dereferenced immediately without null checks). State 5 indexes
+     * g_gameState.sequence.characters with g_gameState.roundWinner (0 or 1). Every call subtracts
+     * g_gameState.frameTime.playFrameTime from m_timer before switching on m_state, so the time-up
+     * (state 0) and double-death (state 2) paths read and decrement m_timer before any assignment;
+     * only states 4 (initialized to 1.0f in Result2PAction() on single-player death) and 9/10
+     * (initialized to 3.8f in state 7) test m_timer < 0.0f to control a transition. */
     virtual void fn_8017458C(); /* 0x803508EC */
 
     /* Draws m_project when non-null (name inferred). */

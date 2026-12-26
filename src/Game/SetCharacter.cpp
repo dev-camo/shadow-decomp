@@ -11,7 +11,6 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_800B8000.h"
@@ -59,7 +58,7 @@ class SetCharacterTask : public Gadget {
     /* Reads the character from the owner's parameters (SetAdapter::GetParams copies them only when
      * the owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
      * gives for the id that fn_802285A0 returns for the character has not expired and its mission's
-     * word at 0xC is 2. Otherwise it takes the weak pointer that fn_8007488C returns for the
+     * word at 0xC is 2. Otherwise it takes the weak pointer that NpcManager::GetNpc returns for the
      * character, replaces it with fn_80076218's result when it has expired, and passes it to
      * PlaceCharacter unless that one has expired too (name and behaviour inferred). */
     void SetCharacter(SetAdapter *owner);
@@ -107,7 +106,7 @@ void SetCharacterTask::SetCharacter(SetAdapter *owner) {
         }
     }
 
-    boost::weak_ptr<CharInfo> charInfo = fn_8007488C(UnkManager_8006F754::Instance(), character);
+    boost::weak_ptr<CharInfo> charInfo = NpcManager::Instance()->GetNpc(character);
 
     if (charInfo.expired()) {
         charInfo = fn_80076218(character);

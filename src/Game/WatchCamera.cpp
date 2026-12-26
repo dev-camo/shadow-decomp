@@ -19,7 +19,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -307,7 +307,7 @@ void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
 bool SetWatchCamera::CanSeeTarget() {
     bool visible = true;
-    boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
 
     if (boost::shared_ptr<CharInfo> targetInfo = target.lock()) {
         Vector3 start = m_charInfo->m_position;
@@ -346,7 +346,7 @@ float SetWatchCamera::Shoot() {
 void SetWatchCamera::WanderSight() {
     switch (m_sightState) {
     case 0: {
-        boost::weak_ptr<CharInfo> center = fn_800A8C54(UnkManager_80074194::Instance(), 0);
+        boost::weak_ptr<CharInfo> center = PlayerManager::Instance()->GetPlayerByUser(0);
         /* Uninitialised when there is no such character info (original behaviour). */
         Vector3 centerPosition;
 

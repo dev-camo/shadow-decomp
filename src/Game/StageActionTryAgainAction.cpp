@@ -1,7 +1,6 @@
 /* StageAction::TryAgainAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GiGameOver.h"
-#include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
 #include "Game/UnkActor_800740E4.h"
@@ -12,7 +11,7 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_803560C8.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 
 namespace StageAction {
@@ -25,7 +24,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
     UnkManager_80109D64::Instance()->Disable();
     mgr = UnkManager_80074470::Instance();
     mgr->field_0x10 = 2;
-    fn_800A8CF4(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->StopChaosControl();
 }
 
 TryAgainAction::~TryAgainAction() {

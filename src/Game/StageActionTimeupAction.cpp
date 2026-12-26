@@ -1,21 +1,20 @@
 /* StageAction::TimeupAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerManage.h"
 #include "Game/StageAction.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 
 namespace StageAction {
 
 TimeupAction::TimeupAction() : m_state(0) {
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
-    fn_800A8D48(UnkManager_80074194::Instance());
-    fn_800A8CF4(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->EndAwake();
+    PlayerManager::Instance()->StopChaosControl();
     m_timer = 1;
 }
 

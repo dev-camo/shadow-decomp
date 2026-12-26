@@ -22,7 +22,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/Singleton.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -284,7 +284,7 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
 
         /* Whether the nearest player rides a vehicle whose character info is this panel's. */
         boost::shared_ptr<CharInfo> nearest(
-            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
+            PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
         if (nearest) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(nearest);

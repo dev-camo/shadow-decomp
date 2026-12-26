@@ -26,7 +26,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -141,7 +141,7 @@ void CityBombSmall::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+                PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
             if (nearest.get() != 0) {
                 Vector3 offset = m_charInfo->m_position - nearest->m_position;
@@ -260,7 +260,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
 
             {
                 boost::shared_ptr<CharInfo> charInfo =
-                    fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
+                    PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
                 if (charInfo.get() != 0) {
                     AddScore(charInfo, SCORE_CITY_SMALL_BOMB_2);

@@ -31,8 +31,8 @@ struct HelicopterParams {
 CHECK_SIZEOF(HelicopterParams, 0x18);
 
 /* Helicopter (class name from RTTI; the gadget's descriptor has the same name): the model
- * HELICOPTER.BIN, moved by its parameters, with two bars below it that the character of
- * lbl_805EE588 can hang on (the bars and the hanging are inferred from the probes and the
+ * HELICOPTER.BIN, moved by its parameters, with two bars below it that the character of g_player1Id
+ * can hang on (the bars and the hanging are inferred from the probes and the
  * Player::TouchHangCommand it sends). Behaviour inferred from the code:
  * - "Straight" moves it from the owner's position along the "MoveLength" vector on a half cosine
  *   over "MoveSec" seconds. When the timer reaches "MoveSec" (or at once when fn_8000A950 reports
@@ -47,7 +47,7 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   at the angle "InitPos" (MoveCircle, ReadOwner).
  * - Each update turns its yaw towards its horizontal movement and leans it forward with the speed
  *   (UpdateTilt).
- * - When a hit of one of the two bar probes is the character of lbl_805EE588, it sends that
+ * - When a hit of one of the two bar probes is the character of g_player1Id, it sends that
  *   character a TouchHangCommand with the nearest point of the bar (OnCollision). A RideCommand
  *   received after that makes the command's own weak rider the rider, without checking that it is
  *   the character the bar hit; while STATE_RIDDEN is set, every update sends the rider a
@@ -56,8 +56,8 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   sends but keeps the rider and the handle targets' flag bits.
  * - Attacks lower its health from 10 (OnAttack); once destroyed, the next update shows the break
  *   effect, ends the ride and finishes the gadget.
- * Method, member and constant names are inferred, and so are the parameters' pointer, reference
- * and const spellings unless a comment gives the evidence. */
+ * Method, member and constant names are inferred, and so are the parameters' pointer, reference and
+ * const spellings unless a comment gives the evidence. */
 class Helicopter : public Gadget {
   public:
     /* The values of HelicopterParams::moveType (names from the label strings). */
@@ -157,9 +157,9 @@ class Helicopter : public Gadget {
     void OnCollisionBarB(ColliDetectArgs &args);
     /* Does nothing without a hit list. Otherwise takes the character info that fn_800C4568 finds
      * for each hit; at the first one that still exists and is the character info that
-     * fn_800A8B74 returns for lbl_805EE588 (only when that one still exists), sets the hang
-     * position to the point of the bar (in the gadget's current placement) nearest the gadget's
-     * position, keeps it in the model's space (m_hangOffset), sends that character a
+     * PlayerManager::GetPlayer returns for g_player1Id (only when that one still exists), sets the
+     * hang position to the point of the bar (in the gadget's current placement) nearest the
+     * gadget's position, keeps it in the model's space (m_hangOffset), sends that character a
      * TouchHangCommand, sets STATE_TOUCHED and stops. */
     void OnCollision(ColliDetectArgs &args, bool barA);
     /* The character info's command handler. Command 11 (a RideCommand), only while STATE_TOUCHED is

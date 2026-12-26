@@ -1,8 +1,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Vibration.h"
 #include "Game/CharInfo.h"
-#include "Game/PlayerManage.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include <algorithm>
 
 namespace Vibration {
@@ -101,8 +100,8 @@ void ManagerUnit::Impl::Update(int state, float dt) {
         bool hasCharacter = false;
         boost::shared_ptr<CharInfo> character;
         if (state == Manager::STATE_RUNNING && m_character != -1) {
-            UnkManager_80074194 *manager = UnkManager_80074194::Instance();
-            character = fn_800A8C54(manager, m_character).lock();
+            PlayerManager *manager = PlayerManager::Instance();
+            character = manager->GetPlayerByUser(m_character).lock();
             if (character) {
                 hasCharacter = true;
             }

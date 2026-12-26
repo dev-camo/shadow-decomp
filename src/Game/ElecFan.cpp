@@ -24,7 +24,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_random.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -122,7 +122,7 @@ void ElecFan::CopyFromOwner(SetAdapter *owner) {
 void ElecFan::BlowCharacter() {
     if (m_state.Test(2)) {
         boost::shared_ptr<CharInfo> target(
-            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
+            PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
         if (target.get() != 0) {
             float dy = target->m_position.y - m_charInfo->m_position.y;

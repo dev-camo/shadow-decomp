@@ -24,7 +24,6 @@
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/SwitchManager.h"
@@ -38,7 +37,7 @@
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/SetManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -95,7 +94,7 @@ void PauseWatch::Update(float dt) {
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
  * gadget's rotation and the "priority" parameter to SavePoints::Save, and passes sound 0xE013 to
  * AudioManager::Play even when SavePoints::Save rejects the index. Whether or not that info is
- * alive, it then calls fn_80074AEC and fn_8016DFF8 for their managers, SetManager::Save, the
+ * alive, it then calls NpcManager::Save and fn_8016DFF8 for their managers, SetManager::Save, the
  * fn_801A23F4 method of the Unk801A2AF4 instance and SwitchManager::Save, and passes the character
  * to fn_8015F6EC with 6, 1 and 1 when player 0 has 100 rings or more, with 0, 20 and 1 for 50 or
  * more and with 0, 10 and 1 for 0 or more (nothing for a negative count). Last it calls
@@ -119,7 +118,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             AudioManager::Instance()->Play(0xE013, 0, 0);
         }
 
-        fn_80074AEC(UnkManager_8006F754::Instance());
+        NpcManager::Instance()->Save();
         MissionManager::Instance()->fn_8016DFF8();
         SetManager::Instance()->Save();
         Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A23F4();
@@ -293,8 +292,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 void SavePoint::OnSelect(SavePointSelect::Args &args) {
     if (args.field_0x0 != -1) {
         Vector3 position = StageStatus::Instance()->m_savePoints.GetPosition(args.field_0x0, 0);
-        boost::weak_ptr<CharInfo> player =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
 
         if (boost::shared_ptr<CharInfo> info = player.lock()) {
             boost::shared_ptr<Player::Player> target =

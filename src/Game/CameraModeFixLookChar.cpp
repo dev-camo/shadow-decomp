@@ -6,9 +6,8 @@
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
-#include "Game/PlayerManage.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -31,12 +30,12 @@ CameraModeFixLookChar::~CameraModeFixLookChar() {}
 /* Does nothing unless field_0xB4 locks to a non-null character info. Then the end point is that
  * character info's position plus field_0xBC rotated by its rotation (fn_80410098, in the order at
  * 0x30), and is set with the current start point. Then, only when the character info that
- * fn_800A8C54 returns for the word at 0xA0 locks to a non-null pointer: the target point is that
- * character info's position with m_headOffset added to its y; the start point is the target point
- * moved m_behindOffset further along the direction from the end point to the target point (the
- * scale divides by the distance between them with no check for 0), and is set with the end point;
- * and the collision process, when the shared pointer to it is not null, is run with the target
- * point and the second character info's position. */
+ * PlayerManager::GetPlayerByUser returns for the word at 0xA0 locks to a non-null pointer: the
+ * target point is that character info's position with m_headOffset added to its y; the start point
+ * is the target point moved m_behindOffset further along the direction from the end point to the
+ * target point (the scale divides by the distance between them with no check for 0), and is set
+ * with the end point; and the collision process, when the shared pointer to it is not null, is run
+ * with the target point and the second character info's position. */
 void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> owner(field_0xB4.lock());
 
@@ -47,7 +46,7 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
         m_points.SetEnd(end);
 
         boost::shared_ptr<CharInfo> character(
-            fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock());
+            PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock());
 
         if (character) {
             Vector3 offset;

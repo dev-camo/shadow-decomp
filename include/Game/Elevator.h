@@ -100,9 +100,10 @@ class Elevator : public Gadget {
     /* When there is a model, places it at the character info's position, turned about y by its
      * rotation. */
     void UpdateModelMatrix();
-    /* Whether the nearest character info (fn_800A8A7C) still exists and is "range" or more away
-     * from the character info, measured without the y components (the comparison of the squared
-     * distance with the square of "range" is true for equality). False when there is none. */
+    /* Whether the nearest character info (PlayerManager::GetNearestPlayer) still exists and is
+     * "range" or more away from the character info, measured without the y components (the
+     * comparison of the squared distance with the square of "range" is true for equality). False
+     * when there is none. */
     bool IsNearestAway();
     /* The character info's command handler: command 11 enters STATE_TO_DESTINATION from
      * STATE_AT_START or STATE_TO_START. Other commands and states are ignored. */

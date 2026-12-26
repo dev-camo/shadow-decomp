@@ -18,7 +18,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -30,7 +30,7 @@ using Chao::CSD::RCPtr;
 namespace StageAction {
 
 Result2PAction::Result2PAction() {
-    fn_800A8D48(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->EndAwake();
     g_gameState.currentStage.SetStopped(true);
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
@@ -60,8 +60,8 @@ Result2PAction::Result2PAction() {
     m_projectSize = 0;
     m_projectLoadFailed = false;
 
-    boost::shared_ptr<CharInfo> p0 = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
-    boost::shared_ptr<CharInfo> p1 = fn_800A8C54(UnkManager_80074194::Instance(), 1).lock();
+    boost::shared_ptr<CharInfo> p0 = PlayerManager::Instance()->GetPlayerByUser(0).lock();
+    boost::shared_ptr<CharInfo> p1 = PlayerManager::Instance()->GetPlayerByUser(1).lock();
     if (p0.get() != 0 && p1.get() != 0) {
         bool dead0 = fn_800B77A0(p0);
         bool dead1 = fn_800B77A0(p1);
@@ -107,7 +107,7 @@ Result2PAction::Result2PAction() {
 
 Result2PAction::~Result2PAction() {
     g_gameState.sequence.canSkipEvent = m_savedCanSkipEvent;
-    fn_800A8DFC(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->ShowPlayers();
     if (m_project != 0) {
         delete m_project;
     }
@@ -233,7 +233,7 @@ void Result2PAction::fn_8017458C() {
             }
             UnkObject_801723E0::Instance()->fn_8017430C(eventId);
             g_gameState.displayFlags.isShown[0] = 0;
-            fn_800A8D9C(UnkManager_80074194::Instance());
+            PlayerManager::Instance()->HidePlayers();
             m_state = 6;
         }
         break;

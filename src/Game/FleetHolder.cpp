@@ -42,7 +42,6 @@
 #include "Game/GameState.h"
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/PlayerManage.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -55,7 +54,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 
@@ -327,7 +326,7 @@ EggCannon::~EggCannon() {}
 
 void EggCannon::fn_800CECCC(float dt) {
     boost::shared_ptr<CharInfo> player =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_baseInfo->m_position).lock();
+        PlayerManager::Instance()->GetNearestPlayer(&m_baseInfo->m_position).lock();
 
     fn_800CEBE8();
     if (player) {
@@ -699,7 +698,7 @@ void EggFleet::fn_800CCCF8() {
 
 bool EggFleet::fn_800CCBBC() {
     boost::shared_ptr<CharInfo> player =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &field_0xC->m_position).lock();
+        PlayerManager::Instance()->GetNearestPlayer(&field_0xC->m_position).lock();
     if (!player) {
         return false;
     }

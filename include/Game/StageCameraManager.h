@@ -48,9 +48,9 @@ class StageCameraManager : public Task {
     /* 0x801C96A4: deletes the object at 0x2C when there is one, then the implementation, whose
      * destructor removes this manager from fn_80099954's manager. */
     virtual ~StageCameraManager();
-    /* 0x801C9504: does nothing more when the character info that fn_800A8C54 returns for the index
-     * is gone. Otherwise updates the flags (UpdateFlags), runs the update of the current state and
-     * clears the flags of the frame. */
+    /* 0x801C9504: does nothing more when the character info that PlayerManager::GetPlayerByUser
+     * returns for the index is gone. Otherwise updates the flags (UpdateFlags), runs the update of
+     * the current state and clears the flags of the frame. */
     virtual void Update(float dt);
 
     /* 0x801C9304: when mode is the external camera source's mode, clears that source; in state 1

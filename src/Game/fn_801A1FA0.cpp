@@ -10,7 +10,6 @@
 #include "Game/SBkLarvaStateData.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/SwitchManager.h"
 #include "Game/SetManager.h"
 #include "Game/ResourceManager.h"
@@ -165,8 +164,8 @@ void Unk801A2AF4::fn_801A2574(unsigned int flags, int category) {
     ++m_current[category];
     if ((flags & 4) != 0) {
         ++m_byPlayer[category];
-        UnkManager_8006F754 *manager = UnkManager_8006F754::Instance();
-        boost::weak_ptr<CharInfo> target = fn_8007488C(manager, fn_800747E0(manager));
+        NpcManager *manager = NpcManager::Instance();
+        boost::weak_ptr<CharInfo> target = manager->GetNpc(manager->GetActiveCharacter());
         boost::shared_ptr<CharInfo> info = target.lock();
         if (info.get() != 0) {
             info->ReceiveCommand(

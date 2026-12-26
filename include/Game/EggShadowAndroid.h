@@ -164,9 +164,9 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     void ShootMissile();
     /* Resets m_lockonTarget when it is set (name inferred). */
     void ReleaseLockonTarget();
-    /* Stores a new lock-on target in m_lockonTarget and, when the character info that fn_800A8A7C
-     * returns for the position is a Player::PlayerBase with an object at 0x24C, aims it at that
-     * object's target (name and behaviour inferred). */
+    /* Stores a new lock-on target in m_lockonTarget and, when the character info that
+     * PlayerManager::GetNearestPlayer returns for the position is a Player::PlayerBase with an
+     * object at 0x24C, aims it at that object's target (name and behaviour inferred). */
     void CreateLockonTarget();
 
     /* 0x270 */ EggShadowAndroidSetData m_setData;

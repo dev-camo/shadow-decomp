@@ -20,7 +20,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include <cmath>
 
 using Effect::System::EffectElement;
@@ -78,7 +78,7 @@ BlackBullCtrlUnit_GetStatus::BlackBullCtrlUnit_GetStatus(BlackBullVarParam *para
     m_blackBullParam->field_0x138 = m_blackBullParam->m_charInfo->m_position;
     m_blackBullParam->field_0x144 = m_blackBullParam->m_charInfo->m_position;
 #endif
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_blackBullParam->field_0x144 = playerInfo->m_position;
@@ -88,7 +88,7 @@ BlackBullCtrlUnit_GetStatus::BlackBullCtrlUnit_GetStatus(BlackBullVarParam *para
 BlackBullCtrlUnit_GetStatus::~BlackBullCtrlUnit_GetStatus() {}
 
 bool BlackBullCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_blackBullParam->field_0x150 = playerInfo->m_position;

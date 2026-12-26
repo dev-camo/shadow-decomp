@@ -18,7 +18,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/weak_ptr.hpp"
@@ -138,7 +138,7 @@ void ElecBomb::fn_800CBC1C(float) {
 bool ElecBomb::IsCharacterNear() {
     boost::shared_ptr<CharInfo> character;
 
-    character = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+    character = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
     if (character.get() != 0) {
         const Vector3 &difference = m_charInfo->m_position - character->m_position;
         if (difference.LengthSquared() <= 22500.0f) {

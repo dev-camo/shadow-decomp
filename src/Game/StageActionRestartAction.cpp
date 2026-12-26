@@ -13,7 +13,6 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -22,7 +21,7 @@
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -52,7 +51,7 @@ void RestartAction::fn_8017458C() {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             UnkManager_80109D64::Instance()->fn_801FABE4();
             SetManager::Instance()->FinishForRestart();
-            fn_80074CA8(UnkManager_8006F754::Instance());
+            NpcManager::Instance()->Clear();
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
@@ -76,7 +75,7 @@ void RestartAction::fn_8017458C() {
             StageStatus::Instance()->Reset(false);
             fn_80176E84(false);
             for (int i = 0; i < 2; ++i) {
-                boost::weak_ptr<CharInfo> wp = fn_800A8B74(UnkManager_80074194::Instance(), i);
+                boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
                 boost::shared_ptr<CharInfo> sp = wp.lock();
                 if (sp) {
                     fn_800B7EF8(boost::weak_ptr<CharInfo>(sp));
@@ -97,7 +96,7 @@ void RestartAction::fn_8017458C() {
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A2520();
             CLIGHT::Instance()->ClearNumPlayer();
-            fn_800A8DFC(UnkManager_80074194::Instance());
+            PlayerManager::Instance()->ShowPlayers();
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
             if (record != 0 && record->m_startOver != 0) {

@@ -3,14 +3,13 @@
 #include "Game/CameraModeUser.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
-#include "Game/PlayerManage.h"
 #include "Game/StageCameraManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -46,7 +45,7 @@ void StageCameraPostProcess::ResetTransparency() {
     if (m_playerFaded) {
         int index = m_manager->GetIndex();
         boost::shared_ptr<CharInfo> player(
-            fn_800A8C54(UnkManager_80074194::Instance(), index).lock());
+            PlayerManager::Instance()->GetPlayerByUser(index).lock());
         if (player.get() != 0) {
             player->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
         }
@@ -70,7 +69,7 @@ void StageCameraPostProcess::Update(float) {
     }
 
     int index = m_manager->GetIndex();
-    boost::shared_ptr<CharInfo> player(fn_800A8C54(UnkManager_80074194::Instance(), index).lock());
+    boost::shared_ptr<CharInfo> player(PlayerManager::Instance()->GetPlayerByUser(index).lock());
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> request(
             UnkManager_80009548::Instance()->GetRequest(index));

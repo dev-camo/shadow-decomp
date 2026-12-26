@@ -13,12 +13,12 @@ class CharInfo;
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its end point
- * to a point fixed relative to one character info (field_0xB4) and its start point on the line
- * from that end point through a point above a second character info, the one that fn_800A8C54
- * returns for the mode's word at 0xA0; then it runs its collision process when it has one. Create
- * allocates 0xD0 bytes. The virtual functions are declared in the order of its vtable
- * (0x80542670). */
+/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its end point to
+ * a point fixed relative to one character info (field_0xB4) and its start point on the line from
+ * that end point through a point above a second character info, the one that
+ * PlayerManager::GetPlayerByUser returns for the mode's word at 0xA0; then it runs its collision
+ * process when it has one. Create allocates 0xD0 bytes. The virtual functions are declared in the
+ * order of its vtable (0x80542670). */
 class CameraModeFixLookChar : public PJSCameraMode {
   public:
     /* 0x801FAA04. */
@@ -31,10 +31,11 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* Returns 0xE, the id of this mode in PJSCameraFactory (0x801FA710). */
     virtual int UnkSlot0();
     /* 0x801FA7F8. Once the owner's character info locks, it passes the player manager
-     * (UnkManager_80074194) to fn_800A8C54, which reads the manager's player list at once, so a
-     * live player manager is required. When the second character info also locks, it divides by the
-     * length from the computed end point to the height-adjusted target, so the two points must be
-     * distinct with a finite, nonzero separation (the original does not check either). */
+     * (PlayerManager) to PlayerManager::GetPlayerByUser, which reads the manager's player list at
+     * once, so a live player manager is required. When the second character info also locks, it
+     * divides by the length from the computed end point to the height-adjusted target, so the two
+     * points must be distinct with a finite, nonzero separation (the original does not check
+     * either). */
     virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
     /* 0x801FA76C. */
     virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);

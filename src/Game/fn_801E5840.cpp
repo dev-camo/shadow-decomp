@@ -29,7 +29,6 @@
 #include "Game/NowLoading.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerEffect.h"
-#include "Game/PlayerManage.h"
 #include "Game/RangeTriangle.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
@@ -62,7 +61,6 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/InitManager.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
@@ -107,7 +105,7 @@
 #include "Game/fn_802C8308.h"
 #include "Game/NpcManage.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80178678.h"
 #include "Game/TaskManager.h"
@@ -130,8 +128,8 @@ class UnkObject_801E5C8C {
 CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
 
 extern "C" void fn_801E59C4(void) {
-    UnkManager_80074194::Instance();
-    UnkManager_8006F754::Instance();
+    PlayerManager::Instance();
+    NpcManager::Instance();
     UnkManagerSingleton_800522A8::Instance();
     MissionManager::Instance();
     SetManager::Instance();

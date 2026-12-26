@@ -9,10 +9,9 @@
 #include "Game/DiablonPartsBody.h"
 #include "Game/DiablonPartsCameraControl.h"
 #include "Game/DiablonPartsHPGauge.h"
-#include "Game/PlayerManage.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 
@@ -156,7 +155,7 @@ void Executer::CreateParts() {
 void Executer::Update(float dt) {
     float frameTime = *m_impl->m_diablon->GetField0x60();
     m_impl->m_diablon->m_target =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_impl->m_diablon->m_position);
+        PlayerManager::Instance()->GetNearestPlayer(&m_impl->m_diablon->m_position);
     if (m_impl->m_behavior) {
         boost::shared_ptr<Behavior::BehaviorBase> behavior = m_impl->m_behavior;
         behavior->Update(frameTime);

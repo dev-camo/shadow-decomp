@@ -22,10 +22,10 @@ void fn_80293AE4(void);
 /* The current index, or 0 when the state object does not exist. */
 int fn_80293AC8(void);
 /* Stores index, then sends a Player::SetGravityCommand carrying the new direction vector to the
- * character info that fn_800A8B74 returns for lbl_805EE588, when it still exists, and to those
- * fn_8007488C returns for 1 to 13 that have not expired (which characters these are is not
- * understood). A command whose allocation fails is passed on as null. Does nothing when the state
- * object does not exist. */
+ * character info that PlayerManager::GetPlayer returns for g_player1Id, when it still exists, and
+ * to those NpcManager::GetNpc returns for 1 to 13 that have not expired (which characters these are
+ * is not understood). A command whose allocation fails is passed on as null. Does nothing when the
+ * state object does not exist. */
 void fn_80293928(int index);
 }
 

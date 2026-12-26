@@ -1,7 +1,6 @@
 /* StageAction::FlashbackAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BulletManagerTask.h"
-#include "Game/PlayerManage.h"
 #include "Game/StageAction.h"
 #include "Game/StageManager.h"
 #include "Game/TPauseManager.h"
@@ -9,7 +8,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/AudioManager.h"
@@ -17,7 +16,7 @@
 namespace StageAction {
 
 FlashbackAction::FlashbackAction() : m_state(0) {
-    fn_800A8D48(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->EndAwake();
     g_gameState.currentStage.SetStopped(true);
 
     g_gameState.frameTime.playTimeScale = 0.0f;
@@ -29,7 +28,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 
     AudioManager::Instance()->SetMute();
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
-    fn_800A8D9C(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->HidePlayers();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2C = 1;
     UnkManager_80109D64::Instance()->Disable();
@@ -40,7 +39,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 FlashbackAction::~FlashbackAction() {
     AudioManager::Instance()->ReleaseMute();
     g_gameState.frameTime.playTimeScale = 1.0f;
-    fn_800A8DFC(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->ShowPlayers();
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;

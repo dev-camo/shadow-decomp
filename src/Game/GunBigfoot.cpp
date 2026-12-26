@@ -11,7 +11,6 @@
 #include "Game/LockonTarget.h"
 #include "Game/MotionUtility.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/EnemyRender.h"
@@ -27,7 +26,7 @@
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -350,7 +349,7 @@ void GunBigfoot::FireMissile() {
             boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         if (target) {
             boost::weak_ptr<CharInfo> targetInfo =
-                fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(this));
+                PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(this));
             boost::shared_ptr<CharInfo> character = targetInfo.lock();
             if (character) {
                 boost::shared_ptr<Player::PlayerBase> player =

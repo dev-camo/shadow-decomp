@@ -146,10 +146,10 @@ class SetEggBalloon : public PathObject {
      * false and m_fireTime is above 0. */
     void Fire();
     /* For each index from first to last - 1: views the nearest character info's position (the zero
-     * vector when the weak pointer that fn_800A8A7C returns for the character info's position is
-     * expired) in the space of the sight frame's local-to-world matrix, takes the angles of that
-     * direction (fn_8040F7F8), clamps both to -40..40 degrees and moves m_angles towards them by at
-     * most half a degree (fn_8012773C). */
+     * vector when the weak pointer that PlayerManager::GetNearestPlayer returns for the character
+     * info's position is expired) in the space of the sight frame's local-to-world matrix, takes
+     * the angles of that direction (fn_8040F7F8), clamps both to -40..40 degrees and moves m_angles
+     * towards them by at most half a degree (fn_8012773C). */
     void AimAt(int first, int last);
     /* Aims the angles 3-5 (FLAG_AIM_3TO5) or else 0-2 (FLAG_AIM_0TO2); without either flag, moves
      * every angle towards 0 by at most half a degree. Update calls it only when fn_80169CD0

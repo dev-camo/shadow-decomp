@@ -21,7 +21,7 @@
  * include the classes (see Game/Singleton.h). That this file has the first pointer is inferred: it
  * is the first of the NPC files, and Game/Npc.cpp uses the manager. Revisit if something shows
  * which file it is. */
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/MotionBinding.h"
 #include "Game/ClumpUtility.h"

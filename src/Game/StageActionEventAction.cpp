@@ -1,13 +1,12 @@
 /* StageAction::EventAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BulletManagerTask.h"
-#include "Game/PlayerManage.h"
 #include "Game/StageAction.h"
 #include "Game/TPauseManager.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/AudioManager.h"
@@ -22,7 +21,7 @@ int s_soundMode;
 namespace StageAction {
 
 EventAction::EventAction() {
-    fn_800A8CF4(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->StopChaosControl();
     g_gameState.currentStage.SetStopped(true);
 
     g_gameState.frameTime.playTimeScale = 0.0f;
@@ -35,7 +34,7 @@ EventAction::EventAction() {
     s_soundMode = (UnkObject_801723E0::Instance()->field_0x0 == 0) ? 1 : 0;
     AudioManager::Instance()->SetMuteForEvent(s_soundMode);
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
-    fn_800A8D9C(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->HidePlayers();
 
     HeroDarkGauges *gauges = &StageStatus::Instance()->m_gauges;
     gauges->Lock(HeroDarkGauges::HERO);
@@ -58,7 +57,7 @@ EventAction::~EventAction() {
 
     AudioManager::Instance()->ReleaseMuteForEvent(s_soundMode);
     g_gameState.frameTime.playTimeScale = 1.0f;
-    fn_800A8DFC(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->ShowPlayers();
     UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;

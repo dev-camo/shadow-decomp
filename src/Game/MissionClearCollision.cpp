@@ -1,10 +1,10 @@
 /* MissionClearCollision (class name from RTTI): a gadget that, once the character info that
- * fn_800A8C54 returns for 0 comes within the parameter "COLLI_RADIUS point" of it, calls
- * fn_8016B2A4 on the mission that fn_800740E4 returns for the parameter "0:DK 1:NM 2:HR" and
- * finishes, provided there is such a mission and its word at 0xC is neither 1 nor 2. Except for
- * type 1 it creates a GiMissionTarget for the type, placed above the gadget (behaviour
- * inferred). File name inferred from the class. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+ * PlayerManager::GetPlayerByUser returns for 0 comes within the parameter "COLLI_RADIUS point" of
+ * it, calls fn_8016B2A4 on the mission that fn_800740E4 returns for the parameter "0:DK 1:NM 2:HR"
+ * and finishes, provided there is such a mission and its word at 0xC is neither 1 nor 2. Except for
+ * type 1 it creates a GiMissionTarget for the type, placed above the gadget (behaviour inferred).
+ * File name inferred from the class. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/MissionClearCollision.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
@@ -13,7 +13,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 
 const char *MissionClearCollision::s_name = "MissionClearCollision";
@@ -75,7 +75,7 @@ GadgetTypeInfo lbl_805470EC = {
 };
 
 void MissionClearCollision::UpdateBody(float dt) {
-    boost::shared_ptr<CharInfo> character = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
+    boost::shared_ptr<CharInfo> character = PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
     if (character.get() != 0) {
         Vector3 distance = character->m_position - m_charInfo->m_position;

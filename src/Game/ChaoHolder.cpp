@@ -28,7 +28,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -102,8 +102,8 @@ class Chao {
 
     /* Advances the Chao by dt (name inferred). */
     void Update(float dt);
-    /* Moves the Chao around the point and turns it towards the character info that fn_800A8B74
-     * returns for lbl_805EE588 (name inferred). */
+    /* Moves the Chao around the point and turns it towards the character info that
+     * PlayerManager::GetPlayer returns for g_player1Id (name inferred). */
     void UpdateMovement(float dt);
     /* Puts the Chao on the circle of the holder's radius around the point (name inferred). */
     void ResetPosition();
@@ -377,7 +377,7 @@ void Chao::UpdateMovement(float dt) {
 
     case 1: {
         boost::shared_ptr<CharInfo> character =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+            PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
         if (character.get() != 0) {
             Vector3 chaoPosition = m_data->m_position;

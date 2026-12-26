@@ -33,7 +33,7 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "rw/rpworld.h"
 #include <cmath>
@@ -87,7 +87,7 @@ DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *para
     m_devilDoomParam->field_0x1D4 = Vector3(0.0f, 0.0f, 0.0f);
     m_devilDoomParam->field_0x1E0 = Vector3(0.0f, 0.0f, 0.0f);
 #endif
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_devilDoomParam->field_0x1E0 = playerInfo->m_position;
@@ -100,7 +100,7 @@ DevilDoomCtrlUnit_GetStatus::~DevilDoomCtrlUnit_GetStatus() {}
  * field_0xC of the parameters a second), the boss's distance and angles to it, its health and
  * an inverse of field_0x28 in four steps, and counts down four timers (behaviour inferred). */
 bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_devilDoomParam->field_0x1C8 = playerInfo->m_position;

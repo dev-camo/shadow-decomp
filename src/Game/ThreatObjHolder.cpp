@@ -26,7 +26,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -67,8 +67,8 @@ struct ThreatObjParams {
 CHECK_SIZEOF(ThreatObjParams, 0x8);
 
 /* ThreatObj (class name from the RTTI name strings of its boost::bind callback): the breakable
- * model. It starts idle, becomes active when the character that fn_800A8B74 returns comes within
- * the holder's radius, and is finished once an attack has broken it. */
+ * model. It starts idle, becomes active when the character that PlayerManager::GetPlayer returns
+ * comes within the holder's radius, and is finished once an attack has broken it. */
 class ThreatObj {
   public:
     ThreatObj(ThreatObjHolder *holder, SetAdapter *owner);
@@ -273,7 +273,7 @@ void ThreatObj::UpdateModelMatrix() {
 
 bool ThreatObj::IsCharacterInRange() {
     boost::shared_ptr<CharInfo> character =
-        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
+        PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character.get() != 0) {
         Vector3 distance = character->m_position - m_charInfo->m_position;

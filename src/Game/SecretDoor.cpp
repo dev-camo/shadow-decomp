@@ -10,7 +10,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8011BE9C.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -124,7 +124,7 @@ void SecretDoor::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_START:
         m_state = STATE_WAIT_KEYS;
-        m_character = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+        m_character = PlayerManager::Instance()->GetPlayer(g_player1Id);
 
         /* When the owner has FLAG_TYPE_SPECIFIC, the door removes up
          * to KEY_COUNT lock parts without effects and opens at once, without setting the owner

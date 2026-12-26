@@ -18,7 +18,7 @@
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -226,7 +226,7 @@ void Elevator::UpdateModelMatrix() {
 
 bool Elevator::IsNearestAway() {
     boost::weak_ptr<CharInfo> nearest =
-        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
+        PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
 
     if (boost::shared_ptr<CharInfo> character = nearest.lock()) {
         Vector3 other(character->m_position);

@@ -31,7 +31,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8012773C.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -200,7 +200,7 @@ void ElecSearchLight::UpdateBody(float dt) {
             m_timer += dt;
             if (m_timer >= 3.0f) {
                 boost::shared_ptr<CharInfo> nearest(
-                    fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
+                    PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
                 if (nearest.get() != 0) {
                     /* The copy of the difference is the argument, here and for type 1 below
@@ -231,8 +231,8 @@ void ElecSearchLight::UpdateBody(float dt) {
         case 0:
             Sweep();
             if (SwitchManager::Instance()->GetState(m_comId) == 1 && m_switchState != 1) {
-                boost::shared_ptr<CharInfo> nearest(fn_800A8810(
-                    UnkManager_80074194::Instance(), Line(m_charInfo->m_position, m_beamEnd)));
+                boost::shared_ptr<CharInfo> nearest(PlayerManager::Instance()->GetNearestPlayer(
+                    Line(m_charInfo->m_position, m_beamEnd)));
 
                 if (nearest.get() != 0) {
                     m_target = nearest;
@@ -264,7 +264,7 @@ void ElecSearchLight::UpdateBody(float dt) {
             m_timer += dt;
             if (m_timer >= 3.0f) {
                 boost::shared_ptr<CharInfo> nearest(
-                    fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
+                    PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
                 if (nearest.get() != 0) {
                     if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
@@ -378,7 +378,7 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
 
 void ElecSearchLight::Search() {
     Line beam(m_charInfo->m_position, m_beamEnd);
-    boost::shared_ptr<CharInfo> nearest(fn_800A8810(UnkManager_80074194::Instance(), beam));
+    boost::shared_ptr<CharInfo> nearest(PlayerManager::Instance()->GetNearestPlayer(beam));
 
     if (nearest.get() == 0) {
         return;

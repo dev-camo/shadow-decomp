@@ -8,7 +8,6 @@
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
-#include "Game/PlayerManage.h"
 #include "Game/SetCameraDataManager.h"
 #include "Game/SharedConstants.h"
 #include "Game/StageCameraPostProcess.h"
@@ -20,7 +19,7 @@
 #include "Game/fn_801C88A8.h"
 #include "Game/fn_801CF36C.h"
 #include "Game/fn_801CF520.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/weak_ptr.hpp"
 #include <list>
 #include <vector>
@@ -280,7 +279,7 @@ void UnkStageCameraImpl_801CBB30::RemoveRequest(boost::shared_ptr<ExternalCamera
     m_requests.remove(request);
     if (m_requests.empty()) {
         boost::shared_ptr<CharInfo> charInfo =
-            fn_800A8C54(UnkManager_80074194::Instance(), m_index).lock();
+            PlayerManager::Instance()->GetPlayerByUser(m_index).lock();
         if (charInfo) {
             if (!TryTriggers(charInfo, -1, false, request.get())) {
                 SetState(STATE_SOURCE, 0, request.get());
@@ -814,7 +813,7 @@ StageCameraManager::~StageCameraManager() {
 
 void StageCameraManager::Update(float dt) {
     boost::shared_ptr<CharInfo> charInfo =
-        fn_800A8C54(UnkManager_80074194::Instance(), m_impl->m_index).lock();
+        PlayerManager::Instance()->GetPlayerByUser(m_impl->m_index).lock();
     if (!charInfo) {
         return;
     }

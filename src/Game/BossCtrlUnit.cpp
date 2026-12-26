@@ -20,7 +20,7 @@
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
@@ -283,7 +283,7 @@ BossCtrlUnit_CheckEvent::BossCtrlUnit_CheckEvent(BossVarParam *param) : BossCtrl
 BossCtrlUnit_CheckEvent::~BossCtrlUnit_CheckEvent() {}
 
 bool BossCtrlUnit_CheckEvent::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo && fn_800B77A0(playerInfo)) {
         return false;
@@ -435,7 +435,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     bool blocking = false;
     Vector3 camera(UnkManager_80009548::Instance()->GetStart(
         UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     Vector3 playerPosition;
     if (playerInfo) {

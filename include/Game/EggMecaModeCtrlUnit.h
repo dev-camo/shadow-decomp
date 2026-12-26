@@ -26,7 +26,7 @@
 #include "Game/fn_801F8040.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include <cmath>
 #include <dolphin/types.h>
@@ -69,8 +69,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
      * m_params.shootDistance or more when m_ironBallReady is set, and otherwise moves (MODE_MOVE)
      * at half health or more or jumps (MODE_ATK_JUMP) below. */
     virtual bool Update(float arg) {
-        boost::weak_ptr<CharInfo> player =
-            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
         boost::shared_ptr<CharInfo> playerInfo = player.lock();
         if (playerInfo && fn_800B77A0(playerInfo)) {
             return false;

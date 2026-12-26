@@ -35,7 +35,7 @@
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -295,7 +295,7 @@ bool Vine::UpdateTarget() {
     if (m_targetInfo.expired()) {
         boost::weak_ptr<CharInfo> nearest;
 
-        nearest = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
+        nearest = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
         if (!nearest.expired()) {
             boost::shared_ptr<CharInfo> info = nearest.lock();
             Vector3 infoPosition;

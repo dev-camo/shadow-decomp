@@ -16,7 +16,6 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
@@ -95,14 +94,14 @@ void NpcTails::fn_80079AB0() {
     fn_8007398C();
 }
 
-/* Only when Create returns a non-null pointer, the NPC is passed to fn_80074D94 with the character
- * manager, its controller is asked for control 2 and its input is given index 1. The
+/* Only when Create returns a non-null pointer, the NPC is passed to NpcManager::Register with the
+ * character manager, its controller is asked for control 2 and its input is given index 1. The
  * controller's fn_8009F398 asks its factory for the control with that id and installs it only when
  * the factory returns one, so the request does not guarantee a change of control. */
 boost::weak_ptr<CharInfo> Spawn() {
     boost::shared_ptr<Npc> npc = NpcTails::Create();
     if (npc) {
-        fn_80074D94(UnkManager_8006F754::Instance(), npc);
+        NpcManager::Instance()->Register(npc);
         npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(2));
         npc->GetInput()->fn_800A871C(1);
     }

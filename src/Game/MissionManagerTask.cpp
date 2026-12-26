@@ -6,7 +6,6 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/NpcManage.h"
@@ -143,7 +142,7 @@ void MissionManager::fn_8016DEF4() {
 
 void MissionManager::fn_8016DE3C(MissionType type) {
     m_selected = type;
-    fn_800749FC(UnkManager_8006F754::Instance(), m_selected);
+    NpcManager::Instance()->ShowNpcs(m_selected);
     if (field_0x28 != 0 && field_0x29 == 0) {
         if (field_0x8[type].get() != 0) {
             if ((u8)field_0x8[type].get()->fn_8016AA90() != 0) {

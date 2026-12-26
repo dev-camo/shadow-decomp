@@ -9,7 +9,7 @@
 #include "Game/AudioManager.h"
 #include "Game/IsndCallSE.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
@@ -277,7 +277,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
 s16 IsndCallSE::GetOffsetPitch() {
     Vector3 listener(0.0f, 0.0f, 0.0f);
     float pitch = m_pitch;
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     if (!player.expired()) {
         boost::shared_ptr<CharInfo> character = player.lock();
         listener = character->m_position;

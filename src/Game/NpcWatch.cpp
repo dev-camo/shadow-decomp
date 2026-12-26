@@ -5,7 +5,6 @@
 #include "Game/Npc.h"
 #include "Game/NpcManage.h"
 #include "Game/Task.h"
-#include "Game/UnkManager_8006F754.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -13,7 +12,7 @@
 namespace NpcWatch {
 
 /* Holds a weak pointer to an NPC; marks itself finished once the NPC expires, and when destroyed
- * removes any still-live NPC from UnkManager_8006F754's list. */
+ * removes any still-live NPC from NpcManager's list. */
 class Watch : public Task {
   public:
     Watch(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc);
@@ -35,7 +34,7 @@ Watch::~Watch() {
     boost::shared_ptr<Player::Npc::Npc> npc =
         boost::dynamic_pointer_cast<Player::Npc::Npc>(m_npc.lock());
     if (npc.get() != 0) {
-        fn_80074CE8(UnkManager_8006F754::Instance(), npc);
+        NpcManager::Instance()->Unregister(npc);
     }
 }
 

@@ -2,40 +2,39 @@
  * the original filename is unknown. */
 #include "Game/PlayerManage.h"
 #include "Game/Player.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include <vector>
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
 
-s32 lbl_805EE588;
+s32 g_player1Id;
 
 namespace Player {
 
-PlayerManageUnit::PlayerManageUnit(const boost::shared_ptr<Player> &player) : field_0x0(player) {}
+PlayerManageUnit::PlayerManageUnit(const boost::shared_ptr<Player> &player) : m_player(player) {}
 
 PlayerManageUnit::~PlayerManageUnit() {
-    field_0x0->fn_80078B54();
+    m_player->fn_80078B54();
 }
 
 } // namespace Player
 
-UnkManager_80074194::UnkManager_80074194() {
-    field_0x0.reserve(4);
+PlayerManager::PlayerManager() {
+    m_units.reserve(4);
 }
 
-UnkManager_80074194::~UnkManager_80074194() {}
+PlayerManager::~PlayerManager() {}
 
-void fn_800A8F08(UnkManager_80074194 *manager, const boost::shared_ptr<Player::Player> &player) {
+void PlayerManager::Register(const boost::shared_ptr<Player::Player> &player) {
     int id = -1;
     bool found;
     do {
         found = false;
         ++id;
-        for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-             it != manager->field_0x0.end(); ++it) {
+        for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
             boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-            if (unit->field_0x0->field_0x298 == id) {
+            if (unit->m_player->field_0x298 == id) {
                 found = true;
                 break;
             }
@@ -43,109 +42,100 @@ void fn_800A8F08(UnkManager_80074194 *manager, const boost::shared_ptr<Player::P
     } while (found);
 
     fn_80077294(player.get(), id);
-    manager->field_0x0.push_back(
+    m_units.push_back(
         boost::shared_ptr<Player::PlayerManageUnit>(new Player::PlayerManageUnit(player)));
 }
 
-void fn_800A8E5C(UnkManager_80074194 *manager, const boost::shared_ptr<Player::Player> &player) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
+void PlayerManager::Unregister(const boost::shared_ptr<Player::Player> &player) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (unit->field_0x0 == player) {
-            manager->field_0x0.erase(it);
+        if (unit->m_player == player) {
+            m_units.erase(it);
             return;
         }
     }
 }
 
-void fn_800A8DFC(UnkManager_80074194 *manager) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
-        (*it)->field_0x0->fn_80073AA8();
+void PlayerManager::ShowPlayers() {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+        (*it)->m_player->fn_80073AA8();
     }
 }
 
-void fn_800A8D9C(UnkManager_80074194 *manager) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
-        (*it)->field_0x0->fn_80073A80();
+void PlayerManager::HidePlayers() {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+        (*it)->m_player->fn_80073A80();
     }
 }
 
-void fn_800A8D48(UnkManager_80074194 *manager) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
-        (*it)->field_0x0->fn_800794C8();
+void PlayerManager::EndAwake() {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+        (*it)->m_player->fn_800794C8();
     }
 }
 
-void fn_800A8CF4(UnkManager_80074194 *manager) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
-        (*it)->field_0x0->fn_80079404();
+void PlayerManager::StopChaosControl() {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+        (*it)->m_player->fn_80079404();
     }
 }
 
-boost::weak_ptr<CharInfo> fn_800A8C54(UnkManager_80074194 *manager, s32 id) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
+boost::weak_ptr<CharInfo> PlayerManager::GetPlayerByUser(s32 user) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (unit->field_0x0->field_0x54 == id) {
-            return unit->field_0x0;
+        if (unit->m_player->field_0x54 == user) {
+            return unit->m_player;
         }
     }
     return boost::weak_ptr<CharInfo>();
 }
 
-boost::weak_ptr<CharInfo> fn_800A8B74(UnkManager_80074194 *manager, s32 id) {
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
+boost::weak_ptr<CharInfo> PlayerManager::GetPlayer(s32 id) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (unit->field_0x0->field_0x298 == id) {
-            return unit->field_0x0;
+        if (unit->m_player->field_0x298 == id) {
+            return unit->m_player;
         }
     }
     return boost::weak_ptr<CharInfo>();
 }
 
-boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Vector3 *position) {
+boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Vector3 *position) {
     boost::shared_ptr<CharInfo> nearest;
     float nearest_distance;
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (nearest.get() != 0) {
-            float distance = DistanceSquared(*position, unit->field_0x0->m_position);
+            float distance = DistanceSquared(*position, unit->m_player->m_position);
             if (nearest_distance > distance) {
-                nearest = unit->field_0x0;
+                nearest = unit->m_player;
                 nearest_distance = distance;
             }
         } else {
-            nearest = unit->field_0x0;
-            nearest_distance = DistanceSquared(*position, unit->field_0x0->m_position);
+            nearest = unit->m_player;
+            nearest_distance = DistanceSquared(*position, unit->m_player->m_position);
         }
     }
     return nearest;
 }
 
-boost::weak_ptr<CharInfo> fn_800A8810(UnkManager_80074194 *manager, const Line &segment) {
+boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Line &segment) {
     boost::shared_ptr<CharInfo> nearest;
     float nearest_distance;
-    for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
-         it != manager->field_0x0.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (nearest.get() != 0) {
-            float distance = fn_8003C660(&unit->field_0x0->m_position, &segment, 0);
+            float distance = fn_8003C660(&unit->m_player->m_position, &segment, 0);
             if (nearest_distance > distance) {
-                nearest = unit->field_0x0;
+                nearest = unit->m_player;
                 nearest_distance = distance;
             }
         } else {
-            nearest = unit->field_0x0;
-            nearest_distance = fn_8003C660(&unit->field_0x0->m_position, &segment, 0);
+            nearest = unit->m_player;
+            nearest_distance = fn_8003C660(&unit->m_player->m_position, &segment, 0);
         }
     }
     return nearest;
 }
 
-s32 lbl_805E4968 = 1;
+s32 g_player2Id = 1;

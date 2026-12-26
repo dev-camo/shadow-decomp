@@ -3,7 +3,6 @@
 #include "Game/ActStageController.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/Mission.h"
-#include "Game/PlayerManage.h"
 #include "Game/SecretKey.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
@@ -16,7 +15,6 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
@@ -30,7 +28,7 @@
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/UnkManager_80178678.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -57,8 +55,8 @@ static inline bool IsEarlierTime(const UnkGameTime_801E45A4 &a, const UnkGameTim
 namespace StageAction {
 
 GoalAction::GoalAction() {
-    fn_800A8D48(UnkManager_80074194::Instance());
-    fn_800A8CF4(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->EndAwake();
+    PlayerManager::Instance()->StopChaosControl();
     g_gameState.currentStage.SetStopped(true);
     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
@@ -71,7 +69,7 @@ GoalAction::GoalAction() {
 }
 
 GoalAction::~GoalAction() {
-    fn_800A8DFC(UnkManager_80074194::Instance());
+    PlayerManager::Instance()->ShowPlayers();
     g_gameState.sequence.canSkipEvent = m_savedCanSkipEvent;
     LandManager::Instance()->FreeAll();
     LandManager *landManager = LandManager::Instance();
@@ -91,7 +89,7 @@ void GoalAction::fn_8017458C() {
             }
             fn_802051F8(1.0f);
             const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
-            fn_800A8D9C(UnkManager_80074194::Instance());
+            PlayerManager::Instance()->HidePlayers();
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
@@ -108,10 +106,10 @@ void GoalAction::fn_8017458C() {
                 ->SetBlurParam(param);
             UnkManager_80109D64::Instance()->Disable();
             m_state = 1;
-            int missionEvent = fn_800746E0(UnkManager_8006F754::Instance(), m_missionType);
-            int bossEvent = fn_800747E0(UnkManager_8006F754::Instance());
+            int metCharacter = NpcManager::Instance()->GetMetCharacter(m_missionType);
+            int activeCharacter = NpcManager::Instance()->GetActiveCharacter();
             fn_8017743C(fn_80177D14());
-            fn_80074CA8(UnkManager_8006F754::Instance());
+            NpcManager::Instance()->Clear();
             CharacterResourceManagerSingleton::Instance()->UnloadAll();
             int eventId;
             if (g_gameState.sequence.isHardMode || g_gameState.currentStage.stageId == 0x2BC) {
@@ -119,12 +117,12 @@ void GoalAction::fn_8017458C() {
             } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x8) != 0) {
                 eventId = 0x39E;
             } else if ((record->field_0x8 & 0x1) != 0) {
-                eventId = EventMovieManager::Instance()->GetGoalEventId(bossEvent);
+                eventId = EventMovieManager::Instance()->GetGoalEventId(activeCharacter);
             } else {
                 switch (m_missionType) {
                 case MISSION_DARK:
                 case MISSION_HERO:
-                    eventId = EventMovieManager::Instance()->GetGoalEventId(missionEvent);
+                    eventId = EventMovieManager::Instance()->GetGoalEventId(metCharacter);
                     break;
                 case MISSION_NORMAL:
                     eventId = EventMovieManager::Instance()->GetGoalEventId(0xE);

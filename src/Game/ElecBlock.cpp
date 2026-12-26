@@ -12,7 +12,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
@@ -142,7 +142,7 @@ void ElecBlock::ApplyScale() {
 bool ElecBlock::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest;
 
-    nearest = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
+    nearest = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;

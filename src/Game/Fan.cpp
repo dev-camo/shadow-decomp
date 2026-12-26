@@ -31,7 +31,7 @@
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -301,7 +301,7 @@ void Fan::UpdateModelMatrix() {
 void Fan::OnCollision(ColliDetectArgs &args) {
     if (m_state.Test(2)) {
         boost::shared_ptr<CharInfo> target(
-            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
+            PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
         if (target.get() != 0 && !fn_800B7938(target)) {
             UnkHitContext_80103098 context;

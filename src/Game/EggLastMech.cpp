@@ -50,7 +50,7 @@
 #include "boost/function.hpp"
 #include <cstdio>
 #include "Game/RangeBase.h"
-#include "Game/UnkManager_80074194.h"
+#include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -88,7 +88,7 @@ EggLastMech::EggLastMech(Task *task)
     field_0xB4 = 2.0f;
     m_health = 150.0f;
     m_currentEvent = EVENT_START;
-    m_player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
+    m_player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     m_hasTakenDamage = false;
     m_slotSelectedThisFrame = false;
     field_0x114 = 0.0f;

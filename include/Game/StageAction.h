@@ -300,7 +300,7 @@ class TryAgainAction : public IAction {
     /* Locks stage action requests, stops the play (CurrentStage::SetStopped), sets
      * g_gameState.frameTime.playTimeScale = 0.0f, disables the messages
      * (UnkManager_80109D64::Disable), sets UnkManager_80074470::Instance()->field_0x10 = 2, and
-     * calls fn_800A8CF4 on players. */
+     * calls PlayerManager::StopChaosControl on players. */
     TryAgainAction();
     /* Restores g_gameState.frameTime.playTimeScale = 1.0f, enables the messages, unlocks stage
      * action requests, and marks the GiGameOver task finished via GiGameOver::Close(). */
@@ -360,8 +360,8 @@ CHECK_SIZEOF(FlashbackAction, 0xC);
 
 class TimeupAction : public IAction {
   public:
-    /* Locks stage action requests, freezes players (fn_800A8D48 + fn_800A8CF4), and initializes
-     * m_state = 0 and m_timer = 1. */
+    /* Locks stage action requests, freezes players (PlayerManager::EndAwake +
+     * PlayerManager::StopChaosControl), and initializes m_state = 0 and m_timer = 1. */
     TimeupAction();
     ~TimeupAction();
 

@@ -168,11 +168,11 @@ class SetWatchCamera : public Gadget {
     /* The camera mode's callback: when there is a camera mode, sets its start point to the gadget's
      * position and its end point to the look position. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
-    /* When the character info that fn_800A8B74 finds for lbl_805EE588 still exists (its weak
-     * pointer locks), copies its position to m_targetPosition and returns false when fn_80021E24
-     * returns a node with a hit for the segment from the gadget to it (the node is then deleted);
-     * otherwise returns true. That includes the case where the weak pointer does not lock:
-     * m_targetPosition then keeps its earlier value (this file sets it only here), which is
+    /* When the character info that PlayerManager::GetPlayer finds for g_player1Id still exists (its
+     * weak pointer locks), copies its position to m_targetPosition and returns false when
+     * fn_80021E24 returns a node with a hit for the segment from the gadget to it (the node is then
+     * deleted); otherwise returns true. That includes the case where the weak pointer does not
+     * lock: m_targetPosition then keeps its earlier value (this file sets it only here), which is
      * uninitialised until a lock has succeeded, because its default constructor leaves it unset. In
      * that case the update still enters state 3 from state 2, or does not return from state 3 to
      * state 2 (it still moves on to state 4 when the timer is at most 0), and while the update
@@ -185,14 +185,14 @@ class SetWatchCamera : public Gadget {
      * null). Then tries to play sound 0x7840 and returns 1/12, the time until the next
      * shot. */
     float Shoot();
-    /* State 0: picks a goal at a random angle about the y axis and a random distance up to 60
-     * from the position of the character info that fn_800A8C54 finds (uninitialised when there is
-     * none or its weak pointer does not lock), and sets the sight's velocity to the unit vector
-     * towards the goal times 0.8 (the zero vector when the goal is too close to normalise the
-     * difference, Vector3::Normalized normalising a copy with Vector3::Normalize). State 1: adds
-     * the velocity to the sight position, then returns to state 0 when the new position is at most
-     * 5 units from the goal. In both states, then passes the sight position to the sight when there
-     * is one. */
+    /* State 0: picks a goal at a random angle about the y axis and a random distance up to 60 from
+     * the position of the character info that PlayerManager::GetPlayerByUser finds (uninitialised
+     * when there is none or its weak pointer does not lock), and sets the sight's velocity to the
+     * unit vector towards the goal times 0.8 (the zero vector when the goal is too close to
+     * normalise the difference, Vector3::Normalized normalising a copy with Vector3::Normalize).
+     * State 1: adds the velocity to the sight position, then returns to state 0 when the new
+     * position is at most 5 units from the goal. In both states, then passes the sight position to
+     * the sight when there is one. */
     void WanderSight();
     /* When there is a sight: adds 0.02 to m_sightSpeed (capped at 1), then moves the sight position
      * by that fraction of its offset to m_targetPosition (uninitialised until CanSeeTarget's first
