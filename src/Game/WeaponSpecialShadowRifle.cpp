@@ -11,7 +11,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80275AC4.h"
+#include "Game/WeaponSpecialInitialize.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -127,13 +127,15 @@ void ShadowRifle::PlayShotEffects() {
 
 } // namespace
 
+namespace WeaponSpecialShadowRifle {
+
 /* Passes the six numbers of the model descriptions' parts (field_0x8 of each part, field_0xC of the
  * last one and the first word of the sub-part record) to RequestResourceByIndex, the bullet kind to
  * fn_80051CC8 and the weapon kind to fn_8005B760. Apart from the name it prints first,
  * Weapon::HeavyShot::Initialize makes the same calls for its numbers and kinds; that this is the
- * shadow rifle's load hook is inferred from that. fn_80275AF8 calls it after five other
- * functions. */
-extern "C" void fn_80276EE0(void) {
+ * shadow rifle's load hook is inferred from that. WeaponSpecial::Initialize calls it after five
+ * other functions. */
+void Initialize() {
     RequestResourceByIndex(0x50, REQUEST_FILE);
     RequestResourceByIndex(0x52, REQUEST_FILE);
     RequestResourceByIndex(0x53, REQUEST_FILE);
@@ -145,11 +147,13 @@ extern "C" void fn_80276EE0(void) {
 }
 
 /* Passes the bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
- * this is the unload hook is inferred from that. fn_80275AC4 calls it after five other
+ * this is the unload hook is inferred from that. WeaponSpecial::Finalize calls it after five other
  * functions. */
-extern "C" void fn_80276EBC(void) {
+void Finalize() {
     fn_80051C80(kShadowRifleKind);
 }
+
+} // namespace WeaponSpecialShadowRifle
 
 namespace {
 

@@ -20,7 +20,7 @@
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_8005E418.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80275AC4.h"
+#include "Game/WeaponSpecialInitialize.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -317,18 +317,18 @@ void VacuumEggItem::fn_8005BBEC(int value) {
 
 } // namespace
 
-extern "C" {
+namespace WeaponSpecialVacuumEgg {
 
-void fn_80277350() {
+void Initialize() {
     RequestResourceByIndex(0x54, REQUEST_FILE);
     RequestResourceByIndex(0x55, REQUEST_FILE);
     fn_8005B760(kVacuumEgg01Kind);
     fn_8005B760(kVacuumEgg02Kind);
 }
 
-void fn_8027734C() {}
+void Finalize() {}
 
-} // extern "C"
+} // namespace WeaponSpecialVacuumEgg
 
 namespace {
 

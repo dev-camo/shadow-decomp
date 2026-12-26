@@ -19,7 +19,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80275AC4.h"
+#include "Game/WeaponSpecialInitialize.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -204,12 +204,14 @@ void Katana::UpdateLine() {
 
 } // namespace
 
+namespace WeaponSpecialKatana {
+
 /* Passes the two numbers of the model descriptions' parts (field_0x8 of each part) to
  * RequestResourceByIndex, and each weapon kind to fn_80051CC8 as a bullet kind and to fn_8005B760.
  * Apart from the name it prints first, Weapon::HeavyShot::Initialize makes the same calls for its
- * numbers and kinds; that this is the katana's load hook is inferred from that. fn_80275AF8 calls
- * it first, before five other functions. */
-extern "C" void fn_80275D40(void) {
+ * numbers and kinds; that this is the katana's load hook is inferred from that.
+ * WeaponSpecial::Initialize calls it first, before five other functions. */
+void Initialize() {
     RequestResourceByIndex(0x4B, REQUEST_FILE);
     RequestResourceByIndex(0x4C, REQUEST_FILE);
     fn_80051CC8(kKatana01Kind);
@@ -219,12 +221,14 @@ extern "C" void fn_80275D40(void) {
 }
 
 /* Passes each bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
- * this is the unload hook is inferred from that. fn_80275AC4 calls it first, before five other
- * functions. */
-extern "C" void fn_80275D14(void) {
+ * this is the unload hook is inferred from that. WeaponSpecial::Finalize calls it first, before
+ * five other functions. */
+void Finalize() {
     fn_80051C80(kKatana01Kind);
     fn_80051C80(kKatana02Kind);
 }
+
+} // namespace WeaponSpecialKatana
 
 namespace {
 
