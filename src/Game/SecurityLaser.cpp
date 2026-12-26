@@ -368,8 +368,8 @@ void SetSecurityLaser::OnAttackCallback1(AttackCallbackParam &param) {}
 
 static const char *s_typeLabels[3] = {"Normal", "Fixed", "Fixed w/Eff"};
 
-/* The label callback of the "type" entry, the ninth of the table (name of the function unknown). */
-static const char *fn_8022C4C4(UnkParamCursor_800CBC20 *cursor) {
+/* The label callback of the "type" entry, the ninth of the table (name inferred). */
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     if (cursor->m_index == 8) {
         return s_typeLabels[cursor->m_value];
     }
@@ -399,7 +399,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, fn_8022C4C4, 0},
+    {1, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {0},
 };
 

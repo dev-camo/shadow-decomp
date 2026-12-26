@@ -46,7 +46,7 @@ class ArkLaser : public Gadget {
      * (CreateGadgetModelInfo) and creates the probe: fn_800C7A84 with half the length and s_radius
      * as the floats, 0x140000, 7 and 0, the zero vector lbl_805E07A0, a rotation of 90 degrees
      * about x and 0. It then creates the probe's attack object (fn_800C4374), gives it the two
-     * callbacks (fn_80054DD0(4, 1.0f, 0x100, fn_8026DBB8, fn_8026DBB4)), clears its byte at 0x54,
+     * callbacks (fn_80054DD0(4, 1.0f, 0x100, OnHitBefore, OnHitAfter)), clears its byte at 0x54,
      * calls the probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a
      * null test. */
     ArkLaser(Task *parent, SetAdapter *owner);
@@ -68,7 +68,7 @@ class ArkLaser : public Gadget {
      * returns for index 11 as its parent. */
     static void Create(SetAdapter *owner);
 
-    /* The first callback of the probe's attack object (placeholder name). It builds the beam's
+    /* The first callback of the probe's attack object (name inferred). It builds the beam's
      * axis: the segment from the character info's position plus h to that position minus h, where h
      * is (0, half the length, 0) turned by the character info's rotation (about y, x and z). It
      * stores field_0x18 minus the segment point that fn_8040FC3C returns for field_0x18 in
@@ -76,9 +76,9 @@ class ArkLaser : public Gadget {
      * fn_8040FC78 takes the fraction 1, the second endpoint), normalises it in place
      * (Vector3::Normalize, which makes it the zero vector when it is too short to normalise), and
      * stores s_callbackSpeed in field_0x4C and 1 in m_damage. */
-    void fn_8026DBB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The second callback of the probe's attack object (placeholder name); it does nothing. */
-    void fn_8026DBB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* The second callback of the probe's attack object (name inferred); it does nothing. */
+    void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Changes the state (name inferred). When the current state is 3, it first clears the byte at
      * 0x54 of the probe's attack object (fn_800C42D0), calls the probe's UnkSlot2(-1) and stops
      * m_sound. Then, for the new state 1, it clears the timer and requests sound 0x7737 at the

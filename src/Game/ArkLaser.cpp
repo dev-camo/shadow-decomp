@@ -38,7 +38,7 @@ static const float s_radius = MetersToUnits(5.0f);
 /* The direction that effect 0x27 is created with (name inferred). It is copy-constructed from a
  * temporary, as in the original (the call of the copy constructor at USA 0x8026EE80). */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
-/* What fn_8026DBB8 stores in the callback parameter's field_0x4C, where the bullets store their
+/* What OnHitBefore stores in the callback parameter's field_0x4C, where the bullets store their
  * speed (name inferred). */
 static const float s_callbackSpeed = MetersToUnits(10.0f);
 
@@ -76,8 +76,8 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
             WorldSingleton::Instance()->fn_800C4374(m_probe).lock();
 
         attack->fn_80054DD0(4, 1.0f, 0x100,
-                            AttackCallback(boost::bind(&ArkLaser::fn_8026DBB8, this, _1)),
-                            AttackCallback(boost::bind(&ArkLaser::fn_8026DBB4, this, _1)));
+                            AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
+                            AttackCallback(boost::bind(&ArkLaser::OnHitAfter, this, _1)));
         attack->field_0x54 = 0;
         m_probe->UnkSlot2(-1);
     }
@@ -256,7 +256,7 @@ void ArkLaser::OnStateChange(int previous, int next) {
     }
 }
 
-void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
+void ArkLaser::OnHitBefore(AttackCallbackParam &param) {
     Vector3 halfAxis(0.0f, 0.5f * m_params.length, 0.0f);
     Matrix34 matrix;
 
@@ -275,7 +275,7 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
     param.m_damage = 1.0f;
 }
 
-void ArkLaser::fn_8026DBB4(AttackCallbackParam &param) {}
+void ArkLaser::OnHitAfter(AttackCallbackParam &param) {}
 
 static GadgetParamInfo s_paramInfo[] = {
     {4, "Length point", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
