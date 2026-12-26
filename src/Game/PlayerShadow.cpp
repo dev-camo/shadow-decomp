@@ -1,3 +1,5 @@
+/* Player::PlayerShadow (class name from RTTI). File name inferred from the class. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadow.h"
 
 #include "Game/MetersToUnits.h"
@@ -43,15 +45,15 @@ const float s_radius = MetersToUnits(0.5f);
 
 namespace Player {
 
-boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId charId) {
-    boost::shared_ptr<Player> player = boost::shared_ptr<Player>(new PlayerShadow(charId));
+boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId character) {
+    boost::shared_ptr<Player> player = boost::shared_ptr<Player>(new PlayerShadow(character));
     player->m_self = player;
     player->Initialize();
     return player;
 }
 
-PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(charId)) {
-    fn_800AD3A8(charId);
+PlayerShadow::PlayerShadow(UnkCharacterId character) : Player(character, fn_802285D4(character)) {
+    Shadow::AddRefResources(character);
     SetRadius(s_radius);
     field_0x60 = &g_gameState.frameTime.playFrameTime;
     VehicleArrow::Initialize();
@@ -59,7 +61,7 @@ PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(c
 
 PlayerShadow::~PlayerShadow() {
     VehicleArrow::Finalize();
-    fn_800AD358(m_character);
+    Shadow::ReleaseResources(m_character);
 }
 
 void PlayerShadow::Initialize() {
@@ -73,7 +75,7 @@ void PlayerShadow::Initialize() {
     CreatePlayerWaitTask(m_watchTask, m_self);
     PlayerBase::Initialize();
 
-    m_target = fn_800B66A0(selfBase);
+    m_target = Shadow::CreateTarget(selfBase);
     new Controller(m_watchTask, selfBase);
 
     int charResKey = GetResourceKey();
@@ -147,7 +149,7 @@ void PlayerShadow::Initialize() {
         break;
     }
 
-    fn_800B10CC(m_rootTask, selfBase, resources);
+    Shadow::CreateMotion(m_rootTask, selfBase, resources);
     new Attack(m_rootTask, selfBase);
     Shadow::ShadowWeapon::Create(m_rootTask, selfBase);
     new Effect(m_rootTask, selfBase);
@@ -177,27 +179,26 @@ void PlayerShadow::Initialize() {
     }
 }
 
-} // namespace Player
+namespace Shadow {
 
-extern "C" void fn_800AD3A8(UnkCharacterId charId) {
+void AddRefResources(UnkCharacterId character) {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_SHADOW);
     CharacterResourceManagerSingleton::Instance()->AddRef(
-        CharacterResourceManagerSingleton::Instance()->GetKind(charId));
+        CharacterResourceManagerSingleton::Instance()->GetKind(character));
 }
 
-extern "C" void fn_800AD358(UnkCharacterId charId) {
+void ReleaseResources(UnkCharacterId character) {
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_SHADOW);
     CharacterResourceManagerSingleton::Instance()->Release(
-        CharacterResourceManagerSingleton::Instance()->GetKind(charId));
+        CharacterResourceManagerSingleton::Instance()->GetKind(character));
 }
 
-extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
-    (void)unk;
-    boost::shared_ptr<Player::Player> player = Player::PlayerShadow::Create(charId);
-    player->fn_8007A4CC(playerIdx);
-    player->GetInput()->SetUser(playerIdx);
+void Spawn(UnkCharacterId character, int user, int) {
+    boost::shared_ptr<Player> player = PlayerShadow::Create(character);
+    player->fn_8007A4CC(user);
+    player->GetInput()->SetUser(user);
     PlayerManager::Instance()->Register(player);
-    switch (playerIdx) {
+    switch (user) {
     case 0:
         g_player1Id = player->m_playerId;
         break;
@@ -206,3 +207,6 @@ extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
         break;
     }
 }
+
+} // namespace Shadow
+} // namespace Player

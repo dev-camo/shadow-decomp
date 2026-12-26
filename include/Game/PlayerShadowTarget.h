@@ -62,12 +62,10 @@ class PlayerTarget : public PlayerTargetBase {
 };
 CHECK_SIZEOF(PlayerTarget, 0x1C);
 
+/* Creates the target object of a player (name inferred). */
+PlayerTargetBase *CreateTarget(const boost::shared_ptr<PlayerBase> &owner);
+
 } // namespace Shadow
 } // namespace Player
-
-/* Allocates and returns a new Player::Shadow::PlayerTarget for owner (behaviour from body;
- * placeholder name). */
-extern "C" Player::PlayerTargetBase *
-fn_800B66A0(const boost::shared_ptr<Player::PlayerBase> &owner);
 
 #endif

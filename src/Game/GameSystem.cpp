@@ -229,7 +229,7 @@ bool fn_801E2234(void) {
     new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(0));
     UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
-    fn_800AD3A8(CHARACTER_SHADOW);
+    Player::Shadow::AddRefResources(CHARACTER_SHADOW);
     fn_801D2DE8(0);
     Effect::System::EffectSystem::SetInstance(new Effect::PJS::EffectSystemPJS);
     Sonicteam::System::Singleton<
