@@ -14,7 +14,7 @@ DebugDispBox::DebugDispBox(const Vector3 &center, const Vector3 &halfSize,
     : DebugDispBase(color), m_box(center, halfSize, rotation, ROTATE_ORDER_XYZ), m_order(order) {}
 
 void DebugDispBox::Draw() {
-    Render(fn_800169F8(&m_box.m_center), fn_800169F8(&m_box.m_halfSize), m_box.m_rotation, m_color,
+    Render(ToVector3(&m_box.m_center), ToVector3(&m_box.m_halfSize), m_box.m_rotation, m_color,
            m_order);
 }
 

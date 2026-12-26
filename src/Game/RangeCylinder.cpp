@@ -12,9 +12,9 @@
 #include "Game/RangeBox.h"
 #include "Game/RangeCapsule.h"
 #include "Game/RangeSphere.h"
+#include "Game/SineCosine.h"
 #include "Game/ToRwV3d.h"
 #include "Game/UnkRangeDesc_80037668.h"
-#include "Game/fn_80031568.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -734,7 +734,7 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisX.y, axisX.x);
+        GetDirectionSineCosine(&sine, &cosine, axisX.y, axisX.x);
         distance = Dot(offset, axisX);
         if (std::fabs(distance) >
             0.001f + (halfSize.x + r * (std::fabs(cosine * axisX.x) + std::fabs(sine * axisX.y)) +
@@ -742,7 +742,7 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisY.y, axisY.x);
+        GetDirectionSineCosine(&sine, &cosine, axisY.y, axisY.x);
         distance = Dot(offset, axisY);
         if (std::fabs(distance) >
             0.001f + (halfSize.y + r * (std::fabs(cosine * axisY.x) + std::fabs(sine * axisY.y)) +
@@ -750,7 +750,7 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisZ.y, axisZ.x);
+        GetDirectionSineCosine(&sine, &cosine, axisZ.y, axisZ.x);
         distance = Dot(offset, axisZ);
         if (std::fabs(distance) >
             0.001f + (halfSize.z + r * (std::fabs(cosine * axisZ.x) + std::fabs(sine * axisZ.y)) +
@@ -776,21 +776,21 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisX.x, -axisX.y);
+        GetDirectionSineCosine(&sine, &cosine, axisX.x, -axisX.y);
         if (std::fabs(-offset.x * axisX.y + offset.y * axisX.x) >
             0.001f + (r * (std::fabs(cosine * axisX.y) + std::fabs(sine * axisX.x)) +
                       halfSize.y * std::fabs(axisZ.z) + halfSize.z * std::fabs(axisY.z))) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisY.x, -axisY.y);
+        GetDirectionSineCosine(&sine, &cosine, axisY.x, -axisY.y);
         if (std::fabs(-offset.x * axisY.y + offset.y * axisY.x) >
             0.001f + (r * (std::fabs(cosine * axisY.y) + std::fabs(sine * axisY.x)) +
                       halfSize.z * std::fabs(axisX.z) + halfSize.x * std::fabs(axisZ.z))) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisZ.x, -axisZ.y);
+        GetDirectionSineCosine(&sine, &cosine, axisZ.x, -axisZ.y);
         return !(std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
                  0.001f + (r * (std::fabs(cosine * axisZ.y) + std::fabs(sine * axisZ.x)) +
                            halfSize.x * std::fabs(axisY.z) + halfSize.y * std::fabs(axisX.z)));
@@ -853,7 +853,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisX.y, axisX.x);
+        GetDirectionSineCosine(&sine, &cosine, axisX.y, axisX.x);
         float distance = Dot(offset, axisX);
         if (std::fabs(distance) >
             0.001f + (otherR + r * (std::fabs(cosine * axisX.x) + std::fabs(sine * axisX.y)) +
@@ -861,7 +861,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine, &cosine, axisZ.y, axisZ.x);
+        GetDirectionSineCosine(&sine, &cosine, axisZ.y, axisZ.x);
         distance = Dot(offset, axisZ);
         if (std::fabs(distance) >
             0.001f +
@@ -884,7 +884,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         }
 
         length = std::sqrt(axisY.x * axisY.x + axisY.y * axisY.y);
-        fn_80031504(&sine, &cosine, axisY.x, -axisY.y);
+        GetDirectionSineCosine(&sine, &cosine, axisY.x, -axisY.y);
         if (std::fabs(-offset.x * axisY.y + offset.y * axisY.x) >
             0.001f + (r * (std::fabs(cosine * axisY.y) + std::fabs(sine * axisY.x)) +
                       otherH * std::fabs(axisX.z) + otherR * length)) {
@@ -892,7 +892,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         }
 
         length = std::sqrt(axisZ.y * axisZ.y + axisZ.x * axisZ.x);
-        fn_80031504(&sine, &cosine, axisZ.x, -axisZ.y);
+        GetDirectionSineCosine(&sine, &cosine, axisZ.x, -axisZ.y);
         if (std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
             0.001f +
                 (r * (std::fabs(cosine * axisZ.y) + std::fabs(sine * axisZ.x)) + otherR * length)) {
@@ -959,16 +959,15 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Stores the sine and cosine of the angle of the vector (x, y) (std::atan2) through sine and
- * cosine; along the x axis (y equal to 0) the cosine is 0 and the sine 1, or 0 when x is 0 too
- * (0x80031504; placeholder name, behaviour from its body). */
-extern "C" void fn_80031504(float *sine, float *cosine, float x, float y) {
-    if (y == 0.0f) {
+/* On the y axis (x equal to 0) the cosine is 0 and the sine 1, also when y is negative; for the
+ * zero vector the sine is 0 too. */
+void GetDirectionSineCosine(float *sine, float *cosine, float y, float x) {
+    if (x == 0.0f) {
         *cosine = 0.0f;
-        *sine = (x == 0.0f) ? 0.0f : 1.0f;
+        *sine = (y == 0.0f) ? 0.0f : 1.0f;
         return;
     }
-    fn_80031568(sine, cosine, std::atan2(x, y));
+    GetSineCosine(sine, cosine, std::atan2(y, x));
 }
 
 namespace SonicteamUSA {
@@ -1005,9 +1004,9 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
         offset = rotation.TransformDirection(otherCylinder->field_0x4 - cylinder->field_0x4);
-        /* The other cylinder's axes in the turned space, then the separating axis test. A disc
-         * of radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and
-         * cosine of the angle of the axis's components in the disc's plane (fn_80031504). */
+        /* The other cylinder's axes in the turned space, then the separating axis test. A disc of
+         * radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and cosine
+         * of the angle of the axis's components in the disc's plane (GetDirectionSineCosine). */
         rotation *= *otherCylinder->fn_800314FC() * Matrix34::RotationZ(otherAngle);
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
@@ -1021,21 +1020,21 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
         float sine1;
         float cosine1;
 
-        fn_80031504(&sine0, &cosine0, axisY.x, axisX.x);
+        GetDirectionSineCosine(&sine0, &cosine0, axisY.x, axisX.x);
         if (std::fabs(offset.x) >
             0.001f + (r + otherR * (std::fabs(cosine0 * axisX.x) + std::fabs(sine0 * axisY.x)) +
                       otherH * std::fabs(axisZ.x))) {
             return false;
         }
 
-        fn_80031504(&sine0, &cosine0, axisY.z, axisX.z);
+        GetDirectionSineCosine(&sine0, &cosine0, axisY.z, axisX.z);
         if (std::fabs(offset.z) >
             0.001f + (h + otherR * (std::fabs(cosine0 * axisX.z) + std::fabs(sine0 * axisY.z)) +
                       otherH * std::fabs(axisZ.z))) {
             return false;
         }
 
-        fn_80031504(&sine1, &cosine1, axisX.y, axisX.x);
+        GetDirectionSineCosine(&sine1, &cosine1, axisX.y, axisX.x);
         float distance = Dot(offset, axisX);
         if (std::fabs(distance) >
             0.001f + (otherR + r * (std::fabs(cosine1 * axisX.x) + std::fabs(sine1 * axisX.y)) +
@@ -1043,7 +1042,7 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine1, &cosine1, axisZ.y, axisZ.x);
+        GetDirectionSineCosine(&sine1, &cosine1, axisZ.y, axisZ.x);
         distance = Dot(offset, axisZ);
         if (std::fabs(distance) >
             0.001f + (otherH + r * (std::fabs(cosine1 * axisZ.x) + std::fabs(sine1 * axisZ.y)) +
@@ -1058,15 +1057,15 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine0, &cosine0, axisY.x * axisZ.z + axisY.z * -axisZ.x,
-                    axisX.x * axisZ.z + axisX.z * -axisZ.x);
+        GetDirectionSineCosine(&sine0, &cosine0, axisY.x * axisZ.z + axisY.z * -axisZ.x,
+                               axisX.x * axisZ.z + axisX.z * -axisZ.x);
         if (std::fabs(-offset.z * axisZ.x + offset.x * axisZ.z) >
             0.001f + (r * std::fabs(axisZ.z) + h * std::fabs(axisZ.x) +
                       otherR * (std::fabs(cosine0 * axisY.y) + std::fabs(sine0 * axisX.y)))) {
             return false;
         }
 
-        fn_80031504(&sine1, &cosine1, axisY.x, -axisY.y);
+        GetDirectionSineCosine(&sine1, &cosine1, axisY.x, -axisY.y);
         cosine0 = (0.0f == axisX.x * -axisY.y + axisX.y * axisY.x) ? 0.0f : 1.0f;
         if (std::fabs(-offset.x * axisY.y + offset.y * axisY.x) >
             0.001f + (r * (std::fabs(cosine1) * std::fabs(axisY.y) +
@@ -1075,9 +1074,9 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
             return false;
         }
 
-        fn_80031504(&sine1, &cosine1, axisZ.x, -axisZ.y);
-        fn_80031504(&sine0, &cosine0, axisY.x * -axisZ.y + axisY.y * axisZ.x,
-                    axisX.x * -axisZ.y + axisX.y * axisZ.x);
+        GetDirectionSineCosine(&sine1, &cosine1, axisZ.x, -axisZ.y);
+        GetDirectionSineCosine(&sine0, &cosine0, axisY.x * -axisZ.y + axisY.y * axisZ.x,
+                               axisX.x * -axisZ.y + axisX.y * axisZ.x);
         return !(std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
                  0.001f + (r * (std::fabs(cosine1) * std::fabs(axisZ.y) +
                                 std::fabs(sine1) * std::fabs(axisZ.x)) +
@@ -1117,7 +1116,7 @@ const UnkRotation3 *RangeCylinder::UnkSlot2() {
 }
 
 Vector3 RangeCylinder::UnkSlot1() {
-    return fn_800169F8(&m_cylinder.m_center);
+    return ToVector3(&m_cylinder.m_center);
 }
 
 UnkRotation3 RangeCylinder::UnkSlot0() {

@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/UpDownReel.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommandUnit.h"
@@ -23,7 +24,6 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8012773C.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -187,7 +187,7 @@ void UpDownReel::UpdateBody(float dt) {
                 4));
         }
     } else {
-        m_handleRotation.y = fn_8012773C(0.0f, m_handleRotation.y, s_returnStep);
+        m_handleRotation.y = AdjustAngle(0.0f, m_handleRotation.y, s_returnStep);
     }
 }
 
@@ -363,7 +363,7 @@ void UpDownReel::OnCommand(CharCommand &command) {
 
             GetAngleXY(accelerate->m_vector, &pitch, &yaw);
             yaw -= m_charInfo->m_rotation.y;
-            m_handleRotation.y = fn_8012773C(yaw, m_handleRotation.y, s_inputTurnStep);
+            m_handleRotation.y = AdjustAngle(yaw, m_handleRotation.y, s_inputTurnStep);
         }
         break;
     }

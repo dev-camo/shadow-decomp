@@ -12,6 +12,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/BkChaos.h"
+#include "Game/AdjustAngle.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -37,7 +38,6 @@
 #include "Game/UnkCylinder_80034854.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8041116C_matrix_stack.h"
@@ -419,11 +419,11 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
      * time taken depends on the starting scale and the target. */
     float scaleStep = ratio / (1.0f / 6.0f) * fn_8017C3B0(chaos);
     chaos->m_armRotations[armIndex].y =
-        fn_8012773C(angles.y, chaos->m_armRotations[armIndex].y, turnStep);
+        AdjustAngle(angles.y, chaos->m_armRotations[armIndex].y, turnStep);
     chaos->m_armRotations[armIndex].x =
-        fn_8012773C(angles.x, chaos->m_armRotations[armIndex].x, turnStep);
+        AdjustAngle(angles.x, chaos->m_armRotations[armIndex].x, turnStep);
     chaos->m_armRotations[armIndex].z =
-        fn_8012773C(0.0f, chaos->m_armRotations[armIndex].z, turnStep);
+        AdjustAngle(0.0f, chaos->m_armRotations[armIndex].z, turnStep);
     float scale = chaos->m_armScales[armIndex];
     if (targetScale > scale) {
         scale += scaleStep;

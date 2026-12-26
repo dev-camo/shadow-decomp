@@ -218,15 +218,15 @@ class RocketBase : public Gadget {
      * sizeof(RocketParams), 0x8 (SetAdapter::GetParams); otherwise m_params keeps its previous
      * values. Then enters STATE_EMPTY (without releasing a held rocket) and zeroes field_0x9C. */
     void ReadOwner(SetAdapter *owner);
-    /* When the model pointer is non-null, places the model at the character info's position,
-     * turned about y by its rotation. When m_baseFrame is non-null, replaces its modelling matrix
-     * with a rotation by -angle (in radians) about x and then applies m_baseMatrix after it
-     * (fn_800E9C64, RwFrameTransform). When both m_mountMatrix and the held rocket are non-null,
-     * sets the rocket's transform to the position of m_mountMatrix with the angles (-angle in
-     * radians, the character info's y rotation, 0), its velocity to (0, 1, 0) transformed by the
-     * matrix that Matrix34::RotateY (the y rotation) and Matrix34::RotateX (-angle) build from the
-     * identity, scaled by 14, and its m_distanceSq to the square of "distance" (SetDistance; the
-     * parameter is not clamped). */
+    /* When the model pointer is non-null, places the model at the character info's position, turned
+     * about y by its rotation. When m_baseFrame is non-null, replaces its modelling matrix with a
+     * rotation by -angle (in radians) about x and then applies m_baseMatrix after it (RotateX,
+     * RwFrameTransform). When both m_mountMatrix and the held rocket are non-null, sets the
+     * rocket's transform to the position of m_mountMatrix with the angles (-angle in radians, the
+     * character info's y rotation, 0), its velocity to (0, 1, 0) transformed by the matrix that
+     * Matrix34::RotateY (the y rotation) and Matrix34::RotateX (-angle) build from the identity,
+     * scaled by 14, and its m_distanceSq to the square of "distance" (SetDistance; the parameter is
+     * not clamped). */
     void UpdateModelMatrix();
     /* The character info's command handler. Command 13 (a UseCommand), only in STATE_READY:
      * creates a RocketTask under task root 11 with the held rocket, releases the rocket and

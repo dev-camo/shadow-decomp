@@ -169,7 +169,7 @@ void BAMine::UpdateMove(float dt) {
 
     offset = offset.Normalized();
 
-    offset *= 0.5f * length - 0.5f * length * std::cos(fn_8000AB90(angle));
+    offset *= 0.5f * length - 0.5f * length * std::cos(ToRadians(angle));
 
     m_charInfo->m_position = m_startPosition + offset;
 }

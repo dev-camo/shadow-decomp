@@ -104,7 +104,7 @@ struct Unk8019F2D4 {
     /* Stores enemy at 0x0 and ai at 0x4 and the float that the enemy's parameter object's slot 0x34
      * returns at 0x8 (0x8019F114). */
     void fn_8019F114(Enemy *enemy, EnemyBaseAI *ai);
-    /* Turn the enemy's fn_8017C684 angles towards direction with fn_8012773C, which returns the
+    /* Turn the enemy's fn_8017C684 angles towards direction with AdjustAngle, which returns the
      * target when it is within the step. The step is half the remaining difference, first capped
      * at field_0x8 times the AI's m_deltaTime and then raised to at least one degree (in
      * fn_8019F53C, 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded.

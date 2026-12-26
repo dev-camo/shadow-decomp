@@ -311,9 +311,9 @@ void ElecCoreProgram::RotateParts(float dt) {
             m_partMatrices[search.id] = search.frame->modelling;
 
             m_partAngles[search.id] += dt * s_partMotions[i].spinSpeed;
-            fn_80109AF8(m_partFrames[search.id], rwCOMBINEREPLACE, s_partMotions[i].angleZ);
-            fn_800E9C64(m_partFrames[search.id], rwCOMBINEPRECONCAT, s_partMotions[i].angleX);
-            fn_800E9CEC(m_partFrames[search.id], rwCOMBINEPRECONCAT, m_partAngles[search.id]);
+            RotateZ(m_partFrames[search.id], rwCOMBINEREPLACE, s_partMotions[i].angleZ);
+            RotateX(m_partFrames[search.id], rwCOMBINEPRECONCAT, s_partMotions[i].angleX);
+            RotateY(m_partFrames[search.id], rwCOMBINEPRECONCAT, m_partAngles[search.id]);
             RwFrameTransform(m_partFrames[search.id], &m_partMatrices[search.id],
                              rwCOMBINEPOSTCONCAT);
         }

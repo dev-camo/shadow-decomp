@@ -8,11 +8,10 @@
 /* A vector and a float, built by the constructor at 0x80035CEC (placeholder name: the two look like
  * the centre and radius of a sphere, which is inferred). The boss units construct their copies at
  * startup and point their parameter tables at them; much other code builds them too (for example
- * fn_800C7DEC and fn_800C7EA8).
- * Same layout as UnkSphere_80021C04, whose constructor differs; kept separate until evidence links
- * them. The centre is an RwV3d: the constructor converts the vector through a zero template
- * (USA (GUPE8P) 0x804AB040), as the RwV3d conversions elsewhere do, and
- * SonicteamUSA::System::DebugDispSphere converts it back with fn_800169F8 before drawing. */
+ * fn_800C7DEC and fn_800C7EA8). Same layout as UnkSphere_80021C04, whose constructor differs; kept
+ * separate until evidence links them. The centre is an RwV3d: the constructor converts the vector
+ * through a zero template (USA (GUPE8P) 0x804AB040), as the RwV3d conversions elsewhere do, and
+ * SonicteamUSA::System::DebugDispSphere converts it back with ToVector3 before drawing. */
 class UnkSphere_80035CEC {
   public:
     UnkSphere_80035CEC(const Vector3 &center, float radius);

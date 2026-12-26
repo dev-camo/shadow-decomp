@@ -265,7 +265,7 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
         if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
             RwFrame *frame = static_cast<RwFrame *>(m_param.clump->object.parent);
 
-            fn_800E9CEC(frame, rwCOMBINEREPLACE, m_param.rotation.y);
+            RotateY(frame, rwCOMBINEREPLACE, m_param.rotation.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
             RpClumpRender(m_param.clump);
         }

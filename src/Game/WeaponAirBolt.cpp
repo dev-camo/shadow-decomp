@@ -32,7 +32,7 @@ void AirBolt::Update(float dt) {
     SetSearchRay(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
     TickLockon(dt);
     if (IsLockingOn()) {
-        m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(fn_8000AB90(180.0f));
+        m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(ToRadians(180.0f));
         if (m_lockonEffect.expired()) {
             m_lockonEffect = fn_801D2C28(0, &m_effectMatrix, 0x21B, 0);
         }

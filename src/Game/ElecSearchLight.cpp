@@ -13,6 +13,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecSearchLight.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/GadgetCallback.h"
@@ -31,7 +32,6 @@
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8012773C.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -486,8 +486,8 @@ void ElecSearchLight::TurnToTarget(float dt) {
     matrix.RotateX(angles.x);
     GetRotZXY(&angles, &matrix);
 
-    m_pitch = fn_8012773C(angles.x, m_pitch, s_turnSpeed * dt);
-    m_yaw = fn_8012773C(angles.y, m_yaw, s_turnSpeed * dt);
+    m_pitch = AdjustAngle(angles.x, m_pitch, s_turnSpeed * dt);
+    m_yaw = AdjustAngle(angles.y, m_yaw, s_turnSpeed * dt);
     if (m_pitch == angles.x && m_yaw == angles.y) {
         Catch(&m_target->m_position);
     }

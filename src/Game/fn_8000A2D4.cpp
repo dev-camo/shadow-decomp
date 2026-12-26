@@ -12,7 +12,7 @@
 Vector3 lbl_8056EE28(0.0f, 20.0f, 20.0f);
 Vector3 lbl_8056EE34(0.0f, 0.0f, 0.0f);
 const float g_unk805F1708 = 0.0f;
-UnkViewAngles_80171D6C g_unk805EDFA8(fn_8000AB90(63.25015f), fn_8000AB90(53.130096f));
+UnkViewAngles_80171D6C g_unk805EDFA8(ToRadians(63.25015f), ToRadians(53.130096f));
 Vector3 lbl_8056EE40(0.0f, 1.0f, 0.0f);
 
 UnkCameraModePoints_8000AA70::UnkCameraModePoints_8000AA70()

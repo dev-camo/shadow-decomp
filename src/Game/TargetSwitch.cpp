@@ -170,7 +170,7 @@ void TargetSwitch::UpdatePosition(float angle) {
 
     offset = offset.Normalized();
 
-    offset *= halfLength - halfLength * std::cos(fn_8000AB90(angle));
+    offset *= halfLength - halfLength * std::cos(ToRadians(angle));
 
     m_charInfo->m_position = offset + start;
 }

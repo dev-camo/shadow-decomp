@@ -329,7 +329,7 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
         end = matrix * end;
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
-        UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
+        UnkRotation3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
         DrawDebugCylinder(end, rotation, ROTATE_ORDER_XYZ, m_params.distance,
                           Parachute::Parachute::s_driftRadius);
     }
@@ -354,7 +354,7 @@ void RocketBase::UpdateModelMatrix() {
     }
 
     if (m_baseFrame != 0) {
-        fn_800E9C64(m_baseFrame, rwCOMBINEREPLACE, DegreesToRadians(-m_params.angle));
+        RotateX(m_baseFrame, rwCOMBINEREPLACE, DegreesToRadians(-m_params.angle));
         RwFrameTransform(m_baseFrame, &m_baseMatrix, rwCOMBINEPOSTCONCAT);
     }
 

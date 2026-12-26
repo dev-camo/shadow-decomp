@@ -144,9 +144,9 @@ CHECK_SIZEOF(RangeCylinder, 0xD4);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Stores the sine and cosine of the angle of the vector (x, y) through sine and cosine (USA (GUPE8P)
- * 0x80031504; placeholder name and C linkage). sine and cosine must be non-null, unchecked. */
-extern "C" void fn_80031504(float *sine, float *cosine, float x, float y);
+/* Stores the sine and cosine of the vector (x, y)'s angle from the x axis through sine and cosine
+ * (USA (GUPE8P) 0x80031504; name inferred). sine and cosine must be non-null, unchecked. */
+void GetDirectionSineCosine(float *sine, float *cosine, float y, float x);
 /* The squared distance from the origin to the nearest point of the segment from point to point plus
  * direction (USA (GUPE8P) 0x80033840; placeholder name and C linkage).
  * Both must be non-null, unchecked. */

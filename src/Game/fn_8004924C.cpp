@@ -1,7 +1,7 @@
 /* The angles of a matrix's rotation for each rotate order, and the interpolation of an angle (the
  * original filename is unknown). */
 #include "Game/SharedConstants.h"
-#include "Game/fn_80031568.h"
+#include "Game/SineCosine.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
@@ -10,7 +10,7 @@ void GetRotZXY(UnkRotation3 *angles, const Matrix34 *matrix) {
     float cosine;
     float initialAngle = std::atan2(matrix->values[0][2], matrix->values[2][2]);
     angles->y = initialAngle;
-    fn_80031568(&sine, &cosine, initialAngle);
+    GetSineCosine(&sine, &cosine, initialAngle);
 
     float angle;
     if (std::fabs(matrix->values[2][2]) > std::fabs(matrix->values[0][2])) {
@@ -34,7 +34,7 @@ void GetRotYXZ(UnkRotation3 *angles, const Matrix34 *matrix) {
     float cosine;
     float initialAngle = std::atan2(-matrix->values[0][1], matrix->values[1][1]);
     angles->z = initialAngle;
-    fn_80031568(&sine, &cosine, initialAngle);
+    GetSineCosine(&sine, &cosine, initialAngle);
 
     float angle;
     if (std::fabs(matrix->values[1][1]) > std::fabs(matrix->values[0][1])) {
@@ -58,7 +58,7 @@ void GetRotXYZ(UnkRotation3 *angles, const Matrix34 *matrix) {
     float cosine;
     float initialAngle = std::atan2(matrix->values[1][0], matrix->values[0][0]);
     angles->z = initialAngle;
-    fn_80031568(&sine, &cosine, initialAngle);
+    GetSineCosine(&sine, &cosine, initialAngle);
 
     float angle;
     if (std::fabs(matrix->values[0][0]) > std::fabs(matrix->values[1][0])) {

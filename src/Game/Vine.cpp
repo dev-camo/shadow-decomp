@@ -21,6 +21,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/Vine.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -32,7 +33,6 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8012773C.h"
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -225,14 +225,14 @@ void Vine::UpdateModelMatrix() {
             direction = m_targetPosition - m_charInfo->m_position;
             GetAngleXY(direction, &pitch, &yaw);
             yaw += s_halfTurn;
-            m_charInfo->m_rotation.y = fn_8012773C(yaw, m_charInfo->m_rotation.y, s_turnStep);
+            m_charInfo->m_rotation.y = AdjustAngle(yaw, m_charInfo->m_rotation.y, s_turnStep);
         } else {
             float yaw;
             float pitch;
 
             direction = m_targetPosition - m_charInfo->m_position;
             GetAngleXY(direction, &pitch, &yaw);
-            m_charInfo->m_rotation.y = fn_8012773C(yaw, m_charInfo->m_rotation.y, s_turnStep);
+            m_charInfo->m_rotation.y = AdjustAngle(yaw, m_charInfo->m_rotation.y, s_turnStep);
         }
     }
 

@@ -868,7 +868,7 @@ const UnkRotation3 *RangeCapsule::UnkSlot2() {
 }
 
 Vector3 RangeCapsule::UnkSlot1() {
-    return fn_800169F8(&m_capsule.m_center);
+    return ToVector3(&m_capsule.m_center);
 }
 
 UnkRotation3 RangeCapsule::UnkSlot0() {

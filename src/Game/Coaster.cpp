@@ -12,6 +12,7 @@
  * revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/AdjustAngle.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
@@ -44,7 +45,6 @@
 #include "Game/NearZero.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -273,7 +273,7 @@ void Coaster::UpdateBody(float dt) {
     }
 
     if (!IsZero(m_roll)) {
-        m_roll = fn_8012773C(0.0f, m_roll, DegreesToRadians(240.0f * dt));
+        m_roll = AdjustAngle(0.0f, m_roll, DegreesToRadians(240.0f * dt));
 
         /* The roll stays within 90 degrees to either side. */
         m_roll = Clamp(m_roll, DegreesToRadians(-90.0f), DegreesToRadians(90.0f));

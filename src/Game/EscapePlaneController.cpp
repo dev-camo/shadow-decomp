@@ -6,6 +6,7 @@
  * boost::bind(&Controller::OnCommand, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/EscapePlaneController.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
@@ -24,7 +25,6 @@
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "boost/bind.hpp"
@@ -149,7 +149,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             m_flags.Reset(2);
         } else if (m_flags.Test(1) && m_targetYaw != info->m_rotation.y) {
             info->m_rotation.y =
-                fn_8012773C(m_targetYaw, info->m_rotation.y, DegreesToRadians(0.5f));
+                AdjustAngle(m_targetYaw, info->m_rotation.y, DegreesToRadians(0.5f));
             if (m_targetYaw == info->m_rotation.y) {
                 m_flags.Reset(1);
             }

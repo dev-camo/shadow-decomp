@@ -4,6 +4,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EnemyBaseAI.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -27,7 +28,6 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
 #include "boost/bind.hpp"
@@ -232,7 +232,7 @@ bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float minimum = DegreesToRadians(1.0f);
     step = step > minimum ? step : minimum;
     bool done = false;
-    fn_8017C684(field_0x0)->y = fn_8012773C(yaw, fn_8017C684(field_0x0)->y, step);
+    fn_8017C684(field_0x0)->y = AdjustAngle(yaw, fn_8017C684(field_0x0)->y, step);
     if (std::fabs(yaw - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
         done = true;
     }
@@ -254,9 +254,9 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
     pitchStep = pitchStep > minimum ? pitchStep : minimum;
     yawStep = limit < yawStep ? limit : yawStep;
     yawStep = yawStep > minimum ? yawStep : minimum;
-    fn_8017C684(field_0x0)->y = fn_8012773C(angles.y, fn_8017C684(field_0x0)->y, yawStep);
-    fn_8017C684(field_0x0)->x = fn_8012773C(angles.x, fn_8017C684(field_0x0)->x, pitchStep);
-    fn_8017C684(field_0x0)->z = fn_8012773C(0.0f, fn_8017C684(field_0x0)->z, limit);
+    fn_8017C684(field_0x0)->y = AdjustAngle(angles.y, fn_8017C684(field_0x0)->y, yawStep);
+    fn_8017C684(field_0x0)->x = AdjustAngle(angles.x, fn_8017C684(field_0x0)->x, pitchStep);
+    fn_8017C684(field_0x0)->z = AdjustAngle(0.0f, fn_8017C684(field_0x0)->z, limit);
     bool pitchDone = false;
     bool yawDone = false;
     if (std::fabs(angles.y - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
@@ -569,21 +569,21 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
                 offset *= distance;
                 if (playerScreen.z > enemyScreen.z) {
                     if (playerScreen.x > enemyScreen.x) {
-                        result += RotateY(offset, fn_8000AB90(-90.0f));
+                        result += RotateY(offset, ToRadians(-90.0f));
                     } else {
-                        result += RotateY(offset, fn_8000AB90(90.0f));
+                        result += RotateY(offset, ToRadians(90.0f));
                     }
                 } else {
                     if (playerScreen.x > enemyScreen.x) {
-                        result += RotateY(offset, fn_8000AB90(90.0f));
+                        result += RotateY(offset, ToRadians(90.0f));
                     } else {
-                        result += RotateY(offset, fn_8000AB90(-90.0f));
+                        result += RotateY(offset, ToRadians(-90.0f));
                     }
                 }
             }
             if (radius > 0.0f) {
                 result +=
-                    RotateY(Vector3(0.0f, 0.0f, radius), RandomRange(0.0f, fn_8000AB90(360.0f)));
+                    RotateY(Vector3(0.0f, 0.0f, radius), RandomRange(0.0f, ToRadians(360.0f)));
             }
             return result;
         }

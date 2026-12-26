@@ -7,6 +7,7 @@
  * boost::bind(&SetEggBalloon::OnAttack, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/EggBalloon.h"
+#include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -28,7 +29,6 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/PlayerManager.h"
@@ -256,8 +256,8 @@ void SetEggBalloon::UpdateModelMatrix() {
     }
 
     for (int i = 0; i < 6; i++) {
-        fn_800E9CEC(m_aimFrames[i], rwCOMBINEREPLACE, m_angles[i].y);
-        fn_800E9C64(m_aimFrames[i], rwCOMBINEPOSTCONCAT, m_angles[i].x);
+        RotateY(m_aimFrames[i], rwCOMBINEREPLACE, m_angles[i].y);
+        RotateX(m_aimFrames[i], rwCOMBINEPOSTCONCAT, m_angles[i].x);
         RwFrameTransform(m_aimFrames[i], &m_aimMatrices[i], rwCOMBINEPOSTCONCAT);
     }
 
@@ -458,8 +458,8 @@ void SetEggBalloon::Aim() {
         float step = DegreesToRadians(0.5f);
 
         for (int i = 0; i < 6; i++) {
-            m_angles[i].y = fn_8012773C(0.0f, m_angles[i].y, step);
-            m_angles[i].x = fn_8012773C(0.0f, m_angles[i].x, step);
+            m_angles[i].y = AdjustAngle(0.0f, m_angles[i].y, step);
+            m_angles[i].x = AdjustAngle(0.0f, m_angles[i].x, step);
         }
     }
 }
@@ -515,8 +515,8 @@ void SetEggBalloon::AimAt(int first, int last) {
             angles.x = maxX;
         }
 
-        m_angles[i].y = fn_8012773C(angles.y, m_angles[i].y, step);
-        m_angles[i].x = fn_8012773C(angles.x, m_angles[i].x, step);
+        m_angles[i].y = AdjustAngle(angles.y, m_angles[i].y, step);
+        m_angles[i].x = AdjustAngle(angles.x, m_angles[i].x, step);
     }
 }
 

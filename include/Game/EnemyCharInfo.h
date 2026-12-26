@@ -1,10 +1,10 @@
 #ifndef GAME_ENEMYCHARINFO_H
 #define GAME_ENEMYCHARINFO_H
 
+#include "Game/AdjustAngle.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/NearZero.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -52,7 +52,7 @@ class EnemyCharInfo : public CharInfo {
         Vector3 direction = Vector3(target - m_position);
         float yaw = std::atan2(-direction.x, -direction.z);
         float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
-        m_rotation.y = fn_8012773C(yaw, m_rotation.y, speed);
+        m_rotation.y = AdjustAngle(yaw, m_rotation.y, speed);
         if (IsNearEqual(yaw, m_rotation.y)) {
             return true;
         }
@@ -71,9 +71,9 @@ class EnemyCharInfo : public CharInfo {
         } else if (angles.x < -field_0xB8) {
             angles.x = -field_0xB8;
         }
-        m_rotation.y = fn_8012773C(angles.y, m_rotation.y, speed);
-        m_rotation.x = fn_8012773C(angles.x, m_rotation.x, speed);
-        m_rotation.z = fn_8012773C(0.0f, m_rotation.z, speed);
+        m_rotation.y = AdjustAngle(angles.y, m_rotation.y, speed);
+        m_rotation.x = AdjustAngle(angles.x, m_rotation.x, speed);
+        m_rotation.z = AdjustAngle(0.0f, m_rotation.z, speed);
         if (!IsNearEqual(angles.y, m_rotation.y)) {
             return false;
         }

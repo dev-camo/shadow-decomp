@@ -316,7 +316,7 @@ void Event::PlaceCharacters() {
     m_diablon->m_position.x = event.m_position.x;
     m_diablon->m_position.y = event.m_position.y;
     m_diablon->m_position.z = event.m_position.z;
-    m_diablon->m_rotation = UnkRotation3(fn_8000AB90(0.0f), fn_8000AB90(180.0f), fn_8000AB90(0.0f));
+    m_diablon->m_rotation = UnkRotation3(ToRadians(0.0f), ToRadians(180.0f), ToRadians(0.0f));
 
     boost::weak_ptr<CharInfo> character(m_diablon->field_0x78);
     if (!character.expired()) {

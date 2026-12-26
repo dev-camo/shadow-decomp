@@ -128,7 +128,7 @@ struct UnkPathPoint_8001974C {
     static const u32 kLowerY = 2;
     static const u32 kLowerZ = 4;
 
-    /* 0x00 */ RwV3d position;        /* converted with fn_800169F8 (inferred) */
+    /* 0x00 */ RwV3d position;        /* converted with ToVector3 (inferred) */
     /* 0x0C */ UnkRotation3 rotation; /* angles, copied member by member in PathCtrl::GetRotation */
     /* 0x18 */ float
         segmentLength;         /* from this point to the next (inferred from GetSegmentLength) */

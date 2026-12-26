@@ -19,13 +19,13 @@ Vector3 PathCtrl::GetPosition() {
         return lbl_805E07A0;
     }
     if (field_0xC == 0.0f) {
-        return fn_800169F8(&data->field_0x24->points[field_0x8].position);
+        return ToVector3(&data->field_0x24->points[field_0x8].position);
     }
     if (field_0xC == 1.0f) {
-        return fn_800169F8(&data->field_0x24->points[field_0x8 + 1].position);
+        return ToVector3(&data->field_0x24->points[field_0x8 + 1].position);
     }
-    Vector3 start = fn_800169F8(&data->field_0x24->points[field_0x8].position);
-    Vector3 end = fn_800169F8(&data->field_0x24->points[field_0x8 + 1].position);
+    Vector3 start = ToVector3(&data->field_0x24->points[field_0x8].position);
+    Vector3 end = ToVector3(&data->field_0x24->points[field_0x8 + 1].position);
     return start * (1.0f - field_0xC) + end * field_0xC;
 }
 
@@ -466,12 +466,12 @@ UnkJointPathList_80019910 *PathCtrl::FindJointsAhead(int direction, Vector3 *out
         if (joints->size() > 1) {
             if (towardsStart) {
                 if (out != 0) {
-                    *out = fn_800169F8(&data->GetPoint(0)->position);
+                    *out = ToVector3(&data->GetPoint(0)->position);
                 }
                 return joints;
             }
             if (out != 0) {
-                *out = fn_800169F8(&data->GetPoint(data->GetPointCount() - 1)->position);
+                *out = ToVector3(&data->GetPoint(data->GetPointCount() - 1)->position);
             }
             return joints;
         }

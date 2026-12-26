@@ -8,7 +8,7 @@
 
 #include "Game/SharedConstants.h"
 #include "Game/NearZero.h"
-#include "Game/fn_80031568.h"
+#include "Game/SineCosine.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -305,7 +305,7 @@ UnkRotation3 ForwardUpToRotationXYZ(const Vector3 *forward, const Vector3 *up) {
     rotation.z = std::atan2(cross.y, cross.x);
     float sine;
     float cosine;
-    fn_80031568(&sine, &cosine, rotation.z);
+    GetSineCosine(&sine, &cosine, rotation.z);
 
     if (std::fabs(cross.x) > std::fabs(cross.y)) {
         rotation.y = std::atan2(-cross.z * cosine, cross.x);

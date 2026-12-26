@@ -271,9 +271,9 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
             UnkRotation3 angles = UnkManager_80009548::Instance()->GetAngles(0);
 
-            fn_80109AF8(frame, rwCOMBINEREPLACE, angles.z);
-            fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, angles.x);
-            fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, angles.y);
+            RotateZ(frame, rwCOMBINEREPLACE, angles.z);
+            RotateX(frame, rwCOMBINEPOSTCONCAT, angles.x);
+            RotateY(frame, rwCOMBINEPOSTCONCAT, angles.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
             RpClumpRender(m_clump);
         }

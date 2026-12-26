@@ -179,12 +179,12 @@ void BatteryArmy::UpdateModel() {
     }
 
     if (m_frames[0] != 0) {
-        fn_800E9CEC(m_frames[0], rwCOMBINEREPLACE, m_angles.y);
+        RotateY(m_frames[0], rwCOMBINEREPLACE, m_angles.y);
         RwFrameTransform(m_frames[0], &m_frameMatrices[0], rwCOMBINEPOSTCONCAT);
     }
 
     if (m_frames[1] != 0) {
-        fn_800E9C64(m_frames[1], rwCOMBINEREPLACE, m_angles.x);
+        RotateX(m_frames[1], rwCOMBINEREPLACE, m_angles.x);
         RwFrameTransform(m_frames[1], &m_frameMatrices[1], rwCOMBINEPOSTCONCAT);
     }
 }

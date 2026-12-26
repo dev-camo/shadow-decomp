@@ -292,11 +292,12 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
 /* Moves point along motion and stores in result where it meets the segment from the origin to
  * axis, returning whether it does (the RwV3d counterpart of fn_800259C0; behaviour from its body). */
 bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result);
-/* Returns the vector as a Vector3 (behaviour from its body). */
-inline Vector3 fn_800169F8(const RwV3d *vector) {
+}
+
+/* Returns the vector as a Vector3 (name inferred). */
+inline Vector3 ToVector3(const RwV3d *vector) {
     Vector3 result(vector->x, vector->y, vector->z);
     return result;
-}
 }
 
 #endif

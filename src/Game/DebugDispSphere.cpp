@@ -14,7 +14,7 @@ DebugDispSphere::DebugDispSphere(const Vector3 &center, const ColorARGB &color, 
     : DebugDispBase(color), m_sphere(center, radius) {}
 
 void DebugDispSphere::Draw() {
-    Render(fn_800169F8(&m_sphere.m_center), m_color, m_sphere.m_radius);
+    Render(ToVector3(&m_sphere.m_center), m_color, m_sphere.m_radius);
 }
 
 void DebugDispSphere::Render(const Vector3 &center, const ColorARGB &color, float radius) {
